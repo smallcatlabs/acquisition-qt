@@ -20,14 +20,15 @@ name: Sanitizers
 # crashpad, whose signal handlers can conflict with the sanitizer's). Release
 # packaging never sets ACQ_SANITIZE.
 
-# Runs on release tags and on demand. On a pull request it runs only when the
-# change touches the code this runner exercises (the worker, the API client
-# and the builders of its requests, the rate-limit hub, the network manager,
-# the manager that renews the login, the login dialog), the runner and its build themselves, or
-# the file that pins the Qt it builds with; that run is not a required check.
-# Every other pull request is gated by the test suite (tests.yml) alone and is
-# covered by the run on the next beta or release-candidate tag, which always
-# precedes a final release.
+# Runs every night on master, on release tags and on demand. On a pull request
+# it runs only when the change touches the code the integration runner
+# exercises (the worker, the API client and the builders of its requests, the
+# rate-limit hub, the network manager, the manager that renews the login, the
+# login dialog), that runner's own files, or this workflow; that run is not a
+# required check. Every other pull request is gated by the test suite
+# (tests.yml) alone and is covered by the next night's run. In about 400 runs
+# up to December 2026 no sanitizer reported anything, and most of those runs
+# were started by a line added to a CMakeLists.txt.
 #
 # The `src/` entries of the list below are also what a live run reads to
 # refuse a branch that changes this code (tests/liveguards.h); tst_liveguards
@@ -35,6 +36,8 @@ name: Sanitizers
 on:
   push:
     tags: ['v*']
+  schedule:
+    - cron: '23 7 * * *'
   # Any base, as in tests.yml.
   pull_request:
     paths:
@@ -49,25 +52,13 @@ on:
       - 'src/ui/logindialog.*'
       - 'src/replytimeout.h'
       - 'tests/tst_workerintegration.cpp'
-      - 'tests/testrunner.cpp'
-      - 'tests/testsuite.h'
       - 'tests/fake*.h'
       - 'tests/lsan.supp'
-      - 'tests/CMakeLists.txt'
-      - 'CMakeLists.txt'
       - '.github/workflows/sanitizers.yml'
-      - '.github/actions/setup-qt/**'
-      - '.github/scripts/qt-version.sh'
-      # The file whose QT_VERSION line is the Qt of this job: the one it
-      # installs, or the one the runner image must carry. A pull request that
-      # bumps Qt therefore runs the job. The list can name the file but not
-      # the line, so every other edit of tests.yml runs it too; the run does
-      # not gate.
-      - '.github/workflows/tests.yml'
   workflow_dispatch:
 
 # A newer commit on a pull request supersedes the run in progress; a run on
-# a tag is allowed to finish.
+# a tag or on master is allowed to finish.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -76,51 +67,9 @@ permissions:
   contents: read
 
 jobs:
-  # Picks where the sanitizer build runs (BUILD.md, "Where CI runs"): the
-  # project's own runner pool, or ubuntu-latest. The same rule as tests.yml's
-  # job of the same name; keep the two alike. The pool writes the time into
-  # the organization variable SMALLCAT_LINUX_POOL every minute while it is up,
-  # and `off` when it is stopped. A pull request from a fork or from
-  # Dependabot always builds on ubuntu-latest, and so does every run while that
-  # time is missing or more than five minutes old. Anything unexpected picks
-  # ubuntu-latest.
-  route:
-    name: Pick Linux runner
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      runs-on: ${{ steps.pick.outputs.runs-on }}
-    steps:
-      - name: Pick runner
-        id: pick
-        env:
-          HEARTBEAT: ${{ vars.SMALLCAT_LINUX_POOL }}
-          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: |
-          hosted='"ubuntu-latest"'
-          pool='["self-hosted","smallcat-linux"]'
-          max_age=300
-          now=$(date +%s)
-          if [ "$FORK" = true ]; then
-            runs_on=$hosted why='a pull request from a fork'
-          elif [ "$PR_AUTHOR" = 'dependabot[bot]' ]; then
-            runs_on=$hosted why='a pull request from Dependabot'
-          elif ! [[ $HEARTBEAT =~ ^[1-9][0-9]{0,11}$ ]]; then
-            runs_on=$hosted why='the pool is off (SMALLCAT_LINUX_POOL is not a time)'
-          elif (( now - HEARTBEAT > max_age )); then
-            runs_on=$hosted why="the pool was last heard from $(( (now - HEARTBEAT) / 60 )) minutes ago"
-          else
-            runs_on=$pool why="the pool was heard from $(( now - HEARTBEAT )) seconds ago"
-          fi
-          echo "runs-on=$runs_on" >> "$GITHUB_OUTPUT"
-          where=$([ "$runs_on" = "$pool" ] && echo 'the smallcat runner pool' || echo 'ubuntu-latest')
-          echo "The sanitizer build runs on $where: $why." | tee -a "$GITHUB_STEP_SUMMARY"
-
   asan-lsan:
     name: ASan + UBSan (suite), LSan (integration runner)
-    needs: route
-    runs-on: ${{ fromJSON(needs.route.outputs.runs-on) }}
+    runs-on: ubuntu-latest
     # A cold build takes about 45 minutes on ubuntu-latest; GitHub's default
     # limit is six hours.
     timeout-minutes: 90
@@ -133,36 +82,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
-      # The Qt version is written once, in the env of the Linux job of
-      # tests.yml; this reads it into QT_VERSION. The pool's runner image
-      # carries this Qt and "Check runner image" compares, on a runner where
-      # Setup Qt, which reads the pin for itself, is skipped.
-      - name: Read the Qt pin
-        run: .github/scripts/qt-version.sh
-
-      # On the pool, Qt, the apt packages (llvm-symbolizer among them) and a
-      # warm sanitizer compiler cache are in the runner image, and the job has
-      # no sudo; the steps that install them run on GitHub-hosted runners only.
-      # The configure step holds every job to the pinned Qt, which it reads
-      # for itself (cmake/qt_pin.cmake); this fails sooner, and says that it
-      # is the image.
-      - name: Check runner image
-        if: runner.environment == 'self-hosted'
-        run: |
-          echo "Runner $RUNNER_NAME, image $(grep -m1 '^sealed_utc=' /etc/smallcat-runner-image | cut -d= -f2)" \
-            | tee -a "$GITHUB_STEP_SUMMARY"
-          qt=$("$QT_ROOT_DIR/bin/qmake" -query QT_VERSION 2>/dev/null || echo none)
-          if [ "$qt" != "$QT_VERSION" ]; then
-            echo "::error::The runner image has Qt $qt; this workflow wants $QT_VERSION."
-            echo "::error::Refresh the runner image, or stop the runner pool to build on ubuntu-latest."
-            exit 1
-          fi
-          if [ -z "$(ls -A ~/.cache/ccache-asan 2>/dev/null)" ]; then
-            echo "::warning::The runner image has no warm sanitizer compiler cache; this build starts cold."
-          fi
-
       - name: Setup Qt
-        if: runner.environment == 'github-hosted'
         # Normally 30 to 75 seconds. Without a limit, a runner that cannot
         # resolve the Ubuntu package hosts retries for about 47 minutes
         # (November 2026, PR 235: an upstream DNS failure for ubuntu.com).
@@ -172,7 +92,6 @@ jobs:
           cache-key-suffix: 'linux-sanitizers'
 
       - name: Install dependencies
-        if: runner.environment == 'github-hosted'
         timeout-minutes: 10
         run: |
           sudo apt-get update
@@ -191,14 +110,12 @@ jobs:
       - name: Use the sanitizer compiler cache
         run: echo "CCACHE_DIR=$HOME/.cache/ccache-asan" >> "$GITHUB_ENV"
 
-      # On ubuntu-latest the cache is GitHub's, and a run can only restore one
-      # saved on its own branch or tag, or on master: it speeds up a pull
-      # request's second and later pushes. The pool's runner image carries a
-      # warm cache at the same path, built from master at each image refresh,
-      # so a pool run skips this.
+      # Restored on every run and saved only from the nightly run on master: a
+      # pull request and a tag start from master's, and save no copy that
+      # nothing else could restore (#635).
       - name: Restore compiler cache
-        if: runner.environment == 'github-hosted'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: ccache-restore
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/ccache-asan
           key: ccache-asan-${{ runner.os }}-${{ github.sha }}
@@ -207,20 +124,11 @@ jobs:
 
       # The `asan` preset (CMakePresets.json) is the same build a developer
       # makes locally: RelWithDebInfo with ACQ_SANITIZE=address,undefined.
-      # SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES is set only on the pool; see the
-      # Configure step in tests.yml.
       - name: Configure
         run: >
           cmake --preset asan
           -DCMAKE_C_COMPILER_LAUNCHER=ccache
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          ${SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES:+"-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=$SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES"}
-
-      # A dependency downloaded on the pool misses the image's warm compiler
-      # cache; see the same step in tests.yml.
-      - name: Warn of dependencies the runner image did not serve
-        if: runner.environment == 'self-hosted'
-        run: .github/scripts/warn-downloaded-dependencies.sh build/asan
 
       # The preset builds ONLY the test targets (acq_tests: every executable
       # ctest runs). acquisition_core, acquisition_gui and sentry/crashpad
@@ -231,11 +139,19 @@ jobs:
       # uses far more memory per translation unit than a plain build, so building
       # the heavy C++23/Qt TUs at full runner width (4 cores) exhausts RAM and
       # systemd-oomd kills the build cgroup with SIGTERM (exit 143). Two-wide
-      # keeps peak memory well under the runner's limit, on ubuntu-latest
-      # (16 GB) and on the pool (12 GB).
+      # keeps peak memory well under the runner's limit (16 GB).
       - name: Build test targets
         id: build
         run: cmake --build --preset asan --parallel 2
+
+      # A rerun restores its own key exactly, and that key cannot be saved
+      # again; nor can a night's when nothing merged since the last.
+      - name: Save compiler cache
+        if: github.ref == 'refs/heads/master' && steps.ccache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ccache-asan
+          key: ccache-asan-${{ runner.os }}-${{ github.sha }}
 
       - name: Compiler cache statistics
         run: ccache --show-stats
