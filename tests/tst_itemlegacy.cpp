@@ -36,6 +36,8 @@ private slots:
     void aTreeWithNoNodeAllocatedIsEnough();
     void aScourgedItemIsScourged_data();
     void aScourgedItemIsScourged();
+    void aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade_data();
+    void aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade();
     void anItemCanBeOfTwoKinds();
     void aHelmetEnchantedInTheLabyrinthIsLabyrinthEnchanted();
     void anEnchantmentTheLabyrinthGaveIsOne_data();
@@ -229,6 +231,7 @@ void ItemLegacyTest::everyKindHasANameOfItsOwn()
     QCOMPARE(names.size(), qsizetype(LegacyKinds().size()));
     QCOMPARE(LegacyKindName(LegacyKind::Crucible), "Crucible");
     QCOMPARE(LegacyKindName(LegacyKind::Scourged), "Scourged");
+    QCOMPARE(LegacyKindName(LegacyKind::Synthesised), "Synthesised");
     QCOMPARE(LegacyKindName(LegacyKind::LabyrinthEnchantment), "Labyrinth enchantment");
     QCOMPARE(LegacyKindName(LegacyKind::Incubated), "Incubated");
     QCOMPARE(LegacyKindName(LegacyKind::HarvestFlaskEnchantment), "Harvest flask enchantment");
@@ -344,6 +347,47 @@ void ItemLegacyTest::aScourgedItemIsScourged()
 }
 
 // In the order of LegacyKinds(), whatever the order of the item's members.
+// Since 3.29.0 an item that is not unique is synthesised only by corrupting
+// a Synthesis unique into a rare item.
+void ItemLegacyTest::aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade_data()
+{
+    QTest::addColumn<QString>("rarity");
+    QTest::addColumn<bool>("synthesised");
+    QTest::addColumn<bool>("corrupted");
+    QTest::addColumn<bool>("legacy");
+    QTest::newRow("normal") << "Normal" << true << false << true;
+    QTest::newRow("magic") << "Magic" << true << false << true;
+    QTest::newRow("rare") << "Rare" << true << false << true;
+    QTest::newRow("unique") << "Unique" << true << false << false;
+    QTest::newRow("corrupted normal") << "Normal" << true << true << true;
+    QTest::newRow("corrupted magic") << "Magic" << true << true << true;
+    QTest::newRow("corrupted rare") << "Rare" << true << true << false;
+    QTest::newRow("corrupted unique") << "Unique" << true << true << false;
+    QTest::newRow("rare, not synthesised") << "Rare" << false << false << false;
+}
+
+void ItemLegacyTest::aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade()
+{
+    QFETCH(QString, rarity);
+    QFETCH(bool, synthesised);
+    QFETCH(bool, corrupted);
+    QFETCH(bool, legacy);
+    QJsonObject json = QJsonDocument::fromJson(belt("Standard")).object();
+    json.insert("rarity", rarity);
+    json.insert("frameType", QStringList{"Normal", "Magic", "Rare", "Unique"}.indexOf(rarity));
+    if (synthesised) {
+        json.insert("synthesised", true);
+    }
+    if (corrupted) {
+        json.insert("corrupted", true);
+    }
+    const Item item = build(QJsonDocument(json).toJson());
+    QCOMPARE(item.legacy(),
+             legacy ? (std::vector<ItemLegacy>{
+                          {LegacyKind::Synthesised, "is synthesised, and not unique"}})
+                    : std::vector<ItemLegacy>{});
+}
+
 void ItemLegacyTest::anItemCanBeOfTwoKinds()
 {
     QJsonObject maul = QJsonDocument::fromJson(kCrucibleMaul).object();
