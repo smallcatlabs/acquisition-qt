@@ -28,8 +28,11 @@ namespace poe {
 // the kinds one by one: the Legacy filter's choices and what an item shows
 // are read from the table.
 enum class LegacyKind : unsigned char {
-    Crucible, // has a crucible tree (crucible.cpp)
-    Scourged, // is scourged, or has a scourge mod (scourged.cpp)
+    Crucible,                // has a crucible tree (crucible.cpp)
+    Scourged,                // is scourged, or has a scourge mod (scourged.cpp)
+    LabyrinthEnchantment,    // has an enchantment of the Labyrinth's font (labyrinth.cpp)
+    Incubated,               // has an incubator applied (incubated.cpp)
+    HarvestFlaskEnchantment, // a flask with an enchantment of the Sacred Grove (harvestflask.cpp)
     // Of an item type that can no longer be obtained, or a unique that
     // cannot (discontinued.cpp).
     Discontinued,

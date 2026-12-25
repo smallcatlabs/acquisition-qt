@@ -1212,7 +1212,15 @@ void FiltersTest::legacyFilter()
     QCOMPARE(payload->matchKind, ComboMatchKind::Legacy);
     QCOMPARE(payload->anySentinel, kAnyFilterChoice);
     QCOMPARE(payload->choices,
-             (QStringList{"<any>", "Any legacy", "Crucible", "Scourged", "Discontinued", "Renamed"}));
+             (QStringList{"<any>",
+                          "Any legacy",
+                          "Crucible",
+                          "Scourged",
+                          "Labyrinth enchantment",
+                          "Incubated",
+                          "Harvest flask enchantment",
+                          "Discontinued",
+                          "Renamed"}));
     QCOMPARE(payload->choices, LegacyChoices());
     QVERIFY(!IsActive(MakeDefaultState(*legacy)));
 

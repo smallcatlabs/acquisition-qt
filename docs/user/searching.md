@@ -216,7 +216,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Discontinued*, *Renamed* (see [Legacy items](#legacy-items)) |
+| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed* (see [Legacy items](#legacy-items)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
@@ -289,6 +289,9 @@ kind. An item can be of several kinds.
 |---|---|
 | Crucible | An item with a crucible passive skill tree, whether or not a skill of it is allocated |
 | Scourged | A scourged item or map, and an item with a scourge mod |
+| Labyrinth enchantment | A helmet, gloves, boots or a belt with an enchantment of the Labyrinth's font, which has enchanted nothing since 3.23. An enchantment the game retired before that, and one at a value the font later stopped giving, are found too |
+| Incubated | An item with an incubator applied. Incubators can no longer be obtained since 3.29 |
+| Harvest flask enchantment | A flask with one of the four enchantments the Horticrafting Bench gave until 3.28, each of which loses a little of its value every time the flask is used |
 | Discontinued | An item of a type that can no longer be obtained, such as a Perandus Coin, a leaguestone, an incubator, an Awakened support gem other than Empower, Enlighten and Enhance, or a Carved, Engraved or Imbued Wand; and a unique that can no longer be obtained, such as a fated unique or a Harbinger piece |
 | Renamed | A unique under a name new copies do not have: Bloodboil, which is now Winterweave, and Iron Heart, which is now The Iron Fortress |
 
@@ -304,6 +307,17 @@ base type.
 
 The last lines of an item's tooltip say which kinds it is of, and what decided
 each: *Legacy (Crucible): has a crucible passive skill tree*.
+
+Which enchantments were the Labyrinth's or the Horticrafting Bench's is read
+from the game data Acquisition downloads, as is the kind of item they are on.
+Until that data has loaded, and for an item whose base it does not know, these
+two kinds find nothing. An anointment, a cluster jewel's enchantment, a flask
+enchanted by an Instilling or an Enkindling Orb and every other enchantment
+the game still gives are not legacy.
+
+An incubator that was kept can still be applied in a permanent league, so an
+*Incubated* item need not be an old one: it is one that could not be made
+without an item that is.
 
 What the filter cannot find:
 
@@ -323,10 +337,10 @@ What the filter cannot find:
 
 In a trade site link ([below](#copying-a-search-as-a-trade-site-link)),
 *Crucible* becomes the site's *Crucible Item* and *Scourged* its *Scourge Tier*
-with a min of 1. *Any legacy*, *Discontinued* and *Renamed* have no
-counterpart on the site and are left out, with a message. A link opened here
-that asks for *Crucible Item* or *Scourge Tier* does not set *Legacy*: the
-message lists them as filters that are not in the table.
+with a min of 1. *Any legacy* and the other kinds have no counterpart on the
+site and are left out, with a message. A link opened here that asks for *Crucible Item* or *Scourge
+Tier* does not set *Legacy*: the message lists them as filters that are not in
+the table.
 
 ### Sets of types
 
