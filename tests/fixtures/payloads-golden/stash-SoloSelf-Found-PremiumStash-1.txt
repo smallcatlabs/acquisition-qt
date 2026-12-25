@@ -247,7 +247,9 @@ tooltip:
   <font color='#88f'>15% increased Lightning Damage<br>
   Adds 1 to 27 Lightning Damage to Attacks<br>
   +57 to maximum Mana<br>
-  Gain 4 Life per Enemy Killed</font></center>
+  Gain 4 Life per Enemy Killed</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old modifier value): has "Gain 4 Life per Enemy Killed", a value no modifier gives it today</font></center>
 hash: 5dbb267ac21ea46da1df7f1873b26259
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

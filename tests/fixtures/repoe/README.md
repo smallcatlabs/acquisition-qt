@@ -238,10 +238,26 @@ version 3.30.0.9.2, cut and written as the two files above are: one entry
   those scenes, also where several entries share the name (three named
   Two-Toned Boots, two named Black Maw Talisman, two named Fire Arrow
   Quiver). The gems socketed in those items have no entry.
-- Mods, 48: the `implicits` of those base items, every one, and every entry
+- Mods, 611: the `implicits` of those base items, every one, and every entry
   of the generation type `enchantment` whose text, the numbers and the markup
   taken out, is an enchantment line of one of those items: all values of the
   Labyrinth's enchantment, not only the item's.
+  563 of them are prefixes and suffixes, for the items that are of the kind
+  *Old modifier value* (#845): every one, of the item's domain or of no base
+  item's, whose text shows the line that makes an item of the scenes one, and,
+  since a mod can show two lines, every one that shows another line of an
+  item of the scenes that one of these shows. A line of the scenes has all its
+  mods here or none.
 
 With the whole of both files the rules say the same of these items, each
 reason word for word (checked 2026-12-25).
+
+## `old_value_mods.json`
+
+Whole entries of `mods.json` as served on 2026-12-23, game version 3.30.0.9.2,
+written without the members whose value is null, one entry (key and value) per
+line, in file order. The 78 entries are every prefix and suffix whose text,
+the numbers taken out, shows one of these lines: "Gain # Mana per Enemy
+Killed", "#% additional Elemental Resistances during Effect", "#% increased
+Stun and Block Recovery" and "#% increased" and "#% reduced Charges per use".
+`tst_legacyoldvalue` holds lines against them.

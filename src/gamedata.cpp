@@ -231,8 +231,8 @@ namespace {
 
     // The affix table of the whole mods file (#551). The file is by far the
     // largest read, and nearly all of it is left behind: of each prefix and
-    // suffix only its side and its domain are kept (AffixTable), under the
-    // lines of its own text. A mod the game data gives no text shows no
+    // suffix only its side, its domain, its groups and its values are kept
+    // (AffixTable), under the lines of its own text. A mod the game data gives no text shows no
     // line, and is filed nowhere.
     AffixTable BuildAffixes(const std::unordered_map<QString, repoe::Mod> &mods,
                             std::set<QString> item_domains)
@@ -244,7 +244,7 @@ namespace {
                 continue;
             }
             // Items hold their lines without the game's markup (#391).
-            table.Add(Util::WithoutMarkup(*mod.text), mod.domain, side);
+            table.Add(Util::WithoutMarkup(*mod.text), mod.domain, side, mod.groups);
         }
         return table;
     }
@@ -605,6 +605,12 @@ EnchantmentSource GameData::EnchantmentSourceOf(const QString &line) const
 AffixSide GameData::SideOf(const ItemClass &item_class, const QString &line) const
 {
     return m_affixes.SideOf(line, item_class.domain);
+}
+
+std::vector<AffixTable::Affix> GameData::AffixesOf(const ItemClass &item_class,
+                                                   const QString &line_key) const
+{
+    return m_affixes.AffixesOf(line_key, item_class.domain);
 }
 
 QStringList GameData::BaseTypesOfClass(const QString &class_id) const

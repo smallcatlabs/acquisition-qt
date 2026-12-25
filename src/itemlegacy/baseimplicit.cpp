@@ -6,13 +6,13 @@
 #include <QStringList>
 
 #include <algorithm>
-#include <tuple>
 #include <utility>
 #include <vector>
 
 #include "affixtable.h"
 #include "gamedata.h"
 #include "item.h"
+#include "itemlegacy/catalyst.h"
 #include "poe/types/item.h"
 
 // When the game changes the implicit of a base item, the items that exist
@@ -79,23 +79,6 @@ namespace {
     bool AddedToAnyBase(const QString &line)
     {
         return line == QStringLiteral("Item sells for much more to vendors");
-    }
-
-    // The quality a catalyst gave the item, in percent: 20 of "Quality (Life
-    // and Mana Modifiers)" with the value "+20%". The quality of a weapon or
-    // an armour is named "Quality" alone and changes no mod.
-    double CatalystQuality(const poe::Item &reply)
-    {
-        if (!reply.properties) {
-            return 0;
-        }
-        for (const poe::ItemProperty &property : *reply.properties) {
-            if (property.name.startsWith(QStringLiteral("Quality (")) && !property.values.empty()) {
-                QString value = std::get<0>(property.values.front());
-                return value.remove(u'+').remove(u'%').toDouble();
-            }
-        }
-        return 0;
     }
 
     // Whether the numbers of an item's line are all within the ranges of a
