@@ -380,6 +380,7 @@ set(ACQ_CORE
     src/itemlegacy/catalyst.h
     src/itemlegacy/crucible.cpp
     src/itemlegacy/discontinued.cpp
+    src/itemlegacy/fracturedunique.cpp
     src/itemlegacy/harvestflask.cpp
     src/itemlegacy/incubated.cpp
     src/itemlegacy/itemlegacy.cpp

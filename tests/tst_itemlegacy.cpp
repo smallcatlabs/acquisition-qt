@@ -38,6 +38,8 @@ private slots:
     void aScourgedItemIsScourged();
     void aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade_data();
     void aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade();
+    void aFracturedUniqueIsFracturedUnique_data();
+    void aFracturedUniqueIsFracturedUnique();
     void anItemCanBeOfTwoKinds();
     void aHelmetEnchantedInTheLabyrinthIsLabyrinthEnchanted();
     void anEnchantmentTheLabyrinthGaveIsOne_data();
@@ -236,6 +238,7 @@ void ItemLegacyTest::everyKindHasANameOfItsOwn()
     QCOMPARE(LegacyKindName(LegacyKind::Crucible), "Crucible");
     QCOMPARE(LegacyKindName(LegacyKind::Scourged), "Scourged");
     QCOMPARE(LegacyKindName(LegacyKind::Synthesised), "Synthesised");
+    QCOMPARE(LegacyKindName(LegacyKind::FracturedUnique), "Fractured unique");
     QCOMPARE(LegacyKindName(LegacyKind::LabyrinthEnchantment), "Labyrinth enchantment");
     QCOMPARE(LegacyKindName(LegacyKind::Incubated), "Incubated");
     QCOMPARE(LegacyKindName(LegacyKind::HarvestFlaskEnchantment), "Harvest flask enchantment");
@@ -389,6 +392,49 @@ void ItemLegacyTest::aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade()
     QCOMPARE(item.legacy(),
              legacy ? (std::vector<ItemLegacy>{
                           {LegacyKind::Synthesised, "is synthesised, and not unique"}})
+                    : std::vector<ItemLegacy>{});
+}
+
+// The game flags the item and the line, as the two real fractured uniques
+// seen were (#844). No unique can be fractured today; any other item can.
+void ItemLegacyTest::aFracturedUniqueIsFracturedUnique_data()
+{
+    QTest::addColumn<QString>("rarity");
+    QTest::addColumn<QString>("league");
+    QTest::addColumn<bool>("fractured");
+    QTest::addColumn<bool>("corrupted");
+    QTest::addColumn<bool>("legacy");
+    QTest::newRow("unique") << "Unique" << "Standard" << true << false << true;
+    QTest::newRow("corrupted unique") << "Unique" << "Standard" << true << true << true;
+    QTest::newRow("unique, not fractured") << "Unique" << "Standard" << false << false << false;
+    QTest::newRow("magic") << "Magic" << "Standard" << true << false << false;
+    QTest::newRow("rare") << "Rare" << "Standard" << true << false << false;
+    QTest::newRow("unique of a challenge league") << "Unique" << "Covens" << true << false << false;
+}
+
+void ItemLegacyTest::aFracturedUniqueIsFracturedUnique()
+{
+    QFETCH(QString, rarity);
+    QFETCH(QString, league);
+    QFETCH(bool, fractured);
+    QFETCH(bool, corrupted);
+    QFETCH(bool, legacy);
+    QJsonObject json = QJsonDocument::fromJson(belt(league)).object();
+    json.insert("rarity", rarity);
+    json.insert("frameType", QStringList{"Normal", "Magic", "Rare", "Unique"}.indexOf(rarity));
+    QJsonObject line{{"description", "+26 to Intelligence"}};
+    if (fractured) {
+        json.insert("fractured", true);
+        line.insert("flags", QJsonObject{{"fractured", true}});
+    }
+    if (corrupted) {
+        json.insert("corrupted", true);
+    }
+    json.insert("explicitMods", QJsonArray{line});
+    const Item item = build(QJsonDocument(json).toJson());
+    QCOMPARE(item.legacy(),
+             legacy ? (std::vector<ItemLegacy>{
+                          {LegacyKind::FracturedUnique, "is unique, and fractured"}})
                     : std::vector<ItemLegacy>{});
 }
 
