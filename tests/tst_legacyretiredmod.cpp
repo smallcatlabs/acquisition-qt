@@ -216,14 +216,17 @@ void LegacyRetiredModTest::theLineCountsOnlyInTheSectionsItWasTakenFrom()
 void LegacyRetiredModTest::aSynthesisedImplicitCountsOnlyOnASynthesisedItem()
 {
     const QString implicit = section("implicitMods", {"+17% to Lightning Resistance"});
-    QCOMPARE(
-        legacyOf(gear("Rusted Sword", implicit, R"(, "synthesised": true)")),
-        retired(
-            R"(has "+17% to Lightning Resistance", which can no longer be added to One Hand Swords (since 3.26.0))"));
+    // The item itself can no longer be made either.
+    const ItemLegacy synthesised{LegacyKind::Synthesised, "is synthesised, and not unique"};
+    std::vector<ItemLegacy> both = retired(
+        R"(has "+17% to Lightning Resistance", which can no longer be added to One Hand Swords (since 3.26.0))");
+    both.insert(both.begin(), synthesised);
+    QCOMPARE(legacyOf(gear("Rusted Sword", implicit, R"(, "synthesised": true)")), both);
     QVERIFY(legacyOf(gear("Rusted Sword", implicit)).empty());
     QVERIFY(legacyOf(gear("Rusted Sword", implicit, R"(, "synthesised": true, "corrupted": true)"))
                 .empty());
-    QVERIFY(legacyOf(gear("Gold Ring", implicit, R"(, "synthesised": true)")).empty());
+    QCOMPARE(legacyOf(gear("Gold Ring", implicit, R"(, "synthesised": true)")),
+             std::vector<ItemLegacy>{synthesised});
 }
 
 // Item Quantity was taken from every piece of equipment (3.25.0): the

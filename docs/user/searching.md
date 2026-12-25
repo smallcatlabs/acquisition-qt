@@ -216,7 +216,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Old variant*, *Retired modifier*, *Base implicit* (see [Legacy items](#legacy-items)) |
+| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Synthesised*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Old variant*, *Retired modifier*, *Base implicit* (see [Legacy items](#legacy-items)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
@@ -289,6 +289,7 @@ kind. An item can be of several kinds.
 |---|---|
 | Crucible | An item with a crucible passive skill tree, whether or not a skill of it is allocated |
 | Scourged | A scourged item or map, and an item with a scourge mod |
+| Synthesised | A normal, magic or rare Synthesised item, but not a corrupted rare one: since 3.29, corrupting a Synthesis unique into a rare item is the only way to get a Synthesised item that is not unique |
 | Labyrinth enchantment | A helmet, gloves, boots or a belt with an enchantment of the Labyrinth's font, which has enchanted nothing since 3.23. An enchantment the game retired before that, and one at a value the font later stopped giving, are found too |
 | Incubated | An item with an incubator applied. Incubators can no longer be obtained since 3.29 |
 | Harvest flask enchantment | A flask with one of the four enchantments the Horticrafting Bench gave until 3.28, each of which loses a little of its value every time the flask is used |
