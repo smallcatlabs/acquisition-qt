@@ -131,13 +131,15 @@ not even as a workflow artifact.
 ## The legacy reference dataset
 
 The application carries `data/legacy/legacy_reference.json`, which says what
-forms a unique item has had and which can no longer be obtained (#840). It
+forms a unique item has had, which can no longer be obtained (#840), and
+which modifiers can no longer roll on a kind of item (#846). It
 is not downloaded, so a release knows what its tree knew. Each league
 retires something: before the version pull request of a release that follows
 a league or a patch, refresh the copy of Path of Building's unique items,
 add what the patch notes retire to `data/legacy/curated.json`, run the
-script and review its diff. `tools/legacy_dataset/README.md`, "For each
-release", has the commands. It goes in as a pull request of its own. No
+script and review its diff, and check the retired modifiers against the
+game data of the day. `tools/legacy_dataset/README.md`, "For each release",
+has the commands. It goes in as a pull request of its own. No
 workflow checks that it was done; the `legacy_dataset` test checks only that
 the dataset is what the script writes from the inputs in the tree.
 

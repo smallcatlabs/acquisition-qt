@@ -411,7 +411,9 @@ add_test(NAME payloads_boundary_cases
 # tag in the comment. The script that writes the legacy reference dataset
 # (#840) is tested beside it, in tools/legacy_dataset; its test also fails
 # when the dataset the application carries is not what the script writes from
-# data/legacy. They need a Python interpreter and nothing that
+# data/legacy. The script that checks the dataset's retired modifiers against
+# a RePoE export (#846) is tested there too, on game data written down. They
+# need a Python interpreter and nothing that
 # is built; where CMake finds none, the tests are left out.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
@@ -430,9 +432,13 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME legacy_dataset
         COMMAND "${Python3_EXECUTABLE}" -I
             "${acquisition_SOURCE_DIR}/tools/legacy_dataset/test_build_legacy_dataset.py")
+    add_test(NAME legacy_retired_mods
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${acquisition_SOURCE_DIR}/tools/legacy_dataset/test_check_retired_mods.py")
 else()
     message(STATUS "No Python 3 interpreter found: the cut_replies, export_replies, "
-                   "stale_examples, watch_dependencies and legacy_dataset tests are not "
+                   "stale_examples, watch_dependencies, legacy_dataset and "
+                   "legacy_retired_mods tests are not "
                    "registered.")
 endif()
 

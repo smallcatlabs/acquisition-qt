@@ -41,7 +41,7 @@ OUTPUT = DATA / "legacy_reference.json"
 
 # Changing what the file means to a reader changes this, and the reader
 # (src/legacyreference.cpp) with it.
-FORMAT = 1
+FORMAT = 2
 
 POB_URL = "https://github.com/PathOfBuildingCommunity/PathOfBuilding"
 
@@ -250,10 +250,21 @@ def read_revision(path):
     return fields["commit"], fields["date"]
 
 
-def read_curated(path):
-    """The facts written by hand: the item types that no longer drop."""
-    curated = json.loads(path.read_text(encoding="utf-8"))
-    item_types = curated.get("item_types", [])
+# The sections of an item a retired modifier's line can be in, by the name of
+# the reply's member without its "Mods".
+SECTIONS = ("implicit", "explicit", "fractured", "crafted")
+
+KEY_RANGE = re.compile(r"[+-]?\(-?\d+(?:\.\d+)?-+-?\d+(?:\.\d+)?\)")
+KEY_NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?")
+
+
+def key_of(line):
+    """A line with its numbers taken out, as AffixTable::KeyOf writes it:
+    what a retired modifier's line is written as."""
+    return " ".join(KEY_NUMBER.sub("#", KEY_RANGE.sub("#", line)).split())
+
+
+def read_item_types(path, item_types):
     for entry in item_types:
         unknown = set(entry) - {"name", "drops", "since", "source"}
         if unknown or not isinstance(entry.get("name"), str) or not isinstance(
@@ -266,6 +277,50 @@ def read_curated(path):
     if len(set(names)) != len(names):
         raise Unreadable(f"{path}: an item type is listed twice")
     return sorted(item_types, key=lambda entry: entry["name"])
+
+
+def read_retired_mods(path, retired_mods):
+    def strings(value):
+        return isinstance(value, list) and value and all(isinstance(one, str) for one in value)
+
+    for entry in retired_mods:
+        name = entry.get("name")
+        unknown = set(entry) - {
+            "name", "lines", "item_classes", "sections", "synthesised", "since", "source"
+        }  # fmt: skip
+        if unknown or not isinstance(name, str) or not name:
+            raise Unreadable(f"{path}: {entry!r} is not a retired modifier with a `name`")
+        for key in ("lines", "item_classes", "sections"):
+            if not strings(entry.get(key)):
+                raise Unreadable(f"{path}: {name} has no {key}")
+        for line in entry["lines"]:
+            if line != key_of(line):
+                raise Unreadable(f"{path}: {name}: \"{line}\" is not written with # for numbers")
+        if set(entry["sections"]) - set(SECTIONS):
+            raise Unreadable(f"{path}: {name} names a section that is none of {SECTIONS}")
+        if not isinstance(entry.get("synthesised", False), bool):
+            raise Unreadable(f"{path}: {name}: `synthesised` is true or false")
+        if entry.get("synthesised") and entry["sections"] != ["implicit"]:
+            raise Unreadable(f"{path}: {name} is for synthesised items and not for implicits alone")
+        if not entry.get("since") or not entry.get("source"):
+            raise Unreadable(f"{path}: {name} names no version or no source")
+    names = [entry["name"] for entry in retired_mods]
+    if len(set(names)) != len(names):
+        raise Unreadable(f"{path}: a retired modifier is listed twice")
+    return sorted(retired_mods, key=lambda entry: entry["name"])
+
+
+def read_curated(path):
+    """The facts written by hand: the item types that no longer drop, and
+    the modifiers that can no longer roll on a kind of item."""
+    curated = json.loads(path.read_text(encoding="utf-8"))
+    unknown = set(curated) - {"item_types", "retired_mods"}
+    if unknown:
+        raise Unreadable(f"{path}: {sorted(unknown)} are not kinds of fact the script knows")
+    return {
+        "item_types": read_item_types(path, curated.get("item_types", [])),
+        "retired_mods": read_retired_mods(path, curated.get("retired_mods", [])),
+    }
 
 
 def build(vendored=VENDORED, curated=CURATED):
@@ -292,13 +347,13 @@ def build(vendored=VENDORED, curated=CURATED):
             }
         ],
         "uniques": uniques,
-        "item_types": read_curated(curated),
+        **read_curated(curated),
     }
     return render(dataset)
 
 
 def render(dataset):
-    """One unique, and one item type, to a line: a release's changes are then
+    """One unique, one item type and one retired modifier to a line: a release's changes are then
     a diff of the lines of the items that changed."""
 
     def compact(value):
@@ -314,7 +369,8 @@ def render(dataset):
         f'  "format": {compact(dataset["format"])},\n'
         f'  "sources": {rows(dataset["sources"])},\n'
         f'  "uniques": {rows(dataset["uniques"])},\n'
-        f'  "item_types": {rows(dataset["item_types"])}\n'
+        f'  "item_types": {rows(dataset["item_types"])},\n'
+        f'  "retired_mods": {rows(dataset["retired_mods"])}\n'
         "}\n"
     )
 
@@ -334,7 +390,8 @@ def summary(text):
         f"{len(uniques)} uniques, {sum(1 for item in uniques if retired(item))} with a retired "
         f"form ({sum(len(retired(item)) for item in uniques)} such forms), "
         f"{sum(1 for item in uniques if not item['obtainable'])} no longer obtainable, "
-        f"{len(dataset['item_types'])} item types"
+        f"{len(dataset['item_types'])} item types, "
+        f"{len(dataset['retired_mods'])} retired modifiers"
     )
 
 

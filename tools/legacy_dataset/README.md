@@ -9,6 +9,8 @@ source publishes in a usable form. This directory makes that table (#840):
 |---|---|
 | `tools/legacy_dataset/build_legacy_dataset.py` | The script that writes the dataset. Python's standard library only; it reads no network. |
 | `tools/legacy_dataset/test_build_legacy_dataset.py` | Its tests; ctest runs them as `legacy_dataset`. |
+| `tools/legacy_dataset/check_retired_mods.py` | Checks the retired modifiers of `curated.json` against a RePoE export (#846). Run by hand; it reads no network. |
+| `tools/legacy_dataset/test_check_retired_mods.py` | Its tests; ctest runs them as `legacy_retired_mods`. |
 | `data/legacy/pathofbuilding/` | A copy of Path of Building's unique items at one commit (`REVISION`), with its licence. Replaced whole by the script, never edited. |
 | `data/legacy/curated.json` | Facts written by hand, each with the patch note that says it. |
 | `data/legacy/legacy_reference.json` | The dataset: what the script writes from the two above. The application carries it in its resources. Never edited by hand. |
@@ -53,6 +55,18 @@ Review both diffs: the dataset has one unique to a line, so its diff is the
 uniques that changed. Add to `curated.json` what the league's patch notes
 retire. Commit the copy, `curated.json` and the dataset together.
 
+Then check the retired modifiers against the game data of the day, whether
+or not an entry was added: a league can bring a line back.
+
+```sh
+git clone --depth 1 https://github.com/repoe-fork/repoe-fork.github.io.git <elsewhere>
+python3 -I tools/legacy_dataset/check_retired_mods.py <elsewhere>/data
+```
+
+It prints every source it finds for a line an entry calls retired, and
+exits with 1 when it found one. Take the line, or the item class, out of the
+entry; see "Retired modifiers" below.
+
 `build --check` writes nothing and fails when the dataset is not what the
 inputs give. The `legacy_dataset` test does the same, so a copy or a
 `curated.json` committed without its dataset fails the pull request.
@@ -63,7 +77,7 @@ shape, with a test, instead of editing the copy.
 
 ## The format
 
-One JSON object. `format` is 1; the script and `LegacyReference` change
+One JSON object. `format` is 2; the script and `LegacyReference` change
 together, and the reader refuses a key it does not know.
 
 ```json
@@ -86,6 +100,13 @@ together, and the reader refuses a key it does not know.
   ],
   "item_types": [
     {"name": "<base type>", "drops": false, "since": "<game version>", "source": "<address of the patch note>"}
+  ],
+  "retired_mods": [
+    {"name": "Resistances on weapons",
+     "lines": ["#% to Fire Resistance", "#% to Cold Resistance"],
+     "item_classes": ["Daggers", "One Hand Swords"],
+     "sections": ["explicit", "fractured", "crafted"],
+     "since": "3.26.0", "source": "<address of the patch note>"}
   ]
 }
 ```
@@ -116,6 +137,63 @@ that is said. `name`, `drops` and `source` are required. The file starts with
 one, the Eternal Orb, which stopped dropping with The Awakening (2.0.0); the
 rest come with the piece that uses them (#841), from the patch notes.
 
+## Retired modifiers
+
+A retired modifier is one statement of a patch note that a modifier "can no
+longer roll" on a kind of item (#846). The items that had the line kept it,
+so the line on that kind of item makes a normal, magic or rare item a legacy
+item (`src/itemlegacy/retiredmod.cpp`). An entry has:
+
+- `name`, for whoever reads the file, and `since` and `source`: the version
+  of the note and its address. All three are required.
+- `lines`: each line with `#` for every number and no sign before it, as
+  `AffixTable::KeyOf` writes an item's line. Take the text from the mod's
+  row in RePoE's `mods.json`, which keeps a retired mod with its weights at
+  zero, and not from the note, which describes a modifier in its own words.
+- `item_classes`, as the game writes them: "Daggers", "Abyss Jewels".
+- `sections`: where on the item the line counts, of `implicit`, `explicit`,
+  `fractured` and `crafted`. A note that says a modifier can no longer roll
+  takes `explicit` and `fractured`; `crafted` only when the note, or the
+  bench of today, says the craft went too.
+- `synthesised`, true for a line a synthesis no longer gives as an implicit.
+  The entry is then for `implicit` alone, and counts only on an item the
+  game flags synthesised that is not corrupted.
+
+A note is not enough for an entry. It says a modifier left the ordinary
+pool, and an essence, the crafting bench, a fossil, a veiled modifier, an
+influence or a corruption often still gives the same line to the same kind
+of item. `check_retired_mods.py` looks for each of those in a RePoE export,
+and an entry stays only while it finds none. What that left out when the
+section was first written (RePoE of 2026-12-23, game version 3.30):
+
+- **Spell modifiers on daggers and warstaves** (3.8.0). The Essences of Woe,
+  Misery, Anguish, Suffering, Torment and Scorn, the bench and two
+  corruptions still give spell damage, cast speed, added spell damage and
+  spell critical strike chance there.
+- **Increased Damage with Poison on daggers and rune daggers** (3.25.0): a
+  Shaper modifier still shows the line. The entry is for the other weapons.
+- **Increased Burning Damage on weapons** (3.25.0): influenced wands,
+  sceptres and staves still roll the line.
+- **Global Critical Strike Chance and Multiplier on quivers** (3.14.0), and
+  **Elemental Damage with Attack Skills on quivers** (3.17.0): essences
+  still give them.
+- **Damage taken from Mana before Life on body armours** (3.19.0): a fossil
+  still gives it.
+- **Modifiers a note moved or renamed without changing the line**: a prefix
+  that became a suffix (3.15.0), the maximum resistances on shields that
+  moved from influence to the ordinary pool (3.17.0), "Gain Life when you
+  Block" on shields, whose Shaper form stayed (3.25.0).
+- **"Curse Enemies with Level # … on Hit"** (3.12.0): RePoE has no mod that
+  shows a level in the line, and the 3.12.0 notes do not say old items kept
+  one.
+
+What the check cannot see: the implicits a synthesis gives, which no export
+lists, so an entry with `synthesised` rests on its note alone; and a source
+RePoE does not model as a weight, an essence or a bench craft. A mod that
+left the game keeps its weights in RePoE in some cases, so a source the
+check prints can be a false alarm; it is never a false calm for the sources
+above.
+
 ## What it does not hold, and cannot say
 
 - **Whether old copies kept an old form.** A "Pre x.y.z" form says the
@@ -131,7 +209,8 @@ rest come with the piece that uses them (#841), from the patch notes.
   by Destiny and a few more) are not copied and not in the dataset.
 - **Path of Exile 2.** Out of the legacy filters for now (#835); its game
   data has an empty dataset.
-- **Mods of rare and magic items**, which are #845.
+- **Mods of rare and magic items** other than the retired modifiers above:
+  their values and tiers are #845.
 
 ## Known oddities
 
