@@ -29,7 +29,11 @@ each release and is not downloaded (ruled on #835).
   that the notice goes wherever the file goes. Path of Building's files say
   of themselves: "Item data (c) Grinding Gear Games".
 - **Grinding Gear Games' patch notes**, for `data/legacy/curated.json`. Each
-  entry names the note it is taken from.
+  entry names the note it is taken from, or the post of the same forum that
+  says what a league leaves behind when it ends. Where a note retires a
+  group without naming its members ("Incubators", "old Talisman base
+  types"), the members' names are the game's own, as the game data RePoE
+  exports has them.
 - **The wiki is not a source.** Its licence is non-commercial share-alike,
   which a GPL release cannot carry. It may be read to cross-check, and
   nothing is copied from it. Its data may come later as a separate download
@@ -77,12 +81,12 @@ shape, with a test, instead of editing the copy.
 
 ## The format
 
-One JSON object. `format` is 2; the script and `LegacyReference` change
+One JSON object. `format` is 4; the script and `LegacyReference` change
 together, and the reader refuses a key it does not know.
 
 ```json
 {
-  "format": 1,
+  "format": 3,
   "sources": [{"name": "...", "url": "...", "revision": "<commit>", "date": "YYYY-MM-DD",
                "licence": "MIT", "notice": "<the licence's text>"}],
   "uniques": [
@@ -100,6 +104,10 @@ together, and the reader refuses a key it does not know.
   ],
   "item_types": [
     {"name": "<base type>", "drops": false, "since": "<game version>", "source": "<address of the patch note>"}
+  ],
+  "unique_notes": [
+    {"name": "Iron Heart", "renamed_to": "The Iron Fortress", "since": "3.17.0", "source": "<address>"},
+    {"name": "The Beachhead", "obtainable": false, "since": "3.28.0", "source": "<address>"}
   ],
   "retired_mods": [
     {"name": "Resistances on weapons",
@@ -131,11 +139,51 @@ A unique:
   0; without them every form has it. So a line only retired forms have is a
   legacy line, which is how a unique can be judged line by line (#842).
   `flags` are `crafted`, `enchant` or `fractured`.
+- A line can have `updated_in`, a game version: the patch notes of that
+  version say the change that retired the line reached the copies there
+  were, so a copy that still shows it is the item of today (see
+  "`curated.json`"). Only a line no form of today has can have it.
 
-An item type says whether it still drops, since which version, and where
-that is said. `name`, `drops` and `source` are required. The file starts with
-one, the Eternal Orb, which stopped dropping with The Awakening (2.0.0); the
-rest come with the piece that uses them (#841), from the patch notes.
+An item type says whether it can still be obtained (`drops`), since which
+version, and where that is said. `name`, `drops` and `source` are required.
+The name is the item's base type as the game sends it. Only types that can
+still be in a stash are listed: what a note converted or deleted (the old
+scarabs, the sextants, alternate quality gems, most league currency) is not.
+
+A note on a unique is a fact written by hand about a unique's name. It says
+one of two things, with the version and the source:
+
+- `obtainable` false: the unique can no longer be obtained. This is for a
+  unique Path of Building's lists do not have (a unique map, a Harbinger
+  piece, a unique it computes) or has and does not mark. For the others,
+  `uniques[].obtainable` says it.
+- `renamed_to`: new copies have this name, and copies from before kept the
+  old one, which is the note's `name`. A rename that reached existing items
+  (Divide and Conquer, now Seething Fury) left no copy under the old name
+  and is not listed.
+
+### `curated.json`
+
+Two lists, `item_types` and `uniques`, of entries with the keys above. An
+entry says its facts of one `name`, or of each of its `names`: a note that
+retires a group at once is written once. The dataset has a row for each
+name; a name in two entries stops the script.
+
+A third list, `unique_lines`, is where the patch notes win over Path of
+Building's forms (#842). An entry names a unique (`name`), one of its lines
+exactly as Path of Building writes it (`text`), a version (`updated_in`) and
+the note (`source`), and says: the change of that version reached the copies
+there were, "This change automatically affects existing items, but the
+level will display incorrectly unless a Divine Orb is used". The line gets
+`updated_in` in the dataset, and the legacy filter then takes a copy that
+shows it for the item of today. A change a Divine Orb is needed for to get
+at all is not such a change, and is not listed: those copies are legacy.
+The script stops on an entry whose unique or line Path of Building does not
+have, or whose line a form of today has, so a refreshed copy cannot leave an
+entry behind unnoticed.
+
+A fourth list, `retired_mods`, is written as it goes into the dataset, one
+entry for each statement of a patch note: see "Retired modifiers".
 
 ## Retired modifiers
 
@@ -200,7 +248,11 @@ above.
   unique read that way before that version. Some changes reached existing
   items and some did not; only the patch note of the change says which, and
   rolling an item again with a Divine Orb can move it to the current form
-  line by line.
+  line by line. `unique_lines` in `curated.json` has the lines found so far
+  whose change reached existing copies while Path of Building still lists
+  the old text; the notes were searched for the wordings "affects existing
+  items" and "will display incorrectly", and older notes that state the rule
+  for a whole block of changes were not gone through line by line.
 - **Uniques Path of Building computes.** `Special/Generated.lua`,
   `Special/WatchersEye.lua` and `Special/BoundByDestiny.lua` are programs and
   their tables, not lists of items. They need Path of Building to run, so
@@ -211,6 +263,15 @@ above.
   data has an empty dataset.
 - **Mods of rare and magic items** other than the retired modifiers above:
   their values and tiers are #845.
+- **A base type whose name went on.** The quiver base types of before
+  3.17.0 and two of the old Talisman base types (Black Maw, Greatwolf) have
+  the names of base types that drop today, so a name does not tell them
+  apart; their implicit does (#838).
+- **What no note retires.** Leagues that did not stay are often not in the
+  patch notes at all. Bestiary nets and Bestiary Orbs, itemised corpses,
+  breachstones and the Delirium Orbs that exist only by conversion
+  (Kalguuran, Challenging) are not listed: no statement that they can no
+  longer be obtained was found for them as they are today.
 
 ## Known oddities
 

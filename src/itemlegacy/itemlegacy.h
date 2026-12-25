@@ -30,6 +30,13 @@ namespace poe {
 enum class LegacyKind : unsigned char {
     Crucible, // has a crucible tree (crucible.cpp)
     Scourged, // is scourged, or has a scourge mod (scourged.cpp)
+    // Of an item type that can no longer be obtained, or a unique that
+    // cannot (discontinued.cpp).
+    Discontinued,
+    RenamedUnique, // a unique under a name new copies do not have (renamedunique.cpp)
+    // A unique in a form it had before some version: a line, a value, an
+    // implicit or a base type of then (uniquevariant.cpp).
+    UniqueVariant,
     // has a line that can no longer roll on its kind of item (retiredmod.cpp)
     RetiredMod,
 };

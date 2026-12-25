@@ -9,6 +9,9 @@
 #include "legacyreference.h"
 #include "testsuite.h"
 
+#include <algorithm>
+#include <utility>
+
 // #840: the legacy reference dataset the application carries. The file is
 // read here as the application reads it, from its resources; that it is what
 // tools/legacy_dataset writes from its inputs is the `legacy_dataset` test.
@@ -25,6 +28,9 @@ private slots:
     void aUniqueNoLongerObtainableSaysSo();
     void aNameOnSeveralBaseTypesGivesEachOfThem();
     void anItemTypeSaysWhetherItDrops();
+    void theBundledFileHasTheItemTypesThePatchNotesRetire();
+    void aNoteOnAUniqueSaysItIsGoneOrWhatItIsCalledNow();
+    void aLineWhoseChangeReachedTheCopiesThereSaysSinceWhen();
     void aRetiredModIsFoundByItsLineItsClassAndItsSection();
     void theBundledRetiredModsEachNameTheirPatchNote();
     void noBytesAreAnEmptyDatasetAndNoError();
@@ -78,8 +84,9 @@ namespace {
     }
 
     // A file as the script writes one, with one unique, one item type and
-    // two retired modifiers; `retired` is put into the first of those.
-    QByteArray smallFile(const QByteArray &format = "2",
+    // two notes on uniques and two retired modifiers; `retired` is put into
+    // the first of those.
+    QByteArray smallFile(const QByteArray &format = "4",
                          const QByteArray &line_variants = "[0]",
                          const QByteArray &more = "",
                          const QByteArray &retired = "")
@@ -92,6 +99,11 @@ namespace {
                + line_variants + R"json(}])json" + more + R"json(}],
             "item_types": [{"name":"Eternal Orb","drops":false,"since":"2.0.0",
                             "source":"https://www.pathofexile.com/forum/view-thread/1"}],
+            "unique_notes": [
+                {"name":"Iron Heart","renamed_to":"The Iron Fortress","since":"3.17.0",
+                 "source":"https://www.pathofexile.com/forum/view-thread/2"},
+                {"name":"The Beachhead","obtainable":false,"since":"3.28.0",
+                 "source":"https://www.pathofexile.com/forum/view-thread/3"}],
             "retired_mods": [
               {"name":"Resistances on weapons",
                "lines":["#% to Fire Resistance","#% to Cold Resistance"],
@@ -228,6 +240,102 @@ void LegacyReferenceTest::anItemTypeSaysWhetherItDrops()
     QVERIFY(bundled_orb->source.startsWith("https://www.pathofexile.com/forum/view-thread/"));
 }
 
+// #841: what the patch notes say can no longer be obtained and can still be
+// in a stash, each with the version and the note.
+void LegacyReferenceTest::theBundledFileHasTheItemTypesThePatchNotesRetire()
+{
+    const std::pair<const char *, const char *> retired[] = {
+        {"Light Quiver", "1.2.0"},
+        {"Ambush Leaguestone", "3.0.0"},
+        {"Perandus Coin", "3.16.0"},
+        {"Hollowpoint Dagger", "3.23.0"},
+        {"Carved Wand", "3.27.0"},
+        {"Awakened Multistrike Support", "3.28.0"},
+        {"Cartographer's Incubator", "3.29.0"},
+        {"Wereclaw Talisman", "3.29.0"},
+        {"Vial of the Ghost", "3.30.0"},
+    };
+    for (const auto &[name, since] : retired) {
+        const auto *type = bundled().ItemTypeNamed(name);
+        QVERIFY2(type, name);
+        QVERIFY2(!type->drops, name);
+        QCOMPARE(type->since, QString(since));
+        QVERIFY2(type->source.startsWith("https://www.pathofexile.com/forum/view-thread/"), name);
+    }
+    // What can still be obtained is not listed: the three Awakened gems the
+    // note of 3.28.0 leaves, and a Talisman name the new base types kept.
+    for (const char *name : {"Awakened Empower Support",
+                             "Awakened Enlighten Support",
+                             "Awakened Enhance Support",
+                             "Black Maw Talisman",
+                             "Chaos Orb"}) {
+        QVERIFY2(!bundled().ItemTypeNamed(name), name);
+    }
+}
+
+void LegacyReferenceTest::aNoteOnAUniqueSaysItIsGoneOrWhatItIsCalledNow()
+{
+    LegacyReference reference;
+    QVERIFY(!LegacyReference::Read(smallFile(), reference));
+    const auto *renamed = reference.UniqueNoteNamed("Iron Heart");
+    QVERIFY(renamed);
+    QCOMPARE(renamed->renamed_to, QString("The Iron Fortress"));
+    QCOMPARE(renamed->since, QString("3.17.0"));
+    QVERIFY(renamed->obtainable);
+    const auto *gone = reference.UniqueNoteNamed("The Beachhead");
+    QVERIFY(gone);
+    QVERIFY(!gone->obtainable);
+    QVERIFY(gone->renamed_to.isEmpty());
+    QVERIFY(!reference.UniqueNoteNamed("Berek's Grip"));
+    // The new name has no note: it is the name of the unique as it is.
+    QVERIFY(!reference.UniqueNoteNamed("The Iron Fortress"));
+
+    // The bundled file: the two uniques the notes of 3.17.0 rename with
+    // "existing items are unaffected", and uniques Path of Building's lists
+    // do not have (a unique map, a Harbinger piece) or do not mark.
+    QCOMPARE(bundled().UniqueNoteNamed("Bloodboil")->renamed_to, QString("Winterweave"));
+    QCOMPARE(bundled().UniqueNoteNamed("Iron Heart")->renamed_to, QString("The Iron Fortress"));
+    for (const char *name : {"The Beachhead", "First Piece of Storms", "The Enmity Divine"}) {
+        const auto *note = bundled().UniqueNoteNamed(name);
+        QVERIFY2(note, name);
+        QVERIFY2(!note->obtainable, name);
+        QCOMPARE(note->since, QString("3.28.0"));
+    }
+    QVERIFY(bundled().UniquesNamed("The Beachhead").empty());
+}
+
+// The notes of 3.26.0 raise the level of the Blight skill Allelopathy
+// grants, "This change automatically affects existing items, but the level
+// will display incorrectly unless a Divine Orb is used": the line of the
+// retired forms says so, and no other line of the unique does (#842).
+void LegacyReferenceTest::aLineWhoseChangeReachedTheCopiesThereSaysSinceWhen()
+{
+    const auto &allelopathy = only("Allelopathy");
+    int updated = 0;
+    for (const auto &line : allelopathy.explicits) {
+        if (line.text == "Grants Level 22 Blight") {
+            QCOMPARE(line.updated_in, QString("3.26.0"));
+            ++updated;
+        } else {
+            QVERIFY2(line.updated_in.isEmpty(), qPrintable(line.text));
+        }
+    }
+    QCOMPARE(updated, 1);
+
+    // Hand-written facts name few such lines; most retired lines stayed
+    // on the copies that had them.
+    size_t all = 0;
+    for (const auto &unique : bundled().uniques()) {
+        for (const auto *lines : {&unique.implicits, &unique.explicits}) {
+            all += size_t(std::ranges::count_if(*lines, [](const LegacyReference::Line &line) {
+                return !line.updated_in.isEmpty();
+            }));
+        }
+    }
+    QVERIFY(all >= 15);
+    QVERIFY(all < 100);
+}
+
 void LegacyReferenceTest::aRetiredModIsFoundByItsLineItsClassAndItsSection()
 {
     LegacyReference reference;
@@ -285,6 +393,8 @@ void LegacyReferenceTest::noBytesAreAnEmptyDatasetAndNoError()
     QVERIFY(reference.RetiredModsFor("#% to Fire Resistance", "Daggers", "explicit").empty());
     QVERIFY(reference.uniques().empty());
     QVERIFY(reference.item_types().empty());
+    QVERIFY(reference.unique_notes().empty());
+    QVERIFY(!reference.UniqueNoteNamed("Iron Heart"));
     QVERIFY(reference.UniquesNamed("Berek's Grip").empty());
 }
 
@@ -295,21 +405,22 @@ void LegacyReferenceTest::whatCannotBeReadIsAnError_data()
 
     QTest::newRow("not JSON") << QByteArray("<html>") << QString();
     QTest::newRow("cut short") << smallFile().left(200) << QString();
-    QTest::newRow("a later format") << smallFile("3") << QString("format 3");
-    QTest::newRow("an earlier format") << smallFile("1") << QString("format 1");
+    QTest::newRow("a later format") << smallFile("5") << QString("format 5");
+    // The formats before the dataset listed retired modifiers (#846).
+    QTest::newRow("an earlier format") << smallFile("3") << QString("format 3");
     QTest::newRow("no format") << QByteArray(R"({"uniques": []})") << QString("format 0");
     QTest::newRow("a key this build does not know")
-        << smallFile("2", "[0]", R"(,"renamed_from":"Berek's Clutch")") << QString("renamed_from");
+        << smallFile("4", "[0]", R"(,"renamed_from":"Berek's Clutch")") << QString("renamed_from");
     QTest::newRow("a line of a variant not declared")
-        << smallFile("2", "[2]") << QString("Berek's Grip has a variant it does not declare");
+        << smallFile("4", "[2]") << QString("Berek's Grip has a variant it does not declare");
     QTest::newRow("a retired modifier in a section no item has")
-        << smallFile("2", "[0]", "", R"(,"sections":["explicit","enchant"])")
+        << smallFile("4", "[0]", "", R"(,"sections":["explicit","enchant"])")
         << QString("Resistances on weapons names the section enchant");
     QTest::newRow("a retired modifier with no line")
-        << smallFile("2", "[0]", "", R"(,"lines":[])")
+        << smallFile("4", "[0]", "", R"(,"lines":[])")
         << QString("Resistances on weapons has no line or no item class");
     QTest::newRow("a retired modifier for no item class")
-        << smallFile("2", "[0]", "", R"(,"item_classes":[])")
+        << smallFile("4", "[0]", "", R"(,"item_classes":[])")
         << QString("Resistances on weapons has no line or no item class");
 }
 
@@ -347,10 +458,10 @@ void LegacyReferenceTest::gameDataHoldsTheDatasetItIsBuiltFrom()
 
 void LegacyReferenceTest::gameDataSaysWhenTheDatasetCannotBeRead()
 {
-    const auto data = GameData::Build({.legacy_reference = smallFile("3")});
+    const auto data = GameData::Build({.legacy_reference = smallFile("5")});
     QVERIFY(data->legacy_reference().uniques().empty());
     QCOMPARE(data->errors().filter("legacy reference dataset").size(), 1);
-    QVERIFY(data->errors().filter("legacy reference dataset").front().contains("format 3"));
+    QVERIFY(data->errors().filter("legacy reference dataset").front().contains("format 5"));
 }
 
 ACQ_TEST_GUILESS_MAIN(LegacyReferenceTest)

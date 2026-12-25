@@ -226,9 +226,16 @@ class Building(unittest.TestCase):
             ]
         )
 
-    def put_curated(self, item_types, retired_mods=()):
+    def put_curated(self, item_types, uniques=(), unique_lines=(), retired_mods=()):
         self.curated.write_text(
-            json.dumps({"item_types": item_types, "retired_mods": list(retired_mods)}),
+            json.dumps(
+                {
+                    "item_types": item_types,
+                    "uniques": list(uniques),
+                    "unique_lines": list(unique_lines),
+                    "retired_mods": list(retired_mods),
+                }
+            ),
             encoding="utf-8",
         )
 
@@ -277,11 +284,148 @@ class Building(unittest.TestCase):
     def test_an_item_type_listed_twice_stops_it(self):
         entry = {"name": "Eternal Orb", "drops": False, "source": "https://e/1"}
         self.put_curated([entry, entry])
-        with self.assertRaisesRegex(tool.Unreadable, "twice"):
+        with self.assertRaisesRegex(tool.Unreadable, "Eternal Orb is listed twice"):
+            self.built()
+
+    def test_an_entry_says_a_thing_of_each_of_its_names(self):
+        # A note retires a group at once ("the following Scarabs"): the
+        # entry is written once, and the dataset has a row for each name.
+        self.put_curated(
+            [
+                {
+                    "names": ["Engraved Wand", "Carved Wand"],
+                    "drops": False,
+                    "since": "3.27.0",
+                    "source": "https://e/3",
+                },
+                {"name": "Eternal Orb", "drops": False, "source": "https://e/1"},
+            ]
+        )
+        self.assertEqual(
+            json.loads(self.built())["item_types"],
+            [
+                {"name": "Carved Wand", "drops": False, "since": "3.27.0", "source": "https://e/3"},
+                {"name": "Engraved Wand", "drops": False, "since": "3.27.0", "source": "https://e/3"},
+                {"name": "Eternal Orb", "drops": False, "source": "https://e/1"},
+            ],
+        )
+
+    def test_an_entry_with_a_name_and_names_or_neither_stops_it(self):
+        for entry in (
+            {"name": "Carved Wand", "names": ["Engraved Wand"], "drops": False, "source": "s"},
+            {"drops": False, "source": "s"},
+            {"names": [], "drops": False, "source": "s"},
+        ):
+            self.put_curated([entry])
+            with self.assertRaisesRegex(tool.Unreadable, "`name` or `names`"):
+                self.built()
+
+    def test_a_name_in_two_entries_stops_it(self):
+        self.put_curated(
+            [
+                {"names": ["Carved Wand", "Engraved Wand"], "drops": False, "source": "s"},
+                {"name": "Carved Wand", "drops": False, "source": "s"},
+            ]
+        )
+        with self.assertRaisesRegex(tool.Unreadable, "Carved Wand is listed twice"):
+            self.built()
+
+    def test_a_note_on_a_unique_says_it_is_gone_or_what_it_is_called_now(self):
+        self.put_curated(
+            [],
+            [
+                {"name": "Iron Heart", "renamed_to": "The Iron Fortress", "since": "3.17.0",
+                 "source": "https://e/4"},
+                {"names": ["The Beachhead", "Infused Beachhead"], "obtainable": False,
+                 "since": "3.28.0", "source": "https://e/5"},
+            ],
+        )
+        self.assertEqual(
+            json.loads(self.built())["unique_notes"],
+            [
+                {"name": "Infused Beachhead", "obtainable": False, "since": "3.28.0",
+                 "source": "https://e/5"},
+                {"name": "Iron Heart", "renamed_to": "The Iron Fortress", "since": "3.17.0",
+                 "source": "https://e/4"},
+                {"name": "The Beachhead", "obtainable": False, "since": "3.28.0",
+                 "source": "https://e/5"},
+            ],
+        )
+
+    def test_a_note_that_says_neither_or_both_stops_it(self):
+        for facts in (
+            {},
+            {"obtainable": True},
+            {"obtainable": False, "renamed_to": "The Iron Fortress"},
+        ):
+            self.put_curated([], [{"name": "Iron Heart", "source": "s", **facts}])
+            with self.assertRaisesRegex(tool.Unreadable, "neither no longer obtainable nor"):
+                self.built()
+
+    def test_a_note_without_a_source_stops_it(self):
+        self.put_curated([], [{"name": "Iron Heart", "renamed_to": "The Iron Fortress"}])
+        with self.assertRaisesRegex(tool.Unreadable, "Iron Heart names no source"):
+            self.built()
+
+    def test_a_list_the_script_does_not_know_stops_it(self):
+        self.curated.write_text(json.dumps({"item_type": []}), encoding="utf-8")
+        with self.assertRaisesRegex(tool.Unreadable, "is none of `item_types`, `uniques`"):
+            self.built()
+
+    def lines_of(self, name):
+        (unique,) = [item for item in json.loads(self.built())["uniques"] if item["name"] == name]
+        return unique["explicits"]
+
+    def test_a_line_whose_change_reached_the_copies_there_says_since_when(self):
+        cold = {"name": "Berek's Grip", "text": "(10-15)% increased Cold Damage",
+                "updated_in": "2.6.0", "source": "https://e/6"}
+        self.put_curated([], [], [cold])
+        self.assertEqual(
+            self.lines_of("Berek's Grip"),
+            [
+                {"text": "(10-15)% increased Cold Damage", "variants": [0], "updated_in": "2.6.0"},
+                {"text": "(25-30)% increased Cold Damage", "variants": [1, 2]},
+                {"text": "+(30-40) to maximum Life"},
+            ],
+        )
+        # A version of a unique is a form as a variant is.
+        shield = {"name": "Eber's Unification", "text": "(120-150)% increased Energy Shield",
+                  "updated_in": "3.5.0", "source": "https://e/7"}
+        self.put_curated([], [], [cold, shield])
+        self.assertEqual(self.lines_of("Eber's Unification")[1]["updated_in"], "3.5.0")
+
+    def test_a_line_the_unique_does_not_have_or_still_has_stops_it(self):
+        def line(**facts):
+            return {"name": "Berek's Grip", "text": "(10-15)% increased Cold Damage",
+                    "updated_in": "2.6.0", "source": "https://e/6", **facts}
+
+        for facts, why in (
+            ({"name": "Berek's Grasp"}, "Berek's Grasp is no unique"),
+            ({"text": "(10-16)% increased Cold Damage"}, "Berek's Grip has no line"),
+            # A form of today has the line: every copy does, and nothing was retired.
+            ({"text": "(25-30)% increased Cold Damage"}, "is a line Berek's Grip has today"),
+            ({"text": "+(30-40) to maximum Life"}, "is a line Berek's Grip has today"),
+        ):
+            self.put_curated([], [], [line(**facts)])
+            with self.assertRaisesRegex(tool.Unreadable, why):
+                self.built()
+
+    def test_a_line_without_its_version_or_source_or_listed_twice_stops_it(self):
+        line = {"name": "Berek's Grip", "text": "(10-15)% increased Cold Damage",
+                "updated_in": "2.6.0", "source": "https://e/6"}
+        for key in ("updated_in", "source", "text", "name"):
+            self.put_curated([], [], [{k: v for k, v in line.items() if k != key}])
+            with self.assertRaisesRegex(tool.Unreadable, "is not a line of a unique"):
+                self.built()
+        self.put_curated([], [], [{**line, "since": "2.6.0"}])
+        with self.assertRaisesRegex(tool.Unreadable, "is not a line of a unique"):
+            self.built()
+        self.put_curated([], [], [line, line])
+        with self.assertRaisesRegex(tool.Unreadable, "is listed twice"):
             self.built()
 
     def test_a_retired_modifier_is_carried_as_it_is_written_and_by_name(self):
-        self.put_curated([], [RESISTANCES, QUANTITY])
+        self.put_curated([], retired_mods=[RESISTANCES, QUANTITY])
         dataset = json.loads(self.built())
         self.assertEqual(dataset["retired_mods"], [QUANTITY, RESISTANCES])
         lines = self.built().splitlines()
@@ -299,18 +443,13 @@ class Building(unittest.TestCase):
             ({"note": "x"}, "is not a retired modifier"),
         ):
             with self.subTest(change=change):
-                self.put_curated([], [{**RESISTANCES, **change}])
+                self.put_curated([], retired_mods=[{**RESISTANCES, **change}])
                 with self.assertRaisesRegex(tool.Unreadable, message):
                     self.built()
 
     def test_a_retired_modifier_listed_twice_stops_it(self):
-        self.put_curated([], [QUANTITY, QUANTITY])
+        self.put_curated([], retired_mods=[QUANTITY, QUANTITY])
         with self.assertRaisesRegex(tool.Unreadable, "twice"):
-            self.built()
-
-    def test_a_kind_of_fact_the_script_does_not_know_stops_it(self):
-        self.curated.write_text(json.dumps({"retired_mod": []}), encoding="utf-8")
-        with self.assertRaisesRegex(tool.Unreadable, "retired_mod"):
             self.built()
 
     def test_a_line_is_written_as_the_application_reads_an_items_line(self):

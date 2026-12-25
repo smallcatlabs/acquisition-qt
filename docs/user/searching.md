@@ -216,7 +216,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Retired modifier* (see [Legacy items](#legacy-items)) |
+| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Discontinued*, *Renamed*, *Old variant*, *Retired modifier* (see [Legacy items](#legacy-items)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
@@ -289,10 +289,51 @@ kind. An item can be of several kinds.
 |---|---|
 | Crucible | An item with a crucible passive skill tree, whether or not a skill of it is allocated |
 | Scourged | A scourged item or map, and an item with a scourge mod |
+| Discontinued | An item of a type that can no longer be obtained, such as a Perandus Coin, a leaguestone, an incubator, an Awakened support gem other than Empower, Enlighten and Enhance, or a Carved, Engraved or Imbued Wand; and a unique that can no longer be obtained, such as a fated unique or a Harbinger piece |
+| Renamed | A unique under a name new copies do not have: Bloodboil, which is now Winterweave, and Iron Heart, which is now The Iron Fortress |
+| Old variant | A unique in a form it had before some version of the game: with a line the unique no longer has, a value outside today's range, without a line the unique has gained, with an old implicit, or on a base type the unique is no longer found on |
 | Retired modifier | A normal, magic or rare item with a modifier that can no longer be added to its kind of item: the patch notes say it "can no longer roll" there, and the items that had it kept it |
 
+*Discontinued* and *Renamed* look the item up by name in a list that comes
+with Acquisition: the item types and uniques that Grinding Gear Games'
+patch notes say can no longer be obtained, and the uniques that Path of
+Building marks as no longer obtainable. The list is as of the release you
+run. It names only what can still be in a stash: what the game converted or
+deleted is not in it. A unique is found once it is identified. A unique on a
+base type that can no longer be obtained, such as a Moonsorrow on an Imbued
+Wand, is *Discontinued* too: it dropped before the unique moved to another
+base type.
+
+*Old variant* compares an identified unique, line by line, with the forms
+the same list has for it: the lines and ranges Path of Building records for
+the unique today and before each version that changed it. A Kaom's Heart
+with *+500 to maximum Life* is one, since the unique has +1000 today and had
++500 before 3.25.0. A Divine Orb gives an old copy today's values and
+leaves it its lines, so a copy is judged by each line and not as a whole,
+and one line is enough. *Old variant* says nothing, and so does not find
+the item, where it cannot be sure:
+
+- a value that today's range has too: an Atziri's Step with 22% chance to
+  Suppress Spell Damage rolled 21 to 24 before 3.16.0 and rolls 20 to 26
+  now, and is the same item either way;
+- a line the list does not have for the unique, or has in other words than
+  the game's;
+- a line whose change the patch notes say reached the copies there were,
+  though the copy may still show the old text until a Divine Orb is used: a
+  Law of the Wilds that reads *Level 20 Summon Spectral Wolf*;
+- the values of a ring, an amulet or a belt with catalyst quality, which
+  raises them, and the implicit of a corrupted or a synthesised unique,
+  which may not be the unique's own;
+- a foil: a relic holds the values the unique first had by design, and the
+  item does not say whether it is one;
+- a unique the list does not have, such as a unique map, a Heist contract, a
+  Forbidden Flame, a Watcher's Eye or a Foulborn unique.
+
 The last lines of an item's tooltip say which kinds it is of, and what decided
-each: *Legacy (Crucible): has a crucible passive skill tree*.
+each: *Legacy (Crucible): has a crucible passive skill tree*, or *Legacy (Old
+variant): has "+500 to maximum Life", a value the unique had before 3.25.0*.
+Where several lines of a unique are old, the first is named and the others
+are counted.
 
 *Retired modifier* knows these modifiers, each from the patch note of the
 version named:
@@ -325,10 +366,14 @@ are not on it for that reason. A unique item is never of this kind.
 
 What the filter cannot find:
 
-- Any other kind of legacy item, for now: legacy bases, legacy variants of
-  uniques, mods with legacy values, items that can no longer be had, and the
-  retired modifiers that are not in the table above are not recognised yet. An item of those kinds is not found by *Any
-  legacy* either.
+- Any other kind of legacy item, for now: legacy bases, mods of rare and
+  magic items with legacy values, and the retired modifiers that are not in
+  the table above are not recognised yet. An item of those kinds is not
+  found by *Any legacy* either.
+- A discontinued item the list does not name. The patch notes often say
+  nothing when a league does not stay in the game, so the list is not
+  complete; and an old base type whose name a new one took over, such as the
+  quivers of before 3.17.0, cannot be told from the new one by its name.
 - An item outside the permanent leagues. Only an item in Standard, Hardcore, or
   their Solo Self-Found and Ruthless forms can be a legacy item: what is in a
   challenge league, an event or a private league was made in the current
@@ -337,10 +382,10 @@ What the filter cannot find:
 
 In a trade site link ([below](#copying-a-search-as-a-trade-site-link)),
 *Crucible* becomes the site's *Crucible Item* and *Scourged* its *Scourge Tier*
-with a min of 1. *Any legacy* and *Retired modifier* have no counterpart on
-the site and are left out, with a message. A link opened here that asks for *Crucible Item* or *Scourge
-Tier* does not set *Legacy*: the message lists them as filters that are not in
-the table.
+with a min of 1. *Any legacy*, *Discontinued*, *Renamed*, *Old variant* and *Retired
+modifier* have no counterpart on the site and are left out, with a message. A link opened here
+that asks for *Crucible Item* or *Scourge Tier* does not set *Legacy*: the
+message lists them as filters that are not in the table.
 
 ### Sets of types
 

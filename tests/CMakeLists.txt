@@ -550,6 +550,7 @@ set_tests_properties(qttest_output_reaches_ctest PROPERTIES
     PASS_REGULAR_EXPRESSION "Totals: [0-9]+ passed, 0 failed")
 acq_add_test(tst_gamedata GUILESS)
 acq_add_test(tst_legacyreference GUILESS)
+acq_add_test(tst_uniquevariant GUILESS)
 acq_add_test(tst_legacyretiredmod GUILESS)
 acq_add_test(tst_gate GUILESS)
 acq_add_test(tst_gunzip GUILESS)

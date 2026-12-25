@@ -1212,7 +1212,14 @@ void FiltersTest::legacyFilter()
     QCOMPARE(payload->matchKind, ComboMatchKind::Legacy);
     QCOMPARE(payload->anySentinel, kAnyFilterChoice);
     QCOMPARE(payload->choices,
-             (QStringList{"<any>", "Any legacy", "Crucible", "Scourged", "Retired modifier"}));
+             (QStringList{"<any>",
+                          "Any legacy",
+                          "Crucible",
+                          "Scourged",
+                          "Discontinued",
+                          "Renamed",
+                          "Old variant",
+                          "Retired modifier"}));
     QCOMPARE(payload->choices, LegacyChoices());
     QVERIFY(!IsActive(MakeDefaultState(*legacy)));
 
