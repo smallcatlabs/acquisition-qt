@@ -43,10 +43,11 @@ into the store by a refresh against scenes (`empty store`, then a refresh); a
 later start is a `restart` over what the run left; a session id is typed into
 its dialog. The interpreter connects no signal for the application. What the
 fixture still seeds (the three cached tabs unless `empty store` is said,
-`stored token`, `setting`) stands for an earlier run and is the exception to
-shrink. What it seeds is a state a user is in: the global store is made by
-the application's own start-up, at this version
-(`tests/scenarios/README.md`). A state no user path reaches (a damaged store) is not a scenario.
+the stored login unless `no stored token` is, `setting`) stands for an
+earlier run and is the exception to shrink. What it seeds is a state a user
+is in: the global store is made by the application's own start-up, at this
+version, and the stored login is refreshed at the start, so a session is one
+of a login in force (`tests/scenarios/README.md`). A state no user path reaches (a damaged store) is not a scenario.
 Four files written to this rule kill all five survivors.
 
 ## The words

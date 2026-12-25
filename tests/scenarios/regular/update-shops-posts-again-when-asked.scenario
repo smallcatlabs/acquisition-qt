@@ -15,6 +15,7 @@ press enter
 
 menu Update forum shop(s)
 check website
+  | POST /oauth/token
   | HEAD /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
   | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
   | GET /forum/edit-thread/3445874

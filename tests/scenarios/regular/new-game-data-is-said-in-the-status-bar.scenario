@@ -6,7 +6,6 @@ login
 refresh Refresh all tabs
 check status
   | Ready: Received 3 stash tabs
-  | Logged out: restart Acquisition to log in again
 restart
 
 # The server's answer comes while a refresh is on its way.
@@ -15,12 +14,10 @@ hold game data
 login
 check status
   | Ready: Parsed 7 items from 3 tabs
-  | Logged out: restart Acquisition to log in again
 hold stash 1
 menu Refresh all tabs
 check status
   | Busy: Received 0/3 stash tabs
-  | Logged out: restart Acquisition to log in again
 release game data
 check game data
   | GET /version.txt
@@ -31,12 +28,10 @@ check game data
   | GET /item_classes.min.json
 check status
   | Busy: Received 0/3 stash tabs
-  | Logged out: restart Acquisition to log in again
   | New game data: restart to use it
 release
 check status
   | Ready: Received 3 stash tabs
-  | Logged out: restart Acquisition to log in again
   | New game data: restart to use it
 check refresh
   | clean
@@ -49,4 +44,3 @@ check game data
   | GET /version.txt
 check status
   | Ready: Parsed 7 items from 3 tabs
-  | Logged out: restart Acquisition to log in again

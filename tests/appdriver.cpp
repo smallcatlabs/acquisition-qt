@@ -56,7 +56,7 @@ public slots:
 
 namespace {
 
-    constexpr const char *kTokenUrl = "https://www.pathofexile.com/oauth/token";
+    constexpr const char *kTokenUrl = AppFixture::kTokenUrl;
 
     // A file a `restart` leaves in the data directory it hands on. The next
     // process takes over, and removes at its end, only a directory that
@@ -161,33 +161,6 @@ namespace {
                 {"X-Rate-Limit-Account", "30:10:60"},
                 {"X-Rate-Limit-Account-State", "1:10:0"},
                 {"Date", httpDateNow()}};
-    }
-
-    // A token a line names: invented, and recognisable in a log.
-    QString tokenPart(const QString &name, const QString &part)
-    {
-        return QString("fake-%1-%2-token").arg(name, part);
-    }
-
-    // The token `name` as the token endpoint grants it. No reply of that
-    // endpoint was ever captured; tst_applogin.cpp says what this shape is
-    // taken from.
-    QByteArray grantedToken(const QString &name, const QString &account)
-    {
-        return QJsonDocument(
-                   QJsonObject{{"access_token", tokenPart(name, "access")},
-                               {"expires_in", 36000},
-                               {"token_type", "bearer"},
-                               {"scope", "account:leagues account:characters account:stashes"},
-                               {"username", account},
-                               {"sub", "00000000-0000-4000-8000-000000000000"},
-                               {"refresh_token", tokenPart(name, "refresh")}})
-            .toJson(QJsonDocument::Compact);
-    }
-
-    QString globalStorePath(const AppFixture &fixture)
-    {
-        return fixture.globalStorePath();
     }
 
     QString verbOf(const ScriptedNetwork::Request &request)
@@ -299,6 +272,10 @@ public:
             const std::lock_guard lock(g_log_mutex);
             g_said = m_options.said;
         }
+        // The fixture's own login, stored and renewed, is a secret of every
+        // scenario: written `<kept access>`, and never for the log.
+        nameToken(AppFixture::kStoredToken);
+        nameToken(AppFixture::kRenewedToken);
         QDesktopServices::setUrlHandler("https", &m_browser, "open");
         QDesktopServices::setUrlHandler("http", &m_browser, "open");
     }
@@ -343,7 +320,7 @@ public:
         static const std::vector<Line> table{
             {"empty store", When::BeforeStart, true, &Impl::emptyStore,
              "no account data: what is shown later came by a refresh. Without it the store "
-             "holds the scene's three tabs. What the start made stays, the global store"},
+             "holds the scene's three tabs. The login an earlier run stored stays"},
             {"scene poe2", When::BeforeStart, true, &Impl::scenePoe2,
              "a session of the realm poe2: characters and no stashes, its list of characters stored"},
             {"data of version <version>", When::BeforeStart, true, &Impl::dataOfVersion,
@@ -351,7 +328,10 @@ public:
             {"setting <key> <value>", When::BeforeStart, true, &Impl::setting,
              "a line of settings.ini"},
             {"stored token <name>", When::BeforeStart, true, &Impl::storedToken,
-             "a login an earlier run stored"},
+             "the login an earlier run stored is this token, for a scenario that names it. "
+             "Without it one is stored all the same, and refreshed at the start"},
+            {"no stored token", When::BeforeStart, true, &Impl::noStoredToken,
+             "nobody is signed in: no run stored a login, or the one stored has ended"},
             {"serve token <name> [as <account>]", When::Any, true, &Impl::serveToken,
              "the token endpoint grants this token from now on, to the fixture's account or the one named"},
             {"serve token refusal", When::Any, true, &Impl::serveTokenRefusal,
@@ -365,8 +345,8 @@ public:
             {"start", When::BeforeStart, false, &Impl::start,
              "builds the application; the login window is shown"},
             {"login", When::Started, false, &Impl::login,
-             "what the login window does once Login is pressed, then the load of what the "
-             "store holds"},
+             "what the login window does once Login is pressed, for the login in force, then "
+             "the load of what the store holds"},
             {"click <button>", When::Started, false, &Impl::click,
              "a button by its text (click Login)"},
             {"choose <entry> in <list>", When::Started, false, &Impl::choose,
@@ -725,38 +705,27 @@ private:
         return {};
     }
 
-    // The headers the token endpoint sends with every answer, errors
-    // included (N33).
-    static QList<QNetworkReply::RawHeaderPair> tokenHeaders()
-    {
-        return {{"Content-Type", "application/json"},
-                {"X-Rate-Limit-Policy", "token-request-limit"},
-                {"X-Rate-Limit-Rules", "Ip"},
-                {"X-Rate-Limit-Ip", "60:30:30"},
-                {"X-Rate-Limit-Ip-State", "1:30:0"}};
-    }
-
     // A line that names a token names its two parts, as secrets.
     void nameToken(const QString &name)
     {
         for (const char *part : {"access", "refresh"}) {
-            m_secrets.push_back({name + ' ' + part, tokenPart(name, part)});
+            m_secrets.push_back({name + ' ' + part, AppFixture::tokenPart(name, part)});
         }
     }
 
-    // A token an earlier run stored, the way OAuthManager does.
+    // The token an earlier run stored, by a name the scenario gives it, in
+    // place of the fixture's own.
     QString storedToken(const QString &name)
     {
         nameToken(name);
-        m_given.push_back([name](AppFixture &f) {
-            const QVariantMap fields = QJsonDocument::fromJson(
-                                           grantedToken(name, AppFixture::kAccount))
-                                           .object()
-                                           .toVariantMap();
-            SqliteDataStore(globalStorePath(f))
-                .Set(DataStore::ReplaceOnly::OAuthToken,
-                     serializeTestToken(OAuthToken::fromTokens(fields)));
-        });
+        m_given.push_back([name](AppFixture &f) { f.storeLogin(name); });
+        return {};
+    }
+
+    // Nobody is signed in, in place of the fixture's stored login.
+    QString noStoredToken(const QString &)
+    {
+        m_given.push_back([](AppFixture &f) { f.noStoredLogin(); });
         return {};
     }
 
@@ -770,7 +739,8 @@ private:
         nameToken(name);
         const auto serve = [name, account](AppFixture &f) {
             f.network->answer(kTokenUrl,
-                              {.body = grantedToken(name, account), .headers = tokenHeaders()});
+                              {.body = AppFixture::grantedToken(name, account),
+                               .headers = AppFixture::tokenHeaders()});
         };
         if (m_fixture) {
             serve(*m_fixture);
@@ -799,7 +769,7 @@ private:
             {.body = R"({"error":"invalid_grant",)"
                      R"("error_description":"Refresh token doesn't exist or has expired"})",
              .status = 400,
-             .headers = tokenHeaders(),
+             .headers = AppFixture::tokenHeaders(),
              .error = QNetworkReply::ProtocolInvalidOperationError});
         return {};
     }
@@ -842,6 +812,13 @@ private:
     {
         if (m_fixture->access().hasSession()) {
             return "somebody is logged in already: a process holds one session";
+        }
+        // The login window offers Login for a login in force and for no
+        // other (F77), so no line starts a session without one: a status bar
+        // that reads "Logged out" from the first moment is a window no user
+        // is shown.
+        if (m_fixture->access().oauth().state() != OAuthManager::LoginState::Active) {
+            return "nobody is signed in: the login window offers no Login (`check login`)";
         }
         m_fixture->logIn();
         return m_fixture->access().hasSession() ? QString() : "the login was refused";
@@ -1939,7 +1916,7 @@ private:
         // that name on this thread.
         QString stored;
         std::thread([&] {
-            stored = SqliteDataStore(globalStorePath(*m_fixture))
+            stored = SqliteDataStore(m_fixture->globalStorePath())
                          .Get(DataStore::ReplaceOnly::OAuthToken);
         }).join();
         // Nothing stored is not read: the reader logs what it cannot read.

@@ -32,7 +32,6 @@ damage stored stash 1 outdated
 login
 check status
   | Ready: Parsed 4 items from 3 tabs
-  | Logged out: restart Acquisition to log in again
 serve forum
 
 refresh Refresh checked tabs

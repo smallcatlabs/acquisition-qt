@@ -25,6 +25,7 @@ check menu Shop
   | Update history...
   | [x] Automatically update shop
 check website
+  | POST /oauth/token
 
 # A refresh in which one tab's reply could not be read completes with that
 # tab skipped, and the shop is not posted: the website is asked for nothing.
@@ -49,7 +50,6 @@ check post content
   | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
 check status
   | Ready: Shop threads updated
-  | Logged out: restart Acquisition to log in again
 
 # Another clean refresh with nothing changed: the website's list of tabs is
 # read again to see that, and nothing is posted.

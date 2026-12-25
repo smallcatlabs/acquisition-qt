@@ -394,9 +394,9 @@ The files of `tests/scenarios/regular` run the release smoke list
 directory, with the network answered from files by
 `tests/scriptednetwork.h`. The scene is three stash tabs from
 `tests/fixtures/scenes`, in the user store before the application starts
-and served again to a refresh. The start is that of an installed
+and served again to a refresh. The start is that of an installed, signed-in
 Acquisition: the data directory is one this version used last, so nothing
-is backed up. A scenario is a text file, a line for each
+is backed up, and a stored login is refreshed as the application starts. A scenario is a text file, a line for each
 thing a person does and for each thing then shown, read by one interpreter
 (`tests/scenario.cpp`); `tests/scenarios/README.md` has the words. Each file
 is its own process and its own CTest entry, `scenario.<file>`; a new one is

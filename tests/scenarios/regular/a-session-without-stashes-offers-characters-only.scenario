@@ -26,7 +26,6 @@ check editor
   | (not shown)
 check status
   | Ready: Parsed 0 items from 0 tabs
-  | Logged out: restart Acquisition to log in again
   | Path of Exile 2: characters only, without stash tabs, prices or a forum shop
 
 # The game data asked for at the login is Path of Exile 2's.
@@ -81,6 +80,7 @@ select Splintered Tower Shield
 check editor
   | (not shown)
 check website
+  | POST /oauth/token
 check refresh
   | clean
   | clean

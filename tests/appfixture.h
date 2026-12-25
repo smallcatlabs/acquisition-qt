@@ -58,6 +58,8 @@
 #include "ui/mainwindow.h"
 #include "ui/menuchoicebutton.h"
 #include "util/json_readers.h"
+#include "util/oauthmanager.h"
+#include "util/oauthtoken.h"
 
 // The real Application in a test (#377): everything main() builds, over a
 // temporary data directory, with the network answered by a ScriptedNetwork
@@ -78,16 +80,20 @@
 // event is processed. The fixture is therefore a local of the test function,
 // destroyed when it returns; only Qt Test's own clean-up follows.
 //
-// The application starts as one that is installed, the state a user is in
-// at nearly every start:
+// The application starts as one that is installed and signed in, the state
+// a user is in at nearly every start:
 //   - the data directory is one this version of Acquisition made. Its global
 //     store was made, and the version recorded in it, by the application's
 //     own start-up (OpenGlobalDataStore) while the directory was empty, as
 //     at a first run; so the start under test finds its own version and
 //     makes no backup (#292). A directory the fixture filled without it is
-//     one of "UNKNOWN-VERSION", which every start backs up and says so.
+//     one of "UNKNOWN-VERSION", which every start backs up and says so;
+//   - that store holds the login an earlier run left (kStoredToken), which
+//     the application refreshes as it starts, at the scripted token
+//     endpoint (kRenewedToken). The session logIn() starts is then one of a
+//     login in force, the only kind the login window starts (F77).
 // A scenario about another start says so before the application is built:
-// removeAccountData(), or what it writes itself.
+// noStoredLogin(), removeAccountData(), or what it writes itself.
 //
 // What it does not exercise: the cookies Qt attaches to a request, and the
 // values of the headers NetworkManager adds, which are added but not recorded
@@ -115,6 +121,13 @@ public:
     static constexpr const char *kLeague = "Hardcore";
     static constexpr const char *kPoe2Realm = "poe2";
     static constexpr const char *kPoe2League = "Early Access";
+
+    // The login an earlier run stored, and the one the token endpoint
+    // grants for it, by the names their two parts are made from
+    // (tokenPart).
+    static constexpr const char *kStoredToken = "kept";
+    static constexpr const char *kRenewedToken = "renewed";
+    static constexpr const char *kTokenUrl = "https://www.pathofexile.com/oauth/token";
 
     enum class Scene { StashTabs, Poe2Characters };
 
@@ -224,7 +237,15 @@ public:
 
     // What the login dialog does once the user is authenticated and presses
     // Login. The OAuth exchange before it is the login's scenario files'.
-    void logIn() { emit access().login().LoginRequested(session()); }
+    // The dialog offers Login once the stored login is refreshed, so that
+    // is waited for: no session starts on a login still being renewed.
+    void logIn()
+    {
+        (void) QTest::qWaitFor(
+            [this] { return access().oauth().state() != OAuthManager::LoginState::Renewing; },
+            10000);
+        emit access().login().LoginRequested(session());
+    }
 
     MainWindow &window() const { return access().mainWindow(); }
 
@@ -677,15 +698,69 @@ public:
 
     static QString apiUrl(const QString &path) { return "https://api.pathofexile.com" + path; }
 
+    // One part, `access` or `refresh`, of the token named `name`: invented,
+    // and recognisable in a log.
+    static QString tokenPart(const QString &name, const QString &part)
+    {
+        return QString("fake-%1-%2-token").arg(name, part);
+    }
+
+    // The token `name` as the token endpoint grants it to `account`. No
+    // reply of that endpoint was ever captured; tst_applogin.cpp says what
+    // this shape is taken from.
+    static QByteArray grantedToken(const QString &name, const QString &account)
+    {
+        return QJsonDocument(
+                   QJsonObject{{"access_token", tokenPart(name, "access")},
+                               {"expires_in", 36000},
+                               {"token_type", "bearer"},
+                               {"scope", "account:leagues account:characters account:stashes"},
+                               {"username", account},
+                               {"sub", "00000000-0000-4000-8000-000000000000"},
+                               {"refresh_token", tokenPart(name, "refresh")}})
+            .toJson(QJsonDocument::Compact);
+    }
+
+    // The headers the token endpoint sends with every answer, errors
+    // included (N33).
+    static QList<QNetworkReply::RawHeaderPair> tokenHeaders()
+    {
+        return {{"Content-Type", "application/json"},
+                {"X-Rate-Limit-Policy", "token-request-limit"},
+                {"X-Rate-Limit-Rules", "Ip"},
+                {"X-Rate-Limit-Ip", "60:30:30"},
+                {"X-Rate-Limit-Ip-State", "1:30:0"}};
+    }
+
     QString globalStorePath() const
     {
         return dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
     }
 
-    // Before the application is built: the account has no data here, as
-    // when its user has never logged in: the store of the account is made
-    // at the first login. What the start made stays, the global store with
-    // its version.
+    // The three below are for before the application is built: it has the
+    // global store open from then on.
+
+    // The login an earlier run stored is the token `name`, written the way
+    // OAuthManager stores the one it is granted.
+    void storeLogin(const QString &name)
+    {
+        const QVariantMap fields
+            = QJsonDocument::fromJson(grantedToken(name, kAccount)).object().toVariantMap();
+        SqliteDataStore(globalStorePath())
+            .Set(DataStore::ReplaceOnly::OAuthToken,
+                 serializeTestToken(OAuthToken::fromTokens(fields)));
+    }
+
+    // Nobody is signed in: the store holds no login, as OAuthManager leaves
+    // it when a login has ended.
+    void noStoredLogin()
+    {
+        SqliteDataStore(globalStorePath()).Set(DataStore::ReplaceOnly::OAuthToken, "");
+    }
+
+    // The account has no data here, as when its user has signed in and never
+    // logged in: the store of the account is made at the first login. What
+    // the start made stays, the global store with its version and the login.
     void removeAccountData()
     {
         QDir data(dir.filePath("data"));
@@ -782,14 +857,18 @@ private:
 
     // The global store as a start of this version leaves it: made, and the
     // version recorded in it, by the application's own function, over the
-    // directory while it holds nothing, as at a first run.
+    // directory while it holds nothing, as at a first run. Then the login an
+    // earlier run stored.
     void seedGlobalStore()
     {
-        QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
-        const GlobalDataStore made = OpenGlobalDataStore(QDir(dir.path()), settings);
-        if (made.refusal || made.backup_notice) {
-            qFatal("AppFixture: the first start did not leave a plain global store");
+        {
+            QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+            const GlobalDataStore made = OpenGlobalDataStore(QDir(dir.path()), settings);
+            if (made.refusal || made.backup_notice) {
+                qFatal("AppFixture: the first start did not leave a plain global store");
+            }
         }
+        storeLogin(kStoredToken);
     }
 
     void seedUserStore()
@@ -852,7 +931,8 @@ private:
     }
 
     // What the application asks for before anyone has logged in, the release
-    // list and the league list, and at a login the game data.
+    // list, the league list and a token for the stored login, and at a login
+    // the game data.
     void answerStartUp()
     {
         const QString repoe = "https://repoe-fork.github.io/";
@@ -881,6 +961,9 @@ private:
             {.body = R"([{"English":[{"format":["#"],"string":"+{0} to [Strength|Strength]"}]}])"});
         network->answer("https://api.github.com/repos/smallcatlabs/acquisition-qt/releases",
                         {.body = "[]"});
+        // The stored login is refreshed at every start.
+        network->answer(kTokenUrl,
+                        {.body = grantedToken(kRenewedToken, kAccount), .headers = tokenHeaders()});
         network->answer("https://api.pathofexile.com/leagues?type=main&compact=1&realm=pc",
                         {.body
                          = R"([{"id":"Standard","realm":"pc"},{"id":"Hardcore","realm":"pc"}])"});
