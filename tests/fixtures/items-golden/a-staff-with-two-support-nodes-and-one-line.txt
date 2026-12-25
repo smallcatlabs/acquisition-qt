@@ -1,0 +1,120 @@
+1 item(s)
+
+=== The Geomantic Gyre Highborn Staff
+id: made-up-a-staff-with-two-support-nodes-and-one-line
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="19" y="14" realm="pc"]
+frame type 3, category 'staves', item level 57, 2x4, count 1
+flags: identified, path of building item
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b1 w0
+properties:
+  Attacks per Second = 1.15 (number 1.15)
+  Critical Strike Chance = 8.25% (number 8.25)
+  Physical Damage = 48-145
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 110.975 (physical 110.975, elemental 0, chaos 0)
+requirements: Int 89, Level 52, Str 89
+mod table:
+  #% increased Cold Spell Damage = 174
+  #% increased Fire Spell Damage = 174
+  #% increased Lightning Spell Damage = 174
+  #% increased Spell Critical Strike Chance = 93
+  #% increased Spell Damage = 174
+  +# to maximum Mana = 170
+  +# total maximum Mana = 170
+  +#% Chance to Block Attack Damage = 18
+  +#% total Critical Strike Chance for Spells = 93
+  Gain # Life per Enemy Killed = 150
+  Has # Socket = 1
+  Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed = 0
+  Socketed Gems are Supported by Level # Unleash Support = 30
+  explicit #% increased Spell Critical Strike Chance = 93
+  explicit #% increased Spell Damage = 174
+  explicit +# to maximum Mana = 170
+  explicit Gain # Life per Enemy Killed = 150
+  explicit Has # Socket = 1
+  explicit Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed = 0
+  implicit +#% Chance to Block Attack Damage = 18
+path of building:
+  Item Class: Staves
+  Rarity: Unique
+  The Geomantic Gyre
+  Highborn Staff
+  --------
+  Staff
+  Physical Damage: 48-145
+  Critical Strike Chance: 8.25%
+  Attacks per Second: 1.15
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 52
+  Str: 89
+  Int: 89
+  --------
+  Sockets: B 
+  --------
+  Item Level: 57
+  --------
+  { Implicit Modifier }
+  +18% Chance to Block Attack Damage
+  --------
+  { Unique Modifier }
+  Has 1 Socket
+  { Unique Modifier }
+  174% increased Spell Damage
+  { Unique Modifier }
+  93% increased Spell Critical Strike Chance
+  { Unique Modifier }
+  +170 to maximum Mana
+  { Unique Modifier }
+  Gain 150 Life per Enemy Killed
+  { Unique Modifier }
+  Has a Crucible Passive Skill Tree with only Support Passive Skills
+  Crucible Passive Skill Tree is removed if this Modifier is removed
+  --------
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  Socketed Gems are Supported by Level 30 Unleash Support
+tooltip:
+  <center><font color='#fff'>The Geomantic Gyre Highborn Staff</font><hr>
+  Staff<br>
+  Physical Damage: <font color='#fff'>48-145</font><br>
+  Critical Strike Chance: <font color='#fff'>8.25%</font><br>
+  Attacks per Second: <font color='#fff'>1.15</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>52</font>, Str <font color='#fff'>89</font>, Int <font color='#fff'>89</font><br>
+  <hr>
+  <font color='#88f'>+18% Chance to Block Attack Damage</font><br>
+  <hr>
+  <font color='#88f'>Has 1 Socket<br>
+  174% increased Spell Damage<br>
+  93% increased Spell Critical Strike Chance<br>
+  +170 to maximum Mana<br>
+  Gain 150 Life per Enemy Killed<br>
+  Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed</font><br>
+  <hr>
+  <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font></center>
+hash: 32aa4e56ba5c45233fdd6d566d6d9fdb
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = The Geomantic Gyre Highborn Staff
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Any Staff; Staves
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.15
+  weapon_filters.crit = 8.25
+  weapon_filters.dps = 110.975
+  weapon_filters.pdps = 110.975
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.lvl = 52
+  req_filters.str = 89
+  req_filters.int = 89
+  misc_filters.ilvl = 57
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="19" y="14" realm="pc"][/spoiler][/spoiler]

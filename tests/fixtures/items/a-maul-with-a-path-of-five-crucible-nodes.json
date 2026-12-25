@@ -1,0 +1,61 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kTWFjZXMvVHdvSGFuZE1hY2U1IiwidyI6MiwiaCI6NCwic2NhbGUiOjF9XQ/88d16a9600/TwoHandMace5.png",
+ "league": "Standard",
+ "id": "made-up-a-maul-with-a-path-of-five-crucible-nodes",
+ "sockets": [
+  {"attr": "S", "group": 0, "sColour": "R"},
+  {"attr": "S", "group": 0, "sColour": "R"},
+  {"attr": "S", "group": 0, "sColour": "R"},
+  {"attr": "S", "group": 1, "sColour": "R"},
+  {"attr": "S", "group": 1, "sColour": "R"},
+  {"attr": "S", "group": 2, "sColour": "R"}
+ ],
+ "name": "",
+ "typeLine": "Spiny Maul",
+ "baseType": "Spiny Maul",
+ "rarity": "Normal",
+ "ilvl": 83,
+ "identified": true,
+ "crucible": {
+  "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6MzU1MSwiYSI6MSwibCI6MzE2NjgsInIiOjEzNzg2fV0/687c391d46/WeaponTree.png",
+  "nodes": {
+   "0": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/sparkingattacks.png", "in": [], "orbit": 0, "orbitIndex": 0, "out": ["1", "2"], "skill": 50331, "stats": ["Adds 1 to 29 Lightning Damage"], "tier": 2},
+   "1": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/newnewattackspeed.png", "in": ["0"], "orbit": 1, "orbitIndex": 0, "out": ["3", "4"], "skill": 58373, "stats": ["9% increased Attack Speed"], "tier": 2},
+   "10": {"allocated": true, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon3Active.png", "in": ["6"], "isNotable": true, "orbit": 4, "orbitIndex": 0, "out": [], "skill": 21178, "stats": ["Knockback direction is reversed with Cyclone and Holy Sweep", "Knock Enemies Back on hit with Cyclone and Holy Sweep"], "tier": 1},
+   "11": {"icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon5Active.png", "in": ["6"], "isNotable": true, "orbit": 4, "orbitIndex": 1, "out": [], "skill": 1345, "stats": ["Enemies Frozen by Ice Crash or Glacial Hammer become Covered in Frost for 4 seconds as they Unfreeze"], "tier": 1},
+   "2": {"icon": "Art/2DArt/SkillIcons/passives/TrueStriker.png", "in": ["0"], "orbit": 1, "orbitIndex": 1, "out": ["4"], "skill": 62113, "stats": ["15% reduced Attack Speed", "+1.2% to Critical Strike Chance"], "tier": 2},
+   "3": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/Blood2.png", "in": ["1"], "orbit": 2, "orbitIndex": 0, "out": ["6", "7"], "skill": 51336, "stats": ["50% increased Bleeding Duration", "40% increased Bleed Duration on you"], "tier": 2},
+   "4": {"icon": "Art/2DArt/SkillIcons/passives/StunMastery.png", "in": ["1", "2"], "orbit": 2, "orbitIndex": 1, "out": ["7", "8"], "skill": 26708, "stats": ["15% reduced Enemy Stun Threshold with this Weapon", "20% chance to gain an Endurance Charge when you Stun an Enemy with a Melee Hit"], "tier": 1},
+   "6": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png", "in": ["3"], "orbit": 3, "orbitIndex": 0, "out": ["10", "11"], "skill": 48986, "stats": ["+120 to Intelligence", "Gain no inherent bonuses from Intelligence"], "tier": 2},
+   "7": {"icon": "Art/2DArt/SkillIcons/passives/plusintelligencedexterity.png", "in": ["3", "4"], "orbit": 3, "orbitIndex": 1, "out": [], "skill": 40721, "stats": ["10% increased Dexterity", "10% increased Intelligence"], "tier": 2},
+   "8": {"icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemGreen.png", "in": ["4"], "orbit": 3, "orbitIndex": 2, "out": [], "skill": 36845, "stats": [], "tier": 1}
+  }
+ },
+ "crucibleMods": [
+  "Adds 1 to 29 Lightning Damage"
+ ],
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "implicitMods": [
+  {"description": "30% increased Stun Duration on Enemies"}
+ ],
+ "inventoryId": "Stash1",
+ "properties": [
+  {"displayMode": 0, "name": "Two Handed Mace", "values": []},
+  {"displayMode": 0, "name": "Physical Damage", "type": 9, "values": [["55-103", 0]]},
+  {"displayMode": 0, "name": "Elemental Damage", "type": 10, "values": [["1-29", 6]]},
+  {"displayMode": 0, "name": "Critical Strike Chance", "type": 12, "values": [["5.00%", 0]]},
+  {"displayMode": 0, "name": "Attacks per Second", "type": 13, "values": [["1.25", 0]]},
+  {"displayMode": 3, "name": "Weapon Range: {0} metres", "type": 14, "values": [["1.3", 0]]}
+ ],
+ "requirements": [
+  {"displayMode": 0, "name": "Level", "type": 62, "values": [["48", 0]]},
+  {"displayMode": 1, "name": "Str", "type": 63, "values": [["155", 0]]}
+ ],
+ "socketedItems": [],
+ "x": 2,
+ "y": 0
+}

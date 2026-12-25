@@ -1,0 +1,52 @@
+1 item(s)
+
+=== Made Up Gold Ring
+id: made-up-names-where-the-game-data-has-a-placeholder
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 84, 2x1, count 1
+flags: identified, enchanted, path of building item
+mod table:
+  Allocates Death Attunement = 0
+  Allocates Elementalist if you have the matching modifier on Forbidden Flesh = 0
+  Allocates Watchtowers = 0
+  Socketed Gems are Supported by Level # Spell Totem Support = 20
+  enchant Allocates Death Attunement = 0
+  enchant Allocates Watchtowers = 0
+  explicit Allocates Elementalist if you have the matching modifier on Forbidden Flesh = 0
+  explicit Socketed Gems are Supported by Level # Spell Totem Support = 20
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Made Up
+  Gold Ring
+  --------
+  Item Level: 84
+  --------
+  Allocates Death Attunement (enchant)
+  Allocates Watchtowers (enchant)
+  --------
+  { Explicit Modifier }
+  Allocates Elementalist if you have the matching modifier on Forbidden Flesh
+  { Explicit Modifier }
+  Socketed Gems are Supported by Level 20 Spell Totem Support
+tooltip:
+  <center><font color='#fff'>Made Up Gold Ring</font><hr>
+  <font color='#b4b4ff'>Allocates Death Attunement<br>
+  Allocates Watchtowers</font><br>
+  <hr>
+  <font color='#88f'>Allocates Elementalist if you have the matching modifier on Forbidden Flesh<br>
+  Socketed Gems are Supported by Level 20 Spell Totem Support</font></center>
+hash: 98d85e5e499aabdfce7c6a05df1399b4
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

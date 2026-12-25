@@ -1,0 +1,72 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kQXhlcy9Ud29IYW5kQXhlNiIsInciOjIsImgiOjQsInNjYWxlIjoxfV0/e2c34a0fb2/TwoHandAxe6.png",
+ "league": "Standard",
+ "id": "made-up-an-axe-with-attack-speed-from-a-crucible-node",
+ "sockets": [
+  {"attr": "D", "group": 0, "sColour": "G"},
+  {"attr": "S", "group": 0, "sColour": "R"},
+  {"attr": "S", "group": 0, "sColour": "R"},
+  {"attr": "S", "group": 0, "sColour": "R"},
+  {"attr": "S", "group": 1, "sColour": "R"},
+  {"attr": "S", "group": 2, "sColour": "R"}
+ ],
+ "name": "Damnation Etcher",
+ "typeLine": "Despot Axe",
+ "baseType": "Despot Axe",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "crucible": {
+  "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6MjQ5NSwiYSI6MTEsImwiOjMxNDEyLCJyIjoxNTcwNn1d/b987296b74/WeaponTree.png",
+  "nodes": {
+   "0": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/sparkingattacks.png", "in": [], "orbit": 0, "orbitIndex": 0, "out": ["1", "2"], "skill": 24278, "stats": ["Adds 3 to 58 Lightning Damage"], "tier": 3},
+   "1": {"icon": "Art/2DArt/SkillIcons/passives/TrueStriker.png", "in": ["0"], "orbit": 1, "orbitIndex": 0, "out": ["3", "4"], "skill": 35417, "stats": ["+0.8% to Critical Strike Chance"], "tier": 3},
+   "11": {"icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon3Active.png", "in": ["7"], "isNotable": true, "orbit": 4, "orbitIndex": 1, "out": [], "skill": 21178, "stats": ["Knockback direction is reversed with Cyclone and Holy Sweep", "Knock Enemies Back on hit with Cyclone and Holy Sweep"], "tier": 1},
+   "2": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/newnewattackspeed.png", "in": ["0"], "orbit": 1, "orbitIndex": 1, "out": ["4", "5"], "skill": 32823, "stats": ["30% increased Attack Speed", "20% less Global Damage"], "tier": 1},
+   "3": {"icon": "Art/2DArt/SkillIcons/passives/MeleeRange2.png", "in": ["1"], "orbit": 2, "orbitIndex": 0, "out": ["7"], "skill": 62540, "stats": ["+0.2 metres to Weapon Range"], "tier": 1},
+   "4": {"icon": "Art/2DArt/SkillIcons/passives/Poison.png", "in": ["1", "2"], "orbit": 2, "orbitIndex": 1, "out": [], "skill": 22538, "stats": ["18% increased Poison Duration", "30% increased Poison Duration on you"], "tier": 1},
+   "5": {"icon": "Art/2DArt/SkillIcons/passives/Survivalist.png", "in": ["2"], "orbit": 2, "orbitIndex": 2, "out": ["8"], "skill": 46633, "stats": ["10% increased Explicit Speed Modifier magnitudes"], "tier": 1},
+   "7": {"icon": "Art/2DArt/SkillIcons/passives/plusintelligencedexterity.png", "in": ["3"], "orbit": 3, "orbitIndex": 1, "out": ["11"], "skill": 40721, "stats": ["10% increased Dexterity", "10% increased Intelligence"], "tier": 2},
+   "8": {"icon": "Art/2DArt/SkillIcons/passives/plusstrengthintelligence.png", "in": ["5"], "orbit": 3, "orbitIndex": 2, "out": [], "skill": 24748, "stats": ["10% increased Strength", "10% increased Intelligence"], "tier": 2}
+  }
+ },
+ "crucibleMods": [
+  "Adds 3 to 58 Lightning Damage",
+  "+0.8% to Critical Strike Chance",
+  "+0.2 metres to Weapon Range"
+ ],
+ "explicitMods": [
+  {"description": "Adds 26 to 61 Physical Damage"},
+  {"description": "Adds 64 to 145 Fire Damage"},
+  {"description": "19% increased Attack Speed"},
+  {"description": "Gain 4 Mana per Enemy Killed"},
+  {"description": "21% chance to [Blind] Enemies on Hit with Attacks"},
+  {"description": "100% increased Physical Damage", "flags": {"crafted": true}},
+  {"description": "20% chance to Impale Enemies on Hit with Attacks", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "influences": {"redeemer": true},
+ "inventoryId": "Stash1",
+ "properties": [
+  {"displayMode": 0, "name": "Two Handed Axe", "values": []},
+  {"displayMode": 0, "name": "Quality", "type": 6, "values": [["+20%", 1]]},
+  {"displayMode": 0, "name": "Physical Damage", "type": 9, "values": [["278-439", 1]]},
+  {"displayMode": 0, "name": "Elemental Damage", "type": 10, "values": [["64-145", 4], ["3-58", 6]]},
+  {"displayMode": 0, "name": "Critical Strike Chance", "type": 12, "values": [["5.80%", 1]]},
+  {"displayMode": 0, "name": "Attacks per Second", "type": 13, "values": [["1.67", 1]]},
+  {"displayMode": 3, "name": "Weapon Range: {0} metres", "type": 14, "values": [["1.5", 1]]}
+ ],
+ "requirements": [
+  {"displayMode": 0, "name": "Level", "suffix": "(gem)", "type": 62, "values": [["67", 0]]},
+  {"displayMode": 1, "name": "Str", "suffix": "(gem)", "type": 63, "values": [["148", 0]]},
+  {"displayMode": 1, "name": "Dex", "suffix": "(gem)", "type": 64, "values": [["113", 0]]},
+  {"displayMode": 1, "name": "Int", "suffix": "(gem)", "type": 65, "values": [["34", 0]]}
+ ],
+ "socketedItems": [],
+ "x": 3,
+ "y": 2
+}

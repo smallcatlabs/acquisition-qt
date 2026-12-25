@@ -1,0 +1,23 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "league": "Standard",
+ "id": "made-up-a-wand-with-the-benchs-trigger",
+ "name": "Test Item",
+ "typeLine": "Convoking Wand",
+ "baseType": "Convoking Wand",
+ "rarity": "Rare",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "+38 to maximum Life"},
+  {"description": "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "inventoryId": "Stash1",
+ "x": 0,
+ "y": 0
+}

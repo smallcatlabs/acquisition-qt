@@ -1,0 +1,25 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-markup-in-each-kind-of-mod-line",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "enchantMods": [
+  "Allocates [additional_spectre278|Death Attunement]"
+ ],
+ "explicitMods": [
+  {"description": "Socketed Gems are Supported by Level 20 [SupportSpellTotem::20|Spell Totem Support]"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "implicitMods": [
+  {"description": "+14% to [PlayerItemRarity|Item Rarity]"}
+ ],
+ "x": 0,
+ "y": 0
+}

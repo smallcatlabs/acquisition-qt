@@ -1,0 +1,25 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "league": "Standard",
+ "id": "made-up-a-helmet-with-lines-of-no-one-side",
+ "name": "Test Item",
+ "typeLine": "Iron Hat",
+ "baseType": "Iron Hat",
+ "rarity": "Rare",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "+11% to Item Rarity", "flags": {"fractured": true}},
+  {"description": "+21 to Intelligence", "flags": {"fractured": true}},
+  {"description": "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost", "flags": {"crafted": true}},
+  {"description": "+30% to Lightning Resistance", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "inventoryId": "Stash1",
+ "x": 0,
+ "y": 0
+}

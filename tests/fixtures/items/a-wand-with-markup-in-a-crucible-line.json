@@ -1,0 +1,64 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9NYWxlZGljdCIsInciOjEsImgiOjMsInNjYWxlIjoxfV0/2ddc131782/Maledict.png",
+ "league": "Standard",
+ "id": "made-up-a-wand-with-markup-in-a-crucible-line",
+ "sockets": [
+  {"attr": "I", "group": 0, "sColour": "B"},
+  {"attr": "I", "group": 0, "sColour": "B"}
+ ],
+ "name": "Obliteration",
+ "typeLine": "Imbued Wand",
+ "baseType": "Imbued Wand",
+ "rarity": "Unique",
+ "ilvl": 84,
+ "identified": true,
+ "crucible": {
+  "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6NDMxOSwiYSI6NSwibCI6MzE2NjgsInIiOjE1ODM0fV0/43223c654a/WeaponTree.png",
+  "nodes": {
+   "0": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/SavantPath.png", "in": [], "orbit": 0, "orbitIndex": 0, "out": ["1", "2"], "skill": 39067, "stats": ["13% increased Spell Damage", "10% increased maximum Mana"], "tier": 3},
+   "1": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/strongarm.png", "in": ["0"], "orbit": 1, "orbitIndex": 0, "out": ["3", "4"], "skill": 36830, "stats": ["+12% to Quality"], "tier": 2},
+   "12": {"icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon1Active.png", "in": ["7"], "isNotable": true, "orbit": 4, "orbitIndex": 2, "out": [], "skill": 27307, "stats": ["Enemies inflicted with Bane or Contagion are Chilled"], "tier": 1},
+   "2": {"icon": "Art/2DArt/SkillIcons/passives/doomcast.png", "in": ["0"], "orbit": 1, "orbitIndex": 1, "out": ["4"], "skill": 34073, "stats": ["+50% to Critical Strike Multiplier for Spell Damage", "-2% to Spell Critical Strike Chance"], "tier": 2},
+   "3": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/BarragingProjectilesNotable.png", "in": ["1"], "orbit": 2, "orbitIndex": 0, "out": ["6", "7"], "skill": 56727, "stats": ["25% increased Projectile Speed", "15% reduced Projectile Damage"], "tier": 1},
+   "4": {"icon": "Art/2DArt/SkillIcons/passives/EvasionAndPhasingNotable.png", "in": ["1", "2"], "orbit": 2, "orbitIndex": 1, "out": ["7"], "skill": 38951, "stats": ["10% chance to gain Phasing for 4 seconds on Kill", "Buffs on you expire 10% faster"], "tier": 1},
+   "6": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/AttackDamangeAndEvasionNotableIcon.png", "in": ["3"], "orbit": 3, "orbitIndex": 0, "out": [], "skill": 48120, "stats": ["20% increased Effect of [Onslaught] on you", "Buffs on you expire 10% faster"], "tier": 1},
+   "7": {"icon": "Art/2DArt/SkillIcons/passives/FlaskNotableFlasksLastLonger.png", "in": ["3", "4"], "orbit": 3, "orbitIndex": 1, "out": ["12"], "skill": 18557, "stats": ["Flasks applied to you have 10% reduced Effect", "40% chance to gain a Flask Charge when you deal a Critical Strike"], "tier": 1}
+  }
+ },
+ "crucibleMods": [
+  "13% increased Spell Damage",
+  "+50% to Critical Strike Multiplier for Spell Damage",
+  "10% increased maximum Mana",
+  "-2% to Spell Critical Strike Chance"
+ ],
+ "explicitMods": [
+  {"description": "Gain 40% of Physical Damage as Extra Chaos Damage"},
+  {"description": "Enemies you Kill have a 20% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage"}
+ ],
+ "flavourText": [
+  "We forge order from the world around us\r",
+  "Wielding anarchy and destruction as our tools of genesis."
+ ],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "implicitMods": [
+  {"description": "33% increased Spell Damage"}
+ ],
+ "inventoryId": "Stash1",
+ "properties": [
+  {"displayMode": 0, "name": "Wand", "values": []},
+  {"displayMode": 0, "name": "Physical Damage", "type": 9, "values": [["27-50", 0]]},
+  {"displayMode": 0, "name": "Critical Strike Chance", "type": 12, "values": [["8.00%", 0]]},
+  {"displayMode": 0, "name": "Attacks per Second", "type": 13, "values": [["1.60", 0]]}
+ ],
+ "requirements": [
+  {"displayMode": 0, "name": "Level", "type": 62, "values": [["59", 0]]},
+  {"displayMode": 1, "name": "Int", "type": 65, "values": [["188", 0]]}
+ ],
+ "socketedItems": [],
+ "x": 11,
+ "y": 0
+}

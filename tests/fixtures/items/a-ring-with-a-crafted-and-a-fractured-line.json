@@ -1,0 +1,25 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "league": "Standard",
+ "id": "made-up-a-ring-with-a-crafted-and-a-fractured-line",
+ "name": "Test Item",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "rarity": "Rare",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "+21 to Intelligence", "flags": {"crafted": true}},
+  {"description": "+38 to maximum Life"},
+  {"description": "+20% to Lightning Resistance", "flags": {"fractured": true}}
+ ],
+ "fractured": true,
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "inventoryId": "Stash1",
+ "x": 0,
+ "y": 0
+}

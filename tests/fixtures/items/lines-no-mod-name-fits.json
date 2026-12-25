@@ -1,0 +1,27 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-lines-no-mod-name-fits",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "enchantMods": [
+  "Allocates [totem_ranged_notable2670|Watchtowers]",
+  "Added Small Passive Skills grant: 12% increased Totem Damage"
+ ],
+ "explicitMods": [
+  {"description": "Players have -9% to all maximum Resistances"},
+  {"description": "+14% to [PlayerItemRarity|Item Rarity]"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "implicitMods": [
+  {"description": "9% increased Rarity of Items found"}
+ ],
+ "x": 0,
+ "y": 0
+}

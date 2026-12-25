@@ -1,0 +1,19 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-markup-in-a-property-name",
+ "name": "Made Up",
+ "typeLine": "Map (Tier 16)",
+ "baseType": "Map (Tier 16)",
+ "ilvl": 84,
+ "identified": true,
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "properties": [
+  {"displayMode": 0, "name": "[AtlasDropScaling|Atlas Drops]", "type": 108, "values": [["+52%", 1]]}
+ ],
+ "x": 0,
+ "y": 0
+}

@@ -1,0 +1,131 @@
+1 item(s)
+
+=== Hypnotic Siege Thicket Bow
+id: made-up-a-bow-with-a-crucible-tree-and-every-ending
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="2" y="17" realm="pc"]
+frame type 2, category 'bows', item level 56, 2x3, count 1
+flags: identified, corrupted, fractured, path of building item
+influence: fractured, eater of worlds
+note: ~price 5 chaos => price 5 chaos
+sockets: G-G (2 sockets, 2 linked; r0 g2 b0 w0)
+socket groups: r0 g0 b0 w0; r0 g2 b0 w0
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 76-220
+  Quality = 12 (number 12)
+dps: 222 (physical 222, elemental 0, chaos 0)
+requirements: Dex 125, Level 56
+mod table:
+  #% increased Elemental Damage with Attack Skills = 53
+  #% increased Physical Damage = 75
+  #% reduced Attribute Requirements = 30
+  +#% to Fire Resistance = 8
+  +#% to Quality = 12
+  +#% total Elemental Resistance = 8
+  +#% total Resistance = 8
+  +#% total increased Physical Damage = 75
+  +#% total to Fire Resistance = 8
+  Adds # to # Damage to Attacks = 11.5
+  Adds # to # Physical Damage = 11.5
+  Grants # Life per Enemy Hit = 5
+  Socketed Gems are Supported by Level # Iron Grip Support = 10
+  explicit #% increased Elemental Damage with Attack Skills = 53
+  explicit #% increased Physical Damage = 75
+  explicit +#% to Fire Resistance = 8
+  explicit Grants # Life per Enemy Hit = 5
+  pseudo #% increased Cold Damage with Attack Skills = 53
+  pseudo #% increased Elemental Damage with Attack Skills = 53
+  pseudo #% increased Fire Damage with Attack Skills = 53
+  pseudo #% increased Lightning Damage with Attack Skills = 53
+  pseudo Adds # to # Physical Damage to Attacks = 11.5
+path of building:
+  Item Class: Bows
+  Rarity: Rare
+  Hypnotic Siege
+  Thicket Bow
+  --------
+  Bow
+  Quality: +12% (augmented)
+  Physical Damage: 76-220 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.50
+  --------
+  Requirements:
+  Level: 56
+  Dex: 125 (augmented)
+  --------
+  Sockets: G-G 
+  --------
+  Item Level: 56
+  --------
+  { Explicit Modifier }
+  75% increased Physical Damage
+  { Explicit Modifier }
+  +8% to Fire Resistance
+  { Explicit Modifier }
+  Grants 5 Life per Enemy Hit
+  { Explicit Modifier }
+  53% increased Elemental Damage with Attack Skills
+  --------
+  Mirrored
+  --------
+  Corrupted
+  --------
+  Fractured Item
+  Eater of Worlds Item
+  --------
+  { Allocated Crucible Passive Skill (Tier: 3) }
+  Adds 7 to 16 Physical Damage
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  +12% to Quality
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  30% reduced Attribute Requirements
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  Socketed Gems are Supported by Level 10 Iron Grip Support
+  --------
+  Note: ~price 5 chaos
+tooltip:
+  <center><font color='#fff'>Hypnotic Siege Thicket Bow</font><hr>
+  Bow<br>
+  Quality: <font color='#88f'>+12%</font><br>
+  Physical Damage: <font color='#88f'>76-220</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  <hr>
+  Requires Level <font color='#fff'>56</font>, Dex <font color='#88f'>125</font><br>
+  <hr>
+  <font color='#88f'>75% increased Physical Damage<br>
+  +8% to Fire Resistance<br>
+  Grants 5 Life per Enemy Hit<br>
+  53% increased Elemental Damage with Attack Skills</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 7 to 16 Physical Damage<br>
+  +12% to Quality<br>
+  30% reduced Attribute Requirements<br>
+  Socketed Gems are Supported by Level 10 Iron Grip Support</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: f5119667842a6418b6f3ed1b86b930f5
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Hypnotic Siege Thicket Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 5
+  weapon_filters.dps = 222
+  weapon_filters.pdps = 222
+  socket_filters.sockets: 2 (r0 g2 b0 w0)
+  socket_filters.links: 2 (r0 g2 b0 w0)
+  req_filters.lvl = 56
+  req_filters.dex = 125
+  misc_filters.quality = 12
+  misc_filters.ilvl = 56
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.fractured_item, misc_filters.tangled_item, misc_filters.identified, misc_filters.corrupted, misc_filters.mirrored, acquisition.priced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="2" y="17" realm="pc"][/spoiler][/spoiler]

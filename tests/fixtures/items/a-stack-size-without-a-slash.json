@@ -1,0 +1,19 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-a-stack-size-without-a-slash",
+ "name": "",
+ "typeLine": "Chaos Orb",
+ "baseType": "Chaos Orb",
+ "ilvl": 84,
+ "identified": true,
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "properties": [
+  {"displayMode": 0, "name": "Stack Size", "values": [["7", 0]]}
+ ],
+ "x": 0,
+ "y": 0
+}

@@ -1,0 +1,63 @@
+1 item(s)
+
+=== Test Item Gold Ring
+id: made-up-a-ring-with-lines-of-no-one-side
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 84, 1x1, count 1
+flags: identified, crafted, path of building item
+mod table:
+  +# to Intelligence = 21
+  +# total maximum Mana = 10.5
+  +# total to Intelligence = 21
+  +#% to Item Rarity = 11
+  +#% to Lightning Resistance = 30
+  +#% total Elemental Resistance = 30
+  +#% total Resistance = 30
+  +#% total to Lightning Resistance = 30
+  Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+  crafted +#% to Lightning Resistance = 30
+  crafted Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+  explicit +# to Intelligence = 21
+  explicit +#% to Item Rarity = 11
+  explicit +#% to Lightning Resistance = 30
+  explicit Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+  fractured +# to Intelligence = 21
+  fractured +#% to Item Rarity = 11
+  pseudo #% increased Rarity of Items found = 11
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Test Item
+  Gold Ring
+  --------
+  Item Level: 84
+  --------
+  { Fractured Modifier }
+  +11% to Item Rarity
+  { Fractured Suffix Modifier }
+  +21 to Intelligence
+  { Master Crafted Suffix Modifier }
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown
+  Spells Triggered this way have 150% more Cost
+  { Master Crafted Modifier }
+  +30% to Lightning Resistance
+tooltip:
+  <center><font color='#fff'>Test Item Gold Ring</font><hr>
+  <font color='#a29162'>+11% to Item Rarity<br>
+  +21 to Intelligence</font><br>
+  <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost<br>
+  +30% to Lightning Resistance</font></center>
+hash: d8685c1af7ca737906fb7a9b138a3dda
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Test Item Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

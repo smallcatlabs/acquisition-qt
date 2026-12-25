@@ -1,0 +1,136 @@
+1 item(s)
+
+=== Made Up Studded Belt
+id: made-up-a-mod-of-every-kind-the-sites-totals-sum
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'belts', item level 84, 2x1, count 1
+flags: identified, path of building item
+mod table:
+  # Life Regenerated per Second = 10.5
+  #% increased Cold Damage = 1
+  #% increased Cold Spell Damage = 71
+  #% increased Elemental Damage = 10
+  #% increased Fire Damage = 2
+  #% increased Fire Spell Damage = 72
+  #% increased Global Critical Strike Chance = 30
+  #% increased Lightning Damage = 4
+  #% increased Lightning Spell Damage = 74
+  #% increased Spell Damage = 60
+  #% increased maximum Energy Shield = 40
+  #% of Life Regenerated per Second = 1.2
+  #% total increased maximum Energy Shield = 40
+  +#% Global Critical Strike Chance = 30
+  +#% Global Critical Strike Multiplier = 25
+  +#% to Global Critical Strike Multiplier = 25
+  +#% total Critical Strike Chance for Spells = 30
+  Adds # to # Chaos Damage to Attacks = 4
+  Adds # to # Cold Damage to Spells and Attacks = 8
+  Adds # to # Damage to Attacks = 179
+  Adds # to # Elemental Damage to Attacks = 160
+  Adds # to # Fire Damage = 150
+  Adds # to # Fire Damage to Spells = 1500
+  Adds # to # Lightning Damage to Attacks = 2
+  Adds # to # Physical Damage = 15
+  Regenerate # Life per second = 10.5
+  Regenerate #% of Life per second = 1.2
+  explicit #% increased Cold Damage = 1
+  explicit #% increased Elemental Damage = 10
+  explicit #% increased Fire Damage = 2
+  explicit #% increased Global Critical Strike Chance = 30
+  explicit #% increased Lightning Damage = 4
+  explicit #% increased Spell Damage = 60
+  explicit #% increased maximum Energy Shield = 40
+  explicit +#% to Global Critical Strike Multiplier = 25
+  explicit Adds # to # Chaos Damage to Attacks = 4
+  explicit Adds # to # Cold Damage to Spells and Attacks = 8
+  explicit Adds # to # Fire Damage = 150
+  explicit Adds # to # Fire Damage to Spells = 1500
+  explicit Adds # to # Lightning Damage to Attacks = 2
+  explicit Adds # to # Physical Damage = 15
+  explicit Regenerate # Life per second = 10.5
+  explicit Regenerate #% of Life per second = 1.2
+  pseudo #% increased Burning Damage = 12
+  pseudo #% increased Cold Damage = 11
+  pseudo #% increased Cold Damage with Attack Skills = 11
+  pseudo #% increased Elemental Damage with Attack Skills = 10
+  pseudo #% increased Fire Damage = 12
+  pseudo #% increased Fire Damage with Attack Skills = 12
+  pseudo #% increased Lightning Damage = 14
+  pseudo #% increased Lightning Damage with Attack Skills = 14
+  pseudo Adds # to # Chaos Damage to Attacks = 4
+  pseudo Adds # to # Cold Damage to Attacks = 8
+  pseudo Adds # to # Fire Damage to Attacks = 150
+  pseudo Adds # to # Lightning Damage to Attacks = 2
+  pseudo Adds # to # Physical Damage to Attacks = 15
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Made Up
+  Studded Belt
+  --------
+  Item Level: 84
+  --------
+  { Explicit Modifier }
+  40% increased maximum Energy Shield
+  { Explicit Modifier }
+  30% increased Global Critical Strike Chance
+  { Explicit Modifier }
+  +25% to Global Critical Strike Multiplier
+  { Explicit Modifier }
+  Regenerate 10.5 Life per second
+  { Explicit Modifier }
+  Regenerate 1.2% of Life per second
+  { Explicit Modifier }
+  1% increased Cold Damage
+  { Explicit Modifier }
+  2% increased Fire Damage
+  { Explicit Modifier }
+  4% increased Lightning Damage
+  { Explicit Modifier }
+  10% increased Elemental Damage
+  { Explicit Modifier }
+  60% increased Spell Damage
+  { Explicit Modifier }
+  Adds 10 to 20 Physical Damage
+  { Explicit Modifier }
+  Adds 100 to 200 Fire Damage
+  { Explicit Modifier }
+  Adds 1 to 3 Lightning Damage to Attacks
+  { Explicit Modifier }
+  Adds 3 to 5 Chaos Damage to Attacks
+  { Explicit Modifier }
+  Adds 6 to 10 Cold Damage to Spells and Attacks
+  { Explicit Modifier }
+  Adds 1000 to 2000 Fire Damage to Spells
+tooltip:
+  <center><font color='#fff'>Made Up Studded Belt</font><hr>
+  <font color='#88f'>40% increased maximum Energy Shield<br>
+  30% increased Global Critical Strike Chance<br>
+  +25% to Global Critical Strike Multiplier<br>
+  Regenerate 10.5 Life per second<br>
+  Regenerate 1.2% of Life per second<br>
+  1% increased Cold Damage<br>
+  2% increased Fire Damage<br>
+  4% increased Lightning Damage<br>
+  10% increased Elemental Damage<br>
+  60% increased Spell Damage<br>
+  Adds 10 to 20 Physical Damage<br>
+  Adds 100 to 200 Fire Damage<br>
+  Adds 1 to 3 Lightning Damage to Attacks<br>
+  Adds 3 to 5 Chaos Damage to Attacks<br>
+  Adds 6 to 10 Cold Damage to Spells and Attacks<br>
+  Adds 1000 to 2000 Fire Damage to Spells</font></center>
+hash: 66f59c9bb87e6e3baa3c82deebde27c6
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Studded Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

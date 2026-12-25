@@ -1,0 +1,19 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-a-ring-with-catalyst-quality",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "properties": [
+  {"displayMode": 0, "name": "Quality (Attribute Modifiers)", "values": [["+20%", 1]]}
+ ],
+ "x": 0,
+ "y": 0
+}

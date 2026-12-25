@@ -1,0 +1,24 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-energy-shield-on-three-kinds-of-line",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "+34 to maximum Energy Shield"},
+  {"description": "+48 to Intelligence"},
+  {"description": "+21 to maximum Energy Shield", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "implicitMods": [
+  {"description": "+17 to maximum Energy Shield"}
+ ],
+ "x": 0,
+ "y": 0
+}

@@ -1,0 +1,29 @@
+1 item(s)
+
+=== Made Up Map (Tier 16)
+id: made-up-markup-in-a-property-name
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'maps', item level 84, 2x1, count 1
+flags: identified
+properties:
+  Atlas Drops = +52% (number 52)
+number without a property: Map Tier = 16
+tooltip:
+  <center><font color='#fff'>Made Up Map (Tier 16)</font><hr>
+  Atlas Drops: <font color='#88f'>+52%</font></center>
+hash: 1f7692cd0b53ca247874bd59aba6ed7e
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Map (Tier 16)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 16
+  map_filters.map_bonus = 52
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

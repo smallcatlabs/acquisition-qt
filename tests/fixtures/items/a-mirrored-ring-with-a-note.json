@@ -1,0 +1,24 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-a-mirrored-ring-with-a-note",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "duplicated": true,
+ "explicitMods": [
+  {"description": "Adds 7 to 12 Physical Damage to Attacks against you"},
+  {"description": "-633 to Accuracy Rating"},
+  {"description": "+60 to maximum Energy Shield"},
+  {"description": "+64% to Cold Resistance"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "note": "~price 5 chaos",
+ "x": 0,
+ "y": 0
+}

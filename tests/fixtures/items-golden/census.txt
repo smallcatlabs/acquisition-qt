@@ -1,14 +1,64 @@
-items, with those socketed in others: 3
+items, with those socketed in others: 75
 items without a category: 0
-mod lines read into mod tables: 11
-mod lines that reach no mod name: 0, 0 of them different
-mod lines filed under their own text: 6, 6 of them different
+mod lines read into mod tables: 245
+mod lines that reach no mod name: 8, 2 of them different
+  7% more Attack Damage per Frenzy Charge
+  7% more Attack Speed per Frenzy Charge
+mod lines filed under their own text: 96, 51 of them different
+  +18% Chance to Block Attack Damage
+  +35% to Damage over Time Multiplier
+  -2 Physical Damage taken from Attack Hits
+  -633 to Accuracy Rating
+  10% increased maximum Mana
+  15% reduced Enemy Stun Threshold with this Weapon
+  15% reduced Projectile Damage
+  20% chance to Impale Enemies on Hit with Attacks
+  20% chance to gain an Endurance Charge when you Stun an Enemy with a Melee Hit
+  20% increased Effect of Onslaught on you
   20% increased Flask Life Recovery rate
+  20% less Global Damage
+  20% reduced Effect of Onslaught on you
+  21% chance to Blind Enemies on Hit with Attacks
+  25% chance to Trigger Level 19 Animate Weapon on Kill
+  25% increased Projectile Speed
   26% increased Stun Duration on Enemies
   27% increased Damage with Bleeding
+  30% increased Stun Duration on Enemies
+  30% reduced Attribute Requirements
   31% increased Flask Charges gained
+  40% increased Bleed Duration on you
+  50% increased Bleeding Duration
+  80% chance to Avoid being Frozen
+  Added Small Passive Skills grant: 12% increased Totem Damage
+  Adds 1000 to 2000 Fire Damage to Spells
+  Adds 7 to 12 Physical Damage to Attacks against you
+  Allocates Death Attunement
+  Allocates Elementalist if you have the matching modifier on Forbidden Flesh
+  Allocates Watchtowers
+  Area is infested with Fungal Growths\nCan be Anointed up to 3 times
   Attacks have 20% chance to cause Bleeding
+  Bonded: +20% to Fire Resistance
+  Buffs on you expire 10% faster
+  Enemies you Kill have a 20% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage
+  Gain 150 Life per Enemy Killed
+  Gain 4 Mana per Enemy Killed
+  Gain 40% of Physical Damage as Extra Chaos Damage
+  Gain no inherent bonuses from Intelligence
+  Grants 5 Life per Enemy Hit
+  Has 1 Socket
+  Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed
+  Knock Enemies Back on hit with Cyclone and Holy Sweep
+  Knockback direction is reversed with Cyclone and Holy Sweep
+  Natural inhabitants of this area have been removed
+  Players have -9% to all maximum Resistances
+  Socketed Gems are Supported by Level 10 Iron Grip Support
+  Socketed Gems are Supported by Level 20 Spell Totem Support
+  Socketed Gems are Supported by Level 30 Unleash Support
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost
-properties with a value: 3
-properties whose value is not one number: 1
+  You gain Onslaught for 4 seconds on Kill
+properties with a value: 94
+properties whose value is not one number: 26
+  Attack Damage
+  Cost
+  Map Area
   Physical Damage
