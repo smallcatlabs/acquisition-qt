@@ -14,7 +14,7 @@ check refresh
 # A refresh asked for while this one is on its way is refused, and said.
 menu Refresh all tabs
 check dialogs
-  | Acquisition: An update is already in progress.
+  | An update is already in progress.
 
 release
 check refresh

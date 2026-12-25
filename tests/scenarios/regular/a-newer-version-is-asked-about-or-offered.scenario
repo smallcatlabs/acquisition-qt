@@ -5,7 +5,7 @@ hold newer version 99.0.0
 start
 release
 check dialogs
-  | Acquisition Update Checker: A newer release is available:\n   99.0.0
+  | A newer release is available:\n   99.0.0
 
 restart
 login
@@ -13,4 +13,4 @@ release
 check dialogs
 click Update available
 check dialogs
-  | Acquisition Update Checker: A newer release is available:\n   99.0.0
+  | A newer release is available:\n   99.0.0

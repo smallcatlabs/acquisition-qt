@@ -399,11 +399,18 @@ thing a person does and for each thing then shown, read by one interpreter
 (`tests/scenario.cpp`); `tests/scenarios/README.md` has the words. Each file
 is its own process and its own CTest entry, `scenario.<file>`; a new one is
 a file in that directory, and nothing is compiled or registered for it.
-`tests/tst_applogin.cpp` runs the list's first step, logging in, the same
-way as test functions, with a URL handler in place of the browser, and
-`tests/tst_appsmoke.cpp` holds the scenarios that are not files: each
-function of those two is its own process and CTest entry,
-`tst_appsmoke.<scenario>` ("Adding a test").
+`tests/tst_appsmoke.cpp` and `tests/tst_applogin.cpp` hold the scenarios
+that are not files (of the login: a socket that never answers, bytes no URL
+class writes, a server that counts requests on the application's clock, and
+the user stores that cannot be used): each function of those two is its own
+process and CTest entry, `tst_appsmoke.<scenario>` ("Adding a test"). The rules of the login are not
+scenarios but two tables, a transition to a row: `tests/tst_oauthmanager.cpp`
+has those of the login's state machine and `tests/tst_logindialog.cpp` those
+of the login window's league lists, both on the manager and the window alone
+(`tests/loginbench.h`), with a network a row answers by hand. A rule of the
+login is a row there; what the rest of the application does with a login is
+a scenario file, with a URL handler in place of the browser and a request
+over the loopback for its coming back.
 
 ```sh
 ctest --preset dev -R '^scenario\.'

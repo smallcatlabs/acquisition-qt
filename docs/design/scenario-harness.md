@@ -7,7 +7,9 @@ person or an agent, `tests/scenarios/` the files and
 `tests/scenarios/README.md` the words. `tst_appexpansion` was removed for
 its file, and of `tst_appsmoke` all but eight tests no file can say; the
 steps of the release smoke list are files, which `RELEASE.md` names;
-`tst_applogin` still runs beside its files. The last section proposes a live mode, of which nothing is built.
+of `tst_applogin` the rules of the login went into two tables
+(`tst_oauthmanager`, `tst_logindialog`) and what the login hands to the
+application into files, and fifteen tests stay that no file can say. The last section proposes a live mode, of which nothing is built.
 
 ## The idea
 

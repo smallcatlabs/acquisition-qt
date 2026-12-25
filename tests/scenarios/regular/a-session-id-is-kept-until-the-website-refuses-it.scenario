@@ -20,7 +20,7 @@ answer 3445874
 menu Forum shop thread...
 menu Update forum shop(s)
 check dialogs
-  | Acquisition Shop Manager: Path of Exile rejected the saved POESESSID. Acquisition has cleared it and disabled automatic forum updates as a precaution.\n\nNormal stash and character updates are unaffected.
+  | Path of Exile rejected the saved POESESSID. Acquisition has cleared it and disabled automatic forum updates as a precaution.\n\nNormal stash and character updates are unaffected.
 check cookie
   | (no POESESSID cookie)
 

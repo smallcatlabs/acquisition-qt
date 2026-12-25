@@ -80,7 +80,8 @@
 // What it does not exercise: the cookies Qt attaches to a request, and the
 // values of the headers NetworkManager adds, which are added but not recorded
 // (scriptednetwork.h). logIn() starts where the login dialog ends; the
-// dialog and the OAuth exchange before it are tst_applogin's.
+// dialog and the OAuth exchange before it are the login's scenario files'
+// (tests/scenarios).
 // The scripted API has one rate-limit rule with room to spare, so the
 // limiter's waits beyond its own spacing between sends never happen here,
 // unless a scenario scripts a rule of its own.
@@ -168,8 +169,12 @@ public:
                     input->accept();
                     continue;
                 }
+                // A message box is known by what it says: it has no title
+                // on macOS (QMessageBox::setWindowTitle does nothing there,
+                // as Apple's guidelines ask), so its title is in no
+                // expectation.
                 const auto *box = qobject_cast<QMessageBox *>(window);
-                const QString said = window->windowTitle() + (box ? ": " + box->text() : QString());
+                const QString said = box ? box->text() : window->windowTitle();
                 if (dialogs.isEmpty() || (dialogs.last() != said)) {
                     dialogs << said;
                 }
@@ -203,7 +208,7 @@ public:
     ApplicationTestAccess access() const { return ApplicationTestAccess(*app); }
 
     // What the login dialog does once the user is authenticated and presses
-    // Login. The OAuth exchange before it is tst_applogin's.
+    // Login. The OAuth exchange before it is the login's scenario files'.
     void logIn() { emit access().login().LoginRequested(session()); }
 
     MainWindow &window() const { return access().mainWindow(); }

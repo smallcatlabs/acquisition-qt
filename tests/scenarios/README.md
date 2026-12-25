@@ -140,7 +140,10 @@ with `hold`.
 
 State is reached the way a user reaches it: a refresh into an empty store, a
 price typed, a `restart`. The two lines that write a store a user could not
-have left say so: `data of version` and `damage stored stash`.
+have left say so: `data of version`, `damage stored stash` and `write user
+store as a later version`. Two lines stand for a timer of the application
+that runs for hours, and say so too: `login refresh is due` and `auto refresh
+is due`.
 
 Before `start` (what the application starts over):
 
@@ -151,7 +154,8 @@ Before `start` (what the application starts over):
 | `data of version <version>` | the data directory is one that version of Acquisition used last: a start backs it up (#292) |
 | `setting <key> <value>` | a line of `settings.ini` |
 | `stored token <name>` | a login an earlier run stored |
-| `serve token <name>` | the token endpoint grants this token (also after `start`) |
+| `serve token <name>`, `serve token <name> as <account>` | the token endpoint grants this token, to the fixture's account or to the one named (also after `start`) |
+| `serve token refusal`, `serve token failure` | the token endpoint refuses the login (HTTP 400, `invalid_grant`), or cannot be reached (also after `start`) |
 | `hold newer version <version>` | the check for updates made at every start finds that version, and its answer is kept back until `release`, which may come before the login or after it |
 | `secret <name> <value>` | a text that must never be logged; write it `<name>` afterwards |
 | `start` | builds the application; the login window is shown |
@@ -179,6 +183,11 @@ After `start`:
 | `serve game data version <version>` | what the game data's server of the session's game says its version is: another than the one saved, and the files are downloaded (also before `start`; a new process answers as the first did until it is written again) |
 | `damage stored stash <n> unreadable`, `damage stored stash <n> outdated` | before `login`, for a scenario about a store that lost a tab (#518, #521): the tab's stored reply cannot be read, or is of an earlier payload version. Nothing a user does leaves a store so, which is why the line says it |
 | `serve forum`, `serve forum signed out` | the captured forum pages |
+| `browser returns` | the user has approved in the browser, which comes back with a code: a request over the loopback to the login's own listener, at the address the browser was sent to last. The code is a made-up one, written `<code>` afterwards |
+| `reject stash list once` | the API answers 401 to the next request for the stash list, once |
+| `login refresh is due` | the login's refresh timer, set for the hours a token lives, fires now |
+| `auto refresh is due` | what the automatic refresh's timer does when it fires, now |
+| `write user store as a later version` | before `login`, for a scenario about data a later version of Acquisition wrote (#295): the account's store gets a version this one does not know |
 | `expect log <text>` | an error line this scenario is about |
 | `restart` | quits and starts again over the same data directory, in a new process, with the script as at `start` |
 
@@ -195,10 +204,11 @@ What a checkpoint can print:
 | `backups` | the backups in the data directory; whether the status bar says what they use; how often the log said it |
 | `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`), and after `!` what it says of it where it marks it as wrong |
 | `prices` | the prices in the user store on disk |
-| `api`, `website`, `game data`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind |
+| `api`, `website`, `game data`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind. Of a code exchange, the verifier is printed as whether the challenge in the browser's address was made from it, and the redirect address as whether it is the one the browser was given |
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |
-| `dialogs`, `browser` | what opened since |
-| `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window; who is logged in; the stored login; the POESESSID; the clipboard |
+| `dialogs`, `browser` | what opened since. A message box is printed as what it says, without its title, which it has not on macOS. The address of a login is printed in parts, with `<state>`, `<challenge>` and `<port>` for what is another at every run |
+| `listener` | whether the login listens for the browser to come back: `open` or `closed` |
+| `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window, with `(off)` after a button that cannot be pressed and `(not shown)` after an error that is hidden; who is logged in; the stored login; the POESESSID; the clipboard |
 | `theme`, `icon` | the theme whose style sheet is in force; whether the picture of the selected item is shown, or what stands in its place |
 | `log` | the lines logged at info and above since the last look. For reading with `acq_drive`, where the transcript holds it as comments; a file cannot expect it, since a line may hold a path or a time |
 
