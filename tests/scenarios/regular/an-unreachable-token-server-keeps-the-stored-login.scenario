@@ -1,0 +1,50 @@
+# The token endpoint cannot be reached when the stored login is refreshed
+# (#402): the login window says so and that it tries again (#500), and the
+# token is kept. The next start refreshes it again; once the endpoint
+# answers, the login is held and Login gives the session.
+# From tst_applogin::unreachableServerKeepsTheStoredToken.
+stored token stored
+serve token failure
+expect log OAuth: the refresh failed
+start
+check login
+  | button: Re-authenticate (as someone else).
+  | says: You are authenticated as "ExampleAccount#0000"
+  | error: Could not refresh the stored login: the Path of Exile server could not be reached. Trying again.
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: off
+check token posts
+  | grant_type=refresh_token  refresh_token=<stored refresh>  client_id=acquisition
+check stored token
+  | account ExampleAccount#0000
+  | access <stored access>
+  | refresh <stored refresh>
+
+# The next start, the endpoint still away: the same login is tried again.
+restart
+check token posts
+  | grant_type=refresh_token  refresh_token=<stored refresh>  client_id=acquisition
+check stored token
+  | account ExampleAccount#0000
+  | access <stored access>
+  | refresh <stored refresh>
+
+# The endpoint is back when the login tries again.
+serve token fresh
+login refresh is due
+check token posts
+  | grant_type=refresh_token  refresh_token=<stored refresh>  client_id=acquisition
+check login
+  | button: Re-authenticate (as someone else).
+  | says: You are authenticated as "ExampleAccount#0000"
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: on
+click Login
+check session
+  | account ExampleAccount#0000, realm pc, league Hardcore
+  | saved: account ExampleAccount#0000, realm pc, league Hardcore
+  | login window hidden, main window shown
+check browser

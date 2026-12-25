@@ -1,0 +1,30 @@
+# #500: Path of Exile refuses the login's refresh in the session. The login
+# has ended: the token leaves the store, the window says so once and goes on
+# saying it in the status bar, and the automatic refresh sends nothing more.
+# From tst_applogin::refusedRenewalEndsTheLoginInTheSession.
+stored token stored
+serve token fresh
+start
+click Login
+check status
+  | Ready: Parsed 7 items from 3 tabs
+check api
+
+serve token refusal
+expect log OAuth: the server refused the login
+login refresh is due
+check token posts
+  | grant_type=refresh_token  refresh_token=<stored refresh>  client_id=acquisition
+  | grant_type=refresh_token  refresh_token=<fresh refresh>  client_id=acquisition
+check stored token
+  | (none)
+check status
+  | Ready: Parsed 7 items from 3 tabs
+  | Logged out: restart Acquisition to log in again
+check dialogs
+  | Acquisition: Path of Exile has ended your login.
+
+# The automatic refresh's timer fires: its requests would only be refused.
+auto refresh is due
+check api
+check refresh

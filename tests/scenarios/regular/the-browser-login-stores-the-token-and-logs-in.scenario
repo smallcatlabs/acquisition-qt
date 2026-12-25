@@ -1,0 +1,82 @@
+# Step 1 of the smoke list, the first login: nothing is stored, so the user
+# authenticates in the browser. The application opens the authorize page
+# with PKCE and a loopback redirect, exchanges the code the browser comes
+# back with, stores the token, and Login gives a session. The next start
+# reads the stored login and refreshes it.
+# From tst_applogin::browserLoginStoresTheTokenAndLogsIn.
+serve token fresh
+start
+
+# Nothing stored, so nothing is refreshed and Login waits.
+check login
+  | button: Authenticate
+  | says: You must be authenticated to login.
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: off
+check token posts
+check stored token
+  | (none)
+check listener
+  | closed
+
+click Authenticate
+check browser
+  | https://www.pathofexile.com/oauth/authorize  response_type=code  client_id=acquisition  redirect_uri=http://127.0.0.1:<port>/auth/path-of-exile  scope=account:leagues account:stashes account:characters  state=<state>  code_challenge=<challenge>  code_challenge_method=S256
+check listener
+  | open
+# Nothing is exchanged before the browser comes back.
+check token posts
+check login
+  | button: Authenticating...
+  | says: You must be authenticated to login.
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: off
+
+browser returns
+# The code is exchanged once, with the verifier the challenge was made from.
+check token posts
+  | grant_type=authorization_code  code=<code>  redirect_uri=<where the browser was told to come back>  client_id=acquisition  code_verifier=<the verifier of the challenge>
+check stored token
+  | account ExampleAccount#0000
+  | access <fresh access>
+  | refresh <fresh refresh>
+check login
+  | button: Re-authenticate (as someone else).
+  | says: You are authenticated as "ExampleAccount#0000"
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: on
+# The listener is closed once access is granted.
+check listener
+  | closed
+
+choose Hardcore in league
+click Login
+check session
+  | account ExampleAccount#0000, realm pc, league Hardcore
+  | saved: account ExampleAccount#0000, realm pc, league Hardcore
+  | login window hidden, main window shown
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [+] #24, "Market"
+check status
+  | Ready: Parsed 7 items from 3 tabs
+
+# The next start has a login to refresh, and asks nobody to authenticate.
+restart
+check token posts
+  | grant_type=refresh_token  refresh_token=<fresh refresh>  client_id=acquisition
+check login
+  | button: Re-authenticate (as someone else).
+  | says: You are authenticated as "ExampleAccount#0000"
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: on
+check browser
