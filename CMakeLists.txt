@@ -393,6 +393,7 @@ set(ACQ_CORE
     src/itemlegacy/retiredmod.cpp
     src/itemlegacy/rules.h
     src/itemlegacy/scourged.cpp
+    src/itemlegacy/synthesised.cpp
     src/itemlegacy/uniquevariant.cpp
     src/itemlocation.cpp
     src/itemlocation.h

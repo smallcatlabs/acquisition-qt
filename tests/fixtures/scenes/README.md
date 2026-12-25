@@ -85,7 +85,7 @@ below gives the kinds by name. The game data they are read with is in
 | `stash-captured-beast.json` | a premium tab | one item, a captured beast (`Farric Lynx Alpha`) with its `Genus`, `Group` and `Family` properties |
 | `stash-folder.json` | a folder | named `~price 3333 chaos`; no items |
 | `stash-in-folder.json` | a premium tab inside a folder | eleven items, one of them a belt and one a fractured ring, `Fate Finger` (a Bone Ring), whose fractured mod is lightning resistance |
-| `stash-legacy-abyss-jewel-and-ring.json` | a quad tab, cut | two items: `Foul Bane Synthesised Murderous Eye Jewel` (Retired modifier); `Skull Gyre Iron Ring` (Retired modifier) |
+| `stash-legacy-abyss-jewel-and-ring.json` | a quad tab, cut | two items: `Foul Bane Synthesised Murderous Eye Jewel` (Synthesised and Retired modifier); `Skull Gyre Iron Ring` (Retired modifier) |
 | `stash-legacy-abyss-jewel-curse-effect.json` | a premium tab, cut | one item: `Hollow Glare Hypnotic Eye Jewel` (Retired modifier) |
 | `stash-legacy-abyss-jewel-damage-reduction.json` | a premium tab, cut | one item: `Morbid Orb Ghastly Eye Jewel` (Retired modifier and Old modifier value) |
 | `stash-legacy-abyss-jewel-minion-speed.json` | a premium tab, cut | one item: `Whispering Globe Ghastly Eye Jewel` (Retired modifier and Old modifier value) |
@@ -113,7 +113,7 @@ below gives the kinds by name. The game data they are read with is in
 | `stash-legacy-foulborn-unique.json` | a premium tab, cut | one item: `Foulborn Rime Gaze Mind Cage` (of no legacy kind) |
 | `stash-legacy-fragments.json` | a fragment tab, cut | two items: `Esh's Breachstone` (of no legacy kind); `Sacrifice at Midnight` (Discontinued) |
 | `stash-legacy-imbued-wand.json` | a premium tab, cut | three items: `Soul Branch Imbued Wand` (Discontinued); `Honour Desire Cobalt Jewel` (Retired modifier); `Honour Breaker Brass Maul` (Retired modifier and Old modifier value) |
-| `stash-legacy-inward-eye.json` | a premium tab, cut | three items: `Crown of the Inward Eye Prophet Crown` (Labyrinth enchantment); `Diviner's Incubator` (Discontinued); `Viper Breeze Synthesised Assassin Bow` (Retired modifier and Old modifier value) |
+| `stash-legacy-inward-eye.json` | a premium tab, cut | three items: `Crown of the Inward Eye Prophet Crown` (Labyrinth enchantment); `Diviner's Incubator` (Discontinued); `Viper Breeze Synthesised Assassin Bow` (Synthesised, Retired modifier and Old modifier value) |
 | `stash-legacy-jewel-mana-cost.json` | a premium tab, cut | two items: `Pandemonium Heart Crimson Jewel` (Retired modifier and Old modifier value); `Havoc Butcher Siege Axe` (Retired modifier and Old modifier value) |
 | `stash-legacy-mace-bleeding.json` | a premium tab, cut | one item: `Rune Smasher Wyrm Mace` (Retired modifier) |
 | `stash-legacy-map-series-fourteen.json` | a child of a map tab, cut | one item: `Hate Trap Map (Tier 7)` (of no legacy kind) |

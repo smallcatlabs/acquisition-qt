@@ -1216,6 +1216,7 @@ void FiltersTest::legacyFilter()
                           "Any legacy",
                           "Crucible",
                           "Scourged",
+                          "Synthesised",
                           "Labyrinth enchantment",
                           "Incubated",
                           "Harvest flask enchantment",

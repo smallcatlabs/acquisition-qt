@@ -30,6 +30,7 @@ namespace poe {
 enum class LegacyKind : unsigned char {
     Crucible,                // has a crucible tree (crucible.cpp)
     Scourged,                // is scourged, or has a scourge mod (scourged.cpp)
+    Synthesised,             // is synthesised in a way no item can be today (synthesised.cpp)
     LabyrinthEnchantment,    // has an enchantment of the Labyrinth's font (labyrinth.cpp)
     Incubated,               // has an incubator applied (incubated.cpp)
     HarvestFlaskEnchantment, // a flask with an enchantment of the Sacred Grove (harvestflask.cpp)

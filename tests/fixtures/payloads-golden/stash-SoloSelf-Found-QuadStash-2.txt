@@ -74,7 +74,9 @@ tooltip:
   +36 to maximum Mana<br>
   +35% to Fire Resistance<br>
   +42% to Cold Resistance<br>
-  +38% to Lightning Resistance</font></center>
+  +38% to Lightning Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique</font></center>
 hash: 4027e4175c073cbf051cbd50824038fe
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

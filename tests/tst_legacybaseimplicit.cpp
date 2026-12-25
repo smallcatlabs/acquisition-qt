@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QTest>
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -380,8 +381,9 @@ void LegacyBaseImplicitTest::anImplicitThatIsNotTheBasesOwnIsLeftAlone()
     QFETCH(int, frame);
     const QStringList lines{"+15 to maximum Energy Shield"};
     QVERIFY(!legacyOf(gear("Moonstone Ring", lines)).empty());
-    QCOMPARE(legacyOf(gear("Moonstone Ring", lines, members, "Standard", frame)),
-             std::vector<ItemLegacy>());
+    // It can be of another kind: a synthesised one is Synthesised.
+    const auto legacy = legacyOf(gear("Moonstone Ring", lines, members, "Standard", frame));
+    QVERIFY(!std::ranges::contains(legacy, LegacyKind::BaseImplicit, &ItemLegacy::kind));
 }
 
 // An item of more than 20% quality can carry "Item sells for much more to
