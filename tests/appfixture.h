@@ -169,8 +169,12 @@ public:
                     input->accept();
                     continue;
                 }
+                // A message box is known by what it says: it has no title
+                // on macOS (QMessageBox::setWindowTitle does nothing there,
+                // as Apple's guidelines ask), so its title is in no
+                // expectation.
                 const auto *box = qobject_cast<QMessageBox *>(window);
-                const QString said = window->windowTitle() + (box ? ": " + box->text() : QString());
+                const QString said = box ? box->text() : window->windowTitle();
                 if (dialogs.isEmpty() || (dialogs.last() != said)) {
                     dialogs << said;
                 }

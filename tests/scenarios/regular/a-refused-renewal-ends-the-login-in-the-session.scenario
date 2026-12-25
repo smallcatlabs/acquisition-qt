@@ -22,7 +22,7 @@ check status
   | Ready: Parsed 7 items from 3 tabs
   | Logged out: restart Acquisition to log in again
 check dialogs
-  | Acquisition: Path of Exile has ended your login.
+  | Path of Exile has ended your login.
 
 # The automatic refresh's timer fires: its requests would only be refused.
 auto refresh is due

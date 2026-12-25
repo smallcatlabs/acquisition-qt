@@ -1834,11 +1834,16 @@ private:
 
     std::optional<QStringList> showLogin(const QString &)
     {
+        // A button that cannot be pressed and an error that is not shown
+        // are said: the text alone would read the same.
         const LoginDialog &dialog = m_fixture->access().login();
+        const auto *button = dialog.findChild<QPushButton *>("authenticateButton");
+        const auto *error = dialog.findChild<QLabel *>("errorLabel");
         return QStringList{
-            "button: " + dialog.findChild<QPushButton *>("authenticateButton")->text(),
+            "button: " + button->text() + (button->isEnabled() ? "" : " (off)"),
             "says: " + dialog.findChild<QLabel *>("authenticateLabel")->text(),
-            "error: " + dialog.findChild<QLabel *>("errorLabel")->text(),
+            "error: " + error->text()
+                + ((error->isHidden() && !error->text().isEmpty()) ? " (not shown)" : ""),
             "realm: " + entriesOf(*dialog.findChild<QComboBox *>("realmComboBox")),
             "league: " + entriesOf(*dialog.findChild<QComboBox *>("leagueComboBox")),
             QString("Login: ")
@@ -1999,6 +2004,19 @@ private:
         // Each is told once: the driver may go on after it.
         QStringList found;
         if (m_fixture) {
+            // The verifier of a code exchange is the login's own making, and
+            // no more for the log than the code: it is known from the
+            // request that carried it.
+            for (const ScriptedNetwork::Request &request : m_fixture->network->requests()) {
+                if (request.url.toString() != kTokenUrl) {
+                    continue;
+                }
+                const QString verifier = AppFixture::formField(request.body, "code_verifier");
+                const auto known = [&](const auto &secret) { return secret.second == verifier; };
+                if (!verifier.isEmpty() && std::ranges::none_of(m_secrets, known)) {
+                    m_secrets.push_back({"verifier", verifier});
+                }
+            }
             const QStringList unanswered = m_fixture->network->unanswered();
             for (const QString &url : unanswered.mid(m_unanswered)) {
                 found << "a request the script does not answer: " + url;

@@ -28,7 +28,7 @@ check tree
 expect log cannot submit shops because shop threads are not set
 menu Update forum shop(s)
 check dialogs
-  | Acquisition Shop Manager: No forum threads have been set.\n\nUse the Shop --> 'Forum shop thread...' menu item.
+  | No forum threads have been set.\n\nUse the Shop --> 'Forum shop thread...' menu item.
 answer 3445874
 menu Forum shop thread...
 check menu Shop
@@ -42,7 +42,7 @@ check menu Shop
 expect log cannot submit a shop because the POESESSID is not set
 menu Update forum shop(s)
 check dialogs
-  | Acquisition Shop Manager: Cannot update forum shop threads because POESESSID has not been set.\n\nUse the Shop --> 'Update Shop POESESSID' menu item.\n\nThis is required even if you have logged in with OAuth, because the forums do not support OAuth.
+  | Cannot update forum shop threads because POESESSID has not been set.\n\nUse the Shop --> 'Update Shop POESESSID' menu item.\n\nThis is required even if you have logged in with OAuth, because the forums do not support OAuth.
 check website
 check cookie
   | (no POESESSID cookie)
