@@ -177,15 +177,18 @@ void FiltersTest::everyFilterHasAnIdOfItsOwn()
 // asked of it.
 
 // Every filter starts taking no part. A flag is applied as it is chosen, and
-// anything typed after a pause.
+// so is the Legacy list, which stands among the flags (#836); anything typed
+// after a pause, and the lists of the category and the rarity with it.
 void FiltersTest::everyFilterStartsTakingNoPart()
 {
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     for (const FilterSpec &spec : catalog) {
         QVERIFY2(!IsActive(MakeDefaultState(spec)), qPrintable(spec.id));
-        const bool flag = std::holds_alternative<BoolPayload>(spec.payload);
-        QVERIFY2(spec.refreshMode == (flag ? RefreshMode::Immediate : RefreshMode::Debounced),
+        const auto *list = std::get_if<ComboPayload>(&spec.payload);
+        const bool atOnce = std::holds_alternative<BoolPayload>(spec.payload)
+                            || (list && (list->matchKind == ComboMatchKind::Legacy));
+        QVERIFY2(spec.refreshMode == (atOnce ? RefreshMode::Immediate : RefreshMode::Debounced),
                  qPrintable(spec.id));
     }
 }
