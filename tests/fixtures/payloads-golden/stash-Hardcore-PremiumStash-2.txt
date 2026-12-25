@@ -82,7 +82,9 @@ tooltip:
   +15% to all Elemental Resistances<br>
   +20% to Fire Resistance<br>
   +43% to Lightning Resistance</font><br>
-  <font color='#b4b4ff'>71% increased Armour</font></center>
+  <font color='#b4b4ff'>71% increased Armour</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Fragment Item"</font></center>
 hash: cc198b7734dc8378beba7fa335f78e6e
 filters:
   acquisition.tab = #18, "Weapons & Armour"
@@ -97,6 +99,7 @@ filters:
   req_filters.str = 132
   misc_filters.quality = 20
   misc_filters.ilvl = 72
+  acquisition.legacy: Any legacy; Incubated
   0: req_filters.dex, req_filters.int
   yes: misc_filters.identified, misc_filters.crafted
 

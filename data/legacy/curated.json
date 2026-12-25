@@ -1,0 +1,117 @@
+{
+  "item_types": [
+    {"name": "Item Quantity Support", "drops": false, "since": "1.1.0", "source": "https://www.pathofexile.com/forum/view-thread/810698"},
+    {"drops": false, "since": "1.2.0", "source": "https://www.pathofexile.com/forum/view-thread/998489", "names": [
+      "Cured Quiver", "Rugged Quiver", "Conductive Quiver", "Heavy Quiver", "Light Quiver"
+    ]},
+    {"name": "Eternal Orb", "drops": false, "since": "2.0.0", "source": "https://www.pathofexile.com/forum/view-thread/1302066"},
+    {"drops": false, "since": "3.0.0", "source": "https://www.pathofexile.com/forum/view-thread/1904365", "names": [
+      "Ambush Leaguestone", "Anarchy Leaguestone", "Beyond Leaguestone",
+      "Bloodlines Leaguestone", "Breach Leaguestone", "Domination Leaguestone",
+      "Essence Leaguestone", "Invasion Leaguestone", "Nemesis Leaguestone",
+      "Onslaught Leaguestone", "Perandus Leaguestone", "Prophecy Leaguestone",
+      "Rampage Leaguestone", "Talisman Leaguestone", "Tempest Leaguestone",
+      "Torment Leaguestone", "Warbands Leaguestone", "Ancient Reliquary Key"
+    ]},
+    {"drops": false, "since": "3.9.0", "source": "https://www.pathofexile.com/forum/view-thread/2687400", "names": [
+      "Apprentice Cartographer's Seal", "Journeyman Cartographer's Seal",
+      "Master Cartographer's Seal", "Unshaping Orb"
+    ]},
+    {"drops": false, "since": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390", "names": [
+      "Perandus Coin", "The Mayor", "Squandered Prosperity", "Potent Alchemical Resonator",
+      "Powerful Alchemical Resonator", "Prime Alchemical Resonator",
+      "Primitive Alchemical Resonator"
+    ]},
+    {"name": "Monochrome", "drops": false, "since": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
+    {"drops": false, "since": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3293287", "names": [
+      "Craicic Lure", "Farric Lure", "Fenumal Lure", "Saqawine Lure", "Infused Engineer's Orb"
+    ]},
+    {"drops": false, "since": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3290585", "names": [
+      "Armour Recombinator", "Jewellery Recombinator", "Weapon Recombinator"
+    ]},
+    {"drops": false, "since": "3.23.0", "source": "https://www.pathofexile.com/forum/view-thread/3451455", "names": [
+      "Maltreatment Axe", "Prime Cleaver", "Hedron Bow", "Shadow Fangs", "Hollowpoint Dagger",
+      "Flickerflame Blade", "Flare Mace", "Blunt Force Condenser", "Fickle Spiritblade",
+      "Rebuking Blade", "Capacity Rod", "Transformer Staff", "Assembler Wand",
+      "Exothermic Tower Shield", "Exhausting Spirit Shield", "Endothermic Buckler",
+      "Imperial Delirium Orb", "Enchanted Incubator"
+    ]},
+    {"name": "Mechalarm Belt", "drops": false, "since": "3.24.0", "source": "https://www.pathofexile.com/forum/view-thread/3496784"},
+    {"drops": false, "since": "3.27.0", "source": "https://www.pathofexile.com/forum/view-thread/3869068", "names": [
+      "Carved Wand", "Engraved Wand", "Imbued Wand"
+    ]},
+    {"drops": false, "since": "3.28.0", "source": "https://www.pathofexile.com/forum/view-thread/3913392", "names": [
+      "Awakened Added Chaos Damage Support", "Awakened Added Cold Damage Support",
+      "Awakened Added Fire Damage Support", "Awakened Added Lightning Damage Support",
+      "Awakened Ancestral Call Support", "Awakened Arrow Nova Support",
+      "Awakened Blasphemy Support", "Awakened Brutality Support",
+      "Awakened Burning Damage Support", "Awakened Cast On Critical Strike Support",
+      "Awakened Cast While Channelling Support", "Awakened Chain Support",
+      "Awakened Cold Penetration Support", "Awakened Controlled Destruction Support",
+      "Awakened Deadly Ailments Support", "Awakened Elemental Damage with Attacks Support",
+      "Awakened Elemental Focus Support", "Awakened Fire Penetration Support",
+      "Awakened Fork Support", "Awakened Generosity Support",
+      "Awakened Greater Multiple Projectiles Support", "Awakened Hextouch Support",
+      "Awakened Increased Area of Effect Support", "Awakened Lightning Penetration Support",
+      "Awakened Melee Physical Damage Support", "Awakened Melee Splash Support",
+      "Awakened Minion Damage Support", "Awakened Multistrike Support",
+      "Awakened Spell Cascade Support", "Awakened Spell Echo Support",
+      "Awakened Swift Affliction Support", "Awakened Unbound Ailments Support",
+      "Awakened Unleash Support", "Awakened Vicious Projectiles Support",
+      "Awakened Void Manipulation Support", "Blighted Scouting Report",
+      "Comprehensive Scouting Report", "Delirious Scouting Report",
+      "Explorer's Scouting Report", "Influenced Scouting Report",
+      "Operative's Scouting Report", "Otherworldly Scouting Report",
+      "Singular Scouting Report", "Vaal Scouting Report", "Cartographer's Chisel",
+      "Engineer's Orb", "Harbinger's Orb", "Orb of Horizons", "Deregulation Scroll",
+      "Electroshock Scroll", "Fragmentation Scroll", "Haemocombustion Scroll",
+      "Specularity Scroll", "Time-light Scroll", "Obscured Delirium Orb",
+      "Fossilised Delirium Orb", "Foreboding Incubator", "Fossilised Incubator"
+    ]},
+    {"drops": false, "since": "3.29.0", "source": "https://www.pathofexile.com/forum/view-thread/3985332", "names": [
+      "Abyssal Incubator", "Blighted Incubator", "Cartographer's Incubator",
+      "Celestial Armoursmith's Incubator", "Celestial Blacksmith's Incubator",
+      "Celestial Jeweller's Incubator", "Challenging Incubator", "Diviner's Incubator",
+      "Eldritch Incubator", "Feral Incubator", "Fine Incubator", "Fragmented Incubator",
+      "Gemcutter's Incubator", "Geomancer's Incubator", "Infused Incubator",
+      "Kalguuran Incubator", "Maddening Incubator", "Mysterious Incubator",
+      "Obscured Incubator", "Ornate Incubator", "Otherworldly Incubator", "Primal Incubator",
+      "Singular Incubator", "Skittering Incubator", "Thaumaturge's Incubator",
+      "Time-Lost Incubator", "Whispering Incubator", "Abyssal Delirium Orb",
+      "Timeless Delirium Orb", "Primal Delirium Orb", "Ashscale Talisman",
+      "Avian Twins Talisman", "Bonespire Talisman", "Breakrib Talisman", "Chrysalis Talisman",
+      "Clutching Talisman", "Deadhand Talisman", "Deep One Talisman", "Fangjaw Talisman",
+      "Hexclaw Talisman", "Horned Talisman", "Lone Antler Talisman", "Longtooth Talisman",
+      "Mandible Talisman", "Monkey Paw Talisman", "Monkey Twins Talisman",
+      "Primal Skull Talisman", "Rot Head Talisman", "Rotfeather Talisman",
+      "Spinefuse Talisman", "Splitnewt Talisman", "Three Hands Talisman", "Three Rat Talisman",
+      "Undying Flesh Talisman", "Wereclaw Talisman", "Writhing Talisman"
+    ]},
+    {"name": "The Black Barya", "drops": false, "since": "3.29.0", "source": "https://www.pathofexile.com/forum/view-thread/3984581"},
+    {"drops": false, "since": "3.30.0", "source": "https://www.pathofexile.com/forum/view-thread/4013680", "names": [
+      "Honoured Incubator", "Miraged Incubator", "Sacred Incubator", "Vial of Awakening",
+      "Vial of Consequence", "Vial of Dominance", "Vial of Fate", "Vial of the Ghost",
+      "Vial of the Ritual", "Vial of Sacrifice", "Vial of Summoning", "Vial of Transcendence",
+      "Sacrifice at Dusk", "Sacrifice at Dawn", "Sacrifice at Noon", "Sacrifice at Midnight",
+      "Orb of Binding"
+    ]}
+  ],
+  "uniques": [
+    {"name": "Broadstroke", "obtainable": false, "since": "1.2.0", "source": "https://www.pathofexile.com/forum/view-thread/998489"},
+    {"obtainable": false, "since": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390", "names": [
+      "Replica Forbidden Shako", "The Perandus Manor"
+    ]},
+    {"name": "Bloodboil", "renamed_to": "Winterweave", "since": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
+    {"name": "Iron Heart", "renamed_to": "The Iron Fortress", "since": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
+    {"obtainable": false, "since": "3.28.0", "source": "https://www.pathofexile.com/forum/view-thread/3913392", "names": [
+      "The Beachhead", "Infused Beachhead", "The Enmity Divine", "The Unshattered Will",
+      "First Piece of Arcane", "Second Piece of Arcane", "Third Piece of Arcane",
+      "First Piece of Brutality", "Second Piece of Brutality", "Third Piece of Brutality",
+      "First Piece of Directions", "Second Piece of Directions", "Third Piece of Directions",
+      "First Piece of Focus", "Second Piece of Focus", "Third Piece of Focus",
+      "Fourth Piece of Focus", "First Piece of Storms", "Second Piece of Storms",
+      "Third Piece of Storms", "First Piece of Time", "Second Piece of Time"
+    ]},
+    {"name": "Untainted Paradise", "obtainable": false, "since": "3.29.0", "source": "https://www.pathofexile.com/forum/view-thread/3985332"}
+  ]
+}

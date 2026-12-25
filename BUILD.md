@@ -93,6 +93,15 @@ comments there only when something is new. To see the findings without the
 issue, run `.github/scripts/watch-dependencies.py`. It does not look at the
 libraries sentry-native brings as submodules, such as crashpad.
 
+The application also carries third-party data: the legacy reference dataset
+(`data/legacy/legacy_reference.json`), which a script writes from a copy of
+Path of Building Community's unique items, kept in `data/legacy/pathofbuilding`
+at the commit its `REVISION` names, under the MIT licence beside it. The
+dataset carries that licence's notice in itself.
+`tools/legacy_dataset/README.md` says how it is made and refreshed; the
+`legacy_dataset` test fails when the dataset is not what the script writes
+from the copy.
+
 QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
 the coroutine semantics acquisition relies on are verified at that release (see
 `docs/design/network-redesign.md`, "Dependency: QCoro"). Its examples and tests
@@ -247,8 +256,12 @@ from the suite's source, so a scenario is named in one place: a slot declared
 under `private slots:` is a CTest entry at the next build, with nothing to
 add to `tests/CMakeLists.txt`. The slots are read as text
 (`cmake/test_slots.cmake`), each written `void <name>();` on a line of its
-own; the configure step refuses a line there that it cannot read, and does
-not pass over it.
+own; the configure step refuses a line there that it cannot read, and a
+second `private slots:` section however its heading is written, and does not
+pass over either. The reader carries its control (`cmake/check_control.cmake`):
+when the configure step includes it, before it reads a suite, it reads suites
+it writes itself, one it must read whole and one for each thing it must
+refuse.
 
 What a suite includes is most of what it costs to compile (#476), so:
 

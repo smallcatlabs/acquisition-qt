@@ -376,8 +376,14 @@ set(ACQ_CORE
     src/itemconstants.cpp
     src/itemconstants.h
     src/itemlegacy/crucible.cpp
+    src/itemlegacy/discontinued.cpp
+    src/itemlegacy/harvestflask.cpp
+    src/itemlegacy/incubated.cpp
     src/itemlegacy/itemlegacy.cpp
     src/itemlegacy/itemlegacy.h
+    src/itemlegacy/labyrinth.cpp
+    src/itemlegacy/names.h
+    src/itemlegacy/renamedunique.cpp
     src/itemlegacy/rules.h
     src/itemlegacy/scourged.cpp
     src/itemlocation.cpp
@@ -391,6 +397,8 @@ set(ACQ_CORE
     src/itemsmanagerworker.h
     src/itemsfromwire.cpp
     src/itemsfromwire.h
+    src/legacyreference.cpp
+    src/legacyreference.h
     src/locationinventory.h
     src/modcatalogue.cpp
     src/modcatalogue.h
@@ -856,6 +864,15 @@ qt_add_resources(acquisition_core
     PREFIX "/"
     BASE "assets"
     FILES ${ACQ_RESOURCES}
+)
+
+# The legacy reference dataset (#840), which tools/legacy_dataset writes and
+# the `legacy_dataset` test compares with what it would write. It is carried
+# in the application, not downloaded (LegacyReference::BundledPath).
+qt_add_resources(acquisition_core "legacy_reference"
+    PREFIX "/gamedata"
+    BASE "data/legacy"
+    FILES data/legacy/legacy_reference.json
 )
 
 set_target_properties(acquisition_core PROPERTIES AUTORCC ON)

@@ -44,6 +44,7 @@
 #include "item.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
+#include "legacyreference.h"
 #include "logcapture.h"
 #include "modlist.h"
 #include "poe/realm.h"
@@ -102,7 +103,10 @@ namespace corpus {
 
     // The game data in `dir`, which is laid out like the application's own
     // directory for that game, read the way RePoE::Build reads it: every
-    // file must be there.
+    // file must be there. The legacy reference dataset (#840) is in no
+    // directory: the application carries it for Path of Exile 1 and for no
+    // other game (RePoE::SourceOf), and it is read here from where the
+    // application reads it.
     //
     // tests/fixtures/repoe is the one directory that is not laid out so. Its
     // entries are cut by hand, its files are named without the ".min"
@@ -127,6 +131,9 @@ namespace corpus {
             .base_items = file("base_items.min.json"),
             .stat_translations = std::move(translations),
             .mods = file("mods.min.json"),
+            .legacy_reference = (game == poe::Game::PathOfExile1)
+                                    ? readFile(LegacyReference::BundledPath())
+                                    : QByteArray(),
         });
     }
 
