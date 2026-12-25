@@ -820,6 +820,11 @@ private:
         if (m_fixture->access().oauth().state() != OAuthManager::LoginState::Active) {
             return "nobody is signed in: the login window offers no Login (`check login`)";
         }
+        // Nor one for another account than the login's: the window starts
+        // the session of the account its token names.
+        if (m_fixture->access().oauth().account() != m_fixture->session().account()) {
+            return "the login in force is another account's: `click Login` starts its session";
+        }
         m_fixture->logIn();
         return m_fixture->access().hasSession() ? QString() : "the login was refused";
     }

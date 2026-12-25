@@ -179,7 +179,7 @@ After `start`:
 
 | Line | Meaning |
 |---|---|
-| `login` | what the login window does once Login is pressed, for the login in force, then the load of what the store holds. Refused while no login is in force |
+| `login` | what the login window does once Login is pressed, for the login in force, then the load of what the store holds. Refused while no login is in force, or while the one in force is another account's than the scene's |
 | `click <button>` | a button by its text, once it is enabled (`click Login`) |
 | `choose <entry> in <list>` | `league`, `realm`, `theme`, `view`, `trade league`, `price type`, `price currency`, or a list of the search form by its caption (`Type`, `Priced`) |
 | `select <row>` | the first row whose name contains the text |
