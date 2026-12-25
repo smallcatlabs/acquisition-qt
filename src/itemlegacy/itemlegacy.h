@@ -37,7 +37,10 @@ enum class LegacyKind : unsigned char {
     // cannot (discontinued.cpp).
     Discontinued,
     RenamedUnique, // a unique under a name new copies do not have (renamedunique.cpp)
-    BaseImplicit,  // has an implicit its base does not have today (baseimplicit.cpp)
+    // A unique in a form it had before some version: a line, a value, an
+    // implicit or a base type of then (uniquevariant.cpp).
+    UniqueVariant,
+    BaseImplicit, // has an implicit its base does not have today (baseimplicit.cpp)
 };
 
 // A kind an item is of, and the line or field of the item that decided it,

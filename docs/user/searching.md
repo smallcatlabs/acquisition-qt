@@ -216,7 +216,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Base implicit* (see [Legacy items](#legacy-items)) |
+| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Old variant*, *Base implicit* (see [Legacy items](#legacy-items)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
@@ -294,6 +294,7 @@ kind. An item can be of several kinds.
 | Harvest flask enchantment | A flask with one of the four enchantments the Horticrafting Bench gave until 3.28, each of which loses a little of its value every time the flask is used |
 | Discontinued | An item of a type that can no longer be obtained, such as a Perandus Coin, a leaguestone, an incubator, an Awakened support gem other than Empower, Enlighten and Enhance, or a Carved, Engraved or Imbued Wand; and a unique that can no longer be obtained, such as a fated unique or a Harbinger piece |
 | Renamed | A unique under a name new copies do not have: Bloodboil, which is now Winterweave, and Iron Heart, which is now The Iron Fortress |
+| Old variant | A unique in a form it had before some version of the game: with a line the unique no longer has, a value outside today's range, without a line the unique has gained, with an old implicit, or on a base type the unique is no longer found on |
 | Base implicit | A normal, magic or rare piece of gear with an implicit its base does not have today, or with a value outside the range the base has today |
 
 *Discontinued* and *Renamed* look the item up by name in a list that comes
@@ -306,8 +307,36 @@ base type that can no longer be obtained, such as a Moonsorrow on an Imbued
 Wand, is *Discontinued* too: it dropped before the unique moved to another
 base type.
 
+*Old variant* compares an identified unique, line by line, with the forms
+the same list has for it: the lines and ranges Path of Building records for
+the unique today and before each version that changed it. A Kaom's Heart
+with *+500 to maximum Life* is one, since the unique has +1000 today and had
++500 before 3.25.0. A Divine Orb gives an old copy today's values and
+leaves it its lines, so a copy is judged by each line and not as a whole,
+and one line is enough. *Old variant* says nothing, and so does not find
+the item, where it cannot be sure:
+
+- a value that today's range has too: an Atziri's Step with 22% chance to
+  Suppress Spell Damage rolled 21 to 24 before 3.16.0 and rolls 20 to 26
+  now, and is the same item either way;
+- a line the list does not have for the unique, or has in other words than
+  the game's;
+- a line whose change the patch notes say reached the copies there were,
+  though the copy may still show the old text until a Divine Orb is used: a
+  Law of the Wilds that reads *Level 20 Summon Spectral Wolf*;
+- the values of a ring, an amulet or a belt with catalyst quality, which
+  raises them, and the implicit of a corrupted or a synthesised unique,
+  which may not be the unique's own;
+- a foil: a relic holds the values the unique first had by design, and the
+  item does not say whether it is one;
+- a unique the list does not have, such as a unique map, a Heist contract, a
+  Forbidden Flame, a Watcher's Eye or a Foulborn unique.
+
 The last lines of an item's tooltip say which kinds it is of, and what decided
-each: *Legacy (Crucible): has a crucible passive skill tree*.
+each: *Legacy (Crucible): has a crucible passive skill tree*, or *Legacy (Old
+variant): has "+500 to maximum Life", a value the unique had before 3.25.0*.
+Where several lines of a unique are old, the first is named and the others
+are counted.
 
 Which enchantments were the Labyrinth's or the Horticrafting Bench's is read
 from the game data Acquisition downloads, as is the kind of item they are on.
@@ -335,10 +364,9 @@ in use, which is on the start after it was downloaded.
 
 What the filter cannot find:
 
-- Any other kind of legacy item, for now: legacy variants of uniques (a
-  unique with an old implicit among them), mods with legacy values, and mods
-  that can no longer be had are not recognised yet. An item of those kinds is
-  not found by *Any legacy* either.
+- Any other kind of legacy item, for now: mods of rare and magic items with
+  legacy values or that can no longer be had are not recognised yet. An item
+  of those kinds is not found by *Any legacy* either.
 - A discontinued item the list does not name. The patch notes often say
   nothing when a league does not stay in the game, so the list is not
   complete; and an old base type whose name a new one took over, such as the

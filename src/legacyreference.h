@@ -55,6 +55,13 @@ public:
         std::vector<int> versions;
         // "crafted", "enchant" or "fractured".
         std::vector<QString> flags;
+        // On a line only retired forms have: the game version whose change
+        // to it reached the copies there were, as the patch notes say. Such
+        // a copy is the item of today, though it can still show this text
+        // ("the level will display incorrectly unless a Divine Orb is
+        // used"), so the line says nothing of a copy's age. Empty for any
+        // other line.
+        QString updated_in;
     };
 
     struct Base

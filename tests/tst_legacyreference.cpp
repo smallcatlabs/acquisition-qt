@@ -9,6 +9,7 @@
 #include "legacyreference.h"
 #include "testsuite.h"
 
+#include <algorithm>
 #include <utility>
 
 // #840: the legacy reference dataset the application carries. The file is
@@ -29,6 +30,7 @@ private slots:
     void anItemTypeSaysWhetherItDrops();
     void theBundledFileHasTheItemTypesThePatchNotesRetire();
     void aNoteOnAUniqueSaysItIsGoneOrWhatItIsCalledNow();
+    void aLineWhoseChangeReachedTheCopiesThereSaysSinceWhen();
     void noBytesAreAnEmptyDatasetAndNoError();
     void whatCannotBeReadIsAnError_data();
     void whatCannotBeReadIsAnError();
@@ -81,7 +83,7 @@ namespace {
 
     // A file as the script writes one, with one unique, one item type and
     // two notes on uniques.
-    QByteArray smallFile(const QByteArray &format = "2",
+    QByteArray smallFile(const QByteArray &format = "3",
                          const QByteArray &line_variants = "[0]",
                          const QByteArray &more = "")
     {
@@ -287,6 +289,38 @@ void LegacyReferenceTest::aNoteOnAUniqueSaysItIsGoneOrWhatItIsCalledNow()
     QVERIFY(bundled().UniquesNamed("The Beachhead").empty());
 }
 
+// The notes of 3.26.0 raise the level of the Blight skill Allelopathy
+// grants, "This change automatically affects existing items, but the level
+// will display incorrectly unless a Divine Orb is used": the line of the
+// retired forms says so, and no other line of the unique does (#842).
+void LegacyReferenceTest::aLineWhoseChangeReachedTheCopiesThereSaysSinceWhen()
+{
+    const auto &allelopathy = only("Allelopathy");
+    int updated = 0;
+    for (const auto &line : allelopathy.explicits) {
+        if (line.text == "Grants Level 22 Blight") {
+            QCOMPARE(line.updated_in, QString("3.26.0"));
+            ++updated;
+        } else {
+            QVERIFY2(line.updated_in.isEmpty(), qPrintable(line.text));
+        }
+    }
+    QCOMPARE(updated, 1);
+
+    // Hand-written facts name few such lines; most retired lines stayed
+    // on the copies that had them.
+    size_t all = 0;
+    for (const auto &unique : bundled().uniques()) {
+        for (const auto *lines : {&unique.implicits, &unique.explicits}) {
+            all += size_t(std::ranges::count_if(*lines, [](const LegacyReference::Line &line) {
+                return !line.updated_in.isEmpty();
+            }));
+        }
+    }
+    QVERIFY(all >= 15);
+    QVERIFY(all < 100);
+}
+
 void LegacyReferenceTest::noBytesAreAnEmptyDatasetAndNoError()
 {
     LegacyReference reference;
@@ -306,14 +340,15 @@ void LegacyReferenceTest::whatCannotBeReadIsAnError_data()
 
     QTest::newRow("not JSON") << QByteArray("<html>") << QString();
     QTest::newRow("cut short") << smallFile().left(200) << QString();
-    QTest::newRow("a later format") << smallFile("3") << QString("format 3");
-    // The format before notes on uniques (#841).
-    QTest::newRow("an earlier format") << smallFile("1") << QString("format 1");
+    QTest::newRow("a later format") << smallFile("4") << QString("format 4");
+    // The format before a line said its change reached the copies there
+    // were (#842).
+    QTest::newRow("an earlier format") << smallFile("2") << QString("format 2");
     QTest::newRow("no format") << QByteArray(R"({"uniques": []})") << QString("format 0");
     QTest::newRow("a key this build does not know")
-        << smallFile("2", "[0]", R"(,"renamed_from":"Berek's Clutch")") << QString("renamed_from");
+        << smallFile("3", "[0]", R"(,"renamed_from":"Berek's Clutch")") << QString("renamed_from");
     QTest::newRow("a line of a variant not declared")
-        << smallFile("2", "[2]") << QString("Berek's Grip has a variant it does not declare");
+        << smallFile("3", "[2]") << QString("Berek's Grip has a variant it does not declare");
 }
 
 void LegacyReferenceTest::whatCannotBeReadIsAnError()
@@ -349,10 +384,10 @@ void LegacyReferenceTest::gameDataHoldsTheDatasetItIsBuiltFrom()
 
 void LegacyReferenceTest::gameDataSaysWhenTheDatasetCannotBeRead()
 {
-    const auto data = GameData::Build({.legacy_reference = smallFile("3")});
+    const auto data = GameData::Build({.legacy_reference = smallFile("4")});
     QVERIFY(data->legacy_reference().uniques().empty());
     QCOMPARE(data->errors().filter("legacy reference dataset").size(), 1);
-    QVERIFY(data->errors().filter("legacy reference dataset").front().contains("format 3"));
+    QVERIFY(data->errors().filter("legacy reference dataset").front().contains("format 4"));
 }
 
 ACQ_TEST_GUILESS_MAIN(LegacyReferenceTest)

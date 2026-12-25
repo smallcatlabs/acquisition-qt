@@ -21,7 +21,7 @@ struct LegacyReferenceFile
 namespace {
 
     // The format this build reads (FORMAT in the script).
-    constexpr int FORMAT = 2;
+    constexpr int FORMAT = 3;
 
     // The script and this reader change together, so a key this reader does
     // not know is a file it would misread. A key left out has its default.

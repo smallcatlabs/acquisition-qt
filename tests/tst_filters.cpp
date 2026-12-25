@@ -1221,6 +1221,7 @@ void FiltersTest::legacyFilter()
                           "Harvest flask enchantment",
                           "Discontinued",
                           "Renamed",
+                          "Old variant",
 
                           "Base implicit"}));
     QCOMPARE(payload->choices, LegacyChoices());
