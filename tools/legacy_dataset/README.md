@@ -67,12 +67,12 @@ shape, with a test, instead of editing the copy.
 
 ## The format
 
-One JSON object. `format` is 2; the script and `LegacyReference` change
+One JSON object. `format` is 3; the script and `LegacyReference` change
 together, and the reader refuses a key it does not know.
 
 ```json
 {
-  "format": 1,
+  "format": 3,
   "sources": [{"name": "...", "url": "...", "revision": "<commit>", "date": "YYYY-MM-DD",
                "licence": "MIT", "notice": "<the licence's text>"}],
   "uniques": [
@@ -118,6 +118,10 @@ A unique:
   0; without them every form has it. So a line only retired forms have is a
   legacy line, which is how a unique can be judged line by line (#842).
   `flags` are `crafted`, `enchant` or `fractured`.
+- A line can have `updated_in`, a game version: the patch notes of that
+  version say the change that retired the line reached the copies there
+  were, so a copy that still shows it is the item of today (see
+  "`curated.json`"). Only a line no form of today has can have it.
 
 An item type says whether it can still be obtained (`drops`), since which
 version, and where that is said. `name`, `drops` and `source` are required.
@@ -144,13 +148,30 @@ entry says its facts of one `name`, or of each of its `names`: a note that
 retires a group at once is written once. The dataset has a row for each
 name; a name in two entries stops the script.
 
+A third list, `unique_lines`, is where the patch notes win over Path of
+Building's forms (#842). An entry names a unique (`name`), one of its lines
+exactly as Path of Building writes it (`text`), a version (`updated_in`) and
+the note (`source`), and says: the change of that version reached the copies
+there were, "This change automatically affects existing items, but the
+level will display incorrectly unless a Divine Orb is used". The line gets
+`updated_in` in the dataset, and the legacy filter then takes a copy that
+shows it for the item of today. A change a Divine Orb is needed for to get
+at all is not such a change, and is not listed: those copies are legacy.
+The script stops on an entry whose unique or line Path of Building does not
+have, or whose line a form of today has, so a refreshed copy cannot leave an
+entry behind unnoticed.
+
 ## What it does not hold, and cannot say
 
 - **Whether old copies kept an old form.** A "Pre x.y.z" form says the
   unique read that way before that version. Some changes reached existing
   items and some did not; only the patch note of the change says which, and
   rolling an item again with a Divine Orb can move it to the current form
-  line by line.
+  line by line. `unique_lines` in `curated.json` has the lines found so far
+  whose change reached existing copies while Path of Building still lists
+  the old text; the notes were searched for the wordings "affects existing
+  items" and "will display incorrectly", and older notes that state the rule
+  for a whole block of changes were not gone through line by line.
 - **Uniques Path of Building computes.** `Special/Generated.lua`,
   `Special/WatchersEye.lua` and `Special/BoundByDestiny.lua` are programs and
   their tables, not lists of items. They need Path of Building to run, so

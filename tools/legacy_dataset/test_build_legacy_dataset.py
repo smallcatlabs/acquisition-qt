@@ -207,9 +207,16 @@ class Building(unittest.TestCase):
             ]
         )
 
-    def put_curated(self, item_types, uniques=()):
+    def put_curated(self, item_types, uniques=(), unique_lines=()):
         self.curated.write_text(
-            json.dumps({"item_types": item_types, "uniques": list(uniques)}), encoding="utf-8"
+            json.dumps(
+                {
+                    "item_types": item_types,
+                    "uniques": list(uniques),
+                    "unique_lines": list(unique_lines),
+                }
+            ),
+            encoding="utf-8",
         )
 
     def built(self):
@@ -342,7 +349,59 @@ class Building(unittest.TestCase):
 
     def test_a_list_the_script_does_not_know_stops_it(self):
         self.curated.write_text(json.dumps({"item_type": []}), encoding="utf-8")
-        with self.assertRaisesRegex(tool.Unreadable, "neither `item_types` nor `uniques`"):
+        with self.assertRaisesRegex(tool.Unreadable, "is none of `item_types`, `uniques`"):
+            self.built()
+
+    def lines_of(self, name):
+        (unique,) = [item for item in json.loads(self.built())["uniques"] if item["name"] == name]
+        return unique["explicits"]
+
+    def test_a_line_whose_change_reached_the_copies_there_says_since_when(self):
+        cold = {"name": "Berek's Grip", "text": "(10-15)% increased Cold Damage",
+                "updated_in": "2.6.0", "source": "https://e/6"}
+        self.put_curated([], [], [cold])
+        self.assertEqual(
+            self.lines_of("Berek's Grip"),
+            [
+                {"text": "(10-15)% increased Cold Damage", "variants": [0], "updated_in": "2.6.0"},
+                {"text": "(25-30)% increased Cold Damage", "variants": [1, 2]},
+                {"text": "+(30-40) to maximum Life"},
+            ],
+        )
+        # A version of a unique is a form as a variant is.
+        shield = {"name": "Eber's Unification", "text": "(120-150)% increased Energy Shield",
+                  "updated_in": "3.5.0", "source": "https://e/7"}
+        self.put_curated([], [], [cold, shield])
+        self.assertEqual(self.lines_of("Eber's Unification")[1]["updated_in"], "3.5.0")
+
+    def test_a_line_the_unique_does_not_have_or_still_has_stops_it(self):
+        def line(**facts):
+            return {"name": "Berek's Grip", "text": "(10-15)% increased Cold Damage",
+                    "updated_in": "2.6.0", "source": "https://e/6", **facts}
+
+        for facts, why in (
+            ({"name": "Berek's Grasp"}, "Berek's Grasp is no unique"),
+            ({"text": "(10-16)% increased Cold Damage"}, "Berek's Grip has no line"),
+            # A form of today has the line: every copy does, and nothing was retired.
+            ({"text": "(25-30)% increased Cold Damage"}, "is a line Berek's Grip has today"),
+            ({"text": "+(30-40) to maximum Life"}, "is a line Berek's Grip has today"),
+        ):
+            self.put_curated([], [], [line(**facts)])
+            with self.assertRaisesRegex(tool.Unreadable, why):
+                self.built()
+
+    def test_a_line_without_its_version_or_source_or_listed_twice_stops_it(self):
+        line = {"name": "Berek's Grip", "text": "(10-15)% increased Cold Damage",
+                "updated_in": "2.6.0", "source": "https://e/6"}
+        for key in ("updated_in", "source", "text", "name"):
+            self.put_curated([], [], [{k: v for k, v in line.items() if k != key}])
+            with self.assertRaisesRegex(tool.Unreadable, "is not a line of a unique"):
+                self.built()
+        self.put_curated([], [], [{**line, "since": "2.6.0"}])
+        with self.assertRaisesRegex(tool.Unreadable, "is not a line of a unique"):
+            self.built()
+        self.put_curated([], [], [line, line])
+        with self.assertRaisesRegex(tool.Unreadable, "is listed twice"):
             self.built()
 
 

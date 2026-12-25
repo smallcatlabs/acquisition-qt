@@ -41,7 +41,7 @@ OUTPUT = DATA / "legacy_reference.json"
 
 # Changing what the file means to a reader changes this, and the reader
 # (src/legacyreference.cpp) with it.
-FORMAT = 2
+FORMAT = 3
 
 POB_URL = "https://github.com/PathOfBuildingCommunity/PathOfBuilding"
 
@@ -279,11 +279,14 @@ def spread(path, entries, what, required, optional):
 
 
 def read_curated(path):
-    """The facts written by hand: the item types that no longer drop, and
-    the uniques that can no longer be obtained or have a new name."""
+    """The facts written by hand: the item types that no longer drop, the
+    uniques that can no longer be obtained or have a new name, and the lines
+    of uniques whose change reached the copies there were."""
     curated = json.loads(path.read_text(encoding="utf-8"))
-    if set(curated) - {"item_types", "uniques"}:
-        raise Unreadable(f"{path}: a list that is neither `item_types` nor `uniques`")
+    if set(curated) - {"item_types", "uniques", "unique_lines"}:
+        raise Unreadable(
+            f"{path}: a list that is none of `item_types`, `uniques` and `unique_lines`"
+        )
     item_types = spread(
         path,
         curated.get("item_types", []),
@@ -305,13 +308,63 @@ def read_curated(path):
             raise Unreadable(
                 f"{path}: {note['name']} is neither no longer obtainable nor renamed, or both"
             )
-    return item_types, notes
+    lines = curated.get("unique_lines", [])
+    for line in lines:
+        if (
+            not isinstance(line, dict)
+            or set(line) != {"name", "text", "updated_in", "source"}
+            or not all(isinstance(value, str) and value for value in line.values())
+        ):
+            raise Unreadable(f"{path}: {line!r} is not a line of a unique")
+        if lines.count(line) > 1 or sum(
+            (other["name"], other["text"]) == (line["name"], line["text"]) for other in lines
+        ) > 1:
+            raise Unreadable(f"{path}: {line['text']!r} of {line['name']} is listed twice")
+    return item_types, notes, lines
+
+
+def has_today(unique, line):
+    """Whether a form of today has the line: one that is neither retired nor
+    named by a version alone. A unique without forms has the one."""
+
+    def today(key):
+        forms = unique.get(key)
+        if not forms:
+            return True
+        return any(
+            "retired_in" not in forms[index] and "as_of" not in forms[index]
+            for index in line.get(key, range(len(forms)))
+        )
+
+    return today("variants") and today("versions")
+
+
+def mark_updated(path, uniques, lines):
+    """Says of each line the facts name that its change reached the copies
+    there were (`updated_in`). The line is one only retired forms have: what
+    a form of today has, every copy can have."""
+    for fact in lines:
+        named = [unique for unique in uniques if unique["name"] == fact["name"]]
+        if not named:
+            raise Unreadable(f"{path}: {fact['name']} is no unique of Path of Building's")
+        found = [
+            (unique, line)
+            for unique in named
+            for line in unique["implicits"] + unique["explicits"]
+            if line["text"] == fact["text"]
+        ]
+        if not found:
+            raise Unreadable(f"{path}: {fact['name']} has no line {fact['text']!r}")
+        for unique, line in found:
+            if has_today(unique, line):
+                raise Unreadable(f"{path}: {fact['text']!r} is a line {fact['name']} has today")
+            line["updated_in"] = fact["updated_in"]
 
 
 def build(vendored=VENDORED, curated=CURATED):
     """The dataset, as the text of its file."""
     commit, date = read_revision(vendored / "REVISION")
-    item_types, unique_notes = read_curated(curated)
+    item_types, unique_notes, unique_lines = read_curated(curated)
     uniques = []
     for path in vendored_files(vendored / "Uniques"):
         where = path.relative_to(vendored).as_posix()
@@ -320,6 +373,7 @@ def build(vendored=VENDORED, curated=CURATED):
     # those, and a name can be there more than once with one base type
     # (Precursor's Emblem).
     uniques.sort(key=lambda item: (item["name"], item["bases"][0]["name"]))
+    mark_updated(curated, uniques, unique_lines)
     dataset = {
         "format": FORMAT,
         "sources": [
@@ -373,11 +427,15 @@ def summary(text):
             if "retired_in" in entry
         ]
 
+    updated = sum(
+        "updated_in" in line for item in uniques for line in item["implicits"] + item["explicits"]
+    )
     return (
         f"{len(uniques)} uniques, {sum(1 for item in uniques if retired(item))} with a retired "
         f"form ({sum(len(retired(item)) for item in uniques)} such forms), "
         f"{sum(1 for item in uniques if not item['obtainable'])} no longer obtainable, "
-        f"{len(dataset['item_types'])} item types, {len(dataset['unique_notes'])} notes on uniques"
+        f"{len(dataset['item_types'])} item types, {len(dataset['unique_notes'])} notes on uniques, "
+        f"{updated} lines whose change reached the copies there were"
     )
 
 
