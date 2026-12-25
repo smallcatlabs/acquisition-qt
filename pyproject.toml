@@ -2,7 +2,7 @@
 # that come from PyPI, so that `uv sync` installs them into .venv/ in this
 # clone and `uv run <tool>` runs them (BUILD.md, "Formatting"). It is the one
 # place their versions are pinned: CI installs from uv.lock, and the test
-# workflow's "Check runner image" step reads the clang-format version here.
+# workflow reads the clang-format version here.
 [project]
 name = "acquisition-dev-tools"
 version = "0"
