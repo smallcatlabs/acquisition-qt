@@ -403,7 +403,13 @@ a file in that directory, and nothing is compiled or registered for it.
 way as test functions, with a URL handler in place of the browser, and
 `tests/tst_appsmoke.cpp` holds the scenarios that are not files: each
 function of those two is its own process and CTest entry,
-`tst_appsmoke.<scenario>` ("Adding a test").
+`tst_appsmoke.<scenario>` ("Adding a test"). The rules of the login are not
+scenarios but two tables, a transition to a row: `tests/tst_oauthmanager.cpp`
+has those of the login's state machine and `tests/tst_logindialog.cpp` those
+of the login window's league lists, both on the manager and the window alone
+(`tests/loginbench.h`), with a network a row answers by hand. A rule of the
+login is a row there; what the rest of the application does with a login is
+a scenario.
 
 ```sh
 ctest --preset dev -R '^scenario\.'

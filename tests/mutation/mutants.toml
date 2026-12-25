@@ -1396,3 +1396,159 @@ const QString value = m_combobox->currentText();
 new = '''
 const QString value = m_combobox->currentText();
                 comboState->value = value;'''
+
+# The login's rules (F77): OAuthManager's transitions and the login window's
+# league lists. tst_oauthmanager and tst_logindialog hold them as tables.
+
+[[mutant]]
+id = "LGN01"
+area = "network"
+kind = "logic"
+file = "src/util/oauthmanager.cpp"
+what = "A login Path of Exile refused stays in the store (it is refreshed, and refused, at every start)"
+old = 'm_data.Set(DataStore::ReplaceOnly::OAuthToken, "");'
+new = ''
+
+[[mutant]]
+id = "LGN02"
+area = "network"
+kind = "edge"
+file = "src/util/oauthmanager.cpp"
+what = "A redirect with another state than the login attempt's is exchanged like its own (#401)"
+old = 'if (query.value("state").toString() != waiting->state) {'
+new = 'if (false) {'
+
+[[mutant]]
+id = "LGN03"
+area = "network"
+kind = "edge"
+file = "src/util/oauthmanager.cpp"
+what = "A 401 for a token the login no longer holds renews the login all the same"
+old = 'if (!active || (active->token.access_token != access_token)) {'
+new = 'if (!active || access_token.isEmpty()) {'
+
+[[mutant]]
+id = "LGN04"
+area = "network"
+kind = "logic"
+file = "src/util/oauthmanager.cpp"
+what = "A refresh answered without a refresh token leaves the login with none (the next refresh sends an empty one)"
+old = 'if (token.refresh_token.isEmpty()) {'
+new = 'if (false) {'
+
+[[mutant]]
+id = "LGN05"
+area = "network"
+kind = "edge"
+file = "src/util/oauthmanager.cpp"
+what = "A refresh that keeps failing is tried again every thirty seconds, however often it has failed"
+old = 'std::min(RETRY_FIRST * (1 << std::min(failures - 1, 8)), RETRY_CAP)));'
+new = 'std::chrono::seconds(RETRY_FIRST)));'
+
+[[mutant]]
+id = "LGN06"
+area = "network"
+kind = "logic"
+file = "src/util/oauthmanager.cpp"
+what = "A browser login that failed goes on waiting, with its listener open (#401)"
+old = '''
+enter(NoBrowser{});
+    emit loginFailed(reason);'''
+new = '''
+emit loginFailed(reason);'''
+
+[[mutant]]
+id = "LGN07"
+area = "network"
+kind = "edge"
+file = "src/util/oauthmanager.cpp"
+what = "A token that lives no longer than the lead time is refreshed at once, again and again"
+old = 'm_refresh_timer.start(std::max(lifetime - REFRESH_LEAD_TIME, lifetime / 2));'
+new = 'm_refresh_timer.start(std::max(lifetime - REFRESH_LEAD_TIME, lifetime / 1000));'
+
+[[mutant]]
+id = "LGN08"
+area = "shell"
+kind = "wiring"
+file = "src/ui/logindialog.cpp"
+what = "A session that starts leaves a waiting browser login open: finished later, it replaces the session's login (#408)"
+old = 'm_oauth_manager.endLogin();'
+new = ''
+
+[[mutant]]
+id = "LGN09"
+area = "shell"
+kind = "logic"
+file = "src/ui/logindialog.cpp"
+what = "Login is offered whatever the login's state, as soon as the league list is in (#577)"
+old = '''
+ui->loginButton->setEnabled((m_oauth_manager.state() == OAuthManager::LoginState::Active)
+                                && std::holds_alternative<Have>(ShownLeagueList()));'''
+new = '''
+ui->loginButton->setEnabled(std::holds_alternative<Have>(ShownLeagueList()));'''
+
+[[mutant]]
+id = "LGN10"
+area = "shell"
+kind = "edge"
+file = "src/ui/logindialog.cpp"
+what = "The realm chosen again after its league list could not be had asks nothing"
+old = 'if (std::holds_alternative<Failed>(ShownLeagueList())) {'
+new = 'if (false) {'
+
+[[mutant]]
+id = "LGN11"
+area = "shell"
+kind = "edge"
+file = "src/ui/logindialog.cpp"
+what = "After a 429 the characters are asked for again without the margin the rate limiter adds to the server's wait"
+old = 'return WaitForCharacters(std::min(told, RETRY_AFTER_MOST) + RETRY_PAD,'
+new = 'return WaitForCharacters(std::min(told, RETRY_AFTER_MOST),'
+
+[[mutant]]
+id = "LGN12"
+area = "shell"
+kind = "logic"
+file = "src/ui/logindialog.cpp"
+what = "A Login refused for one account's data is still shown when another account has signed in (#295)"
+old = 'if (!m_login_error.isEmpty() && (m_login_error_account != m_oauth_manager.account())) {'
+new = 'if (false) {'
+
+[[mutant]]
+id = "LGN13"
+area = "shell"
+kind = "logic"
+file = "src/ui/logindialog.cpp"
+what = "The league list's error is not shown: Login is withheld and nothing says why (#480)"
+old = 'for (const QString &error : {login_state, m_login_error, LeagueListError(ShownLeagueList())}) {'
+new = 'for (const QString &error : {login_state, m_login_error}) {'
+
+[[mutant]]
+id = "LGN14"
+area = "shell"
+kind = "logic"
+file = "src/ui/logindialog.cpp"
+what = "Every token taken, a refresh's too, asks for the Path of Exile 2 characters again"
+old = 'if (account != m_character_leagues_account) {'
+new = 'if (true) {'
+
+[[mutant]]
+id = "LGN15"
+area = "network"
+kind = "edge"
+file = "src/util/networkmanager.cpp"
+what = "The league list is asked for with the login's token, which it refuses (#737)"
+old = '''
+const bool takes_token = (host == POE_API_HOST)
+                             && (request.url().path() != POE_LEAGUE_LIST_PATH);'''
+new = '''
+const bool takes_token = (host == POE_API_HOST);'''
+
+[[mutant]]
+id = "LGN16"
+area = "shell"
+kind = "edge"
+file = "src/ui/logindialog.cpp"
+what = "A wait for the characters kept from an earlier run is dropped at the start (the login asks at once, and is locked out)"
+old = 'if ((wait <= 0ms) || (wait > RETRY_AFTER_MOST + RETRY_PAD)) {'
+new = 'if (true) {'
