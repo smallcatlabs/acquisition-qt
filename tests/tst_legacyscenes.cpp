@@ -21,6 +21,8 @@
 // suite of its own with items written by hand; this one holds them all to
 // what the game sent, with the bundled dataset and the game data of 3.30.
 // Some items are here because a rule says nothing of them, and should not.
+// A 53rd scene is a tab of 14 items bought for these tests on December 25,
+// 2026.
 class LegacyScenesTest : public QObject
 {
     Q_OBJECT
@@ -274,6 +276,49 @@ namespace {
             {"stash-legacy-abyss-jewel-and-ring.json",
              "Skull Gyre Iron Ring",
              {R"(Retired modifier: has "Trigger Level 12 Warlord's Mark when you Hit a Rare or Unique Enemy and have no Mark", which can no longer be added to Rings (since 3.17.0))"}},
+            // Bought in Standard on December 25, 2026, one for each kind the stash
+            // had no item of, and for what no rule finds yet.
+            {"stash-legacy-bought-items.json",
+             "Soul Catcher Quartz Flask",
+             {R"(Harvest flask enchantment: has the Harvest enchantment "100% increased Duration. -1% to this value when used")"}},
+            // "Your Cold Damage can Ignite" came only from a Sentinel recombinator;
+            // no rule finds a line no current modifier gives (#845).
+            {"stash-legacy-bought-items.json", "Victory Glance Lich's Circlet", {}},
+            {"stash-legacy-bought-items.json",
+             "Anarchy Leaguestone",
+             {R"(Discontinued: is of a type that can no longer be obtained since 3.0.0 (Anarchy Leaguestone))"}},
+            {"stash-legacy-bought-items.json",
+             "Carrion Collar Turquoise Amulet",
+             {R"(Retired modifier: has "7% increased Quantity of Items found", which can no longer be added to Amulets (since 3.25.0))"}},
+            {"stash-legacy-bought-items.json",
+             "Iron Heart Crusader Plate",
+             {R"(Renamed: has the name it had before 3.17.0; the unique is now The Iron Fortress)"}},
+            // Unidentified and unique: no unique is on this type today.
+            {"stash-legacy-bought-items.json",
+             "Carved Wand",
+             {R"(Discontinued: is of a type that can no longer be obtained since 3.27.0 (Carved Wand))"}},
+            {"stash-legacy-bought-items.json",
+             "Eagle Trail Dragonscale Boots",
+             {R"(Retired modifier: has "Movement Speed cannot be modified to below Base Value", which can no longer be added to Boots (since 3.25.0))"}},
+            {"stash-legacy-bought-items.json",
+             "Chayula's Grasping Mail of Haunting",
+             {R"(Retired modifier: has "+13% to All Resistances", which can no longer be added to Body Armours (since 3.25.0))"}},
+            {"stash-legacy-bought-items.json",
+             "Eagle Wound Medium Cluster Jewel",
+             {R"(Discontinued: is of a type that can no longer be obtained since 3.16.0 (Medium Cluster Jewel with "Added Small Passive Skills grant: 3% increased effect of Non-Curse Auras from your Skills"))"}},
+            // Unidentified, of the relic frame: a unique of today's league is on this
+            // type, so the type alone says nothing.
+            {"stash-legacy-bought-items.json", "Superior Imbued Wand", {}},
+            // Fractured uniques, the second with a fractured line the unique does not
+            // otherwise have: no rule finds them yet.
+            {"stash-legacy-bought-items.json", "Perepiteia Ezomyte Spiked Shield", {}},
+            {"stash-legacy-bought-items.json", "Circle of Regret Topaz Ring", {}},
+            {"stash-legacy-bought-items.json",
+             "Blight Knot Ruby Ring",
+             {R"(Old modifier value: has "Gain 3 Mana per Enemy Killed", a value no modifier gives it today)"}},
+            {"stash-legacy-bought-items.json",
+             "Brood Glimmer Medium Cluster Jewel",
+             {R"(Discontinued: is of a type that can no longer be obtained since 3.16.0 (Medium Cluster Jewel with "Added Small Passive Skills grant: 2% increased Effect of your Curses"))"}},
         };
         return items;
     }
@@ -366,7 +411,7 @@ void LegacyScenesTest::everyItemOfALegacySceneIsListed()
     for (const Judged &entry : judged()) {
         listed[entry.scene] << entry.item;
     }
-    QCOMPARE(listed.size(), size_t(52));
+    QCOMPARE(listed.size(), size_t(53));
     for (auto &[scene, names] : listed) {
         QStringList held;
         for (const auto &item : itemsOf(scene)) {
