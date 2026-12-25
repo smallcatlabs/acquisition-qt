@@ -90,7 +90,7 @@ class LoginDialog;
 //               league. Once it has one, restart Acquisition.
 //   <too many>  Path of Exile allows no more requests for this account's
 //               characters for now.
-// and a time or a day it names is written <time>, <tomorrow>.
+// and a time it names, with the day if it names one, is written <time>.
 //
 // Every event is held to the rules a table would otherwise repeat in each
 // row; event() names the one that is broken:
@@ -108,8 +108,10 @@ class LoginDialog;
 //     characters with the API's transfer timeout;
 //   - an error is shown as written, never rendered, and the label is hidden
 //     exactly when it is empty; a time it says the characters are asked for
-//     again at is when the window's wait ends;
-//   - no token, code, verifier or state is in the log.
+//     again at is when the window's wait ends, with the day exactly when
+//     that is not today;
+//   - no token, code, verifier or state is in the log, the application's
+//     or Qt's.
 class LoginBench
 {
 public:

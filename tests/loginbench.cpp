@@ -22,8 +22,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <mutex>
 #include <optional>
 #include <set>
+#include <utility>
 #include <vector>
 
 #include "datastore/sqlitedatastore.h"
@@ -218,6 +220,31 @@ namespace {
         return Kind::Other;
     }
 
+    // What Qt says while a bench lives, of any category and at any level:
+    // the log of the application is not all that is written (Qt's own
+    // listener for the redirect logs through Qt). Each message goes on to
+    // the handler before, Qt Test's, which fails a test on a warning.
+    std::mutex g_qt_mutex;
+    QStringList g_qt_said;
+    QtMessageHandler g_qt_before = nullptr;
+
+    void keepQtMessage(QtMsgType type, const QMessageLogContext &context, const QString &message)
+    {
+        {
+            const std::lock_guard lock(g_qt_mutex);
+            g_qt_said << message;
+        }
+        if (g_qt_before) {
+            g_qt_before(type, context, message);
+        }
+    }
+
+    QStringList takeQtMessages()
+    {
+        const std::lock_guard lock(g_qt_mutex);
+        return std::exchange(g_qt_said, {});
+    }
+
     // A browser login the window started: what its authorize address held.
     struct Attempt
     {
@@ -238,6 +265,7 @@ public:
         }
         QDesktopServices::setUrlHandler("https", &browser, "open");
         QDesktopServices::setUrlHandler("http", &browser, "open");
+        g_qt_before = qInstallMessageHandler(keepQtMessage);
         before_start << std::pair<QString, QString>{"realm", "pc"}
                      << std::pair<QString, QString>{"league", "Hardcore"};
     }
@@ -246,6 +274,9 @@ public:
     {
         dialog.reset();
         oauth.reset();
+        qInstallMessageHandler(g_qt_before);
+        g_qt_before = nullptr;
+        (void) takeQtMessages();
         QDesktopServices::unsetUrlHandler("https");
         QDesktopServices::unsetUrlHandler("http");
     }
@@ -1018,21 +1049,29 @@ private:
         checkTheLog();
     }
 
-    // The time the window says it asks again at is when its wait ends.
+    // The time the window says it asks again at is when its wait ends, and
+    // it names the day exactly when that is not today.
     void checkTheTimeSaid(const QString &error)
     {
         static const QRegularExpression at(
-            "asks again at (?:\\d{4}-\\d\\d-\\d\\d )?(\\d\\d:\\d\\d:\\d\\d)");
+            "asks again at (?:(\\d{4}-\\d\\d-\\d\\d) )?(\\d\\d:\\d\\d:\\d\\d)");
         const auto match = at.match(error);
         const auto &wait = child<QTimer>("characterLeaguesWait");
         if (!match.hasMatch() || !wait.isActive()) {
             return;
         }
-        const QTime said = QTime::fromString(match.captured(1), "HH:mm:ss");
-        const QTime due = QDateTime::currentDateTime().addMSecs(wait.remainingTime()).time();
-        const int apart = std::abs(said.secsTo(due));
+        const QDateTime now = QDateTime::currentDateTime();
+        const QDateTime due = now.addMSecs(wait.remainingTime());
+        const QTime said = QTime::fromString(match.captured(2), "HH:mm:ss");
+        const int apart = std::abs(said.secsTo(due.time()));
         if (!said.isValid() || (std::min(apart, 86400 - apart) > 3)) {
             broken << "the window says it asks again at a time that is not when its wait ends";
+        }
+        const QString day = (due.date() == now.date()) ? QString()
+                                                       : due.date().toString("yyyy-MM-dd");
+        if (match.captured(1) != day) {
+            broken << "the window names the day its wait ends on when that is today, or does not "
+                      "when it is another";
         }
     }
 
@@ -1043,9 +1082,13 @@ private:
             secrets << attempt.state;
         }
         secrets << verifiers;
+        QStringList said = takeQtMessages();
         for (const LogCapture::Line &line : log.take()) {
+            said << line.text;
+        }
+        for (const QString &line : said) {
             for (const QString &secret : secrets) {
-                if (!secret.isEmpty() && line.text.contains(secret)) {
+                if (!secret.isEmpty() && line.contains(secret)) {
                     broken << "the log holds a token, a code, a verifier or a state";
                     return;
                 }
@@ -1120,17 +1163,11 @@ QString LoginBench::named(const QString &text)
     for (const auto &[name, said] : names()) {
         line.replace(said, name);
     }
-    // A time is another at every run; a day is written only when it is not
-    // today.
+    // A time is another at every run, and so is whether it is of today:
+    // that the day is named exactly when it is another is a rule of the
+    // bench.
     static const QRegularExpression at("at (\\d{4}-\\d\\d-\\d\\d )?\\d\\d:\\d\\d:\\d\\d");
-    const auto match = at.match(line);
-    if (match.hasMatch()) {
-        QString day = match.captured(1);
-        if (day.trimmed() == QDate::currentDate().addDays(1).toString("yyyy-MM-dd")) {
-            day = "<tomorrow> ";
-        }
-        line.replace(match.captured(0), "at " + day + "<time>");
-    }
+    line.replace(at, "at <time>");
     return line;
 }
 

@@ -408,10 +408,10 @@ void LoginDialogTest::leagueLists_data()
         "saves the wait; waits 961 s",
         "Re-authenticate | as A | Login off | ! <too many> Acquisition asks again at <time>.",
         "poe2: off +note");
-    row("of a month, a day is waited for, and the day is named", poe2,
+    row("of a month, a day is waited for (the bench sees that the day is named)", poe2,
         "characters 0 429 2592000",
         "saves the wait; waits 86461 s",
-        "Re-authenticate | as A | Login off | ! <too many> Acquisition asks again at <tomorrow> <time>.",
+        "Re-authenticate | as A | Login off | ! <too many> Acquisition asks again at <time>.",
         "poe2: off +note");
     row("Waiting, as told --`poe2` again--> nothing", poe2 + Path{"characters 0 429 300"},
         "realm poe2",
