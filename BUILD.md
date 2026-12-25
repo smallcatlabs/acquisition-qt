@@ -251,7 +251,15 @@ no Qt Widgets header in reach. A suite that must run one test function per
 process registers with `ACQ_TEST_SCENARIO_MAIN` and `acq_add_scenario_test`,
 as `tst_workerintegration` does, or with `ACQ_TEST_GUI_SCENARIO_MAIN` when it
 needs a `QApplication`, as `tst_appsmoke`, `tst_applogin` and
-`tst_appexpansion` do.
+`tst_appexpansion` do. `acq_add_scenario_test` takes the suite's name and
+reads its test functions from the suite's source, so a scenario is named in
+one place: a slot declared under `private slots:` is a CTest entry at the
+next build, with nothing to add to `tests/CMakeLists.txt`. The slots are
+read as text (`cmake/test_slots.cmake`), each written `void <name>();` on a
+line of its own; the configure step refuses a line there that it cannot
+read, and a second `private slots:` section however its heading is written,
+and does not pass over either. The `test_slots_cases` test tries the reader
+on what it reads and on each thing it refuses.
 
 What a suite includes is most of what it costs to compile (#476), so:
 
@@ -380,8 +388,8 @@ smoke list") on the real `Application` (`tests/appfixture.h`): everything
 from files by `tests/scriptednetwork.h`. The scene is three stash tabs from
 `tests/fixtures/scenes`, in the user store before the application starts
 and served again to a refresh. Each scenario is its own process and its own
-CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file and
-its name in `acq_add_scenario_test(tst_appsmoke ...)`.
+CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file, and
+nothing more ("Adding a test").
 `tests/tst_applogin.cpp` runs the list's first step, logging in, the same
 way, with a URL handler in place of the browser.
 
