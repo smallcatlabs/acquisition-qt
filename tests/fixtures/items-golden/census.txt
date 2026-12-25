@@ -1,10 +1,10 @@
-items, with those socketed in others: 77
+items, with those socketed in others: 78
 items without a category: 0
-mod lines read into mod tables: 245
+mod lines read into mod tables: 247
 mod lines that reach no mod name: 8, 2 of them different
   7% more Attack Damage per Frenzy Charge
   7% more Attack Speed per Frenzy Charge
-mod lines filed under their own text: 96, 51 of them different
+mod lines filed under their own text: 97, 51 of them different
   +18% Chance to Block Attack Damage
   +35% to Damage over Time Multiplier
   -2 Physical Damage taken from Attack Hits
@@ -56,8 +56,8 @@ mod lines filed under their own text: 96, 51 of them different
   Socketed Gems are Supported by Level 30 Unleash Support
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost
   You gain Onslaught for 4 seconds on Kill
-properties with a value: 95
-properties whose value is not one number: 26
+properties with a value: 99
+properties whose value is not one number: 27
   Attack Damage
   Cost
   Map Area
