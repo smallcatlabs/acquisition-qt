@@ -44,7 +44,9 @@ later start is a `restart` over what the run left; a session id is typed into
 its dialog. The interpreter connects no signal for the application. What the
 fixture still seeds (the three cached tabs unless `empty store` is said,
 `stored token`, `setting`) stands for an earlier run and is the exception to
-shrink. A state no user path reaches (a damaged store) is not a scenario.
+shrink. What it seeds is a state a user is in: the global store is made by
+the application's own start-up, at this version
+(`tests/scenarios/README.md`). A state no user path reaches (a damaged store) is not a scenario.
 Four files written to this rule kill all five survivors.
 
 ## The words

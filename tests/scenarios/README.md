@@ -145,11 +145,19 @@ store as a later version`. Two lines stand for a timer of the application
 that runs for hours, and say so too: `login refresh is due` and `auto refresh
 is due`.
 
+A scenario starts where a user of an installed Acquisition is, unless it
+says otherwise:
+
+- The data directory is one this version made and used last: its global
+  store was made, and the version recorded in it, by the application's own
+  start-up (`AppFixture`), so the start makes no backup and says nothing of
+  one. A scenario about the data of an earlier version says `data of version`.
+
 Before `start` (what the application starts over):
 
 | Line | Meaning |
 |---|---|
-| `empty store` | no account data: what is shown later came by a refresh. Without it the store holds the scene's three tabs, written by the fixture |
+| `empty store` | no account data: what is shown later came by a refresh. Without it the store holds the scene's three tabs, written by the fixture. The global store stays, with its version |
 | `scene poe2` | a session of the realm `poe2`, which serves characters and no stashes (#643), in place of the three tabs; the store holds its list of characters |
 | `data of version <version>` | the data directory is one that version of Acquisition used last: a start backs it up (#292) |
 | `setting <key> <value>` | a line of `settings.ini` |

@@ -187,7 +187,7 @@ namespace {
 
     QString globalStorePath(const AppFixture &fixture)
     {
-        return fixture.dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+        return fixture.globalStorePath();
     }
 
     QString verbOf(const ScriptedNetwork::Request &request)
@@ -343,7 +343,7 @@ public:
         static const std::vector<Line> table{
             {"empty store", When::BeforeStart, true, &Impl::emptyStore,
              "no account data: what is shown later came by a refresh. Without it the store "
-             "holds the scene's three tabs"},
+             "holds the scene's three tabs. What the start made stays, the global store"},
             {"scene poe2", When::BeforeStart, true, &Impl::scenePoe2,
              "a session of the realm poe2: characters and no stashes, its list of characters stored"},
             {"data of version <version>", When::BeforeStart, true, &Impl::dataOfVersion,
@@ -695,11 +695,7 @@ private:
 
     QString emptyStore(const QString &)
     {
-        m_given.push_back([](AppFixture &f) {
-            if (!QDir(f.dir.filePath("data")).removeRecursively()) {
-                qFatal("AppDriver: cannot empty the data directory");
-            }
-        });
+        m_given.push_back([](AppFixture &f) { f.removeAccountData(); });
         return {};
     }
 
@@ -710,12 +706,12 @@ private:
     }
 
     // A data directory another version used last is backed up at the start
-    // (#292). The version is all that is written: the store is the scene's.
+    // (#292). The version is all that is written, over the one the fixture's
+    // global store records: the store is the scene's.
     QString dataOfVersion(const QString &version)
     {
         m_given.push_back([version](AppFixture &f) {
-            SqliteDataStore(f.dir.filePath("data/" + SqliteDataStore::MakeFilename("", "")))
-                .Set(DataStore::ReplaceOnly::Version, version);
+            SqliteDataStore(f.globalStorePath()).Set(DataStore::ReplaceOnly::Version, version);
         });
         return {};
     }

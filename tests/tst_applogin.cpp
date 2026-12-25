@@ -533,8 +533,7 @@ void AppLoginTest::poe2LoginShowsItsCharacters()
     int refused = 0;
     AppFixture fixture(
         [&](AppFixture &f) {
-            QVERIFY(QDir(f.dir.filePath("data")).removeRecursively());
-            QVERIFY(QDir(f.dir.path()).mkpath("data"));
+            f.removeAccountData();
             QSettings(f.dir.filePath("settings.ini"), QSettings::IniFormat)
                 .setValue("shop_autoupdate", true);
             storeToken(f, kStoredAccess, kStoredRefresh);

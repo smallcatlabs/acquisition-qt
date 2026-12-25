@@ -43,6 +43,7 @@
 #include "buyout.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
+#include "datastore/sqlitedatastore.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "itemsmanager.h"
@@ -76,6 +77,17 @@
 // session, and the session's owners may only be destroyed once no further
 // event is processed. The fixture is therefore a local of the test function,
 // destroyed when it returns; only Qt Test's own clean-up follows.
+//
+// The application starts as one that is installed, the state a user is in
+// at nearly every start:
+//   - the data directory is one this version of Acquisition made. Its global
+//     store was made, and the version recorded in it, by the application's
+//     own start-up (OpenGlobalDataStore) while the directory was empty, as
+//     at a first run; so the start under test finds its own version and
+//     makes no backup (#292). A directory the fixture filled without it is
+//     one of "UNKNOWN-VERSION", which every start backs up and says so.
+// A scenario about another start says so before the application is built:
+// removeAccountData(), or what it writes itself.
 //
 // What it does not exercise: the cookies Qt attaches to a request, and the
 // values of the headers NetworkManager adds, which are added but not recorded
@@ -136,6 +148,9 @@ public:
         if (!dir.isValid()) {
             qFatal("AppFixture: no temporary directory");
         }
+        // In the order of a first run: the start makes the global store,
+        // the login the account's.
+        seedGlobalStore();
         if (m_scene == Scene::Poe2Characters) {
             seedPoe2CharacterList();
         } else {
@@ -662,6 +677,25 @@ public:
 
     static QString apiUrl(const QString &path) { return "https://api.pathofexile.com" + path; }
 
+    QString globalStorePath() const
+    {
+        return dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    }
+
+    // Before the application is built: the account has no data here, as
+    // when its user has never logged in: the store of the account is made
+    // at the first login. What the start made stays, the global store with
+    // its version.
+    void removeAccountData()
+    {
+        QDir data(dir.filePath("data"));
+        for (const QString &file : data.entryList({"userstore-*"}, QDir::Files | QDir::Hidden)) {
+            if (!data.remove(file)) {
+                qFatal("AppFixture: cannot remove %s", qPrintable(file));
+            }
+        }
+    }
+
     static QByteArray readFixture(const QString &name)
     {
         QFile file(QFINDTESTDATA(QString("fixtures/%1").arg(name)));
@@ -744,6 +778,18 @@ private:
         QJsonObject stash = QJsonDocument::fromJson(stash_object).object();
         stash.remove("items");
         return stash;
+    }
+
+    // The global store as a start of this version leaves it: made, and the
+    // version recorded in it, by the application's own function, over the
+    // directory while it holds nothing, as at a first run.
+    void seedGlobalStore()
+    {
+        QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+        const GlobalDataStore made = OpenGlobalDataStore(QDir(dir.path()), settings);
+        if (made.refusal || made.backup_notice) {
+            qFatal("AppFixture: the first start did not leave a plain global store");
+        }
     }
 
     void seedUserStore()
