@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
-// OAuthManager's state machine as a table: each row is a sequence of events
-// and the state of both regions after each one (oauthmanager.cpp has the
-// diagram). The manager is driven alone, over a network whose replies the
-// row completes by hand, in any order. tst_applogin runs the same cases
-// through the whole application.
+// OAuthManager's state machine as a table (F77: the login's state is
+// OAuthManager's alone): a row is a transition, with what the login window,
+// which reads that state, says after it. The manager and the window are on a
+// bench (loginbench.h), over a network whose replies a row completes by hand,
+// in any order. What a session and the rest of the application do with a
+// login is in the scenario files (tests/scenarios).
 
 #include <QTest>
 
 #include <QDateTime>
-#include <QDesktopServices>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTemporaryDir>
@@ -18,18 +18,11 @@
 
 #include "datastore/sqlitedatastore.h"
 #include "fakenetworkmanager.h"
+#include "loginbench.h"
 #include "oauthtestaccess.h"
 #include "testsuite.h"
 #include "util/oauthmanager.h"
 #include "util/oauthtoken.h"
-
-// Takes the addresses the manager asks the browser to open.
-class OAuthTestBrowser : public QObject
-{
-    Q_OBJECT
-public slots:
-    void open(const QUrl &) {}
-};
 
 class OAuthManagerTest : public QObject
 {
@@ -37,27 +30,13 @@ class OAuthManagerTest : public QObject
 
 private slots:
     void init();
-    void cleanup();
     void transitions_data();
     void transitions();
     void classify_data();
     void classify();
     void storedLoginIsWritten();
     void storedLoginIsRead();
-
-private:
-    OAuthTestBrowser m_browser;
 };
-
-void OAuthManagerTest::init()
-{
-    QDesktopServices::setUrlHandler("https", &m_browser, "open");
-}
-
-void OAuthManagerTest::cleanup()
-{
-    QDesktopServices::unsetUrlHandler("https");
-}
 
 namespace {
 
@@ -75,329 +54,424 @@ namespace {
 
 } // namespace
 
-// Steps:
-//   authenticate      initLogin()
-//   redirect          the redirect of the waiting login, with a code
-//   redirect wrong    a redirect with another state
-//   redirect again    the last redirect sent again
-//   end               endLogin(), as Login does
-//   timer             the refresh timer fires
-//   reject A          the API answers 401 to a request with A's access token
-//   grant N A [S]     request N (from 0) is answered with a token for A,
-//                     which expires in S seconds (36000)
-//   refuse N          request N is answered 400 invalid_grant
-//   fail N            request N gets no answer (connection refused)
-//   answer N S [R]    request N is answered with HTTP status S, a body that
-//                     names an error, and Retry-After R if given
-// After each step, and before the first, the state is "login / browser",
-// with the account of the login held (OAuthManager::account), if one is,
-// after another " / ". After each step, too,
-// the last stateChanged names the login's state, and an Ended login has left
-// no token in the store. At the end, `running`
-// lists the requests still on their way: a request whose state was left is
-// not among them, it was aborted. `due` is when the refresh timer fires, in
-// seconds, or -1 when it is not armed.
+// A reply Qt has abandoned is closed, and reading it is a warning of Qt's:
+// no row may bring one.
+void OAuthManagerTest::init()
+{
+    QTest::failOnWarning();
+}
+
+// The login's transitions (oauthmanager.cpp has the diagram, F77 the rule): a
+// row is a state, an event, the state after it, what the event did, and what
+// the login window says then. The state is reached by `path`, whose steps
+// are rows of their own. loginbench.h has the events, the names in `says`,
+// and the rules every event of every row is held to besides.
+//
+// A is the account of the login an earlier run stored (`start stored`), or
+// of the first login taken; A2 and A3 are its tokens after a refresh; B is
+// another account. Every league list is answered as it is asked, so Login
+// is on exactly when the login is Active (tst_logindialog has the lists).
 void OAuthManagerTest::transitions_data()
 {
-    QTest::addColumn<bool>("stored");
-    QTest::addColumn<QStringList>("steps");
-    QTest::addColumn<QStringList>("states");
-    QTest::addColumn<QStringList>("signals_");
-    QTest::addColumn<int>("requests");
-    QTest::addColumn<QList<int>>("running");
-    QTest::addColumn<int>("due");
+    QTest::addColumn<QStringList>("path");
+    QTest::addColumn<QString>("from");
+    QTest::addColumn<QString>("event");
+    QTest::addColumn<QString>("to");
+    QTest::addColumn<QString>("does");
+    QTest::addColumn<QString>("says");
+
+    using Path = QStringList;
+    const auto row = [](const char *name,
+                        const Path &path,
+                        const char *from,
+                        const char *event,
+                        const char *to,
+                        const char *does,
+                        const char *says) {
+        QTest::newRow(name) << path << QString(from) << QString(event) << QString(to)
+                            << QString(does) << QString(says);
+    };
+
+    // The states the rows start from, and the path to each.
+    const Path none{"start"};                           // NoLogin / NoBrowser
+    const Path stored{"start stored"};                  // Renewing / NoBrowser / A
+    const Path active = stored + Path{"grant 0 A2"};    // Active / NoBrowser / A
+    const Path renewing = active + Path{"timer"};       // Renewing / NoBrowser / A
+    const Path retrying = renewing + Path{"fail 1"};    // Retrying+1 / NoBrowser / A
+    const Path ended = renewing + Path{"refuse 1"};     // Ended / NoBrowser
+    const Path waiting = none + Path{"authenticate"};   // NoLogin / Waiting
+    const Path exchanging = waiting + Path{"redirect"}; // NoLogin / Exchanging
+    // With a login held, the user signs in again, as someone else.
+    const Path again = active + Path{"authenticate"};       // Active / Waiting / A
+    const Path again_exchanging = again + Path{"redirect"}; // Active / Exchanging / A
 
     // clang-format off
-    QTest::newRow("stored login refreshed") << true
-        << QStringList{"grant 0 A"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A"}
-        << QStringList{"granted A"} << 1 << QList<int>{} << 35700;
-    QTest::newRow("stored login refused") << true
-        << QStringList{"refuse 0"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Ended / NoBrowser"}
-        << QStringList{} << 1 << QList<int>{} << -1;
-    QTest::newRow("stored login unreachable is tried again") << true
-        << QStringList{"fail 0"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Retrying+1 / NoBrowser / Stored"}
-        << QStringList{} << 1 << QList<int>{} << 30;
-    QTest::newRow("browser login") << false
-        << QStringList{"authenticate", "redirect", "grant 0 A"}
-        << QStringList{"NoLogin / NoBrowser", "NoLogin / Waiting", "NoLogin / Exchanging",
-                       "Active / NoBrowser / A"}
-        << QStringList{"granted A"} << 1 << QList<int>{} << 35700;
-    QTest::newRow("redirect with another state") << false
-        << QStringList{"authenticate", "redirect wrong"}
-        << QStringList{"NoLogin / NoBrowser", "NoLogin / Waiting", "NoLogin / NoBrowser"}
-        << QStringList{"loginFailed"} << 0 << QList<int>{} << -1;
-    QTest::newRow("refused exchange keeps the login held") << true
-        << QStringList{"grant 0 A", "authenticate", "redirect", "refuse 1"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Active / Waiting / A", "Active / Exchanging / A",
-                       "Active / NoBrowser / A"}
-        << QStringList{"granted A", "loginFailed"} << 2 << QList<int>{} << 35700;
-    QTest::newRow("#410 stored login refreshed while the browser is out") << true
-        << QStringList{"authenticate", "grant 0 A", "redirect", "grant 1 B"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Renewing / Waiting / Stored",
-                       "Active / Waiting / A", "Active / Exchanging / A",
-                       "Active / NoBrowser / B"}
-        << QStringList{"granted A", "granted B"} << 2 << QList<int>{} << 35700;
-    QTest::newRow("#410 refused refresh while the browser is out") << false
-        << QStringList{"authenticate", "redirect", "grant 0 A", "authenticate", "timer",
-                       "refuse 1"}
-        << QStringList{"NoLogin / NoBrowser", "NoLogin / Waiting", "NoLogin / Exchanging",
-                       "Active / NoBrowser / A", "Active / Waiting / A",
-                       "Renewing / Waiting / A", "Ended / Waiting"}
-        << QStringList{"granted A"} << 2 << QList<int>{} << -1;
-    QTest::newRow("#414 Login during the exchange") << true
-        << QStringList{"grant 0 A", "authenticate", "redirect", "end"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Active / Waiting / A", "Active / Exchanging / A",
-                       "Active / NoBrowser / A"}
-        << QStringList{"granted A"} << 2 << QList<int>{} << 35700;
-    QTest::newRow("Authenticate again during the exchange") << false
-        << QStringList{"authenticate", "redirect", "authenticate", "redirect", "grant 1 A"}
-        << QStringList{"NoLogin / NoBrowser", "NoLogin / Waiting", "NoLogin / Exchanging",
-                       "NoLogin / Waiting", "NoLogin / Exchanging", "Active / NoBrowser / A"}
-        << QStringList{"granted A"} << 2 << QList<int>{} << 35700;
-    QTest::newRow("stale refresh at start") << true
-        << QStringList{"authenticate", "redirect", "grant 1 B"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Renewing / Waiting / Stored",
-                       "Renewing / Exchanging / Stored", "Active / NoBrowser / B"}
-        << QStringList{"granted B"} << 2 << QList<int>{} << 35700;
-    QTest::newRow("redirect during a refresh") << true
-        << QStringList{"grant 0 A", "authenticate", "timer", "redirect", "grant 2 B"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Active / Waiting / A", "Renewing / Waiting / A",
-                       "Renewing / Exchanging / A", "Active / NoBrowser / B"}
-        << QStringList{"granted A", "granted B"} << 3 << QList<int>{} << 35700;
-    QTest::newRow("refresh answered during the exchange") << true
-        << QStringList{"grant 0 A", "authenticate", "redirect", "timer", "grant 2 A",
-                       "grant 1 B"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Active / Waiting / A", "Active / Exchanging / A",
-                       "Renewing / Exchanging / A", "Active / Exchanging / A",
-                       "Active / NoBrowser / B"}
-        << QStringList{"granted A", "granted A", "granted B"} << 3 << QList<int>{} << 35700;
-    QTest::newRow("redirect sent again during the exchange") << false
-        << QStringList{"authenticate", "redirect", "redirect again"}
-        << QStringList{"NoLogin / NoBrowser", "NoLogin / Waiting", "NoLogin / Exchanging",
-                       "NoLogin / Exchanging"}
-        << QStringList{} << 1 << QList<int>{0} << -1;
-    QTest::newRow("one refresh at a time") << true
-        << QStringList{"grant 0 A", "timer", "timer"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Renewing / NoBrowser / A"}
-        << QStringList{"granted A"} << 2 << QList<int>{1} << -1;
-    QTest::newRow("no refresh without a login held") << false
-        << QStringList{"timer", "authenticate", "timer"}
-        << QStringList{"NoLogin / NoBrowser", "NoLogin / NoBrowser", "NoLogin / Waiting",
-                       "NoLogin / Waiting"}
-        << QStringList{} << 0 << QList<int>{} << -1;
-    QTest::newRow("a refresh that fails is tried again") << true
-        << QStringList{"grant 0 A", "timer", "fail 1"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Retrying+1 / NoBrowser / A"}
-        << QStringList{"granted A"} << 2 << QList<int>{} << 30;
-    QTest::newRow("tried again later each time, up to a cap") << true
-        << QStringList{"grant 0 A", "timer", "fail 1", "timer", "fail 2", "timer", "fail 3",
-                       "timer", "fail 4", "timer", "fail 5"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Retrying+1 / NoBrowser / A",
-                       "Renewing+1 / NoBrowser / A",
-                       "Retrying+2 / NoBrowser / A",
-                       "Renewing+2 / NoBrowser / A",
-                       "Retrying+3 / NoBrowser / A",
-                       "Renewing+3 / NoBrowser / A",
-                       "Retrying+4 / NoBrowser / A",
-                       "Renewing+4 / NoBrowser / A",
-                       "Retrying+5 / NoBrowser / A"}
-        << QStringList{"granted A"} << 6 << QList<int>{} << 120;
-    QTest::newRow("a retry that succeeds holds the new token") << true
-        << QStringList{"grant 0 A", "timer", "fail 1", "timer", "grant 2 A"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Retrying+1 / NoBrowser / A",
-                       "Renewing+1 / NoBrowser / A", "Active / NoBrowser / A"}
-        << QStringList{"granted A", "granted A"} << 3 << QList<int>{} << 35700;
-    QTest::newRow("a refused refresh ends the login") << true
-        << QStringList{"grant 0 A", "timer", "refuse 1", "timer"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Ended / NoBrowser",
-                       "Ended / NoBrowser"}
-        << QStringList{"granted A"} << 2 << QList<int>{} << -1;
-    QTest::newRow("a browser login after a refusal holds its token") << true
-        << QStringList{"grant 0 A", "timer", "refuse 1", "authenticate", "redirect", "grant 2 B"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Ended / NoBrowser",
-                       "Ended / Waiting", "Ended / Exchanging",
-                       "Active / NoBrowser / B"}
-        << QStringList{"granted A", "granted B"} << 3 << QList<int>{} << 35700;
-    QTest::newRow("a refresh answered 500 is tried again") << true
-        << QStringList{"grant 0 A", "timer", "answer 1 500"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Retrying+1 / NoBrowser / A"}
-        << QStringList{"granted A"} << 2 << QList<int>{} << 30;
-    QTest::newRow("a refresh answered 429 waits as long as it is asked") << true
-        << QStringList{"grant 0 A", "timer", "answer 1 429 90"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Retrying+1 / NoBrowser / A"}
-        << QStringList{"granted A"} << 2 << QList<int>{} << 90;
-    QTest::newRow("a short-lived token is refreshed at half its life") << false
-        << QStringList{"authenticate", "redirect", "grant 0 A 300"}
-        << QStringList{"NoLogin / NoBrowser", "NoLogin / Waiting", "NoLogin / Exchanging",
-                       "Active / NoBrowser / A"}
-        << QStringList{"granted A"} << 1 << QList<int>{} << 150;
-    // #500: a 401 from the API for the token held is an event of the login.
-    QTest::newRow("a 401 for the token held renews it") << true
-        << QStringList{"grant 0 A", "reject A", "grant 1 A"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Active / NoBrowser / A"}
-        << QStringList{"granted A", "granted A"} << 2 << QList<int>{} << 35700;
-    QTest::newRow("a 401 whose renewal is refused ends the login") << true
-        << QStringList{"grant 0 A", "reject A", "refuse 1"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Ended / NoBrowser"}
-        << QStringList{"granted A"} << 2 << QList<int>{} << -1;
-    QTest::newRow("a 401 for an earlier token changes nothing") << true
-        << QStringList{"grant 0 A", "timer", "grant 1 B", "reject A"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Active / NoBrowser / B",
-                       "Active / NoBrowser / B"}
-        << QStringList{"granted A", "granted B"} << 2 << QList<int>{} << 35700;
-    QTest::newRow("a 401 while renewing waits for the renewal") << true
-        << QStringList{"grant 0 A", "timer", "reject A"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Renewing / NoBrowser / A"}
-        << QStringList{"granted A"} << 2 << QList<int>{1} << -1;
-    QTest::newRow("a 401 while retrying waits for the timer") << true
-        << QStringList{"grant 0 A", "timer", "fail 1", "reject A"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Retrying+1 / NoBrowser / A",
-                       "Retrying+1 / NoBrowser / A"}
-        << QStringList{"granted A"} << 2 << QList<int>{} << 30;
-    QTest::newRow("a 401 after the login ended changes nothing") << true
-        << QStringList{"grant 0 A", "timer", "refuse 1", "reject A", "timer"}
-        << QStringList{"Renewing / NoBrowser / Stored", "Active / NoBrowser / A",
-                       "Renewing / NoBrowser / A", "Ended / NoBrowser", "Ended / NoBrowser",
-                       "Ended / NoBrowser"}
-        << QStringList{"granted A"} << 2 << QList<int>{} << -1;
+    // --- The login the session uses ---
+    row("no login is stored", {}, "",
+        "start", "NoLogin / NoBrowser",
+        "leagues pc", "Authenticate | nobody | Login off");
+    row("NoLogin --a stored token at start--> Renewing", {}, "",
+        "start stored", "Renewing / NoBrowser / A",
+        "refresh A; leagues pc", "Re-authenticate | as A | Login off");
+    row("Renewing --granted--> Active", stored, "Renewing / NoBrowser / A",
+        "grant 0 A2", "Active / NoBrowser / A / due 35700",
+        "granted A2; stores A2", "Re-authenticate | as A | Login on");
+    row("Renewing --refused--> Ended, the token removed (N46, #402)", stored, "Renewing / NoBrowser / A",
+        "refuse 0", "Ended / NoBrowser",
+        "removes the token", "Authenticate | nobody | Login off | ! <ended>");
+    row("Renewing --refused with another error--> Ended", stored, "Renewing / NoBrowser / A",
+        "refuse 0 invalid_request", "Ended / NoBrowser",
+        "removes the token", "Authenticate | nobody | Login off | ! <ended>");
+    row("Renewing --no answer--> Retrying, the token kept (#402)", stored, "Renewing / NoBrowser / A",
+        "fail 0", "Retrying+1 / NoBrowser / A / due 30",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("Renewing --a 503 with a page--> Retrying", stored, "Renewing / NoBrowser / A",
+        "answer 0 503 page", "Retrying+1 / NoBrowser / A / due 30",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("Renewing --its transfer timeout--> Retrying", stored, "Renewing / NoBrowser / A",
+        "timeout 0", "Retrying+1 / NoBrowser / A / due 30",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("Renewing --granted without a refresh token--> Active, with the one held (RFC 6749, 6)",
+        stored, "Renewing / NoBrowser / A",
+        "grant 0 A2 bare", "Active / NoBrowser / A / due 35700",
+        "granted A2; stores access A2, refresh A", "Re-authenticate | as A | Login on");
+    row("the refresh token kept is the one the next refresh sends",
+        stored + Path{"grant 0 A2 bare"}, "Active / NoBrowser / A / due 35700",
+        "timer", "Renewing / NoBrowser / A",
+        "refresh A", "Re-authenticate | as A | Login off");
+    row("Active --the refresh timer--> Renewing; Login waits and nothing is said (#577)",
+        active, "Active / NoBrowser / A / due 35700",
+        "timer", "Renewing / NoBrowser / A",
+        "refresh A2", "Re-authenticate | as A | Login off");
+    row("Renewing --the refresh timer--> nothing: one refresh at a time", renewing, "Renewing / NoBrowser / A",
+        "timer", "Renewing / NoBrowser / A",
+        "", "Re-authenticate | as A | Login off");
+    row("Renewing --granted, later in the run--> Active", renewing, "Renewing / NoBrowser / A",
+        "grant 1 A3", "Active / NoBrowser / A / due 35700",
+        "granted A3; stores A3", "Re-authenticate | as A | Login on");
+    row("Renewing --refused, later in the run--> Ended (#500)", renewing, "Renewing / NoBrowser / A",
+        "refuse 1", "Ended / NoBrowser",
+        "removes the token", "Authenticate | nobody | Login off | ! <ended>");
+    row("a login that ended is not there at the next start", stored + Path{"refuse 0"}, "Ended / NoBrowser",
+        "restart", "NoLogin / NoBrowser",
+        "leagues pc", "Authenticate | nobody | Login off");
+    row("a login whose refresh got no answer is, and is refreshed", stored + Path{"fail 0"},
+        "Retrying+1 / NoBrowser / A / due 30",
+        "restart", "Renewing / NoBrowser / A",
+        "refresh A; leagues pc", "Re-authenticate | as A | Login off");
+    row("the login a browser login gave is read at the next start", exchanging + Path{"grant 0 A"},
+        "Active / NoBrowser / A / due 35700",
+        "restart", "Renewing / NoBrowser / A",
+        "refresh A; leagues pc", "Re-authenticate | as A | Login off");
+    row("Ended --the refresh timer--> nothing", ended, "Ended / NoBrowser",
+        "timer", "Ended / NoBrowser",
+        "", "Authenticate | nobody | Login off | ! <ended>");
+    row("Ended --a 401--> nothing", ended, "Ended / NoBrowser",
+        "reject A2", "Ended / NoBrowser",
+        "", "Authenticate | nobody | Login off | ! <ended>");
+    row("Renewing --no answer, later in the run--> Retrying", renewing, "Renewing / NoBrowser / A",
+        "fail 1", "Retrying+1 / NoBrowser / A / due 30",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("Renewing --a 500--> Retrying", renewing, "Renewing / NoBrowser / A",
+        "answer 1 500", "Retrying+1 / NoBrowser / A / due 30",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("Renewing --a 429--> Retrying, for as long as it is asked", renewing, "Renewing / NoBrowser / A",
+        "answer 1 429 90", "Retrying+1 / NoBrowser / A / due 90",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("Retrying --the refresh timer--> Renewing", retrying, "Retrying+1 / NoBrowser / A / due 30",
+        "timer", "Renewing+1 / NoBrowser / A",
+        "refresh A2", "Re-authenticate | as A | Login off");
+    row("tried again later the second time",
+        retrying + Path{"timer"}, "Renewing+1 / NoBrowser / A",
+        "fail 2", "Retrying+2 / NoBrowser / A / due 60",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("and later the third",
+        retrying + Path{"timer", "fail 2", "timer"}, "Renewing+2 / NoBrowser / A",
+        "fail 3", "Retrying+3 / NoBrowser / A / due 120",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("up to a cap",
+        retrying + Path{"timer", "fail 2", "timer", "fail 3", "timer"}, "Renewing+3 / NoBrowser / A",
+        "fail 4", "Retrying+4 / NoBrowser / A / due 120",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("a retry that is granted holds the new token, and the error goes",
+        retrying + Path{"timer"}, "Renewing+1 / NoBrowser / A",
+        "grant 2 A3", "Active / NoBrowser / A / due 35700",
+        "granted A3; stores A3", "Re-authenticate | as A | Login on");
+    row("Retrying --a 401--> nothing: it waits for the timer", retrying, "Retrying+1 / NoBrowser / A / due 30",
+        "reject A2", "Retrying+1 / NoBrowser / A / due 30",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("Active --a 401 for its token--> Renewing (#500)", active, "Active / NoBrowser / A / due 35700",
+        "reject A2", "Renewing / NoBrowser / A",
+        "refresh A2", "Re-authenticate | as A | Login off");
+    row("a 401's renewal that is granted",
+        active + Path{"reject A2"}, "Renewing / NoBrowser / A",
+        "grant 1 A3", "Active / NoBrowser / A / due 35700",
+        "granted A3; stores A3", "Re-authenticate | as A | Login on");
+    row("a 401's renewal that is refused ends the login",
+        active + Path{"reject A2"}, "Renewing / NoBrowser / A",
+        "refuse 1", "Ended / NoBrowser",
+        "removes the token", "Authenticate | nobody | Login off | ! <ended>");
+    row("Active --a 401 for an earlier token--> nothing",
+        renewing + Path{"grant 1 A3"}, "Active / NoBrowser / A / due 35700",
+        "reject A2", "Active / NoBrowser / A / due 35700",
+        "", "Re-authenticate | as A | Login on");
+    row("Renewing --a 401--> nothing: it waits for the renewal", renewing, "Renewing / NoBrowser / A",
+        "reject A2", "Renewing / NoBrowser / A",
+        "", "Re-authenticate | as A | Login off");
+    row("NoLogin --the refresh timer--> nothing", none, "NoLogin / NoBrowser",
+        "timer", "NoLogin / NoBrowser",
+        "", "Authenticate | nobody | Login off");
+    row("NoLogin --a 401--> nothing", none, "NoLogin / NoBrowser",
+        "reject A", "NoLogin / NoBrowser",
+        "", "Authenticate | nobody | Login off");
+
+    // --- The login in the browser ---
+    row("NoBrowser --Authenticate--> Waiting", none, "NoLogin / NoBrowser",
+        "authenticate", "NoLogin / Waiting",
+        "opens the browser", "Authenticating... | nobody | Login off");
+    row("Waiting --redirect with its state and a code--> Exchanging", waiting, "NoLogin / Waiting",
+        "redirect", "NoLogin / Exchanging",
+        "exchange", "Authenticating... | nobody | Login off");
+    row("Exchanging --granted--> NoBrowser, and the login is Active", exchanging, "NoLogin / Exchanging",
+        "grant 0 A", "Active / NoBrowser / A / due 35700",
+        "granted A; stores A", "Re-authenticate | as A | Login on");
+    row("a token that lives no longer than the lead time is refreshed at half its life",
+        exchanging, "NoLogin / Exchanging",
+        "grant 0 A 300", "Active / NoBrowser / A / due 150",
+        "granted A; stores A", "Re-authenticate | as A | Login on");
+    row("Waiting --redirect with another state--> NoBrowser (#401)", waiting, "NoLogin / Waiting",
+        "redirect wrong", "NoLogin / NoBrowser",
+        "failed", "Authenticate | nobody | Login off | ! <mismatch>");
+    row("Waiting --redirect with an error--> NoBrowser, and the server's words are shown",
+        waiting, "NoLogin / Waiting",
+        "redirect denied", "NoLogin / NoBrowser",
+        "failed",
+        "Authenticate | nobody | Login off | ! Authentication failed: access_denied (The user denied the request)");
+    row("an error with another state is nobody's word: the mismatch is said", waiting, "NoLogin / Waiting",
+        "redirect denied wrong", "NoLogin / NoBrowser",
+        "failed", "Authenticate | nobody | Login off | ! <mismatch>");
+    row("Waiting --redirect with no code--> NoBrowser", waiting, "NoLogin / Waiting",
+        "redirect bare", "NoLogin / NoBrowser",
+        "failed", "Authenticate | nobody | Login off | ! <no token>");
+    row("tokens in a redirect are not taken", waiting, "NoLogin / Waiting",
+        "redirect tokens", "NoLogin / NoBrowser",
+        "failed", "Authenticate | nobody | Login off | ! <no token>");
+    row("Waiting --Authenticate--> Waiting, as another attempt (#401)", waiting, "NoLogin / Waiting",
+        "authenticate", "NoLogin / Waiting",
+        "opens the browser", "Authenticating... | nobody | Login off");
+    row("the redirect of the attempt before is refused like any wrong state",
+        waiting + Path{"authenticate"}, "NoLogin / Waiting",
+        "redirect stale", "NoLogin / NoBrowser",
+        "failed", "Authenticate | nobody | Login off | ! <mismatch>");
+    row("NoBrowser --a redirect--> nothing: the attempt was over", waiting + Path{"redirect wrong"},
+        "NoLogin / NoBrowser",
+        "redirect", "NoLogin / NoBrowser",
+        "", "Authenticate | nobody | Login off | ! <mismatch>");
+    row("Authenticate after a failed attempt starts afresh, and its error goes",
+        waiting + Path{"redirect wrong"}, "NoLogin / NoBrowser",
+        "authenticate", "NoLogin / Waiting",
+        "opens the browser", "Authenticating... | nobody | Login off");
+    row("Waiting --the refresh timer--> nothing", waiting, "NoLogin / Waiting",
+        "timer", "NoLogin / Waiting",
+        "", "Authenticating... | nobody | Login off");
+    row("Exchanging --refused--> NoBrowser, and the server's words are shown (#401)",
+        exchanging, "NoLogin / Exchanging",
+        "refuse 0", "NoLogin / NoBrowser",
+        "failed", "Authenticate | nobody | Login off | ! Authentication failed: invalid_grant (Invented words)");
+    row("Exchanging --a 503 with a page--> NoBrowser", exchanging, "NoLogin / Exchanging",
+        "answer 0 503 page", "NoLogin / NoBrowser",
+        "failed", "Authenticate | nobody | Login off | ! <no token>");
+    row("Exchanging --its transfer timeout--> NoBrowser", exchanging, "NoLogin / Exchanging",
+        "timeout 0", "NoLogin / NoBrowser",
+        "failed", "Authenticate | nobody | Login off | ! <no token>");
+    row("Exchanging --the redirect sent again--> nothing: not exchanged twice",
+        exchanging, "NoLogin / Exchanging",
+        "redirect again", "NoLogin / Exchanging",
+        "", "Authenticating... | nobody | Login off");
+    row("Exchanging --Authenticate--> Waiting, the exchange dropped", exchanging, "NoLogin / Exchanging",
+        "authenticate", "NoLogin / Waiting",
+        "drops the exchange; opens the browser", "Authenticating... | nobody | Login off");
+    row("the second attempt's exchange logs in",
+        exchanging + Path{"authenticate", "redirect"}, "NoLogin / Exchanging",
+        "grant 1 A", "Active / NoBrowser / A / due 35700",
+        "granted A; stores A", "Re-authenticate | as A | Login on");
+
+    // --- Both at once ---
+    row("Authenticate while the stored login is refreshed", stored, "Renewing / NoBrowser / A",
+        "authenticate", "Renewing / Waiting / A",
+        "opens the browser", "Authenticating... | as A | Login off");
+    row("#410 the stored login is refreshed while the browser is out: any grant answers Authenticate",
+        stored + Path{"authenticate"}, "Renewing / Waiting / A",
+        "grant 0 A2", "Active / Waiting / A / due 35700",
+        "granted A2; stores A2", "Re-authenticate | as A | Login on");
+    row("and the browser login goes on: its redirect is taken",
+        stored + Path{"authenticate", "grant 0 A2"}, "Active / Waiting / A / due 35700",
+        "redirect", "Active / Exchanging / A / due 35700",
+        "exchange", "Re-authenticate | as A | Login on");
+    row("any --a code exchange granted--> Active, as the account signed in",
+        stored + Path{"authenticate", "grant 0 A2", "redirect"}, "Active / Exchanging / A / due 35700",
+        "grant 1 B", "Active / NoBrowser / B / due 35700",
+        "granted B; stores B", "Re-authenticate | as B | Login on");
+    row("the stored login is refused while the browser is out: the browser login is not what failed",
+        stored + Path{"authenticate"}, "Renewing / Waiting / A",
+        "refuse 0", "Ended / Waiting",
+        "removes the token", "Authenticating... | nobody | Login off | ! <ended>");
+    row("Ended --a code exchange granted--> Active: only a new login replaces one that ended",
+        stored + Path{"authenticate", "refuse 0", "redirect"}, "Ended / Exchanging",
+        "grant 1 B", "Active / NoBrowser / B / due 35700",
+        "granted B; stores B", "Re-authenticate | as B | Login on");
+    row("Authenticate once the login has ended", ended, "Ended / NoBrowser",
+        "authenticate", "Ended / Waiting",
+        "opens the browser", "Authenticating... | nobody | Login off | ! <ended>");
+    row("a redirect while the stored login is refreshed is taken",
+        stored + Path{"authenticate"}, "Renewing / Waiting / A",
+        "redirect", "Renewing / Exchanging / A",
+        "exchange", "Authenticating... | as A | Login off");
+    row("Renewing --a code exchange granted--> Active, the refresh on its way dropped",
+        stored + Path{"authenticate", "redirect"}, "Renewing / Exchanging / A",
+        "grant 1 B", "Active / NoBrowser / B / due 35700",
+        "granted B; drops the refresh; stores B", "Re-authenticate | as B | Login on");
+    row("the next refresh is the new login's",
+        stored + Path{"authenticate", "redirect", "grant 1 B"}, "Active / NoBrowser / B / due 35700",
+        "timer", "Renewing / NoBrowser / B",
+        "refresh B", "Re-authenticate | as B | Login off");
+    row("Authenticate with a login held", active, "Active / NoBrowser / A / due 35700",
+        "authenticate", "Active / Waiting / A / due 35700",
+        "opens the browser", "Authenticating... | as A | Login on");
+    row("a failed attempt keeps the login held", again, "Active / Waiting / A / due 35700",
+        "redirect wrong", "Active / NoBrowser / A / due 35700",
+        "failed", "Re-authenticate | as A | Login on | ! <mismatch>");
+    row("a refresh while the browser is out", again, "Active / Waiting / A / due 35700",
+        "timer", "Renewing / Waiting / A",
+        "refresh A2", "Authenticating... | as A | Login off");
+    row("#410 a refresh refused while the browser is out ends the login, not the browser login",
+        again + Path{"timer"}, "Renewing / Waiting / A",
+        "refuse 1", "Ended / Waiting",
+        "removes the token", "Authenticating... | nobody | Login off | ! <ended>");
+    row("#410 a redirect during a refresh is taken",
+        again + Path{"timer"}, "Renewing / Waiting / A",
+        "redirect", "Renewing / Exchanging / A",
+        "exchange", "Authenticating... | as A | Login off");
+    row("and its exchange, granted, drops the refresh",
+        again + Path{"timer", "redirect"}, "Renewing / Exchanging / A",
+        "grant 2 B", "Active / NoBrowser / B / due 35700",
+        "granted B; drops the refresh; stores B", "Re-authenticate | as B | Login on");
+    row("a refused exchange keeps the login held, and its token",
+        again_exchanging, "Active / Exchanging / A / due 35700",
+        "refuse 1", "Active / NoBrowser / A / due 35700",
+        "failed", "Re-authenticate | as A | Login on | ! Authentication failed: invalid_grant (Invented words)");
+    row("a refresh during the exchange", again_exchanging, "Active / Exchanging / A / due 35700",
+        "timer", "Renewing / Exchanging / A",
+        "refresh A2", "Authenticating... | as A | Login off");
+    row("is taken when it is granted, and the exchange goes on",
+        again_exchanging + Path{"timer"}, "Renewing / Exchanging / A",
+        "grant 2 A3", "Active / Exchanging / A / due 35700",
+        "granted A3; stores A3", "Re-authenticate | as A | Login on");
+    row("the redirect sent again after that refresh is still not exchanged",
+        again_exchanging + Path{"timer", "grant 2 A3"}, "Active / Exchanging / A / due 35700",
+        "redirect again", "Active / Exchanging / A / due 35700",
+        "", "Re-authenticate | as A | Login on");
+    row("the exchange's answer is the login held, though a refresh was answered meanwhile",
+        again_exchanging + Path{"timer", "grant 2 A3"}, "Active / Exchanging / A / due 35700",
+        "grant 1 B", "Active / NoBrowser / B / due 35700",
+        "granted B; stores B", "Re-authenticate | as B | Login on");
+    row("and the next refresh sends its refresh token",
+        again_exchanging + Path{"timer", "grant 2 A3", "grant 1 B"}, "Active / NoBrowser / B / due 35700",
+        "timer", "Renewing / NoBrowser / B",
+        "refresh B", "Re-authenticate | as B | Login off");
+
+    // --- Login, which the window offers only for an Active login (#577) ---
+    row("Login asks for a session as the account held, and the window saves it",
+        active, "Active / NoBrowser / A / due 35700",
+        "login", "Active / NoBrowser / A / due 35700",
+        "session A, pc, Hardcore; saves account=A", "Re-authenticate | as A | Login off \"Logging in...\"");
+    row("#408 any --a session is started--> NoBrowser: the waiting browser login is ended",
+        again, "Active / Waiting / A / due 35700",
+        "login", "Active / NoBrowser / A / due 35700",
+        "session A, pc, Hardcore; saves account=A", "Authenticating... | as A | Login off \"Logging in...\"");
+    row("the redirect that comes after it is nobody's: nothing is exchanged", again + Path{"login"},
+        "Active / NoBrowser / A / due 35700",
+        "redirect", "Active / NoBrowser / A / due 35700",
+        "", "Authenticating... | as A | Login off \"Logging in...\"");
+    row("#414 a session started during the exchange drops it",
+        again_exchanging, "Active / Exchanging / A / due 35700",
+        "login", "Active / NoBrowser / A / due 35700",
+        "drops the exchange; session A, pc, Hardcore; saves account=A",
+        "Authenticating... | as A | Login off \"Logging in...\"");
+    row("and the login held is still refreshed on time, with its own refresh token",
+        again_exchanging + Path{"login"}, "Active / NoBrowser / A / due 35700",
+        "timer", "Renewing / NoBrowser / A",
+        "refresh A2", "Authenticating... | as A | Login off \"Logging in...\"");
+    row("#295 a Login that is refused ends nothing: the browser login goes on waiting",
+        again, "Active / Waiting / A / due 35700",
+        "login refused", "Active / Waiting / A / due 35700",
+        "session A, pc, Hardcore, refused",
+        "Authenticating... | as A | Login on | ! The bench cannot start this session.");
+    row("a refusal is about its account: a refresh of the same account's login leaves it shown",
+        again + Path{"login refused", "timer"}, "Renewing / Waiting / A",
+        "grant 1 A3", "Active / Waiting / A / due 35700",
+        "granted A3; stores A3",
+        "Re-authenticate | as A | Login on | ! The bench cannot start this session.");
+    row("and it goes when another account's login is taken",
+        again + Path{"login refused", "redirect"}, "Active / Exchanging / A / due 35700",
+        "grant 1 B", "Active / NoBrowser / B / due 35700",
+        "granted B; stores B", "Re-authenticate | as B | Login on");
+    row("Login for the account that signed in meanwhile",
+        again + Path{"login refused", "redirect", "grant 1 B"}, "Active / NoBrowser / B / due 35700",
+        "login", "Active / NoBrowser / B / due 35700",
+        "session B, pc, Hardcore; saves account=B", "Re-authenticate | as B | Login off \"Logging in...\"");
+    row("Login without a league asks for no session, and ends nothing",
+        again + Path{"league none"}, "Active / Waiting / A / due 35700",
+        "login", "Active / Waiting / A / due 35700",
+        "", "Authenticating... | as A | Login on | ! <no league>");
+    row("a press with no login says so", none, "NoLogin / NoBrowser",
+        "press login", "NoLogin / NoBrowser",
+        "", "Authenticate | nobody | Login off | ! You are not authenticated.");
+    row("a press while the login is renewed logs nobody in, and says nothing", renewing, "Renewing / NoBrowser / A",
+        "press login", "Renewing / NoBrowser / A",
+        "", "Re-authenticate | as A | Login off");
+    row("a press while the renewal is retried adds nothing to what the state says",
+        retrying, "Retrying+1 / NoBrowser / A / due 30",
+        "press login", "Retrying+1 / NoBrowser / A / due 30",
+        "", "Re-authenticate | as A | Login off | ! <retrying>");
+    row("a press once the login has ended adds nothing either", ended, "Ended / NoBrowser",
+        "press login", "Ended / NoBrowser",
+        "", "Authenticate | nobody | Login off | ! <ended>");
+    row("#577 Login with an access token that expired while the computer slept, the refresh timer overdue: "
+        "it logs in, and the timer renews the login as soon as it fires",
+        exchanging + Path{"grant 0 A 2", "asleep 2100"}, "Active / NoBrowser / A / due 0",
+        "login", "Renewing / NoBrowser / A",
+        "refresh A; session A, pc, Hardcore; saves account=A",
+        "Re-authenticate | as A | Login off \"Logging in...\"");
     // clang-format on
 }
 
 void OAuthManagerTest::transitions()
 {
-    QFETCH(bool, stored);
-    QFETCH(QStringList, steps);
-    QFETCH(QStringList, states);
-    QFETCH(QStringList, signals_);
-    QFETCH(int, requests);
-    QFETCH(QList<int>, running);
-    QFETCH(int, due);
+    QFETCH(QStringList, path);
+    QFETCH(QString, from);
+    QFETCH(QString, event);
+    QFETCH(QString, to);
+    QFETCH(QString, does);
+    QFETCH(QString, says);
 
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    FakeNetworkManager network;
-    SqliteDataStore datastore(dir.filePath("global.db"));
-    if (stored) {
-        datastore.Set(DataStore::ReplaceOnly::OAuthToken,
-                      R"({"username":"Stored","refresh_token":"refresh-Stored"})");
+    LoginBench bench;
+    QCOMPARE(bench.event("leagues at once"), QString());
+    for (const QString &step : path) {
+        const QString problem = bench.event(step);
+        QVERIFY2(problem.isEmpty(),
+                 qPrintable(QString("on the way, at '%1': %2").arg(step, problem)));
     }
-    OAuthManager manager(network, datastore);
-    const OAuthTestAccess access(manager);
-
-    QStringList emitted;
-    connect(&manager, &OAuthManager::grantAccess, this, [&](const OAuthToken &token) {
-        emitted << "granted " + token.username;
-    });
-    connect(&manager, &OAuthManager::loginFailed, this, [&] { emitted << "loginFailed"; });
-    // What the rest of the application hears of the login's state.
-    OAuthManager::LoginState heard = manager.state();
-    connect(&manager, &OAuthManager::stateChanged, this, [&](OAuthManager::LoginState state) {
-        QVERIFY(state != heard);
-        heard = state;
-    });
-
-    const auto state = [&] {
-        const QString account = manager.account();
-        return access.state() + (account.isEmpty() ? QString() : " / " + account);
-    };
-
-    QCOMPARE(state(), states.value(0));
-    QString last_state;
-    for (qsizetype i = 0; i < steps.size(); ++i) {
-        const QStringList step = steps[i].split(' ');
-        const QString &verb = step[0];
-        if (verb == "authenticate") {
-            QVERIFY(manager.initLogin());
-        } else if (verb == "redirect") {
-            const QString waiting = access.waitingState();
-            if (step.value(1) == "again") {
-                access.redirect({{"code", "code"}, {"state", last_state}});
-            } else if (step.value(1) == "wrong") {
-                access.redirect({{"code", "code"}, {"state", waiting + "-wrong"}});
-            } else {
-                last_state = waiting;
-                access.redirect({{"code", "code"}, {"state", waiting}});
-            }
-        } else if (verb == "end") {
-            manager.endLogin();
-        } else if (verb == "timer") {
-            access.refreshNow();
-        } else if (verb == "reject") {
-            emit network.bearerRejected(Credential("access-" + step.value(1)));
-        } else {
-            const int n = step.value(1).toInt();
-            QVERIFY(n < network.count());
-            InFlightReply *reply = network.sent(size_t(n)).reply;
-            QVERIFY(reply);
-            if (verb == "grant") {
-                reply->finish({{"Content-Type", "application/json"}},
-                              200,
-                              QNetworkReply::NoError,
-                              token(step.value(2), step.value(3, "36000").toInt()));
-            } else if (verb == "refuse") {
-                reply->finish({{"Content-Type", "application/json"}},
-                              400,
-                              QNetworkReply::ProtocolInvalidOperationError,
-                              R"({"error":"invalid_grant"})");
-            } else if (verb == "answer") {
-                QList<QNetworkReply::RawHeaderPair> headers{{"Content-Type", "application/json"}};
-                if (step.size() > 3) {
-                    headers.append({"Retry-After", step[3].toLatin1()});
-                }
-                const int status = step.value(2).toInt();
-                reply->finish(headers,
-                              status,
-                              (status == 429) ? QNetworkReply::UnknownContentError
-                                              : QNetworkReply::InternalServerError,
-                              status == 429 ? R"({"error":"rate_limited"})"
-                                            : R"({"error":"server_error"})");
-            } else {
-                QCOMPARE(verb, QString("fail"));
-                reply->finish({}, 0, QNetworkReply::ConnectionRefusedError);
-            }
-        }
-        QVERIFY2(state() == states.value(i + 1),
-                 qPrintable(QString("after '%1': %2, expected %3")
-                                .arg(steps[i], state(), states.value(i + 1))));
-        QCOMPARE(heard, manager.state());
-        if (manager.state() == OAuthManager::LoginState::Ended) {
-            QCOMPARE(datastore.Get(DataStore::ReplaceOnly::OAuthToken), QString());
-        }
+    if (!path.isEmpty()) {
+        QCOMPARE(bench.state(), from);
     }
-    QCOMPARE(emitted, signals_);
-    QCOMPARE(network.count(), requests);
-    QList<int> still_running;
-    for (int n = 0; n < network.count(); ++n) {
-        if (network.sent(size_t(n)).reply && network.sent(size_t(n)).reply->isRunning()) {
-            still_running << n;
-        }
-    }
-    QCOMPARE(still_running, running);
-    const auto remaining = access.refreshDue();
-    const int seconds = remaining ? int(remaining->count() / 1000) : -1;
-    // A coarse timer may report a second either way.
-    QVERIFY2(std::abs(seconds - due) <= 1,
-             qPrintable(QString("refresh due in %1 s, expected %2").arg(seconds).arg(due)));
+    const QString problem = bench.event(event);
+    QVERIFY2(problem.isEmpty(), qPrintable(problem));
+    // All three, so that a row that is wrong is read once.
+    const QString expected = QString("\n  to:   %1\n  does: %2\n  says: %3").arg(to, does, says);
+    const QString found = QString("\n  to:   %1\n  does: %2\n  says: %3")
+                              .arg(bench.state(), bench.does(), bench.says());
+    QVERIFY2(found == expected, qPrintable("found" + found + "\nexpected" + expected));
 }
 
 // What an answer of the token endpoint comes to (OAuthManager::classify):

@@ -72,6 +72,8 @@ target_link_libraries(acq_testsupport_core PUBLIC acquisition_core Qt6::Test)
 qt_add_library(acq_testsupport STATIC
     appdriver.cpp
     appdriver.h
+    loginbench.cpp
+    loginbench.h
     priceeditordriver.cpp
     priceeditordriver.h
     viewtranscript.cpp
@@ -534,6 +536,7 @@ acq_add_test(tst_searchform)
 acq_add_test(tst_searchjson GUILESS)
 acq_add_test(tst_securitylogging GUILESS)
 acq_add_test(tst_oauthmanager)
+acq_add_test(tst_logindialog)
 acq_add_test(tst_shell)
 # Alone, when ctest runs tests side by side (BUILD.md, "Tests"):
 # dataDirLockTakesOverStaleLock writes a lock file with the number of a
