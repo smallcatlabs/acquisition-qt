@@ -27,6 +27,10 @@ hand. Entries are copied byte for byte.
   items of its domain, or on every item when no base item has its domain,
   so a common line keeps many: every craft, fossil mod and unveiled mod
   that shows it.
+  Kept the same way are the mods that say where an enchantment line of the
+  corpus comes from (#837): the Labyrinth's enchantments and the
+  Horticrafting Bench's flask enchantments whose own text shows the line,
+  which give an item its legacy kind.
 
 After cutting, the tool builds the corpus's items with the whole game data
 and with the excerpt and compares every line `tests/corpusdump.h` writes,
