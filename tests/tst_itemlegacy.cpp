@@ -31,7 +31,6 @@ private slots:
     void aTreeWithNoNodeAllocatedIsEnough();
     void aScourgedItemIsScourged_data();
     void aScourgedItemIsScourged();
-    void anItemCanBeOfTwoKinds();
     void onlyAnItemOfAPermanentLeagueHasKinds_data();
     void onlyAnItemOfAPermanentLeagueHasKinds();
     void anItemOfPathOfExile2HasNoKinds();
@@ -215,14 +214,9 @@ void ItemLegacyTest::aScourgedItemIsScourged()
     QVERIFY(!item.IsLegacy(LegacyKind::Crucible));
 }
 
-// In the order of LegacyKinds(), whatever the order of the item's members.
-void ItemLegacyTest::anItemCanBeOfTwoKinds()
-{
-    QJsonObject maul = QJsonDocument::fromJson(kCrucibleMaul).object();
-    maul.insert("scourged", QJsonObject{{"tier", 1}});
-    const Item item = build(QJsonDocument(maul).toJson());
-    QCOMPARE(kindsOf(item), (std::vector{LegacyKind::Crucible, LegacyKind::Scourged}));
-}
+// An item of two kinds, in the order of LegacyKinds() whatever the order of
+// its members, is an item case: a-scourged-maul-with-a-crucible-tree.json
+// (tests/fixtures/items).
 
 void ItemLegacyTest::onlyAnItemOfAPermanentLeagueHasKinds_data()
 {
