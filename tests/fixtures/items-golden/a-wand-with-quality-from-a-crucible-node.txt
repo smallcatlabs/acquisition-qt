@@ -76,7 +76,8 @@ tooltip:
   10% increased maximum Mana<br>
   +12% to Quality</font><br>
   <hr>
-  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)</font></center>
 hash: 0c5c3ea55f83dbc37c331a1bcc477b03
 filters:
   acquisition.tab = #1, "One item"
@@ -92,7 +93,7 @@ filters:
   req_filters.lvl = 59
   req_filters.int = 188
   misc_filters.ilvl = 84
-  acquisition.legacy: Any legacy; Crucible
+  acquisition.legacy: Any legacy; Crucible; Discontinued
   0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 

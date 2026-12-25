@@ -235,7 +235,9 @@ tooltip:
   10% increased Attack Speed<br>
   +17% to Fire Resistance<br>
   5% increased Movement Speed<br>
-  Hits ignore Enemy Monster Fire Resistance while you are Ignited</font></center>
+  Hits ignore Enemy Monster Fire Resistance while you are Ignited</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained</font></center>
 hash: ccaa532da99b7749fb48cf79dab68766
 filters:
   acquisition.tab = #23, "~price 20 chaos"
@@ -252,6 +254,7 @@ filters:
   req_filters.lvl = 60
   req_filters.str = 48
   misc_filters.ilvl = 71
+  acquisition.legacy: Any legacy; Discontinued
   0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
