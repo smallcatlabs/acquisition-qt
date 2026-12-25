@@ -112,7 +112,9 @@ tooltip:
   <hr>
   <font color='#ff7339'>Adds 3 to 58 Lightning Damage<br>
   30% increased Attack Speed<br>
-  20% less Global Damage</font></center>
+  20% less Global Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: 19ed03852961509873a0a77924a0d34e
 filters:
   acquisition.tab = #1, "One item"
@@ -132,6 +134,7 @@ filters:
   req_filters.int = 34
   misc_filters.quality = 20
   misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Crucible
   yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

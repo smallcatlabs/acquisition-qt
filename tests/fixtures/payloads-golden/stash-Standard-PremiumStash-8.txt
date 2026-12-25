@@ -70,7 +70,9 @@ tooltip:
   +79 to maximum Life<br>
   100% increased total Recovery per second from Life Leech</font><br>
   <hr>
-  <font color='#d20000'>Corrupted</font></center>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 1)</font></center>
 hash: 7e0c2bca5d8e0176cef45da694dbfd93
 filters:
   acquisition.tab = #68, "Gear #2 (3.16)"
@@ -86,6 +88,7 @@ filters:
   req_filters.dex = 162
   misc_filters.quality = 30
   misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Scourged
   0: req_filters.int
   yes: misc_filters.identified, misc_filters.corrupted
 

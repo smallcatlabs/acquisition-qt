@@ -87,7 +87,9 @@ tooltip:
   Siege Ballista has +1 to maximum number of Summoned Totems per 200 Dexterity<br>
   Adds 1 to 3 Physical Damage to Attacks per 25 Dexterity</font><br>
   <hr>
-  <font color='#ff7339'>Adds 6 to 11 Physical Damage</font></center>
+  <font color='#ff7339'>Adds 6 to 11 Physical Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: bfeea54c24b84da33340d22d7ba7be72
 filters:
   acquisition.tab = #168, "50 chaos (Remove-only)"
@@ -103,6 +105,7 @@ filters:
   req_filters.lvl = 32
   req_filters.dex = 107
   misc_filters.ilvl = 79
+  acquisition.legacy: Any legacy; Crucible
   0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 

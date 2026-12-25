@@ -95,7 +95,9 @@ tooltip:
   <font color='#ff7339'>Adds 7 to 16 Physical Damage<br>
   +12% to Quality<br>
   30% reduced Attribute Requirements<br>
-  Socketed Gems are Supported by Level 10 Iron Grip Support</font></center>
+  Socketed Gems are Supported by Level 10 Iron Grip Support</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: f5119667842a6418b6f3ed1b86b930f5
 filters:
   acquisition.tab = #1, "One item"
@@ -112,6 +114,7 @@ filters:
   req_filters.dex = 125
   misc_filters.quality = 12
   misc_filters.ilvl = 56
+  acquisition.legacy: Any legacy; Crucible
   0: req_filters.str, req_filters.int
   yes: misc_filters.searing_item, misc_filters.identified
 

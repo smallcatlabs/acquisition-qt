@@ -374,6 +374,11 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     CalculateHash(item);
 
     m_ilvl = item.ilvl;
+
+    // Last: a rule reads the item as it has been built.
+    if (LegacyGate(m_location.realm(), item.league.value_or(QString()))) {
+        m_legacy = LegacyOf({item, *this, game_data});
+    }
 }
 
 QString Item::PrettyName() const

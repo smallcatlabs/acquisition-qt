@@ -95,7 +95,9 @@ tooltip:
   Gain 150 Life per Enemy Killed<br>
   Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed</font><br>
   <hr>
-  <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font></center>
+  <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: d24dead10785c5b71b81ebb781990d17
 filters:
   acquisition.tab = #191, "Crucible - Duds (Remove-only)"
@@ -112,6 +114,7 @@ filters:
   req_filters.str = 89
   req_filters.int = 89
   misc_filters.ilvl = 57
+  acquisition.legacy: Any legacy; Crucible
   0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
@@ -209,7 +212,9 @@ tooltip:
   <font color='#ff7339'>Adds 7 to 16 Physical Damage<br>
   +12% to Quality<br>
   30% reduced Attribute Requirements<br>
-  Socketed Gems are Supported by Level 10 Iron Grip Support</font></center>
+  Socketed Gems are Supported by Level 10 Iron Grip Support</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: f8beec34c8fd1979838b11031335b995
 filters:
   acquisition.tab = #191, "Crucible - Duds (Remove-only)"
@@ -226,6 +231,7 @@ filters:
   req_filters.dex = 125
   misc_filters.quality = 12
   misc_filters.ilvl = 56
+  acquisition.legacy: Any legacy; Crucible
   0: req_filters.str, req_filters.int
   yes: misc_filters.identified
 

@@ -15,6 +15,7 @@
 #include "filters/itemcategories.h"
 #include "item.h"
 #include "itemconstants.h"
+#include "itemlegacy/itemlegacy.h"
 
 bool MatchesAltart(const Item &item)
 {
@@ -209,6 +210,17 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
         default:
             return false;
         }
+    }
+    case ComboMatchKind::Legacy: {
+        const auto &legacy = item.legacy();
+        if (state.value == kAnyLegacyChoice) {
+            return !legacy.empty();
+        }
+        // Text that names no kind, as a search stored by a later version
+        // can hold, finds nothing.
+        return std::ranges::any_of(legacy, [&state](const ItemLegacy &entry) {
+            return LegacyKindName(entry.kind) == state.value;
+        });
     }
     }
 
