@@ -23,7 +23,7 @@ export CMAKE_GENERATOR=Ninja                              # optional
 cmake --preset dev && cmake --build --preset dev && ctest --preset dev -j
 ```
 
-- Presets (`dev`, `release`, `asan`) build under `build/<preset>`. Use them;
+- Presets (`dev`, `release`, `check`, `asan`) build under `build/<preset>`. Use them;
   do not create other build trees in the repository root.
 - CMake requires Qt 6.11+, the Qt Network Authorization module, and the
   private Qt Gui module that the fetched QXlsx dependency links against. A
@@ -103,10 +103,10 @@ for the change in hand:
   `Intelligence`. Tests built on invented formats have hidden real defects
   here.
 - **Pull requests** must pass the Linux Tests check, which builds the
-  `release` preset with `-DACQ_WERROR=ON` (`BUILD.md`, "Tests"); no other
-  check gates a merge. The Windows and GCC 14 jobs beside it do not gate;
-  a pull request says so if either is red. A pull request that touches the
-  refresh or network code also gets a sanitizer run, which does not gate;
+  `check` preset with GCC 14 (`BUILD.md`, "Tests"); no other check gates a
+  merge. The Windows job beside it does not gate; a pull request says so if
+  it is red. A pull request that touches the refresh or network code also
+  gets a sanitizer run, which does not gate; master gets one every night;
   what release tags run is in `RELEASE.md`. Split work into separate pull requests only where each can merge
   and be reverted without the others. Work that cannot be separated that way
   goes in one pull request, one commit per step, each commit building and
@@ -140,7 +140,7 @@ for the change in hand:
 
 | Area | Code | Read first | Must not break |
 |---|---|---|---|
-| Refresh pipeline | `src/itemsmanagerworker.*`, `src/itemsmanager.*` | `docs/design/items-pipeline.md`; D1–D8 and D10 in `docs/design/items-pipeline-m2.md`; D2 and D6 in `docs/design/network-redesign.md` | An update's identity is its `std::stop_token`, checked after every await (F28). A reply replaces its source atomically. Only accepted replies are persisted (F62). |
+| Refresh pipeline | `src/itemsmanagerworker.*`, `src/itemsmanager.*` | `docs/design/items-pipeline.md`; D1–D8 and D10 in `docs/design/items-pipeline-m2.md`; D2 and D6 in `docs/design/network-redesign.md` | An update's identity is its `std::stop_token`, checked after every await (F28). A reply replaces its source atomically, and an item it brings is taken from any other source that still holds it: an item is in one fetch source, and a source that loses one gets its own delta. At start, of two stored replies holding one item, the one fetched later keeps it (M2 D6 as amended, #653). Only accepted replies are persisted (F62). |
 | Rate limiting and network | `src/ratelimit/`, `src/poe/poeapiclient.*`, `src/poe/poe_utils.*`, `src/replytimeout.h`, `src/util/networkmanager.*` | `docs/design/network-redesign.md` (frozen); `docs/design/network-ground-truth.md` (N-claims) | One HEAD in flight at a time (F5). The hub lives on the main thread. Every API request carries the transfer timeout (F60). Owners are destroyed only after the event loop stops. The refresh pipeline holds no request or reply of a rate-limited call (network-redesign D7; the `worker_network_boundary` test). |
 | Search and model | `src/search.*`, `src/search_tree.cpp`, `src/bucket.*`, `src/items_model.*`, `src/column.*`, `src/filters/`, `src/ui/treeviewcontroller.*` | `docs/design/items-pipeline-m3.md`; `docs/design/folder-tree.md` | Refresh deltas reach the model as row operations, never a reset. `src/filters/` stays free of widgets (the `filters_boundary` test). |
 | Items | `src/item.*`, `src/itemlegacy/`, `src/gamedata.*`, `src/legacyreference.*`, `src/modlist.*`, `src/pseudomods.*`, `src/repoe/`, `src/poe/types/` | Issues labelled `area:items`; `docs/design/legacy-ground-truth.md` (L-claims) for what makes an item legacy; `tools/legacy_dataset/README.md` for the legacy reference dataset | An `Item` is built from a loaded game-data value: its constructor takes a `GameData`, which only `GameData::Build` fills and `RePoE` hands out once loaded; an `Item` reads no game data from a global. glaze stays behind `util/json_glaze.h` and the `glaze_meta.h` files (the `glaze_boundary` test). `data/legacy/legacy_reference.json` and `data/legacy/pathofbuilding/` are written by `tools/legacy_dataset/build_legacy_dataset.py`, never by hand, and nothing from the wiki goes into them (#840; the `legacy_dataset` test). |

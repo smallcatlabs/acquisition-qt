@@ -52,6 +52,7 @@
 #include "ratelimit/scheduler.h"
 #include "search.h"
 #include "shop.h"
+#include "sourceexclusiveitems.h"
 #include "sourcekeyeditems.h"
 #include "spikedataset.h"
 #include "testfixtures.h"
@@ -102,7 +103,10 @@ namespace {
         // Micro-benchmarks on identical data, outside the live window. The
         // replace micros time the production bucket op (ReplaceSource) on
         // store mirrors — the source-keyed successor to the flat erase the
-        // original measurement attributed (D3, post-M2-M2 remedy).
+        // original measurement attributed (D3, post-M2-M2 remedy). The
+        // worker's mirror is the worker's store, with its index from item
+        // id to source (D6 as amended, #653); the manager's is the plain
+        // one, so the difference between the two rows is the index.
         qint64 micro_worker_replace = 0;
         qint64 micro_manager_replace = 0;
         qint64 micro_parse_append = 0;
@@ -548,9 +552,9 @@ int main(int argc, char *argv[])
     // Store mirrors for the replace micros: seeded from each side's
     // post-populate state and fed every measured reply's delta, so they
     // track the live stores tab-for-tab across the measured sequence.
-    SourceKeyedItems worker_mirror;
+    SourceExclusiveItems worker_mirror;
     SourceKeyedItems manager_mirror;
-    worker_mirror.ResetTo(access.items());
+    worker_mirror.ResetTo(access.items(), {});
     manager_mirror.ResetTo(manager.items());
 
     for (size_t k = 0; k < measured_tabs.size(); ++k) {
@@ -588,11 +592,12 @@ int main(int argc, char *argv[])
                                                base_location.getItemLocation(poe_item)));
                 }
             }
-            Items manager_delta = micro_delta;
+            // Each mirror is given the delta as its side is in production,
+            // by reference, and copies it inside the timed region.
             const qint64 t0 = g_clock.nsecsElapsed();
-            worker_mirror.ReplaceSource(key, std::move(micro_delta));
+            worker_mirror.ReplaceSource(key, micro_delta);
             const qint64 t1 = g_clock.nsecsElapsed();
-            manager_mirror.ReplaceSource(key, std::move(manager_delta));
+            manager_mirror.ReplaceSource(key, micro_delta);
             const qint64 t2 = g_clock.nsecsElapsed();
             if (!warmup) {
                 sample.micro_worker_replace = t1 - t0;

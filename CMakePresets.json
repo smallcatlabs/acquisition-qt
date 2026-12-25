@@ -23,10 +23,23 @@
         {
             "name": "release",
             "displayName": "Release",
-            "description": "Optimized build with tests; what the pull-request test job builds.",
+            "description": "Optimized build with tests; what the pull-request Windows job builds.",
             "inherits": "base",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "check",
+            "displayName": "Pull-request check",
+            "description": "What the required pull-request job builds: first-party warnings are errors, no optimization, no debug information (Clang/GCC only).",
+            "inherits": "base",
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_C_FLAGS_DEBUG": "-O0",
+                "CMAKE_CXX_FLAGS_DEBUG": "-O0",
+                "ACQ_WERROR": "ON"
             }
         },
         {
@@ -48,6 +61,10 @@
         {
             "name": "release",
             "configurePreset": "release"
+        },
+        {
+            "name": "check",
+            "configurePreset": "check"
         },
         {
             "name": "asan",
@@ -74,6 +91,11 @@
         {
             "name": "release",
             "configurePreset": "release",
+            "inherits": "base"
+        },
+        {
+            "name": "check",
+            "configurePreset": "check",
             "inherits": "base"
         },
         {

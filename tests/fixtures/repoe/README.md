@@ -229,16 +229,16 @@ mods of `mods.json` do not have, which is how the other suites build items.
 
 The game data the legacy scenes are read with (`../scenes/README.md`, "The
 legacy scenes"; `tst_legacyscenes`), so that each legacy rule (#835) judges
-86 real items against the game data it would have in the application. Whole
+89 real items against the game data it would have in the application. Whole
 entries of `base_items.json` and `mods.json` as served on 2026-12-24, game
 version 3.30.0.9.2, cut and written as the two files above are: one entry
 (key and value) per line, in file order, the content of an entry unchanged.
 
-- Base items, 83: every entry whose `name` is the `baseType` of an item of
+- Base items, 87: every entry whose `name` is the `baseType` of an item of
   those scenes, also where several entries share the name (three named
   Two-Toned Boots, two named Black Maw Talisman, two named Fire Arrow
-  Quiver). The gems socketed in those items have no entry.
-- Mods, 617: the `implicits` of those base items, every one, and every entry
+  Quiver, two named Onyx Amulet). The gems socketed in those items have no entry.
+- Mods, 619: the `implicits` of those base items, every one, and every entry
   of the generation type `enchantment` whose text, the numbers and the markup
   taken out, is an enchantment line of one of those items: all values of the
   Labyrinth's enchantment, not only the item's. One more is the Harvest

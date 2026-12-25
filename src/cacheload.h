@@ -3,16 +3,19 @@
 
 #pragma once
 
+#include <QDateTime>
 #include <QDir>
 #include <QString>
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <set>
 #include <stop_token>
 #include <thread>
 #include <vector>
 
+#include "fetchsourcekey.h"
 #include "item.h"
 #include "itemlocation.h"
 #include "sessionidentity.h"
@@ -37,8 +40,15 @@ struct CachedItems
     // finish can never pass for one that did.
     Status status{Status::Unreadable};
     std::vector<ItemLocation> tabs{};
+    // The items of every stored reply, as the game sent them (F62). An item
+    // moved in the game is in two of them until the source it left is
+    // fetched again; the worker starts with it once (M2 D6 as amended,
+    // #653).
     Items items{};
     std::set<QString> tab_id_index{};
+    // When the stored reply of each source the items came from was fetched,
+    // where the store says: what the worker decides by.
+    std::map<FetchSourceKey, QDateTime> fetched_at{};
 };
 
 // Called with a progress line for each cached tab as it is loaded.

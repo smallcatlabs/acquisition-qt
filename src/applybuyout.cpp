@@ -27,13 +27,16 @@ namespace {
 
     // Where a row shows an item: the item's id in the fetch source it is in
     // (M2 D2), the unit one reply replaces. That is the grain at which an
-    // id can be listed twice: once in each of two sources, of which a
-    // refresh has read one since the item moved. A reply is one reading of
-    // one tab, child or character, and the game lists an item once in it;
-    // each item of a reply is taken once (AppendWireItems), and a source
-    // holds one reply (SourceKeyedItems::ReplaceSource; the cache loads one
-    // row a source). The display tab is too coarse: the children of a Map
-    // or Unique tab share it (ItemLocation::id()).
+    // id can be listed twice: once in each of two sources. The worker holds
+    // an id in one (M2 D6 as amended, #653), and the published copy can
+    // hold it in two until the next final snapshot, when the source the
+    // item left was deleted in the game (M2 D6, "What is left"). A reply
+    // is one reading of one tab, child or character, and the game lists an
+    // item once in it; each item of a reply is taken once
+    // (AppendWireItems), and a source holds one reply
+    // (SourceKeyedItems::ReplaceSource; the cache loads one row a source).
+    // The display tab is too coarse: the children of a Map or Unique tab
+    // share it (ItemLocation::id()).
     using Shown = std::pair<FetchSourceKey, QString>;
     Shown shownAt(const ItemLocation &location, const Item &item)
     {

@@ -350,13 +350,16 @@ void LiveGuardsTest::theRealWorkflowNamesTheNetworkCode()
     // What sends a request in a refresh, and what decides what is sent: the
     // hub, the client, the worker, the network manager, the builders of
     // every API request and the manager that posts the login's renewals
-    // (#573).
+    // (#573). And the store of the worker's items, which decides what a
+    // reply takes from another source (#653): the worker's own code, in a
+    // file of its own.
     for (const char *expected : {"src/ratelimit/**",
                                  "src/poe/poeapiclient.*",
                                  // The table of what a realm is asked for (#642).
                                  "src/poe/realm.*",
                                  "src/poe/poe_utils.*",
                                  "src/itemsmanagerworker.*",
+                                 "src/sourceexclusiveitems.*",
                                  "src/util/networkmanager.*",
                                  "src/util/oauthmanager.*",
                                  // Asks for the characters of `poe2` itself (#643).

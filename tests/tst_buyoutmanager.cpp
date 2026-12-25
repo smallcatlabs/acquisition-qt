@@ -667,9 +667,12 @@ void BuyoutManagerTest::tabEntryKeepsEachPriceAcrossChanges()
     QCOMPARE(manager.GetTab(named).value, 3.0);
 }
 
-// Mid-refresh the published items can hold two copies of one id: an item
-// moved from one tab to another, the new tab's delta in, the old tab's
-// not. A note travels with its copy and a manual price is the id's, so
+// The published items can hold two copies of one id: an item moved from
+// one tab to another, the new tab's delta in and none for the old tab. The
+// worker sends the old tab's first (#653), so this is the case M2 D6 leaves
+// ("What is left"): the old tab was deleted in the game, and no final
+// snapshot has followed. A note travels with its copy and a manual price is
+// the id's, so
 // the old copy shows the manual price while the game prices the new one.
 // A manual shop update can capture at that moment (nothing gates it on a
 // running refresh), so no copy of an id the game prices is postable.
@@ -695,10 +698,9 @@ void BuyoutManagerTest::movedItemIsNotPostableWhileANotePricesIt()
     QVERIFY(manager.PostablePrices(fixture.items.items()).empty());
 }
 
-// #653: an item moved in the game is published in both tabs until the tab it
-// left is refreshed. Which copy is old is not known here, and a link to the
-// old one names a place that is empty or holds another item, so neither is
-// postable until one is left.
+// The same case without a note. Which copy is old is not known here, and a
+// link to the old one names a place that is gone, so neither is postable
+// until one is left.
 void BuyoutManagerTest::itemInTwoTabsIsNotPostable()
 {
     PricingFixture fixture;
