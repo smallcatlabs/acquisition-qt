@@ -97,7 +97,9 @@ tooltip:
   Regenerate 18.9 Life per second<br>
   +35% to Chaos Resistance</font><br>
   <font color='#b4b4ff'>21% increased Armour and Energy Shield<br>
-  +15 to maximum Life</font></center>
+  +15 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Soul Core or Gold"</font></center>
 hash: bc8d156efa5f252ca6239e52aab90d5b
 
 === Momentum Support

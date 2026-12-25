@@ -29,6 +29,13 @@ namespace {
         static const std::vector<KindRow> table{
             {LegacyKind::Crucible, QStringLiteral("Crucible"), &CrucibleLegacy},
             {LegacyKind::Scourged, QStringLiteral("Scourged"), &ScourgedLegacy},
+            {LegacyKind::LabyrinthEnchantment,
+             QStringLiteral("Labyrinth enchantment"),
+             &LabyrinthEnchantmentLegacy},
+            {LegacyKind::Incubated, QStringLiteral("Incubated"), &IncubatedLegacy},
+            {LegacyKind::HarvestFlaskEnchantment,
+             QStringLiteral("Harvest flask enchantment"),
+             &HarvestFlaskEnchantmentLegacy},
             {LegacyKind::Discontinued, QStringLiteral("Discontinued"), &DiscontinuedLegacy},
             {LegacyKind::RenamedUnique, QStringLiteral("Renamed"), &RenamedUniqueLegacy},
             {LegacyKind::UniqueVariant, QStringLiteral("Old variant"), &UniqueVariantLegacy},

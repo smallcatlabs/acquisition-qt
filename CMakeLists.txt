@@ -377,8 +377,11 @@ set(ACQ_CORE
     src/itemconstants.h
     src/itemlegacy/crucible.cpp
     src/itemlegacy/discontinued.cpp
+    src/itemlegacy/harvestflask.cpp
+    src/itemlegacy/incubated.cpp
     src/itemlegacy/itemlegacy.cpp
     src/itemlegacy/itemlegacy.h
+    src/itemlegacy/labyrinth.cpp
     src/itemlegacy/modline.cpp
     src/itemlegacy/modline.h
     src/itemlegacy/names.h

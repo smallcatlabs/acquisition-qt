@@ -54,6 +54,8 @@ private slots:
     void aModsFileThatStopsHalfwayGivesNoSide();
     void aStatTranslationFileThatFailsLeavesTheSides();
     void withoutTheBaseItemsNoLineHasASide();
+    void anEnchantmentsSourceIsReadFromTheMods();
+    void anEnchantmentsSourceNeedsTheModsWhole();
 };
 
 namespace {
@@ -922,6 +924,69 @@ void GameDataTest::withoutTheBaseItemsNoLineHasASide()
     QVERIFY2(data->errors().at(0).startsWith("Error parsing RePoE base items: "),
              qPrintable(data->errors().at(0)));
     QCOMPARE(sideOn(*data, "Gold Ring", "+35 to maximum Life"), AffixSide::Undecided);
+}
+
+// #837. The game's reply gives an enchantment as a line, and the mods say
+// which lines the Labyrinth's font gave and which the Horticrafting Bench
+// gave a flask. The entries are real ones (tests/fixtures/repoe/README.md).
+void GameDataTest::anEnchantmentsSourceIsReadFromTheMods()
+{
+    const auto data = GameData::Build(realFiles());
+    QVERIFY2(data->errors().isEmpty(), qPrintable(data->errors().join("; ")));
+    const auto source = [&data](const char *line) { return data->EnchantmentSourceOf(line); };
+
+    // A mod of the generation type "enchantment", at a value it gives...
+    QCOMPARE(source("24% increased Firestorm explosion Area of Effect"),
+             EnchantmentSource::Labyrinth);
+    // ...and at one it does not: the mods give 16% and 24%.
+    QCOMPARE(source("12% increased Firestorm explosion Area of Effect"),
+             EnchantmentSource::Labyrinth);
+    // The game data writes "[EnchantmentOfBladesOnHit::1|Word of Blades]".
+    QCOMPARE(source("Trigger Word of Blades on Hit"), EnchantmentSource::Labyrinth);
+    // One with every spawn weight zero.
+    QCOMPARE(source("40% increased Ice Spear Damage"), EnchantmentSource::Labyrinth);
+    // One the game data writes on two lines, as one line and as two.
+    QCOMPARE(source("+5% chance to Suppress Spell Damage if you've\ntaken Spell Damage Recently"),
+             EnchantmentSource::Labyrinth);
+    QCOMPARE(source("+5% chance to Suppress Spell Damage if you've"), EnchantmentSource::Labyrinth);
+
+    // The four whose key begins "HarvestFlaskEnchantment".
+    QCOMPARE(source("63% increased Duration. -1% to this value when used"),
+             EnchantmentSource::HarvestFlask);
+    QCOMPARE(source("+88 to Maximum Charges. -1 to this value when used"),
+             EnchantmentSource::HarvestFlask);
+
+    // An affix of the mods, and lines no mod here shows: an orb's
+    // enchantment on a flask, an anointment.
+    QCOMPARE(source("+21 to Intelligence"), EnchantmentSource::Other);
+    QCOMPARE(source("Used when Charges reach full"), EnchantmentSource::Other);
+    QCOMPARE(source("Allocates Watchtowers"), EnchantmentSource::Other);
+    QCOMPARE(source(""), EnchantmentSource::Other);
+}
+
+// As for the sides: a mods file that is missing or stops halfway says
+// nothing, and errors() names it.
+void GameDataTest::anEnchantmentsSourceNeedsTheModsWhole()
+{
+    const char *line = "24% increased Firestorm explosion Area of Effect";
+    const QByteArray firestorm = R"json(
+        "EnchantmentFirestormExplosionAreaOfEffect2":{"domain":"item",
+            "generation_type":"enchantment","is_essence_only":false,
+            "spawn_weights":[{"tag":"helmet","weight":100},{"tag":"default","weight":0}],
+            "stats":[{"id":"firestorm_explosion_area_of_effect_+%","max":24,"min":24}],
+            "text":"24% increased Firestorm explosion Area of Effect"})json";
+    QCOMPARE(affixData("{" + firestorm + "}")->EnchantmentSourceOf(line),
+             EnchantmentSource::Labyrinth);
+
+    const auto cut = GameData::Build(affixFiles("{" + firestorm + R"json(,
+        "Another":{"domain":"item","generation_ty)json"));
+    QCOMPARE(cut->errors().size(), 1);
+    QCOMPARE(cut->EnchantmentSourceOf(line), EnchantmentSource::Other);
+
+    GameDataFiles files = realFiles();
+    files.mods.clear();
+    QCOMPARE(GameData::Build(files)->EnchantmentSourceOf(line), EnchantmentSource::Other);
+    QCOMPARE(GameData().EnchantmentSourceOf(line), EnchantmentSource::Other);
 }
 
 ACQ_TEST_GUILESS_MAIN(GameDataTest)

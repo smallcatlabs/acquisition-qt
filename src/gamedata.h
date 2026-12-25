@@ -32,13 +32,20 @@ struct GameDataFiles
     QByteArray base_items{};
     // The main one first.
     std::vector<QByteArray> stat_translations{};
-    // mods.min.json: what gives a mod line's side (SideOf, #551).
+    // mods.min.json: what gives a mod line's side (SideOf, #551) and an
+    // enchantment line's source (EnchantmentSourceOf, #837).
     QByteArray mods{};
     // The legacy reference dataset (legacyreference.h, #840), which the
     // application carries; RePoE does not publish it. Empty for a game that
     // has none.
     QByteArray legacy_reference{};
 };
+
+// Where an enchantment line comes from, for the two sources the game data
+// names that give no enchantment any more (#837). Other is every other
+// line: one of a source that still gives it, and one the game data does not
+// know.
+enum class EnchantmentSource : unsigned char { Other, Labyrinth, HarvestFlask };
 
 // The game data an Item is built from (#296): the item classes, the base
 // items, the mod names of the stat translations and the sides of the affixes
@@ -167,6 +174,24 @@ public:
     // fractured, changes nothing.
     AffixSide SideOf(const ItemClass &item_class, const QString &line) const;
 
+    // The source of an enchantment line (#837): `line` is the line as the
+    // item holds it, without markup, and it is compared with a mod's text as
+    // a line is for its side (AffixTable::KeyOf), so the value an item
+    // shows need not be one the mod gives today.
+    //
+    // - Labyrinth: the mod's generation type is "enchantment". Every such
+    //   mod is one the Labyrinth's font gave a helmet, gloves, boots or a
+    //   belt, and no other enchantment has that type. One the game retired
+    //   while the font still enchanted is among them, with every spawn
+    //   weight zero.
+    // - HarvestFlask: the mod's key begins "HarvestFlaskEnchantment". The
+    //   game data files the four of them under the generation type "unique",
+    //   with much else, so the key is all that tells them.
+    //
+    // Other when the mods could not be read whole: nothing then says what a
+    // line is.
+    EnchantmentSource EnchantmentSourceOf(const QString &line) const;
+
     // The item classes' names, and Captured Beasts, sorted: the Category
     // filter's choices.
     const QStringList &item_categories() const { return m_categories; }
@@ -208,6 +233,8 @@ private:
     ModNameMap m_negated_names; // name -> the site's name
     AffixTable m_affixes;
     LegacyReference m_legacy_reference;
+    // AffixTable::KeyOf a line -> where the enchantment comes from.
+    std::unordered_map<QString, EnchantmentSource> m_enchantment_sources;
 };
 
 // The item classes, besides gear, whose items Path of Building imports:
