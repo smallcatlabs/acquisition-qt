@@ -225,6 +225,15 @@ namespace {
         return judged;
     }
 
+    // Path of Building writes two of an item's flags as lines of a unique
+    // that is found with them: "Corrupted" on the jewels that drop
+    // corrupted since 3.20.0, and "Mirrored" on Kalandra's Touch. The game
+    // sends the flag and no line.
+    bool IsFlagLine(const QString &text)
+    {
+        return (text == QLatin1String("Corrupted")) || (text == QLatin1String("Mirrored"));
+    }
+
     // A copy that has every line of a retired form and lacks a line of each
     // form of today: the unique gained a line, and a Divine Orb gives an
     // old copy today's values and no line.
@@ -257,6 +266,11 @@ namespace {
         }
         if (!lacking || whole_before.isEmpty()) {
             return std::nullopt;
+        }
+        if (IsFlagLine(lacking->text)) {
+            return Finding{QStringLiteral("is not %1, as the unique was not")
+                               .arg(lacking->text.toLower()),
+                           whole_before};
         }
         return Finding{QStringLiteral("lacks the line \"%1\", as the unique did").arg(lacking->text),
                        whole_before};
@@ -299,6 +313,13 @@ namespace {
                               QStringLiteral("has the line \"%1\", which the unique had"),
                               QStringLiteral("has \"%1\", a value the unique had"));
         std::vector<Finding> findings = std::move(judged.findings);
+        // A flag Path of Building writes as a line is a line the copy has.
+        if (reply.corrupted.value_or(false)) {
+            judged.words.insert(ModLine::Read(u"Corrupted").words);
+        }
+        if (reply.duplicated.value_or(false)) {
+            judged.words.insert(ModLine::Read(u"Mirrored").words);
+        }
 
         // A line in other words than the dataset's may be the one that
         // seems to lack; a copy that shows a text the game no longer goes

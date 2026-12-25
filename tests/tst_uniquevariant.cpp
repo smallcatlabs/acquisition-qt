@@ -42,6 +42,7 @@ private slots:
     void aCopyOfTodayIsNoOldVariant_data();
     void aCopyOfTodayIsNoOldVariant();
     void aCopyWithoutALineOfTodayIsAnOldVariant();
+    void aUniqueThatNowDropsCorruptedIsToldByItsFlag();
     void aLineTheDatasetDoesNotHaveSaysNothing();
     void aLineWhoseChangeReachedExistingCopiesSaysNothing();
     void aRangeAcrossZeroIsReadInBothDirections();
@@ -384,6 +385,24 @@ void UniqueVariantTest::aCopyWithoutALineOfTodayIsAnOldVariant()
     belt.explicits.removeLast();
     belt.explicits.removeFirst();
     QVERIFY(looked(belt).legacy().empty());
+}
+
+// Path of Building writes "Corrupted" as a line of the jewels that drop
+// corrupted since 3.20.0. The game sends no such line: the item is flagged
+// corrupted. A corrupted copy has the line, then, and an uncorrupted one is
+// from before.
+void UniqueVariantTest::aUniqueThatNowDropsCorruptedIsToldByItsFlag()
+{
+    Copy jewel{.name = "Energised Armour",
+               .base_type = "Crimson Jewel",
+               .explicits = {"18% increased Armour",
+                             "Increases and Reductions to Energy Shield in Radius are "
+                             "Transformed to apply to Armour at 200% of their value"}};
+    QCOMPARE(oldVariant(jewel), QString("is not corrupted, as the unique was not before 3.20.0"));
+
+    jewel.implicits = {"Corrupted Blood cannot be inflicted on you"};
+    jewel.more = R"(,"corrupted": true)";
+    QVERIFY(looked(jewel).legacy().empty());
 }
 
 void UniqueVariantTest::aLineTheDatasetDoesNotHaveSaysNothing()
