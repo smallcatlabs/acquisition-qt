@@ -533,6 +533,12 @@ acq_add_test(tst_searchjson GUILESS)
 acq_add_test(tst_securitylogging GUILESS)
 acq_add_test(tst_oauthmanager)
 acq_add_test(tst_shell)
+# Alone, when ctest runs tests side by side (BUILD.md, "Tests"):
+# dataDirLockTakesOverStaleLock writes a lock file with the number of a
+# process that has just exited, and a lock is stale only while no process
+# named as this one has that number. Windows gives a number out again at
+# once, and every test ctest starts beside this one is another acq_tests.
+set_tests_properties(tst_shell PROPERTIES RUN_SERIAL TRUE)
 acq_add_test(tst_shop)
 acq_add_test(tst_shopupdate GUILESS)
 acq_add_test(tst_spikedataset GUILESS)

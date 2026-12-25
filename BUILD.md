@@ -198,8 +198,32 @@ still configure that way.
 The checked-in tests use Qt Test and are registered with CTest. After building:
 
 ```sh
-ctest --preset dev
+ctest --preset dev -j
 ```
+
+`-j` (`--parallel`) with no number runs as many tests at a time as the
+machine has processors, `-j 4` runs four, and without it CTest runs one at a
+time, which takes about four times as long as `-j 4` does. The workflows run
+`--parallel`. The presets do not say it for you: under the minimum CMake
+a test preset's `jobs` is a number, the same for a laptop and a runner, and
+"as many as there are processors" needs preset version 11 (CMake 4.3).
+
+Tests can run side by side because they share nothing: each takes its files
+from a temporary directory of its own (`QTemporaryDir`, or the `SCRATCH`
+directory its `add_test` names), a listener binds a port the system gives
+it, and a screenshot is named after its suite and function. Keep a new test
+that way. A test that needs the machine's other processes to stay as they
+are has `RUN_SERIAL` in `tests/CMakeLists.txt`, with the reason; `tst_shell`
+is the only one.
+
+Where the temporary directory is decides how long the tests on files take:
+SQLite syncs a file to disk at its writes, and the tests on stores sync
+thousands of times. On the Windows runner the system disk, which has the
+temporary directory, takes 7 ms for a sync and the disk with the checkout
+0.35 ms, so the Windows job of `tests.yml` sets `TMP` and `TEMP` to the
+runner's temp directory for its test step: 96 s where it took 216 s. A test
+step that is slow on one machine and not on another is first a question of
+the disk under `TMP` (`TMPDIR` on Linux and macOS).
 
 GUI-dependent tests are configured by CMake to use Qt's offscreen platform.
 
@@ -276,7 +300,7 @@ and does not gate ("Protected Branch"). To build what the check builds:
 ```sh
 cmake --preset release -DACQ_WERROR=ON
 cmake --build --preset release
-ctest --preset release
+ctest --preset release --parallel
 ```
 
 Run the suite locally before opening a pull request; a change to behaviour
@@ -786,7 +810,7 @@ ssh acq-win '
   git checkout --detach origin/<branch>; if ($LASTEXITCODE) { exit 1 }
   cmake --preset release -G Ninja "-DCMAKE_PREFIX_PATH=C:\Qt\6.11.3\msvc2022_64"; if ($LASTEXITCODE) { exit 1 }
   cmake --build --preset release --parallel 4; if ($LASTEXITCODE) { exit 1 }
-  ctest --preset release
+  ctest --preset release --parallel
 '
 ```
 
@@ -885,7 +909,7 @@ ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 LSAN_OPTIONS=suppressions=$PWD/test
   ctest --preset asan -R 'tst_workerintegration\.(i_shut_|i_leak_bound)'
 # everything else, with leak detection off
 ASAN_OPTIONS=abort_on_error=1:detect_leaks=0 \
-  ctest --preset asan -E '^tst_workerintegration\.'
+  ctest --preset asan -E '^tst_workerintegration\.' --parallel
 ```
 
 On macOS, `ASAN_OPTIONS=abort_on_error=1 ctest --preset asan` runs it all.

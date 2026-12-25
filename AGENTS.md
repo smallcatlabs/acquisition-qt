@@ -20,7 +20,7 @@ Read `BUILD.md` before changing build, packaging, or platform setup.
 ```sh
 export CMAKE_PREFIX_PATH=<qt-install>/6.11.3/<compiler>   # e.g. ~/Qt/6.11.3/macos
 export CMAKE_GENERATOR=Ninja                              # optional
-cmake --preset dev && cmake --build --preset dev && ctest --preset dev
+cmake --preset dev && cmake --build --preset dev && ctest --preset dev -j
 ```
 
 - Presets (`dev`, `release`, `asan`) build under `build/<preset>`. Use them;
@@ -52,7 +52,7 @@ cmake --preset dev && cmake --build --preset dev && ctest --preset dev
 for the change in hand:
 
 - **A suite.** `tests/tst_<name>.cpp`. All suites link into one executable:
-  `acq_tests <suite> [function]` runs one, `ctest --preset dev` runs all.
+  `acq_tests <suite> [function]` runs one, `ctest --preset dev -j` runs all.
   `BUILD.md`, "Adding a test", says what to include and where a shared
   fixture goes, so that a suite stays cheap to compile.
 - **What the window shows.** `tests/viewtranscript.h` prints the item tree as
