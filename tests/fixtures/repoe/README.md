@@ -94,6 +94,24 @@ base items had none of (`brequel_graft`, `sanctum_relic`), which would have
 made them mods for every item here and for their own items alone in the
 whole file: `base_items.json` got a base item of each.
 
+Nine entries that are no affix were added on 2026-12-24 for the legacy kinds
+that are read from an enchantment's line (#837), from the export of game
+version 3.30.0.6 in the repository behind the site,
+`repoe-fork/repoe-fork.github.io` at `df587d9` (2026-12-04). That repository
+has `mods.json` and no `mods.min.json`; an entry is written here as the min
+file writes it, compact and without the members whose value is null, which
+gives every entry of `../payloads-repoe` byte for byte.
+
+- Five of the generation type `enchantment`, the Labyrinth's:
+  `EnchantmentOfBladesOnHit1` (gloves, its text with markup),
+  `EnchantmentSpellDodgeWhenHitBySpells1` (boots, its text on two lines),
+  `EnchantmentIceSpearDamage2` (a helmet's, every spawn weight zero), and
+  `EnchantmentFirestormExplosionAreaOfEffect1` and `2`, the two values of the
+  line the real helmet of `stash-priced-by-note.json` has.
+- The four whose key begins `HarvestFlaskEnchantment`, of the domain `flask`
+  and the generation type `unique`: every enchantment the Horticrafting Bench
+  gave a flask.
+
 ## `item_classes.min.json`
 
 The whole file, unchanged, as served on 2026-12-01, game version 3.30.0.6:
@@ -178,6 +196,16 @@ Maul), `Metadata/Items/Weapons/OneHandWeapons/Wands/Wand13` (Imbued Wand),
 were copied on 2026-12-24 from the excerpt in `../payloads-repoe`, game
 version 3.30.0.6: the bases of the five real items with a crucible tree,
 which the item cases give other nodes (#666).
+
+`Metadata/Items/Armours/Helmets/HelmetStr4` (Close Helmet),
+`Metadata/Items/Belts/BeltFaridun` (Cord Belt),
+`Metadata/Items/Armours/Gloves/GlovesStr1` (Iron Gauntlets) and
+`Metadata/Items/Flasks/FlaskUtility2` (Ruby Flask) were added on 2026-12-24
+from the export named under `mods.json` above, written the same way: the bases
+of a real helmet with a Labyrinth enchantment, a real anointed belt and a real
+flask an orb enchanted (the scenes `stash-priced-by-note.json`,
+`stash-one-belt.json` and `character-guardian.json`), and gloves, which the
+Labyrinth enchanted too (#837).
 
 ## `base_items_several_classes.json`
 

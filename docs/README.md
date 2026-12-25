@@ -88,6 +88,9 @@ where it came from and how it changes.
   and what `tst_golden` writes from them.
 - `tests/fixtures/repoe/README.md` — the game-data excerpts tests read,
   and the game version they come from.
+- `tools/legacy_dataset/README.md` — the legacy reference dataset the
+  application carries (`data/legacy/`): its sources and their licences, its
+  format, and how it is refreshed for a release.
 - `tests/mutation/README.md` — the mutation check, a hand-run gauge of
   whether the suite still notices a bug: how it is run and read, how a bug
   is added, what it cannot show.

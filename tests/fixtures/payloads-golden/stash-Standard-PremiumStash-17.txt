@@ -70,7 +70,9 @@ tooltip:
   <hr>
   <font color='#a29162'>+25 to Strength</font><br>
   <font color='#88f'>+35% to Damage over Time Multiplier<br>
-  +36% to Lightning Resistance</font></center>
+  +36% to Lightning Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Item"</font></center>
 hash: bd0da48428d785e4bb5a11cba1526201
 filters:
   acquisition.tab = #96, "3.15 Icicle Mine Deadeye (Remove-only)"

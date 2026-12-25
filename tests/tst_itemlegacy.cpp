@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSet>
@@ -8,6 +10,7 @@
 #include <vector>
 
 #include "cruciblerecords.h"
+#include "gamedata.h"
 #include "item.h"
 #include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
@@ -31,6 +34,16 @@ private slots:
     void aTreeWithNoNodeAllocatedIsEnough();
     void aScourgedItemIsScourged_data();
     void aScourgedItemIsScourged();
+    void aHelmetEnchantedInTheLabyrinthIsLabyrinthEnchanted();
+    void anEnchantmentTheLabyrinthGaveIsOne_data();
+    void anEnchantmentTheLabyrinthGaveIsOne();
+    void anEnchantmentOfAnotherSourceIsNotTheLabyrinths();
+    void aLabyrinthEnchantmentIsOnAHelmetGlovesBootsOrABelt();
+    void withoutGameDataNoEnchantmentIsKnown();
+    void anItemWithAnIncubatorIsIncubated();
+    void aFlaskEnchantedInTheSacredGroveIsHarvestEnchanted_data();
+    void aFlaskEnchantedInTheSacredGroveIsHarvestEnchanted();
+    void aFlaskEnchantedByAnOrbIsNotHarvestEnchanted();
     void onlyAnItemOfAPermanentLeagueHasKinds_data();
     void onlyAnItemOfAPermanentLeagueHasKinds();
     void anItemOfPathOfExile2HasNoKinds();
@@ -86,6 +99,42 @@ namespace {
         return kinds;
     }
 
+    // Real game data (tests/fixtures/repoe/README.md): the base items name
+    // an item's class, and the mods say which enchantments were the
+    // Labyrinth's and which the Sacred Grove's.
+    const GameData &realGameData()
+    {
+        static const std::shared_ptr<const GameData> data = [] {
+            const auto read = [](const char *name) {
+                QFile file(QFINDTESTDATA(QString("fixtures/repoe/%1").arg(name)));
+                if (!file.open(QIODevice::ReadOnly)) {
+                    qFatal("missing RePoE fixture %s", name);
+                }
+                return file.readAll();
+            };
+            return GameData::Build({.item_classes = read("item_classes.min.json"),
+                                    .base_items = read("base_items.json"),
+                                    .mods = read("mods.json")});
+        }();
+        return *data;
+    }
+
+    // An item of the base type `base` as the stash API sends one, in
+    // Standard, with these enchantment lines.
+    QByteArray enchanted(const QString &base, const QStringList &lines)
+    {
+        QJsonObject item = QJsonDocument::fromJson(belt("Standard")).object();
+        item.insert("typeLine", base);
+        item.insert("baseType", base);
+        item.insert("enchantMods", QJsonArray::fromStringList(lines));
+        return QJsonDocument(item).toJson();
+    }
+
+    Item buildReal(const QByteArray &json)
+    {
+        return makeTestItem(realGameData(), json.constData(), makeTestStashLocation());
+    }
+
     const QString kScourged = R"json(,
         "scourgeMods": [
             "+1 to maximum number of Raised Zombies",
@@ -106,6 +155,9 @@ void ItemLegacyTest::everyKindHasANameOfItsOwn()
     QCOMPARE(names.size(), qsizetype(LegacyKinds().size()));
     QCOMPARE(LegacyKindName(LegacyKind::Crucible), "Crucible");
     QCOMPARE(LegacyKindName(LegacyKind::Scourged), "Scourged");
+    QCOMPARE(LegacyKindName(LegacyKind::LabyrinthEnchantment), "Labyrinth enchantment");
+    QCOMPARE(LegacyKindName(LegacyKind::Incubated), "Incubated");
+    QCOMPARE(LegacyKindName(LegacyKind::HarvestFlaskEnchantment), "Harvest flask enchantment");
 }
 
 void ItemLegacyTest::aLeagueNamedWithTheStandingWordsAloneIsPermanent_data()
@@ -217,6 +269,152 @@ void ItemLegacyTest::aScourgedItemIsScourged()
 // An item of two kinds, in the order of LegacyKinds() whatever the order of
 // its members, is an item case: a-scourged-maul-with-a-crucible-tree.json
 // (tests/fixtures/items).
+
+// #837. The Labyrinth's font has enchanted nothing since 3.23. The helmet is
+// a real one, in Hardcore (stash-priced-by-note.json).
+void ItemLegacyTest::aHelmetEnchantedInTheLabyrinthIsLabyrinthEnchanted()
+{
+    const SceneTab tab = readSceneTab("stash-priced-by-note.json", realGameData());
+    QCOMPARE(tab.items.size(), size_t(1));
+    const Item &helmet = *tab.items.front();
+    QCOMPARE(helmet.typeLine(), "Close Helmet");
+    QCOMPARE(helmet.legacy(),
+             (std::vector<ItemLegacy>{
+                 {LegacyKind::LabyrinthEnchantment,
+                  "has the Labyrinth enchantment \"24% increased Firestorm explosion Area of "
+                  "Effect\""}}));
+}
+
+void ItemLegacyTest::anEnchantmentTheLabyrinthGaveIsOne_data()
+{
+    QTest::addColumn<QString>("base");
+    QTest::addColumn<QStringList>("lines");
+    QTest::addColumn<QString>("named");
+    // The game data writes the skill with markup; the item holds its name.
+    QTest::newRow("gloves") << "Iron Gauntlets" << QStringList{"Trigger Word of Blades on Hit"}
+                            << "Trigger Word of Blades on Hit";
+    // The game retired Ice Spear's while the font still enchanted: every
+    // spawn weight of it is zero.
+    QTest::newRow("retired before the font")
+        << "Iron Hat" << QStringList{"40% increased Ice Spear Damage"}
+        << "40% increased Ice Spear Damage";
+    // A value the font no longer gave: the mods give 16% and 24%.
+    QTest::newRow("an older value")
+        << "Iron Hat" << QStringList{"12% increased Firestorm explosion Area of Effect"}
+        << "12% increased Firestorm explosion Area of Effect";
+    // The game data writes this one on two lines; whether the game sends it
+    // as one line or as two is not known, and either is found.
+    QTest::newRow("two lines in one")
+        << "Iron Greaves"
+        << QStringList{"+5% chance to Suppress Spell Damage if you've\n"
+                       "taken Spell Damage Recently"}
+        << "+5% chance to Suppress Spell Damage if you've taken Spell Damage Recently";
+    QTest::newRow("two lines apart") << "Iron Greaves"
+                                     << QStringList{"+5% chance to Suppress Spell Damage if you've",
+                                                    "taken Spell Damage Recently"}
+                                     << "+5% chance to Suppress Spell Damage if you've";
+    QTest::newRow("a belt") << "Cord Belt" << QStringList{"40% increased Ice Spear Damage"}
+                            << "40% increased Ice Spear Damage";
+}
+
+void ItemLegacyTest::anEnchantmentTheLabyrinthGaveIsOne()
+{
+    QFETCH(QString, base);
+    QFETCH(QStringList, lines);
+    QFETCH(QString, named);
+    const Item item = buildReal(enchanted(base, lines));
+    QCOMPARE(item.legacy(),
+             (std::vector<ItemLegacy>{
+                 {LegacyKind::LabyrinthEnchantment,
+                  QString("has the Labyrinth enchantment \"%1\"").arg(named)}}));
+}
+
+// An anointed belt (stash-one-belt.json) and a flask an Instilling Orb
+// enchanted (character-guardian.json), both real and both in Standard: each
+// has an enchantment, and none of them is the Labyrinth's.
+void ItemLegacyTest::anEnchantmentOfAnotherSourceIsNotTheLabyrinths()
+{
+    const SceneTab tab = readSceneTab("stash-one-belt.json", realGameData());
+    QCOMPARE(tab.items.size(), size_t(1));
+    const Item &belt = *tab.items.front();
+    QCOMPARE(belt.category(), "belts");
+    QVERIFY(belt.enchanted());
+    QVERIFY(belt.legacy().empty());
+
+    const auto flask = readSceneItem("character-guardian.json", "Ruby Flask", realGameData());
+    QVERIFY(flask->enchanted());
+    QVERIFY(flask->legacy().empty());
+}
+
+// The font enchanted those four and nothing else, so the same words on
+// another item are another source's.
+void ItemLegacyTest::aLabyrinthEnchantmentIsOnAHelmetGlovesBootsOrABelt()
+{
+    const QStringList lines{"40% increased Ice Spear Damage"};
+    QVERIFY(buildReal(enchanted("Iron Hat", lines)).IsLegacy(LegacyKind::LabyrinthEnchantment));
+    for (const QString base : {"Gold Ring", "Rusted Sword", "Small Life Flask"}) {
+        const Item item = buildReal(enchanted(base, lines));
+        QVERIFY2(!item.category().isEmpty(), qPrintable(base));
+        QVERIFY2(item.legacy().empty(), qPrintable(base));
+    }
+}
+
+// What an enchantment is, is read from the game data: with none loaded the
+// rule says nothing, and the item is found again once it is.
+void ItemLegacyTest::withoutGameDataNoEnchantmentIsKnown()
+{
+    const SceneTab tab = readSceneTab("stash-priced-by-note.json", emptyGameData());
+    QVERIFY(tab.items.front()->enchanted());
+    QVERIFY(tab.items.front()->legacy().empty());
+}
+
+// #837. Incubators can no longer be obtained (3.29); the helmet is a real
+// one with an incubator on it (stash-one-helmet.json).
+void ItemLegacyTest::anItemWithAnIncubatorIsIncubated()
+{
+    const SceneTab tab = readSceneTab("stash-one-helmet.json", emptyGameData());
+    QCOMPARE(tab.items.size(), size_t(1));
+    QCOMPARE(tab.items.front()->legacy(),
+             (std::vector<ItemLegacy>{
+                 {LegacyKind::Incubated, "is incubating \"Soul Core or Gold\""}}));
+    QVERIFY(build(belt("Standard")).legacy().empty());
+}
+
+// #837. The Horticrafting Bench no longer enchants flasks (3.28). The lines
+// are the four the game data has, at values a flask shows after some use:
+// the first number falls by the second each time.
+void ItemLegacyTest::aFlaskEnchantedInTheSacredGroveIsHarvestEnchanted_data()
+{
+    QTest::addColumn<QString>("line");
+    QTest::newRow("duration") << "63% increased Duration. -1% to this value when used";
+    QTest::newRow("effect") << "50% increased effect. -1% to this value when used";
+    QTest::newRow("charges") << "+88 to Maximum Charges. -1 to this value when used";
+    QTest::newRow("charges used") << "41% reduced Charges per use. -1% to this value when used";
+}
+
+void ItemLegacyTest::aFlaskEnchantedInTheSacredGroveIsHarvestEnchanted()
+{
+    QFETCH(QString, line);
+    const Item flask = buildReal(enchanted("Small Life Flask", {line}));
+    QCOMPARE(flask.category(), "life flasks");
+    QCOMPARE(flask.legacy(),
+             (std::vector<ItemLegacy>{{LegacyKind::HarvestFlaskEnchantment,
+                                       QString("has the Harvest enchantment \"%1\"").arg(line)}}));
+    // The words on anything but a flask are not the bench's.
+    QVERIFY(buildReal(enchanted("Iron Hat", {line})).legacy().empty());
+}
+
+// An Instilling Orb's enchantment, which the orb still gives: on a real
+// flask (character-guardian.json), and beside the bench's on one flask.
+void ItemLegacyTest::aFlaskEnchantedByAnOrbIsNotHarvestEnchanted()
+{
+    const auto flask = readSceneItem("character-guardian.json", "Ruby Flask", realGameData());
+    QCOMPARE(flask->text_mods().at("enchantMods"), (ItemMods{"Used when Charges reach full"}));
+    QVERIFY(!flask->IsLegacy(LegacyKind::HarvestFlaskEnchantment));
+
+    const Item life = buildReal(enchanted("Small Life Flask", {"Used when Charges reach full"}));
+    QVERIFY(life.legacy().empty());
+}
 
 void ItemLegacyTest::onlyAnItemOfAPermanentLeagueHasKinds_data()
 {

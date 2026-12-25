@@ -28,7 +28,9 @@
 #     written as the others are, with its condition in its body;
 #   - the file has "private slots:" twice, or not at all: the test class is
 #     the only class of a suite's file with private slots, since nothing
-#     here says which of two would be the test class;
+#     here says which of two would be the test class. A second heading
+#     written another way counts as one: with a comment after it, with other
+#     blanks, or as "private Q_SLOTS:";
 #   - no test function is found.
 #
 # The file is read whole and walked as text, never as a CMake list: a list
@@ -41,8 +43,19 @@ function(acq_read_test_slots path out_slots)
     string(REPLACE "\r" "" text "${text}")
     set(heading "\nprivate slots:\n")
     string(FIND "${text}" "${heading}" first)
-    string(FIND "${text}" "${heading}" last REVERSE)
-    if(first EQUAL -1 OR NOT first EQUAL last)
+    # Every way of writing the heading is counted, so that a second section
+    # whose heading the line above does not find is refused, and not passed
+    # over with the slots under it.
+    set(rest "${text}")
+    set(headings 0)
+    while(rest MATCHES "\n[ \t]*private[ \t]+(slots|Q_SLOTS)[ \t]*:")
+        math(EXPR headings "${headings} + 1")
+        string(FIND "${rest}" "${CMAKE_MATCH_0}" at)
+        string(LENGTH "${CMAKE_MATCH_0}" length)
+        math(EXPR at "${at} + ${length}")
+        string(SUBSTRING "${rest}" ${at} -1 rest)
+    endwhile()
+    if(first EQUAL -1 OR NOT headings EQUAL 1)
         message(FATAL_ERROR
             "${path}: the line \"private slots:\" is read as the start of the suite's test "
             "functions, and the file must have it once: the test class is the only class "
