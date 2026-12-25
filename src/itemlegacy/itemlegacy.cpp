@@ -41,6 +41,7 @@ namespace {
             {LegacyKind::RenamedUnique, QStringLiteral("Renamed"), &RenamedUniqueLegacy},
             {LegacyKind::UniqueVariant, QStringLiteral("Old variant"), &UniqueVariantLegacy},
             {LegacyKind::RetiredMod, QStringLiteral("Retired modifier"), &RetiredModLegacy},
+            {LegacyKind::OldValue, QStringLiteral("Old modifier value"), &OldValueLegacy},
             {LegacyKind::BaseImplicit, QStringLiteral("Base implicit"), &BaseImplicitLegacy},
         };
         return table;

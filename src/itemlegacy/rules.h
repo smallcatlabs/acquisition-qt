@@ -20,6 +20,7 @@ using LegacyRule = std::optional<QString> (*)(const LegacySubject &subject);
 
 std::optional<QString> BaseImplicitLegacy(const LegacySubject &subject);
 std::optional<QString> CrucibleLegacy(const LegacySubject &subject);
+std::optional<QString> OldValueLegacy(const LegacySubject &subject);
 std::optional<QString> RetiredModLegacy(const LegacySubject &subject);
 std::optional<QString> ScourgedLegacy(const LegacySubject &subject);
 std::optional<QString> SynthesisedLegacy(const LegacySubject &subject);

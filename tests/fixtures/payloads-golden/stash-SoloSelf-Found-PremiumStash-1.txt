@@ -249,7 +249,8 @@ tooltip:
   +57 to maximum Mana<br>
   Gain 4 Life per Enemy Killed</font><br>
   <hr>
-  <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique</font></center>
+  <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique<br>
+  Legacy (Old modifier value): has "Gain 4 Life per Enemy Killed", a value no modifier gives it today</font></center>
 hash: 5dbb267ac21ea46da1df7f1873b26259
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

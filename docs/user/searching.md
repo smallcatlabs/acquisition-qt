@@ -216,7 +216,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Synthesised*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Old variant*, *Retired modifier*, *Base implicit* (see [Legacy items](#legacy-items)) |
+| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Synthesised*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Old variant*, *Retired modifier*, *Old modifier value*, *Base implicit* (see [Legacy items](#legacy-items)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
@@ -297,6 +297,7 @@ kind. An item can be of several kinds.
 | Renamed | A unique under a name new copies do not have: Bloodboil, which is now Winterweave, and Iron Heart, which is now The Iron Fortress |
 | Old variant | A unique in a form it had before some version of the game: with a line the unique no longer has, a value outside today's range, without a line the unique has gained, with an old implicit, or on a base type the unique is no longer found on |
 | Retired modifier | A normal, magic or rare item with a modifier that can no longer be added to its kind of item: the game stopped rolling it there, took its craft from the crafting bench, or ended the league it came from, and the items that had it kept it |
+| Old modifier value | A magic or rare piece of gear, flask or jewel with a modifier at a value no modifier gives that line today |
 | Base implicit | A normal, magic or rare piece of gear with an implicit its base does not have today, or with a value outside the range the base has today |
 
 *Discontinued* and *Renamed* look the item up by name in a list that comes
@@ -401,6 +402,30 @@ craft that is gone from the bench with no word in the patch notes is not
 found. The Infamous modifiers are not legacy, since Infamous Mercenaries still
 carry them. A unique item is never of this kind.
 
+*Old modifier value* compares the values of an item's modifiers with the
+ranges the game data has for the same line today: *Legacy (Old modifier value):
+has "Gain 1 Mana per Enemy Killed", a value no modifier gives it today*, since
+that modifier starts at 4 since 3.26.0. A Divine Orb rolls such an item's values
+anew. It says nothing, and so does not find the item, where it cannot be sure:
+
+- a value some modifier in the game data has. The game data keeps modifiers
+  that no longer roll and does not mark them, so an old high roll that only
+  one of those had is not found;
+- a high value of a line that two different modifiers can give together. The
+  game adds them up into one line, so *44% increased Stun and Block Recovery*
+  can be two modifiers of today. Such a line is found only when its value is
+  below the least of them;
+- a line that one modifier raises and another lowers, such as a flask's
+  charges per use;
+- a mirrored ring or amulet, since a Reflecting Mist changes values at random;
+- an item with a line about modifier magnitudes, such as a Cogwork Ring, and
+  one with a crucible passive skill tree;
+- maps, contracts, tinctures and other items that are not gear, flasks or
+  jewels.
+
+A catalyst's quality is allowed for. Like *Base implicit* below, it can name
+items wrongly just after a patch, until the new game data is in use.
+
 *Base implicit* compares an item's implicit lines with what the game data
 says its base has today. When the game changes a base's implicit, the items
 that exist keep the old one: *Legacy (Base implicit): has the implicit "+15 to
@@ -416,9 +441,9 @@ in use, which is on the start after it was downloaded.
 
 What the filter cannot find:
 
-- Any other kind of legacy item, for now: mods of rare and
-  magic items with legacy values, and the retired modifiers that are not in
-  the table above are not recognised yet. An item of those kinds is not
+- An old modifier whose value a modifier of today can have too. The game sends
+  a modifier's text and value and not its name, so the two read the same.
+- A retired modifier that is not in the table above. An item with one is not
   found by *Any legacy* either.
 - A discontinued item the list does not name. The patch notes often say
   nothing when a league does not stay in the game, so the list is not

@@ -292,8 +292,9 @@ above.
   by Destiny and a few more) are not copied and not in the dataset.
 - **Path of Exile 2.** Out of the legacy filters for now (#835); its game
   data has an empty dataset.
-- **Mods of rare and magic items** other than the retired modifiers above:
-  their values and tiers are #845.
+- **Mods of rare and magic items** other than the retired modifiers above.
+  Their values are held against the game data the application downloads
+  (`src/itemlegacy/oldvalue.cpp`, #845), which needs nothing from here.
 - **A base type whose name went on.** The quiver base types of before
   3.17.0 and two of the old Talisman base types (Black Maw, Greatwolf) have
   the names of base types that drop today, so a name does not tell them

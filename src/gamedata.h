@@ -174,6 +174,12 @@ public:
     // fractured, changes nothing.
     AffixSide SideOf(const ItemClass &item_class, const QString &line) const;
 
+    // The affixes that show a line and can be on an item of the class (#845),
+    // each with its groups and its values: the ones SideOf asks. `line_key`
+    // is AffixTable::KeyOf the line.
+    std::vector<AffixTable::Affix> AffixesOf(const ItemClass &item_class,
+                                             const QString &line_key) const;
+
     // The source of an enchantment line (#837): `line` is the line as the
     // item holds it, without markup, and it is compared with a mod's text as
     // a line is for its side (AffixTable::KeyOf), so the value an item
