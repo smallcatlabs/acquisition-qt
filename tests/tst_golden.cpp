@@ -292,6 +292,7 @@ private slots:
     void censusIsWhatItWas();
     void everyGoldenFileHasItsPayload_data() { everySample(); }
     void everyGoldenFileHasItsPayload();
+    void everyFilterReadsSomethingOfSomeItem();
     void everyKnownViolationIsOfAReplyAtHand();
     // #644.
     void everyModOfAPoe2ItemHasAModName();
@@ -560,6 +561,48 @@ void GoldenTest::everyGoldenFileHasItsPayload()
     QStringList found = golden.entryList({"*.txt"}, QDir::Files);
     found.sort();
     QCOMPARE(found, expected);
+}
+
+// A golden file says what a filter reads of an item that has it, so a filter
+// that reads nothing of any item is checked by none of them, and the files
+// would not say so. Every filter reads something of an item of some sample:
+// a number that is not zero, a text, a choice, or that its flag holds. The
+// Mods filter is not asked: it reads the mod table, which each item prints.
+void GoldenTest::everyFilterReadsSomethingOfSomeItem()
+{
+    QSet<QString> read;
+    for (const Sample &sample : kSamples) {
+        for (const QString &file : sample.files()) {
+            bool filters = false;
+            for (const QString &line : readGolden(goldenName(file), sample)) {
+                if (!line.startsWith("  ")) {
+                    filters = (line == "filters:");
+                } else if (filters && line.startsWith("  yes: ")) {
+                    for (const QString &id : line.mid(7).split(", ")) {
+                        read.insert(id);
+                    }
+                } else if (filters && !line.startsWith("  0: ")) {
+                    // "id = what it reads" or "id: the choices that find
+                    // it". A text filter prints its line for every item:
+                    // one that reads an empty text has read nothing.
+                    static const QRegularExpression reads(R"(^  (\S+)(?: =|:) \S)");
+                    const auto match = reads.match(line);
+                    if (match.hasMatch()) {
+                        read.insert(match.captured(1));
+                    }
+                }
+            }
+        }
+    }
+    const Loaded loaded = load(kItems);
+    for (const FilterSpec &spec : *loaded.filters) {
+        if (!std::holds_alternative<ModsPayload>(spec.payload)) {
+            QVERIFY2(read.contains(spec.id),
+                     qPrintable(spec.id
+                                + " reads nothing of any item: add an item that has it "
+                                  "(tests/fixtures/items/README.md)"));
+        }
+    }
 }
 
 // A line of the known violations names a reply that is compared above, which

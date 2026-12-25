@@ -309,6 +309,124 @@ old = 'if (order == Qt::AscendingOrder) {'
 new = 'if (order == Qt::DescendingOrder) {'
 
 [[mutant]]
+id = "SRCH31"
+area = "search"
+kind = "wiring"
+file = "src/filters/filterspec.cpp"
+what = "The Split filter reads whether an item is mirrored (a flag wired to another flag's accessor)"
+old = '''flag("misc_filters.split", "Split", [](const Item &item) { return item.split(); })'''
+new = '''flag("misc_filters.split", "Split", [](const Item &item) { return item.mirrored(); })'''
+
+[[mutant]]
+id = "SRCH32"
+area = "search"
+kind = "logic"
+file = "src/filters/filterspec.cpp"
+what = "The Influenced filter finds an item of the Searing Exarch too (F38: only the six influences count)"
+old = '|| item.hasInfluence(Item::HUNTER) || item.hasInfluence(Item::WARLORD);'
+new = '|| item.hasInfluence(Item::HUNTER) || item.hasInfluence(Item::WARLORD) || item.hasInfluence(Item::SEARING_EXARCH);'
+
+[[mutant]]
+id = "SRCH33"
+area = "search"
+kind = "edge"
+file = "src/filters/filterspec.cpp"
+what = "A damage filter has a value for an item that deals none of the damage (#776: a max on chaos damage finds every ring)"
+old = 'return value(item) > 0;'
+new = 'return value(item) >= 0;'
+
+[[mutant]]
+id = "SRCH34"
+area = "search"
+kind = "wiring"
+file = "src/filters/filterspec.cpp"
+what = "The Stack Size filter reads the item level in place of the count"
+old = '[](const Item &item) { return item.count(); },'
+new = '[](const Item &item) { return item.ilvl(); },'
+
+[[mutant]]
+id = "SRCH35"
+area = "search"
+kind = "wiring"
+file = "src/filters/filterspec.cpp"
+what = "The Pack Size filter reads the property Item Quantity"
+old = '"Monster Pack Size",'
+new = '"Item Quantity",'
+
+[[mutant]]
+id = "SRCH36"
+area = "search"
+kind = "edge"
+file = "src/filters/filterspec.cpp"
+what = "An item without quality has quality -1 for the Quality filter ('at least 0' no longer finds it)"
+old = 'defaultProperty("misc_filters.quality", "Quality", "Quality", FilterGroup::Misc, 0.0));'
+new = 'defaultProperty("misc_filters.quality", "Quality", "Quality", FilterGroup::Misc, -1.0));'
+
+[[mutant]]
+id = "SRCH37"
+area = "search"
+kind = "wiring"
+file = "src/filters/filterspec.cpp"
+what = "The Guardian filter finds the items attached to a Wickerman (#418)"
+old = 'return item.location().container() == ItemLocation::Container::Guardian;'
+new = 'return item.location().container() == ItemLocation::Container::Wickerman;'
+
+[[mutant]]
+id = "SRCH38"
+area = "search"
+kind = "logic"
+file = "src/filters/filtermatchers.cpp"
+what = "A flag filter set to No finds what Yes finds"
+old = 'return !state.choice.has_value() || payload.predicate(item) == *state.choice;'
+new = 'return !state.choice.has_value() || payload.predicate(item);'
+
+[[mutant]]
+id = "SRCH39"
+area = "search"
+kind = "edge"
+file = "src/filters/filtermatchers.cpp"
+what = "A text filter minds the case of what is typed ('ALPHA' no longer finds 'Alpha Bite')"
+old = 'return payload.value(item).toLower().contains(state.query.toLower());'
+new = 'return payload.value(item).contains(state.query);'
+
+[[mutant]]
+id = "SRCH40"
+area = "search"
+kind = "wiring"
+file = "src/filters/filterspec.cpp"
+what = "The Name filter reads the type line alone, without the name of a rare or unique item"
+old = 'return item.PrettyName();'
+new = 'return item.typeLine();'
+
+[[mutant]]
+id = "SRCH41"
+area = "search"
+kind = "edge"
+file = "src/filters/filtermatchers.cpp"
+what = "The rarity choice 'Unique (Foil)' no longer finds a foil"
+old = '''        case FrameType::FRAME_TYPE_FOIL:
+        case FrameType::FRAME_TYPE_SUPPORTER_FOIL:'''
+new = '''        case FrameType::FRAME_TYPE_SUPPORTER_FOIL:'''
+
+[[mutant]]
+id = "SRCH42"
+area = "search"
+kind = "edge"
+file = "src/filters/filtermatchers.cpp"
+what = "Alternate art is told only by an icon that is the file name and nothing else (no real icon is)"
+old = 'if (item.icon().contains(needle)) {'
+new = 'if (item.icon() == needle) {'
+
+[[mutant]]
+id = "SRCH43"
+area = "search"
+kind = "edge"
+file = "src/item.cpp"
+what = "A property sent as a percentage, '8.00%', has no number (#229: the Critical Chance and Block filters find nothing)"
+old = 'if (numeric.endsWith("%")) {'
+new = 'if (numeric.endsWith("%%")) {'
+
+[[mutant]]
 id = "ITEM01"
 area = "items"
 kind = "data"
