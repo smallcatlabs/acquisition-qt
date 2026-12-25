@@ -18,11 +18,20 @@ mod table:
   #% increased Armour and Evasion = 96
   #% increased Attack Speed = 8
   +# to maximum Life = 107
+  +# total maximum Life = 107
   +#% total Attack Speed = 8
   Attacks have #% chance to Maim on Hit = 25
   Gain # Mana per Enemy Killed = 21
   Has 1 Abyssal Socket = 0
   Minions deal #% increased Damage = 19
+  crafted Minions deal #% increased Damage = 19
+  explicit #% increased Armour and Evasion = 96
+  explicit +# to maximum Life = 107
+  explicit Gain # Mana per Enemy Killed = 21
+  explicit Has 1 Abyssal Socket = 0
+  explicit Minions deal #% increased Damage = 19
+  implicit #% increased Attack Speed = 8
+  implicit Attacks have #% chance to Maim on Hit = 25
 path of building:
   Item Class: Gloves
   Rarity: Rare
@@ -92,6 +101,7 @@ properties:
 requirements: Dex 68, Level 70, Str 98
 mod table:
   #% increased Cooldown Recovery Rate = 50
+  explicit #% increased Cooldown Recovery Rate = 50
 tooltip:
   <center><font color='#fff'>Flesh and Stone</font><hr>
   Spell, Aura, AoE, Stance, Physical<br>
@@ -124,6 +134,7 @@ properties:
 requirements: Int 155, Level 70
 mod table:
   Deals # to # Cold Damage = 1430
+  explicit Deals # to # Cold Damage = 1430
 tooltip:
   <center><font color='#fff'>Frostblink</font><hr>
   Spell, Movement, Duration, Cold, Travel, Blink, AoE<br>
@@ -159,6 +170,8 @@ requirements: Dex 98, Int 68, Level 70
 mod table:
   Deals # to # Physical Damage = 759
   Projectiles Pierce all Targets = 0
+  explicit Deals # to # Physical Damage = 759
+  explicit Projectiles Pierce all Targets = 0
 tooltip:
   <center><font color='#fff'>Unearth</font><hr>
   Spell, Projectile, AoE, Physical<br>
@@ -188,6 +201,10 @@ mod table:
   Minions deal # to # additional Cold Damage = 14
   Minions have #% chance to Poison Enemies on Hit = 15
   Minions have #% increased Movement Speed = 6
+  explicit Minions deal # to # additional Chaos Damage = 19
+  explicit Minions deal # to # additional Cold Damage = 14
+  explicit Minions have #% chance to Poison Enemies on Hit = 15
+  explicit Minions have #% increased Movement Speed = 6
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare
@@ -218,7 +235,9 @@ tooltip:
   <font color='#88f'>Minions have 6% increased Movement Speed<br>
   Minions have 15% chance to Poison Enemies on Hit<br>
   Minions deal 15 to 23 additional Chaos Damage<br>
-  Minions deal 11 to 17 additional Cold Damage</font></center>
+  Minions deal 11 to 17 additional Cold Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old modifier value): has "Minions have 6% increased Movement Speed", a value no modifier gives it today</font></center>
 hash: 3d0863a35444a001afe06afb56806dd8
 
 === Spirit Impaler Synthesised Serrated Foil
@@ -272,6 +291,19 @@ mod table:
   Minions deal #% increased Damage = 91
   Quality does not increase Physical Damage = 0
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  crafted Can have up to 3 Crafted Modifiers = 0
+  crafted Hits can't be Evaded = 0
+  crafted Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  enchant #% increased Attack Speed per 8% Quality = 1
+  enchant Quality does not increase Physical Damage = 0
+  explicit #% increased Attack Speed = 26
+  explicit +# to Level of Socketed Gems = 1
+  explicit Can have up to 3 Crafted Modifiers = 0
+  explicit Hits can't be Evaded = 0
+  explicit Minions deal #% increased Damage = 91
+  explicit Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  implicit Grants # Life per Enemy Hit = 15
+  implicit Item sells for much more to vendors = 0
 path of building:
   Item Class: Thrusting One Hand Swords
   Rarity: Rare
@@ -339,7 +371,9 @@ tooltip:
   Minions deal 91% increased Damage</font><br>
   <font color='#b4b4ff'>Can have up to 3 Crafted Modifiers<br>
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost<br>
-  Hits can't be Evaded</font></center>
+  Hits can't be Evaded</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique</font></center>
 hash: 92fe76b6ceceb239c839adfdafbf82e8
 
 === Desecrate
@@ -357,6 +391,7 @@ requirements: Dex 98, Int 68, Level 70
 mod table:
   #% increased Cast Speed = 20
   +#% total Cast Speed = 20
+  explicit #% increased Cast Speed = 20
 tooltip:
   <center><font color='#fff'>Desecrate</font><hr>
   Spell, AoE, Duration, Chaos<br>
@@ -481,6 +516,9 @@ mod table:
   Minions Regenerate # Life per second = 52
   Minions deal # to # additional Physical Damage = 9
   Minions have #% chance to Poison Enemies on Hit = 15
+  explicit Minions Regenerate # Life per second = 52
+  explicit Minions deal # to # additional Physical Damage = 9
+  explicit Minions have #% chance to Poison Enemies on Hit = 15
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare
@@ -522,7 +560,13 @@ mod table:
   #% chance to Avoid Bleeding = 49
   +# to maximum Life = 24
   +# to maximum Mana = 36
+  +# total maximum Life = 24
+  +# total maximum Mana = 36
   Minions have #% chance to Poison Enemies on Hit = 15
+  explicit #% chance to Avoid Bleeding = 49
+  explicit +# to maximum Life = 24
+  explicit +# to maximum Mana = 36
+  explicit Minions have #% chance to Poison Enemies on Hit = 15
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare
@@ -568,6 +612,8 @@ mod table:
   +#% total Resistance = 15
   +#% total to Lightning Resistance = 15
   Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments = 0
+  explicit +#% to Lightning Resistance = 15
+  explicit Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments = 0
 path of building:
   Item Class: Jewels
   Rarity: Unique
@@ -598,6 +644,10 @@ mod table:
   Minions deal # to # additional Chaos Damage = 23.5
   Minions have #% chance to Poison Enemies on Hit = 15
   Regenerate # Energy Shield per second = 9
+  explicit #% additional Physical Damage Reduction against Abyssal Monsters = 4
+  explicit Minions deal # to # additional Chaos Damage = 23.5
+  explicit Minions have #% chance to Poison Enemies on Hit = 15
+  explicit Regenerate # Energy Shield per second = 9
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare
@@ -628,7 +678,9 @@ tooltip:
   <font color='#88f'>Minions have 15% chance to Poison Enemies on Hit<br>
   Minions deal 20 to 27 additional Chaos Damage<br>
   4% additional Physical Damage Reduction against Abyssal Monsters<br>
-  Regenerate 9 Energy Shield per second</font></center>
+  Regenerate 9 Energy Shield per second</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "4% additional Physical Damage Reduction against Abyssal Monsters", which can no longer be added to Abyss Jewels (since 3.29.0)</font></center>
 hash: 98e4ed9daf94372690f58c0c9a4003ce
 
 === Amanamu's Gaze Ghastly Eye Jewel
@@ -640,10 +692,14 @@ flags: identified, path of building item
 requirements: Level 40
 mod table:
   +# to all Attributes = 6
+  +# total maximum Life = 3
+  +# total maximum Mana = 3
   +# total to Dexterity = 6
   +# total to Intelligence = 6
   +# total to Strength = 6
   Minions have +#% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30% = 6
+  explicit +# to all Attributes = 6
+  explicit Minions have +#% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30% = 6
 path of building:
   Item Class: Abyss Jewels
   Rarity: Unique
@@ -686,6 +742,12 @@ mod table:
   Added Small Passive Skills grant: Minions deal #% increased Damage = 10
   Added Small Passive Skills have #% increased Effect = 25
   Adds # Passive Skills = 8
+  enchant # Added Passive Skills are Jewel Sockets = 2
+  enchant Added Small Passive Skills grant: Minions deal #% increased Damage = 10
+  enchant Adds # Passive Skills = 8
+  explicit Added Small Passive Skills also grant: Minions have #% increased Attack and Cast Speed = 2
+  explicit Added Small Passive Skills also grant: Regenerate #% of Life per Second = 0.1
+  explicit Added Small Passive Skills have #% increased Effect = 25
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -732,6 +794,8 @@ properties:
 mod table:
   Commissioned # coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire = 6960
   Historic = 0
+  explicit Commissioned # coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire = 6960
+  explicit Historic = 0
 path of building:
   Item Class: Jewels
   Rarity: Unique
@@ -772,6 +836,10 @@ mod table:
   Minions deal # to # additional Chaos Damage = 22.5
   Minions deal # to # additional Cold Damage = 7.5
   Minions have #% chance to Poison Enemies on Hit = 10
+  explicit +#% to Fire Resistance = 14
+  explicit Minions deal # to # additional Chaos Damage = 22.5
+  explicit Minions deal # to # additional Cold Damage = 7.5
+  explicit Minions have #% chance to Poison Enemies on Hit = 10
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare
@@ -819,6 +887,12 @@ mod table:
   Added Small Passive Skills also grant: Minions have #% increased Attack and Cast Speed = 3
   Added Small Passive Skills grant: Minions deal #% increased Damage = 10
   Adds # Passive Skills = 8
+  enchant # Added Passive Skills are Jewel Sockets = 2
+  enchant Added Small Passive Skills grant: Minions deal #% increased Damage = 10
+  enchant Adds # Passive Skills = 8
+  explicit 1 Added Passive Skill is Renewal = 0
+  explicit Added Small Passive Skills also grant: +# to Strength = 5
+  explicit Added Small Passive Skills also grant: Minions have #% increased Attack and Cast Speed = 3
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -865,6 +939,10 @@ mod table:
   Minions deal # to # additional Cold Damage = 20
   Minions have #% chance to Poison Enemies on Hit = 15
   Minions have #% increased maximum Life = 11
+  explicit Minions deal # to # additional Chaos Damage = 29.5
+  explicit Minions deal # to # additional Cold Damage = 20
+  explicit Minions have #% chance to Poison Enemies on Hit = 15
+  explicit Minions have #% increased maximum Life = 11
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare
@@ -907,8 +985,12 @@ flags: identified, path of building item
 requirements: Level 48
 mod table:
   +# to maximum Life = 28
+  +# total maximum Life = 28
   Minions deal # to # additional Fire Damage = 19
   Minions have #% chance to Poison Enemies on Hit = 15
+  explicit +# to maximum Life = 28
+  explicit Minions deal # to # additional Fire Damage = 19
+  explicit Minions have #% chance to Poison Enemies on Hit = 15
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare
@@ -965,6 +1047,14 @@ mod table:
   Allies within 3 metres have +#% to Critical Strike Multiplier = 50
   Allies within 3 metres have Culling Strike = 0
   Insufficient Mana doesn't prevent your Melee Attacks = 0
+  explicit #% increased Attack Speed = 11
+  explicit #% increased Critical Strike Chance = 31
+  explicit #% increased Physical Damage = 304
+  explicit Allies within 3 metres have #% increased Item Rarity = 30
+  explicit Allies within 3 metres have +# Fortification = 10
+  explicit Allies within 3 metres have +#% to Critical Strike Multiplier = 50
+  explicit Allies within 3 metres have Culling Strike = 0
+  explicit Insufficient Mana doesn't prevent your Melee Attacks = 0
 path of building:
   Item Class: Two Hand Axes
   Rarity: Unique
@@ -1044,6 +1134,11 @@ mod table:
   +#% total to Fire Resistance = 10
   +#% total to Lightning Resistance = 10
   You can apply an additional Curse = 0
+  explicit #% increased Area of Effect of Hex Skills = 50
+  explicit #% increased Armour = 63
+  explicit #% increased Movement Speed = 20
+  explicit +#% to all Elemental Resistances = 10
+  explicit You can apply an additional Curse = 0
 path of building:
   Item Class: Boots
   Rarity: Unique

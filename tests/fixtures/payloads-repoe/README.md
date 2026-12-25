@@ -27,6 +27,16 @@ hand. Entries are copied byte for byte.
   items of its domain, or on every item when no base item has its domain,
   so a common line keeps many: every craft, fossil mod and unveiled mod
   that shows it.
+  Kept the same way are the mods that say where an enchantment line of the
+  corpus comes from (#837): the Labyrinth's enchantments and the
+  Horticrafting Bench's flask enchantments whose own text shows the line,
+  which give an item its legacy kind.
+  Kept the same way are the prefixes and suffixes an explicit line of a magic
+  or rare item in a permanent league is held against (#845): every one whose
+  own text shows the line, or shows its stat the other way round ("reduced"
+  for "increased"), on an item of that domain. The rule of old modifier
+  values is wrong where one is missing, so a line has all of them or the
+  excerpt gives another result than the whole.
 
 After cutting, the tool builds the corpus's items with the whole game data
 and with the excerpt and compares every line `tests/corpusdump.h` writes,

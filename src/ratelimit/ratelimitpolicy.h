@@ -115,7 +115,12 @@ public:
     const std::vector<RateLimitRule> &rules() const { return m_rules; }
     RateLimit::Status status() const { return m_status; }
     int maximum_hits() const { return m_maximum_hits; }
-    QDateTime GetNextSafeSend(const std::deque<RateLimit::Event> &history);
+    // When the next request can go. `reported_at` is when the reply with this
+    // state came. `history` is newest first, and its first `unreported` events
+    // came later without a usable state: the server may have counted them.
+    QDateTime GetNextSafeSend(const QDateTime &reported_at,
+                              const std::deque<RateLimit::Event> &history,
+                              size_t unreported);
 
     // Report generators for logging.
     QString GetPolicyReport() const;

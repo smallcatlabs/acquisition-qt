@@ -25,6 +25,7 @@
 #include "item.h"
 #include "itemsmanager.h"
 #include "poe/poeapiclient.h"
+#include "poe/realm.h"
 #include "poe/types/website/webstashtab.h"
 #include "ratelimit/scheduler.h"
 #include "replytimeout.h"
@@ -501,6 +502,11 @@ void Shop::OnRefreshFinished(const RefreshOutcome &outcome)
     if (!m_auto_update) {
         return;
     }
+    // Automatic updates are one setting for every session. This session may
+    // have nothing to post: its realm serves no stashes (#643).
+    if (!poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
+        return;
+    }
     // The gate (M2 D8/R1-1): automatic submission requires a CLEAN
     // completed refresh. A failed refresh posts nothing; a
     // completed-with-skips refresh posts nothing either — the skipped
@@ -691,22 +697,63 @@ void Shop::SubmitShopToForum(bool force)
     UpdateStashIndex();
 }
 
-ShopRenderInput Shop::CaptureInput() const
+ShopRenderInput Shop::CaptureInput(HeldBack &held_back) const
 {
     ShopRenderInput input;
     input.shop_template = m_shop_template;
     input.realm = m_identity.realm();
     input.league = m_identity.league();
-    for (const auto &[item, bo] : m_buyout_manager.PostablePrices(m_items_manager.items())) {
+    std::vector<ItemInTwoTabs> in_two_tabs;
+    for (const auto &[item, bo] :
+         m_buyout_manager.PostablePrices(m_items_manager.items(), &in_two_tabs)) {
         input.items.push_back({item->PrettyName(), item->location(), bo, item->id()});
     }
+    for (const auto &[item, locations] : in_two_tabs) {
+        // By the header the item tree shows, whose number tells two tabs of
+        // one label apart; PostedLocation, which the last post is stored
+        // with, has the label alone. Two sub-tabs of a map or unique tab
+        // share a header, and are refreshed with it if its option is on
+        // (#741). In a map, so that a state that lasts gives the same line
+        // each time.
+        std::map<QString, int> copies;
+        for (const ItemLocation &location : locations) {
+            ++copies[(location.type() == ItemLocationType::STASH) ? "tab " + location.GetHeader()
+                                                                  : PostedLocation(location)];
+        }
+        QStringList places;
+        for (const auto &[place, count] : copies) {
+            places << (count == 1 ? place : QString("%1 places in %2").arg(count).arg(place));
+        }
+        held_back.in_two_tabs << QString("\"%1\" (%2)").arg(item->PrettyName(), places.join("; "));
+    }
+    held_back.in_two_tabs.sort();
+    for (const auto &item : m_items_manager.items()) {
+        if (m_buyout_manager.NoteWithholds(*item)) {
+            ++held_back.do_not_index;
+        }
+    }
     return input;
+}
+
+void Shop::LogInTwoTabs(const QStringList &in_two_tabs, bool automatic)
+{
+    for (const QString &line : in_two_tabs) {
+        if (!automatic || !m_in_two_tabs.contains(line)) {
+            spdlog::warn("Shop: not listing {}: it is in more than one place, so it was probably "
+                         "moved and the place it left was not refreshed since. Refresh every tab "
+                         "or character named here, then update the shop again. The sub-tabs of a "
+                         "map or unique tab are refreshed only with 'Get map stashes' or 'Get "
+                         "unique stashes' on.",
+                         line);
+        }
+    }
+    m_in_two_tabs = in_two_tabs;
 }
 
 std::unique_ptr<Shop::ShopJob> Shop::CaptureJob(bool force) const
 {
     auto job = std::make_unique<ShopJob>();
-    job->input = CaptureInput();
+    job->input = CaptureInput(job->held_back);
     job->threads = m_threads;
     job->force = force;
     return job;
@@ -876,6 +923,10 @@ void Shop::OnStashIndexUpdated()
                      "The log file names them.")
                  .arg(job.rendered.unlinked.size()));
     }
+
+    job.update.left_out_two_tabs = job.held_back.in_two_tabs.size();
+    job.update.left_out_do_not_index = job.held_back.do_not_index;
+    LogInTwoTabs(job.held_back.in_two_tabs, job.automatic);
 
     // More pages than threads (#253): the pages that fit are posted and the
     // rest are not. Checked before the unchanged-hash exit, so the user
@@ -1131,20 +1182,22 @@ void Shop::CopyToClipboard()
     }
 
     emit StatusUpdate(ProgramState::Busy, "Copying the shop: reading your stash tab list");
-    const ShopRenderInput input = CaptureInput();
+    HeldBack held_back;
+    const ShopRenderInput input = CaptureInput(held_back);
     // Context-bound (R6-2): the continuation never runs against a
     // destroyed Shop.
     m_api.getLegacyStashIndex(m_identity.account(), input.realm, input.league)
         .then(this,
-              [this, input](
+              [this, input, held_back](
                   const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result) {
-                  OnCopyIndexReceived(result, input);
+                  OnCopyIndexReceived(result, input, held_back);
               });
 }
 
 void Shop::OnCopyIndexReceived(
     const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result,
-    ShopRenderInput input)
+    ShopRenderInput input,
+    const HeldBack &held_back)
 {
     auto index = ReadStashIndex(result);
     if (!index) {
@@ -1176,12 +1229,23 @@ void Shop::OnCopyIndexReceived(
                       item.pretty_name,
                       item.location.GetHeader());
     }
-    // Items left out because their tab is not in the stash tab list.
-    const QString left_out = rendered.unlinked.empty()
-                                 ? QString()
-                                 : QString("; %1 item(s) left out, their tab is not in your stash "
-                                           "tab list")
-                                       .arg(rendered.unlinked.size());
+    LogInTwoTabs(held_back.in_two_tabs, false);
+    // Items left out because their tab is not in the stash tab list, because
+    // they are in two tabs, or because the game marks them.
+    QString left_out = rendered.unlinked.empty()
+                           ? QString()
+                           : QString("; %1 item(s) left out, their tab is not in your stash "
+                                     "tab list")
+                                 .arg(rendered.unlinked.size());
+    if (!held_back.in_two_tabs.isEmpty()) {
+        left_out += QString("; %1 item(s) left out, they are in more than one tab (the log names "
+                            "them)")
+                        .arg(held_back.in_two_tabs.size());
+    }
+    if (held_back.do_not_index > 0) {
+        left_out += QString("; %1 priced item(s) left out, marked \"Do not index\" in the game")
+                        .arg(held_back.do_not_index);
+    }
     if (rendered.pages.isEmpty()) {
         emit StatusUpdate(ProgramState::Ready,
                           left_out.isEmpty() ? "Shop not copied: nothing is priced"

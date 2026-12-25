@@ -11,7 +11,9 @@ workflow.
 
 1. From the first change of a train to its first beta, `master` carries
    `-dev` (for example `0.18.12-dev`).
-2. When a train is in, one commit changes the suffix to `-beta.1`; tag it. A
+2. When a train is in, read the issue "Fetched libraries: new releases and
+   advisories", open or closed (`BUILD.md`, "Third-Party Dependencies"), and
+   decide what the train takes. Then one commit changes the suffix to `-beta.1`; tag it. A
    fix found while it soaks becomes `-beta.2`, and so on. `master` carries
    the last suffix set until the next commit that changes it, so a build of
    `master` made after a beta is tagged and before that commit reports
@@ -28,6 +30,9 @@ other suffixes as `pre-release`, and no suffix as `production`.
 ## Cutting a beta or a final release
 
 1. Merge the version pull request, after everything meant to ride in it.
+   For a release that follows a new league or a game patch, that includes a
+   refreshed legacy reference dataset ("The legacy reference dataset",
+   below).
 2. Tag a `master` commit whose `CMakeLists.txt` reads exactly that version
    (normally the version pull request's merge commit), with a signed tag,
    and push it. The Release workflow refuses to create a draft from a tag
@@ -40,6 +45,10 @@ other suffixes as `pre-release`, and no suffix as `production`.
    git tag -s v0.18.12-beta.1 -m "Acquisition v0.18.12-beta.1"
    git push origin v0.18.12-beta.1
    ```
+
+   Start the runner on the maintainer's Mac first, and wait until it is up:
+   macOS is then built there. Otherwise it is built on a GitHub-hosted Mac,
+   which GitHub often cannot allocate (`BUILD.md`, "Where CI runs").
 
 3. The tag starts three workflows:
    - **Release** (`release.yml`). Its first job reads the version and fails
@@ -119,6 +128,21 @@ Windows, `acquisition.debug` with the stripped `acquisition` on Linux, and
 the dSYM with the executable on macOS. None of them is kept anywhere else,
 not even as a workflow artifact.
 
+## The legacy reference dataset
+
+The application carries `data/legacy/legacy_reference.json`, which says what
+forms a unique item has had, which can no longer be obtained (#840), and
+which modifiers can no longer roll on a kind of item (#846). It
+is not downloaded, so a release knows what its tree knew. Each league
+retires something: before the version pull request of a release that follows
+a league or a patch, refresh the copy of Path of Building's unique items,
+add what the patch notes retire to `data/legacy/curated.json`, run the
+script and review its diff, and check the retired modifiers against the
+game data of the day. `tools/legacy_dataset/README.md`, "For each release",
+has the commands. It goes in as a pull request of its own. No
+workflow checks that it was done; the `legacy_dataset` test checks only that
+the dataset is what the script writes from the inputs in the tree.
+
 ## The smoke list
 
 Ten steps that take a person through the application: logging in, the cached
@@ -164,6 +188,12 @@ a test does, and it does not see what one run of ctest leaves out.
      the browser opens, Path of Exile accepts the request and sends the
      browser back to Acquisition, and the token it granted logs in at the
      next start.
+   - **Path of Exile 2:** choose the realm *poe2*: the league box offers the
+     leagues of the account's characters. Log in and choose **Refresh all
+     tabs**: the characters and their items are listed, with no stash tab.
+     **Covered:** `tst_applogin::poe2LoginShowsItsCharacters`, over replies
+     from before the API change of December 18, 2026. **By hand:** the same
+     on an account with Path of Exile 2 characters.
 2. **Start from cached items.** On a data directory that holds items from an
    earlier run, log in: the main window opens and stays usable while the
    items load, then lists the tabs and items of that run. No tab or
@@ -232,12 +262,12 @@ a test does, and it does not see what one run of ctest leaves out.
      `tst_buyoutmanager::noteOnlyCurrencyIsNeverPosted`, with
      `~price 3 offer-gift`, on the buyout manager alone and not on the
      application.
-7. **The Priced filter.** Tick **Priced** in the search form: the list shows
-   only what has a price. In a tab that has no price, set a priced item's
-   buyout type back to *[Inherit]*: the item has no price now, and its row
-   leaves. Select that tab's header and price the tab: its items that had no
-   price join, that one among them. The header stays selected, and a tab
-   that was collapsed stays collapsed.
+7. **The Priced filter.** Open *Miscellaneous* in the search form and set
+   **Priced** to *Yes*: the list shows only what has a price. In a tab that
+   has no price, set a priced item's buyout type back to *[Inherit]*: the item
+   has no price now, and its row leaves. Select that tab's header and price the
+   tab: its items that had no price join, that one among them. The header
+   stays selected, and a tab that was collapsed stays collapsed.
    - **Covered:** `tst_appsmoke::pricedFilterFollowsPrices`.
 8. **Number fields of the search form.** A number with a decimal comma, such
    as `0,5`, is taken, and the list is filtered by it. `5%` is not a number:
@@ -289,13 +319,16 @@ a test does, and it does not see what one run of ctest leaves out.
   version on `master` through a pull request, and tag again.
 - **One platform fails for a passing reason** (a runner, a download, a
   timeout): open the Release run and use **Re-run failed jobs**. Only the
-  failed build runs again, and the release job runs once it passes.
+  failed build runs again, and the release job runs once it passes. If macOS
+  was built on the maintainer's Mac, start its runner again first: the re-run
+  keeps the Mac that was picked, and that runner takes one job.
 - **A platform fails for a real reason** (a test, packaging): nothing was
   released. The fix goes into `master` with the next `-beta.N`, which is
   tagged.
 - **GitHub cannot allocate a Mac** (the macOS job is cancelled after 15
-  minutes, "not acquired by Runner of type hosted"): try **Re-run failed
-  jobs** once. If it is still stuck, let the tag's run finish, or cancel it
+  minutes, "not acquired by Runner of type hosted"): this happens only when
+  the maintainer's runner was not up as the tag was pushed (step 2). Try
+  **Re-run failed jobs** once. If it is still stuck, let the tag's run finish, or cancel it
   only after its Linux and Windows builds have passed: the fallback takes
   their packages from that run, and a cancelled build leaves none. Then start Release by hand (Actions, Release, Run workflow) on the
   tag, with `dry_run` off and `macos_runner: laptop`, and start the one-job
@@ -303,9 +336,11 @@ a test does, and it does not see what one run of ctest leaves out.
   only macOS; its release job takes the Linux and Windows packages from the
   run the tag push started (the newest such run for the tag's commit) and
   creates the draft. If `dry_run` is left on, it creates nothing and says
-  so in the run summary; start it again with `dry_run` off. Only a run
-  started by hand, which needs write access to the repository, can send a
-  job to that machine; a tag push never does.
+  so in the run summary; start it again with `dry_run` off.
+- **The macOS job waits for the maintainer's runner** (`Pick Mac runner` chose
+  it, and it went down before it took the job): start the runner again, and it
+  takes the job. To build on GitHub's Mac instead, stop the runner, cancel the
+  run and use **Re-run all jobs**: "Re-run failed jobs" keeps the choice.
 - **The tag is not signed**: the version job fails and nothing is built.
   Delete the tag, make it again with `git tag -s`, and push it.
 - **A final is not a scanned beta**: the version job fails and nothing is

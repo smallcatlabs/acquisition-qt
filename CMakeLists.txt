@@ -15,7 +15,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0" CACHE STRING "Oldest macOS to run on")
 # tags on github are prefixed with a 'v'.
 
 project(acquisition
-    VERSION 0.18.12
+    VERSION 0.20.0
     DESCRIPTION "Stash and forum shop management for Path of Exile (TM)"
     HOMEPAGE_URL "https://github.com/smallcatlabs/acquisition-qt"
     LANGUAGES CXX
@@ -29,7 +29,7 @@ include(GNUInstallDirs)
 # and a final release clears it. Master carries the last suffix set until the
 # next commit that changes this line: a build of master made after a beta is
 # tagged and before that commit reports itself as that beta.
-set(app_version_suffix "-beta.2")
+set(app_version_suffix "-beta.1")
 
 # Variables used in version_defines.h and platforn-specific files and properties.
 set(app_name            "${CMAKE_PROJECT_NAME}")
@@ -221,11 +221,20 @@ endif()
 
 include(FetchContent)
 
+# Each library is pinned by commit, with its release tag in the comment: a tag
+# can be moved to other sources, a commit cannot (#671). For an annotated tag
+# the commit is what `git ls-remote <url> 'refs/tags/<tag>^{}'` prints; the
+# line without ^{} is the tag object. To take a new release, change both.
+#
+# CMake documents GIT_SHALLOW as not working with a commit hash. It works for
+# these because the shallow clone holds the tip of every tag, and each commit
+# here is one. If a tag is moved or deleted, a fresh configure fails.
+
 if(NOT TARGET sentry-native)
     FetchContent_Declare(
         sentry-native
         GIT_REPOSITORY https://github.com/getsentry/sentry-native
-        GIT_TAG        0.17.4
+        GIT_TAG        3a75314cf1549faf24ba34e63162687469d57b69 # 0.17.8
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(sentry-native)
@@ -247,7 +256,7 @@ if(NOT TARGET glaze)
     FetchContent_Declare(
         glaze
         GIT_REPOSITORY https://github.com/stephenberry/glaze.git
-        GIT_TAG        v8.4.0
+        GIT_TAG        43b175e7446862b84ed07b2e5f5138433777680e # v9.1.0
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(glaze)
@@ -257,7 +266,7 @@ if(NOT TARGET semver)
     FetchContent_Declare(
         semver
         GIT_REPOSITORY https://github.com/z4kn4fein/cpp-semver
-        GIT_TAG        v0.4.0
+        GIT_TAG        b2f4696a2dfac6a0b8d221529471a982e561f539 # v0.4.0
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(semver)
@@ -283,7 +292,7 @@ if(NOT TARGET QCoro6::Core)
     FetchContent_Declare(
         qcoro
         GIT_REPOSITORY https://github.com/qcoro/qcoro.git
-        GIT_TAG        v0.13.0
+        GIT_TAG        98f23d8d8d67e9e24217d268927faec97c713fb0 # v0.13.0
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(qcoro)
@@ -306,7 +315,7 @@ if(NOT TARGET spdlog)
     FetchContent_Declare(
         spdlog
         GIT_REPOSITORY https://github.com/gabime/spdlog.git
-        GIT_TAG        v1.17.0
+        GIT_TAG        79524ddd08a4ec981b7fea76afd08ee05f83755d # v1.17.0
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(spdlog)
@@ -323,7 +332,7 @@ if(ACQ_LEGACY_IMPORT AND NOT TARGET QXlsx::QXlsx)
     FetchContent_Declare(
         qxlsx
         GIT_REPOSITORY https://github.com/QtExcel/QXlsx.git
-        GIT_TAG        v1.5.1.1
+        GIT_TAG        8a13e1c86e5d4fb5e3b2fb09c7b632514f1d54ca # v1.5.1.1
         GIT_SHALLOW    TRUE
         SOURCE_SUBDIR  QXlsx
     )
@@ -366,6 +375,27 @@ set(ACQ_CORE
     src/item.h
     src/itemconstants.cpp
     src/itemconstants.h
+    src/itemlegacy/baseimplicit.cpp
+    src/itemlegacy/catalyst.cpp
+    src/itemlegacy/catalyst.h
+    src/itemlegacy/crucible.cpp
+    src/itemlegacy/discontinued.cpp
+    src/itemlegacy/fracturedunique.cpp
+    src/itemlegacy/harvestflask.cpp
+    src/itemlegacy/incubated.cpp
+    src/itemlegacy/itemlegacy.cpp
+    src/itemlegacy/itemlegacy.h
+    src/itemlegacy/labyrinth.cpp
+    src/itemlegacy/modline.cpp
+    src/itemlegacy/modline.h
+    src/itemlegacy/names.h
+    src/itemlegacy/oldvalue.cpp
+    src/itemlegacy/renamedunique.cpp
+    src/itemlegacy/retiredmod.cpp
+    src/itemlegacy/rules.h
+    src/itemlegacy/scourged.cpp
+    src/itemlegacy/synthesised.cpp
+    src/itemlegacy/uniquevariant.cpp
     src/itemlocation.cpp
     src/itemlocation.h
     src/items_model.cpp
@@ -377,6 +407,8 @@ set(ACQ_CORE
     src/itemsmanagerworker.h
     src/itemsfromwire.cpp
     src/itemsfromwire.h
+    src/legacyreference.cpp
+    src/legacyreference.h
     src/locationinventory.h
     src/modcatalogue.cpp
     src/modcatalogue.h
@@ -390,6 +422,8 @@ set(ACQ_CORE
     src/refreshoutcome.h
     src/replytimeout.h
     src/search.cpp
+    src/searchjson.cpp
+    src/searchjson.h
     src/search_tree.cpp
     src/search.h
     src/searchviewstate.h
@@ -405,6 +439,8 @@ set(ACQ_CORE
     src/sourceexclusiveitems.cpp
     src/sourceexclusiveitems.h
     src/sourcekeyeditems.h
+    src/tradelink.cpp
+    src/tradelink.h
 )
 
 set(ACQ_FILTERS
@@ -416,6 +452,8 @@ set(ACQ_FILTERS
     src/filters/filterstate.h
     src/filters/filterspec.cpp
     src/filters/filterspec.h
+    src/filters/itemcategories.cpp
+    src/filters/itemcategories.h
 )
 
 set(ACQ_DATASTORE
@@ -429,6 +467,8 @@ set(ACQ_DATASTORE
     src/datastore/datastore_utils.h
     src/datastore/leaguesettings.cpp
     src/datastore/leaguesettings.h
+    src/datastore/searchrepo.cpp
+    src/datastore/searchrepo.h
     src/datastore/sqlitedatastore.cpp
     src/datastore/sqlitedatastore.h
     src/datastore/stashrepo.cpp
@@ -495,6 +535,8 @@ set(ACQ_POE
     src/poe/poe_utils.h
     src/poe/poeapiclient.cpp
     src/poe/poeapiclient.h
+    src/poe/realm.cpp
+    src/poe/realm.h
     src/poe/types/account.h
     src/poe/types/character.h
     src/poe/types/cruciblenode.h
@@ -580,6 +622,7 @@ set(ACQ_UI
     src/ui/shophistorydialog.h
     src/ui/treeviewcontroller.cpp
     src/ui/treeviewcontroller.h
+    src/ui/uidelays.h
     src/ui/updateprompt.cpp
     src/ui/updateprompt.h
     src/ui/verticalscrollarea.cpp
@@ -595,6 +638,7 @@ set(ACQ_UI
 set(ACQ_UTIL
     src/util/crashreporting.cpp
     src/util/crashreporting.h
+    src/util/credential.h
     src/util/databackup.cpp
     src/util/databackup.h
     src/util/datadirlock.cpp
@@ -603,6 +647,8 @@ set(ACQ_UTIL
     src/util/fatalerror.h
     src/util/glaze_qt.h
     src/util/json_glaze.h
+    src/util/gunzip.cpp
+    src/util/gunzip.h
     src/util/json_readers.cpp
     src/util/json_readers.h
     src/util/json_writers.cpp
@@ -725,6 +771,7 @@ add_custom_target(project_files SOURCES
     docs/adr/0002-defer-qml-migration.md
     docs/cleanup/findings.md
     docs/design/items-pipeline.md
+    docs/design/legacy-ground-truth.md
     docs/design/network-ground-truth.md
     docs/design/network-redesign.md
     docs/design/network-redesign-phase5-verification.md
@@ -830,6 +877,15 @@ qt_add_resources(acquisition_core
     PREFIX "/"
     BASE "assets"
     FILES ${ACQ_RESOURCES}
+)
+
+# The legacy reference dataset (#840), which tools/legacy_dataset writes and
+# the `legacy_dataset` test compares with what it would write. It is carried
+# in the application, not downloaded (LegacyReference::BundledPath).
+qt_add_resources(acquisition_core "legacy_reference"
+    PREFIX "/gamedata"
+    BASE "data/legacy"
+    FILES data/legacy/legacy_reference.json
 )
 
 set_target_properties(acquisition_core PROPERTIES AUTORCC ON)

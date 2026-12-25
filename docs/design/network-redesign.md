@@ -108,6 +108,16 @@ wins.
   `QNetworkRequest` or `QNetworkReply` of a rate-limited call. Errors
   are values: root coroutines, `RunUpdate` and the parse continuation
   catch everything and finish with one. (D1, D7)
+- One exception, by ruling of December 14, 2026 (#643): the login dialog
+  sends `GET /character/poe2` itself, for the leagues of the account's
+  characters, because no session and no hub exist yet. A list
+  it got serves the rest of the sign-in. After a 429 it asks again only
+  when `Retry-After` and the retry pad are over, and after any other
+  failure only after 91 s, so that at most four of its requests fall into
+  the longer window and the first refresh still fits. A restart keeps
+  either wait. It is looked at again when GGG serves more of Path of Exile 2,
+  or if the login takes the other realms' leagues from an OAuth endpoint.
+  (D5, D7)
 - Every promise reaches a final state. `CompleteRequest` settles an
   entry once; the drain's guard settles an abandoned one as
   `Internal`. (D2)
@@ -181,7 +191,15 @@ wins.
   `max(now + Retry-After + 60 s + 1 s,
   GetNextSafeSend)`. `ParseRetryAfter`
   accepts integers from 0 to 900 only; anything else makes the 429
-  terminal `RateLimited`. (D3, D8; N12, N23)
+  terminal `RateLimited`. The `Retry-After` part of the wait
+  holds the pump, whichever request asks next and however the refused
+  one ended. (D3, D8; N12, N23)
+- `GetNextSafeSend` waits out a full limit for one period plus 1 s from
+  the last reply that reported the state, a HEAD's too, whoever sent the
+  requests it counted. A request since then that brought no usable state
+  may have been counted: it adds one to each limit for the same time. No
+  bucket padding is added. This replaces the arithmetic D3
+  leaves untouched, and settles Q4 for pacing. (#709; N59)
 - The reply's owner (`ReplyGuard`) is installed at dispatch, before
   the first await. (D3)
 - Every hub send acquires the `Gate`: 2 in flight, 250 ms between
@@ -536,6 +554,19 @@ remain ordinary definition updates and retain history.
   wedges — containment simply prefers a clean, actionable error.
   Missing, non-numeric, and negative values are non-retryable the
   same way (terminal `RateLimited`, D8).
+- *Amendment, 2026-12-23 (#745).* The deadline after a 429 holds the
+  pump, not only the request that got it. Every 429 with an acceptable
+  `Retry-After` sets the pump's hold, the one a HEAD 429 sets (D4), to
+  `now + RetryAfter + RETRY_BUCKET_PAD + buffer`. It is set when the
+  reply lands, before the token is checked and whatever the attempt; it
+  never moves earlier, and it outlives the request. A request that is
+  stopped or out of attempts still completes at once: only the next send
+  of that policy waits. Reason: `GetNextSafeSend` knows a rule's period
+  and not its penalty, so after a 429 on a 10 s limit with a 60 s penalty
+  the next refresh could send after 11 s. The retry no longer has a sleep
+  of its own: each attempt is paced as the first is, to the later of
+  `GetNextSafeSend` and the hold, which is the deadline of the table
+  above.
 - **Retry sleeps are permit-free (R4-1):** the permit is released the
   moment the reply finishes (D5's permit span) and each attempt
   re-acquires the gate — a permit is never held across a retry sleep.
@@ -1049,6 +1080,9 @@ boundary between domain and network:
   failure) — otherwise a throwing continuation produces an
   exceptional `QFuture`, which crosses the value-only boundary and
   rethrows out of `co_await`.
+- (Amended December 22, 2026, #643) The login's request for the `poe2`
+  character list does not go through the facade; "Current rules" has the
+  ruling and what bounds the request.
 - The worker builds no request and holds no `QNetworkRequest` or
   `QNetworkReply`; nothing above the boundary *interprets* bytes;
   networking never sees items. `FetchError` carries Qt's error code

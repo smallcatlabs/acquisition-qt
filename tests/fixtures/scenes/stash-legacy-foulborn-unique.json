@@ -1,0 +1,115 @@
+{
+ "id": "439cdc05be",
+ "folder": "44d6d31502",
+ "name": "Tab 3782 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 24,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldERleEludFVuaXF1ZTEiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwibXV0YXRlZCI6dHJ1ZX1d/8bf43e588c/HelmetDexIntUnique1.png",
+   "league": "Standard",
+   "id": "6506609ee3e98ae5674897e945354a87d84f99a4d5d812d98fe6007bd891d3a9",
+   "mutated": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    },
+    {
+     "group": 0,
+     "attr": "G",
+     "sColour": "W"
+    }
+   ],
+   "name": "Foulborn Rime Gaze",
+   "typeLine": "Mind Cage",
+   "baseType": "Mind Cage",
+   "rarity": "Unique",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "120",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "65",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "138",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+50% to Cold Damage over Time Multiplier"
+    },
+    {
+     "description": "50% increased Energy Shield"
+    },
+    {
+     "description": "50% reduced Energy Shield Recharge Rate"
+    },
+    {
+     "description": "+69 to maximum Mana"
+    },
+    {
+     "description": "Socketed Gems are Supported by Level 25 [SupportFrigidBond::25|Frigid Bond Support]",
+     "flags": {
+      "mutated": true
+     }
+    }
+   ],
+   "flavourText": [
+    "The malice in her gaze froze blood and shattered bone."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 10,
+   "y": 4,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

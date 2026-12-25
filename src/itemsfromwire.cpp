@@ -3,7 +3,9 @@
 
 #include "itemsfromwire.h"
 
+#include <algorithm>
 #include <array>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <tuple>
@@ -34,6 +36,21 @@ namespace {
             out.push_back(std::make_shared<Item>(game_data, socketed, socketed_location));
             AppendSocketedItems(game_data, socketed, socketed_location, out);
         }
+    }
+
+    // Whether `skill` is sent in one of `equipment` too, as a skill that a
+    // weapon or shield grants is: no id in either place, and the same name
+    // (N44).
+    bool IsSentInEquipment(const poe::Item &skill,
+                           const std::optional<std::vector<poe::Item>> &equipment)
+    {
+        return equipment && std::ranges::any_of(*equipment, [&](const poe::Item &item) {
+                   return item.socketedItems
+                          && std::ranges::any_of(*item.socketedItems, [&](const poe::Item &socketed) {
+                                 return (socketed.id == skill.id)
+                                        && (socketed.typeLine == skill.typeLine);
+                             });
+               });
     }
 
 } // namespace
@@ -108,5 +125,17 @@ void AppendWireItems(const GameData &game_data,
             visit(name, (*items)->size());
         }
         AppendWireItems(game_data, **items, base.inContainer(container), out);
+    }
+    if (character.skills) {
+        std::vector<poe::Item> skills;
+        std::ranges::copy_if(*character.skills,
+                             std::back_inserter(skills),
+                             [&](const poe::Item &skill) {
+                                 return !IsSentInEquipment(skill, character.equipment);
+                             });
+        if (visit) {
+            visit("skills", skills.size());
+        }
+        AppendWireItems(game_data, skills, base.inContainer(ItemLocation::Container::Skills), out);
     }
 }

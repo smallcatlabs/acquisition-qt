@@ -20,6 +20,7 @@
 #include "logcapture.h"
 #include "modlist.h"
 #include "modnamelist.h"
+#include "pseudomods.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
@@ -33,6 +34,11 @@ class ItemTest : public QObject
 
 private slots:
     void sameModInTwoSectionsIsSummed();
+    void aPseudoModCountsAModByItsWeight();
+    void allResistancesCountsForEachResistance();
+    void theSitesOtherTotalsSumTheirMods();
+    void aTotalNamedLikeAModIsApartFromIt();
+    void theTotalOfItemRarityCountsBothOfItsTexts();
     void numericPropertiesKeepDisplayStrings();
     void stackSizeCount();
     void matchModWritesOutputOnMismatch();
@@ -46,12 +52,20 @@ private slots:
     void colourOnlySocketsUseTheColourAlphabet();
     void vestigialAndDesecratedModsAreKept();
     void realRingModTable();
+    void totalEnergyShieldSumsEverySection();
     void templateWithLiteralNumber();
     void negativeRollReducesResistanceTotals();
+    void aNegatedLineIsAlsoTheSitesStatBelowZero();
+    void aNegatedLineAddsToTheSameStatAndItsTotals();
+    void aLineIsAlsoFiledUnderItsSources();
+    void aSourceSumsItsOwnLines();
+    void aNegatedLineKeepsItsSourceUnderBothNames();
+    void itemsShareTheGameDatasNames();
     void rangeIsAveraged();
     void clusterNotableIsPresent();
     void literalSignWinsOverSignedPlaceholder();
     void pathOfBuildingTakesGearFlasksAndJewels();
+    void pathOfBuildingTakesNoItemOfPathOfExile2();
     void aGemNamedLikeTwoSwordsIsAGem();
     void aTransfiguredGemIsFoundByTheNameBeforeItsLastOf();
     void blightedMapsAndGreaterVisceraAreFoundWithoutTheirPrefix();
@@ -96,6 +110,10 @@ private slots:
     void crucibleLinesFeedThePseudoMods();
     void theModsFilterOffersTheNameOfACrucibleLine();
     void pseudoModNeedsAValue();
+    // #645: the lines a rune gives the Path of Exile 2 item it is in.
+    void aRunesLinesCountAsTheItemsOwn();
+    void aBondedLineStaysUnderItsOwnText();
+    void aFlasksEffectIsNotAModOfTheItem();
     // #391: the game's [id|text] markup.
     void markupInAModLineIsReadAsItsText();
     void markupInAPropertyNameIsReadAsItsText();
@@ -109,8 +127,11 @@ private slots:
     void ownTextNamesAreKnownToTheItem();
     void ownTextNamesJoinTheModList();
     void modNameListsAreTheirOwn();
+    void sourcedNamesComeAfterPlainOnes();
+    void aSourcedNameIsKnownByItsPlainName();
     // #541: what the Mods filter offers for what is typed.
-    void modNameMatchesHoldEveryWord();
+    void modNameMatchesHoldTheTextOrItsWords();
+    void pseudoModsAreFoundByTheirKind();
     void modNameMatchesRankWordStartsThenShortNames();
     void modNameMatchesRankNamesOfMoreItemsFirst();
     void modNameCountTakesCaseTwinsAsOneName();
@@ -183,6 +204,49 @@ static std::shared_ptr<Item> makeItem(const QString &id, const QString &extraJso
     return makeItem(emptyGameData(), id, extraJson);
 }
 
+// #645: the sandals have "+10% to [Resistances|Fire Resistance]" from their
+// rune alone. The rest of what the rune gives them begins "Bonded:" and is no
+// part of the +32 to maximum Life they have themselves.
+void ItemTest::aRunesLinesCountAsTheItemsOwn()
+{
+    const auto sandals = readSceneItem("poe2-character-null-override.json",
+                                       "Wrapped Sandals",
+                                       *realStatTranslations());
+    const ModTable &table = sandals->mod_table();
+    QVERIFY(table.contains("+#% to Fire Resistance"));
+    QCOMPARE(table.at("+#% to Fire Resistance"), 10.0);
+    QCOMPARE(table.at("+#% total to Fire Resistance"), 10.0);
+    QCOMPARE(table.at("Bonded: +# to maximum Life"), 20.0);
+    QCOMPARE(table.at("+# to maximum Life"), 32.0);
+}
+
+// #645: a "Bonded:" line works for one class only, so it adds to no mod and
+// no pseudo-mod, also where the line after the word is one that would.
+void ItemTest::aBondedLineStaysUnderItsOwnText()
+{
+    const auto item = makeItem(*realStatTranslations(), "bonded", R"json(,
+        "runeMods": ["[ShamanOnlyMods|Bonded]: +20% to [Resistances|Fire Resistance]"],
+        "explicitMods": [{"description": "+5% to [Resistances|Fire Resistance]"}]
+    )json");
+    const ModTable &table = item->mod_table();
+    QCOMPARE(table.at("Bonded: +#% to Fire Resistance"), 20.0);
+    QCOMPARE(table.at("+#% to Fire Resistance"), 5.0);
+    QCOMPARE(table.at("+#% total to Fire Resistance"), 5.0);
+}
+
+// #645: a flask gives its effect only while it is in use, so a search for
+// fire resistance, or for total resistances, does not find the flask by it.
+void ItemTest::aFlasksEffectIsNotAModOfTheItem()
+{
+    const auto flask = readSceneItem("character-guardian.json",
+                                     "Ruby Flask",
+                                     *realStatTranslations());
+    const ModTable &table = flask->mod_table();
+    QCOMPARE(table,
+             (ModTable{{"Used when Charges reach full", 0},
+                       {"enchant Used when Charges reach full", 0}}));
+}
+
 // #262: the same mod on two sections adds up. Pseudo-mods are computed per
 // mod line, independently of the natural-mod entry, so the sum must not
 // reach a pseudo total twice.
@@ -208,13 +272,191 @@ void ItemTest::sameModInTwoSectionsIsSummed()
     QCOMPARE(table.at("+#% total to Fire Resistance"), 30.0);
     QCOMPARE(table.at("+#% total Elemental Resistance"), 30.0);
     QCOMPARE(table.at("+#% total Resistance"), 30.0);
-    // No pseudo-mod in pseudomods.cpp sums maximum Life; if one is added,
-    // it must read 110 here, not 220.
-    for (const auto &[name, value] : table) {
-        if (name.contains("total") && name.contains("Life")) {
-            QCOMPARE(value, 110.0);
+    QCOMPARE(table.at("+# total maximum Life"), 110.0);
+}
+
+// The trade site's total life is the life and half of what each line gives in
+// Strength, and a half is kept (T42); its total mana is the same with
+// Intelligence (T43).
+void ItemTest::aPseudoModCountsAModByItsWeight()
+{
+    const auto data = statTranslations(R"json([
+        {"English":[{"format":["+#"],"string":"{0} to maximum Life"}]},
+        {"English":[{"format":["+#"],"string":"{0} to Strength"}]},
+        {"English":[{"format":["+#"],"string":"{0} to all Attributes"}]},
+        {"English":[{"format":["+#"],"string":"{0} to Dexterity and Intelligence"}]}
+    ])json");
+
+    const auto item = makeItem(*data, "life", R"json(,
+        "explicitMods": [{"description": "+80 to maximum Life"},
+                         {"description": "+31 to Strength"},
+                         {"description": "+10 to all Attributes"}]
+    )json");
+    QCOMPARE(item->mod_table().at("+# total maximum Life"), 100.5);
+    QCOMPARE(item->mod_table().at("+# total maximum Mana"), 5.0);
+    QCOMPARE(item->mod_table().at("+# total to Strength"), 41.0);
+
+    // Neither needs a line of life or mana.
+    const auto strength = makeItem(*data, "strength", R"json(,
+        "explicitMods": [{"description": "+31 to Strength"}]
+    )json");
+    QCOMPARE(strength->mod_table().at("+# total maximum Life"), 15.5);
+    QVERIFY(!strength->mod_table().contains("+# total maximum Mana"));
+    const auto intelligence = makeItem(*data, "intelligence", R"json(,
+        "explicitMods": [{"description": "+25 to Dexterity and Intelligence"}]
+    )json");
+    QCOMPARE(intelligence->mod_table().at("+# total maximum Mana"), 12.5);
+    QVERIFY(!intelligence->mod_table().contains("+# total maximum Life"));
+}
+
+// A line of all resistances counts once toward each resistance, so three times
+// toward the elemental total and four times toward the total of them all (T44).
+void ItemTest::allResistancesCountsForEachResistance()
+{
+    const auto data = statTranslations(R"json([
+        {"English":[{"format":["+#"],"string":"{0}% to All Resistances"}]},
+        {"English":[{"format":["+#"],"string":"{0}% to all Elemental Resistances"}]}
+    ])json");
+    const auto totals = [&data](const char *id, const char *members) {
+        const auto item = makeItem(*data, id, members);
+        const ModTable &table = item->mod_table();
+        QList<double> values;
+        for (const char *name : {"+#% total to Fire Resistance",
+                                 "+#% total to Cold Resistance",
+                                 "+#% total to Lightning Resistance",
+                                 "+#% total to Chaos Resistance",
+                                 "+#% total Elemental Resistance",
+                                 "+#% total Resistance"}) {
+            const auto found = table.find(name);
+            values << (found == table.end() ? 0.0 : found->second);
         }
+        return values;
+    };
+    QCOMPARE(totals("elemental", R"json(,
+        "implicitMods": [{"description": "+15% to all Elemental Resistances"}]
+    )json"),
+             (QList<double>{15, 15, 15, 0, 45, 45}));
+    QCOMPARE(totals("all", R"json(,
+        "explicitMods": [{"description": "+15% to All Resistances"}]
+    )json"),
+             (QList<double>{15, 15, 15, 15, 45, 60}));
+}
+
+// The totals whose text is no mod's, on an item with a mod of every kind they
+// sum and with the kinds they do not.
+void ItemTest::theSitesOtherTotalsSumTheirMods()
+{
+    const auto data = statTranslations(R"json([
+        {"English":[{"format":["#"],"string":"{0}% increased maximum Energy Shield"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Global Critical Strike Chance"}]},
+        {"English":[{"format":["+#"],"string":"{0}% to Global Critical Strike Multiplier"}]},
+        {"English":[{"format":["#"],"string":"Regenerate {0} Life per second"}]},
+        {"English":[{"format":["#"],"string":"Regenerate {0}% of Life per second"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Cold Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Fire Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Lightning Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Elemental Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Spell Damage"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Physical Damage"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Fire Damage"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Lightning Damage to Attacks"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Chaos Damage to Attacks"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Cold Damage to Spells and Attacks"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Fire Damage to Spells"}]}
+    ])json");
+    const auto item = makeItem(*data, "totals", R"json(,
+        "explicitMods": [{"description": "40% increased maximum Energy Shield"},
+                         {"description": "30% increased Global Critical Strike Chance"},
+                         {"description": "+25% to Global Critical Strike Multiplier"},
+                         {"description": "Regenerate 10.5 Life per second"},
+                         {"description": "Regenerate 1.2% of Life per second"},
+                         {"description": "1% increased Cold Damage"},
+                         {"description": "2% increased Fire Damage"},
+                         {"description": "4% increased Lightning Damage"},
+                         {"description": "10% increased Elemental Damage"},
+                         {"description": "60% increased Spell Damage"},
+                         {"description": "Adds 10 to 20 Physical Damage"},
+                         {"description": "Adds 100 to 200 Fire Damage"},
+                         {"description": "Adds 1 to 3 Lightning Damage to Attacks"},
+                         {"description": "Adds 3 to 5 Chaos Damage to Attacks"},
+                         {"description": "Adds 6 to 10 Cold Damage to Spells and Attacks"},
+                         {"description": "Adds 1000 to 2000 Fire Damage to Spells"}]
+    )json");
+    const ModTable expected{
+        {"#% total increased maximum Energy Shield", 40.0},
+        {"+#% Global Critical Strike Chance", 30.0},
+        {"+#% Global Critical Strike Multiplier", 25.0},
+        {"# Life Regenerated per Second", 10.5},
+        {"#% of Life Regenerated per Second", 1.2},
+        {"#% increased Cold Spell Damage", 71.0},
+        {"#% increased Fire Spell Damage", 72.0},
+        {"#% increased Lightning Spell Damage", 74.0},
+        {"Adds # to # Elemental Damage to Attacks", 160.0},
+        {"Adds # to # Damage to Attacks", 179.0},
+    };
+    for (const auto &[name, value] : expected) {
+        QVERIFY2(item->mod_table().contains(name), qPrintable(name));
+        QCOMPARE(item->mod_table().at(name), value);
     }
+}
+
+// The trade site has totals whose text is a mod's name. Here such a total has a
+// name of its own, so the mod's value stays the mod's.
+void ItemTest::aTotalNamedLikeAModIsApartFromIt()
+{
+    const auto data = statTranslations(R"json([
+        {"English":[{"format":["#"],"string":"{0}% increased Burning Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Fire Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Elemental Damage"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Fire Damage with Attack Skills"}]},
+        {"English":[{"format":["#"],"string":"{0}% increased Elemental Damage with Attack Skills"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Cold Damage"}]},
+        {"English":[{"format":["#","#"],"string":"Adds {0} to {1} Cold Damage to Attacks"}]}
+    ])json");
+    const auto item = makeItem(*data, "named-alike", R"json(,
+        "explicitMods": [{"description": "1% increased Burning Damage"},
+                         {"description": "2% increased Fire Damage"},
+                         {"description": "4% increased Elemental Damage"},
+                         {"description": "8% increased Fire Damage with Attack Skills"},
+                         {"description": "16% increased Elemental Damage with Attack Skills"},
+                         {"description": "Adds 10 to 20 Cold Damage"},
+                         {"description": "Adds 1 to 3 Cold Damage to Attacks"}]
+    )json");
+    const ModTable expected{
+        {"#% increased Burning Damage", 1.0},
+        {"#% increased Fire Damage", 2.0},
+        {"#% increased Fire Damage with Attack Skills", 8.0},
+        {"#% increased Elemental Damage with Attack Skills", 16.0},
+        {"Adds # to # Cold Damage to Attacks", 2.0},
+        {"pseudo #% increased Burning Damage", 7.0},
+        {"pseudo #% increased Fire Damage", 6.0},
+        {"pseudo #% increased Cold Damage", 4.0},
+        {"pseudo #% increased Lightning Damage", 4.0},
+        {"pseudo #% increased Fire Damage with Attack Skills", 30.0},
+        {"pseudo #% increased Cold Damage with Attack Skills", 20.0},
+        {"pseudo #% increased Lightning Damage with Attack Skills", 20.0},
+        {"pseudo #% increased Elemental Damage with Attack Skills", 20.0},
+        {"pseudo Adds # to # Cold Damage to Attacks", 17.0},
+    };
+    for (const auto &[name, value] : expected) {
+        QVERIFY2(item->mod_table().contains(name), qPrintable(name));
+        QCOMPARE(item->mod_table().at(name), value);
+    }
+}
+
+// The game now writes "to Item Rarity", and an item stored before it did has
+// the older text, which the game data does not name and the total has.
+void ItemTest::theTotalOfItemRarityCountsBothOfItsTexts()
+{
+    const auto item = makeItem(*realStatTranslations(), "rarity", R"json(,
+        "implicitMods": [{"description": "24% increased Rarity of Items found"}],
+        "explicitMods": [{"description": "+10% to [PlayerItemRarity|Item Rarity]"}]
+    )json");
+    const ModTable &table = item->mod_table();
+    QCOMPARE(table.at("#% increased Rarity of Items found"), 24.0);
+    QCOMPARE(table.at("+#% to Item Rarity"), 10.0);
+    QVERIFY(table.contains("pseudo #% increased Rarity of Items found"));
+    QCOMPARE(table.at("pseudo #% increased Rarity of Items found"), 34.0);
 }
 
 // #229: property values arrive in display form ("8.00%", "+20%"). The
@@ -553,7 +795,8 @@ void ItemTest::colourOnlySocketsUseTheColourAlphabet()
 
 // The whole mod table of a real ring (lines from a forum page the
 // maintainer captured), against real stat translations: the natural mods
-// under their names, and every pseudo-mod they feed.
+// under their names, any source's and explicit, and every pseudo-mod they
+// feed.
 void ItemTest::realRingModTable()
 {
     const auto data = realStatTranslations();
@@ -572,11 +815,16 @@ void ItemTest::realRingModTable()
         {"+# to Strength", 48.0},
         {"+# to maximum Life", 107.0},
         {"#% of Physical Attack Damage Leeched as Life", 0.26},
+        {"explicit +#% to Fire and Cold Resistances", 13.0},
+        {"explicit +# to Strength", 48.0},
+        {"explicit +# to maximum Life", 107.0},
+        {"explicit #% of Physical Attack Damage Leeched as Life", 0.26},
         {"+#% total to Fire Resistance", 13.0},
         {"+#% total to Cold Resistance", 13.0},
         {"+#% total Elemental Resistance", 26.0},
         {"+#% total Resistance", 26.0},
         {"+# total to Strength", 48.0},
+        {"+# total maximum Life", 131.0},
     };
     const ModTable &table = ring->mod_table();
     QCOMPARE(table.size(), expected.size());
@@ -584,6 +832,27 @@ void ItemTest::realRingModTable()
         QVERIFY2(table.contains(name), qPrintable(name));
         QCOMPARE(table.at(name), value);
     }
+}
+
+// #764: the trade site's total maximum Energy Shield counts one mod, on
+// whatever lines of the item it stands.
+void ItemTest::totalEnergyShieldSumsEverySection()
+{
+    const auto data = realStatTranslations();
+    const auto ring = makeItem(*data, "ring", R"json(,
+        "implicitMods": [{"description": "+17 to maximum Energy Shield"}],
+        "explicitMods": [
+            {"description": "+34 to maximum Energy Shield"},
+            {"description": "+48 to Intelligence"},
+            {"description": "+21 to maximum Energy Shield", "flags": {"crafted": true}}
+        ]
+    )json");
+    QCOMPARE(ring->mod_table().at("+# total maximum Energy Shield"), 72.0);
+
+    const auto without = makeItem(*data, "without", R"json(,
+        "explicitMods": [{"description": "+107 to maximum Life"}]
+    )json");
+    QVERIFY(!without->mod_table().contains("+# total maximum Energy Shield"));
 }
 
 // #265: a template whose own text holds a number ("Level 20", "0.5 second")
@@ -632,6 +901,190 @@ void ItemTest::negativeRollReducesResistanceTotals()
     QCOMPARE(table.at("+#% total to Fire Resistance"), 13.0);
     QCOMPARE(table.at("+#% total Elemental Resistance"), 4.0);
     QCOMPARE(table.at("+#% total Resistance"), 4.0);
+}
+
+// #780: a line the game writes the other way round below zero is also the
+// stat the trade site names, with the site's sign. Its own name stays.
+void ItemTest::aNegatedLineIsAlsoTheSitesStatBelowZero()
+{
+    const auto data = realStatTranslations();
+
+    const auto tab = json::readStash(readScene("stash-in-folder.json"));
+    QVERIFY(tab);
+    Items items;
+    AppendWireItems(*data, *tab, makeTestStashLocation(), items);
+    const auto named = [&items](const QString &name) {
+        const auto item = std::ranges::find(items, name, [](const auto &it) { return it->name(); });
+        return item != items.end() ? (*item)->mod_table() : ModTable{};
+    };
+    const ModTable helmet = named("Foulborn Rime Gaze");
+    QVERIFY(helmet.contains("#% increased Energy Shield Recharge Rate"));
+    QCOMPARE(helmet.at("#% increased Energy Shield Recharge Rate"), -50.0);
+    QCOMPARE(helmet.at("#% reduced Energy Shield Recharge Rate"), 50.0);
+    const ModTable gloves = named("Replica Volkuur's Guidance");
+    QVERIFY(gloves.contains("#% more Ignite Duration"));
+    QCOMPARE(gloves.at("#% more Ignite Duration"), -50.0);
+    QCOMPARE(gloves.at("#% less Ignite Duration"), 50.0);
+
+    // The site's text of this stat is the *reduced* one, so the *increased*
+    // line is the one below zero.
+    const ModTable ring = readSceneItem("character-wickerman.json", "Topaz Ring", *data)->mod_table();
+    QCOMPARE(ring.at("#% reduced Effect of Curses on you"), 60.0);
+    QVERIFY(!ring.contains("#% increased Effect of Curses on you"));
+    const auto cursed = makeItem(*data, "cursed", R"json(,
+        "explicitMods": [{"description": "20% increased Effect of Curses on you"}]
+    )json");
+    QVERIFY(cursed->mod_table().contains("#% reduced Effect of Curses on you"));
+    QCOMPARE(cursed->mod_table().at("#% reduced Effect of Curses on you"), -20.0);
+}
+
+// #780: the two forms of one stat on an item add up under the site's name,
+// and a pseudo-mod counts the negated line below zero, as the site's does.
+void ItemTest::aNegatedLineAddsToTheSameStatAndItsTotals()
+{
+    const auto item = makeItem(*realStatTranslations(), "both-forms", R"json(,
+        "implicitMods": [{"description": "15% increased Attack Speed"}],
+        "explicitMods": [{"description": "10% reduced Attack Speed"}]
+    )json");
+    const ModTable &table = item->mod_table();
+    QCOMPARE(table.at("#% increased Attack Speed"), 5.0);
+    QCOMPARE(table.at("#% reduced Attack Speed"), 10.0);
+    QCOMPARE(table.at("+#% total Attack Speed"), 5.0);
+}
+
+// The value of each of `names` in the item's mod table; the names it lacks
+// are left out.
+static std::map<QString, double> valuesOf(const Item &item, const QStringList &names)
+{
+    std::map<QString, double> values;
+    for (const QString &name : names) {
+        if (const auto stat = item.mod_table().find(name); stat != item.mod_table().end()) {
+            values[name] = stat->second;
+        }
+    }
+    return values;
+}
+
+// The names a stat can have: its own, and one for each source.
+static QStringList withEverySource(const QString &name)
+{
+    return {name,
+            "explicit " + name,
+            "implicit " + name,
+            "crafted " + name,
+            "fractured " + name,
+            "enchant " + name};
+}
+
+// A line is filed under its mod name, whatever its source, and under that
+// name with each of its sources before it. The game's own lines.
+void ItemTest::aLineIsAlsoFiledUnderItsSources()
+{
+    using Values = std::map<QString, double>;
+    const auto data = realStatTranslations();
+    const QString life = "+# to maximum Life";
+
+    const auto mask = readSceneItem("character-guardian.json", "Deicide Mask", *data);
+    QCOMPARE(valuesOf(*mask, withEverySource(life)),
+             (Values{{life, 135}, {"explicit " + life, 135}, {"fractured " + life, 135}}));
+    const auto boots = readSceneItem("character-guardian.json", "Assassin's Boots", *data);
+    QCOMPARE(valuesOf(*boots, withEverySource(life)),
+             (Values{{life, 70}, {"explicit " + life, 70}, {"crafted " + life, 70}}));
+    const QString speed = "#% increased Movement Speed";
+    QCOMPARE(valuesOf(*boots, withEverySource(speed)),
+             (Values{{speed, 30}, {"explicit " + speed, 30}}));
+
+    // A line the game data has no name for, filed under its own text.
+    const QString notable = "Allocates Death Attunement";
+    const auto amulet = readSceneItem("character-guardian.json", "Onyx Amulet", *data);
+    QCOMPARE(valuesOf(*amulet, withEverySource(notable)),
+             (Values{{notable, 0}, {"enchant " + notable, 0}}));
+
+    // A rune's line has no source of the trade site's five.
+    const QString fire = "+#% to Fire Resistance";
+    const auto sandals = readSceneItem("poe2-character-null-override.json",
+                                       "Wrapped Sandals",
+                                       *data);
+    QCOMPARE(valuesOf(*sandals, withEverySource(fire)), (Values{{fire, 10}}));
+}
+
+// As on the trade site: explicit is every line among the item's explicit
+// mods, the crafted, fractured and mutated ones too, and a line that is both
+// fractured and crafted has all three sources. A vestigial line is implicit.
+// Pseudo-mods sum every line and have no source.
+void ItemTest::aSourceSumsItsOwnLines()
+{
+    const auto item = makeItem(*realStatTranslations(), "sources", R"json(,
+        "enchantMods": ["+1% to Fire Resistance"],
+        "implicitMods": [
+            {"description": "+2% to Fire Resistance"},
+            {"description": "+4% to Fire Resistance", "flags": {"vestigial": true}}
+        ],
+        "explicitMods": [
+            {"description": "+8% to Fire Resistance"},
+            {"description": "+16% to Fire Resistance", "flags": {"crafted": true}},
+            {"description": "+32% to Fire Resistance", "flags": {"fractured": true}},
+            {"description": "+64% to Fire Resistance",
+             "flags": {"fractured": true, "crafted": true}},
+            {"description": "+128% to Fire Resistance", "flags": {"mutated": true}}
+        ]
+    )json");
+    const QString fire = "+#% to Fire Resistance";
+    QCOMPARE(valuesOf(*item, withEverySource(fire)),
+             (std::map<QString, double>{{fire, 255},
+                                        {"explicit " + fire, 8 + 16 + 32 + 64 + 128},
+                                        {"implicit " + fire, 2 + 4},
+                                        {"crafted " + fire, 16 + 64},
+                                        {"fractured " + fire, 32 + 64},
+                                        {"enchant " + fire, 1}}));
+    const QString total = "+#% total to Fire Resistance";
+    QCOMPARE(valuesOf(*item, withEverySource(total)), (std::map<QString, double>{{total, 255}}));
+}
+
+// #780: the site's name of a negated line has the line's sources too, with
+// the site's sign.
+void ItemTest::aNegatedLineKeepsItsSourceUnderBothNames()
+{
+    const auto item = makeItem(*realStatTranslations(), "both-forms", R"json(,
+        "implicitMods": [{"description": "15% increased Attack Speed"}],
+        "explicitMods": [{"description": "10% reduced Attack Speed"}]
+    )json");
+    const ModTable expected{
+        {"#% increased Attack Speed", 5},
+        {"implicit #% increased Attack Speed", 15},
+        {"explicit #% increased Attack Speed", -10},
+        {"#% reduced Attack Speed", 10},
+        {"explicit #% reduced Attack Speed", 10},
+        {"+#% total Attack Speed", 5},
+    };
+    QCOMPARE(item->mod_table(), expected);
+}
+
+// A hundred thousand items have the same few thousand mod names, so their mod
+// tables hold one string for a name of the game data, not one for each line:
+// whether the line is the name with its numbers written "#", or
+// has a number that is part of the name.
+void ItemTest::itemsShareTheGameDatasNames()
+{
+    const auto data = realStatTranslations();
+    const auto item = [&data](const QString &id) {
+        return makeItem(*data, id, R"json(,
+            "explicitMods": [
+                {"description": "+80 to maximum Life"},
+                {"description": "25% chance to Trigger Level 20 Animate Weapon on Kill"}
+            ]
+        )json");
+    };
+    const auto one = item("one");
+    const auto other = item("other");
+    for (const QString &name : {QString("+# to maximum Life"),
+                                QString("#% chance to Trigger Level 20 Animate Weapon on Kill")}) {
+        const auto held = one->mod_table().find(name);
+        const auto same = other->mod_table().find(name);
+        QVERIFY2(held != one->mod_table().end(), qPrintable(name));
+        QVERIFY2(same != other->mod_table().end(), qPrintable(name));
+        QVERIFY2(held->first.constData() == same->first.constData(), qPrintable(name));
+    }
 }
 
 // A line with two numbers is filed under its template with their mean.
@@ -784,7 +1237,7 @@ static std::shared_ptr<Item> makeItemOfFrame(const GameData &gameData,
 // before 3.30, and a string in a file the application does not load. Each
 // is in the mod table under its own text, its numbers written "#", and a
 // sign stays in the text. A line that does fit a mod name is filed under
-// that name only.
+// that name and not under its text. Each has its source's name as well.
 void ItemTest::lineWithoutAModNameIsFiledUnderItsText()
 {
     const auto data = realStatTranslations();
@@ -807,6 +1260,13 @@ void ItemTest::lineWithoutAModNameIsFiledUnderItsText()
         {"#% increased Rarity of Items found", 9.0},
         {"Players have -#% to all maximum Resistances", 9.0},
         {"+#% to Item Rarity", 14.0},
+        {"enchant Allocates Watchtowers", 0.0},
+        {"enchant Added Small Passive Skills grant: #% increased Totem Damage", 12.0},
+        {"implicit #% increased Rarity of Items found", 9.0},
+        {"explicit Players have -#% to all maximum Resistances", 9.0},
+        {"explicit +#% to Item Rarity", 14.0},
+        // The one total that two of these lines feed.
+        {"pseudo #% increased Rarity of Items found", 23.0},
     };
     for (const auto &[name, value] : expected) {
         QVERIFY2(table.contains(name), qPrintable(name));
@@ -891,8 +1351,18 @@ static const QStringList kOwnTextNames = {
     "Players have -#% to all maximum Resistances",
 };
 
-// #429: the item says which names in its mod table are a line's own text.
-// A mod name of the game data is not one, and a gem has none.
+// The names the same five lines have with their source.
+static const QStringList kSourcedNames = {
+    "enchant Added Small Passive Skills grant: #% increased Totem Damage",
+    "enchant Allocates Watchtowers",
+    "explicit +#% to Item Rarity",
+    "explicit Players have -#% to all maximum Resistances",
+    "implicit #% increased Rarity of Items found",
+};
+
+// #429: the item says which names in its mod table the game data does not
+// have: a line's own text, and a name with a source. A mod name of the game
+// data is not one, and a gem has none.
 void ItemTest::ownTextNamesAreKnownToTheItem()
 {
     const auto data = realStatTranslations();
@@ -900,7 +1370,7 @@ void ItemTest::ownTextNamesAreKnownToTheItem()
     const auto item = makeItemWithUnnamedLines(*data, "own-text");
     QStringList names(item->own_text_mods().begin(), item->own_text_mods().end());
     names.sort();
-    QCOMPARE(names, kOwnTextNames);
+    QCOMPARE(names, kOwnTextNames + kSourcedNames);
 
     const auto gem = makeItemOfFrame(*data, "own-text-gem", poe::FrameType::Gem, R"json(,
         "explicitMods": [{"description": "Supported Skills deal 39% more Spell Damage"}]
@@ -909,7 +1379,7 @@ void ItemTest::ownTextNamesAreKnownToTheItem()
 }
 
 // #429: the Mods filter's list of names takes the own-text names of the
-// items it is given, each once. Loading the game data again starts the list
+// items it is given, and the names with a source, each once. Loading the game data again starts the list
 // over.
 void ItemTest::ownTextNamesJoinTheModList()
 {
@@ -925,14 +1395,14 @@ void ItemTest::ownTextNamesJoinTheModList()
 
     const auto item = makeItemWithUnnamedLines(*data, "joins");
     names.AddOwnTextNames({item});
-    QCOMPARE(names.size(), before + kOwnTextNames.size());
+    QCOMPARE(names.size(), before + kOwnTextNames.size() + kSourcedNames.size());
     for (const QString &name : kOwnTextNames) {
         QVERIFY2(names.contains(name), qPrintable(name));
     }
 
     // The same names again, from the same item and from another: nothing new.
     names.AddOwnTextNames({item, makeItemWithUnnamedLines(*data, "joins-again")});
-    QCOMPARE(names.size(), before + kOwnTextNames.size());
+    QCOMPARE(names.size(), before + kOwnTextNames.size() + kSourcedNames.size());
 
     names.SetGameData(*data);
     QCOMPARE(names.size(), before);
@@ -975,10 +1445,76 @@ void ItemTest::modNameListsAreTheirOwn()
     QCOMPARE(first.size(), firstAfter);
 }
 
-// #541: a name is offered when it holds every typed word, in any order and
-// whatever their case, and a word may be part of a longer one. A query of
-// no words offers nothing. Names of the game data.
-void ItemTest::modNameMatchesHoldEveryWord()
+// Names with a source are offered after all those without, however many items
+// have them, so that they take no place from one; a source's word brings
+// them up. One of the game's mods begins with such a word itself, and is a
+// plain name.
+void ItemTest::sourcedNamesComeAfterPlainOnes()
+{
+    const auto data = realStatTranslations();
+    const auto item = [&data](const QString &id) {
+        return makeItem(*data, id, R"json(,
+            "implicitMods": [{"description": "+30 to maximum Life"},
+                             {"description": "Implicit Modifiers Cannot Be Changed"}],
+            "explicitMods": [{"description": "+80 to maximum Life"}]
+        )json");
+    };
+    const Items items{item("one"), item("two")};
+    ModNameList names;
+    names.SetNames(
+        {"+# to maximum Life", "#% increased maximum Life", "Implicit Modifiers Cannot Be Changed"});
+    names.AddOwnTextNames(items);
+    names.CountItems(items);
+
+    QCOMPARE(names.Matches("maximum life", 50),
+             QStringList({"+# to maximum Life",
+                          "#% increased maximum Life",
+                          "explicit +# to maximum Life",
+                          "implicit +# to maximum Life"}));
+    QCOMPARE(names.Matches("~impl max life", 50), QStringList({"implicit +# to maximum Life"}));
+    QCOMPARE(names.Matches("implicit", 50),
+             QStringList({"Implicit Modifiers Cannot Be Changed",
+                          "implicit +# to maximum Life",
+                          "implicit Implicit Modifiers Cannot Be Changed"}));
+}
+
+// A name with a source is a stat's name when the name after it is, also when
+// no item has it: a search can come from elsewhere.
+void ItemTest::aSourcedNameIsKnownByItsPlainName()
+{
+    ModNameList names;
+    names.SetNames({"+# to maximum Life", "Implicit Modifiers Cannot Be Changed"});
+    for (const QString &name : withEverySource("+# to maximum Life")) {
+        QVERIFY2(names.contains(name), qPrintable(name));
+    }
+    QVERIFY(names.contains("Implicit +# To Maximum Life")); // whatever the case (#541)
+    QVERIFY(names.contains("Implicit Modifiers Cannot Be Changed"));
+
+    QVERIFY(!names.contains("Modifiers Cannot Be Changed"));
+    QVERIFY(!names.contains("implicit Modifiers"));
+    QVERIFY(!names.contains("implicit"));
+    QVERIFY(!names.contains("implicit "));
+    QVERIFY(!names.contains("scourge +# to maximum Life"));
+    QVERIFY(!names.contains("implicit+# to maximum Life"));
+
+    // A pseudo-mod has no source, and a name has one source, also when the
+    // list holds the name with it.
+    const auto data = realStatTranslations();
+    names.SetGameData(*data);
+    names.AddOwnTextNames({makeItem(*data, "life", R"json(,
+        "explicitMods": [{"description": "+80 to maximum Life"}]
+    )json")});
+    QVERIFY(names.contains("+#% total to Fire Resistance"));
+    QVERIFY(!names.contains("explicit +#% total to Fire Resistance"));
+    QVERIFY(names.contains("explicit +# to maximum Life"));
+    QVERIFY(!names.contains("crafted explicit +# to maximum Life"));
+}
+
+// #800: a name is offered when it holds the typed text whole, whatever its
+// case. After a "~" the text is words, and a name is offered when it holds
+// each of them, in any order; a word may be part of a longer one (#541). No
+// text, and a "~" without words, offer nothing. Names of the game data.
+void ItemTest::modNameMatchesHoldTheTextOrItsWords()
 {
     ModNameList names;
     names.SetNames({"+# to maximum Life",
@@ -987,14 +1523,48 @@ void ItemTest::modNameMatchesHoldEveryWord()
                     "+# to maximum Mana",
                     "#% increased Lifeforce"});
 
-    QCOMPARE(names.Matches("max LIFE", 50),
-             QStringList({"+# to maximum Life", "#% increased maximum Life"}));
-    QCOMPARE(names.Matches("life max", 50), names.Matches("max LIFE", 50));
-    QCOMPARE(names.Matches("  maximum   mana ", 50), QStringList({"+# to maximum Mana"}));
+    const QStringList maximumLife = {"+# to maximum Life", "#% increased maximum Life"};
+    QCOMPARE(names.Matches(" maximum LIFE ", 50), maximumLife);
     QCOMPARE(names.Matches("ifefor", 50), QStringList({"#% increased Lifeforce"}));
-    QCOMPARE(names.Matches("max energy", 50), QStringList());
-    QCOMPARE(names.Matches("", 50), QStringList());
-    QCOMPARE(names.Matches("   ", 50), QStringList());
+    QCOMPARE(names.Matches("max life", 50), QStringList());
+    QCOMPARE(names.Matches("life maximum", 50), QStringList());
+    QCOMPARE(names.Matches("maximum  life", 50), QStringList());
+
+    QCOMPARE(names.Matches("~max LIFE", 50), maximumLife);
+    QCOMPARE(names.Matches("~life max", 50), maximumLife);
+    QCOMPARE(names.Matches("  ~ maximum   mana ", 50), QStringList({"+# to maximum Mana"}));
+    QCOMPARE(names.Matches("~max  life", 50), maximumLife); // an empty term asks nothing
+    QCOMPARE(names.Matches("~max energy", 50), QStringList());
+
+    for (const char *none : {"", "   ", "~", " ~  "}) {
+        QCOMPARE(names.Matches(none, 50), QStringList());
+    }
+}
+
+// #800: a pseudo-mod is found by the word "pseudo" whether or not its name
+// has it, and is offered under its name. The word is no part of the name.
+void ItemTest::pseudoModsAreFoundByTheirKind()
+{
+    const auto data = realStatTranslations();
+    const auto item = makeItem(*data, "life", R"json(,
+        "implicitMods": [{"description": "+30 to maximum Life"}]
+    )json");
+    ModNameList names;
+    names.SetGameData(*data);
+    names.AddOwnTextNames({item});
+    const QString total = "+# total maximum Life";
+    QCOMPARE(names.Matches("~pseu max life", 50), QStringList({total}));
+    QVERIFY(names.Matches("~max life", 50).contains(total));
+    QVERIFY(names.contains(total));
+    QVERIFY(!names.contains("pseudo " + total));
+
+    const QStringList all = names.Matches("pseudo", names.size());
+    for (const auto &[name, pseudo] : PseudoModManager::SUMMING_MODS) {
+        QVERIFY2(all.contains(name), qPrintable(name));
+    }
+    // A name that has the word has it once.
+    QVERIFY(names.contains("pseudo #% increased Fire Damage"));
+    QCOMPARE(names.Matches("pseudo pseudo", 50), QStringList());
 }
 
 // #541: names whose every typed word starts a word of theirs come first,
@@ -1169,7 +1739,7 @@ void ItemTest::modNameListHoldsCaseTwinsOnce()
         QCOMPARE(names.size(), 2);
         QVERIFY(names.contains(upper));
         QVERIFY(names.contains(lower));
-        QCOMPARE(names.Matches("block spell shield", 50), QStringList({upper}));
+        QCOMPARE(names.Matches("~block spell shield", 50), QStringList({upper}));
     }
 }
 
@@ -1195,7 +1765,7 @@ void ItemTest::caseTwinLinesAreOneMod()
         ]
     )json");
     const ModTable &table = item->mod_table();
-    QCOMPARE(table.size(), size_t(1));
+    QCOMPARE(table.size(), size_t(2)); // the mod, and the explicit mod
     QCOMPARE(table.at("+#% Chance to Block Spell Damage while holding a Shield"), 12.0);
     QCOMPARE(table.at("+#% chance to Block Spell Damage while holding a Shield"), 12.0);
 }
@@ -1248,7 +1818,7 @@ void ItemTest::placeholderForANameGivesNoModName()
         {"Socketed Gems are Supported by Level # Spell Totem Support", 20.0},
     };
     const ModTable &table = item->mod_table();
-    QCOMPARE(table.size(), expected.size());
+    QCOMPARE(table.size(), 2 * expected.size()); // each with its source as well
     names.AddOwnTextNames({item});
     for (const auto &[name, value] : expected) {
         QVERIFY2(table.contains(name), qPrintable(name));
@@ -1284,14 +1854,18 @@ void ItemTest::literalSignWinsOverSignedPlaceholder()
         ]
     )json");
     const ModTable &table = item->mod_table();
-    QCOMPARE(table.size(), size_t(1));
+    QCOMPARE(table.size(), size_t(4)); // two names, each with its source as well
     QCOMPARE(table.at("-# to Accuracy Rating per 10 Dexterity on Unallocated Passives in Radius"),
              5.0);
+    // And, as the negated form of it, to the site's stat (#780).
+    QCOMPARE(table.at("+# to Accuracy Rating per 10 Dexterity on Unallocated Passives in Radius"),
+             -5.0);
 }
 
 static std::shared_ptr<Item> makeItemOfBase(const GameData &gameData,
                                             const QString &baseType,
-                                            int frameType)
+                                            int frameType,
+                                            const QString &realm = "pc")
 {
     const QByteArray json = QString(R"json({
         "baseType": "%1",
@@ -1312,7 +1886,12 @@ static std::shared_ptr<Item> makeItemOfBase(const GameData &gameData,
                                 .arg(baseType)
                                 .arg(frameType)
                                 .toUtf8();
-    return std::make_shared<Item>(makeTestItem(gameData, json.constData(), makeTestStashLocation()));
+    poe::StashTab stash;
+    stash.id = "stash-1234";
+    stash.name = "Tab";
+    stash.type = "PremiumStash";
+    return std::make_shared<Item>(
+        makeTestItem(gameData, json.constData(), ItemLocation(stash, realm)));
 }
 
 static std::shared_ptr<const GameData> realItemClasses()
@@ -1340,6 +1919,19 @@ void ItemTest::pathOfBuildingTakesGearFlasksAndJewels()
     QVERIFY(!makeItemOfBase(*data, "Chaos Orb", 5)->Wearable());
     QVERIFY(!makeItemOfBase(*data, "Map (Tier 16)", 2)->Wearable());
     QVERIFY(!makeItemOfBase(*data, "The Doctor", 6)->Wearable());
+}
+
+// Ruled in #644. The game data alone would offer Path of Exile 2's flasks: its
+// export calls their class what Path of Exile 1's does.
+void ItemTest::pathOfBuildingTakesNoItemOfPathOfExile2()
+{
+    const auto data = realItemClasses();
+    for (const char *base : {"Gold Ring", "Small Life Flask", "Cobalt Jewel"}) {
+        for (const char *realm : {"pc", "sony", "xbox"}) {
+            QVERIFY2(makeItemOfBase(*data, base, 2, realm)->Wearable(), base);
+        }
+        QVERIFY2(!makeItemOfBase(*data, base, 2, "poe2")->Wearable(), base);
+    }
 }
 
 // A real gem, as the stash API sent it: the Frenzy socketed in the helmet
@@ -1537,7 +2129,9 @@ void ItemTest::copiedTextIsTheGamesOwnFormat()
             {"description": "31% increased Flask Charges gained"},
             {"description": "20% increased Flask Life Recovery rate"}
         ],
-        "veiledMods": ["Suffix05"],
+        "veiledMods": [
+            {"description": "Veiled Suffix", "image": "Suffix05", "flags": {"veiled": true}}
+        ],
         "veiled": true,
         "frameType": 2,
         "frameTypeId": "Rare",
@@ -1614,7 +2208,10 @@ void ItemTest::copiedTextHasTheItemsProperties()
             {"description": "Attacks have 20% chance to cause Bleeding"},
             {"description": "27% increased Damage with Bleeding"}
         ],
-        "veiledMods": ["Prefix04", "Suffix05"],
+        "veiledMods": [
+            {"description": "Veiled Prefix", "image": "Prefix04", "flags": {"veiled": true}},
+            {"description": "Veiled Suffix", "image": "Suffix05", "flags": {"veiled": true}}
+        ],
         "veiled": true,
         "frameType": 2,
         "frameTypeId": "Rare",

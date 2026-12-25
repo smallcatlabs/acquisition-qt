@@ -20,26 +20,11 @@
 
 namespace {
 
-    class RequestingNetworkManager : public NetworkManager
-    {
-    public:
-        // The request as it leaves, with what createRequest added. Nothing
-        // listens on the port, and the reply is aborted at once.
-        QNetworkRequest sent(const QString &url)
-        {
-            QUrl target(url);
-            target.setPort(9);
-            QScopedPointer<QNetworkReply> reply(
-                createRequest(QNetworkAccessManager::GetOperation, QNetworkRequest(target)));
-            reply->abort();
-            return reply->request();
-        }
-    };
-
     const QString kStashIndex = "https://www.pathofexile.com/character-window/get-stash-items";
     const QString kForum = "https://www.pathofexile.com/forum/edit-thread/1";
     const QString kTokenEndpoint = "https://www.pathofexile.com/oauth/token";
     const QString kApi = "https://api.pathofexile.com/stash/Standard";
+    const QString kLeagues = "https://api.pathofexile.com/leagues?type=main&compact=1&realm=pc";
     const QString kCdn = "https://webcdn.pathofexile.com/image.png";
     const QString kBareDomain = "https://pathofexile.com/";
 
@@ -100,14 +85,20 @@ private slots:
 
 void NetworkManagerTest::userAgentHasTheDocumentedForm()
 {
-    RequestingNetworkManager network;
+    // The request as it leaves, with what createRequest added: the fake
+    // takes it where the real manager hands it to Qt, so nothing is sent.
+    FakeNetworkManager network;
     const QByteArray expected = "OAuth acquisition/" APP_VERSION_STRING
                                 " (contact: " APP_PUBLISHER_EMAIL ")";
     for (const char *url : {"https://api.pathofexile.com/league",
                             "https://www.pathofexile.com/oauth/token",
                             "https://web.poecdn.com/image.png"}) {
-        QCOMPARE(network.sent(url).rawHeader("User-Agent"), expected);
+        const QScopedPointer<QNetworkReply> reply(network.get(QNetworkRequest(QUrl(url))));
+        QCOMPARE(network.sent(size_t(network.count()) - 1).request.url(), QUrl(url));
+        QCOMPARE(network.sent(size_t(network.count()) - 1).request.rawHeader("User-Agent"),
+                 expected);
     }
+    QCOMPARE(network.count(), 3);
 }
 
 void NetworkManagerTest::userSessionGoesOnlyToTheWebsite()
@@ -196,6 +187,7 @@ void NetworkManagerTest::apiRejectionNamesTheTokenSent_data()
     QTest::newRow("200 from the API") << kApi << "A" << "" << 200 << QStringList{};
     QTest::newRow("403 from the API") << kApi << "A" << "" << 403 << QStringList{};
     QTest::newRow("401 from the API without a token") << kApi << "" << "" << 401 << QStringList{};
+    QTest::newRow("401 from the league list") << kLeagues << "A" << "" << 401 << QStringList{};
     QTest::newRow("401 from the forum") << kForum << "A" << "" << 401 << QStringList{};
     // clang-format on
 }
@@ -210,16 +202,16 @@ void NetworkManagerTest::apiRejectionNamesTheTokenSent()
 
     FakeNetworkManager network;
     QStringList heard;
-    connect(&network, &NetworkManager::bearerRejected, this, [&](const QString &rejected) {
-        heard << rejected;
+    connect(&network, &NetworkManager::bearerRejected, this, [&](const Credential &rejected) {
+        heard << rejected.reveal();
     });
-    network.setBearerToken(token);
+    network.setBearerToken(Credential(token));
     QScopedPointer<QNetworkReply> reply(network.get(QNetworkRequest(QUrl(url))));
     QCOMPARE(network.count(), 1);
     QCOMPARE(network.sent(0).request.hasRawHeader("Authorization"),
              !token.isEmpty() && (url == kApi));
     if (!token_after.isEmpty()) {
-        network.setBearerToken(token_after);
+        network.setBearerToken(Credential(token_after));
     }
     network.sent(0).reply->finish({},
                                   status,

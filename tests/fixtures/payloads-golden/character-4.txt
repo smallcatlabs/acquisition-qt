@@ -17,13 +17,31 @@ dps: 68.4 (physical 68.4, elemental 0, chaos 0)
 requirements: Int 155, Level 70, Str 98
 mod table:
   #% increased Cast Speed = 15
+  #% increased Cold Spell Damage = 24
   #% increased Elemental Damage = 24
+  #% increased Fire Spell Damage = 24
+  #% increased Lightning Spell Damage = 24
   #% increased Mana Regeneration Rate = 59
   +# to Intelligence = 25
+  +# total maximum Mana = 12.5
   +# total to Intelligence = 25
   +#% total Cast Speed = 15
   Each Summoned Phantasm grants you Phantasmal Might = 0
   Minions deal #% increased Damage = 48
+  explicit #% increased Cast Speed = 15
+  explicit #% increased Mana Regeneration Rate = 59
+  explicit +# to Intelligence = 25
+  explicit Each Summoned Phantasm grants you Phantasmal Might = 0
+  explicit Minions deal #% increased Damage = 48
+  implicit #% increased Elemental Damage = 24
+  pseudo #% increased Burning Damage = 24
+  pseudo #% increased Cold Damage = 24
+  pseudo #% increased Cold Damage with Attack Skills = 24
+  pseudo #% increased Elemental Damage with Attack Skills = 24
+  pseudo #% increased Fire Damage = 24
+  pseudo #% increased Fire Damage with Attack Skills = 24
+  pseudo #% increased Lightning Damage = 24
+  pseudo #% increased Lightning Damage with Attack Skills = 24
 path of building:
   Item Class: Sceptres
   Rarity: Unique
@@ -91,6 +109,7 @@ properties:
 requirements: Int 68, Level 70, Str 98
 mod table:
   Minions have #% more Maximum Life = 38
+  explicit Minions have #% more Maximum Life = 38
 tooltip:
   <center><font color='#fff'>Herald of Purity</font><hr>
   Spell, Herald, Minion, Duration, Physical<br>
@@ -126,6 +145,7 @@ properties:
 requirements: Int 155, Level 70
 mod table:
   Deals # to # Cold Damage = 1430
+  explicit Deals # to # Cold Damage = 1430
 tooltip:
   <center><font color='#fff'>Frostblink</font><hr>
   Spell, Movement, Duration, Cold, Travel, Blink, AoE<br>
@@ -204,6 +224,7 @@ properties:
 requirements: Dex 94, Int 65, Level 67
 mod table:
   Minions deal #% more Damage = 36
+  explicit Minions deal #% more Damage = 36
 tooltip:
   <center><font color='#fff'>Animate Weapon</font><hr>
   Duration, Minion, Spell, Physical<br>
@@ -235,6 +256,7 @@ properties:
 requirements: Dex 94, Int 65, Level 67
 mod table:
   Minions deal #% more Damage = 36
+  explicit Minions deal #% more Damage = 36
 tooltip:
   <center><font color='#fff'>Animate Weapon</font><hr>
   Duration, Minion, Spell, Physical<br>
@@ -266,6 +288,7 @@ properties:
 requirements: Dex 94, Int 65, Level 67
 mod table:
   Minions deal #% more Damage = 36
+  explicit Minions deal #% more Damage = 36
 tooltip:
   <center><font color='#fff'>Animate Weapon</font><hr>
   Duration, Minion, Spell, Physical<br>
@@ -327,6 +350,11 @@ mod table:
   Added Small Passive Skills also grant: +#% to Chaos Resistance = 4
   Added Small Passive Skills grant: #% increased Totem Damage = 12
   Adds # Passive Skills = 4
+  enchant 1 Added Passive Skill is a Jewel Socket = 0
+  enchant Added Small Passive Skills grant: #% increased Totem Damage = 12
+  enchant Adds # Passive Skills = 4
+  explicit 1 Added Passive Skill is Ancestral Echo = 0
+  explicit Added Small Passive Skills also grant: +#% to Chaos Resistance = 4
 path of building:
   Item Class: Jewels
   Rarity: Magic
@@ -372,6 +400,13 @@ mod table:
   Added Small Passive Skills also grant: +#% to Cold Resistance = 2
   Added Small Passive Skills grant: #% increased Totem Damage = 12
   Adds # Passive Skills = 4
+  enchant 1 Added Passive Skill is a Jewel Socket = 0
+  enchant Added Small Passive Skills grant: #% increased Totem Damage = 12
+  enchant Adds # Passive Skills = 4
+  explicit 1 Added Passive Skill is Sleepless Sentries = 0
+  explicit Added Small Passive Skills also grant: #% increased Mana Regeneration Rate = 5
+  explicit Added Small Passive Skills also grant: +# to Maximum Mana = 8
+  explicit Added Small Passive Skills also grant: +#% to Cold Resistance = 2
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -423,6 +458,12 @@ mod table:
   Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
   Added Small Passive Skills grant: #% increased Lightning Damage = 12
   Adds # Passive Skills = 9
+  enchant # Added Passive Skills are Jewel Sockets = 2
+  enchant Added Small Passive Skills grant: #% increased Lightning Damage = 12
+  enchant Adds # Passive Skills = 9
+  explicit 1 Added Passive Skill is Prismatic Heart = 0
+  explicit Added Small Passive Skills also grant: #% increased Damage = 3
+  explicit Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -468,6 +509,8 @@ properties:
 mod table:
   #% increased Damage per Curse on you = 11
   An additional Curse can be applied to you = 0
+  explicit #% increased Damage per Curse on you = 11
+  explicit An additional Curse can be applied to you = 0
 path of building:
   Item Class: Jewels
   Rarity: Unique
@@ -502,6 +545,7 @@ frame type 15, category 'viscera', item level 75, 2x2, count 1
 flags: identified
 mod table:
   #% chance to inflict Fire Exposure on Hit = 18
+  implicit #% chance to inflict Fire Exposure on Hit = 18
 tooltip:
   <center><font color='#fff'>Flaming Furnace</font><hr>
   Torso<br>
@@ -517,6 +561,7 @@ frame type 15, category 'viscera', item level 75, 2x2, count 1
 flags: identified
 mod table:
   #% reduced Effect of Curses on you = 50
+  implicit #% reduced Effect of Curses on you = 50
 tooltip:
   <center><font color='#fff'>Terrifying Maw</font><hr>
   Head<br>

@@ -6,6 +6,8 @@
 #include <QNetworkAccessManager>
 #include <QObject>
 
+#include "util/credential.h"
+
 class PoeCookieJar;
 class QDir;
 
@@ -22,7 +24,7 @@ public:
 
     void clearPoeSessionId();
     void setPoeSessionId(const QString &poesessid);
-    void setBearerToken(const QString &token);
+    void setBearerToken(const Credential &token);
 
     // Removes the HTTP disk cache that earlier versions kept in
     // <data dir>/network_cache. Idempotent.
@@ -41,11 +43,11 @@ signals:
     // The API answered 401 to a request that carried this access token
     // (#500). The token is the one the request was sent with, which need
     // not be the one set now.
-    void bearerRejected(const QString &access_token);
+    void bearerRejected(const Credential &access_token);
 
 protected:
     // Adds what every request carries (the User-Agent, the bearer token for
-    // the API), sends it with send(), and watches the reply.
+    // the API but not its league list), sends it with send(), and watches the reply.
     QNetworkReply *createRequest(QNetworkAccessManager::Operation op,
                                  const QNetworkRequest &originalRequest,
                                  QIODevice *outgoingData = nullptr) override;
@@ -56,7 +58,7 @@ protected:
                                 QIODevice *outgoingData);
 
 private:
-    QString m_bearerToken;
+    Credential m_bearerToken;
     // Owned by the manager (setCookieJar); the user's POESESSID and the
     // server's anonymous session live here (#498).
     PoeCookieJar *m_cookie_jar;

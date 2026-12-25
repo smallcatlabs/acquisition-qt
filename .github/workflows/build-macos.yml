@@ -22,10 +22,11 @@ permissions:
 
 jobs:
   build-macos-dmg:
-    # A tag push always builds on a GitHub-hosted Mac. When GitHub cannot
-    # allocate one, the maintainer starts Release (or this workflow) by hand
-    # on the tag with runner=laptop and starts a throwaway macOS VM that takes
-    # this one job (BUILD.md, "Platform Notes"). That VM has the pinned Qt
+    # Release picks the Mac: the maintainer's, a throwaway macOS VM that takes
+    # this one job, when it is up (release.yml, "Pick Mac runner"), and a
+    # GitHub-hosted one otherwise. When GitHub cannot allocate one, the
+    # maintainer starts Release (or this workflow) by hand on the tag with
+    # runner=laptop (BUILD.md, "Platform Notes"). That VM has the pinned Qt
     # installed and sets QT_ROOT_DIR, so Setup Qt is skipped there.
     # The GitHub-hosted Mac is a fixed image, not macos-latest, so a move to
     # another Xcode is a change someone reviews. The DMG's floor, macOS 15, is
@@ -73,7 +74,7 @@ jobs:
       run: cmake --build build --parallel 3
 
     - name: Test
-      run: ctest --test-dir build --output-on-failure
+      run: ctest --test-dir build --output-on-failure --parallel
 
     # The dSYM is produced by dsymutil in a POST_BUILD step in CMakeLists.txt.
     # Uploading before macdeployqt is fine: install_name_tool rewrites load

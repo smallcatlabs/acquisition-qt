@@ -41,7 +41,16 @@ WALK = TESTS.parent / "src" / "itemsfromwire.cpp"
 
 # Where a reply holds items, for the tests that go through all of them. That
 # the tool's own list is the walk's is a test below.
-LISTS = ("items", "equipment", "inventory", "rucksack", "jewels", "guardian", "wickerman")
+LISTS = (
+    "items",
+    "equipment",
+    "inventory",
+    "rucksack",
+    "jewels",
+    "guardian",
+    "wickerman",
+    "skills",
+)
 
 NO_SUCH_ID = "0" * 64
 
@@ -205,9 +214,9 @@ class CutReplies(unittest.TestCase):
                     self.cut(path, out, *ids)
                     self.assertEqual(bytes_of(out), bytes_of(path))
                     written_as_read.add(path.name.split("-")[0])
-        # A stash and a character, and a Path of Exile 2 character, whose
-        # scene says the realm first.
-        self.assertEqual(written_as_read, {"stash", "character", "poe2"})
+        # A stash and a character, a Path of Exile 2 character, whose scene
+        # says the realm first, and the website's tab list.
+        self.assertEqual(written_as_read, {"stash", "character", "poe2", "website"})
 
     def test_naming_a_socketed_item_keeps_the_item_it_sits_in(self):
         path, reply = scene("stash-one-helmet.json")
@@ -274,7 +283,11 @@ class CutReplies(unittest.TestCase):
 
     def test_each_list_of_a_character_is_cut(self):
         seen = set()
-        for name in ("character-guardian.json", "character-wickerman.json"):
+        for name in (
+            "character-guardian.json",
+            "character-wickerman.json",
+            "poe2-character-granted-skill.json",
+        ):
             path, reply = scene(name)
             cut_lists = [held for held in LISTS if reply.get(held) and held != "jewels"]
             for held in cut_lists:
@@ -287,7 +300,7 @@ class CutReplies(unittest.TestCase):
                         expected[other] = [one] if other == held else []
                     self.assertEqual(text_of(out), spelled(expected))
                     seen.add(held)
-        self.assertEqual(seen, {"equipment", "inventory", "guardian", "wickerman"})
+        self.assertEqual(seen, {"equipment", "inventory", "guardian", "wickerman", "skills"})
 
     def test_an_id_the_reply_does_not_hold_is_named_and_nothing_is_written(self):
         path, reply = scene("stash-in-folder.json")
@@ -439,11 +452,11 @@ class CutReplies(unittest.TestCase):
         tool = load_tool()
         walk = WALK.read_text(encoding="utf-8")
         # The walk names each list once: a stash's, then a character's.
-        read = re.findall(r"\*stash\.(\w+)", walk) + re.findall(r"&character\.(\w+)", walk)
+        read = re.findall(r"\*stash\.(\w+)", walk) + re.findall(r"[&*]character\.(\w+)", walk)
         self.assertEqual(tuple(read), LISTS)
         self.assertEqual(tool.LISTS, LISTS)
         # And descends into one key of an item.
-        self.assertEqual(re.findall(r"\*item\.(\w+)", walk), [tool.SOCKETED])
+        self.assertEqual(set(re.findall(r"\*item\.(\w+)", walk)), {tool.SOCKETED})
         self.assertEqual(list(tool.WHOLE), ["jewels"])
 
     def wrong_cut(self, name, out, ids, slip):

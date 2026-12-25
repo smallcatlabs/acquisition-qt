@@ -15,6 +15,9 @@ mod table:
   #% of Melee Physical Damage taken reflected to Attacker = 1000
   +# Physical Damage taken from Attack Hits = -11
   +# to Armour = 766
+  explicit #% of Melee Physical Damage taken reflected to Attacker = 1000
+  explicit +# Physical Damage taken from Attack Hits = -11
+  explicit +# to Armour = 766
 path of building:
   Item Class: Body Armours
   Rarity: Unique

@@ -73,9 +73,9 @@ wins.
   was fetched. (D6, #653 amendment)
 - Every top-level stash reply (`fetch_id == id`) that parses emits one
   `ChildrenReconciled` with the authoritative expected set: its own
-  source plus the listed children it fetches, none when child fetching
-  is off. A reply that fails to parse is skipped, lists no children
-  and emits none. Each consumer erases, from its own baseline, items
+  source plus every child it lists, fetched or not: the settings
+  decide only what is fetched (#741). A reply that fails to parse is
+  skipped, lists no children and emits none. Each consumer erases, from its own baseline, items
   under the parent's id whose key is outside the set. (D3, D5)
 - The cached load publishes one `ItemsRefreshed(..., true)` from
   `ItemsManagerWorker::Seed` and does not stream. (D3)

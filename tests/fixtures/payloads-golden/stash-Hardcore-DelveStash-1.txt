@@ -16,7 +16,9 @@ tooltip:
   Stack Size: <font color='#fff'>1/10</font><br>
   Requires <font color='#d20000'>3</font> Socketed Fossils<br>
   <hr>
-  <font color='#88f'>Upgrades a normal item to a rare item</font></center>
+  <font color='#88f'>Upgrades a normal item to a rare item</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.16.0 (Powerful Alchemical Resonator)</font></center>
 hash: 764c325d362bf6306bcd3cd9f7f85a33
 
 === Serrated Fossil

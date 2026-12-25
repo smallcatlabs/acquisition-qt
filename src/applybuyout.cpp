@@ -74,7 +74,7 @@ namespace {
         case RowPlan::Write:
             return "it takes one";
         case RowPlan::PricedInGame:
-            return "it is priced in the game";
+            return "it is priced, or marked \"Do not index\", in the game";
         case RowPlan::CannotBeListed:
             return "it cannot be listed where it is";
         case RowPlan::LacksAField:
@@ -414,8 +414,8 @@ QString ApplyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded)
                          .arg(result.missing));
     }
     if (result.locked > 0) {
-        parts.append(tr("%1 row(s) are priced in the game and were not changed; change their "
-                        "price in the game.")
+        parts.append(tr("%1 row(s) are priced in the game, or marked \"Do not index\" there, "
+                        "and were not changed; change that in the game.")
                          .arg(result.locked));
     }
     if (result.unlistable > 0) {

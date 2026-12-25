@@ -29,3 +29,6 @@ struct ModNameEqual
 // An item's mods: each name, as the first of its lines spells it, with the
 // sum of their values.
 using ModTable = std::unordered_map<QString, double, ModNameHash, ModNameEqual>;
+
+// A mod name for each of some mod names.
+using ModNameMap = std::unordered_map<QString, QString, ModNameHash, ModNameEqual>;

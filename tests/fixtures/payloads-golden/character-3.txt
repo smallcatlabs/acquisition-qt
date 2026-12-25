@@ -14,6 +14,7 @@ properties:
 requirements: Level 12
 mod table:
   Grants Immunity to Poison for # seconds if used while Poisoned = 4
+  explicit Grants Immunity to Poison for # seconds if used while Poisoned = 4
 path of building:
   Item Class: Utility Flasks
   Rarity: Magic
@@ -38,10 +39,13 @@ tooltip:
   Lasts <font color='#88f'>7.20</font> Seconds<br>
   Consumes <font color='#fff'>30</font> of <font color='#fff'>60</font> Charges on use<br>
   Currently has <font color='#fff'>60</font> Charges<br>
+  <font color='#88f'>40% increased Movement Speed</font><br>
   <hr>
   Requires Level <font color='#fff'>12</font><br>
   <hr>
-  <font color='#88f'>Grants Immunity to Poison for 4 seconds if used while Poisoned</font></center>
+  <font color='#88f'>Grants Immunity to Poison for 4 seconds if used while Poisoned</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Grants Immunity to Poison for 4 seconds if used while Poisoned", which can no longer be added to Utility Flasks (since 3.16.0)</font></center>
 hash: 7a89d304de368d6aecd93e05459fe27c
 
 === Soul Hoof Dragonscale Boots
@@ -62,12 +66,19 @@ mod table:
   #% increased Movement Speed = 35
   +# to Dexterity = 22
   +# to maximum Life = 66
+  +# total maximum Life = 66
   +# total to Dexterity = 22
   +#% to Fire Resistance = 12
   +#% total Elemental Resistance = 12
   +#% total Resistance = 12
   +#% total to Fire Resistance = 12
   Socketed Gems are Supported by Level # Fortify Support = 20
+  crafted +# to maximum Life = 66
+  explicit #% increased Movement Speed = 35
+  explicit +# to Dexterity = 22
+  explicit +# to maximum Life = 66
+  explicit +#% to Fire Resistance = 12
+  explicit Socketed Gems are Supported by Level # Fortify Support = 20
 path of building:
   Item Class: Boots
   Rarity: Rare
@@ -180,6 +191,7 @@ requirements: Dex 98, Int 68, Level 70
 mod table:
   #% increased Cast Speed = 20
   +#% total Cast Speed = 20
+  explicit #% increased Cast Speed = 20
 tooltip:
   <center><font color='#fff'>Desecrate</font><hr>
   Spell, AoE, Duration, Chaos<br>
@@ -214,6 +226,7 @@ properties:
 requirements: Dex 98, Level 70, Str 68
 mod table:
   #% less Movement Speed = 20
+  explicit #% less Movement Speed = 20
 tooltip:
   <center><font color='#fff'>Cyclone</font><hr>
   Attack, AoE, Melee, Movement, Channelling<br>
@@ -287,6 +300,13 @@ mod table:
   Added Small Passive Skills also grant: Regenerate #% of Life per Second = 0.1
   Added Small Passive Skills grant: Exerted Attacks deal #% increased Damage = 20
   Adds # Passive Skills = 4
+  enchant 1 Added Passive Skill is a Jewel Socket = 0
+  enchant Added Small Passive Skills grant: Exerted Attacks deal #% increased Damage = 20
+  enchant Adds # Passive Skills = 4
+  explicit 1 Added Passive Skill is Haunting Shout = 0
+  explicit 1 Added Passive Skill is Mob Mentality = 0
+  explicit Added Small Passive Skills also grant: #% increased Mana Regeneration Rate = 4
+  explicit Added Small Passive Skills also grant: Regenerate #% of Life per Second = 0.1
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -338,6 +358,12 @@ mod table:
   Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
   Added Small Passive Skills grant: Exerted Attacks deal #% increased Damage = 20
   Adds # Passive Skills = 4
+  enchant 1 Added Passive Skill is a Jewel Socket = 0
+  enchant Added Small Passive Skills grant: Exerted Attacks deal #% increased Damage = 20
+  enchant Adds # Passive Skills = 4
+  explicit 1 Added Passive Skill is Rattling Bellow = 0
+  explicit 1 Added Passive Skill is Warning Call = 0
+  explicit Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -380,6 +406,7 @@ frame type 3, category 'jewels', item level 72, 1x1, count 1
 flags: identified, path of building item
 mod table:
   Adds Disciple of Kitava = 0
+  explicit Adds Disciple of Kitava = 0
 path of building:
   Item Class: Jewels
   Rarity: Unique
@@ -409,6 +436,12 @@ mod table:
   #% increased maximum Energy Shield = 6
   #% increased maximum Life = 5
   #% increased maximum Mana = 5
+  #% total increased maximum Energy Shield = 6
+  explicit #% chance to Impale Enemies on Hit with Attacks while using Pride = 25
+  explicit #% increased Attack Damage while affected by Precision = 58
+  explicit #% increased maximum Energy Shield = 6
+  explicit #% increased maximum Life = 5
+  explicit #% increased maximum Mana = 5
 path of building:
   Item Class: Jewels
   Rarity: Unique
@@ -456,6 +489,10 @@ mod table:
   +#% total to Cold Resistance = 22
   +#% total to Fire Resistance = 10
   +#% total to Lightning Resistance = 22
+  explicit #% increased Attack Speed with Swords = 6
+  explicit #% increased Damage with Swords = 16
+  explicit +#% to Cold and Lightning Resistances = 12
+  explicit +#% to all Elemental Resistances = 10
 path of building:
   Item Class: Jewels
   Rarity: Rare
@@ -494,6 +531,12 @@ mod table:
   1 Added Passive Skill is Iron Breaker = 0
   Added Small Passive Skills grant: #% increased Physical Damage = 12
   Adds # Passive Skills = 8
+  enchant # Added Passive Skills are Jewel Sockets = 2
+  enchant Added Small Passive Skills grant: #% increased Physical Damage = 12
+  enchant Adds # Passive Skills = 8
+  explicit 1 Added Passive Skill is Battle-Hardened = 0
+  explicit 1 Added Passive Skill is Furious Assault = 0
+  explicit 1 Added Passive Skill is Iron Breaker = 0
 path of building:
   Item Class: Jewels
   Rarity: Rare

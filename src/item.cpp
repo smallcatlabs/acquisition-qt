@@ -23,6 +23,7 @@
 #include "gamedata.h"
 #include "itemlocation.h"
 #include "modlist.h"
+#include "poe/realm.h"
 #include "poe/types/displaymode.h"
 #include "poe/types/item.h"
 #include "util/spdlog_qt.h"
@@ -41,6 +42,19 @@ static QString item_unique_properties(const std::optional<std::vector<poe::ItemP
         }
     }
     return result;
+}
+
+// A property as the tooltip shows it.
+static ItemProperty display_property(const poe::ItemProperty &prop)
+{
+    ItemProperty property;
+    property.name = Util::WithoutMarkup(prop.name);
+    property.display_mode = static_cast<int>(
+        prop.displayMode.value_or(poe::DisplayMode::InsertedValues));
+    for (const auto &[str, type] : prop.values) {
+        property.values.emplace_back(Util::WithoutMarkup(str), type);
+    }
+    return property;
 }
 
 // Fix up names, remove all <<set:X>> modifiers
@@ -154,7 +168,7 @@ namespace {
     // nothing says whose it is.
     std::vector<AllocatedCrucibleNode> allocated_crucible_nodes(
         const poe::Item::CrucibleInfo &crucible,
-        const std::optional<std::vector<QString>> &crucible_mods)
+        const std::optional<std::vector<poe::ItemModOrText>> &crucible_mods)
     {
         struct Numbered
         {
@@ -176,8 +190,8 @@ namespace {
 
         std::vector<QString> left_over;
         if (crucible_mods) {
-            for (const QString &mod : *crucible_mods) {
-                left_over.push_back(Util::WithoutMarkup(mod));
+            for (const auto &[mod] : *crucible_mods) {
+                left_over.push_back(Util::WithoutMarkup(mod.description));
             }
         }
         std::vector<AllocatedCrucibleNode> nodes;
@@ -242,13 +256,13 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     m_scourged = item.scourged.has_value();
     m_foil_variation = item.foilVariation.value_or(0);
     if (item.utilityMods) {
-        for (const auto &mod : *item.utilityMods) {
-            m_utility_mods.push_back(Util::WithoutMarkup(mod));
+        for (const auto &[mod] : *item.utilityMods) {
+            m_utility_mods.push_back(Util::WithoutMarkup(mod.description));
         }
     }
     if (item.scourgeMods) {
-        for (const auto &mod : *item.scourgeMods) {
-            m_scourge_mods.push_back(Util::WithoutMarkup(mod));
+        for (const auto &[mod] : *item.scourgeMods) {
+            m_scourge_mods.push_back(Util::WithoutMarkup(mod.description));
         }
     }
     if (item.fractured) {
@@ -267,13 +281,20 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     LoadInfluences(item);
 
     if (item.veiledMods) {
-        for (const QString &id : *item.veiledMods) {
-            if (id.startsWith(QStringLiteral("Prefix"))) {
+        // Both name the side: the image is an identifier such as Suffix02, and
+        // the description is "Veiled Suffix" (N58).
+        const auto names = [](const poe::ItemMod &mod, const QString &side) {
+            return mod.image ? mod.image->startsWith(side) : mod.description.endsWith(side);
+        };
+        for (const poe::ItemMod &mod : *item.veiledMods) {
+            if (names(mod, QStringLiteral("Prefix"))) {
                 ++m_veiled_prefixes;
-            } else if (id.startsWith(QStringLiteral("Suffix"))) {
+            } else if (names(mod, QStringLiteral("Suffix"))) {
                 ++m_veiled_suffixes;
             } else {
-                spdlog::debug("Item: a veiled mod id names no side: {}", id);
+                spdlog::debug("Item: a veiled mod names no side: '{}' ('{}')",
+                              mod.description,
+                              mod.image.value_or(QString()));
             }
         }
     }
@@ -297,7 +318,8 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
                                                              item.properties);
     m_item_class = item_class.name;
     m_category = item_class.category();
-    m_wearable = item_class.path_of_building;
+    m_wearable = item_class.path_of_building
+                 && poe::RealmServes(m_location.realm(), poe::RealmService::PathOfBuildingCopy);
 
     // The item's class says which affixes can be on it.
     LoadModifiers(game_data, item, [&game_data, &item_class](const QString &line) {
@@ -310,7 +332,7 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     m_stacks = item.maxStackSize.has_value();
     if (item.note) {
         m_note = *item.note;
-        const Buyout noted = ParseGamePrice(m_note);
+        const Buyout noted = ParseItemNote(m_note);
         if (!noted.IsRatio() || m_stacks) {
             m_note_price = noted;
         }
@@ -339,6 +361,12 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         LoadRequirements(*item.requirements);
     }
 
+    if (item.grantedSkills) {
+        for (const auto &skill : *item.grantedSkills) {
+            m_granted_skills.push_back(display_property(skill));
+        }
+    }
+
     if (item.sockets) {
         LoadSockets(*item.sockets);
     }
@@ -346,6 +374,11 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     CalculateHash(item);
 
     m_ilvl = item.ilvl;
+
+    // Last: a rule reads the item as it has been built.
+    if (LegacyGate(m_location.realm(), item.league.value_or(QString()))) {
+        m_legacy = LegacyOf({item, *this, game_data});
+    }
 }
 
 QString Item::PrettyName() const
@@ -401,6 +434,7 @@ namespace {
     // (allocated_crucible_nodes), and no line of those arrays is sent there.
     enum class ModSection {
         Enchant,
+        Rune,
         Implicit,
         Fractured,
         Explicit,
@@ -411,6 +445,7 @@ namespace {
     };
 
     constexpr std::array kModSections = {ModSection::Enchant,
+                                         ModSection::Rune,
                                          ModSection::Implicit,
                                          ModSection::Fractured,
                                          ModSection::Explicit,
@@ -424,6 +459,8 @@ namespace {
         switch (section) {
         case ModSection::Enchant:
             return QStringLiteral("enchantMods");
+        case ModSection::Rune:
+            return QStringLiteral("runeMods");
         case ModSection::Implicit:
             return QStringLiteral("implicitMods");
         case ModSection::Fractured:
@@ -466,6 +503,25 @@ namespace {
         return arrived_in;
     }
 
+    // The sources of the trade site's stats that a line of the implicit or
+    // the explicit mods has. An explicit stat takes every line of the
+    // explicit mods, the fractured, the crafted and the mutated ones too
+    // (trade-ground-truth T39 to T41); a vestigial line is an implicit (T35).
+    QStringList sources_of(ModSection arrived_in, const poe::ItemMod::Flags &flags)
+    {
+        if (arrived_in == ModSection::Implicit) {
+            return {QStringLiteral("implicit")};
+        }
+        QStringList sources{QStringLiteral("explicit")};
+        if (flags.crafted.value_or(false)) {
+            sources << QStringLiteral("crafted");
+        }
+        if (flags.fractured.value_or(false)) {
+            sources << QStringLiteral("fractured");
+        }
+        return sources;
+    }
+
     // Whether a line's header names a side (Item::GameText), so that the
     // side of its affix is looked up: a fractured, a crafted and a rare-only
     // line. Only an explicit mod is an affix. The flags say which header the
@@ -485,6 +541,7 @@ namespace {
         case ModSection::Explicit:
             return flags.rareonly.value_or(false);
         case ModSection::Enchant:
+        case ModSection::Rune:
         case ModSection::Implicit:
         case ModSection::Mutated:
         case ModSection::Vestigial:
@@ -564,16 +621,34 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     std::array<ItemMods, kModSections.size()> sections;
     // The side of each line, beside it.
     std::array<std::vector<AffixSide>, kModSections.size()> sides;
-    // Gives the place the line took among its section's.
-    const auto add = [&sections, &sides](ModSection section, const QString &line, AffixSide side) {
+    // And its sources, by the section's key as in m_text_mods.
+    std::map<QString, std::vector<QStringList>> sources;
+    // Gives the place the line took among its section's. The lines of a rune
+    // and of a crucible node have none of the sources searched for here.
+    const auto add = [&sections, &sides, &sources](ModSection section,
+                                                   const QString &line,
+                                                   AffixSide side,
+                                                   const QStringList &line_sources = {}) {
         sections[static_cast<size_t>(section)].push_back(line);
         sides[static_cast<size_t>(section)].push_back(side);
+        sources[section_key(section)].push_back(line_sources);
         return sections[static_cast<size_t>(section)].size() - 1;
     };
 
     if (item.enchantMods) {
-        for (const auto &mod : *item.enchantMods) {
-            add(ModSection::Enchant, Util::WithoutMarkup(mod), AffixSide::Undecided);
+        for (const auto &[mod] : *item.enchantMods) {
+            add(ModSection::Enchant,
+                Util::WithoutMarkup(mod.description),
+                AffixSide::Undecided,
+                {QStringLiteral("enchant")});
+        }
+    }
+
+    // What a rune gives the item. A line that begins "Bonded:" works for one
+    // class only; the word stays in it, so it adds to no other mod (#645).
+    if (item.runeMods) {
+        for (const auto &[mod] : *item.runeMods) {
+            add(ModSection::Rune, Util::WithoutMarkup(mod.description), AffixSide::Undecided);
         }
     }
 
@@ -592,7 +667,8 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
                                          line,
                                          side_asked(arrived_in, section, flags)
                                              ? side_of(line)
-                                             : AffixSide::Undecided);
+                                             : AffixSide::Undecided,
+                                         sources_of(arrived_in, flags));
                 // Among the fractured lines, where route_mod sent it.
                 if (crafted_and_fractured(flags)) {
                     m_fractured_crafted.push_back(place);
@@ -637,8 +713,8 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     // node's line is part of what the item does, so it adds to the same mod
     // of another section and feeds the pseudo-mods as any line does (#675).
     for (const auto &[name, mods] : m_text_mods) {
-        for (const auto &mod : mods) {
-            AddModToTable(game_data, mod, m_mod_table, unnamed_lines());
+        for (size_t i = 0; i < mods.size(); ++i) {
+            AddModToTable(game_data, mods[i], m_mod_table, unnamed_lines(), sources[name][i]);
         }
     }
 
@@ -661,6 +737,27 @@ UnnamedLine Item::unnamed_lines() const
     }
 }
 
+// Path of Exile 1 sends the damage of every element as the values of one
+// property; Path of Exile 2 sends a property for each element (#645).
+static bool is_elemental_damage(const QString &name)
+{
+    return name == "Elemental Damage" || name == "Fire Damage" || name == "Cold Damage"
+           || name == "Lightning Damage";
+}
+
+// The name a property's value is kept under: Path of Exile 1's, where Path of
+// Exile 2 has another for the same thing (#645).
+static QString property_key(const QString &name)
+{
+    if (name == "Critical Hit Chance") {
+        return QStringLiteral("Critical Strike Chance");
+    }
+    if (name == "Block chance") {
+        return QStringLiteral("Chance to Block");
+    }
+    return name;
+}
+
 void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
 {
     bool seen_plain_quality = false;
@@ -668,15 +765,14 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
         const QString name = Util::WithoutMarkup(prop.name);
         const auto &values = prop.values;
 
-        if (name == "Elemental Damage") {
-            m_elemental_damage.reserve(values.size());
+        if (is_elemental_damage(name)) {
             for (const auto &value : values) {
                 // We use std::get to explicitly convert from std::tuple to std::pair.
                 m_elemental_damage.emplace_back(std::get<0>(value), std::get<1>(value));
             }
         } else if (values.size() > 0) {
             const auto &firstValue = values[0];
-            QString strval = std::get<0>(firstValue);
+            QString strval = Util::WithoutMarkup(std::get<0>(firstValue));
             if (name == "Quality") {
                 // Quality is stored like "+23%" but we want to use "23".
                 if (strval.startsWith("+")) {
@@ -698,7 +794,8 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
                 const auto n = strval.indexOf("/");
                 m_count = (n >= 0 ? strval.first(n) : strval).toInt();
             }
-            m_properties[name] = strval;
+            const QString key = property_key(name);
+            m_properties[key] = strval;
 
             // The filters need numbers, but values arrive in display form:
             // "8.00%", "+20%". Keep the display string above and store the
@@ -713,7 +810,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
             bool ok = false;
             const double number = numeric.toDouble(&ok);
             if (ok) {
-                m_numeric_properties[name] = number;
+                m_numeric_properties[key] = number;
                 if (name.startsWith("Quality (")) {
                     // Catalyst quality: "Quality (Attribute Modifiers)". It
                     // counts as Quality unless the item has plain Quality.
@@ -726,14 +823,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
             }
         }
 
-        ItemProperty property;
-        property.name = name;
-        property.display_mode = static_cast<int>(
-            prop.displayMode.value_or(poe::DisplayMode::InsertedValues));
-        for (const auto &[str, type] : values) {
-            property.values.emplace_back(str, type);
-        }
-        m_text_properties.push_back(property);
+        m_text_properties.push_back(display_property(prop));
     }
 }
 
@@ -744,11 +834,11 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
         if (values.size() < 1) {
             continue;
         }
-        const auto &name = req.name;
+        const QString name = Util::WithoutMarkup(req.name);
         const auto &[str, type] = values[0];
         // The game spells stat requirements both ways ("Int" and
         // "Intelligence"); the numeric map uses the short form. The display
-        // list keeps the name as sent.
+        // list keeps the name the game shows.
         QString key = name;
         if (name == "Strength") {
             key = QStringLiteral("Str");
@@ -768,7 +858,7 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
         requirement.display_mode = static_cast<int>(
             req.displayMode.value_or(poe::DisplayMode::NameFirst));
         for (const auto &[value, value_type] : values) {
-            requirement.values.emplace_back(value, value_type);
+            requirement.values.emplace_back(Util::WithoutMarkup(value), value_type);
         }
         m_text_requirements.push_back(std::move(requirement));
     }

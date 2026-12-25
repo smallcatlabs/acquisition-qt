@@ -25,6 +25,12 @@ longer listed (refresh all tabs or fetch the tabs list to update the list), or
 either of them before any tab is known. The status bar says why, and an
 automatic shop update does not run.
 
+With **Get map stashes** or **Get unique stashes** off, refreshing a Map or
+Unique stash tab keeps the sub-tabs of it that Acquisition had saved, as they
+were when last downloaded. To update their items, turn the option on before you
+refresh; that takes one request for each sub-tab, which can take hours for a
+large tab. A sub-tab that is gone from the game is removed either way.
+
 Items already on disk are shown immediately at startup; the refresh replaces
 them tab by tab as downloads finish.
 
@@ -40,8 +46,13 @@ while. The status bar button reads **Rate Limit Status** normally, or
 *Rate limited for N seconds* while a wait of a second or more is under way, and
 returns to **Rate Limit Status** when the wait ends or the refresh is stopped. Clicking it opens the
 **Rate Limit Status Window**, which lists each policy and rule with its current
-hits, limit, period, and timeout. Nothing here needs configuring; it exists so
-you can see why a refresh is paused.
+hits, limit, period, and timeout. Other tools on the same account share these
+limits. When the API reports a full limit, whoever filled it, Acquisition waits
+one full period from that report before it sends another request. A request that
+gets no answer counts as used, because the server may have counted it. So after a
+lost connection the next request can have to wait, for the list of characters up
+to almost 5 minutes. Nothing here needs configuring; it exists so you can see why
+a refresh is paused.
 
 ## Settings menu
 
@@ -80,6 +91,9 @@ With **Report crashes** enabled on the login window, native crashes are sent to
 the developer through Sentry. Reports contain a stack trace and the Acquisition
 version; they do not include your item data.
 
+Sentry is also told that Acquisition ran, for how long, and whether it ended
+in a crash, together with its version. This shows how often a version crashes.
+
 The choice is read when Acquisition starts, so changing it takes effect at the
 next launch. With it turned off, the crash reporter is not started at all.
 A crash reporter that has started cannot be stopped, so clearing the box asks
@@ -90,9 +104,9 @@ reporting on** leaves the box ticked.
 
 See [Getting started](getting-started.md#where-your-data-lives) for the data
 directory. Deleting `data/` forces a full re-download and loses your buyouts,
-your stored login and each league's settings (the forum shop, the tabs
-**Refresh checked tabs** fetches, and the currency); deleting `cache/` only
-loses cached item images; `settings.ini` holds the options from the login
+your stored login, your search tabs and each league's settings (the forum
+shop, the tabs **Refresh checked tabs** fetches, and the currency); deleting
+`cache/` only loses cached item images; `settings.ini` holds the options from the login
 window and the menus. A leftover `network_cache/` from
 an earlier version is safe to delete. `settings.ini`, `data/`, the
 `backups/` folder below and any `data-backup-*` folder still beside `data/`
@@ -113,9 +127,13 @@ the folder. **Settings → Open backups folder** opens it at any time.
 
 Acquisition never deletes a backup. Each one is a full copy of `data/`, so
 they add up over many versions: delete the ones you no longer want from
-`backups/` yourself. To go back to a backup, quit Acquisition, replace the
-files in `data/` with the files of the backup, and start the version that made
-the data in it.
+`backups/` yourself. To go back to a backup, quit Acquisition and rename
+`data/`, for example to `data-old/`. Then copy the backup's folder to where
+`data/` was, name the copy `data`, and start the version that made the data in
+it. Do not copy the backup's files over those in `data/`: a file the newer
+version left there, such as one ending in `-wal`, can damage the database you
+put back. Delete `data-old/` once everything is there; it holds your sign-in
+too.
 
 The files are copied into a folder whose name ends in `.partial`, which
 takes the backup's name once every file is copied, so a folder under a
@@ -141,15 +159,17 @@ tries the backup again at every start until it is made.
 | Symptom | Likely cause |
 |---|---|
 | *Error requesting leagues* on the login window | The API is unreachable; check your connection or proxy |
+| *This account has no Path of Exile 2 character in a league*, or *Path of Exile allows no more requests for this account's characters for now*, on the login window | See [Path of Exile 2](getting-started.md#path-of-exile-2) |
+| No stash tabs, prices, **Shop** or **Currency** menu | You logged in to the realm *poe2*, which has characters only (see [Path of Exile 2](getting-started.md#path-of-exile-2)) |
 | *Acquisition is already running with this data directory* | Another Acquisition, on this or another computer, uses that directory: use it, or start with `--data-dir`. If none is running, delete the lock file the message names |
 | *SSL support is missing* at start-up | Acquisition found no working TLS backend; the log lists the backends it found, and `acquisition --check-tls` prints the same. Report it with that output |
-| Login button stays disabled | You have not authenticated, the login is being renewed (wait a moment) or its renewal failed (a red message says why; see [Logging in](getting-started.md#logging-in)), or the league list has not loaded (*Error requesting leagues*: choose the realm again to retry) |
+| Login button stays disabled | You have not authenticated, the login is being renewed (wait a moment) or its renewal failed (a red message says why; see [Logging in](getting-started.md#logging-in)), or the league list has not loaded (*Error requesting leagues*: choose the realm again to retry; for *poe2*, the login window says when it asks again by itself) |
 | *The data of an earlier version of Acquisition could not be backed up* on the login window | The copy of `data/` made for a new version failed; the log says what failed. Free disk space, let Acquisition read `data/` and write to the folder the message names, or move away a file named `backups` in the data directory, then quit and start Acquisition again (see [Backups](#backups)) |
 | *The data for this account was written by a newer version of Acquisition* on the login window | A newer version last used this account; run that version or a later one (see [Logging in](getting-started.md#logging-in)) |
 | *The data for this account could not be opened or read*, or *could not be updated*, on the login window | The account's database in `data/` is damaged or could not be brought up to date; the log says why, and the message names the file |
 | *The data for this account cannot be changed* on the login window | Acquisition may not write the account's database in `data/`, or the folder; give your user permission to change both |
-| *The settings of this account for this league ... could not be opened or read* on the login window | The per-league database in `data/` that the message names is damaged; the log says why (see [Logging in](getting-started.md#logging-in)) |
-| *The settings of this account for this league cannot be changed* on the login window | Acquisition may not write the per-league database in `data/`, or the folder; give your user permission to change both |
+| *The settings of this account for this league ... could not be opened or read* on the login window | The file in `data/` that a version before 0.19 kept this league's settings in, which the message names, is damaged; the log says why (see [Logging in](getting-started.md#logging-in)) |
+| A league shows the forum shop threads of another realm | Each of the realms `pc`, `sony` and `xbox` copies a league's settings from the file a version before 0.19 left, at your first login to that league in that realm (see [Logging in](getting-started.md#logging-in)). Change the threads in **Shop → Forum shop thread…** |
 | The button reads *Authenticating...* and nothing happens | The browser has not answered; click the button again to start over |
 | *The stored login was refused by Path of Exile* at start-up | The stored token is no longer accepted and has been removed; click **Authenticate** |
 | *Could not refresh the stored login* at start-up | The network or the Path of Exile server failed; the token is kept and Acquisition tries again by itself. Wait, or click **Authenticate** |
@@ -159,6 +179,7 @@ tries the backup again at every start until it is made.
 | Refresh seems stuck | Open the Rate Limit Status Window; the API is probably throttling |
 | *No forum threads have been set* | Set a thread under **Shop → Forum shop thread…** |
 | *POESESSID has not been set* / rejected | Enter a fresh cookie under **Shop → Update shop POESESSID** |
+| A tab or character is empty after an update of Acquisition, and the log says its cached items *cannot be read by this version* | The game changed how it sends some items; refresh that tab or character, or refresh all tabs |
 | Cannot change a price | The price comes from the game (tab name or item note); change it there |
 | Windows: crash at startup in `MSVCP140.dll` | An outdated Visual C++ runtime; re-run the installer (it updates the runtime) and reboot if asked |
 

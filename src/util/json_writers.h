@@ -33,11 +33,18 @@ namespace json {
     // re-serializations of the same shape; the tolerant reader parses both
     // alike, so they share the label.
     //
-    // Bump this whenever the blob a current-version reader would produce
-    // stops meaning what the poe:: types expect: a wire-format change from
-    // GGG, or a renamed/retyped/re-meaning member in the poe:: types. A new
-    // field GGG adds does not need a bump — old blobs simply lack it (and
-    // with raw storage, new rows keep it even before it is modeled).
+    // Bump this whenever an old blob would still parse but no longer mean
+    // what the poe:: types expect, or when a change makes most old blobs
+    // unreadable (3.29). A bump strands every cached tab and character until
+    // each is refreshed, and until then an automatic shop update after a
+    // refresh of the checked tabs posts without the items of the others.
+    //
+    // A change that makes a few blobs unreadable needs no bump: a blob that
+    // does not parse is treated as never fetched, with a warning that names
+    // the tab or character. So it was left at 2 when veiledMods became an
+    // array of poe::ItemMod (December 18, 2026). Nor does a new field GGG
+    // adds need one: old blobs simply lack it (and with raw storage, new
+    // rows keep it even before it is modeled).
     //
     // Rows carry the version they were written with, and readers compare it
     // for EQUALITY, never `<`. A blob written by a newer Acquisition must be

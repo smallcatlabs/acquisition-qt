@@ -46,6 +46,9 @@ its decision.
   limits requests, each with evidence.
 - `design/trade-ground-truth.md` — T-claims: the trade site, forum link
   code, and the in-game price dialog and its notes.
+- `design/legacy-ground-truth.md` — L-claims: how an item comes to be one
+  the game no longer makes, and what a reply and the reference data show
+  of it. The legacy filters (#835) rest on it.
 - `cleanup/findings.md` — the register: open findings, standing
   constraints, the resolved ledger (F-numbers). The `cleanup/` path is
   historical and kept for its git history.
@@ -56,10 +59,11 @@ its decision.
 - <https://github.com/smallcatlabs/acquisition> — the Rust
   implementation. Its decision registry is its `decisions/` directory,
   with the cross-cutting rulings in its `AGENTS.md`. It keeps
-  ground-truth ledgers of its own under the same file names. The two
-  ledgers above are kept in this repository and are the authority for
-  this code; neither repository's ledgers are copies of the other's,
-  and an N- or T-number cited here means the claim written here.
+  ground-truth ledgers of its own for the network and the trade site,
+  under the same file names. The ledgers above are kept in this
+  repository and are the authority for this code; neither repository's
+  ledgers are copies of the other's, and an N- or T-number cited here
+  means the claim written here.
 
 ## Test data
 
@@ -74,8 +78,13 @@ where it came from and how it changes.
   sample is read with, and how `corpus_gamedata` cuts it.
 - `tests/fixtures/payloads-golden/README.md` — what `tst_golden` writes
   from the sample.
+- `tests/fixtures/poe2-repoe/README.md`, `tests/fixtures/poe2-golden/README.md`
+  — the same two for the Path of Exile 2 scenes.
 - `tests/fixtures/repoe/README.md` — the game-data excerpts tests read,
   and the game version they come from.
+- `tools/legacy_dataset/README.md` — the legacy reference dataset the
+  application carries (`data/legacy/`): its sources and their licences, its
+  format, and how it is refreshed for a release.
 - `tests/fixtures/cmake/mutex_definition/README.md` — the small CMake
   project the `mutex_definition` tests configure, and what each case shows.
 
@@ -104,8 +113,9 @@ Finished work. Not authority; read it to resolve a citation.
   resolved ledger; an open finding names the issue that carries its work.
 - Problems get F-numbers in `cleanup/findings.md`, are never renumbered,
   and are cited by number everywhere else.
-- Ground-truth claims get N-numbers in `network-ground-truth.md` and
-  T-numbers in `trade-ground-truth.md`, and are never renumbered;
+- Ground-truth claims get N-numbers in `network-ground-truth.md`,
+  T-numbers in `trade-ground-truth.md` and L-numbers in
+  `legacy-ground-truth.md`, and are never renumbered;
   designs cite claims rather than restating evidence. When a claim
   falls, every design that cites it falls with it.
 - Spec review findings get round-scoped IDs (ER, IR, R4-\*, …) recorded

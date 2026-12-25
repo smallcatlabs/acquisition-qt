@@ -4,6 +4,11 @@
 #include "ui/logindialog.h"
 #include "ui_logindialog.h"
 
+#include <algorithm>
+#include <chrono>
+#include <utility>
+
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QFile>
 #include <QLayout>
@@ -17,12 +22,15 @@
 #include <QRegularExpression>
 #include <QSettings>
 #include <QSysInfo>
+#include <QTimer>
 #include <QUrl>
-#include <QUrlQuery>
 
 #include "datastore/datastore.h"
+#include "poe/poe_utils.h"
+#include "poe/realm.h"
+#include "poe/types/character.h"
 #include "poe/types/league.h"
-#include "replytimeout.h"
+#include "ratelimit/ratelimit.h"
 #include "util/json_readers.h"
 #include "util/logging.h"
 #include "util/networkmanager.h"
@@ -34,8 +42,95 @@
 
 #include "mainwindow.h"
 
-constexpr const char *POE_LEAGUE_LIST_URL
-    = "https://api.pathofexile.com/leagues?type=main&compact=1";
+using namespace std::chrono_literals;
+
+// The two league lists' state machines (LeagueList). They change only through
+// EnterLeagueList(), and only while the list of the realm chosen is in Have
+// can a league be chosen or Login pressed.
+//
+// m_league_list, of the realms that serve a league list:
+//   any --the dialog is built, or another such realm is chosen--> Asking
+//   any --a realm without a league list is chosen--> NotAsked
+//   Failed --the same realm is chosen again--> Asking
+//   Asking --a list with a league in it--> Have
+//   Asking --no answer, an unreadable one, or no league--> Failed
+//
+// m_character_leagues, for a realm that serves characters and no league list
+// (#643). "Chosen" is such a realm being chosen in the box:
+//   NotAsked --chosen, and the login is Active, whichever comes last--> Asking
+//   Asking --a list with a character in a league--> Have
+//   Asking --a list without one--> NoLeague
+//   Asking --a 429--> Waiting, for Retry-After and RETRY_PAD
+//   Asking --any other answer, or none--> Waiting, for FAILURE_WAIT
+//   Waiting --the wait is over--> NotAsked, and on to Asking as above
+//   any but Waiting --the login ended, or is another account's--> NotAsked
+//   the dialog is built during the wait of an earlier run --> Waiting
+// Nothing else moves them. Another realm chosen leaves the characters'
+// leagues as they are: a request on its way is let finish, and a list that
+// arrived, Have or NoLeague, serves the rest of the sign-in. A wait holds for
+// whatever account is signed in next.
+//
+// A request on its way when its list leaves Asking otherwise is dropped, and
+// its answer never arrives here (EnterLeagueList).
+
+namespace {
+
+    // Added to Retry-After, as the rate limiter does (network-redesign D3):
+    // the server counts the longer limit in steps of a minute (N12).
+    constexpr std::chrono::seconds RETRY_PAD = 61s;
+
+    // From one request that gave no list to the next. The server allows two
+    // requests in ten seconds and five in five minutes (N41), and counts the
+    // five minutes in steps of one (N12), so for six. Four requests of the
+    // login's in any six minutes leave the session's first refresh its one:
+    // 360 s / 4, and one second more.
+    constexpr std::chrono::seconds FAILURE_WAIT = 91s;
+
+    // The longest Retry-After taken. The longest seen is ten minutes (N23).
+    constexpr std::chrono::seconds RETRY_AFTER_MOST = 24h;
+
+    // The setting that holds until when nothing is asked, in UTC.
+    constexpr const char *NOT_BEFORE = "poe2_characters_not_before";
+
+    QString LeaguesError(const QString &reason)
+    {
+        return "Error requesting leagues: " + reason;
+    }
+
+    std::expected<QStringList, QString> ReadLeagueList(const QByteArray &reply)
+    {
+        const auto leagues = json::readLeagueList(reply);
+        if (!leagues) {
+            return std::unexpected(LeaguesError("the reply could not be read"));
+        }
+        if (leagues->empty()) {
+            return std::unexpected(LeaguesError("the list held no leagues"));
+        }
+        QStringList ids;
+        for (const auto &league : *leagues) {
+            ids << league.id;
+        }
+        return ids;
+    }
+
+    // The leagues the characters of a list are in, each once; there may be none.
+    std::expected<QStringList, QString> ReadCharacterLeagues(const QByteArray &reply)
+    {
+        const auto list = json::readCharacterListWrapper(reply);
+        if (!list) {
+            return std::unexpected(LeaguesError("the reply could not be read"));
+        }
+        QStringList leagues;
+        for (const auto &character : list->characters) {
+            const QString league = character.league.value_or(QString());
+            if (!league.isEmpty() && !leagues.contains(league)) {
+                leagues << league;
+            }
+        }
+        return leagues;
+    }
+
+} // namespace
 
 LoginDialog::LoginDialog(QSettings &settings,
                          NetworkManager &network_manager,
@@ -46,6 +141,7 @@ LoginDialog::LoginDialog(QSettings &settings,
     , m_network_manager(network_manager)
     , m_oauth_manager(oauth_manager)
     , m_datastore(datastore)
+    , m_character_leagues_wait(new QTimer(this))
     , ui(new Ui::LoginDialog)
 {
     // Setup the dialog box.
@@ -57,9 +153,16 @@ LoginDialog::LoginDialog(QSettings &settings,
     setWindowTitle(QString("Acquisition Login [") + APP_VERSION_STRING + "]");
     setWindowIcon(QIcon(":/icons/icon.svg"));
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
+#ifdef Q_OS_MACOS
+    // Qt makes a dialog on macOS a panel that moves to the active Space, and
+    // such a window is put behind another when its desktop is come back to
+    // (#799). This one stands alone until a session starts, so there it is
+    // an ordinary window, with the title bar buttons it had.
+    setWindowFlags((windowFlags() & ~Qt::WindowType_Mask) | Qt::Window);
+#endif
 
     // Setup the realm options.
-    ui->realmComboBox->addItems({"pc", "sony", "xbox"});
+    ui->realmComboBox->addItems({"pc", "sony", "xbox", "poe2"});
 
     // Setup theme.
     ui->themeComboBox->addItems({"default", "light", "dark"});
@@ -124,6 +227,18 @@ LoginDialog::LoginDialog(QSettings &settings,
     connect(ui->themeComboBox, &QComboBox::currentTextChanged, this, &LoginDialog::OnThemeChanged);
     connect(ui->realmComboBox, &QComboBox::currentTextChanged, this, &LoginDialog::OnRealmChanged);
     connect(ui->realmComboBox, &QComboBox::activated, this, &LoginDialog::OnRealmActivated);
+    connect(ui->leagueComboBox, &QComboBox::currentTextChanged, this, &LoginDialog::OnLeagueChanged);
+
+    m_character_leagues_wait->setObjectName("characterLeaguesWait");
+    m_character_leagues_wait->setSingleShot(true);
+    // Any other timer may fire 5% early, which can be before the server allows.
+    m_character_leagues_wait->setTimerType(Qt::PreciseTimer);
+    connect(m_character_leagues_wait, &QTimer::timeout, this, [this] {
+        m_settings.remove(NOT_BEFORE);
+        EnterLeagueList(m_character_leagues, NotAsked{});
+        FollowLogin();
+    });
+    RestoreWaitForCharacters();
 
     // Listen for access from the OAuth manager, and for a login that fails.
     connect(&m_oauth_manager, &OAuthManager::grantAccess, this, &LoginDialog::OnOAuthAccessGranted);
@@ -134,9 +249,7 @@ LoginDialog::LoginDialog(QSettings &settings,
     // Use OnLoginTabChanged to do things like enable the login button.
     OnLoginTabChanged(ui->loginTabs->currentIndex());
 
-    // Request the list of leagues.
-    spdlog::trace("Login: requesting leagues");
-    RequestLeagues();
+    ChooseRealm();
 }
 
 LoginDialog::~LoginDialog()
@@ -158,9 +271,6 @@ void LoginDialog::LoadSettings()
 {
     const QString realm = m_settings.value("realm").toString();
     ui->realmComboBox->setCurrentText(realm);
-
-    const QString league = m_settings.value("league").toString();
-    ui->leagueComboBox->setCurrentText(league);
 
     ui->loggingLevelComboBox->setCurrentIndex(
         ui->loggingLevelComboBox->findData(int(spdlog::get_level())));
@@ -191,116 +301,255 @@ void LoginDialog::LoadSettings()
     }
 }
 
+void LoginDialog::ChooseRealm()
+{
+    ui->realmNoteLabel->setHidden(
+        poe::RealmServes(ui->realmComboBox->currentText(), poe::RealmService::Stashes));
+    if (RealmHasLeagueList()) {
+        RequestLeagues();
+        return;
+    }
+    EnterLeagueList(m_league_list, NotAsked{});
+    ShowLeagueList();
+    FollowLogin();
+}
+
 void LoginDialog::RequestLeagues()
 {
-    // A request still on its way is for a realm no longer chosen (#287): it
-    // is dropped, and says nothing.
-    if (m_leagues_reply) {
-        QNetworkReply *previous = m_leagues_reply;
-        m_leagues_reply = nullptr;
-        disconnect(previous, nullptr, this, nullptr);
-        previous->abort();
-        previous->deleteLater();
+    // The leagues of one realm, from the list that needs no login. That list
+    // is rate limited by address: its first limit is five requests in five
+    // seconds, and one more is refused, for ten seconds (`ladder-view`, N56).
+    // The request is sent from here, outside the rate limiter, and by ruling
+    // of 2026-12-14 (#643) the login keeps this endpoint until it has to
+    // change.
+    const QString realm = ui->realmComboBox->currentText();
+    if (const auto request = poe::MakeLeagueListRequest(realm)) {
+        SendLeagueRequest(m_league_list, *request, ReadLeagueList);
     }
+}
 
-    // The league box waits for the realm's list.
-    ui->leagueComboBox->setEnabled(false);
+void LoginDialog::FollowLogin()
+{
+    // The name is empty once the login has ended.
+    const QString account = m_oauth_manager.account();
+    if (account != m_character_leagues_account) {
+        m_character_leagues_account = account;
+        if (!std::holds_alternative<Waiting>(m_character_leagues)) {
+            EnterLeagueList(m_character_leagues, NotAsked{});
+        }
+    }
+    if (!RealmHasLeagueList() && std::holds_alternative<NotAsked>(m_character_leagues)
+        && (m_oauth_manager.state() == OAuthManager::LoginState::Active)) {
+        RequestCharacterLeagues();
+    }
+}
 
-    // Make a non-API request to get the list of leagues. This currently uses
-    // a legacy endpoint that is not rate limited and does not require
-    // authentication. It lists the leagues of one realm: pc, unless asked.
-    QUrl url{QString(POE_LEAGUE_LIST_URL)};
-    QUrlQuery query(url);
-    query.addQueryItem("realm", ui->realmComboBox->currentText());
-    url.setQuery(query);
-    QNetworkRequest request = QNetworkRequest(url);
-    request.setTransferTimeout(kPoeApiTimeout);
+void LoginDialog::RequestCharacterLeagues()
+{
+    // The one rate-limited API call that does not go through PoeApiClient
+    // (network-redesign D7), by ruling of 2026-12-14 (#643): there is no
+    // session, and so no rate limiter, yet. Nothing paces it. Two requests in
+    // ten seconds and five in five minutes are allowed, and one more locks
+    // the account's list for one minute or five (N41, N48). The session's
+    // refresh asks for the same list, so the login keeps a list it got
+    // for the rest of the sign-in, and waits before it asks again without one.
+    const QString realm = ui->realmComboBox->currentText();
+    if (const auto request = poe::MakeCharacterListRequest(realm)) {
+        SendLeagueRequest(m_character_leagues, request->second, ReadCharacterLeagues);
+    }
+}
 
-    // Send the request and handle errors.
-    spdlog::trace("LoginDialog::RequestLeagues() sending request: {}", request.url().toString());
+void LoginDialog::SendLeagueRequest(LeagueList &list,
+                                    const QNetworkRequest &request,
+                                    LeagueReader read)
+{
+    spdlog::trace("LoginDialog::SendLeagueRequest() sending request: {}", request.url().toString());
     QNetworkReply *reply = m_network_manager.get(request);
-    m_leagues_reply = reply;
-    // A failed request is said when it finishes (OnLeaguesReceived).
-    connect(reply, &QNetworkReply::finished, this, &LoginDialog::OnLeaguesReceived);
+    connect(reply, &QNetworkReply::finished, this, [this, &list, reply, read] {
+        EnterLeagueList(list, LeaguesAnswered(list, reply, read));
+    });
     connect(reply, &QNetworkReply::sslErrors, this, [](const QList<QSslError> &errors) {
         for (const auto &error : errors) {
             spdlog::error("SSL Error requesting leagues: {}", error.errorString());
         }
     });
-    UpdateLoginButton();
+    EnterLeagueList(list, Asking{.reply = reply, .error = LeagueListError(list)});
 }
 
-void LoginDialog::OnLeaguesReceived()
+LoginDialog::LeagueList LoginDialog::LeaguesAnswered(const LeagueList &list,
+                                                     QNetworkReply *reply,
+                                                     LeagueReader read)
 {
-    spdlog::trace("LoginDialog::OnLeaguesReceived() reply recieved");
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
     const QByteArray bytes = reply->readAll();
     reply->deleteLater();
-    // Only the request of the realm now chosen is connected: RequestLeagues
-    // disconnects and aborts any earlier one.
-    m_leagues_reply = nullptr;
 
-    // Check for network errors.
-    if (reply->error()) {
-        spdlog::trace("LoginDialog::OnLeaguesReceived() reply error {}", reply->error());
-        LeaguesRequestError(reply->errorString(), bytes);
-        return;
+    const bool characters = (&list == &m_character_leagues);
+    if (characters && (RateLimit::ParseStatus(reply) == 429)) {
+        // Without a time that can be read, the longest wait the rate limiter
+        // would accept.
+        const QByteArray retry_after = reply->rawHeader("Retry-After");
+        bool ok = false;
+        const int seconds = retry_after.toInt(&ok);
+        const std::chrono::seconds told{(ok && (seconds >= 0)) ? seconds
+                                                               : RateLimit::RETRY_AFTER_CAP_SECS};
+        spdlog::error("LoginDialog: the character list got a 429 (Retry-After: '{}')", retry_after);
+        return WaitForCharacters(std::min(told, RETRY_AFTER_MOST) + RETRY_PAD,
+                                 "Path of Exile allows no more requests for this account's "
+                                 "characters for now.");
     }
 
-    // Parse the leagues.
-    const auto leagues = json::readLeagueList(bytes);
+    const auto leagues = reply->error() ? std::unexpected(LeaguesError(reply->errorString()))
+                                        : read(bytes);
     if (!leagues) {
-        LeaguesRequestError("the reply could not be read", bytes);
+        spdlog::error("League reply was: {}", bytes);
+        spdlog::error("LoginDialog: {}", leagues.error());
+        if (characters) {
+            return WaitForCharacters(FAILURE_WAIT, leagues.error() + ".");
+        }
+        return Failed{.error = leagues.error()};
+    }
+    if (leagues->isEmpty()) {
+        return NoLeague{.error = "This account has no Path of Exile 2 character in a league. "
+                                 "Once it has one, restart Acquisition."};
+    }
+    return Have{.leagues = *leagues};
+}
+
+LoginDialog::Waiting LoginDialog::WaitForCharacters(std::chrono::milliseconds wait,
+                                                    const QString &reason)
+{
+    const QDateTime until = QDateTime::currentDateTime().addDuration(wait);
+    m_settings.setValue(NOT_BEFORE, until.toUTC().toString(Qt::ISODateWithMs));
+    m_character_leagues_wait->start(wait);
+    const bool today = (until.date() == QDate::currentDate());
+    const QString again = QString("Acquisition asks again at %1.")
+                              .arg(until.toString(today ? "HH:mm:ss" : "yyyy-MM-dd HH:mm:ss"));
+    const QString error = reason.isEmpty()
+                              ? "Your Path of Exile 2 characters cannot be asked for yet. " + again
+                              : reason + " " + again;
+    spdlog::warn("LoginDialog: {}", error);
+    return Waiting{.error = error};
+}
+
+void LoginDialog::RestoreWaitForCharacters()
+{
+    if (!m_settings.contains(NOT_BEFORE)) {
         return;
     }
-    if (leagues->empty()) {
-        LeaguesRequestError("the list held no leagues", bytes);
+    // A time that is past, or cannot be read, holds nobody up. Nor does one
+    // further away than any the login sets: the clock was set back since.
+    const QDateTime until = QDateTime::fromString(m_settings.value(NOT_BEFORE).toString(),
+                                                  Qt::ISODateWithMs);
+    const std::chrono::milliseconds wait = until.isValid() ? until - QDateTime::currentDateTimeUtc()
+                                                           : 0ms;
+    if ((wait <= 0ms) || (wait > RETRY_AFTER_MOST + RETRY_PAD)) {
+        m_settings.remove(NOT_BEFORE);
         return;
     }
+    EnterLeagueList(m_character_leagues, WaitForCharacters(wait, {}));
+}
 
-    // Refilling the box for another realm must not reach OnLeagueChanged:
-    // clearing it would save an empty league.
-    const QSignalBlocker blocker(ui->leagueComboBox);
-    ui->leagueComboBox->clear();
-    for (const auto &league : *leagues) {
-        ui->leagueComboBox->addItem(league.id);
+void LoginDialog::EnterLeagueList(LeagueList &list, LeagueList next)
+{
+    if (const auto *asking = std::get_if<Asking>(&list);
+        asking && asking->reply && asking->reply->isRunning()) {
+        QNetworkReply *dropped = asking->reply;
+        disconnect(dropped, nullptr, this, nullptr);
+        dropped->abort();
+        dropped->deleteLater();
     }
-    ui->leagueComboBox->setEnabled(true);
-    // editable so private-league ids (absent from the public list) can be typed
-    ui->leagueComboBox->setEditable(true);
-
-    // The saved league is shown even when this list lacks it: it may be a
-    // private league. With none saved, the box shows the list's first league,
-    // and nothing is saved: the setting is written only from the box, when
-    // the user picks a league (OnLeagueChanged) or logs in (#480).
-    const QString saved_league = m_settings.value("league").toString();
-    if (!saved_league.isEmpty()) {
-        spdlog::trace("LoginDialog::OnLeaguesReceived() setting league to saved value: {}",
-                      saved_league);
-        ui->leagueComboBox->setCurrentText(saved_league);
+    list = std::move(next);
+    if (&list == &ShownLeagueList()) {
+        ShowLeagueList();
     }
+}
 
-    // Now that leagues have been received, start listening for changes. A
-    // later list, for another realm, finds the connection made.
-    connect(ui->leagueComboBox,
-            &QComboBox::currentTextChanged,
-            this,
-            &LoginDialog::OnLeagueChanged,
-            Qt::UniqueConnection);
+bool LoginDialog::RealmHasLeagueList() const
+{
+    return poe::RealmServes(ui->realmComboBox->currentText(), poe::RealmService::LeagueList);
+}
 
-    // The list is in: an error left by an earlier request is over.
-    m_leagues_error.clear();
+const LoginDialog::LeagueList &LoginDialog::ShownLeagueList() const
+{
+    return RealmHasLeagueList() ? m_league_list : m_character_leagues;
+}
+
+QStringList LoginDialog::Leagues() const
+{
+    const auto *have = std::get_if<Have>(&ShownLeagueList());
+    return have ? have->leagues : QStringList();
+}
+
+void LoginDialog::ShowLeagueList()
+{
+    QComboBox &box = *ui->leagueComboBox;
+    const auto *have = std::get_if<Have>(&ShownLeagueList());
+    // Private-league ids, absent from a league list, can be typed. The
+    // characters' leagues are all there is to open, private ones included.
+    const bool editable = RealmHasLeagueList();
+
+    // While a league list is on its way the box keeps what it held of the
+    // one before. The characters' leagues are never left standing.
+    if (have || !editable || !box.isEditable()) {
+        // Refilling the box must not reach OnLeagueChanged: clearing it would
+        // save an empty league.
+        const QSignalBlocker blocker(box);
+        box.clear();
+        box.setEditable(editable && have);
+        if (editable) {
+            box.setPlaceholderText({});
+        } else if (have) {
+            box.setPlaceholderText("Choose a league");
+        } else {
+            box.setPlaceholderText(
+                m_character_leagues_account.isEmpty() ? "Authenticate to see your leagues" : "");
+        }
+        if (have) {
+            box.addItems(have->leagues);
+            // A saved league is shown even when a league list lacks it: it may
+            // be a private league. When no character is in it any more, none
+            // is chosen for the user. With none saved, the box shows the
+            // first league, and nothing is saved: the setting is written only
+            // from the box, when the user picks a league (OnLeagueChanged) or
+            // logs in (#480).
+            const QString saved = m_settings.value(LeagueSetting(ui->realmComboBox->currentText()))
+                                      .toString();
+            if (saved.isEmpty()) {
+                box.setCurrentIndex(0);
+            } else if (editable) {
+                box.setCurrentText(saved);
+            } else {
+                box.setCurrentIndex(box.findText(saved));
+            }
+        }
+    }
+    box.setEnabled(have);
     ShowErrors();
     UpdateLoginButton();
 }
 
-void LoginDialog::LeaguesRequestError(const QString &error, const QByteArray &reply)
+QString LoginDialog::LeagueSetting(const QString &realm)
 {
-    spdlog::error("League reply was: {}", reply);
-    m_leagues_error = "Error requesting leagues: " + error;
-    spdlog::error("LoginDialog: {}", m_leagues_error);
-    ShowErrors();
-    UpdateLoginButton();
+    // `league` is shared by the realms with a league list, as earlier
+    // versions wrote it.
+    return poe::RealmServes(realm, poe::RealmService::LeagueList) ? "league" : "league_" + realm;
+}
+
+QString LoginDialog::LeagueListError(const LeagueList &list)
+{
+    if (const auto *asking = std::get_if<Asking>(&list)) {
+        return asking->error;
+    }
+    if (const auto *none = std::get_if<NoLeague>(&list)) {
+        return none->error;
+    }
+    if (const auto *failed = std::get_if<Failed>(&list)) {
+        return failed->error;
+    }
+    if (const auto *waiting = std::get_if<Waiting>(&list)) {
+        return waiting->error;
+    }
+    return {};
 }
 
 void LoginDialog::OnAuthenticateButtonClicked()
@@ -419,27 +668,27 @@ void LoginDialog::OnLoginTabChanged(int index)
     m_settings.setValue("login_tab", tab->objectName());
 };
 
-// Another realm has its own leagues (#287): its list is asked for.
+// Another realm has its own leagues (#287).
 void LoginDialog::OnRealmChanged(const QString &realm)
 {
-    spdlog::trace("LoginDialog::OnRealmChanged() requesting leagues for realm {}", realm);
-    RequestLeagues();
+    spdlog::trace("LoginDialog::OnRealmChanged() realm {}", realm);
+    ChooseRealm();
 }
 
 // The realm chosen again, after its list could not be had, asks again.
 void LoginDialog::OnRealmActivated(int index)
 {
     Q_UNUSED(index);
-    if (!m_leagues_error.isEmpty() && !m_leagues_reply) {
+    if (std::holds_alternative<Failed>(ShownLeagueList())) {
         spdlog::trace("LoginDialog::OnRealmActivated() requesting leagues again");
-        RequestLeagues();
+        ChooseRealm();
     }
 }
 
 void LoginDialog::OnLeagueChanged(const QString &league)
 {
     spdlog::trace("LoginDialog::OnLeagueChanged() entered");
-    m_settings.setValue("league", league);
+    m_settings.setValue(LeagueSetting(ui->realmComboBox->currentText()), league);
 }
 
 void LoginDialog::OnAdvancedCheckBoxChanged(Qt::CheckState state)
@@ -532,7 +781,7 @@ void LoginDialog::AcceptLogin(const SessionIdentity &identity)
 {
     m_settings.setValue("account", identity.account());
     m_settings.setValue("realm", identity.realm());
-    m_settings.setValue("league", identity.league());
+    m_settings.setValue(LeagueSetting(identity.realm()), identity.league());
     // The session is this token's account's from here on. A browser login
     // still waiting, started to authenticate as someone else, must not
     // finish under it (#408).
@@ -580,6 +829,7 @@ void LoginDialog::ShowLogin()
     ShowAuthentication();
     ShowErrors();
     UpdateLoginButton();
+    FollowLogin();
 }
 
 // Who is authenticated, and what the Authenticate button offers, from the
@@ -628,7 +878,7 @@ void LoginDialog::ShowErrors()
         break;
     }
     QStringList errors;
-    for (const QString &error : {login_state, m_login_error, m_leagues_error}) {
+    for (const QString &error : {login_state, m_login_error, LeagueListError(ShownLeagueList())}) {
         if (!error.isEmpty()) {
             errors << error;
         }
@@ -638,12 +888,12 @@ void LoginDialog::ShowErrors()
 }
 
 // Login is offered exactly when the login is Active and the realm's league
-// list is in: not while the login is renewed or retried, not after it has
-// ended, not while the list is on its way, not after it could not be had.
+// list is in: not while the login is renewed or retried, nor after it has
+// ended.
 void LoginDialog::UpdateLoginButton()
 {
     ui->loginButton->setEnabled((m_oauth_manager.state() == OAuthManager::LoginState::Active)
-                                && m_leagues_error.isEmpty() && !m_leagues_reply);
+                                && std::holds_alternative<Have>(ShownLeagueList()));
 }
 
 // An authentication attempt is over without access: says why, and the

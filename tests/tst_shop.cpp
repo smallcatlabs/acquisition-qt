@@ -9,6 +9,9 @@
 #include <QBuffer>
 #include <QClipboard>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QMap>
 #include <QPlainTextEdit>
 #include <QSettings>
@@ -111,6 +114,10 @@ private slots:
     void stashIndexFailureReleasesTheSubmitLock();
     void stashIndex403RejectsPoeSession();
     void stashIndexSuccessProceedsToShopSubmission();
+    // #703: the index reply also carries the items of the first tab.
+    void unreadableItemInTheStashIndexDoesNotStopTheShop();
+    void copyIgnoresAnUnreadableItemInTheStashIndex();
+    void truncatedStashIndexStopsTheShop();
     void editPage403RejectsPoeSession();
     void shopPost403RejectsPoeSession();
     void continuationDoesNotRunAfterShopDestruction();
@@ -169,6 +176,10 @@ private slots:
     // tst_mainwindow has no shop test to sit beside, so the menu check
     // lives here with the main-window fixture.
     void autoUpdateMenuFollowsTheSetting();
+
+    // #630: the website's own reply, which names a tab by 64 characters and
+    // leaves folders out of its numbers.
+    void tabsAfterAFolderAreLinkedByTheWebsitesNumbers();
 
     // #300: the rendered pages, pinned exactly before the renderer moves
     // out of Shop.
@@ -245,6 +256,14 @@ private slots:
     // #521: an item left out of a post because its tab has no number is
     // counted, and the user is told.
     void itemsWithoutATabNumberAreCountedAndWarnedOnce();
+    // #653: an item published in two tabs is held back, and said so.
+    void itemInTwoTabsIsHeldBackAndSaidSo();
+    void copyLeavesOutAnItemInTwoTabs();
+    void heldBackWarningTellsTheTabsApart_data();
+    void heldBackWarningTellsTheTabsApart();
+    // #663: an item marked "Do not index" in the game is left out, and
+    // counted when Acquisition has a price for it.
+    void itemMarkedDoNotIndexIsLeftOutAndCounted();
 };
 
 namespace {
@@ -287,6 +306,25 @@ namespace {
     // The legacy stash index reply for makeTestStashLocation's tab. The uid
     // the shop keys on is the first 10 characters of the id.
     constexpr const char *kStashIndexJson = R"({"tabs":[{"n":"Test Tab","i":0,"id":"stash00001"}]})";
+
+    // kStashIndexJson with the items of a real tab beside the tab list, one
+    // of them in a shape the item reader refuses: `veiledMods` as the game
+    // sent it before December 18, 2026.
+    QByteArray stashIndexWithUnreadableItem()
+    {
+        QJsonObject stash = QJsonDocument::fromJson(readScene("stash-veiled-suffix.json")).object();
+        QJsonArray items = stash["items"].toArray();
+        QJsonObject item = items.first().toObject();
+        item["veiledMods"] = QJsonArray{"Suffix02"};
+        items.replace(0, item);
+        stash["items"] = items;
+        if (json::readStash(QJsonDocument(stash).toJson())) {
+            qFatal("tst_shop: the item meant to be unreadable was read");
+        }
+        QJsonObject index = QJsonDocument::fromJson(kStashIndexJson).object();
+        index["items"] = items;
+        return QJsonDocument(index).toJson(QJsonDocument::Compact);
+    }
 
     // Pages the forum sent, captured by the maintainer and trimmed to their
     // content block (each file starts with a comment saying what was
@@ -609,7 +647,7 @@ void ShopTest::stashIndexSuccessProceedsToShopSubmission()
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
     QCOMPARE(fixture.networkManager->count(), 0);
 
-    fixture.rateLimiter->resolve(0, R"({"tabs":[{"n":"one","i":0,"id":"0123456789abcdef"}]})");
+    fixture.rateLimiter->resolve(0, readScene("website-stash-index.json"));
     drainEvents();
 
     // Exactly one forum request: the edit-thread page for the single
@@ -622,6 +660,53 @@ void ShopTest::stashIndexSuccessProceedsToShopSubmission()
     // And the lock is still held while that submission is in flight.
     fixture.shop->SubmitShopToForum(true);
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
+}
+
+void ShopTest::unreadableItemInTheStashIndexDoesNotStopTheShop()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItem(fixture, "item-a", 1);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+
+    fixture.shop->SubmitShopToForum();
+    fixture.rateLimiter->resolve(0, stashIndexWithUnreadableItem());
+    drainEvents();
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.value(0).value(0).toString()));
+    QCOMPARE(fixture.networkManager->count(), 1);
+    QString posted;
+    completeForumSubmission(fixture, 0, &posted);
+    QVERIFY2(posted.contains("location=\"Stash1\""), qPrintable(posted));
+}
+
+void ShopTest::copyIgnoresAnUnreadableItemInTheStashIndex()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishPricedItem(fixture, "item-a", 1);
+
+    const QStringList pages = copiedPages(fixture, stashIndexWithUnreadableItem().constData(), 0);
+    QCOMPARE(pages.size(), 1);
+    QVERIFY2(pages.first().contains("location=\"Stash1\""), qPrintable(pages.first()));
+}
+
+// A reply cut off inside the part that is not read is still a broken reply.
+void ShopTest::truncatedStashIndexStopsTheShop()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QByteArray reply(kStashIndexJson);
+    reply.chop(1);
+    reply += R"(,"items":[{"id":"cut)";
+
+    fixture.shop->SubmitShopToForum(true);
+    fixture.rateLimiter->resolve(0, reply);
+    drainEvents();
+    QCOMPARE(fixture.networkManager->count(), 0);
+    QCOMPARE(warnings.count(), 1);
+    QVERIFY2(warnings.first().first().toString().contains("could not read your stash tab list"),
+             qPrintable(warnings.first().first().toString()));
 }
 
 void ShopTest::editPage403RejectsPoeSession()
@@ -692,7 +777,7 @@ void ShopTest::continuationDoesNotRunAfterShopDestruction()
     // the forum edit-thread page, so zero requests is the evidence. (No
     // crash alone would not distinguish "dropped" from "ran and happened
     // not to fault".)
-    fixture.rateLimiter->resolve(0, R"({"tabs":[{"n":"one","i":0,"id":"0123456789abcdef"}]})");
+    fixture.rateLimiter->resolve(0, readScene("website-stash-index.json"));
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), 0);
     // The promise did settle, so the test cannot pass by never completing.
@@ -1557,6 +1642,50 @@ namespace {
     }
 
 } // namespace
+
+// The API lists a folder and numbers it, the website does not (T24). So past
+// the folder a link's number is the API's index, not the index plus one. The
+// tab list is the website's; the folder's place is this test's, as the API's
+// list of the same league was not captured.
+void ShopTest::tabsAfterAFolderAreLinkedByTheWebsitesNumbers()
+{
+    const QByteArray scene = readScene("website-stash-index.json");
+    const QJsonArray listed = QJsonDocument::fromJson(scene).object()["tabs"].toArray();
+    // A tab as the API names it, by the first ten characters of its id.
+    const auto apiTab = [&listed](int place, unsigned api_index) {
+        const QJsonObject tab = listed[place].toObject();
+        return makeTestStashLocation(tab["id"].toString().first(10), tab["n"].toString(), api_index);
+    };
+    poe::StashTab folder;
+    folder.id = "f01de70001";
+    folder.name = "Folder";
+    folder.type = "Folder";
+    folder.index = 1;
+    const ItemLocation before = apiTab(0, 0);
+    const ItemLocation after = apiTab(1, 2);
+    const ItemLocation last = apiTab(47, 48);
+    const Items items{makeShopItem("a", before, 0),
+                      makeShopItem("b", after, 1),
+                      makeShopItem("c", last, 2)};
+
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    fixture.itemsManager->OnItemsRefreshed(items,
+                                           {before, ItemLocation(folder), after, last},
+                                           false);
+    for (const auto &item : items) {
+        fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(1));
+    }
+
+    fixture.shop->SubmitShopToForum();
+    fixture.rateLimiter->resolve(0, scene);
+    drainEvents();
+    QString posted;
+    completeForumSubmission(fixture, 0, &posted);
+    QCOMPARE(posted,
+             R"([spoiler][spoiler=" ~b/o 1 chaos"])" + stashLink(1, 0) + stashLink(2, 1)
+                 + stashLink(48, 2) + "[/spoiler][/spoiler]");
+}
 
 void ShopTest::renderOnePage()
 {
@@ -2664,18 +2793,20 @@ void ShopTest::storedShopSettingsAreUnchanged()
     ShopFixture fixture;
     fixture.shop->SetThread({"123", "456"});
     fixture.shop->SetShopTemplate("My shop: [items] ñ");
-    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath()),
+    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath(),
+                                fixture.buyoutFixture.identity),
              (QStringList{"shop='123;456'", "shop_hash=''", "shop_template='My shop: [items] ñ'"}));
 
     fixture.shop->SetThread({});
-    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath()),
+    QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath(),
+                                fixture.buyoutFixture.identity),
              (QStringList{"shop=NULL", "shop_hash=''", "shop_template='My shop: [items] ñ'"}));
 }
 
 namespace {
 
     // Every write of a setting fails while it is in the file.
-    const QString kBlockSettings = "CREATE TRIGGER block_settings BEFORE INSERT ON data "
+    const QString kBlockSettings = "CREATE TRIGGER block_settings BEFORE INSERT ON league_settings "
                                    "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END";
 
 } // namespace
@@ -2727,7 +2858,7 @@ void ShopTest::threadsAndTheirHashAreSavedTogether()
     fixture.shop->SetThread({"123"});
     QVERIFY(fixture.buyoutFixture.leagueSettings->setShopHash("previous-hash"));
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
-                            {"CREATE TRIGGER block_hash BEFORE INSERT ON data "
+                            {"CREATE TRIGGER block_hash BEFORE INSERT ON league_settings "
                              "WHEN NEW.key = 'shop_hash' "
                              "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
 
@@ -2940,7 +3071,7 @@ void ShopTest::failedWriteRemembersNeitherPostNorHash()
     armForSubmission(fixture);
     publishPricedItems(fixture, {{"item-a", 7}});
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
-                            {"CREATE TRIGGER block_post BEFORE INSERT ON data "
+                            {"CREATE TRIGGER block_post BEFORE INSERT ON league_settings "
                              "WHEN NEW.key = 'shop_last_post' "
                              "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
 
@@ -2987,7 +3118,7 @@ void ShopTest::unchangedShopIsRememberedWhenNoPostIs()
     publishPricedItems(fixture, {{"item-a", 7}});
     postByHand(fixture, 0);
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
-                            {"DELETE FROM data WHERE key = 'shop_last_post'"}));
+                            {"DELETE FROM league_settings WHERE key = 'shop_last_post'"}));
     const auto reopened = fixture.buyoutFixture.openSettings();
     fixture.shop = fixture.makeShop(reopened.get());
     QCOMPARE(fixture.shop->earlierSessionPost().kind, EarlierPost::Kind::None);
@@ -3092,7 +3223,7 @@ void ShopTest::confirmedPostIsTheBaselineWhenItCannotBeSaved()
     const QString stored_hash = fixture.buyoutFixture.data->Get("shop_hash");
     fixture.shop->SetAutoUpdate(true);
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
-                            {"CREATE TRIGGER block_post BEFORE INSERT ON data "
+                            {"CREATE TRIGGER block_post BEFORE INSERT ON league_settings "
                              "WHEN NEW.key = 'shop_last_post' "
                              "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
     size_t request = 1;
@@ -3491,6 +3622,191 @@ void ShopTest::itemsWithoutATabNumberAreCountedAndWarnedOnce()
     QCOMPARE(warnings.count(), 1);
     postByHand(fixture, 2);
     QCOMPARE(warnings.count(), 2);
+}
+
+namespace {
+
+    // Publishes "moved" in the tab "Dump" and then, as a refresh of the
+    // tab "Shelf" alone does, in that tab too; "staying" is in "Dump".
+    // Both are priced, and kTwoTabsIndexJson numbers both tabs.
+    ItemLocation dumpTab()
+    {
+        return makeTestStashLocation("stash-dump", "Dump", 0);
+    }
+    ItemLocation shelfTab()
+    {
+        return makeTestStashLocation("stash-shlf", "Shelf", 1);
+    }
+    constexpr const char *kTwoTabsIndexJson
+        = R"({"tabs":[{"n":"Dump","i":0,"id":"stash-dump"},{"n":"Shelf","i":1,"id":"stash-shlf"}]})";
+
+    std::shared_ptr<Item> itemIn(const char *id, const ItemLocation &tab)
+    {
+        return std::make_shared<Item>(Item(emptyGameData(), makeTestWireItemWithId(id), tab));
+    }
+
+    void publishMovedItem(ShopFixture &fixture)
+    {
+        const auto moved = itemIn("moved", dumpTab());
+        const auto staying = itemIn("staying", dumpTab());
+        fixture.itemsManager->OnItemsRefreshed({moved, staying}, {dumpTab(), shelfTab()}, false);
+        fixture.buyoutFixture.manager->Set(*moved, makeChaosBuyout(7));
+        fixture.buyoutFixture.manager->Set(*staying, makeChaosBuyout(3));
+        fixture.itemsManager->OnTabRefreshed(shelfTab(), {itemIn("moved", shelfTab())});
+    }
+
+} // namespace
+
+// The post lists neither copy. The log names the item and both tabs, since
+// which one the item left is not known: when the shop is evaluated, not
+// when a capture is taken; again for each update by hand; for automatic
+// ones not again while it stays so.
+void ShopTest::itemInTwoTabsIsHeldBackAndSaidSo()
+{
+    const QString prefix = "Shop: not listing ";
+    const QString held_back = " 1 item was left out because it is in more than one tab; the log "
+                              "names the tabs to refresh.";
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    fixture.shop->SetAutoUpdate(true);
+    publishMovedItem(fixture);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    LogCapture log(spdlog::level::warn);
+
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    QCOMPARE(logLines(log.text(), prefix), QStringList());
+    fixture.rateLimiter->resolve(0, kTwoTabsIndexJson);
+    drainEvents();
+    QString posted;
+    completeForumSubmission(fixture, 0, &posted);
+    QVERIFY2(posted.contains("3 chaos"), qPrintable(posted));
+    QVERIFY2(!posted.contains("7 chaos"), qPrintable(posted));
+    const QStringList lines = logLines(log.text(), prefix);
+    QCOMPARE(lines.size(), 1);
+    QVERIFY2(lines.first().contains(R"(tab #1, "Dump"; tab #2, "Shelf")"),
+             qPrintable(lines.first()));
+    QVERIFY2(lines.first().contains(fixture.itemsManager->items().front()->PrettyName()),
+             qPrintable(lines.first()));
+    QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back()).endsWith(held_back),
+             qPrintable(ShopUpdateSummary(fixture.shop->updates().back())));
+    QCOMPARE(warnings.count(), 0);
+
+    // Automatic again, nothing changed: counted, not logged a second time.
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(1, kTwoTabsIndexJson);
+    drainEvents();
+    QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
+    QVERIFY(ShopUpdateSummary(fixture.shop->updates().back()).endsWith(held_back));
+    QCOMPARE(logLines(log.text(), prefix).size(), 1);
+
+    // By hand: said again.
+    fixture.shop->SubmitShopToForum();
+    fixture.rateLimiter->resolve(2, kTwoTabsIndexJson);
+    drainEvents();
+    QCOMPARE(logLines(log.text(), prefix).size(), 2);
+
+    // The old tab is refreshed: the item is posted from its new place.
+    fixture.itemsManager->OnTabRefreshed(dumpTab(), {itemIn("staying", dumpTab())});
+    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.rateLimiter->resolve(3, kTwoTabsIndexJson);
+    drainEvents();
+    completeForumSubmission(fixture, 2, &posted);
+    QVERIFY2(posted.contains("7 chaos") && posted.contains("Stash2"), qPrintable(posted));
+    QVERIFY(!ShopUpdateSummary(fixture.shop->updates().back()).contains("left out"));
+    QCOMPARE(logLines(log.text(), prefix).size(), 2);
+}
+
+void ShopTest::copyLeavesOutAnItemInTwoTabs()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    publishMovedItem(fixture);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
+    LogCapture log(spdlog::level::warn);
+
+    const QString copied = copiedPages(fixture, kTwoTabsIndexJson, 0).join("");
+    QVERIFY2(copied.contains("3 chaos"), qPrintable(copied));
+    QVERIFY2(!copied.contains("7 chaos"), qPrintable(copied));
+    QCOMPARE(lastStatus(statuses),
+             QString("Shop copied to the clipboard: 1 page; 1 item(s) left out, they are in more "
+                     "than one tab (the log names them)"));
+    QCOMPARE(logLines(log.text(), "Shop: not listing ").size(), 1);
+}
+
+void ShopTest::heldBackWarningTellsTheTabsApart_data()
+{
+    QTest::addColumn<ItemLocation>("one");
+    QTest::addColumn<ItemLocation>("other");
+    QTest::addColumn<QString>("places");
+
+    // The tabs' headers, as the item tree shows them.
+    QTest::newRow("two tabs of one label")
+        << makeTestStashLocation("stash-dump", "Dump", 0)
+        << makeTestStashLocation("stash-shlf", "Dump", 4) << R"((tab #1, "Dump"; tab #5, "Dump"))";
+    // Sub-tabs are shown, and refreshed, as the one tab they are in.
+    ItemLocation first = makeTestStashLocation("stash-dump", "Maps", 2);
+    ItemLocation second = first;
+    first.setFetchId("sub-tab-1");
+    second.setFetchId("sub-tab-2");
+    QTest::newRow("two sub-tabs of one tab")
+        << first << second << R"((2 places in tab #3, "Maps"))";
+}
+
+void ShopTest::heldBackWarningTellsTheTabsApart()
+{
+    QFETCH(const ItemLocation, one);
+    QFETCH(const ItemLocation, other);
+    QFETCH(const QString, places);
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    const auto item = itemIn("moved", one);
+    fixture.itemsManager->OnItemsRefreshed({item, itemIn("moved", other)}, {one, other}, false);
+    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(7));
+    LogCapture log(spdlog::level::warn);
+
+    copiedPages(fixture, kTwoTabsIndexJson, 0);
+    const QStringList lines = logLines(log.text(), "Shop: not listing ");
+    QCOMPARE(lines.size(), 1);
+    QVERIFY2(lines.first().contains(places), qPrintable(lines.first()));
+}
+
+void ShopTest::itemMarkedDoNotIndexIsLeftOutAndCounted()
+{
+    ShopFixture fixture;
+    armForSubmission(fixture);
+    const auto marked = [](const char *id) {
+        poe::Item wire = makeTestWireItemWithId(id);
+        wire.note = "~skip ";
+        return std::make_shared<Item>(Item(emptyGameData(), wire, dumpTab()));
+    };
+    const auto priced = marked("marked-priced");
+    const auto listed = itemIn("listed", dumpTab());
+    fixture.itemsManager->OnItemsRefreshed({priced, marked("marked-unpriced"), listed},
+                                           {dumpTab()},
+                                           false);
+    fixture.buyoutFixture.manager->Set(*priced, makeChaosBuyout(7));
+    fixture.buyoutFixture.manager->Set(*listed, makeChaosBuyout(3));
+
+    fixture.shop->SubmitShopToForum();
+    fixture.rateLimiter->resolve(0, kTwoTabsIndexJson);
+    drainEvents();
+    QString posted;
+    completeForumSubmission(fixture, 0, &posted);
+    QVERIFY2(posted.contains("3 chaos"), qPrintable(posted));
+    QVERIFY2(!posted.contains("7 chaos"), qPrintable(posted));
+    const QString summary = ShopUpdateSummary(fixture.shop->updates().back());
+    QVERIFY2(summary.endsWith(
+                 " 1 priced item was left out because it is marked \"Do not index\" in "
+                 "the game."),
+             qPrintable(summary));
+
+    // A copy whose every priced item is marked says why it is empty.
+    QVERIFY(fixture.buyoutFixture.manager->Set(*listed, Buyout()));
+    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
+    QCOMPARE(copiedPages(fixture, kTwoTabsIndexJson, 1), QStringList());
+    QCOMPARE(lastStatus(statuses),
+             QString("Shop not copied; 1 priced item(s) left out, marked \"Do not index\" in the "
+                     "game"));
 }
 
 // Info: one line for each update and none for an item. Debug: one for each

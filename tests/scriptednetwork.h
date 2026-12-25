@@ -38,8 +38,9 @@
 // It replaces NetworkManager::send, so a request is answered with the
 // User-Agent and the bearer token NetworkManager::createRequest added, and a
 // 401 to the API is reported as from the network (#500). An API request
-// without a token is answered like any other. The headers are not recorded,
-// and no cookie is attached: Qt attaches cookies only when it sends a request
+// without a token is answered like any other, and the league list with one is
+// refused, as Path of Exile does (N60). The headers are not recorded, and no
+// cookie is attached: Qt attaches cookies only when it sends a request
 // itself.
 //
 // No Q_OBJECT: no new signals, slots, or properties.
@@ -154,6 +155,13 @@ protected:
         }
         if (!found) {
             found = Answer{.status = 404, .error = QNetworkReply::ContentNotFoundError};
+        }
+        if (request.hasRawHeader("Authorization") && (request.url().path() == "/leagues")) {
+            // The public league list refuses this application's token (N60).
+            found = Answer{.body = R"({"error":"insufficient_scope","error_description":)"
+                                   R"("The request requires higher privileges than provided"})",
+                           .status = 403,
+                           .error = QNetworkReply::ContentAccessDenied};
         }
         if (op == QNetworkAccessManager::HeadOperation) {
             found->body.clear(); // a HEAD reply has headers only

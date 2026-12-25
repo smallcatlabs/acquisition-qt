@@ -8,6 +8,9 @@
 // 3.30.0). Where Acquisition deliberately models a field differently from the
 // documented value type, the fixture uses the modeled shape and says so.
 
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStringList>
 #include <QTest>
 
@@ -45,12 +48,22 @@ class WireTypesTest : public QObject
 private slots:
     // 3.30.0
     void itemModRareOnlyFlagIsRead();
+    void veiledModsAreRead();
+    void runeModsAreReadAsTextAndAsMods();
+    void listsOfModLinesAreReadAsMods_data();
+    void listsOfModLinesAreReadAsMods();
+    void aMadeUpNullInAModListIsSkipped_data();
+    void aMadeUpNullInAModListIsSkipped();
+    void aMadeUpNullInAHybridGemsModsIsSkipped();
     void rareOnlyAloneDoesNotMoveAnExplicitMod();
     void rareOnlyDoesNotOverrideCrafted();
     void doubleCorruptedCountsAsCorrupted();
     void characterWickermanIsRead();
     void guardianAndWickermanItemsAreWalked_data();
     void guardianAndWickermanItemsAreWalked();
+    void skillsAreWalkedEachOnce_data();
+    void skillsAreWalkedEachOnce();
+    void aSkillWithoutAnIdAndWithoutACopyIsShown();
     void passiveNodeVariantFieldsAreRead();
     void passiveNodeConnectionsAreRead();
     void characterWithNumericConnectionTargetIsRead();
@@ -166,6 +179,144 @@ void WireTypesTest::itemModRareOnlyFlagIsRead()
     // "no recognized flag" fallback, so the routing pins below cannot catch
     // that on their own.
     QVERIFY(!mod->flags->any());
+}
+
+// The game sends each veiled mod as an object since December 18, 2026, where
+// it sent an identifier alone (N58). The ring has one, a suffix, beside three
+// mods that are not veiled, and is shown to have it.
+void WireTypesTest::veiledModsAreRead()
+{
+    const auto stash = json::readStash(readScene("stash-veiled-suffix.json"));
+    QVERIFY(stash && stash->items);
+    QCOMPARE(stash->items->size(), size_t(1));
+    const poe::Item &wire = stash->items->front();
+    QVERIFY(wire.veiledMods);
+    QCOMPARE(wire.veiledMods->size(), size_t(1));
+    QCOMPARE(wire.veiledMods->front().description, QString("Veiled Suffix"));
+    QCOMPARE(wire.veiledMods->front().image, std::optional<QString>("Suffix02"));
+
+    const Item ring(emptyGameData(), wire, makeTestStashLocation());
+    QCOMPARE(textMods(ring, "explicitMods").size(), size_t(3));
+    const QString text = ring.GameText();
+    QVERIFY2(text.endsWith("{ Suffix Modifier \"of the Veil\" }\nVeiled Suffix"), qPrintable(text));
+    QVERIFY2(!text.contains("Veiled Prefix"), qPrintable(text));
+}
+
+// #645: `runeMods` are strings in every reply seen, as `veiledMods` were
+// until the game made them objects and every reply with one was refused
+// (N58). Rune mods sent as objects are read as well.
+void WireTypesTest::runeModsAreReadAsTextAndAsMods()
+{
+    const auto item = buildItem(R"json(, "runeMods": [
+        "+10% to [Resistances|Fire Resistance]",
+        {"description": "+20 to maximum Life", "flags": []},
+        {"description": "+20 to maximum Mana", "flags": {"crafted": true}}
+    ])json");
+    QVERIFY(item);
+    QVERIFY(item->text_mods().contains("runeMods"));
+    QCOMPARE(textMods(*item, "runeMods"),
+             std::vector<QString>(
+                 {"+10% to Fire Resistance", "+20 to maximum Life", "+20 to maximum Mana"}));
+}
+
+// #645: the other lists the game sends as strings, sent as objects as
+// `runeMods` may be. The item is the same whichever shape a line came in.
+void WireTypesTest::listsOfModLinesAreReadAsMods_data()
+{
+    QTest::addColumn<QString>("fields");
+
+    QTest::newRow("utilityMods") << R"json(, "utilityMods": [%1])json";
+    QTest::newRow("enchantMods") << R"json(, "enchantMods": [%1])json";
+    QTest::newRow("scourgeMods") << R"json(, "scourgeMods": [%1])json";
+    // A node without stat lines takes its line from `crucibleMods`.
+    QTest::newRow("crucibleMods") << R"json(, "crucibleMods": [%1], "crucible": {
+        "layout": "https://web.poecdn.com/image/test.png",
+        "nodes": {"0": {"allocated": true, "stats": []}}
+    })json";
+}
+
+void WireTypesTest::listsOfModLinesAreReadAsMods()
+{
+    QFETCH(QString, fields);
+
+    const auto as_text = buildItem(fields.arg(R"json("+10% to [Resistances|Fire Resistance]")json"));
+    QVERIFY(as_text);
+    QVERIFY2(as_text->GameText().contains("+10% to Fire Resistance"),
+             qPrintable(as_text->GameText()));
+    const auto as_mod = buildItem(fields.arg(
+        R"json({"description": "+10% to [Resistances|Fire Resistance]", "flags": []})json"));
+    QVERIFY(as_mod);
+    QCOMPARE(as_mod->GameText(), as_text->GameText());
+    QCOMPARE(as_mod->text_mods(), as_text->text_mods());
+}
+
+// #645: one entry that is null does not cost the user the character. No reply
+// seen has one: the null is made up, and put before what the list of a real
+// Path of Exile 2 item has.
+void WireTypesTest::aMadeUpNullInAModListIsSkipped_data()
+{
+    QTest::addColumn<QString>("list");
+
+    for (const char *list : {"utilityMods",
+                             "enchantMods",
+                             "scourgeMods",
+                             "implicitMods",
+                             "explicitMods",
+                             "runeMods",
+                             "crucibleMods",
+                             "veiledMods"}) {
+        QTest::newRow(list) << list;
+    }
+}
+
+void WireTypesTest::aMadeUpNullInAModListIsSkipped()
+{
+    QFETCH(QString, list);
+
+    const QJsonObject character
+        = QJsonDocument::fromJson(readScene("poe2-character-null-override.json")).object();
+    const auto build = [](const QJsonObject &json) -> std::optional<Item> {
+        const auto read = json::readCharacter(QJsonDocument(json).toJson());
+        if (!read || !read->equipment) {
+            return std::nullopt;
+        }
+        const auto &worn = *read->equipment;
+        const auto sandals = std::ranges::find(worn, "Wrapped Sandals", &poe::Item::typeLine);
+        if (sandals == worn.end()) {
+            return std::nullopt;
+        }
+        return Item(emptyGameData(), *sandals, makeTestStashLocation());
+    };
+    const auto as_sent = build(character);
+    QVERIFY(as_sent);
+
+    QJsonArray equipment = character["equipment"].toArray();
+    for (QJsonValueRef worn : equipment) {
+        QJsonObject item = worn.toObject();
+        QJsonArray mods = item[list].toArray();
+        mods.prepend(QJsonValue::Null);
+        item[list] = mods;
+        worn = item;
+    }
+    QJsonObject with_null = character;
+    with_null["equipment"] = equipment;
+    const auto item = build(with_null);
+    QVERIFY(item);
+    QCOMPARE(item->text_mods(), as_sent->text_mods());
+    QCOMPARE(item->GameText(), as_sent->GameText());
+    QCOMPARE(item->hash_v4(), as_sent->hash_v4());
+}
+
+// The same for the mods of the second skill of a gem that has two.
+void WireTypesTest::aMadeUpNullInAHybridGemsModsIsSkipped()
+{
+    const auto gem = readItem(R"json(, "hybrid": {
+        "baseTypeName": "Fireball", "explicitMods": [null, "Deals 9 to 14 Fire Damage"]
+    })json");
+    QVERIFY(gem && gem->hybrid && gem->hybrid->explicitMods);
+    QCOMPARE(gem->hybrid->explicitMods->size(), size_t(1));
+    QCOMPARE(gem->hybrid->explicitMods->front().mod.description,
+             QString("Deals 9 to 14 Fire Damage"));
 }
 
 void WireTypesTest::rareOnlyAloneDoesNotMoveAnExplicitMod()
@@ -288,6 +439,94 @@ void WireTypesTest::guardianAndWickermanItemsAreWalked()
     for (size_t i = 0; i < without.size(); ++i) {
         QVERIFY(items[i]->location().CanBeListed());
     }
+}
+
+void WireTypesTest::skillsAreWalkedEachOnce_data()
+{
+    QTest::addColumn<QString>("file");
+    QTest::addColumn<QString>("granted");
+    QTest::addColumn<QStringList>("skills");
+    QTest::newRow("level one") << "poe2-character-level-one.json" << QString() << QStringList{};
+    QTest::newRow("shield") << "poe2-character-granted-skill.json" << "Raise Shield"
+                            << QStringList{"Boneshatter", "Rolling Slam"};
+    QTest::newRow("wand") << "poe2-character-null-override.json" << "Chaos Bolt"
+                          << QStringList{"Bonestorm",
+                                         "Burgeon I",
+                                         "Ravenous Swarm",
+                                         "Corrosion",
+                                         "Contagion",
+                                         "Magnified Area I",
+                                         "Unleash",
+                                         "Essence Drain",
+                                         "Chain II",
+                                         "Swift Affliction I"};
+    QTest::newRow("sceptre") << "poe2-character-supported-granted-skill.json"
+                             << "Skeletal Warrior"
+                             << QStringList{"Elemental Weakness",
+                                            "Flame Wall",
+                                            "Fortress I",
+                                            "Rapid Casting I",
+                                            "Vulnerability",
+                                            "Prolonged Duration I",
+                                            "Magnified Area I",
+                                            "Skeletal Arsonist",
+                                            "Multishot I",
+                                            "Rapid Attacks I",
+                                            "Pain Offering",
+                                            "Unearth",
+                                            "Brutality I",
+                                            "Raging Spirits",
+                                            "Fire Attunement",
+                                            "Last Gasp"};
+}
+
+// #643: a Path of Exile 2 character's skill gems, each followed by its
+// supports, are items of the character that cannot be listed. The skill a
+// weapon or shield grants is sent in that item and again in `skills` (N44):
+// it is built once, in the item, and nothing is logged of it.
+void WireTypesTest::skillsAreWalkedEachOnce()
+{
+    QFETCH(QString, file);
+    QFETCH(QString, granted);
+    QFETCH(QStringList, skills);
+    const auto character = json::readCharacter(readScene(file));
+    QVERIFY(character);
+    QCOMPARE(walk(*character).said, QStringList{});
+
+    const ItemLocation base(*character);
+    Items items;
+    AppendWireItems(emptyGameData(), *character, base, items);
+    QStringList walked;
+    int copies = 0;
+    for (const auto &item : items) {
+        QVERIFY(item->location() == base);
+        if (item->typeLine() == granted) {
+            ++copies;
+            QVERIFY(item->location().container() == ItemLocation::Container::None);
+        }
+        if (item->location().container() == ItemLocation::Container::Skills) {
+            QVERIFY(!item->location().CanBeListed());
+            walked.append(item->typeLine());
+        }
+    }
+    QCOMPARE(walked, skills);
+    QCOMPARE(copies, granted.isEmpty() ? 0 : 1);
+}
+
+// Made up: no reply seen has a skill with no id that no item grants. It is
+// shown and named in the log, as any other item without an id is (#655).
+void WireTypesTest::aSkillWithoutAnIdAndWithoutACopyIsShown()
+{
+    auto character = json::readCharacter(readScene("poe2-character-granted-skill.json"));
+    QVERIFY(character && character->skills && character->skills->size() == 3);
+    const size_t as_sent = walk(*character).items;
+    character->skills->at(1).id.reset();
+
+    const Walk walked = walk(*character);
+    QCOMPARE(walked.items, as_sent);
+    QCOMPARE(walked.said,
+             QStringList{"[error] Boneshatter in ExampleCharacter7 (Skills) has no id, so prices "
+                         "and the selection cannot tell it from other items without one"});
 }
 
 void WireTypesTest::passiveNodeVariantFieldsAreRead()

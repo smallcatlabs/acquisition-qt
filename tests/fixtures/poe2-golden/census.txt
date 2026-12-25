@@ -1,0 +1,23 @@
+items, with those socketed in others: 71
+items without a category: 0
+mod lines read into mod tables: 106
+mod lines that reach no mod name: 6, 6 of them different
+  Armour: +10% to Fire Resistance
+  Armour: +14% to Fire Resistance
+  Martial Weapon: Adds 4 to 6 Fire Damage
+  Martial Weapon: Adds 7 to 11 Fire Damage
+  Wand or Staff: Gain 12% of Damage as Extra Fire Damage
+  Wand or Staff: Gain 14% of Damage as Extra Fire Damage
+mod lines filed under their own text: 4, 2 of them different
+  Bonded: +20 to maximum Life
+  Bonded: +20 to maximum Mana
+properties with a value: 133
+properties whose value is not one number: 46
+  Added Attack Time
+  Attack Time
+  Cast Time
+  Category
+  Cost
+  Physical Damage
+  Reservation
+  Stack Size

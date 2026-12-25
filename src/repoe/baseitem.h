@@ -5,6 +5,8 @@
 
 #include <QString>
 
+#include <vector>
+
 namespace repoe {
 
     // The full schema is here https://repoe-fork.github.io/data-formats/base_items.json
@@ -18,6 +20,9 @@ namespace repoe {
         QString item_class;
         QString name;
         QString release_state;
+        // The ids of the mods (mods.json) that are the base item's
+        // implicits (#838).
+        std::vector<QString> implicits;
     };
 
 } // namespace repoe

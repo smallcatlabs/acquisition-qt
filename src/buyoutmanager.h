@@ -82,6 +82,16 @@ struct EffectivePrice
     bool IsPostable() const { return !IsGameSet() && buyout.IsPostable(); }
 };
 
+// An item published in more than one source (#653): it was moved, and the
+// tab or character it left has not been refreshed since. A sub-tab of a map or
+// unique tab is refreshed only while its option is on (#741). Nothing published
+// says which copy is the old one.
+struct ItemInTwoTabs
+{
+    std::shared_ptr<Item> item;
+    std::vector<ItemLocation> locations;
+};
+
 // What BuyoutManager::Import did with a batch of imported prices.
 struct BuyoutImportResult
 {
@@ -153,10 +163,18 @@ public:
     // Every reader of a price reads it here.
     EffectivePrice Effective(const Item &item) const;
     EffectivePrice EffectiveTab(const ItemLocation &location) const;
+    // The price an item would have without its note: what is in force again
+    // once the note is removed in the game.
+    EffectivePrice WithoutNote(const Item &item) const;
+    // The note marks the item "Do not index" (#663) over a price the forum
+    // shop would post without it.
+    bool NoteWithholds(const Item &item) const;
     // The forum shop's input: each item whose price in force may be posted,
-    // with that price, by value (M2 D8). No copy of an id is posted while the
-    // game prices any copy of it.
-    std::vector<std::pair<std::shared_ptr<Item>, Buyout>> PostablePrices(const Items &items) const;
+    // with that price, by value (M2 D8). No copy of an id is posted while two
+    // are published (#653); `held_back`, when given, takes each such item
+    // that has a copy with a postable price.
+    std::vector<std::pair<std::shared_ptr<Item>, Buyout>> PostablePrices(
+        const Items &items, std::vector<ItemInTwoTabs> *held_back = nullptr) const;
 
     // Stores whether Refresh Checked fetches `tab`. An invalid location
     // (the By-Item header row) and a refresh-locked tab are refused and

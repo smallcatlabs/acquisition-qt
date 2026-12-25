@@ -60,11 +60,8 @@ namespace {
                < std::tie(b.id, b.location, b.price, b.name);
     }
 
-    // One item per id. An item is published once (M2 D6 as amended,
-    // #653), but for one case: the tab or character it left was deleted in
-    // the game and no final snapshot has followed (M2 D6, "What is left").
-    // Both copies are then in the post, and the comparison takes the first
-    // by ById's order.
+    // One item per id: a post made before #653 can list two copies of an
+    // item that was moved; the comparison takes the first by ById's order.
     std::map<QString, const PostedItem *> ByIdOnce(const ShopPost &post)
     {
         std::map<QString, const PostedItem *> items;
@@ -310,6 +307,18 @@ QString ShopUpdateSummary(const ShopUpdate &update)
         line += QString(" %1 left out because their tab is not in pathofexile.com's list of "
                         "your tabs.")
                     .arg(Count(update.left_out_unlinked, "item was", "items were"));
+    }
+    if (update.left_out_two_tabs > 0) {
+        line += QString(" %1 in more than one tab; the log names the tabs to refresh.")
+                    .arg(Count(update.left_out_two_tabs,
+                               "item was left out because it is",
+                               "items were left out because they are"));
+    }
+    if (update.left_out_do_not_index > 0) {
+        line += QString(" %1 marked \"Do not index\" in the game.")
+                    .arg(Count(update.left_out_do_not_index,
+                               "priced item was left out because it is",
+                               "priced items were left out because they are"));
     }
     if (update.left_out_no_thread > 0) {
         line += QString(" %1 left out because the shop needs more threads.")

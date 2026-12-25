@@ -15,17 +15,9 @@ class BuyoutManager;
 class GameData;
 class Item;
 
-enum class FilterGroup {
-    TopForm,
-    Offense,
-    Defense,
-    Sockets,
-    Requirements,
-    Misc,
-    MiscFlags,
-    MiscFlags2,
-    Mods
-};
+// Where the search form shows a filter. After the top row the groups are the
+// trade site's, each under a heading.
+enum class FilterGroup { TopForm, Weapon, Armour, Sockets, Requirements, Map, Misc, Mods };
 enum class RefreshMode { Immediate, Debounced };
 
 inline const QString kAnyFilterChoice = QStringLiteral("<any>");
@@ -35,7 +27,9 @@ struct TextPayload
     std::function<QString(const Item &)> value;
 };
 
-enum class ComboMatchKind { CategoryContains, Rarity };
+// Legacy: the kinds of legacy item (itemlegacy/itemlegacy.h), and a choice
+// for an item of any kind.
+enum class ComboMatchKind { CategoryContains, Rarity, Legacy };
 struct ComboPayload
 {
     ComboMatchKind matchKind;
@@ -56,32 +50,39 @@ struct BoolPayload
     std::function<bool(const Item &)> predicate;
 };
 
-enum class ColorsMatchKind { Sockets, Links };
-struct ColorsPayload
+// Which sockets the filter asks: all the item's, or those of some one group of
+// linked sockets.
+enum class SocketsScope { Item, LinkGroup };
+struct SocketsPayload
 {
-    ColorsMatchKind matchKind;
+    SocketsScope scope;
 };
 
 struct ModsPayload
 {};
 
 using FilterPayload
-    = std::variant<TextPayload, ComboPayload, MinMaxPayload, BoolPayload, ColorsPayload, ModsPayload>;
+    = std::variant<TextPayload, ComboPayload, MinMaxPayload, BoolPayload, SocketsPayload, ModsPayload>;
 
 struct FilterSpec
 {
-    FilterSpec(QString caption_,
+    FilterSpec(QString id_,
+               QString caption_,
                FilterGroup group_,
                RefreshMode refreshMode_,
                FilterPayload payload_,
                bool buyoutDependent_ = false)
-        : caption(std::move(caption_))
+        : id(std::move(id_))
+        , caption(std::move(caption_))
         , group(group_)
         , refreshMode(refreshMode_)
         , payload(std::move(payload_))
         , buyoutDependent(buyoutDependent_)
     {}
 
+    // What names the filter outside the program: the trade site's id, group
+    // and filter ("weapon_filters.dps"), or one of ours ("acquisition.tab").
+    QString id;
     QString caption;
     FilterGroup group;
     RefreshMode refreshMode;
@@ -106,6 +107,8 @@ public:
     qsizetype size() const { return static_cast<qsizetype>(m_specs.size()); }
     bool empty() const { return m_specs.empty(); }
     const FilterSpec &operator[](qsizetype index) const { return m_specs.at(index); }
+    // Where the filter with this id is; -1 when there is none.
+    qsizetype indexOf(const QString &id) const;
     auto begin() const { return m_specs.cbegin(); }
     auto end() const { return m_specs.cend(); }
     // The indices of the filters whose decision follows the prices.
@@ -120,5 +123,10 @@ private:
 };
 
 const QStringList &RarityChoices();
+// The Legacy filter's choice for an item of any kind, and its choices: the
+// sentinel, that one, then the name of each kind (LegacyKindName). A search
+// is stored with the choice's text, so a kind keeps its name.
+inline const QString kAnyLegacyChoice = QStringLiteral("Any legacy");
+const QStringList &LegacyChoices();
 // The category choices are those of `gameData`; SetGameData replaces them.
 FilterCatalog BuildFilterCatalog(const BuyoutManager &buyoutManager, const GameData &gameData);

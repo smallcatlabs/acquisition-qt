@@ -106,15 +106,16 @@ public:
     QString policyName() const;
 
     // Hold the next send until no earlier than the given deadline on the
-    // scheduler's clock — the D4 HEAD-429 case: the hub establishes (or
-    // joins) the pump but the next send waits out Retry-After + pad +
-    // buffer. A monotonic deadline, not a wall time: it is re-checked
-    // after gate waits, so it must not drift against the sleep clock.
-    // Sends pace normally once the hold has passed.
+    // scheduler's clock, whichever entry it is for: what a 429 with an
+    // acceptable Retry-After leaves behind, the pump's own (D3) or that of
+    // a HEAD whose endpoint it serves (D4). A later deadline replaces an
+    // earlier one, never the reverse. A monotonic deadline, not a wall
+    // time: it is re-checked after gate waits, so it must not drift against
+    // the sleep clock. Sends pace normally once the hold has passed.
     void HoldUntil(std::chrono::milliseconds until);
 
     // Milliseconds until the next scheduled send: the remaining pacing or
-    // retry sleep, measured on the injected scheduler; -1 when no send is
+    // hold sleep, measured on the injected scheduler; -1 when no send is
     // scheduled (idle, waiting at the gate, or in flight).
     int msecToNextSend() const;
 
@@ -140,8 +141,8 @@ private:
     // the pump in a terminal failed state, loudly.
     QCoro::Task<> Drain();
 
-    // One entry, start to final outcome: pacing sleep, then up to
-    // MAX_ATTEMPTS gate-acquire/send/classify rounds per the D3 attempt
+    // One entry, start to final outcome: up to MAX_ATTEMPTS rounds of
+    // pacing sleep, gate-acquire, send and classify, per the D3 attempt
     // table.
     QCoro::Task<> ProcessEntry(RateLimitedRequest &entry);
 
@@ -168,7 +169,7 @@ private:
     const SendFcn m_sender;
 
     // Injected clock/timer and the hub's layer-1 gate (D5). Every send
-    // acquires the gate; pacing and retry sleeps run on the scheduler.
+    // acquires the gate; pacing and hold sleeps run on the scheduler.
     RateLimit::Scheduler &m_scheduler;
     RateLimit::Gate &m_gate;
 
@@ -191,7 +192,7 @@ private:
     // throw risks a tight crash loop; the next session starts clean).
     bool m_failed = false;
 
-    // The deadline of the pacing or retry sleep currently in progress, on
+    // The deadline of the pacing or hold sleep currently in progress, on
     // the scheduler's clock; empty when no send is scheduled.
     std::optional<std::chrono::milliseconds> m_next_send_deadline;
 
@@ -199,11 +200,14 @@ private:
     // (HoldUntil).
     std::optional<std::chrono::milliseconds> m_earliest_send;
 
-    // We use a history of the received reply times so that we can calculate
-    // when the next safe send time will be. This allows us to calculate the
-    // least delay necessary to stay compliant.
+    // Our requests, newest first. The first m_unreported of them were answered
+    // after m_policy's state, or not at all, and brought no state of their own.
     std::deque<RateLimit::Event> m_history;
     size_t m_history_size{0};
+    size_t m_unreported{0};
+
+    // When the reply that brought m_policy's state came.
+    QDateTime m_reported_at;
 
     // The drain task handle (owned member, never fire-and-forget). Only
     // replaced while no drain is running — replacing it then destroys a

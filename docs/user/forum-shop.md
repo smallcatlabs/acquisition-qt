@@ -56,6 +56,10 @@ the login is refused (see [Logging in](getting-started.md#logging-in)).
   still posts if the shop changed.
 
 Items priced *[Ignore]* are omitted; *No price* items appear without a tag.
+Items you set to *Do not index* in the game are omitted too, whatever their
+price in Acquisition. The update's record, and the status bar after a copy,
+count those that have a price (see
+[Prices set in the game](pricing.md#prices-set-in-the-game)).
 Which tag each buyout type produces is listed in [Pricing](pricing.md).
 
 These situations stop or limit a post, and Acquisition tells you about each:
@@ -70,6 +74,18 @@ These situations stop or limit a post, and Acquisition tells you about each:
   out of the post. A warning says how many items were left out, the log names
   them, and the update's record counts them. It appears each time you update
   by hand, and once per session when the shop updates automatically.
+- **An item is in two tabs.** An item you moved in the game is listed once,
+  where the last refresh found it (see
+  [Setting a price](pricing.md#setting-a-price)). In one case it can still be
+  in two places: the tab or character it was in has been deleted in the game,
+  and no refresh has completed since. A link to the old place would be refused
+  by the forum, so the item is left out of the post, and of a copy to the
+  clipboard, until only one place is left. A warning in the log names the item
+  and both tabs or characters, a tab by its number and name as the item list
+  shows them, and the update's record counts such items. Refresh the tab the
+  item is in now and update again. The log has the warning each time you
+  update or copy by hand; automatic updates do not repeat it while nothing
+  about it changes.
 - **A thread is listed twice.** Each thread holds a page of the shop, so a
   thread listed twice would be posted and then overwritten. If the saved
   threads name one twice (an earlier version allowed it), nothing is posted
@@ -90,7 +106,9 @@ These situations stop or limit a post, and Acquisition tells you about each:
     changed in the game since the last refresh. Refresh your tabs and update
     again. For an item you moved, refreshing the tab it went to is enough:
     the shop lists an item once, where the last refresh found it, and no
-    longer also at the place it left.
+    longer also at the place it left. For an item from a sub-tab of a map or
+    unique tab, turn on **Get map stashes** or **Get unique stashes** before
+    you refresh.
   - *"Permission Denied: You don't have permission to access this area."*
     The thread number belongs to a thread another account started. Check
     the number under **Shop → Forum shop thread…**.

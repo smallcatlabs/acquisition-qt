@@ -27,6 +27,7 @@ MainWindow *CreateMainWindow(QSettings &settings,
                              BuyoutManager &buyout_manager,
                              StashRepo &stash_repo,
                              CharacterRepo &character_repo,
+                             SearchRepo &search_repo,
                              CurrencyManager &currency_manager,
                              Shop &shop,
                              ImageCache &image_cache,
@@ -40,6 +41,7 @@ MainWindow *CreateMainWindow(QSettings &settings,
                           buyout_manager,
                           stash_repo,
                           character_repo,
+                          search_repo,
                           currency_manager,
                           shop,
                           image_cache,
@@ -128,21 +130,30 @@ void ConnectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker
 
 void ConnectGameData(MainWindow &main_window, RePoE &repoe)
 {
+    QObject::connect(&repoe,
+                     &RePoE::updateInstalled,
+                     &main_window,
+                     &MainWindow::OnGameDataUpdateInstalled);
     if (const auto game_data = repoe.game_data()) {
-        main_window.OnGameDataLoaded(*game_data);
+        main_window.OnGameDataLoaded(game_data);
         return;
     }
     QObject::connect(
         &repoe,
         &RePoE::finished,
         &main_window,
-        [&main_window, &repoe] { main_window.OnGameDataLoaded(*repoe.game_data()); },
+        [&main_window, &repoe] { main_window.OnGameDataLoaded(repoe.game_data()); },
         Qt::SingleShotConnection);
 }
 
 void ShowBackupNotice(MainWindow &main_window, const QString &line)
 {
     main_window.ShowBackupNotice(line);
+}
+
+void OfferTradeLeagues(MainWindow &main_window, const QStringList &leagues)
+{
+    main_window.OfferTradeLeagues(leagues);
 }
 
 void ShowMainWindow(MainWindow &window)

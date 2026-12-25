@@ -20,8 +20,17 @@ mod table:
   #% of Elemental Damage from Hits taken as Chaos Damage = 25
   +# to Level of Socketed AoE Gems = 2
   +# to maximum Life = 88
+  +# total maximum Life = 88
   Gain #% of Elemental Damage as Extra Chaos Damage = 17
   Light Radius is based on Energy Shield instead of Life = 0
+  explicit #% increased Armour and Energy Shield = 225
+  explicit #% increased Light Radius = 21
+  explicit #% of Attack Damage Leeched as Life = 0.87
+  explicit #% of Elemental Damage from Hits taken as Chaos Damage = 25
+  explicit +# to maximum Life = 88
+  explicit Gain #% of Elemental Damage as Extra Chaos Damage = 17
+  explicit Light Radius is based on Energy Shield instead of Life = 0
+  implicit +# to Level of Socketed AoE Gems = 2
 path of building:
   Item Class: Body Armours
   Rarity: Unique
@@ -100,6 +109,8 @@ requirements: Int 159, Level 72
 mod table:
   Cannot inflict Shock = 0
   Deals # to # Lightning Damage = 1087.5
+  explicit Cannot inflict Shock = 0
+  explicit Deals # to # Lightning Damage = 1087.5
 tooltip:
   <center><font color='#fff'>Lightning Conduit</font><hr>
   Spell, AoE, Lightning<br>
@@ -134,6 +145,7 @@ properties:
 requirements: Int 126, Level 80
 mod table:
   +# to Level of Supported Lightning Skill Gems = 1
+  explicit +# to Level of Supported Lightning Skill Gems = 1
 tooltip:
   <center><font color='#fff'>Awakened Added Lightning Damage Support</font><hr>
   Lightning, Support<br>
@@ -145,7 +157,9 @@ tooltip:
   <hr>
   <font color='#88f'>+1 to Level of Supported Lightning Skill Gems<br>
   Supported Skills have 24 to 449 added Lightning Damage<br>
-  Supported Skills deal 10% increased Lightning Damage</font></center>
+  Supported Skills deal 10% increased Lightning Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Added Lightning Damage Support)</font></center>
 hash: d14ce392ec279c38e031ae8f4c760bdc
 
 === Awakened Lightning Penetration Support
@@ -170,7 +184,9 @@ tooltip:
   <hr>
   <font color='#88f'>Supported Skills Penetrate 39% Lightning Resistance<br>
   Supported Skills have 10% chance to inflict Lightning Exposure on Hit<br>
-  Supported Skills deal 10% increased Lightning Damage</font></center>
+  Supported Skills deal 10% increased Lightning Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Lightning Penetration Support)</font></center>
 hash: baa4026f812d75872fb78bd204385554
 
 === Arcane Surge Support
@@ -231,6 +247,7 @@ properties:
 requirements: Int 126, Level 80
 mod table:
   +# to Level of Supported Elemental Skill Gems = 1
+  explicit +# to Level of Supported Elemental Skill Gems = 1
 tooltip:
   <center><font color='#fff'>Awakened Elemental Focus Support</font><hr>
   Support<br>
@@ -243,7 +260,9 @@ tooltip:
   <font color='#88f'>Supported Skills deal 39% more Elemental Damage<br>
   Supported Skills cannot inflict Elemental Ailments<br>
   Supported Skills deal 10% increased Elemental Damage<br>
-  +1 to Level of Supported Elemental Skill Gems</font></center>
+  +1 to Level of Supported Elemental Skill Gems</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Elemental Focus Support)</font></center>
 hash: a8b3edade1a4ee04278c1ee679fa154f
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

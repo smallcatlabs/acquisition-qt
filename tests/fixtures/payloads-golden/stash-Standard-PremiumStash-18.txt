@@ -15,12 +15,18 @@ properties:
 dps: 61.6 (physical 61.6, elemental 0, chaos 0)
 requirements: Int 188, Level 59
 mod table:
+  #% increased Cold Spell Damage = 46
+  #% increased Fire Spell Damage = 46
+  #% increased Lightning Spell Damage = 46
   #% increased Spell Damage = 46
   #% increased maximum Mana = 10
   +#% to Critical Strike Multiplier for Spell Damage = 50
   +#% to Spell Critical Strike Chance = -2
   Enemies you Kill have a #% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage = 20
   Gain #% of Physical Damage as Extra Chaos Damage = 40
+  explicit Enemies you Kill have a #% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage = 20
+  explicit Gain #% of Physical Damage as Extra Chaos Damage = 40
+  implicit #% increased Spell Damage = 33
 path of building:
   Item Class: Wands
   Rarity: Unique
@@ -71,7 +77,11 @@ tooltip:
   <font color='#ff7339'>13% increased Spell Damage<br>
   10% increased maximum Mana<br>
   +50% to Critical Strike Multiplier for Spell Damage<br>
-  -2% to Spell Critical Strike Chance</font></center>
+  -2% to Spell Critical Strike Chance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)<br>
+  Legacy (Old variant): has the implicit "33% increased Spell Damage", which the unique had before 3.27.0, and 1 more such line</font></center>
 hash: 06ab7efc94f6746372106c17a1137f58
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

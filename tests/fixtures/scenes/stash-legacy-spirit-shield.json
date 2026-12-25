@@ -1,0 +1,112 @@
+{
+ "id": "072abe329f",
+ "name": "Tab 4002 (Remove-only)",
+ "type": "QuadStash",
+ "index": 259,
+ "metadata": {
+  "colour": "638000",
+  "layout": true
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL1NoaWVsZEludDMiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/f0b78ea97c/ShieldInt3.png",
+   "league": "Standard",
+   "id": "46662700325361318678c5cbc85dadb2fceec4d26e2e803fa1d732025668ac74",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Empyrean Call",
+   "typeLine": "Fossilised Spirit Shield",
+   "baseType": "Fossilised Spirit Shield",
+   "rarity": "Rare",
+   "ilvl": 79,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Chance to Block",
+     "values": [
+      [
+       "22%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 15
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "54",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "59",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "141",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "15% increased Spell Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "11% Chance to Block Spell Damage"
+    },
+    {
+     "description": "30% increased Spell Damage"
+    },
+    {
+     "description": "+3 to maximum Energy Shield"
+    },
+    {
+     "description": "+35 to maximum Life"
+    },
+    {
+     "description": "Regenerate 32 Life per second"
+    },
+    {
+     "description": "+33% to Fire Resistance"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 13,
+   "y": 11,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

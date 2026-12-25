@@ -1,0 +1,1224 @@
+{
+ "id": "027b71d185",
+ "name": "Tab 3808",
+ "type": "PremiumStash",
+ "index": 53,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvU291bENhdGNoZXIiLCJ3IjoxLCJoIjoyLCJzY2FsZSI6MSwibGV2ZWwiOjF9XQ/00e2d0f2b5/SoulCatcher.png",
+   "league": "Standard",
+   "id": "a61128111c2e65c411713e83e5985681f3fa3c13b5d7176f5b4fac80b3458acd",
+   "name": "Soul Catcher",
+   "typeLine": "Quartz Flask",
+   "baseType": "Quartz Flask",
+   "rarity": "Unique",
+   "ilvl": 72,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Lasts {0} Seconds",
+     "values": [
+      [
+       "12",
+       1
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "30",
+       0
+      ],
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "0",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "27",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "utilityMods": [
+    "+10% chance to Suppress Spell Damage",
+    "Phasing"
+   ],
+   "enchantMods": [
+    "100% increased Duration. -1% to this value when used"
+   ],
+   "explicitMods": [
+    {
+     "description": "Cannot gain Mana during effect"
+    },
+    {
+     "description": "60% increased Critical Strike Chance with Vaal Skills during effect"
+    },
+    {
+     "description": "74% increased Damage with Vaal Skills during effect"
+    },
+    {
+     "description": "Vaal Skills used during effect have 10% reduced Soul Gain Prevention Duration"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+   "flavourText": [
+    "Freedom is for the privileged, even in death."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 9,
+   "y": 10,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldEludDgiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwic2VhcmluZyI6dHJ1ZSwidGFuZ2xlZCI6dHJ1ZX1d/9ec428a948/HelmetInt8.png",
+   "league": "Standard",
+   "id": "f16c19567e69b675ccfa820cdb1c151b94582507c844e230b238f599cfb585f0",
+   "searing": true,
+   "tangled": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Victory Glance",
+   "typeLine": "Lich's Circlet",
+   "baseType": "Lich's Circlet",
+   "rarity": "Rare",
+   "ilvl": 89,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "161",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "84",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "224",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "35% reduced Effect of Shock on you"
+    },
+    {
+     "description": "While a Pinnacle Atlas Boss is in your Presence, 7% increased Damage per Power Charge"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+56 to Intelligence"
+    },
+    {
+     "description": "13% increased Stun and Block Recovery"
+    },
+    {
+     "description": "Your Cold Damage can Ignite"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 6,
+   "y": 4,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2xhc3NpYy9BbmFyY2h5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/ca62fb1bed/Anarchy.png",
+   "league": "Standard",
+   "id": "a6a7e9327a7a81ad9e79fabae453f51c17cc2c7827414638e20f9b69db4abd53",
+   "name": "",
+   "typeLine": "Anarchy Leaguestone",
+   "baseType": "Anarchy Leaguestone",
+   "rarity": "Normal",
+   "ilvl": 70,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Currently has {0} of {1} Charges",
+     "values": [
+      [
+       "5",
+       0
+      ],
+      [
+       "5",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Next Area will contain a Rogue Exile"
+    }
+   ],
+   "descrText": "Right-click to open your Legacy Panel and place a Leaguestone in an empty slot. It will apply to the next new area you enter.",
+   "frameType": 0,
+   "frameTypeId": "Normal",
+   "x": 9,
+   "y": 4,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9UdXJxdW9pc2VBbXVsZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/605b4da0e1/TurquoiseAmulet.png",
+   "league": "Standard",
+   "id": "1bc4527590dd6232e01aa012962e70ca6f67bc52cbc4db29d77015306246a13f",
+   "influences": {
+    "shaper": true
+   },
+   "shaper": true,
+   "name": "Carrion Collar",
+   "typeLine": "Turquoise Amulet",
+   "baseType": "Turquoise Amulet",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Allocates [evasion_phasing_notable2372|Freedom of Movement]"
+   ],
+   "implicitMods": [
+    {
+     "description": "+19 to Dexterity and Intelligence"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+29 to Intelligence"
+    },
+    {
+     "description": "+17 to maximum Life"
+    },
+    {
+     "description": "7% increased Quantity of Items found"
+    },
+    {
+     "description": "+22% to Chaos Resistance"
+    },
+    {
+     "description": "0.5% of Cold Damage Leeched as Life"
+    },
+    {
+     "description": "+35 to maximum Mana",
+     "flags": {
+      "crafted": true
+     }
+    },
+    {
+     "description": "4% reduced Mana Cost of Skills",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 9,
+   "y": 7,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9Jcm9uSGVhcnQgRmluYWwiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/113c4e83b6/IronHeart%20Final.png",
+   "league": "Standard",
+   "id": "043648287dc7ce1543098939a1179d950f38358990b4491404ffdd8dea5fa9bf",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Iron Heart",
+   "typeLine": "Crusader Plate",
+   "baseType": "Crusader Plate",
+   "rarity": "Unique",
+   "ilvl": 78,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "1190",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "59",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "160",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "10% Chance to Block Attack Damage"
+    },
+    {
+     "description": "98% increased Armour"
+    },
+    {
+     "description": "10% reduced Movement Speed"
+    },
+    {
+     "description": "Cannot Block Spell Damage"
+    },
+    {
+     "description": "Strength's Damage Bonus instead grants 3% increased Melee\nPhysical Damage per 10 Strength"
+    }
+   ],
+   "flavourText": [
+    "\"The Council have a great many secrets.\r",
+    "Some are better kept that way, Cospri.\"\r",
+    "- Mauritius, the Iron Heart"
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 6,
+   "y": 8,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9Bc2h3YWtlciIsInciOjEsImgiOjMsInNjYWxlIjoxfV0/a36e60acf6/Ashwaker.png",
+   "league": "Standard",
+   "id": "043fc71ecc4271c20e635321ea9d974543bf916db0806856c8406564cea4d4b2",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 1,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 1,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "",
+   "typeLine": "Carved Wand",
+   "baseType": "Carved Wand",
+   "rarity": "Unique",
+   "ilvl": 83,
+   "identified": false,
+   "properties": [
+    {
+     "name": "Wand",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "9-16",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "8.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Intelligence",
+     "values": [
+      [
+       "47",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "13% increased Spell Damage"
+    }
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 11,
+   "y": 9,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Cb290c1N0ckRleDMiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/468b3a13cf/BootsStrDex3.png",
+   "league": "Standard",
+   "id": "69d25d8364ceba384549c183b0d178ae9d6340671b2ee88f48cf5bc1b86e37c7",
+   "fractured": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Eagle Trail",
+   "typeLine": "Dragonscale Boots",
+   "baseType": "Dragonscale Boots",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "124",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "124",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "65",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "42",
+       1
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "42",
+       1
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "32% reduced Attribute Requirements",
+     "flags": {
+      "fractured": true
+     }
+    },
+    {
+     "description": "Movement Speed cannot be modified to below Base Value",
+     "flags": {
+      "fractured": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 10,
+   "y": 7,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9HcmFzcGluZ01haWwiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/23ebfa29d9/GraspingMail.png",
+   "league": "Standard",
+   "id": "87f87c1c157592d5326a5f31da3c4be023f8314899b3386f581378729f77019b",
+   "fractured": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 1,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "",
+   "typeLine": "Chayula's Grasping Mail of Haunting",
+   "baseType": "Grasping Mail",
+   "rarity": "Magic",
+   "ilvl": 86,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "220",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "220",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "45",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "50% increased Global Defences",
+     "flags": {
+      "fractured": true
+     }
+    },
+    {
+     "description": "+13% to All Resistances",
+     "flags": {
+      "fractured": true
+     }
+    }
+   ],
+   "flavourText": [
+    "Of ash and avalanche,\r",
+    "in storm and flesh,\r",
+    "we dream of unity.\r",
+    "The time approaches..."
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 10,
+   "y": 4,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Standard",
+   "id": "3e28d2041c20eef094fc82f5a26f331122b681bbc2538577999290c6046314a9",
+   "name": "Eagle Wound",
+   "typeLine": "Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 82,
+   "identified": true,
+   "corrupted": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 4 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: 3% increased effect of Non-Curse Auras from your Skills"
+   ],
+   "implicitMods": [
+    {
+     "description": "Damage Penetrates 1% Fire Resistance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: +2% to all Elemental Resistances"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_replenishing_presence|Replenishing Presence]"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_stalwart_commander|Volatile Presence]"
+    }
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 9,
+   "y": 9,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9NYWxlZGljdCIsInciOjEsImgiOjMsInNjYWxlIjoxLCJyZWxpYyI6NH1d/671f27a9ed/Maledict.png",
+   "league": "Standard",
+   "id": "98407eea059a1a3b8040483236f48c1245cc3f626dd9c340acde77fa64eb52fc",
+   "isRelic": true,
+   "foilVariation": 4,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "",
+   "typeLine": "Superior Imbued Wand",
+   "baseType": "Imbued Wand",
+   "rarity": "Unique",
+   "ilvl": 75,
+   "identified": false,
+   "properties": [
+    {
+     "name": "Wand",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+5%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "28-52",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "8.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Intelligence",
+     "values": [
+      [
+       "188",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "37% increased Spell Damage"
+    }
+   ],
+   "frameType": 10,
+   "frameTypeId": "SupporterFoil",
+   "x": 10,
+   "y": 9,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL0xpZ2h0bmluZ1NoaWVsZCIsInciOjIsImgiOjIsInNjYWxlIjoxLCJmcmFjdHVyZWQiOnRydWV9XQ/22a925ba6a/LightningShield.png",
+   "league": "Standard",
+   "id": "2b51f375dfc0b66cd1e0fe05ead4047187e58791697f2984dfa58ce11a6f08fe",
+   "fractured": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Perepiteia",
+   "typeLine": "Ezomyte Spiked Shield",
+   "baseType": "Ezomyte Spiked Shield",
+   "rarity": "Unique",
+   "ilvl": 86,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Chance to Block",
+     "values": [
+      [
+       "25%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 15
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "820",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "168",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "62",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "85",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "85",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+1% to maximum Chance to Block Attack Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+1 to Level of Socketed Lightning Gems",
+     "flags": {
+      "fractured": true
+     }
+    },
+    {
+     "description": "Triggers Level 20 [LightningAegis::20|Lightning Aegis] when Equipped"
+    },
+    {
+     "description": "7% increased Attack Speed"
+    },
+    {
+     "description": "19% increased Cast Speed"
+    },
+    {
+     "description": "353% increased Evasion and Energy Shield"
+    },
+    {
+     "description": "+47 to maximum Mana"
+    },
+    {
+     "description": "4% increased Movement Speed"
+    }
+   ],
+   "flavourText": [
+    "Something within the machine never stops moving,\r",
+    "but Oriathan scholars dare not open it to find out why."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 6,
+   "y": 6,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvU3ludGhlc2lzTGlnaHRuaW5nIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsImZyYWN0dXJlZCI6dHJ1ZX1d/8acc48276e/SynthesisLightning.png",
+   "league": "Standard",
+   "id": "c113b064f7213df25dcf005e2c4126fba89d277346128f3db0948b02cd9ca37a",
+   "fractured": true,
+   "name": "Circle of Regret",
+   "typeLine": "Topaz Ring",
+   "baseType": "Topaz Ring",
+   "rarity": "Unique",
+   "ilvl": 82,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "52",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+24% to Lightning Resistance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+26 to Intelligence",
+     "flags": {
+      "fractured": true
+     }
+    },
+    {
+     "description": "Adds 1 to 58 Lightning Damage"
+    },
+    {
+     "description": "+27% to Lightning Resistance"
+    },
+    {
+     "description": "+1% to maximum Lightning Resistance while affected by Herald of Thunder"
+    },
+    {
+     "description": "When used in the Synthesiser, the new item will have an additional Herald Modifier"
+    }
+   ],
+   "flavourText": [
+    "I sacrificed a life of love for one of responsibility, so that she,\r",
+    "and others like her, might be kept safe."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 9,
+   "y": 6,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUmluZzciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/4681a19b2c/Ring7.png",
+   "league": "Standard",
+   "id": "5cad0c352fca19d23260f367f762765e84bed4a9255d711ddd05a0727a689457",
+   "fractured": true,
+   "name": "Blight Knot",
+   "typeLine": "Ruby Ring",
+   "baseType": "Ruby Ring",
+   "rarity": "Rare",
+   "ilvl": 76,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "48",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+23% to Fire Resistance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Gain 3 Mana per Enemy Killed",
+     "flags": {
+      "fractured": true
+     }
+    },
+    {
+     "description": "Adds 7 to 12 Physical Damage to Attacks"
+    },
+    {
+     "description": "+23 to maximum Life"
+    },
+    {
+     "description": "+26 to maximum Mana"
+    },
+    {
+     "description": "+37% to Cold Resistance"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 9,
+   "y": 5,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+   "league": "Standard",
+   "id": "565849aea27b3b3f3cfe1a59cce41bf8ee7394c1982c80bbf0a21af8d0ba5b03",
+   "name": "Brood Glimmer",
+   "typeLine": "Medium Cluster Jewel",
+   "baseType": "Medium Cluster Jewel",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "corrupted": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Adds 6 Passive Skills",
+    "1 Added Passive Skill is a Jewel Socket",
+    "Added Small Passive Skills grant: 2% increased Effect of your Curses"
+   ],
+   "explicitMods": [
+    {
+     "description": "Added Small Passive Skills also grant: +3% to Fire Resistance"
+    },
+    {
+     "description": "Added Small Passive Skills also grant: +2% to Lightning Resistance"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_depression|Misery Everlasting]"
+    },
+    {
+     "description": "1 Added Passive Skill is [affliction_notable_whispers_of_death|Evil Eye]"
+    }
+   ],
+   "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 9,
+   "y": 8,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

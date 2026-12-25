@@ -355,11 +355,15 @@ void LiveGuardsTest::theRealWorkflowNamesTheNetworkCode()
     // file of its own.
     for (const char *expected : {"src/ratelimit/**",
                                  "src/poe/poeapiclient.*",
+                                 // The table of what a realm is asked for (#642).
+                                 "src/poe/realm.*",
                                  "src/poe/poe_utils.*",
                                  "src/itemsmanagerworker.*",
                                  "src/sourceexclusiveitems.*",
                                  "src/util/networkmanager.*",
-                                 "src/util/oauthmanager.*"}) {
+                                 "src/util/oauthmanager.*",
+                                 // Asks for the characters of `poe2` itself (#643).
+                                 "src/ui/logindialog.*"}) {
         QVERIFY2(patterns.contains(expected), expected);
     }
     for (const QString &pattern : patterns) {

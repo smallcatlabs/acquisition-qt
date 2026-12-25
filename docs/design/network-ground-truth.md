@@ -250,16 +250,19 @@ answer is per-policy fact, not a global rule — and per N9 it could
 change. Provenance note: this email is the direct source of
 `INITIAL_TIMING_BUCKET_SECS = 5` and `SUSTAINED_TIMING_BUCKET_SECS =
 60` in `src/ratelimit/ratelimitpolicy.cpp`, which until this document
-had no written provenance. (The `INITIAL_VS_SUSTAINED_PERIOD_CUTOFF =
-75` used to classify a limit as initial-vs-sustained is a client-side
-heuristic calibrated by eyeballing the observed policy definitions,
-not from GGG — see Q4 for provenance and an untested alternative.)
+had no written provenance; both constants, and the 75 s cutoff that
+chose between them, are gone since #709 (Q4). The 1-minute bucket was
+since measured, on the 300 s windows and on the 60 s windows of
+`stash-list` and `league` (N59).
 
 **N13. The safe margin against bucket quantization is the full bucket
 size, added on top of the computed wait.** [GGG-EMAIL — Confirmed]
 From the N11 quote: "To be safe you'd have to add 5 more seconds rather
-than 2." The current client adds bucket + 1s
-(`TIMING_BUCKET_BUFFER_SECS`).
+than 2." The advice stands as quoted, about one policy's 5 s bucket;
+GGG did not say why. Traffic since does not show the need for it: a hit
+never counts for longer than its period (N59). Until #709 the client
+added bucket + 1 s to every wait. Now it waits one period + 1 s, from
+the last reply that reported the state.
 
 **N14. Bucket resolutions can only be learned by asking GGG support per
 policy; there is no protocol mechanism.** [GGG-EMAIL — Confirmed]
@@ -275,7 +278,9 @@ client-side arithmetic was "correct", and the cause was invisible by
 construction. Open (Q5): whether the current bucket-padded pacing has
 reduced live violations to zero, or whether a residual rate remains —
 the violation counter exists because violations were still being
-observed. Instrumented sessions will answer this.
+observed. Instrumented sessions will answer this (Q5).
+Still unexplained: by N59 a wait of one period is enough, so the
+buckets alone do not account for these violations.
 
 ### Layer 4 — Sanctions and private allowances
 
@@ -553,6 +558,8 @@ those exact boundary semantics. (Both added conventions transcribed
 August 15, 2026, repairing the spike's final-audit finding SD-R8-F19;
 the §7.4 band tables are sensitive to the expiry convention by ±1 ms
 at their edges, while N13's one-second buffer dwarfs the slop.)
+**The round-up reading is refuted on the measured windows (N59):** a hit
+counts from the start of its bucket, not from its end.
 
 **N32. Reprioritization is cheap in the rate-limit-core actor shape and
 was not cheap in the superseded C++ coroutine/facade shape; the R7/D6
@@ -710,7 +717,8 @@ or moved. Snapshots: the branch's `runs/2026-08-24-r10b/` and
 `~/.local/share/acquisition-playground/snapshots/ggg/Standard/`).
 
 Consequence: a consumer that diffs two snapshots to detect stash changes
-must ignore `veiledMods`, or it reports phantom changes on every pull;
+must ignore `veiledMods`, or it reports phantom changes on every pull
+(since December 18, 2026 the identifier is each mod's `image`: N58);
 the spike's pull diff now does so. More generally, "the payload differs"
 is not evidence that the stash changed, and any future change-detection
 or conditional-fetch design should assume other fields may prove
@@ -996,8 +1004,10 @@ As he stated it that day: the game had launched a few days before, the
 API did not change with the launch, and there are no new endpoints.
 What GGG's documentation says of each endpoint for `poe2` is on #492.
 What this ledger has itself seen of that API since the launch is
-N48–N55 and no more: two endpoints, on one account, in one run. Two
-things there are not as N43 and N44 have them from September:
+N48–N55 and, a day later, N57: two endpoints, on one account, in one
+run, and then one request with no login, to the league list the login
+asks for. Two things in that run are not as N43 and N44 have them from
+September:
 `metadata.version` (N49), and the three `null` keys of a granted
 skill's copy in `skills` (N44). Whether they came with the launch, or
 anything of N50–N55 that September's notes do not mention, cannot be
@@ -1056,8 +1066,10 @@ begins with the same seven values as its entry.
 Consequence: the list gives the leagues of a `poe2` account's
 characters without a league request, which is one way to the leagues a
 `poe2` session is offered (#643). It cannot name a league the account
-has no character in. `/account/leagues/poe2` was not asked in this run,
-and no reply of it has been seen.
+has no character in. `/account/leagues/poe2` was not asked in this run;
+asked later, it was not found (N61). The league list the login asks for is
+not another way: asked for `poe2` a day later, it answered with pc's
+leagues (N57).
 
 **N51. A `class` can be sent as `Witch3`.**
 One entry of the list, and that character's own reply, have
@@ -1131,7 +1143,7 @@ A rune in its socket: the item's `sockets` is
 item with no `socket`: the hosts of N44.
 
 **N54. `forgemarked` is sent as a key of an item and as a flag of a mod
-line, and GGG's reference has neither.**
+line, and GGG's reference had neither until December 18, 2026.**
 Three items, all worn by the character of N51, carry
 `forgemarked: true` between `explicitMods` and `frameType`: rare boots,
 a magic wand and a rare body armour. Each carries `fractured: true` as
@@ -1139,7 +1151,8 @@ well, and the first of its `explicitMods` has
 `flags: {"fractured": true, "forgemarked": true}`. No other item of the
 capture has `fractured` or `forgemarked`, and no other mod line has
 `flags`. The reference has the word nowhere [DOC, read December 13,
-2026]. What it marks is not known here.
+2026]; since PoE2 1.0.0's changelog entry it lists both, as "PoE2 only"
+[DOC, read December 21, 2026]. What it marks is not known here.
 
 Neither key was in the wire types. That by itself refuses no reply:
 the application's reader tolerates a key it does not know. But the
@@ -1171,6 +1184,227 @@ whole, at the `null` (#678). A value is now optional there, so the
 reply is read and the key is kept with no node; the `id` is named as
 skipped.
 
+### The login's league list (December 14, 2026)
+
+**N56. The league list the login asks for,
+`GET api.pathofexile.com/leagues`, needs no login and is rate limited
+by address: `ladder-view`, `Ip`, `5:5:10, 10:10:30, 15:10:300`.** [OBS —
+Confirmed for this one request; Provisional for the application's own,
+which was not observed. One request, by `curl`, December 14, 2026]
+One request, made at the maintainer's request at 17:23:48 GMT by `curl`
+8.21.0 under its own `User-Agent`, with no login and no cookie sent. It
+is not this application's client and did not carry its `User-Agent`.
+
+`GET https://api.pathofexile.com/leagues?type=main&compact=1&realm=pc`
+
+That is the address the login asks for `pc`
+(`poe::MakeLeagueListRequest`, `src/poe/poe_utils.cpp`). The answer was
+200 over HTTP/2, `content-type: application/json`, with these headers
+and no `x-rate-limit-account`:
+
+| Header | Value |
+|---|---|
+| `x-rate-limit-policy` | `ladder-view` |
+| `x-rate-limit-rules` | `Ip` |
+| `x-rate-limit-ip` | `5:5:10,10:10:30,15:10:300` |
+| `x-rate-limit-ip-state` | `1:5:0,1:10:0,1:10:0` |
+
+The body is a JSON list of 16 entries. Every entry has exactly the keys
+`id`, `name`, `realm`, `url`, `startAt` and `endAt`, and every `realm`
+is `pc`. The four permanent leagues carry `startAt`
+`2013-01-23T21:00:00Z`, the four Ruthless ones a null `startAt`, and the
+eight of the current challenge league `2026-11-13T19:00:00Z`; every
+`endAt` is null. The reply is not kept in this repository: what is
+recorded of it is here and on pull request #695.
+
+What the request shows:
+
+- The endpoint needs no login: nothing that names an account was sent,
+  and the list came.
+- It is rate limited, by address. The one rule is `Ip`; there is none
+  for an account. The request was counted: the state reads 1 in each of
+  the three windows.
+- The first limit reads five requests in five seconds and a restriction
+  of ten seconds (`hits:period:restriction`, N5). A state has been seen
+  to reach its limit with no refusal (N25): five within five seconds
+  from one address would be answered, and a sixth refused, with the
+  address restricted for ten seconds. No refusal was provoked or seen,
+  and how this policy's windows are bucketed is not known (N11, N12),
+  so the margin is not exact.
+
+Not asked by this request: the realms `sony` and `xbox`;
+`/account/leagues` (N39 has it, from August 30); a HEAD of this
+address. `poe2` was asked fifteen minutes later (N57).
+
+**What the application sends.** [CODE — read December 14, 2026, at pull
+request #695] The login sends this request itself, through the
+`NetworkManager` and not through the rate limiter
+(`LoginDialog::RequestLeagues`): login traffic stays outside the hub
+(network-redesign D5). It is sent once when the dialog is built, once
+for each change of the realm box (`OnRealmChanged`), and once more when
+the same realm is chosen in the box again after its list could not be
+had (`OnRealmActivated`). Nothing spaces these requests, and nothing
+reads the rate-limit headers of their replies. A request still on its
+way when the next is sent is aborted; whether an aborted one was
+counted is not known.
+
+The application's request is not the one observed. It carries the
+application's `User-Agent`; until #737 the bearer token, once the login
+held one, which the list refuses (N60; `NetworkManager::createRequest`
+now leaves it out); and the session cookie the server has issued, once it
+has issued one (`PoeCookieJar`). The only
+replies to it on record are the refusals of N60. Whether it is counted as
+the observed request was, and whether the lists of `sony`
+and `xbox` are counted with `pc`'s are not known.
+
+Consequence: the comment at the login that called this "a legacy
+endpoint that is not rate limited" was wrong, and is corrected with
+this claim. Taking the application's requests to be counted as the
+observed one was, the sixth it sends within five seconds would be
+refused, and its address restricted for ten seconds. Nothing in the
+login keeps it from sending that many: each change of the realm box
+sends one at once. The login would show a refused list as it shows any
+list that could not be had. Nothing in what the login does changes with
+this claim. By the maintainer's ruling of December 14, 2026, recorded
+on #643, the login keeps this list, asked for as it is, until it has to
+change. For the table of `src/poe/realm.cpp` this is the observation
+that `pc` serves a league list.
+
+**N57. Asked for `realm=poe2`, the same list answers 200 with pc's
+leagues: it does not serve `poe2`, and does not say so.** [OBS —
+Confirmed for this one request. One request, by `curl`, December 14,
+2026]
+One request, made at the maintainer's request at 17:38:43 GMT as N56's
+was: by `curl` 8.21.0 under its own `User-Agent`, with no login and no
+cookie sent.
+
+`GET https://api.pathofexile.com/leagues?type=main&compact=1&realm=poe2`
+
+The answer was 200 over HTTP/2, `content-type: application/json`. The
+body is byte for byte the body the `realm=pc` request of N56 got
+fifteen minutes earlier (the same 2,640 bytes, the same SHA-256): the
+same 16 leagues, every entry saying `realm: "pc"`. No entry says
+`poe2`, and no Path of Exile 2 league is in it. The headers are those
+of N56: `ladder-view`, `Ip`, `5:5:10,10:10:30,15:10:300`, and the state
+`1:5:0,1:10:0,1:10:0`, the earlier request having left its windows by
+then.
+
+Not asked, by this request or by N56's: any other value of `realm`,
+known or made up. So it is not known whether the endpoint treats `poe2`
+in particular this way, or answers any realm it does not know with
+pc's list.
+
+Consequence: this list does not serve `poe2`, and nothing in its answer
+says so. The status is a success and the body is a list that reads,
+with another realm's leagues in it: a login that asked it for `poe2`
+would offer Path of Exile 1 leagues. The login would not notice
+[CODE — read December 14, 2026]: it fills its league box from each
+entry's `id` and does not look at the entry's `realm`
+(`LoginDialog::OnLeaguesReceived`). That is the kind of answer the rule
+of #492 was made for, that a realm is asked only for what it has been
+seen to serve. The application sends no such request:
+`poe::MakeLeagueListRequest` builds none for `poe2`, and in the table
+of `src/poe/realm.cpp` the cell stays a no, now for what was seen where
+it was for want of asking. Where a Path of Exile 2 login gets its
+leagues is for #643, and this says only that it is not from here. N50
+has one way that needs no league request: each entry of the `poe2`
+character list names its character's league. `/account/leagues/poe2`
+was asked on December 23 and is not found (N61).
+
+**N58. A veiled mod is sent as an object, on Path of Exile 1 items too.**
+[OBSERVED — one mod on one item, December 21, 2026; DOC]
+GGG's changelog lists the change under "PoE2 - 1.0.0", updated December
+18, 2026: `veiledMods` is an array of `ItemMod` where it was an array of
+strings [DOC, read December 21, 2026]. It holds for `pc` as well: a full
+refresh of the league Covens on December 21 (92 stash replies and 3
+characters, 904 items) has one veiled item, a rare ring, with
+`[{"description":"Veiled Suffix","image":"Suffix02","flags":{"veiled":true}}]`.
+The same ring had `["Suffix05"]` on December 1. So `image` is the
+identifier that was the whole entry, and it is still drawn anew (N36).
+The mod is not in `explicitMods` as well, and the item's `veiled: true`
+is as it was.
+
+Not seen: a veiled prefix in this shape, a veiled mod without `image`,
+and any on a `poe2` item.
+
+The reader of 0.18.12-beta.3 and before, 0.18.11 included, takes strings
+there and refuses the whole reply, so a refresh skipped the tab or the
+character. The reader now takes objects and refuses strings: a reply
+stored in the old shape is not loaded, and its tab is refreshed.
+
+**N59. A request is counted from the start of the bucket it arrived in,
+on a grid fixed to UTC, so it is never counted for longer than its
+limit's period.** [OBS — High for both windows of the stash, stash-list,
+character and league policies and for character-list's 300 s window;
+11,616 requests of this application and the Rust implementation, August
+13 to December 8, 2026, and a timed run on December 9, 2026] This is
+N62 of the ledger of `smallcatlabs/acquisition`
+(`docs/design/network-ground-truth.md` there, at e576cd876), which
+carries the evidence in full. In short:
+
+- One reading explains each of 10,593 `stash-request-limit` and 426
+  `character-request-limit` reports: a hit counts from the start of its
+  5 s bucket in the 10 s window, and of its UTC minute in the 300 s
+  window, for one period. Counting from the bucket's end, or in an exact
+  sliding window, fails on many of them, and always by the server
+  reporting fewer hits than that reading needs. Another client can only
+  raise a count, so it cannot explain that.
+- The timed run placed requests where the readings differ. In the 60 s
+  window of `stash-list` a hit was gone from the count 22 s after it
+  arrived, and in a 300 s window after 257 s.
+- 11 full 300 s windows in runs of December 12 and 13, waited out
+  without bucket padding, brought no 429.
+
+So one period after a reply, nothing that reply counted is left,
+whichever client of the account sent it. That is the wait
+`RateLimitPolicy::GetNextSafeSend` makes, plus 1 s (#709).
+
+Limits: observed, not stated by GGG. The timed run was one account on
+one day, with 29 GETs. No 60 s window has been seen full.
+`character-list`'s 10 s window is only shown not to round up. The Path
+of Exile 2, legacy website and token windows are not measured; for those
+the wait is still enough if hits count in a sliding window, and not if
+they round up. N13 and N15 stay unexplained.
+
+**N60. The league list of N56 refuses this application's token.** [OBS —
+High; four requests of 0.19.0-beta.1, December 23, 2026 (UTC), three for
+`pc` and one for `sony`]
+`GET /leagues?type=main&compact=1&realm=pc`, sent with the bearer token of
+a login just renewed, was answered **403** with
+`{"error":"insufficient_scope","error_description":"The request requires
+higher privileges than provided"}`. Without a token the same address
+answers 200 (N56). `/league` asks for the scope `service:leagues` (N39),
+which this application's login does not have. So the list is asked for
+without the token, signed in or not (#737).
+
+**N61. `/account/leagues` lists the open leagues of `pc`, `sony` and
+`xbox`, whether or not the account plays in them, and is not found for
+`poe2`.** [OBS — High; four requests on one account, December 23, 2026]
+One GET for each realm, about six seconds apart, from 14:03:58 GMT, by a
+script under its own `User-Agent` with the token of a login just renewed
+(#739):
+
+| Asked | Status | Leagues | State |
+|---|---|---|---|
+| `/account/leagues` | 200 | 16, each `realm: "pc"` | `1:10:0,1:60:0` |
+| `/account/leagues/sony` | 200 | 16, each `realm: "sony"` | `1:10:0,1:60:0` |
+| `/account/leagues/xbox` | 200 | 16, each `realm: "xbox"` | `2:10:0,2:60:0` |
+| `/account/leagues/poe2` | **404** | none | no rate-limit headers |
+
+- The three lists name the same 16 leagues in the same order: eight
+  permanent ones and eight of the challenge league. The account has
+  characters in a few of the `pc` leagues and has none known on `sony` or
+  `xbox`, so the list is not of the leagues it has joined.
+- No private league was in a list. Whether one the account is in would be
+  is not known: none is known to be open for this account.
+- The policy is that of N39. The second reply counted one request and not
+  two. The minute had changed between the first and the second, which would
+  fit a count by fixed buckets (N59); two replies do not show it.
+- The 404 body is `{"error":{"code":1,"message":"Resource not found"}}`.
+
+Consequence: this list cannot give a `poe2` login its leagues. The
+character list (N50) is still the only one seen to.
+
 ## Open questions
 
 - **Q1. HEAD sanction verbatim. RESOLVED July 18, 2026** — Tom
@@ -1194,40 +1428,26 @@ skipped.
   — in the parser of that date a degraded reply was undefined behavior,
   not unpaced running (see the N20 correction; N20 says what the client
   does now).
-- **Q4. Initial-vs-sustained classification.** The client classifies a
-  limit as initial (5s bucket) vs sustained (60s bucket) by `period <=
-  75s`. Provenance (Tom, July 2026): the cutoff came from eyeballing
-  the actual policy definitions, which have not changed since first
-  observed (N9 note) — calibrated to reality, but an absolute cutoff
-  misclassifies if definitions ever shift (a 60s-period sustained
-  limit would be under-padded → violations). Untested alternative
-  (Tom's idea; he may have tried it and forgotten): classify
-  *relatively* — pair up rules that differ only in period; the shorter
-  of the pair is the initial limit, the longer is sustained. Captured
-  policy definitions would let us evaluate both against the real
-  shapes. **Sharpened July 18, 2026 (N23): the danger case is live.**
-  `stash-list-request-limit`'s sustained rule is `30:60:300` — a
-  60-second period, classified as *initial* (5s bucket) by the 75s
-  cutoff. If GGG's "1 minute intervals for the sustained limit" (N12)
-  applies to that rule, it is under-padded by 55s, and it is a prime
-  suspect for the historically unexplained intermittent violations
-  (N15). Not yet observed failing (the rule never saturated in the
-  first capture); saturating stash-list — e.g. many rapid manual
-  refreshes — would test it, but see the no-active-probing
-  constraint. **Tom's hypothesis (July 18, 2026) [HYP]:**
-  classification is *positional* — when a rule carries two
-  `hits:period:restriction` triplets, the first is the initial limit
-  (5s bucket) and the second is the sustained limit (60s bucket).
-  This needs no period arithmetic, matches every rule in the first
-  capture (shorter period always listed first, N23), and classifies
-  the stash-list danger case conservatively where the 75s cutoff does
-  not. Strictly safer than the cutoff on all observed data; still
-  worth confirming with GGG alongside the bucket-tier question.
+- **Q4. Initial-vs-sustained classification. RESOLVED FOR PACING
+  December 22, 2026** (N59; #670, #709): no wait depends on the bucket's
+  size any more, so the client does not classify limits. It used to call
+  a limit initial (5 s bucket) or sustained (60 s bucket) by `period <=
+  75s`, a cutoff Tom calibrated on the policy definitions of the time.
+  The worry was `stash-list-request-limit`'s `30:60:300` (N23), which
+  the cutoff called initial. It does have the 1-minute bucket, but it
+  was not under-padded by 55 s, because a hit is not counted past its
+  period; nor is it a suspect for N15. Still open, and without effect
+  here: whether the size follows the limit's position in the rule (Tom's
+  hypothesis of July 18, 2026) or its period. Every measured window of
+  60 s or more has 60 s buckets, and those of 15 s or less fit 5 s.
 - **Q5. Current live violation rate.** With bucket-padded pacing, are
   violations actually zero in real sessions? If not, under what
   conditions? (Instrumented sessions, especially at saturation on the
   many-tab account.) First data point (July 18, 2026): a full
-  24-minute saturated refresh, zero violations.
+  24-minute saturated refresh, zero violations. Second (N59): 11,616
+  requests from August to December 2026, no 429 and no report above its
+  limit. Both were with the padding; without it there are the 11 full
+  windows of N59, from the Rust implementation.
 - **Q6. What does the reported state reflect at response time?
   LARGELY RESOLVED July 18, 2026** (N25): post-increment, 1:1 with
   requests, no backwards jumps, clean reset after the padded wait.
@@ -1340,10 +1560,12 @@ endpoint's policy identity (N21c).
 **Status: a dated record.** This appendix describes the client of July
 17, 2026, before the network rewrite (network-redesign phases 3 to 5,
 finished July 21, 2026). "Today", "current" and the present tense below
-mean that date, apart from the one note that carries a later date of
-its own. It is not a description of the client today:
+mean that date, apart from the two notes that carry later dates of
+their own. It is not a description of the client today:
 `docs/design/network-redesign.md` is, and its "Current rules" is the
 summary.
+
+The pacing arithmetic below was replaced in December 2026 (#709, N59).
 
 Condensed factual map; anchors are to code as of branch
 `network-redesign` — named `fix-f57-f59-ratelimit-retry` until the
@@ -1362,7 +1584,9 @@ endpoint label, managers deduplicated by policy name):
 
 All with a 10s transfer timeout and a versioned `User-Agent`.
 
-**Bypassing the rate limiter entirely:** league list (login), OAuth
+**Bypassing the rate limiter entirely:** league list (login; but see
+N56 — in December 2026 it was seen to carry a rate-limit policy of its
+own, counted by address), OAuth
 authorize/token (but see N33 — the token endpoint does carry a
 rate-limit policy; since August 2026 `NetworkManager` observes
 token-endpoint replies and logs a maxed budget or a 429, without

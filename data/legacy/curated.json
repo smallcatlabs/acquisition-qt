@@ -1,0 +1,573 @@
+{
+  "item_types": [
+    {"name": "Item Quantity Support", "drops": false, "since": "1.1.0", "source": "https://www.pathofexile.com/forum/view-thread/810698"},
+    {"drops": false, "since": "1.2.0", "source": "https://www.pathofexile.com/forum/view-thread/998489", "names": [
+      "Cured Quiver", "Rugged Quiver", "Conductive Quiver", "Heavy Quiver", "Light Quiver"
+    ]},
+    {"name": "Eternal Orb", "drops": false, "since": "2.0.0", "source": "https://www.pathofexile.com/forum/view-thread/1302066"},
+    {"drops": false, "since": "3.0.0", "source": "https://www.pathofexile.com/forum/view-thread/1904365", "names": [
+      "Ambush Leaguestone", "Anarchy Leaguestone", "Beyond Leaguestone",
+      "Bloodlines Leaguestone", "Breach Leaguestone", "Domination Leaguestone",
+      "Essence Leaguestone", "Invasion Leaguestone", "Nemesis Leaguestone",
+      "Onslaught Leaguestone", "Perandus Leaguestone", "Prophecy Leaguestone",
+      "Rampage Leaguestone", "Talisman Leaguestone", "Tempest Leaguestone",
+      "Torment Leaguestone", "Warbands Leaguestone", "Ancient Reliquary Key"
+    ]},
+    {"drops": false, "since": "3.9.0", "source": "https://www.pathofexile.com/forum/view-thread/2687400", "names": [
+      "Apprentice Cartographer's Seal", "Journeyman Cartographer's Seal",
+      "Master Cartographer's Seal", "Unshaping Orb"
+    ]},
+    {"drops": false, "since": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390", "names": [
+      "Perandus Coin", "The Mayor", "Squandered Prosperity", "Potent Alchemical Resonator",
+      "Powerful Alchemical Resonator", "Prime Alchemical Resonator",
+      "Primitive Alchemical Resonator"
+    ]},
+    {"name": "Medium Cluster Jewel", "drops": false, "since": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390", "enchantments": [
+      "Added Small Passive Skills grant: #% increased effect of Non-Curse Auras from your Skills",
+      "Added Small Passive Skills grant: #% increased Effect of your Curses"
+    ]},
+    {"name": "Monochrome", "drops": false, "since": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
+    {"drops": false, "since": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3293287", "names": [
+      "Craicic Lure", "Farric Lure", "Fenumal Lure", "Saqawine Lure", "Infused Engineer's Orb"
+    ]},
+    {"drops": false, "since": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3290585", "names": [
+      "Armour Recombinator", "Jewellery Recombinator", "Weapon Recombinator"
+    ]},
+    {"drops": false, "since": "3.23.0", "source": "https://www.pathofexile.com/forum/view-thread/3451455", "names": [
+      "Maltreatment Axe", "Prime Cleaver", "Hedron Bow", "Shadow Fangs", "Hollowpoint Dagger",
+      "Flickerflame Blade", "Flare Mace", "Blunt Force Condenser", "Fickle Spiritblade",
+      "Rebuking Blade", "Capacity Rod", "Transformer Staff", "Assembler Wand",
+      "Exothermic Tower Shield", "Exhausting Spirit Shield", "Endothermic Buckler",
+      "Imperial Delirium Orb", "Enchanted Incubator"
+    ]},
+    {"name": "Mechalarm Belt", "drops": false, "since": "3.24.0", "source": "https://www.pathofexile.com/forum/view-thread/3496784"},
+    {"drops": false, "since": "3.27.0", "source": "https://www.pathofexile.com/forum/view-thread/3869068", "names": [
+      "Carved Wand", "Engraved Wand", "Imbued Wand"
+    ]},
+    {"drops": false, "since": "3.28.0", "source": "https://www.pathofexile.com/forum/view-thread/3913392", "names": [
+      "Awakened Added Chaos Damage Support", "Awakened Added Cold Damage Support",
+      "Awakened Added Fire Damage Support", "Awakened Added Lightning Damage Support",
+      "Awakened Ancestral Call Support", "Awakened Arrow Nova Support",
+      "Awakened Blasphemy Support", "Awakened Brutality Support",
+      "Awakened Burning Damage Support", "Awakened Cast On Critical Strike Support",
+      "Awakened Cast While Channelling Support", "Awakened Chain Support",
+      "Awakened Cold Penetration Support", "Awakened Controlled Destruction Support",
+      "Awakened Deadly Ailments Support", "Awakened Elemental Damage with Attacks Support",
+      "Awakened Elemental Focus Support", "Awakened Fire Penetration Support",
+      "Awakened Fork Support", "Awakened Generosity Support",
+      "Awakened Greater Multiple Projectiles Support", "Awakened Hextouch Support",
+      "Awakened Increased Area of Effect Support", "Awakened Lightning Penetration Support",
+      "Awakened Melee Physical Damage Support", "Awakened Melee Splash Support",
+      "Awakened Minion Damage Support", "Awakened Multistrike Support",
+      "Awakened Spell Cascade Support", "Awakened Spell Echo Support",
+      "Awakened Swift Affliction Support", "Awakened Unbound Ailments Support",
+      "Awakened Unleash Support", "Awakened Vicious Projectiles Support",
+      "Awakened Void Manipulation Support", "Blighted Scouting Report",
+      "Comprehensive Scouting Report", "Delirious Scouting Report",
+      "Explorer's Scouting Report", "Influenced Scouting Report",
+      "Operative's Scouting Report", "Otherworldly Scouting Report",
+      "Singular Scouting Report", "Vaal Scouting Report", "Cartographer's Chisel",
+      "Engineer's Orb", "Harbinger's Orb", "Orb of Horizons", "Deregulation Scroll",
+      "Electroshock Scroll", "Fragmentation Scroll", "Haemocombustion Scroll",
+      "Specularity Scroll", "Time-light Scroll", "Obscured Delirium Orb",
+      "Fossilised Delirium Orb", "Foreboding Incubator", "Fossilised Incubator"
+    ]},
+    {"drops": false, "since": "3.29.0", "source": "https://www.pathofexile.com/forum/view-thread/3985332", "names": [
+      "Abyssal Incubator", "Blighted Incubator", "Cartographer's Incubator",
+      "Celestial Armoursmith's Incubator", "Celestial Blacksmith's Incubator",
+      "Celestial Jeweller's Incubator", "Challenging Incubator", "Diviner's Incubator",
+      "Eldritch Incubator", "Feral Incubator", "Fine Incubator", "Fragmented Incubator",
+      "Gemcutter's Incubator", "Geomancer's Incubator", "Infused Incubator",
+      "Kalguuran Incubator", "Maddening Incubator", "Mysterious Incubator",
+      "Obscured Incubator", "Ornate Incubator", "Otherworldly Incubator", "Primal Incubator",
+      "Singular Incubator", "Skittering Incubator", "Thaumaturge's Incubator",
+      "Time-Lost Incubator", "Whispering Incubator", "Abyssal Delirium Orb",
+      "Timeless Delirium Orb", "Primal Delirium Orb", "Ashscale Talisman",
+      "Avian Twins Talisman", "Bonespire Talisman", "Breakrib Talisman", "Chrysalis Talisman",
+      "Clutching Talisman", "Deadhand Talisman", "Deep One Talisman", "Fangjaw Talisman",
+      "Hexclaw Talisman", "Horned Talisman", "Lone Antler Talisman", "Longtooth Talisman",
+      "Mandible Talisman", "Monkey Paw Talisman", "Monkey Twins Talisman",
+      "Primal Skull Talisman", "Rot Head Talisman", "Rotfeather Talisman",
+      "Spinefuse Talisman", "Splitnewt Talisman", "Three Hands Talisman", "Three Rat Talisman",
+      "Undying Flesh Talisman", "Wereclaw Talisman", "Writhing Talisman"
+    ]},
+    {"name": "The Black Barya", "drops": false, "since": "3.29.0", "source": "https://www.pathofexile.com/forum/view-thread/3984581"},
+    {"drops": false, "since": "3.30.0", "source": "https://www.pathofexile.com/forum/view-thread/4013680", "names": [
+      "Honoured Incubator", "Miraged Incubator", "Sacred Incubator", "Vial of Awakening",
+      "Vial of Consequence", "Vial of Dominance", "Vial of Fate", "Vial of the Ghost",
+      "Vial of the Ritual", "Vial of Sacrifice", "Vial of Summoning", "Vial of Transcendence",
+      "Sacrifice at Dusk", "Sacrifice at Dawn", "Sacrifice at Noon", "Sacrifice at Midnight",
+      "Orb of Binding"
+    ]}
+  ],
+  "uniques": [
+    {"name": "Broadstroke", "obtainable": false, "since": "1.2.0", "source": "https://www.pathofexile.com/forum/view-thread/998489"},
+    {"obtainable": false, "since": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390", "names": [
+      "Replica Forbidden Shako", "The Perandus Manor"
+    ]},
+    {"name": "Bloodboil", "renamed_to": "Winterweave", "since": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
+    {"name": "Iron Heart", "renamed_to": "The Iron Fortress", "since": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
+    {"obtainable": false, "since": "3.28.0", "source": "https://www.pathofexile.com/forum/view-thread/3913392", "names": [
+      "The Beachhead", "Infused Beachhead", "The Enmity Divine", "The Unshattered Will",
+      "First Piece of Arcane", "Second Piece of Arcane", "Third Piece of Arcane",
+      "First Piece of Brutality", "Second Piece of Brutality", "Third Piece of Brutality",
+      "First Piece of Directions", "Second Piece of Directions", "Third Piece of Directions",
+      "First Piece of Focus", "Second Piece of Focus", "Third Piece of Focus",
+      "Fourth Piece of Focus", "First Piece of Storms", "Second Piece of Storms",
+      "Third Piece of Storms", "First Piece of Time", "Second Piece of Time"
+    ]},
+    {"name": "Untainted Paradise", "obtainable": false, "since": "3.29.0", "source": "https://www.pathofexile.com/forum/view-thread/3985332"}
+  ],
+  "unique_lines": [
+    {"name": "Jaws of Agony", "text": "Grants Level 20 Bear Trap", "updated_in": "3.8.0", "source": "https://www.pathofexile.com/forum/view-thread/2627574"},
+    {"name": "Asenath's Chant", "text": "25% chance to Trigger a Socketed Spell when you Attack with a Bow, with a 0.3 second Cooldown", "updated_in": "3.9.0", "source": "https://www.pathofexile.com/forum/view-thread/2687400"},
+    {"name": "Law of the Wilds", "text": "20% chance to Trigger Level 20 Summon Spectral Wolf on Critical Strike with this Weapon", "updated_in": "3.14.0", "source": "https://www.pathofexile.com/forum/view-thread/3079973"},
+    {"name": "Null's Inclination", "text": "Minions deal 1% increased Damage per 10 Dexterity", "updated_in": "3.14.0", "source": "https://www.pathofexile.com/forum/view-thread/3079973"},
+    {"name": "Rigwald's Quills", "text": "Projectiles Fork", "updated_in": "3.14.0", "source": "https://www.pathofexile.com/forum/view-thread/3079973"},
+    {"name": "Kingmaker", "text": "Allies within 3 metres have +1 Fortification", "updated_in": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390"},
+    {"name": "United in Dream", "text": "Grants Level 15 Envy", "updated_in": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390"},
+    {"name": "The Bringer of Rain", "text": "Socketed Gems are Supported by Level 18 Melee Physical Damage Support", "updated_in": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3293287"},
+    {"name": "The Bringer of Rain", "text": "Socketed Gems are Supported by Level 18 Faster Attacks Support", "updated_in": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3293287"},
+    {"name": "The Bringer of Rain", "text": "Socketed Gems are Supported by Level 18 Blind Support", "updated_in": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3293287"},
+    {"name": "Replica Bitterdream", "text": "Socketed Gems are Supported by Level 1 Elemental Penetration Support", "updated_in": "3.23.0", "source": "https://www.pathofexile.com/forum/view-thread/3451455"},
+    {"name": "Allelopathy", "text": "Grants Level 22 Blight", "updated_in": "3.26.0", "source": "https://www.pathofexile.com/forum/view-thread/3787013"},
+    {"name": "Replica Allelopathy", "text": "Grants Level 22 Wintertide Brand", "updated_in": "3.26.0", "source": "https://www.pathofexile.com/forum/view-thread/3787013"},
+    {"name": "Steelworm", "text": "you consume a total of 12 Steel Shards", "updated_in": "3.26.0", "source": "https://www.pathofexile.com/forum/view-thread/3787013"},
+    {"name": "Pledge of Hands", "text": "Socketed Gems are Supported by Level 30 Greater Spell Echo Support", "updated_in": "3.28.0", "source": "https://www.pathofexile.com/forum/view-thread/3913392"}
+  ],
+  "retired_mods": [
+    {
+      "name": "Item Quantity on equipment",
+      "lines": ["#% increased Quantity of Items found"],
+      "item_classes": ["Amulets", "Rings", "Belts", "Helmets", "Gloves", "Boots", "Body Armours", "Shields", "Quivers", "Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured", "implicit"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Resistances on weapons",
+      "lines": ["#% to Fire Resistance", "#% to Cold Resistance", "#% to Lightning Resistance", "#% to Chaos Resistance", "#% to all Elemental Resistances", "#% to Fire and Cold Resistances", "#% to Fire and Lightning Resistances", "#% to Cold and Lightning Resistances", "#% to Fire and Chaos Resistances", "#% to Cold and Chaos Resistances", "#% to Lightning and Chaos Resistances"],
+      "item_classes": ["Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured", "crafted"],
+      "since": "3.26.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3787013"
+    },
+    {
+      "name": "Synthesised resistance implicits on weapons",
+      "lines": ["#% to Fire Resistance", "#% to Cold Resistance", "#% to Lightning Resistance", "#% to Chaos Resistance", "#% to all Elemental Resistances"],
+      "item_classes": ["Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["implicit"],
+      "synthesised": true,
+      "since": "3.26.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3787013"
+    },
+    {
+      "name": "Enemies you Kill Explode",
+      "lines": ["Enemies you Kill Explode, dealing #% of their Life as Physical Damage"],
+      "item_classes": ["Amulets", "Rings", "Belts", "Helmets", "Gloves", "Boots", "Body Armours", "Shields", "Quivers", "Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured", "implicit"],
+      "since": "3.14.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3079973"
+    },
+    {
+      "name": "The old Surgeon's prefix on flasks",
+      "lines": ["Recharges # Charge when you deal a Critical Strike"],
+      "item_classes": ["Life Flasks", "Mana Flasks", "Hybrid Flasks", "Utility Flasks"],
+      "sections": ["explicit"],
+      "since": "2.1.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/1489915"
+    },
+    {
+      "name": "Influence modifiers that trigger a Mark",
+      "lines": ["Trigger Level # Assassin's Mark when you Hit a Rare or Unique Enemy and have no Mark", "Trigger Level # Poacher's Mark when you Hit a Rare or Unique Enemy and have no Mark", "Trigger Level # Warlord's Mark when you Hit a Rare or Unique Enemy and have no Mark", "Trigger Level # Warlords's Mark when you Hit a Rare or Unique Enemy and have no Mark"],
+      "item_classes": ["Amulets", "Rings", "Belts", "Helmets", "Gloves", "Boots", "Body Armours", "Shields", "Quivers", "Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.17.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3229187"
+    },
+    {
+      "name": "Attack and Cast Speed on utility flasks",
+      "lines": ["#% increased Attack Speed during Effect", "#% increased Cast Speed during Effect"],
+      "item_classes": ["Utility Flasks"],
+      "sections": ["explicit"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Reduced Mana Cost on jewels",
+      "lines": ["#% reduced Mana Cost of Skills"],
+      "item_classes": ["Jewels"],
+      "sections": ["explicit"],
+      "since": "3.24.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3496784"
+    },
+    {
+      "name": "Reduced Effect of Chill and Shock on jewels",
+      "lines": ["#% reduced Effect of Chill and Shock on you"],
+      "item_classes": ["Jewels"],
+      "sections": ["explicit"],
+      "since": "3.20.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3323944"
+    },
+    {
+      "name": "Abyss jewel modifiers against Abyssal Monsters",
+      "lines": ["#% increased Damage with Hits and Ailments against Abyssal Monsters", "Minions deal #% increased Damage with Hits and Ailments against Abyssal Monsters", "#% additional Physical Damage Reduction against Abyssal Monsters", "#% additional Physical Damage Reduction if you weren't Damaged by a Hit Recently"],
+      "item_classes": ["Abyss Jewels"],
+      "sections": ["explicit"],
+      "since": "3.29.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3985332"
+    },
+    {
+      "name": "Effect of your Curses on abyss jewels",
+      "lines": ["#% increased Effect of your Curses"],
+      "item_classes": ["Abyss Jewels"],
+      "sections": ["explicit"],
+      "since": "3.20.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3323944"
+    },
+    {
+      "name": "Minion speed after a kill on abyss jewels",
+      "lines": ["Minions have #% increased Attack and Cast Speed if you or your Minions have Killed Recently"],
+      "item_classes": ["Abyss Jewels"],
+      "sections": ["explicit"],
+      "since": "3.19.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3293287"
+    },
+    {
+      "name": "Onslaught on Kill and Accuracy on abyss jewels",
+      "lines": ["#% chance to gain Onslaught for # seconds on Kill", "#% increased Accuracy Rating if you haven't Killed Recently"],
+      "item_classes": ["Abyss Jewels"],
+      "sections": ["explicit"],
+      "since": "3.15.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3147479"
+    },
+    {
+      "name": "Level of Socketed Minion Gems on helmets",
+      "lines": ["# to Level of Socketed Minion Gems"],
+      "item_classes": ["Helmets"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.19.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3293287"
+    },
+    {
+      "name": "Chance to Block suffix on shields",
+      "lines": ["#% Chance to Block"],
+      "item_classes": ["Shields"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Flasks not consuming charges, on belts",
+      "lines": ["#% chance for Flasks you use to not consume Charges"],
+      "item_classes": ["Belts"],
+      "sections": ["explicit", "fractured", "crafted"],
+      "since": "3.21.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3361403"
+    },
+    {
+      "name": "Additional traps and mines on gloves",
+      "lines": ["Skills which Throw Traps throw up to # additional Trap", "Throw an additional Mine"],
+      "item_classes": ["Gloves"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.8.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/2627574"
+    },
+    {
+      "name": "Bleeding damage suffix on weapons",
+      "lines": ["#% increased Damage with Bleeding"],
+      "item_classes": ["Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Poison damage suffix on weapons",
+      "lines": ["#% increased Damage with Poison"],
+      "item_classes": ["Claws", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Haunted modifiers of the Necropolis league on body armours",
+      "lines": ["#% to All Resistances", "Fire Resistance cannot be Penetrated", "Cold Resistance cannot be Penetrated", "Lightning Resistance cannot be Penetrated", "Has no Attribute Requirements", "Gems Socketed always have the Quality bonus from Socket Colour", "#% of Damage taken Recouped as Life"],
+      "item_classes": ["Body Armours"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531434"
+    },
+    {
+      "name": "Haunted modifiers of the Necropolis league on helmets",
+      "lines": ["Your Warcries open Chests", "# to maximum Mana per # Intelligence", "# to Accuracy Rating per # Dexterity", "Gain Arcane Surge after Spending a total of # Mana"],
+      "item_classes": ["Helmets"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531434"
+    },
+    {
+      "name": "Haunted modifiers of the Necropolis league on gloves",
+      "lines": ["Melee Attacks Knock Enemies Back on Hit", "#% chance to Hinder Enemies on Hit with Spells", "#% chance to Intimidate Enemies for # seconds on Hit with Attacks", "#% chance to Unnerve Enemies for # seconds on Hit with Spells"],
+      "item_classes": ["Gloves"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531434"
+    },
+    {
+      "name": "Haunted modifiers of the Necropolis league on boots",
+      "lines": ["Cannot be Knocked Back", "Movement Speed cannot be modified to below Base Value", "#% reduced Bleed Duration on you", "#% reduced Poison Duration on you"],
+      "item_classes": ["Boots"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531434"
+    },
+    {
+      "name": "Faster start of Energy Shield Recharge on rings",
+      "lines": ["#% faster start of Energy Shield Recharge"],
+      "item_classes": ["Rings"],
+      "sections": ["explicit", "fractured", "crafted"],
+      "since": "3.16.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3186390"
+    },
+    {
+      "name": "Quality crafted on equipment",
+      "lines": ["#% to Quality"],
+      "item_classes": ["Helmets", "Gloves", "Boots", "Body Armours", "Shields", "Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["crafted"],
+      "since": "3.16.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3186390"
+    },
+    {
+      "name": "Critical Strike Chance during Effect crafted on flasks",
+      "lines": ["#% increased Critical Strike Chance during Effect"],
+      "item_classes": ["Life Flasks", "Mana Flasks", "Hybrid Flasks", "Utility Flasks", "Critical Utility Flasks"],
+      "sections": ["crafted"],
+      "since": "3.16.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3186390"
+    },
+    {
+      "name": "Maximum Life as Extra Maximum Energy Shield on body armours",
+      "lines": ["Gain #% of Maximum Life as Extra Maximum Energy Shield"],
+      "item_classes": ["Body Armours"],
+      "sections": ["explicit", "fractured", "crafted"],
+      "since": "3.19.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3293287"
+    },
+    {
+      "name": "Skills without a cost while Focused on amulets",
+      "lines": ["Non-Aura Skills Cost no Mana or Life while Focused"],
+      "item_classes": ["Amulets"],
+      "sections": ["explicit", "fractured", "crafted"],
+      "since": "3.19.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3293287"
+    },
+    {
+      "name": "Mana Cost of Skills during Effect crafted on flasks",
+      "lines": ["#% reduced Mana Cost of Skills during Effect"],
+      "item_classes": ["Life Flasks", "Mana Flasks", "Hybrid Flasks", "Utility Flasks", "Critical Utility Flasks"],
+      "sections": ["crafted"],
+      "since": "3.24.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3496784"
+    },
+    {
+      "name": "Physical Damage taken as Fire or Lightning Damage crafted on body armours",
+      "lines": ["#% of Physical Damage from Hits taken as Fire Damage", "#% of Physical Damage from Hits taken as Lightning Damage"],
+      "item_classes": ["Body Armours"],
+      "sections": ["crafted"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Physical Damage taken as Fire Damage crafted on helmets",
+      "lines": ["#% of Physical Damage from Hits taken as Fire Damage"],
+      "item_classes": ["Helmets"],
+      "sections": ["crafted"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Level of Socketed Gems and Pierce on gloves",
+      "lines": ["# to Level of Socketed AoE Gems", "# to Level of Socketed Projectile Gems", "# to Level of Socketed Melee Gems", "Projectiles Pierce an additional Target"],
+      "item_classes": ["Gloves"],
+      "sections": ["explicit", "fractured", "crafted"],
+      "since": "3.26.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3787013"
+    },
+    {
+      "name": "Area, projectile and melee modifiers crafted on amulets",
+      "lines": ["#% increased Area Damage", "#% increased Area of Effect", "#% increased Projectile Damage", "#% increased Projectile Speed", "#% increased Melee Damage", "# metres to Melee Strike Range"],
+      "item_classes": ["Amulets"],
+      "sections": ["crafted"],
+      "since": "3.26.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3787013"
+    },
+    {
+      "name": "Item drops on Death if Equipped by an Animated Guardian",
+      "lines": ["Item drops on Death if Equipped by an Animated Guardian"],
+      "item_classes": ["Amulets", "Rings", "Belts", "Helmets", "Gloves", "Boots", "Body Armours", "Shields", "Quivers", "Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["crafted"],
+      "since": "3.26.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3787013"
+    },
+    {
+      "name": "Reduced Mana Cost of Skills crafted on rings",
+      "lines": ["#% reduced Mana Cost of Skills"],
+      "item_classes": ["Rings"],
+      "sections": ["crafted"],
+      "since": "3.29.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3985332"
+    },
+    {
+      "name": "Stun Duration on weapons that lost it",
+      "lines": ["#% increased Stun Duration on Enemies"],
+      "item_classes": ["Claws", "Daggers", "Rune Daggers", "Sceptres", "Wands", "Staves"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.29.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3985332"
+    },
+    {
+      "name": "Chance to cause Bleeding on weapons",
+      "lines": ["Attacks have #% chance to cause Bleeding"],
+      "item_classes": ["Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Bleeding Duration suffix on weapons",
+      "lines": ["#% increased Bleeding Duration"],
+      "item_classes": ["Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.9.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/2687400"
+    },
+    {
+      "name": "Life gained when you Block on shields",
+      "lines": ["# Life gained when you Block"],
+      "item_classes": ["Shields"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Modifiers out of place on shields",
+      "lines": ["# Mana gained when you Block", "#% chance to Block Projectile Attack Damage", "#% chance to Avoid being Stunned", "#% increased Elemental Damage", "#% increased Attack Damage"],
+      "item_classes": ["Shields"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.16.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3186390"
+    },
+    {
+      "name": "Moving while Bleeding on shields",
+      "lines": ["Moving while Bleeding doesn't cause you to take extra Damage"],
+      "item_classes": ["Shields"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.16.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3186390"
+    },
+    {
+      "name": "Effects during Effect on life, mana and hybrid flasks",
+      "lines": ["#% additional Elemental Resistances during Effect", "#% chance to Freeze, Shock and Ignite during Effect", "#% increased Armour during Effect", "#% increased Evasion Rating during Effect", "#% increased Attack Speed during Effect", "#% increased Cast Speed during Effect", "#% increased Movement Speed during Effect", "#% increased Block and Stun Recovery during Effect", "#% increased Accuracy Rating during Effect", "#% of Attack Damage Leeched as Life during Effect", "#% of Spell Damage Leeched as Energy Shield during Effect", "#% reduced Mana Cost of Skills during Effect", "Adds Knockback to Melee Attacks during Effect"],
+      "item_classes": ["Life Flasks", "Mana Flasks", "Hybrid Flasks"],
+      "sections": ["explicit"],
+      "since": "3.16.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3186390"
+    },
+    {
+      "name": "Ailments and curses removed by a utility flask",
+      "lines": ["Grants Immunity to Bleeding for # seconds if used while Bleeding", "Grants Immunity to Corrupted Blood for # seconds if used while affected by Corrupted Blood", "Grants Immunity to Chill for # seconds if used while Chilled", "Grants Immunity to Freeze for # seconds if used while Frozen", "Grants Immunity to Ignite for # seconds if used while Ignited", "Grants Immunity to Poison for # seconds if used while Poisoned", "Grants Immunity to Shock for # seconds if used while Shocked", "Removes all Burning when used", "Removes Curses on use"],
+      "item_classes": ["Utility Flasks"],
+      "sections": ["explicit"],
+      "since": "3.16.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3186390"
+    },
+    {
+      "name": "Physical Attack Damage Leeched on flasks",
+      "lines": ["#% of Physical Attack Damage Leeched as Life during Effect", "#% of Physical Attack Damage Leeched as Mana during Effect"],
+      "item_classes": ["Life Flasks", "Mana Flasks", "Hybrid Flasks", "Utility Flasks"],
+      "sections": ["explicit"],
+      "since": "3.8.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/2627574"
+    },
+    {
+      "name": "Elemental Damage with Attack Skills on quivers",
+      "lines": ["#% increased Elemental Damage with Attack Skills"],
+      "item_classes": ["Quivers"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.17.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3229187"
+    },
+    {
+      "name": "Global Damage over Time Multiplier on quivers",
+      "lines": ["#% to Damage over Time Multiplier"],
+      "item_classes": ["Quivers"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.14.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3079973"
+    },
+    {
+      "name": "Fossil modifiers of gloves, amulets and shields",
+      "lines": ["#% reduced Fire Damage taken", "#% reduced Cold Damage taken", "#% reduced Lightning Damage taken", "#% reduced Chaos Damage taken", "# to Level of Socketed Curse Gems", "#% increased Area of Effect of Hex Skills", "Curse Skills have #% increased Skill Effect Duration", "#% increased Damage with Hits and Ailments per Curse on Enemy", "#% increased Damage with Hits and Ailments against Cursed Enemies", "#% increased Effect of Non-Curse Auras from your Skills on Enemies", "#% increased Duration of Cold Ailments", "Chaos Resistance is Zero", "Minions have #% increased Area of Effect", "Summoned Raging Spirits have #% chance to refresh their Duration when they Hit a Rare or Unique Enemy", "Summoned Phantasms have #% chance to refresh their Duration when they Hit a Rare or Unique Enemy", "#% of Physical Damage Leeched by Enemy as Life", "#% of Chaos Damage Leeched by Enemy as Life"],
+      "item_classes": ["Gloves", "Amulets", "Shields"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.10.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/2784310"
+    },
+    {
+      "name": "Raised Zombies and Skeletons on body armours",
+      "lines": ["# to maximum number of Raised Zombies", "# to maximum number of Skeletons"],
+      "item_classes": ["Body Armours"],
+      "sections": ["explicit", "fractured", "crafted"],
+      "since": "3.10.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/2784310"
+    },
+    {
+      "name": "Skill Effect Duration of Curses on rings",
+      "lines": ["Curse Skills have #% increased Skill Effect Duration"],
+      "item_classes": ["Rings"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.27.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3869068"
+    },
+    {
+      "name": "Minion Accuracy",
+      "lines": ["#% increased Minion Accuracy Rating", "Minions have # to Accuracy Rating"],
+      "item_classes": ["Jewels", "Abyss Jewels", "Helmets", "Rings", "Amulets", "Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.27.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3869068"
+    },
+    {
+      "name": "Item Rarity on jewels",
+      "lines": ["#% to Item Rarity"],
+      "item_classes": ["Jewels"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.25.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3531661"
+    },
+    {
+      "name": "Effect of your Curses on body armours",
+      "lines": ["#% increased Effect of your Curses"],
+      "item_classes": ["Body Armours"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.20.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3323944"
+    },
+    {
+      "name": "Socketed gem levels on caster weapons",
+      "lines": ["# to Level of Socketed Fire Gems", "# to Level of Socketed Cold Gems", "# to Level of Socketed Lightning Gems", "# to Level of Socketed Chaos Gems"],
+      "item_classes": ["Rune Daggers", "Sceptres", "Wands", "Staves"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.8.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/2627574"
+    },
+    {
+      "name": "Modifiers only a recombinator of the Sentinel league added",
+      "lines": ["Minion Instability", "Resolute Technique", "Blood Magic", "Pain Attunement", "Elemental Equilibrium", "Iron Grip", "Point Blank", "Acrobatics", "Ghost Reaver", "Vaal Pact", "Elemental Overload", "Avatar of Fire", "Eldritch Battery", "Ancestral Bond", "Crimson Dance", "Perfect Agony", "Runebinder", "Call to Arms", "The Agnostic", "Supreme Ego", "The Impaler", "Hex Master", "Lethe Shade", "Ghost Dance", "Versatile Combatant", "Magebane", "Solipsism", "Divine Shield", "Iron Will", "Magic Utility Flasks applied to you have #% increased Effect", "Adds # to # Fire Damage to Attacks per # Strength", "Adds # to # Cold Damage to Attacks per # Dexterity", "Adds # to # Lightning Damage to Attacks per # Intelligence", "Your Fire Damage can Shock", "Your Cold Damage can Ignite", "Your Lightning Damage can Freeze", "#% increased Effect of Arcane Surge on you", "#% increased Effect of Onslaught on you", "Enemies Taunted by your Warcries take #% increased Damage", "Socketed Gems are Supported by Level # Enlighten Support", "Socketed Gems are Supported by Level # Enhance Support", "Socketed Gems are Supported by Level # Empower Support", "Socketed Triggered Skills deal Double Damage"],
+      "item_classes": ["Amulets", "Rings", "Belts", "Helmets", "Gloves", "Boots", "Body Armours", "Shields", "Quivers", "Claws", "Daggers", "Rune Daggers", "One Hand Axes", "One Hand Maces", "One Hand Swords", "Thrusting One Hand Swords", "Sceptres", "Wands", "Two Hand Axes", "Two Hand Maces", "Two Hand Swords", "Staves", "Warstaves", "Bows"],
+      "sections": ["explicit", "fractured"],
+      "since": "3.19.0",
+      "source": "https://www.pathofexile.com/forum/view-thread/3290585"
+    }
+  ]
+}

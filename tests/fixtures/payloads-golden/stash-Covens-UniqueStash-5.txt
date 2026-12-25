@@ -25,6 +25,13 @@ mod table:
   +#% total increased Physical Damage = 157
   Attacks with this Weapon deal # to # added Chaos Damage against\nEnemies affected by at least 5 Poisons = 100
   Grants # Life per Enemy Hit = 40
+  explicit #% chance to Poison on Hit = 20
+  explicit #% increased Attack Speed = 20
+  explicit #% increased Critical Strike Chance = 25
+  explicit #% increased Physical Damage = 157
+  explicit +# to Accuracy Rating = 339
+  explicit Attacks with this Weapon deal # to # added Chaos Damage against\nEnemies affected by at least 5 Poisons = 100
+  implicit Grants # Life per Enemy Hit = 40
 path of building:
   Item Class: Claws
   Rarity: Unique

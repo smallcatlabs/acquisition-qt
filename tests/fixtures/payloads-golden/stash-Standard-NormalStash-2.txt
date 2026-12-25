@@ -15,6 +15,11 @@ mod table:
   #% increased Rogue's Marker value of primary Heist Target = 14
   Heist Chests have a #% chance to Duplicate contained Essences = 7
   Heist Chests have a #% chance to Duplicate contained Legion Splinters = 10
+  explicit #% increased Job Experience gain = 8
+  explicit #% increased Rogue's Marker value of primary Heist Target = 14
+  explicit Heist Chests have a #% chance to Duplicate contained Essences = 7
+  explicit Heist Chests have a #% chance to Duplicate contained Legion Splinters = 10
+  implicit #% increased Rarity of Items dropped in Heists = 21
 tooltip:
   <center><font color='#fff'>Armageddon Collar Enamel Brooch</font><hr>
   Any Heist member can equip this item.<br>
@@ -41,7 +46,13 @@ requirements: Level {0} in {1} 3
 mod table:
   #% increased Projectile Attack Damage = 51
   #% reduced Hiring Fee = 9
+  The Ring's Cut increased by #% = -8
   The Ring's Cut reduced by #% = 8
+  explicit #% increased Projectile Attack Damage = 32
+  explicit #% reduced Hiring Fee = 9
+  explicit The Ring's Cut increased by #% = -8
+  explicit The Ring's Cut reduced by #% = 8
+  implicit #% increased Projectile Attack Damage = 19
 tooltip:
   <center><font color='#fff'>Dusk Material Fragmenting Arrowhead</font><hr>
   Any Heist member can equip this item.<br>
@@ -69,6 +80,10 @@ mod table:
   #% increased Job speed = 11
   #% increased time before Lockdown = 7
   #% reduced Hiring Fee = 9
+  explicit #% increased Job speed = 11
+  explicit #% increased time before Lockdown = 7
+  explicit #% reduced Hiring Fee = 9
+  implicit #% increased Demolition speed = 5
 tooltip:
   <center><font color='#fff'>Fate Material Voltaxic Flashpowder</font><hr>
   This item can be equipped by:\n<font color='#fff'>Huck, the Soldier\nTibbs, the Giant\nVinderi, the Dismantler</font><br>

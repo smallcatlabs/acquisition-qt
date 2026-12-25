@@ -26,8 +26,19 @@ mod table:
   Monsters can only be Damaged while within # metres of a Player\nPlayers' modifiers to Light Radius also apply to this range = 2
   Monsters inflict Petrification for # seconds on hit = 4
   Players deal #% less Damage per Equipped Item = 10
+  Players deal #% more Damage per Equipped Item = -10
   Players who Die in area are sent to the Void = 0
   Players' Minions deal #% less Damage per Item Equipped by their Master = 10
+  Players' Minions deal #% more Damage per Item Equipped by their Master = -10
+  explicit Area contains The Feared = 0
+  explicit Maximum number of Players in Area is one = 0
+  explicit Monsters can only be Damaged while within # metres of a Player\nPlayers' modifiers to Light Radius also apply to this range = 2
+  explicit Monsters inflict Petrification for # seconds on hit = 4
+  explicit Players deal #% less Damage per Equipped Item = 10
+  explicit Players deal #% more Damage per Equipped Item = -10
+  explicit Players who Die in area are sent to the Void = 0
+  explicit Players' Minions deal #% less Damage per Item Equipped by their Master = 10
+  explicit Players' Minions deal #% more Damage per Item Equipped by their Master = -10
 tooltip:
   <center><font color='#fff'>Ancient Refuge Valdo Map</font><hr>
   Map Area: <font color='#fff'>Burial Chambers</font><br>

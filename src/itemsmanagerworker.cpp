@@ -18,6 +18,7 @@
 #include "itemlocation.h"
 #include "itemsfromwire.h"
 #include "poe/poeapiclient.h"
+#include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
 #include "poe/types/stashtab.h"
@@ -332,6 +333,13 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
                 break;
             }
         }
+    }
+
+    // A realm is asked only for what it is known to serve (#642): where it
+    // serves no stashes the stash list is not asked for, and so no stash is,
+    // since a stash is asked for only when the list names it.
+    if (!poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
+        m_need_stash_list = false;
     }
 
     // An update that would fetch nothing is refused before it starts
@@ -729,7 +737,7 @@ void ItemsManagerWorker::ProcessTab(const poe::StashTab &tab, std::vector<ItemsR
         spdlog::warn("Stash tab unique id is longer than 10 characters: {}", tab.name);
     }
 
-    ItemLocation location(tab);
+    ItemLocation location(tab, m_identity.realm());
 
     // Guard against duplicates within one list (and re-processed children).
     if (m_tab_id_index.count(location.id()) > 0) {
@@ -898,7 +906,7 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
                           m_identity.league());
             continue;
         }
-        ItemLocation location(character);
+        ItemLocation location(character, m_identity.realm());
         if (m_tab_id_index.count(location.id()) > 0) {
             spdlog::trace("Skipping {} because it appears twice in the character list.", name);
             continue;
@@ -1135,7 +1143,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
             // same children do, so no item ever displays under a folder.
             ItemLocation child_location = location;
             if (stash.type == "Folder") {
-                child_location = ItemLocation(child);
+                child_location = ItemLocation(child, m_identity.realm());
             }
             child_location.setFetchId(child.id);
             batch.push_back(ItemsRequest{StashFetch{stash.id, child.id}, child_location});
@@ -1144,13 +1152,15 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
 
     // The parent's reply is authoritative for its children: drop cached
     // items that display under this tab but were fetched from a child it
-    // no longer lists — or whose fetching is disabled in the settings.
-    // Their fetch ids are never re-fetched, so nothing else would ever
-    // replace or remove them, not even a full refresh.
+    // no longer lists. Their fetch ids are never re-fetched, so nothing else
+    // would ever replace or remove them, not even a full refresh. The
+    // settings decide which children are fetched, above, and never which are
+    // kept (#741). A reply without `children` lists none, as one captured from
+    // a map tab does.
     if (location.fetch_id() == location.id()) {
         std::vector<FetchSourceKey> expected{{location.type(), location.id()}};
         QStringList child_ids;
-        if (get_children && stash.children) {
+        if (stash.children) {
             for (const auto &child : *stash.children) {
                 expected.push_back({ItemLocationType::STASH, child.id});
                 child_ids.append(child.id);
@@ -1324,6 +1334,11 @@ void ItemsManagerWorker::SweepTasks()
     // empty) coroutine; a suspended straggler is not ready and survives —
     // destroying its handle would detach the frame, not stop it (S1-1/S1-4),
     // and it would still resume later.
+    //
+    // isReady() may only be asked of a suspended coroutine. That holds
+    // because the sweep runs from the event loop and no slot of a handler's
+    // signal runs an event loop of its own. One that did could bring the
+    // sweep here while its fetch is still running, which is undefined (#699).
     std::erase_if(m_fetch_tasks, [&destroyed](const QCoro::Task<> &task) {
         if (task.isReady()) {
             ++destroyed;

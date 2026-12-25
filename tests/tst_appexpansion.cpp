@@ -4,8 +4,8 @@
 // Which tabs are open once a filter has come and gone (#387), as scenario
 // tests on the real Application (appfixture.h). One scenario per process.
 //
-// The scene's item levels, which the ilvl filter here goes by: tab #16 holds
-// 69 and 72, tab #22 holds 70, 78 and 80, tab #24 holds 46.
+// The scene's item levels, which the Item Level filter here goes by: tab #16
+// holds 69 and 72, tab #22 holds 70, 78 and 80, tab #24 holds 46.
 
 #include <QTest>
 
@@ -126,7 +126,8 @@ void AppExpansionTest::tabsOpenedWithExpandAllReturnAfterAFilter()
     fixture.menuAction("Expand All").trigger();
     QCOMPARE(shown(fixture), QString(kAllOpen));
 
-    QLineEdit *minimum = fixture.numberBoxes("ilvl").first();
+    fixture.openGroup("Miscellaneous");
+    QLineEdit *minimum = fixture.numberBoxes("Item Level").first();
     retype(minimum, "75");
     QTRY_COMPARE(shown(fixture), QString(kFrom75));
 
@@ -156,7 +157,8 @@ void AppExpansionTest::tabsOpenedOneByOneReturnAfterAFilter()
                      "      Dragon Crown Close Helmet | price 3 chaos"));
 
     // The filter shows the closed tab alone, and opens it.
-    QLineEdit *minimum = fixture.numberBoxes("ilvl").first();
+    fixture.openGroup("Miscellaneous");
+    QLineEdit *minimum = fixture.numberBoxes("Item Level").first();
     retype(minimum, "75");
     QTRY_COMPARE(shown(fixture), QString(kFrom75));
 
@@ -187,7 +189,8 @@ void AppExpansionTest::changesUnderAFilterStayWithTheFilter()
                      "      Dragon Crown Close Helmet | price 3 chaos"));
 
     // Item level 71 and up: two tabs have a match, and the filter opens both.
-    QLineEdit *minimum = fixture.numberBoxes("ilvl").first();
+    fixture.openGroup("Miscellaneous");
+    QLineEdit *minimum = fixture.numberBoxes("Item Level").first();
     retype(minimum, "71");
     QTRY_COMPARE(shown(fixture),
                  QString("[-] #16, \"KB/CF Champ\"\n"

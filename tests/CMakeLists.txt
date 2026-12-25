@@ -15,6 +15,8 @@ qt_add_library(acq_testsupport_core STATIC
     cruciblerecords.h
     logcapture.cpp
     logcapture.h
+    scenarioclock.cpp
+    scenarioclock.h
     testfixtures.cpp
     testfixtures.h
     transcriptchanges.cpp
@@ -112,20 +114,43 @@ function(acq_add_test name)
     _acq_add_ctest(${name} ${name})
 endfunction()
 
-# Adds a suite and registers each named scenario as its OWN CTest invocation
-# (network-redesign phase 5, verification §6): each shutdown proof
-# intentionally leaves detached QCoro frames and forbids any event-loop turn
-# after owner destruction, so exactly one destructive scenario may run per
-# process. The suite registers with ACQ_TEST_SCENARIO_MAIN, so the runner
-# passes the single slot-name argument to QTest::qExec (and rejects any other
-# count), and `acq_tests ${name} <scenario>` runs only that slot. GUILESS is
-# as for acq_add_test.
+# Adds a suite and registers each of its test functions as its OWN CTest
+# invocation, ${name}.<function> (network-redesign phase 5, verification §6):
+# each shutdown proof intentionally leaves detached QCoro frames and forbids
+# any event-loop turn after owner destruction, so exactly one destructive
+# scenario may run per process. The suite registers with
+# ACQ_TEST_SCENARIO_MAIN, so the runner passes the single slot-name argument
+# to QTest::qExec (and rejects any other count), and
+# `acq_tests ${name} <scenario>` runs only that slot. GUILESS is as for
+# acq_add_test.
+#
+# The scenarios are the suite's own test functions, read from its source
+# (cmake/test_slots.cmake): a scenario is named in one place, so one cannot be
+# declared in the suite and left unregistered. A change to the file runs the
+# configure step again at the next build.
+include("${acquisition_SOURCE_DIR}/cmake/test_slots.cmake")
 function(acq_add_scenario_test name)
-    _acq_add_suite_source(${name} scenarios ${ARGN})
-    foreach(scenario ${scenarios})
+    _acq_add_suite_source(${name} unexpected ${ARGN})
+    if(unexpected)
+        message(FATAL_ERROR "acq_add_scenario_test(${name}): not understood: ${unexpected}. "
+            "The scenarios are read from ${name}.cpp and are not listed here.")
+    endif()
+    set(source "${CMAKE_CURRENT_SOURCE_DIR}/${name}.cpp")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
+    acq_read_test_slots("${source}" scenarios)
+    foreach(scenario IN LISTS scenarios)
         _acq_add_ctest(${name}.${scenario} ${name} ${scenario})
     endforeach()
 endfunction()
+
+# The reader decides which scenarios run, and a slot it passed over would be
+# compiled and never run. So it is tried on suites written for it: what it
+# reads, and each thing it must refuse (cmake/check_cases.cmake).
+add_test(NAME test_slots_cases
+    COMMAND ${CMAKE_COMMAND}
+        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/test_slots.cmake"
+        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/test_slots_cases"
+        -P "${acquisition_SOURCE_DIR}/cmake/test_slots_test.cmake")
 
 # Hand-run measurement harnesses, not tests: ctest does not run them, but the
 # default build compiles them, so a change that breaks one fails the build
@@ -193,6 +218,21 @@ target_include_directories(corpus_gamedata PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"
 # The GUI library for the tooltip text (ui/itemtooltiptext), which is free
 # of widgets but kept with the rest of src/ui.
 target_link_libraries(corpus_gamedata PRIVATE acq_testsupport)
+
+# The audit (#560): reads every reply of a directory that
+# tests/export_replies.py wrote, as the application reads them, and prints
+# what it found. Not a test: it needs a store's replies and the whole game
+# data, neither of which is in the repository. The default build compiles it,
+# as it does corpus_gamedata. What it does is in corpusaudit.cpp, in a test
+# support library, so that its suite and tst_golden run the same code on
+# replies that are in the repository: the library that reaches the GUI
+# library, for the tooltip text, as corpus_gamedata does.
+target_sources(acq_testsupport PRIVATE corpusaudit.cpp corpusaudit.h)
+qt_add_executable(corpus_audit corpus_audit.cpp)
+acq_first_party(corpus_audit)
+target_include_directories(corpus_audit PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(corpus_audit PRIVATE acq_testsupport)
+acq_add_test(tst_corpusaudit GUILESS)
 
 # Four specs number their decisions from one, so a comment that cites a number
 # says whose it is: its file declares a spec or the citation names one, and
@@ -387,15 +427,44 @@ add_test(NAME payloads_boundary_cases
         -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary_test.cmake")
 
 # The script that cuts a real reply to the items named (#560) is tested by a
-# script of its own, which cuts the scenes. It needs a Python interpreter and
-# nothing that is built; where CMake finds none, the test is left out.
+# script of its own, which cuts the scenes; and so is the script that writes
+# a store's replies out with its names and notes replaced, by one that
+# exports a store it makes; and the one that lists the items of the sample an
+# export holds differently (#705). The script that watches the fetched libraries
+# (#671) is tested on replies written down, without the network; its test
+# also fails when a library in CMakeLists.txt is not pinned by commit with its
+# tag in the comment. The script that writes the legacy reference dataset
+# (#840) is tested beside it, in tools/legacy_dataset; its test also fails
+# when the dataset the application carries is not what the script writes from
+# data/legacy. The script that checks the dataset's retired modifiers against
+# a RePoE export (#846) is tested there too, on game data written down. They
+# need a Python interpreter and nothing that
+# is built; where CMake finds none, the tests are left out.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
     add_test(NAME cut_replies
         COMMAND "${Python3_EXECUTABLE}" -I
             "${CMAKE_CURRENT_SOURCE_DIR}/test_cut_replies.py")
+    add_test(NAME export_replies
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${CMAKE_CURRENT_SOURCE_DIR}/test_export_replies.py")
+    add_test(NAME stale_examples
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${CMAKE_CURRENT_SOURCE_DIR}/test_stale_examples.py")
+    add_test(NAME watch_dependencies
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${CMAKE_CURRENT_SOURCE_DIR}/test_watch_dependencies.py")
+    add_test(NAME legacy_dataset
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${acquisition_SOURCE_DIR}/tools/legacy_dataset/test_build_legacy_dataset.py")
+    add_test(NAME legacy_retired_mods
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${acquisition_SOURCE_DIR}/tools/legacy_dataset/test_check_retired_mods.py")
 else()
-    message(STATUS "No Python 3 interpreter found: the cut_replies test is not registered.")
+    message(STATUS "No Python 3 interpreter found: the cut_replies, export_replies, "
+                   "stale_examples, watch_dependencies, legacy_dataset and "
+                   "legacy_retired_mods tests are not "
+                   "registered.")
 endif()
 
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
@@ -455,6 +524,8 @@ acq_add_test(tst_currencymanager)
 acq_add_test(tst_currency)
 acq_add_test(tst_itemlocation GUILESS)
 acq_add_test(tst_item GUILESS)
+acq_add_test(tst_itemlegacy GUILESS)
+acq_add_test(tst_legacybaseimplicit GUILESS)
 acq_add_test(tst_liveguards GUILESS)
 acq_add_test(tst_logcapture GUILESS)
 acq_add_test(tst_sqlitedatastore GUILESS)
@@ -480,6 +551,7 @@ acq_add_test(tst_networkmanager GUILESS)
 acq_add_test(tst_oauthratelimitlogging GUILESS)
 acq_add_test(tst_payloads GUILESS)
 acq_add_test(tst_poeapiclient GUILESS)
+acq_add_test(tst_realm GUILESS)
 acq_add_test(tst_ratelimitdialog)
 acq_add_test(tst_ratelimitmanager GUILESS)
 acq_add_test(tst_ratelimitpolicy GUILESS)
@@ -487,21 +559,35 @@ acq_add_test(tst_ratelimiter GUILESS)
 acq_add_test(tst_search)
 acq_add_test(tst_treeviewcontroller)
 acq_add_test(tst_searchform)
+acq_add_test(tst_searchjson GUILESS)
 acq_add_test(tst_securitylogging GUILESS)
 acq_add_test(tst_oauthmanager)
 acq_add_test(tst_shell)
+# Alone, when ctest runs tests side by side (BUILD.md, "Tests"):
+# dataDirLockTakesOverStaleLock writes a lock file with the number of a
+# process that has just exited, and a lock is stale only while no process
+# named as this one has that number. Windows gives a number out again at
+# once, and every test ctest starts beside this one is another acq_tests.
+set_tests_properties(tst_shell PROPERTIES RUN_SERIAL TRUE)
 acq_add_test(tst_shop)
 acq_add_test(tst_shopupdate GUILESS)
 acq_add_test(tst_spikedataset GUILESS)
 acq_add_test(tst_stopsleep GUILESS)
 acq_add_test(tst_timerscheduler GUILESS)
+acq_add_test(tst_tradelink GUILESS)
 # Qt Test's own lines reach ctest's log, on Windows too (#534): a small suite
 # run again, passing only when its Totals line is in what ctest captured.
 _acq_add_ctest(qttest_output_reaches_ctest tst_timerscheduler)
 set_tests_properties(qttest_output_reaches_ctest PROPERTIES
     PASS_REGULAR_EXPRESSION "Totals: [0-9]+ passed, 0 failed")
 acq_add_test(tst_gamedata GUILESS)
+acq_add_test(tst_legacyreference GUILESS)
+acq_add_test(tst_uniquevariant GUILESS)
+acq_add_test(tst_legacyoldvalue GUILESS)
+acq_add_test(tst_legacyretiredmod GUILESS)
+acq_add_test(tst_legacyscenes GUILESS)
 acq_add_test(tst_gate GUILESS)
+acq_add_test(tst_gunzip GUILESS)
 acq_add_test(tst_golden GUILESS)
 acq_add_test(tst_filters GUILESS)
 acq_add_test(tst_foldertree)
@@ -515,113 +601,18 @@ acq_add_test(tst_wiretypes GUILESS)
 
 # Logging in on the real Application and a scripted network (#380), one
 # scenario per process (appfixture.h says why).
-acq_add_scenario_test(tst_applogin
-    storedTokenIsRefreshedAndLogsIn
-    browserLoginStoresTheTokenAndLogsIn
-    rejectedStoredTokenIsDroppedAndSaid
-    unreachableServerKeepsTheStoredToken
-    serverErrorKeepsTheStoredToken
-    otherRefusalEndsTheStoredLogin
-    storedLoginRefusedWhileTheBrowserIsOut
-    refreshRefusedDuringARunEndsTheLogin
-    failedReauthenticationKeepsTheLogin
-    redirectWithWrongStateEndsTheAttempt
-    deniedInTheBrowserIsShown
-    refusedCodeExchangeIsShown
-    failedCodeExchangeIsShown
-    refusedReauthenticationKeepsTheLogin
-    secondAuthenticateReplacesTheFirst
-    redirectForAnAbandonedAttemptIsRefused
-    loginEndsAWaitingBrowserLogin
-    refusedLoginLeavesTheBrowserLoginWaiting
-    refreshWhileTheBrowserIsOutLeavesItWaiting
-    failedRefreshWhileTheBrowserIsOutLeavesItWaiting
-    loginDuringTheCodeExchangeKeepsTheSession
-    secondAuthenticateDuringTheCodeExchange
-    staleRefreshLeavesANewerLoginAlone
-    redirectDuringARefreshIsTaken
-    replayedRedirectIsNotExchangedAgain
-    tokensInARedirectAreNotTaken
-    heldLoginIsRefreshedOnTimeAfterAnAbandonedExchange
-    exchangeWithNoAnswerEndsTheAttempt
-    refreshWithNoAnswerAtStartIsSaid
-    codeWithEscapesIsExchangedAsSent
-    refreshWithoutARefreshTokenKeepsTheOneHeld
-    refreshThatFailsIsTriedAgain
-    realmChangeAbandonsTheEarlierLeagueRequest
-    leagueListFailureIsClearedByTheNextRealm
-    unreadableLeagueListIsAnError
-    emptyLeagueListIsAnError
-    loginWaitsForTheLeagueList
-    signInErrorKeepsTheLeagueError
-    firstRunSavesTheLeagueOnlyOnceChosen
-    apiRejectionRenewsTheLogin
-    refusedRenewalEndsTheLoginInTheSession
-    loginIsWithdrawnWhenTheHeldLoginIsRefused
-    loginWaitsWhileTheLoginIsRenewed
-    loginWithAnExpiredAccessTokenLogsIn
-    pressOfLoginWithoutAnActiveLoginLogsNobodyIn
-    accountShownAndLoggedInIsTheOneHeld
-    newerStoreInDeleteModeRefusesTheLogin
-    newerStoreInWalModeRefusesTheLogin
-    unreadableStoreRefusesTheLogin
-    unwritableStoreRefusesTheLogin
-    refusedStoreLeavesTheBrowserLoginWaiting
-    unreadableLeagueSettingsRefuseTheLogin
-    missingLeagueSettingsAreCreatedAtLogin
-    refusedStoreLeavesTheLeagueSettingsAlone
-    unwritableLeagueSettingsRefuseTheLogin
-    unreadableCurrencyHistoryRefusesTheLogin
-    failedBackupRefusesTheLoginUntilItIsMade)
+acq_add_scenario_test(tst_applogin)
 
 # Which tabs are open once a filter has come and gone (#387), on the real
 # Application; one scenario per process, as tst_applogin.
-acq_add_scenario_test(tst_appexpansion
-    tabsOpenedWithExpandAllReturnAfterAFilter
-    tabsOpenedOneByOneReturnAfterAFilter
-    changesUnderAFilterStayWithTheFilter
-    openedTabsReturnAfterByItem)
+acq_add_scenario_test(tst_appexpansion)
 
-acq_add_scenario_test(tst_workerintegration GUILESS
-    fullChainStashListSucceeds
-    i_cancel_pacing
-    i_cancel_gate
-    i_cancel_flight
-    i_shut_pacing
-    i_shut_gate
-    i_shut_flight
-    i_shut_retry
-    i_leak_bound
-    i_retention)
+acq_add_scenario_test(tst_workerintegration GUILESS)
 
 # The real Application on a scripted network (#377): the release smoke list
 # (RELEASE.md, "The smoke list") as scenarios, one per process (appfixture.h
 # says why).
-acq_add_scenario_test(tst_appsmoke
-    startsWithCachedItems
-    aLiveRunsRecordIsWhatTheWindowShows
-    categoryFilterWorksAfterAnEarlyLogin
-    refreshCheckedKeepsTheView
-    refreshSelectedKeepsTheView
-    typedPriceIsSavedOnEnter
-    notePriceOverridesAndGivesWay
-    tabNamePriceOverridesAndGivesWay
-    pricedFilterFollowsPrices
-    numberFieldsTakeACommaAndRefuseAPercent
-    manualShopUpdatePostsTheUsersPrices
-    automaticShopUpdateWaitsForACleanRefresh
-    shopUpdateSaysWhatAnUnreadableCacheDropped
-    shopUpdateSaysWhatAnUnloadedTabDropped
-    shopUpdateHistoryListsTheSessionsUpdates
-    backupOfAnEarlierVersionIsSaidInTheStatusBar
-    startWithoutABackupSaysNothingOfBackups
-    poe2CaptureAsksForTheCharactersAndNothingElse
-    poe2CaptureAsksNothingAfterARefusal
-    poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed
-    poe2CaptureIsNotCompleteWithoutEveryReplyOnRecord
-    movedItemIsShownOnceWhereItWent
-    movedItemIsPostedOnceWhereItWent
-    movedItemIsShownOnceAtTheNextStart)
+acq_add_scenario_test(tst_appsmoke)
 
 # The release smoke list (RELEASE.md, "The smoke list") names the tests that
 # run each of its steps. Every name is a test CTest runs, so a renamed test

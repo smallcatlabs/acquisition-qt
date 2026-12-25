@@ -18,7 +18,11 @@ dps: 117.5 (physical 98.75, elemental 18.75, chaos 0)
 requirements: Level 48, Str 155
 mod table:
   #% increased Stun Duration on Enemies = 30
+  Adds # to # Damage to Attacks = 15
+  Adds # to # Elemental Damage to Attacks = 15
   Adds # to # Lightning Damage = 15
+  implicit #% increased Stun Duration on Enemies = 30
+  pseudo Adds # to # Lightning Damage to Attacks = 15
 path of building:
   Item Class: Two Hand Maces
   Rarity: Normal
@@ -57,7 +61,9 @@ tooltip:
   <hr>
   <font color='#88f'>30% increased Stun Duration on Enemies</font><br>
   <hr>
-  <font color='#ff7339'>Adds 1 to 29 Lightning Damage</font></center>
+  <font color='#ff7339'>Adds 1 to 29 Lightning Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: 055e82f0695e0fdfb46b2e9134ae51f2
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

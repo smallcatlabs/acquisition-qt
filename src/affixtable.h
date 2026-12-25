@@ -19,9 +19,9 @@
 enum class AffixSide : unsigned char { Undecided, Prefix, Suffix };
 
 // The affixes of the game data (RePoE's mods.json), reduced to what gives a
-// mod line's side: for each line a prefix or a suffix shows, the side and
-// the domain of every mod that shows it. Built once and not changed
-// afterwards (GameData holds one).
+// mod line's side and its values: for each line a prefix or a suffix shows,
+// the side, the domain, the groups and the range of every mod that shows it.
+// Built once and not changed afterwards (GameData holds one).
 //
 // The game's reply for an item carries a mod's text and nothing else, so a
 // line is all there is to look an affix up by, and several mods show the
@@ -80,6 +80,27 @@ public:
     // without the game's markup.
     static QString KeyOf(const QString &line);
 
+    // The keys of the stat of this key shown the other way round, one for
+    // each word that has a counterpart: "#% reduced Charges per use" of "#%
+    // increased Charges per use". The game writes a stat below zero so, and
+    // a mod may or may not show each of them.
+    static QStringList OppositesOf(const QString &key);
+
+    // A line read whole: its key, and the numbers the key leaves out.
+    struct Reading
+    {
+        QString key;
+        // For each "#" of the key, in order, the least and the greatest
+        // value it stands for: the two ends of a range, or a number twice.
+        // A "-" directly before either makes it negative, so "-(20-10)" is
+        // from -20 to -10.
+        std::vector<std::pair<double, double>> values;
+    };
+
+    // KeyOf a line with its numbers kept: how a line of an item is compared
+    // with the text of the mod that shows it, values and all (#838).
+    static Reading Read(const QString &line);
+
     // The keys a mod is filed under: `mod_text` is the mod's whole text
     // without markup, one line of the item on each line of it. The item
     // gets each line of the text as a line of its own, or several of them
@@ -87,9 +108,31 @@ public:
     // of every run of lines.
     static QStringList KeysOf(const QString &mod_text);
 
+    // KeysOf, with the numbers of each.
+    static std::vector<Reading> ReadingsOf(const QString &mod_text);
+
+    // What is kept of a mod for one line it shows.
+    struct Affix
+    {
+        QString domain;
+        AffixSide side{AffixSide::Undecided};
+        // The mod's groups. An item has one mod of a group at most.
+        std::vector<QString> groups;
+        // The ranges of the line's numbers (Reading::values).
+        std::vector<std::pair<double, double>> values;
+        bool operator==(const Affix &) const = default;
+    };
+
     // A prefix or a suffix that shows this text, filed under KeysOf it. The
     // mods of one line that say the same are kept once.
-    void Add(const QString &mod_text, const QString &mod_domain, AffixSide side);
+    void Add(const QString &mod_text,
+             const QString &mod_domain,
+             AffixSide side,
+             const std::vector<QString> &groups = {});
+
+    // The mods that show a line of this key (KeyOf) and can be on an item of
+    // this domain, as SideOf counts them. None for an item of no domain.
+    std::vector<Affix> AffixesOf(const QString &key, const QString &item_domain) const;
 
     // The side of the affix that shows this line on an item of this domain;
     // the line without markup. No side for an item of no domain: one the
@@ -98,6 +141,6 @@ public:
 
 private:
     std::set<QString> m_item_domains;
-    // KeyOf a line -> the domain and side of each mod that shows it.
-    std::unordered_map<QString, std::vector<std::pair<QString, AffixSide>>> m_by_line;
+    // KeyOf a line -> each mod that shows it.
+    std::unordered_map<QString, std::vector<Affix>> m_by_line;
 };

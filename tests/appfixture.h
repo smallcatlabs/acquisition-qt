@@ -5,9 +5,9 @@
 
 #include <QApplication>
 #include <QBuffer>
-#include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
+#include <QDeadlineTimer>
 #include <QDialog>
 #include <QDir>
 #include <QFile>
@@ -19,6 +19,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
 #include <QStandardPaths>
@@ -26,8 +27,11 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QToolButton>
 #include <QTreeView>
 
+#include <algorithm>
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -38,12 +42,15 @@
 #include "applicationtestaccess.h"
 #include "buyout.h"
 #include "datastore/buyoutrepo.h"
+#include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "itemsmanager.h"
+#include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "priceeditordriver.h"
 #include "refreshoutcome.h"
+#include "scenarioclock.h"
 #include "scriptednetwork.h"
 #include "testfixtures.h"
 #include "ui/logindialog.h"
@@ -52,10 +59,18 @@
 #include "util/json_readers.h"
 
 // The real Application in a test (#377): everything main() builds, over a
-// temporary data directory, with the network answered by a ScriptedNetwork.
-// Nothing else is replaced: the login dialog, the session, the rate limiter
-// with its real timers, the worker, the stores on disk and the main window
-// are the application's own, wired by the application.
+// temporary data directory, with the network answered by a ScriptedNetwork
+// and on a clock the scenario can skip (ScenarioClock). Nothing else is
+// replaced: the login dialog, the session, the rate limiter, the worker, the
+// stores on disk and the main window are the application's own, wired by the
+// application.
+//
+// The clock is what the session waits on between requests: the rate
+// limiter's pacing and spacing, and the shop's pauses. It runs in real time,
+// so a scenario that waits with QTest::qWaitFor sees the application as a
+// user does, a quarter of a second for each request. waitFor() and settle()
+// below, and refresh(), skip those waits instead of sitting through them:
+// use them for whatever the session is waited for.
 //
 // One scenario per process (acq_add_scenario_test): a process holds one user
 // session, and the session's owners may only be destroyed once no further
@@ -67,17 +82,38 @@
 // (scriptednetwork.h). logIn() starts where the login dialog ends; the
 // dialog and the OAuth exchange before it are tst_applogin's.
 // The scripted API has one rate-limit rule with room to spare, so the
-// limiter's waits beyond its own spacing between sends never happen here.
+// limiter's waits beyond its own spacing between sends never happen here,
+// unless a scenario scripts a rule of its own.
 //
 // The scene is three stash tabs from tests/fixtures/scenes, real replies:
 // they are in the user store before the application starts, as after an
 // earlier run, and the scripted API serves the same replies to a refresh.
+//
+// Scene::Poe2Characters is a session of the realm `poe2` instead (#643): an
+// account's real character list, of which the store holds the entries of the
+// session's league, and no character read yet. The API serves the three of
+// them that are scenes; a request for another is one the script does not
+// answer.
 class AppFixture
 {
 public:
     static constexpr const char *kAccount = "ExampleAccount#0000";
     static constexpr const char *kRealm = "pc";
     static constexpr const char *kLeague = "Hardcore";
+    static constexpr const char *kPoe2Realm = "poe2";
+    static constexpr const char *kPoe2League = "Early Access";
+
+    enum class Scene { StashTabs, Poe2Characters };
+
+    // The session the stash scene logs in as.
+    static SessionIdentity identity() { return makeTestIdentity(kAccount, kRealm, kLeague); }
+    // The session this fixture's scene logs in as.
+    SessionIdentity session() const
+    {
+        return (m_scene == Scene::Poe2Characters)
+                   ? makeTestIdentity(kAccount, kPoe2Realm, kPoe2League)
+                   : identity();
+    }
 
     // One tab of the scene, as the API sent it.
     struct Tab
@@ -91,22 +127,30 @@ public:
     // before the application is built: what the application reads or asks
     // for while it is built (a stored OAuth token, the token endpoint) has to
     // be there by then.
-    explicit AppFixture(const std::function<void(AppFixture &)> &before_start = {})
+    explicit AppFixture(const std::function<void(AppFixture &)> &before_start = {},
+                        Scene scene = Scene::StashTabs)
+        : m_scene(scene)
     {
         QStandardPaths::setTestModeEnabled(true);
         if (!dir.isValid()) {
             qFatal("AppFixture: no temporary directory");
         }
-        for (const char *file :
-             {"stash-two-items.json", "stash-priced-by-name.json", "stash-priced-by-note.json"}) {
-            const QByteArray reply = readScene(file);
-            const auto stash = json::readStash(reply);
-            if (!stash) {
-                qFatal("AppFixture: %s does not read as a stash", file);
+        if (m_scene == Scene::Poe2Characters) {
+            seedPoe2CharacterList();
+        } else {
+            for (const char *file : {"stash-two-items.json",
+                                     "stash-priced-by-name.json",
+                                     "stash-priced-by-note.json"}) {
+                const QByteArray reply = readScene(file);
+                const auto stash = json::readStash(reply);
+                if (!stash) {
+                    qFatal("AppFixture: %s does not read as a stash", file);
+                }
+                tabs.push_back({stash->id, stash->name, reply});
             }
-            tabs.push_back({stash->id, stash->name, reply});
+            m_rows = int(tabs.size());
+            seedUserStore();
         }
-        seedUserStore();
         seedSettings();
 
         // A modal dialog would block the test until CTest's timeout; close it
@@ -160,10 +204,7 @@ public:
 
     // What the login dialog does once the user is authenticated and presses
     // Login. The OAuth exchange before it is tst_applogin's.
-    void logIn()
-    {
-        emit access().login().LoginRequested(makeTestIdentity(kAccount, kRealm, kLeague));
-    }
+    void logIn() { emit access().login().LoginRequested(session()); }
 
     MainWindow &window() const { return access().mainWindow(); }
 
@@ -176,16 +217,11 @@ public:
         return *view;
     }
 
-    // Waits for the game data, as a user who has to find the Login button
-    // does, then logs in and waits until the cached items are in the tree.
+    // Logs in and waits until the cached items are in the tree.
     bool logInAndLoad()
     {
-        if (!QTest::qWaitFor([this] { return access().gameDataLoaded(); }, 10000)) {
-            return false;
-        }
         logIn();
-        return QTest::qWaitFor([this] { return tree().model()->rowCount() == int(tabs.size()); },
-                               10000);
+        return QTest::qWaitFor([this] { return tree().model()->rowCount() == m_rows; }, 10000);
     }
 
     // The first row, a tab's header or an item, whose name contains `text`.
@@ -217,9 +253,51 @@ public:
                                                      | QItemSelectionModel::Rows);
     }
 
+    // Waits until `done` says so, without sitting through the application's
+    // own waits: whenever the event loop has nothing left to deliver and
+    // `done` is not yet true, the clock is moved to the next thing the
+    // application waits for on it. So everything a wait's end causes has
+    // happened before the next wait is skipped. False if `done` was not true
+    // in time.
+    bool waitFor(const std::function<bool()> &done,
+                 std::chrono::milliseconds timeout = std::chrono::seconds(10))
+    {
+        const QDeadlineTimer deadline(timeout);
+        while (true) {
+            settleEvents();
+            if (done()) {
+                return true;
+            }
+            if (deadline.hasExpired()) {
+                return false;
+            }
+            if (!clock->skipToNext()) {
+                // What is waited for is outside the clock: another thread,
+                // a socket, a timer of Qt's.
+                QTest::qWait(1);
+            }
+        }
+    }
+
+    // Lets everything the application has put off happen: runs the event
+    // loop and the clock until nothing is left in the one and nothing waits
+    // on the other. A scenario that expects nothing more to happen calls
+    // this and then looks; it does not sleep past a pause. What another
+    // thread brings, or a timer that is not on the clock, is not waited for.
+    void settle()
+    {
+        for (int skipped = 0; skipped < 10000; ++skipped) {
+            settleEvents();
+            if (!clock->skipToNext()) {
+                return;
+            }
+        }
+        qFatal("AppFixture: the application still waits on its clock after 10000 skips");
+    }
+
     // Runs `start`, which asks for a refresh, and waits for the refresh's one
-    // terminal event. Empty if none came in time. The limiter's real timers
-    // run, so a refresh takes about a quarter of a second for each request.
+    // terminal event, skipping the limiter's waits. Empty if none came in
+    // time.
     std::optional<RefreshOutcome> refresh(const std::function<void()> &start)
     {
         std::optional<RefreshOutcome> outcome;
@@ -230,7 +308,8 @@ public:
                                                      outcome = finished;
                                                  });
         start();
-        const bool finished = QTest::qWaitFor([&outcome] { return outcome.has_value(); }, 30000);
+        const bool finished = waitFor([&outcome] { return outcome.has_value(); },
+                                      std::chrono::seconds(30));
         QObject::disconnect(connection);
         return finished ? outcome : std::nullopt;
     }
@@ -282,17 +361,25 @@ public:
     }
     void serveForum()
     {
-        // The website numbers the tabs it lists from 0 (T24). The reply is
-        // written from the fields the shop reads; no reply of this endpoint
-        // has been captured.
-        QJsonArray listed;
+        // The tab list is a real reply of the website (#630), of another
+        // league than the fixture's tabs. Each of them takes the place its
+        // own reply's `index` gives, with its name and with its id for the
+        // first ten characters of the id there. The fixture has no folder, so
+        // the website's number is that index (T24).
+        QJsonObject reply = QJsonDocument::fromJson(readScene("website-stash-index.json")).object();
+        QJsonArray listed = reply["tabs"].toArray();
         for (const Tab &tab : tabs) {
-            const QJsonObject stash = QJsonDocument::fromJson(tab.reply).object();
-            listed.append(QJsonObject{{"n", tab.name}, {"i", stash.value("index")}, {"id", tab.id}});
+            const int place = QJsonDocument::fromJson(tab.reply).object()["index"].toInt(-1);
+            QJsonObject entry = listed.at(place).toObject();
+            if (entry.isEmpty()) {
+                qFatal("AppFixture: the website's tab list has no place %d", place);
+            }
+            entry["n"] = tab.name;
+            entry["id"] = tab.id + entry["id"].toString().sliced(tab.id.size());
+            listed.replace(place, entry);
         }
-        const QByteArray index = QJsonDocument(
-                                     QJsonObject{{"numTabs", listed.size()}, {"tabs", listed}})
-                                     .toJson(QJsonDocument::Compact);
+        reply["tabs"] = listed;
+        const QByteArray index = QJsonDocument(reply).toJson(QJsonDocument::Compact);
         network->answer([index](QNetworkAccessManager::Operation,
                                 const QUrl &asked) -> std::optional<ScriptedNetwork::Answer> {
             if (asked.toString(QUrl::RemoveQuery)
@@ -391,6 +478,19 @@ public:
         return paths;
     }
 
+    // The titles of the window's menus, in the order of its menu bar, and
+    // the entries of the one titled `title`: those that are shown.
+    QStringList menuTitles() const { return shownTexts(window().menuBar()->actions()); }
+    QStringList menuEntries(const QString &title) const
+    {
+        for (const QAction *action : window().menuBar()->actions()) {
+            if (action->isVisible() && (action->text() == title)) {
+                return shownTexts(action->menu()->actions());
+            }
+        }
+        return {};
+    }
+
     // The price box under the tree, with the type and the currency (by its
     // tag) chosen the way a user picks them from the two lists.
     QLineEdit &priceBox(int type = Buyout::BUYOUT_TYPE_BUYOUT,
@@ -420,6 +520,21 @@ public:
         QTest::keyClick(&box, Qt::Key_Return);
     }
 
+    // Opens the group of the search form under `heading` if it is closed, as
+    // the user must before a filter in it can be reached.
+    void openGroup(const QString &heading) const
+    {
+        for (QToolButton *button : window().findChildren<QToolButton *>()) {
+            if (button->text() == heading) {
+                if (button->arrowType() != Qt::DownArrow) {
+                    button->click();
+                }
+                return;
+            }
+        }
+        qFatal("AppFixture: the search form has no group %s", qPrintable(heading));
+    }
+
     // The two boxes, minimum and maximum, of the search form's number filter
     // labelled `caption`.
     QList<QLineEdit *> numberBoxes(const QString &caption) const
@@ -447,17 +562,19 @@ public:
         }
         qFatal("AppFixture: the search form has no category list");
     }
-    // The search form's Priced checkbox.
-    QCheckBox &pricedBox() const
+    // Picks an entry of the search form's Priced filter: Any, Yes or No.
+    void pickPriced(const QString &entry) const
     {
         for (const QLabel *label : window().findChildren<QLabel *>()) {
             if ((label->text() == "Priced") && label->parentWidget()) {
-                if (auto *box = label->parentWidget()->findChild<QCheckBox *>()) {
-                    return *box;
+                if (auto *box = label->parentWidget()->findChild<QComboBox *>()) {
+                    box->setCurrentText(entry);
+                    emit box->activated(box->currentIndex());
+                    return;
                 }
             }
         }
-        qFatal("AppFixture: the search form has no Priced checkbox");
+        qFatal("AppFixture: the search form has no Priced list");
     }
 
     // The status bar's message and labels, joined.
@@ -474,14 +591,14 @@ public:
     // the prices of items by item id, and of tabs by tab id.
     std::unordered_map<QString, Buyout> storedItemPrices() const
     {
-        return openTestUserStore(QDir(dir.filePath("data")), kAccount)
+        return openTestUserStore(QDir(dir.filePath("data")), session())
             ->buyouts()
             .loadItemBuyouts()
             .value();
     }
     std::unordered_map<QString, Buyout> storedTabPrices() const
     {
-        return openTestUserStore(QDir(dir.filePath("data")), kAccount)
+        return openTestUserStore(QDir(dir.filePath("data")), session())
             ->buyouts()
             .loadLocationBuyouts()
             .value();
@@ -543,21 +660,38 @@ public:
     QTemporaryDir dir;
     std::vector<Tab> tabs;
     ScriptedNetwork *network = nullptr; // owned by the application
+    ScenarioClock *clock = nullptr;     // owned by the application
     QStringList dialogs;                // every modal dialog that opened
     std::unique_ptr<Application> app;
 
 private:
-    // Builds the application over the data directory, with a new script.
+    static QStringList shownTexts(const QList<QAction *> &actions)
+    {
+        QStringList texts;
+        for (const QAction *action : actions) {
+            if (action->isVisible() && !action->isSeparator()) {
+                texts << action->text();
+            }
+        }
+        return texts;
+    }
+
+    // Builds the application over the data directory, with a new script and
+    // a new clock.
     void start(const std::function<void(AppFixture &)> &before_start)
     {
         auto scripted = std::make_unique<ScriptedNetwork>();
         network = scripted.get();
+        auto scenario_clock = std::make_unique<ScenarioClock>();
+        clock = scenario_clock.get();
         answerStartUp();
         answerApi();
         if (before_start) {
             before_start(*this);
         }
-        app = std::make_unique<Application>(QDir(dir.path()), std::move(scripted));
+        app = std::make_unique<Application>(QDir(dir.path()),
+                                            std::move(scripted),
+                                            std::move(scenario_clock));
     }
 
     // The rate-limit headers the API sends with every reply, HEAD included:
@@ -604,7 +738,7 @@ private:
         if (!QDir().mkpath(data_dir.path())) {
             qFatal("AppFixture: cannot create the data directory");
         }
-        const auto store = openTestUserStore(data_dir, kAccount);
+        const auto store = openTestUserStore(data_dir, identity());
         std::vector<poe::StashTab> list;
         for (const Tab &tab : tabs) {
             poe::StashTab stash = *json::readStash(tab.reply);
@@ -619,6 +753,39 @@ private:
         }
     }
 
+    void seedPoe2CharacterList()
+    {
+        const auto listed = json::readCharacterListWrapper(
+            readScene("poe2-characters-two-leagues.json"));
+        const QDir data_dir(dir.filePath("data"));
+        if (!listed || !QDir().mkpath(data_dir.path())
+            || !openTestUserStore(data_dir, session())
+                    ->characters()
+                    .saveCharacterList(listed->characters)) {
+            qFatal("AppFixture: could not save the character list");
+        }
+        m_rows = int(std::ranges::count(listed->characters,
+                                        std::optional<QString>(kPoe2League),
+                                        &poe::Character::league));
+    }
+
+    void answerPoe2Characters()
+    {
+        answerApiUrl("/character/poe2",
+                     "character-list-request-limit-poe2",
+                     readScene("poe2-characters-two-leagues.json"));
+        for (const char *file : {"poe2-character-level-one.json",
+                                 "poe2-character-granted-skill.json",
+                                 "poe2-character-supported-granted-skill.json"}) {
+            const QByteArray character = readScene(file);
+            const QString name = QJsonDocument::fromJson(character).object().value("name").toString();
+            answerApiUrl("/character/poe2/" + name,
+                         "character-request-limit-poe2",
+                         "{\"character\":" + character + "}");
+        }
+    }
+
+    // The last login was in `pc`, whatever realm the scene's session is of.
     void seedSettings()
     {
         QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
@@ -627,8 +794,8 @@ private:
         settings.setValue("account", kAccount);
     }
 
-    // What the application asks for before anyone has logged in: the game
-    // data, the release list and the league list.
+    // What the application asks for before anyone has logged in, the release
+    // list and the league list, and at a login the game data.
     void answerStartUp()
     {
         const QString repoe = "https://repoe-fork.github.io/";
@@ -641,6 +808,20 @@ private:
         network->answer(repoe + "stat_translations.min.json",
                         {.body = readFixture("repoe/stat_translations.json")});
         network->answer(repoe + "stat_translations/necropolis.min.json", {.body = "[]"});
+        // Entries of Path of Exile 2's export for two items of its scenes.
+        // Path of Exile 1's data has neither.
+        const QString repoe2 = repoe + "poe2/";
+        network->answer(repoe2 + "version.txt", {.body = "1.0.0.5.3"});
+        network->answer(repoe2 + "item_classes.min.json",
+                        {.body = R"({"ManaFlask":{"name":"Mana Flasks"},"Belt":{"name":"Belts"}})"});
+        network->answer(
+            repoe2 + "base_items.min.json",
+            {.body
+             = R"({"Metadata/Items/Flasks/FourFlaskMana1":{"domain":"flask","item_class":"ManaFlask","name":"Lesser Mana Flask","release_state":"released","tags":[]},"Metadata/Items/Belts/FourBelt2":{"domain":"item","item_class":"Belt","name":"Linen Belt","release_state":"released","tags":[]}})"});
+        network->answer(repoe2 + "mods.min.json", {.body = "{}"});
+        network->answer(
+            repoe2 + "stat_translations/stat_descriptions.min.json",
+            {.body = R"([{"English":[{"format":["#"],"string":"+{0} to [Strength|Strength]"}]}])"});
         network->answer("https://api.github.com/repos/smallcatlabs/acquisition-qt/releases",
                         {.body = "[]"});
         network->answer("https://api.pathofexile.com/leagues?type=main&compact=1&realm=pc",
@@ -666,6 +847,10 @@ private:
     // The account's stashes and characters, as the API serves them.
     void answerApi()
     {
+        if (m_scene == Scene::Poe2Characters) {
+            answerPoe2Characters();
+            return;
+        }
         QJsonArray list;
         for (const Tab &tab : tabs) {
             list.append(withoutItems(tab.reply));
@@ -677,6 +862,8 @@ private:
         answerApiUrl("/character", "character-list-request-limit", R"({"characters":[]})");
     }
 
+    Scene m_scene;
+    int m_rows{0}; // of the tree, once the cached items are loaded
     QTimer m_dialog_watch;
     QStringList m_input_answers; // for the next dialogs that ask for a text
 };

@@ -16,15 +16,26 @@ properties:
 dps: 110.975 (physical 110.975, elemental 0, chaos 0)
 requirements: Int 89, Level 52, Str 89
 mod table:
+  #% increased Cold Spell Damage = 174
+  #% increased Fire Spell Damage = 174
+  #% increased Lightning Spell Damage = 174
   #% increased Spell Critical Strike Chance = 93
   #% increased Spell Damage = 174
   +# to maximum Mana = 170
+  +# total maximum Mana = 170
   +#% Chance to Block Attack Damage = 18
   +#% total Critical Strike Chance for Spells = 93
   Gain # Life per Enemy Killed = 150
   Has 1 Socket = 0
   Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed = 0
   Socketed Gems are Supported by Level # Unleash Support = 30
+  explicit #% increased Spell Critical Strike Chance = 93
+  explicit #% increased Spell Damage = 174
+  explicit +# to maximum Mana = 170
+  explicit Gain # Life per Enemy Killed = 150
+  explicit Has 1 Socket = 0
+  explicit Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed = 0
+  implicit +#% Chance to Block Attack Damage = 18
 path of building:
   Item Class: Staves
   Rarity: Unique
@@ -84,7 +95,10 @@ tooltip:
   Gain 150 Life per Enemy Killed<br>
   Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed</font><br>
   <hr>
-  <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font></center>
+  <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Old variant): has the implicit "+18% Chance to Block Attack Damage", which the unique had before 3.25.0</font></center>
 hash: d24dead10785c5b71b81ebb781990d17
 
 === Hypnotic Siege Thicket Bow
@@ -103,6 +117,7 @@ properties:
 dps: 222 (physical 222, elemental 0, chaos 0)
 requirements: Dex 125, Level 56
 mod table:
+  #% increased Attribute Requirements = -30
   #% increased Elemental Damage with Attack Skills = 53
   #% increased Physical Damage = 75
   #% reduced Attribute Requirements = 30
@@ -112,9 +127,19 @@ mod table:
   +#% total Resistance = 8
   +#% total increased Physical Damage = 75
   +#% total to Fire Resistance = 8
+  Adds # to # Damage to Attacks = 11.5
   Adds # to # Physical Damage = 11.5
   Grants # Life per Enemy Hit = 5
   Socketed Gems are Supported by Level # Iron Grip Support = 10
+  explicit #% increased Elemental Damage with Attack Skills = 53
+  explicit #% increased Physical Damage = 75
+  explicit +#% to Fire Resistance = 8
+  explicit Grants # Life per Enemy Hit = 5
+  pseudo #% increased Cold Damage with Attack Skills = 53
+  pseudo #% increased Elemental Damage with Attack Skills = 53
+  pseudo #% increased Fire Damage with Attack Skills = 53
+  pseudo #% increased Lightning Damage with Attack Skills = 53
+  pseudo Adds # to # Physical Damage to Attacks = 11.5
 path of building:
   Item Class: Bows
   Rarity: Rare
@@ -170,7 +195,10 @@ tooltip:
   <font color='#ff7339'>Adds 7 to 16 Physical Damage<br>
   +12% to Quality<br>
   30% reduced Attribute Requirements<br>
-  Socketed Gems are Supported by Level 10 Iron Grip Support</font></center>
+  Socketed Gems are Supported by Level 10 Iron Grip Support</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Retired modifier): has "+8% to Fire Resistance", which can no longer be added to Bows (since 3.26.0)</font></center>
 hash: f8beec34c8fd1979838b11031335b995
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

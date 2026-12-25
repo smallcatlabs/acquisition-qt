@@ -1,0 +1,70 @@
+{
+ "id": "5d51f2b1cf",
+ "name": "Tab 42",
+ "type": "QuadStash",
+ "index": 0,
+ "metadata": {
+  "colour": "638000",
+  "layout": true
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUmluZzEiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/bf29c9d45e/Ring1.png",
+   "league": "Covens",
+   "id": "6b8d74ec6f49522b787e37391b4dd48ddebbc93dbe4bfe34f05a82a32d4aa482",
+   "name": "Cataclysm Spiral",
+   "typeLine": "Iron Ring",
+   "baseType": "Iron Ring",
+   "rarity": "Rare",
+   "ilvl": 72,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "32",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Adds 1 to 4 Physical Damage to Attacks"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+26 to Intelligence"
+    },
+    {
+     "description": "Adds 1 to 2 Physical Damage to Attacks"
+    },
+    {
+     "description": "Gain 25 Life per Enemy Killed"
+    }
+   ],
+   "veiledMods": [
+    {
+     "description": "Veiled Suffix",
+     "image": "Suffix02",
+     "flags": {
+      "veiled": true
+     }
+    }
+   ],
+   "veiled": true,
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 4,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

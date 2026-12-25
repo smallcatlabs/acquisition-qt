@@ -8,10 +8,10 @@
 //
 // It brings glaze itself, the support for Qt's types (util/glaze_qt.h), and
 // what glaze has to know about this project's own types (the glaze_meta.h
-// files). Those last declarations are why there is only one way in: glaze
-// reflects a struct it has been told nothing about, so a file that included
-// glaze without them would compile and quietly use other keys. The
-// glaze_boundary test fails when a file goes around this header.
+// files, and Credential below). Those last declarations are why there is only
+// one way in: glaze reflects a struct it has been told nothing about, so a
+// file that included glaze without them would compile and quietly use other
+// keys. The glaze_boundary test fails when a file goes around this header.
 //
 // The legacy importer's types are not here: they have their own way in,
 // legacy/json_glaze.h, which only the importer's library uses (#302).
@@ -20,4 +20,33 @@
 // compile, #476). Include it from a .cpp file, never from a header.
 
 #include "poe/types/glaze_meta.h" // IWYU pragma: export
-#include "util/glaze_qt.h"        // IWYU pragma: export
+#include "util/credential.h"
+#include "util/glaze_qt.h" // IWYU pragma: export
+
+namespace glz {
+
+    // A Credential is the plain string it holds.
+
+    template<>
+    struct from<JSON, Credential>
+    {
+        template<auto Opts>
+        static void op(Credential &value, auto &&...args)
+        {
+            QString str;
+            parse<JSON>::op<Opts>(str, std::forward<decltype(args)>(args)...);
+            value = Credential(std::move(str));
+        }
+    };
+
+    template<>
+    struct to<JSON, Credential>
+    {
+        template<auto Opts>
+        static void op(const Credential &value, auto &&...args)
+        {
+            serialize<JSON>::op<Opts>(value.reveal(), std::forward<decltype(args)>(args)...);
+        }
+    };
+
+} // namespace glz

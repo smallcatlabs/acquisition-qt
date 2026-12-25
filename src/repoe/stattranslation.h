@@ -31,9 +31,18 @@ namespace repoe {
         std::optional<bool> is_markup;
     };
 
+    // The stat in the trade site's searches: its id there
+    // ("explicit.stat_3299347043") and its text ("+# to maximum Life").
+    struct TradeStat
+    {
+        QString id;
+        QString text;
+    };
+
     struct StatTranslation
     {
         std::vector<EnglishTranslation> English;
+        std::optional<std::vector<TradeStat>> trade_stats;
     };
 
 } // namespace repoe

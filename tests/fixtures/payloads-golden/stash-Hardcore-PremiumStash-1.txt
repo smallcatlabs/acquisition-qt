@@ -13,9 +13,12 @@ properties:
 number without a property: Quality = 1
 requirements: Level 43
 mod table:
+  # Life Regenerated per Second = 17.6
   #% increased Flask Life Recovery rate = 11
   +# to maximum Life = 84
   +# to maximum Mana = 48
+  +# total maximum Life = 84
+  +# total maximum Mana = 48
   +#% to Cold Resistance = 19
   +#% to Fire Resistance = 26
   +#% total Elemental Resistance = 45
@@ -24,6 +27,13 @@ mod table:
   +#% total to Fire Resistance = 26
   Has 1 Abyssal Socket = 0
   Regenerate # Life per second = 17.6
+  explicit #% increased Flask Life Recovery rate = 11
+  explicit +# to maximum Life = 84
+  explicit +# to maximum Mana = 48
+  explicit +#% to Cold Resistance = 19
+  explicit +#% to Fire Resistance = 26
+  explicit Regenerate # Life per second = 17.6
+  implicit Has 1 Abyssal Socket = 0
 path of building:
   Item Class: Belts
   Rarity: Rare
@@ -84,8 +94,10 @@ properties:
   Quality = 20 (number 20)
 requirements: Int 84, Level 68, Str 108
 mod table:
+  # Life Regenerated per Second = 3.9
   #% increased Armour and Energy Shield = 65
   +# to maximum Life = 124
+  +# total maximum Life = 124
   +#% to Cold and Chaos Resistances = 11
   +#% to Fire Resistance = 10
   +#% total Elemental Resistance = 21
@@ -94,6 +106,12 @@ mod table:
   +#% total to Cold Resistance = 11
   +#% total to Fire Resistance = 10
   Regenerate # Life per second = 3.9
+  crafted +#% to Cold and Chaos Resistances = 11
+  explicit #% increased Armour and Energy Shield = 65
+  explicit +# to maximum Life = 124
+  explicit +#% to Cold and Chaos Resistances = 11
+  explicit +#% to Fire Resistance = 10
+  explicit Regenerate # Life per second = 3.9
 path of building:
   Item Class: Body Armours
   Rarity: Rare
@@ -171,7 +189,11 @@ mod table:
   #% chance to Hinder Enemies on Hit with Spells = 3
   +# to Strength = 13
   +# to maximum Life = 30
+  +# total maximum Life = 36.5
   +# total to Strength = 13
+  explicit #% chance to Hinder Enemies on Hit with Spells = 3
+  explicit +# to Strength = 13
+  explicit +# to maximum Life = 30
 path of building:
   Item Class: Abyss Jewels
   Rarity: Rare

@@ -25,8 +25,8 @@ FilterState MakeDefaultState(const FilterSpec &spec)
                 return MinMaxState{};
             } else if constexpr (std::is_same_v<Payload, BoolPayload>) {
                 return BoolState{};
-            } else if constexpr (std::is_same_v<Payload, ColorsPayload>) {
-                return ColorsState{};
+            } else if constexpr (std::is_same_v<Payload, SocketsPayload>) {
+                return SocketsState{};
             } else {
                 return ModsState{};
             }

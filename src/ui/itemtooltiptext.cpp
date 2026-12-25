@@ -6,6 +6,7 @@
 #include <array>
 
 #include "item.h"
+#include "itemlegacy/itemlegacy.h"
 
 /*
     PoE colors:
@@ -63,11 +64,11 @@ QString FormatProperty(const ItemProperty &prop)
     return text;
 }
 
-QString GenerateProperties(const Item &item)
+static QString FormatProperties(const std::vector<ItemProperty> &properties)
 {
     QString text;
     bool first = true;
-    for (auto &property : item.text_properties()) {
+    for (auto &property : properties) {
         if (!first) {
             text += "<br>";
         }
@@ -96,6 +97,12 @@ QString GenerateRequirements(const Item &item)
     return text;
 }
 
+static QString ColorLines(const std::vector<QString> &lines, const char *color)
+{
+    return QString("<font color='%1'>%2</font>")
+        .arg(color, QStringList{lines.begin(), lines.end()}.join("<br>"));
+}
+
 QString getTextMods(const Item &item, const QString &modType, const char *modColor)
 {
     const auto &item_mods = item.text_mods();
@@ -103,18 +110,17 @@ QString getTextMods(const Item &item, const QString &modType, const char *modCol
     if (it == item_mods.end()) {
         return QString();
     }
-    const auto modvec = it->second;
-    if (modvec.empty()) {
+    if (it->second.empty()) {
         return QString();
     }
-    const auto mods = QStringList{modvec.begin(), modvec.end()};
-    return QString("<font color='%1'>%2</font>").arg(modColor, mods.join("<br>"));
+    return ColorLines(it->second, modColor);
 }
 
 std::vector<QString> GenerateMods(const Item &item)
 {
     // Create colored strings for each mod set.
     const auto enchantMods = getTextMods(item, "enchantMods", "#b4b4ff");
+    const auto runeMods = getTextMods(item, "runeMods", "#b4b4ff");
     const auto implicitMods = getTextMods(item, "implicitMods", "#88f");
     const auto fracturedMods = getTextMods(item, "fracturedMods", "#a29162");
     const auto explicitMods = getTextMods(item, "explicitMods", "#88f");
@@ -141,11 +147,14 @@ std::vector<QString> GenerateMods(const Item &item)
         main_section.push_back(mutatedMods);
     }
 
-    // There are spacers between enchants, implicits, vestigial mods (shown
-    // apart so the flag can be seen, #266) and the main section.
+    // There are spacers between enchants, rune mods, implicits, vestigial
+    // mods (shown apart so the flag can be seen, #266) and the main section.
     std::vector<QString> sections;
     if (!enchantMods.isEmpty()) {
         sections.push_back(enchantMods);
+    }
+    if (!runeMods.isEmpty()) {
+        sections.push_back(runeMods);
     }
     if (!implicitMods.isEmpty()) {
         sections.push_back(implicitMods);
@@ -169,7 +178,12 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
 {
     std::vector<QString> sections;
 
-    QString properties_text = GenerateProperties(item);
+    QString properties_text = FormatProperties(item.text_properties());
+    // Where the game's own copy of a flask has them (Item::GameText).
+    if (!item.utility_mods().empty()) {
+        properties_text += (properties_text.isEmpty() ? "" : "<br>")
+                           + ColorLines(item.utility_mods(), "#88f");
+    }
     if (properties_text.size() > 0) {
         sections.push_back(properties_text);
     }
@@ -177,6 +191,11 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
     QString requirements_text = GenerateRequirements(item);
     if (requirements_text.size() > 0) {
         sections.push_back(requirements_text);
+    }
+
+    const QString granted_skills_text = FormatProperties(item.granted_skills());
+    if (granted_skills_text.size() > 0) {
+        sections.push_back(granted_skills_text);
     }
 
     std::vector<QString> mods = GenerateMods(item);
@@ -191,6 +210,18 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
     }
     if (!unmet.isEmpty()) {
         sections.emplace_back(ColorPropertyValue(ItemPropertyValue{unmet, 2}));
+    }
+
+    // What makes the item a legacy one, a line for each kind (#836). The
+    // game shows nothing of the sort, so it is last and in the grey of a
+    // property's name.
+    if (!item.legacy().empty()) {
+        std::vector<QString> lines;
+        for (const ItemLegacy &entry : item.legacy()) {
+            lines.push_back(
+                QString("Legacy (%1): %2").arg(LegacyKindName(entry.kind), entry.reason));
+        }
+        sections.push_back(ColorLines(lines, "#7f7f7f"));
     }
 
     QString text;

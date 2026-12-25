@@ -1,0 +1,179 @@
+{
+ "id": "4a013cbc75",
+ "name": "Tab 3897 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 147,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzciLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MX1d/1e6a3da9aa/Bow7.png",
+   "league": "Standard",
+   "id": "a2a93391a14f072371a40e1e46cfa4759bd20af08a9f62eba5b89ab4e74636c1",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Vengeance Wing",
+   "typeLine": "Imperial Bow",
+   "baseType": "Imperial Bow",
+   "rarity": "Rare",
+   "ilvl": 100,
+   "identified": true,
+   "note": "~price 50 chaos",
+   "properties": [
+    {
+     "name": "Bow",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "35-140",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Elemental Damage",
+     "values": [
+      [
+       "88-198",
+       4
+      ],
+      [
+       "8-167",
+       6
+      ]
+     ],
+     "displayMode": 0,
+     "type": 10
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.70",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "66",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "173",
+       1
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "23% increased Elemental Damage with Attack Skills"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "18% reduced Attribute Requirements"
+    },
+    {
+     "description": "Adds 88 to 198 Fire Damage"
+    },
+    {
+     "description": "Adds 8 to 167 Lightning Damage"
+    },
+    {
+     "description": "17% increased Attack Speed"
+    },
+    {
+     "description": "Attacks have 20% chance to cause Bleeding"
+    },
+    {
+     "description": "22% increased Damage with Bleeding"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 1,
+   "y": 3,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

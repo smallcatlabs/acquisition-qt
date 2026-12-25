@@ -12,6 +12,9 @@
 // say the realm first. They are read strictly by patterns of their own, and
 // the last tests here pin what those replies showed when they were captured:
 // what docs/design/network-ground-truth.md says of them, N48 to N55.
+//
+// One scene is a reply of the website, not of the API: its list of stash tabs,
+// which the forum shop reads (#630). It has a pattern of its own too.
 
 #include <QTest>
 
@@ -30,10 +33,47 @@
 
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
+#include "poe/types/website/webstashtab.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_glaze.h"
 #include "util/json_readers.h"
+
+// The whole of the website's tab list as it was sent on December 22, 2026.
+// The application's own type names only what the shop uses (#703), so a strict
+// read needs this one. Of the parts that depend on the first tab's type, it
+// names those a quad tab has.
+namespace website_reply {
+
+    struct Colour
+    {
+        unsigned r;
+        unsigned g;
+        unsigned b;
+    };
+
+    struct Tab
+    {
+        QString n;
+        unsigned i;
+        QString id;
+        QString type;
+        bool selected;
+        Colour colour;
+        QString srcL;
+        QString srcC;
+        QString srcR;
+    };
+
+    struct StashIndex
+    {
+        unsigned numTabs;
+        std::vector<Tab> tabs;
+        bool quadLayout;
+        std::vector<poe::Item> items;
+    };
+
+} // namespace website_reply
 
 namespace {
 
@@ -52,7 +92,7 @@ namespace {
     }
 
     // What each strict read below takes. The test that every scene is read
-    // strictly asks these same three, so a pattern taken out of one of them
+    // strictly asks these same four, so a pattern taken out of one of them
     // fails it.
     QStringList stashReplies()
     {
@@ -69,6 +109,11 @@ namespace {
     QStringList characterListReplies()
     {
         return replies("poe2-characters-*.json");
+    }
+
+    QStringList websiteStashIndexReplies()
+    {
+        return replies("website-stash-index*.json");
     }
 
     QByteArray readFile(const QString &path)
@@ -223,6 +268,7 @@ private slots:
     void poe2CharacterListHasNoUnmodelledKey_data();
     void poe2CharacterListHasNoUnmodelledKey();
     void poe2CharacterWithANullSkillOverrideIsRead();
+    void poe2CharacterWithASquireIsRead();
     void poe2ListNamesEachCharactersRealmAndLeague();
     void poe2CharacterIsItsEntryOfTheList_data();
     void poe2CharacterIsItsEntryOfTheList();
@@ -235,6 +281,11 @@ private slots:
     void poe2RuneSitsInASocketOfItsOwnType();
     void poe2ForgemarkedIsOnTheItemAndOnItsFirstExplicitMod();
     void poe2SkillsNameTheWeaponsTheyNeed();
+
+    // The website's tab list (#630): a reply captured on December 22, 2026.
+    void websiteStashIndexHasNoUnmodelledKey_data();
+    void websiteStashIndexHasNoUnmodelledKey();
+    void websiteStashIndexNumbersItsTabsFromZeroWithNoFolder();
 };
 
 void PayloadsTest::bothDirectoriesHoldStashesAndCharacters()
@@ -346,10 +397,11 @@ void PayloadsTest::strictReadAcceptsAKeyLeftOutOnPurpose()
 }
 
 // The strict reads find a scene by its name. One that no pattern took would
-// be read strictly by nothing, so each is taken by one of the three reads.
+// be read strictly by nothing, so each is taken by one of the four reads.
 void PayloadsTest::everySceneIsReadStrictly()
 {
-    QStringList taken = (stashReplies() + characterReplies() + characterListReplies())
+    QStringList taken = (stashReplies() + characterReplies() + characterListReplies()
+                         + websiteStashIndexReplies())
                             .filter("scenes/");
     taken.sort();
 
@@ -381,6 +433,27 @@ void PayloadsTest::poe2CharacterListHasNoUnmodelledKey()
     const std::string error = strictReadError<poe::CharacterListWrapper>(json);
     QVERIFY2(error.empty(), error.c_str());
     QVERIFY(json::readCharacterListWrapper(json).has_value());
+}
+
+// Made up: the reference lists `squire`, an array of items, for a Path of
+// Exile 2 character since December 18, 2026, and no reply seen has one. The
+// key is put into a real reply, holding that reply's own shield. Nothing
+// reads it (#645), and the character is read whole beside it.
+void PayloadsTest::poe2CharacterWithASquireIsRead()
+{
+    QJsonObject reply = sceneObject(kPoe2GrantedSkill);
+    QVERIFY(!reply.contains("squire"));
+    const QJsonObject shield = itemOfType(reply["equipment"].toArray(), "Splintered Tower Shield");
+    QVERIFY(!shield.isEmpty());
+    reply["squire"] = QJsonArray{shield};
+    const QByteArray json = QJsonDocument(reply).toJson();
+
+    const std::string error = strictReadError<poe::Character>(json);
+    QVERIFY2(error.empty(), error.c_str());
+    const auto character = json::readCharacter(json);
+    QVERIFY(character && character->equipment && character->skills);
+    QCOMPARE(character->equipment->size(), size_t(9));
+    QCOMPARE(character->skills->size(), size_t(3));
 }
 
 // #678, N55: one of this character's nine skill overrides is null. The reply
@@ -706,8 +779,9 @@ void PayloadsTest::poe2RuneSitsInASocketOfItsOwnType()
     QCOMPARE(runes, 1);
     QVERIFY(gems > 0 && gems % 2 == 0);
 
-    // The keys the types skip: the item's mods from the rune, and the rune's
-    // own list of what it gives each kind of item.
+    // The item's mods from the rune are strings (the types take an object
+    // too), and the types skip two keys of the rune, one of them its own
+    // list of what it gives each kind of item.
     const QJsonObject item = itemOfType(sceneObject(scene)["equipment"].toArray(), host);
     QVERIFY(item["runeMods"].toArray().first().isString());
     const QJsonObject socketed_rune = item["socketedItems"].toArray().first().toObject();
@@ -780,6 +854,45 @@ void PayloadsTest::poe2SkillsNameTheWeaponsTheyNeed()
     const QJsonValue copy = shield["socketedItems"][0];
     QCOMPARE(copy["weaponRequirements"], skills[0]["weaponRequirements"]);
     QVERIFY(copy["weaponRequirements"].isArray());
+}
+
+void PayloadsTest::websiteStashIndexHasNoUnmodelledKey_data()
+{
+    QTest::addColumn<QString>("file");
+    for (const QString &name : websiteStashIndexReplies()) {
+        QTest::newRow(qPrintable(name)) << name;
+    }
+}
+
+void PayloadsTest::websiteStashIndexHasNoUnmodelledKey()
+{
+    QFETCH(QString, file);
+    const QByteArray json = readFile(file);
+    const std::string error = strictReadError<website_reply::StashIndex>(json);
+    QVERIFY2(error.empty(), error.c_str());
+    QVERIFY(json::readWebStashListWrapper(json).has_value());
+}
+
+// T24: the website numbers the tabs it lists from 0, without a gap, and lists
+// no folder.
+void PayloadsTest::websiteStashIndexNumbersItsTabsFromZeroWithNoFolder()
+{
+    const QByteArray scene = readScene("website-stash-index.json");
+
+    const auto index = json::readWebStashListWrapper(scene);
+    QVERIFY(index && index->tabs);
+    QCOMPARE(index->tabs->size(), size_t(48));
+    for (unsigned place = 0; place < index->tabs->size(); ++place) {
+        QCOMPARE(index->tabs->at(place).i, place);
+        QCOMPARE(index->tabs->at(place).id.size(), 64);
+    }
+
+    const QJsonObject sent = QJsonDocument::fromJson(scene).object();
+    QCOMPARE(sent["numTabs"].toInt(), 48);
+    for (const QJsonValue &tab : sent["tabs"].toArray()) {
+        QVERIFY(tab["type"].isString());
+        QVERIFY(tab["type"].toString() != "Folder");
+    }
 }
 
 ACQ_TEST_GUILESS_MAIN(PayloadsTest)

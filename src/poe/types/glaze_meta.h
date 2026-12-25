@@ -15,9 +15,12 @@
 // that line.
 
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include <QString>
 
@@ -84,7 +87,7 @@ struct glz::meta<poe::Item>
         "lockedToCharacter", glz::skip{}, // ?bool; always true if present
         "lockedToAccount", glz::skip{}, // ?bool; always true if present
         "sanctified", glz::skip{}, // ?bool; PoE2 only; always true if present
-        "forgemarked", glz::skip{}, // not in the reference; seen on PoE2 items, true beside fractured (#640)
+        "forgemarked", glz::skip{}, // ?bool; PoE2 only; always true if present
         "cisRaceReward", glz::skip{}, // ?bool; always true if present
         "seaRaceReward", glz::skip{}, // ?bool; always true if present
         "thRaceReward", glz::skip{}, // ?bool; always true if present
@@ -92,9 +95,7 @@ struct glz::meta<poe::Item>
         "weaponRequirements", glz::skip{}, // ?array of ItemProperty; PoE2 only
         "supportGemRequirements", glz::skip{}, // ?array of ItemProperty; PoE2 only
         "tamedBeastProperties", glz::skip{}, // ?array of ItemProperty; PoE2 only
-        "grantedSkills", glz::skip{}, // ?array of ItemProperty; PoE2 only
         "logbookMods", glz::skip{}, // ?array of object
-        "runeMods", glz::skip{}, // ?array of string; PoE2 only
         "bondedMods", glz::skip{}, // ?array of string; PoE2 only
         "cosmeticMods", glz::skip{}, // ?array of string
         "gemTabs", glz::skip{}, // ?array of GemTab; PoE2 only
@@ -110,6 +111,16 @@ struct glz::meta<poe::Item>
     // clang-format on
 };
 
+template<>
+struct glz::meta<poe::Item::IncubatingInfo>
+{
+    // clang-format off
+    static constexpr auto modify = glz::object(
+        "theme", glz::skip{} // ?string; PoE2 only; vaal or egg
+    );
+    // clang-format on
+};
+
 // ----- poe::ItemMod -----
 
 // A flag that nothing reads, skipped whatever its shape (#422; see
@@ -119,7 +130,10 @@ struct glz::meta<poe::ItemMod::FlagFields>
 {
     // clang-format off
     static constexpr auto modify = glz::object(
-        "forgemarked", glz::skip{} // not in the reference; seen on a mod of a forgemarked PoE2 item, true beside fractured (#640)
+        "veiled", glz::skip{}, // ?bool; always true if present
+        "breach", glz::skip{}, // ?bool; PoE2 only; always true if present
+        "forgemark", glz::skip{}, // ?bool; PoE2 only; always true if present
+        "forgemarked", glz::skip{} // ?bool; PoE2 only; always true if present
     );
     // clang-format on
 };
@@ -175,6 +189,56 @@ namespace glz {
         {
             serialize<JSON>::op<Opts>(static_cast<const poe::ItemMod::FlagFields &>(value),
                                       std::forward<decltype(args)>(args)...);
+        }
+    };
+
+    // A null in a list of mods is skipped: one entry that says nothing must
+    // not refuse the whole tab or character (#645).
+    template<typename Mod>
+        requires(std::is_same_v<Mod, poe::ItemMod> || std::is_same_v<Mod, poe::ItemModOrText>)
+    struct from<JSON, std::vector<Mod>>
+    {
+        template<auto Opts>
+        static void op(std::vector<Mod> &value, auto &&...args)
+        {
+            std::vector<std::optional<Mod>> entries;
+            parse<JSON>::op<Opts>(entries, std::forward<decltype(args)>(args)...);
+            value.clear();
+            value.reserve(entries.size());
+            for (auto &entry : entries) {
+                if (entry) {
+                    value.push_back(std::move(*entry));
+                }
+            }
+        }
+    };
+
+    // Both shapes of poe::ItemModOrText. Another shape is refused.
+    template<>
+    struct from<JSON, poe::ItemModOrText>
+    {
+        template<auto Opts>
+        static void op(poe::ItemModOrText &value, is_context auto &&ctx, auto &&it, auto &&end)
+        {
+            if (skip_ws<Opts>(ctx, it, end)) {
+                return;
+            }
+            if (it != end && *it == '"') {
+                parse<JSON>::op<Opts>(value.mod.description, ctx, it, end);
+                return;
+            }
+            parse<JSON>::op<Opts>(value.mod, ctx, it, end);
+        }
+    };
+
+    // Written as an object, whichever shape it was read from.
+    template<>
+    struct to<JSON, poe::ItemModOrText>
+    {
+        template<auto Opts>
+        static void op(const poe::ItemModOrText &value, auto &&...args)
+        {
+            serialize<JSON>::op<Opts>(value.mod, std::forward<decltype(args)>(args)...);
         }
     };
 
@@ -269,6 +333,7 @@ struct glz::meta<poe::Character>
     // clang-format off
     static constexpr auto modify = glz::object(
         "class", &T::class_,
+        "squire", glz::skip{}, // ?array of Item; PoE2 only
         "active_mercenary_index", glz::skip{} // ?int; PoE1 only
     );
     // clang-format on

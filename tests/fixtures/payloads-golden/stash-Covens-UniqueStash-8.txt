@@ -18,9 +18,13 @@ mod table:
   +# to maximum Energy Shield = 34
   +# to maximum Life = 30
   +# to maximum Mana = 24
+  +# total maximum Energy Shield = 34
+  +# total maximum Life = 37.5
+  +# total maximum Mana = 31.5
   +# total to Dexterity = 15
   +# total to Intelligence = 15
   +# total to Strength = 15
+  +#% Global Critical Strike Multiplier = 20
   +#% to Global Critical Strike Multiplier = 20
   +#% to Item Rarity = 12
   +#% to all Elemental Resistances = 8
@@ -30,8 +34,24 @@ mod table:
   +#% total to Fire Resistance = 8
   +#% total to Lightning Resistance = 8
   Adds # to # Chaos Damage to Attacks = 12
+  Adds # to # Damage to Attacks = 12
   Adds # to # Fire Damage to Spells = 16
   Maximum Quality is #% = 200
+  explicit #% increased Attack and Cast Speed = 6
+  explicit +# to Armour = 92
+  explicit +# to Evasion Rating = 89
+  explicit +# to all Attributes = 15
+  explicit +# to maximum Energy Shield = 34
+  explicit +# to maximum Life = 30
+  explicit +# to maximum Mana = 24
+  explicit +#% to Global Critical Strike Multiplier = 20
+  explicit +#% to all Elemental Resistances = 8
+  explicit Adds # to # Chaos Damage to Attacks = 12
+  explicit Adds # to # Fire Damage to Spells = 16
+  explicit Maximum Quality is #% = 200
+  implicit +#% to Item Rarity = 12
+  pseudo #% increased Rarity of Items found = 12
+  pseudo Adds # to # Chaos Damage to Attacks = 12
 path of building:
   Item Class: Rings
   Rarity: Unique

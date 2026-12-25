@@ -1,7 +1,11 @@
 # Real API replies
 
 Each file is the `stash` or `character` object of one reply the API sent,
-with items removed from its lists and the character's name replaced.
+with items removed from its lists and the character's name replaced. A file
+cut from an export made since December 14, 2026 also has a stand-in for its
+tab's name (`Tab <n>`) and for each note that holds no `~` (`note <n>`), as
+`tests/export_replies.py` writes them (#560). The files that were here
+before keep the tab names they have.
 `tst_payloads` reads every file strictly, and `tst_golden` pins what every
 item becomes (`../payloads-golden`).
 
@@ -30,7 +34,9 @@ not by this directory.
   each of them. The file comes in the pull request that fixes the defect or
   pins the behaviour.
 - **Refreshed**, when the game sends the same item differently: the item
-  from a fresh export takes the old one's place.
+  from a fresh export takes the old one's place, whole.
+  `tests/stale_examples.py` lists the items that differ, with the day each
+  was fetched, and writes the ones named if they are newer than the day given.
 - **Retired**, when the application stops reading the shape a file has. A
   user store keeps replies as they were sent, so a reply of an earlier game
   version is still something the application reads; a file is not retired

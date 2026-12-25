@@ -21,10 +21,18 @@ mod table:
   #% increased Global Critical Strike Chance = 40
   #% increased Physical Damage = 226
   +# seconds to Duration of Frenzy and Power Charges on Culling Strike = 3
+  +#% Global Critical Strike Chance = 40
   +#% total Critical Strike Chance for Spells = 40
   +#% total increased Physical Damage = 226
   Gain # Life on Culling Strike = 144
   Gain # Mana on Culling Strike = 18
+  explicit #% increased Attack Speed if you haven't gained a Frenzy Charge Recently = 23
+  explicit #% increased Critical Strike Chance if you haven't gained a Power Charge Recently = 66
+  explicit #% increased Physical Damage = 226
+  explicit +# seconds to Duration of Frenzy and Power Charges on Culling Strike = 3
+  explicit Gain # Life on Culling Strike = 144
+  explicit Gain # Mana on Culling Strike = 18
+  implicit #% increased Global Critical Strike Chance = 40
 path of building:
   Item Class: Daggers
   Rarity: Unique

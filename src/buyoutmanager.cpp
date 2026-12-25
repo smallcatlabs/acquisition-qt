@@ -9,7 +9,6 @@
 
 #include <algorithm>
 #include <iterator>
-#include <unordered_set>
 #include <utility>
 
 #include "currency.h"
@@ -171,12 +170,17 @@ EffectivePrice BuyoutManager::Effective(const Item &item) const
     if (!item.location().CanBeListed()) {
         return EffectivePrice{.buyout = Buyout(), .source = PriceSource::Unlistable};
     }
-    // The note's price; else the price set on the item in Acquisition;
-    // else its tab's, read now by the tab's id, which marks it inherited
-    // and keeps the tab price's source and date.
     if (item.HasNotePrice()) {
         return EffectivePrice{.buyout = item.note_price(), .source = PriceSource::Note};
     }
+    return WithoutNote(item);
+}
+
+EffectivePrice BuyoutManager::WithoutNote(const Item &item) const
+{
+    // The price set on the item in Acquisition; else its tab's, read now by
+    // the tab's id, which marks it inherited and keeps the tab price's
+    // source and date.
     EffectivePrice price{.buyout = Get(item), .source = PriceSource::None};
     price.source = sourceOf(price.buyout, true);
     if (price.source != PriceSource::None) {
@@ -188,6 +192,13 @@ EffectivePrice BuyoutManager::Effective(const Item &item) const
         return tab;
     }
     return price;
+}
+
+bool BuyoutManager::NoteWithholds(const Item &item) const
+{
+    const EffectivePrice price = Effective(item);
+    return (price.source == PriceSource::Note) && (price.buyout.type == Buyout::BUYOUT_TYPE_IGNORE)
+           && WithoutNote(item).IsPostable();
 }
 
 EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location) const
@@ -215,37 +226,41 @@ EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location, bool by
 }
 
 std::vector<std::pair<std::shared_ptr<Item>, Buyout>> BuyoutManager::PostablePrices(
-    const Items &items) const
+    const Items &items, std::vector<ItemInTwoTabs> *held_back) const
 {
     // By id: one id can have two published copies, when the tab or
     // character the item left was deleted in the game and no final snapshot
     // has followed (D6, "What is left"; otherwise an item is published
-    // once, #653). A note travels with its copy, so while the game prices
-    // any copy of an id, none is posted.
+    // once, #653). A link to the old copy names a place that is gone, which
+    // the forum refuses. So no copy is posted, whatever prices the other: a
+    // note, or a place where it cannot be listed (#418), among them.
     std::vector<std::pair<std::shared_ptr<Item>, Buyout>> postable;
-    std::unordered_set<QString> game_priced;
-    // Likewise while any copy sits where it cannot be listed (#418): the
-    // other copy is one the item has left.
-    std::unordered_set<QString> unlistable;
+    std::unordered_map<QString, ItemInTwoTabs> copies;
     for (const auto &item : items) {
         EffectivePrice price = Effective(*item);
-        if (price.IsGameSet()) {
-            game_priced.insert(item->id());
-        } else if (price.CannotBeListed()) {
-            unlistable.insert(item->id());
-        } else if (price.IsPostable()) {
+        if (price.IsPostable()) {
+            // Items without an id (#655) are not copies of each other.
+            if (!item->id().isEmpty()) {
+                copies[item->id()].item = item;
+            }
             postable.emplace_back(item, std::move(price.buyout));
         }
     }
-    if (!game_priced.empty()) {
-        std::erase_if(postable, [&game_priced](const auto &entry) {
-            return game_priced.contains(entry.first->id());
-        });
+    for (const auto &item : items) {
+        if (const auto it = copies.find(item->id()); it != copies.end()) {
+            it->second.locations.push_back(item->location());
+        }
     }
-    if (!unlistable.empty()) {
-        std::erase_if(postable, [&unlistable](const auto &entry) {
-            return unlistable.contains(entry.first->id());
-        });
+    std::erase_if(copies, [](const auto &entry) { return entry.second.locations.size() < 2; });
+    if (copies.empty()) {
+        return postable;
+    }
+    std::erase_if(postable,
+                  [&copies](const auto &entry) { return copies.contains(entry.first->id()); });
+    if (held_back) {
+        for (auto &[id, copy] : copies) {
+            held_back->push_back(std::move(copy));
+        }
     }
     return postable;
 }
@@ -501,7 +516,8 @@ bool BuyoutManager::LoadBuyouts()
     if ((offers_on_items > 0) || (offers_on_tabs > 0)) {
         spdlog::warn("BuyoutManager: the store holds prices of the retired type 'Current Offer' "
                      "({} on items, {} on tabs or characters). They stay in force and are posted "
-                     "as before; choose another type for one to replace it.",
+                     "as before, but the trade site probably lists such an item with no price; "
+                     "choose Buyout or Fixed price for one to replace it.",
                      offers_on_items,
                      offers_on_tabs);
     }

@@ -61,8 +61,10 @@ private slots:
     void reconciliationRehomesWrongBucketRow();
     // #271: a mods row with no mod chosen leaves the search unfiltered.
     void blankModsRowLeavesSearchUnfiltered();
+    void groupThatIsOffTakesNoPart();
     // #418: a guardian's items show under their character.
-    void guardianItemsShowUnderTheirCharacterThroughADelta();
+    void containerItemsShowUnderTheirCharacterThroughADelta_data();
+    void containerItemsShowUnderTheirCharacterThroughADelta();
 };
 
 template<typename Payload>
@@ -123,6 +125,8 @@ void SearchTest::priceFiltersAreMarked()
     search.setFilterState(pricedIndex, BoolState{true});
     QVERIFY(search.UsesBuyoutDependentFilter());
     search.setFilterState(pricedIndex, BoolState{false});
+    QVERIFY(search.UsesBuyoutDependentFilter());
+    search.setFilterState(pricedIndex, BoolState{});
     QVERIFY(!search.UsesBuyoutDependentFilter());
 }
 
@@ -269,7 +273,7 @@ void SearchTest::backgroundMinMaxRefilterUsesOwnState()
     items.push_back(makeSearchItem("ordinary-item", "Ordinary Guard", "Copper Shield", secondTab));
 
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const qsizetype critIndex = findFilterIndex<MinMaxPayload>(catalog, "Crit.");
+    const qsizetype critIndex = findFilterIndex<MinMaxPayload>(catalog, "Critical Chance");
     QVERIFY(critIndex >= 0);
     Search background(*buyoutFixture.manager, "Background", catalog);
     background.setFilterState(critIndex, MinMaxState{5.0, std::nullopt});
@@ -901,7 +905,7 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
     const qsizetype modsIndex = findFilterIndex<ModsPayload>(catalog, "Mods");
     QVERIFY(modsIndex >= 0);
     Search search(*buyoutFixture.manager, "Blank", catalog);
-    search.setFilterState(modsIndex, ModsState{{ModRow{}}});
+    search.setFilterState(modsIndex, ModsState{{StatGroup{StatGroupType::And, {ModRow{}}}}});
     search.FilterItems(items);
 
     // Unfiltered: the empty tab is still shown and buckets start collapsed.
@@ -910,15 +914,81 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
     QVERIFY(!search.defaultExpanded());
 }
 
-// #418: the real reply of character-guardian.json, whose guardian holds five
-// items. They show under the character's own row, among its items, each
-// name ending in " (Guardian)", both as
-// published and when the same reply arrives again as a refresh delta before
-// the final snapshot, which leaves the tree as it was.
-void SearchTest::guardianItemsShowUnderTheirCharacterThroughADelta()
+// #784: the filters of a group that is off are no filters. A search with no
+// other is unfiltered (M3 D2 rule 5), one with another is filtered by that
+// one, and the states stay.
+void SearchTest::groupThatIsOffTakesNoPart()
 {
-    const auto character = json::readCharacter(readScene("character-guardian.json"));
-    QVERIFY(character && character->guardian);
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
+    const ItemLocation emptyTab = makeTestStashLocation("stash-empty", "Empty Tab", 1);
+    buyoutFixture.manager->SetStashTabLocations({firstTab, emptyTab});
+    Items items;
+    items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
+    items.push_back(makeSearchItem("beta-item", "Beta Bite", "Vaal Axe", firstTab));
+
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const qsizetype pricedIndex = findFilterIndex<BoolPayload>(catalog, "Priced");
+    const qsizetype nameIndex = findFilterIndex<TextPayload>(catalog, "Name");
+    QVERIFY(pricedIndex >= 0);
+    QVERIFY(nameIndex >= 0);
+    Search search(*buyoutFixture.manager, "Off", catalog);
+    search.setFilterState(pricedIndex, BoolState{true});
+    search.FilterItems(items);
+    QCOMPARE(search.GetCaption(), "Off [0]");
+    QCOMPARE(search.buckets().size(), 0);
+
+    // Off, by the refilter a tab change makes only when something changed.
+    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.setGroupsOff({FilterGroup::Misc});
+    search.FilterItems(items);
+    QCOMPARE(search.GetCaption(), "Off [2]");
+    QCOMPARE(search.buckets().size(), 2);
+    QVERIFY(!search.defaultExpanded());
+    QVERIFY(search.MatchesActiveFilters(*items.front()));
+    QVERIFY(!search.UsesBuyoutDependentFilter());
+    QCOMPARE(std::get<BoolState>(search.filterStateAt(pricedIndex)), BoolState{true});
+
+    // A filter of another group is in force as ever.
+    search.setFilterState(nameIndex, TextState{"alpha"});
+    search.FilterItems(items);
+    QCOMPARE(search.GetCaption(), "Off [1]");
+    QVERIFY(search.defaultExpanded());
+    QVERIFY(!search.MatchesActiveFilters(*items.back()));
+
+    search.setGroupsOff({});
+    search.FilterItems(items);
+    QCOMPARE(search.GetCaption(), "Off [0]");
+    QVERIFY(search.UsesBuyoutDependentFilter());
+}
+
+void SearchTest::containerItemsShowUnderTheirCharacterThroughADelta_data()
+{
+    QTest::addColumn<QString>("file");
+    QTest::addColumn<QString>("suffix");
+    QTest::addColumn<QStringList>("names");
+    QTest::newRow("guardian") << "character-guardian.json" << " (Guardian)"
+                              << QStringList{"Asenath's Gentle Touch Silk Gloves",
+                                             "Cospri's Will Assassin's Garb",
+                                             "Dying Breath Iron Staff",
+                                             "Leer Cast Festival Mask",
+                                             "Windscream Reinforced Greaves"};
+    QTest::newRow("skills") << "poe2-character-granted-skill.json" << " (Skill)"
+                            << QStringList{"Boneshatter", "Rolling Slam"};
+}
+
+// #418, #643: the items on a real reply's guardian, and the skill gems of
+// another, show under the character's own row, among its items, each name
+// saying which it is, both as published and when the same reply arrives again
+// as a refresh delta before the final snapshot, which leaves the tree as it
+// was.
+void SearchTest::containerItemsShowUnderTheirCharacterThroughADelta()
+{
+    QFETCH(QString, file);
+    QFETCH(QString, suffix);
+    QFETCH(QStringList, names);
+    const auto character = json::readCharacter(readScene(file));
+    QVERIFY(character);
     const ItemLocation location(*character);
 
     BuyoutManagerFixture buyoutFixture;
@@ -936,11 +1006,15 @@ void SearchTest::guardianItemsShowUnderTheirCharacterThroughADelta()
     view.expandAll();
     const QStringList before = viewTranscript(view, 1);
     QCOMPARE(before.size(), qsizetype(1 + published.size()));
-    QCOMPARE(before.front(), QString("  [-] ExampleCharacter2"));
-    for (const char *name : {"        Cospri's Will Assassin's Garb (Guardian)",
-                             "        Leer Cast Festival Mask (Guardian)"}) {
-        QVERIFY2(before.contains(QString(name)), name);
+    QCOMPARE(before.front(), "  [-] " + character->name);
+    QStringList marked;
+    for (const QString &line : before) {
+        if (line.endsWith(suffix)) {
+            marked.append(line.trimmed().chopped(suffix.size()));
+        }
     }
+    marked.sort();
+    QCOMPARE(marked, names);
 
     Items delta;
     AppendWireItems(emptyGameData(), *character, location, delta);

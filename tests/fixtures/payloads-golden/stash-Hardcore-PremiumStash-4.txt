@@ -18,7 +18,13 @@ mod table:
   #% of Physical Damage from Hits taken as Lightning Damage = 6
   +# to Strength = 42
   +# to maximum Fortification = 3
+  +# total maximum Life = 21
   +# total to Strength = 42
+  explicit #% increased Armour = 34
+  explicit #% increased Stun and Block Recovery = 15
+  explicit #% of Physical Damage from Hits taken as Lightning Damage = 6
+  explicit +# to Strength = 42
+  explicit +# to maximum Fortification = 3
 path of building:
   Item Class: Helmets
   Rarity: Rare
@@ -79,6 +85,12 @@ mod table:
   +#% total to Fire Resistance = 11
   +#% total to Lightning Resistance = 30
   You and your Minions take #% reduced Reflected Elemental Damage = 33
+  explicit #% of Physical Attack Damage Leeched as Mana = 0.4
+  explicit +#% to Lightning Resistance = 19
+  explicit +#% to all Elemental Resistances = 11
+  explicit You and your Minions take #% reduced Reflected Elemental Damage = 33
+  implicit +#% to Item Rarity = 9
+  pseudo #% increased Rarity of Items found = 9
 path of building:
   Item Class: Rings
   Rarity: Rare
@@ -139,9 +151,19 @@ mod table:
   +#% total Elemental Resistance = 17
   +#% total Resistance = 17
   +#% total to Fire Resistance = 17
+  Adds # to # Damage to Attacks = 267
+  Adds # to # Elemental Damage to Attacks = 253.5
   Adds # to # Fire Damage = 253.5
   Adds # to # Physical Damage = 13.5
   Hits ignore Enemy Monster Fire Resistance while you are Ignited = 0
+  explicit #% increased Attack Speed = 10
+  explicit #% increased Movement Speed = 5
+  explicit +#% to Fire Resistance = 17
+  explicit Adds # to # Fire Damage = 253.5
+  explicit Adds # to # Physical Damage = 13.5
+  explicit Hits ignore Enemy Monster Fire Resistance while you are Ignited = 0
+  pseudo Adds # to # Fire Damage to Attacks = 253.5
+  pseudo Adds # to # Physical Damage to Attacks = 13.5
 path of building:
   Item Class: One Hand Axes
   Rarity: Unique
@@ -191,7 +213,9 @@ tooltip:
   10% increased Attack Speed<br>
   +17% to Fire Resistance<br>
   5% increased Movement Speed<br>
-  Hits ignore Enemy Monster Fire Resistance while you are Ignited</font></center>
+  Hits ignore Enemy Monster Fire Resistance while you are Ignited</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained</font></center>
 hash: ccaa532da99b7749fb48cf79dab68766
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

@@ -1,0 +1,67 @@
+{
+ "id": "c0534768bc",
+ "folder": "1a29bbbb64",
+ "name": "Tab 3953 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 209,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1B1enpsZVBpZWNlSmV3ZWxfQ2xlYW5zaW5nRmlyZSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/ddfe57ac90/PuzzlePieceJewel_CleansingFire.png",
+   "league": "Standard",
+   "id": "71231b7ebafd121b10f11906d9bd7e983b3f1bcce188c5756ffb9234310711da",
+   "name": "Forbidden Flame",
+   "typeLine": "Crimson Jewel",
+   "baseType": "Crimson Jewel",
+   "rarity": "Unique",
+   "ilvl": 86,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Limited to",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Class:",
+     "values": [
+      [
+       "Witch",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 57
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Allocates [AscendancyOccultist8|Unholy Authority] if you have the matching modifier on Forbidden Flesh"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "The minds of those studied utterly by the Cleansing Fire\r",
+    "continue to think and dream and beg for silence..."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 10,
+   "y": 4,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

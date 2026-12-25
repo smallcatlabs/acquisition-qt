@@ -12,7 +12,10 @@
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
 #include "datastore/datastore_utils.h"
+#include "datastore/leaguesettings.h"
+#include "datastore/searchrepo.h"
 #include "datastore/stashrepo.h"
+#include "sessionidentity.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
 // Shape of the tables. Bump when the DDL changes and add a ladder step in
@@ -22,7 +25,7 @@
 // payload change needs no schema bump, and this one is compared with '<'
 // (migrations replay forward) where the payload version is compared with
 // '!=' (a downgrade must not misparse newer blobs).
-static constexpr int SCHEMA_VERSION = 3;
+static constexpr int SCHEMA_VERSION = 5;
 
 constexpr unsigned int QSQLITE_BUSY_TIMEOUT{5000};
 
@@ -86,46 +89,56 @@ QString UserStoreError::message() const
         return QString("The data for this account cannot be changed: Acquisition needs "
                        "permission to write the file and the folder it is in. The file is:\n%1")
             .arg(QDir::toNativeSeparators(path));
+    case Kind::OldSettingsUnreadable:
+        return QString("The settings of this account for this league (the forum shop, the "
+                       "Refresh Checked tabs and the currency) could not be opened or read; the "
+                       "log says why. The file is:\n%1")
+            .arg(QDir::toNativeSeparators(path));
     }
     return {};
 }
 
-std::expected<std::unique_ptr<UserStore>, UserStoreError> UserStore::open(const QDir &dir,
-                                                                          const QString &username)
+std::expected<std::unique_ptr<UserStore>, UserStoreError> UserStore::open(
+    const QDir &dir, const SessionIdentity &scope)
 {
+    const QString &username = scope.account();
     const QString filename = dir.absoluteFilePath("userstore-" + username + ".db");
-    std::unique_ptr<UserStore> store(new UserStore(username));
+    std::unique_ptr<UserStore> store(new UserStore(dir, scope));
     if (!QDir().mkpath(dir.absolutePath())) {
         spdlog::error("UserStore: unable to create directory: {}", dir.absolutePath());
         return std::unexpected(UserStoreError{UserStoreError::Kind::Unreadable, filename});
     }
     if (const auto failed = store->openDatabase(filename)) {
         spdlog::error("UserStore: the store for '{}' cannot be used", username);
-        return std::unexpected(UserStoreError{*failed, filename});
+        const bool old_settings = (*failed == UserStoreError::Kind::OldSettingsUnreadable);
+        return std::unexpected(
+            UserStoreError{*failed, old_settings ? store->m_league->oldFile() : filename});
     }
     return store;
 }
 
-UserStore::UserStore(const QString &username)
+UserStore::UserStore(const QDir &dir, const SessionIdentity &scope)
 {
     const QString uuid = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    const QString connection = "UserStore:" + username + ":" + uuid;
+    const QString connection = "UserStore:" + scope.account() + ":" + uuid;
     m_db = QSqlDatabase::addDatabase("QSQLITE", connection);
 
     m_characters = std::make_unique<CharacterRepo>(m_db);
     m_stashes = std::make_unique<StashRepo>(m_db);
     m_buyouts = std::make_unique<BuyoutRepo>(m_db);
+    m_searches = std::make_unique<SearchRepo>(m_db);
+    m_league.reset(new LeagueSettings(m_db, dir, scope));
 }
 
 // The order is what keeps a refused store free of anything of this build's
 // (#295): a newer store is refused before anything is done to it; an older
 // or current one gets at most the WAL journal mode, which any version of
 // Acquisition sets on it, before the last check that can refuse it; the
-// migration's commit comes after every check. A store that cannot be
-// written is found here, not by the first price that fails to save. SQLite's own
-// housekeeping on a file opened for writing (replaying a hot journal,
-// checkpointing a WAL file on close) is let happen: it changes bytes, never
-// what the file holds.
+// commit of the migration and of the league's settings comes after every
+// check. A store that cannot be written is found here, not by the first
+// price that fails to save. SQLite's own housekeeping on a file opened for
+// writing (replaying a hot journal, checkpointing a WAL file on close) is
+// let happen: it changes bytes, never what the file holds.
 std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filename)
 {
     using Kind = UserStoreError::Kind;
@@ -208,19 +221,30 @@ std::optional<UserStoreError::Kind> UserStore::openDatabase(const QString &filen
         }
     }
 
-    // 6. Migrate an older store, in one transaction that rolls back whole.
-    //    Its commit is the last point at which the open refuses.
-    if (*version < SCHEMA_VERSION) {
-        spdlog::info("UserStore: migrating from user_version {} to {}", *version, SCHEMA_VERSION);
-        if (const auto failed = migrate()) {
-            return failed;
-        }
+    // 6. What the session's league copies from the file of an earlier
+    //    version is read, before the transaction: SQLite attaches no file
+    //    inside one. A file that cannot be read refuses the open here, with
+    //    nothing changed in it or in the store.
+    const std::optional<bool> copies = m_league->copiesOldFile();
+    if (!copies) {
+        return Kind::Unreadable;
     }
-    return std::nullopt;
+    if (*copies && !m_league->stageOldFile()) {
+        return Kind::OldSettingsUnreadable;
+    }
+
+    // 7. Migrate an older store and set up the league, in one transaction
+    //    that rolls back whole. Its commit is the last point at which the
+    //    open refuses.
+    const auto failed = migrateAndSetUpLeague();
+    m_league->dropStaged();
+    return failed;
 }
 
 UserStore::~UserStore()
 {
+    m_league = nullptr;
+    m_searches = nullptr;
     m_buyouts = nullptr;
     m_characters = nullptr;
     m_stashes = nullptr;
@@ -316,7 +340,7 @@ std::optional<int> UserStore::userVersion(QSqlError *error)
     return q.value(0).toInt();
 }
 
-std::optional<UserStoreError::Kind> UserStore::migrate()
+std::optional<UserStoreError::Kind> UserStore::migrateAndSetUpLeague()
 {
     using Kind = UserStoreError::Kind;
     QSqlQuery q(m_db);
@@ -341,14 +365,31 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
         m_db.rollback();
         return Kind::NewerVersion;
     }
-    if (version == SCHEMA_VERSION) {
-        spdlog::debug("UserStore: migration occured while waiting for the lock");
-        if (!m_db.commit()) {
-            spdlog::error("UserStore: error ending the migration: {}", m_db.lastError().text());
+    if (version < SCHEMA_VERSION) {
+        spdlog::info("UserStore: migrating from user_version {} to {}", version, SCHEMA_VERSION);
+        if (!migrate(version)) {
+            m_db.rollback();
             return Kind::MigrationFailed;
         }
-        return std::nullopt;
     }
+
+    // The league's settings, copied if the store has not set the league up,
+    // and read: a store is given only with them loaded.
+    if (!m_league->setUp()) {
+        m_db.rollback();
+        return Kind::MigrationFailed;
+    }
+
+    if (!m_db.commit()) {
+        spdlog::error("UserStore: error committing the open: {}", m_db.lastError().text());
+        return Kind::MigrationFailed;
+    }
+    return std::nullopt;
+}
+
+bool UserStore::migrate(int version)
+{
+    QSqlQuery q(m_db);
 
     // Two distinct cases, and they must not be mixed.
     //
@@ -364,18 +405,23 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
     // in order.
     if (version < 1) {
         if (!m_characters->resetRepo()) {
-            m_db.rollback();
-            return Kind::MigrationFailed;
+            return false;
         }
 
         if (!m_stashes->resetRepo()) {
-            m_db.rollback();
-            return Kind::MigrationFailed;
+            return false;
         }
 
         if (!m_buyouts->ensureSchema()) {
-            m_db.rollback();
-            return Kind::MigrationFailed;
+            return false;
+        }
+
+        if (!LeagueSettings::ensureSchema(m_db)) {
+            return false;
+        }
+
+        if (!m_searches->ensureSchema()) {
+            return false;
         }
 
     } else {
@@ -395,8 +441,7 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
             for (const auto &sql : statements) {
                 if (!q.exec(sql)) {
                     ds::logQueryError("UserStore::migrate", q);
-                    m_db.rollback();
-                    return Kind::MigrationFailed;
+                    return false;
                 }
             }
         }
@@ -417,20 +462,46 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
             if (!primaryKeyIsId(m_db, "stashes")) {
                 spdlog::info("UserStore: rebuilding stashes (pre-alpha.7 primary key)");
                 if (!m_stashes->resetRepo()) {
-                    m_db.rollback();
-                    return Kind::MigrationFailed;
+                    return false;
                 }
             }
             if (!primaryKeyIsId(m_db, "characters")) {
                 spdlog::info("UserStore: rebuilding characters (pre-alpha.7 primary key)");
                 if (!m_characters->resetRepo()) {
-                    m_db.rollback();
-                    return Kind::MigrationFailed;
+                    return false;
                 }
             }
             if (!m_buyouts->ensureSchema()) {
-                m_db.rollback();
-                return Kind::MigrationFailed;
+                return false;
+            }
+        }
+
+        // 3 -> 4 (#536): the tables the per-league settings move to, and
+        // the one deletion any step makes (ruled on #292). An older build
+        // stored the prices it read from a note or a tab's name, sourced
+        // 'game'. Nothing has read such a row since #293 or can write one,
+        // so they go. Only those: a row marked inherited stays, and so does
+        // every price the user set.
+        if (version < 4) {
+            if (!LeagueSettings::ensureSchema(m_db)) {
+                return false;
+            }
+            constexpr std::array statements{
+                "DELETE FROM item_buyouts WHERE source = 'game'",
+                "DELETE FROM location_buyouts WHERE source = 'game'",
+            };
+            for (const auto &sql : statements) {
+                if (!q.exec(sql)) {
+                    ds::logQueryError("UserStore::migrate", q);
+                    return false;
+                }
+            }
+        }
+
+        // 4 -> 5: the table the search tabs are kept in.
+        if (version < 5) {
+            if (!m_searches->ensureSchema()) {
+                return false;
             }
         }
     }
@@ -438,16 +509,7 @@ std::optional<UserStoreError::Kind> UserStore::migrate()
     // Update the user_version.
     if (!q.exec(QString("PRAGMA user_version=%1").arg(SCHEMA_VERSION))) {
         spdlog::error("UserStore: error setting user_version: {}", q.lastError().text());
-        m_db.rollback();
-        return Kind::MigrationFailed;
+        return false;
     }
-
-    // Commit the transaction.
-    if (!m_db.commit()) {
-        spdlog::error("UserStore: error committing migration: {}", m_db.lastError().text());
-        return Kind::MigrationFailed;
-    }
-
-    spdlog::info("UserStore: migrated from version {} to {}", version, SCHEMA_VERSION);
-    return std::nullopt;
+    return true;
 }

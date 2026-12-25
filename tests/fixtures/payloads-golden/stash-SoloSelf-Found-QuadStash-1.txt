@@ -19,6 +19,7 @@ mod table:
   +# to Dexterity = 46
   +# to Evasion Rating = 81
   +# to Strength = 55
+  +# total maximum Life = 27.5
   +# total to Dexterity = 46
   +# total to Strength = 55
   +#% to Cold Resistance = 30
@@ -26,6 +27,12 @@ mod table:
   +#% total Elemental Resistance = 30
   +#% total Resistance = 30
   +#% total to Cold Resistance = 30
+  explicit +# to Armour = 64
+  explicit +# to Dexterity = 46
+  explicit +# to Evasion Rating = 81
+  explicit +# to Strength = 55
+  explicit +#% to Cold Resistance = 30
+  implicit #% increased Attack Speed = 8
 path of building:
   Item Class: Gloves
   Rarity: Rare

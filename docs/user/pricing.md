@@ -115,10 +115,11 @@ status line and the log file say so.
 In one case an item can still be listed in two places for a while: the tab
 or character it was in has been deleted in the game, and the refresh that
 found the item elsewhere is still running, or failed. It is one item with
-one price, shown in two rows. Select one of the two rows and it is priced as
-any other row. What you type with one row selected is saved to that row when
-you click the other, as it is when you click any other row; it is not
-carried over. If you select both rows, neither is changed, whatever you
+one price, shown in two rows, and while there are two, the
+[forum shop](forum-shop.md) lists neither. Select one of the two rows and it
+is priced as any other row. What you type with one row selected is saved to
+that row when you click the other, as it is when you click any other row; it
+is not carried over. If you select both rows, neither is changed, whatever you
 enter: the status line and the log file say how many rows are copies of one
 item, and nothing stays in the controls. The other rows you selected are
 saved as usual. When a refresh completes, one row remains.
@@ -238,13 +239,15 @@ old amount back. (Earlier versions stored the amount and currency of a *No
 price* or *[Ignore]* row, out of sight. Such a row is read as before, and
 keeps them, unseen, until you edit it.)
 
-Earlier versions also offered *Current Offer* (`~c/o`), the best offer
-received so far. It is retired and can no longer be chosen. A price you set
-with it is kept, and is posted with `~c/o` as before. The price editor shows
-it as *Current Offer*, with its amount and currency greyed out: to change
-the price, choose another type, which keeps the amount and currency and lets
-you edit them. When Acquisition loads your prices it writes one line to the
-log saying how many such prices there are.
+Earlier versions also offered *Current Offer* (`~c/o`), the best offer received
+so far. It is retired and can no longer be chosen. A price you set with it is
+kept, and is posted with `~c/o` as before. The trade site probably shows no
+price for such an item, though people who read your forum thread still see the
+offer; choose *Buyout* or *Fixed price* to have a price shown there. The price
+editor shows it as *Current Offer*, with its amount and currency greyed out: to
+change the price, choose one of those two types, which keeps the amount and
+currency and lets you edit them. When Acquisition loads your prices it writes
+one line to the log saying how many such prices there are.
 
 ### Tab prices and inheritance
 
@@ -390,6 +393,14 @@ any other item the trade site lists nothing, and Acquisition reads the ratio
 as no price. Such an item keeps the price you set in Acquisition, and in a tab
 named with a ratio it is not priced by the name. A ratio cannot be typed as a
 price in Acquisition.
+An item you set to *Do not index* in the game carries the note `~skip`.
+Acquisition shows it as `[ignore]`, locked like a price set in the game, and
+the forum shop leaves it out, also when you priced the item or its tab in
+Acquisition. Clear the setting in the game and refresh the tab, and your price
+applies again. A tab that holds such an item with a price underneath is always
+refreshed, so the next refresh of the checked tabs brings the item back. The
+*Priced* filter finds these items, as it finds those you set to *[Ignore]*. A
+tab whose name is `~skip` is not read this way.
 Two texts are not read as prices set in the game: one tagged `~c/o`, which the
 trade site ignores, and one whose amount is zero. The item or tab is then
 priced as if the text were not there, and each time Acquisition reads the text

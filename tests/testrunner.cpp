@@ -6,9 +6,12 @@
 #include "testsuite.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <string>
 #include <vector>
+
+#include "ui/uidelays.h"
 
 namespace {
 
@@ -83,6 +86,13 @@ int main(int argc, char *argv[])
             return 2;
         }
     }
+
+    // No test waits on the clock for the window: what the window puts off
+    // (ui/uidelays.h) still happens from the event loop, and at once. A test
+    // about one of the waits sets its own.
+    UiDelays &delays = UiDelays::instance();
+    delays.details_pane = delays.search_form = delays.delta_resize = delays.combo_edit
+        = std::chrono::milliseconds{0};
 
     return suite->main(suite->name.c_str(), argc, argv);
 }

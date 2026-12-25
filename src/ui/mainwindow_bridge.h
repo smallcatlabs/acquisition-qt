@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <QStringList>
+
 class QObject;
 class QDir;
 class QSettings;
@@ -20,6 +22,7 @@ class NetworkManager;
 class OAuthManager;
 class RateLimiter;
 class RePoE;
+class SearchRepo;
 class SessionIdentity;
 class Shop;
 class StashRepo;
@@ -33,6 +36,7 @@ MainWindow *CreateMainWindow(QSettings &settings,
                              BuyoutManager &buyout_manager,
                              StashRepo &stash_repo,
                              CharacterRepo &character_repo,
+                             SearchRepo &search_repo,
                              CurrencyManager &currency_manager,
                              Shop &shop,
                              ImageCache &image_cache,
@@ -48,10 +52,14 @@ void ConnectMainWindow(Application &application,
                        OAuthManager &oauth_manager);
 // The update checker's half of ConnectMainWindow.
 void ConnectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker);
-// Hands the window the game data: now if it is loaded, else when it is.
+// Hands the window the game data, now if it is loaded, else when it is; and
+// the news that newer data waits for the next start.
 void ConnectGameData(MainWindow &main_window, RePoE &repoe);
 // Hands the window the line about a backup this start made, for its status
 // bar (MainWindow::ShowBackupNotice).
 void ShowBackupNotice(MainWindow &main_window, const QString &line);
+// Hands the window the leagues the login offered
+// (MainWindow::OfferTradeLeagues).
+void OfferTradeLeagues(MainWindow &main_window, const QStringList &leagues);
 
 void ShowMainWindow(MainWindow &window);

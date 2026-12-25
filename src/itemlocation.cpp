@@ -15,20 +15,22 @@ ItemLocation::ItemLocation()
     : m_type(ItemLocationType::STASH)
 {}
 
-ItemLocation::ItemLocation(const poe::Character &character)
+ItemLocation::ItemLocation(const poe::Character &character, const QString &realm)
     : m_type{ItemLocationType::CHARACTER}
     , m_unique_id(character.id)
     , m_fetch_id(character.id)
+    , m_realm{realm}
     , m_character{character.name}
     , m_character_sortname{character.name.toLower()}
 {}
 
-ItemLocation::ItemLocation(const poe::StashTab &stash)
+ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
     : m_removeonly{stash.name.endsWith("(Remove-only)")}
     , m_type{ItemLocationType::STASH}
     , m_tab_id{int(stash.index.value_or(0))}
     , m_unique_id{stash.id}
     , m_fetch_id{stash.id}
+    , m_realm{realm}
     , m_tab_type{stash.type}
     , m_tab_label{stash.name}
     , m_folder_id{stash.folder.value_or(QString())}
@@ -76,6 +78,8 @@ QString ItemLocation::GetItemHeader(const ItemLocation &row) const
         return QString("%1 (Guardian)").arg(row.GetHeader());
     case Container::Wickerman:
         return QString("%1 (Wickerman)").arg(row.GetHeader());
+    case Container::Skills:
+        return QString("%1 (Skills)").arg(row.GetHeader());
     case Container::None:
         break;
     }
@@ -113,7 +117,7 @@ QRectF ItemLocation::GetRect() const
 {
     QRectF result;
     // A guardian's item names the character's own slot, and a Wickerman part
-    // a slot the picture does not have: neither is drawn.
+    // or a skill gem a slot the picture does not have: none is drawn.
     if (!CanBeListed()) {
         return result;
     }

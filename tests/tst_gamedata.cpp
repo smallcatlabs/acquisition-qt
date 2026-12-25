@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
 #include <QFile>
+#include <QSet>
 #include <QTest>
 
 #include <memory>
@@ -29,6 +30,9 @@ private slots:
     void noFilesGiveOnlyThePseudoMods();
     void aDefaultValueHoldsOnlyThePseudoMods();
     void aFailedStatTranslationFileIsNamedByItsPlace();
+    void aStatThatShowsANameGivesNoModName_data();
+    void aStatThatShowsANameGivesNoModName();
+    void noSiteStatHasAnEmptyName();
     void itemsBuiltFromFilesThatFailedLogNothing();
     void theFrameChoosesAmongTheClassesOfAName();
     // #551: the side of the affix behind a mod line.
@@ -45,10 +49,13 @@ private slots:
     void aModsTextIsReadWithoutItsMarkup();
     void aModWithoutTextShowsNoLine();
     void theSignOfANumberIsNoPartOfALine();
+    void aTradeStatIsTheModNameTheSiteWrites();
     void withoutTheModsNoLineHasASide();
     void aModsFileThatStopsHalfwayGivesNoSide();
     void aStatTranslationFileThatFailsLeavesTheSides();
     void withoutTheBaseItemsNoLineHasASide();
+    void anEnchantmentsSourceIsReadFromTheMods();
+    void anEnchantmentsSourceNeedsTheModsWhole();
 };
 
 namespace {
@@ -300,7 +307,9 @@ void GameDataTest::aDefaultValueHoldsOnlyThePseudoMods()
                                    makeTestStashLocation());
     QCOMPARE(item.mod_table().at("+#% total to Cold Resistance"), 15.0);
     // The line itself is filed under its own text; the total it feeds is not.
-    QCOMPARE(item.own_text_mods(), std::vector<QString>{"+#% to Cold Resistance"});
+    const auto &own = item.own_text_mods();
+    QCOMPARE(QSet<QString>(own.begin(), own.end()),
+             (QSet<QString>{"+#% to Cold Resistance", "explicit +#% to Cold Resistance"}));
 }
 
 void GameDataTest::aFailedStatTranslationFileIsNamedByItsPlace()
@@ -313,6 +322,65 @@ void GameDataTest::aFailedStatTranslationFileIsNamedByItsPlace()
     QVERIFY2(data->errors().at(0).startsWith("Unable to parse RePoE stat translations (file "
                                              + place + "): "),
              qPrintable(data->errors().at(0)));
+}
+
+// #644: a stat whose text shows a name where the game data has an index
+// gives no mod name, which no line could reach. The strings and the handlers
+// are the Path of Exile 2 export's, version 1.0.0.5.3.
+void GameDataTest::aStatThatShowsANameGivesNoModName_data()
+{
+    QTest::addColumn<QString>("handler");
+    QTest::addColumn<QString>("string");
+    QTest::addColumn<bool>("named");
+    const auto add = [](const char *handler, const char *string, bool named) {
+        QTest::newRow(handler) << handler << string << named;
+    };
+    add("conquerors_reforge_currency_hash_index", "{0}", false);
+    add("greater_affinity", "Grants {0}", false);
+    add("headhunter_indexable_monster_mod_name",
+        "When stealing {0}, instead gain a random [Shrine] buff for 20 seconds",
+        false);
+    add("lesser_affinity", "Grants {0}", false);
+    add("mages_legacy_index", "Legacy of {0}", false);
+    add("medium_affinity", "Grants {0}", false);
+    add("passive_keystone_index", "{0}", false);
+    add("soul_entrapment_soul_name",
+        "Currently [SoulTempering|Tempered] with the Soulflame of {0}",
+        false);
+    add("specific_skill", "Level of all {0} Skills", false);
+    add("ultimatum_wager_type_hash",
+        "Sacrifice up to {0} to receive double on Trial completion",
+        false);
+    // A number, by a handler that says as little about itself.
+    add("canonical_stat", "{0}% chance to Freeze", true);
+}
+
+void GameDataTest::aStatThatShowsANameGivesNoModName()
+{
+    QFETCH(QString, handler);
+    QFETCH(QString, string);
+    QFETCH(bool, named);
+    const auto data = GameData::Build({.stat_translations = {QString(R"json([
+        {"English":[{"condition":[{}],"format":["#"],"index_handlers":[["%1"]],
+                     "string":"%2"}],
+         "ids":["a_stat"]}])json")
+                                                                 .arg(handler, string)
+                                                                 .toUtf8()}});
+    QCOMPARE(data->NamesMods(), named);
+}
+
+// The site has stats this application has no mod for, as a stat that shows a
+// name gives no mod name. They are not the stats of an empty name: Export
+// Trade Link asked for one of them when a stat row held a source and nothing
+// after it (#798). The entry is the game data's, version 3.30.0.9.2.
+void GameDataTest::noSiteStatHasAnEmptyName()
+{
+    const auto data = GameData::Build({.stat_translations = {QByteArray(R"json([
+        {"English":[{"condition":[{},{}],"format":["#","#"],"index_handlers":[[],["mod_value_to_item_class"]],"string":"Unique Boss drops {0} additional Rare {1}"}],"ids":["unique_map_boss_number_of_rare_items_to_drop","unique_map_boss_class_of_rare_items_to_drop"],"trade_stats":[{"id":"explicit.stat_2343216207","text":"Unique Boss drops # additional Rare #","type":"explicit"}]}])json")}});
+    const GameData::TradeStat stat = data->TradeStatOf("explicit.stat_2343216207");
+    QCOMPARE(stat.text, QString("Unique Boss drops # additional Rare #"));
+    QCOMPARE(stat.mod_name, QString());
+    QCOMPARE(data->TradeIdsOf(QString()), QStringList());
 }
 
 // A session runs on whatever game data loaded, even none (RePoE logs each
@@ -732,6 +800,40 @@ void GameDataTest::theSignOfANumberIsNoPartOfALine()
     QCOMPARE(sideOn(*data, "Gold Ring", "5% Chance to Block Attack Damage"), AffixSide::Undecided);
 }
 
+// #766: a stat of the trade site's searches is the mod name that is the
+// site's text for it, whichever of the site's categories the id is of. What
+// the site adds to tell a weapon's or an armour's own stat apart is left out.
+void GameDataTest::aTradeStatIsTheModNameTheSiteWrites()
+{
+    GameDataFiles files = ringsFiles();
+    files.stat_translations = {R"json([
+        {"English":[{"condition":[{"min":1}],"format":["#"],"index_handlers":[[]],
+                     "string":"{0}% increased Armour"},
+                    {"condition":[{"max":-1}],"format":["#"],"index_handlers":[["negate"]],
+                     "string":"{0}% reduced Armour"}],
+         "ids":["local_physical_damage_reduction_rating_+%"],
+         "trade_stats":[{"id":"crafted.stat_1062208444","text":"#% increased Armour (Local)",
+                         "type":"crafted"},
+                        {"id":"explicit.stat_1062208444","text":"#% increased Armour (Local)",
+                         "type":"explicit"}]},
+        {"English":[{"condition":[{"min":100}],"format":["ignore"],"index_handlers":[[]],
+                     "string":"Always Poison on Hit"}],
+         "ids":["always_poison"],
+         "trade_stats":[{"id":"explicit.stat_3885634897",
+                         "text":"#% chance to Poison on Hit (Local)","type":"explicit"}]}])json"};
+    const auto data = GameData::Build(files);
+    QCOMPARE(data->errors(), QStringList());
+    for (const char *id : {"crafted.stat_1062208444", "explicit.stat_1062208444"}) {
+        QCOMPARE(data->TradeStatOf(id).mod_name, QString("#% increased Armour"));
+        QCOMPARE(data->TradeStatOf(id).text, QString("#% increased Armour (Local)"));
+    }
+    // Known to the site, and no mod name here.
+    QCOMPARE(data->TradeStatOf("explicit.stat_3885634897").mod_name, QString());
+    QCOMPARE(data->TradeStatOf("explicit.stat_3885634897").text,
+             QString("#% chance to Poison on Hit (Local)"));
+    QCOMPARE(data->TradeStatOf("explicit.stat_1").text, QString());
+}
+
 // The mods file is the one an installation from before #551 does not have
 // until its next download. Without it no line has a side, errors() names the
 // file, and everything else is as it was.
@@ -822,6 +924,69 @@ void GameDataTest::withoutTheBaseItemsNoLineHasASide()
     QVERIFY2(data->errors().at(0).startsWith("Error parsing RePoE base items: "),
              qPrintable(data->errors().at(0)));
     QCOMPARE(sideOn(*data, "Gold Ring", "+35 to maximum Life"), AffixSide::Undecided);
+}
+
+// #837. The game's reply gives an enchantment as a line, and the mods say
+// which lines the Labyrinth's font gave and which the Horticrafting Bench
+// gave a flask. The entries are real ones (tests/fixtures/repoe/README.md).
+void GameDataTest::anEnchantmentsSourceIsReadFromTheMods()
+{
+    const auto data = GameData::Build(realFiles());
+    QVERIFY2(data->errors().isEmpty(), qPrintable(data->errors().join("; ")));
+    const auto source = [&data](const char *line) { return data->EnchantmentSourceOf(line); };
+
+    // A mod of the generation type "enchantment", at a value it gives...
+    QCOMPARE(source("24% increased Firestorm explosion Area of Effect"),
+             EnchantmentSource::Labyrinth);
+    // ...and at one it does not: the mods give 16% and 24%.
+    QCOMPARE(source("12% increased Firestorm explosion Area of Effect"),
+             EnchantmentSource::Labyrinth);
+    // The game data writes "[EnchantmentOfBladesOnHit::1|Word of Blades]".
+    QCOMPARE(source("Trigger Word of Blades on Hit"), EnchantmentSource::Labyrinth);
+    // One with every spawn weight zero.
+    QCOMPARE(source("40% increased Ice Spear Damage"), EnchantmentSource::Labyrinth);
+    // One the game data writes on two lines, as one line and as two.
+    QCOMPARE(source("+5% chance to Suppress Spell Damage if you've\ntaken Spell Damage Recently"),
+             EnchantmentSource::Labyrinth);
+    QCOMPARE(source("+5% chance to Suppress Spell Damage if you've"), EnchantmentSource::Labyrinth);
+
+    // The four whose key begins "HarvestFlaskEnchantment".
+    QCOMPARE(source("63% increased Duration. -1% to this value when used"),
+             EnchantmentSource::HarvestFlask);
+    QCOMPARE(source("+88 to Maximum Charges. -1 to this value when used"),
+             EnchantmentSource::HarvestFlask);
+
+    // An affix of the mods, and lines no mod here shows: an orb's
+    // enchantment on a flask, an anointment.
+    QCOMPARE(source("+21 to Intelligence"), EnchantmentSource::Other);
+    QCOMPARE(source("Used when Charges reach full"), EnchantmentSource::Other);
+    QCOMPARE(source("Allocates Watchtowers"), EnchantmentSource::Other);
+    QCOMPARE(source(""), EnchantmentSource::Other);
+}
+
+// As for the sides: a mods file that is missing or stops halfway says
+// nothing, and errors() names it.
+void GameDataTest::anEnchantmentsSourceNeedsTheModsWhole()
+{
+    const char *line = "24% increased Firestorm explosion Area of Effect";
+    const QByteArray firestorm = R"json(
+        "EnchantmentFirestormExplosionAreaOfEffect2":{"domain":"item",
+            "generation_type":"enchantment","is_essence_only":false,
+            "spawn_weights":[{"tag":"helmet","weight":100},{"tag":"default","weight":0}],
+            "stats":[{"id":"firestorm_explosion_area_of_effect_+%","max":24,"min":24}],
+            "text":"24% increased Firestorm explosion Area of Effect"})json";
+    QCOMPARE(affixData("{" + firestorm + "}")->EnchantmentSourceOf(line),
+             EnchantmentSource::Labyrinth);
+
+    const auto cut = GameData::Build(affixFiles("{" + firestorm + R"json(,
+        "Another":{"domain":"item","generation_ty)json"));
+    QCOMPARE(cut->errors().size(), 1);
+    QCOMPARE(cut->EnchantmentSourceOf(line), EnchantmentSource::Other);
+
+    GameDataFiles files = realFiles();
+    files.mods.clear();
+    QCOMPARE(GameData::Build(files)->EnchantmentSourceOf(line), EnchantmentSource::Other);
+    QCOMPARE(GameData().EnchantmentSourceOf(line), EnchantmentSource::Other);
 }
 
 ACQ_TEST_GUILESS_MAIN(GameDataTest)

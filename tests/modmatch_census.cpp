@@ -30,6 +30,7 @@
 #include "pseudomods.h"
 #include "repoe/stattranslation.h"
 #include "util/json_glaze.h"
+#include "util/util.h"
 
 namespace {
 
@@ -37,7 +38,7 @@ namespace {
     // placeholder replaced by its format.
     QString nameOf(const repoe::EnglishTranslation &entry)
     {
-        QString name = entry.string;
+        QString name = Util::WithoutMarkup(entry.string);
         for (size_t i = 0; i < entry.format.size(); ++i) {
             if (entry.format[i] != QLatin1String("ignore")) {
                 name.replace(QStringLiteral("{%1}").arg(i), entry.format[i]);
@@ -50,7 +51,7 @@ namespace {
     // the value `value`: "#" prints the number, "+#" prints it with its sign.
     QString lineOf(const repoe::EnglishTranslation &entry, int value)
     {
-        QString line = entry.string;
+        QString line = Util::WithoutMarkup(entry.string);
         for (size_t i = 0; i < entry.format.size(); ++i) {
             const QString &format = entry.format[i];
             QString number;

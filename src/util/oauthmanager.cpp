@@ -339,12 +339,12 @@ void OAuthManager::renew(const OAuthToken &token, int failures)
     spdlog::info("OAuth: refreshing token for '{}'", token.username);
     m_refresh_timer.stop();
     QNetworkReply *refresh = post(form({{"grant_type", "refresh_token"},
-                                        {"refresh_token", token.refresh_token},
+                                        {"refresh_token", token.refresh_token.reveal()},
                                         {"client_id", CLIENT_ID}}));
     enter(Renewing{token, refresh, failures});
 }
 
-void OAuthManager::bearerRejected(const QString &access_token)
+void OAuthManager::bearerRejected(const Credential &access_token)
 {
     // A request sent with an earlier token, answered after this one was
     // taken, says nothing about this one.

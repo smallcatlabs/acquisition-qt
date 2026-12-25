@@ -15,9 +15,12 @@ properties:
   Quality = 20 (number 20)
 requirements: Dex 39, Int 39, Level 60
 mod table:
+  # Life Regenerated per Second = 34.3
   #% increased Attack Speed = 8
   +# to maximum Life = 55
   +# to maximum Mana = 52
+  +# total maximum Life = 55
+  +# total maximum Mana = 52
   +#% to Cold Resistance = 27
   +#% to Fire Resistance = 28
   +#% total Attack Speed = 8
@@ -26,6 +29,13 @@ mod table:
   +#% total to Cold Resistance = 27
   +#% total to Fire Resistance = 28
   Regenerate # Life per second = 34.3
+  crafted +# to maximum Mana = 52
+  explicit +# to maximum Life = 55
+  explicit +# to maximum Mana = 52
+  explicit +#% to Cold Resistance = 27
+  explicit +#% to Fire Resistance = 28
+  explicit Regenerate # Life per second = 34.3
+  implicit #% increased Attack Speed = 8
 path of building:
   Item Class: Gloves
   Rarity: Rare
@@ -97,6 +107,8 @@ mod table:
   +# to Dexterity = 40
   +# to maximum Energy Shield = 13
   +# to maximum Life = 28
+  +# total maximum Energy Shield = 13
+  +# total maximum Life = 28
   +# total to Dexterity = 40
   +#% to Cold Resistance = 44
   +#% to Fire and Lightning Resistances = 20
@@ -106,6 +118,16 @@ mod table:
   +#% total to Fire Resistance = 20
   +#% total to Lightning Resistance = 20
   Drops Scorched Ground while moving, lasting # seconds = 2
+  crafted +#% to Fire and Lightning Resistances = 20
+  explicit #% increased Evasion and Energy Shield = 84
+  explicit #% increased Movement Speed = 30
+  explicit +# to Dexterity = 40
+  explicit +# to maximum Energy Shield = 13
+  explicit +# to maximum Life = 28
+  explicit +#% to Cold Resistance = 44
+  explicit +#% to Fire and Lightning Resistances = 20
+  implicit #% increased Rallying Cry Buff Effect = 6
+  implicit Drops Scorched Ground while moving, lasting # seconds = 2
 path of building:
   Item Class: Boots
   Rarity: Rare
@@ -176,10 +198,22 @@ influence: synthesised, synthesised
 requirements: Level 48
 mod table:
   #% increased Lightning Damage = 15
+  #% increased Lightning Spell Damage = 15
   +# to maximum Mana = 57
+  +# total maximum Mana = 57
+  Adds # to # Damage to Attacks = 14
+  Adds # to # Elemental Damage to Attacks = 14
   Adds # to # Lightning Damage to Attacks = 14
   Gain # Life per Enemy Killed = 4
   Gain #% of Physical Damage as Extra Fire Damage = 5
+  explicit #% increased Lightning Damage = 15
+  explicit +# to maximum Mana = 57
+  explicit Adds # to # Lightning Damage to Attacks = 14
+  explicit Gain # Life per Enemy Killed = 4
+  implicit Gain #% of Physical Damage as Extra Fire Damage = 5
+  pseudo #% increased Lightning Damage = 15
+  pseudo #% increased Lightning Damage with Attack Skills = 15
+  pseudo Adds # to # Lightning Damage to Attacks = 14
 path of building:
   Item Class: Rings
   Rarity: Rare
@@ -213,7 +247,10 @@ tooltip:
   <font color='#88f'>15% increased Lightning Damage<br>
   Adds 1 to 27 Lightning Damage to Attacks<br>
   +57 to maximum Mana<br>
-  Gain 4 Life per Enemy Killed</font></center>
+  Gain 4 Life per Enemy Killed</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique<br>
+  Legacy (Old modifier value): has "Gain 4 Life per Enemy Killed", a value no modifier gives it today</font></center>
 hash: 5dbb267ac21ea46da1df7f1873b26259
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

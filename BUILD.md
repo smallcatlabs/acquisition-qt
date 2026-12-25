@@ -16,7 +16,7 @@ The CMake project currently requires Qt 6.11 or newer with these Qt modules:
 ## CMake
 
 CMake 3.31 or newer. That is the oldest CMake the tree configures under, and
-the reason is a dependency: the fetched glaze v8.4.0 requires it. An older
+the reason is a dependency: the fetched glaze v9.1.0 requires it. An older
 CMake is refused on the first line of `CMakeLists.txt`.
 
 The number is written wherever CMake needs to be told it, and a change of it
@@ -82,7 +82,27 @@ stricter:
 
 CMake fetches third-party libraries (sentry-native, glaze, cpp-semver, spdlog,
 QCoro, and QXlsx) at configure time via FetchContent; the vendored qdarkstyle
-lives in `deps/`. QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
+lives in `deps/`. Each is pinned by commit in `CMakeLists.txt`, with its release
+tag in a trailing comment. A tag can be moved and a commit cannot, so a build
+uses the sources that were reviewed or fails to configure.
+
+`.github/workflows/dependencies.yml` compares the pins once a week with what
+the libraries' projects publish. It keeps moved tags, newer releases and
+advisories in one issue, "Fetched libraries: new releases and advisories", and
+comments there only when something is new. To see the findings without the
+issue, run `.github/scripts/watch-dependencies.py`. It does not look at the
+libraries sentry-native brings as submodules, such as crashpad.
+
+The application also carries third-party data: the legacy reference dataset
+(`data/legacy/legacy_reference.json`), which a script writes from a copy of
+Path of Building Community's unique items, kept in `data/legacy/pathofbuilding`
+at the commit its `REVISION` names, under the MIT licence beside it. The
+dataset carries that licence's notice in itself.
+`tools/legacy_dataset/README.md` says how it is made and refreshed; the
+`legacy_dataset` test fails when the dataset is not what the script writes
+from the copy.
+
+QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
 the coroutine semantics acquisition relies on are verified at that release (see
 `docs/design/network-redesign.md`, "Dependency: QCoro"). Its examples and tests
 are kept out of the build with `QCORO_BUILD_EXAMPLES=OFF` and
@@ -91,7 +111,7 @@ acquisition's own test suite stays enabled.
 
 glaze is the dependency most likely to raise a floor. It already sets the
 CMake minimum ("CMake"). It aims to support only the latest three releases
-of GCC and Clang, and v8.4.0 is tested with Clang 18 and newer and GCC 13 and
+of GCC and Clang, and v9.1.0 is tested with Clang 18 and newer and GCC 13 and
 newer. When glaze is bumped, compare the compilers its README names with
 "Compiler Requirements". No job builds with Clang (#632), so a newer glaze
 that leaves Clang 19 behind would go unnoticed.
@@ -178,8 +198,32 @@ still configure that way.
 The checked-in tests use Qt Test and are registered with CTest. After building:
 
 ```sh
-ctest --preset dev
+ctest --preset dev -j
 ```
+
+`-j` (`--parallel`) with no number runs as many tests at a time as the
+machine has processors, `-j 4` runs four, and without it CTest runs one at a
+time, which takes about four times as long as `-j 4` does. The workflows run
+`--parallel`. The presets do not say it for you: under the minimum CMake
+a test preset's `jobs` is a number, the same for a laptop and a runner, and
+"as many as there are processors" needs preset version 11 (CMake 4.3).
+
+Tests can run side by side because they share nothing: each takes its files
+from a temporary directory of its own (`QTemporaryDir`, or the `SCRATCH`
+directory its `add_test` names), a listener binds a port the system gives
+it, and a screenshot is named after its suite and function. Keep a new test
+that way. A test that needs the machine's other processes to stay as they
+are has `RUN_SERIAL` in `tests/CMakeLists.txt`, with the reason; `tst_shell`
+is the only one.
+
+Where the temporary directory is decides how long the tests on files take:
+SQLite syncs a file to disk at its writes, and the tests on stores sync
+thousands of times. On the Windows runner the system disk, which has the
+temporary directory, takes 7 ms for a sync and the disk with the checkout
+0.35 ms, so the Windows job of `tests.yml` sets `TMP` and `TEMP` to the
+runner's temp directory for its test step: 96 s where it took 216 s. A test
+step that is slow on one machine and not on another is first a question of
+the disk under `TMP` (`TMPDIR` on Linux and macOS).
 
 GUI-dependent tests are configured by CMake to use Qt's offscreen platform.
 
@@ -207,7 +251,15 @@ no Qt Widgets header in reach. A suite that must run one test function per
 process registers with `ACQ_TEST_SCENARIO_MAIN` and `acq_add_scenario_test`,
 as `tst_workerintegration` does, or with `ACQ_TEST_GUI_SCENARIO_MAIN` when it
 needs a `QApplication`, as `tst_appsmoke`, `tst_applogin` and
-`tst_appexpansion` do.
+`tst_appexpansion` do. `acq_add_scenario_test` takes the suite's name and
+reads its test functions from the suite's source, so a scenario is named in
+one place: a slot declared under `private slots:` is a CTest entry at the
+next build, with nothing to add to `tests/CMakeLists.txt`. The slots are
+read as text (`cmake/test_slots.cmake`), each written `void <name>();` on a
+line of its own; the configure step refuses a line there that it cannot
+read, and a second `private slots:` section however its heading is written,
+and does not pass over either. The `test_slots_cases` test tries the reader
+on what it reads and on each thing it refuses.
 
 What a suite includes is most of what it costs to compile (#476), so:
 
@@ -230,6 +282,20 @@ What a suite includes is most of what it costs to compile (#476), so:
   `testfixtures.h` (`makeTestWireItem`, `serializeTestToken`) or
   `util/json_readers.h`, and leaves glaze to the suites that test the JSON
   itself.
+
+What a test on files waits for when it runs is the sync to disk, not the
+opening of a file: on the Windows runner's system disk a sync takes 7 ms and
+opening and writing a file under one, and syncs queue when tests run side by
+side. SQLite syncs at every write of a connection that was not told
+otherwise, several times. So a connection of a test's own to an SQLite file,
+to arrange what the application then finds or to read what it left, is a
+`TestSqliteFile` (`testfixtures.h`), or a helper that makes one for a call
+(`runOnSqliteFile`, `querySqliteFile`, `dumpSqliteContent`): it sets
+`PRAGMA synchronous=OFF`, which is the connection's and is not written to
+the file. The application opens its own connections, and they sync as it
+tells them to. A connection that leaves a file as a stopped build leaves it
+(a hot journal, a log not written back) is opened by hand, as
+`tst_userstoremigration` does.
 
 All suites share one link. Keep a file's helper classes and functions in an
 anonymous namespace or `static`, and give the test class a name no other suite
@@ -256,7 +322,7 @@ and does not gate ("Protected Branch"). To build what the check builds:
 ```sh
 cmake --preset release -DACQ_WERROR=ON
 cmake --build --preset release
-ctest --preset release
+ctest --preset release --parallel
 ```
 
 Run the suite locally before opening a pull request; a change to behaviour
@@ -291,6 +357,19 @@ checks that only the lines it names changed (`viewTranscriptChanges`), so a
 dropped selection or a re-opened tab fails a test written about something
 else. Keep the scenes small and the expected text inline in the test.
 
+A window test does not wait on the clock for the window. The waits the
+window makes before it acts on typing, on a selection that moves or on the
+replies of a refresh are named in `src/ui/uidelays.h`, and `acq_tests` runs
+with all of them at zero: what the window puts off still happens from the
+event loop, after what was asked before it, and takes no time. A test that
+expects something waits for it (`QTRY_COMPARE`). A test that expects nothing
+more to happen calls `settleEvents()` (`testfixtures.h`), which runs the event
+loop until a turn of it delivers nothing, and then looks; it does not sleep
+past a timer. A test about one of the waits sets its own, as
+`deltaResizeDebounceCoalescesBurst` does. The shop of `MainWindowFixture`
+runs on a `FakeScheduler` (`shopScheduler`): the pause it makes between two
+requests ends when the test advances that clock.
+
 Set `ACQ_TEST_SCREENSHOT_DIR` to a directory and a window test saves PNGs
 there (`QWidget::grab()`) at the steps it names (`saveTestScreenshot`) and,
 with a `ScreenshotOnFailure` in scope, when it fails; unset, nothing is
@@ -309,8 +388,8 @@ smoke list") on the real `Application` (`tests/appfixture.h`): everything
 from files by `tests/scriptednetwork.h`. The scene is three stash tabs from
 `tests/fixtures/scenes`, in the user store before the application starts
 and served again to a refresh. Each scenario is its own process and its own
-CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file and
-its name in `acq_add_scenario_test(tst_appsmoke ...)`.
+CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file, and
+nothing more ("Adding a test").
 `tests/tst_applogin.cpp` runs the list's first step, logging in, the same
 way, with a URL handler in place of the browser.
 
@@ -319,9 +398,20 @@ ctest --preset dev -R tst_appsmoke
 QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests tst_appsmoke refreshCheckedKeepsTheView
 ```
 
-A refresh runs on the rate limiter's real timers, about a quarter of a
-second for each request. A scenario fails if the application asked the
-network for something the script does not answer, or opened a dialog box.
+A scenario does not sit through the application's own waits. What a session
+waits on between requests, the rate limiter's pacing and the shop's pauses,
+runs on the clock the application is built with: real time in `main()`, and
+in a scenario a clock that is real time plus what the scenario has skipped
+(`tests/scenarioclock.h`). `AppFixture::waitFor` waits for a condition and,
+whenever the event loop has nothing left to deliver, moves that clock to the
+next thing the application waits for; `refresh` waits that way. A scenario
+that expects nothing more to happen calls `settle()`, which runs the event
+loop and the clock until nothing waits on either, and then looks. A wait
+with `QTest::qWaitFor` still works, in real time: about a quarter of a
+second for each request. A scripted server that counts requests in a period
+counts on the same clock (`poe2LoginShowsItsCharacters`). A scenario fails if
+the application asked the network for something the script does not answer,
+or opened a dialog box.
 
 Which scenario covers which step of the list, and what of each step is left
 to check by hand before a release, is said in one place: the list itself, in
@@ -359,26 +449,72 @@ tools read the excerpt; the `payloads_boundary` test checks both. A test
 that needs an entry of the game data reads `tests/fixtures/repoe`.
 
 To see what the application makes of everything a store holds, write every
-reply of it to a directory outside the repository and read them all with the
-whole game data. The stores are copies made outside the platform's
-application-data location; `<repoe-dir>` is a directory of the RePoE files
+reply of one realm to a directory outside the repository and read them all
+with the whole game data. The stores are copies made outside the platform's
+application-data location; `<realm>` is `pc`, `sony`, `xbox` or `poe2`, as
+the store has it; `<repoe-dir>` is a directory of the RePoE files
 of the same game version, and `<scratch>` receives an excerpt nobody needs.
 
 ```sh
-python3 -I tests/export_replies.py <replies-dir> <userstore.db> [<userstore.db> ...]
+python3 -I tests/export_replies.py <replies-dir> <realm> <userstore.db> [<userstore.db> ...]
+./build/dev/tests/corpus_audit <repoe-dir> <replies-dir> --out <report.txt>
 ./build/dev/tests/corpus_gamedata <repoe-dir> <replies-dir> <scratch>
 ```
 
-The first replaces character names and fails if a character's or the
-account's name is found in a file it wrote. The second prints the census
-that `census.txt` holds for the sample (items without a category, mod lines
-that reach no mod name) and what the application logged at warning or above,
-each line with its reply and its item, for all of the store. It also prints
-how many of the fractured, crafted and rare-only lines got an affix side
-from the game data, and each such line with its side (#551). Something it
-shows that is wrong is an issue, and the reply that shows it, cut to the
-items concerned, comes into the sample or the scenes with the fix. #560
-turns this into a report of its own.
+The first is the only way a reply leaves a store for anything that can be
+shared, and what is the account's is replaced there, once, by field (#560):
+
+| Field | Becomes | Stays as it is when |
+|---|---|---|
+| a character's name | `ExampleCharacter<n>` | never |
+| a tab's name | `Tab <n>`, with an ending `(Remove-only)` kept | it holds a `~` |
+| an item's note | `note <n>` | it holds a `~` |
+
+A text with a `~` is addressed to the trade site, and the application reads
+a price wherever the pattern stands in a name or a note, so it stays whole.
+A note is any of the three fields of an item that the game's reference calls
+user-generated text: `note`, `forum_note` and `flavourTextNote`. One tab has
+one stand-in wherever it stands, in its own reply and under its parent's
+`children`, and one note text has one. They are numbered in the
+order the replies are read, so two exports of one store are the same files.
+An item's name and id and a league's name stay. Nothing that reads the
+directory afterwards hides anything: what is not to be seen is not in it.
+
+The export leaves out a reply the application would not load, one whose
+`json_version` is not `json::PAYLOAD_VERSION`, and says how many it left out.
+The file of a `poe2` reply says the realm first (`poe2-character-1.json`), as
+`corpus_gamedata` reads that game's replies; the audit reads Path of Exile 1's.
+
+The export writes a reply only where every field it reads of it has the
+shape the wire types give it. At any other it stops, says which reply (its
+kind and its place in the store, never a name) and which field, and leaves
+a directory that is incomplete and is to be deleted. The application stores
+only replies its reader took (F62), which rules out most such replies and
+not all: the script's own text says where the reader is laxer than this.
+
+The export reads its files back and fails if it finds a character's or the
+account's name anywhere in one, or a tab's name or a note that is neither a
+stand-in nor a text with a `~`. The script's own text says what each of the
+two checks can and cannot find. Its tests (`tests/test_export_replies.py`)
+export a store they make, and CTest runs them as `export_replies` where
+CMake finds a Python 3 interpreter.
+
+The second is the audit ("The audit", below): a report of the keys the wire
+types do not name, of the census that `census.txt` holds for the sample,
+with what causes each count, and of what the application logged at warning
+or above, each line with a reply and an item that shows it. The third prints
+the census and the logged
+lines too, and how many of the fractured, crafted and rare-only lines got an
+affix side from the game data, with each such line and its side (#551),
+which the audit does not. Something they show that is wrong is an issue, and
+the reply that shows it, cut to the items concerned, comes into the sample
+or the scenes with the fix.
+
+A store cannot show that the game changed the shape of a key: the application
+stores only replies it accepts (F62), so the store keeps the previous reply of
+that tab or character, the audit names nothing, and the change shows only in
+the application's log (`because its payload failed to parse`) and in the count
+of skipped tabs at the end of a refresh.
 
 `tests/cut_replies.py` makes the cut, from a file of `<replies-dir>` and the
 ids of the items that show it, into a new file:
@@ -397,6 +533,24 @@ cut takes the access rules of its directory. Its tests
 (`tests/test_cut_replies.py`) cut the scenes, and CTest runs them as
 `cut_replies` where CMake finds a Python 3 interpreter.
 
+`tests/stale_examples.py` lists the items of the sample that a fresh export
+holds differently, each with the keys that differ and the day the export's
+reply was fetched. A store keeps a tab as it was when it was last fetched, so
+the export's item can be the older one. Given a day and ids, the script writes
+those items of the export in the place of the sample's, whole, and changes
+nothing else. It writes none from a reply fetched on that day or before; give
+the day the sample's files were last cut or refreshed:
+
+```sh
+python3 -I tests/stale_examples.py <replies-dir> tests/fixtures/payloads [<YYYY-MM-DD> <item-id> ...]
+```
+
+An item differs too when the player moved it or its stack grew, so whoever
+runs it says which are worth refreshing. An item the export does not hold is
+counted and not listed. The script's own text says what it refuses to write.
+Its tests (`tests/test_stale_examples.py`) use the scenes, and CTest runs them
+as `stale_examples` where CMake finds a Python 3 interpreter.
+
 After a file of the sample is added, refreshed or retired, and after a
 change of game version, run these two in order:
 
@@ -409,8 +563,9 @@ No other file changes. If `tst_payloads` then fails its strict read, the API
 sends a key the wire types do not name, and they are what changes
 (`src/poe/types`). If `census.txt` gains mod lines that reach no mod name
 after a change of game version, the game has reworded them: the items that
-carry them are refreshed from a fresh export. If any other test fails, it
-depends on a particular file or item of the sample, and that is the defect.
+carry them are refreshed from a fresh export (`tests/stale_examples.py`). If
+any other test fails, it depends on a particular file or item of the sample,
+and that is the defect.
 
 ### Golden files
 
@@ -441,7 +596,120 @@ QT_QPA_PLATFORM=offscreen ACQ_UPDATE_GOLDEN=1 ./build/dev/tests/acq_tests tst_go
 The suite runs on an excerpt of the game data,
 `tests/fixtures/payloads-repoe`; its `README.md` says what the excerpt
 holds, how `corpus_gamedata` cuts it, and when to run the suite on the whole
-game data instead.
+game data instead. With either it has the legacy reference dataset the
+application carries, read from the application's resources as the
+application reads it, so a refreshed dataset can change what an item of the
+sample is said to be.
+
+The suite does the same for the Path of Exile 2 characters in
+`tests/fixtures/scenes`, with that game's excerpt in
+`tests/fixtures/poe2-repoe` and the golden files in
+`tests/fixtures/poe2-golden` (#644). `corpus_gamedata` cuts that excerpt when
+it is given the realm `poe2` as a fourth argument.
+
+### The audit (hand-run, not a test)
+
+`corpus_audit` (`tests/corpus_audit.cpp`, `tests/corpusaudit.h`) runs the
+application's own reading over every reply of a directory and prints what it
+found (#560). `ctest` never runs it: it needs a store's replies and the whole
+game data, and neither is in the repository. Run it after an export
+("Real replies"):
+
+```sh
+python3 -I tests/export_replies.py <replies-dir> <realm> <userstore.db> [<userstore.db> ...]
+./build/dev/tests/corpus_audit <repoe-dir> <replies-dir> [--out <report.txt>]
+```
+
+`<repoe-dir>` is a directory of the RePoE files of the game version the
+replies are of, laid out as the application keeps them; the run ends if a
+file of it does not read. Every `stash-*.json` and `character-*.json` of
+`<replies-dir>` is read, in the order of their names. The report goes to
+standard output, or to the file `--out` names, which is made its owner's
+only, as the export's files are. The exit code is 0 when the
+report was written, whatever it says: the audit finds, and certifies
+nothing. One account's stores (664 replies, 26,000 items) take a few
+seconds.
+
+The report gives the game data's version and then three parts:
+
+1. **Strict read.** How many replies there are; the replies the
+   application's reader refuses, each by its file, of which nothing else is
+   read (what the reader said of one goes to standard error, beside the
+   report); and every key the wire types do not name (`src/poe/types`), with
+   the number of replies that carry it. A key is written with its path from
+   the top of the reply. `items[].socketedItems[].newKey` is a key of an
+   item socketed in an item of a stash; a number on the way to the key is
+   written `#`, so a key under each id of a dictionary is one key
+   (`passives.jewel_data.#.newKey`). A key the types name as skipped is not
+   reported, nor is one inside a value the types carry unread (a tab's
+   `layout`).
+2. **Census.** The counts `census.txt` holds for the sample ("Golden
+   files"), for these replies, and under each count that lists something,
+   what causes it: an item without a category by its frame type and its
+   base type as the reply sent it; a mod line that reaches no mod name, or
+   is filed under its own text, by the line; a property whose value is not
+   one number by its name. Every number in a base type or a line is written
+   `#`, as the application writes it to look a line up, so the tiers of a
+   map and the rolls of a mod are one cause. `(empty)` is a line or a name
+   that is the empty text.
+3. **Logged.** What the application logged at warning or above while the
+   items were built and written out ("Golden files"), by message: each line
+   as it was logged, with its numbers written `#` as in part 2, so that
+   lines that differ in a number are one. The rule is the same one, the
+   application's, which takes a full stop for part of a number: a message
+   that ends in one ends in `#` here. Nothing else is done to a line: one
+   that says an item's name is a line of its own for each name.
+
+A line under a count begins with how many there are and ends with one
+example in square brackets, the file of a reply and the id of an item in it,
+the first that showed the line:
+
+```
+     20  Base duration is # seconds  [character-1.json fa4864afbc6b...]
+```
+
+The most frequent line comes first, and lines as frequent as each other in
+the order of their text. The file and the id are what `tests/cut_replies.py`
+takes to cut the example; the id of an item socketed in another keeps that
+other, as the script says. Where no item is concerned (a key outside every
+item, a line logged about none), the example is the file alone, and an item
+the game sent without an id is said to have none. The same replies and the
+same game data give the same report, so two reports can be compared with
+`diff`. The examples change from one export to the next, where a reply's
+number may be another; `sed -E 's/  \[[^]]*\]$//'` takes them off.
+
+**What the report holds.** The audit takes nothing out of what it prints.
+What may be seen of a store is settled where the replies leave it, at the
+export ("Real replies"), and a name that is not in what the audit reads is
+not in what it prints. So run the audit on an export. Its report then holds:
+
+- the names of the reply files, which are the export's: the kind, the
+  league, the tab's type and a number, so they carry the name an account
+  gave a private league;
+- item ids, which are the account's own, as they are in the sample;
+- JSON keys, and the game's own text: base types, mod lines and property
+  names;
+- in part 3, whatever the application said in a logged line: an item's
+  name, the stand-in of a tab, a note or a tab's name with a `~`.
+
+It does not hold a character's name, a tab's name or a note without a `~`:
+the export wrote stand-ins for them. Nor does it hold the value of a
+property. Run on replies that did not come from the export, as the API sent
+them or cut from a store by hand, the report holds their tab names and
+notes as they are, wherever a logged line says one; such a report is not
+for an issue.
+
+How the strict read goes on: `tst_payloads` reads the sample and the scenes
+with glaze told to refuse a key the type does not name, and glaze stops at
+the first. The audit reads the same way, finds the key glaze stopped at in
+the text, writes spaces over it and its value wherever the reply has them at
+that path, and reads again, until glaze refuses nothing. glaze alone decides
+which key is not named; a reply is read once more for each such key path.
+
+Nothing of a report is committed. `tst_corpusaudit` runs the audit on the
+scenes, each with one thing changed that the audit has to say, and
+`tst_golden` compares what the audit says of the sample with `census.txt`
+and the golden files, so the sample's figures stay written in one place.
 
 ### Live capture (hand-run, not a test)
 
@@ -567,7 +835,7 @@ ssh acq-win '
   git checkout --detach origin/<branch>; if ($LASTEXITCODE) { exit 1 }
   cmake --preset release -G Ninja "-DCMAKE_PREFIX_PATH=C:\Qt\6.11.3\msvc2022_64"; if ($LASTEXITCODE) { exit 1 }
   cmake --build --preset release --parallel 4; if ($LASTEXITCODE) { exit 1 }
-  ctest --preset release
+  ctest --preset release --parallel
 '
 ```
 
@@ -666,7 +934,7 @@ ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 LSAN_OPTIONS=suppressions=$PWD/test
   ctest --preset asan -R 'tst_workerintegration\.(i_shut_|i_leak_bound)'
 # everything else, with leak detection off
 ASAN_OPTIONS=abort_on_error=1:detect_leaks=0 \
-  ctest --preset asan -E '^tst_workerintegration\.'
+  ctest --preset asan -E '^tst_workerintegration\.' --parallel
 ```
 
 On macOS, `ASAN_OPTIONS=abort_on_error=1 ctest --preset asan` runs it all.
@@ -712,7 +980,7 @@ When each check runs:
 | Workflow | Pull request | Push to `master` | Release tag (`v*`) | Other |
 |---|---|---|---|---|
 | Tests (`tests.yml`) | always | yes | no | on demand |
-| Sanitizers (`sanitizers.yml`) | only when the change touches the worker, the API client and its request builders, `src/ratelimit/`, the network manager, the login manager, the runner and its build, or `tests.yml`, where its Qt is pinned; not a required check | no | yes | on demand |
+| Sanitizers (`sanitizers.yml`) | only when the change touches the worker, the API client and its request builders, `src/ratelimit/`, the network manager, the login manager, the login dialog, the runner and its build, or `tests.yml`, where its Qt is pinned; not a required check | no | yes | on demand |
 | CodeQL (`codeql.yml`) | no | no | yes | weekly on `master`, on demand |
 
 A pull request waits on the test suite and nothing else. CodeQL and the
@@ -775,8 +1043,11 @@ the apt packages, the locale and clang-format already installed.
   all jobs": "Re-run failed jobs" keeps the earlier choice.
 - On the pool, `Configure` builds the FetchContent dependencies from copies
   in the runner image instead of cloning them, when the image holds the
-  exact repository and tag `CMakeLists.txt` asks for; a bumped or new
-  dependency downloads as usual.
+  exact repository and commit `CMakeLists.txt` asks for; a bumped or new
+  dependency downloads as usual. A downloaded dependency, and every file
+  that includes it, compiles without the image's warm cache until the image
+  is next refreshed: the job passes, only slower, and carries a warning that
+  names the dependency (`.github/scripts/warn-downloaded-dependencies.sh`).
 - On the pool, the steps that install Qt and packages are skipped, and
   `Check runner image` fails at once if the image's Qt or clang-format does not
   match the pins. Qt's is the `QT_VERSION` line of `tests.yml`, which the
@@ -802,8 +1073,16 @@ GCC 14 job (#635), and configures with `-DACQ_MSVC_EMBEDDED_DEBUG_INFO=ON`: MSVC
 all debug information into one shared file, which a compiler cache cannot
 store, so this job compiles with `/Z7` instead. Release builds keep `/Zi`.
 
-Every other workflow runs on GitHub-hosted runners, except the macOS fallback
-in Platform Notes.
+A release builds macOS on the maintainer's Mac when its runner is up, and on a
+GitHub-hosted Mac otherwise (#742). `Pick Mac runner` in `release.yml` decides
+by the pool's rule: while the runner, a VM that takes one job, is up and free,
+its host writes the time into the organization variable `SMALLCAT_MAC_POOL`
+every minute, and `off` when it stops. A missing value, `off`, or a time more
+than five minutes old sends the build to GitHub. So start the runner before
+pushing the tag. A dry run goes there only with `laptop` chosen by hand. The
+VM itself is described in "Platform Notes".
+
+Every other workflow runs on GitHub-hosted runners.
 
 On every one of these runners the build itself checks its Qt. When CMake
 configures under GitHub Actions (the runner sets `GITHUB_ACTIONS` to `true`),
@@ -1017,16 +1296,20 @@ Visual C++ Redistributable, and Inno Setup via `installer.iss`.
 macOS release packaging uses `macdeployqt` to produce a DMG, and names the
 uploaded artifact as an arm64 DMG.
 
-GitHub sometimes cannot allocate an arm64 Mac and cancels the job after 15
-minutes ("not acquired by Runner of type hosted"). The fallback is a run on the
+GitHub often cannot allocate an arm64 Mac and cancels the job after 15
+minutes ("not acquired by Runner of type hosted"). A release avoids that when
+the maintainer's runner is up before the tag is pushed ("Where CI runs"). When
+it was not, the fallback is a run on the
 maintainer's Mac: cancel the stuck run, start `release.yml` by hand on the
 same tag with `dry_run` off and `macos_runner: laptop` (`RELEASE.md`), and
 start a one-job VM there. That run rebuilds only macOS and takes the Linux and
 Windows packages from the tag's own run. The job then
 needs the label `smallcat-macos`. That VM is a throwaway copy of a macOS 26
 image with Xcode 26.6 and Qt 6.11.3 at `QT_ROOT_DIR`, matching GitHub's
-`macos-26-arm64` image, and runs the job as a user without admin rights. Tag
-pushes never go there; only a hand-started run with `laptop` chosen does.
+`macos-26-arm64` image, and runs the job as a user without admin rights. Only
+the Release and macOS build workflows go there: a tag push or a hand-started
+Release that is no dry run when the runner is up, or either workflow started by
+hand with `laptop` chosen. No pull request does.
 
 Linux release packaging uses `linuxdeploy` and `linuxdeploy-plugin-qt` to produce
 an AppImage.

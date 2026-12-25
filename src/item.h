@@ -6,6 +6,7 @@
 #include <QHashFunctions> // Needed to avoid obscure errors in std::unordered_map with QString keys.
 #include <QString>
 
+#include <algorithm>
 #include <array>
 #include <functional>
 #include <map>
@@ -16,6 +17,7 @@
 #include <vector>
 
 #include "buyout.h"
+#include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
 #include "modtable.h"
 #include "poe/types/item.h"
@@ -124,9 +126,16 @@ public:
     QString id() const { return m_uid; }
     QString name() const { return m_name; }
     QString typeLine() const { return m_typeLine; }
+    // The base type the item's class was found by (GameData::ClassOf).
+    const QString &baseType() const { return m_baseType; }
     QString PrettyName() const;
     bool identified() const { return m_identified; }
     bool corrupted() const { return m_corrupted; }
+    // Such an item is corrupted() too.
+    bool twiceCorrupted() const { return m_double_corrupted; }
+    bool mirrored() const { return m_mirrored; }
+    // Has a veiled affix, on either side.
+    bool veiled() const { return (m_veiled_prefixes > 0) || (m_veiled_suffixes > 0); }
     bool crafted() const { return m_crafted; }
     bool enchanted() const { return m_enchanted; }
     bool fractured() const { return m_fractured; }
@@ -149,6 +158,15 @@ public:
                                              : m_influenceList[1];
     }
     bool hasInfluence() const { return !m_influenceList.empty(); }
+    // The kinds of legacy item this one is, each with what decided it, in
+    // the order of LegacyKinds(); none for most items, and none for an item
+    // outside a permanent league of Path of Exile 1 (LegacyGate). They are
+    // worked out once, when the item is built (#836).
+    const std::vector<ItemLegacy> &legacy() const { return m_legacy; }
+    bool IsLegacy(LegacyKind kind) const
+    {
+        return std::ranges::find(m_legacy, kind, &ItemLegacy::kind) != m_legacy.end();
+    }
     int w() const { return m_w; }
     int h() const { return m_h; }
     int frameType() const { return m_frameType; }
@@ -157,13 +175,16 @@ public:
     // are the game's description of the item, so they are dropped; on
     // every other item such a line is filed under its own text.
     UnnamedLine unnamed_lines() const;
-    // The names in the mod table that are a line's own text, not a mod name
-    // of the game data. The Mods filter's list of names takes them from
-    // the loaded items (ModNameList::AddOwnTextNames).
+    // The names in the mod table that are no mod name of the game data: a
+    // line's own text, and every name with a source (SourcedName). The Mods
+    // filter's list of names takes them from the loaded items
+    // (ModNameList::AddOwnTextNames).
     const std::vector<QString> &own_text_mods() const { return m_own_text_mods; }
     const QString &icon() const { return m_icon; }
     // Property values as the game displays them ("8.00%", "35-120"), for
     // columns and other display; Quality and Level are stored stripped.
+    // What Path of Exile 2 names "Critical Hit Chance" and "Block chance" is
+    // under Path of Exile 1's names; text_properties() has the game's own.
     const std::map<QString, QString> &properties() const { return m_properties; }
     // The properties whose value is a single number, parsed: a leading "+"
     // and a trailing "%" are dropped. Ranges and other non-numbers are absent.
@@ -172,14 +193,22 @@ public:
     const std::map<QString, double> &numeric_properties() const { return m_numeric_properties; }
     const std::vector<ItemProperty> &text_properties() const { return m_text_properties; }
     const std::vector<ItemRequirement> &text_requirements() const { return m_text_requirements; }
+    // The skills a Path of Exile 2 item grants, each a line of the tooltip:
+    // "Grants Skill" with the value "Level 1 Raise Shield". No filter reads
+    // them: the skill is an item of its own, socketed in this one (#645).
+    const std::vector<ItemProperty> &granted_skills() const { return m_granted_skills; }
+    // What a utility flask or a Path of Exile 2 charm does while it is in
+    // use: the game shows these lines after the properties. They are not in
+    // the mod table, since the item gives them only then (#645).
+    const std::vector<QString> &utility_mods() const { return m_utility_mods; }
     // The item's mod lines by section, as the game shows them, its markup
-    // read as text: "enchantMods", "implicitMods", "fracturedMods",
-    // "explicitMods", "craftedMods", "mutatedMods", "vestigialMods" and
-    // "crucibleMods". Every item has every section, most of them without a
-    // line. The crucible section holds the lines of the allocated nodes of
-    // the item's crucible tree, that of a node that gives a support gem
-    // among them, and nothing of a node that is not allocated (#675). The
-    // mod table is made of the lines of all the sections.
+    // read as text: "enchantMods", "runeMods", "implicitMods",
+    // "fracturedMods", "explicitMods", "craftedMods", "mutatedMods",
+    // "vestigialMods" and "crucibleMods". Every item has every section, most
+    // of them without a line. The crucible section holds the lines of the
+    // allocated nodes of the item's crucible tree, that of a node that gives
+    // a support gem among them, and nothing of a node that is not allocated
+    // (#675). The mod table is made of the lines of all the sections.
     const std::map<QString, ItemMods> &text_mods() const { return m_text_mods; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
     const QString &hash_v4() const { return m_hash; }
@@ -209,9 +238,10 @@ public:
     // current one.
     void RebaseLocation(const ItemLocation &fresh_tab) { m_location.rebaseTabMetadata(fresh_tab); }
     const QString &note() const { return m_note; }
-    // The price the note sets, parsed once when the item is built; a null
-    // buyout when the note sets none (ParseGamePrice returns an active price
-    // or a null one), so a type other than inherit means the note prices it.
+    // The price the note sets, or [Ignore] for "Do not index" (#663), parsed
+    // once when the item is built; a null buyout when the note sets neither
+    // (ParseItemNote returns an active buyout or a null one), so a type other
+    // than inherit means the note prices it.
     const Buyout &note_price() const { return m_note_price; }
     // The reply gave the item a maximum stack size. A ratio prices a lot, so
     // only on such an item is it a price: on any other the trade site lists
@@ -275,8 +305,8 @@ private:
     bool m_mutated{false};
     bool m_wearable{false};
     bool m_stacks{false};
-    // What only the game's copy of the item writes (GameText): the API's
-    // doubleCorrupted (corrupted() is true too), duplicated and scourged.
+    // The API's doubleCorrupted (corrupted() is true too) and duplicated,
+    // and scourged, which only the game's copy of the item writes (GameText).
     bool m_double_corrupted{false};
     bool m_mirrored{false};
     bool m_scourged{false};
@@ -304,6 +334,7 @@ private:
     int m_ilvl{0};
     std::vector<ItemProperty> m_text_properties;
     std::vector<ItemRequirement> m_text_requirements;
+    std::vector<ItemProperty> m_granted_skills;
     std::map<QString, ItemMods> m_text_mods;
     // The affix side of each line of a section of m_text_mods, in the
     // lines' order, for the header GameText writes. A side is looked up
@@ -318,9 +349,8 @@ private:
     // none.
     std::vector<size_t> m_fractured_crafted;
     std::vector<ItemSocket> m_text_sockets;
-    // A flask's utility mods and an item's scourge mods, which only the
-    // game's copy of the item writes.
     std::vector<QString> m_utility_mods;
+    // An item's scourge mods, which only the game's copy of the item writes.
     std::vector<QString> m_scourge_mods;
     // The allocated nodes of the item's crucible tree, in the order of their
     // numbers in the tree, which is the order the game's copy writes them in
@@ -333,6 +363,7 @@ private:
     // the section holds all the lines of the allocated nodes of every item
     // seen: nothing is kept of a node that is not allocated.
     std::vector<ItemCrucibleNode> m_crucible_nodes;
+    std::vector<ItemLegacy> m_legacy;
     QString m_note;
     ModTable m_mod_table;
     std::vector<QString> m_own_text_mods;

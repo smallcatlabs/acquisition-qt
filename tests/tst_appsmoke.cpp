@@ -12,19 +12,22 @@
 #include <QClipboard>
 #include <QDebug>
 #include <QDirIterator>
-#include <QElapsedTimer>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
 #include <QPlainTextEdit>
 #include <QPushButton>
-#include <QScopeGuard>
+#include <QSemaphore>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStatusBar>
+#include <QTabBar>
 #include <QTreeWidget>
 #include <QUrlQuery>
 
+#include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <mutex>
 
 #include <spdlog/sinks/callback_sink.h>
@@ -32,9 +35,12 @@
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
+#include "datastore/characterrepo.h"
 #include "datastore/datastore.h"
 #include "datastore/leaguesettings.h"
+#include "datastore/searchrepo.h"
 #include "datastore/sqlitedatastore.h"
+#include "itemsmanagerworker.h"
 #include "liverecord.h"
 #include "logcapture.h"
 #include "poe2capture.h"
@@ -42,8 +48,12 @@
 #include "shopupdate.h"
 #include "testsuite.h"
 #include "util/databackup.h"
+#include "util/programstate.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
+#include "workertestaccess.h"
+
+using namespace std::chrono_literals;
 
 class AppSmokeTest : public QObject
 {
@@ -56,8 +66,13 @@ private slots:
     // Step 2: start with cached items; the window is usable while they load.
     void startsWithCachedItems();
     void aLiveRunsRecordIsWhatTheWindowShows();
-    // Logging in before the game data has arrived (#386).
-    void categoryFilterWorksAfterAnEarlyLogin();
+    // The window is shown before the game data has arrived (#386).
+    void categoryFilterWorksOnceTheGameDataIsIn();
+    // The session's items are built from its own game's data (#644).
+    void aPathOfExile2SessionHasItsOwnGameData();
+    void savedGameDataNeedsNoAnswerFromItsServer();
+    void newGameDataIsSaidInTheStatusBar();
+    void anUnknownRealmIsRefused();
     // Step 3: a refresh keeps selection, the current row and collapsed tabs.
     void refreshCheckedKeepsTheView();
     void refreshSelectedKeepsTheView();
@@ -71,6 +86,8 @@ private slots:
     void pricedFilterFollowsPrices();
     // Step 8: number fields take a decimal comma and refuse a percent sign.
     void numberFieldsTakeACommaAndRefuseAPercent();
+    // The search tabs of the last session, and the store after this one.
+    void searchTabsComeBackAtTheNextStart();
     // Step 9: the forum shop, against the captured forum pages. Whether the
     // real forum accepts the post stays a check by hand.
     void manualShopUpdatePostsTheUsersPrices();
@@ -89,6 +106,10 @@ private slots:
     // backups use, and one that made no backup says nothing.
     void backupOfAnEarlierVersionIsSaidInTheStatusBar();
     void startWithoutABackupSaysNothingOfBackups();
+    // Not smoke steps (#643): what the window offers follows what the
+    // session's realm serves.
+    void aSessionWithStashesOffersTheShopAndPrices();
+    void aSessionWithoutStashesOffersCharactersOnly();
     // Not smoke steps (#640): what a live run asks of the realm `poe2`, the
     // characters and nothing else, and what it leaves of the replies.
     void poe2CaptureAsksForTheCharactersAndNothingElse();
@@ -238,7 +259,6 @@ void AppSmokeTest::cleanupTestCase()
 void AppSmokeTest::aLiveRunsRecordIsWhatTheWindowShows()
 {
     AppFixture fixture;
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
@@ -277,80 +297,47 @@ void AppSmokeTest::aLiveRunsRecordIsWhatTheWindowShows()
 
 void AppSmokeTest::startsWithCachedItems()
 {
+    // Declared before the fixture, whose end joins the load that uses them.
+    QObject on_main_thread;
+    QSemaphore answer;
+    std::atomic<int> answers = 0;
+    std::atomic<bool> held = false;
+
     AppFixture fixture;
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
-    // The application's own switch for a slow load: 200 ms for each cached
-    // tab, so there is a while in which to be usable. The worker reads it
-    // when the load starts, so it stays set until the items are in.
-    qputenv("ACQ_PARSE_DELAY_MS", "200");
-    const auto unset = qScopeGuard([] { qunsetenv("ACQ_PARSE_DELAY_MS"); });
-    QElapsedTimer clock;
-    clock.start();
     fixture.logIn();
-    const qint64 login_returned = clock.elapsed();
     ScreenshotOnFailure screenshot{fixture.window()};
     QVERIFY(fixture.window().isVisible());
     QVERIFY(fixture.window().isEnabled());
 
-    // Usable while the items load: the event loop never goes long without
-    // turning, from the return of the login until the items are there. A
-    // load that held the main thread after the login would show as one gap
-    // of nearly the whole load, 600 ms.
-    // The gap is measured, not the turns counted: how often a 10 ms timer
-    // fires is the platform's, and a CI Mac fires it every 100 ms at worst
-    // (#545).
-    // The first gap begins where the login returned, so it holds the first
-    // showing of the window and not the login itself (ruled in #610). The
-    // login runs on the main thread, as it is meant to: while the first gap
-    // began before it, a hosted Windows machine spent 175 of the 300 ms
-    // there in a run that passed. The login's time is said beside the gap
-    // and is not held to the gap's limit; a machine slow as a whole shows
-    // as a slow login as well.
-    qint64 last_turn = login_returned;
-    qint64 longest_gap = 0;
-    qint64 longest_gap_began = login_returned;
-    bool loaded = false;
-    QTimer heartbeat;
-    connect(&heartbeat, &QTimer::timeout, &heartbeat, [&] {
-        if (loaded) {
-            return;
-        }
-        const qint64 now = clock.elapsed();
-        if (now - last_turn > longest_gap) {
-            longest_gap = now - last_turn;
-            longest_gap_began = last_turn;
-        }
-        last_turn = now;
-        loaded = fixture.tree().model()->rowCount() == 3;
-    });
-    heartbeat.start(10);
-    QTRY_VERIFY(loaded);
-    heartbeat.stop();
-    const QString measured
-        = QString("after the login returned, the event loop stood still for %1 ms at most, from "
-                  "%2 ms to %3 ms after the login was asked for, of a %4 ms load; the login "
-                  "itself took %5 ms")
-              .arg(longest_gap)
-              .arg(longest_gap_began)
-              .arg(longest_gap_began + longest_gap)
-              .arg(last_turn)
-              .arg(login_returned);
-    // Said when the test passes too: the suite run by hand, or ctest -V,
-    // then shows what an ordinary run measures.
-    qInfo().noquote() << measured;
-    QVERIFY2(longest_gap < 300, qPrintable(measured));
-    // A load held inside the login is in no gap, since the gaps begin where
-    // the login returned: it shows as a login that took as long as the load.
-    // The load cannot take less than its three tabs' delays, 600 ms, so a
-    // login that returned sooner did not wait for it. That is all that is
-    // asked of the login's time, and it is not the gap's limit: a hosted
-    // Windows machine's login took 138 ms in a run that passed. A machine
-    // slow as a whole can fail this as it can fail the gap, and whether the
-    // main thread was held or starved, this test cannot tell (#646).
-    QVERIFY2(login_returned < 3 * 200,
-             qPrintable("the login took as long as the load of the cached items, which it must "
-                        "not wait for: "
-                        + measured));
+    // Usable while the items load: at each cached tab the load waits, on its
+    // own thread, until the main thread has run an event posted there. A main
+    // thread the load holds never runs it; one that is only slow runs it late
+    // and passes, which a limit on its pauses could not tell apart (#610).
+    // The 30 s only end the wait for a held one.
+    // The load starts once the game data is in, which takes turns of the
+    // event loop, so nothing is missed by connecting after the login. A load
+    // run inside the login would give no answers.
+    connect(
+        &fixture.access().itemsWorker(),
+        &ItemsManagerWorker::StatusUpdate,
+        &on_main_thread,
+        [&](ProgramState state, const QString &) {
+            if (state != ProgramState::Initializing || held) {
+                return;
+            }
+            QMetaObject::invokeMethod(
+                &on_main_thread, [&answer] { answer.release(); }, Qt::QueuedConnection);
+            if (answer.tryAcquire(1, 30s)) {
+                ++answers;
+            } else {
+                held = true;
+            }
+        },
+        Qt::DirectConnection);
+    QTRY_COMPARE_WITH_TIMEOUT(fixture.tree().model()->rowCount(), 3, 120s);
+    QVERIFY2(!held, "the main thread ran no event while the cached items loaded");
+    QCOMPARE(answers.load(), 3);
+
     fixture.tree().expandAll();
     fixture.select("KB/CF Champ");
     saveTestScreenshot(fixture.window(), "loaded");
@@ -370,30 +357,32 @@ void AppSmokeTest::startsWithCachedItems()
                  "        Dragon Crown Close Helmet | price 3 chaos",
              }));
 
-    // Starting from the cache asks the API for nothing, not even a probe:
-    // waited for, since a request would leave only after the limiter's
-    // spacing between sends.
-    QTest::qWait(1000);
+    // Starting from the cache asks the API for nothing, not even a probe: no
+    // refresh was started, so there is none whose requests could still be on
+    // their way. (The first request of a session waits for no other: its
+    // probe leaves from the event loop at once.)
+    settleEvents();
+    QVERIFY(!WorkerTestAccess(fixture.access().itemsWorker()).isUpdating());
     QCOMPARE(fixture.apiRequests().join(' '), QString());
     QCOMPARE(surprises(fixture), QString());
 }
 
-void AppSmokeTest::categoryFilterWorksAfterAnEarlyLogin()
+void AppSmokeTest::categoryFilterWorksOnceTheGameDataIsIn()
 {
     AppFixture fixture;
-    // No event has been processed yet, so the game data has not arrived:
-    // this is the user who presses Login while it is still being fetched.
-    QVERIFY(!fixture.access().gameDataLoaded());
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
+    // The game data is asked for at the login, so the window is built
+    // without it.
+    QVERIFY(!fixture.access().gameDataLoaded());
     QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     QTRY_COMPARE(fixture.tree().model()->rowCount(), 3);
 
-    // The list offers every item class, as after a login that waited for
-    // the game data: "<any>", the game data's 90 class names and the
-    // application's own, Captured Beasts.
+    // The list offers every item class: "<any>", the trade site's 19 sets of
+    // classes (#779), the game data's 90 class names and the application's
+    // own, Captured Beasts.
     QComboBox &category = fixture.categoryBox();
-    QCOMPARE(category.count(), 92);
+    QCOMPARE(category.count(), 111);
     QCOMPARE(category.currentText(), QString("<any>"));
 
     // And a choice from it filters.
@@ -405,6 +394,135 @@ void AppSmokeTest::categoryFilterWorksAfterAnEarlyLogin()
                          "        Hollow Vision Hypnotic Eye Jewel"));
 
     QCOMPARE(surprises(fixture), QString());
+}
+
+void AppSmokeTest::aPathOfExile2SessionHasItsOwnGameData()
+{
+    AppFixture fixture([](AppFixture &f) {
+        const QByteArray reply = readScene("poe2-character-granted-skill.json");
+        const auto character = json::readCharacter(reply);
+        QVERIFY(character.has_value());
+        const auto store = openTestUserStore(QDir(f.dir.filePath("data")), AppFixture::kAccount);
+        QVERIFY(store->characters().saveCharacterList({*character}));
+        QVERIFY(store->characters().saveCharacter(*character, reply));
+    });
+
+    // Nothing is loaded before a login has settled the realm.
+    settleEvents();
+    QCOMPARE(fixture.network->requested(QNetworkAccessManager::GetOperation, "repoe-fork"),
+             QStringList());
+
+    emit fixture.access().login().LoginRequested(
+        makeTestIdentity(AppFixture::kAccount, AppFixture::kPoe2Realm, AppFixture::kPoe2League));
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QTRY_COMPARE(fixture.tree().model()->rowCount(), 1);
+    const QStringList asked = fixture.network->requested(QNetworkAccessManager::GetOperation,
+                                                         "repoe-fork");
+    QCOMPARE(asked.size(), 5);
+    QCOMPARE(asked.filter("https://repoe-fork.github.io/poe2/").size(), 5);
+
+    // The categories offered are that data's, and a choice finds the item.
+    QComboBox &category = fixture.categoryBox();
+    // "<any>", Any Accessory and Any Flask (#779), and Captured Beasts too.
+    QCOMPARE(category.count(), 6);
+    const int mana_flasks = category.findText("Mana Flasks");
+    QVERIFY(mana_flasks > 0);
+    category.setCurrentIndex(mana_flasks);
+    QTRY_COMPARE(shown(fixture).filter("Flask").size(), 1);
+    QVERIFY2(text(fixture).contains("Lesser Mana Flask"), qPrintable(text(fixture)));
+}
+
+namespace {
+
+    // The game data the fixture serves, as an earlier start saved it.
+    void saveGameData(const AppFixture &fixture, const QByteArray &version)
+    {
+        const QDir data_dir(fixture.dir.path());
+        QVERIFY(data_dir.mkpath("repoe/stat_translations"));
+        const auto save = [&](const QString &name, const QByteArray &bytes) {
+            QFile file(data_dir.filePath("repoe/" + name));
+            QVERIFY(file.open(QIODevice::WriteOnly) && (file.write(bytes) == bytes.size()));
+        };
+        save("version.txt", version);
+        save("item_classes.min.json", AppFixture::readFixture("repoe/item_classes.min.json"));
+        save("base_items.min.json", AppFixture::readFixture("repoe/base_items.json"));
+        save("mods.min.json", AppFixture::readFixture("repoe/mods.json"));
+        save("stat_translations.min.json", AppFixture::readFixture("repoe/stat_translations.json"));
+        save("stat_translations/necropolis.min.json", "[]");
+    }
+
+} // namespace
+
+// The files an earlier start saved are enough: the items are shown while the
+// server they came from has not answered.
+void AppSmokeTest::savedGameDataNeedsNoAnswerFromItsServer()
+{
+    AppFixture fixture([](AppFixture &f) {
+        saveGameData(f, "3.29.3.6");
+        f.network->answer("https://repoe-fork.github.io/version.txt",
+                          {.body = "3.29.3.6", .hold = true});
+    });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QCOMPARE(fixture.categoryBox().count(), 111);
+    QCOMPARE(fixture.network->release(), 1); // still waiting for its answer
+
+    // Nothing newer: nothing to restart for.
+    settleEvents();
+    QVERIFY(!fixture.window().findChild<QLabel *>("gameDataLabel")->isVisible());
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// Newer game data that arrives while a refresh runs is for the next start.
+// The status bar says so until then, beside what it says of the refresh.
+void AppSmokeTest::newGameDataIsSaidInTheStatusBar()
+{
+    AppFixture fixture([](AppFixture &f) {
+        saveGameData(f, "3.29.3.5");
+        f.network->answer("https://repoe-fork.github.io/version.txt",
+                          {.body = "3.29.3.6", .hold = true});
+    });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    auto *notice = fixture.window().findChild<QLabel *>("gameDataLabel");
+    QVERIFY(notice);
+    QVERIFY(!notice->isVisible());
+
+    QAction *refresh_all = fixture.window().findChild<QAction *>("actionRefreshAllTabs");
+    QVERIFY(refresh_all);
+    bool said_during_the_refresh = false;
+    const auto watch = connect(&fixture.access().itemsManager(),
+                               &ItemsManager::StatusUpdate,
+                               notice,
+                               [&](ProgramState state) {
+                                   said_during_the_refresh |= (state == ProgramState::Busy)
+                                                              && notice->isVisible();
+                               });
+    QVERIFY(AppFixture::isClean(fixture.refresh([&] {
+        refresh_all->trigger();
+        fixture.network->release();
+    })));
+    disconnect(watch);
+    QVERIFY(said_during_the_refresh);
+    QVERIFY(notice->isVisible());
+    QCOMPARE(notice->text(), QString("New game data: restart to use it"));
+    QVERIFY2(fixture.statusText().contains("Ready"), qPrintable(fixture.statusText()));
+    saveTestScreenshot(fixture.window(), "notice");
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// A realm no game is known for starts no session: there would be no data to
+// build its items from.
+void AppSmokeTest::anUnknownRealmIsRefused()
+{
+    AppFixture fixture;
+    emit fixture.access().login().LoginRequested(
+        makeTestIdentity(AppFixture::kAccount, "poe3", AppFixture::kLeague));
+    QVERIFY(!fixture.access().hasSession());
+    const auto labels = fixture.access().login().findChildren<QLabel *>();
+    QVERIFY(std::ranges::any_of(labels, [](const QLabel *label) {
+        return label->text().contains("does not know the realm 'poe3'");
+    }));
 }
 
 void AppSmokeTest::refreshCheckedKeepsTheView()
@@ -601,7 +719,8 @@ void AppSmokeTest::pricedFilterFollowsPrices()
     fixture.typePrice("8");
 
     // Only what has a price is shown.
-    fixture.pricedBox().click();
+    fixture.openGroup("Miscellaneous");
+    fixture.pickPriced("Yes");
     fixture.tree().expandAll();
     fixture.tree().collapse(fixture.row("Market"));
     fixture.select("Hollow Vision");
@@ -653,7 +772,8 @@ void AppSmokeTest::numberFieldsTakeACommaAndRefuseAPercent()
         return lines.join('\n');
     };
     const QString everything = rows();
-    QLineEdit *minimum = fixture.numberBoxes("ilvl").first();
+    fixture.openGroup("Miscellaneous");
+    QLineEdit *minimum = fixture.numberBoxes("Item Level").first();
     const auto marked = [](const QLineEdit *box) {
         return !box->toolTip().isEmpty() && !box->styleSheet().isEmpty();
     };
@@ -723,6 +843,78 @@ namespace {
 
 } // namespace
 
+namespace {
+
+    // The searches the user store holds for `realm`.
+    QStringList storedSearches(const AppFixture &fixture, const QString &realm)
+    {
+        return openTestUserStore(QDir(fixture.dir.filePath("data")), AppFixture::identity())
+            ->searches()
+            .load(realm)
+            .value();
+    }
+
+} // namespace
+
+// The data directory as the last session left it, with two search tabs of the
+// session's realm and one of another. The two are the tabs, and the first is
+// shown and filtered by its Type, whenever the game data comes. One is closed
+// and one changed, the user quits, and the store has what the next start
+// shows; the other realm's is as it was.
+void AppSmokeTest::searchTabsComeBackAtTheNextStart()
+{
+    const QString rings
+        = R"({"version":1,"name":"Rings","view":"by_tab","off":["armour"],"filters":{)"
+          R"("acquisition.stats":{"groups":[{"type":"and","rows":[)"
+          R"({"mod":"implicit +# to maximum Life","min":1,"enabled":false}],"enabled":true}]},)"
+          R"("armour_filters.ar":{"min":1000},)"
+          R"("type_filters.category":{"value":"no such type"}}})";
+    const QString all = R"({"version":1,"name":"All","view":"by_item","off":[],"filters":{}})";
+    const QString other = R"({"version":1,"name":"PoE 2","view":"by_tab","off":[],"filters":{}})";
+    AppFixture fixture([&](AppFixture &f) {
+        const auto store = openTestUserStore(QDir(f.dir.filePath("data")), AppFixture::identity());
+        if (!store->searches().save(AppFixture::kRealm, {rings, all})
+            || !store->searches().save(AppFixture::kPoe2Realm, {other})) {
+            qFatal("searchTabsComeBackAtTheNextStart: could not store the searches");
+        }
+    });
+    fixture.logIn();
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QTabBar *tabs = nullptr;
+    for (auto *bar : fixture.window().findChildren<QTabBar *>()) {
+        if (bar->tabText(bar->count() - 1) == "+") {
+            tabs = bar;
+        }
+    }
+    QVERIFY(tabs);
+    QCOMPARE(tabs->count(), 3);
+    QCOMPARE(tabs->currentIndex(), 0);
+    QCOMPARE(fixture.categoryBox().currentText(), QString("no such type"));
+
+    // The second is filtered when it is opened, over the cached items.
+    tabs->setCurrentIndex(1);
+    QVERIFY(QTest::qWaitFor([&] { return tabs->tabText(1) != "All [0]"; }, 10000));
+    const int items = fixture.tree().model()->rowCount(fixture.tree().model()->index(0, 0));
+    QVERIFY(items > 0);
+    QCOMPARE(tabs->tabText(1), QString("All [%1]").arg(items));
+    tabs->setCurrentIndex(0);
+    QCOMPARE(tabs->tabText(0), QString("Rings [0]"));
+    QCOMPARE(storedSearches(fixture, AppFixture::kRealm), (QStringList{rings, all}));
+
+    QTest::mouseClick(tabs, Qt::MiddleButton, Qt::NoModifier, tabs->tabRect(1).center());
+    fixture.categoryBox().setEditText("rings");
+    QTimer::singleShot(0, [] {
+        if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+            box->button(QMessageBox::Yes)->click();
+        }
+    });
+    QVERIFY(fixture.window().close());
+    QCOMPARE(storedSearches(fixture, AppFixture::kRealm),
+             QStringList{QString(rings).replace("no such type", "rings")});
+    QCOMPARE(storedSearches(fixture, AppFixture::kPoe2Realm), QStringList{other});
+    QCOMPARE(surprises(fixture), QString());
+}
+
 void AppSmokeTest::manualShopUpdatePostsTheUsersPrices()
 {
     AppFixture fixture;
@@ -772,8 +964,8 @@ void AppSmokeTest::manualShopUpdatePostsTheUsersPrices()
     // The update: the website's list of tabs, the thread's edit page, and
     // half a second later the post.
     update.trigger();
-    QVERIFY2(QTest::qWaitFor([&] { return fixture.statusText().contains("Shop threads updated"); },
-                             15000),
+    QVERIFY2(fixture.waitFor([&] { return fixture.statusText().contains("Shop threads updated"); },
+                             15s),
              qPrintable(fixture.statusText() + '\n' + fixture.websiteRequests().join('\n')));
     QCOMPARE(fixture.websiteRequests(),
              QStringList({
@@ -812,7 +1004,7 @@ void AppSmokeTest::manualShopUpdatePostsTheUsersPrices()
     // the same text, posting nothing (#278).
     QApplication::clipboard()->clear();
     fixture.menuAction("Copy shop data to clipboard").trigger();
-    QVERIFY2(QTest::qWaitFor([] { return !QApplication::clipboard()->text().isEmpty(); }, 15000),
+    QVERIFY2(fixture.waitFor([] { return !QApplication::clipboard()->text().isEmpty(); }, 15s),
              qPrintable(fixture.statusText() + '\n' + fixture.websiteRequests().join('\n')));
     QCOMPARE(QApplication::clipboard()->text(), content);
     QCOMPARE(fixture.websiteRequests().last(), QString("GET /character-window/get-stash-items"));
@@ -854,15 +1046,15 @@ void AppSmokeTest::automaticShopUpdateWaitsForACleanRefresh()
     const auto *completed = std::get_if<CompletedRefresh>(&*with_a_skip);
     QVERIFY(completed);
     QCOMPARE(completed->skipped.size(), size_t(1));
-    QTest::qWait(1000);
+    fixture.settle();
     QCOMPARE(fixture.websiteRequests(), QStringList());
 
     // A clean refresh: the shop is posted, with the user's price in it.
     fixture.serveStash(fixture.tabs[1].id, fixture.tabs[1].reply);
     const auto clean = fixture.refresh([&] { refresh_checked->trigger(); });
     QVERIFY(AppFixture::isClean(clean));
-    QVERIFY2(QTest::qWaitFor([&] { return fixture.statusText().contains("Shop threads updated"); },
-                             15000),
+    QVERIFY2(fixture.waitFor([&] { return fixture.statusText().contains("Shop threads updated"); },
+                             15s),
              qPrintable(fixture.statusText() + '\n' + fixture.websiteRequests().join('\n')));
     QCOMPARE(fixture.forumPosts().size(), 1);
     QCOMPARE(AppFixture::formField(fixture.forumPosts().first(), "content"),
@@ -873,8 +1065,8 @@ void AppSmokeTest::automaticShopUpdateWaitsForACleanRefresh()
     const qsizetype asked_before = fixture.websiteRequests().size();
     const auto unchanged = fixture.refresh([&] { refresh_checked->trigger(); });
     QVERIFY(AppFixture::isClean(unchanged));
-    QVERIFY(QTest::qWaitFor([&] { return fixture.websiteRequests().size() > asked_before; }, 15000));
-    QTest::qWait(1500);
+    QVERIFY(fixture.waitFor([&] { return fixture.websiteRequests().size() > asked_before; }, 15s));
+    fixture.settle();
     QCOMPARE(fixture.websiteRequests().mid(asked_before),
              QStringList({"GET /character-window/get-stash-items"}));
     QCOMPARE(fixture.forumPosts().size(), 1);
@@ -992,30 +1184,25 @@ namespace {
     {
         const QDir data_dir(fixture.dir.filePath("data"));
         const QString viper = fixture.itemId(0, "Viper Suit");
-        {
-            const auto store = openTestUserStore(data_dir, AppFixture::kAccount);
-            if (store->buyouts().saveItemBuyout(makeChaosBuyout(7),
-                                                viper,
-                                                fixture.tabs[0].id,
-                                                ItemLocationType::STASH,
-                                                true)
-                != BuyoutSaveResult::Saved) {
-                qFatal("seedAnEarlierShop: cannot save the price");
-            }
+        const auto store = openTestUserStore(data_dir, AppFixture::identity());
+        if (store->buyouts().saveItemBuyout(makeChaosBuyout(7),
+                                            viper,
+                                            fixture.tabs[0].id,
+                                            ItemLocationType::STASH,
+                                            true)
+            != BuyoutSaveResult::Saved) {
+            qFatal("seedAnEarlierShop: cannot save the price");
         }
         const ShopPost earlier{kEarlierPostTime,
                                {{viper,
                                  "Viper Suit Loricated Ringmail",
                                  "b/o 7 chaos",
                                  R"(tab "KB/CF Champ")"}}};
-        const auto settings = LeagueSettings::open(data_dir,
-                                                   makeTestIdentity(AppFixture::kAccount,
-                                                                    AppFixture::kRealm,
-                                                                    AppFixture::kLeague));
-        if (!settings || !(*settings)->setShopThreads(AppFixture::kForumThread)
-            || !(*settings)->setShopPost("the hash of the shop an earlier session posted",
-                                         WriteShopPost(earlier))
-            || !(*settings)->setRefreshChecked(
+        LeagueSettings &settings = store->league();
+        if (!settings.setShopThreads(AppFixture::kForumThread)
+            || !settings.setShopPost("the hash of the shop an earlier session posted",
+                                     WriteShopPost(earlier))
+            || !settings.setRefreshChecked(
                 QString(R"({"%1":false,"%2":false})").arg(fixture.tabs[0].id, fixture.tabs[1].id))) {
             qFatal("seedAnEarlierShop: cannot save the league settings");
         }
@@ -1025,10 +1212,10 @@ namespace {
     }
 
     // Waits for the shop's `count`th update of the session.
-    bool waitForUpdates(const AppFixture &fixture, size_t count)
+    bool waitForUpdates(AppFixture &fixture, size_t count)
     {
-        return QTest::qWaitFor([&] { return fixture.access().shop().updates().size() >= count; },
-                               15000);
+        return fixture.waitFor([&] { return fixture.access().shop().updates().size() >= count; },
+                               15s);
     }
 
     // What the Viper Suit's removal and return are logged as.
@@ -1059,7 +1246,6 @@ void AppSmokeTest::shopUpdateSaysWhatAnUnreadableCacheDropped()
                         " ELSE json_data END AS json_data, json_version FROM stashes_stored")
                         .arg(f.tabs[0].id)});
     });
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
     QVERIFY(QTest::qWaitFor(
@@ -1120,7 +1306,6 @@ void AppSmokeTest::shopUpdateSaysWhatAnUnloadedTabDropped()
                    {QString("UPDATE stashes SET json_version = 0 WHERE id = '%1'")
                         .arg(f.tabs[0].id)});
     });
-    QVERIFY(QTest::qWaitFor([&] { return fixture.access().gameDataLoaded(); }, 10000));
     fixture.logIn();
     ScreenshotOnFailure screenshot{fixture.window()};
     QVERIFY(
@@ -1479,7 +1664,7 @@ void AppSmokeTest::movedItemIsShownOnceAtTheNextStart()
     fixture.tree().expandAll();
     QCOMPARE(shown(fixture),
              QStringList({
-                 " >[-] #16, \"KB/CF Champ\"",
+                 "  [-] #16, \"KB/CF Champ\"",
                  "        Viper Suit Loricated Ringmail",
                  "        Iron Will Support",
                  "  [-] #22, \"~price 2 chaos\" [price 2 chaos]",
@@ -1490,6 +1675,101 @@ void AppSmokeTest::movedItemIsShownOnceAtTheNextStart()
                  "  [-] #24, \"Market\"",
                  "        Dragon Crown Close Helmet | price 3 chaos",
              }));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+namespace {
+
+    const QString kCharactersOnly = "Path of Exile 2: characters only";
+
+} // namespace
+
+void AppSmokeTest::aSessionWithStashesOffersTheShopAndPrices()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+
+    QVERIFY(fixture.menuTitles().contains("Shop"));
+    QVERIFY(fixture.menuTitles().contains("Currency"));
+    const QStringList tabs = fixture.menuEntries("Tabs");
+    QVERIFY(tabs.contains("Get map stashes") && tabs.contains("Get unique stashes"));
+    QVERIFY(fixture.priceBox().isVisible());
+    QVERIFY2(!fixture.statusText().contains(kCharactersOnly), qPrintable(fixture.statusText()));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// #643: a session of `poe2`, whose realm serves characters and no stashes,
+// started with automatic shop updates on, a setting all sessions share. The
+// window offers no shop, currency or price, and says why; a refresh asks for
+// characters and nothing else, and ends with no word of the forum shop. Six
+// of the listed characters are in the league and three of those are scenes,
+// so the refresh of their items is of these three, selected.
+void AppSmokeTest::aSessionWithoutStashesOffersCharactersOnly()
+{
+    AppFixture fixture(
+        [](AppFixture &before) {
+            QSettings(before.dir.filePath("settings.ini"), QSettings::IniFormat)
+                .setValue("shop_autoupdate", true);
+        },
+        AppFixture::Scene::Poe2Characters);
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QVERIFY(fixture.access().shop().auto_update());
+
+    QCOMPARE(fixture.menuTitles(), QStringList({"Tabs", "Settings", "Help"}));
+    QCOMPARE(fixture.menuEntries("Tabs"),
+             QStringList({"Fetch tabs list",
+                          "Refresh checked tabs",
+                          "Refresh all tabs",
+                          "Auto refresh checked tabs",
+                          "Auto refresh interval..."}));
+    QVERIFY(!fixture.priceBox().isVisible());
+    QVERIFY2(fixture.statusText().contains(kCharactersOnly), qPrintable(fixture.statusText()));
+
+    auto *fetch_list = fixture.window().findChild<QAction *>("actionFetchTabsList");
+    QVERIFY(fetch_list);
+    QVERIFY(AppFixture::isClean(fixture.refresh([&] { fetch_list->trigger(); })));
+    QCOMPARE(fixture.apiRequests(), QStringList({"HEAD /character/poe2", "GET /character/poe2"}));
+
+    const QStringList names{"ExampleCharacter1", "ExampleCharacter7", "ExampleCharacter8"};
+    fixture.select(names.first());
+    for (const QString &name : names) {
+        fixture.tree().selectionModel()->select(fixture.row(name),
+                                                QItemSelectionModel::Select
+                                                    | QItemSelectionModel::Rows);
+    }
+    const qsizetype listed = fixture.apiGets().size();
+    QAction &refresh_selected = fixture.menuAction("Refresh Selected");
+    QVERIFY(AppFixture::isClean(fixture.refresh([&] { refresh_selected.trigger(); })));
+    QStringList fetched = fixture.apiGets().mid(listed);
+    fetched.sort();
+    QCOMPARE(fetched,
+             QStringList({"/character/poe2",
+                          "/character/poe2/ExampleCharacter1",
+                          "/character/poe2/ExampleCharacter7",
+                          "/character/poe2/ExampleCharacter8"}));
+
+    // Each character's items are in its row, and an item that is selected
+    // brings no price box back.
+    const std::vector<std::pair<QString, QString>> worn{{"ExampleCharacter1", "Lesser Life Flask"},
+                                                        {"ExampleCharacter7",
+                                                         "Splintered Tower Shield"},
+                                                        {"ExampleCharacter8",
+                                                         "Blight Star Rattling Sceptre"}};
+    for (const auto &[character, item] : worn) {
+        const QModelIndex header = fixture.row(character);
+        QStringList items;
+        for (int i = 0; i < fixture.tree().model()->rowCount(header); ++i) {
+            items << fixture.tree().model()->index(i, 0, header).data().toString();
+        }
+        QVERIFY2(items.contains(item), qPrintable(character + ": " + items.join(", ")));
+    }
+    fixture.select("Splintered Tower Shield");
+    fixture.settle();
+    saveTestScreenshot(fixture.window(), "refreshed");
+    QVERIFY(!fixture.priceBox().isVisible());
+    QCOMPARE(fixture.websiteRequests(), QStringList());
+    QCOMPARE(fixture.access().shop().updates().size(), size_t(0));
     QCOMPARE(surprises(fixture), QString());
 }
 
@@ -1612,14 +1892,14 @@ namespace {
 
     // Runs the capture on the fixture's session to its end. Empty when it
     // did not end in time; otherwise whether it said every reply arrived.
-    std::optional<bool> capturePoe2(const AppFixture &fixture, const QDir &out)
+    std::optional<bool> capturePoe2(AppFixture &fixture, const QDir &out)
     {
         std::optional<bool> ended;
         Poe2CharacterCapture capture(fixture.access().rateLimiter(), out, [&ended](bool complete) {
             ended = complete;
         });
         capture.start();
-        (void) QTest::qWaitFor([&ended] { return ended.has_value(); }, 30000);
+        (void) fixture.waitFor([&ended] { return ended.has_value(); }, 30s);
         return ended;
     }
 

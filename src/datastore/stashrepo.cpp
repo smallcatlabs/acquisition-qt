@@ -318,10 +318,8 @@ bool StashRepo::reconcileStashChildren(const QString &parent_id,
 {
     // A parent's reply is authoritative for its children: delete child rows
     // it no longer lists — the datastore mirror of the worker's in-memory
-    // ghost-child reconcile (F53). When child fetching is disabled in the
-    // settings the worker passes an empty list, so the cached child rows
-    // are deleted; re-enabling the setting then requires a refetch instead
-    // of showing stale cache (documented policy).
+    // ghost-child reconcile (F53). The worker passes every child the reply
+    // lists, fetched or not (#741); an empty list means the tab has none.
     spdlog::debug("StashRepo: reconciling children of '{}': realm='{}', league='{}', size={}",
                   parent_id,
                   realm,
@@ -366,7 +364,7 @@ StashRepo::StashRead StashRepo::getStash(const QString &id,
 
     QSqlQuery q(m_db);
 
-    if (!q.prepare("SELECT json_data, json_version"
+    if (!q.prepare("SELECT json_data, json_version, name"
                    " FROM stashes"
                    " WHERE realm = :realm AND league = :league AND id = :id")) {
         return std::unexpected(ds::queryFailure("StashRepo::getStash()", q));
@@ -399,6 +397,16 @@ StashRepo::StashRead StashRepo::getStash(const QString &id,
         return std::nullopt;
     }
 
+    // Contents that were fetched and are not loaded are said by the tab's
+    // name, for the user to refresh it.
+    const auto warnNotLoaded = [&] {
+        spdlog::warn("The cached items of stash tab '{}' ({}) cannot be read by this version and"
+                     " were not loaded; refresh the tab to load them again (id='{}')",
+                     q.value(2).toString(),
+                     league,
+                     id);
+    };
+
     // A blob written by a different payload version cannot be trusted to
     // parse, or to mean the same thing if it does, so it is treated exactly
     // like a stash that was never fetched: the caller refetches it. The
@@ -411,20 +419,17 @@ StashRepo::StashRead StashRepo::getStash(const QString &id,
                       id,
                       realm,
                       league);
+        warnNotLoaded();
         return std::nullopt;
     }
 
     // A blob that does not parse is nothing cached, for the same reason: the
     // read itself worked, and the refetch replaces the blob. Failing the
     // read instead would fail every load until that tab is refreshed. It is
-    // logged as an error, not passed over (#295).
+    // logged, not passed over (#295); the reader logged where it stopped.
     auto stash = json::readStash(q.value(0).toByteArray());
     if (!stash) {
-        spdlog::error("StashRepo: the cached json of stash id='{}', realm='{}', league='{}' does"
-                      " not parse; it is treated as never fetched",
-                      id,
-                      realm,
-                      league);
+        warnNotLoaded();
     }
     return stash;
 }

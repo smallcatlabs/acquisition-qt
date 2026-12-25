@@ -29,10 +29,10 @@
 // and a run of deferred items draws only the last. What it shows in the
 // window is pinned in tst_mainwindow.
 //
-// A deferred item is drawn from the panel's 100 ms timer. A test that expects
-// the draw waits for it (QTRY_COMPARE). A test that expects none waits a
-// fixed time, past the timer were it running, and then looks: a slow machine
-// can only let that check pass (#633).
+// A deferred item is drawn from the panel's timer, whose wait is zero in a
+// test (ui/uidelays.h). A test that expects the draw waits for it
+// (QTRY_COMPARE). A test that expects none lets the event loop settle
+// (settleEvents), past the timer were it running, and then looks.
 class ItemDetailsPanelTest : public QObject
 {
     Q_OBJECT
@@ -115,7 +115,7 @@ void ItemDetailsPanelTest::deferredItemsDrawOnlyTheLast()
     QTRY_COMPARE_WITH_TIMEOUT(p.requested.count(), 1, 1000);
     QCOMPARE(p.secondLine->text(), map->typeLine());
     QVERIFY(p.name->isHidden());
-    QTest::qWait(200);
+    settleEvents();
     QCOMPARE(p.requested.count(), 1);
 }
 
@@ -131,7 +131,7 @@ void ItemDetailsPanelTest::theItemAlreadyShownIsNotDrawnAgain()
     p.panel.showItem(belt);
     QCOMPARE(p.requested.count(), 1);
     p.panel.showItemLater(belt);
-    QTest::qWait(200);
+    settleEvents();
     QCOMPARE(p.requested.count(), 1);
 
     p.panel.clear();
@@ -150,7 +150,7 @@ void ItemDetailsPanelTest::shownItemSupersedesADeferredOne()
     p.panel.showItem(map);
     QCOMPARE(p.requested.count(), 1);
     QCOMPARE(p.secondLine->text(), map->typeLine());
-    QTest::qWait(200);
+    settleEvents();
     QCOMPARE(p.requested.count(), 1);
     QCOMPARE(p.secondLine->text(), map->typeLine());
 }
@@ -160,7 +160,7 @@ void ItemDetailsPanelTest::clearDropsADeferredItem()
     Panel p(m_location);
     p.panel.showItemLater(item("Darkness Enthroned Stygian Vise"));
     p.panel.clear();
-    QTest::qWait(300);
+    settleEvents();
     QCOMPARE(p.requested.count(), 0);
     QCOMPARE(p.name->text(), QString("Select an item"));
     QVERIFY(!p.name->isHidden());

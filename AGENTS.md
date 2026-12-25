@@ -20,7 +20,7 @@ Read `BUILD.md` before changing build, packaging, or platform setup.
 ```sh
 export CMAKE_PREFIX_PATH=<qt-install>/6.11.3/<compiler>   # e.g. ~/Qt/6.11.3/macos
 export CMAKE_GENERATOR=Ninja                              # optional
-cmake --preset dev && cmake --build --preset dev && ctest --preset dev
+cmake --preset dev && cmake --build --preset dev && ctest --preset dev -j
 ```
 
 - Presets (`dev`, `release`, `asan`) build under `build/<preset>`. Use them;
@@ -52,7 +52,7 @@ cmake --preset dev && cmake --build --preset dev && ctest --preset dev
 for the change in hand:
 
 - **A suite.** `tests/tst_<name>.cpp`. All suites link into one executable:
-  `acq_tests <suite> [function]` runs one, `ctest --preset dev` runs all.
+  `acq_tests <suite> [function]` runs one, `ctest --preset dev -j` runs all.
   `BUILD.md`, "Adding a test", says what to include and where a shared
   fixture goes, so that a suite stays cheap to compile.
 - **What the window shows.** `tests/viewtranscript.h` prints the item tree as
@@ -143,9 +143,9 @@ for the change in hand:
 | Refresh pipeline | `src/itemsmanagerworker.*`, `src/itemsmanager.*` | `docs/design/items-pipeline.md`; D1–D8 and D10 in `docs/design/items-pipeline-m2.md`; D2 and D6 in `docs/design/network-redesign.md` | An update's identity is its `std::stop_token`, checked after every await (F28). A reply replaces its source atomically, and an item it brings is taken from any other source that still holds it: an item is in one fetch source, and a source that loses one gets its own delta. At start, of two stored replies holding one item, the one fetched later keeps it (M2 D6 as amended, #653). Only accepted replies are persisted (F62). |
 | Rate limiting and network | `src/ratelimit/`, `src/poe/poeapiclient.*`, `src/poe/poe_utils.*`, `src/replytimeout.h`, `src/util/networkmanager.*` | `docs/design/network-redesign.md` (frozen); `docs/design/network-ground-truth.md` (N-claims) | One HEAD in flight at a time (F5). The hub lives on the main thread. Every API request carries the transfer timeout (F60). Owners are destroyed only after the event loop stops. The refresh pipeline holds no request or reply of a rate-limited call (network-redesign D7; the `worker_network_boundary` test). |
 | Search and model | `src/search.*`, `src/search_tree.cpp`, `src/bucket.*`, `src/items_model.*`, `src/column.*`, `src/filters/`, `src/ui/treeviewcontroller.*` | `docs/design/items-pipeline-m3.md`; `docs/design/folder-tree.md` | Refresh deltas reach the model as row operations, never a reset. `src/filters/` stays free of widgets (the `filters_boundary` test). |
-| Items | `src/item.*`, `src/gamedata.*`, `src/modlist.*`, `src/pseudomods.*`, `src/repoe/`, `src/poe/types/` | Issues labelled `area:items` | An `Item` is built from a loaded game-data value: its constructor takes a `GameData`, which only `GameData::Build` fills and `RePoE` hands out once loaded; an `Item` reads no game data from a global. glaze stays behind `util/json_glaze.h` and the `glaze_meta.h` files (the `glaze_boundary` test). |
+| Items | `src/item.*`, `src/itemlegacy/`, `src/gamedata.*`, `src/legacyreference.*`, `src/modlist.*`, `src/pseudomods.*`, `src/repoe/`, `src/poe/types/` | Issues labelled `area:items`; `docs/design/legacy-ground-truth.md` (L-claims) for what makes an item legacy; `tools/legacy_dataset/README.md` for the legacy reference dataset | An `Item` is built from a loaded game-data value: its constructor takes a `GameData`, which only `GameData::Build` fills and `RePoE` hands out once loaded; an `Item` reads no game data from a global. glaze stays behind `util/json_glaze.h` and the `glaze_meta.h` files (the `glaze_boundary` test). `data/legacy/legacy_reference.json` and `data/legacy/pathofbuilding/` are written by `tools/legacy_dataset/build_legacy_dataset.py`, never by hand, and nothing from the wiki goes into them (#840; the `legacy_dataset` test). |
 | Pricing and shop | `src/*buyout*`, `src/shop*`, `src/currency*` | `docs/user/pricing.md`, `docs/user/forum-shop.md`; `docs/design/trade-ground-truth.md` (T-claims) | Prices set in the game are never posted to the forum. Automatic shop submission happens only after a clean completed refresh. User-authored prices are never dropped. The currency overview (`src/currency*`, `src/ui/currencydialog.*`) gets the smallest fix an issue needs, and no follow-ups unless asked: dedicated tools cover it better. |
-| Storage | `src/datastore/`, `src/legacy/` | F22, F64 and F66 in `findings.md` | Any change to a repo table's DDL bumps `SCHEMA_VERSION` and adds a step to `UserStore::migrate()` in the same commit (F64; the `everyShippedStoreOpensToTheFreshShape` test). Buyout tables are never dropped or rebuilt (the `everyShippedStoreKeepsItsPrices` test). A session starts only on a user store `UserStore::open` gave and league settings `LeagueSettings::open` gave; one refused is said at login, never used. Only `LeagueSettings` knows the per-league keys and file, and stores their values byte for byte as earlier versions read them. Data a user could want back (backups, prices, stored rows, the image cache) is removed only by the user's own action, after the application has shown it with its size; never by a retention rule (#292). |
+| Storage | `src/datastore/`, `src/legacy/` | F22, F64 and F66 in `findings.md` | Any change to a repo table's DDL bumps `SCHEMA_VERSION` and adds a step to `UserStore::migrate()` in the same commit (F64; the `everyShippedStoreOpensToTheFreshShape` test). Buyout tables are never dropped or rebuilt (the `everyShippedStoreKeepsItsPrices` test). A session starts only on a user store `UserStore::open` gave, which has the settings of the session's league loaded; one refused is said at login, never used. A setting's scope (realm, league) is a column of the user store, never part of a file's name (F22). Only `LeagueSettings` knows the per-league keys and the file versions before schema 4 kept them in; it copies that file once for a realm and league, byte for byte, and only reads it (the `tst_leaguesettings` tests). Data a user could want back (backups, prices, stored rows, the image cache) is removed only by the user's own action, after the application has shown it with its size; never by a retention rule (#292). The one exception, by ruling on #292: the step to schema 4 deleted the price rows an earlier build stored with the source `game`. |
 | Shell | `src/main.cpp`, `src/application.*`, `src/ui/logindialog.*`, `src/util/` | "Standing constraints" in `findings.md` | Logging teardown comes last (F29). Never mutate `logger->sinks()` outside `logging::init` (F42). One user session per process. Credentials never reach the log. |
 | UI | `src/ui/` | `docs/user/` | — |
 | Build, CI, release | `CMakeLists.txt`, `CMakePresets.json`, `.github/workflows/`, `installer.iss` | `BUILD.md` | `_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR` stays a global definition ahead of `FetchContent` (F78; `cmake/mutex_definition.cmake` and the `mutex_definition` tests). `acquisition_core` links no Qt Widgets; widgets and `Application` live in `acquisition_gui` (the `core_boundary` test). |
@@ -153,7 +153,7 @@ for the change in hand:
 `docs/README.md` maps every document. Each frozen spec opens with "Current
 rules": read that first, and open a decision when you need its reasoning.
 The frozen specs remain full authority for the areas they cover; cite
-their decision numbers, the F-numbers, and the N- and T-claims instead
+their decision numbers, the F-numbers, and the N-, T- and L-claims instead
 of restating them. A decision is cited as `docs/README.md`, "Citation
 rules", says: `D5` for the spec the file declares (`// Decisions: M3`),
 `folder-tree D4` for another (the `decision_citations` test).

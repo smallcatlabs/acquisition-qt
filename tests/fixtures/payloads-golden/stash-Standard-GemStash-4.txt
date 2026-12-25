@@ -46,6 +46,8 @@ requirements: Int 67, Level 28
 mod table:
   #% more Projectile Speed = 50
   Deals # to # Cold Damage = 46
+  explicit #% more Projectile Speed = 50
+  explicit Deals # to # Cold Damage = 46
 tooltip:
   <center><font color='#fff'>Eye of Winter of Transience</font><hr>
   Spell, Projectile, Cold<br>

@@ -1,0 +1,77 @@
+{
+ "id": "bbe6533992",
+ "name": "Tab 3821 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 66,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9UYWxpc21hbldoaXRlMyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/a0b3d42186/TalismanWhite3.png",
+   "league": "Standard",
+   "id": "f3b727ea08b5279ea9aa4f765ec6019dc906d5d444b14ea8d9661dc7c272f79b",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Sol Choker",
+   "typeLine": "Black Maw Talisman",
+   "baseType": "Black Maw Talisman",
+   "rarity": "Rare",
+   "ilvl": 55,
+   "identified": true,
+   "corrupted": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "42",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Has 1 Socket"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+29 to Strength"
+    },
+    {
+     "description": "Adds 1 to 2 Fire Damage to Attacks"
+    },
+    {
+     "description": "+16% to Global Critical Strike Multiplier"
+    },
+    {
+     "description": "+20% to [PlayerItemRarity|Item Rarity]"
+    }
+   ],
+   "flavourText": [
+    "\"I know where we found our belief in\r",
+    "the First Ones. I see it every time I walk\r",
+    "the untouched forests and hills. The\r",
+    "primordial world is still here. With us.\""
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 9,
+   "y": 5,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

@@ -86,7 +86,10 @@ void ItemsManager::PropagateTabBuyouts()
 
 bool ItemsManager::PriceRequiresRefresh(const Item &item) const
 {
+    // An item marked "Do not index" (#663) needs no refresh for that, but
+    // only a refresh shows that the mark is gone and its price applies again.
     return m_buyout_manager.Effective(item).buyout.RequiresRefresh()
+           || m_buyout_manager.NoteWithholds(item)
            || m_buyout_manager.EffectiveTab(item.location()).buyout.RequiresRefresh();
 }
 

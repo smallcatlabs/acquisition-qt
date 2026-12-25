@@ -19,8 +19,15 @@ private slots:
     void displayMode3Property();
     void displayMode3Requirement();
     void talismanRequirements();
+    void requirementsWithMarkup();
+    void runeModsAreShown();
+    void grantedSkillsAreShown();
+    void aFlasksEffectIsShown();
+    void aCharmsEffectIsShown();
+    void valuesWithMarkup();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
+    void legacyKindsAreTheLastSection();
 };
 
 void ItemTooltipTextTest::rareWithImplicitAndExplicitMods()
@@ -165,7 +172,7 @@ void ItemTooltipTextTest::displayMode3Property()
 //
 // The number the filters read is as it was: the first value, under the name
 // as sent. It is a level in a job and not the level a character needs, so it
-// is not under "Level", where the R. Level filter would find it.
+// is not under "Level", where the Level filter of Requirements would find it.
 void ItemTooltipTextTest::displayMode3Requirement()
 {
     const Item item = makeTestItem(R"json({
@@ -225,6 +232,100 @@ void ItemTooltipTextTest::displayMode3Requirement()
     const auto &requirements = item.requirements();
     QCOMPARE(requirements.size(), size_t(1));
     QCOMPARE(requirements.at("Level {0} in {1}"), 4);
+}
+
+// #645: a Path of Exile 2 item, whose requirement is sent as
+// "[Intelligence|Int]".
+void ItemTooltipTextTest::requirementsWithMarkup()
+{
+    const auto sandals = readSceneItem("poe2-character-null-override.json", "Wrapped Sandals");
+    const QString text = GenerateItemInfo(*sandals, "Rare", true);
+    QVERIFY2(text.contains("Requires Level <font color='#fff'>17</font>, "
+                           "Int <font color='#fff'>17</font><br>"),
+             qPrintable(text));
+}
+
+// #645: what the rune in a Path of Exile 2 item gives it.
+void ItemTooltipTextTest::runeModsAreShown()
+{
+    const auto sandals = readSceneItem("poe2-character-null-override.json", "Wrapped Sandals");
+    const QString text = GenerateItemInfo(*sandals, "Rare", false);
+    QVERIFY2(text.contains("<hr><font color='#b4b4ff'>+10% to Fire Resistance<br>"
+                           "Bonded: +20 to maximum Life<br>"
+                           "Bonded: +20 to maximum Mana</font><br><hr>"),
+             qPrintable(text));
+}
+
+// #645: what a utility flask does ends its properties, after the charges, as
+// in the game's own copy of one (#550).
+void ItemTooltipTextTest::aFlasksEffectIsShown()
+{
+    const auto flask = readSceneItem("character-guardian.json", "Ruby Flask");
+    const QString text = GenerateItemInfo(*flask, "Normal", false);
+    QVERIFY2(text.contains("Currently has <font color='#fff'>50</font> Charges<br>"
+                           "<font color='#88f'>+5% to maximum Fire Resistance<br>"
+                           "+40% to Fire Resistance</font><br><hr>"
+                           "Requires Level"),
+             qPrintable(text));
+}
+
+// #645: what a Path of Exile 2 charm does.
+void ItemTooltipTextTest::aCharmsEffectIsShown()
+{
+    const auto charm = readSceneItem("poe2-character-null-override.json", "Sapphire Charm");
+    const QString text = GenerateItemInfo(*charm, "Normal", false);
+    QVERIFY2(text.contains("Currently has <font color='#fff'>40</font> Charges<br>"
+                           "<font color='#88f'>+25% to Cold Resistance</font><br><hr>"
+                           "Requires Level"),
+             qPrintable(text));
+}
+
+// #645: the skill a Path of Exile 2 item grants, after the requirements and
+// before the mods.
+void ItemTooltipTextTest::grantedSkillsAreShown()
+{
+    const auto shield = readSceneItem("poe2-character-granted-skill.json",
+                                      "Splintered Tower Shield");
+    const QString text = GenerateItemInfo(*shield, "Normal", false);
+    QVERIFY2(text.endsWith("Armour: <font color='#fff'>18</font><br><hr>"
+                           "Grants Skill: <font color='#fff'>Level 1 Raise Shield</font></center>"),
+             qPrintable(text));
+
+    const auto wand = readSceneItem("poe2-character-null-override.json",
+                                    "Ruinous Withered Wand of Talent");
+    const QString with_mods = GenerateItemInfo(*wand, "Magic", false);
+    QVERIFY2(with_mods.contains("Requires Level <font color='#fff'>9</font><br><hr>"
+                                "Grants Skill: <font color='#fff'>Level 5 Chaos Bolt</font>"
+                                "<br><hr><font color='#a29162'>+2 to Level of all"),
+             qPrintable(with_mods));
+}
+
+// #645: the skill a Path of Exile 2 sceptre grants, whose reservation is sent
+// as "27 [Spirit]". The other two values are made up: no reply seen has markup
+// in the value of a granted skill or of a requirement.
+void ItemTooltipTextTest::valuesWithMarkup()
+{
+    const auto skill = readSceneItem("poe2-character-supported-granted-skill.json",
+                                     "Skeletal Warrior");
+    const QString text = GenerateItemInfo(*skill, "Gem", false);
+    QVERIFY2(text.contains("Reservation: <font color='#fff'>27 Spirit</font>"), qPrintable(text));
+    QCOMPARE(skill->properties().at("Reservation"), "27 Spirit");
+
+    const Item made_up = makeTestItem(R"json({
+        "verified": false, "w": 1, "h": 1, "icon": "", "name": "", "typeLine": "Test",
+        "baseType": "Test", "identified": true, "ilvl": 1, "frameType": 0, "frameTypeId": "Normal",
+        "requirements": [{"name": "Level {0} in {1}", "displayMode": 3,
+                          "values": [["4", 0], ["[Any|Any Job]", 0]]}],
+        "grantedSkills": [{"name": "Grants Skill", "displayMode": 0,
+                           "values": [["Level 5 [ChaosBolt|Chaos Bolt]", 25]]}]
+    })json",
+                                      makeTestStashLocation());
+    const QString made_up_text = GenerateItemInfo(made_up, "Normal", false);
+    QVERIFY2(made_up_text.contains("Level <font color='#fff'>4</font> in "
+                                   "<font color='#fff'>Any Job</font>"),
+             qPrintable(made_up_text));
+    QVERIFY2(made_up_text.contains("Grants Skill: <font color='#fff'>Level 5 Chaos Bolt</font>"),
+             qPrintable(made_up_text));
 }
 
 void ItemTooltipTextTest::talismanRequirements()
@@ -361,6 +462,9 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
                      "+12% to Quality<br>"
                      "30% reduced Attribute Requirements<br>"
                      "Socketed Gems are Supported by Level 10 Iron Grip Support</font>"
+                     "<br><img src=':/separators/SeparatorRare.png'><br>"
+                     "<font color='#7f7f7f'>"
+                     "Legacy (Crucible): has a crucible passive skill tree</font>"
                      "</center>"));
     // Nodes 1 and 7 of the bow's tree, which are not allocated.
     QVERIFY(!fancy.contains("+0.6% to Critical Strike Chance"));
@@ -374,6 +478,9 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
                             "+12% to Quality<br>"
                             "30% reduced Attribute Requirements<br>"
                             "Socketed Gems are Supported by Level 10 Iron Grip Support</font>"
+                            "<br><hr>"
+                            "<font color='#7f7f7f'>"
+                            "Legacy (Crucible): has a crucible passive skill tree</font>"
                             "</center>"),
              qPrintable(plain));
     QVERIFY(!plain.contains("+0.6% to Critical Strike Chance"));
@@ -388,12 +495,16 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
                  "<br><img src=':/separators/SeparatorUnique.png'><br>"
                  "<font color='#ff7339'>"
                  "Socketed Gems are Supported by Level 30 Unleash Support</font>"
+                 "<br><img src=':/separators/SeparatorUnique.png'><br>"
+                 "<font color='#7f7f7f'>"
+                 "Legacy (Crucible): has a crucible passive skill tree</font>"
                  "</center>"),
              qPrintable(unique));
     QCOMPARE(unique.count("#ff7339"), 1);
     QCOMPARE(unique.count("Socketed Gems are Supported"), 1);
 
-    // "Corrupted" stays the last section, after the crucible lines. The
+    // "Corrupted" stays the game's last section, after the crucible lines;
+    // what makes the item a legacy one comes after all of them (#836). The
     // staff is not corrupted: the field is added to its record here.
     QJsonObject record = QJsonDocument::fromJson(kCrucibleStaff).object();
     record.insert("corrupted", true);
@@ -404,8 +515,35 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
                             "Socketed Gems are Supported by Level 30 Unleash Support</font>"
                             "<br><img src=':/separators/SeparatorUnique.png'><br>"
                             "<font color='#d20000'>Corrupted</font>"
+                            "<br><img src=':/separators/SeparatorUnique.png'><br>"
+                            "<font color='#7f7f7f'>"
+                            "Legacy (Crucible): has a crucible passive skill tree</font>"
                             "</center>"),
              qPrintable(ended));
+}
+
+// #836: the kinds of legacy item an item is of, a line for each with what
+// decided it, as the last section. An item of no kind has no such section.
+void ItemTooltipTextTest::legacyKindsAreTheLastSection()
+{
+    QJsonObject record = QJsonDocument::fromJson(kCrucibleMaul).object();
+    record.insert("scourged", QJsonObject{{"tier", 2}});
+    const Item both = makeTestItem(QJsonDocument(record).toJson().constData(),
+                                   makeTestStashLocation());
+    const QString text = GenerateItemInfo(both, "Normal", false);
+    QVERIFY2(text.endsWith("<br><hr>"
+                           "<font color='#7f7f7f'>"
+                           "Legacy (Crucible): has a crucible passive skill tree<br>"
+                           "Legacy (Scourged): is scourged (tier 2)</font>"
+                           "</center>"),
+             qPrintable(text));
+
+    // The same item in a challenge league is of no kind.
+    record.insert("league", "Covens");
+    const Item current = makeTestItem(QJsonDocument(record).toJson().constData(),
+                                      makeTestStashLocation());
+    QVERIFY(!GenerateItemInfo(current, "Normal", false).contains("Legacy"));
+    QVERIFY(!GenerateItemInfo(current, "Normal", true).contains("Legacy"));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemTooltipTextTest)

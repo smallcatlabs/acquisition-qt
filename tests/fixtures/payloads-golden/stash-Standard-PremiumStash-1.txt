@@ -15,9 +15,18 @@ mod table:
   +#% total Resistance = 78
   +#% total to Fire Resistance = 35
   +#% total to Lightning Resistance = 43
+  Adds # to # Damage to Attacks = 22.5
+  Adds # to # Elemental Damage to Attacks = 22.5
   Adds # to # Lightning Damage to Attacks = 22.5
   Minions have #% increased maximum Life = 18
   Minions have +#% to all Elemental Resistances = 15
+  explicit +#% to Fire Resistance = 35
+  explicit +#% to Lightning Resistance = 43
+  explicit Adds # to # Lightning Damage to Attacks = 22.5
+  explicit Minions have #% increased maximum Life = 18
+  fractured +#% to Lightning Resistance = 43
+  implicit Minions have +#% to all Elemental Resistances = 15
+  pseudo Adds # to # Lightning Damage to Attacks = 22.5
 path of building:
   Item Class: Rings
   Rarity: Rare
@@ -65,7 +74,12 @@ mod table:
   #% increased Stun and Block Recovery = 18
   +# to Strength = 8
   +# to maximum Energy Shield = 12
+  +# total maximum Energy Shield = 12
+  +# total maximum Life = 4
   +# total to Strength = 8
+  explicit +# to Strength = 8
+  explicit +# to maximum Energy Shield = 12
+  implicit #% increased Stun and Block Recovery = 18
 path of building:
   Item Class: Belts
   Rarity: Magic
@@ -111,12 +125,23 @@ requirements: Int 113, Level 66, Str 158
 mod table:
   #% chance to Shock = 15
   #% increased Lightning Damage = 47
+  #% increased Lightning Spell Damage = 47
   #% increased Strength Requirement = 40
   +# to Intelligence = 93
   +# to Level of all Lightning Spell Skill Gems = 2
+  +# total maximum Mana = 46.5
   +# total to Intelligence = 93
   +#% Chance to Block Spell Damage = 25
   Damage Penetrates #% Lightning Resistance = 20
+  explicit #% chance to Shock = 15
+  explicit #% increased Lightning Damage = 47
+  explicit #% increased Strength Requirement = 40
+  explicit +# to Intelligence = 93
+  explicit +# to Level of all Lightning Spell Skill Gems = 2
+  explicit Damage Penetrates #% Lightning Resistance = 20
+  implicit +#% Chance to Block Spell Damage = 25
+  pseudo #% increased Lightning Damage = 47
+  pseudo #% increased Lightning Damage with Attack Skills = 47
 path of building:
   Item Class: Staves
   Rarity: Unique
@@ -205,13 +230,24 @@ properties:
 requirements: Int 34, Level 43, Str 34
 mod table:
   #% less Ignite Duration = 50
+  #% more Ignite Duration = -50
   +# to maximum Life = 56
+  +# total maximum Life = 56
   +#% to Chaos Resistance = 40
   +#% total Resistance = 40
   +#% total to Chaos Resistance = 40
   Adds # to # Chaos Damage = 25
+  Adds # to # Damage to Attacks = 25
   Chaos Skills have #% chance to Ignite = 20
   Your Chaos Damage can Ignite = 0
+  explicit #% less Ignite Duration = 50
+  explicit #% more Ignite Duration = -50
+  explicit +# to maximum Life = 56
+  explicit +#% to Chaos Resistance = 40
+  explicit Adds # to # Chaos Damage = 25
+  explicit Chaos Skills have #% chance to Ignite = 20
+  explicit Your Chaos Damage can Ignite = 0
+  pseudo Adds # to # Chaos Damage to Attacks = 25
 path of building:
   Item Class: Gloves
   Rarity: Unique
@@ -271,6 +307,11 @@ mod table:
   +# Prefix Modifier allowed = 1
   +# Suffix Modifiers allowed = -2
   Implicit Modifiers Cannot Be Changed = 0
+  explicit #% increased Experience gain = 4
+  implicit #% increased Prefix Modifier magnitudes = 50
+  implicit +# Prefix Modifier allowed = 1
+  implicit +# Suffix Modifiers allowed = -2
+  implicit Implicit Modifiers Cannot Be Changed = 0
 path of building:
   Item Class: Rings
   Rarity: Magic
@@ -330,8 +371,16 @@ mod table:
   +#% total Resistance = 26
   +#% total to Chaos Resistance = 26
   Adds # to # Chaos Damage = 63
+  Adds # to # Damage to Attacks = 63
   Attacks with this Weapon deal Double Damage to Chilled Enemies = 0
   Your Chaos Damage can Chill = 0
+  explicit #% increased Attack Speed = 8
+  explicit +#% to Chaos Resistance = 26
+  explicit Adds # to # Chaos Damage = 63
+  explicit Attacks with this Weapon deal Double Damage to Chilled Enemies = 0
+  explicit Your Chaos Damage can Chill = 0
+  implicit #% reduced Enemy Stun Threshold = 15
+  pseudo Adds # to # Chaos Damage to Attacks = 63
 path of building:
   Item Class: One Hand Maces
   Rarity: Unique
@@ -399,10 +448,18 @@ properties:
 requirements: Int 138, Level 65
 mod table:
   #% increased Energy Shield = 50
+  #% increased Energy Shield Recharge Rate = -50
   #% reduced Energy Shield Recharge Rate = 50
   +# to maximum Mana = 69
+  +# total maximum Mana = 69
   +#% to Cold Damage over Time Multiplier = 50
   Socketed Gems are Supported by Level # Frigid Bond Support = 25
+  explicit #% increased Energy Shield = 50
+  explicit #% increased Energy Shield Recharge Rate = -50
+  explicit #% reduced Energy Shield Recharge Rate = 50
+  explicit +# to maximum Mana = 69
+  explicit +#% to Cold Damage over Time Multiplier = 50
+  explicit Socketed Gems are Supported by Level # Frigid Bond Support = 25
 path of building:
   Item Class: Helmets
   Rarity: Unique
@@ -450,6 +507,7 @@ frame type 3, category 'rings', item level 80, 1x1, count 1
 flags: identified, path of building item
 mod table:
   Reflects opposite Ring = 0
+  explicit Reflects opposite Ring = 0
 path of building:
   Item Class: Rings
   Rarity: Unique
@@ -488,6 +546,12 @@ mod table:
   +#% total Attack Speed = 23
   Has no Sockets = 0
   Implicit Modifier magnitudes are doubled = 0
+  explicit #% increased Attack Speed = 23
+  explicit #% increased Global Damage = 386
+  explicit +#% to all maximum Resistances = 4
+  explicit Has no Sockets = 0
+  explicit Implicit Modifier magnitudes are doubled = 0
+  implicit +#% Chance to Block Attack Damage = 50
 path of building:
   Item Class: Warstaves
   Rarity: Unique
@@ -554,6 +618,7 @@ properties:
   Resolve: {0}/{1} = 225 (number 225)
 mod table:
   Gain # Resolve when you kill a Boss = 18
+  explicit Gain # Resolve when you kill a Boss = 18
 tooltip:
   <center><font color='#fff'>Sanctum Vaults Research</font><hr>
   Area Level: <font color='#fff'>83</font><br>
@@ -586,10 +651,19 @@ mod table:
   #% increased Physical Damage = 76
   +# to Accuracy Rating = 20
   +# to Strength = 18
+  +# total maximum Life = 9
   +# total to Strength = 18
   +#% total Attack Speed = 14
   +#% total increased Physical Damage = 76
+  Adds # to # Damage to Attacks = 11
   Adds # to # Physical Damage = 11
+  crafted #% increased Physical Damage = 58
+  explicit #% increased Attack Speed = 14
+  explicit #% increased Physical Damage = 76
+  explicit +# to Accuracy Rating = 20
+  explicit +# to Strength = 18
+  explicit Adds # to # Physical Damage = 11
+  pseudo Adds # to # Physical Damage to Attacks = 11
 path of building:
   Item Class: Two Hand Axes
   Rarity: Rare
@@ -657,7 +731,9 @@ properties:
 dps: 12.4 (physical 12.4, elemental 0, chaos 0)
 requirements: Dex 20
 mod table:
+  +#% Global Critical Strike Multiplier = 25
   +#% to Global Critical Strike Multiplier = 25
+  implicit +#% to Global Critical Strike Multiplier = 25
 path of building:
   Item Class: Thrusting One Hand Swords
   Rarity: Normal
@@ -712,12 +788,22 @@ mod table:
   #% increased Physical Damage = 139
   +# to Level of Socketed Melee Gems = 2
   +# to Strength = 49
+  +# total maximum Life = 24.5
   +# total to Level of Socketed Melee Gems = 2
   +# total to Strength = 49
   +#% total Attack Speed = 33
   +#% total increased Physical Damage = 139
+  Adds # to # Damage to Attacks = 29.5
   Adds # to # Physical Damage = 29.5
   Gain # Life per Enemy Killed = 69
+  explicit #% increased Attack Speed = 27
+  explicit #% increased Physical Damage = 139
+  explicit +# to Level of Socketed Melee Gems = 2
+  explicit +# to Strength = 49
+  explicit Adds # to # Physical Damage = 29.5
+  explicit Gain # Life per Enemy Killed = 69
+  implicit #% increased Attack Speed = 6
+  pseudo Adds # to # Physical Damage to Attacks = 29.5
 path of building:
   Item Class: One Hand Maces
   Rarity: Rare

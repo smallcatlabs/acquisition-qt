@@ -37,6 +37,7 @@ properties:
 requirements: Int 126, Level 80
 mod table:
   +# to Level of Supported Skill Gems = 1
+  explicit +# to Level of Supported Skill Gems = 1
 tooltip:
   <center><font color='#fff'>Awakened Added Chaos Damage Support</font><hr>
   Chaos, Support<br>
@@ -46,7 +47,9 @@ tooltip:
   Requires Level <font color='#fff'>80</font>, Int <font color='#fff'>126</font><br>
   <hr>
   <font color='#88f'>+1 to Level of Supported Skill Gems<br>
-  Supported Skills have 189 to 284 added Chaos Damage</font></center>
+  Supported Skills have 189 to 284 added Chaos Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Added Chaos Damage Support)</font></center>
 hash: a487623e82c33bdd25d7403583b62d6e
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

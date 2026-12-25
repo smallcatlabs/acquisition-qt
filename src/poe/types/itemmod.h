@@ -53,8 +53,19 @@ namespace poe {
         };
 
         QString description; // string
+        // ?string; on veiled mods: a video identifier, such as Suffix02, drawn anew for each reply
+        std::optional<QString> image;
         // NOTE: GGG sometimes sends an empty array; see the reader.
         std::optional<ItemMod::Flags> flags; // ?object
+    };
+
+    // An entry of a list the game sends as strings and may come to send as
+    // ItemMods, as it did with `veiledMods` (N58): the reader
+    // (poe/types/glaze_meta.h) takes either, and a string is
+    // the mod's description.
+    struct ItemModOrText
+    {
+        ItemMod mod;
     };
 
 } // namespace poe

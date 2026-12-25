@@ -81,11 +81,11 @@ namespace poe {
 
         struct HybridInfo
         {
-            std::optional<bool> isVaalGem;                            // ?bool
-            QString baseTypeName;                                     // string
-            std::optional<std::vector<poe::ItemProperty>> properties; // ?array of ItemProperty
-            std::optional<std::vector<QString>> explicitMods;         // ?array of string
-            std::optional<QString> secDescrText;                      // ?string
+            std::optional<bool> isVaalGem;                               // ?bool
+            QString baseTypeName;                                        // string
+            std::optional<std::vector<poe::ItemProperty>> properties;    // ?array of ItemProperty
+            std::optional<std::vector<poe::ItemModOrText>> explicitMods; // ?array of string
+            std::optional<QString> secDescrText;                         // ?string
         };
 
         std::optional<QString> realm;          // ?string; always poe2 if present
@@ -139,21 +139,26 @@ namespace poe {
         std::optional<std::vector<poe::ItemProperty>> additionalProperties;
         // ?array of ItemProperty
         std::optional<std::vector<poe::ItemProperty>> nextLevelRequirements;
+        // ?array of ItemProperty; PoE2 only
+        std::optional<std::vector<poe::ItemProperty>> grantedSkills;
         std::optional<std::vector<poe::Item::Rewards>> rewards;             // ?array of object
         std::optional<QString> secDescrText;                                // ?string
-        std::optional<std::vector<QString>> utilityMods;                    // ?array of string
-        std::optional<std::vector<QString>> enchantMods;                    // ?array of string
-        std::optional<std::vector<QString>> scourgeMods;                    // ?array of string
+        std::optional<std::vector<poe::ItemModOrText>> utilityMods;         // ?array of string
+        std::optional<std::vector<poe::ItemModOrText>> enchantMods;         // ?array of string
+        std::optional<std::vector<poe::ItemModOrText>> scourgeMods;         // ?array of string
         std::optional<std::vector<poe::ItemMod>> implicitMods;              // ?array of ItemMod
         std::optional<std::vector<poe::Item::UltimatumMods>> ultimatumMods; // ?array of object
         std::optional<std::vector<poe::ItemMod>> explicitMods;              // ?array of ItemMod
         std::optional<std::vector<poe::MercenarySkill>> mercenarySkills; // ?array of MercenarySkill
+        // ?array of string; PoE2 only
+        std::optional<std::vector<poe::ItemModOrText>> runeMods;
         // ?array of string; only allocated mods are included
-        std::optional<std::vector<QString>> crucibleMods;
-        std::optional<std::vector<QString>> veiledMods; // ?array of string; random video identifier
-        std::optional<bool> veiled;                     // ?bool; always true if present
-        std::optional<bool> desecrated;                 // ?bool; PoE2 only; always true if present
-        std::optional<QString> descrText;               // ?string
+        std::optional<std::vector<poe::ItemModOrText>> crucibleMods;
+        // ?array of ItemMod; an array of string until December 18, 2026, a shape that is not read
+        std::optional<std::vector<poe::ItemMod>> veiledMods;
+        std::optional<bool> veiled;                      // ?bool; always true if present
+        std::optional<bool> desecrated;                  // ?bool; PoE2 only; always true if present
+        std::optional<QString> descrText;                // ?string
         std::optional<std::vector<QString>> flavourText; // ?array of string
         std::optional<bool> isRelic;                     // ?bool; always true if present
         std::optional<int> foilVariation;                // ?int

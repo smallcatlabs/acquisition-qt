@@ -56,6 +56,12 @@ public:
     template<typename T>
     using Result = QFuture<std::expected<T, RateLimit::FetchError>>;
 
+    // Each call names a realm, and a realm is asked only for what it is
+    // known to serve (poe::RealmServes, #642). For anything else no request
+    // can be built: nothing reaches the limiter, and the future returned is
+    // already finished, holding a FetchError of kind Internal that names the
+    // realm and what was asked of it.
+
     explicit PoeApiClient(RateLimiter &rate_limiter)
         : m_rate_limiter(rate_limiter)
     {}
@@ -80,9 +86,8 @@ public:
                                                        std::stop_token token = {});
 
     // The legacy character-window stash index the forum shop uses. It is not
-    // an OAuth endpoint and has no poe:: builder, so the request is built
-    // here — WITH the transfer timeout, which the hand-rolled request in
-    // Shop never had (F60).
+    // an OAuth endpoint; its request is built beside theirs
+    // (poe::MakeLegacyStashIndexRequest), with the transfer timeout (F60).
     virtual Result<poe::WebStashListWrapper> getLegacyStashIndex(const QString &account,
                                                                  const QString &realm,
                                                                  const QString &league,
