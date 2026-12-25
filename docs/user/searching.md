@@ -306,7 +306,9 @@ run. It names only what can still be in a stash: what the game converted or
 deleted is not in it. A unique is found once it is identified. A unique on a
 base type that can no longer be obtained, such as a Moonsorrow on an Imbued
 Wand, is *Discontinued* too: it dropped before the unique moved to another
-base type.
+base type. An unidentified unique on such a base type is found only when no
+unique drops on it any more, whichever it is: one on a Carved Wand is, and one
+on an Imbued Wand is not, since it may be a Corpse Rose.
 
 *Old variant* compares an identified unique, line by line, with the forms
 the same list has for it: the lines and ranges Path of Building records for

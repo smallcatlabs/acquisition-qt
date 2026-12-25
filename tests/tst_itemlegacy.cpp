@@ -55,6 +55,8 @@ private slots:
     void aUniqueThatCanNoLongerBeObtainedIsDiscontinued_data();
     void aUniqueThatCanNoLongerBeObtainedIsDiscontinued();
     void aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued();
+    void anUnidentifiedUniqueThatCanBeOneOfTodayIsLeftAlone();
+    void anUnidentifiedUniqueThatCanOnlyBeAnOldOneIsDiscontinued();
     void onlyAUniqueIsLookedUpByItsName();
     void aUniqueUnderANameNewCopiesDoNotHaveIsARenamedUnique();
     void aDiscontinuedItemOfAChallengeLeagueIsNoLegacyItem();
@@ -670,6 +672,31 @@ void ItemLegacyTest::aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued()
     QCOMPARE(rose.size(), size_t(1));
     QCOMPARE(rose.front()->bases.front().name, QString("Imbued Wand"));
     QVERIFY(looked(unique("Corpse Rose", "Imbued Wand")).legacy().empty());
+}
+
+// An unidentified unique has no name, and Corpse Rose is on the Imbued Wand
+// today (above), so a unique Imbued Wand may be one (#874).
+void ItemLegacyTest::anUnidentifiedUniqueThatCanBeOneOfTodayIsLeftAlone()
+{
+    const auto wand = [](int frame, const QString &rarity) {
+        return named(frame, rarity, "", "Imbued Wand", "Imbued Wand", "Standard", false);
+    };
+    QVERIFY(looked(wand(3, "Unique")).legacy().empty());
+    // No rare item is on the base type today, identified or not.
+    QCOMPARE(kindsOf(looked(wand(2, "Rare"))), std::vector{LegacyKind::Discontinued});
+}
+
+// Every unique the dataset has on the Carved Wand moved to another base type
+// or can no longer be obtained, so an unidentified one is from before,
+// whichever it is.
+void ItemLegacyTest::anUnidentifiedUniqueThatCanOnlyBeAnOldOneIsDiscontinued()
+{
+    const Item wand = looked(
+        named(3, "Unique", "", "Carved Wand", "Carved Wand", "Standard", false));
+    QCOMPARE(wand.legacy(),
+             (std::vector<ItemLegacy>{
+                 {LegacyKind::Discontinued,
+                  "is of a type that can no longer be obtained since 3.27.0 (Carved Wand)"}}));
 }
 
 // A rare item can have the name of a unique, and an unidentified unique has

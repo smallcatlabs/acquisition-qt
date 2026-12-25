@@ -12,13 +12,20 @@
 #include "poe/types/frametype.h"
 #include "poe/types/item.h"
 
+namespace {
+
+    bool IsUnique(const LegacySubject &subject)
+    {
+        using enum poe::FrameType;
+        const auto frame = subject.reply.frameType;
+        return frame && ((*frame == Unique) || (*frame == Foil) || (*frame == SupporterFoil));
+    }
+
+} // namespace
+
 QString UniqueNameOf(const LegacySubject &subject)
 {
-    using enum poe::FrameType;
-    const auto frame = subject.reply.frameType;
-    const bool unique = frame
-                        && ((*frame == Unique) || (*frame == Foil) || (*frame == SupporterFoil));
-    return (unique && subject.reply.identified) ? subject.item.name() : QString();
+    return (IsUnique(subject) && subject.reply.identified) ? subject.item.name() : QString();
 }
 
 QString SinceVersion(const QString &version)
@@ -42,6 +49,15 @@ namespace {
             return base.variants.empty() || std::ranges::any_of(base.variants, [&](int variant) {
                        return unique.variants[size_t(variant)].retired_in.isEmpty();
                    });
+        });
+    }
+
+    // Whether a unique nobody has identified may be one of today: any unique
+    // that can be obtained and is still on the base type.
+    bool AnyStillOn(const LegacyReference &reference, const QString &base_type)
+    {
+        return std::ranges::any_of(reference.uniques(), [&](const Unique &unique) {
+            return unique.obtainable && StillOn(unique, base_type);
         });
     }
 
@@ -88,6 +104,11 @@ std::optional<QString> DiscontinuedLegacy(const LegacySubject &subject)
     }
     if (std::ranges::any_of(uniques,
                             [&](const Unique *unique) { return StillOn(*unique, base_type); })) {
+        return std::nullopt;
+    }
+    // An unidentified unique has no name to look up, and may be any the
+    // dataset has on the base type (#874).
+    if (IsUnique(subject) && !subject.reply.identified && AnyStillOn(reference, base_type)) {
         return std::nullopt;
     }
     return QStringLiteral("is of a type that can no longer be obtained%1 (%2)")
