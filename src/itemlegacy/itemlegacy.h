@@ -42,6 +42,7 @@ enum class LegacyKind : unsigned char {
     UniqueVariant,
     // has a line that can no longer roll on its kind of item (retiredmod.cpp)
     RetiredMod,
+    BaseImplicit, // has an implicit its base does not have today (baseimplicit.cpp)
 };
 
 // A kind an item is of, and the line or field of the item that decided it,

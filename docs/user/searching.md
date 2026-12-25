@@ -216,7 +216,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Old variant*, *Retired modifier* (see [Legacy items](#legacy-items)) |
+| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Old variant*, *Retired modifier*, *Base implicit* (see [Legacy items](#legacy-items)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
@@ -296,6 +296,7 @@ kind. An item can be of several kinds.
 | Renamed | A unique under a name new copies do not have: Bloodboil, which is now Winterweave, and Iron Heart, which is now The Iron Fortress |
 | Old variant | A unique in a form it had before some version of the game: with a line the unique no longer has, a value outside today's range, without a line the unique has gained, with an old implicit, or on a base type the unique is no longer found on |
 | Retired modifier | A normal, magic or rare item with a modifier that can no longer be added to its kind of item: the patch notes say it "can no longer roll" there, and the items that had it kept it |
+| Base implicit | A normal, magic or rare piece of gear with an implicit its base does not have today, or with a value outside the range the base has today |
 
 *Discontinued* and *Renamed* look the item up by name in a list that comes
 with Acquisition: the item types and uniques that Grinding Gear Games'
@@ -378,9 +379,22 @@ crafting bench or a corruption often still gives what a patch took out of the
 ordinary pool: the spell modifiers that daggers and warstaves lost in 3.8.0
 are not on it for that reason. A unique item is never of this kind.
 
+*Base implicit* compares an item's implicit lines with what the game data
+says its base has today. When the game changes a base's implicit, the items
+that exist keep the old one: *Legacy (Base implicit): has the implicit "+15 to
+maximum Energy Shield"; Moonstone Ring now has "(7-10)% increased Cast
+Speed"*. It leaves alone every item whose implicit may not be its base's own: a
+corrupted or synthesised item, one with an implicit of the Searing Exarch or
+the Eater of Worlds, and a unique. A catalyst's quality is allowed for, and
+the line *Item sells for much more to vendors* is passed over. It
+does not look for an implicit the base has today and the item lacks. The
+comparison uses the game data Acquisition downloaded, so just after a patch
+that rewords an implicit it can name items wrongly until the new game data is
+in use, which is on the start after it was downloaded.
+
 What the filter cannot find:
 
-- Any other kind of legacy item, for now: legacy bases, mods of rare and
+- Any other kind of legacy item, for now: mods of rare and
   magic items with legacy values, and the retired modifiers that are not in
   the table above are not recognised yet. An item of those kinds is not
   found by *Any legacy* either.

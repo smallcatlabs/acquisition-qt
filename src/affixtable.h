@@ -80,6 +80,21 @@ public:
     // without the game's markup.
     static QString KeyOf(const QString &line);
 
+    // A line read whole: its key, and the numbers the key leaves out.
+    struct Reading
+    {
+        QString key;
+        // For each "#" of the key, in order, the least and the greatest
+        // value it stands for: the two ends of a range, or a number twice.
+        // A "-" directly before either makes it negative, so "-(20-10)" is
+        // from -20 to -10.
+        std::vector<std::pair<double, double>> values;
+    };
+
+    // KeyOf a line with its numbers kept: how a line of an item is compared
+    // with the text of the mod that shows it, values and all (#838).
+    static Reading Read(const QString &line);
+
     // The keys a mod is filed under: `mod_text` is the mod's whole text
     // without markup, one line of the item on each line of it. The item
     // gets each line of the text as a line of its own, or several of them

@@ -126,6 +126,8 @@ public:
     QString id() const { return m_uid; }
     QString name() const { return m_name; }
     QString typeLine() const { return m_typeLine; }
+    // The base type the item's class was found by (GameData::ClassOf).
+    const QString &baseType() const { return m_baseType; }
     QString PrettyName() const;
     bool identified() const { return m_identified; }
     bool corrupted() const { return m_corrupted; }

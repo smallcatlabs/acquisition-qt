@@ -375,6 +375,7 @@ set(ACQ_CORE
     src/item.h
     src/itemconstants.cpp
     src/itemconstants.h
+    src/itemlegacy/baseimplicit.cpp
     src/itemlegacy/crucible.cpp
     src/itemlegacy/discontinued.cpp
     src/itemlegacy/harvestflask.cpp

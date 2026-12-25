@@ -234,6 +234,7 @@ void ItemLegacyTest::everyKindHasANameOfItsOwn()
     QCOMPARE(LegacyKindName(LegacyKind::HarvestFlaskEnchantment), "Harvest flask enchantment");
     QCOMPARE(LegacyKindName(LegacyKind::Discontinued), "Discontinued");
     QCOMPARE(LegacyKindName(LegacyKind::RenamedUnique), "Renamed");
+    QCOMPARE(LegacyKindName(LegacyKind::BaseImplicit), "Base implicit");
 }
 
 void ItemLegacyTest::aLeagueNamedWithTheStandingWordsAloneIsPermanent_data()

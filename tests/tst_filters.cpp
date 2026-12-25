@@ -1222,7 +1222,9 @@ void FiltersTest::legacyFilter()
                           "Discontinued",
                           "Renamed",
                           "Old variant",
-                          "Retired modifier"}));
+                          "Retired modifier",
+
+                          "Base implicit"}));
     QCOMPARE(payload->choices, LegacyChoices());
     QVERIFY(!IsActive(MakeDefaultState(*legacy)));
 
