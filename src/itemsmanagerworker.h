@@ -10,6 +10,7 @@
 #include <QString>
 #include <QStringList>
 
+#include <coroutine>
 #include <expected>
 #include <functional>
 #include <memory>
@@ -199,29 +200,78 @@ private:
     template<typename T>
     using Result = std::expected<T, RateLimit::FetchError>;
 
-    // The one way a reply reaches its handler (IR2/W-IDENTITY, #598). Every
-    // per-fetch coroutine calls it right after its co_await, with the token
-    // its fetch was launched with and the handler for its reply. It does
-    // three things, so that no handler has to:
+    // The one way a reply reaches its handler (IR2/W-IDENTITY). Every
+    // per-fetch coroutine calls it when its reply's turn has come (ReplyTurn),
+    // with the token its fetch was launched with and the handler for its
+    // reply. It does three things, so that no handler has to:
     //
     //   - A reply whose update is over is discarded: the token is the
     //     update's identity, stopped when the update ends, however it ended.
-    //   - While a handler runs, the worker knows it (isHandlingReply). A
-    //     handler emits signals between counting its reply and counting what
-    //     the reply discovered, and a slot of one that runs the event loop
-    //     lets other replies of the update be handled inside it, each through
-    //     here.
-    //   - When the handler returns, the completion check runs
-    //     (CheckUpdateFinished). It finishes nothing while any handler is
-    //     still running, so an update cannot complete under a handler that
-    //     has more to count and launch (F27); the check that decides is the
-    //     one made when the outermost handler returns.
+    //   - While the handler runs, the worker knows it (isHandlingReply), and
+    //     a reply that arrives then waits (ReplyTurn): a reply is handled
+    //     alone (network-redesign D6).
+    //   - When the handler has returned, the completion check runs
+    //     (CheckUpdateFinished). A handler counts its reply before it counts
+    //     what the reply discovered, so the counts mean what they say only
+    //     between handlers (F27), and that is when the check is made.
     //
     // The handler runs on the completing stack, still inside the coroutine's
     // catch-all, and so does the completion that follows it: a throw from
     // either flows to the per-fetch terminal abort.
     template<typename Handler>
     void ProcessIfLive(const std::stop_token &token, Handler &&handler);
+
+    // A fetch's wait for its reply's turn (network-redesign D6): the
+    // awaitable every per-fetch coroutine awaits between its reply and
+    // ProcessIfLive. While no reply is being handled it does not suspend,
+    // and a fetch whose update is over never does: its reply is discarded
+    // as it arrives, whatever is being handled then. Otherwise the fetch is
+    // suspended behind the fetches already waiting, and
+    // HandleRepliesThatWaited resumes it when its turn has come. Nothing of
+    // the reply is looked at until then, not whether it is a value or a
+    // failure. The token is the update's and not the reply's: it is asked
+    // here, after the fetch's own await, and again by ProcessIfLive after
+    // the wait, during which the update can end (F28).
+    //
+    // The object lives in the fetch's frame for as long as the fetch waits,
+    // so the fetches that wait are a list through these objects: waiting
+    // allocates nothing and cannot fail.
+    class ReplyTurn
+    {
+    public:
+        ReplyTurn(ItemsManagerWorker &worker, const std::stop_token &token)
+            : m_worker(worker)
+            , m_token(token)
+        {}
+        Q_DISABLE_COPY_MOVE(ReplyTurn)
+
+        bool await_ready() const noexcept
+        {
+            return m_token.stop_requested() || !m_worker.isHandlingReply();
+        }
+        void await_suspend(std::coroutine_handle<> fetch) noexcept;
+        void await_resume() const noexcept {}
+
+        // The fetch that waits, and the one that arrived next after it.
+        std::coroutine_handle<> fetch() const { return m_fetch; }
+        ReplyTurn *behind() const { return m_behind; }
+
+    private:
+        ItemsManagerWorker &m_worker;
+        const std::stop_token &m_token;
+        std::coroutine_handle<> m_fetch;
+        ReplyTurn *m_behind{nullptr};
+    };
+
+    // Gives the replies that waited their turn, the one that has waited
+    // longest first, until none waits. Every per-fetch coroutine calls it as
+    // its last act, after its catch-all: by then its own reply is handled or
+    // discarded, and an update its handler's throw ended is over. Each reply
+    // is taken as a fetch that resumes now: handled if its update is live,
+    // discarded if not, and what arrives while it is handled goes behind
+    // those already waiting. It gives no turn while a reply is being
+    // handled, which is when a fetch whose update is over comes here.
+    void HandleRepliesThatWaited();
 
     void OnStashListReceived(const Result<poe::StashListWrapper> &result);
     void OnStashReceived(const Result<poe::StashPayload> &result, const ItemLocation &location);
@@ -255,9 +305,8 @@ private:
     //   Updating           -> DeliveringTerminal  DeliverTerminal, as it starts
     //   DeliveringTerminal -> Idle                DeliverTerminal, as it ends
     //
-    // An update starts only from Idle, and not while a reply is being handled
-    // (isHandlingReply): a failed update is Idle at once, with the handlers
-    // that were running when it failed still to return.
+    // An update starts only from Idle. No reply is being handled then, and
+    // none waits (m_handling_reply).
     //
     // DeliveringTerminal covers an update's last signals (M2 D4): a failed
     // update's "Update failed" status, and RefreshFinished. The update is over, so the worker is not Updating, and
@@ -269,9 +318,9 @@ private:
     bool isInitialized() const { return m_state != WorkerState::Initializing; }
     bool isUpdating() const { return m_state == WorkerState::Updating; }
     bool isDeliveringTerminal() const { return m_state == WorkerState::DeliveringTerminal; }
-    // A reply's handler is running (ProcessIfLive). No update starts then,
-    // and none completes (#598).
-    bool isHandlingReply() const { return m_handlers_running > 0; }
+    // A reply's handler is running (ProcessIfLive), slots of its signals
+    // included. No other reply is handled then (ReplyTurn).
+    bool isHandlingReply() const { return m_handling_reply; }
     void RebaseItemLocations(ItemLocationType type);
     void SubmitStashListRequest();
     void SubmitCharacterListRequest();
@@ -279,8 +328,10 @@ private:
     // one-at-a-time submission. The batch is a local vector the caller built —
     // one policy lane's worth of fetches (a list's content, or a parent reply's
     // discovered children) in source traversal order. The whole batch's needed
-    // counters are initialized before its first launch, because a ready/fail-fast
-    // future runs its completion synchronously inside the launch loop (IR2/S1-6).
+    // counters are tallied before its first launch. Only a reply's handler
+    // calls this, so a fetch of the batch that is ready at once, or fails
+    // fast, is handled when that handler has returned (ReplyTurn), and not
+    // inside the launch loop.
     void LaunchContent(std::vector<ItemsRequest> batch);
 
     // The root orchestration (network-redesign D6, rev. 10): it launches the update's required
@@ -303,12 +354,13 @@ private:
     void RunUpdate();
 
     // Per-fetch tasks (network-redesign D6): each co_awaits one facade future via
-    // qCoro(future).takeResult(), checks the update token immediately after
-    // (post-await identity invariant, IR2), then hands the result to the
-    // matching handler. The token is the update's sole identity: a fetch that
-    // resumes after its update is over, failed or completed, carries that
-    // update's stopped token, so the post-await check discards it before it can
-    // touch a later update's state (W-IDENTITY).
+    // qCoro(future).takeResult(), then its reply's turn (ReplyTurn), checks
+    // the update token after that (post-await identity invariant, IR2), then
+    // hands the result to the matching handler. The token is the update's
+    // sole identity: a fetch that resumes, or has its turn, after its update
+    // is over, failed or completed, carries that update's stopped token, so
+    // the post-await check discards it before it can touch a later update's
+    // state (W-IDENTITY).
     // A per-fetch catch-all turns an exceptional future (R5-1) into an ordinary
     // Internal failure so it flows through the handler's failure branch and takes
     // the direct terminal abort, instead of escaping into the unawaited task and
@@ -381,9 +433,10 @@ private:
 
     void SendStatusUpdate();
     // Completes the update if nothing more of it is owed: every required
-    // list is in, every fetch launched has been counted back, and no reply
-    // handler is running (#598). No handler calls it: ProcessIfLive does,
-    // when a handler returns, and RunUpdate once the lists are launched.
+    // list is in, and every fetch launched has been counted back. No handler
+    // calls it: ProcessIfLive does, when a handler has returned, and
+    // RunUpdate once the lists are launched. So it is never made while a
+    // reply is being handled.
     void CheckUpdateFinished();
     void FinishUpdate();
 
@@ -419,15 +472,47 @@ private:
 
     WorkerState m_state{WorkerState::Initializing};
 
-    // How many reply handlers are running, one inside another (#598). Above
-    // one only when a slot of a handler's signal runs the event loop and a
-    // reply is handled there. Only ProcessIfLive changes it. While it is not
-    // zero, CheckUpdateFinished completes nothing and Update starts nothing.
-    // A failed update does not wait for it: AbortUpdate ends the update at
-    // once, and the worker is Idle with those handlers still to return. What
-    // they still do is for an update that is over: SendStatusUpdate and
-    // LaunchContent do nothing unless an update is active.
-    int m_handlers_running{0};
+    // Reply handling: a reply is handled alone (network-redesign D6). One
+    // flag says whether a handler is running, and only ProcessIfLive changes
+    // it:
+    //
+    //   not handling -> handling      a fetch resumes, or has its turn, with
+    //                                 its update live: its handler runs
+    //   not handling -> not handling  the same with its update over: the
+    //                                 reply is discarded
+    //   handling     -> handling      another fetch resumes: with its
+    //                                 update live it waits (ReplyTurn), and
+    //                                 with its update over its reply is
+    //                                 discarded
+    //   handling     -> not handling  the handler returns or throws; the
+    //                                 completion check is made, or the
+    //                                 throw's abort, and then the replies
+    //                                 that waited have their turn
+    //                                 (HandleRepliesThatWaited)
+    //
+    // An update ends while its reply is being handled in one way only: that
+    // reply is its first failure, and the handler delivers the terminal
+    // event as its last act. So a handler runs under an update that is
+    // Updating, or DeliveringTerminal for its own failure, never Idle: what
+    // is refused or left undone for those states needs no question about
+    // reply handling (Update, CheckUpdateFinished, SendStatusUpdate,
+    // LaunchContent).
+    bool m_handling_reply{false};
+
+    // The fetches whose replies wait their turn, from the one that has
+    // waited longest to the one that arrived last (ReplyTurn). Replies wait
+    // only while one is being handled, and all of them have had their turn
+    // before the fetch that was being handled returns to the event loop: so
+    // none waits when the event loop has stopped, which is when the worker
+    // is destroyed.
+    ReplyTurn *m_longest_waiting{nullptr};
+    ReplyTurn *m_latest_waiting{nullptr};
+
+    // HandleRepliesThatWaited is giving the replies that waited their turn.
+    // A fetch it resumes calls it again as its own last act, and that call
+    // returns at once: the turns are one loop, however many replies wait,
+    // and not a call inside a call for each.
+    bool m_giving_turns{false};
 
     bool m_updateRequest{false};
     TabSelection m_type;
