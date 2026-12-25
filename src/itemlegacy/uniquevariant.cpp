@@ -102,7 +102,7 @@ namespace {
         // A form of today has it.
         bool today{false};
         // Where none has: the version that ended the last form with it.
-        QString retired_in;
+        QString retired_in{};
     };
 
     // A crafted, enchanted or fractured line of Path of Building's is not
