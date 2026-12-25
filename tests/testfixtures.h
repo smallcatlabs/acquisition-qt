@@ -125,7 +125,9 @@ private:
 // A manager over an in-memory buyout store, with the league settings of
 // `identity` in a user store in a temporary directory: `leagueSettings`,
 // which the application's types are given, and `data`, a test's own reads
-// and writes of the same settings by key.
+// and writes of the same settings by key. The store is one an earlier
+// session of `identity` left with no setting in it, opened as the
+// application opens it (testfixtures.cpp says why it is not a new one).
 class BuyoutManagerFixture
 {
 public:
