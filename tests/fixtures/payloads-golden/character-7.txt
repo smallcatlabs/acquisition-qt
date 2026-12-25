@@ -444,7 +444,9 @@ tooltip:
   Radius: <font color='#fff'>Small</font><br>
   <hr>
   <font color='#88f'>Traps and Mines have a 25% chance to Poison on Hit<br>
-  Passive Skills in Radius also grant: Traps and Mines deal 2 to 6 added Physical Damage</font></center>
+  Passive Skills in Radius also grant: Traps and Mines deal 2 to 6 added Physical Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained</font></center>
 hash: 3a89d0026d6bea29603dc70a4337abe5
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

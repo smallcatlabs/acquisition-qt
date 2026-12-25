@@ -596,7 +596,10 @@ QT_QPA_PLATFORM=offscreen ACQ_UPDATE_GOLDEN=1 ./build/dev/tests/acq_tests tst_go
 The suite runs on an excerpt of the game data,
 `tests/fixtures/payloads-repoe`; its `README.md` says what the excerpt
 holds, how `corpus_gamedata` cuts it, and when to run the suite on the whole
-game data instead.
+game data instead. With either it has the legacy reference dataset the
+application carries, read from the application's resources as the
+application reads it, so a refreshed dataset can change what an item of the
+sample is said to be.
 
 The suite does the same for the Path of Exile 2 characters in
 `tests/fixtures/scenes`, with that game's excerpt in

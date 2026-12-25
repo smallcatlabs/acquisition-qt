@@ -227,7 +227,10 @@ tooltip:
   25% increased Critical Strike Chance<br>
   +399 to Accuracy Rating<br>
   Attacks with this Weapon have 105% increased Elemental Damage<br>
-  Damage with Weapons Penetrates 5% Elemental Resistances</font></center>
+  Damage with Weapons Penetrates 5% Elemental Resistances</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)<br>
+  Legacy (Old variant): has the implicit "37% increased Spell Damage", which the unique had before 3.27.0, and 1 more such line</font></center>
 hash: 04964cff2ebc7143af6870b118780619
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

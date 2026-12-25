@@ -97,7 +97,8 @@ tooltip:
   <hr>
   <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font><br>
   <hr>
-  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Old variant): has the implicit "+18% Chance to Block Attack Damage", which the unique had before 3.25.0</font></center>
 hash: d24dead10785c5b71b81ebb781990d17
 
 === Hypnotic Siege Thicket Bow
@@ -196,7 +197,8 @@ tooltip:
   30% reduced Attribute Requirements<br>
   Socketed Gems are Supported by Level 10 Iron Grip Support</font><br>
   <hr>
-  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Retired modifier): has "+8% to Fire Resistance", which can no longer be added to Bows (since 3.26.0)</font></center>
 hash: f8beec34c8fd1979838b11031335b995
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

@@ -157,7 +157,9 @@ tooltip:
   <hr>
   <font color='#88f'>+1 to Level of Supported Lightning Skill Gems<br>
   Supported Skills have 24 to 449 added Lightning Damage<br>
-  Supported Skills deal 10% increased Lightning Damage</font></center>
+  Supported Skills deal 10% increased Lightning Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Added Lightning Damage Support)</font></center>
 hash: d14ce392ec279c38e031ae8f4c760bdc
 
 === Awakened Lightning Penetration Support
@@ -182,7 +184,9 @@ tooltip:
   <hr>
   <font color='#88f'>Supported Skills Penetrate 39% Lightning Resistance<br>
   Supported Skills have 10% chance to inflict Lightning Exposure on Hit<br>
-  Supported Skills deal 10% increased Lightning Damage</font></center>
+  Supported Skills deal 10% increased Lightning Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Lightning Penetration Support)</font></center>
 hash: baa4026f812d75872fb78bd204385554
 
 === Arcane Surge Support
@@ -256,7 +260,9 @@ tooltip:
   <font color='#88f'>Supported Skills deal 39% more Elemental Damage<br>
   Supported Skills cannot inflict Elemental Ailments<br>
   Supported Skills deal 10% increased Elemental Damage<br>
-  +1 to Level of Supported Elemental Skill Gems</font></center>
+  +1 to Level of Supported Elemental Skill Gems</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Elemental Focus Support)</font></center>
 hash: a8b3edade1a4ee04278c1ee679fa154f
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
