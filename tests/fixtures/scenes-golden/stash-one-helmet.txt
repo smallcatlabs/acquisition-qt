@@ -97,7 +97,9 @@ tooltip:
   Regenerate 18.9 Life per second<br>
   +35% to Chaos Resistance</font><br>
   <font color='#b4b4ff'>21% increased Armour and Energy Shield<br>
-  +15 to maximum Life</font></center>
+  +15 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Soul Core or Gold"</font></center>
 hash: bc8d156efa5f252ca6239e52aab90d5b
 filters:
   acquisition.tab = #27, "3.28 KF Totems (Remove-only)"
@@ -114,6 +116,7 @@ filters:
   req_filters.int = 132
   misc_filters.quality = 28
   misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Incubated
   yes: misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified, misc_filters.split, misc_filters.crafted
 
 === Momentum Support

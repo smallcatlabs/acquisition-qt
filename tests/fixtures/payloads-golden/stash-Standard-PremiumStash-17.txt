@@ -89,6 +89,7 @@ filters:
   req_filters.dex = 179
   misc_filters.quality = 30
   misc_filters.ilvl = 88
+  acquisition.legacy: Any legacy; Incubated
   0: req_filters.str, req_filters.int
   yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.crafted
 

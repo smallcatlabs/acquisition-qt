@@ -99,6 +99,7 @@ filters:
   req_filters.str = 132
   misc_filters.quality = 20
   misc_filters.ilvl = 72
+  acquisition.legacy: Any legacy; Incubated
   0: req_filters.dex, req_filters.int
   yes: misc_filters.identified, misc_filters.crafted
 

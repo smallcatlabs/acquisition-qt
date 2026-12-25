@@ -92,6 +92,7 @@ filters:
   req_filters.str = 58
   misc_filters.quality = 20
   misc_filters.ilvl = 46
+  acquisition.legacy: Any legacy; Labyrinth enchantment
   0: req_filters.dex, req_filters.int
   yes: misc_filters.identified, misc_filters.crafted, acquisition.enchanted, acquisition.priced
 

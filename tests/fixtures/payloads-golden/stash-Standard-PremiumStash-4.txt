@@ -116,6 +116,7 @@ filters:
   req_filters.int = 132
   misc_filters.quality = 28
   misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Incubated
   yes: misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified, misc_filters.split, misc_filters.crafted
 
 === Momentum Support
