@@ -57,7 +57,7 @@ dataset and prints what it counted; a line it prints before that is
 something in Path of Building's files worth a look (see "Known oddities").
 Review both diffs: the dataset has one unique to a line, so its diff is the
 uniques that changed. Add to `curated.json` what the league's patch notes
-retire. Commit the copy, `curated.json` and the dataset together.
+retire, and take out what they bring back. Commit the copy, `curated.json` and the dataset together.
 
 `tst_golden` builds the items of the sample with the dataset, so a refresh
 can change which of them is a legacy item and why. It then fails with the
@@ -156,6 +156,14 @@ version, and where that is said. `name`, `drops` and `source` are required.
 The name is the item's base type as the game sends it. Only types that can
 still be in a stash are listed: what a note converted or deleted (the old
 scarabs, the sextants, alternate quality gems, most league currency) is not.
+
+A divination card (or the gem Vaal Breach) that a note calls "temporarily
+disabled" is listed, since nothing gives it today, and has to leave the list
+when a later note says it "has been re-enabled". Cards do come back: three
+that 3.16.0 and 3.17.0 withdrew were listed here as gone until December 2026,
+though 3.26.0 had brought them back (The Mayor, Squandered Prosperity,
+Monochrome). So search the notes of each release for "re-enabled" and "once
+again" as well as for what they retire.
 
 With `enchantments`, the entry is of an item of the type that has one of
 those enchantment lines, and says nothing of any other: a Medium Cluster
@@ -319,9 +327,13 @@ above.
   apart; their implicit does (#838).
 - **What no note retires.** Leagues that did not stay are often not in the
   patch notes at all. Bestiary nets and Bestiary Orbs, itemised corpses,
-  breachstones and the Delirium Orbs that exist only by conversion
-  (Kalguuran, Challenging) are not listed: no statement that they can no
-  longer be obtained was found for them as they are today.
+  breachstones and their splinters, currency shards, tattoos and the uniques
+  and gems of the Curse of the Allflame league are not listed: no statement
+  that they can no longer be obtained was found for them as they are today.
+  The Kalguuran and Challenging Delirium Orbs are, since the notes that made
+  them by a conversion say that it was their only source, and so are the
+  charts and the Message in a Bottle of Curse of the Allflame, which "will
+  not be going core" (the FAQ of 3.30).
 
 ## Known oddities
 

@@ -17,16 +17,16 @@
       "Apprentice Cartographer's Seal", "Journeyman Cartographer's Seal",
       "Master Cartographer's Seal", "Unshaping Orb"
     ]},
+    {"name": "Blessing of God", "drops": false, "since": "3.15.0", "source": "https://www.pathofexile.com/forum/view-thread/3147479"},
     {"drops": false, "since": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390", "names": [
-      "Perandus Coin", "The Mayor", "Squandered Prosperity", "Potent Alchemical Resonator",
-      "Powerful Alchemical Resonator", "Prime Alchemical Resonator",
-      "Primitive Alchemical Resonator"
+      "Perandus Coin", "Potent Alchemical Resonator", "Powerful Alchemical Resonator",
+      "Prime Alchemical Resonator", "Primitive Alchemical Resonator", "Kalguuran Delirium Orb"
     ]},
     {"name": "Medium Cluster Jewel", "drops": false, "since": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390", "enchantments": [
       "Added Small Passive Skills grant: #% increased effect of Non-Curse Auras from your Skills",
       "Added Small Passive Skills grant: #% increased Effect of your Curses"
     ]},
-    {"name": "Monochrome", "drops": false, "since": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
+    {"name": "The Valley of Steel Boxes", "drops": false, "since": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
     {"drops": false, "since": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3293287", "names": [
       "Craicic Lure", "Farric Lure", "Fenumal Lure", "Saqawine Lure", "Infused Engineer's Orb"
     ]},
@@ -38,9 +38,11 @@
       "Flickerflame Blade", "Flare Mace", "Blunt Force Condenser", "Fickle Spiritblade",
       "Rebuking Blade", "Capacity Rod", "Transformer Staff", "Assembler Wand",
       "Exothermic Tower Shield", "Exhausting Spirit Shield", "Endothermic Buckler",
-      "Imperial Delirium Orb", "Enchanted Incubator"
+      "Imperial Delirium Orb", "Enchanted Incubator",
+      "Challenging Delirium Orb"
     ]},
     {"name": "Mechalarm Belt", "drops": false, "since": "3.24.0", "source": "https://www.pathofexile.com/forum/view-thread/3496784"},
+    {"name": "Soul Quenched", "drops": false, "since": "3.25.0", "source": "https://www.pathofexile.com/forum/view-thread/3531661"},
     {"drops": false, "since": "3.27.0", "source": "https://www.pathofexile.com/forum/view-thread/3869068", "names": [
       "Carved Wand", "Engraved Wand", "Imbued Wand"
     ]},
@@ -70,7 +72,9 @@
       "Engineer's Orb", "Harbinger's Orb", "Orb of Horizons", "Deregulation Scroll",
       "Electroshock Scroll", "Fragmentation Scroll", "Haemocombustion Scroll",
       "Specularity Scroll", "Time-light Scroll", "Obscured Delirium Orb",
-      "Fossilised Delirium Orb", "Foreboding Incubator", "Fossilised Incubator"
+      "Fossilised Delirium Orb", "Foreboding Incubator", "Fossilised Incubator", "Vaal Breach",
+      "The Bargain", "The Cartographer", "The Cheater", "The Emptiness", "The Landing",
+      "The Obscured", "The Puzzle"
     ]},
     {"drops": false, "since": "3.29.0", "source": "https://www.pathofexile.com/forum/view-thread/3985332", "names": [
       "Abyssal Incubator", "Blighted Incubator", "Cartographer's Incubator",
@@ -89,7 +93,8 @@
       "Mandible Talisman", "Monkey Paw Talisman", "Monkey Twins Talisman",
       "Primal Skull Talisman", "Rot Head Talisman", "Rotfeather Talisman",
       "Spinefuse Talisman", "Splitnewt Talisman", "Three Hands Talisman", "Three Rat Talisman",
-      "Undying Flesh Talisman", "Wereclaw Talisman", "Writhing Talisman"
+      "Undying Flesh Talisman", "Wereclaw Talisman", "Writhing Talisman", "Broken Promises",
+      "Magnum Opus", "Parasitic Passengers"
     ]},
     {"name": "The Black Barya", "drops": false, "since": "3.29.0", "source": "https://www.pathofexile.com/forum/view-thread/3984581"},
     {"drops": false, "since": "3.30.0", "source": "https://www.pathofexile.com/forum/view-thread/4013680", "names": [
@@ -97,7 +102,12 @@
       "Vial of Consequence", "Vial of Dominance", "Vial of Fate", "Vial of the Ghost",
       "Vial of the Ritual", "Vial of Sacrifice", "Vial of Summoning", "Vial of Transcendence",
       "Sacrifice at Dusk", "Sacrifice at Dawn", "Sacrifice at Noon", "Sacrifice at Midnight",
-      "Orb of Binding"
+      "Orb of Binding", "Buried Treasure", "Cameria's Cut", "Her Mask", "Last Hope",
+      "Man With Bear", "More is Never Enough", "Sambodhi's Vow", "The Card Sharp", "The Deal",
+      "The Rabbit's Foot", "The Silly Boy"
+    ]},
+    {"drops": false, "since": "3.30.0", "source": "https://www.pathofexile.com/forum/view-thread/4013527", "names": [
+      "Coral Forest Chart", "Coral Reef Chart", "Sandy Seabed Chart", "Message in a Bottle"
     ]}
   ],
   "uniques": [
@@ -109,7 +119,7 @@
     {"name": "Iron Heart", "renamed_to": "The Iron Fortress", "since": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
     {"obtainable": false, "since": "3.28.0", "source": "https://www.pathofexile.com/forum/view-thread/3913392", "names": [
       "The Beachhead", "Infused Beachhead", "The Enmity Divine", "The Unshattered Will",
-      "First Piece of Arcane", "Second Piece of Arcane", "Third Piece of Arcane",
+      "First Piece of the Arcane", "Second Piece of the Arcane", "Third Piece of the Arcane",
       "First Piece of Brutality", "Second Piece of Brutality", "Third Piece of Brutality",
       "First Piece of Directions", "Second Piece of Directions", "Third Piece of Directions",
       "First Piece of Focus", "Second Piece of Focus", "Third Piece of Focus",

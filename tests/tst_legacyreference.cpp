@@ -269,11 +269,15 @@ void LegacyReferenceTest::theBundledFileHasTheItemTypesThePatchNotesRetire()
     QCOMPARE(cluster->since, QString("3.16.0"));
     QCOMPARE(cluster->enchantments.size(), size_t(2));
     // What can still be obtained is not listed: the three Awakened gems the
-    // note of 3.28.0 leaves, and a Talisman name the new base types kept.
+    // note of 3.28.0 leaves, a Talisman name the new base types kept, and the
+    // divination cards 3.26.0 brought back.
     for (const char *name : {"Awakened Empower Support",
                              "Awakened Enlighten Support",
                              "Awakened Enhance Support",
                              "Black Maw Talisman",
+                             "Monochrome",
+                             "The Mayor",
+                             "Squandered Prosperity",
                              "Chaos Orb"}) {
         QVERIFY2(!bundled().ItemTypeNamed(name), name);
     }
