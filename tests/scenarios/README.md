@@ -204,9 +204,9 @@ What a checkpoint can print:
 | `prices` | the prices in the user store on disk |
 | `api`, `website`, `game data`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind. Of a code exchange, the verifier is printed as whether the challenge in the browser's address was made from it, and the redirect address as whether it is the one the browser was given |
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |
-| `dialogs`, `browser` | what opened since. The address of a login is printed in parts, with `<state>`, `<challenge>` and `<port>` for what is another at every run |
+| `dialogs`, `browser` | what opened since. A message box is printed as what it says, without its title, which it has not on macOS. The address of a login is printed in parts, with `<state>`, `<challenge>` and `<port>` for what is another at every run |
 | `listener` | whether the login listens for the browser to come back: `open` or `closed` |
-| `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window; who is logged in; the stored login; the POESESSID; the clipboard |
+| `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window, with `(off)` after a button that cannot be pressed and `(not shown)` after an error that is hidden; who is logged in; the stored login; the POESESSID; the clipboard |
 | `log` | the lines logged at info and above since the last look. For reading with `acq_drive`, where the transcript holds it as comments; a file cannot expect it, since a line may hold a path or a time |
 
 ## What every scenario is held to
