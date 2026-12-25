@@ -258,7 +258,10 @@ add to `tests/CMakeLists.txt`. The slots are read as text
 (`cmake/test_slots.cmake`), each written `void <name>();` on a line of its
 own; the configure step refuses a line there that it cannot read, and a
 second `private slots:` section however its heading is written, and does not
-pass over either.
+pass over either. The reader carries its control (`cmake/check_control.cmake`):
+when the configure step includes it, before it reads a suite, it reads suites
+it writes itself, one it must read whole and one for each thing it must
+refuse.
 
 What a suite includes is most of what it costs to compile (#476), so:
 
