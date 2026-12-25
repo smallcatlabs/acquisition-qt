@@ -1401,6 +1401,8 @@ const QString value = m_combobox->currentText();
 # #840, #841), which came with master the second time: where an enchantment
 # line comes from, the rules of the kinds, the dataset's reader and the place
 # the application gives it to the game data, and the width of the form's list.
+# LRD10 to LRD12 were added for the three functions of tst_itemlegacy that
+# the golden files of their scenes replace.
 
 [[mutant]]
 id = "LRD01"
@@ -1482,6 +1484,33 @@ file = "src/itemlegacy/renamedunique.cpp"
 what = "A renamed unique is said to be now under the name it had before"
 old = '.arg(note->since, note->renamed_to);'
 new = '.arg(note->since, note->name);'
+
+[[mutant]]
+id = "LRD10"
+area = "items"
+kind = "data"
+file = "src/itemlegacy/incubated.cpp"
+what = "An incubated item is said to be incubating a number, the incubator's level, where the name of what it incubates belongs"
+old = '.arg(subject.reply.incubatedItem->name);'
+new = '.arg(subject.reply.incubatedItem->level);'
+
+[[mutant]]
+id = "LRD11"
+area = "items"
+kind = "edge"
+file = "src/gamedata.cpp"
+what = "An enchantment line the game data does not file is taken for the Labyrinth's: an anointed belt has a Labyrinth enchantment"
+old = 'return (found == m_enchantment_sources.end()) ? EnchantmentSource::Other : found->second;'
+new = 'return (found == m_enchantment_sources.end()) ? EnchantmentSource::Labyrinth : found->second;'
+
+[[mutant]]
+id = "LRD12"
+area = "items"
+kind = "edge"
+file = "src/gamedata.cpp"
+what = "An enchantment line the game data does not file is taken for the Horticrafting Bench's: a flask an orb enchanted has a Harvest enchantment"
+old = 'return (found == m_enchantment_sources.end()) ? EnchantmentSource::Other : found->second;'
+new = 'return (found == m_enchantment_sources.end()) ? EnchantmentSource::HarvestFlask : found->second;'
 
 # The login's rules (F77): OAuthManager's transitions and the login window's
 # league lists. tst_oauthmanager and tst_logindialog hold them as tables.
