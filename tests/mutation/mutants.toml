@@ -1334,3 +1334,65 @@ old = 'result += QByteArrayView(prev, pmod - prev).toDouble();'
 new = 'result += atof(QByteArray(prev, pmod - prev).constData());'
 
 
+
+# The Legacy filter (#836), which came with master into the experimental
+# branch: the kinds an item is of, the filter, the tooltip's line, the trade
+# link and the form's list.
+
+[[mutant]]
+id = "LEG01"
+area = "items"
+kind = "logic"
+file = "src/itemlegacy/itemlegacy.cpp"
+what = "An item of two legacy kinds is of the last of them only"
+old = 'legacy.push_back({row.kind, std::move(*reason)});'
+new = 'legacy = {{row.kind, std::move(*reason)}};'
+
+[[mutant]]
+id = "LEG02"
+area = "items"
+kind = "edge"
+file = "src/itemlegacy/scourged.cpp"
+what = "An item with a scourge mod and no scourge tier is no legacy item"
+old = 'if (subject.reply.scourgeMods && !subject.reply.scourgeMods->empty()) {'
+new = 'if (subject.reply.scourgeMods && subject.reply.scourgeMods->empty()) {'
+
+[[mutant]]
+id = "LEG03"
+area = "search"
+kind = "logic"
+file = "src/filters/filtermatchers.cpp"
+what = "A kind chosen in the Legacy filter finds the legacy items of every other kind and not its own"
+old = 'return LegacyKindName(entry.kind) == state.value;'
+new = 'return LegacyKindName(entry.kind) != state.value;'
+
+[[mutant]]
+id = "LEG04"
+area = "ui"
+kind = "data"
+file = "src/ui/itemtooltiptext.cpp"
+what = "The tooltip's legacy line has the kind and what decided it the other way round"
+old = 'QString("Legacy (%1): %2").arg(LegacyKindName(entry.kind), entry.reason));'
+new = 'QString("Legacy (%1): %2").arg(entry.reason, LegacyKindName(entry.kind)));'
+
+[[mutant]]
+id = "LEG05"
+area = "search"
+kind = "data"
+file = "src/tradelink.cpp"
+what = "A link for scourged items asks the site for a scourge tier of at most 1, not at least 1"
+old = 'Put("misc_filters.scourge_tier", FilterValue{.min = 1}, off, groups);'
+new = 'Put("misc_filters.scourge_tier", FilterValue{.max = 1}, off, groups);'
+
+[[mutant]]
+id = "LEG06"
+area = "ui"
+kind = "logic"
+file = "src/ui/searchform.cpp"
+what = "The Legacy list left at <any> is saved as a choice, which names no kind: every search finds nothing"
+old = '''
+const QString value = m_combobox->currentText();
+                comboState->value = value == m_anySentinel ? QString{} : value;'''
+new = '''
+const QString value = m_combobox->currentText();
+                comboState->value = value;'''
