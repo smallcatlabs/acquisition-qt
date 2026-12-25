@@ -49,6 +49,8 @@ private slots:
     void catalystQualityTakesTheValuesOutOfTheJudgement();
     void anOldImplicitMakesAnOldVariant();
     void anImplicitACorruptionCanHaveGivenSaysNothing();
+    void anOldImplicitOfTheBaseMakesAnOldVariant();
+    void anImplicitThatIsTheUniquesOwnIsNotHeldAgainstTheBase();
     void aBaseTypeOnlyAnOldFormHasMakesAnOldVariant();
     void aNameOnSeveralBaseTypesIsJudgedAsTheOneItIsOn();
     void aFoilIsNotJudged();
@@ -59,15 +61,37 @@ private slots:
 
 namespace {
 
+    QByteArray readFile(const QString &path)
+    {
+        QFile file(path);
+        if (path.isEmpty() || !file.open(QIODevice::ReadOnly)) {
+            qFatal("cannot read %s", qPrintable(path));
+        }
+        return file.readAll();
+    }
+
+    QByteArray readRepoe(const char *name)
+    {
+        return readFile(QFINDTESTDATA(QString("fixtures/repoe/%1").arg(name)));
+    }
+
     const GameData &referenceData()
     {
-        static const std::shared_ptr<const GameData> data = [] {
-            QFile file(LegacyReference::BundledPath());
-            if (!file.open(QIODevice::ReadOnly)) {
-                qFatal("the legacy reference dataset is not in the resources");
-            }
-            return GameData::Build({.legacy_reference = file.readAll()});
-        }();
+        static const std::shared_ptr<const GameData> data = GameData::Build(
+            {.legacy_reference = readFile(LegacyReference::BundledPath())});
+        return *data;
+    }
+
+    // The dataset beside ten base items and the mods that are their
+    // implicits, as the game data of 3.30 has them.
+    const GameData &dataWithBases()
+    {
+        static const std::shared_ptr<const GameData> data = GameData::Build({
+            .item_classes = readRepoe("item_classes.min.json"),
+            .base_items = readRepoe("implicits_base_items.json"),
+            .mods = readRepoe("implicits_mods.json"),
+            .legacy_reference = readFile(LegacyReference::BundledPath()),
+        });
         return *data;
     }
 
@@ -124,9 +148,9 @@ namespace {
         return text + copy.more.toUtf8() + "}";
     }
 
-    Item looked(const QByteArray &item)
+    Item looked(const QByteArray &item, const GameData &data = referenceData())
     {
-        return makeTestItem(referenceData(), item.constData(), makeTestStashLocation());
+        return makeTestItem(data, item.constData(), makeTestStashLocation());
     }
 
     Item looked(const Copy &copy)
@@ -148,6 +172,12 @@ namespace {
     QString oldVariant(const Copy &copy)
     {
         return oldVariant(looked(copy));
+    }
+
+    // The same with the game data's base items beside the dataset.
+    QString oldVariantOnItsBase(const Copy &copy)
+    {
+        return oldVariant(looked(asJson(copy), dataWithBases()));
     }
 
     // Kaom's Heart had "+500 to maximum Life" and "(20-40)% increased Fire
@@ -541,6 +571,62 @@ void UniqueVariantTest::anImplicitACorruptionCanHaveGivenSaysNothing()
     QCOMPARE(oldVariant(horn),
              QString("has the line \"25% increased Fire Damage\", which the unique had before "
                      "3.29.0"));
+}
+
+// 3.30.0 gave the Moonstone Ring Cast Speed in the place of maximum Energy
+// Shield, and "existing items are unaffected". Path of Building has the
+// Heartbound Loop of today alone, whose implicit is its base's: a copy with
+// another implicit has the base's old one, as a rare ring would. The lines
+// are those of a real copy.
+void UniqueVariantTest::anOldImplicitOfTheBaseMakesAnOldVariant()
+{
+    const auto loop = [](const QString &implicit, const QString &more = {}) {
+        return Copy{.name = "Heartbound Loop",
+                    .base_type = "Moonstone Ring",
+                    .explicits = {"Regenerate 11.7 Life per second",
+                                  "34% increased Mana Regeneration Rate",
+                                  "Minions have 15% increased maximum Life",
+                                  "Minions have 10% increased Area of Effect",
+                                  "350 Physical Damage taken on Minion Death"},
+                    .implicits = {implicit},
+                    .more = more};
+    };
+    QCOMPARE(oldVariantOnItsBase(loop("+15 to maximum Energy Shield")),
+             QString("has the implicit \"+15 to maximum Energy Shield\"; Moonstone Ring now has "
+                     "\"(7-10)% increased Cast Speed\""));
+    QCOMPARE(oldVariantOnItsBase(loop("9% increased Cast Speed")), QString());
+    // An implicit the item may have from a corruption or a synthesis.
+    QCOMPARE(oldVariantOnItsBase(loop("+15 to maximum Energy Shield", R"(,"corrupted": true)")),
+             QString());
+    QCOMPARE(oldVariantOnItsBase(loop("+15 to maximum Energy Shield", R"(,"synthesised": true)")),
+             QString());
+    // Without the game data's base items nothing is known of the base.
+    QCOMPARE(oldVariant(loop("+15 to maximum Energy Shield")), QString());
+
+    // The same line at a value the base no longer has.
+    const auto rapier = [](const QString &implicit) {
+        return Copy{.name = "Paradoxica",
+                    .base_type = "Vaal Rapier",
+                    .explicits = {"Attacks with this Weapon deal Double Damage"},
+                    .implicits = {implicit}};
+    };
+    QCOMPARE(oldVariantOnItsBase(rapier("+30% to Global Critical Strike Multiplier")),
+             QString("has the implicit \"+30% to Global Critical Strike Multiplier\"; Vaal Rapier "
+                     "now has \"+25% to Global Critical Strike Multiplier\""));
+    QCOMPARE(oldVariantOnItsBase(rapier("+25% to Global Critical Strike Multiplier")), QString());
+}
+
+// Path of Building gives the Timetwist of today maximum Energy Shield, which
+// its base no longer has: the base says nothing of such a unique.
+void UniqueVariantTest::anImplicitThatIsTheUniquesOwnIsNotHeldAgainstTheBase()
+{
+    for (const char *implicit : {"+18 to maximum Energy Shield", "+40 to maximum Energy Shield"}) {
+        QCOMPARE(oldVariantOnItsBase({.name = "Timetwist",
+                                      .base_type = "Moonstone Ring",
+                                      .explicits = {},
+                                      .implicits = {implicit}}),
+                 QString());
+    }
 }
 
 // Allelopathy was on Sorcerer Gloves before 3.19.0 and is on Satin Gloves

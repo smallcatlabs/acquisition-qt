@@ -296,7 +296,7 @@ kind. An item can be of several kinds.
 | Harvest flask enchantment | A flask with one of the four enchantments the Horticrafting Bench gave until 3.28, each of which loses a little of its value every time the flask is used |
 | Discontinued | An item of a type that can no longer be obtained, such as a Perandus Coin, a leaguestone, an incubator, a divination card that is disabled, an Awakened support gem other than Empower, Enlighten and Enhance, a Carved, Engraved or Imbued Wand, or a Medium Cluster Jewel whose small passives grant aura or curse effect; and a unique that can no longer be obtained, such as a fated unique or a Harbinger piece |
 | Renamed | A unique under a name new copies do not have: Bloodboil, which is now Winterweave, and Iron Heart, which is now The Iron Fortress |
-| Old variant | A unique in a form it had before some version of the game: with a line the unique no longer has, a value outside today's range, without a line the unique has gained, with an old implicit, or on a base type the unique is no longer found on |
+| Old variant | A unique in a form it had before some version of the game: with a line the unique no longer has, a value outside today's range, without a line the unique has gained, with an old implicit, whether the unique changed or its base type did, or on a base type the unique is no longer found on |
 | Retired modifier | A normal, magic or rare item with a modifier that can no longer be added to its kind of item: the game stopped rolling it there, took its craft from the crafting bench, or ended the league it came from, and the items that had it kept it |
 | Old modifier value | A magic or rare piece of gear, flask or jewel with a modifier at a value no modifier gives that line today |
 | Base implicit | A normal, magic or rare piece of gear with an implicit its base does not have today, or with a value outside the range the base has today |
@@ -320,7 +320,11 @@ the unique today and before each version that changed it. A Kaom's Heart
 with *+500 to maximum Life* is one, since the unique has +1000 today and had
 +500 before 3.25.0. A Divine Orb gives an old copy today's values and
 leaves it its lines, so a copy is judged by each line and not as a whole,
-and one line is enough. *Old variant* says nothing, and so does not find
+and one line is enough. Where the unique's implicit is simply its base type's,
+the copy is also compared with the base type as it is today, as *Base
+implicit* does for other items: a Heartbound Loop with maximum Energy Shield
+is one, since a Moonstone Ring has Cast Speed since 3.30.0. That comparison
+waits for the game data Acquisition downloads. *Old variant* says nothing, and so does not find
 the item, where it cannot be sure:
 
 - a value that today's range has too: an Atziri's Step with 22% chance to

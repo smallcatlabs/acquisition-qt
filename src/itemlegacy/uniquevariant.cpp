@@ -11,6 +11,7 @@
 
 #include "gamedata.h"
 #include "item.h"
+#include "itemlegacy/baseimplicit.h"
 #include "itemlegacy/modline.h"
 #include "itemlegacy/names.h"
 #include "legacyreference.h"
@@ -163,6 +164,21 @@ namespace {
         return parts;
     }
 
+    QStringList SectionOf(const LegacySubject &subject, const char *name)
+    {
+        const auto &sections = subject.item.text_mods();
+        const auto it = sections.find(QLatin1String(name));
+        return (it == sections.end()) ? QStringList() : Parts(it->second);
+    }
+
+    // "Implicit Modifier magnitudes are doubled" (The Grey Spire).
+    bool ScalesImplicits(const QStringList &explicits)
+    {
+        return std::ranges::any_of(explicits, [](const QString &line) {
+            return line.contains(QLatin1String("Implicit Modifier magnitudes"), Qt::CaseInsensitive);
+        });
+    }
+
     // Judges each line of the item against the lines of the unique.
     //
     // A line a form of today can have says nothing, and neither does one
@@ -295,11 +311,7 @@ namespace {
             return {};
         }
         const poe::Item &reply = subject.reply;
-        const auto &sections = subject.item.text_mods();
-        const auto section = [&](const char *name) {
-            const auto it = sections.find(QLatin1String(name));
-            return (it == sections.end()) ? QStringList() : Parts(it->second);
-        };
+        const auto section = [&](const char *name) { return SectionOf(subject, name); };
 
         // A catalyst raises the values of a ring's, an amulet's or a belt's
         // lines, so on a copy with one a value says nothing.
@@ -336,15 +348,10 @@ namespace {
         // unique's, and a synthesised unique has others; either can read as
         // an implicit the unique once had.
         if (!reply.corrupted.value_or(false) && !reply.synthesised.value_or(false)) {
-            // "Implicit Modifier magnitudes are doubled" (The Grey Spire).
-            const bool scaled = std::ranges::any_of(explicits, [](const QString &line) {
-                return line.contains(QLatin1String("Implicit Modifier magnitudes"),
-                                     Qt::CaseInsensitive);
-            });
             const QString reason = QStringLiteral("has the implicit \"%1\", which the unique had");
             Judged implicits = Judge(section("implicitMods"),
                                      KnownLines(unique.implicits, forms),
-                                     judge_values && !scaled,
+                                     judge_values && !ScalesImplicits(explicits),
                                      reason,
                                      reason);
             std::ranges::move(implicits.findings, std::back_inserter(findings));
@@ -374,6 +381,43 @@ namespace {
         return findings;
     }
 
+    // Whether every implicit the unique has today is one its base has today,
+    // range and all. Many are not, by design (String of Servitude, The
+    // Eternal Struggle), and one without an implicit says nothing.
+    bool HasTheImplicitsOf(const BaseImplicits &base, const Unique &unique)
+    {
+        bool any = false;
+        for (const Known &entry : KnownLines(unique.implicits, FormsOf(unique))) {
+            if (entry.today) {
+                any = true;
+                if (!IsImplicitOf(base, entry.line->text)) {
+                    return false;
+                }
+            }
+        }
+        return any;
+    }
+
+    // A change to a base type's implicit is not a change Path of Building
+    // writes down for each unique on the base: Heartbound Loop has the Cast
+    // Speed a Moonstone Ring has today, and nothing says it had maximum
+    // Energy Shield. Where a unique's implicit is its base's own, a copy
+    // keeps its old one as any item of the base does (#838).
+    std::optional<QString> OldImplicitOfItsBase(const LegacySubject &subject,
+                                                const std::vector<const Unique *> &uniques)
+    {
+        if (ScalesImplicits(SectionOf(subject, "explicitMods"))) {
+            return std::nullopt;
+        }
+        const auto base = BaseImplicitsToday(subject);
+        if (!base || !std::ranges::all_of(uniques, [&](const Unique *unique) {
+                return HasTheImplicitsOf(*base, *unique);
+            })) {
+            return std::nullopt;
+        }
+        return OldBaseImplicit(subject, *base);
+    }
+
 } // namespace
 
 // A unique in a form it had before some version of the game and does not
@@ -381,7 +425,7 @@ namespace {
 // range, a line of today it lacks, an old implicit, or an old base type.
 // The legacy reference dataset has the forms, from Path of Building, and
 // which of their lines the patch notes say were changed on the copies there
-// were.
+// were. The implicits a base has today are the game data's.
 //
 // Judged line by line (ruled 2026-12-24, #842): a Divine Orb rolls an old
 // copy's values within today's ranges and leaves it its lines, so a divined
@@ -418,7 +462,7 @@ std::optional<QString> UniqueVariantLegacy(const LegacySubject &subject)
     for (const Unique *unique : uniques) {
         std::vector<Finding> found = FindingsOf(subject, *unique);
         if (found.empty()) {
-            return std::nullopt;
+            return OldImplicitOfItsBase(subject, uniques);
         }
         if (findings.empty()) {
             findings = std::move(found);

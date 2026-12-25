@@ -376,6 +376,7 @@ set(ACQ_CORE
     src/itemconstants.cpp
     src/itemconstants.h
     src/itemlegacy/baseimplicit.cpp
+    src/itemlegacy/baseimplicit.h
     src/itemlegacy/catalyst.cpp
     src/itemlegacy/catalyst.h
     src/itemlegacy/crucible.cpp
