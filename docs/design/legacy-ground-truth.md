@@ -346,7 +346,7 @@ Mask of the Tribunal, Nebulis, Offering to the Serpent, Perepiteia and Storm's
 Gift.
 
 The store has 90 items in Standard of the two middle rows (2 normal, 1 magic,
-87 rare) and one corrupted rare. No rule of the application uses this yet.
+87 rare) and one corrupted rare.
 
 **L25. A fractured unique cannot be made today, as far as any source shows.**
 [GGG 2627574 (3.8.0), REPOE, REPLY — High; no GGG text says it outright]
