@@ -769,6 +769,7 @@ add_custom_target(project_files SOURCES
     docs/adr/0002-defer-qml-migration.md
     docs/cleanup/findings.md
     docs/design/items-pipeline.md
+    docs/design/legacy-ground-truth.md
     docs/design/network-ground-truth.md
     docs/design/network-redesign.md
     docs/design/network-redesign-phase5-verification.md
