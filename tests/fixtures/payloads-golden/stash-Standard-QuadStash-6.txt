@@ -114,6 +114,7 @@ filters:
   req_filters.str = 89
   req_filters.int = 89
   misc_filters.ilvl = 57
+  acquisition.legacy: Any legacy; Crucible
   0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
@@ -230,6 +231,7 @@ filters:
   req_filters.dex = 125
   misc_filters.quality = 12
   misc_filters.ilvl = 56
+  acquisition.legacy: Any legacy; Crucible
   0: req_filters.str, req_filters.int
   yes: misc_filters.identified
 

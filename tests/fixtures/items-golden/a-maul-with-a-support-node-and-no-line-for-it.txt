@@ -73,7 +73,9 @@ tooltip:
   <font color='#ff7339'>Adds 1 to 29 Lightning Damage<br>
   9% increased Attack Speed<br>
   15% reduced Enemy Stun Threshold with this Weapon<br>
-  20% chance to gain an Endurance Charge when you Stun an Enemy with a Melee Hit</font></center>
+  20% chance to gain an Endurance Charge when you Stun an Enemy with a Melee Hit</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: 759e76eeba682a37982dea05395b6e4f
 filters:
   acquisition.tab = #1, "One item"
@@ -90,6 +92,7 @@ filters:
   req_filters.lvl = 48
   req_filters.str = 155
   misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Crucible
   0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 

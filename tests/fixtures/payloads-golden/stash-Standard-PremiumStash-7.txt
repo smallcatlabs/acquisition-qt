@@ -71,6 +71,7 @@ filters:
   req_filters.lvl = 68
   req_filters.str = 158
   misc_filters.ilvl = 74
+  acquisition.legacy: Any legacy; Scourged
   0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, misc_filters.corrupted
 

@@ -136,6 +136,7 @@ filters:
   req_filters.int = 34
   misc_filters.quality = 20
   misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Crucible
   yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced
 
 === Precision

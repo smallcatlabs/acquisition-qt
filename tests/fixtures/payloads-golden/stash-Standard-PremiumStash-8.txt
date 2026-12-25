@@ -88,6 +88,7 @@ filters:
   req_filters.dex = 162
   misc_filters.quality = 30
   misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Scourged
   0: req_filters.int
   yes: misc_filters.identified, misc_filters.corrupted
 

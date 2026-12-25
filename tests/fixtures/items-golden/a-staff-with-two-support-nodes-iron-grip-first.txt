@@ -99,7 +99,9 @@ tooltip:
   Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed</font><br>
   <hr>
   <font color='#ff7339'>Socketed Gems are Supported by Level 10 Iron Grip Support<br>
-  Socketed Gems are Supported by Level 30 Unleash Support</font></center>
+  Socketed Gems are Supported by Level 30 Unleash Support</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: 32aa4e56ba5c45233fdd6d566d6d9fdb
 filters:
   acquisition.tab = #1, "One item"
@@ -116,6 +118,7 @@ filters:
   req_filters.str = 89
   req_filters.int = 89
   misc_filters.ilvl = 57
+  acquisition.legacy: Any legacy; Crucible
   0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
