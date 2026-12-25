@@ -56,6 +56,7 @@
 #include "appfixture.h"
 #include "datastore/sqlitedatastore.h"
 #include "oauthtestaccess.h"
+#include "replytimeout.h"
 #include "shop.h"
 #include "testsuite.h"
 #include "util/oauthtoken.h"
@@ -90,6 +91,7 @@ private slots:
     void rejectedStoredTokenIsDroppedAndSaid();
     void unreachableServerKeepsTheStoredToken();
     void loginEndsAWaitingBrowserLogin();
+    void refreshWithNoAnswerAtStartIsSaid();
     void codeWithEscapesIsExchangedAsSent();
     void leavingPoe2OnceSignedInGetsTheLeagueList();
     void poe2LoginShowsItsCharacters();
@@ -853,6 +855,73 @@ namespace {
     }
 
 } // namespace
+
+namespace {
+
+    // How long the scenario below waits for a token request nobody answers,
+    // in place of the request's own transfer timeout (kOAuthTokenTimeout).
+    constexpr std::chrono::milliseconds kSilentWait{500};
+
+    // Every request to the token endpoint carried its transfer timeout.
+    void checkTokenRequestsCarryTheTimeout(const AppFixture &fixture)
+    {
+        for (const ScriptedNetwork::Request &request : fixture.network->requests()) {
+            if (request.url.toString() == kTokenUrl) {
+                QCOMPARE(request.transfer_timeout, kOAuthTokenTimeout);
+            }
+        }
+    }
+
+} // namespace
+
+// The refresh of the stored login at start is taken and never answered: it
+// ends at its transfer timeout, and the dialog says the server could not be
+// reached. The token is kept, and the login with it: the button offers to
+// authenticate as someone else.
+//
+// While the refresh is out, from the moment the dialog is built, the stored
+// login is shown as held (#577): the dialog names its account and offers to
+// authenticate as someone else, Login waits, and nothing is said.
+void AppLoginTest::refreshWithNoAnswerAtStartIsSaid()
+{
+    AppFixture fixture([](AppFixture &f) {
+        storeToken(f, kStoredAccess, kStoredRefresh);
+        f.network->answer(kTokenUrl, ScriptedNetwork::Answer{.silent = true});
+        f.network->silent_wait = kSilentWait;
+    });
+    LoginDialog &dialog = fixture.access().login();
+    auto &login = child<QPushButton>(dialog, "loginButton");
+    auto &error = child<QLabel>(dialog, "errorLabel");
+    auto &authenticate = child<QPushButton>(dialog, "authenticateButton");
+    auto &authenticated = child<QLabel>(dialog, "authenticateLabel");
+
+    // No event has been processed since the application was built, and no
+    // reply delivered. The login was being refreshed before the dialog was
+    // built, so no stateChanged has told the dialog of it: it reads the
+    // state when it is built.
+    QCOMPARE(tokenPosts(fixture).size(), 1);
+    QCOMPARE(fixture.access().oauth().state(), OAuthManager::LoginState::Renewing);
+    QCOMPARE(authenticated.text(), authenticatedAs(AppFixture::kAccount));
+    QCOMPARE(authenticate.text(), QString(kReauthenticate));
+    QVERIFY(!login.isEnabled());
+    QVERIFY(error.isHidden());
+    QCOMPARE(error.text(), QString());
+
+    QVERIFY(QTest::qWaitFor([&] { return !error.isHidden(); }, 10000));
+    QCOMPARE(error.text(), QString(kUnreachableError));
+    const auto stored = storedToken(fixture);
+    QVERIFY(stored);
+    QCOMPARE(stored->refresh_token.reveal(), kStoredRefresh);
+    QVERIFY(!login.isEnabled());
+    QCOMPARE(authenticate.text(), QString(kReauthenticate));
+    checkTokenRequestsCarryTheTimeout(fixture);
+
+    QCOMPARE(m_browser.opened, QList<QUrl>());
+    QCOMPARE(surprises(fixture), QString());
+    // The abandoned reply is not read for a body: Qt has closed it.
+    QVERIFY(!loggedText().contains("device not open"));
+    checkNoSecretLogged({kStoredAccess, kStoredRefresh});
+}
 
 // The code the server puts in the redirect may hold characters that the
 // query escapes ('+', '/', '%', '=', '&'; a '+' itself stands for a space).

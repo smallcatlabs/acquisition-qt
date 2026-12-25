@@ -165,3 +165,4 @@ LGN16	shell	edge	killed	tst_logindialog	LoginDialogTest::leagueLists	-
 # At d0a1bdac, with master's Legacy filter (#836) merged in, 194 CTest entries: the rows of LEG01 to LEG06 are new, and ITEM11 gained an entry. They are of a run of the items and search areas, LEG04 and LEG06 (61 mutants, 979 s), in which no other row changed its entries.
 
 # At 31648a1f, with 52 scenarios of tst_applogin retired for the tables of tst_oauthmanager and tst_logindialog, 143 CTest entries: the rows of LGN01 to LGN16 are new, and those of NET04, NET07 to NET09, SHL04 to SHL07, SHL10 and UI05 are of the same run (26 mutants, 350 s). No other row names an entry that was retired.
+# At the commit after, refreshWithNoAnswerAtStartIsSaid is back in tst_applogin (144 CTest entries): the rows of the mutants it fails for (NET08, NET09, LGN09 before it was retired) do not name it.
