@@ -20,22 +20,6 @@
 
 namespace {
 
-    class RequestingNetworkManager : public NetworkManager
-    {
-    public:
-        // The request as it leaves, with what createRequest added. Nothing
-        // listens on the port, and the reply is aborted at once.
-        QNetworkRequest sent(const QString &url)
-        {
-            QUrl target(url);
-            target.setPort(9);
-            QScopedPointer<QNetworkReply> reply(
-                createRequest(QNetworkAccessManager::GetOperation, QNetworkRequest(target)));
-            reply->abort();
-            return reply->request();
-        }
-    };
-
     const QString kStashIndex = "https://www.pathofexile.com/character-window/get-stash-items";
     const QString kForum = "https://www.pathofexile.com/forum/edit-thread/1";
     const QString kTokenEndpoint = "https://www.pathofexile.com/oauth/token";
@@ -101,14 +85,20 @@ private slots:
 
 void NetworkManagerTest::userAgentHasTheDocumentedForm()
 {
-    RequestingNetworkManager network;
+    // The request as it leaves, with what createRequest added: the fake
+    // takes it where the real manager hands it to Qt, so nothing is sent.
+    FakeNetworkManager network;
     const QByteArray expected = "OAuth acquisition/" APP_VERSION_STRING
                                 " (contact: " APP_PUBLISHER_EMAIL ")";
     for (const char *url : {"https://api.pathofexile.com/league",
                             "https://www.pathofexile.com/oauth/token",
                             "https://web.poecdn.com/image.png"}) {
-        QCOMPARE(network.sent(url).rawHeader("User-Agent"), expected);
+        const QScopedPointer<QNetworkReply> reply(network.get(QNetworkRequest(QUrl(url))));
+        QCOMPARE(network.sent(size_t(network.count()) - 1).request.url(), QUrl(url));
+        QCOMPARE(network.sent(size_t(network.count()) - 1).request.rawHeader("User-Agent"),
+                 expected);
     }
+    QCOMPARE(network.count(), 3);
 }
 
 void NetworkManagerTest::userSessionGoesOnlyToTheWebsite()

@@ -37,6 +37,7 @@
 #include <QPushButton>
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QTcpServer>
 #include <QTcpSocket>
 #include <QUrlQuery>
 
@@ -59,6 +60,7 @@
 #include "util/spdlog_qt.h"
 #include "version_defines.h"
 #include "viewtranscript.h"
+#include "workertestaccess.h"
 
 // Stands in for the user's browser: QDesktopServices hands it every http and
 // https address the application asks to open, and it opens nothing.
@@ -429,6 +431,19 @@ namespace {
         return deliverRedirect(redirect, query);
     }
 
+    // True while the login listens on the port `redirect` names: a browser
+    // sent there would be answered. Asked of the login's own listener, not
+    // by connecting: a port nobody listens on takes Windows seconds to
+    // refuse. Every scenario that asks it of a closed port has first seen it
+    // true of the same port while the login waited.
+    bool listensFor(const AppFixture &fixture, const QUrl &redirect)
+    {
+        const auto servers = fixture.access().oauth().findChildren<QTcpServer *>();
+        return std::ranges::any_of(servers, [&](const QTcpServer *server) {
+            return server->isListening() && (server->serverPort() == redirect.port());
+        });
+    }
+
     // The S256 challenge of a PKCE verifier, as the authorize address carries it.
     QString challengeOf(const QString &verifier)
     {
@@ -651,6 +666,7 @@ void AppLoginTest::browserLoginStoresTheTokenAndLogsIn()
     QCOMPARE(m_browser.opened.size(), 1);
     const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
     QVERIFY(authorize);
+    QVERIFY(listensFor(fixture, authorize->redirect));
     // Nothing is exchanged before the browser comes back.
     QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
 
@@ -677,8 +693,8 @@ void AppLoginTest::browserLoginStoresTheTokenAndLogsIn()
     QCOMPARE(stored->refresh_token.reveal(), kFreshRefresh);
     QCOMPARE(stored->username, QString(AppFixture::kAccount));
     // The listener is closed once access is granted: the same redirect again
-    // is not answered, and nothing more is exchanged.
-    QCOMPARE(deliverRedirect(authorize->redirect, kCode, authorize->state), QByteArray());
+    // would find nobody listening, and nothing more is exchanged.
+    QVERIFY(!listensFor(fixture, authorize->redirect));
     QCOMPARE(tokenPosts(fixture).size(), 1);
 
     league.setCurrentIndex(league.findText(AppFixture::kLeague));
@@ -1036,6 +1052,7 @@ void AppLoginTest::redirectWithWrongStateEndsTheAttempt()
     QCOMPARE(m_browser.opened.size(), 1);
     const auto first = checkAuthorizeUrl(m_browser.opened.first());
     QVERIFY(first);
+    QVERIFY(listensFor(fixture, first->redirect));
 
     const QString forged_state = first->state + "-forged";
     QVERIFY(deliverRedirect(first->redirect, kForgedCode, forged_state).contains(kCallbackText));
@@ -1049,8 +1066,8 @@ void AppLoginTest::redirectWithWrongStateEndsTheAttempt()
     QVERIFY(!login.isEnabled());
     QVERIFY(!fixture.access().hasSession());
 
-    // The attempt is over: the genuine redirect finds nobody listening.
-    QCOMPARE(deliverRedirect(first->redirect, kCode, first->state), QByteArray());
+    // The attempt is over: the genuine redirect would find nobody listening.
+    QVERIFY(!listensFor(fixture, first->redirect));
     QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
     QVERIFY(!login.isEnabled());
 
@@ -1097,6 +1114,7 @@ void AppLoginTest::deniedInTheBrowserIsShown()
     QCOMPARE(m_browser.opened.size(), 1);
     const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
     QVERIFY(authorize);
+    QVERIFY(listensFor(fixture, authorize->redirect));
 
     QUrlQuery denied;
     denied.addQueryItem("error", "access_denied");
@@ -1113,8 +1131,9 @@ void AppLoginTest::deniedInTheBrowserIsShown()
     QVERIFY(!login.isEnabled());
     QCOMPARE(storedToken(fixture).has_value(), false);
 
-    // The attempt is over: a redirect with a code finds nobody listening.
-    QCOMPARE(deliverRedirect(authorize->redirect, kCode, authorize->state), QByteArray());
+    // The attempt is over: a redirect with a code would find nobody
+    // listening.
+    QVERIFY(!listensFor(fixture, authorize->redirect));
     QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
     QVERIFY(!login.isEnabled());
 
@@ -1345,6 +1364,7 @@ void AppLoginTest::secondAuthenticateReplacesTheFirst()
     QCOMPARE(m_browser.opened.size(), 1);
     const auto first = checkAuthorizeUrl(m_browser.opened.first());
     QVERIFY(first);
+    QVERIFY(listensFor(fixture, first->redirect));
     QCOMPARE(authenticate.text(), QString(kAuthenticating));
     QVERIFY(authenticate.isEnabled());
 
@@ -1352,6 +1372,7 @@ void AppLoginTest::secondAuthenticateReplacesTheFirst()
     QCOMPARE(m_browser.opened.size(), 2);
     const auto second = checkAuthorizeUrl(m_browser.opened.last());
     QVERIFY(second);
+    QVERIFY(listensFor(fixture, second->redirect));
     QCOMPARE(authenticate.text(), QString(kAuthenticating));
     QVERIFY(authenticate.isEnabled());
     // The second attempt is another login: its own state, its own verifier.
@@ -1363,9 +1384,9 @@ void AppLoginTest::secondAuthenticateReplacesTheFirst()
         QSKIP("the system gave the second listener the first one's port");
     }
 
-    // The first attempt's redirect arrives late: it is not answered, and the
-    // second attempt goes on waiting.
-    QCOMPARE(deliverRedirect(first->redirect, kAbandonedCode, first->state), QByteArray());
+    // The first attempt's redirect would arrive late: nobody listens for it,
+    // and the second attempt goes on waiting.
+    QVERIFY(!listensFor(fixture, first->redirect));
     QCOMPARE(tokenPosts(fixture), QList<QByteArray>());
     QCOMPARE(authenticate.text(), QString(kAuthenticating));
     QVERIFY(error.isHidden());
@@ -1480,14 +1501,16 @@ void AppLoginTest::loginEndsAWaitingBrowserLogin()
     QCOMPARE(m_browser.opened.size(), 1);
     const auto authorize = checkAuthorizeUrl(m_browser.opened.first());
     QVERIFY(authorize);
+    QVERIFY(listensFor(fixture, authorize->redirect));
 
     league.setCurrentIndex(league.findText(AppFixture::kLeague));
     login.click();
     QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
     QCOMPARE(fixture.access().identity().account(), QString(AppFixture::kAccount));
 
-    // The browser sign-in is finished now, as the other account.
-    QCOMPARE(deliverRedirect(authorize->redirect, kCode, authorize->state), QByteArray());
+    // The browser sign-in would be finished now, as the other account:
+    // nobody listens for it.
+    QVERIFY(!listensFor(fixture, authorize->redirect));
     // The session goes on as the held account's: its cached tabs load, and
     // only the refresh at start has gone to the token endpoint.
     QVERIFY(QTest::qWaitFor([&] { return fixture.tree().model()->rowCount() == 3; }, 10000));
@@ -2124,7 +2147,7 @@ void AppLoginTest::replayedRedirectIsNotExchangedAgain()
 
     // The same redirect again: answered by the page, not exchanged.
     QVERIFY(deliverRedirect(authorize->redirect, kCode, authorize->state).contains(kCallbackText));
-    QTest::qWait(200);
+    settleEvents();
     QCOMPARE(tokenPosts(fixture).size(), 2);
 
     // A refresh is answered while the code is exchanged; the same redirect
@@ -2139,7 +2162,7 @@ void AppLoginTest::replayedRedirectIsNotExchangedAgain()
         },
         10000));
     QVERIFY(deliverRedirect(authorize->redirect, kCode, authorize->state).contains(kCallbackText));
-    QTest::qWait(200);
+    settleEvents();
     QCOMPARE(tokenPosts(fixture).size(), 3);
 
     // The exchange is answered: the login is the other account's.
@@ -2609,7 +2632,7 @@ void AppLoginTest::realmChangeAbandonsTheEarlierLeagueRequest()
 
     // The abandoned request's answer is let go, and changes nothing.
     QCOMPARE(fixture.network->release(), qsizetype(1));
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(items(), sony_leagues);
     QCOMPARE(league.currentText(), QString(AppFixture::kLeague));
     QVERIFY(league.isEnabled());
@@ -2757,7 +2780,7 @@ void AppLoginTest::emptyLeagueListIsAnError()
 
     QVERIFY(QTest::qWaitFor([&] { return !error.isHidden(); }, 10000));
     QCOMPARE(error.text(), QString("Error requesting leagues: the list held no leagues"));
-    QTest::qWait(100);
+    settleEvents();
     QVERIFY(!login.isEnabled());
     QVERIFY(!league.isEnabled());
 
@@ -2795,7 +2818,7 @@ void AppLoginTest::loginWaitsForTheLeagueList()
 
     realm.setCurrentText("xbox");
     QVERIFY(!login.isEnabled());
-    QTest::qWait(100);
+    settleEvents();
     QVERIFY(!login.isEnabled());
 
     QCOMPARE(fixture.network->release(), qsizetype(1));
@@ -3023,7 +3046,7 @@ void AppLoginTest::newRealmsListIsWaitedForWhenTheEarlierIsDropped()
     scene.choose("xbox");
     QVERIFY(scene.withheld());
     scene.choose("sony");
-    QTest::qWait(100);
+    settleEvents();
     QVERIFY(scene.withheld());
     QCOMPARE(scene.error.text(), QString());
     QCOMPARE(scene.asked(), (QStringList{"pc", "xbox", "sony"}));
@@ -3259,7 +3282,7 @@ void AppLoginTest::poe2AnswerIsKeptWhileAnotherRealmIsChosen()
     scene.choose("pc");
     QVERIFY(scene.waitUntilOffered());
     QCOMPARE(scene.fixture.network->release(), qsizetype(1));
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(scene.listed(), (QStringList{"Standard", "Hardcore"}));
     QCOMPARE(scene.league.currentText(), QString(AppFixture::kLeague));
 
@@ -3297,7 +3320,7 @@ void AppLoginTest::poe2LeaguesAreThoseOfTheAccountSignedIn()
     QVERIFY(scene.waitUntilOffered());
     QCOMPARE(scene.lists(), 2);
     scene.fixture.network->release();
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(scene.listed(), QStringList{"Invented League"});
 
     // The login ends: whose leagues they were is nobody's now.
@@ -3407,7 +3430,7 @@ void AppLoginTest::poe2ListRefusedForTheTokenIsAskedAgain()
 
     scene.list = poe2List(readScene("poe2-characters-two-leagues.json"));
     scene.wait().start(0);
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(scene.lists(), 1);
     scene.fixture.network->release();
     QVERIFY(scene.waitUntilOffered());
@@ -3451,7 +3474,7 @@ void AppLoginTest::poe2ListTooSoonWaitsAsToldBeforeAskingAgain()
     QVERIFY(
         QTest::qWaitFor([&] { return scene.fixture.access().oauth().account() == kOtherAccount; },
                         10000));
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(scene.lists(), 1);
     QVERIFY(scene.wait().isActive());
 
@@ -3459,7 +3482,7 @@ void AppLoginTest::poe2ListTooSoonWaitsAsToldBeforeAskingAgain()
     // until `poe2` is.
     scene.choose("pc");
     scene.wait().start(0);
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(scene.lists(), 1);
 
     // Refused again, with no time that can be read, or with one of a month,
@@ -3525,7 +3548,7 @@ void AppLoginTest::poe2WaitOutlastsARestart()
     list = poe2List(readScene("poe2-characters-two-leagues.json"));
     fixture.restart(script);
     QVERIFY(QTest::qWaitFor(active, 10000));
-    QTest::qWait(100);
+    settleEvents();
     QCOMPARE(lists(), 0);
     QVERIFY(!offered());
     QCOMPARE(error().right(9), at);
@@ -3615,6 +3638,12 @@ void AppLoginTest::leavingPoe2OnceSignedInGetsTheLeagueList()
 // character list as the real one does, two in ten seconds (N41), and nothing
 // is refused: the login's request and the refresh's are the two. No stash is
 // asked for and nothing goes to the website, with automatic shop updates on.
+//
+// The server's ten seconds are counted on the application's clock, the one
+// its rate limiter waits on, so the scenario does not sit through them: the
+// refresh that has to wait skips to the end of the limiter's wait
+// (AppFixture::refresh), and a limiter that waited too short a time on that
+// clock is refused as it would be by the real server.
 void AppLoginTest::poe2LoginShowsItsCharacters()
 {
     const QByteArray list = readScene("poe2-characters-two-leagues.json");
@@ -3630,14 +3659,16 @@ void AppLoginTest::poe2LoginShowsItsCharacters()
                               tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
             f.network->answer([&refused,
                                list,
-                               sent = QList<QDateTime>()](QNetworkAccessManager::Operation op,
-                                                          const QUrl &url) mutable
+                               clock = f.clock,
+                               sent = QList<qint64>()](QNetworkAccessManager::Operation op,
+                                                       const QUrl &url) mutable
                                   -> std::optional<ScriptedNetwork::Answer> {
                 if (url.toString() != kPoe2List) {
                     return std::nullopt;
                 }
-                const QDateTime now = QDateTime::currentDateTime();
-                sent.removeIf([&](const QDateTime &t) { return t.secsTo(now) >= 10; });
+                // In milliseconds of the application's clock.
+                const qint64 now = clock->Now().count();
+                sent.removeIf([&](qint64 t) { return now - t >= 10000; });
                 if (op == QNetworkAccessManager::GetOperation) {
                     sent << now; // a HEAD is not counted
                 }
@@ -3686,11 +3717,15 @@ void AppLoginTest::poe2LoginShowsItsCharacters()
              (QStringList{"GET /character/poe2", "HEAD /character/poe2", "GET /character/poe2"}));
 
     // One character's items. This refresh asks for the list a third time, and
-    // the limiter holds it until the server allows it.
+    // the limiter holds it until the server allows it: eleven seconds from
+    // the second reply, on the application's clock. Without the hold the
+    // refresh is three requests, under a second.
     fixture.select("ExampleCharacter7");
     QAction &refresh_selected = fixture.menuAction("Refresh Selected");
+    const std::chrono::milliseconds asked_at = fixture.clock->Now();
     QVERIFY(AppFixture::isClean(fixture.refresh([&] { refresh_selected.trigger(); })));
     QCOMPARE(refused, 0);
+    QVERIFY(fixture.clock->Now() - asked_at > std::chrono::seconds(5));
     QVERIFY(fixture.row("Splintered Tower Shield").isValid());
     saveTestScreenshot(fixture.window(), "refreshed");
 
@@ -3802,10 +3837,13 @@ void AppLoginTest::refusedRenewalEndsTheLoginInTheSession()
 #endif
     QCOMPARE(fixture.dialogs, QStringList{title + ": Path of Exile has ended your login."});
 
-    // The timer's refresh is not sent: it would only be refused.
+    // The timer's refresh is not sent: it would only be refused. No refresh
+    // was started, so there is none whose requests could still be on their
+    // way.
     const QStringList before = fixture.apiRequests();
     fixture.access().itemsManager().OnAutoRefreshTimer();
-    QTest::qWait(500);
+    settleEvents();
+    QVERIFY(!WorkerTestAccess(fixture.access().itemsWorker()).isUpdating());
     QCOMPARE(fixture.apiRequests(), before);
 
     QCOMPARE(fixture.network->unanswered(), QStringList());
@@ -4303,9 +4341,10 @@ namespace {
         QCOMPARE(allSettings(fixture), settings);
         QCOMPARE(fixture.access().settings().value("account").toString(),
                  QString("PreviousAccount#1111"));
-        // A session would ask for something once the limiter's spacing
-        // between sends had passed.
-        QTest::qWait(1000);
+        // Nor does what the press left to the event loop start one: only a
+        // session has a way to the API.
+        settleEvents();
+        QVERIFY(!fixture.access().hasSession());
         QCOMPARE(apiRequestsBeyondLeagues(fixture).join(' '), QString());
         QCOMPARE(dumpSqliteContent(userStorePath(fixture)), content);
         QCOMPARE(surprises(fixture), QString());

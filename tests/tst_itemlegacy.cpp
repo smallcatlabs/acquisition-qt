@@ -7,6 +7,7 @@
 #include <QSet>
 #include <QTest>
 
+#include <memory>
 #include <vector>
 
 #include "cruciblerecords.h"
@@ -14,6 +15,7 @@
 #include "item.h"
 #include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
+#include "legacyreference.h"
 #include "poe/types/stashtab.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -48,6 +50,15 @@ private slots:
     void onlyAnItemOfAPermanentLeagueHasKinds_data();
     void onlyAnItemOfAPermanentLeagueHasKinds();
     void anItemOfPathOfExile2HasNoKinds();
+    void anItemOfATypeThatCanNoLongerBeObtainedIsDiscontinued_data();
+    void anItemOfATypeThatCanNoLongerBeObtainedIsDiscontinued();
+    void aUniqueThatCanNoLongerBeObtainedIsDiscontinued_data();
+    void aUniqueThatCanNoLongerBeObtainedIsDiscontinued();
+    void aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued();
+    void onlyAUniqueIsLookedUpByItsName();
+    void aUniqueUnderANameNewCopiesDoNotHaveIsARenamedUnique();
+    void aDiscontinuedItemOfAChallengeLeagueIsNoLegacyItem();
+    void withoutTheDatasetNothingIsLookedUpByName();
 };
 
 namespace {
@@ -136,6 +147,68 @@ namespace {
         return makeTestItem(realGameData(), json.constData(), makeTestStashLocation());
     }
 
+    // The game data of Path of Exile 1 as far as these kinds read it: the
+    // legacy reference dataset the application carries (#840).
+    const GameData &referenceData()
+    {
+        static const std::shared_ptr<const GameData> data = [] {
+            QFile file(LegacyReference::BundledPath());
+            if (!file.open(QIODevice::ReadOnly)) {
+                qFatal("the legacy reference dataset is not in the resources");
+            }
+            return GameData::Build({.legacy_reference = file.readAll()});
+        }();
+        return *data;
+    }
+
+    // An item as the stash API sends one, as far as a lookup by name reads
+    // it: its frame, its rarity where it has one, and its three names. A
+    // magic item's type line has its affixes and its base type does not.
+    QByteArray named(int frame,
+                     const QString &rarity,
+                     const QString &name,
+                     const QString &type_line,
+                     const QString &base_type,
+                     const QString &league = "Standard",
+                     bool identified = true)
+    {
+        return QString(R"json({
+            "verified": false,
+            "w": 1,
+            "h": 1,
+            "icon": "https://web.poecdn.com/image/test.png",
+            "league": "%1",
+            "id": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+            "name": "%2",
+            "typeLine": "%3",
+            "baseType": "%4",
+            %5
+            "identified": %6,
+            "ilvl": 0,
+            "frameType": %7,
+            "x": 0,
+            "y": 0
+        })json")
+            .arg(league,
+                 name,
+                 type_line,
+                 base_type,
+                 rarity.isEmpty() ? QString() : QString(R"("rarity": "%1",)").arg(rarity),
+                 identified ? "true" : "false")
+            .arg(frame)
+            .toUtf8();
+    }
+
+    QByteArray unique(const QString &name, const QString &base_type, int frame = 3)
+    {
+        return named(frame, "Unique", name, base_type, base_type);
+    }
+
+    Item looked(const QByteArray &json)
+    {
+        return makeTestItem(referenceData(), json.constData(), makeTestStashLocation());
+    }
+
     const QString kScourged = R"json(,
         "scourgeMods": [
             "+1 to maximum number of Raised Zombies",
@@ -159,6 +232,8 @@ void ItemLegacyTest::everyKindHasANameOfItsOwn()
     QCOMPARE(LegacyKindName(LegacyKind::LabyrinthEnchantment), "Labyrinth enchantment");
     QCOMPARE(LegacyKindName(LegacyKind::Incubated), "Incubated");
     QCOMPARE(LegacyKindName(LegacyKind::HarvestFlaskEnchantment), "Harvest flask enchantment");
+    QCOMPARE(LegacyKindName(LegacyKind::Discontinued), "Discontinued");
+    QCOMPARE(LegacyKindName(LegacyKind::RenamedUnique), "Renamed");
     QCOMPARE(LegacyKindName(LegacyKind::BaseImplicit), "Base implicit");
 }
 
@@ -461,6 +536,191 @@ void ItemLegacyTest::anItemOfPathOfExile2HasNoKinds()
     QVERIFY(!build(json, ItemLocation(tab, "pc")).legacy().empty());
     QVERIFY(!build(json, ItemLocation(tab, "sony")).legacy().empty());
     QVERIFY(build(json, ItemLocation(tab, "poe2")).legacy().empty());
+}
+
+// #841: an item type the patch notes say can no longer be obtained, by the
+// item's base type. The types are the dataset's; each row is one of another
+// frame, with the version its note is of.
+void ItemLegacyTest::anItemOfATypeThatCanNoLongerBeObtainedIsDiscontinued_data()
+{
+    QTest::addColumn<QByteArray>("json");
+    QTest::addColumn<QString>("reason");
+
+    const QString gone = "is of a type that can no longer be obtained since %1 (%2)";
+    QTest::newRow("a currency item") << named(5, "", "", "Perandus Coin", "Perandus Coin")
+                                     << gone.arg("3.16.0", "Perandus Coin");
+    QTest::newRow("an incubator") << named(5,
+                                           "",
+                                           "",
+                                           "Cartographer's Incubator",
+                                           "Cartographer's Incubator")
+                                  << gone.arg("3.29.0", "Cartographer's Incubator");
+    QTest::newRow("an Awakened gem") << named(4,
+                                              "",
+                                              "",
+                                              "Awakened Added Chaos Damage Support",
+                                              "Awakened Added Chaos Damage Support")
+                                     << gone.arg("3.28.0", "Awakened Added Chaos Damage Support");
+    QTest::newRow("a divination card")
+        << named(6, "", "", "Monochrome", "Monochrome") << gone.arg("3.17.0", "Monochrome");
+    QTest::newRow("a rare wand") << named(2, "Rare", "Rune Song", "Carved Wand", "Carved Wand")
+                                 << gone.arg("3.27.0", "Carved Wand");
+    // The type line of a magic item has its affixes; the base type is looked up.
+    QTest::newRow("a magic leaguestone")
+        << named(1, "Magic", "", "Plentiful Ambush Leaguestone of Fragments", "Ambush Leaguestone")
+        << gone.arg("3.0.0", "Ambush Leaguestone");
+    QTest::newRow("a rare talisman of an old base type")
+        << named(2, "Rare", "Dire Charm", "Wereclaw Talisman", "Wereclaw Talisman")
+        << gone.arg("3.29.0", "Wereclaw Talisman");
+    QTest::newRow("an experimented base type")
+        << named(0, "Normal", "", "Hollowpoint Dagger", "Hollowpoint Dagger")
+        << gone.arg("3.23.0", "Hollowpoint Dagger");
+
+    // What can still be obtained: a currency item, the Awakened gems the
+    // note of 3.28.0 leaves, a Talisman name the new base types kept, a
+    // wand of today.
+    QTest::newRow("Chaos Orb") << named(5, "", "", "Chaos Orb", "Chaos Orb") << QString();
+    QTest::newRow("Awakened Empower")
+        << named(4, "", "", "Awakened Empower Support", "Awakened Empower Support") << QString();
+    QTest::newRow("Black Maw Talisman")
+        << named(2, "Rare", "Dire Charm", "Black Maw Talisman", "Black Maw Talisman") << QString();
+    QTest::newRow("a rare wand of today")
+        << named(2, "Rare", "Rune Song", "Opal Wand", "Opal Wand") << QString();
+}
+
+void ItemLegacyTest::anItemOfATypeThatCanNoLongerBeObtainedIsDiscontinued()
+{
+    QFETCH(QByteArray, json);
+    QFETCH(QString, reason);
+    const Item item = looked(json);
+    if (reason.isEmpty()) {
+        QVERIFY(item.legacy().empty());
+    } else {
+        QCOMPARE(item.legacy(), (std::vector<ItemLegacy>{{LegacyKind::Discontinued, reason}}));
+        QVERIFY(item.IsLegacy(LegacyKind::Discontinued));
+    }
+}
+
+// A unique that can no longer be obtained, by its name: one Path of
+// Building marks so, or one a note of the dataset names, which then says
+// since when.
+void ItemLegacyTest::aUniqueThatCanNoLongerBeObtainedIsDiscontinued_data()
+{
+    QTest::addColumn<QByteArray>("json");
+    QTest::addColumn<QString>("reason");
+
+    const QString gone = "is a unique that can no longer be obtained";
+    // Path of Building: a fated unique, and a threshold jewel.
+    QTest::newRow("Kaltensoul") << unique("Kaltensoul", "Painted Buckler") << gone;
+    QTest::newRow("First Snow") << unique("First Snow", "Cobalt Jewel") << gone;
+    // The same unique as a foil.
+    QTest::newRow("a foil") << unique("Kaltensoul", "Painted Buckler", 9) << gone;
+    // The notes: uniques Path of Building's lists do not have, and one it
+    // has and does not mark.
+    QTest::newRow("a unique map") << unique("The Beachhead", "Harbour Map")
+                                  << gone + " since 3.28.0";
+    QTest::newRow("a Harbinger piece")
+        << unique("First Piece of Storms", "Legion Sword Piece") << gone + " since 3.28.0";
+    QTest::newRow("The Enmity Divine")
+        << unique("The Enmity Divine", "Imperial Staff") << gone + " since 3.28.0";
+
+    QTest::newRow("a unique of today") << unique("Kaom's Heart", "Glorious Plate") << QString();
+    // A name Path of Building does not have says nothing.
+    QTest::newRow("a unique not in the dataset")
+        << unique("Of No List", "Glorious Plate") << QString();
+}
+
+void ItemLegacyTest::aUniqueThatCanNoLongerBeObtainedIsDiscontinued()
+{
+    QFETCH(QByteArray, json);
+    QFETCH(QString, reason);
+    const Item item = looked(json);
+    if (reason.isEmpty()) {
+        QVERIFY(item.legacy().empty());
+    } else {
+        QCOMPARE(item.legacy(), (std::vector<ItemLegacy>{{LegacyKind::Discontinued, reason}}));
+    }
+}
+
+// The three old wand base types can no longer be obtained, and the uniques
+// that were on them moved to others (3.27.0): a copy on the old one is from
+// before. A unique the dataset still has on such a base type is left alone.
+void ItemLegacyTest::aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued()
+{
+    const auto &reference = referenceData().legacy_reference();
+    const auto moonsorrow = reference.UniquesNamed("Moonsorrow");
+    QCOMPARE(moonsorrow.size(), size_t(1));
+    QVERIFY(moonsorrow.front()->obtainable);
+
+    const Item old = looked(unique("Moonsorrow", "Imbued Wand"));
+    QCOMPARE(old.legacy(),
+             (std::vector<ItemLegacy>{
+                 {LegacyKind::Discontinued,
+                  "is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)"}}));
+    // The base type Path of Building has it on today.
+    const QString now = moonsorrow.front()->bases.back().name;
+    QVERIFY(now != "Imbued Wand");
+    QVERIFY(looked(unique("Moonsorrow", now)).legacy().empty());
+
+    // Path of Building has Corpse Rose on the Imbued Wand in its one form.
+    const auto rose = reference.UniquesNamed("Corpse Rose");
+    QCOMPARE(rose.size(), size_t(1));
+    QCOMPARE(rose.front()->bases.front().name, QString("Imbued Wand"));
+    QVERIFY(looked(unique("Corpse Rose", "Imbued Wand")).legacy().empty());
+}
+
+// A rare item can have the name of a unique, and an unidentified unique has
+// no name.
+void ItemLegacyTest::onlyAUniqueIsLookedUpByItsName()
+{
+    QVERIFY(looked(named(2, "Rare", "Kaltensoul", "Painted Buckler", "Painted Buckler"))
+                .legacy()
+                .empty());
+    QVERIFY(looked(named(2, "Rare", "Bloodboil", "Coral Ring", "Coral Ring")).legacy().empty());
+    QVERIFY(looked(named(3, "Unique", "", "Painted Buckler", "Painted Buckler", "Standard", false))
+                .legacy()
+                .empty());
+}
+
+// The notes of 3.17.0 rename Bloodboil and Iron Heart, "existing items are
+// unaffected": a copy with the old name is from before. It is of this kind
+// alone, though Path of Building lists the old name as no longer obtainable.
+void ItemLegacyTest::aUniqueUnderANameNewCopiesDoNotHaveIsARenamedUnique()
+{
+    const Item bloodboil = looked(unique("Bloodboil", "Coral Ring"));
+    QCOMPARE(bloodboil.legacy(),
+             (std::vector<ItemLegacy>{
+                 {LegacyKind::RenamedUnique,
+                  "has the name it had before 3.17.0; the unique is now Winterweave"}}));
+    QVERIFY(!bloodboil.IsLegacy(LegacyKind::Discontinued));
+
+    const Item heart = looked(unique("Iron Heart", "Crusader Plate"));
+    QCOMPARE(heart.legacy(),
+             (std::vector<ItemLegacy>{
+                 {LegacyKind::RenamedUnique,
+                  "has the name it had before 3.17.0; the unique is now The Iron Fortress"}}));
+
+    // The names of today.
+    QVERIFY(looked(unique("Winterweave", "Coral Ring")).legacy().empty());
+    QVERIFY(looked(unique("The Iron Fortress", "Crusader Plate")).legacy().empty());
+}
+
+void ItemLegacyTest::aDiscontinuedItemOfAChallengeLeagueIsNoLegacyItem()
+{
+    const auto coin = [](const QString &league) {
+        return named(5, "", "", "Perandus Coin", "Perandus Coin", league);
+    };
+    QVERIFY(looked(coin("Hardcore")).IsLegacy(LegacyKind::Discontinued));
+    QVERIFY(looked(coin("Covens")).legacy().empty());
+}
+
+// Game data without the dataset (Path of Exile 2's, or a file that could
+// not be read): no item is of these kinds.
+void ItemLegacyTest::withoutTheDatasetNothingIsLookedUpByName()
+{
+    QVERIFY(build(named(5, "", "", "Perandus Coin", "Perandus Coin")).legacy().empty());
+    QVERIFY(build(unique("Kaltensoul", "Painted Buckler")).legacy().empty());
+    QVERIFY(build(unique("Bloodboil", "Coral Ring")).legacy().empty());
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemLegacyTest)

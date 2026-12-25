@@ -2596,7 +2596,7 @@ void SearchFormTest::typedTypeComesBackWithItsSearch()
     QCOMPARE(category->currentText(), "weap");
     harness.form.saveTo(typed);
     QCOMPARE(typeOf(typed), "weap");
-    QTest::qWait(500); // the list of choices opens 350 ms after an edit
+    settleEvents(); // the list of choices opens from a timer after an edit
     QVERIFY(!category->findChild<QCompleter *>()->popup()->isVisible());
 
     harness.form.loadFrom(blank);

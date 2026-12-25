@@ -88,6 +88,22 @@ public:
         QString source;
     };
 
+    // What the hand-written facts say of a unique by its name: that it can
+    // no longer be obtained, where Path of Building does not say so or does
+    // not have the unique at all (a unique map, a Harbinger piece), or that
+    // new copies have another name. A note says one of the two.
+    struct UniqueNote
+    {
+        QString name;
+        bool obtainable{true};
+        // The name the unique has had since: Iron Heart is The Iron Fortress.
+        // Copies from before keep the old one.
+        QString renamed_to;
+        // The game version that changed it, and where that is said.
+        QString since;
+        QString source;
+    };
+
     // Where facts of the file come from, and under which licence.
     struct Source
     {
@@ -111,6 +127,7 @@ public:
     const std::vector<Source> &sources() const { return m_sources; }
     const std::vector<Unique> &uniques() const { return m_uniques; }
     const std::vector<ItemType> &item_types() const { return m_item_types; }
+    const std::vector<UniqueNote> &unique_notes() const { return m_unique_notes; }
 
     // The uniques of a name, in the file's order: more than one where a
     // name is on several base types (Grand Spectrum).
@@ -119,11 +136,16 @@ public:
     // The item type of a name, or null.
     const ItemType *ItemTypeNamed(const QString &name) const;
 
+    // The note on the unique of a name, or null.
+    const UniqueNote *UniqueNoteNamed(const QString &name) const;
+
 private:
     std::vector<Source> m_sources;
     std::vector<Unique> m_uniques;
     std::vector<ItemType> m_item_types;
+    std::vector<UniqueNote> m_unique_notes;
     // Name -> indices into the lists above.
     std::unordered_map<QString, std::vector<size_t>> m_uniques_by_name;
     std::unordered_map<QString, size_t> m_item_types_by_name;
+    std::unordered_map<QString, size_t> m_unique_notes_by_name;
 };

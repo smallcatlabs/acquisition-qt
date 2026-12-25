@@ -377,11 +377,14 @@ set(ACQ_CORE
     src/itemconstants.h
     src/itemlegacy/baseimplicit.cpp
     src/itemlegacy/crucible.cpp
+    src/itemlegacy/discontinued.cpp
     src/itemlegacy/harvestflask.cpp
     src/itemlegacy/incubated.cpp
     src/itemlegacy/itemlegacy.cpp
     src/itemlegacy/itemlegacy.h
     src/itemlegacy/labyrinth.cpp
+    src/itemlegacy/names.h
+    src/itemlegacy/renamedunique.cpp
     src/itemlegacy/rules.h
     src/itemlegacy/scourged.cpp
     src/itemlocation.cpp
@@ -608,6 +611,7 @@ set(ACQ_UI
     src/ui/shophistorydialog.h
     src/ui/treeviewcontroller.cpp
     src/ui/treeviewcontroller.h
+    src/ui/uidelays.h
     src/ui/updateprompt.cpp
     src/ui/updateprompt.h
     src/ui/verticalscrollarea.cpp

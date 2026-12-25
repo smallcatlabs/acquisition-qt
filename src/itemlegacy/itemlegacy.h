@@ -33,7 +33,11 @@ enum class LegacyKind : unsigned char {
     LabyrinthEnchantment,    // has an enchantment of the Labyrinth's font (labyrinth.cpp)
     Incubated,               // has an incubator applied (incubated.cpp)
     HarvestFlaskEnchantment, // a flask with an enchantment of the Sacred Grove (harvestflask.cpp)
-    BaseImplicit,            // has an implicit its base does not have today (baseimplicit.cpp)
+    // Of an item type that can no longer be obtained, or a unique that
+    // cannot (discontinued.cpp).
+    Discontinued,
+    RenamedUnique, // a unique under a name new copies do not have (renamedunique.cpp)
+    BaseImplicit,  // has an implicit its base does not have today (baseimplicit.cpp)
 };
 
 // A kind an item is of, and the line or field of the item that decided it,
