@@ -73,6 +73,7 @@
 #include "ui/searchform.h"
 #include "ui/shophistorydialog.h"
 #include "ui/treeviewcontroller.h"
+#include "ui/uidelays.h"
 #include "ui/verticalscrollarea.h"
 #include "util/databackup.h"
 #include "util/logging.h"
@@ -82,13 +83,6 @@
 #include "util/util.h"
 #include "version_defines.h"
 
-constexpr int SEARCH_UPDATE_DELAY_MS = 350;
-// The delta-path column-resize debounce (S7 review round 1): each
-// ResizeTreeColumns pass costs ~10 ms regardless of scale, so a
-// refresh burst pays at most one per interval instead of one per
-// applied delta. Non-resetting, so a sustained burst still resizes
-// this often (bounded staleness AND bounded work).
-constexpr int DELTA_RESIZE_DEBOUNCE_MS = 250;
 // How long a "Price not saved" notice covers the status line (#257).
 constexpr int PRICE_NOT_SAVED_TIMEOUT_MS = 10000;
 constexpr int TRADE_LINK_COPIED_TIMEOUT_MS = 10000;
@@ -169,7 +163,7 @@ MainWindow::MainWindow(QSettings &settings,
     setWindowTitle(title);
     setWindowIcon(QIcon(":/icons/icon.svg"));
 
-    m_delayed_search_form_change.setInterval(SEARCH_UPDATE_DELAY_MS);
+    m_delayed_search_form_change.setInterval(UiDelays::instance().search_form);
     m_delayed_search_form_change.setSingleShot(true);
     connect(&m_delayed_search_form_change, &QTimer::timeout, this, &MainWindow::OnSearchFormChange);
 
@@ -177,7 +171,7 @@ MainWindow::MainWindow(QSettings &settings,
     m_delayed_resize_columns.setSingleShot(true);
     connect(&m_delayed_resize_columns, &QTimer::timeout, this, &MainWindow::ResizeTreeColumns);
 
-    m_delta_resize_debounce.setInterval(DELTA_RESIZE_DEBOUNCE_MS);
+    m_delta_resize_debounce.setInterval(UiDelays::instance().delta_resize);
     m_delta_resize_debounce.setSingleShot(true);
     connect(&m_delta_resize_debounce, &QTimer::timeout, this, &MainWindow::ResizeTreeColumns);
 

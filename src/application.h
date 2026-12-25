@@ -77,6 +77,13 @@ public:
     // so whoever builds the application supplies it: main() a NetworkManager,
     // a test one that answers from files (#377).
     Application(const QDir &appDataDir, std::unique_ptr<NetworkManager> network_manager);
+    // The same, on the clock given: a session's waits between requests, the
+    // rate limiter's pacing and the shop's pauses, run on it. The
+    // constructor above gives real time (RateLimit::TimerScheduler), which
+    // is what main() runs on; a test gives a clock it can move.
+    Application(const QDir &appDataDir,
+                std::unique_ptr<NetworkManager> network_manager,
+                std::unique_ptr<RateLimit::Scheduler> clock);
     ~Application();
     Application(const Application &) = delete;
     Application &operator=(const Application &) = delete;
@@ -119,6 +126,7 @@ private:
         // A session is built only on a user store that opened, which has
         // the league's settings (#295, #536).
         UserSession(const Application::CoreServices &core,
+                    RateLimit::Scheduler &clock,
                     const SessionIdentity &login_identity,
                     std::unique_ptr<UserStore> store);
 
@@ -133,9 +141,6 @@ private:
         std::unique_ptr<BuyoutManager> buyout_manager;
         std::unique_ptr<ItemsManager> items_manager;
         std::unique_ptr<ItemsManagerWorker> items_worker;
-        // Times the shop's pauses between forum requests; declared before
-        // the shop, which holds it.
-        std::unique_ptr<RateLimit::Scheduler> shop_scheduler;
         std::unique_ptr<Shop> shop;
         std::unique_ptr<CurrencyManager> currency_manager;
         std::unique_ptr<MainWindow, MainWindowDeleter> main_window;
@@ -171,6 +176,8 @@ private:
     void InitCoreServices(std::unique_ptr<NetworkManager> network_manager);
     void InitUserSession(const SessionIdentity &identity, std::unique_ptr<UserStore> store);
 
+    // Declared before the session, whose rate limiter and shop hold it.
+    std::unique_ptr<RateLimit::Scheduler> m_clock;
     std::unique_ptr<CoreServices> m_core;
     std::unique_ptr<UserSession> m_session;
 
