@@ -72,6 +72,12 @@ every item with the kinds it is of and each rule's reason; the last column
 below gives the kinds by name. The game data they are read with is in
 `../repoe` (`legacy_scenes_base_items.json`, `legacy_scenes_mods.json`).
 
+One legacy scene is not of that refresh. `stash-legacy-bought-items.json` is
+a whole tab of the same stash as stored on December 25, 2026, exported the
+same way and not cut: 14 items its owner bought that day in Standard, for the
+kinds the stash had no item of and for what no rule finds yet. The owner
+agreed to its publication too. Its item ids are the game's.
+
 | Scene | What it is | What a test can rely on |
 |---|---|---|
 | `character-guardian.json` | a Standard character | its guardian holds five items, one of them `Leer Cast` (a Festival Mask); it has equipment with gems socketed in it, an inventory, and seven jewels, each described in its `passives.jewel_data`; its wand, `Morbid Call` (a Convoking Wand), holds gems and has a fractured mod and the crafting bench's trigger craft |
@@ -94,6 +100,7 @@ below gives the kinds by name. The game data they are read with is in
 | `stash-legacy-axe-bleeding.json` | a premium tab, cut | one item: `Viper Thirst Sundering Axe` (Retired modifier) |
 | `stash-legacy-black-maw-talisman.json` | a premium tab, cut | one item: `Sol Choker Black Maw Talisman` (of no legacy kind) |
 | `stash-legacy-bloodboil.json` | a premium tab, cut | one item: `Bloodboil Coral Ring` (Renamed) |
+| `stash-legacy-bought-items.json` | a premium tab, whole | 14 items: `Soul Catcher Quartz Flask` (Harvest flask enchantment), `Anarchy Leaguestone`, an unidentified unique `Carved Wand` and two Medium Cluster Jewels, `Eagle Wound` and `Brood Glimmer` (Discontinued), `Carrion Collar Turquoise Amulet`, `Eagle Trail Dragonscale Boots` and `Chayula's Grasping Mail of Haunting` (Retired modifier), `Iron Heart Crusader Plate` (Renamed), `Blight Knot Ruby Ring` (Old modifier value), and four no rule finds: `Victory Glance Lich's Circlet`, a rare with the Sentinel recombinator line `Your Cold Damage can Ignite`; an unidentified `Superior Imbued Wand` of the relic frame (`frameType` 10); and two fractured uniques, `Circle of Regret Topaz Ring` and `Perepiteia Ezomyte Spiked Shield`, each with `fractured` on the item and `flags.fractured` on one explicit line |
 | `stash-legacy-bow-bleeding.json` | a premium tab, cut | one item: `Vengeance Wing Imperial Bow` (Retired modifier) |
 | `stash-legacy-bow-poison.json` | a premium tab, cut | one item: `Vortex Reach Maraketh Bow` (Retired modifier) |
 | `stash-legacy-catalysed-ring.json` | a premium tab, cut | two items: `Rapture Wrap Vaal Regalia` (Retired modifier); `Pain Turn Amethyst Ring` (Retired modifier and Base implicit) |

@@ -229,19 +229,22 @@ mods of `mods.json` do not have, which is how the other suites build items.
 
 The game data the legacy scenes are read with (`../scenes/README.md`, "The
 legacy scenes"; `tst_legacyscenes`), so that each legacy rule (#835) judges
-72 real items against the game data it would have in the application. Whole
+86 real items against the game data it would have in the application. Whole
 entries of `base_items.json` and `mods.json` as served on 2026-12-24, game
 version 3.30.0.9.2, cut and written as the two files above are: one entry
 (key and value) per line, in file order, the content of an entry unchanged.
 
-- Base items, 73: every entry whose `name` is the `baseType` of an item of
+- Base items, 83: every entry whose `name` is the `baseType` of an item of
   those scenes, also where several entries share the name (three named
   Two-Toned Boots, two named Black Maw Talisman, two named Fire Arrow
   Quiver). The gems socketed in those items have no entry.
-- Mods, 611: the `implicits` of those base items, every one, and every entry
+- Mods, 617: the `implicits` of those base items, every one, and every entry
   of the generation type `enchantment` whose text, the numbers and the markup
   taken out, is an enchantment line of one of those items: all values of the
-  Labyrinth's enchantment, not only the item's.
+  Labyrinth's enchantment, not only the item's. One more is the Harvest
+  enchantment of the flask of `stash-legacy-bought-items.json`
+  (`HarvestFlaskEnchantmentDurationLoweredOnUse1_`), which is of the
+  generation type `unique`.
   563 of them are prefixes and suffixes, for the items that are of the kind
   *Old modifier value* (#845): every one, of the item's domain or of no base
   item's, whose text shows the line that makes an item of the scenes one, and,
