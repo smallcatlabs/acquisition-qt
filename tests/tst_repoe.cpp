@@ -56,6 +56,9 @@ private slots:
     void pathOfExile2sFilesAreItsOwn();
     void pathOfExile1sFilesAreUsedAsTheyAreBesidePathOfExile2s();
     void anExportOfPathOfExile2ThatNamesNoModsIsNotKept();
+    // #840: the legacy reference dataset is carried, not downloaded.
+    void pathOfExile1sGameDataHasTheLegacyReferenceWithoutADownload();
+    void pathOfExile2sGameDataHasNoLegacyReference();
 };
 
 namespace {
@@ -750,6 +753,46 @@ void RePoETest::anExportOfPathOfExile2ThatNamesNoModsIsNotKept()
              QString("good rings, 5 requests, recorded: 1.0.0.5.3"));
     QCOMPARE(start("1.0.0.5.3", poe2DataFiles("Filled Rings")),
              QString("filled rings, 1 requests, recorded: 1.0.0.5.3"));
+}
+
+// The dataset is in the application: it is there with saved files and no
+// server, it is asked of no server, and nothing of it is written beside the
+// export.
+void RePoETest::pathOfExile1sGameDataHasTheLegacyReferenceWithoutADownload()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    seedLocal(temp.path(), "v1", "Local Rings");
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    network.sent(0).reply->finish({}, 0, QNetworkReply::HostNotFoundError);
+
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(network.count(), 1);
+    QVERIFY(repoe.game_data()->errors().isEmpty());
+    QCOMPARE(repoe.game_data()->legacy_reference().UniquesNamed("Kaom's Heart").size(), size_t(1));
+    QCOMPARE(repoeTree(temp.path()), expectedTree());
+}
+
+// Path of Exile 2 is out of the legacy filters for now (#835), and its game
+// data is none the worse for having no dataset.
+void RePoETest::pathOfExile2sGameDataHasNoLegacyReference()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+
+    FakeNetworkManager network;
+    RePoE repoe(network);
+    QSignalSpy finished(&repoe, &RePoE::finished);
+    repoe.Init(temp.path(), poe::Game::PathOfExile2);
+    serve(network, "1.0", poe2DataFiles("Second Game Rings"));
+
+    QCOMPARE(finished.count(), 1);
+    QVERIFY(repoe.game_data()->errors().isEmpty());
+    QVERIFY(repoe.game_data()->legacy_reference().uniques().empty());
 }
 
 ACQ_TEST_GUILESS_MAIN(RePoETest)

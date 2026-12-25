@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "affixtable.h"
+#include "legacyreference.h"
 #include "modcatalogue.h"
 #include "modtable.h"
 #include "poe/types/frametype.h"
@@ -34,6 +35,10 @@ struct GameDataFiles
     // mods.min.json: what gives a mod line's side (SideOf, #551) and an
     // enchantment line's source (EnchantmentSourceOf, #837).
     QByteArray mods{};
+    // The legacy reference dataset (legacyreference.h, #840), which the
+    // application carries; RePoE does not publish it. Empty for a game that
+    // has none.
+    QByteArray legacy_reference{};
 };
 
 // Where an enchantment line comes from, for the two sources the game data
@@ -68,6 +73,10 @@ public:
     // a base item's, and an item of a base that was not read has no side.
     // The stat translations are not read for the sides.
     static std::shared_ptr<const GameData> Build(const GameDataFiles &files);
+
+    // The legacy reference dataset. Empty when no file was given, which is
+    // no error, and when the file could not be read, which is one.
+    const LegacyReference &legacy_reference() const { return m_legacy_reference; }
 
     // One line for each file that could not be parsed, in the order read.
     const QStringList &errors() const { return m_errors; }
@@ -223,6 +232,7 @@ private:
     std::vector<std::pair<QString, QString>> m_trade_stats;
     ModNameMap m_negated_names; // name -> the site's name
     AffixTable m_affixes;
+    LegacyReference m_legacy_reference;
     // AffixTable::KeyOf a line -> where the enchantment comes from.
     std::unordered_map<QString, EnchantmentSource> m_enchantment_sources;
 };
