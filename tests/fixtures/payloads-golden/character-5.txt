@@ -674,7 +674,9 @@ tooltip:
   <font color='#88f'>Minions have 15% chance to Poison Enemies on Hit<br>
   Minions deal 20 to 27 additional Chaos Damage<br>
   4% additional Physical Damage Reduction against Abyssal Monsters<br>
-  Regenerate 9 Energy Shield per second</font></center>
+  Regenerate 9 Energy Shield per second</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "4% additional Physical Damage Reduction against Abyssal Monsters", which can no longer be added to Abyss Jewels (since 3.29.0)</font></center>
 hash: 98e4ed9daf94372690f58c0c9a4003ce
 
 === Amanamu's Gaze Ghastly Eye Jewel

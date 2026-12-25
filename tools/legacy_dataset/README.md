@@ -59,6 +59,11 @@ Review both diffs: the dataset has one unique to a line, so its diff is the
 uniques that changed. Add to `curated.json` what the league's patch notes
 retire. Commit the copy, `curated.json` and the dataset together.
 
+`tst_golden` builds the items of the sample with the dataset, so a refresh
+can change which of them is a legacy item and why. It then fails with the
+lines that differ; rewrite the golden files (`BUILD.md`, "Golden files"),
+read what changed, and commit them with the dataset.
+
 Then check the retired modifiers against the game data of the day, whether
 or not an entry was added: a league can bring a line back.
 

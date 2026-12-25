@@ -72,7 +72,8 @@ tooltip:
   <font color='#88f'>+35% to Damage over Time Multiplier<br>
   +36% to Lightning Resistance</font><br>
   <hr>
-  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Item"</font></center>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Item"<br>
+  Legacy (Retired modifier): has "+36% to Lightning Resistance", which can no longer be added to Bows (since 3.26.0)</font></center>
 hash: bd0da48428d785e4bb5a11cba1526201
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

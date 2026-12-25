@@ -79,7 +79,9 @@ tooltip:
   +50% to Critical Strike Multiplier for Spell Damage<br>
   -2% to Spell Critical Strike Chance</font><br>
   <hr>
-  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)<br>
+  Legacy (Old variant): has the implicit "33% increased Spell Damage", which the unique had before 3.27.0, and 1 more such line</font></center>
 hash: 06ab7efc94f6746372106c17a1137f58
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

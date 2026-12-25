@@ -41,6 +41,7 @@
 #include "item.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
+#include "legacyreference.h"
 #include "logcapture.h"
 #include "modlist.h"
 #include "poe/realm.h"
@@ -98,7 +99,10 @@ namespace corpus {
     }
 
     // The game data in `dir`, which is laid out like the application's own
-    // directory for that game, read the way RePoE::Build reads it.
+    // directory for that game, read the way RePoE::Build reads it. The legacy
+    // reference dataset (#840) is in no directory: the application carries
+    // it for Path of Exile 1 and for no other game (RePoE::SourceOf), and it
+    // is read here from where the application reads it.
     inline std::shared_ptr<const GameData> loadGameData(const QDir &dir,
                                                         poe::Game game = poe::Game::PathOfExile1)
     {
@@ -111,6 +115,9 @@ namespace corpus {
             .base_items = readFile(dir.filePath("base_items.min.json")),
             .stat_translations = std::move(translations),
             .mods = readFile(dir.filePath("mods.min.json")),
+            .legacy_reference = (game == poe::Game::PathOfExile1)
+                                    ? readFile(LegacyReference::BundledPath())
+                                    : QByteArray(),
         });
     }
 
