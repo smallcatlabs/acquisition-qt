@@ -1,0 +1,135 @@
+{
+ "id": "964c3f8d7f",
+ "name": "Tab 4050 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 307,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL1NoaWVsZERleDUiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/5a38d58259/ShieldDex5.png",
+   "league": "Standard",
+   "id": "7b940ea8ee9dbf5a260fb041916009bbe739cc862bd71eb4e2e7c53841835798",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Empyrean Sanctuary",
+   "typeLine": "War Buckler",
+   "baseType": "War Buckler",
+   "rarity": "Rare",
+   "ilvl": 43,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Chance to Block",
+     "values": [
+      [
+       "30%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 15
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "297",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "67",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "74",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "9% increased Movement Speed"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "43% increased Evasion Rating"
+    },
+    {
+     "description": "+48% to Cold Resistance"
+    },
+    {
+     "description": "+26% to Lightning Resistance"
+    },
+    {
+     "description": "Reflects 46 Physical Damage to Melee Attackers"
+    },
+    {
+     "description": "+4% Chance to Block"
+    },
+    {
+     "description": "+62 to maximum Life",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 4,
+   "y": 2,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

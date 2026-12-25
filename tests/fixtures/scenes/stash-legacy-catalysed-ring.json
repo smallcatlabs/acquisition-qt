@@ -1,0 +1,209 @@
+{
+ "id": "54bcdedf5b",
+ "folder": "0a2feafd9c",
+ "name": "Tab 4044 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 301,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9Cb2R5U3RyRGV4SW50MUMiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/e6eb42b23a/BodyStrDexInt1C.png",
+   "league": "Standard",
+   "id": "7b3f16a4a98b01e87c0031018531c4ba54ed13b23fb04c2152398e7a6218cd39",
+   "influences": {
+    "crusader": true,
+    "hunter": true
+   },
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Rapture Wrap",
+   "typeLine": "Vaal Regalia",
+   "baseType": "Vaal Regalia",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "205",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "194",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+46 to Intelligence"
+    },
+    {
+     "description": "+26 to maximum Mana"
+    },
+    {
+     "description": "15% chance to gain a Power Charge on Critical Strike"
+    },
+    {
+     "description": "Attacks have +1.32% to Critical Strike Chance"
+    },
+    {
+     "description": "Enemies you Kill Explode, dealing 3% of their Life as Physical Damage"
+    },
+    {
+     "description": "+85 to maximum Life",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 3,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQW1ldGh5c3RSaW5nIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/804d781735/AmethystRing.png",
+   "league": "Standard",
+   "id": "edd9bc5907563e41e370be6afa5100e7cc26ae6b5624f6b8b274f315c82479ce",
+   "name": "Pain Turn",
+   "typeLine": "Amethyst Ring",
+   "baseType": "Amethyst Ring",
+   "rarity": "Rare",
+   "ilvl": 84,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality (Attribute Modifiers)",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "65",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+9% to Chaos Resistance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+63 to Strength"
+    },
+    {
+     "description": "+63 to Dexterity"
+    },
+    {
+     "description": "+46 to maximum Energy Shield"
+    },
+    {
+     "description": "+14% to [PlayerItemRarity|Item Rarity]"
+    },
+    {
+     "description": "15% faster start of Energy Shield Recharge",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 10,
+   "y": 9,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

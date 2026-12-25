@@ -224,3 +224,24 @@ implicit of two lines), `Metadata/Items/Weapons/TwoHandWeapons/Bows/Bow20`
 The mods are the `implicits` of those base items, every one. They are in files
 of their own so that the base items of `base_items.json` keep implicits the
 mods of `mods.json` do not have, which is how the other suites build items.
+
+## `legacy_scenes_base_items.json`, `legacy_scenes_mods.json`
+
+The game data the legacy scenes are read with (`../scenes/README.md`, "The
+legacy scenes"; `tst_legacyscenes`), so that each legacy rule (#835) judges
+72 real items against the game data it would have in the application. Whole
+entries of `base_items.json` and `mods.json` as served on 2026-12-24, game
+version 3.30.0.9.2, cut and written as the two files above are: one entry
+(key and value) per line, in file order, the content of an entry unchanged.
+
+- Base items, 73: every entry whose `name` is the `baseType` of an item of
+  those scenes, also where several entries share the name (three named
+  Two-Toned Boots, two named Black Maw Talisman, two named Fire Arrow
+  Quiver). The gems socketed in those items have no entry.
+- Mods, 48: the `implicits` of those base items, every one, and every entry
+  of the generation type `enchantment` whose text, the numbers and the markup
+  taken out, is an enchantment line of one of those items: all values of the
+  Labyrinth's enchantment, not only the item's.
+
+With the whole of both files the rules say the same of these items, each
+reason word for word (checked 2026-12-25).

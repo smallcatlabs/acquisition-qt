@@ -1,0 +1,149 @@
+{
+ "id": "c9bb97c84d",
+ "folder": "0a2feafd9c",
+ "name": "Tab 4039",
+ "type": "PremiumStash",
+ "index": 296,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Ud29Ub25lZEJvb3RzIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/93a61b5672/TwoTonedBoots.png",
+   "league": "Standard",
+   "id": "7ab6c5dad925f71c24a2555efc829023dbb405a9e9b2ce6dd9c9a77041aed511",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 1,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 1,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Sol Stride",
+   "typeLine": "Two-Toned Boots",
+   "baseType": "Two-Toned Boots",
+   "rarity": "Rare",
+   "ilvl": 80,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "151",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "31",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "62",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "62",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+11% to Cold and Lightning Resistances"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+45 to maximum Mana"
+    },
+    {
+     "description": "+45% to Fire Resistance"
+    },
+    {
+     "description": "+36% to Cold Resistance"
+    },
+    {
+     "description": "+14% to Lightning Resistance"
+    },
+    {
+     "description": "+65 to maximum Life",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 6,
+   "y": 4,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

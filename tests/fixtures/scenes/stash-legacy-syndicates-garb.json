@@ -1,0 +1,916 @@
+{
+ "id": "f350cec53a",
+ "folder": "ff16061f89",
+ "name": "Tab 3982 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 239,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9Cb2R5RGV4MkMiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/8f1d1cfaa9/BodyDex2C.png",
+   "league": "Standard",
+   "id": "494742a55c3f0dae0fff32c090bc9158d1f147829c9cc0d3190fa179f252a2b3",
+   "influences": {
+    "redeemer": true
+   },
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Sol Shell",
+   "typeLine": "Syndicate's Garb",
+   "baseType": "Syndicate's Garb",
+   "rarity": "Rare",
+   "ilvl": 86,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "1919",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "84",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "79",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63,
+     "suffix": "(gem)"
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "293",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65,
+     "suffix": "(gem)"
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Item sells for much more to vendors"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+21% chance to Suppress Spell Damage"
+    },
+    {
+     "description": "You take 10% reduced Extra Damage from Critical Strikes per Endurance Charge"
+    },
+    {
+     "description": "+301 to Evasion Rating"
+    },
+    {
+     "description": "+132 to maximum Life"
+    },
+    {
+     "description": "Recover 4% of Mana on Kill"
+    },
+    {
+     "description": "23% chance to Avoid Elemental Ailments",
+     "flags": {
+      "crafted": true
+     }
+    },
+    {
+     "description": "24% chance to Avoid being Stunned",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 5,
+   "y": 4,
+   "inventoryId": "Stash1",
+   "socketedItems": [
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L211bHRpcGxlYXR0YWNrcyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/49bb71ab5f/multipleattacks.png",
+     "support": true,
+     "league": "Standard",
+     "id": "20b29029a11003dd205d0edeac144f14bd50310f3fa3d9e4352af4f9067706e0",
+     "name": "",
+     "typeLine": "Multistrike Support",
+     "baseType": "Multistrike Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Attack, Melee, Support",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "150%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "48",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      }
+     ],
+     "secDescrText": "Supports melee attack skills, making them repeat twice when used, targeting a random enemy each time. Cannot support Vaal skills, channelling skills, travel skills, retaliation skills or triggered skills.",
+     "explicitMods": [
+      {
+       "description": "Supported Skills Repeat 2 additional times"
+      },
+      {
+       "description": "Supported Skills have 44% more Melee Attack Speed"
+      },
+      {
+       "description": "Supported Skills deal 20% less Attack Damage"
+      },
+      {
+       "description": "Supported Skills deal 10% increased Melee Damage"
+      },
+      {
+       "description": "First Repeat of Supported Skills deals 22% more Damage"
+      },
+      {
+       "description": "Second Repeat of Supported Skills deals 44% more Damage"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 0,
+     "colour": "S"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L1N1cHBvcnRQbHVzL1dlYXBvbkVsZW1lbnRhbERhbWFnZVBsdXMiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/2d6aa43759/WeaponElementalDamagePlus.png",
+     "support": true,
+     "league": "Standard",
+     "id": "a17895c2e4ad715030ec4f8b0e184ed87b6fa6664b077ea4faa056d00ffeb8ef",
+     "name": "",
+     "typeLine": "Awakened Elemental Damage with Attacks Support",
+     "baseType": "Awakened Elemental Damage with Attacks Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Attack, Support",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "5 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "130%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "80",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "79",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "55",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports attack skills.",
+     "explicitMods": [
+      {
+       "description": "10% increased Elemental Damage with Attack Skills"
+      },
+      {
+       "description": "Supported Attack Skills deal 39% more Elemental Damage"
+      },
+      {
+       "description": "Elemental Damage from Supported Skills cannot be Reflected"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 1,
+     "colour": "S"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L1RyaW5pdHlTdXBwb3J0R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/f547899752/TrinitySupportGem.png",
+     "support": true,
+     "league": "Standard",
+     "id": "fc386668e68aa5bbcac4d83e29a1109653acaa3976874dbdc02f25e0aacf6693",
+     "name": "",
+     "typeLine": "Trinity Support",
+     "baseType": "Trinity Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Support",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "140%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "48",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports skills that hit enemies, causing them to gain bonuses while you have resonance of all three elements, and to grant resonance of elements other than the highest one in a hit. There is a maximum of 50 Resonance for each Element. Cannot support triggered skills, instant skills, orb skills, brands, skills with a reservation, or skills used by totems, traps, or mines. Cannot modify the skills of minions.",
+     "explicitMods": [
+      {
+       "description": "Hits with Supported Skills for which the highest Damage Type is Elemental cause you to gain 25 Resonance of other Elements per second for 2 seconds\nLose 5 Resonance per second of each Element you are not gaining"
+      },
+      {
+       "description": "Supported Skills deal 3% more Elemental Damage per 5 of lowest Resonance"
+      },
+      {
+       "description": "Supported Skills penetrate 16% Elemental Resistances while each Resonance is at least 25"
+      },
+      {
+       "description": "Supported Skills deal 10% increased Elemental Damage"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 2,
+     "colour": "I"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9WYWFsR2Vtcy9WYWFsTGlnaHRuaW5nU3RyaWtlIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/17893bfa02/VaalLightningStrike.png",
+     "support": false,
+     "league": "Standard",
+     "id": "ad106849df7772f88dcc557b3e2011ff2e3fcb6d11bc9c071fcea0e569a0a4d8",
+     "name": "",
+     "typeLine": "Vaal Lightning Strike",
+     "baseType": "Vaal Lightning Strike",
+     "ilvl": 0,
+     "identified": true,
+     "corrupted": true,
+     "properties": [
+      {
+       "name": "Attack, Melee, Strike, Duration, Vaal, Lightning, Projectile",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost",
+       "values": [
+        [
+         "10 Mana",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Attack Damage",
+       "values": [
+        [
+         "456% of base",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Effectiveness of Added Damage",
+       "values": [
+        [
+         "456%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+23%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "98",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "68",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Infuses your melee weapon with electrical energies as you swing. In addition to converting some of your physical damage to lightning damage, the stored energy is released from the weapon as projectiles as you strike, flying out to hit farther-away enemies. The projectiles cannot miss if the melee attack hit a target.",
+     "explicitMods": [
+      {
+       "description": "50% of Physical Damage Converted to Lightning Damage"
+      },
+      {
+       "description": "Fires 4 Projectiles"
+      },
+      {
+       "description": "Projectiles deal 50% less Damage with Hits and Ailments"
+      }
+     ],
+     "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 3,
+     "colour": "D",
+     "hybrid": {
+      "isVaalGem": true,
+      "baseTypeName": "Lightning Strike",
+      "properties": [
+       {
+        "name": "Souls Per Use",
+        "values": [
+         [
+          "20",
+          0
+         ]
+        ],
+        "displayMode": 0
+       },
+       {
+        "name": "Can Store {0} Uses",
+        "values": [
+         [
+          "2",
+          0
+         ]
+        ],
+        "displayMode": 3
+       },
+       {
+        "name": "Soul Gain Prevention",
+        "values": [
+         [
+          "8 sec",
+          0
+         ]
+        ],
+        "displayMode": 0
+       },
+       {
+        "name": "Attack Damage",
+        "values": [
+         [
+          "177% of base",
+          0
+         ]
+        ],
+        "displayMode": 0
+       },
+       {
+        "name": "Effectiveness of Added Damage",
+        "values": [
+         [
+          "177%",
+          0
+         ]
+        ],
+        "displayMode": 0
+       }
+      ],
+      "explicitMods": [
+       "50% of Physical Damage Converted to Lightning Damage",
+       "Base duration is 6.00 seconds",
+       "Fires 10 Projectiles",
+       "Modifiers to Skill Effect Duration also apply to this Skill's Soul Gain Prevention",
+       "Can't be Evaded"
+      ],
+      "secDescrText": "Infuses your melee weapon with electrical energies as you swing. In addition to converting some of your physical damage to lightning damage, the stored energy becomes an orb attached to the enemy you hit, or the ground if you don't hit an enemy. The orb will periodically fire projectiles at other nearby enemies for a duration, which will also damage the enemy the orb is attached to."
+     }
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L05pZ2h0YmxhZGUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ffa3ac8f49/Nightblade.png",
+     "support": true,
+     "league": "Standard",
+     "id": "56ed6b421ce17a7cf63bc0e742d80582dcf257d8e494092e9aa0bd8dcd64d1c0",
+     "name": "",
+     "typeLine": "Nightblade Support",
+     "baseType": "Nightblade Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Attack, Critical, Support",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "140%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Dex",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 64
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "48",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports attack skills. Cannot support skills which create minions.",
+     "explicitMods": [
+      {
+       "description": "Supported Skills have 20% increased Critical Strike Chance"
+      },
+      {
+       "description": "Supported Skills grant Elusive on Critical Strike"
+      },
+      {
+       "description": "Supported Skills have +1% to Critical Strike Chance while Elusive"
+      },
+      {
+       "description": "38% increased Effect of Elusive from Supported Skills"
+      },
+      {
+       "description": "Elusive from Supported Skills also grants +138% to Critical Strike Multiplier for\nSkills Supported by Nightblade"
+      },
+      {
+       "description": "Supported Skills can only be used with Claws or Daggers"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 4,
+     "colour": "D"
+    },
+    {
+     "verified": false,
+     "w": 1,
+     "h": 1,
+     "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L1JlZHVjZWRNYW5hQ29zdCIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/f9f7503054/ReducedManaCost.png",
+     "support": true,
+     "league": "Standard",
+     "id": "447fd7662d23549f2bc655be84e1273807c7f3e83625480291e7065dcd545bb3",
+     "name": "",
+     "typeLine": "Inspiration Support",
+     "baseType": "Inspiration Support",
+     "ilvl": 0,
+     "identified": true,
+     "properties": [
+      {
+       "name": "Critical, Support",
+       "values": [],
+       "displayMode": 0
+      },
+      {
+       "name": "Level",
+       "values": [
+        [
+         "20 (Max)",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 5
+      },
+      {
+       "name": "Cost & Reservation Multiplier",
+       "values": [
+        [
+         "120%",
+         0
+        ]
+       ],
+       "displayMode": 0
+      },
+      {
+       "name": "Quality",
+       "values": [
+        [
+         "+20%",
+         1
+        ]
+       ],
+       "displayMode": 0,
+       "type": 6
+      }
+     ],
+     "requirements": [
+      {
+       "name": "Level",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 0,
+       "type": 62
+      },
+      {
+       "name": "Str",
+       "values": [
+        [
+         "70",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 63
+      },
+      {
+       "name": "Int",
+       "values": [
+        [
+         "48",
+         0
+        ]
+       ],
+       "displayMode": 1,
+       "type": 65
+      }
+     ],
+     "secDescrText": "Supports any skill. Minions, Totems, Traps and Mines cannot gain Inspiration Charges.",
+     "explicitMods": [
+      {
+       "description": "Supported Skills have 39% less Mana Cost"
+      },
+      {
+       "description": "Gain an Inspiration Charge when you Spend Mana on Upfront\nCosts or Effects of Supported Skills"
+      },
+      {
+       "description": "Lose all Inspiration Charges after Spending a total of 800 Mana on Upfront Costs and Effects of Supported Skills"
+      },
+      {
+       "description": "Supported Skills deal 5% more Elemental Damage per Inspiration Charge"
+      },
+      {
+       "description": "Supported Skills have 8% increased Critical Strike Chance per Inspiration Charge"
+      }
+     ],
+     "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+     "frameType": 4,
+     "frameTypeId": "Gem",
+     "socket": 5,
+     "colour": "S"
+    }
+   ]
+  }
+ ]
+}

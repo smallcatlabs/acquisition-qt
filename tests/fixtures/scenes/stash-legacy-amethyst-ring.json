@@ -1,0 +1,62 @@
+{
+ "id": "a533ccb105",
+ "name": "Tab 3940 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 195,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQW1ldGh5c3RSaW5nIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/804d781735/AmethystRing.png",
+   "league": "Standard",
+   "id": "07e3b3798982eb64c24e818605333003d2f986904f17389460d112ce20e05b46",
+   "name": "Carrion Gyre",
+   "typeLine": "Amethyst Ring",
+   "baseType": "Amethyst Ring",
+   "rarity": "Rare",
+   "ilvl": 87,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "55",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+20% to Chaos Resistance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+22 to Dexterity"
+    },
+    {
+     "description": "+24 to maximum Life"
+    },
+    {
+     "description": "+63 to maximum Mana"
+    },
+    {
+     "description": "+13% to [PlayerItemRarity|Item Rarity]"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 6,
+   "y": 4,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

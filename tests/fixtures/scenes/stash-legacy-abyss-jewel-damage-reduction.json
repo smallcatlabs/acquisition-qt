@@ -1,0 +1,67 @@
+{
+ "id": "c2d7e8195f",
+ "name": "Tab 3830",
+ "type": "PremiumStash",
+ "index": 78,
+ "metadata": {
+  "public": true,
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "d344ef35d8a246feda25aead246ac11461ba4efef161a1fa4a30d0e354a3c726",
+   "abyssJewel": true,
+   "name": "Morbid Orb",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "65",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+36 to maximum Life"
+    },
+    {
+     "description": "+15% to Lightning Resistance"
+    },
+    {
+     "description": "Minions deal 3 to 16 additional Lightning Damage"
+    },
+    {
+     "description": "2% additional Physical Damage Reduction if you weren't Damaged by a Hit Recently"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 9,
+   "y": 0,
+   "inventoryId": "Stash1"
+  }
+ ]
+}
