@@ -1,5 +1,5 @@
 {
-  "format": 4,
+  "format": 5,
   "sources": [
     {"name":"Path of Building Community","url":"https://github.com/PathOfBuildingCommunity/PathOfBuilding","revision":"11929ff38506da149e3c4b1f1926a8291eee1267","date":"2026-12-23","licence":"MIT","notice":"Path of Building Community:\n\nCopyright (c) 2016 David Gowor\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"}
   ],
@@ -1460,6 +1460,7 @@
     {"name":"Mandible Talisman","drops":false,"since":"3.29.0","source":"https://www.pathofexile.com/forum/view-thread/3985332"},
     {"name":"Master Cartographer's Seal","drops":false,"since":"3.9.0","source":"https://www.pathofexile.com/forum/view-thread/2687400"},
     {"name":"Mechalarm Belt","drops":false,"since":"3.24.0","source":"https://www.pathofexile.com/forum/view-thread/3496784"},
+    {"name":"Medium Cluster Jewel","drops":false,"since":"3.16.0","source":"https://www.pathofexile.com/forum/view-thread/3186390","enchantments":["Added Small Passive Skills grant: #% increased effect of Non-Curse Auras from your Skills","Added Small Passive Skills grant: #% increased Effect of your Curses"]},
     {"name":"Miraged Incubator","drops":false,"since":"3.30.0","source":"https://www.pathofexile.com/forum/view-thread/4013680"},
     {"name":"Monkey Paw Talisman","drops":false,"since":"3.29.0","source":"https://www.pathofexile.com/forum/view-thread/3985332"},
     {"name":"Monkey Twins Talisman","drops":false,"since":"3.29.0","source":"https://www.pathofexile.com/forum/view-thread/3985332"},

@@ -22,6 +22,10 @@
       "Powerful Alchemical Resonator", "Prime Alchemical Resonator",
       "Primitive Alchemical Resonator"
     ]},
+    {"name": "Medium Cluster Jewel", "drops": false, "since": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390", "enchantments": [
+      "Added Small Passive Skills grant: #% increased effect of Non-Curse Auras from your Skills",
+      "Added Small Passive Skills grant: #% increased Effect of your Curses"
+    ]},
     {"name": "Monochrome", "drops": false, "since": "3.17.0", "source": "https://www.pathofexile.com/forum/view-thread/3229187"},
     {"drops": false, "since": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3293287", "names": [
       "Craicic Lure", "Farric Lure", "Fenumal Lure", "Saqawine Lure", "Infused Engineer's Orb"
