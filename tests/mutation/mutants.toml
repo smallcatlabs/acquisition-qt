@@ -1401,6 +1401,8 @@ const QString value = m_combobox->currentText();
 # one is handed another's value, in src/application.cpp, in
 # src/ui/mainwindow_bridge.cpp and one level out. The joins that had a mutant
 # before these keep it: SHL01 to SHL03, SHL08 to SHL10, UI01, UI14, UI15.
+# CON63 is the call of a function that joins, where a suite below the
+# application calls that function itself and so cannot miss the call.
 
 [[mutant]]
 id = "CON01"
@@ -2040,3 +2042,12 @@ file = "src/ratelimit/ratelimitdialog.cpp"
 what = "The rate limit window never says that requests are paused"
 old = 'connect(limiter, &RateLimiter::Paused, this, &RateLimitDialog::OnPause);'
 new = ''
+
+[[mutant]]
+id = "CON63"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The application's window is not connected to the check for updates (no Update available button, whatever is found)"
+old = 'ConnectUpdateChecker(main_window, update_checker);'
+new = 'Q_UNUSED(update_checker);'
