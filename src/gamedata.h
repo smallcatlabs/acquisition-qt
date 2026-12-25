@@ -192,6 +192,23 @@ public:
     // line is.
     EnchantmentSource EnchantmentSourceOf(const QString &line) const;
 
+    // The implicits the game data gives the base of an item today (#838):
+    // the text of each mod that is one, as the mods write it and without
+    // markup, a value that is rolled as its range ("+(20-30) to Dexterity")
+    // and a mod of several lines with "\n" between them. A mod that shows
+    // nothing is left out.
+    //
+    // A reply names a base item by its name alone, and several base items
+    // can have one name (three are named Two-Stone Ring, each with other
+    // resistances): the implicits are those of every base item of the name
+    // and of the class's domain, each once, in the game data's order.
+    //
+    // Nothing when they are not known, which is not the same as an empty
+    // list, a base without an implicit: for a class that names no base
+    // item, when the mods were not read, and when a base item of the name
+    // has an implicit the mods do not have.
+    std::optional<QStringList> BaseImplicitsOf(const ItemClass &item_class) const;
+
     // The item classes' names, and Captured Beasts, sorted: the Category
     // filter's choices.
     const QStringList &item_categories() const { return m_categories; }
@@ -211,11 +228,15 @@ private:
 
     QStringList m_errors;
 
-    // What is kept of a base item: its item class key and its domain.
+    // What is kept of a base item: its item class key, its domain and its
+    // implicits. The implicits are the ids of their mods until the mods are
+    // read, and then the texts of those mods; without the mods, or with an
+    // id the mods do not have, they are not known.
     struct BaseItem
     {
         QString class_id;
         QString domain;
+        std::optional<QStringList> implicits;
     };
 
     std::map<QString, QString> m_class_names; // item class key -> name

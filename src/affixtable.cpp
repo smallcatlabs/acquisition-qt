@@ -37,26 +37,29 @@ namespace {
     // Where the range that starts at `at` ends: "(20-35)", "(0.2-0.4)". A
     // minus directly before either number is read as part of it; the game
     // data of 3.30 writes no such range. `at` when no range starts there.
-    qsizetype RangeEnd(QStringView text, qsizetype at)
+    // The two numbers are given as written, the first and the second.
+    qsizetype RangeEnd(QStringView text, qsizetype at, double &first, double &second)
     {
         if ((at >= text.size()) || (text[at] != u'(')) {
             return at;
         }
         qsizetype i = at + 1;
-        const auto number = [&text, &i]() {
+        const auto number = [&text, &i](double &value) {
+            const qsizetype from = i;
             const qsizetype start = ((i < text.size()) && (text[i] == u'-')) ? i + 1 : i;
             const qsizetype end = NumberEnd(text, start);
             if (end == start) {
                 return false;
             }
+            value = text.sliced(from, end - from).toDouble();
             i = end;
             return true;
         };
-        if (!number() || (i >= text.size()) || (text[i] != u'-')) {
+        if (!number(first) || (i >= text.size()) || (text[i] != u'-')) {
             return at;
         }
         ++i;
-        if (!number() || (i >= text.size()) || (text[i] != u')')) {
+        if (!number(second) || (i >= text.size()) || (text[i] != u')')) {
             return at;
         }
         return i + 1;
@@ -70,7 +73,13 @@ AffixTable::AffixTable(std::set<QString> item_domains)
 
 QString AffixTable::KeyOf(const QString &line)
 {
+    return Read(line).key;
+}
+
+AffixTable::Reading AffixTable::Read(const QString &line)
+{
     const QStringView text{line};
+    Reading reading;
     QString key;
     key.reserve(text.size());
     qsizetype i = 0;
@@ -79,11 +88,19 @@ QString AffixTable::KeyOf(const QString &line)
         // it; any other "+" or "-" is the line's wording.
         const bool sign = (text[i] == u'+') || (text[i] == u'-');
         const qsizetype start = sign ? i + 1 : i;
-        qsizetype end = RangeEnd(text, start);
+        double first = 0;
+        double second = 0;
+        qsizetype end = RangeEnd(text, start, first, second);
         if (end == start) {
             end = NumberEnd(text, start);
+            first = second = text.sliced(start, end - start).toDouble();
         }
         if (end > start) {
+            if (text[i] == u'-') {
+                first = -first;
+                second = -second;
+            }
+            reading.values.emplace_back(std::min(first, second), std::max(first, second));
             key += u'#';
             i = end;
         } else {
@@ -91,7 +108,8 @@ QString AffixTable::KeyOf(const QString &line)
             ++i;
         }
     }
-    return key.simplified();
+    reading.key = key.simplified();
+    return reading;
 }
 
 QStringList AffixTable::KeysOf(const QString &mod_text)

@@ -198,8 +198,32 @@ still configure that way.
 The checked-in tests use Qt Test and are registered with CTest. After building:
 
 ```sh
-ctest --preset dev
+ctest --preset dev -j
 ```
+
+`-j` (`--parallel`) with no number runs as many tests at a time as the
+machine has processors, `-j 4` runs four, and without it CTest runs one at a
+time, which takes about four times as long as `-j 4` does. The workflows run
+`--parallel`. The presets do not say it for you: under the minimum CMake
+a test preset's `jobs` is a number, the same for a laptop and a runner, and
+"as many as there are processors" needs preset version 11 (CMake 4.3).
+
+Tests can run side by side because they share nothing: each takes its files
+from a temporary directory of its own (`QTemporaryDir`, or the `SCRATCH`
+directory its `add_test` names), a listener binds a port the system gives
+it, and a screenshot is named after its suite and function. Keep a new test
+that way. A test that needs the machine's other processes to stay as they
+are has `RUN_SERIAL` in `tests/CMakeLists.txt`, with the reason; `tst_shell`
+is the only one.
+
+Where the temporary directory is decides how long the tests on files take:
+SQLite syncs a file to disk at its writes, and the tests on stores sync
+thousands of times. On the Windows runner the system disk, which has the
+temporary directory, takes 7 ms for a sync and the disk with the checkout
+0.35 ms, so the Windows job of `tests.yml` sets `TMP` and `TEMP` to the
+runner's temp directory for its test step: 96 s where it took 216 s. A test
+step that is slow on one machine and not on another is first a question of
+the disk under `TMP` (`TMPDIR` on Linux and macOS).
 
 GUI-dependent tests are configured by CMake to use Qt's offscreen platform.
 
@@ -227,7 +251,15 @@ no Qt Widgets header in reach. A suite that must run one test function per
 process registers with `ACQ_TEST_SCENARIO_MAIN` and `acq_add_scenario_test`,
 as `tst_workerintegration` does, or with `ACQ_TEST_GUI_SCENARIO_MAIN` when it
 needs a `QApplication`, as `tst_appsmoke`, `tst_applogin` and
-`tst_appexpansion` do.
+`tst_appexpansion` do. `acq_add_scenario_test` takes the suite's name and
+reads its test functions from the suite's source, so a scenario is named in
+one place: a slot declared under `private slots:` is a CTest entry at the
+next build, with nothing to add to `tests/CMakeLists.txt`. The slots are
+read as text (`cmake/test_slots.cmake`), each written `void <name>();` on a
+line of its own; the configure step refuses a line there that it cannot
+read, and a second `private slots:` section however its heading is written,
+and does not pass over either. The `test_slots_cases` test tries the reader
+on what it reads and on each thing it refuses.
 
 What a suite includes is most of what it costs to compile (#476), so:
 
@@ -250,6 +282,20 @@ What a suite includes is most of what it costs to compile (#476), so:
   `testfixtures.h` (`makeTestWireItem`, `serializeTestToken`) or
   `util/json_readers.h`, and leaves glaze to the suites that test the JSON
   itself.
+
+What a test on files waits for when it runs is the sync to disk, not the
+opening of a file: on the Windows runner's system disk a sync takes 7 ms and
+opening and writing a file under one, and syncs queue when tests run side by
+side. SQLite syncs at every write of a connection that was not told
+otherwise, several times. So a connection of a test's own to an SQLite file,
+to arrange what the application then finds or to read what it left, is a
+`TestSqliteFile` (`testfixtures.h`), or a helper that makes one for a call
+(`runOnSqliteFile`, `querySqliteFile`, `dumpSqliteContent`): it sets
+`PRAGMA synchronous=OFF`, which is the connection's and is not written to
+the file. The application opens its own connections, and they sync as it
+tells them to. A connection that leaves a file as a stopped build leaves it
+(a hot journal, a log not written back) is opened by hand, as
+`tst_userstoremigration` does.
 
 All suites share one link. Keep a file's helper classes and functions in an
 anonymous namespace or `static`, and give the test class a name no other suite
@@ -276,7 +322,7 @@ and does not gate ("Protected Branch"). To build what the check builds:
 ```sh
 cmake --preset release -DACQ_WERROR=ON
 cmake --build --preset release
-ctest --preset release
+ctest --preset release --parallel
 ```
 
 Run the suite locally before opening a pull request; a change to behaviour
@@ -311,6 +357,19 @@ checks that only the lines it names changed (`viewTranscriptChanges`), so a
 dropped selection or a re-opened tab fails a test written about something
 else. Keep the scenes small and the expected text inline in the test.
 
+A window test does not wait on the clock for the window. The waits the
+window makes before it acts on typing, on a selection that moves or on the
+replies of a refresh are named in `src/ui/uidelays.h`, and `acq_tests` runs
+with all of them at zero: what the window puts off still happens from the
+event loop, after what was asked before it, and takes no time. A test that
+expects something waits for it (`QTRY_COMPARE`). A test that expects nothing
+more to happen calls `settleEvents()` (`testfixtures.h`), which runs the event
+loop until a turn of it delivers nothing, and then looks; it does not sleep
+past a timer. A test about one of the waits sets its own, as
+`deltaResizeDebounceCoalescesBurst` does. The shop of `MainWindowFixture`
+runs on a `FakeScheduler` (`shopScheduler`): the pause it makes between two
+requests ends when the test advances that clock.
+
 Set `ACQ_TEST_SCREENSHOT_DIR` to a directory and a window test saves PNGs
 there (`QWidget::grab()`) at the steps it names (`saveTestScreenshot`) and,
 with a `ScreenshotOnFailure` in scope, when it fails; unset, nothing is
@@ -329,8 +388,8 @@ smoke list") on the real `Application` (`tests/appfixture.h`): everything
 from files by `tests/scriptednetwork.h`. The scene is three stash tabs from
 `tests/fixtures/scenes`, in the user store before the application starts
 and served again to a refresh. Each scenario is its own process and its own
-CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file and
-its name in `acq_add_scenario_test(tst_appsmoke ...)`.
+CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file, and
+nothing more ("Adding a test").
 `tests/tst_applogin.cpp` runs the list's first step, logging in, the same
 way, with a URL handler in place of the browser.
 
@@ -339,9 +398,20 @@ ctest --preset dev -R tst_appsmoke
 QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests tst_appsmoke refreshCheckedKeepsTheView
 ```
 
-A refresh runs on the rate limiter's real timers, about a quarter of a
-second for each request. A scenario fails if the application asked the
-network for something the script does not answer, or opened a dialog box.
+A scenario does not sit through the application's own waits. What a session
+waits on between requests, the rate limiter's pacing and the shop's pauses,
+runs on the clock the application is built with: real time in `main()`, and
+in a scenario a clock that is real time plus what the scenario has skipped
+(`tests/scenarioclock.h`). `AppFixture::waitFor` waits for a condition and,
+whenever the event loop has nothing left to deliver, moves that clock to the
+next thing the application waits for; `refresh` waits that way. A scenario
+that expects nothing more to happen calls `settle()`, which runs the event
+loop and the clock until nothing waits on either, and then looks. A wait
+with `QTest::qWaitFor` still works, in real time: about a quarter of a
+second for each request. A scripted server that counts requests in a period
+counts on the same clock (`poe2LoginShowsItsCharacters`). A scenario fails if
+the application asked the network for something the script does not answer,
+or opened a dialog box.
 
 Which scenario covers which step of the list, and what of each step is left
 to check by hand before a release, is said in one place: the list itself, in
@@ -762,7 +832,7 @@ ssh acq-win '
   git checkout --detach origin/<branch>; if ($LASTEXITCODE) { exit 1 }
   cmake --preset release -G Ninja "-DCMAKE_PREFIX_PATH=C:\Qt\6.11.3\msvc2022_64"; if ($LASTEXITCODE) { exit 1 }
   cmake --build --preset release --parallel 4; if ($LASTEXITCODE) { exit 1 }
-  ctest --preset release
+  ctest --preset release --parallel
 '
 ```
 
@@ -861,7 +931,7 @@ ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 LSAN_OPTIONS=suppressions=$PWD/test
   ctest --preset asan -R 'tst_workerintegration\.(i_shut_|i_leak_bound)'
 # everything else, with leak detection off
 ASAN_OPTIONS=abort_on_error=1:detect_leaks=0 \
-  ctest --preset asan -E '^tst_workerintegration\.'
+  ctest --preset asan -E '^tst_workerintegration\.' --parallel
 ```
 
 On macOS, `ASAN_OPTIONS=abort_on_error=1 ctest --preset asan` runs it all.

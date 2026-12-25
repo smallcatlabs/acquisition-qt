@@ -902,6 +902,10 @@ void TradeLinkTest::aSearchBecomesAQueryAndNotes_data()
     QTest::newRow("any legacy kind")
         << searchFor({{"acquisition.legacy", ComboState{"Any legacy"}}}) << no_stats << QByteArray()
         << QStringList{"The site has no filter for \"Legacy: Any legacy\"."};
+    // #841: the site has no filter for what can no longer be obtained.
+    QTest::newRow("a legacy kind the site has none for: Discontinued")
+        << searchFor({{"acquisition.legacy", ComboState{"Discontinued"}}}) << no_stats
+        << QByteArray() << QStringList{"The site has no filter for \"Legacy: Discontinued\"."};
     QTest::newRow("a legacy kind that is none")
         << searchFor({{"acquisition.legacy", ComboState{"Of a later version"}}}) << no_stats
         << QByteArray()
