@@ -19,6 +19,7 @@
 #include <spdlog/spdlog.h>
 
 #include "fakenetwork.h"
+#include "fakenetworkmanager.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
 #include "util/networkmanager.h"
@@ -128,12 +129,15 @@ void SecurityLoggingTest::attachedBearerTokenIsMasked()
 {
     constexpr auto secret = "attached-bearer-secret-never-log";
     QStandardPaths::setTestModeEnabled(true);
-    TestNetworkManager manager;
+    // The fake takes the request where the real manager hands it to Qt,
+    // after the token was attached and logged: nothing is sent.
+    FakeNetworkManager manager;
     manager.setBearerToken(Credential(secret));
 
-    QScopedPointer<QNetworkReply> reply{
+    const QScopedPointer<QNetworkReply> reply{
         manager.get(QNetworkRequest{QUrl{"https://api.pathofexile.com/stash/Standard"}})};
-    reply->abort();
+    QCOMPARE(manager.count(), 1);
+    QCOMPARE(manager.sent(0).request.rawHeader("Authorization"), QByteArray("Bearer ") + secret);
 
     const QString output = logged();
     QVERIFY(!output.contains(secret));

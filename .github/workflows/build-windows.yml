@@ -63,7 +63,7 @@ jobs:
     - name: Test
       env:
         QT_QPA_FONTDIR: C:\Windows\Fonts
-      run: ctest --test-dir build --output-on-failure
+      run: ctest --test-dir build --output-on-failure --parallel
 
     - name: Upload debug symbols to Sentry
       uses: ./.github/actions/sentry-symbols

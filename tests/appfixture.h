@@ -7,6 +7,7 @@
 #include <QBuffer>
 #include <QComboBox>
 #include <QDateTime>
+#include <QDeadlineTimer>
 #include <QDialog>
 #include <QDir>
 #include <QFile>
@@ -30,6 +31,7 @@
 #include <QTreeView>
 
 #include <algorithm>
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -48,6 +50,7 @@
 #include "poe/types/stashtab.h"
 #include "priceeditordriver.h"
 #include "refreshoutcome.h"
+#include "scenarioclock.h"
 #include "scriptednetwork.h"
 #include "testfixtures.h"
 #include "ui/logindialog.h"
@@ -56,10 +59,18 @@
 #include "util/json_readers.h"
 
 // The real Application in a test (#377): everything main() builds, over a
-// temporary data directory, with the network answered by a ScriptedNetwork.
-// Nothing else is replaced: the login dialog, the session, the rate limiter
-// with its real timers, the worker, the stores on disk and the main window
-// are the application's own, wired by the application.
+// temporary data directory, with the network answered by a ScriptedNetwork
+// and on a clock the scenario can skip (ScenarioClock). Nothing else is
+// replaced: the login dialog, the session, the rate limiter, the worker, the
+// stores on disk and the main window are the application's own, wired by the
+// application.
+//
+// The clock is what the session waits on between requests: the rate
+// limiter's pacing and spacing, and the shop's pauses. It runs in real time,
+// so a scenario that waits with QTest::qWaitFor sees the application as a
+// user does, a quarter of a second for each request. waitFor() and settle()
+// below, and refresh(), skip those waits instead of sitting through them:
+// use them for whatever the session is waited for.
 //
 // One scenario per process (acq_add_scenario_test): a process holds one user
 // session, and the session's owners may only be destroyed once no further
@@ -71,7 +82,8 @@
 // (scriptednetwork.h). logIn() starts where the login dialog ends; the
 // dialog and the OAuth exchange before it are tst_applogin's.
 // The scripted API has one rate-limit rule with room to spare, so the
-// limiter's waits beyond its own spacing between sends never happen here.
+// limiter's waits beyond its own spacing between sends never happen here,
+// unless a scenario scripts a rule of its own.
 //
 // The scene is three stash tabs from tests/fixtures/scenes, real replies:
 // they are in the user store before the application starts, as after an
@@ -241,9 +253,51 @@ public:
                                                      | QItemSelectionModel::Rows);
     }
 
+    // Waits until `done` says so, without sitting through the application's
+    // own waits: whenever the event loop has nothing left to deliver and
+    // `done` is not yet true, the clock is moved to the next thing the
+    // application waits for on it. So everything a wait's end causes has
+    // happened before the next wait is skipped. False if `done` was not true
+    // in time.
+    bool waitFor(const std::function<bool()> &done,
+                 std::chrono::milliseconds timeout = std::chrono::seconds(10))
+    {
+        const QDeadlineTimer deadline(timeout);
+        while (true) {
+            settleEvents();
+            if (done()) {
+                return true;
+            }
+            if (deadline.hasExpired()) {
+                return false;
+            }
+            if (!clock->skipToNext()) {
+                // What is waited for is outside the clock: another thread,
+                // a socket, a timer of Qt's.
+                QTest::qWait(1);
+            }
+        }
+    }
+
+    // Lets everything the application has put off happen: runs the event
+    // loop and the clock until nothing is left in the one and nothing waits
+    // on the other. A scenario that expects nothing more to happen calls
+    // this and then looks; it does not sleep past a pause. What another
+    // thread brings, or a timer that is not on the clock, is not waited for.
+    void settle()
+    {
+        for (int skipped = 0; skipped < 10000; ++skipped) {
+            settleEvents();
+            if (!clock->skipToNext()) {
+                return;
+            }
+        }
+        qFatal("AppFixture: the application still waits on its clock after 10000 skips");
+    }
+
     // Runs `start`, which asks for a refresh, and waits for the refresh's one
-    // terminal event. Empty if none came in time. The limiter's real timers
-    // run, so a refresh takes about a quarter of a second for each request.
+    // terminal event, skipping the limiter's waits. Empty if none came in
+    // time.
     std::optional<RefreshOutcome> refresh(const std::function<void()> &start)
     {
         std::optional<RefreshOutcome> outcome;
@@ -254,7 +308,8 @@ public:
                                                      outcome = finished;
                                                  });
         start();
-        const bool finished = QTest::qWaitFor([&outcome] { return outcome.has_value(); }, 30000);
+        const bool finished = waitFor([&outcome] { return outcome.has_value(); },
+                                      std::chrono::seconds(30));
         QObject::disconnect(connection);
         return finished ? outcome : std::nullopt;
     }
@@ -605,6 +660,7 @@ public:
     QTemporaryDir dir;
     std::vector<Tab> tabs;
     ScriptedNetwork *network = nullptr; // owned by the application
+    ScenarioClock *clock = nullptr;     // owned by the application
     QStringList dialogs;                // every modal dialog that opened
     std::unique_ptr<Application> app;
 
@@ -620,17 +676,22 @@ private:
         return texts;
     }
 
-    // Builds the application over the data directory, with a new script.
+    // Builds the application over the data directory, with a new script and
+    // a new clock.
     void start(const std::function<void(AppFixture &)> &before_start)
     {
         auto scripted = std::make_unique<ScriptedNetwork>();
         network = scripted.get();
+        auto scenario_clock = std::make_unique<ScenarioClock>();
+        clock = scenario_clock.get();
         answerStartUp();
         answerApi();
         if (before_start) {
             before_start(*this);
         }
-        app = std::make_unique<Application>(QDir(dir.path()), std::move(scripted));
+        app = std::make_unique<Application>(QDir(dir.path()),
+                                            std::move(scripted),
+                                            std::move(scenario_clock));
     }
 
     // The rate-limit headers the API sends with every reply, HEAD included:
