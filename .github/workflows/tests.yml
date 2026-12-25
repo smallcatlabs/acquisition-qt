@@ -244,8 +244,8 @@ jobs:
       # On the pool, the runner image sets SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES
       # to a CMake dependency provider that builds the FetchContent
       # dependencies from copies in the image when it holds that exact
-      # repository and tag, and lets CMake download any other. Elsewhere the
-      # variable is unset and this adds nothing.
+      # repository and commit, and lets CMake download any other. Elsewhere
+      # the variable is unset and this adds nothing.
       - name: Configure
         run: >
           cmake --preset release
