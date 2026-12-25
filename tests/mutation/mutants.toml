@@ -1397,6 +1397,92 @@ new = '''
 const QString value = m_combobox->currentText();
                 comboState->value = value;'''
 
+# Five more kinds of legacy item and the legacy reference dataset (#837,
+# #840, #841), which came with master the second time: where an enchantment
+# line comes from, the rules of the kinds, the dataset's reader and the place
+# the application gives it to the game data, and the width of the form's list.
+
+[[mutant]]
+id = "LRD01"
+area = "items"
+kind = "data"
+file = "src/gamedata.cpp"
+what = "No enchantment line is filed as the Labyrinth's, so no item has a Labyrinth enchantment"
+old = 'mod.generation_type == QLatin1StringView{"enchantment"}'
+new = 'mod.generation_type == QLatin1StringView{"enchant"}'
+
+[[mutant]]
+id = "LRD02"
+area = "items"
+kind = "edge"
+file = "src/itemlegacy/labyrinth.cpp"
+what = "The words of a Labyrinth enchantment make a legacy item of anything: a ring, a sword, a flask"
+old = 'if (!categories.contains(subject.item.category())) {'
+new = 'if (categories.isEmpty()) {'
+
+[[mutant]]
+id = "LRD03"
+area = "items"
+kind = "edge"
+file = "src/itemlegacy/harvestflask.cpp"
+what = "A life flask or a utility flask with a Harvest enchantment is no legacy item: only the category named flasks alone is asked"
+old = 'if (!subject.item.category().endsWith(QLatin1StringView{"flasks"})) {'
+new = 'if (subject.item.category() != QLatin1StringView{"flasks"}) {'
+
+[[mutant]]
+id = "LRD04"
+area = "ui"
+kind = "logic"
+file = "src/ui/searchform.cpp"
+what = "The Legacy list is as wide as its longest choice, so the form grows wider when Miscellaneous opens"
+old = 'std::max(narrowest, std::min(m_combobox->sizeHint().width(), widest)));'
+new = 'std::max(narrowest, m_combobox->sizeHint().width() + (0 * widest)));'
+
+[[mutant]]
+id = "LRD05"
+area = "items"
+kind = "wiring"
+file = "src/repoe/repoe.cpp"
+what = "The application builds its game data without the legacy reference dataset it carries: nothing is Discontinued or Renamed"
+old = 'files.legacy_reference = bundled.readAll();'
+new = ''
+
+[[mutant]]
+id = "LRD06"
+area = "items"
+kind = "edge"
+file = "src/legacyreference.cpp"
+what = "A legacy reference dataset of a later format is read as if this build knew it"
+old = 'if (file.format != FORMAT) {'
+new = 'if (file.format < FORMAT) {'
+
+[[mutant]]
+id = "LRD07"
+area = "items"
+kind = "logic"
+file = "src/itemlegacy/discontinued.cpp"
+what = "A unique on a base type that no longer drops is left alone when its form there is retired, and Discontinued when it is current"
+old = 'return unique.variants[size_t(variant)].retired_in.isEmpty();'
+new = 'return !unique.variants[size_t(variant)].retired_in.isEmpty();'
+
+[[mutant]]
+id = "LRD08"
+area = "items"
+kind = "data"
+file = "src/itemlegacy/discontinued.cpp"
+what = "An item type that no longer drops is looked up by the item's type line, which on a magic item has its affixes: a magic one is not found"
+old = 'const QString &base_type = subject.reply.baseType;'
+new = 'const QString &base_type = subject.reply.typeLine;'
+
+[[mutant]]
+id = "LRD09"
+area = "items"
+kind = "data"
+file = "src/itemlegacy/renamedunique.cpp"
+what = "A renamed unique is said to be now under the name it had before"
+old = '.arg(note->since, note->renamed_to);'
+new = '.arg(note->since, note->name);'
+
 # The login's rules (F77): OAuthManager's transitions and the login window's
 # league lists. tst_oauthmanager and tst_logindialog hold them as tables.
 
