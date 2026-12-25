@@ -41,6 +41,7 @@ private slots:
     void aCatalystRaisesWhatAnImplicitCanReach();
     void anImplicitThatIsNotTheBasesOwnIsLeftAlone_data();
     void anImplicitThatIsNotTheBasesOwnIsLeftAlone();
+    void aLineTheGameAddsToAnyBaseIsNoBasesOwn();
     void anItemOfAnUnknownBaseIsLeftAlone();
     void onlyAnItemOfAPermanentLeagueIsJudged();
 };
@@ -381,6 +382,20 @@ void LegacyBaseImplicitTest::anImplicitThatIsNotTheBasesOwnIsLeftAlone()
     QVERIFY(!legacyOf(gear("Moonstone Ring", lines)).empty());
     QCOMPARE(legacyOf(gear("Moonstone Ring", lines, members, "Standard", frame)),
              std::vector<ItemLegacy>());
+}
+
+// An item of more than 20% quality can carry "Item sells for much more to
+// vendors" among its implicit lines, on any base: four such items of a real
+// Standard stash had it (#838). It says nothing of the base, and the lines
+// beside it are still compared.
+void LegacyBaseImplicitTest::aLineTheGameAddsToAnyBaseIsNoBasesOwn()
+{
+    const QString sells = "Item sells for much more to vendors";
+    QVERIFY(legacyOf(gear("Spine Bow", {sells})).empty());
+    QVERIFY(legacyOf(gear("Jade Amulet", {"+24 to Dexterity", sells})).empty());
+    QCOMPARE(legacyOf(gear("Jade Amulet", {sells, "+16 to Dexterity"})),
+             baseImplicit("has the implicit \"+16 to Dexterity\"; Jade Amulet now has "
+                          "\"+(20-30) to Dexterity\""));
 }
 
 void LegacyBaseImplicitTest::anItemOfAnUnknownBaseIsLeftAlone()

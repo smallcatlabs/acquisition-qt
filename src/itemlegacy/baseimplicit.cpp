@@ -38,6 +38,8 @@
 //   (String of Servitude, Starforge), and a mod of it can change the
 //   implicit's value ("Implicit Modifier magnitudes are doubled"). The
 //   older forms of a unique are a kind of their own (#842).
+// - A line the game puts among the implicits of an item of any base
+//   (AddedToAnyBase).
 // - What is not gear, by the domain of its base item: a map's implicits
 //   come from what was done to the map, a part for the Wickerman rolls
 //   its own, and neither is in the game data.
@@ -69,6 +71,14 @@ namespace {
             }
         }
         return shown;
+    }
+
+    // Whether the game puts this line among the implicits of an item
+    // whatever its base: it says nothing of the base. One is known, on items
+    // of more than 20% quality in a real Standard stash.
+    bool AddedToAnyBase(const QString &line)
+    {
+        return line == QStringLiteral("Item sells for much more to vendors");
     }
 
     // The quality a catalyst gave the item, in percent: 20 of "Quality (Life
@@ -158,6 +168,9 @@ std::optional<QString> BaseImplicitLegacy(const LegacySubject &subject)
     const double quality = CatalystQuality(reply);
 
     for (const QString &line : section->second) {
+        if (AddedToAnyBase(line)) {
+            continue;
+        }
         const AffixTable::Reading reading = AffixTable::Read(line);
         // The mods of the base that show this line, whatever its values.
         QStringList same_line;

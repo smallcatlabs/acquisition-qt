@@ -300,7 +300,8 @@ that exist keep the old one: *Legacy (Base implicit): has the implicit "+15 to
 maximum Energy Shield"; Moonstone Ring now has "(7-10)% increased Cast
 Speed"*. It leaves alone every item whose implicit may not be its base's own: a
 corrupted or synthesised item, one with an implicit of the Searing Exarch or
-the Eater of Worlds, and a unique. A catalyst's quality is allowed for. It
+the Eater of Worlds, and a unique. A catalyst's quality is allowed for, and
+the line *Item sells for much more to vendors* is passed over. It
 does not look for an implicit the base has today and the item lacks. The
 comparison uses the game data Acquisition downloaded, so just after a patch
 that rewords an implicit it can name items wrongly until the new game data is
