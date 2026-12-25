@@ -295,7 +295,7 @@ kind. An item can be of several kinds.
 | Discontinued | An item of a type that can no longer be obtained, such as a Perandus Coin, a leaguestone, an incubator, an Awakened support gem other than Empower, Enlighten and Enhance, or a Carved, Engraved or Imbued Wand; and a unique that can no longer be obtained, such as a fated unique or a Harbinger piece |
 | Renamed | A unique under a name new copies do not have: Bloodboil, which is now Winterweave, and Iron Heart, which is now The Iron Fortress |
 | Old variant | A unique in a form it had before some version of the game: with a line the unique no longer has, a value outside today's range, without a line the unique has gained, with an old implicit, or on a base type the unique is no longer found on |
-| Retired modifier | A normal, magic or rare item with a modifier that can no longer be added to its kind of item: the patch notes say it "can no longer roll" there, and the items that had it kept it |
+| Retired modifier | A normal, magic or rare item with a modifier that can no longer be added to its kind of item: the game stopped rolling it there, took its craft from the crafting bench, or ended the league it came from, and the items that had it kept it |
 | Base implicit | A normal, magic or rare piece of gear with an implicit its base does not have today, or with a value outside the range the base has today |
 
 *Discontinued* and *Renamed* look the item up by name in a list that comes
@@ -350,8 +350,9 @@ An incubator that was kept can still be applied in a permanent league, so an
 *Incubated* item need not be an old one: it is one that could not be made
 without an item that is.
 
-*Retired modifier* knows these modifiers, each from the patch note of the
-version named:
+*Retired modifier* knows these modifiers, each from what Grinding Gear Games
+wrote for the version named. *Crafted* means that only the crafted line
+counts, because the same line still comes from somewhere else:
 
 | Modifier | On | Since |
 |---|---|---|
@@ -370,6 +371,21 @@ version named:
 | Reduced Mana Cost of Skills; reduced Effect of Chill and Shock on you | Jewels | 3.24.0; 3.20.0 |
 | Damage or Physical Damage Reduction against Abyssal Monsters; Physical Damage Reduction if you weren't Damaged by a Hit Recently | Abyss jewels | 3.29.0 |
 | Increased Effect of your Curses; minion Attack and Cast Speed after a kill; Onslaught on Kill; Accuracy if you haven't Killed Recently | Abyss jewels | 3.20.0; 3.19.0; 3.15.0 |
+| Haunted modifiers of the Necropolis league: +#% to All Resistances; Fire, Cold or Lightning Resistance cannot be Penetrated; Has no Attribute Requirements; Gems Socketed always have the Quality bonus from Socket Colour; Damage taken Recouped as Life | Body armours | 3.25.0 |
+| Haunted modifiers: Your Warcries open Chests; maximum Mana per Intelligence; Accuracy Rating per Dexterity; Gain Arcane Surge after Spending Mana | Helmets | 3.25.0 |
+| Haunted modifiers: Melee Attacks Knock Enemies Back on Hit; chance to Hinder or Unnerve on Hit with Spells; chance to Intimidate on Hit with Attacks | Gloves | 3.25.0 |
+| Haunted modifiers: Cannot be Knocked Back; Movement Speed cannot be modified to below Base Value; reduced Bleed or Poison Duration on you | Boots | 3.25.0 |
+| Faster start of Energy Shield Recharge, rolled or crafted | Rings | 3.16.0 |
+| Quality, crafted | Weapons and armour | 3.16.0 |
+| Increased Critical Strike Chance during Effect, crafted; reduced Mana Cost of Skills during Effect, crafted | Flasks | 3.16.0; 3.24.0 |
+| Maximum Life gained as Extra Maximum Energy Shield, rolled or crafted | Body armours | 3.19.0 |
+| Non-Aura Skills Cost no Mana or Life while Focused | Amulets | 3.19.0 |
+| Physical Damage from Hits taken as Fire Damage, crafted | Body armours and helmets | 3.25.0 |
+| Physical Damage from Hits taken as Lightning Damage, crafted | Body armours | 3.25.0 |
+| +# to Level of Socketed AoE, Projectile or Melee Gems, crafted; Projectiles Pierce an additional Target, crafted | Gloves | 3.26.0 |
+| Area Damage and Area of Effect, Projectile Damage and Projectile Speed, Melee Damage and Melee Strike Range, crafted | Amulets | 3.26.0 |
+| Item drops on Death if Equipped by an Animated Guardian, crafted | Any equipment | 3.26.0 |
+| Reduced Mana Cost of Skills, crafted | Rings | 3.29.0 |
 
 The tooltip quotes the line: *Legacy (Retired modifier): has "+32% to Fire
 Resistance", which can no longer be added to One Hand Swords (since 3.26.0)*.
@@ -377,7 +393,10 @@ The list is short on purpose. A modifier is on it only when nothing in the
 game gives the same line to the same kind of item today, and an essence, the
 crafting bench or a corruption often still gives what a patch took out of the
 ordinary pool: the spell modifiers that daggers and warstaves lost in 3.8.0
-are not on it for that reason. A unique item is never of this kind.
+are not on it for that reason. Nor is a modifier whose end nobody announced: a
+craft that is gone from the bench with no word in the patch notes is not
+found. The Infamous modifiers are not legacy, since Infamous Mercenaries still
+carry them. A unique item is never of this kind.
 
 *Base implicit* compares an item's implicit lines with what the game data
 says its base has today. When the game changes a base's implicit, the items

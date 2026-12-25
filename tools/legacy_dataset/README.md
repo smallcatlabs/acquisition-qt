@@ -193,7 +193,8 @@ entry for each statement of a patch note: see "Retired modifiers".
 ## Retired modifiers
 
 A retired modifier is one statement of a patch note that a modifier "can no
-longer roll" on a kind of item (#846). The items that had the line kept it,
+longer roll" on a kind of item (#846), that the crafting bench lost a craft,
+or that a league did not stay (#845). The items that had the line kept it,
 so the line on that kind of item makes a normal, magic or rare item a legacy
 item (`src/itemlegacy/retiredmod.cpp`). An entry has:
 
@@ -239,6 +240,21 @@ section was first written (RePoE of 2026-12-23, game version 3.30):
 - **"Curse Enemies with Level # … on Hit"** (3.12.0): RePoE has no mod that
   shows a level in the line, and the 3.12.0 notes do not say old items kept
   one.
+
+What #845 looked at and left out (the same RePoE):
+
+- **Infamous modifiers.** The 3.30.0 notes only end one source of them, the
+  Afarud Rogue Exiles. Mercenaries of Trarthus is in the core game since
+  3.29.0, and an Infamous Mercenary's items still have them.
+- **Modifiers "of the Sentinel"**, which RePoE keys `RecombinatorSpecial…`.
+  The Sentinel league's recombinators are gone; whether the recombinator of
+  Kingsmarch can add these is not written anywhere that was found.
+- **Haunted modifiers with the line of another modifier.** An influence, an
+  essence or a fossil still gives the same line to the same kind of item.
+- **Crafts no note withdraws.** The bench no longer has them, but nothing
+  found says since when, and `since` is required: reduced Mana Cost and
+  "Total Mana Cost" on amulets, an additional curse, Life Regeneration
+  percent, and crafts of the masters of before 3.5.0.
 
 What the check cannot see: the implicits a synthesis gives, which no export
 lists, so an entry with `synthesised` rests on its note alone; and a source
