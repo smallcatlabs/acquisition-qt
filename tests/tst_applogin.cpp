@@ -487,6 +487,9 @@ void AppLoginTest::refreshWithNoAnswerAtStartIsSaid()
 void AppLoginTest::codeWithEscapesIsExchangedAsSent()
 {
     AppFixture fixture([](AppFixture &f) {
+        // Nobody is signed in: the one request to the token endpoint is the
+        // exchange of the code.
+        f.noStoredLogin();
         f.network->answer(kTokenUrl, tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
     });
     LoginDialog &dialog = fixture.access().login();
@@ -533,8 +536,7 @@ void AppLoginTest::poe2LoginShowsItsCharacters()
     int refused = 0;
     AppFixture fixture(
         [&](AppFixture &f) {
-            QVERIFY(QDir(f.dir.filePath("data")).removeRecursively());
-            QVERIFY(QDir(f.dir.path()).mkpath("data"));
+            f.removeAccountData();
             QSettings(f.dir.filePath("settings.ini"), QSettings::IniFormat)
                 .setValue("shop_autoupdate", true);
             storeToken(f, kStoredAccess, kStoredRefresh);

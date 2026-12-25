@@ -36,7 +36,6 @@ expect log cannot modify stashes because it is a view
 login
 check status
   | Ready: Could not read the cached items; see the log
-  | Logged out: restart Acquisition to log in again
 serve forum
 menu Update history...
 check shop history

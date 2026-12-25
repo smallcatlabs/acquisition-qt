@@ -44,6 +44,7 @@ menu Update forum shop(s)
 check dialogs
   | Cannot update forum shop threads because POESESSID has not been set.\n\nUse the Shop --> 'Update Shop POESESSID' menu item.\n\nThis is required even if you have logged in with OAuth, because the forums do not support OAuth.
 check website
+  | POST /oauth/token
 check cookie
   | (no POESESSID cookie)
 answer <session id>
@@ -61,7 +62,6 @@ check website
   | POST /forum/edit-thread/3445874
 check status
   | Ready: Shop threads updated
-  | Logged out: restart Acquisition to log in again
 
 # The form: the title and the security token of the edit page, and the shop,
 # which lists the item the user priced and none the game priced. Nothing in
@@ -82,4 +82,3 @@ check website
   | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
 check status
   | Ready: Shop copied to the clipboard: 1 page
-  | Logged out: restart Acquisition to log in again

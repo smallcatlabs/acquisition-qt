@@ -145,15 +145,30 @@ store as a later version`. Two lines stand for a timer of the application
 that runs for hours, and say so too: `login refresh is due` and `auto refresh
 is due`.
 
+A scenario starts where a user of an installed, signed-in Acquisition is,
+unless it says otherwise:
+
+- The data directory is one this version made and used last: its global
+  store was made, and the version recorded in it, by the application's own
+  start-up (`AppFixture`), so the start makes no backup and says nothing of
+  one. A scenario about the data of an earlier version says `data of version`.
+- A login an earlier run stored is refreshed as the application starts, so
+  `login` starts a session of a login in force, and the status bar says
+  nothing of the login. A scenario about the login names its tokens (`stored
+  token`, `serve token`); one that starts with nobody signed in says `no
+  stored token`, and then `login` is refused, as the login window offers
+  none: sign in with `click Authenticate` and `browser returns`.
+
 Before `start` (what the application starts over):
 
 | Line | Meaning |
 |---|---|
-| `empty store` | no account data: what is shown later came by a refresh. Without it the store holds the scene's three tabs, written by the fixture |
+| `empty store` | no account data: what is shown later came by a refresh. Without it the store holds the scene's three tabs, written by the fixture. The global store stays, with its version and the stored login: the user has signed in here and never logged in |
 | `scene poe2` | a session of the realm `poe2`, which serves characters and no stashes (#643), in place of the three tabs; the store holds its list of characters |
 | `data of version <version>` | the data directory is one that version of Acquisition used last: a start backs it up (#292) |
 | `setting <key> <value>` | a line of `settings.ini` |
-| `stored token <name>` | a login an earlier run stored |
+| `stored token <name>` | the login an earlier run stored is this token, for a scenario that names it afterwards (`<name access>`, `<name refresh>`). Without the line one is stored all the same (`<kept access>`), and the token endpoint grants `<renewed access>` for it |
+| `no stored token` | nobody is signed in: no run stored a login, or the one it stored has ended |
 | `serve token <name>`, `serve token <name> as <account>` | the token endpoint grants this token, to the fixture's account or to the one named (also after `start`) |
 | `serve token refusal`, `serve token failure` | the token endpoint refuses the login (HTTP 400, `invalid_grant`), or cannot be reached (also after `start`) |
 | `hold newer version <version>` | the check for updates made at every start finds that version, and its answer is kept back until `release`, which may come before the login or after it |
@@ -164,7 +179,7 @@ After `start`:
 
 | Line | Meaning |
 |---|---|
-| `login` | what the login window does once Login is pressed, then the load of what the store holds |
+| `login` | what the login window does once Login is pressed, for the login in force, then the load of what the store holds. Refused while no login is in force, or while the one in force is another account's than the scene's |
 | `click <button>` | a button by its text, once it is enabled (`click Login`) |
 | `choose <entry> in <list>` | `league`, `realm`, `theme`, `view`, `trade league`, `price type`, `price currency`, or a list of the search form by its caption (`Type`, `Priced`) |
 | `select <row>` | the first row whose name contains the text |
@@ -204,7 +219,7 @@ What a checkpoint can print:
 | `backups` | the backups in the data directory; whether the status bar says what they use; how often the log said it |
 | `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`), and after `!` what it says of it where it marks it as wrong |
 | `prices` | the prices in the user store on disk |
-| `api`, `website`, `game data`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind. Of a code exchange, the verifier is printed as whether the challenge in the browser's address was made from it, and the redirect address as whether it is the one the browser was given |
+| `api`, `website`, `game data`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind. The token endpoint is the website's, so the first `website` of a scenario lists the refresh of the stored login, `POST /oauth/token`. Of a code exchange, the verifier is printed as whether the challenge in the browser's address was made from it, and the redirect address as whether it is the one the browser was given |
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |
 | `dialogs`, `browser` | what opened since. A message box is printed as what it says, without its title, which it has not on macOS. The address of a login is printed in parts, with `<state>`, `<challenge>` and `<port>` for what is another at every run |
 | `listener` | whether the login listens for the browser to come back: `open` or `closed` |

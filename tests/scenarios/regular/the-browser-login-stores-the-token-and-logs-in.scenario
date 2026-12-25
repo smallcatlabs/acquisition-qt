@@ -4,6 +4,7 @@
 # back with, stores the token, and Login gives a session. The next start
 # reads the stored login and refreshes it.
 # From tst_applogin::browserLoginStoresTheTokenAndLogsIn.
+no stored token
 serve token fresh
 start
 

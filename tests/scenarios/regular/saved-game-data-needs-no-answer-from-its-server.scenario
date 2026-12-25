@@ -36,7 +36,6 @@ release
 check game data
 check status
   | Ready: Parsed 7 items from 3 tabs
-  | Logged out: restart Acquisition to log in again
 
 # From tst_appsmoke::startWithoutABackupSaysNothingOfBackups: started by the
 # version that used the data last, the application makes no backup, and

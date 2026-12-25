@@ -50,6 +50,9 @@ private slots:
     // No path of a user's leads here: the login window offers the realms
     // the application knows.
     void anUnknownRealmIsRefused();
+    // Nor here: the login window starts a session for a login in force and
+    // for no other.
+    void aSessionStartedLoggedOutSaysSo();
     // The search tabs of the last session, and the store after this one.
     void searchTabsComeBackAtTheNextStart();
     // Of the live_capture tool (#640): what a live run asks of the realm `poe2`, the
@@ -198,6 +201,27 @@ void AppSmokeTest::anUnknownRealmIsRefused()
     QVERIFY(std::ranges::any_of(labels, [](const QLabel *label) {
         return label->text().contains("does not know the realm 'poe3'");
     }));
+}
+
+// The window is told the login's state when it is built, not only when the
+// state changes afterwards: a session started with nobody signed in says so
+// from its first moment. The login window emits LoginRequested for a login
+// in force and for no other (F77; LoginDialog::LoginWithOAuth), and the
+// scenario files' `login` is refused without one, so only the signal itself
+// starts such a session. Every scenario file's session was this one until
+// the fixture started signed in, and their status bars were all that held
+// the application to this hand-over.
+void AppSmokeTest::aSessionStartedLoggedOutSaysSo()
+{
+    AppFixture fixture([](AppFixture &f) { f.noStoredLogin(); });
+    QCOMPARE(fixture.access().oauth().state(), OAuthManager::LoginState::None);
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    const auto *note = fixture.window().findChild<QLabel *>("loginStateLabel");
+    QVERIFY(note);
+    QCOMPARE(note->text(), QString("Logged out: restart Acquisition to log in again"));
+    QVERIFY(note->isVisible());
+    QCOMPARE(surprises(fixture), QString());
 }
 
 namespace {

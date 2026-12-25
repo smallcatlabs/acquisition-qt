@@ -23,7 +23,6 @@ type abc in price
 press enter
 check status
   | "abc" is not a price, and was not applied: type a number greater than zero, such as 5 or 2.5.
-  | Logged out: restart Acquisition to log in again
 check prices
   | item Viper Suit: b/o 7 chaos
 

@@ -1,0 +1,29 @@
+# What every scenario starts from unless it says otherwise (README.md, "The
+# file"): an installed Acquisition whose user is signed in. The login an
+# earlier run stored is refreshed as the application starts, and Login is
+# offered; the data directory is one this version used last, so nothing is
+# backed up; and the session's status bar says nothing of the login.
+# A start that is not a user's shows here: a data directory filled without
+# its version is backed up as `data-backup-UNKNOWN-VERSION`, and a session
+# of nobody's login reads "Logged out: restart Acquisition to log in again".
+start
+check token posts
+  | grant_type=refresh_token  refresh_token=<kept refresh>  client_id=acquisition
+check stored token
+  | account ExampleAccount#0000
+  | access <renewed access>
+  | refresh <renewed refresh>
+check login
+  | button: Re-authenticate (as someone else).
+  | says: You are authenticated as "ExampleAccount#0000"
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: on
+check backups
+  | (none)
+login
+check status
+  | Ready: Parsed 7 items from 3 tabs
+check backups
+  | (none)
