@@ -52,9 +52,8 @@ An `invalid` one did not build.
 names; a pull request that changes what kills what on purpose copies its
 result over it, and one that ran only some of them copies those rows and says
 at the end of the file which and at what commit. All are killed in it but
-the ten joins below. A
-mutant whose `entries` column holds one name hangs on that entry alone: the
-thinnest places. Most of those are item mutants that only the golden files
+the ten joins below. A mutant whose `entries` column holds one name hangs on
+that entry alone: the thinnest places. Most of those are item mutants that only the golden files
 of `tst_golden` notice, so a golden file rewritten without being read lets
 them through.
 
