@@ -698,10 +698,9 @@ void BuyoutManagerTest::movedItemIsNotPostableWhileANotePricesIt()
     QVERIFY(manager.PostablePrices(fixture.items.items()).empty());
 }
 
-// #653: an item moved in the game is published in both tabs until the tab it
-// left is refreshed. Which copy is old is not known here, and a link to the
-// old one names a place that is empty or holds another item, so neither is
-// postable until one is left.
+// The same case without a note. Which copy is old is not known here, and a
+// link to the old one names a place that is gone, so neither is postable
+// until one is left.
 void BuyoutManagerTest::itemInTwoTabsIsNotPostable()
 {
     PricingFixture fixture;
