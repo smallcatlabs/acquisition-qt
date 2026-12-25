@@ -58,7 +58,9 @@ tooltip:
   <font color='#88f'>+23 to maximum Energy Shield<br>
   +9% to all Elemental Resistances<br>
   Gain 4 Life per Enemy Killed<br>
-  Curse Enemies with Flammability on Hit</font></center>
+  Curse Enemies with Flammability on Hit</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old modifier value): has "Gain 4 Life per Enemy Killed", a value no modifier gives it today</font></center>
 hash: 097508370fd370312f8e6649c144ce24
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

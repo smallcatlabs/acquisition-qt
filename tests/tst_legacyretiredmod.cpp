@@ -25,6 +25,10 @@ class LegacyRetiredModTest : public QObject
 private slots:
     void aResistanceOnAWeaponIsLegacy_data();
     void aResistanceOnAWeaponIsLegacy();
+    void aLineOfAClosedLeagueOrAWithdrawnCraftIsLegacy_data();
+    void aLineOfAClosedLeagueOrAWithdrawnCraftIsLegacy();
+    void theSameLineFromASourceOfTodayIsNot_data();
+    void theSameLineFromASourceOfTodayIsNot();
     void theSameLineWhereItStillRollsIsNot_data();
     void theSameLineWhereItStillRollsIsNot();
     void theLineCountsOnlyInTheSectionsItWasTakenFrom();
@@ -175,6 +179,79 @@ void LegacyRetiredModTest::aResistanceOnAWeaponIsLegacy()
     QCOMPARE(legacyOf(gear(base_type, sections, members)), retired(reason));
 }
 
+// The Haunted modifiers were the Necropolis league's, which did not stay, and
+// the crafting bench lost some of its crafts (#845).
+void LegacyRetiredModTest::aLineOfAClosedLeagueOrAWithdrawnCraftIsLegacy_data()
+{
+    QTest::addColumn<QString>("base_type");
+    QTest::addColumn<QString>("line");
+    QTest::addColumn<QString>("flag");
+    QTest::addColumn<QString>("where");
+
+    const auto row =
+        [](const char *base_type, const char *line, const char *flag, const char *where) {
+            QTest::addRow("%s on %s", line, base_type) << base_type << line << flag << where;
+        };
+    row("Iron Hat", "Your Warcries open Chests", "", "Helmets (since 3.25.0)");
+    row("Iron Hat", "+1 to maximum Mana per 2 Intelligence", "", "Helmets (since 3.25.0)");
+    row("Iron Gauntlets",
+        "21% chance to Unnerve Enemies for 4 seconds on Hit with Spells",
+        "",
+        "Gloves (since 3.25.0)");
+    row("Iron Gauntlets", "+1 to Level of Socketed AoE Gems", "crafted", "Gloves (since 3.26.0)");
+    row("Gold Ring", "5% reduced Mana Cost of Skills", "crafted", "Rings (since 3.29.0)");
+    row("Gold Ring",
+        "15% faster start of Energy Shield Recharge",
+        "crafted",
+        "Rings (since 3.16.0)");
+    row("Rusted Sword", "+10% to Quality", "crafted", "One Hand Swords (since 3.16.0)");
+}
+
+void LegacyRetiredModTest::aLineOfAClosedLeagueOrAWithdrawnCraftIsLegacy()
+{
+    QFETCH(QString, base_type);
+    QFETCH(QString, line);
+    QFETCH(QString, flag);
+    QFETCH(QString, where);
+    const QString mod = flag.isEmpty() ? line : line + u'\t' + flag;
+    QCOMPARE(legacyOf(gear(base_type, section("explicitMods", {kLife, mod}))),
+             retired(QString(R"(has "%1", which can no longer be added to %2)").arg(line, where)));
+}
+
+// A craft is gone from the bench while something else still gives the line:
+// only the crafted one is told. And a family of modifiers that stayed: the
+// Infamous ones are on what an Infamous Mercenary carries, in the core game
+// since 3.29.0.
+void LegacyRetiredModTest::theSameLineFromASourceOfTodayIsNot_data()
+{
+    QTest::addColumn<QString>("base_type");
+    QTest::addColumn<QString>("mod");
+
+    QTest::newRow("a ring's mana cost from a fossil")
+        << "Gold Ring" << "5% reduced Mana Cost of Skills";
+    QTest::newRow("a helmet's gem level, still crafted")
+        << "Iron Hat" << flagged("+1 to Level of Socketed AoE Gems", "crafted");
+    QTest::newRow("a glove's area of effect, still crafted")
+        << "Iron Gauntlets" << flagged("9% increased Area of Effect", "crafted");
+    QTest::newRow("an Infamous modifier")
+        << "Iron Gauntlets" << "Minions convert 100% of Fire Damage to Chaos Damage";
+    QTest::newRow("another Infamous modifier")
+        << "Iron Hat" << "Your Skills that throw Mines reserve Life instead of Mana";
+}
+
+void LegacyRetiredModTest::theSameLineFromASourceOfTodayIsNot()
+{
+    QFETCH(QString, base_type);
+    QFETCH(QString, mod);
+    // The base is one the game data knows, or nothing would be judged.
+    QVERIFY(!makeTestItem(gameData(),
+                          gear(base_type, section("explicitMods", {mod})).constData(),
+                          makeTestStashLocation())
+                 .category()
+                 .isEmpty());
+    QVERIFY(legacyOf(gear(base_type, section("explicitMods", {mod}))).empty());
+}
+
 void LegacyRetiredModTest::theSameLineWhereItStillRollsIsNot_data()
 {
     QTest::addColumn<QString>("base_type");
@@ -216,14 +293,17 @@ void LegacyRetiredModTest::theLineCountsOnlyInTheSectionsItWasTakenFrom()
 void LegacyRetiredModTest::aSynthesisedImplicitCountsOnlyOnASynthesisedItem()
 {
     const QString implicit = section("implicitMods", {"+17% to Lightning Resistance"});
-    QCOMPARE(
-        legacyOf(gear("Rusted Sword", implicit, R"(, "synthesised": true)")),
-        retired(
-            R"(has "+17% to Lightning Resistance", which can no longer be added to One Hand Swords (since 3.26.0))"));
+    // The item itself can no longer be made either.
+    const ItemLegacy synthesised{LegacyKind::Synthesised, "is synthesised, and not unique"};
+    std::vector<ItemLegacy> both = retired(
+        R"(has "+17% to Lightning Resistance", which can no longer be added to One Hand Swords (since 3.26.0))");
+    both.insert(both.begin(), synthesised);
+    QCOMPARE(legacyOf(gear("Rusted Sword", implicit, R"(, "synthesised": true)")), both);
     QVERIFY(legacyOf(gear("Rusted Sword", implicit)).empty());
     QVERIFY(legacyOf(gear("Rusted Sword", implicit, R"(, "synthesised": true, "corrupted": true)"))
                 .empty());
-    QVERIFY(legacyOf(gear("Gold Ring", implicit, R"(, "synthesised": true)")).empty());
+    QCOMPARE(legacyOf(gear("Gold Ring", implicit, R"(, "synthesised": true)")),
+             std::vector<ItemLegacy>{synthesised});
 }
 
 // Item Quantity was taken from every piece of equipment (3.25.0): the

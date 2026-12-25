@@ -583,6 +583,7 @@ set_tests_properties(qttest_output_reaches_ctest PROPERTIES
 acq_add_test(tst_gamedata GUILESS)
 acq_add_test(tst_legacyreference GUILESS)
 acq_add_test(tst_uniquevariant GUILESS)
+acq_add_test(tst_legacyoldvalue GUILESS)
 acq_add_test(tst_legacyretiredmod GUILESS)
 acq_add_test(tst_legacyscenes GUILESS)
 acq_add_test(tst_gate GUILESS)

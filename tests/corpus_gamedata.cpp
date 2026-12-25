@@ -24,8 +24,9 @@
 // of a line whose side an item asks for (#551: a fractured, a crafted and a
 // rare-only line): the prefixes and suffixes whose own text shows the line,
 // on an item of that domain. It also writes the mods that say where an
-// enchantment line of an item comes from (#837). Entries are copied byte for
-// byte.
+// enchantment line of an item comes from (#837), and those whose values an
+// explicit line of a magic or rare item is held against (#845). Entries are
+// copied byte for byte.
 //
 // It then loads <out-dir> in place of the whole game data, builds the items
 // again and compares what they become, line by line. It exits with 1 if the
@@ -62,6 +63,7 @@
 
 #include "affixtable.h"
 #include "corpusdump.h"
+#include "itemlegacy/itemlegacy.h"
 #include "poe/types/itemmod.h"
 #include "repoe/baseitem.h"
 #include "repoe/mod.h"
@@ -123,7 +125,33 @@ namespace {
         // The enchantment lines, without markup: an item's legacy kinds ask
         // the game data where each comes from (#837).
         std::set<QString> enchant_lines;
+        // The keys (AffixTable::KeyOf) whose mods' values an item's legacy
+        // kinds ask for (#845), each with the item class that asks.
+        std::map<QString, std::vector<GameData::ItemClass>> valued_keys;
     };
+
+    // The explicit lines of a magic or a rare item of a permanent league, and
+    // the same stats shown the other way round: what the rule of old
+    // modifier values asks of (itemlegacy/oldvalue.cpp).
+    void addValuedKeys(const poe::Item &item, const GameData::ItemClass &item_class, Asked &asked)
+    {
+        const bool rolled = (item.frameType == poe::FrameType::Magic)
+                            || (item.frameType == poe::FrameType::Rare);
+        if (!rolled || !item.explicitMods || !IsPermanentLeague(item.league.value_or(QString()))) {
+            return;
+        }
+        for (const poe::ItemMod &mod : *item.explicitMods) {
+            const QString key = AffixTable::KeyOf(Util::WithoutMarkup(mod.description));
+            for (const QString &asks : QStringList{key} + AffixTable::OppositesOf(key)) {
+                auto &classes = asked.valued_keys[asks];
+                if (!std::ranges::contains(classes,
+                                           item_class.domain,
+                                           &GameData::ItemClass::domain)) {
+                    classes.push_back(item_class);
+                }
+            }
+        }
+    }
 
     // The lines of one item that ask for a side. A line goes where
     // Item::LoadModifiers files it: fractured before crafted, and a mutated
@@ -172,6 +200,7 @@ namespace {
             asked.base_names.insert(item_class.base_name);
         }
         addSidedLines(item, item_class, asked);
+        addValuedKeys(item, item_class, asked);
         if (item.enchantMods) {
             for (const auto &[mod] : *item.enchantMods) {
                 asked.enchant_lines.insert(Util::WithoutMarkup(mod.description));
@@ -393,6 +422,10 @@ namespace {
     // A line has the source of the one kind of mod that shows it, so the
     // excerpt gives each line of the corpus the source the whole does.
     //
+    // And the mods whose values a line is held against (#845): an entry is
+    // kept when, loaded alone, it is among the affixes of one of the
+    // corpus's keys (GameData::AffixesOf).
+    //
     // A mod gives a line a side only if it is filed under the line's key,
     // so the lines are indexed by key once, and an entry is loaded alone
     // only when one of the keys of its text (AffixTable::KeysOf, as the
@@ -402,6 +435,7 @@ namespace {
                               const QString &to,
                               const std::vector<SidedLine> &lines,
                               const std::set<QString> &enchant_lines,
+                              const std::map<QString, std::vector<GameData::ItemClass>> &valued_keys,
                               const QByteArray &domains)
     {
         // What a line asks depends on its key and on the item's domain:
@@ -445,11 +479,18 @@ namespace {
             }
             std::vector<const SidedLine *> asked;
             std::vector<const QString *> enchant_asked;
+            std::vector<std::pair<QString, const GameData::ItemClass *>> valued_asked;
             for (const QString &mod_key : AffixTable::KeysOf(Util::WithoutMarkup(*mod.text))) {
                 const auto of_key = asks.find(mod_key);
                 if (of_key != asks.end()) {
                     for (const SidedLine &line : of_key->second) {
                         asked.push_back(&line);
+                    }
+                }
+                const auto valued_of_key = valued_keys.find(mod_key);
+                if (valued_of_key != valued_keys.end()) {
+                    for (const GameData::ItemClass &item_class : valued_of_key->second) {
+                        valued_asked.emplace_back(mod_key, &item_class);
                     }
                 }
                 const auto enchant_of_key = enchant_asks.find(mod_key);
@@ -459,7 +500,7 @@ namespace {
                     }
                 }
             }
-            if (asked.empty() && enchant_asked.empty()) {
+            if (asked.empty() && enchant_asked.empty() && valued_asked.empty()) {
                 continue;
             }
             std::string quoted;
@@ -486,8 +527,13 @@ namespace {
                                          return alone->SideOf(line->item_class, line->line)
                                                 != AffixSide::Undecided;
                                      })
-                && std::ranges::none_of(enchant_asked, [&alone](const QString *line) {
-                       return alone->EnchantmentSourceOf(*line) != EnchantmentSource::Other;
+                && std::ranges::none_of(enchant_asked,
+                                        [&alone](const QString *line) {
+                                            return alone->EnchantmentSourceOf(*line)
+                                                   != EnchantmentSource::Other;
+                                        })
+                && std::ranges::none_of(valued_asked, [&alone](const auto &valued) {
+                       return !alone->AffixesOf(*valued.second, valued.first).empty();
                    })) {
                 continue;
             }
@@ -606,6 +652,7 @@ int main(int argc, char *argv[])
                                            out.filePath("mods.min.json"),
                                            whole.asked.sided_lines,
                                            whole.asked.enchant_lines,
+                                           whole.asked.valued_keys,
                                            domainsOf(repoe.filePath("base_items.min.json")));
 
     const auto excerpt_data = loadWhole(out, *game);

@@ -1216,6 +1216,7 @@ void FiltersTest::legacyFilter()
                           "Any legacy",
                           "Crucible",
                           "Scourged",
+                          "Synthesised",
                           "Labyrinth enchantment",
                           "Incubated",
                           "Harvest flask enchantment",
@@ -1223,6 +1224,7 @@ void FiltersTest::legacyFilter()
                           "Renamed",
                           "Old variant",
                           "Retired modifier",
+                          "Old modifier value",
 
                           "Base implicit"}));
     QCOMPARE(payload->choices, LegacyChoices());

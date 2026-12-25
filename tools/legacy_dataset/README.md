@@ -86,12 +86,12 @@ shape, with a test, instead of editing the copy.
 
 ## The format
 
-One JSON object. `format` is 4; the script and `LegacyReference` change
+One JSON object. `format` is 5; the script and `LegacyReference` change
 together, and the reader refuses a key it does not know.
 
 ```json
 {
-  "format": 3,
+  "format": 5,
   "sources": [{"name": "...", "url": "...", "revision": "<commit>", "date": "YYYY-MM-DD",
                "licence": "MIT", "notice": "<the licence's text>"}],
   "uniques": [
@@ -108,7 +108,9 @@ together, and the reader refuses a key it does not know.
                    {"text": "+(30-40) to maximum Life"}]}
   ],
   "item_types": [
-    {"name": "<base type>", "drops": false, "since": "<game version>", "source": "<address of the patch note>"}
+    {"name": "<base type>", "drops": false, "since": "<game version>", "source": "<address of the patch note>"},
+    {"name": "Medium Cluster Jewel", "drops": false, "since": "3.16.0", "source": "<address>",
+     "enchantments": ["Added Small Passive Skills grant: #% increased Effect of your Curses"]}
   ],
   "unique_notes": [
     {"name": "Iron Heart", "renamed_to": "The Iron Fortress", "since": "3.17.0", "source": "<address>"},
@@ -155,6 +157,14 @@ The name is the item's base type as the game sends it. Only types that can
 still be in a stash are listed: what a note converted or deleted (the old
 scarabs, the sextants, alternate quality gems, most league currency) is not.
 
+With `enchantments`, the entry is of an item of the type that has one of
+those enchantment lines, and says nothing of any other: a Medium Cluster
+Jewel can be obtained, and one whose small passives grant aura or curse
+effect cannot since 3.16.0, which moved those two to the Small Cluster Jewel
+and left the ones there were (#841). A line is written with `#` for every
+number, as a retired modifier's is; the wording is that of RePoE's
+`cluster_jewels.json`, which tags both `old_do_not_use`.
+
 A note on a unique is a fact written by hand about a unique's name. It says
 one of two things, with the version and the source:
 
@@ -193,7 +203,8 @@ entry for each statement of a patch note: see "Retired modifiers".
 ## Retired modifiers
 
 A retired modifier is one statement of a patch note that a modifier "can no
-longer roll" on a kind of item (#846). The items that had the line kept it,
+longer roll" on a kind of item (#846), that the crafting bench lost a craft,
+or that a league did not stay (#845). The items that had the line kept it,
 so the line on that kind of item makes a normal, magic or rare item a legacy
 item (`src/itemlegacy/retiredmod.cpp`). An entry has:
 
@@ -240,6 +251,21 @@ section was first written (RePoE of 2026-12-23, game version 3.30):
   shows a level in the line, and the 3.12.0 notes do not say old items kept
   one.
 
+What #845 looked at and left out (the same RePoE):
+
+- **Infamous modifiers.** The 3.30.0 notes only end one source of them, the
+  Afarud Rogue Exiles. Mercenaries of Trarthus is in the core game since
+  3.29.0, and an Infamous Mercenary's items still have them.
+- **Modifiers "of the Sentinel"**, which RePoE keys `RecombinatorSpecial…`.
+  The Sentinel league's recombinators are gone; whether the recombinator of
+  Kingsmarch can add these is not written anywhere that was found.
+- **Haunted modifiers with the line of another modifier.** An influence, an
+  essence or a fossil still gives the same line to the same kind of item.
+- **Crafts no note withdraws.** The bench no longer has them, but nothing
+  found says since when, and `since` is required: reduced Mana Cost and
+  "Total Mana Cost" on amulets, an additional curse, Life Regeneration
+  percent, and crafts of the masters of before 3.5.0.
+
 What the check cannot see: the implicits a synthesis gives, which no export
 lists, so an entry with `synthesised` rests on its note alone; and a source
 RePoE does not model as a weight, an essence or a bench craft. A mod that
@@ -266,8 +292,9 @@ above.
   by Destiny and a few more) are not copied and not in the dataset.
 - **Path of Exile 2.** Out of the legacy filters for now (#835); its game
   data has an empty dataset.
-- **Mods of rare and magic items** other than the retired modifiers above:
-  their values and tiers are #845.
+- **Mods of rare and magic items** other than the retired modifiers above.
+  Their values are held against the game data the application downloads
+  (`src/itemlegacy/oldvalue.cpp`, #845), which needs nothing from here.
 - **A base type whose name went on.** The quiver base types of before
   3.17.0 and two of the old Talisman base types (Black Maw, Greatwolf) have
   the names of base types that drop today, so a name does not tell them

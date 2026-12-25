@@ -85,10 +85,10 @@ below gives the kinds by name. The game data they are read with is in
 | `stash-captured-beast.json` | a premium tab | one item, a captured beast (`Farric Lynx Alpha`) with its `Genus`, `Group` and `Family` properties |
 | `stash-folder.json` | a folder | named `~price 3333 chaos`; no items |
 | `stash-in-folder.json` | a premium tab inside a folder | eleven items, one of them a belt and one a fractured ring, `Fate Finger` (a Bone Ring), whose fractured mod is lightning resistance |
-| `stash-legacy-abyss-jewel-and-ring.json` | a quad tab, cut | two items: `Foul Bane Synthesised Murderous Eye Jewel` (Retired modifier); `Skull Gyre Iron Ring` (Retired modifier) |
+| `stash-legacy-abyss-jewel-and-ring.json` | a quad tab, cut | two items: `Foul Bane Synthesised Murderous Eye Jewel` (Synthesised and Retired modifier); `Skull Gyre Iron Ring` (Retired modifier) |
 | `stash-legacy-abyss-jewel-curse-effect.json` | a premium tab, cut | one item: `Hollow Glare Hypnotic Eye Jewel` (Retired modifier) |
-| `stash-legacy-abyss-jewel-damage-reduction.json` | a premium tab, cut | one item: `Morbid Orb Ghastly Eye Jewel` (Retired modifier) |
-| `stash-legacy-abyss-jewel-minion-speed.json` | a premium tab, cut | one item: `Whispering Globe Ghastly Eye Jewel` (Retired modifier) |
+| `stash-legacy-abyss-jewel-damage-reduction.json` | a premium tab, cut | one item: `Morbid Orb Ghastly Eye Jewel` (Retired modifier and Old modifier value) |
+| `stash-legacy-abyss-jewel-minion-speed.json` | a premium tab, cut | one item: `Whispering Globe Ghastly Eye Jewel` (Retired modifier and Old modifier value) |
 | `stash-legacy-amethyst-ring.json` | a premium tab, cut | one item: `Carrion Gyre Amethyst Ring` (Base implicit) |
 | `stash-legacy-awakened-gem.json` | a gem tab, cut | one item: `Awakened Controlled Destruction Support` (Discontinued) |
 | `stash-legacy-axe-bleeding.json` | a premium tab, cut | one item: `Viper Thirst Sundering Axe` (Retired modifier) |
@@ -96,7 +96,7 @@ below gives the kinds by name. The game data they are read with is in
 | `stash-legacy-bloodboil.json` | a premium tab, cut | one item: `Bloodboil Coral Ring` (Renamed) |
 | `stash-legacy-bow-bleeding.json` | a premium tab, cut | one item: `Vengeance Wing Imperial Bow` (Retired modifier) |
 | `stash-legacy-bow-poison.json` | a premium tab, cut | one item: `Vortex Reach Maraketh Bow` (Retired modifier) |
-| `stash-legacy-catalysed-ring.json` | a premium tab, cut | two items: `Rapture Wrap Vaal Regalia` (Retired modifier); `Pain Turn Amethyst Ring` (Base implicit) |
+| `stash-legacy-catalysed-ring.json` | a premium tab, cut | two items: `Rapture Wrap Vaal Regalia` (Retired modifier); `Pain Turn Amethyst Ring` (Retired modifier and Base implicit) |
 | `stash-legacy-claw-poison.json` | a premium tab, cut | one item: `Damnation Hunger Eagle Claw` (Retired modifier) |
 | `stash-legacy-clutching-talisman.json` | a premium tab, cut | one item: `Death Gorget Clutching Talisman` (Discontinued) |
 | `stash-legacy-convoking-wand.json` | a premium tab, cut | one item: `Beast Cry Convoking Wand` (Base implicit) |
@@ -112,9 +112,9 @@ below gives the kinds by name. The game data they are read with is in
 | `stash-legacy-forbidden-taste.json` | a flask tab, cut | one item: `Forbidden Taste Quartz Flask` (Old variant) |
 | `stash-legacy-foulborn-unique.json` | a premium tab, cut | one item: `Foulborn Rime Gaze Mind Cage` (of no legacy kind) |
 | `stash-legacy-fragments.json` | a fragment tab, cut | two items: `Esh's Breachstone` (of no legacy kind); `Sacrifice at Midnight` (Discontinued) |
-| `stash-legacy-imbued-wand.json` | a premium tab, cut | three items: `Soul Branch Imbued Wand` (Discontinued); `Honour Desire Cobalt Jewel` (Retired modifier); `Honour Breaker Brass Maul` (Retired modifier) |
-| `stash-legacy-inward-eye.json` | a premium tab, cut | three items: `Crown of the Inward Eye Prophet Crown` (Labyrinth enchantment); `Diviner's Incubator` (Discontinued); `Viper Breeze Synthesised Assassin Bow` (Retired modifier) |
-| `stash-legacy-jewel-mana-cost.json` | a premium tab, cut | two items: `Pandemonium Heart Crimson Jewel` (Retired modifier); `Havoc Butcher Siege Axe` (Retired modifier) |
+| `stash-legacy-imbued-wand.json` | a premium tab, cut | three items: `Soul Branch Imbued Wand` (Discontinued); `Honour Desire Cobalt Jewel` (Retired modifier); `Honour Breaker Brass Maul` (Retired modifier and Old modifier value) |
+| `stash-legacy-inward-eye.json` | a premium tab, cut | three items: `Crown of the Inward Eye Prophet Crown` (Labyrinth enchantment); `Diviner's Incubator` (Discontinued); `Viper Breeze Synthesised Assassin Bow` (Synthesised, Retired modifier and Old modifier value) |
+| `stash-legacy-jewel-mana-cost.json` | a premium tab, cut | two items: `Pandemonium Heart Crimson Jewel` (Retired modifier and Old modifier value); `Havoc Butcher Siege Axe` (Retired modifier and Old modifier value) |
 | `stash-legacy-mace-bleeding.json` | a premium tab, cut | one item: `Rune Smasher Wyrm Mace` (Retired modifier) |
 | `stash-legacy-map-series-fourteen.json` | a child of a map tab, cut | one item: `Hate Trap Map (Tier 7)` (of no legacy kind) |
 | `stash-legacy-map-series-thirteen.json` | a child of a map tab, cut | one item: `Forsaken Haven Map (Tier 10)` (of no legacy kind) |
@@ -134,7 +134,7 @@ below gives the kinds by name. The game data they are read with is in
 | `stash-legacy-talisman-quantity.json` | a premium tab, cut | one item: `Grim Heart Spinefuse Talisman` (Discontinued and Retired modifier) |
 | `stash-legacy-the-beachhead.json` | a child of a map tab, cut | one item: `The Beachhead Map (Tier 15)` (Discontinued) |
 | `stash-legacy-two-hand-sword-bleeding.json` | a quad tab, cut | one item: `Smoking Footman Sword of Haemophilia` (Crucible and Retired modifier) |
-| `stash-legacy-two-life-lines.json` | a premium tab, cut | one item: `Rift Visage Eternal Burgonet`, with 4 gems socketed in it (Labyrinth enchantment); two of its explicit lines are `+# to maximum Life`, one of them crafted: the game keeps lines with different flags apart |
+| `stash-legacy-two-life-lines.json` | a premium tab, cut | one item: `Rift Visage Eternal Burgonet`, with 4 gems socketed in it (Labyrinth enchantment); two of its explicit lines are `+# to maximum Life`, and the second is flagged `crafted`: the game keeps a crafted line apart from a rolled one of the same stat, and sums what it flags alike |
 | `stash-legacy-two-toned-boots.json` | a premium tab, cut | one item: `Sol Stride Two-Toned Boots` (Base implicit) |
 | `stash-legacy-war-buckler.json` | a premium tab, cut | one item: `Empyrean Sanctuary War Buckler` (Retired modifier) |
 | `stash-map-child.json` | a child of the map tab in `stash-map-parent.json` | one item, the unique map `Death and Taxes`; its `parent` is that tab's id |

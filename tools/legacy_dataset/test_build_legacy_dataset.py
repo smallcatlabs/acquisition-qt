@@ -310,6 +310,26 @@ class Building(unittest.TestCase):
             ],
         )
 
+    def test_an_item_type_can_be_gone_with_some_enchantments_only(self):
+        entry = {
+            "name": "Medium Cluster Jewel",
+            "drops": False,
+            "enchantments": ["Added Small Passive Skills grant: #% increased Effect of your Curses"],
+            "source": "https://e/4",
+        }
+        self.put_curated([entry])
+        self.assertEqual(json.loads(self.built())["item_types"], [entry])
+
+        for enchantments, says in (
+            ([], "lists no lines"),
+            ([""], "lists no lines"),
+            ([3], "lists no lines"),
+            (["2% increased Effect of your Curses"], "is not written with # for numbers"),
+        ):
+            self.put_curated([entry | {"enchantments": enchantments}])
+            with self.assertRaisesRegex(tool.Unreadable, says):
+                self.built()
+
     def test_an_entry_with_a_name_and_names_or_neither_stops_it(self):
         for entry in (
             {"name": "Carved Wand", "names": ["Engraved Wand"], "drops": False, "source": "s"},

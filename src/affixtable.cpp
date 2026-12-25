@@ -7,6 +7,8 @@
 #include <QStringView>
 
 #include <algorithm>
+#include <array>
+#include <iterator>
 
 namespace {
 
@@ -76,6 +78,28 @@ QString AffixTable::KeyOf(const QString &line)
     return Read(line).key;
 }
 
+QStringList AffixTable::OppositesOf(const QString &key)
+{
+    static const std::array<std::pair<QString, QString>, 4> counterparts{{
+        {QStringLiteral("increased"), QStringLiteral("reduced")},
+        {QStringLiteral("reduced"), QStringLiteral("increased")},
+        {QStringLiteral("more"), QStringLiteral("less")},
+        {QStringLiteral("less"), QStringLiteral("more")},
+    }};
+    const QStringList words = key.split(u' ');
+    QStringList opposites;
+    for (qsizetype i = 0; i < words.size(); ++i) {
+        for (const auto &[word, other] : counterparts) {
+            if (words[i] == word) {
+                QStringList turned = words;
+                turned[i] = other;
+                opposites.push_back(turned.join(u' '));
+            }
+        }
+    }
+    return opposites;
+}
+
 AffixTable::Reading AffixTable::Read(const QString &line)
 {
     const QStringView text{line};
@@ -114,56 +138,76 @@ AffixTable::Reading AffixTable::Read(const QString &line)
 
 QStringList AffixTable::KeysOf(const QString &mod_text)
 {
-    QStringList lines;
-    for (const QString &line : mod_text.split(u'\n')) {
-        const QString key = KeyOf(line);
-        if (!key.isEmpty()) {
-            lines.push_back(key);
-        }
-    }
     QStringList keys;
-    for (qsizetype first = 0; first < lines.size(); ++first) {
-        // The key of several lines is their keys with a space between: a
-        // line break is white space to KeyOf.
-        QString run;
-        for (qsizetype last = first; last < lines.size(); ++last) {
-            if (last > first) {
-                run += u' ';
-            }
-            run += lines[last];
-            keys.push_back(run);
-        }
+    for (const Reading &reading : ReadingsOf(mod_text)) {
+        keys.push_back(reading.key);
     }
     return keys;
 }
 
-void AffixTable::Add(const QString &mod_text, const QString &mod_domain, AffixSide side)
+std::vector<AffixTable::Reading> AffixTable::ReadingsOf(const QString &mod_text)
 {
-    const std::pair affix{mod_domain, side};
-    for (const QString &key : KeysOf(mod_text)) {
-        auto &affixes = m_by_line[key];
+    std::vector<Reading> lines;
+    for (const QString &line : mod_text.split(u'\n')) {
+        Reading reading = Read(line);
+        if (!reading.key.isEmpty()) {
+            lines.push_back(std::move(reading));
+        }
+    }
+    std::vector<Reading> readings;
+    for (size_t first = 0; first < lines.size(); ++first) {
+        // The key of several lines is their keys with a space between: a
+        // line break is white space to KeyOf.
+        Reading run;
+        for (size_t last = first; last < lines.size(); ++last) {
+            if (last > first) {
+                run.key += u' ';
+            }
+            run.key += lines[last].key;
+            run.values.insert(run.values.end(),
+                              lines[last].values.begin(),
+                              lines[last].values.end());
+            readings.push_back(run);
+        }
+    }
+    return readings;
+}
+
+void AffixTable::Add(const QString &mod_text,
+                     const QString &mod_domain,
+                     AffixSide side,
+                     const std::vector<QString> &groups)
+{
+    for (Reading &reading : ReadingsOf(mod_text)) {
+        auto &affixes = m_by_line[reading.key];
+        Affix affix{mod_domain, side, groups, std::move(reading.values)};
         if (std::ranges::find(affixes, affix) == affixes.end()) {
-            affixes.push_back(affix);
+            affixes.push_back(std::move(affix));
         }
     }
 }
 
+std::vector<AffixTable::Affix> AffixTable::AffixesOf(const QString &key,
+                                                     const QString &item_domain) const
+{
+    std::vector<Affix> affixes;
+    const auto found = m_by_line.find(key);
+    if (item_domain.isEmpty() || (found == m_by_line.end())) {
+        return affixes;
+    }
+    std::ranges::copy_if(found->second, std::back_inserter(affixes), [&](const Affix &affix) {
+        return (affix.domain == item_domain) || !m_item_domains.contains(affix.domain);
+    });
+    return affixes;
+}
+
 AffixSide AffixTable::SideOf(const QString &line, const QString &item_domain) const
 {
-    if (item_domain.isEmpty()) {
-        return AffixSide::Undecided;
-    }
-    const auto found = m_by_line.find(KeyOf(line));
-    if (found == m_by_line.end()) {
-        return AffixSide::Undecided;
-    }
     bool prefix = false;
     bool suffix = false;
-    for (const auto &[mod_domain, side] : found->second) {
-        if ((mod_domain == item_domain) || !m_item_domains.contains(mod_domain)) {
-            prefix |= (side == AffixSide::Prefix);
-            suffix |= (side == AffixSide::Suffix);
-        }
+    for (const Affix &affix : AffixesOf(KeyOf(line), item_domain)) {
+        prefix |= (affix.side == AffixSide::Prefix);
+        suffix |= (affix.side == AffixSide::Suffix);
     }
     if (prefix == suffix) {
         return AffixSide::Undecided; // no mod, or mods of both sides

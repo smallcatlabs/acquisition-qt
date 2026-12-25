@@ -365,13 +365,15 @@ The store has 90 items in Standard of the two middle rows (2 normal, 1 magic,
   What drops fractured is named as magic or rare wherever a note gives
   a rarity.
 
-**They exist.** The store has none, but a real one was seen in Standard on
-2026-12-25: a Circle of Regret with `fractured` on the item and the same flag
-on one explicit line, its Intelligence, as on a fractured rare. Path of
+**They exist.** The store has none, but two real ones were seen in Standard on
+2026-12-25: a Circle of Regret whose Intelligence is fractured, and a
+corrupted Perepiteia whose "+1 to Level of Socketed Lightning Gems" is. As on a
+fractured rare, `fractured` is on the item and on the one line. Path of
 Building marks a line of the five *Circle of* rings and of Garb of the
-Ephemeral as fractured, in its form of today. The copies in the store have the
-same lines without the flag, so the mark describes old copies like that one
-and is no evidence that a fractured one still drops.
+Ephemeral as fractured, in its form of today, and no line of Perepiteia. The
+copies in the store have the same lines without the flag, so the mark
+describes old copies, not all of them, and is no evidence that a fractured
+one still drops.
 
 So an item with `rarity` `Unique` and `fractured` is legacy, as far as any
 source shows.
@@ -399,8 +401,8 @@ source shows.
 - **Q6. What did Heist's enchantments and the Cursed Ducats of 3.29 leave?**
   Neither was looked at.
 - **Q7. What does the reply of a fractured unique look like?** Settled
-  2026-12-25: a real one was seen (L25). It has the flags a fractured rare
-  has.
+  2026-12-25: two real ones were seen (L25). They have the flags a fractured
+  rare has.
 
 ---
 

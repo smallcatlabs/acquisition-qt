@@ -235,7 +235,9 @@ tooltip:
   <font color='#88f'>Minions have 6% increased Movement Speed<br>
   Minions have 15% chance to Poison Enemies on Hit<br>
   Minions deal 15 to 23 additional Chaos Damage<br>
-  Minions deal 11 to 17 additional Cold Damage</font></center>
+  Minions deal 11 to 17 additional Cold Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old modifier value): has "Minions have 6% increased Movement Speed", a value no modifier gives it today</font></center>
 hash: 3d0863a35444a001afe06afb56806dd8
 
 === Spirit Impaler Synthesised Serrated Foil
@@ -369,7 +371,9 @@ tooltip:
   Minions deal 91% increased Damage</font><br>
   <font color='#b4b4ff'>Can have up to 3 Crafted Modifiers<br>
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost<br>
-  Hits can't be Evaded</font></center>
+  Hits can't be Evaded</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique</font></center>
 hash: 92fe76b6ceceb239c839adfdafbf82e8
 
 === Desecrate

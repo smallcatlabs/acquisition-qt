@@ -216,7 +216,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
 | | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
-| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Old variant*, *Retired modifier*, *Base implicit* (see [Legacy items](#legacy-items)) |
+| | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Synthesised*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Old variant*, *Retired modifier*, *Old modifier value*, *Base implicit* (see [Legacy items](#legacy-items)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Mods and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
@@ -289,13 +289,15 @@ kind. An item can be of several kinds.
 |---|---|
 | Crucible | An item with a crucible passive skill tree, whether or not a skill of it is allocated |
 | Scourged | A scourged item or map, and an item with a scourge mod |
+| Synthesised | A normal, magic or rare Synthesised item, but not a corrupted rare one: since 3.29, corrupting a Synthesis unique into a rare item is the only way to get a Synthesised item that is not unique |
 | Labyrinth enchantment | A helmet, gloves, boots or a belt with an enchantment of the Labyrinth's font, which has enchanted nothing since 3.23. An enchantment the game retired before that, and one at a value the font later stopped giving, are found too |
 | Incubated | An item with an incubator applied. Incubators can no longer be obtained since 3.29 |
 | Harvest flask enchantment | A flask with one of the four enchantments the Horticrafting Bench gave until 3.28, each of which loses a little of its value every time the flask is used |
-| Discontinued | An item of a type that can no longer be obtained, such as a Perandus Coin, a leaguestone, an incubator, an Awakened support gem other than Empower, Enlighten and Enhance, or a Carved, Engraved or Imbued Wand; and a unique that can no longer be obtained, such as a fated unique or a Harbinger piece |
+| Discontinued | An item of a type that can no longer be obtained, such as a Perandus Coin, a leaguestone, an incubator, an Awakened support gem other than Empower, Enlighten and Enhance, a Carved, Engraved or Imbued Wand, or a Medium Cluster Jewel whose small passives grant aura or curse effect; and a unique that can no longer be obtained, such as a fated unique or a Harbinger piece |
 | Renamed | A unique under a name new copies do not have: Bloodboil, which is now Winterweave, and Iron Heart, which is now The Iron Fortress |
 | Old variant | A unique in a form it had before some version of the game: with a line the unique no longer has, a value outside today's range, without a line the unique has gained, with an old implicit, or on a base type the unique is no longer found on |
-| Retired modifier | A normal, magic or rare item with a modifier that can no longer be added to its kind of item: the patch notes say it "can no longer roll" there, and the items that had it kept it |
+| Retired modifier | A normal, magic or rare item with a modifier that can no longer be added to its kind of item: the game stopped rolling it there, took its craft from the crafting bench, or ended the league it came from, and the items that had it kept it |
+| Old modifier value | A magic or rare piece of gear, flask or jewel with a modifier at a value no modifier gives that line today |
 | Base implicit | A normal, magic or rare piece of gear with an implicit its base does not have today, or with a value outside the range the base has today |
 
 *Discontinued* and *Renamed* look the item up by name in a list that comes
@@ -306,7 +308,9 @@ run. It names only what can still be in a stash: what the game converted or
 deleted is not in it. A unique is found once it is identified. A unique on a
 base type that can no longer be obtained, such as a Moonsorrow on an Imbued
 Wand, is *Discontinued* too: it dropped before the unique moved to another
-base type.
+base type. An unidentified unique on such a base type is found only when no
+unique drops on it any more, whichever it is: one on a Carved Wand is, and one
+on an Imbued Wand is not, since it may be a Corpse Rose.
 
 *Old variant* compares an identified unique, line by line, with the forms
 the same list has for it: the lines and ranges Path of Building records for
@@ -342,16 +346,17 @@ are counted.
 Which enchantments were the Labyrinth's or the Horticrafting Bench's is read
 from the game data Acquisition downloads, as is the kind of item they are on.
 Until that data has loaded, and for an item whose base it does not know, these
-two kinds find nothing. An anointment, a cluster jewel's enchantment, a flask
-enchanted by an Instilling or an Enkindling Orb and every other enchantment
-the game still gives are not legacy.
+two kinds find nothing. An anointment, a flask enchanted by an Instilling or
+an Enkindling Orb and every other enchantment the game still gives are not
+legacy, and nor is a cluster jewel's, but for the two *Discontinued* names.
 
 An incubator that was kept can still be applied in a permanent league, so an
 *Incubated* item need not be an old one: it is one that could not be made
 without an item that is.
 
-*Retired modifier* knows these modifiers, each from the patch note of the
-version named:
+*Retired modifier* knows these modifiers, each from what Grinding Gear Games
+wrote for the version named. *Crafted* means that only the crafted line
+counts, because the same line still comes from somewhere else:
 
 | Modifier | On | Since |
 |---|---|---|
@@ -370,6 +375,21 @@ version named:
 | Reduced Mana Cost of Skills; reduced Effect of Chill and Shock on you | Jewels | 3.24.0; 3.20.0 |
 | Damage or Physical Damage Reduction against Abyssal Monsters; Physical Damage Reduction if you weren't Damaged by a Hit Recently | Abyss jewels | 3.29.0 |
 | Increased Effect of your Curses; minion Attack and Cast Speed after a kill; Onslaught on Kill; Accuracy if you haven't Killed Recently | Abyss jewels | 3.20.0; 3.19.0; 3.15.0 |
+| Haunted modifiers of the Necropolis league: +#% to All Resistances; Fire, Cold or Lightning Resistance cannot be Penetrated; Has no Attribute Requirements; Gems Socketed always have the Quality bonus from Socket Colour; Damage taken Recouped as Life | Body armours | 3.25.0 |
+| Haunted modifiers: Your Warcries open Chests; maximum Mana per Intelligence; Accuracy Rating per Dexterity; Gain Arcane Surge after Spending Mana | Helmets | 3.25.0 |
+| Haunted modifiers: Melee Attacks Knock Enemies Back on Hit; chance to Hinder or Unnerve on Hit with Spells; chance to Intimidate on Hit with Attacks | Gloves | 3.25.0 |
+| Haunted modifiers: Cannot be Knocked Back; Movement Speed cannot be modified to below Base Value; reduced Bleed or Poison Duration on you | Boots | 3.25.0 |
+| Faster start of Energy Shield Recharge, rolled or crafted | Rings | 3.16.0 |
+| Quality, crafted | Weapons and armour | 3.16.0 |
+| Increased Critical Strike Chance during Effect, crafted; reduced Mana Cost of Skills during Effect, crafted | Flasks | 3.16.0; 3.24.0 |
+| Maximum Life gained as Extra Maximum Energy Shield, rolled or crafted | Body armours | 3.19.0 |
+| Non-Aura Skills Cost no Mana or Life while Focused | Amulets | 3.19.0 |
+| Physical Damage from Hits taken as Fire Damage, crafted | Body armours and helmets | 3.25.0 |
+| Physical Damage from Hits taken as Lightning Damage, crafted | Body armours | 3.25.0 |
+| +# to Level of Socketed AoE, Projectile or Melee Gems, crafted; Projectiles Pierce an additional Target, crafted | Gloves | 3.26.0 |
+| Area Damage and Area of Effect, Projectile Damage and Projectile Speed, Melee Damage and Melee Strike Range, crafted | Amulets | 3.26.0 |
+| Item drops on Death if Equipped by an Animated Guardian, crafted | Any equipment | 3.26.0 |
+| Reduced Mana Cost of Skills, crafted | Rings | 3.29.0 |
 
 The tooltip quotes the line: *Legacy (Retired modifier): has "+32% to Fire
 Resistance", which can no longer be added to One Hand Swords (since 3.26.0)*.
@@ -377,7 +397,34 @@ The list is short on purpose. A modifier is on it only when nothing in the
 game gives the same line to the same kind of item today, and an essence, the
 crafting bench or a corruption often still gives what a patch took out of the
 ordinary pool: the spell modifiers that daggers and warstaves lost in 3.8.0
-are not on it for that reason. A unique item is never of this kind.
+are not on it for that reason. Nor is a modifier whose end nobody announced: a
+craft that is gone from the bench with no word in the patch notes is not
+found. The Infamous modifiers are not legacy, since Infamous Mercenaries still
+carry them. A unique item is never of this kind.
+
+*Old modifier value* compares the values of an item's modifiers with the
+ranges the game data has for the same line today: *Legacy (Old modifier value):
+has "Gain 1 Mana per Enemy Killed", a value no modifier gives it today*, since
+that modifier starts at 4 since 3.26.0. A Divine Orb rolls such an item's values
+anew. It says nothing, and so does not find the item, where it cannot be sure:
+
+- a value some modifier in the game data has. The game data keeps modifiers
+  that no longer roll and does not mark them, so an old high roll that only
+  one of those had is not found;
+- a high value of a line that two different modifiers can give together. The
+  game adds them up into one line, so *44% increased Stun and Block Recovery*
+  can be two modifiers of today. Such a line is found only when its value is
+  below the least of them;
+- a line that one modifier raises and another lowers, such as a flask's
+  charges per use;
+- a mirrored ring or amulet, since a Reflecting Mist changes values at random;
+- an item with a line about modifier magnitudes, such as a Cogwork Ring, and
+  one with a crucible passive skill tree;
+- maps, contracts, tinctures and other items that are not gear, flasks or
+  jewels.
+
+A catalyst's quality is allowed for. Like *Base implicit* below, it can name
+items wrongly just after a patch, until the new game data is in use.
 
 *Base implicit* compares an item's implicit lines with what the game data
 says its base has today. When the game changes a base's implicit, the items
@@ -394,9 +441,9 @@ in use, which is on the start after it was downloaded.
 
 What the filter cannot find:
 
-- Any other kind of legacy item, for now: mods of rare and
-  magic items with legacy values, and the retired modifiers that are not in
-  the table above are not recognised yet. An item of those kinds is not
+- An old modifier whose value a modifier of today can have too. The game sends
+  a modifier's text and value and not its name, so the two read the same.
+- A retired modifier that is not in the table above. An item with one is not
   found by *Any legacy* either.
 - A discontinued item the list does not name. The patch notes often say
   nothing when a league does not stay in the game, so the list is not

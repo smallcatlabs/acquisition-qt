@@ -41,7 +41,7 @@ OUTPUT = DATA / "legacy_reference.json"
 
 # Changing what the file means to a reader changes this, and the reader
 # (src/legacyreference.cpp) with it.
-FORMAT = 4
+FORMAT = 5
 
 POB_URL = "https://github.com/PathOfBuildingCommunity/PathOfBuilding"
 
@@ -339,8 +339,19 @@ def read_curated(path):
         curated.get("item_types", []),
         "an item type",
         {"drops": bool},
-        {"since": str, "source": str},
+        {"since": str, "source": str, "enchantments": list},
     )
+    for item_type in item_types:
+        # Compared as a retired modifier's lines are. An empty list would
+        # say the whole type is gone, which leaving it out says.
+        lines = item_type.get("enchantments", ["#"])
+        if not lines or not all(isinstance(line, str) and line for line in lines):
+            raise Unreadable(f"{path}: {item_type['name']}: `enchantments` lists no lines")
+        for line in lines:
+            if line != key_of(line):
+                raise Unreadable(
+                    f"{path}: {item_type['name']}: \"{line}\" is not written with # for numbers"
+                )
     notes = spread(
         path,
         curated.get("uniques", []),

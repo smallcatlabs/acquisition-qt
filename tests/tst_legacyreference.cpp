@@ -86,7 +86,7 @@ namespace {
     // A file as the script writes one, with one unique, one item type and
     // two notes on uniques and two retired modifiers; `retired` is put into
     // the first of those.
-    QByteArray smallFile(const QByteArray &format = "4",
+    QByteArray smallFile(const QByteArray &format = "5",
                          const QByteArray &line_variants = "[0]",
                          const QByteArray &more = "",
                          const QByteArray &retired = "")
@@ -262,6 +262,12 @@ void LegacyReferenceTest::theBundledFileHasTheItemTypesThePatchNotesRetire()
         QCOMPARE(type->since, QString(since));
         QVERIFY2(type->source.startsWith("https://www.pathofexile.com/forum/view-thread/"), name);
     }
+    // One that can be obtained but for two of its enchantments.
+    const auto *cluster = bundled().ItemTypeNamed("Medium Cluster Jewel");
+    QVERIFY(cluster);
+    QVERIFY(!cluster->drops);
+    QCOMPARE(cluster->since, QString("3.16.0"));
+    QCOMPARE(cluster->enchantments.size(), size_t(2));
     // What can still be obtained is not listed: the three Awakened gems the
     // note of 3.28.0 leaves, and a Talisman name the new base types kept.
     for (const char *name : {"Awakened Empower Support",
@@ -368,7 +374,7 @@ void LegacyReferenceTest::aRetiredModIsFoundByItsLineItsClassAndItsSection()
 
 void LegacyReferenceTest::theBundledRetiredModsEachNameTheirPatchNote()
 {
-    QVERIFY(bundled().retired_mods().size() >= 19);
+    QVERIFY(bundled().retired_mods().size() >= 35);
     for (const auto &entry : bundled().retired_mods()) {
         QVERIFY2(entry.source.startsWith("https://www.pathofexile.com/forum/view-thread/"),
                  qPrintable(entry.name));
@@ -405,22 +411,22 @@ void LegacyReferenceTest::whatCannotBeReadIsAnError_data()
 
     QTest::newRow("not JSON") << QByteArray("<html>") << QString();
     QTest::newRow("cut short") << smallFile().left(200) << QString();
-    QTest::newRow("a later format") << smallFile("5") << QString("format 5");
-    // The formats before the dataset listed retired modifiers (#846).
-    QTest::newRow("an earlier format") << smallFile("3") << QString("format 3");
+    QTest::newRow("a later format") << smallFile("6") << QString("format 6");
+    // The formats before an item type could name enchantments (#841).
+    QTest::newRow("an earlier format") << smallFile("4") << QString("format 4");
     QTest::newRow("no format") << QByteArray(R"({"uniques": []})") << QString("format 0");
     QTest::newRow("a key this build does not know")
-        << smallFile("4", "[0]", R"(,"renamed_from":"Berek's Clutch")") << QString("renamed_from");
+        << smallFile("5", "[0]", R"(,"renamed_from":"Berek's Clutch")") << QString("renamed_from");
     QTest::newRow("a line of a variant not declared")
-        << smallFile("4", "[2]") << QString("Berek's Grip has a variant it does not declare");
+        << smallFile("5", "[2]") << QString("Berek's Grip has a variant it does not declare");
     QTest::newRow("a retired modifier in a section no item has")
-        << smallFile("4", "[0]", "", R"(,"sections":["explicit","enchant"])")
+        << smallFile("5", "[0]", "", R"(,"sections":["explicit","enchant"])")
         << QString("Resistances on weapons names the section enchant");
     QTest::newRow("a retired modifier with no line")
-        << smallFile("4", "[0]", "", R"(,"lines":[])")
+        << smallFile("5", "[0]", "", R"(,"lines":[])")
         << QString("Resistances on weapons has no line or no item class");
     QTest::newRow("a retired modifier for no item class")
-        << smallFile("4", "[0]", "", R"(,"item_classes":[])")
+        << smallFile("5", "[0]", "", R"(,"item_classes":[])")
         << QString("Resistances on weapons has no line or no item class");
 }
 
@@ -458,10 +464,10 @@ void LegacyReferenceTest::gameDataHoldsTheDatasetItIsBuiltFrom()
 
 void LegacyReferenceTest::gameDataSaysWhenTheDatasetCannotBeRead()
 {
-    const auto data = GameData::Build({.legacy_reference = smallFile("5")});
+    const auto data = GameData::Build({.legacy_reference = smallFile("6")});
     QVERIFY(data->legacy_reference().uniques().empty());
     QCOMPARE(data->errors().filter("legacy reference dataset").size(), 1);
-    QVERIFY(data->errors().filter("legacy reference dataset").front().contains("format 5"));
+    QVERIFY(data->errors().filter("legacy reference dataset").front().contains("format 6"));
 }
 
 ACQ_TEST_GUILESS_MAIN(LegacyReferenceTest)
