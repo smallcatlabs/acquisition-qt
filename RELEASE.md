@@ -139,8 +139,8 @@ Each step says what a person does and sees, and then what checks it:
   `tests/scenarios/regular/starts-with-cached-items.scenario`, which CTest
   runs under that name: a text file of what a person does and what is then
   shown, a line each (`tests/scenarios/README.md`).
-  `tst_applogin::browserLoginStoresTheTokenAndLogsIn` is the test function
-  `browserLoginStoresTheTokenAndLogsIn` of `tests/tst_applogin.cpp`. A
+  `tst_applogin::poe2LoginShowsItsCharacters` is the test function
+  `poe2LoginShowsItsCharacters` of `tests/tst_applogin.cpp`. A
   scenario file, and a test of `tst_appsmoke` or `tst_applogin`, runs on the
   real `Application`, on Qt's offscreen platform, which draws no native
   dialog, with the network answered from files. So it shows what the
@@ -168,11 +168,12 @@ does not see what one run of ctest leaves out.
    league and click **Login**: the main window opens. Quit and start again:
    the login window names the account without opening the browser, and
    **Login** opens the main window.
-   - **Covered:** `tst_applogin::browserLoginStoresTheTokenAndLogsIn` for
-     the first login, and `tst_applogin::storedTokenIsRefreshedAndLogsIn`
-     for the start after it, which begins from a token the test stored. A
-     URL handler stands in for the browser, the test sends the redirect the
-     browser would, and the script answers for Path of Exile.
+   - **Covered:** `scenario.the-browser-login-stores-the-token-and-logs-in`
+     for the first login and the start after it, and
+     `scenario.stored-token-is-refreshed-and-logs-in` for a start from a
+     token the scenario stored. A URL handler stands in for the browser, the
+     scenario sends the request the browser would make on coming back, and
+     the script answers for Path of Exile.
    - **By hand:** the whole step, for the real browser and the real server:
      the browser opens, Path of Exile accepts the request and sends the
      browser back to Acquisition, and the token it granted logs in at the
