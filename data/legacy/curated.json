@@ -113,5 +113,22 @@
       "Third Piece of Storms", "First Piece of Time", "Second Piece of Time"
     ]},
     {"name": "Untainted Paradise", "obtainable": false, "since": "3.29.0", "source": "https://www.pathofexile.com/forum/view-thread/3985332"}
+  ],
+  "unique_lines": [
+    {"name": "Jaws of Agony", "text": "Grants Level 20 Bear Trap", "updated_in": "3.8.0", "source": "https://www.pathofexile.com/forum/view-thread/2627574"},
+    {"name": "Asenath's Chant", "text": "25% chance to Trigger a Socketed Spell when you Attack with a Bow, with a 0.3 second Cooldown", "updated_in": "3.9.0", "source": "https://www.pathofexile.com/forum/view-thread/2687400"},
+    {"name": "Law of the Wilds", "text": "20% chance to Trigger Level 20 Summon Spectral Wolf on Critical Strike with this Weapon", "updated_in": "3.14.0", "source": "https://www.pathofexile.com/forum/view-thread/3079973"},
+    {"name": "Null's Inclination", "text": "Minions deal 1% increased Damage per 10 Dexterity", "updated_in": "3.14.0", "source": "https://www.pathofexile.com/forum/view-thread/3079973"},
+    {"name": "Rigwald's Quills", "text": "Projectiles Fork", "updated_in": "3.14.0", "source": "https://www.pathofexile.com/forum/view-thread/3079973"},
+    {"name": "Kingmaker", "text": "Allies within 3 metres have +1 Fortification", "updated_in": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390"},
+    {"name": "United in Dream", "text": "Grants Level 15 Envy", "updated_in": "3.16.0", "source": "https://www.pathofexile.com/forum/view-thread/3186390"},
+    {"name": "The Bringer of Rain", "text": "Socketed Gems are Supported by Level 18 Melee Physical Damage Support", "updated_in": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3293287"},
+    {"name": "The Bringer of Rain", "text": "Socketed Gems are Supported by Level 18 Faster Attacks Support", "updated_in": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3293287"},
+    {"name": "The Bringer of Rain", "text": "Socketed Gems are Supported by Level 18 Blind Support", "updated_in": "3.19.0", "source": "https://www.pathofexile.com/forum/view-thread/3293287"},
+    {"name": "Replica Bitterdream", "text": "Socketed Gems are Supported by Level 1 Elemental Penetration Support", "updated_in": "3.23.0", "source": "https://www.pathofexile.com/forum/view-thread/3451455"},
+    {"name": "Allelopathy", "text": "Grants Level 22 Blight", "updated_in": "3.26.0", "source": "https://www.pathofexile.com/forum/view-thread/3787013"},
+    {"name": "Replica Allelopathy", "text": "Grants Level 22 Wintertide Brand", "updated_in": "3.26.0", "source": "https://www.pathofexile.com/forum/view-thread/3787013"},
+    {"name": "Steelworm", "text": "you consume a total of 12 Steel Shards", "updated_in": "3.26.0", "source": "https://www.pathofexile.com/forum/view-thread/3787013"},
+    {"name": "Pledge of Hands", "text": "Socketed Gems are Supported by Level 30 Greater Spell Echo Support", "updated_in": "3.28.0", "source": "https://www.pathofexile.com/forum/view-thread/3913392"}
   ]
 }

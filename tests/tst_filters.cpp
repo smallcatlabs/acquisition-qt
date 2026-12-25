@@ -1220,7 +1220,8 @@ void FiltersTest::legacyFilter()
                           "Incubated",
                           "Harvest flask enchantment",
                           "Discontinued",
-                          "Renamed"}));
+                          "Renamed",
+                          "Old variant"}));
     QCOMPARE(payload->choices, LegacyChoices());
     QVERIFY(!IsActive(MakeDefaultState(*legacy)));
 

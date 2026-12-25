@@ -38,6 +38,7 @@ namespace {
              &HarvestFlaskEnchantmentLegacy},
             {LegacyKind::Discontinued, QStringLiteral("Discontinued"), &DiscontinuedLegacy},
             {LegacyKind::RenamedUnique, QStringLiteral("Renamed"), &RenamedUniqueLegacy},
+            {LegacyKind::UniqueVariant, QStringLiteral("Old variant"), &UniqueVariantLegacy},
         };
         return table;
     }
