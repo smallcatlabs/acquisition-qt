@@ -376,8 +376,11 @@ set(ACQ_CORE
     src/itemconstants.cpp
     src/itemconstants.h
     src/itemlegacy/crucible.cpp
+    src/itemlegacy/discontinued.cpp
     src/itemlegacy/itemlegacy.cpp
     src/itemlegacy/itemlegacy.h
+    src/itemlegacy/names.h
+    src/itemlegacy/renamedunique.cpp
     src/itemlegacy/rules.h
     src/itemlegacy/scourged.cpp
     src/itemlocation.cpp
