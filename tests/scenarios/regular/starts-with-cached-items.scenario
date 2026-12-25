@@ -49,3 +49,8 @@ check editor
   | type: [Inherit] (on)
   | currency:  (off)
   | amount:  (off)
+
+# An item that is selected shows its picture, fetched from the game's server.
+select Viper Suit
+check icon
+  | shown

@@ -33,3 +33,19 @@ check login
   | league: Hardcore of Standard, Hardcore
   | Login: off
 check browser
+
+# Authenticating in the browser, as offered, is refused as well: the login
+# window says what the token endpoint answered.
+expect log OAuth: the code exchange failed
+expect log LoginDialog: Authentication failed
+click Authenticate
+browser returns
+check login
+  | button: Authenticate
+  | says: You must be authenticated to login.
+  | error: Authentication failed: invalid_grant (Refresh token doesn't exist or has expired)
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: off
+check browser
+  | https://www.pathofexile.com/oauth/authorize  response_type=code  client_id=acquisition  redirect_uri=http://127.0.0.1:<port>/auth/path-of-exile  scope=account:leagues account:stashes account:characters  state=<state>  code_challenge=<challenge>  code_challenge_method=S256

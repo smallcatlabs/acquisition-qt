@@ -216,6 +216,7 @@ namespace {
         static const QHash<QString, QString> words{{"league", "leagueComboBox"},
                                                    {"realm", "realmComboBox"},
                                                    {"view", "viewComboBox"},
+                                                   {"theme", "themeComboBox"},
                                                    {"trade league", "tradeLeagueComboBox"}};
         QComboBox *found = nullptr;
         for (QWidget *widget : QApplication::allWidgets()) {
@@ -273,6 +274,14 @@ namespace {
 
 } // namespace
 
+// The themes' style sheets are resources of the static qdarkstyle library,
+// which main() makes available; the driver does the same.
+static void initThemeResources()
+{
+    Q_INIT_RESOURCE(darkstyle);
+    Q_INIT_RESOURCE(lightstyle);
+}
+
 class AppDriver::Impl
 {
 public:
@@ -280,6 +289,7 @@ public:
         : m_options(std::move(options))
     {
         captureLog();
+        initThemeResources();
         // What the window puts off (ui/uidelays.h) happens at once, as in
         // every test (testrunner.cpp): settling does not wait on those.
         UiDelays &delays = UiDelays::instance();
@@ -360,8 +370,8 @@ public:
             {"click <button>", When::Started, false, &Impl::click,
              "a button by its text (click Login)"},
             {"choose <entry> in <list>", When::Started, false, &Impl::choose,
-             "league, realm, view, trade league, price type, price currency, or a list of the "
-             "search form by its caption (Type, Priced)"},
+             "league, realm, theme, view, trade league, price type, price currency, or a list of "
+             "the search form by its caption (Type, Priced)"},
             {"browser returns", When::Started, false, &Impl::browserReturns,
              "the browser comes back from the address it was sent to last, with a code: a request "
              "to the login's own listener"},
@@ -397,13 +407,17 @@ public:
              "what the API answers for tab 1, 2 or 3 from now on: an item gone, an item priced "
              "by a note, the tab renamed (which stays), any text; nothing more for the tab's "
              "own reply again"},
+            {"serve list without <name>", When::Session, true, &Impl::serveListWithout,
+             "the tab, or the character, of that name is deleted in the game: no list holds it"},
+            {"hold newer version <version>", When::BeforeStart, true, &Impl::holdNewerVersion,
+             "the list of releases names that version, and is kept back until `release`"},
             {"hold stash <n>", When::Session, true, &Impl::holdStash,
              "keeps that tab's reply back until release"},
             {"serve game data version <version>", When::Any, true, &Impl::serveGameDataVersion,
              "the version the game data's server says it has"},
             {"hold game data", When::Any, true, &Impl::holdGameData,
              "keeps back what the game data's server says its version is"},
-            {"release", When::Session, true, &Impl::release, "lets the replies kept back go"},
+            {"release", When::Started, true, &Impl::release, "lets the replies kept back go"},
             {"release game data", When::Session, true, &Impl::releaseGameData,
              "lets only the game data server's reply go"},
             {"damage stored stash <n> <unreadable|outdated>", When::Started, true, &Impl::damageStoredStash,
@@ -466,6 +480,9 @@ public:
             {"stored token", false, false, &Impl::showStoredToken, "the stored login"},
             {"cookie", false, false, &Impl::showCookie, "the POESESSID the website would be sent"},
             {"clipboard", false, false, &Impl::showClipboard, "the clipboard"},
+            {"theme", false, false, &Impl::showTheme, "the theme whose style sheet is in force"},
+            {"icon", true, false, &Impl::showIcon,
+             "whether the picture of the selected item is shown"},
             {"log", false, false, &Impl::showLog,
              "the lines logged at info and above since the last look; for reading, not for a "
              "file to expect"},
@@ -489,6 +506,7 @@ public:
                 (void) (this->*line->run)({});
             }
         } else if ((line->run == &Impl::secret) || (line->run == &Impl::expectLog)
+                   || (line->run == &Impl::holdNewerVersion)
                    || ((line->run == &Impl::serveToken) && !m_before_started)) {
             (void) (this->*line->run)(unnamed(rest));
         } else if ((line->run == &Impl::serveToken) || (line->run == &Impl::storedToken)) {
@@ -1270,6 +1288,26 @@ private:
         return {};
     }
 
+    // `serve list without Market`: deleted in the game.
+    QString serveListWithout(const QString &name)
+    {
+        m_fixture->deleteFromList(name);
+        return {};
+    }
+
+    // `hold newer version 99.0.0`: the answer to the check for updates made
+    // at every start, kept back so that a scenario says when it arrives:
+    // while the login window is shown, or once the main window is.
+    QString holdNewerVersion(const QString &version)
+    {
+        m_given.push_back([version](AppFixture &f) {
+            f.network->answer("https://api.github.com/repos/smallcatlabs/acquisition-qt/releases",
+                              {.body = QString(R"([{"tag_name":"v%1"}])").arg(version).toUtf8(),
+                               .hold = true});
+        });
+        return {};
+    }
+
     // `hold stash 3`: the reply for that tab is kept back until `release`,
     // to look at the window while a refresh is on its way.
     QString holdStash(const QString &rest)
@@ -1830,6 +1868,30 @@ private:
     std::optional<QStringList> showListener(const QString &)
     {
         return QStringList{listener() ? "open" : "closed"};
+    }
+
+    // The style sheet in force, by the name of the theme it is.
+    std::optional<QStringList> showTheme(const QString &)
+    {
+        const QString sheet = qApp->styleSheet();
+        for (const QString theme : {"light", "dark"}) {
+            QFile file(QString(":qdarkstyle/%1/%1style.qss").arg(theme));
+            if (file.open(QFile::ReadOnly | QFile::Text) && (sheet == file.readAll())) {
+                return QStringList{theme};
+            }
+        }
+        return QStringList{sheet.isEmpty() ? "default" : "(a style sheet of no theme)"};
+    }
+
+    // What stands where the selected item's picture goes: the picture, or
+    // what is written there while there is none.
+    std::optional<QStringList> showIcon(const QString &)
+    {
+        const auto *picture = m_fixture->window().findChild<QLabel *>("imageLabel");
+        if (!picture || !picture->isVisible()) {
+            return QStringList{"(not shown)"};
+        }
+        return QStringList{picture->pixmap().isNull() ? picture->text() : "shown"};
     }
 
     std::optional<QStringList> showLogin(const QString &)

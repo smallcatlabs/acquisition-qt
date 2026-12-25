@@ -156,6 +156,7 @@ Before `start` (what the application starts over):
 | `stored token <name>` | a login an earlier run stored |
 | `serve token <name>`, `serve token <name> as <account>` | the token endpoint grants this token, to the fixture's account or to the one named (also after `start`) |
 | `serve token refusal`, `serve token failure` | the token endpoint refuses the login (HTTP 400, `invalid_grant`), or cannot be reached (also after `start`) |
+| `hold newer version <version>` | the check for updates made at every start finds that version, and its answer is kept back until `release`, which may come before the login or after it |
 | `secret <name> <value>` | a text that must never be logged; write it `<name>` afterwards |
 | `start` | builds the application; the login window is shown |
 
@@ -165,7 +166,7 @@ After `start`:
 |---|---|
 | `login` | what the login window does once Login is pressed, then the load of what the store holds |
 | `click <button>` | a button by its text, once it is enabled (`click Login`) |
-| `choose <entry> in <list>` | `league`, `realm`, `view`, `trade league`, `price type`, `price currency`, or a list of the search form by its caption (`Type`, `Priced`) |
+| `choose <entry> in <list>` | `league`, `realm`, `theme`, `view`, `trade league`, `price type`, `price currency`, or a list of the search form by its caption (`Type`, `Priced`) |
 | `select <row>` | the first row whose name contains the text |
 | `select shop history <n>` | the nth row of the update history window, from the top |
 | `expand <row>`, `collapse <row>`, `expand all`, `collapse all` | the tree |
@@ -177,6 +178,7 @@ After `start`:
 | `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |
 | `serve stash <n> without <item>`, `serve stash <n> with note <note> on <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on: an item gone, an item priced in the game by a note, any text, the tab's own reply again |
 | `serve stash <n> named <name>` | the tab renamed in the game: in the list and in its own reply, until it is named again |
+| `serve list without <name>` | the tab, or the character, of that name deleted in the game: no list the API serves holds it from now on |
 | `hold stash <n>`, `hold game data`, `release`, `release game data` | keeps that tab's reply back, or what the game data's server of the session's game says its version is, until released: all of them, or only the game data's. A session whose first game data is kept back shows no items until then |
 | `serve game data version <version>` | what the game data's server of the session's game says its version is: another than the one saved, and the files are downloaded (also before `start`; a new process answers as the first did until it is written again) |
 | `damage stored stash <n> unreadable`, `damage stored stash <n> outdated` | before `login`, for a scenario about a store that lost a tab (#518, #521): the tab's stored reply cannot be read, or is of an earlier payload version. Nothing a user does leaves a store so, which is why the line says it |
@@ -207,6 +209,7 @@ What a checkpoint can print:
 | `dialogs`, `browser` | what opened since. A message box is printed as what it says, without its title, which it has not on macOS. The address of a login is printed in parts, with `<state>`, `<challenge>` and `<port>` for what is another at every run |
 | `listener` | whether the login listens for the browser to come back: `open` or `closed` |
 | `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window, with `(off)` after a button that cannot be pressed and `(not shown)` after an error that is hidden; who is logged in; the stored login; the POESESSID; the clipboard |
+| `theme`, `icon` | the theme whose style sheet is in force; whether the picture of the selected item is shown, or what stands in its place |
 | `log` | the lines logged at info and above since the last look. For reading with `acq_drive`, where the transcript holds it as comments; a file cannot expect it, since a line may hold a path or a time |
 
 ## What every scenario is held to

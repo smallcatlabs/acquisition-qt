@@ -11,6 +11,11 @@ check rows
   | [+] #22, "~price 2 chaos"
 check refresh
 
+# A refresh asked for while this one is on its way is refused, and said.
+menu Refresh all tabs
+check dialogs
+  | An update is already in progress.
+
 release
 check refresh
   | clean

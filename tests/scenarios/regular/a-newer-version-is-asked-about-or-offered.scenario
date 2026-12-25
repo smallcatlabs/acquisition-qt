@@ -1,0 +1,16 @@
+# A newer version found while the login window is shown is asked about at
+# once. One found once the main window is shown is a button in its status
+# bar, and asked about when that is clicked.
+hold newer version 99.0.0
+start
+release
+check dialogs
+  | A newer release is available:\n   99.0.0
+
+restart
+login
+release
+check dialogs
+click Update available
+check dialogs
+  | A newer release is available:\n   99.0.0

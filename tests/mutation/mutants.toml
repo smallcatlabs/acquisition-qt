@@ -1599,3 +1599,658 @@ void LoginDialog::RefuseLogin(const QString &reason)
 {
     DisplayError(reason);
     m_oauth_manager.endLogin();'''
+
+# The joins: one mutant for each place where two components are connected or
+# one is handed another's value, in src/application.cpp, in
+# src/ui/mainwindow_bridge.cpp and one level out. The joins that had a mutant
+# before these keep it: SHL01 to SHL03, SHL08 to SHL10, UI01, UI14, UI15.
+# CON63 is the call of a function that joins, where a suite below the
+# application calls that function itself and so cannot miss the call.
+
+[[mutant]]
+id = "CON01"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "An update found while the login window is shown asks nothing of the user"
+old = 'AskUserToUpdate(update_checker());'
+new = 'Q_UNUSED(this);'
+
+[[mutant]]
+id = "CON02"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The login window's theme list changes nothing (ChangeTheme is not connected)"
+old = 'connect(&login(), &LoginDialog::ChangeTheme, this, &Application::SetTheme);'
+new = ''
+
+[[mutant]]
+id = "CON03"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "Login does nothing: the login window's request is not connected to the application"
+old = 'connect(&login(), &LoginDialog::LoginRequested, this, &Application::OnLogin);'
+new = ''
+
+[[mutant]]
+id = "CON04"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The theme saved by the last run is not applied at the start"
+old = 'SetTheme(settings().value("theme", "default").toString());'
+new = ''
+
+[[mutant]]
+id = "CON05"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "No check for a newer version is made at the start"
+old = 'update_checker().CheckForUpdates();'
+new = ''
+
+[[mutant]]
+id = "CON06"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The worker's progress lines do not reach the items manager (the status bar says nothing of a refresh)"
+old = 'connect(worker, &ItemsManagerWorker::StatusUpdate, item_mgr, &ItemsManager::OnStatusUpdate);'
+new = ''
+
+[[mutant]]
+id = "CON07"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The worker's finished set of items does not reach the items manager (stored and refreshed items are never published)"
+old = 'connect(worker, &ItemsManagerWorker::ItemsRefreshed, item_mgr, &ItemsManager::OnItemsRefreshed);'
+new = ''
+
+[[mutant]]
+id = "CON08"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The worker's tab deltas do not reach the items manager (nothing is streamed during a refresh)"
+old = 'connect(worker, &ItemsManagerWorker::TabRefreshed, item_mgr, &ItemsManager::OnTabRefreshed);'
+new = ''
+
+[[mutant]]
+id = "CON09"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The worker's reconciled children do not reach the items manager (a sub-tab gone from the game stays until the refresh ends)"
+old = '''
+connect(worker,
+            &ItemsManagerWorker::ChildrenReconciled,
+            item_mgr,
+            &ItemsManager::OnChildrenReconciled);'''
+new = ''
+
+[[mutant]]
+id = "CON10"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The end of a refresh is not forwarded from the worker to the items manager (nothing after it learns how it ended)"
+old = 'connect(worker, &ItemsManagerWorker::RefreshFinished, item_mgr, &ItemsManager::RefreshFinished);'
+new = ''
+
+[[mutant]]
+id = "CON11"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The application is not told that the items were refreshed (the currency overview is never brought up to date)"
+old = 'connect(item_mgr, &ItemsManager::ItemsRefreshed, this, &Application::OnItemsRefreshed);'
+new = ''
+
+[[mutant]]
+id = "CON12"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A POESESSID the website rejected is not cleared (the shop's signal is not connected)"
+old = 'connect(&shop(), &Shop::PoeSessionRejected, this, &Application::ClearSessionId);'
+new = ''
+
+[[mutant]]
+id = "CON13"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A fetched list of characters is never stored"
+old = '''
+connect(worker,
+            &ItemsManagerWorker::characterListReceived,
+            characters,
+            &CharacterRepo::saveCharacterList);'''
+new = ''
+
+[[mutant]]
+id = "CON14"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A fetched character is never stored"
+old = '''
+connect(worker,
+            &ItemsManagerWorker::characterReceived,
+            characters,
+            &CharacterRepo::saveCharacter);'''
+new = ''
+
+[[mutant]]
+id = "CON15"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A fetched list of stash tabs is never stored"
+old = 'connect(worker, &ItemsManagerWorker::stashListReceived, stashes, &StashRepo::saveStashList);'
+new = ''
+
+[[mutant]]
+id = "CON16"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A character the game no longer lists stays in the store (F53)"
+old = '''
+connect(worker,
+            &ItemsManagerWorker::characterListReplaced,
+            characters,
+            &CharacterRepo::reconcileCharacterList);'''
+new = ''
+
+[[mutant]]
+id = "CON17"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A stash tab the game no longer lists stays in the store (F53)"
+old = 'connect(worker, &ItemsManagerWorker::stashListReplaced, stashes, &StashRepo::reconcileStashList);'
+new = ''
+
+[[mutant]]
+id = "CON18"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A sub-tab the game no longer lists stays in the store (F53)"
+old = '''
+connect(worker,
+            &ItemsManagerWorker::stashChildrenReplaced,
+            stashes,
+            &StashRepo::reconcileStashChildren);'''
+new = ''
+
+[[mutant]]
+id = "CON19"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "After a login an update that is found still opens the question of the login window, beside the window's button"
+old = 'disconnect(updater, &UpdateChecker::UpdateAvailable, nullptr, nullptr);'
+new = ''
+
+[[mutant]]
+id = "CON20"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "Data that could not be backed up is not refused: the refusal is not handed to the login (#446)"
+old = 'data_refusal = std::move(global.refusal);'
+new = ''
+
+[[mutant]]
+id = "CON21"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A user store that cannot be opened refuses the login without the login window saying why"
+old = 'login().RefuseLogin(store.error().message());'
+new = ''
+
+[[mutant]]
+id = "CON22"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "An accepted login is not handed back to the login window (it is not saved for the next start)"
+old = 'login().AcceptLogin(identity);'
+new = ''
+
+[[mutant]]
+id = "CON23"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The window is not given the leagues the login read (the trade league list offers the session's league alone)"
+old = 'OfferTradeLeagues(main_window(), login().Leagues());'
+new = ''
+
+[[mutant]]
+id = "CON24"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "With game data saved by an earlier start, the stored items are never loaded"
+old = 'if (repoe().game_data()) {'
+new = 'if (false) {'
+
+[[mutant]]
+id = "CON25"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "At a login before the game data is in, the stored items are never loaded"
+old = 'connect(&repoe(), &RePoE::finished, this, start_cache_load, Qt::SingleShotConnection);'
+new = ''
+
+[[mutant]]
+id = "CON26"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The login window stays open beside the main window"
+old = 'login().close();'
+new = ''
+
+[[mutant]]
+id = "CON27"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The main window is never shown after a login"
+old = 'ShowMainWindow(main_window());'
+new = ''
+
+[[mutant]]
+id = "CON28"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A POESESSID the user gives is saved but not handed to the network manager (it is sent from the next start only)"
+old = 'network_manager().setPoeSessionId(poesessid);'
+new = ''
+
+[[mutant]]
+id = "CON29"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A POESESSID the user gives is not saved (it is gone at the next start)"
+old = 'settings().setValue("session_id", poesessid);'
+new = ''
+
+[[mutant]]
+id = "CON30"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "A POESESSID cleared or rejected stays in the cookie jar until the next start"
+old = 'network_manager().clearPoeSessionId();'
+new = ''
+
+[[mutant]]
+id = "CON31"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The session's rate limiter waits on a clock of its own, not the application's"
+old = 'rate_limiter = std::make_unique<RateLimiter>(network_manager, &clock);'
+new = 'rate_limiter = std::make_unique<RateLimiter>(network_manager, nullptr);'
+
+[[mutant]]
+id = "CON32"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The network capture setting is read and nothing is captured"
+old = 'rate_limiter->EnableCapture(dir.filePath(capture_name));'
+new = 'Q_UNUSED(capture_name);'
+
+[[mutant]]
+id = "CON33"
+area = "shell"
+kind = "wiring"
+file = "src/application.cpp"
+what = "The window is given the folder of the account's data in place of the application's (log and backups are looked for there)"
+old = '''
+image_cache,
+                                       dir));'''
+new = '''
+image_cache,
+                                       data_dir));'''
+
+[[mutant]]
+id = "CON34"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "A POESESSID typed in the window does not reach the application (it is neither sent nor saved)"
+old = '''
+QObject::connect(&main_window,
+                     &MainWindow::SetSessionId,
+                     &application,
+                     &Application::SetSessionId);'''
+new = ''
+
+[[mutant]]
+id = "CON35"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The window's Theme menu changes nothing"
+old = 'QObject::connect(&main_window, &MainWindow::SetTheme, &application, &Application::SetTheme);'
+new = ''
+
+[[mutant]]
+id = "CON36"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "A click on the window's Update available button asks nothing"
+old = '[&update_checker] { AskUserToUpdate(update_checker); });'
+new = '[] {});'
+
+[[mutant]]
+id = "CON37"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The window is not told of a newer version (its Update available button never shows)"
+old = '''
+QObject::connect(&update_checker,
+                     &UpdateChecker::UpdateAvailable,
+                     &main_window,
+                     &MainWindow::OnUpdateAvailable);'''
+new = ''
+
+[[mutant]]
+id = "CON38"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The window is not told that the items were refreshed (stored items never show, and a refresh's end is not taken up)"
+old = '''
+QObject::connect(&items_manager,
+                     &ItemsManager::ItemsRefreshed,
+                     &main_window,
+                     &MainWindow::OnItemsRefreshed);'''
+new = ''
+
+[[mutant]]
+id = "CON39"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The window is not told of reconciled children (a sub-tab gone from the game stays in the tree until the refresh ends)"
+old = '''
+QObject::connect(&items_manager,
+                     &ItemsManager::ChildrenReconciled,
+                     &main_window,
+                     &MainWindow::OnChildrenReconciled);'''
+new = ''
+
+[[mutant]]
+id = "CON40"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The window is not told how a refresh ended"
+old = '''
+QObject::connect(&items_manager,
+                     &ItemsManager::RefreshFinished,
+                     &main_window,
+                     &MainWindow::OnRefreshFinished);'''
+new = ''
+
+[[mutant]]
+id = "CON41"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The status bar says nothing of a refresh (the items manager's status is not connected to the window)"
+old = '''
+QObject::connect(&items_manager,
+                     &ItemsManager::StatusUpdate,
+                     &main_window,
+                     &MainWindow::OnStatusUpdate);'''
+new = ''
+
+[[mutant]]
+id = "CON42"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "What the worker has to tell the user is not shown (a refresh asked for during another says nothing)"
+old = '''
+QObject::connect(&items_worker,
+                     &ItemsManagerWorker::NotifyUser,
+                     &main_window,
+                     &MainWindow::OnNotifyUser);'''
+new = 'Q_UNUSED(items_worker);'
+
+[[mutant]]
+id = "CON43"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "No item picture is ever fetched (the window's request does not reach the image cache)"
+old = 'QObject::connect(&main_window, &MainWindow::GetImage, &image_cache, &ImageCache::fetch);'
+new = ''
+
+[[mutant]]
+id = "CON44"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "A fetched item picture is never shown (the image cache's answer does not reach the window)"
+old = '''
+QObject::connect(&image_cache,
+                     &ImageCache::imageReady,
+                     &main_window,
+                     &MainWindow::OnImageFetched);'''
+new = ''
+
+[[mutant]]
+id = "CON45"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The status bar says nothing of a shop update (the shop's status is not connected to the window)"
+old = 'QObject::connect(&shop, &Shop::StatusUpdate, &main_window, &MainWindow::OnStatusUpdate);'
+new = ''
+
+[[mutant]]
+id = "CON46"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The window does not follow the login's state after it is built (a login lost during the session is not said)"
+old = '''
+QObject::connect(&oauth_manager,
+                     &OAuthManager::stateChanged,
+                     &main_window,
+                     &MainWindow::OnLoginStateChanged);'''
+new = ''
+
+[[mutant]]
+id = "CON47"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The window is not told the login's state when it is built (a session started logged out does not say so)"
+old = 'main_window.OnLoginStateChanged(oauth_manager.state());'
+new = ''
+
+[[mutant]]
+id = "CON48"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The shop's warnings are not shown to the user"
+old = '''
+QObject::connect(&shop,
+                     &Shop::UserWarning,
+                     &main_window,
+                     &MainWindow::OnShopWarning,
+                     Qt::QueuedConnection);'''
+new = ''
+
+[[mutant]]
+id = "CON49"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The window does not say that new game data was installed (restart to use it)"
+old = '''
+QObject::connect(&repoe,
+                     &RePoE::updateInstalled,
+                     &main_window,
+                     &MainWindow::OnGameDataUpdateInstalled);'''
+new = ''
+
+[[mutant]]
+id = "CON50"
+area = "refresh"
+kind = "wiring"
+file = "src/itemsmanager.cpp"
+what = "A refresh asked of the items manager never reaches the worker (no refresh starts)"
+old = 'QObject::connect(&manager, &ItemsManager::UpdateSignal, &worker, &ItemsManagerWorker::Update);'
+new = ''
+
+[[mutant]]
+id = "CON51"
+area = "refresh"
+kind = "wiring"
+file = "src/itemsmanager.cpp"
+what = "The automatic refresh never reaches the worker, login or no login"
+old = 'worker.AutoUpdate();'
+new = 'Q_UNUSED(worker);'
+
+[[mutant]]
+id = "CON52"
+area = "network"
+kind = "wiring"
+file = "src/util/oauthmanager.cpp"
+what = "The login is not told when the API rejects its token (it is not renewed on rejection)"
+old = '''
+connect(&m_network_manager,
+            &NetworkManager::bearerRejected,
+            this,
+            &OAuthManager::bearerRejected);'''
+new = ''
+
+[[mutant]]
+id = "CON53"
+area = "shell"
+kind = "wiring"
+file = "src/ui/logindialog.cpp"
+what = "The login window is not told that access was granted"
+old = 'connect(&m_oauth_manager, &OAuthManager::grantAccess, this, &LoginDialog::OnOAuthAccessGranted);'
+new = ''
+
+[[mutant]]
+id = "CON54"
+area = "shell"
+kind = "wiring"
+file = "src/ui/logindialog.cpp"
+what = "The login window is not told that a login failed"
+old = 'connect(&m_oauth_manager, &OAuthManager::loginFailed, this, &LoginDialog::OnOAuthLoginFailed);'
+new = ''
+
+[[mutant]]
+id = "CON55"
+area = "shell"
+kind = "wiring"
+file = "src/ui/logindialog.cpp"
+what = "The login window does not follow the login's state"
+old = 'connect(&m_oauth_manager, &OAuthManager::stateChanged, this, &LoginDialog::ShowLogin);'
+new = ''
+
+[[mutant]]
+id = "CON56"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow.cpp"
+what = "The window is not told that prices changed (the tree shows the old price until something else redraws it)"
+old = 'connect(&m_buyout_manager, &BuyoutManager::BuyoutsChanged, this, &MainWindow::OnBuyoutsChanged);'
+new = ''
+
+[[mutant]]
+id = "CON57"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow.cpp"
+what = "The window's rate limit button never says that requests are paused"
+old = 'connect(&m_rate_limiter, &RateLimiter::Paused, this, [=](int pause) {'
+new = '''
+connect(&m_rate_limiter, &RateLimiter::Paused, this, [=](int pause) {
+        if (pause >= 0) {
+            return;
+        }'''
+
+[[mutant]]
+id = "CON58"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow.cpp"
+what = "The Automatically update shop item stays ticked when the shop turns automatic updates off"
+old = '''
+connect(&m_shop,
+            &Shop::AutoUpdateChanged,
+            ui->actionSetAutomaticallyShopUpdate,
+            &QAction::setChecked);'''
+new = ''
+
+[[mutant]]
+id = "CON59"
+area = "ui"
+kind = "wiring"
+file = "src/ui/shophistorydialog.cpp"
+what = "An update made while the update history is open is not added to it"
+old = 'connect(&m_shop, &Shop::UpdateRecorded, this, &ShopHistoryDialog::Prepend);'
+new = ''
+
+[[mutant]]
+id = "CON60"
+area = "network"
+kind = "wiring"
+file = "src/ratelimit/ratelimitdialog.cpp"
+what = "The rate limit window never lists a policy"
+old = 'connect(limiter, &RateLimiter::PolicyUpdate, this, &RateLimitDialog::OnPolicyUpdate);'
+new = ''
+
+[[mutant]]
+id = "CON61"
+area = "network"
+kind = "wiring"
+file = "src/ratelimit/ratelimitdialog.cpp"
+what = "The rate limit window never lists what is queued"
+old = 'connect(limiter, &RateLimiter::QueueUpdate, this, &RateLimitDialog::OnQueueUpdate);'
+new = ''
+
+[[mutant]]
+id = "CON62"
+area = "network"
+kind = "wiring"
+file = "src/ratelimit/ratelimitdialog.cpp"
+what = "The rate limit window never says that requests are paused"
+old = 'connect(limiter, &RateLimiter::Paused, this, &RateLimitDialog::OnPause);'
+new = ''
+
+[[mutant]]
+id = "CON63"
+area = "ui"
+kind = "wiring"
+file = "src/ui/mainwindow_bridge.cpp"
+what = "The application's window is not connected to the check for updates (no Update available button, whatever is found)"
+old = 'ConnectUpdateChecker(main_window, update_checker);'
+new = 'Q_UNUSED(update_checker);'
