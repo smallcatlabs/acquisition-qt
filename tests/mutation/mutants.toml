@@ -398,6 +398,76 @@ old = 'const GameData::ItemClass item_class = game_data.ClassOf(m_baseType,'
 new = 'const GameData::ItemClass item_class = game_data.ClassOf(m_typeLine,'
 
 [[mutant]]
+id = "ITEM11"
+area = "items"
+kind = "edge"
+file = "src/item.cpp"
+what = "A crucible node sent without 'allocated' counts as allocated (every node of a tree is copied and shown)"
+old = 'if (node.allocated.value_or(false)) {'
+new = 'if (node.allocated.value_or(true)) {'
+
+[[mutant]]
+id = "ITEM12"
+area = "items"
+kind = "data"
+file = "src/item.cpp"
+what = "The copied text heads an allocated crucible node without its tier"
+old = '? QString("{ Allocated Crucible Passive Skill (Tier: %1) }").arg(*node.tier)'
+new = '? QStringLiteral("{ Allocated Crucible Passive Skill }")'
+
+[[mutant]]
+id = "ITEM13"
+area = "items"
+kind = "wiring"
+file = "src/item.cpp"
+what = "What a rune gives a Path of Exile 2 item is dropped (its lines are neither shown nor counted)"
+old = 'add(ModSection::Rune, Util::WithoutMarkup(mod.description), AffixSide::Undecided);'
+new = 'Q_UNUSED(mod);'
+
+[[mutant]]
+id = "ITEM14"
+area = "items"
+kind = "wiring"
+file = "src/item.cpp"
+what = "What a flask or a charm does is not kept (the tooltip and the copied text leave it out)"
+old = 'm_utility_mods.push_back(Util::WithoutMarkup(mod.description));'
+new = 'Q_UNUSED(mod);'
+
+[[mutant]]
+id = "ITEM15"
+area = "items"
+kind = "logic"
+file = "src/item.cpp"
+what = "What a flask does while in use is counted among its mods (a search for fire resistance finds a Ruby Flask)"
+old = '''
+    if (item.runeMods) {'''
+new = '''
+    if (item.utilityMods) {
+        for (const auto &[mod] : *item.utilityMods) {
+            add(ModSection::Explicit, Util::WithoutMarkup(mod.description), AffixSide::Undecided);
+        }
+    }
+    if (item.runeMods) {'''
+
+[[mutant]]
+id = "ITEM16"
+area = "items"
+kind = "data"
+file = "src/item.cpp"
+what = "A requirement's name keeps the game's markup ('[Intelligence|Int]' is shown, and no filter reads it)"
+old = 'const QString name = Util::WithoutMarkup(req.name);'
+new = 'const QString name = req.name;'
+
+[[mutant]]
+id = "ITEM17"
+area = "items"
+kind = "data"
+file = "src/item.cpp"
+what = "A fractured line is not filed under the source 'fractured' (a search for a fractured stat finds nothing)"
+old = 'sources << QStringLiteral("fractured");'
+new = ''
+
+[[mutant]]
 id = "PRC01"
 area = "pricing"
 kind = "logic"
@@ -808,6 +878,27 @@ file = "src/ui/mainwindow_bridge.cpp"
 what = "A window built once the game data is loaded is not given it (every start on saved game data)"
 old = 'if (const auto game_data = repoe.game_data()) {'
 new = 'if (const auto game_data = repoe.game_data(); false) {'
+
+[[mutant]]
+id = "UI21"
+area = "ui"
+kind = "wiring"
+file = "src/ui/itemtooltiptext.cpp"
+what = "The tooltip leaves out what a rune gives the item"
+old = '''
+if (!runeMods.isEmpty()) {
+        sections.push_back(runeMods);
+    }'''
+new = ''
+
+[[mutant]]
+id = "UI22"
+area = "ui"
+kind = "logic"
+file = "src/ui/itemtooltiptext.cpp"
+what = "The tooltip leaves out the skill an item grants"
+old = 'if (granted_skills_text.size() > 0) {'
+new = 'if (granted_skills_text.size() < 0) {'
 
 [[mutant]]
 id = "X01"

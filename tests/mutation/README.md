@@ -50,8 +50,10 @@ An `invalid` one did not build.
 
 `baseline.tsv` is the result of all mutants at the commit its first line
 names; a pull request that changes what kills what on purpose copies its
-result over it. All 84 are killed in it. Five, where components are connected,
-by one scenario each and nothing else: SHL01, SHL03, SHL08, UI01 and UI08.
+result over it, and one that ran only some of them copies those rows and says
+at the end of the file which and at what commit. All are killed in it. Five,
+where components are connected, by one scenario each and nothing else: SHL01,
+SHL03, SHL08, UI01 and UI08.
 
 ## Adding a mutant
 
@@ -62,9 +64,9 @@ tests. It has to build with `-DACQ_WERROR=ON`, so a parameter left unused gets
 
 ## What it cannot show
 
-- **That the tests are enough.** 84 bugs in 34,000 lines: a share of them is
-  good to about 11 points either way, and tests that kill them all cover this
-  sample, not the bugs to come. A result says "no worse at these", no more.
+- **That the tests are enough.** Some ninety bugs in 34,000 lines: a share of
+  them is good to about 10 points either way, and tests that kill them all cover
+  this sample, not the bugs to come. A result says "no worse at these", no more.
 - **Other kinds of bug.** One author's idea of a plausible one-line bug: no
   missing feature, no bug in two places, no race, nothing slow, nothing in a
   header, a `.ui` file, CMake or a workflow. No mutant is in `gunzip`,
