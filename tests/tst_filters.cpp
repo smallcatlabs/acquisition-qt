@@ -46,6 +46,8 @@ private slots:
     void itemWithoutColouredSockets();
     void booleanFilter();
     void alternateArtIsToldByAPartOfTheIconsAddress();
+    // #836: one list for the kinds of legacy item.
+    void legacyFilter();
     void modsFilter();
     void valuelessModFilter();
     void unnamedLineFilter();
@@ -699,6 +701,50 @@ void FiltersTest::alternateArtIsToldByAPartOfTheIconsAddress()
         QVERIFY2(MatchesFilter(*item, filter, BoolState{true}), qPrintable(part));
     }
     QVERIFY(!MatchesFilter(*makeFilterItem("plain", ""), filter, BoolState{true}));
+}
+
+void FiltersTest::legacyFilter()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *legacy = findComboFilterSpec(catalog, "Legacy");
+    QVERIFY(legacy);
+    QCOMPARE(legacy->id, "acquisition.legacy");
+    QCOMPARE(legacy->group, FilterGroup::Misc);
+    QCOMPARE(legacy->refreshMode, RefreshMode::Immediate);
+    QVERIFY(!legacy->buyoutDependent);
+    const auto *payload = std::get_if<ComboPayload>(&legacy->payload);
+    QVERIFY(payload);
+    QCOMPARE(payload->matchKind, ComboMatchKind::Legacy);
+    QCOMPARE(payload->anySentinel, kAnyFilterChoice);
+    QCOMPARE(payload->choices, (QStringList{"<any>", "Any legacy", "Crucible", "Scourged"}));
+    QCOMPARE(payload->choices, LegacyChoices());
+    QVERIFY(!IsActive(MakeDefaultState(*legacy)));
+
+    const auto ordinary = makeFilterItem("ordinary", R"json(, "league": "Standard")json");
+    const auto crucible = std::make_shared<Item>(
+        makeTestItem(kCrucibleWand, makeTestStashLocation()));
+    const QString scourge = R"json(, "scourged": {"tier": 2}, "league": "%1")json";
+    const auto scourged = makeFilterItem("scourged", scourge.arg("Standard"));
+    // The same item in a challenge league is no legacy item.
+    const auto current = makeFilterItem("current", scourge.arg("Covens"));
+
+    const auto found = [&](const QString &choice) {
+        QStringList ids;
+        for (const auto &item : {ordinary, crucible, scourged, current}) {
+            if (MatchesFilter(*item, *legacy, ComboState{choice})) {
+                ids << (item == crucible ? "crucible" : item->id());
+            }
+        }
+        return ids;
+    };
+    QCOMPARE(found(""), (QStringList{"ordinary", "crucible", "scourged", "current"}));
+    QCOMPARE(found("Any legacy"), (QStringList{"crucible", "scourged"}));
+    QCOMPARE(found("Crucible"), QStringList{"crucible"});
+    QCOMPARE(found("Scourged"), QStringList{"scourged"});
+    // What names no kind finds nothing.
+    QCOMPARE(found("crucible"), QStringList());
+    QCOMPARE(found("Of a later version"), QStringList());
 }
 
 void FiltersTest::modsFilter()

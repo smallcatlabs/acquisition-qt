@@ -22,6 +22,7 @@ private slots:
     void valuesWithMarkup();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
+    void legacyKindsAreTheLastSection();
 };
 
 void ItemTooltipTextTest::rareWithImplicitAndExplicitMods()
@@ -384,6 +385,9 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
                      "+12% to Quality<br>"
                      "30% reduced Attribute Requirements<br>"
                      "Socketed Gems are Supported by Level 10 Iron Grip Support</font>"
+                     "<br><img src=':/separators/SeparatorRare.png'><br>"
+                     "<font color='#7f7f7f'>"
+                     "Legacy (Crucible): has a crucible passive skill tree</font>"
                      "</center>"));
     // Nodes 1 and 7 of the bow's tree, which are not allocated.
     QVERIFY(!fancy.contains("+0.6% to Critical Strike Chance"));
@@ -397,6 +401,9 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
                             "+12% to Quality<br>"
                             "30% reduced Attribute Requirements<br>"
                             "Socketed Gems are Supported by Level 10 Iron Grip Support</font>"
+                            "<br><hr>"
+                            "<font color='#7f7f7f'>"
+                            "Legacy (Crucible): has a crucible passive skill tree</font>"
                             "</center>"),
              qPrintable(plain));
     QVERIFY(!plain.contains("+0.6% to Critical Strike Chance"));
@@ -411,12 +418,16 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
                  "<br><img src=':/separators/SeparatorUnique.png'><br>"
                  "<font color='#ff7339'>"
                  "Socketed Gems are Supported by Level 30 Unleash Support</font>"
+                 "<br><img src=':/separators/SeparatorUnique.png'><br>"
+                 "<font color='#7f7f7f'>"
+                 "Legacy (Crucible): has a crucible passive skill tree</font>"
                  "</center>"),
              qPrintable(unique));
     QCOMPARE(unique.count("#ff7339"), 1);
     QCOMPARE(unique.count("Socketed Gems are Supported"), 1);
 
-    // "Corrupted" stays the last section, after the crucible lines. The
+    // "Corrupted" stays the game's last section, after the crucible lines;
+    // what makes the item a legacy one comes after all of them (#836). The
     // staff is not corrupted: the field is added to its record here.
     QJsonObject record = QJsonDocument::fromJson(kCrucibleStaff).object();
     record.insert("corrupted", true);
@@ -427,8 +438,35 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
                             "Socketed Gems are Supported by Level 30 Unleash Support</font>"
                             "<br><img src=':/separators/SeparatorUnique.png'><br>"
                             "<font color='#d20000'>Corrupted</font>"
+                            "<br><img src=':/separators/SeparatorUnique.png'><br>"
+                            "<font color='#7f7f7f'>"
+                            "Legacy (Crucible): has a crucible passive skill tree</font>"
                             "</center>"),
              qPrintable(ended));
+}
+
+// #836: the kinds of legacy item an item is of, a line for each with what
+// decided it, as the last section. An item of no kind has no such section.
+void ItemTooltipTextTest::legacyKindsAreTheLastSection()
+{
+    QJsonObject record = QJsonDocument::fromJson(kCrucibleMaul).object();
+    record.insert("scourged", QJsonObject{{"tier", 2}});
+    const Item both = makeTestItem(QJsonDocument(record).toJson().constData(),
+                                   makeTestStashLocation());
+    const QString text = GenerateItemInfo(both, "Normal", false);
+    QVERIFY2(text.endsWith("<br><hr>"
+                           "<font color='#7f7f7f'>"
+                           "Legacy (Crucible): has a crucible passive skill tree<br>"
+                           "Legacy (Scourged): is scourged (tier 2)</font>"
+                           "</center>"),
+             qPrintable(text));
+
+    // The same item in a challenge league is of no kind.
+    record.insert("league", "Covens");
+    const Item current = makeTestItem(QJsonDocument(record).toJson().constData(),
+                                      makeTestStashLocation());
+    QVERIFY(!GenerateItemInfo(current, "Normal", false).contains("Legacy"));
+    QVERIFY(!GenerateItemInfo(current, "Normal", true).contains("Legacy"));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemTooltipTextTest)

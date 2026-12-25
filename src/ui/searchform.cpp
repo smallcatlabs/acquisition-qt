@@ -13,6 +13,7 @@
 #include <QStringListModel>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <QWheelEvent>
 #include <QWidget>
 
 #include <algorithm>
@@ -23,6 +24,7 @@
 #include "filters/fieldnumber.h"
 #include "search.h"
 #include "ui/fieldvalidity.h"
+#include "ui/fittedcombobox.h"
 #include "ui/flowlayout.h"
 #include "ui/modsfilterform.h"
 #include "ui/searchcombobox.h"
@@ -127,6 +129,7 @@ namespace {
                 m_combobox = new SearchComboBox(model, "", group);
                 break;
             case ComboMatchKind::Rarity:
+            case ComboMatchKind::Legacy:
                 m_combobox = new FormComboBox;
                 m_combobox->setModel(model);
                 m_combobox->setEditable(false);
@@ -282,6 +285,88 @@ namespace {
         static constexpr int YES = 1;
         static constexpr int NO = 2;
 
+        QComboBox *m_combobox = nullptr;
+    };
+
+    // A list of a filter's own choices in a cell of a group: the Legacy
+    // filter (#836).
+    class ChoiceFilterForm final : public FilterFormAdapter
+    {
+    public:
+        ChoiceFilterForm(QLayout *parent,
+                         const QString &caption,
+                         const ComboPayload &payload,
+                         int cellWidth,
+                         const FilterCallbacks &callbacks,
+                         RefreshMode mode)
+            : m_anySentinel(payload.anySentinel)
+        {
+            auto *group = new QWidget;
+            auto *layout = new QHBoxLayout;
+            layout->setContentsMargins(0, 0, 0, 0);
+            auto *label = new QLabel;
+            label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            m_combobox = new FormList;
+            m_combobox->addItems(payload.choices);
+            layout->addWidget(label);
+            layout->addWidget(m_combobox);
+            group->setLayout(layout);
+            parent->addWidget(group);
+            // As wide as its longest entry needs, and no narrower than a
+            // flag's list (BoolFilterForm), under which it stands.
+            m_combobox->setFixedWidth(std::max(m_combobox->sizeHint().width(),
+                                               (2 * Util::TextWidth(TextWidthId::WIDTH_MIN_MAX))
+                                                   + std::max(0, layout->spacing())));
+            FitCaption(*label, caption, *layout, cellWidth);
+
+            // The user's pick, as for a flag.
+            QObject::connect(m_combobox,
+                             &QComboBox::activated,
+                             callbacks.receiver,
+                             callbacks.forMode(mode));
+        }
+
+        void saveTo(FilterState &state) const override
+        {
+            auto *comboState = std::get_if<ComboState>(&state);
+            Q_ASSERT(comboState);
+            if (comboState) {
+                const QString value = m_combobox->currentText();
+                comboState->value = value == m_anySentinel ? QString{} : value;
+            }
+        }
+
+        // A choice the list does not have, as a search stored by a later
+        // version can hold, is shown as the first entry.
+        void loadFrom(const FilterState &state) override
+        {
+            const auto *comboState = std::get_if<ComboState>(&state);
+            Q_ASSERT(comboState);
+            if (comboState) {
+                m_combobox->setCurrentIndex(
+                    std::max(0, m_combobox->findText(comboState->value, Qt::MatchFixedString)));
+            }
+        }
+
+        void reset() override
+        {
+            m_combobox->setCurrentIndex(
+                std::max(0, m_combobox->findText(m_anySentinel, Qt::MatchFixedString)));
+        }
+
+    private:
+        // A fitted list that leaves the mouse wheel to the form, as
+        // FormComboBox does.
+        class FormList final : public FittedComboBox
+        {
+        public:
+            using FittedComboBox::FittedComboBox;
+
+        protected:
+            void wheelEvent(QWheelEvent *event) override { event->ignore(); }
+        };
+
+        QString m_anySentinel;
         QComboBox *m_combobox = nullptr;
     };
 
@@ -608,6 +693,16 @@ SearchForm::SearchForm(QVBoxLayout &layout,
         if (const auto *payload = std::get_if<SocketsPayload>(&spec.payload)) {
             Q_ASSERT(spec.group == FilterGroup::Sockets);
             addSockets(socketsLayout, spec, payload->scope, callbacks);
+            continue;
+        }
+        if (const auto *payload = std::get_if<ComboPayload>(&spec.payload)) {
+            Q_ASSERT(spec.group == FilterGroup::Misc);
+            m_adapters.emplace_back(std::make_unique<ChoiceFilterForm>(miscLayout,
+                                                                       spec.caption,
+                                                                       *payload,
+                                                                       cellWidth,
+                                                                       callbacks,
+                                                                       spec.refreshMode));
             continue;
         }
         if (std::holds_alternative<ModsPayload>(spec.payload)) {

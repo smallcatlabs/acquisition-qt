@@ -61,7 +61,9 @@ tooltip:
   <hr>
   <font color='#88f'>30% increased Stun Duration on Enemies</font><br>
   <hr>
-  <font color='#ff7339'>Adds 1 to 29 Lightning Damage</font></center>
+  <font color='#ff7339'>Adds 1 to 29 Lightning Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: 055e82f0695e0fdfb46b2e9134ae51f2
 filters:
   acquisition.tab = #167, "30 chaos (Remove-only)"

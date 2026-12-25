@@ -114,7 +114,9 @@ tooltip:
   <hr>
   <font color='#ff7339'>Adds 3 to 58 Lightning Damage<br>
   +0.8% to Critical Strike Chance<br>
-  +0.2 metres to Weapon Range</font></center>
+  +0.2 metres to Weapon Range</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
 hash: 4cac68ae2299f369865d312c618fff44
 filters:
   acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
