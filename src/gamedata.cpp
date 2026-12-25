@@ -249,6 +249,34 @@ namespace {
         return table;
     }
 
+    // The sources of enchantment lines (#837): the mods of the two sources
+    // that give no enchantment any more, each under the lines of its own
+    // text, as an affix is filed (AffixTable::KeysOf). The game data marks
+    // the Labyrinth's by their generation type and the Horticrafting Bench's
+    // flask enchantments by their key alone.
+    std::unordered_map<QString, EnchantmentSource> BuildEnchantmentSources(
+        const std::unordered_map<QString, repoe::Mod> &mods)
+    {
+        std::unordered_map<QString, EnchantmentSource> sources;
+        for (const auto &[mod_key, mod] : mods) {
+            if (!mod.text) {
+                continue;
+            }
+            EnchantmentSource source = EnchantmentSource::Other;
+            if (mod.generation_type == QLatin1StringView{"enchantment"}) {
+                source = EnchantmentSource::Labyrinth;
+            } else if (mod_key.startsWith(QLatin1StringView{"HarvestFlaskEnchantment"})) {
+                source = EnchantmentSource::HarvestFlask;
+            } else {
+                continue;
+            }
+            for (const QString &key : AffixTable::KeysOf(Util::WithoutMarkup(*mod.text))) {
+                sources.emplace(key, source);
+            }
+        }
+        return sources;
+    }
+
     // Whether an item of this frame can be of this item class, as far as the
     // frame says: a gem's frame is the gem classes', and theirs only. A reply
     // that sends no frame says nothing.
@@ -388,11 +416,14 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     // fails can leave the entries read before the error in `mods`, and they
     // are not used. Base items that failed need no such care: no item then
     // has a domain to ask with. The stat translations are not read for it.
+    // The sources of enchantment lines (#837) are read from the same whole
+    // file, and from nothing else.
     std::unordered_map<QString, repoe::Mod> mods;
     if (const auto error = Parse(files.mods, mods)) {
         data->m_errors.append("Error parsing RePoE mods: " + *error);
     } else {
         data->m_affixes = BuildAffixes(mods, std::move(item_domains));
+        data->m_enchantment_sources = BuildEnchantmentSources(mods);
     }
 
     // Not RePoE's, and not every game's: no bytes are no error (#840).
@@ -507,6 +538,12 @@ QStringList GameData::TradeIdsOf(const QString &name) const
         }
     }
     return ids;
+}
+
+EnchantmentSource GameData::EnchantmentSourceOf(const QString &line) const
+{
+    const auto found = m_enchantment_sources.find(AffixTable::KeyOf(line));
+    return (found == m_enchantment_sources.end()) ? EnchantmentSource::Other : found->second;
 }
 
 AffixSide GameData::SideOf(const ItemClass &item_class, const QString &line) const

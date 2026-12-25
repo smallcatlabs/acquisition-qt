@@ -23,7 +23,9 @@
 // excerpt too. Of the mods it writes those that are asked for the affix side
 // of a line whose side an item asks for (#551: a fractured, a crafted and a
 // rare-only line): the prefixes and suffixes whose own text shows the line,
-// on an item of that domain. Entries are copied byte for byte.
+// on an item of that domain. It also writes the mods that say where an
+// enchantment line of an item comes from (#837). Entries are copied byte for
+// byte.
 //
 // It then loads <out-dir> in place of the whole game data, builds the items
 // again and compares what they become, line by line. It exits with 1 if the
@@ -118,6 +120,9 @@ namespace {
         // id: what a line of an item seen before is known by, looked up
         // without reading the lines again.
         std::set<std::tuple<QString, QString, QString>> seen_lines;
+        // The enchantment lines, without markup: an item's legacy kinds ask
+        // the game data where each comes from (#837).
+        std::set<QString> enchant_lines;
     };
 
     // The lines of one item that ask for a side. A line goes where
@@ -167,6 +172,11 @@ namespace {
             asked.base_names.insert(item_class.base_name);
         }
         addSidedLines(item, item_class, asked);
+        if (item.enchantMods) {
+            for (const auto &[mod] : *item.enchantMods) {
+                asked.enchant_lines.insert(Util::WithoutMarkup(mod.description));
+            }
+        }
         if (item.socketedItems) {
             for (const poe::Item &socketed : *item.socketedItems) {
                 addAsked(game_data, socketed, asked);
@@ -377,6 +387,12 @@ namespace {
     // the excerpt where it is asked in the whole. Returns the keys of those
     // kept.
     //
+    // Cut the same way are the mods that say where an enchantment comes
+    // from (#837): an entry is kept when, loaded alone, it gives one of the
+    // corpus's enchantment lines a source (GameData::EnchantmentSourceOf).
+    // A line has the source of the one kind of mod that shows it, so the
+    // excerpt gives each line of the corpus the source the whole does.
+    //
     // A mod gives a line a side only if it is filed under the line's key,
     // so the lines are indexed by key once, and an entry is loaded alone
     // only when one of the keys of its text (AffixTable::KeysOf, as the
@@ -385,6 +401,7 @@ namespace {
     std::set<QString> cutMods(const QString &from,
                               const QString &to,
                               const std::vector<SidedLine> &lines,
+                              const std::set<QString> &enchant_lines,
                               const QByteArray &domains)
     {
         // What a line asks depends on its key and on the item's domain:
@@ -399,6 +416,11 @@ namespace {
             if (std::ranges::none_of(of_key, same_domain)) {
                 of_key.push_back(line);
             }
+        }
+
+        std::map<QString, std::vector<QString>> enchant_asks;
+        for (const QString &line : enchant_lines) {
+            enchant_asks[AffixTable::KeyOf(line)].push_back(line);
         }
 
         const std::string text = corpus::readFile(from).toStdString();
@@ -422,6 +444,7 @@ namespace {
                 continue; // filed under no line
             }
             std::vector<const SidedLine *> asked;
+            std::vector<const QString *> enchant_asked;
             for (const QString &mod_key : AffixTable::KeysOf(Util::WithoutMarkup(*mod.text))) {
                 const auto of_key = asks.find(mod_key);
                 if (of_key != asks.end()) {
@@ -429,8 +452,14 @@ namespace {
                         asked.push_back(&line);
                     }
                 }
+                const auto enchant_of_key = enchant_asks.find(mod_key);
+                if (enchant_of_key != enchant_asks.end()) {
+                    for (const QString &line : enchant_of_key->second) {
+                        enchant_asked.push_back(&line);
+                    }
+                }
             }
-            if (asked.empty()) {
+            if (asked.empty() && enchant_asked.empty()) {
                 continue;
             }
             std::string quoted;
@@ -452,9 +481,14 @@ namespace {
                        qPrintable(from),
                        qPrintable(alone->errors().join("; ")));
             }
-            if (std::ranges::none_of(asked, [&alone](const SidedLine *line) {
-                    return alone->SideOf(line->item_class, line->line) != AffixSide::Undecided;
-                })) {
+            if (std::ranges::none_of(asked,
+                                     [&alone](const SidedLine *line) {
+                                         return alone->SideOf(line->item_class, line->line)
+                                                != AffixSide::Undecided;
+                                     })
+                && std::ranges::none_of(enchant_asked, [&alone](const QString *line) {
+                       return alone->EnchantmentSourceOf(*line) != EnchantmentSource::Other;
+                   })) {
                 continue;
             }
             out += (kept.empty() ? "\n" : ",\n") + written;
@@ -571,6 +605,7 @@ int main(int argc, char *argv[])
     const std::set<QString> mods = cutMods(repoe.filePath("mods.min.json"),
                                            out.filePath("mods.min.json"),
                                            whole.asked.sided_lines,
+                                           whole.asked.enchant_lines,
                                            domainsOf(repoe.filePath("base_items.min.json")));
 
     const auto excerpt_data = loadWhole(out, *game);
