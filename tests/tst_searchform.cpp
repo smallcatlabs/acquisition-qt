@@ -563,10 +563,16 @@ void SearchFormTest::legacyFormAdapterRoundTrip()
     }
     QCOMPARE(offered, LegacyChoices());
     QCOMPARE(legacy->currentText(), "<any>");
-    // The closed box has room for its longest entry, and is no narrower
-    // than a flag's list.
-    QVERIFY(legacy->width() >= legacy->sizeHint().width());
+    // The closed box is no narrower than a flag's list. It has room for its
+    // longest entry only if the cell has (#837: "Harvest flask enchantment"
+    // is too long, and openingAGroupAsksForNoWiderForm says what a wider box
+    // would do), so the choice it shows is whole in its tool tip.
     QVERIFY(legacy->width() >= harness.findByLabel<QComboBox>("Corrupted")->width());
+    QVERIFY(legacy->width() < legacy->sizeHint().width());
+    QCOMPARE(legacy->toolTip(), "<any>");
+    legacy->setCurrentText("Harvest flask enchantment");
+    QCOMPARE(legacy->toolTip(), "Harvest flask enchantment");
+    legacy->setCurrentIndex(0);
     const qsizetype index = harness.catalog.indexOf("acquisition.legacy");
     QVERIFY(index >= 0);
 

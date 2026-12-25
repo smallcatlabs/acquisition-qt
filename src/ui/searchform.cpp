@@ -312,12 +312,24 @@ namespace {
             layout->addWidget(m_combobox);
             group->setLayout(layout);
             parent->addWidget(group);
-            // As wide as its longest entry needs, and no narrower than a
-            // flag's list (BoolFilterForm), under which it stands.
-            m_combobox->setFixedWidth(std::max(m_combobox->sizeHint().width(),
-                                               (2 * Util::TextWidth(TextWidthId::WIDTH_MIN_MAX))
-                                                   + std::max(0, layout->spacing())));
+            // As wide as its longest entry needs, no narrower than a flag's
+            // list (BoolFilterForm), under which it stands, and no wider
+            // than the cell has beside the least a label gets: a wider box
+            // would widen the form when the group opens (#761). The open
+            // list is as wide as its entries whatever the box is
+            // (FittedComboBox), and a choice the closed box cuts short is
+            // whole in its tool tip (#837).
+            const int spacing = std::max(0, layout->spacing());
+            const int narrowest = (2 * Util::TextWidth(TextWidthId::WIDTH_MIN_MAX)) + spacing;
+            const int widest = cellWidth - Util::TextWidth(TextWidthId::WIDTH_LABEL) - spacing;
+            m_combobox->setFixedWidth(
+                std::max(narrowest, std::min(m_combobox->sizeHint().width(), widest)));
             FitCaption(*label, caption, *layout, cellWidth);
+            QObject::connect(m_combobox,
+                             &QComboBox::currentTextChanged,
+                             m_combobox,
+                             &QWidget::setToolTip);
+            m_combobox->setToolTip(m_combobox->currentText());
 
             // The user's pick, as for a flag.
             QObject::connect(m_combobox,

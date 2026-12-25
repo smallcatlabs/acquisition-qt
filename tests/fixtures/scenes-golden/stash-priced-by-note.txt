@@ -76,7 +76,9 @@ tooltip:
   +20 to maximum Life<br>
   +26% to Fire Resistance<br>
   +18% to Cold Resistance</font><br>
-  <font color='#b4b4ff'>+73 to Armour</font></center>
+  <font color='#b4b4ff'>+73 to Armour</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "24% increased Firestorm explosion Area of Effect"</font></center>
 hash: 48fbf9e2e28d4d7cd91a8987eafe176a
 filters:
   acquisition.tab = #24, "Market"
@@ -90,6 +92,7 @@ filters:
   req_filters.str = 58
   misc_filters.quality = 20
   misc_filters.ilvl = 46
+  acquisition.legacy: Any legacy; Labyrinth enchantment
   0: req_filters.dex, req_filters.int
   yes: misc_filters.identified, misc_filters.crafted, acquisition.enchanted, acquisition.priced
 

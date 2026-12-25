@@ -30,6 +30,9 @@ other suffixes as `pre-release`, and no suffix as `production`.
 ## Cutting a beta or a final release
 
 1. Merge the version pull request, after everything meant to ride in it.
+   For a release that follows a new league or a game patch, that includes a
+   refreshed legacy reference dataset ("The legacy reference dataset",
+   below).
 2. Tag a `master` commit whose `CMakeLists.txt` reads exactly that version
    (normally the version pull request's merge commit), with a signed tag,
    and push it. The Release workflow refuses to create a draft from a tag
@@ -124,6 +127,19 @@ nothing else. Each build uploads its symbols with
 Windows, `acquisition.debug` with the stripped `acquisition` on Linux, and
 the dSYM with the executable on macOS. None of them is kept anywhere else,
 not even as a workflow artifact.
+
+## The legacy reference dataset
+
+The application carries `data/legacy/legacy_reference.json`, which says what
+forms a unique item has had and which can no longer be obtained (#840). It
+is not downloaded, so a release knows what its tree knew. Each league
+retires something: before the version pull request of a release that follows
+a league or a patch, refresh the copy of Path of Building's unique items,
+add what the patch notes retire to `data/legacy/curated.json`, run the
+script and review its diff. `tools/legacy_dataset/README.md`, "For each
+release", has the commands. It goes in as a pull request of its own. No
+workflow checks that it was done; the `legacy_dataset` test checks only that
+the dataset is what the script writes from the inputs in the tree.
 
 ## The smoke list
 
