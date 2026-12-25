@@ -15,12 +15,13 @@ struct LegacyReferenceFile
     std::vector<LegacyReference::Source> sources;
     std::vector<LegacyReference::Unique> uniques;
     std::vector<LegacyReference::ItemType> item_types;
+    std::vector<LegacyReference::UniqueNote> unique_notes;
 };
 
 namespace {
 
     // The format this build reads (FORMAT in the script).
-    constexpr int FORMAT = 1;
+    constexpr int FORMAT = 2;
 
     // The script and this reader change together, so a key this reader does
     // not know is a file it would misread. A key left out has its default.
@@ -89,11 +90,15 @@ std::optional<QString> LegacyReference::Read(const QByteArray &bytes, LegacyRefe
     reference.m_sources = std::move(file.sources);
     reference.m_uniques = std::move(file.uniques);
     reference.m_item_types = std::move(file.item_types);
+    reference.m_unique_notes = std::move(file.unique_notes);
     for (size_t i = 0; i < reference.m_uniques.size(); ++i) {
         reference.m_uniques_by_name[reference.m_uniques[i].name].push_back(i);
     }
     for (size_t i = 0; i < reference.m_item_types.size(); ++i) {
         reference.m_item_types_by_name[reference.m_item_types[i].name] = i;
+    }
+    for (size_t i = 0; i < reference.m_unique_notes.size(); ++i) {
+        reference.m_unique_notes_by_name[reference.m_unique_notes[i].name] = i;
     }
     return std::nullopt;
 }
@@ -113,4 +118,10 @@ const LegacyReference::ItemType *LegacyReference::ItemTypeNamed(const QString &n
 {
     const auto it = m_item_types_by_name.find(name);
     return (it == m_item_types_by_name.end()) ? nullptr : &m_item_types[it->second];
+}
+
+const LegacyReference::UniqueNote *LegacyReference::UniqueNoteNamed(const QString &name) const
+{
+    const auto it = m_unique_notes_by_name.find(name);
+    return (it == m_unique_notes_by_name.end()) ? nullptr : &m_unique_notes[it->second];
 }
