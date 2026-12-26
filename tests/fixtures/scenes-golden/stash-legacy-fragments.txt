@@ -1,0 +1,48 @@
+2 item(s)
+
+=== Esh's Breachstone
+id: a1764a0da52e699fd73ec4874c174ee9811c0954ef715479ee16bb32eb210c72
+location: #30, "Tab 3786"
+forum code: [linkItem location="Stash1" league="Corpus" x="19" y="0" realm="pc"]
+frame type 0, category 'breachstones', item level 0, 1x1, count 1
+flags: identified
+tooltip:
+  <center><font color='#fff'>Esh's Breachstone</font><hr>
+  </center>
+hash: dfa48a027b99319a8f900fb63e8de14e
+filters:
+  acquisition.tab = #30, "Tab 3786"
+  acquisition.name = Esh's Breachstone
+  type_filters.category: Any Map; Breachstones
+  type_filters.rarity: Normal; Any Non-Unique
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Sacrifice at Midnight
+id: e2fcb09b0af8f0c1480294145c31585c33ac26ea17fcc8c7ea8e70383ead245f
+location: #30, "Tab 3786"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'map fragments', item level 0, 1x1, count 511
+flags: identified
+properties:
+  Stack Size = 511/10
+tooltip:
+  <center><font color='#fff'>Sacrifice at Midnight</font><hr>
+  Stack Size: <font color='#fff'>511/10</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.30.0 (Sacrifice at Midnight)</font></center>
+hash: 0c47d840125df1fcfc7bce1fbdd3bab4
+filters:
+  acquisition.tab = #30, "Tab 3786"
+  acquisition.name = Sacrifice at Midnight
+  type_filters.category: Any Map; Map Fragments
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.stack_size = 511
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="19" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

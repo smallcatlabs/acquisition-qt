@@ -12,8 +12,7 @@
 
 #include "currency.h"
 
-class QSettings;
-
+class AppSettings;
 class Item;
 class ItemsManager;
 class LeagueSettings;
@@ -52,14 +51,15 @@ struct CurrencyItem
         , currency(curr)
         , name(curr.AsString())
         , divine(curr, Currency::CURRENCY_DIVINE_ORB, divine_ratio, 1)
-        , chaos(curr, Currency::CURRENCY_CHAOS_ORB, chaos_ratio, 1) {};
+        , chaos(curr, Currency::CURRENCY_CHAOS_ORB, chaos_ratio, 1)
+    {}
 };
 
 class CurrencyManager : public QObject
 {
     Q_OBJECT
 public:
-    explicit CurrencyManager(QSettings &settings,
+    explicit CurrencyManager(AppSettings &settings,
                              LeagueSettings &league_settings,
                              ItemsManager &items_manager);
     ~CurrencyManager();
@@ -79,13 +79,13 @@ public:
 signals:
     void Updated();
 
-public slots:
+public:
     void SaveCurrencyValue();
     // Saves the ratios, which the currency dialog edits in place (#285).
     void SaveCurrencyItems();
 
 private:
-    QSettings &m_settings;
+    AppSettings &m_settings;
     // The ratios, the last value and the history, as stored (#295). A save
     // that fails is logged; the ratios are saved again by the next edit and
     // at exit, and an update not recorded is recorded by the next one.

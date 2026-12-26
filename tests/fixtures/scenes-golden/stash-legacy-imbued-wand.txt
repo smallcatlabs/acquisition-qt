@@ -1,0 +1,293 @@
+3 item(s)
+
+=== Soul Branch Imbued Wand
+id: 377d42915a6d4b3442782db4beb88dbf67c50be77b2413c98816aa23b255fcc2
+location: #256, "Tab 3998 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="3" realm="pc"]
+frame type 2, category 'wands', item level 85, 1x3, count 1
+flags: identified, path of building item
+influence: elder, elder
+sockets: B-B-B (3 sockets, 3 linked; r0 g0 b3 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b3 w0
+properties:
+  Attacks per Second = 1.60 (number 1.6)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 27-50
+dps: 61.6 (physical 61.6, elemental 0, chaos 0)
+requirements: Int 188, Level 68
+mod table:
+  #% increased Area Damage = 36
+  #% increased Cold Spell Damage = 60
+  #% increased Fire Spell Damage = 60
+  #% increased Lightning Spell Damage = 60
+  #% increased Spell Damage = 60
+  +# to Accuracy Rating = 742
+  +# to maximum Mana = 118
+  +# total maximum Mana = 118
+  +#% Global Critical Strike Multiplier = 21
+  +#% to Global Critical Strike Multiplier = 21
+  Socketed Gems are Supported by Level # Increased Area of Effect Support = 20
+  explicit #% increased Area Damage = 36
+  explicit #% increased Spell Damage = 24
+  explicit +# to Accuracy Rating = 742
+  explicit +# to maximum Mana = 118
+  explicit +#% to Global Critical Strike Multiplier = 21
+  explicit Socketed Gems are Supported by Level # Increased Area of Effect Support = 20
+  implicit #% increased Spell Damage = 36
+path of building:
+  Item Class: Wands
+  Rarity: Rare
+  Soul Branch
+  Imbued Wand
+  --------
+  Wand
+  Physical Damage: 27-50
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.60
+  --------
+  Requirements:
+  Level: 68
+  Int: 188
+  --------
+  Sockets: B-B-B 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  36% increased Spell Damage
+  --------
+  { Explicit Modifier }
+  Socketed Gems are Supported by Level 20 Increased Area of Effect Support
+  { Explicit Modifier }
+  24% increased Spell Damage
+  { Explicit Modifier }
+  +21% to Global Critical Strike Multiplier
+  { Explicit Modifier }
+  +118 to maximum Mana
+  { Explicit Modifier }
+  +742 to Accuracy Rating
+  { Explicit Modifier }
+  36% increased Area Damage
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Soul Branch Imbued Wand</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>27-50</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.60</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Int <font color='#fff'>188</font><br>
+  <hr>
+  <font color='#88f'>36% increased Spell Damage</font><br>
+  <hr>
+  <font color='#88f'>Socketed Gems are Supported by Level 20 Increased Area of Effect Support<br>
+  24% increased Spell Damage<br>
+  +21% to Global Critical Strike Multiplier<br>
+  +118 to maximum Mana<br>
+  +742 to Accuracy Rating<br>
+  36% increased Area Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)</font></center>
+hash: b7775fb8c52f483554105b368a529f91
+filters:
+  acquisition.tab = #256, "Tab 3998 (Remove-only)"
+  acquisition.name = Soul Branch Imbued Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.6
+  weapon_filters.crit = 8
+  weapon_filters.dps = 61.6
+  weapon_filters.pdps = 61.6
+  socket_filters.sockets: 3 (r0 g0 b3 w0)
+  socket_filters.links: 3 (r0 g0 b3 w0)
+  req_filters.lvl = 68
+  req_filters.int = 188
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== Honour Desire Cobalt Jewel
+id: d3461f29f5a259eb3a9df4817cb4b212a55e1d72b429039a3d9d0c2df373ac8f
+location: #256, "Tab 3998 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="1" realm="pc"]
+frame type 2, category 'jewels', item level 83, 1x1, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+mod table:
+  #% increased Cast Speed with Fire Skills = 3
+  #% increased Effect of Chill and Shock on you = -15
+  #% increased Totem Life = 10
+  #% reduced Effect of Chill and Shock on you = 15
+  +#% to Lightning Resistance = 14
+  +#% total Elemental Resistance = 14
+  +#% total Resistance = 14
+  +#% total to Lightning Resistance = 14
+  explicit #% increased Cast Speed with Fire Skills = 3
+  explicit #% increased Effect of Chill and Shock on you = -15
+  explicit #% increased Totem Life = 10
+  explicit #% reduced Effect of Chill and Shock on you = 15
+  explicit +#% to Lightning Resistance = 14
+  fractured #% increased Totem Life = 10
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Honour Desire
+  Cobalt Jewel
+  --------
+  Item Level: 83
+  --------
+  { Fractured Prefix Modifier }
+  10% increased Totem Life
+  { Explicit Modifier }
+  3% increased Cast Speed with Fire Skills
+  { Explicit Modifier }
+  +14% to Lightning Resistance
+  { Explicit Modifier }
+  15% reduced Effect of Chill and Shock on you
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Honour Desire Cobalt Jewel</font><hr>
+  <font color='#a29162'>10% increased Totem Life</font><br>
+  <font color='#88f'>3% increased Cast Speed with Fire Skills<br>
+  +14% to Lightning Resistance<br>
+  15% reduced Effect of Chill and Shock on you</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "15% reduced Effect of Chill and Shock on you", which can no longer be added to Jewels (since 3.20.0)</font></center>
+hash: 9e2809673235c163b9430db393f9860c
+filters:
+  acquisition.tab = #256, "Tab 3998 (Remove-only)"
+  acquisition.name = Honour Desire Cobalt Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== Honour Breaker Brass Maul
+id: 2cea2a0082ebb97d7439f80da5e0dcb96c575d117f2f9bf2910e67bfc614fba2
+location: #256, "Tab 3998 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="0" realm="pc"]
+frame type 2, category 'two hand maces', item level 83, 2x4, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: R G (2 sockets, 1 linked; r1 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w0; r0 g1 b0 w0
+properties:
+  Attacks per Second = 1.20 (number 1.2)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 40-60
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+elemental damage: 15-29 (type 5)
+dps: 86.4 (physical 60, elemental 26.4, chaos 0)
+requirements: Level 59, Str 92
+mod table:
+  #% increased Damage with Bleeding = 40
+  #% increased Global Accuracy Rating = 10
+  #% increased Light Radius = 5
+  #% increased Stun Duration on Enemies = 30
+  +# to Strength = 49
+  +# total maximum Life = 24.5
+  +# total to Strength = 49
+  Adds # to # Cold Damage = 22
+  Adds # to # Damage to Attacks = 22
+  Adds # to # Elemental Damage to Attacks = 22
+  Attacks have #% chance to cause Bleeding = 25
+  explicit #% increased Damage with Bleeding = 40
+  explicit #% increased Global Accuracy Rating = 10
+  explicit #% increased Light Radius = 5
+  explicit +# to Strength = 49
+  explicit Adds # to # Cold Damage = 22
+  explicit Attacks have #% chance to cause Bleeding = 25
+  fractured #% increased Damage with Bleeding = 40
+  fractured Attacks have #% chance to cause Bleeding = 25
+  implicit #% increased Stun Duration on Enemies = 30
+  pseudo Adds # to # Cold Damage to Attacks = 22
+path of building:
+  Item Class: Two Hand Maces
+  Rarity: Rare
+  Honour Breaker
+  Brass Maul
+  --------
+  Two Handed Mace
+  Physical Damage: 40-60
+  Elemental Damage: 15-29 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.20
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 59
+  Str: 92
+  --------
+  Sockets: R G 
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  30% increased Stun Duration on Enemies
+  --------
+  { Fractured Suffix Modifier }
+  Attacks have 25% chance to cause Bleeding
+  { Fractured Suffix Modifier }
+  40% increased Damage with Bleeding
+  { Explicit Modifier }
+  +49 to Strength
+  { Explicit Modifier }
+  Adds 15 to 29 Cold Damage
+  { Explicit Modifier }
+  10% increased Global Accuracy Rating
+  { Explicit Modifier }
+  5% increased Light Radius
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Honour Breaker Brass Maul</font><hr>
+  Two Handed Mace<br>
+  Physical Damage: <font color='#fff'>40-60</font><br>
+  Elemental Damage: <font color='#366492'>15-29</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.20</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Str <font color='#fff'>92</font><br>
+  <hr>
+  <font color='#88f'>30% increased Stun Duration on Enemies</font><br>
+  <hr>
+  <font color='#a29162'>Attacks have 25% chance to cause Bleeding<br>
+  40% increased Damage with Bleeding</font><br>
+  <font color='#88f'>+49 to Strength<br>
+  Adds 15 to 29 Cold Damage<br>
+  10% increased Global Accuracy Rating<br>
+  5% increased Light Radius</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 25% chance to cause Bleeding", which can no longer be added to Two Hand Maces (since 3.25.0)<br>
+  Legacy (Old modifier value): has "5% increased Light Radius", a value no modifier gives it today</font></center>
+hash: b72bc203bbe292a9cbd18c2616a1f8eb
+filters:
+  acquisition.tab = #256, "Tab 3998 (Remove-only)"
+  acquisition.name = Honour Breaker Brass Maul
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Maces
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.2
+  weapon_filters.crit = 5
+  weapon_filters.dps = 86.4
+  weapon_filters.pdps = 60
+  weapon_filters.edps = 26.4
+  socket_filters.sockets: 2 (r1 g1 b0 w0)
+  socket_filters.links: 1 (r1 g1 b0 w0)
+  req_filters.lvl = 59
+  req_filters.str = 92
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Retired modifier; Old modifier value
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="1" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="3" realm="pc"][/spoiler][/spoiler]

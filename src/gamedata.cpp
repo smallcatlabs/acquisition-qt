@@ -19,7 +19,7 @@
 #include "repoe/stattranslation.h"
 #include "util/json_glaze.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
+#include "util/text.h"
 
 namespace {
 
@@ -231,8 +231,8 @@ namespace {
 
     // The affix table of the whole mods file (#551). The file is by far the
     // largest read, and nearly all of it is left behind: of each prefix and
-    // suffix only its side and its domain are kept (AffixTable), under the
-    // lines of its own text. A mod the game data gives no text shows no
+    // suffix only its side, its domain, its groups and its values are kept
+    // (AffixTable), under the lines of its own text. A mod the game data gives no text shows no
     // line, and is filed nowhere.
     AffixTable BuildAffixes(const std::unordered_map<QString, repoe::Mod> &mods,
                             std::set<QString> item_domains)
@@ -244,7 +244,7 @@ namespace {
                 continue;
             }
             // Items hold their lines without the game's markup (#391).
-            table.Add(Util::WithoutMarkup(*mod.text), mod.domain, side);
+            table.Add(Util::WithoutMarkup(*mod.text), mod.domain, side, mod.groups);
         }
         return table;
     }
@@ -275,6 +275,29 @@ namespace {
             }
         }
         return sources;
+    }
+
+    // The texts of a base item's implicits, from the ids of their mods
+    // (GameData::BaseImplicitsOf). Not known when the mods were not read
+    // whole, or do not have one of the ids.
+    std::optional<QStringList> ImplicitTexts(const std::optional<QStringList> &ids,
+                                             const std::unordered_map<QString, repoe::Mod> &mods,
+                                             bool mods_read)
+    {
+        if (!ids || !mods_read) {
+            return std::nullopt;
+        }
+        QStringList texts;
+        for (const QString &id : *ids) {
+            const auto mod = mods.find(id);
+            if (mod == mods.end()) {
+                return std::nullopt;
+            }
+            if (mod->second.text) {
+                texts.append(Util::WithoutMarkup(*mod->second.text));
+            }
+        }
+        return texts;
     }
 
     // Whether an item of this frame can be of this item class, as far as the
@@ -380,7 +403,9 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
                 continue;
             }
             data->m_base_items[name].push_back(
-                {.class_id = item_info.item_class, .domain = item_info.domain});
+                {.class_id = item_info.item_class,
+                 .domain = item_info.domain,
+                 .implicits = QStringList(item_info.implicits.begin(), item_info.implicits.end())});
         }
     }
 
@@ -419,11 +444,19 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     // The sources of enchantment lines (#837) are read from the same whole
     // file, and from nothing else.
     std::unordered_map<QString, repoe::Mod> mods;
-    if (const auto error = Parse(files.mods, mods)) {
-        data->m_errors.append("Error parsing RePoE mods: " + *error);
+    const auto mods_error = Parse(files.mods, mods);
+    if (mods_error) {
+        data->m_errors.append("Error parsing RePoE mods: " + *mods_error);
     } else {
         data->m_affixes = BuildAffixes(mods, std::move(item_domains));
         data->m_enchantment_sources = BuildEnchantmentSources(mods);
+    }
+    // The base items named their implicits by mod id: the mods have the
+    // texts (#838). Without the mods no base item's implicits are known.
+    for (auto &[name, entries] : data->m_base_items) {
+        for (BaseItem &entry : entries) {
+            entry.implicits = ImplicitTexts(entry.implicits, mods, !mods_error);
+        }
     }
 
     // Not RePoE's, and not every game's: no bytes are no error (#840).
@@ -489,6 +522,29 @@ GameData::ItemClass GameData::ClassOf(
             .domain = entry.domain};
 }
 
+std::optional<QStringList> GameData::BaseImplicitsOf(const ItemClass &item_class) const
+{
+    const auto found = m_base_items.find(item_class.base_name);
+    if (item_class.base_name.isEmpty() || (found == m_base_items.end())) {
+        return std::nullopt;
+    }
+    QStringList texts;
+    for (const BaseItem &entry : found->second) {
+        if (entry.domain != item_class.domain) {
+            continue;
+        }
+        if (!entry.implicits) {
+            return std::nullopt;
+        }
+        for (const QString &text : *entry.implicits) {
+            if (!texts.contains(text)) {
+                texts.append(text);
+            }
+        }
+    }
+    return texts;
+}
+
 QString GameData::NegatedNameOf(const QString &name) const
 {
     const auto found = m_negated_names.find(name);
@@ -549,6 +605,12 @@ EnchantmentSource GameData::EnchantmentSourceOf(const QString &line) const
 AffixSide GameData::SideOf(const ItemClass &item_class, const QString &line) const
 {
     return m_affixes.SideOf(line, item_class.domain);
+}
+
+std::vector<AffixTable::Affix> GameData::AffixesOf(const ItemClass &item_class,
+                                                   const QString &line_key) const
+{
+    return m_affixes.AffixesOf(line_key, item_class.domain);
 }
 
 QStringList GameData::BaseTypesOfClass(const QString &class_id) const

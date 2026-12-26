@@ -3,11 +3,17 @@
 
 #include "ratelimit/ratelimit.h"
 
+#include <QMetaEnum>
 #include <QNetworkReply>
 
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
 using namespace RateLimit;
+
+QString RateLimit::StatusName(Status status)
+{
+    return QMetaEnum::fromType<Status>().valueToKey(static_cast<int>(status));
+}
 
 std::optional<int> RateLimit::ParseRetryAfter(QNetworkReply *const reply)
 {

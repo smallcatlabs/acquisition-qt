@@ -37,7 +37,7 @@ struct LegacyDataStore
     using ItemsTable = std::unordered_map<QString, std::vector<LegacyItem>>;
     // IGNORE: using CurrencyTable = std::unordered_map<unsigned long long, QString>;
 
-    LegacyDataStore(const QString &filename);
+    explicit LegacyDataStore(const QString &filename);
 
     bool isValid() const { return m_valid; }
     qint64 itemCount() const { return m_item_count; }

@@ -24,6 +24,15 @@ class QVBoxLayout;
 class QWidget;
 class Search;
 
+enum class TextWidthId {
+    WIDTH_MIN_MAX,
+    WIDTH_LABEL,
+    WIDTH_RGB,
+};
+
+// The width of the text a search-form field of this kind holds.
+int TextWidth(TextWidthId id);
+
 struct FilterCallbacks
 {
     QObject *receiver = nullptr;

@@ -21,21 +21,20 @@
 struct SearchViewState
 {
     // The tabs open in the unfiltered By Tab view, by the stable (type, id)
-    // display key (M2 R6-3): header text mutates on rename, so a
+    // display key (M3 D6): header text mutates on rename, so a
     // header-keyed save would orphan the expansion state exactly when a
     // delta renames the expanded tab. Kept while a filter is active or By
     // Item is shown (#387).
     std::set<LocationInventory::Key> expanded_keys;
 
-    // Folder expansion (folder-tree D9, R3): folders are expanded unless
-    // the user collapsed them. The folders this search's user collapsed,
-    // by stable key, maintained from the view's expanded and collapsed
-    // signals; a folder in the set stays collapsed across resets and
-    // re-insertion.
+    // Folder expansion (folder-tree D9): folders are expanded unless the user
+    // collapsed them. The folders this search's user collapsed, by stable key,
+    // maintained from the view's expanded and collapsed signals; a folder in
+    // the set stays collapsed across resets and re-insertion.
     std::set<LocationInventory::Key> collapsed_folder_keys;
     bool folderCollapsed(const LocationInventory::Key &key) const
     {
-        return collapsed_folder_keys.count(key) > 0;
+        return collapsed_folder_keys.contains(key);
     }
     void setFolderCollapsed(const LocationInventory::Key &key, bool collapsed)
     {
@@ -47,7 +46,7 @@ struct SearchViewState
     }
 
     // The scroll state captured immediately before the last reset of this
-    // search's model (M2 R6-3): a top-row anchor plus the raw scrollbar
+    // search's model (M3 D6): a top-row anchor plus the raw scrollbar
     // value as the fallback when the anchored row no longer exists.
     struct ScrollAnchor
     {

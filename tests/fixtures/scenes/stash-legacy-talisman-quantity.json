@@ -1,0 +1,75 @@
+{
+ "id": "a908eff592",
+ "name": "~price 30 chaos (D) (Remove-only)",
+ "type": "PremiumStash",
+ "index": 310,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9UYWxpc21hblJlZDMiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/25b4056f52/TalismanRed3.png",
+   "league": "Standard",
+   "id": "ebce1de095f7f4141ac70aab4ca68c041a641bc4dfd220cfa1fbbdb04621b3fd",
+   "name": "Grim Heart",
+   "typeLine": "Spinefuse Talisman",
+   "baseType": "Spinefuse Talisman",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "corrupted": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "61",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Allocates [additional_minions1150|Sacrifice]"
+   ],
+   "implicitMods": [
+    {
+     "description": "6% increased Quantity of Items found"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+12 to Dexterity"
+    },
+    {
+     "description": "+11% to Global Critical Strike Multiplier"
+    },
+    {
+     "description": "33% increased Armour"
+    },
+    {
+     "description": "+73 to maximum Life"
+    },
+    {
+     "description": "Regenerate 1.2 Life per second"
+    }
+   ],
+   "flavourText": [
+    "\"Romance never interested Queen Lysanda,\r",
+    "but her advisors insisted heirs were needed.\r",
+    "To spite them, she took the Hag's only son as\r",
+    "her Consort - a quiet, pale, and strange man.\""
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 9,
+   "y": 3,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

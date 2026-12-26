@@ -12,9 +12,9 @@
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "itemsfromwire.h"
-#include "itemsmanagerworker.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
+#include "refreshworker.h"
 #include "util/programstate.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
@@ -48,7 +48,6 @@ CachedItems LoadCachedItems(const GameData &game_data,
                             std::stop_token stop,
                             const CacheLoadProgress &progress)
 {
-    spdlog::trace("LoadCachedItems() entered");
     const auto report = [&progress](const QString &status) {
         if (progress) {
             progress(status);
@@ -92,6 +91,16 @@ CachedItems LoadCachedItems(const GameData &game_data,
     const auto character_list = userstore.characters().getCharacterList(realm, league);
     if (!character_list) {
         return unreadable(character_list.error());
+    }
+    // When each stored reply was fetched: an item two of them hold is kept
+    // where the later one has it (M2 D6 as amended, #653).
+    const auto stash_times = userstore.stashes().getFetchTimes(realm, league);
+    if (!stash_times) {
+        return unreadable(stash_times.error());
+    }
+    const auto character_times = userstore.characters().getFetchTimes(realm);
+    if (!character_times) {
+        return unreadable(character_times.error());
     }
     const auto &stashes = *stash_list;
     const auto &characters = *character_list;
@@ -160,6 +169,9 @@ CachedItems LoadCachedItems(const GameData &game_data,
                       stash->name);
         result.items.reserve(result.items.size() + stash->items->size());
         AppendWireItems(game_data, *stash, location, result.items);
+        if (const auto fetched = stash_times->find(stash->id); fetched != stash_times->end()) {
+            result.fetched_at.emplace(FetchSourceKey::ForLocation(location), fetched->second);
+        }
     }
 
     for (size_t i = 0; i < characters.size(); ++i) {
@@ -181,9 +193,14 @@ CachedItems LoadCachedItems(const GameData &game_data,
         }
         report(QString("Parsing items from character %1/%2: %3")
                    .arg(QString::number(i), QString::number(characters.size()), name));
+        const ItemLocation location(*character, realm);
+        if (const auto fetched = character_times->find(character->id);
+            fetched != character_times->end()) {
+            result.fetched_at.emplace(FetchSourceKey::ForLocation(location), fetched->second);
+        }
         AppendWireItems(game_data,
                         *character,
-                        ItemLocation(*character, realm),
+                        location,
                         result.items,
                         [&](const char *container, size_t count) {
                             result.items.reserve(result.items.size() + count);
@@ -198,7 +215,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
     return result;
 }
 
-std::jthread StartCacheLoad(ItemsManagerWorker &worker,
+std::jthread StartCacheLoad(RefreshWorker &worker,
                             std::shared_ptr<const GameData> game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity)

@@ -3,6 +3,7 @@
 
 #include "datastore/leaguesettings.h"
 
+#include <QCryptographicHash>
 #include <QFile>
 #include <QFileInfo>
 #include <QSqlDatabase>
@@ -13,7 +14,6 @@
 #include <array>
 
 #include "datastore/datastore_utils.h"
-#include "datastore/sqlitedatastore.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
 namespace {
@@ -73,6 +73,17 @@ CREATE TABLE IF NOT EXISTS currency_history (
         return names.at(key);
     }
 
+    // The name of the file an earlier version kept the settings of an account
+    // and league in: "Name#1234" and "Standard" give the MD5 of
+    // "Name|Standard", then "-1234".
+    QString oldFileName(const QString &account, const QString &league)
+    {
+        const QStringList parts = account.split('#');
+        const QByteArray key = (parts[0] + "|" + league).toUtf8();
+        const QString name = QCryptographicHash::hash(key, QCryptographicHash::Md5).toHex();
+        return (parts.size() > 1) ? name + "-" + parts[1] : name;
+    }
+
     // The file an earlier version kept the settings of `scope` in, when the
     // realm is one of its realms and the file exists: under the name with
     // the account's discriminator, or else the name from before
@@ -86,7 +97,7 @@ CREATE TABLE IF NOT EXISTS currency_history (
             return {};
         }
         const QString filename = data_dir.absoluteFilePath(
-            SqliteDataStore::MakeFilename(scope.account(), scope.league()));
+            oldFileName(scope.account(), scope.league()));
         for (const QString &name : {filename, filename.chopped(5)}) {
             const QFileInfo file(name);
             if (file.exists() || file.isSymbolicLink()) {

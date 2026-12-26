@@ -22,7 +22,9 @@ private slots:
     void valuesWithMarkup();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
+    void scourgeLinesAndTierAreShownWhereTheGameHasThem();
     void legacyKindsAreTheLastSection();
+    void aBreakTheGameSentIsANewLine();
 };
 
 void ItemTooltipTextTest::rareWithImplicitAndExplicitMods()
@@ -251,6 +253,41 @@ void ItemTooltipTextTest::valuesWithMarkup()
              qPrintable(made_up_text));
 }
 
+// #858: the text is rich text, where a line break is a space, so a break the
+// game sends in a text has to be written as one. It sends "\r\n" and "\n", in
+// mod lines, in the names of properties and in their values: the lines of a
+// Serrated Fossil and of a Blighted Map, a property of a Blood-filled Vessel
+// and one of a Voltaxic Flashpowder.
+void ItemTooltipTextTest::aBreakTheGameSentIsANewLine()
+{
+    const Item item = makeTestItem(R"json({
+        "verified": false, "w": 1, "h": 1, "icon": "", "name": "", "typeLine": "Test",
+        "baseType": "Test", "identified": true, "ilvl": 1, "frameType": 0, "frameTypeId": "Normal",
+        "properties": [
+            {"name": "Monsters:\n{0}", "displayMode": 3, "type": 106, "values": [["Warmonger", 10]]},
+            {"name": "This item can be equipped by:\n{0}", "displayMode": 3,
+             "values": [["Huck, the Soldier\nTibbs, the Giant", 0]]}],
+        "implicitMods": [
+            {"description": "Area is infested with Fungal Growths\nCan be Anointed up to 3 times"}],
+        "explicitMods": [{"description": "More Attack modifiers\r\nFewer Caster modifiers"}]
+    })json",
+                                   makeTestStashLocation());
+
+    // Both tabs of the item panel.
+    for (const bool fancy : {true, false}) {
+        const QString text = GenerateItemInfo(item, "Normal", fancy);
+        QVERIFY2(text.contains("Monsters:<br><font color='#fff'>Warmonger</font>"),
+                 qPrintable(text));
+        QVERIFY2(text.contains("This item can be equipped by:<br>"
+                               "<font color='#fff'>Huck, the Soldier<br>Tibbs, the Giant</font>"),
+                 qPrintable(text));
+        QVERIFY2(text.contains("Area is infested with Fungal Growths<br>"
+                               "Can be Anointed up to 3 times"),
+                 qPrintable(text));
+        QVERIFY2(text.contains("More Attack modifiers<br>Fewer Caster modifiers"), qPrintable(text));
+    }
+}
+
 void ItemTooltipTextTest::talismanRequirements()
 {
     const Item item = makeTestItem(R"json({
@@ -413,7 +450,7 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
     const Item staff = makeTestItem(kCrucibleStaff, makeTestStashLocation());
     const QString unique = GenerateItemInfo(staff, "Unique", true);
     QVERIFY2(unique.endsWith(
-                 "Has a Crucible Passive Skill Tree with only Support Passive Skills\n"
+                 "Has a Crucible Passive Skill Tree with only Support Passive Skills<br>"
                  "Crucible Passive Skill Tree is removed if this Modifier is removed</font>"
                  "<br><img src=':/separators/SeparatorUnique.png'><br>"
                  "<font color='#ff7339'>"
@@ -467,6 +504,47 @@ void ItemTooltipTextTest::legacyKindsAreTheLastSection()
                                       makeTestStashLocation());
     QVERIFY(!GenerateItemInfo(current, "Normal", false).contains("Legacy"));
     QVERIFY(!GenerateItemInfo(current, "Normal", true).contains("Legacy"));
+}
+
+// The scourge lines are a section between the enchantments and the implicits,
+// and the scourge tier one after "Corrupted", in the game's orange. The lines
+// are those the game's own tooltip shows of a Shavronne's Wrappings; it has
+// the flavour text before the tier, which this text does not show.
+void ItemTooltipTextTest::scourgeLinesAndTierAreShownWhereTheGameHasThem()
+{
+    QJsonObject record = QJsonDocument::fromJson(R"json({
+        "verified": false, "w": 2, "h": 3, "icon": "", "name": "Shavronne's Wrappings",
+        "typeLine": "Occultist's Vestment", "baseType": "Occultist's Vestment",
+        "identified": true, "ilvl": 86, "frameType": 3, "frameTypeId": "Unique",
+        "league": "Standard",
+        "enchantMods": [{"description": "Grants +1 to Intelligence per 2% Quality"}],
+        "scourgeMods": ["+24 to maximum Energy Shield", "-30% to Lightning Resistance"],
+        "implicitMods": [{"description": "+2 to Level of Socketed Warcry Gems"}],
+        "explicitMods": [{"description": "+33% to Lightning Resistance"}],
+        "corrupted": true, "scourged": {"tier": 3}
+    })json")
+                             .object();
+    const auto shown = [&record] {
+        const Item item = makeTestItem(QJsonDocument(record).toJson().constData(),
+                                       makeTestStashLocation());
+        return GenerateItemInfo(item, "Unique", false);
+    };
+    const QString text = shown();
+    QVERIFY2(text.contains("Grants +1 to Intelligence per 2% Quality</font><br><hr>"
+                           "<font color='#ff6e25'>+24 to maximum Energy Shield<br>"
+                           "-30% to Lightning Resistance</font><br><hr>"
+                           "<font color='#88f'>+2 to Level of Socketed Warcry Gems</font>"),
+             qPrintable(text));
+    QVERIFY2(text.contains("<font color='#d20000'>Corrupted</font><br><hr>"
+                           "<font color='#ff6e25'>Scourged (Tier 3)</font><br><hr>"
+                           "<font color='#7f7f7f'>Legacy (Scourged)"),
+             qPrintable(text));
+
+    // A scourged map has the tier alone, and most items have neither.
+    record.remove("scourgeMods");
+    QCOMPARE(shown().count("#ff6e25"), 1);
+    record.remove("scourged");
+    QVERIFY(!shown().contains("#ff6e25"));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemTooltipTextTest)

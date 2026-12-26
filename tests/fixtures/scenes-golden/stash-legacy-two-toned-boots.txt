@@ -1,0 +1,107 @@
+1 item(s)
+
+=== Sol Stride Two-Toned Boots
+id: 7ab6c5dad925f71c24a2555efc829023dbb405a9e9b2ce6dd9c9a77041aed511
+location: #297, "Tab 4039"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="4" realm="pc"]
+frame type 2, category 'boots', item level 80, 2x2, count 1
+flags: identified, crafted, path of building item
+sockets: R-R G-G (4 sockets, 2 linked; r2 g2 b0 w0)
+socket groups: r0 g0 b0 w0; r2 g0 b0 w0; r0 g2 b0 w0
+properties:
+  Energy Shield = 31 (number 31)
+  Evasion Rating = 151 (number 151)
+  Quality = 20 (number 20)
+requirements: Dex 62, Int 62, Level 70
+mod table:
+  +# to maximum Life = 65
+  +# to maximum Mana = 45
+  +# total maximum Life = 65
+  +# total maximum Mana = 45
+  +#% to Cold Resistance = 36
+  +#% to Cold and Lightning Resistances = 11
+  +#% to Fire Resistance = 45
+  +#% to Lightning Resistance = 14
+  +#% total Elemental Resistance = 117
+  +#% total Resistance = 117
+  +#% total to Cold Resistance = 47
+  +#% total to Fire Resistance = 45
+  +#% total to Lightning Resistance = 25
+  crafted +# to maximum Life = 65
+  explicit +# to maximum Life = 65
+  explicit +# to maximum Mana = 45
+  explicit +#% to Cold Resistance = 36
+  explicit +#% to Fire Resistance = 45
+  explicit +#% to Lightning Resistance = 14
+  implicit +#% to Cold and Lightning Resistances = 11
+path of building:
+  Item Class: Boots
+  Rarity: Rare
+  Sol Stride
+  Two-Toned Boots
+  --------
+  Quality: +20% (augmented)
+  Evasion Rating: 151 (augmented)
+  Energy Shield: 31 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Dex: 62
+  Int: 62
+  --------
+  Sockets: R-R G-G 
+  --------
+  Item Level: 80
+  --------
+  { Implicit Modifier }
+  +11% to Cold and Lightning Resistances
+  --------
+  { Explicit Modifier }
+  +45 to maximum Mana
+  { Explicit Modifier }
+  +45% to Fire Resistance
+  { Explicit Modifier }
+  +36% to Cold Resistance
+  { Explicit Modifier }
+  +14% to Lightning Resistance
+  { Master Crafted Prefix Modifier }
+  +65 to maximum Life
+tooltip:
+  <center><font color='#fff'>Sol Stride Two-Toned Boots</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Evasion Rating: <font color='#88f'>151</font><br>
+  Energy Shield: <font color='#88f'>31</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>62</font>, Int <font color='#fff'>62</font><br>
+  <hr>
+  <font color='#88f'>+11% to Cold and Lightning Resistances</font><br>
+  <hr>
+  <font color='#88f'>+45 to maximum Mana<br>
+  +45% to Fire Resistance<br>
+  +36% to Cold Resistance<br>
+  +14% to Lightning Resistance</font><br>
+  <font color='#b4b4ff'>+65 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "+11% to Cold and Lightning Resistances"; Two-Toned Boots now has "+(16-20)% to Cold and Lightning Resistances"</font></center>
+hash: ff02d50d3060c00b64ef9adeb28a2da1
+filters:
+  acquisition.tab = #297, "Tab 4039"
+  acquisition.name = Sol Stride Two-Toned Boots
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ev = 151
+  armour_filters.es = 31
+  socket_filters.sockets: 4 (r2 g2 b0 w0)
+  socket_filters.links: 2 (r2 g2 b0 w0)
+  req_filters.lvl = 70
+  req_filters.dex = 62
+  req_filters.int = 62
+  misc_filters.quality = 20
+  misc_filters.ilvl = 80
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.str
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="4" realm="pc"][/spoiler][/spoiler]

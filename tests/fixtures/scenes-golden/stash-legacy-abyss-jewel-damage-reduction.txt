@@ -1,0 +1,71 @@
+1 item(s)
+
+=== Morbid Orb Ghastly Eye Jewel
+id: d344ef35d8a246feda25aead246ac11461ba4efef161a1fa4a30d0e354a3c726
+location: #79, "Tab 3830"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 83, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 65
+mod table:
+  #% additional Physical Damage Reduction if you weren't Damaged by a Hit Recently = 2
+  +# to maximum Life = 36
+  +# total maximum Life = 36
+  +#% to Lightning Resistance = 15
+  +#% total Elemental Resistance = 15
+  +#% total Resistance = 15
+  +#% total to Lightning Resistance = 15
+  Minions deal # to # additional Lightning Damage = 9.5
+  explicit #% additional Physical Damage Reduction if you weren't Damaged by a Hit Recently = 2
+  explicit +# to maximum Life = 36
+  explicit +#% to Lightning Resistance = 15
+  explicit Minions deal # to # additional Lightning Damage = 9.5
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Morbid Orb
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 65
+  --------
+  Item Level: 83
+  --------
+  { Explicit Modifier }
+  +36 to maximum Life
+  { Explicit Modifier }
+  +15% to Lightning Resistance
+  { Explicit Modifier }
+  Minions deal 3 to 16 additional Lightning Damage
+  { Explicit Modifier }
+  2% additional Physical Damage Reduction if you weren't Damaged by a Hit Recently
+tooltip:
+  <center><font color='#fff'>Morbid Orb Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>+36 to maximum Life<br>
+  +15% to Lightning Resistance<br>
+  Minions deal 3 to 16 additional Lightning Damage<br>
+  2% additional Physical Damage Reduction if you weren't Damaged by a Hit Recently</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "2% additional Physical Damage Reduction if you weren't Damaged by a Hit Recently", which can no longer be added to Abyss Jewels (since 3.29.0)<br>
+  Legacy (Old modifier value): has "Minions deal 3 to 16 additional Lightning Damage", a value no modifier gives it today</font></center>
+hash: 82de13438f78d78fcf75d760563b60b2
+filters:
+  acquisition.tab = #79, "Tab 3830"
+  acquisition.name = Morbid Orb Ghastly Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 65
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Retired modifier; Old modifier value
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="0" realm="pc"][/spoiler][/spoiler]

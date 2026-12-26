@@ -1,0 +1,119 @@
+1 item(s)
+
+=== Vortex Reach Maraketh Bow
+id: 7ae4c8b3de301bac063a7973091c7719cf3ced93cdfe23cbcf85ab21f8dfd734
+location: #224, "Tab 3966 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="5" realm="pc"]
+frame type 2, category 'bows', item level 78, 2x4, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: G G (2 sockets, 1 linked; r0 g2 b0 w0)
+socket groups: r0 g0 b0 w0; r0 g1 b0 w0; r0 g1 b0 w0
+properties:
+  Attacks per Second = 1.40 (number 1.4)
+  Critical Strike Chance = 7.59% (number 7.59)
+  Physical Damage = 61-92
+elemental damage: 110-236 (type 4), 16-28 (type 5)
+dps: 380.1 (physical 107.1, elemental 273, chaos 0)
+requirements: Dex 222, Level 71
+mod table:
+  #% chance to Poison on Hit = 25
+  #% increased Critical Strike Chance = 38
+  #% increased Damage with Poison = 35
+  #% increased Movement Speed = 10
+  #% increased Stun Duration on Enemies = 21
+  Adds # to # Cold Damage = 22
+  Adds # to # Damage to Attacks = 195
+  Adds # to # Elemental Damage to Attacks = 195
+  Adds # to # Fire Damage = 173
+  explicit #% chance to Poison on Hit = 25
+  explicit #% increased Critical Strike Chance = 38
+  explicit #% increased Damage with Poison = 35
+  explicit #% increased Stun Duration on Enemies = 21
+  explicit Adds # to # Cold Damage = 22
+  explicit Adds # to # Fire Damage = 173
+  fractured #% chance to Poison on Hit = 25
+  fractured #% increased Damage with Poison = 35
+  implicit #% increased Movement Speed = 10
+  pseudo Adds # to # Cold Damage to Attacks = 22
+  pseudo Adds # to # Fire Damage to Attacks = 173
+path of building:
+  Item Class: Bows
+  Rarity: Rare
+  Vortex Reach
+  Maraketh Bow
+  --------
+  Bow
+  Physical Damage: 61-92
+  Elemental Damage: 110-236 (augmented), 16-28 (augmented)
+  Critical Strike Chance: 7.59% (augmented)
+  Attacks per Second: 1.40
+  --------
+  Requirements:
+  Level: 71
+  Dex: 222
+  --------
+  Sockets: G G 
+  --------
+  Item Level: 78
+  --------
+  { Implicit Modifier }
+  10% increased Movement Speed
+  --------
+  { Fractured Modifier }
+  35% increased Damage with Poison
+  { Fractured Modifier }
+  25% chance to Poison on Hit
+  { Explicit Modifier }
+  Adds 110 to 236 Fire Damage
+  { Explicit Modifier }
+  Adds 16 to 28 Cold Damage
+  { Explicit Modifier }
+  38% increased Critical Strike Chance
+  { Explicit Modifier }
+  21% increased Stun Duration on Enemies
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Vortex Reach Maraketh Bow</font><hr>
+  Bow<br>
+  Physical Damage: <font color='#fff'>61-92</font><br>
+  Elemental Damage: <font color='#960000'>110-236</font>, <font color='#366492'>16-28</font><br>
+  Critical Strike Chance: <font color='#88f'>7.59%</font><br>
+  Attacks per Second: <font color='#fff'>1.40</font><br>
+  <hr>
+  Requires Level <font color='#fff'>71</font>, Dex <font color='#fff'>222</font><br>
+  <hr>
+  <font color='#88f'>10% increased Movement Speed</font><br>
+  <hr>
+  <font color='#a29162'>35% increased Damage with Poison<br>
+  25% chance to Poison on Hit</font><br>
+  <font color='#88f'>Adds 110 to 236 Fire Damage<br>
+  Adds 16 to 28 Cold Damage<br>
+  38% increased Critical Strike Chance<br>
+  21% increased Stun Duration on Enemies</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "35% increased Damage with Poison", which can no longer be added to Bows (since 3.25.0)</font></center>
+hash: 153e08dd75f4bab2f4a3d4db95dbc335
+filters:
+  acquisition.tab = #224, "Tab 3966 (Remove-only)"
+  acquisition.name = Vortex Reach Maraketh Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.4
+  weapon_filters.crit = 7.59
+  weapon_filters.dps = 380.1
+  weapon_filters.pdps = 107.1
+  weapon_filters.edps = 273
+  socket_filters.sockets: 2 (r0 g2 b0 w0)
+  socket_filters.links: 1 (r0 g1 b0 w0)
+  req_filters.lvl = 71
+  req_filters.dex = 222
+  misc_filters.ilvl = 78
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="5" realm="pc"][/spoiler][/spoiler]

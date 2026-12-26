@@ -3,22 +3,25 @@
 
 #pragma once
 
+#include <QDateTime>
 #include <QDir>
 #include <QString>
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <set>
 #include <stop_token>
 #include <thread>
 #include <vector>
 
+#include "fetchsourcekey.h"
 #include "item.h"
 #include "itemlocation.h"
 #include "sessionidentity.h"
 
 class GameData;
-class ItemsManagerWorker;
+class RefreshWorker;
 
 namespace poe {
     struct StashTab;
@@ -37,8 +40,15 @@ struct CachedItems
     // finish can never pass for one that did.
     Status status{Status::Unreadable};
     std::vector<ItemLocation> tabs{};
+    // The items of every stored reply, as the game sent them (F62). An item
+    // moved in the game is in two of them until the source it left is
+    // fetched again; the worker starts with it once (M2 D6 as amended,
+    // #653).
     Items items{};
     std::set<QString> tab_id_index{};
+    // When the stored reply of each source the items came from was fetched,
+    // where the store says: what the worker decides by.
+    std::map<FetchSourceKey, QDateTime> fetched_at{};
 };
 
 // Called with a progress line for each cached tab as it is loaded.
@@ -58,7 +68,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
                             const CacheLoadProgress &progress = {});
 
 // Run LoadCachedItems on a thread of its own and hand the result, with the
-// game data, to `worker` (ItemsManagerWorker::Seed) on the worker's thread.
+// game data, to `worker` (RefreshWorker::Seed) on the main thread.
 // The thread holds its own reference to the game data, which is immutable,
 // so nothing the items are built from can change under the load. The returned
 // thread is the load's owner: destroying it stops the load and joins it, so
@@ -68,13 +78,13 @@ CachedItems LoadCachedItems(const GameData &game_data,
 // The session's own user store is opened (and migrated) first, on the main
 // thread, before the session exists (#295), so the load never opens a store
 // that would still need migrating.
-std::jthread StartCacheLoad(ItemsManagerWorker &worker,
+std::jthread StartCacheLoad(RefreshWorker &worker,
                             std::shared_ptr<const GameData> game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity);
 
-// Folder-tree D12 (R8, A4): a Folder-type stash holds tabs, never items.
-// Returns true, with one warning naming the count, when `stash` is a folder
-// carrying items, which the caller must then discard; used by the cache load
-// and the live refresh alike, so the two cannot disagree.
+// Folder-tree D12: a Folder-type stash holds tabs, never items. Returns true,
+// with one warning naming the count, when `stash` is a folder carrying items,
+// which the caller must then discard; used by the cache load and the live
+// refresh alike, so the two cannot disagree.
 bool DiscardFolderItems(const poe::StashTab &stash);

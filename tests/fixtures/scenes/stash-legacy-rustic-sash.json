@@ -1,0 +1,65 @@
+{
+ "id": "6443eb8539",
+ "name": "Tab 3995 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 252,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmVsdDEiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MX1d/6b67d971e8/Belt1.png",
+   "league": "Standard",
+   "id": "36744db7d2e1ac6f8b3af5cb75efd03d95619167e39bb7eb7827266d5fb9f1cc",
+   "name": "Sorrow Clasp",
+   "typeLine": "Rustic Sash",
+   "baseType": "Rustic Sash",
+   "rarity": "Rare",
+   "ilvl": 74,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "57",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "22% increased Global Physical Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+300 to Armour"
+    },
+    {
+     "description": "+6 to maximum Life"
+    },
+    {
+     "description": "+45% to Fire Resistance"
+    },
+    {
+     "description": "18% reduced Flask Charges used"
+    },
+    {
+     "description": "10% chance for Flasks you use to not consume Charges"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 2,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

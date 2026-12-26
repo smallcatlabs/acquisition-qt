@@ -237,6 +237,17 @@ bool runOnSqliteFile(const QString &path, const QStringList &statements)
     return TestSqliteFile(path).run(statements);
 }
 
+bool writeOldLeagueFile(const QString &path,
+                        std::initializer_list<std::pair<QString, QString>> settings)
+{
+    QStringList statements{"CREATE TABLE data(key TEXT PRIMARY KEY, value BLOB)",
+                           "CREATE TABLE currency(timestamp INTEGER PRIMARY KEY, value TEXT)"};
+    for (const auto &[key, value] : settings) {
+        statements << QString("INSERT INTO data VALUES ('%1', '%2')").arg(key, value);
+    }
+    return runOnSqliteFile(path, statements);
+}
+
 TestLeagueKeys::TestLeagueKeys(const QString &store_path, const SessionIdentity &scope)
     : m_file(store_path)
     , m_realm(scope.realm())

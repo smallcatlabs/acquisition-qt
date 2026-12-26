@@ -10,10 +10,16 @@ properties:
   Armour = 776 (number 776)
 requirements: Level 68, Str 158
 mod table:
+  #% increased Attribute Requirements = -17
   #% increased Fire Damage = 25
   #% increased Fire Spell Damage = 25
+  #% reduced Attribute Requirements = 17
   +# to maximum Life = 500
   +# total maximum Life = 500
+  +#% to Fire Resistance = -27
+  +#% total Elemental Resistance = -27
+  +#% total Resistance = -27
+  +#% total to Fire Resistance = -27
   Has no Sockets = 0
   explicit #% increased Fire Damage = 25
   explicit +# to maximum Life = 500
@@ -54,13 +60,19 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>68</font>, Str <font color='#88f'>158</font><br>
   <hr>
+  <font color='#ff6e25'>17% reduced Attribute Requirements<br>
+  -27% to Fire Resistance</font><br>
+  <hr>
   <font color='#88f'>Has no Sockets<br>
   25% increased Fire Damage<br>
   +500 to maximum Life</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font><br>
   <hr>
-  <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 3)</font></center>
+  <font color='#ff6e25'>Scourged (Tier 3)</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 3)<br>
+  Legacy (Old variant): has the line "25% increased Fire Damage", which the unique had before 3.25.0, and 1 more such line</font></center>
 hash: 22ba9e75011b3e5bfd5cc5f999d7cca6
 filters:
   acquisition.tab = #66, "Gear #1 (3.16)"
@@ -71,7 +83,7 @@ filters:
   req_filters.lvl = 68
   req_filters.str = 158
   misc_filters.ilvl = 74
-  acquisition.legacy: Any legacy; Scourged
+  acquisition.legacy: Any legacy; Scourged; Old variant
   0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, misc_filters.corrupted
 

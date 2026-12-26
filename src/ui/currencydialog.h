@@ -13,10 +13,10 @@ class QCheckBox;
 class QDoubleSpinBox;
 class QFrame;
 class QLabel;
-class QSettings;
 class QVBoxLayout;
 
 struct CurrencyItem;
+class AppSettings;
 class CurrencyManager;
 struct CurrencyLabels;
 
@@ -25,11 +25,10 @@ struct CurrencyLabels;
 class CurrencyWidget : public QObject
 {
     Q_OBJECT
-public slots:
+public:
     void Update();
     void UpdateVisual(bool show_chaos, bool show_divine);
 
-public:
     CurrencyWidget(std::shared_ptr<CurrencyItem> currency, QWidget *parent);
 
     QLabel *name;
@@ -47,19 +46,18 @@ class CurrencyDialog : public QDialog
 {
     Q_OBJECT
 public:
-    CurrencyDialog(QSettings &settings, CurrencyManager &manager, QWidget *parent = nullptr);
+    CurrencyDialog(AppSettings &settings, CurrencyManager &manager, QWidget *parent = nullptr);
     ~CurrencyDialog() override;
     bool ShowChaos() const;
     bool ShowDivine() const;
 
-public slots:
     void Update();
     void UpdateVisual();
     void UpdateVisibility(bool show_chaos, bool show_divine);
     void UpdateTotalValue();
 
 private:
-    QSettings &m_settings;
+    AppSettings &m_settings;
     CurrencyManager &m_currency_manager;
     std::vector<CurrencyWidget *> m_currencies_widgets;
     std::unique_ptr<CurrencyLabels> m_headers;

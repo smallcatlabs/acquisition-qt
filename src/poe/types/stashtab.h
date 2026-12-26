@@ -61,7 +61,7 @@ namespace poe {
     // must be a faithful record of the API, and a re-serialization of the
     // parsed struct silently drops every field Acquisition does not model.
     // Both members are unconditional: a reply whose sub-object is missing or
-    // null is a facade Parse error (M2 D5/R2-4), never a success, so a
+    // null is a facade Parse error (M2 D5), never a success, so a
     // payload that exists always holds a stash and the bytes it was parsed
     // from. Not a wire type and never serialized; the wire shape lives with
     // the reader (json_readers.cpp).

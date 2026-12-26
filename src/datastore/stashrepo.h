@@ -4,12 +4,14 @@
 #pragma once
 
 #include <QByteArray>
+#include <QDateTime>
 #include <QObject>
 #include <QString>
 #include <QStringList>
 
 #include <expected>
 #include <optional>
+#include <unordered_map>
 #include <vector>
 
 #include "poe/types/stashtab.h"
@@ -31,18 +33,17 @@ public:
     using StashListRead = std::expected<std::vector<poe::StashTab>, QString>;
 
     StashRead getStash(const QString &id, const QString &realm, const QString &league);
-    StashListRead getStashList(const QString &realm,
-                               const QString &league,
-                               const std::optional<QString> type = {});
+    StashListRead getStashList(const QString &realm, const QString &league);
 
-    // The children whose contents are cached, under the same rules as
-    // getStash().
-    StashListRead getStashChildren(const QString &id, const QString &realm, const QString &league);
+    // When each stash's stored reply was fetched (json_fetched_at), by stash
+    // id. A stash is left out when its row does not say: never fetched, or a
+    // value that is not a time.
+    using FetchTimesRead = std::expected<std::unordered_map<QString, QDateTime>, QString>;
+    FetchTimesRead getFetchTimes(const QString &realm, const QString &league);
 
     bool resetRepo();
     bool ensureSchema();
 
-public slots:
     // `bytes` is the exact wire JSON of the reply's stash sub-object (F62):
     // it is stored as-is in json_data, never a re-serialization of `stash`,
     // so the cache keeps every field the poe:: types do not model. The typed

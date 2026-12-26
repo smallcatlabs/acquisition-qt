@@ -1,0 +1,329 @@
+{
+ "id": "cf4b7968a1",
+ "name": "Tab 3998 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 255,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9XYW5kMyIsInciOjEsImgiOjMsInNjYWxlIjoxfV0/6322bd53f5/Wand3.png",
+   "league": "Standard",
+   "id": "377d42915a6d4b3442782db4beb88dbf67c50be77b2413c98816aa23b255fcc2",
+   "influences": {
+    "elder": true
+   },
+   "elder": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Soul Branch",
+   "typeLine": "Imbued Wand",
+   "baseType": "Imbued Wand",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Wand",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "27-50",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "8.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "188",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "36% increased Spell Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Socketed Gems are Supported by Level 20 [SupportIncreasedAreaOfEffect::20|Increased Area of Effect Support]"
+    },
+    {
+     "description": "24% increased Spell Damage"
+    },
+    {
+     "description": "+21% to Global Critical Strike Multiplier"
+    },
+    {
+     "description": "+118 to maximum Mana"
+    },
+    {
+     "description": "+742 to Accuracy Rating"
+    },
+    {
+     "description": "36% increased Area Damage"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 5,
+   "y": 3,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL2Jhc2ljaW50IiwidyI6MSwiaCI6MSwic2NhbGUiOjEsImZyYWN0dXJlZCI6dHJ1ZX1d/b470123709/basicint.png",
+   "league": "Standard",
+   "id": "d3461f29f5a259eb3a9df4817cb4b212a55e1d72b429039a3d9d0c2df373ac8f",
+   "fractured": true,
+   "name": "Honour Desire",
+   "typeLine": "Cobalt Jewel",
+   "baseType": "Cobalt Jewel",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "explicitMods": [
+    {
+     "description": "10% increased Totem Life",
+     "flags": {
+      "fractured": true
+     }
+    },
+    {
+     "description": "3% increased Cast Speed with Fire Skills"
+    },
+    {
+     "description": "+14% to Lightning Resistance"
+    },
+    {
+     "description": "15% reduced Effect of Chill and Shock on you"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 1,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 4,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kTWFjZXMvVHdvSGFuZE1hY2U2IiwidyI6MiwiaCI6NCwic2NhbGUiOjEsImZyYWN0dXJlZCI6dHJ1ZX1d/12f803a983/TwoHandMace6.png",
+   "league": "Standard",
+   "id": "2cea2a0082ebb97d7439f80da5e0dcb96c575d117f2f9bf2910e67bfc614fba2",
+   "fractured": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 1,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Honour Breaker",
+   "typeLine": "Brass Maul",
+   "baseType": "Brass Maul",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Two Handed Mace",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "40-60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Elemental Damage",
+     "values": [
+      [
+       "15-29",
+       5
+      ]
+     ],
+     "displayMode": 0,
+     "type": 10
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "5.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.20",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.3",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "59",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "92",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "30% increased Stun Duration on Enemies"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Attacks have 25% chance to cause Bleeding",
+     "flags": {
+      "fractured": true
+     }
+    },
+    {
+     "description": "40% increased Damage with Bleeding",
+     "flags": {
+      "fractured": true
+     }
+    },
+    {
+     "description": "+49 to Strength"
+    },
+    {
+     "description": "Adds 15 to 29 Cold Damage"
+    },
+    {
+     "description": "10% increased Global Accuracy Rating"
+    },
+    {
+     "description": "5% increased Light Radius"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 6,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

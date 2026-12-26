@@ -27,6 +27,25 @@ sys.dont_write_bytecode = True
 sys.path.append(str(HERE))
 import build_legacy_dataset as tool  # noqa: E402
 
+RESISTANCES = {
+    "name": "Resistances on weapons",
+    "lines": ["#% to Fire Resistance"],
+    "item_classes": ["Daggers", "Bows"],
+    "sections": ["explicit", "crafted"],
+    "since": "3.26.0",
+    "source": "https://e/3",
+}
+
+QUANTITY = {
+    "name": "Item Quantity on equipment",
+    "lines": ["#% increased Quantity of Items found"],
+    "item_classes": ["Rings"],
+    "sections": ["implicit"],
+    "synthesised": True,
+    "since": "3.25.0",
+    "source": "https://e/4",
+}
+
 BEREKS_GRIP = """\
 Berek's Grip
 Two-Stone Ring
@@ -207,9 +226,17 @@ class Building(unittest.TestCase):
             ]
         )
 
-    def put_curated(self, item_types, uniques=()):
+    def put_curated(self, item_types, uniques=(), unique_lines=(), retired_mods=()):
         self.curated.write_text(
-            json.dumps({"item_types": item_types, "uniques": list(uniques)}), encoding="utf-8"
+            json.dumps(
+                {
+                    "item_types": item_types,
+                    "uniques": list(uniques),
+                    "unique_lines": list(unique_lines),
+                    "retired_mods": list(retired_mods),
+                }
+            ),
+            encoding="utf-8",
         )
 
     def built(self):
@@ -283,6 +310,26 @@ class Building(unittest.TestCase):
             ],
         )
 
+    def test_an_item_type_can_be_gone_with_some_enchantments_only(self):
+        entry = {
+            "name": "Medium Cluster Jewel",
+            "drops": False,
+            "enchantments": ["Added Small Passive Skills grant: #% increased Effect of your Curses"],
+            "source": "https://e/4",
+        }
+        self.put_curated([entry])
+        self.assertEqual(json.loads(self.built())["item_types"], [entry])
+
+        for enchantments, says in (
+            ([], "lists no lines"),
+            ([""], "lists no lines"),
+            ([3], "lists no lines"),
+            (["2% increased Effect of your Curses"], "is not written with # for numbers"),
+        ):
+            self.put_curated([entry | {"enchantments": enchantments}])
+            with self.assertRaisesRegex(tool.Unreadable, says):
+                self.built()
+
     def test_an_entry_with_a_name_and_names_or_neither_stops_it(self):
         for entry in (
             {"name": "Carved Wand", "names": ["Engraved Wand"], "drops": False, "source": "s"},
@@ -342,8 +389,161 @@ class Building(unittest.TestCase):
 
     def test_a_list_the_script_does_not_know_stops_it(self):
         self.curated.write_text(json.dumps({"item_type": []}), encoding="utf-8")
-        with self.assertRaisesRegex(tool.Unreadable, "neither `item_types` nor `uniques`"):
+        with self.assertRaisesRegex(tool.Unreadable, "is none of `item_types`, `uniques`"):
             self.built()
+
+    def lines_of(self, name):
+        (unique,) = [item for item in json.loads(self.built())["uniques"] if item["name"] == name]
+        return unique["explicits"]
+
+    def test_a_line_whose_change_reached_the_copies_there_says_since_when(self):
+        cold = {"name": "Berek's Grip", "text": "(10-15)% increased Cold Damage",
+                "updated_in": "2.6.0", "source": "https://e/6"}
+        self.put_curated([], [], [cold])
+        self.assertEqual(
+            self.lines_of("Berek's Grip"),
+            [
+                {"text": "(10-15)% increased Cold Damage", "variants": [0], "updated_in": "2.6.0"},
+                {"text": "(25-30)% increased Cold Damage", "variants": [1, 2]},
+                {"text": "+(30-40) to maximum Life"},
+            ],
+        )
+        # A version of a unique is a form as a variant is.
+        shield = {"name": "Eber's Unification", "text": "(120-150)% increased Energy Shield",
+                  "updated_in": "3.5.0", "source": "https://e/7"}
+        self.put_curated([], [], [cold, shield])
+        self.assertEqual(self.lines_of("Eber's Unification")[1]["updated_in"], "3.5.0")
+
+    def test_a_line_the_unique_does_not_have_or_still_has_stops_it(self):
+        def line(**facts):
+            return {"name": "Berek's Grip", "text": "(10-15)% increased Cold Damage",
+                    "updated_in": "2.6.0", "source": "https://e/6", **facts}
+
+        for facts, why in (
+            ({"name": "Berek's Grasp"}, "Berek's Grasp is no unique"),
+            ({"text": "(10-16)% increased Cold Damage"}, "Berek's Grip has no line"),
+            # A form of today has the line: every copy does, and nothing was retired.
+            ({"text": "(25-30)% increased Cold Damage"}, "is a line Berek's Grip has today"),
+            ({"text": "+(30-40) to maximum Life"}, "is a line Berek's Grip has today"),
+        ):
+            self.put_curated([], [], [line(**facts)])
+            with self.assertRaisesRegex(tool.Unreadable, why):
+                self.built()
+
+    def test_a_line_without_its_version_or_source_or_listed_twice_stops_it(self):
+        line = {"name": "Berek's Grip", "text": "(10-15)% increased Cold Damage",
+                "updated_in": "2.6.0", "source": "https://e/6"}
+        for key in ("updated_in", "source", "text", "name"):
+            self.put_curated([], [], [{k: v for k, v in line.items() if k != key}])
+            with self.assertRaisesRegex(tool.Unreadable, "is not a line of a unique"):
+                self.built()
+        self.put_curated([], [], [{**line, "since": "2.6.0"}])
+        with self.assertRaisesRegex(tool.Unreadable, "is not a line of a unique"):
+            self.built()
+        self.put_curated([], [], [line, line])
+        with self.assertRaisesRegex(tool.Unreadable, "is listed twice"):
+            self.built()
+
+    def put_lists(self, **lists):
+        self.curated.write_text(json.dumps(lists), encoding="utf-8")
+
+    def test_a_line_path_of_building_does_not_list_says_when_it_left_the_unique(self):
+        gone = {"name": "Berek's Grip", "section": "explicit",
+                "text": "(5-10)% increased Cast Speed", "retired_in": "3.26.0",
+                "source": "https://e/8"}
+        self.put_lists(retired_lines=[gone])
+        self.assertEqual(
+            self.lines_of("Berek's Grip")[-1],
+            {"text": "(5-10)% increased Cast Speed", "retired_in": "3.26.0"},
+        )
+        for facts, says in (
+            ({"name": "Berek's Grasp"}, "is no unique of Path of Building's"),
+            ({"text": "+(30-40) to maximum Life"}, "has the line .* already"),
+            ({"section": "enchant"}, "is not a retired line of a unique"),
+            ({"retired_in": "Pre 3.26.0"}, "is not a retired line of a unique"),
+            ({"source": ""}, "is not a retired line of a unique"),
+            ({"variants": [0]}, "is not a retired line of a unique"),
+        ):
+            self.put_lists(retired_lines=[gone | facts])
+            with self.assertRaisesRegex(tool.Unreadable, says):
+                self.built()
+        # The same line twice: the second finds the first there.
+        self.put_lists(retired_lines=[gone, gone])
+        with self.assertRaisesRegex(tool.Unreadable, "has the line .* already"):
+            self.built()
+
+    def test_a_unique_can_be_added_as_path_of_building_writes_one(self):
+        robe = {
+            "item": [
+                "Skin of the Lords",
+                "Simple Robe",
+                "Version: Pre 3.16.0",
+                "Version: Current",
+                "Implicits: 0",
+                "{version:1}+1 to Level of Socketed Gems",
+                "{version:2}+2 to Level of Socketed Gems",
+            ],
+            "sources": ["https://e/9"],
+        }
+        self.put_lists(added_uniques=[robe])
+        self.assertEqual(
+            [item["name"] for item in json.loads(self.built())["uniques"]],
+            ["Berek's Grip", "Eber's Unification", "Mark of the Elder", "Skin of the Lords"],
+        )
+        self.assertEqual(
+            self.lines_of("Skin of the Lords"),
+            [
+                {"text": "+1 to Level of Socketed Gems", "versions": [0]},
+                {"text": "+2 to Level of Socketed Gems", "versions": [1]},
+            ],
+        )
+        for entry, says in (
+            (robe | {"sources": []}, "is not a unique with its `item` and `sources`"),
+            ({"item": robe["item"]}, "is not a unique with its `item` and `sources`"),
+            (robe | {"item": ["Berek's Grip", "Two-Stone Ring"]}, "lists have Berek's Grip"),
+        ):
+            self.put_lists(added_uniques=[entry])
+            with self.assertRaisesRegex(tool.Unreadable, says):
+                self.built()
+        self.put_lists(added_uniques=[robe, robe])
+        with self.assertRaisesRegex(tool.Unreadable, "or it is twice"):
+            self.built()
+
+    def test_a_retired_modifier_is_carried_as_it_is_written_and_by_name(self):
+        self.put_curated([], retired_mods=[RESISTANCES, QUANTITY])
+        dataset = json.loads(self.built())
+        self.assertEqual(dataset["retired_mods"], [QUANTITY, RESISTANCES])
+        lines = self.built().splitlines()
+        self.assertEqual(sum(1 for line in lines if line.startswith('    {"name":"Item Q')), 1)
+
+    def test_a_retired_modifier_that_cannot_be_used_stops_it(self):
+        for change, message in (
+            ({"lines": ["+12% to Fire Resistance"]}, "not written with #"),
+            ({"lines": []}, "has no lines"),
+            ({"item_classes": []}, "has no item_classes"),
+            ({"sections": ["enchant"]}, "names a section"),
+            ({"synthesised": True}, "not for implicits alone"),
+            ({"source": ""}, "no version or no source"),
+            ({"since": ""}, "no version or no source"),
+            ({"note": "x"}, "is not a retired modifier"),
+        ):
+            with self.subTest(change=change):
+                self.put_curated([], retired_mods=[{**RESISTANCES, **change}])
+                with self.assertRaisesRegex(tool.Unreadable, message):
+                    self.built()
+
+    def test_a_retired_modifier_listed_twice_stops_it(self):
+        self.put_curated([], retired_mods=[QUANTITY, QUANTITY])
+        with self.assertRaisesRegex(tool.Unreadable, "twice"):
+            self.built()
+
+    def test_a_line_is_written_as_the_application_reads_an_items_line(self):
+        self.assertEqual(tool.key_of("+12% to Fire Resistance"), "#% to Fire Resistance")
+        self.assertEqual(tool.key_of("+(12-16)% to  Fire Resistance"), "#% to Fire Resistance")
+        self.assertEqual(
+            tool.key_of("Adds 1.5 to (3-4) Fire Damage"), "Adds # to # Fire Damage"
+        )
+        self.assertEqual(tool.key_of("Self-Found"), "Self-Found")
 
 
 class Bundled(unittest.TestCase):

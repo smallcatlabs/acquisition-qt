@@ -1,0 +1,28 @@
+# A short list on purpose: each check here names a fault or holds a convention
+# of this code, and the rest of its group mostly reported code that is right.
+Checks: >
+  -*,
+  bugprone-dangling-handle,
+  bugprone-infinite-loop,
+  bugprone-move-forwarding-reference,
+  bugprone-redundant-branch-condition,
+  bugprone-sizeof-expression,
+  bugprone-string-constructor,
+  bugprone-swapped-arguments,
+  bugprone-undelegated-constructor,
+  bugprone-unused-return-value,
+  bugprone-use-after-move,
+  bugprone-virtual-near-miss,
+  cppcoreguidelines-avoid-capturing-lambda-coroutines,
+  google-explicit-constructor,
+  modernize-use-equals-default,
+  modernize-use-nullptr,
+  modernize-use-using,
+  performance-for-range-copy,
+  performance-move-const-arg,
+  readability-const-return-type,
+  readability-container-contains,
+  readability-container-size-empty
+WarningsAsErrors: '*'
+HeaderFilterRegex: '/(src|tests)/'
+ExcludeHeaderFilterRegex: '/_deps/'

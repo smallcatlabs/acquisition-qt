@@ -42,7 +42,7 @@ struct CurrencyUpdate
 // must look. A write of more than one value is one transaction.
 //
 // Versions before schema 4 kept them in a file per account and league,
-// data/<SqliteDataStore::MakeFilename(account, league)>, in its tables
+// data/<MD5 of "account|league">-<discriminator>, in its tables
 // data(key, value) and currency(timestamp, value). The store's open copies
 // them from there once for each realm and league, byte for byte: the nine
 // keys and the history, and nothing else of the file, which is only read

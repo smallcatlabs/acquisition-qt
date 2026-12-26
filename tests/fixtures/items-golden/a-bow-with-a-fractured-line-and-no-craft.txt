@@ -40,7 +40,9 @@ tooltip:
   <center><font color='#fff'>Test Item Spine Bow</font><hr>
   <font color='#a29162'>+25 to Strength</font><br>
   <font color='#88f'>+35% to Damage over Time Multiplier<br>
-  +36% to Lightning Resistance</font></center>
+  +36% to Lightning Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "+36% to Lightning Resistance", which can no longer be added to Bows (since 3.26.0)</font></center>
 hash: 1b89d6768f458a6941c63d2a4ea7e440
 filters:
   acquisition.tab = #1, "One item"
@@ -48,6 +50,7 @@ filters:
   type_filters.category: Any Weapon; Bows
   type_filters.rarity: Rare; Any Non-Unique
   misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Retired modifier
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.fractured_item, misc_filters.identified
 

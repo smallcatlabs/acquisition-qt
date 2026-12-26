@@ -52,7 +52,7 @@ An `invalid` one did not build.
 names; a pull request that changes what kills what on purpose copies its
 result over it, and one that ran only some of them copies those rows and says
 at the end of the file which and at what commit. All are killed in it but
-the ten joins below. A mutant whose `entries` column holds one name hangs on
+the nine joins below. A mutant whose `entries` column holds one name hangs on
 that entry alone: the thinnest places. Most of those are item mutants that only the golden files
 of `tst_golden` notice, so a golden file rewritten without being read lets
 them through.
@@ -64,7 +64,7 @@ joined: a `connect`, or a call that hands one component's value to another,
 in `src/application.cpp`, in `src/ui/mainwindow_bridge.cpp` and one level
 out. A suite below the application calls the slot itself, or makes the
 connection itself, so it passes when the application leaves the join out:
-only a test of the whole application can fail for it. Ten survive. They are
+only a test of the whole application can fail for it. Nine survive. They are
 in the baseline as survived, so that a comparison says when one is closed,
 and each waits for something a scenario cannot say yet:
 
@@ -74,7 +74,6 @@ and each waits for something a scenario cannot say yet:
 | `CON40` | the window is not told that a refresh failed | a reply that makes a refresh fail |
 | `CON60`, `CON61`, `CON62` | the rate limit window lists no policy, no queue and no pause | a check of that window; its queue and its pause are filled by timers that no test setting shortens |
 | `CON33` | the window is given another folder than the application's (the log it names, the backups it opens) | `check browser` for an address that is a folder |
-| `CON32` | the network capture setting captures nothing | a check of the capture file |
 | `CON11` | the currency overview is never brought up to date | left as it is: `AGENTS.md`, "Pricing and shop" |
 
 ## Adding a mutant
@@ -92,7 +91,7 @@ tests. It has to build with `-DACQ_WERROR=ON`, so a parameter left unused gets
 - **Other kinds of bug.** One author's idea of a plausible one-line bug: no
   missing feature, no bug in two places, no race, nothing slow, nothing in a
   header, a `.ui` file, CMake or a workflow. No mutant is in `gunzip`,
-  `networkcapture`, `stopsleep`, the timer scheduler, `sqlitedatastore`,
+  `networkcapture`, `stopsleep`, the timer scheduler, `globalstore`,
   `legacydatastore`, `logging`, `databackup`, `datadirlock`, `updatechecker`,
   `imagecache`, `currencymanager`, `modsfilterform`, `itemtooltip`,
   `shophistorydialog` or `main.cpp`, so their suites kill nothing here.

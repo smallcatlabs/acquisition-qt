@@ -23,7 +23,7 @@
 id = "REF01"
 area = "refresh"
 kind = "logic"
-file = "src/itemsmanagerworker.cpp"
+file = "src/refreshworker.cpp"
 what = "Refresh Checked selects the tabs that are NOT checked"
 old = 'if (tab.IsValid() && !tab.IsFolder() && m_buyout_manager.GetRefreshChecked(tab)) {'
 new = 'if (tab.IsValid() && !tab.IsFolder() && !m_buyout_manager.GetRefreshChecked(tab)) {'
@@ -32,7 +32,7 @@ new = 'if (tab.IsValid() && !tab.IsFolder() && !m_buyout_manager.GetRefreshCheck
 id = "REF02"
 area = "refresh"
 kind = "edge"
-file = "src/itemsmanagerworker.cpp"
+file = "src/refreshworker.cpp"
 what = "The character list is no longer filtered by league (characters of other leagues are listed and fetched)"
 old = 'if (league != m_identity.league()) {'
 new = 'if (league.isEmpty()) {'
@@ -41,7 +41,7 @@ new = 'if (league.isEmpty()) {'
 id = "REF03"
 area = "refresh"
 kind = "edge"
-file = "src/itemsmanagerworker.cpp"
+file = "src/refreshworker.cpp"
 what = "A stash whose payload fails to parse is skipped but not counted as received (the refresh never finishes)"
 old = '''
 SkippedSource{FetchSourceKey::ForLocation(location), result.error()});
@@ -52,7 +52,7 @@ new = 'SkippedSource{FetchSourceKey::ForLocation(location), result.error()});'
 id = "REF04"
 area = "refresh"
 kind = "wiring"
-file = "src/itemsmanagerworker.cpp"
+file = "src/refreshworker.cpp"
 what = "An accepted stash/character reply is no longer handed to the persistence lane (refreshed items are lost on restart)"
 old = 'PersistReply(reply);'
 new = 'Q_UNUSED(reply);'
@@ -61,10 +61,10 @@ new = 'Q_UNUSED(reply);'
 id = "REF05"
 area = "refresh"
 kind = "data"
-file = "src/itemsmanagerworker.cpp"
+file = "src/refreshworker.cpp"
 what = "Map stash children are fetched according to the unique-stash setting (wrong settings key)"
-old = 'get_children = m_settings.value("get_map_stashes", false).toBool();'
-new = 'get_children = m_settings.value("get_unique_stashes", false).toBool();'
+old = 'get_children = m_settings.getMapStashes.get();'
+new = 'get_children = m_settings.getUniqueStashes.get();'
 
 [[mutant]]
 id = "REF06"
@@ -88,7 +88,7 @@ new = 'return (key.type == ItemLocationType::STASH) && (loc.id() != parent.id())
 id = "REF08"
 area = "refresh"
 kind = "edge"
-file = "src/itemsmanagerworker.cpp"
+file = "src/refreshworker.cpp"
 what = "After a refresh, surviving stash items are not rebased onto fresh tab metadata (a renamed tab keeps its old name on unrefreshed items)"
 old = 'RebaseItemLocations(ItemLocationType::STASH);'
 new = ''
@@ -146,7 +146,7 @@ new = 'if (RateLimit::ParseStatus(reply) == 403) {'
 id = "NET05"
 area = "network"
 kind = "logic"
-file = "src/ratelimit/ratelimitmanager.cpp"
+file = "src/ratelimit/policypump.cpp"
 what = "After a 429 the policy is not held until Retry-After (the retry goes out immediately)"
 old = '''
 HoldUntil(m_scheduler.Now()
@@ -618,8 +618,8 @@ area = "items"
 kind = "data"
 file = "src/modlist.cpp"
 what = "A total counts every mod once, whatever its weight (Strength counts whole toward life)"
-old = 'output[pseudo_mod] += value * weight;'
-new = 'output[pseudo_mod] += value;'
+old = 'output[pseudo_mod] += *value * weight;'
+new = 'output[pseudo_mod] += *value;'
 
 [[mutant]]
 id = "ITEM22"
@@ -794,7 +794,7 @@ area = "pricing"
 kind = "wiring"
 file = "src/applybuyout.cpp"
 what = "Applying a price no longer recomputes the refresh locks (a newly priced tab is not locked into refreshes)"
-old = 'items.PropagateTabBuyouts();'
+old = 'items.RecomputeRefreshLocks();'
 new = 'Q_UNUSED(items);'
 
 [[mutant]]
@@ -899,7 +899,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The worker's stashReceived signal is not connected to the stash repo (fetched stashes are never stored)"
-old = 'connect(worker, &ItemsManagerWorker::stashReceived, stashes, &StashRepo::saveStash);'
+old = 'connect(worker, &RefreshWorker::stashReceived, stashes, &StashRepo::saveStash);'
 new = ''
 
 [[mutant]]
@@ -917,8 +917,8 @@ area = "shell"
 kind = "edge"
 file = "src/application.cpp"
 what = "A stored POESESSID is not handed to the network manager at login (inverted check)"
-old = 'if (settings().contains("session_id")) {'
-new = 'if (!settings().contains("session_id")) {'
+old = 'if (settings().sessionId.isStored()) {'
+new = 'if (!settings().sessionId.isStored()) {'
 
 [[mutant]]
 id = "SHL04"
@@ -966,7 +966,7 @@ area = "shell"
 kind = "edge"
 file = "src/application.cpp"
 what = "A rejected POESESSID is cleared from the cookie jar but stays in settings.ini (it comes back at the next start)"
-old = 'settings().remove("session_id");'
+old = 'settings().sessionId.remove();'
 new = ''
 
 [[mutant]]
@@ -1033,8 +1033,8 @@ area = "ui"
 kind = "logic"
 file = "src/ui/mainwindow.cpp"
 what = "The login note in the status bar is shown when empty and hidden when there is something to say"
-old = 'm_login_label.setVisible(!note.isEmpty());'
-new = 'm_login_label.setVisible(note.isEmpty());'
+old = 'm_login_label->setVisible(!note.isEmpty());'
+new = 'm_login_label->setVisible(note.isEmpty());'
 
 [[mutant]]
 id = "UI06"
@@ -1096,8 +1096,8 @@ area = "ui"
 kind = "logic"
 file = "src/ui/mainwindow.cpp"
 what = "Newer game data that was downloaded is not said in the status bar"
-old = 'm_game_data_label.show();'
-new = 'm_game_data_label.hide();'
+old = 'm_game_data_label->show();'
+new = 'm_game_data_label->hide();'
 
 [[mutant]]
 id = "UI13"
@@ -1105,8 +1105,8 @@ area = "ui"
 kind = "logic"
 file = "src/ui/mainwindow.cpp"
 what = "A backup made at this start is not said in the status bar (#292)"
-old = 'm_backup_notice.show();'
-new = 'm_backup_notice.hide();'
+old = 'm_backup_notice->show();'
+new = 'm_backup_notice->hide();'
 
 [[mutant]]
 id = "UI14"
@@ -1319,7 +1319,7 @@ new = 'if (name.isEmpty() || item_info.release_state == "unreleased" || name.sta
 id = "X34"
 area = "unreached"
 kind = "edge"
-file = "src/util/util.cpp"
+file = "src/util/text.cpp"
 what = "The game's bare [word] markup is left in mod lines and mod names"
 old = '(?:[^\[\]|]*\|)?'
 new = '(?:[^\[\]|]*\|)'
@@ -1328,10 +1328,10 @@ new = '(?:[^\[\]|]*\|)'
 id = "X35"
 area = "unreached"
 kind = "edge"
-file = "src/util/util.cpp"
+file = "src/modcatalogue.cpp"
 what = "A line's number is read in the process's locale, so 0.26 is 0 where the decimal point is a comma"
-old = 'result += QByteArrayView(prev, pmod - prev).toDouble();'
-new = 'result += atof(QByteArray(prev, pmod - prev).constData());'
+old = 'sum += mod.sliced(start, pos - start).toDouble();'
+new = 'sum += atof(mod.sliced(start, pos - start).toLatin1().constData());'
 
 
 
@@ -1521,7 +1521,7 @@ area = "network"
 kind = "logic"
 file = "src/util/oauthmanager.cpp"
 what = "A login Path of Exile refused stays in the store (it is refreshed, and refused, at every start)"
-old = 'm_data.Set(DataStore::ReplaceOnly::OAuthToken, "");'
+old = 'm_global_store.setToken("");'
 new = ''
 
 [[mutant]]
@@ -1755,7 +1755,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The theme saved by the last run is not applied at the start"
-old = 'SetTheme(settings().value("theme", "default").toString());'
+old = 'SetTheme(settings().theme.get());'
 new = ''
 
 [[mutant]]
@@ -1773,7 +1773,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The worker's progress lines do not reach the items manager (the status bar says nothing of a refresh)"
-old = 'connect(worker, &ItemsManagerWorker::StatusUpdate, item_mgr, &ItemsManager::OnStatusUpdate);'
+old = 'connect(worker, &RefreshWorker::StatusUpdate, item_mgr, &ItemsManager::OnStatusUpdate);'
 new = ''
 
 [[mutant]]
@@ -1782,7 +1782,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The worker's finished set of items does not reach the items manager (stored and refreshed items are never published)"
-old = 'connect(worker, &ItemsManagerWorker::ItemsRefreshed, item_mgr, &ItemsManager::OnItemsRefreshed);'
+old = 'connect(worker, &RefreshWorker::ItemsRefreshed, item_mgr, &ItemsManager::OnItemsRefreshed);'
 new = ''
 
 [[mutant]]
@@ -1791,7 +1791,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The worker's tab deltas do not reach the items manager (nothing is streamed during a refresh)"
-old = 'connect(worker, &ItemsManagerWorker::TabRefreshed, item_mgr, &ItemsManager::OnTabRefreshed);'
+old = 'connect(worker, &RefreshWorker::TabRefreshed, item_mgr, &ItemsManager::OnTabRefreshed);'
 new = ''
 
 [[mutant]]
@@ -1802,7 +1802,7 @@ file = "src/application.cpp"
 what = "The worker's reconciled children do not reach the items manager (a sub-tab gone from the game stays until the refresh ends)"
 old = '''
 connect(worker,
-            &ItemsManagerWorker::ChildrenReconciled,
+            &RefreshWorker::ChildrenReconciled,
             item_mgr,
             &ItemsManager::OnChildrenReconciled);'''
 new = ''
@@ -1813,7 +1813,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The end of a refresh is not forwarded from the worker to the items manager (nothing after it learns how it ended)"
-old = 'connect(worker, &ItemsManagerWorker::RefreshFinished, item_mgr, &ItemsManager::RefreshFinished);'
+old = 'connect(worker, &RefreshWorker::RefreshFinished, item_mgr, &ItemsManager::RefreshFinished);'
 new = ''
 
 [[mutant]]
@@ -1842,7 +1842,7 @@ file = "src/application.cpp"
 what = "A fetched list of characters is never stored"
 old = '''
 connect(worker,
-            &ItemsManagerWorker::characterListReceived,
+            &RefreshWorker::characterListReceived,
             characters,
             &CharacterRepo::saveCharacterList);'''
 new = ''
@@ -1853,11 +1853,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "A fetched character is never stored"
-old = '''
-connect(worker,
-            &ItemsManagerWorker::characterReceived,
-            characters,
-            &CharacterRepo::saveCharacter);'''
+old = 'connect(worker, &RefreshWorker::characterReceived, characters, &CharacterRepo::saveCharacter);'
 new = ''
 
 [[mutant]]
@@ -1866,7 +1862,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "A fetched list of stash tabs is never stored"
-old = 'connect(worker, &ItemsManagerWorker::stashListReceived, stashes, &StashRepo::saveStashList);'
+old = 'connect(worker, &RefreshWorker::stashListReceived, stashes, &StashRepo::saveStashList);'
 new = ''
 
 [[mutant]]
@@ -1877,7 +1873,7 @@ file = "src/application.cpp"
 what = "A character the game no longer lists stays in the store (F53)"
 old = '''
 connect(worker,
-            &ItemsManagerWorker::characterListReplaced,
+            &RefreshWorker::characterListReplaced,
             characters,
             &CharacterRepo::reconcileCharacterList);'''
 new = ''
@@ -1888,7 +1884,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "A stash tab the game no longer lists stays in the store (F53)"
-old = 'connect(worker, &ItemsManagerWorker::stashListReplaced, stashes, &StashRepo::reconcileStashList);'
+old = 'connect(worker, &RefreshWorker::stashListReplaced, stashes, &StashRepo::reconcileStashList);'
 new = ''
 
 [[mutant]]
@@ -1899,7 +1895,7 @@ file = "src/application.cpp"
 what = "A sub-tab the game no longer lists stays in the store (F53)"
 old = '''
 connect(worker,
-            &ItemsManagerWorker::stashChildrenReplaced,
+            &RefreshWorker::stashChildrenReplaced,
             stashes,
             &StashRepo::reconcileStashChildren);'''
 new = ''
@@ -1919,7 +1915,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "Data that could not be backed up is not refused: the refusal is not handed to the login (#446)"
-old = 'data_refusal = std::move(global.refusal);'
+old = 'data_refusal = std::move(opened.refusal);'
 new = ''
 
 [[mutant]]
@@ -2000,7 +1996,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "A POESESSID the user gives is not saved (it is gone at the next start)"
-old = 'settings().setValue("session_id", poesessid);'
+old = 'settings().sessionId.set(poesessid);'
 new = ''
 
 [[mutant]]
@@ -2147,7 +2143,7 @@ file = "src/ui/mainwindow_bridge.cpp"
 what = "What the worker has to tell the user is not shown (a refresh asked for during another says nothing)"
 old = '''
 QObject::connect(&items_worker,
-                     &ItemsManagerWorker::NotifyUser,
+                     &RefreshWorker::NotifyUser,
                      &main_window,
                      &MainWindow::OnNotifyUser);'''
 new = 'Q_UNUSED(items_worker);'
@@ -2238,7 +2234,7 @@ area = "refresh"
 kind = "wiring"
 file = "src/itemsmanager.cpp"
 what = "A refresh asked of the items manager never reaches the worker (no refresh starts)"
-old = 'QObject::connect(&manager, &ItemsManager::UpdateSignal, &worker, &ItemsManagerWorker::Update);'
+old = 'QObject::connect(&manager, &ItemsManager::UpdateSignal, &worker, &RefreshWorker::Update);'
 new = ''
 
 [[mutant]]
@@ -2305,12 +2301,13 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow.cpp"
 what = "The window's rate limit button never says that requests are paused"
-old = 'connect(&m_rate_limiter, &RateLimiter::Paused, this, [=](int pause) {'
+old = 'connect(&m_rate_limiter, &RateLimiter::Paused, this, [button](int pause) {'
 new = '''
-connect(&m_rate_limiter, &RateLimiter::Paused, this, [=](int pause) {
+connect(&m_rate_limiter, &RateLimiter::Paused, this, [button](int pause) {
         if (pause >= 0) {
             return;
-        }'''
+        }
+'''
 
 [[mutant]]
 id = "CON58"

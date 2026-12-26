@@ -19,7 +19,7 @@
 
 class QOAuthHttpServerReplyHandler;
 
-class DataStore;
+class GlobalStore;
 class NetworkManager;
 
 // The OAuth login with Path of Exile: the authorization code grant with PKCE
@@ -32,7 +32,9 @@ class OAuthManager : public QObject
     Q_OBJECT
 
 public:
-    explicit OAuthManager(NetworkManager &manager, DataStore &datastore, QObject *parent = nullptr);
+    explicit OAuthManager(NetworkManager &manager,
+                          GlobalStore &global_store,
+                          QObject *parent = nullptr);
     // Starts a browser login. An attempt still waiting on the browser, or
     // whose code is being exchanged, is dropped first: its redirect, should
     // it still come, and its exchange's answer log nobody in. Returns false,
@@ -165,7 +167,7 @@ private:
     QNetworkReply *post(const QByteArray &form);
 
     NetworkManager &m_network_manager;
-    DataStore &m_data;
+    GlobalStore &m_global_store;
     QOAuthHttpServerReplyHandler *m_listener;
     QTimer m_refresh_timer;
 

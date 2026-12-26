@@ -10,7 +10,7 @@
 
 namespace repoe {
 
-    // This is bare minimun need to parse RePoE stat translations for the mods list generator.
+    // This is the bare minimum needed to parse RePoE stat translations for the mods list generator.
     struct EnglishTranslation
     {
         std::vector<QString> format;

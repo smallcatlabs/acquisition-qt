@@ -29,22 +29,20 @@
 
 class NetworkCapture;
 class NetworkManager;
-class RateLimitManager;
+class PolicyPump;
 class RateLimitPolicy;
 // The generated moc file registers signals/slots that take a RateLimitPolicy,
 // so it needs the full type, not the forward declaration (GCC 16
 // -Wsfinae-incomplete, issue #217).
 Q_MOC_INCLUDE("ratelimit/ratelimitpolicy.h")
 
-// The hub (network-redesign spec, D4/D5): endpoint-to-policy topology, HEAD
-// setup, the gate, and capture. Every endpoint the hub knows is in exactly
-// one state — Unknown -> Probing -> Established — with any setup failure
-// returning to Unknown under a cooldown. The first submission for an
-// unknown endpoint parks and fires the HEAD asynchronously (the old nested
-// event loop is gone — F5); submissions arriving mid-setup park behind it
-// in order. Setup failures complete the parked requests cleanly with
-// FetchError values instead of killing the application (the FatalError
-// paths are deleted).
+// The hub (D4): which policy each endpoint belongs to, endpoint setup by a HEAD
+// request, the gate, and capture. Every endpoint the hub knows is in exactly
+// one state, Unknown -> Probing -> Established, and any setup failure returns
+// it to Unknown under a cooldown. The first submission for an unknown endpoint
+// parks and sends the HEAD without blocking (F5); submissions that arrive
+// during setup park behind it in order. A setup failure completes the parked
+// requests with FetchError values; it never ends the application.
 class RateLimiter : public QObject
 {
     Q_OBJECT
@@ -52,7 +50,7 @@ class RateLimiter : public QObject
 public:
     // Create a rate limiter. The scheduler is injectable for tests; by
     // default the hub runs on its own precise timers.
-    RateLimiter(NetworkManager &network_manager, RateLimit::Scheduler *scheduler = nullptr);
+    explicit RateLimiter(NetworkManager &network_manager, RateLimit::Scheduler *scheduler = nullptr);
 
     ~RateLimiter();
 
@@ -78,11 +76,11 @@ public:
 
     // Start recording every rate-limited exchange to a JSONL capture file
     // (see docs/design/network-ground-truth.md). Call before the first
-    // submission so no manager is created without the capture hook.
+    // submission so no pump is created without the capture hook.
     void EnableCapture(const QString &file_path);
 
 signals:
-    // Emitted when one of the policy managers has signalled a policy update.
+    // Emitted when one of the policy pumps has signalled a policy update.
     void PolicyUpdate(const RateLimitPolicy &policy);
 
     // Emitted when a request has been added to a queue. Parked traffic is
@@ -99,16 +97,16 @@ private slots:
 
     void SendStatusUpdate();
 
-    // Received from individual policy managers.
+    // Received from individual policy pumps.
     void OnPolicyUpdated(const RateLimitPolicy &policy);
 
-    // Received from individual policy managers.
+    // Received from individual policy pumps.
     void OnQueueUpdated(const QString &policy_name, int queued_requests);
 
-    // Received from individual policy managers: starts the status timer.
-    void OnManagerPaused();
+    // Received from individual policy pumps: starts the status timer.
+    void OnPumpPaused();
 
-    // Recieved from indivual policy managers.
+    // Received from individual policy pumps.
     void OnViolation(const QString &policy_name);
 
 private:
@@ -146,7 +144,7 @@ private:
 
     // The setup coroutine for one endpoint: acquire the gate's exclusive
     // HEAD permit, probe, then establish or fail. Its body is catch-all
-    // wrapped (no exception escapes a root coroutine — IR4).
+    // wrapped (no exception escapes a root coroutine).
     QCoro::Task<> ProbeEndpoint(QString endpoint, QNetworkRequest request);
 
     // Classify a landed HEAD reply and transition the endpoint.
@@ -181,10 +179,10 @@ private:
     // Log extra details about the HEAD request and replies
     void LogSetupReply(const QNetworkRequest &request, const QNetworkReply *reply);
 
-    // Get or create the rate limit policy manager for the given endpoint.
-    RateLimitManager &GetManager(const QString &endpoint, const QString &policy_name);
+    // Get or create the policy pump for the given endpoint.
+    PolicyPump &GetPump(const QString &endpoint, const QString &policy_name);
 
-    // This function is passed to individual managers via a bound
+    // This function is passed to individual pumps via a bound
     // function so they can send network requests without having
     // to know anything about OAuth.
     QNetworkReply *SendRequest(const QNetworkRequest &network_request);
@@ -199,11 +197,11 @@ private:
     RateLimit::Scheduler &m_scheduler;
 
     // The layer-1 gate (D5): every send the pumps and the setup path
-    // dispatch acquires it. Declared before the managers so it outlives
+    // dispatch acquires it. Declared before the pumps so it outlives
     // them.
     RateLimit::Gate m_gate{m_scheduler};
 
-    // Research instrument shared by all policy managers; null unless
+    // Research instrument shared by all policy pumps; null unless
     // capture is enabled.
     std::unique_ptr<NetworkCapture> m_capture;
 
@@ -222,15 +220,15 @@ private:
     // the window fail fast with the recorded failure, no probe sent.
     std::map<QString, SetupFailure> m_cooldowns;
 
-    std::list<std::unique_ptr<RateLimitManager>> m_managers;
-    std::map<const QString, RateLimitManager *> m_manager_by_policy;
-    std::map<const QString, RateLimitManager *> m_manager_by_endpoint;
+    std::list<std::unique_ptr<PolicyPump>> m_pumps;
+    std::map<QString, PolicyPump *> m_pump_by_policy;
+    std::map<QString, PolicyPump *> m_pump_by_endpoint;
 
     unsigned int m_violation_count{0};
 
-    // Probe task handles (owned, never fire-and-forget). Completed handles
-    // are swept when a new probe starts; a live handle is never destroyed
-    // mid-session (S1-1). Declared LAST so they destruct FIRST, before any
-    // member a detached frame could observe (shutdown step 1).
+    // Probe task handles (owned, never fire-and-forget). Completed handles are
+    // swept when a new probe starts; a live handle is never destroyed
+    // mid-session. Declared LAST so they destruct FIRST, before any member a
+    // detached frame could observe.
     std::list<QCoro::Task<>> m_probe_tasks;
 };

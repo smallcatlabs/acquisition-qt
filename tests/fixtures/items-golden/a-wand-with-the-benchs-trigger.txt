@@ -29,7 +29,8 @@ path of building:
 tooltip:
   <center><font color='#fff'>Test Item Convoking Wand</font><hr>
   <font color='#88f'>+38 to maximum Life</font><br>
-  <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost</font></center>
+  <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown<br>
+  Spells Triggered this way have 150% more Cost</font></center>
 hash: 23fe7f9e5ad38a5dd8faa229cefcf660
 filters:
   acquisition.tab = #1, "One item"

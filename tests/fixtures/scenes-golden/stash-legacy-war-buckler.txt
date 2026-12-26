@@ -1,0 +1,108 @@
+1 item(s)
+
+=== Empyrean Sanctuary War Buckler
+id: 7b940ea8ee9dbf5a260fb041916009bbe739cc862bd71eb4e2e7c53841835798
+location: #308, "Tab 4050 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="2" realm="pc"]
+frame type 2, category 'shields', item level 43, 2x2, count 1
+flags: identified, crafted, path of building item
+sockets: R-G-G (3 sockets, 3 linked; r1 g2 b0 w0)
+socket groups: r0 g0 b0 w0; r1 g2 b0 w0
+properties:
+  Chance to Block = 30% (number 30)
+  Evasion Rating = 297 (number 297)
+  Quality = 20 (number 20)
+requirements: Dex 74, Level 67
+mod table:
+  #% increased Evasion Rating = 43
+  #% increased Movement Speed = 9
+  +# to maximum Life = 62
+  +# total maximum Life = 62
+  +#% Chance to Block = 4
+  +#% to Cold Resistance = 48
+  +#% to Lightning Resistance = 26
+  +#% total Elemental Resistance = 74
+  +#% total Resistance = 74
+  +#% total to Cold Resistance = 48
+  +#% total to Lightning Resistance = 26
+  Reflects # Physical Damage to Melee Attackers = 46
+  crafted +# to maximum Life = 62
+  explicit #% increased Evasion Rating = 43
+  explicit +# to maximum Life = 62
+  explicit +#% Chance to Block = 4
+  explicit +#% to Cold Resistance = 48
+  explicit +#% to Lightning Resistance = 26
+  explicit Reflects # Physical Damage to Melee Attackers = 46
+  implicit #% increased Movement Speed = 9
+path of building:
+  Item Class: Shields
+  Rarity: Rare
+  Empyrean Sanctuary
+  War Buckler
+  --------
+  Quality: +20% (augmented)
+  Chance to Block: 30% (augmented)
+  Evasion Rating: 297 (augmented)
+  --------
+  Requirements:
+  Level: 67
+  Dex: 74
+  --------
+  Sockets: R-G-G 
+  --------
+  Item Level: 43
+  --------
+  { Implicit Modifier }
+  9% increased Movement Speed
+  --------
+  { Explicit Modifier }
+  43% increased Evasion Rating
+  { Explicit Modifier }
+  +48% to Cold Resistance
+  { Explicit Modifier }
+  +26% to Lightning Resistance
+  { Explicit Modifier }
+  Reflects 46 Physical Damage to Melee Attackers
+  { Explicit Modifier }
+  +4% Chance to Block
+  { Master Crafted Prefix Modifier }
+  +62 to maximum Life
+tooltip:
+  <center><font color='#fff'>Empyrean Sanctuary War Buckler</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Chance to Block: <font color='#88f'>30%</font><br>
+  Evasion Rating: <font color='#88f'>297</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Dex <font color='#fff'>74</font><br>
+  <hr>
+  <font color='#88f'>9% increased Movement Speed</font><br>
+  <hr>
+  <font color='#88f'>43% increased Evasion Rating<br>
+  +48% to Cold Resistance<br>
+  +26% to Lightning Resistance<br>
+  Reflects 46 Physical Damage to Melee Attackers<br>
+  +4% Chance to Block</font><br>
+  <font color='#b4b4ff'>+62 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "+4% Chance to Block", which can no longer be added to Shields (since 3.25.0)</font></center>
+hash: f90d6cdcab42a0a175d886741a3833d6
+filters:
+  acquisition.tab = #308, "Tab 4050 (Remove-only)"
+  acquisition.name = Empyrean Sanctuary War Buckler
+  type_filters.category: Any Armour; Shields
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ev = 297
+  armour_filters.block = 30
+  socket_filters.sockets: 3 (r1 g2 b0 w0)
+  socket_filters.links: 3 (r1 g2 b0 w0)
+  req_filters.lvl = 67
+  req_filters.dex = 74
+  misc_filters.quality = 20
+  misc_filters.ilvl = 43
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="4" y="2" realm="pc"][/spoiler][/spoiler]

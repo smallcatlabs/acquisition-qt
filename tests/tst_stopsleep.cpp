@@ -14,13 +14,13 @@
 #include "ratelimit/stopsleep.h"
 #include "testsuite.h"
 
-// Standalone tests for the stop-interruptible sleep (network-redesign spec,
-// "Testing plan" item 4): one token per wait; wakes on stop; completes on
-// deadline; resumes via the event loop — request_stop() returns before the
-// waiter resumes (R4-2). The injected FakeScheduler makes every timing
-// assertion exact: these tests never sleep and no coarse-timer slack
-// applies. The production TimerScheduler adapter is real-timer code and has
-// its own condition-driven smoke tests in tst_timerscheduler.cpp.
+// Standalone tests for the stop-interruptible sleep (D2): one token per wait;
+// wakes on stop; completes on deadline; resumes via the event loop —
+// request_stop() returns before the waiter resumes. The injected FakeScheduler
+// makes every timing assertion exact: these tests never sleep and no
+// coarse-timer slack applies. The production TimerScheduler adapter is
+// real-timer code and has its own condition-driven smoke tests in
+// tst_timerscheduler.cpp.
 
 // moc-lexer note (see tst_workerupdate.cpp): declare the Q_OBJECT class
 // before any helpers containing string literals with '//' in them.
@@ -100,7 +100,7 @@ void StopSleepTest::stopWakesPromptlyWithQueuedResume()
     drainEvents();
     QVERIFY(!probe.done);
 
-    // R4-2 pin: request_stop() returns before the waiter resumes — the
+    // request_stop() returns before the waiter resumes — the
     // stop_callback only settles a QPromise, and the resumption is
     // delivered through the event loop.
     stop.request_stop();
@@ -173,9 +173,9 @@ void StopSleepTest::stopAfterDeadlineChangesNothing()
 
 void StopSleepTest::twoWaitsOnOneTokenBothWake()
 {
-    // One token per wait (R5-2) means each wait registers its own callback;
-    // one stop_source waking every wait on its token is the D2 abort shape
-    // (all of an update's entries share the update token).
+    // One token per wait means each wait registers its own callback; one
+    // stop_source waking every wait on its token is the D2 abort shape (all of
+    // an update's entries share the update token).
     FakeScheduler scheduler;
     std::stop_source stop;
     Probe first;

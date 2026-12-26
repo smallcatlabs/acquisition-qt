@@ -194,7 +194,10 @@ tooltip:
   +16% to Global Critical Strike Multiplier<br>
   +117 to Evasion Rating<br>
   Gain 3 Mana per Enemy Killed<br>
-  6% increased Elemental Damage with Attack Skills</font></center>
+  6% increased Elemental Damage with Attack Skills</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old modifier value): has "Gain 3 Mana per Enemy Killed", a value no modifier gives it today<br>
+  Legacy (Base implicit): has the implicit "+15 to maximum Energy Shield"; Moonstone Ring now has "(7-10)% increased Cast Speed"</font></center>
 hash: e72c38812c8d47942f0c8f5865762c3f
 filters:
   acquisition.tab = #22, "~price 2 chaos"
@@ -203,6 +206,7 @@ filters:
   type_filters.rarity: Rare; Any Non-Unique
   req_filters.lvl = 60
   misc_filters.ilvl = 78
+  acquisition.legacy: Any legacy; Old modifier value; Base implicit
   0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.influenced
 

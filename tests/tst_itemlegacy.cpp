@@ -36,6 +36,10 @@ private slots:
     void aTreeWithNoNodeAllocatedIsEnough();
     void aScourgedItemIsScourged_data();
     void aScourgedItemIsScourged();
+    void aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade_data();
+    void aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade();
+    void aFracturedUniqueIsFracturedUnique_data();
+    void aFracturedUniqueIsFracturedUnique();
     void anEnchantmentTheLabyrinthGaveIsOne_data();
     void anEnchantmentTheLabyrinthGaveIsOne();
     void aLabyrinthEnchantmentIsOnAHelmetGlovesBootsOrABelt();
@@ -51,6 +55,10 @@ private slots:
     void aUniqueThatCanNoLongerBeObtainedIsDiscontinued_data();
     void aUniqueThatCanNoLongerBeObtainedIsDiscontinued();
     void aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued();
+    void anUnidentifiedUniqueThatCanBeOneOfTodayIsLeftAlone();
+    void anUnidentifiedUniqueThatCanOnlyBeAnOldOneIsDiscontinued();
+    void aMediumClusterJewelOfATypeNowOnSmallOnesIsDiscontinued_data();
+    void aMediumClusterJewelOfATypeNowOnSmallOnesIsDiscontinued();
     void onlyAUniqueIsLookedUpByItsName();
     void aUniqueUnderANameNewCopiesDoNotHaveIsARenamedUnique();
     void aDiscontinuedItemOfAChallengeLeagueIsNoLegacyItem();
@@ -225,11 +233,14 @@ void ItemLegacyTest::everyKindHasANameOfItsOwn()
     QCOMPARE(names.size(), qsizetype(LegacyKinds().size()));
     QCOMPARE(LegacyKindName(LegacyKind::Crucible), "Crucible");
     QCOMPARE(LegacyKindName(LegacyKind::Scourged), "Scourged");
+    QCOMPARE(LegacyKindName(LegacyKind::Synthesised), "Synthesised");
+    QCOMPARE(LegacyKindName(LegacyKind::FracturedUnique), "Fractured unique");
     QCOMPARE(LegacyKindName(LegacyKind::LabyrinthEnchantment), "Labyrinth enchantment");
     QCOMPARE(LegacyKindName(LegacyKind::Incubated), "Incubated");
     QCOMPARE(LegacyKindName(LegacyKind::HarvestFlaskEnchantment), "Harvest flask enchantment");
     QCOMPARE(LegacyKindName(LegacyKind::Discontinued), "Discontinued");
     QCOMPARE(LegacyKindName(LegacyKind::RenamedUnique), "Renamed");
+    QCOMPARE(LegacyKindName(LegacyKind::BaseImplicit), "Base implicit");
 }
 
 void ItemLegacyTest::aLeagueNamedWithTheStandingWordsAloneIsPermanent_data()
@@ -336,6 +347,90 @@ void ItemLegacyTest::aScourgedItemIsScourged()
     QCOMPARE(item.legacy(), (std::vector<ItemLegacy>{{LegacyKind::Scourged, reason}}));
     QVERIFY(item.IsLegacy(LegacyKind::Scourged));
     QVERIFY(!item.IsLegacy(LegacyKind::Crucible));
+}
+
+// Since 3.29.0 an item that is not unique is synthesised only by corrupting
+// a Synthesis unique into a rare item.
+void ItemLegacyTest::aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade_data()
+{
+    QTest::addColumn<QString>("rarity");
+    QTest::addColumn<bool>("synthesised");
+    QTest::addColumn<bool>("corrupted");
+    QTest::addColumn<bool>("legacy");
+    QTest::newRow("normal") << "Normal" << true << false << true;
+    QTest::newRow("magic") << "Magic" << true << false << true;
+    QTest::newRow("rare") << "Rare" << true << false << true;
+    QTest::newRow("unique") << "Unique" << true << false << false;
+    QTest::newRow("corrupted normal") << "Normal" << true << true << true;
+    QTest::newRow("corrupted magic") << "Magic" << true << true << true;
+    QTest::newRow("corrupted rare") << "Rare" << true << true << false;
+    QTest::newRow("corrupted unique") << "Unique" << true << true << false;
+    QTest::newRow("rare, not synthesised") << "Rare" << false << false << false;
+}
+
+void ItemLegacyTest::aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade()
+{
+    QFETCH(QString, rarity);
+    QFETCH(bool, synthesised);
+    QFETCH(bool, corrupted);
+    QFETCH(bool, legacy);
+    QJsonObject json = QJsonDocument::fromJson(belt("Standard")).object();
+    json.insert("rarity", rarity);
+    json.insert("frameType", QStringList{"Normal", "Magic", "Rare", "Unique"}.indexOf(rarity));
+    if (synthesised) {
+        json.insert("synthesised", true);
+    }
+    if (corrupted) {
+        json.insert("corrupted", true);
+    }
+    const Item item = build(QJsonDocument(json).toJson());
+    QCOMPARE(item.legacy(),
+             legacy ? (std::vector<ItemLegacy>{
+                          {LegacyKind::Synthesised, "is synthesised, and not unique"}})
+                    : std::vector<ItemLegacy>{});
+}
+
+// The game flags the item and the line, as the two real fractured uniques
+// seen were (#844). No unique can be fractured today; any other item can.
+void ItemLegacyTest::aFracturedUniqueIsFracturedUnique_data()
+{
+    QTest::addColumn<QString>("rarity");
+    QTest::addColumn<QString>("league");
+    QTest::addColumn<bool>("fractured");
+    QTest::addColumn<bool>("corrupted");
+    QTest::addColumn<bool>("legacy");
+    QTest::newRow("unique") << "Unique" << "Standard" << true << false << true;
+    QTest::newRow("corrupted unique") << "Unique" << "Standard" << true << true << true;
+    QTest::newRow("unique, not fractured") << "Unique" << "Standard" << false << false << false;
+    QTest::newRow("magic") << "Magic" << "Standard" << true << false << false;
+    QTest::newRow("rare") << "Rare" << "Standard" << true << false << false;
+    QTest::newRow("unique of a challenge league") << "Unique" << "Covens" << true << false << false;
+}
+
+void ItemLegacyTest::aFracturedUniqueIsFracturedUnique()
+{
+    QFETCH(QString, rarity);
+    QFETCH(QString, league);
+    QFETCH(bool, fractured);
+    QFETCH(bool, corrupted);
+    QFETCH(bool, legacy);
+    QJsonObject json = QJsonDocument::fromJson(belt(league)).object();
+    json.insert("rarity", rarity);
+    json.insert("frameType", QStringList{"Normal", "Magic", "Rare", "Unique"}.indexOf(rarity));
+    QJsonObject line{{"description", "+26 to Intelligence"}};
+    if (fractured) {
+        json.insert("fractured", true);
+        line.insert("flags", QJsonObject{{"fractured", true}});
+    }
+    if (corrupted) {
+        json.insert("corrupted", true);
+    }
+    json.insert("explicitMods", QJsonArray{line});
+    const Item item = build(QJsonDocument(json).toJson());
+    QCOMPARE(item.legacy(),
+             legacy ? (std::vector<ItemLegacy>{
+                          {LegacyKind::FracturedUnique, "is unique, and fractured"}})
+                    : std::vector<ItemLegacy>{});
 }
 
 // An item of two kinds, in the order of LegacyKinds() whatever the order of
@@ -522,8 +617,15 @@ void ItemLegacyTest::anItemOfATypeThatCanNoLongerBeObtainedIsDiscontinued_data()
                                               "Awakened Added Chaos Damage Support",
                                               "Awakened Added Chaos Damage Support")
                                      << gone.arg("3.28.0", "Awakened Added Chaos Damage Support");
+    // "Temporarily disabled": nothing gives the card today.
     QTest::newRow("a divination card")
-        << named(6, "", "", "Monochrome", "Monochrome") << gone.arg("3.17.0", "Monochrome");
+        << named(6, "", "", "The Puzzle", "The Puzzle") << gone.arg("3.28.0", "The Puzzle");
+    QTest::newRow("a Delirium Orb only a conversion gave")
+        << named(5, "", "", "Challenging Delirium Orb", "Challenging Delirium Orb")
+        << gone.arg("3.23.0", "Challenging Delirium Orb");
+    QTest::newRow("a map item of a league that ended")
+        << named(2, "Rare", "", "Coral Reef Chart", "Coral Reef Chart")
+        << gone.arg("3.30.0", "Coral Reef Chart");
     QTest::newRow("a rare wand") << named(2, "Rare", "Rune Song", "Carved Wand", "Carved Wand")
                                  << gone.arg("3.27.0", "Carved Wand");
     // The type line of a magic item has its affixes; the base type is looked up.
@@ -541,6 +643,9 @@ void ItemLegacyTest::anItemOfATypeThatCanNoLongerBeObtainedIsDiscontinued_data()
     // note of 3.28.0 leaves, a Talisman name the new base types kept, a
     // wand of today.
     QTest::newRow("Chaos Orb") << named(5, "", "", "Chaos Orb", "Chaos Orb") << QString();
+    // Withdrawn in 3.24.0, and back since 3.26.0.
+    QTest::newRow("a divination card that came back")
+        << named(6, "", "", "Monochrome", "Monochrome") << QString();
     QTest::newRow("Awakened Empower")
         << named(4, "", "", "Awakened Empower Support", "Awakened Empower Support") << QString();
     QTest::newRow("Black Maw Talisman")
@@ -581,7 +686,10 @@ void ItemLegacyTest::aUniqueThatCanNoLongerBeObtainedIsDiscontinued_data()
     QTest::newRow("a unique map") << unique("The Beachhead", "Harbour Map")
                                   << gone + " since 3.28.0";
     QTest::newRow("a Harbinger piece")
-        << unique("First Piece of Storms", "Legion Sword Piece") << gone + " since 3.28.0";
+        << unique("First Piece of Storms", "Callous Mask Piece") << gone + " since 3.28.0";
+    // The note calls it "First Piece of Arcane".
+    QTest::newRow("a Harbinger piece the note names otherwise")
+        << unique("First Piece of the Arcane", "Legion Sword Piece") << gone + " since 3.28.0";
     QTest::newRow("The Enmity Divine")
         << unique("The Enmity Divine", "Imperial Staff") << gone + " since 3.28.0";
 
@@ -614,10 +722,13 @@ void ItemLegacyTest::aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued()
     QVERIFY(moonsorrow.front()->obtainable);
 
     const Item old = looked(unique("Moonsorrow", "Imbued Wand"));
+    // And an old variant of the unique (#842), which is no longer on it.
     QCOMPARE(old.legacy(),
              (std::vector<ItemLegacy>{
                  {LegacyKind::Discontinued,
-                  "is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)"}}));
+                  "is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)"},
+                 {LegacyKind::UniqueVariant,
+                  "is on the base type Imbued Wand, which the unique had before 3.27.0"}}));
     // The base type Path of Building has it on today.
     const QString now = moonsorrow.front()->bases.back().name;
     QVERIFY(now != "Imbued Wand");
@@ -628,6 +739,74 @@ void ItemLegacyTest::aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued()
     QCOMPARE(rose.size(), size_t(1));
     QCOMPARE(rose.front()->bases.front().name, QString("Imbued Wand"));
     QVERIFY(looked(unique("Corpse Rose", "Imbued Wand")).legacy().empty());
+}
+
+// An unidentified unique has no name, and Corpse Rose is on the Imbued Wand
+// today (above), so a unique Imbued Wand may be one (#874).
+void ItemLegacyTest::anUnidentifiedUniqueThatCanBeOneOfTodayIsLeftAlone()
+{
+    const auto wand = [](int frame, const QString &rarity) {
+        return named(frame, rarity, "", "Imbued Wand", "Imbued Wand", "Standard", false);
+    };
+    QVERIFY(looked(wand(3, "Unique")).legacy().empty());
+    // No rare item is on the base type today, identified or not.
+    QCOMPARE(kindsOf(looked(wand(2, "Rare"))), std::vector{LegacyKind::Discontinued});
+}
+
+// Every unique the dataset has on the Carved Wand moved to another base type
+// or can no longer be obtained, so an unidentified one is from before,
+// whichever it is.
+void ItemLegacyTest::anUnidentifiedUniqueThatCanOnlyBeAnOldOneIsDiscontinued()
+{
+    const Item wand = looked(
+        named(3, "Unique", "", "Carved Wand", "Carved Wand", "Standard", false));
+    QCOMPARE(wand.legacy(),
+             (std::vector<ItemLegacy>{
+                 {LegacyKind::Discontinued,
+                  "is of a type that can no longer be obtained since 3.27.0 (Carved Wand)"}}));
+}
+
+// #841: the notes of 3.16.0 moved the aura and the curse type of cluster
+// jewel from Medium to Small ones, "This change does not affect existing
+// Medium Cluster Jewels". The type is the jewel's enchantment, here as the
+// game data (RePoE's cluster_jewels.json) words it.
+void ItemLegacyTest::aMediumClusterJewelOfATypeNowOnSmallOnesIsDiscontinued_data()
+{
+    QTest::addColumn<QString>("base");
+    QTest::addColumn<QString>("grant");
+    QTest::addColumn<bool>("discontinued");
+
+    const QString medium = "Medium Cluster Jewel";
+    const QString small = "Small Cluster Jewel";
+    const QString aura = "3% increased effect of Non-Curse Auras from your Skills";
+    const QString curse = "2% increased Effect of your Curses";
+    QTest::newRow("Medium, aura") << medium << aura << true;
+    QTest::newRow("Medium, curse") << medium << curse << true;
+    // The value the curse type had before 3.20.0.
+    QTest::newRow("Medium, curse, 3%") << medium << "3% increased Effect of your Curses" << true;
+    QTest::newRow("Medium, totem") << medium << "12% increased Totem Damage" << false;
+    QTest::newRow("Small, curse") << small << curse << false;
+    QTest::newRow("Small, reservation")
+        << small << "6% increased Mana Reservation Efficiency of Skills" << false;
+}
+
+void ItemLegacyTest::aMediumClusterJewelOfATypeNowOnSmallOnesIsDiscontinued()
+{
+    QFETCH(QString, base);
+    QFETCH(QString, grant);
+    QFETCH(bool, discontinued);
+    const QString line = "Added Small Passive Skills grant: " + grant;
+    const Item jewel = looked(enchanted(base, {"Adds 4 Passive Skills", line}));
+    if (discontinued) {
+        QCOMPARE(jewel.legacy(),
+                 (std::vector<ItemLegacy>{
+                     {LegacyKind::Discontinued,
+                      QString("is of a type that can no longer be obtained since 3.16.0 "
+                              "(Medium Cluster Jewel with \"%1\")")
+                          .arg(line)}}));
+    } else {
+        QVERIFY(jewel.legacy().empty());
+    }
 }
 
 // A rare item can have the name of a unique, and an unidentified unique has

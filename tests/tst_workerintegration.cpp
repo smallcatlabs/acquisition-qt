@@ -18,29 +18,31 @@
 #include <expected>
 #include <memory>
 
+#include "appsettings.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "fakenetworkmanager.h"
 #include "fakescheduler.h"
 #include "fakesender.h" // InFlightReply
 #include "gamedata.h"
-#include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/gate.h"
 #include "ratelimit/ratelimiter.h"
+#include "refreshworker.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "workertestaccess.h"
 
-// Phase-5 full-chain integration, shutdown, and retention (network-redesign
-// verification §6). Every other worker test fakes the facade one level above
-// the hub; these drive the REAL worker -> real PoeApiClient -> real RateLimiter
-// hub, with only a FakeScheduler and a FakeNetworkManager at the edges. That is
-// the only seam that can exercise cross-layer cancellation at each pump
-// checkpoint and the post-event-loop destruction contract the facade fake
-// cannot reach (D2, "Shutdown and task ownership," testing-plan item 6).
+// Full-chain integration, shutdown, and retention. Every other worker test
+// fakes the facade one level above the hub; these drive the REAL worker -> real
+// PoeApiClient -> real RateLimiter hub, with only a FakeScheduler and a
+// FakeNetworkManager at the edges. That is the only seam that can exercise
+// cross-layer cancellation at each pump checkpoint and the post-event-loop
+// destruction contract the facade fake cannot reach (D2, "Shutdown and task
+// ownership"). The labels above the slots (I-*) are the pins named in
+// docs/design/network-redesign-phase5-verification.md.
 //
-// Isolation is the whole point (§6): each shutdown proof intentionally leaves
+// Isolation is the whole point: each shutdown proof intentionally leaves
 // detached QCoro frames and depends on NO event-loop iteration after owner
 // destruction, so a shared Qt Test process that continued to a later method
 // would violate the premise. Each scenario is its own private slot, and
@@ -55,8 +57,8 @@
 // waits at the gate for the 250ms spacing floor the HEAD's t=0 dispatch charged,
 // then dispatches and sits in flight until its reply is finished. No production
 // timing is asserted here — those constants are pinned in tst_ratelimiter and
-// tst_ratelimitmanager; this file uses them only to park the chain determinist_
-// ally.
+// tst_policypump; this file uses them only to park the chain
+// deterministically.
 
 // moc-lexer note (see tst_workerupdate.cpp / tst_ratelimiter.cpp): the Q_OBJECT
 // class must be declared before any helper holding a string literal with '//'
@@ -66,32 +68,32 @@ class WorkerIntegrationTest : public QObject
     Q_OBJECT
 
 private slots:
-    // A wiring sanity check, not an §6 pin: a list fetch flows worker -> facade
-    // -> hub -> fake network and back, proving the full chain is assembled right
-    // before the destructive scenarios lean on it.
+    // A wiring sanity check: a list fetch flows worker -> facade -> hub -> fake
+    // network and back, proving the full chain is assembled right before the
+    // destructive scenarios lean on it.
     void fullChainStashListSucceeds();
 
     // I-CANCEL-* : a worker update aborts (first-failure from a sibling lane)
     // while the victim lane is suspended at each pump checkpoint; the chain
-    // completes Canceled and the worker discards the straggler (§6).
+    // completes Canceled and the worker discards the straggler.
     void i_cancel_pacing();
     void i_cancel_gate();
     void i_cancel_flight();
 
     // I-SHUT-* : worker-then-hub destruction while the pump is suspended at each
-    // checkpoint; nothing resumes after destruction (§6).
+    // checkpoint; nothing resumes after destruction.
     void i_shut_pacing();
     void i_shut_gate();
     void i_shut_flight();
     void i_shut_retry();
 
     // I-LEAK-BOUND : at shutdown only the detached frame leaks; every owner and
-    // reply outside its closure is destroyed (§6).
+    // reply outside its closure is destroyed.
     void i_leak_bound();
 
     // I-RETENTION : across a long full-chain update the completed
     // payload/future population does not accumulate; the deferred sweep releases
-    // completed frames (§6).
+    // completed frames.
     void i_retention();
 };
 
@@ -177,7 +179,7 @@ namespace {
     }
 
     // A pass-through recording layer over the REAL facade (used only by
-    // I-CANCEL-FLIGHT). It delegates to PoeApiClient for the actual request
+    // i_cancel_flight). It delegates to PoeApiClient for the actual request
     // building and parsing, then chains one recording continuation onto the
     // returned future so the test can observe the OUTCOME the worker received —
     // success payload vs a FetchError kind. This is what lets the flight pin
@@ -230,15 +232,16 @@ namespace {
     // The real worker -> real facade -> real hub chain, with a FakeScheduler and
     // a FakeNetworkManager at the edges. Every layer is a value or a unique_ptr
     // so a scenario can destroy the consumers before the hub and the fake
-    // network last, matching UserSession ownership (§6 step 3).
+    // network last, matching UserSession ownership.
     struct Rig
     {
         // tap=true swaps the plain facade for the recording layer and turns on
         // the hub's network capture, so a scenario can prove both the delivered
         // outcome (via the tap) and that a reply landed and was recorded (via
-        // the capture file) — the two halves I-CANCEL-FLIGHT needs.
+        // the capture file) — the two halves i_cancel_flight needs.
         explicit Rig(const QString &account, bool tap = false)
             : settings(bm.tempDir.filePath("settings.ini"), QSettings::IniFormat)
+            , appSettings(QDir(bm.tempDir.path()))
             , account_name(account)
         {
             settings.setValue("realm", kRealm);
@@ -257,14 +260,14 @@ namespace {
             } else {
                 api = std::make_unique<PoeApiClient>(*limiter);
             }
-            worker = std::make_unique<ItemsManagerWorker>(settings,
-                                                          makeTestIdentity(account, kRealm, kLeague),
-                                                          *bm.manager,
-                                                          *api);
+            worker = std::make_unique<RefreshWorker>(appSettings,
+                                                     makeTestIdentity(account, kRealm, kLeague),
+                                                     *bm.manager,
+                                                     *api);
             WorkerTestAccess(*worker).setSweepObserver(&sweep);
 
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::ItemsRefreshed,
+                             &RefreshWorker::ItemsRefreshed,
                              worker.get(),
                              [this](const Items &items,
                                     const std::vector<ItemLocation> &,
@@ -277,7 +280,7 @@ namespace {
                                  last_item_count = items.size();
                              });
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::StatusUpdate,
+                             &RefreshWorker::StatusUpdate,
                              worker.get(),
                              [this](ProgramState state, const QString &message) {
                                  ++status_updates;
@@ -289,7 +292,7 @@ namespace {
             // A processed (not discarded) list emits this; a canceled straggler
             // must NOT, which is how the cancel scenarios prove discard.
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::stashListReceived,
+                             &RefreshWorker::stashListReceived,
                              worker.get(),
                              [this](const std::vector<poe::StashTab> &,
                                     const QString &,
@@ -304,11 +307,10 @@ namespace {
 
         // True if the hub's capture recorded a landed reply for a URL matching
         // `url_contains` with the given HTTP status. A reply is captured in
-        // RecordLandedReply — BEFORE the post-land cancellation checkpoint — so a
-        // record here proves the reply landed and was recorded even though its
-        // caller was later completed Canceled (the "recorded" half of §6
-        // I-CANCEL-FLIGHT). Capture is flushed per line, so it is readable while
-        // the limiter is still alive.
+        // RecordLandedReply — BEFORE the post-land cancellation checkpoint — so
+        // a record here proves the reply landed and was recorded even though
+        // its caller was later completed Canceled. Capture is flushed per line,
+        // so it is readable while the limiter is still alive.
         bool captureHasReply(const QString &url_contains, int status) const
         {
             QFile file(capturePath());
@@ -373,12 +375,13 @@ namespace {
 
         BuyoutManagerFixture bm;
         QSettings settings;
+        AppSettings appSettings;
         QString account_name;
         ItemLocation selection;
         std::vector<ItemLocation> selections;
         FakeScheduler scheduler;
         // Declared before the worker so it outlives it: the worker holds a raw
-        // pointer to it and writes sweep counts through it (verification §2).
+        // pointer to it and writes sweep counts through it.
         WorkerSweepObserver sweep;
         std::unique_ptr<FakeNetworkManager> network;
         std::unique_ptr<RateLimiter> limiter;
@@ -386,7 +389,7 @@ namespace {
         // Non-owning alias to `api` when the recording tap is enabled (null
         // otherwise), so a scenario can read the outcomes the worker received.
         RecordingApiClient *recorder = nullptr;
-        std::unique_ptr<ItemsManagerWorker> worker;
+        std::unique_ptr<RefreshWorker> worker;
         // The cache load that seeds `worker`; declared after it so it is
         // stopped and joined before the worker goes.
         std::jthread cache_load;
@@ -490,20 +493,18 @@ namespace {
 
     // The shared shutdown proof: with the chain parked at `where`, capture the
     // in-flight reply (if any), then destroy consumers before the hub and the
-    // fake network last (UserSession order, §6 step 3), asserting that owners and
-    // the reply outside the detached-frame closure are freed. NO processEvents()
-    // runs after destruction (§6 step 5).
+    // fake network last (UserSession order), asserting that owners and the
+    // reply outside the detached-frame closure are freed. NO processEvents()
+    // runs after destruction.
     //
-    // The "no callback resumes after destruction" guarantee is NOT asserted with
-    // a counter here: the recorders are bound to the worker as their context, so
-    // they are disconnected during worker.reset() and a forbidden resumption
-    // could not increment them anyway — it would instead resume a detached frame
-    // into the freed worker/hub, which is undefined behavior, not an observable
-    // signal. That guarantee is enforced by running these scenarios under
-    // AddressSanitizer (ACQ_SANITIZE=address; see BUILD.md): a resumption is a
-    // heap-use-after-free, and it is mutation-verified — a deliberate
-    // post-destruction settle() makes ASAN report exactly that (RecordLandedReply
-    // resuming into a hub freed by ~RateLimiter).
+    // The "no callback resumes after destruction" guarantee is NOT asserted
+    // with a counter here: the recorders are bound to the worker as their
+    // context, so they are disconnected during worker.reset() and a forbidden
+    // resumption could not increment them anyway — it would instead resume a
+    // detached frame into the freed worker/hub, which is undefined behavior,
+    // not an observable signal. That guarantee is enforced by running these
+    // scenarios under AddressSanitizer (ACQ_SANITIZE=address; see BUILD.md),
+    // which reports a resumption as a heap-use-after-free.
     void proveShutdown(Rig &rig, Checkpoint where)
     {
         driveToCheckpoint(rig, where);
@@ -515,14 +516,14 @@ namespace {
         QCOMPARE(rig.access().outstandingFetchTasks(), size_t(1));
         QCOMPARE(rig.update_refreshes, 0);
 
-        // The R6-1 reply evidence is asserted for FLIGHT only. There the reply is
+        // The reply's lifetime is asserted for FLIGHT only. There the reply is
         // genuinely in flight — unfinished, held by the pump's ReplyGuard while it
         // awaits reply.get() — so "outlives the hub, freed by the QNAM parent" is
         // the real contract. RETRY is deliberately excluded: its reply is an
         // already-finished 429 the ReplyGuard happens to hold across the retry
         // sleep, so asserting its lifetime would pin that incidental retention
         // (and would break a legitimate release-before-the-sleep optimization).
-        // I-SHUT-RETRY needs only suspension safety, which the checkpoint above
+        // i_shut_retry needs only suspension safety, which the checkpoint above
         // (one frame suspended in the retry sleep) plus the ASAN no-resumption
         // guarantee provide.
         QPointer<InFlightReply> reply;
@@ -532,17 +533,17 @@ namespace {
         }
 
         // Step 1: consumers die first. The worker detaches its suspended per-
-        // fetch frame (S1-1); nothing resumes it, because no loop iteration runs
+        // fetch frame; nothing resumes it, because no loop iteration runs
         // after this point (enforced under ASAN, see above).
         rig.worker.reset();
         rig.api.reset();
 
         // Step 2: the hub dies. Its pumps' drain frames detach; a still-in-flight
-        // reply is NOT aborted and NOT freed here (R6-1) — its QNAM parent frees
+        // reply is NOT aborted and NOT freed here — its QNAM parent frees
         // it next.
         rig.limiter.reset();
         if (where == Checkpoint::Flight) {
-            QVERIFY2(!reply.isNull(), "the in-flight reply must outlive the hub (R6-1)");
+            QVERIFY2(!reply.isNull(), "the in-flight reply must outlive the hub");
         }
 
         // Step 3: the fake network parent dies last, freeing the reply.
@@ -752,7 +753,7 @@ void WorkerIntegrationTest::i_cancel_flight()
                                               QNetworkReply::InternalServerError);
     settle(rig.scheduler);
 
-    // Cancellation never aborts the in-flight reply (D2/R6-1): the victim is
+    // Cancellation never aborts the in-flight reply (D2): the victim is
     // still alive and unfinished, waiting to land.
     QVERIFY2(!victim.isNull(), "the in-flight reply must not be aborted by cancellation");
     QVERIFY(!victim->isFinished());
@@ -772,7 +773,7 @@ void WorkerIntegrationTest::i_cancel_flight()
     QCOMPARE(rig.access().outstandingFetchTasks(), size_t(0));
 
     // The two halves the worker-visible state cannot show, isolating the pump's
-    // post-land cancellation checkpoint (RateLimitManager::ProcessEntry):
+    // post-land cancellation checkpoint (PolicyPump::ProcessEntry):
     // (1) the pump delivered the victim Canceled — NOT a success the worker's own
     //     token gate then discarded (that would leave the assertions above
     //     identical). A mutation that skipped the post-land token check would make
@@ -796,7 +797,7 @@ void WorkerIntegrationTest::i_leak_bound()
 
     // Owners that must be destroyed at shutdown, not leaked. Both are QObjects,
     // so a QPointer nulls when the object is destroyed.
-    QPointer<ItemsManagerWorker> worker_obj = rig.worker.get();
+    QPointer<RefreshWorker> worker_obj = rig.worker.get();
     QPointer<RateLimiter> limiter_obj = rig.limiter.get();
 
     // Drive the list request into flight (one suspended per-fetch frame).
@@ -814,16 +815,16 @@ void WorkerIntegrationTest::i_leak_bound()
     QCOMPARE(rig.access().outstandingFetchTasks(), size_t(1));
 
     // Shutdown in UserSession order. The suspended frame detaches and leaks by
-    // accepted design (§6) — but nothing OUTSIDE its closure may: the worker and
-    // hub owners are destroyed as their unique_ptrs reset, and the in-flight
-    // reply (owned by the QNAM parent, not the frame) is freed when the network
-    // dies. No processEvents() runs after destruction.
+    // accepted design — but nothing OUTSIDE its closure may: the worker and hub
+    // owners are destroyed as their unique_ptrs reset, and the in-flight reply
+    // (owned by the QNAM parent, not the frame) is freed when the network dies.
+    // No processEvents() runs after destruction.
     rig.worker.reset();
     QVERIFY2(worker_obj.isNull(), "the worker owner must be destroyed, not leaked");
     rig.api.reset();
     rig.limiter.reset();
     QVERIFY2(limiter_obj.isNull(), "the hub owner must be destroyed, not leaked");
-    QVERIFY2(!reply.isNull(), "the in-flight reply outlives the hub (R6-1)");
+    QVERIFY2(!reply.isNull(), "the in-flight reply outlives the hub");
     rig.network.reset();
     QVERIFY2(reply.isNull(),
              "the reply, outside the detached frame's closure, must be freed by its QNAM parent");
@@ -931,7 +932,7 @@ void WorkerIntegrationTest::i_retention()
     QVERIFY2(rig.sweep.destroyed >= 1 + kTabs, "the sweep must reclaim every completed handle");
 }
 
-// Each destructive shutdown scenario MUST run in its own process (§6). It
+// Each destructive shutdown scenario MUST run in its own process. It
 // leaves detached QCoro frames and forbids any event-loop turn after owner
 // destruction, so a second scenario in the same process would pump events over
 // the first's detached frames and resume them into freed memory. QTest::qExec

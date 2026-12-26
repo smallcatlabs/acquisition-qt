@@ -14,16 +14,16 @@ jobs:
     # A fixed image, not ubuntu-latest: the AppImage needs the glibc of the
     # image it was built on, so a move is a change someone reviews (BUILD.md,
     # "Platform Notes"). 24.04 is the oldest Ubuntu the AppImage supports, and
-    # its tests run there. The GCC 14 job of tests.yml builds every pull
-    # request on this image with the compilers of "Configure CMake" below, so
-    # that code they refuse fails before a release is tagged (#631). A change
-    # to either changes that job too.
+    # its tests run there. The Linux job of tests.yml builds
+    # every pull request on this image with the compilers of "Configure CMake"
+    # below, so that code they refuse fails before a release is tagged (#631).
+    # Change both.
     runs-on: ubuntu-24.04
     env:
       # The glibc and libstdc++ of the image above (libstdc++ 14's), and so the
-      # newest the AppImage may ask for: "Check the AppImage's glibc floor"
-      # fails above either. A move to a newer image changes these lines as
-      # well, and with them the floor that BUILD.md and
+      # newest the AppImage may ask for: "Check the AppImage's glibc floor and
+      # crash handler" fails above either. A move to a newer image changes
+      # these lines as well, and with them the floor that BUILD.md and
       # docs/user/getting-started.md give.
       APPIMAGE_GLIBC_FLOOR: '2.39'
       APPIMAGE_GLIBCXX_FLOOR: '3.4.33'
@@ -107,9 +107,11 @@ jobs:
         LINUXDEPLOY_OUTPUT_VERSION: ${{ steps.version.outputs.version }}
         LINUXDEPLOY_EXCLUDED_LIBRARIES: "libqsqlmysql.so;libqsqlmimer.so;libqsqlodbc.so;libqsqlpsql.so;libqsqloci.so;libsqloci.so;libqsqlibase.so"
       run: |
+        install -Dm644 -t AppDir/usr/share/doc/acquisition LICENSE THIRD_PARTY_NOTICES.txt
         ./linuxdeploy \
           --appdir AppDir \
           --executable build/acquisition \
+          --executable build/crashpad_handler \
           --desktop-file acquisition.desktop \
           --icon-file assets/icons/icon.svg \
           --icon-filename default \
@@ -120,14 +122,25 @@ jobs:
     # Notes"), so the newest glibc any file in it asks for is the oldest it
     # starts on. The tests above ran on this image before packaging, and
     # would pass on a newer one too.
-    - name: Check the AppImage's glibc floor
+    - name: Check the AppImage's glibc floor and crash handler
       run: |
         appimage=$(ls acquisition*.AppImage)
         (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract >/dev/null)
         # Every ELF file must be read: one objdump cannot read would go
         # unchecked.
         root="$RUNNER_TEMP/squashfs-root"
-        symbols= bad=0
+        symbols='' bad=0
+        # Without the handler no crash is reported, and nothing says so (#903).
+        if [ ! -x "$root/usr/bin/crashpad_handler" ]; then
+          echo "::error::$appimage has no usr/bin/crashpad_handler."
+          bad=1
+        fi
+        for notice in LICENSE THIRD_PARTY_NOTICES.txt; do
+          if [ ! -f "$root/usr/share/doc/acquisition/$notice" ]; then
+            echo "::error::$appimage has no $notice (#902)."
+            bad=1
+          fi
+        done
         while IFS= read -r -d '' f; do
           [ "$(head -c 4 "$f" | od -An -c | tr -d ' ')" = '177ELF' ] || continue
           if ! out=$(objdump -T "$f" 2>&1); then

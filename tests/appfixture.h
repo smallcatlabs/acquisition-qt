@@ -40,10 +40,11 @@
 
 #include "application.h"
 #include "applicationtestaccess.h"
+#include "appsettings.h"
 #include "buyout.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
-#include "datastore/sqlitedatastore.h"
+#include "datastore/globalstore.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "itemsmanager.h"
@@ -84,7 +85,7 @@
 // a user is in at nearly every start:
 //   - the data directory is one this version of Acquisition made. Its global
 //     store was made, and the version recorded in it, by the application's
-//     own start-up (OpenGlobalDataStore) while the directory was empty, as
+//     own start-up (OpenGlobalStore) while the directory was empty, as
 //     at a first run; so the start under test finds its own version and
 //     makes no backup (#292). A directory the fixture filled without it is
 //     one of "UNKNOWN-VERSION", which every start backs up and says so;
@@ -180,6 +181,7 @@ public:
             m_rows = int(tabs.size());
             seedUserStore();
         }
+        m_settings = std::make_unique<QSettings>(dir.filePath("settings.ini"), QSettings::IniFormat);
         seedSettings();
 
         // A modal dialog would block the test until CTest's timeout; close it
@@ -232,6 +234,10 @@ public:
         app.reset();
         start(before_start);
     }
+
+    // The settings file by its raw keys, sharing what the application's own
+    // AppSettings holds, as every QSettings on one file in a process does.
+    QSettings &settings() const { return *m_settings; }
 
     ApplicationTestAccess access() const { return ApplicationTestAccess(*app); }
 
@@ -732,10 +738,8 @@ public:
                 {"X-Rate-Limit-Ip-State", "1:30:0"}};
     }
 
-    QString globalStorePath() const
-    {
-        return dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
-    }
+    // The directory the stores are in, which is what GlobalStore is given.
+    QDir dataDir() const { return QDir(dir.filePath("data")); }
 
     // The three below are for before the application is built: it has the
     // global store open from then on.
@@ -746,17 +750,12 @@ public:
     {
         const QVariantMap fields
             = QJsonDocument::fromJson(grantedToken(name, kAccount)).object().toVariantMap();
-        SqliteDataStore(globalStorePath())
-            .Set(DataStore::ReplaceOnly::OAuthToken,
-                 serializeTestToken(OAuthToken::fromTokens(fields)));
+        GlobalStore(dataDir()).setToken(serializeTestToken(OAuthToken::fromTokens(fields)));
     }
 
     // Nobody is signed in: the store holds no login, as OAuthManager leaves
     // it when a login has ended.
-    void noStoredLogin()
-    {
-        SqliteDataStore(globalStorePath()).Set(DataStore::ReplaceOnly::OAuthToken, "");
-    }
+    void noStoredLogin() { GlobalStore(dataDir()).setToken(""); }
 
     // The account has no data here, as when its user has signed in and never
     // logged in: the store of the account is made at the first login. What
@@ -862,8 +861,8 @@ private:
     void seedGlobalStore()
     {
         {
-            QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
-            const GlobalDataStore made = OpenGlobalDataStore(QDir(dir.path()), settings);
+            AppSettings settings{QDir(dir.path())};
+            const OpenedGlobalStore made = OpenGlobalStore(QDir(dir.path()), settings.version);
             if (made.refusal || made.backup_notice) {
                 qFatal("AppFixture: the first start did not leave a plain global store");
             }
@@ -924,10 +923,9 @@ private:
     // The last login was in `pc`, whatever realm the scene's session is of.
     void seedSettings()
     {
-        QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
-        settings.setValue("realm", kRealm);
-        settings.setValue("league", kLeague);
-        settings.setValue("account", kAccount);
+        m_settings->setValue("realm", kRealm);
+        m_settings->setValue("league", kLeague);
+        m_settings->setValue("account", kAccount);
     }
 
     // What the application asks for before anyone has logged in, the release
@@ -1031,7 +1029,8 @@ private:
 
     Scene m_scene;
     QStringList m_deleted; // tabs and characters, by name (deleteFromList)
-    int m_rows{0};         // of the tree, once the cached items are loaded
+    std::unique_ptr<QSettings> m_settings;
+    int m_rows{0}; // of the tree, once the cached items are loaded
     QTimer m_dialog_watch;
     QStringList m_input_answers; // for the next dialogs that ask for a text
 };

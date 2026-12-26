@@ -9,28 +9,27 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
-#include <QMessageBox>
 #include <QNetworkCookieJar>
-#include <QSettings>
 
 #include <variant>
 
+#include "appsettings.h"
 #include "buyoutmanager.h"
 #include "cacheload.h"
 #include "currencymanager.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
+#include "datastore/globalstore.h"
 #include "datastore/leaguesettings.h"
-#include "datastore/sqlitedatastore.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "imagecache.h"
 #include "itemsmanager.h"
-#include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
 #include "poe/realm.h"
 #include "ratelimit/ratelimiter.h"
 #include "ratelimit/scheduler.h"
+#include "refreshworker.h"
 #include "repoe/repoe.h"
 #include "shop.h"
 #include "ui/logindialog.h"
@@ -78,13 +77,13 @@ void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manag
     connect(&login(), &LoginDialog::ChangeTheme, this, &Application::SetTheme);
     connect(&login(), &LoginDialog::LoginRequested, this, &Application::OnLogin);
 
-    if (settings().value("realm").toString().isEmpty()) {
-        settings().setValue("realm", "pc");
+    if (settings().realm.get().isEmpty()) {
+        settings().realm.set("pc");
     }
-    spdlog::debug("Application: realm is {}", settings().value("realm"));
+    spdlog::debug("Application: realm is {}", settings().realm.get());
 
     spdlog::debug("Application: loading theme");
-    SetTheme(settings().value("theme", "default").toString());
+    SetTheme(settings().theme.get());
 
     // Start the initial check for updates.
     spdlog::debug("Application: checking for application updates");
@@ -124,21 +123,21 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
     ConnectRefreshRequests(*item_mgr, *worker, [oauth = &oauth_manager()] {
         return oauth->state() == OAuthManager::LoginState::Active;
     });
-    connect(worker, &ItemsManagerWorker::StatusUpdate, item_mgr, &ItemsManager::OnStatusUpdate);
-    connect(worker, &ItemsManagerWorker::ItemsRefreshed, item_mgr, &ItemsManager::OnItemsRefreshed);
+    connect(worker, &RefreshWorker::StatusUpdate, item_mgr, &ItemsManager::OnStatusUpdate);
+    connect(worker, &RefreshWorker::ItemsRefreshed, item_mgr, &ItemsManager::OnItemsRefreshed);
     // Presentation-lane deltas (items-pipeline M2, D3): the manager streams
     // each one into its published copy and re-emits for the UI.
-    connect(worker, &ItemsManagerWorker::TabRefreshed, item_mgr, &ItemsManager::OnTabRefreshed);
+    connect(worker, &RefreshWorker::TabRefreshed, item_mgr, &ItemsManager::OnTabRefreshed);
     connect(worker,
-            &ItemsManagerWorker::ChildrenReconciled,
+            &RefreshWorker::ChildrenReconciled,
             item_mgr,
             &ItemsManager::OnChildrenReconciled);
     // The typed terminal event (M2 D4), forwarded signal-to-signal: the
     // manager adds nothing to it.
-    connect(worker, &ItemsManagerWorker::RefreshFinished, item_mgr, &ItemsManager::RefreshFinished);
+    connect(worker, &RefreshWorker::RefreshFinished, item_mgr, &ItemsManager::RefreshFinished);
     connect(item_mgr, &ItemsManager::ItemsRefreshed, this, &Application::OnItemsRefreshed);
-    // Automatic forum submission rides the terminal event (M2 D8/R1-1):
-    // the shop's slot gates on a clean CompletedRefresh.
+    // Automatic forum submission rides the terminal event (D8): the shop's slot
+    // gates on a clean CompletedRefresh.
     connect(item_mgr, &ItemsManager::RefreshFinished, &shop(), &Shop::OnRefreshFinished);
     connect(&shop(), &Shop::PoeSessionRejected, this, &Application::ClearSessionId);
 
@@ -146,25 +145,22 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
     auto stashes = &userstore().stashes();
 
     connect(worker,
-            &ItemsManagerWorker::characterListReceived,
+            &RefreshWorker::characterListReceived,
             characters,
             &CharacterRepo::saveCharacterList);
-    connect(worker,
-            &ItemsManagerWorker::characterReceived,
-            characters,
-            &CharacterRepo::saveCharacter);
-    connect(worker, &ItemsManagerWorker::stashListReceived, stashes, &StashRepo::saveStashList);
-    connect(worker, &ItemsManagerWorker::stashReceived, stashes, &StashRepo::saveStash);
+    connect(worker, &RefreshWorker::characterReceived, characters, &CharacterRepo::saveCharacter);
+    connect(worker, &RefreshWorker::stashListReceived, stashes, &StashRepo::saveStashList);
+    connect(worker, &RefreshWorker::stashReceived, stashes, &StashRepo::saveStash);
 
     // Authoritative-list reconciliation: rows the server no longer lists
     // are deleted so they cannot resurrect from the cache (F53).
     connect(worker,
-            &ItemsManagerWorker::characterListReplaced,
+            &RefreshWorker::characterListReplaced,
             characters,
             &CharacterRepo::reconcileCharacterList);
-    connect(worker, &ItemsManagerWorker::stashListReplaced, stashes, &StashRepo::reconcileStashList);
+    connect(worker, &RefreshWorker::stashListReplaced, stashes, &StashRepo::reconcileStashList);
     connect(worker,
-            &ItemsManagerWorker::stashChildrenReplaced,
+            &RefreshWorker::stashChildrenReplaced,
             stashes,
             &StashRepo::reconcileStashChildren);
 
@@ -229,10 +225,10 @@ namespace {
 
 } // namespace
 
-GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
+OpenedGlobalStore OpenGlobalStore(const QDir &dataDir, Setting<QString> &version_setting)
 {
     const QDir user_dir(dataDir.filePath("data"));
-    const QString global_data_file = user_dir.filePath(SqliteDataStore::MakeFilename("", ""));
+    const QString global_data_file = GlobalStore::path(user_dir);
     // The version that last used the data is kept in the global store, with
     // the data it describes, so that losing settings.ini cannot make the data
     // look like it came from an unknown version (#446). v0.16 to v0.18 kept
@@ -243,9 +239,9 @@ GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
     //
     // Back up before the store is opened for use: opening creates the
     // database, and a first run would otherwise back up its own new file.
-    QString previous_version = settings.value("version").toString();
+    QString previous_version = version_setting.get();
     if (previous_version.isEmpty() && QFile::exists(global_data_file)) {
-        previous_version = SqliteDataStore(global_data_file).Get(DataStore::ReplaceOnly::Version);
+        previous_version = GlobalStore(user_dir).version();
     }
     if (previous_version.isEmpty()) {
         previous_version = "UNKNOWN-VERSION";
@@ -277,7 +273,7 @@ GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
         backup);
 
     spdlog::trace("Application: opening global data file: {}", global_data_file);
-    auto store = std::make_unique<SqliteDataStore>(global_data_file);
+    auto store = std::make_unique<GlobalStore>(user_dir);
     if (refusal) {
         spdlog::error("Application: version {} is not recorded, and no login is accepted, until "
                       "the data is backed up; the next start tries again",
@@ -291,11 +287,11 @@ GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
         notice = "Backups use " + BackupsSizeText(BackupsSize(dataDir));
         spdlog::info("{} in '{}'", *notice, QDir::toNativeSeparators(BackupsFolder(dataDir)));
     }
-    if (store->Get(DataStore::ReplaceOnly::Version) != APP_VERSION_STRING) {
+    if (store->version() != APP_VERSION_STRING) {
         spdlog::debug("Application: recording version {} in the global store", APP_VERSION_STRING);
-        store->Set(DataStore::ReplaceOnly::Version, APP_VERSION_STRING);
+        store->setVersion(APP_VERSION_STRING);
     }
-    settings.remove("version");
+    version_setting.remove();
     return {std::move(store), std::nullopt, std::move(notice)};
 }
 
@@ -314,14 +310,12 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
     spdlog::trace("Application: creating RePoE");
     repoe = std::make_unique<RePoE>(*network_manager);
 
-    const QString settings_path = dir.filePath("settings.ini");
-    spdlog::trace("Application: creating the settings object: {}", settings_path);
-    settings = std::make_unique<QSettings>(settings_path, QSettings::IniFormat);
+    settings = std::make_unique<AppSettings>(dir);
 
-    GlobalDataStore global = OpenGlobalDataStore(dir, *settings);
-    global_data = std::move(global.store);
-    data_refusal = std::move(global.refusal);
-    backup_notice = std::move(global.backup_notice);
+    OpenedGlobalStore opened = OpenGlobalStore(dir, settings->version);
+    global_store = std::move(opened.store);
+    data_refusal = std::move(opened.refusal);
+    backup_notice = std::move(opened.backup_notice);
 
     const QString image_cache_dir = dir.absoluteFilePath("cache");
     image_cache = std::make_unique<ImageCache>(*network_manager, image_cache_dir);
@@ -330,10 +324,13 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
     update_checker = std::make_unique<UpdateChecker>(*settings, *network_manager);
 
     spdlog::trace("Application: creating OAuth manager");
-    oauth_manager = std::make_unique<OAuthManager>(*network_manager, *global_data);
+    oauth_manager = std::make_unique<OAuthManager>(*network_manager, *global_store);
 
     spdlog::trace("Application: creating login dialog");
-    login = std::make_unique<LoginDialog>(*settings, *network_manager, *oauth_manager, *global_data);
+    login = std::make_unique<LoginDialog>(*settings,
+                                          *network_manager,
+                                          *oauth_manager,
+                                          *global_store);
 }
 
 Application::UserSession::UserSession(const Application::CoreServices &core,
@@ -344,8 +341,6 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     , data_dir(core.dir.filePath("data"))
     , userstore(std::move(store))
 {
-    spdlog::trace("Application::UserSession::UserSession() entered");
-
     const auto &dir = core.dir;
     auto &settings = *core.settings;
     auto &network_manager = *core.network_manager;
@@ -359,7 +354,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
 
     spdlog::trace("Application::UserSession::UserSession() creating rate limiter");
     rate_limiter = std::make_unique<RateLimiter>(network_manager, &clock);
-    if (settings.value("network_capture_enabled", false).toBool()) {
+    if (settings.networkCaptureEnabled.get()) {
         // One file per session, stamped at enable time: a fixed name would
         // either pile sessions into one file (append) or destroy retained
         // capture evidence on the next launch (truncate).
@@ -379,7 +374,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     items_manager = std::make_unique<ItemsManager>(settings, *buyout_manager);
 
     spdlog::trace("Application::UserSession::UserSession() creating items worker");
-    items_worker = std::make_unique<ItemsManagerWorker>(settings, identity, *buyout_manager, *api);
+    items_worker = std::make_unique<RefreshWorker>(settings, identity, *buyout_manager, *api);
 
     spdlog::trace("Application::UserSession::UserSession() creating shop");
     shop = std::make_unique<Shop>(settings,
@@ -468,10 +463,9 @@ void Application::OnLogin(const SessionIdentity &identity)
     OfferTradeLeagues(main_window(), login().Leagues());
 
     // Look for an existing POESESSID.
-    if (settings().contains("session_id")) {
+    if (settings().sessionId.isStored()) {
         spdlog::debug("Application: loading an existing POESESSID cookie");
-        const auto session_id = settings().value("session_id").toString();
-        network_manager().setPoeSessionId(session_id);
+        network_manager().setPoeSessionId(settings().sessionId.get());
     }
 
     // The cached items are built into Items, which are built from the game
@@ -498,7 +492,7 @@ void Application::OnLogin(const SessionIdentity &identity)
 void Application::ClearSessionId()
 {
     network_manager().clearPoeSessionId();
-    settings().remove("session_id");
+    settings().sessionId.remove();
 }
 
 void Application::SetSessionId(const QString &poesessid)
@@ -507,33 +501,27 @@ void Application::SetSessionId(const QString &poesessid)
         ClearSessionId();
     } else {
         network_manager().setPoeSessionId(poesessid);
-        settings().setValue("session_id", poesessid);
+        settings().sessionId.set(poesessid);
     }
 }
 
 void Application::SetTheme(const QString &theme)
 {
-    spdlog::trace("Application::SetTheme() entered");
-
     QString stylesheet;
-    QColor text_color;
 
     if (0 == theme.compare("default", Qt::CaseInsensitive)) {
         stylesheet.clear();
-        text_color = Qt::black;
     } else if (0 == theme.compare("light", Qt::CaseInsensitive)) {
         stylesheet = ":qdarkstyle/light/lightstyle.qss";
-        text_color = Qt::black;
     } else if (0 == theme.compare("dark", Qt::CaseInsensitive)) {
         stylesheet = ":qdarkstyle/dark/darkstyle.qss";
-        text_color = Qt::white;
     } else {
         spdlog::error("Invalid theme: {}", theme);
         return;
     }
 
     spdlog::trace("Application::SetTheme() setting theme: {}", theme);
-    settings().setValue("theme", theme);
+    settings().theme.set(theme);
 
     QString style_data;
     if (!stylesheet.isEmpty()) {
@@ -557,11 +545,10 @@ void Application::SetTheme(const QString &theme)
 
 void Application::OnItemsRefreshed(bool initial_refresh)
 {
-    spdlog::trace("Application::OnItemsRefreshed() entered");
     spdlog::trace("Application::OnItemsRefreshed() initial_refresh = {}", initial_refresh);
     Q_UNUSED(initial_refresh);
     currency_manager().Update();
-    // Automatic forum submission moved to the typed terminal event (M2
-    // D8/R1-1): Shop::OnRefreshFinished gates it on a CLEAN CompletedRefresh,
-    // which the initial cached load never emits (it is not an update).
+    // The shop is not told here: Shop::OnRefreshFinished submits on a CLEAN
+    // CompletedRefresh, which the initial cached load never emits (it is not an
+    // update).
 }

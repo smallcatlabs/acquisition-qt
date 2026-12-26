@@ -1,0 +1,74 @@
+{
+ "id": "4a3e1ec09b",
+ "folder": "0a2feafd9c",
+ "name": "Tab 4045 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 302,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVpdmVycy9RdWl2ZXJVbmlxdWUxIiwidyI6MiwiaCI6Mywic2NhbGUiOjF9XQ/797ce777ed/QuiverUnique1.png",
+   "league": "Standard",
+   "id": "8b713279b258e91da511afafd770c95b714ff01173724fe75b50460c316c5a67",
+   "name": "The Signal Fire",
+   "typeLine": "Fire Arrow Quiver",
+   "baseType": "Fire Arrow Quiver",
+   "rarity": "Unique",
+   "ilvl": 78,
+   "identified": true,
+   "corrupted": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "24",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "4 to 8 Added Fire Damage with Bow Attacks"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "10% increased Attack Speed"
+    },
+    {
+     "description": "+100 to Evasion Rating"
+    },
+    {
+     "description": "+26 to maximum Mana"
+    },
+    {
+     "description": "50% of Physical Damage Converted to Fire Damage"
+    },
+    {
+     "description": "5 to 10 Added Fire Damage with Bow Attacks"
+    },
+    {
+     "description": "Gain 33% of Physical Attack Damage as Extra Fire Damage"
+    }
+   ],
+   "flavourText": [
+    "Fire spreads thick and fast.\r",
+    "The first spark is never the last."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

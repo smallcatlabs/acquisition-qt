@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "cruciblerecords.h"
@@ -15,13 +16,14 @@
 #include "item.h"
 #include "itemsfromwire.h"
 #include "logcapture.h"
+#include "modcatalogue.h"
 #include "modlist.h"
 #include "modnamelist.h"
 #include "pseudomods.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
-#include "util/util.h"
+#include "util/text.h"
 
 // Item is built once from a wire item; these tests pin what its constructor
 // derives from the game's own formats.
@@ -30,7 +32,9 @@ class ItemTest : public QObject
     Q_OBJECT
 
 private slots:
-    void matchModWritesOutputOnMismatch();
+    void matchModGivesNothingOnMismatch();
+    void md5OfATextNeverChanges_data();
+    void md5OfATextNeverChanges();
     void ignoredFirstFormatStillSubstitutesTheRest();
     void vestigialAndDesecratedModsAreKept();
     void itemsShareTheGameDatasNames();
@@ -44,12 +48,14 @@ private slots:
     void copiedTextNamesTheSideOfARareOnlyMod();
     void copiedTextNamesNoSideWithoutTheMods();
     // #675: the lines of a crucible tree's allocated nodes.
+    void scourgeLinesFeedThePseudoMods();
     void theModsFilterOffersTheNameOfACrucibleLine();
     void pseudoModNeedsAValue();
     // #391: the game's [id|text] markup.
     void markupInAModNameIsReadAsItsText();
     // #420: the bare [word] form.
     void bareBracketsAreReadAsTheirWord();
+    void aCardsRewardIsReadWithoutItsTag();
     // #429: lines that fit no mod name of the game data.
     void aLineWithoutTextHasNoName();
     void ownTextNamesAreKnownToTheItem();
@@ -132,25 +138,42 @@ static std::shared_ptr<Item> makeItem(const QString &id, const QString &extraJso
     return makeItem(emptyGameData(), id, extraJson);
 }
 
-// #229: AddModToTable sums MatchMod's output into pseudo-mods whether or not
-// it matched, so MatchMod writes its output on every path.
-void ItemTest::matchModWritesOutputOnMismatch()
+// #229: a line that does not fit the template has no value, not a partial one.
+void ItemTest::matchModGivesNothingOnMismatch()
 {
-    double value = 42.0;
-    QVERIFY(!Util::MatchMod("+#% to Fire Resistance", "+12% to Cold Resistance", &value));
-    QCOMPARE(value, 0.0);
+    QCOMPARE(ModCatalogue::MatchMod(u"+#% to Fire Resistance", u"+12% to Cold Resistance"),
+             std::nullopt);
+    // It fits up to the template's end and then runs on.
+    QCOMPARE(ModCatalogue::MatchMod(u"+# to maximum Life", u"+80 to maximum Life and Mana"),
+             std::nullopt);
+    // It ends before the template does.
+    QCOMPARE(ModCatalogue::MatchMod(u"+# to maximum Life", u"+80 to maximum"), std::nullopt);
 
-    // A line that matches the template up to its end and then runs on also
-    // reports 0, not the partial value.
-    value = 42.0;
-    QVERIFY(!Util::MatchMod("+# to maximum Life", "+80 to maximum Life and Mana", &value));
-    QCOMPARE(value, 0.0);
+    // #265: a mod with no number has no value to average, and has 0, not the
+    // NaN of a division by a zero count.
+    QCOMPARE(ModCatalogue::MatchMod(u"Cannot be Frozen", u"Cannot be Frozen"), 0.0);
+}
 
-    // #265: a mod with no number has no value to average, and reports 0, not
-    // the NaN of a division by a zero count.
-    value = 42.0;
-    QVERIFY(Util::MatchMod("Cannot be Frozen", "Cannot be Frozen", &value));
-    QCOMPARE(value, 0.0);
+// The hash names the files of the image cache and is stored for the shop last
+// posted, so for one text it is the same in every version.
+void ItemTest::md5OfATextNeverChanges_data()
+{
+    QTest::addColumn<QString>("text");
+    QTest::addColumn<QString>("hash");
+    QTest::newRow("null") << QString() << "d41d8cd98f00b204e9800998ecf8427e";
+    QTest::newRow("empty") << "" << "d41d8cd98f00b204e9800998ecf8427e";
+    QTest::newRow("ascii") << "|" << "b99834bc19bbad24580b3adfa04fb947";
+    QTest::newRow("two bytes") << "é" << "66ddcd97cfdeabb2f6fb8a999b4bc76f";
+    QTest::newRow("up to four bytes") << "Größe ñ 日本 😀" << "adf7ecdbe105b8a0a4df2fcd7b0128b6";
+    // Read up to the NUL: the hash of "a".
+    QTest::newRow("embedded NUL") << QString::fromUtf8("a\0b", 3)
+                                  << "0cc175b9c0f1b6a831c399e269772661";
+}
+
+void ItemTest::md5OfATextNeverChanges()
+{
+    QFETCH(QString, text);
+    QTEST(Util::Md5(text), "hash");
 }
 
 // #265: a translation whose first stat is not displayed ("ignore") still
@@ -320,6 +343,31 @@ static std::shared_ptr<Item> makeItemOfFrame(const GameData &gameData,
                                 .arg(extraJson)
                                 .toUtf8();
     return std::make_shared<Item>(makeTestItem(gameData, json.constData(), makeTestStashLocation()));
+}
+
+// #859: a divination card's reward has the game's colour tag around it. The
+// lines are those of The Tower and The Wilted Rose.
+void ItemTest::aCardsRewardIsReadWithoutItsTag()
+{
+    const auto data = realStatTranslations();
+
+    const auto tower = makeItemOfFrame(*data, "tower", poe::FrameType::DivinationCard, R"json(,
+        "explicitMods": [{"description": "<uniqueitem>{Staff}"}]
+    )json");
+    QCOMPARE(tower->text_mods().at("explicitMods"), ItemMods{"Staff"});
+
+    const auto rose = makeItemOfFrame(*data, "rose", poe::FrameType::DivinationCard, R"json(,
+        "explicitMods": [{"description": "<gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}"}]
+    )json");
+    QCOMPARE(rose->text_mods().at("explicitMods"), ItemMods{"Level 21 Aura Gem\r\nCorrupted"});
+
+    // Put together, not seen in a reply: a tag with a number, one in another,
+    // and text outside them.
+    QCOMPARE(Util::WithoutTags("<size:27>{<uniqueitem>{Staff}}"), QString("Staff"));
+    QCOMPARE(Util::WithoutTags("<default>{Item Level:} <normal>{100}"), QString("Item Level: 100"));
+    // Braces without a tag, and a tag without its end, stay as they are.
+    QCOMPARE(Util::WithoutTags("Level {0}"), QString("Level {0}"));
+    QCOMPARE(Util::WithoutTags("<uniqueitem>{Staff"), QString("<uniqueitem>{Staff"));
 }
 
 // #429: two essences in the payload corpus carry a mod line with no text.
@@ -948,6 +996,33 @@ void ItemTest::aCapturedBeastIsOfTheApplicationsOwnClass()
 
 // #550: the fields below are a real item's as the stash API sent them, and
 // the lines expected are those the game copied for the same item.
+
+// #797: the trade site counts a scourge line in its pseudo totals (T48), and
+// so does the item here: beside an explicit resistance it adds to it, by
+// itself it gives the item the total, and a negative one lowers it. The
+// line is in the table under the mod's plain name and under no source.
+void ItemTest::scourgeLinesFeedThePseudoMods()
+{
+    const auto data = realStatTranslations();
+    const auto both = makeItem(*data, "both", R"json(,
+        "explicitMods": [{"description": "+30% to Fire Resistance"}],
+        "scourgeMods": ["+20% to Fire Resistance"],
+        "scourged": {"tier": 1}
+    )json");
+    const ModTable expected{{"+#% to Fire Resistance", 50.0},
+                            {"explicit +#% to Fire Resistance", 30.0},
+                            {"+#% total to Fire Resistance", 50.0},
+                            {"+#% total Elemental Resistance", 50.0},
+                            {"+#% total Resistance", 50.0}};
+    QCOMPARE(both->mod_table(), expected);
+
+    const auto alone = makeItem(*data, "alone", R"json(,
+        "scourgeMods": ["-27% to Fire Resistance"],
+        "scourged": {"tier": 1}
+    )json");
+    QVERIFY(alone->mod_table().contains("+#% total to Fire Resistance"));
+    QCOMPARE(alone->mod_table().at("+#% total to Fire Resistance"), -27.0);
+}
 
 // Real game data with the affixes (tests/fixtures/repoe): the mods beside
 // the classes, the base items and the stat translations.

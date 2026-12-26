@@ -448,12 +448,20 @@ void LoginDialogTest::leagueLists_data()
         "restart",
         "refresh A2; waits 361 s",
         "Re-authenticate | as A | Login off | ! Your Path of Exile 2 characters cannot be asked for yet. Acquisition asks again at <time>.",
-        "poe2: off \"Authenticate to see your leagues\" +note");
+        "poe2: off +note");
     row("whose login asks nothing before it is over",
         poe2_start + Path{"characters 0 429 300", "restart"},
         "grant 1 A3",
         "granted A3; stores A3",
         "Re-authenticate | as A | Login off | ! Your Path of Exile 2 characters cannot be asked for yet. Acquisition asks again at <time>.",
+        "poe2: off +note");
+    // #870: the box asks to authenticate while nobody is signed in, and only
+    // then; the wait stays as it is.
+    row("a login that ends in the wait leaves the wait, and the box asks to authenticate",
+        poe2_start + Path{"characters 0 429 300", "restart", "grant 1 A3", "timer"},
+        "refuse 2",
+        "removes the token",
+        "Authenticate | nobody | Login off | ! <ended> // Your Path of Exile 2 characters cannot be asked for yet. Acquisition asks again at <time>.",
         "poe2: off \"Authenticate to see your leagues\" +note");
     row("and asks when it is",
         poe2_start + Path{"characters 0 429 300", "restart", "grant 1 A3"},

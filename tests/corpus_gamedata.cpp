@@ -24,7 +24,11 @@
 // of a line whose side an item asks for (#551: a fractured, a crafted and a
 // rare-only line): the prefixes and suffixes whose own text shows the line,
 // on an item of that domain. It also writes the mods that say where an
-// enchantment line of an item comes from (#837). Entries are copied byte for
+// enchantment line of an item comes from (#837), and those whose values an
+// explicit line of a magic or rare item is held against (#845), and the mods
+// that are the implicits of the base items it writes (#838): a base item
+// names its implicits by the ids of their mods, and without one of them the
+// application knows no implicit of that base. Entries are copied byte for
 // byte.
 //
 // It then loads <out-dir> in place of the whole game data, builds the items
@@ -62,11 +66,12 @@
 
 #include "affixtable.h"
 #include "corpusdump.h"
+#include "itemlegacy/itemlegacy.h"
 #include "poe/types/itemmod.h"
 #include "repoe/baseitem.h"
 #include "repoe/mod.h"
 #include "util/json_glaze.h"
-#include "util/util.h"
+#include "util/text.h"
 
 namespace {
 
@@ -123,7 +128,33 @@ namespace {
         // The enchantment lines, without markup: an item's legacy kinds ask
         // the game data where each comes from (#837).
         std::set<QString> enchant_lines;
+        // The keys (AffixTable::KeyOf) whose mods' values an item's legacy
+        // kinds ask for (#845), each with the item class that asks.
+        std::map<QString, std::vector<GameData::ItemClass>> valued_keys;
     };
+
+    // The explicit lines of a magic or a rare item of a permanent league, and
+    // the same stats shown the other way round: what the rule of old
+    // modifier values asks of (itemlegacy/oldvalue.cpp).
+    void addValuedKeys(const poe::Item &item, const GameData::ItemClass &item_class, Asked &asked)
+    {
+        const bool rolled = (item.frameType == poe::FrameType::Magic)
+                            || (item.frameType == poe::FrameType::Rare);
+        if (!rolled || !item.explicitMods || !IsPermanentLeague(item.league.value_or(QString()))) {
+            return;
+        }
+        for (const poe::ItemMod &mod : *item.explicitMods) {
+            const QString key = AffixTable::KeyOf(Util::WithoutMarkup(mod.description));
+            for (const QString &asks : QStringList{key} + AffixTable::OppositesOf(key)) {
+                auto &classes = asked.valued_keys[asks];
+                if (!std::ranges::contains(classes,
+                                           item_class.domain,
+                                           &GameData::ItemClass::domain)) {
+                    classes.push_back(item_class);
+                }
+            }
+        }
+    }
 
     // The lines of one item that ask for a side. A line goes where
     // Item::LoadModifiers files it: fractured before crafted, and a mutated
@@ -172,6 +203,7 @@ namespace {
             asked.base_names.insert(item_class.base_name);
         }
         addSidedLines(item, item_class, asked);
+        addValuedKeys(item, item_class, asked);
         if (item.enchantMods) {
             for (const auto &[mod] : *item.enchantMods) {
                 asked.enchant_lines.insert(Util::WithoutMarkup(mod.description));
@@ -323,8 +355,12 @@ namespace {
     // Cut the base items with a wanted name: every entry of that name, so a
     // name the game data gives several item classes keeps them all and the
     // excerpt resolves it as the whole does (#390, #562). Returns how many
-    // were kept.
-    size_t cutBaseItems(const QString &from, const QString &to, const std::set<QString> &wanted)
+    // were kept, and adds to `implicits` the ids of the mods that are their
+    // implicits.
+    size_t cutBaseItems(const QString &from,
+                        const QString &to,
+                        const std::set<QString> &wanted,
+                        std::set<QString> &implicits)
     {
         const std::string text = corpus::readFile(from).toStdString();
         std::map<std::string, glz::raw_json> entries;
@@ -338,6 +374,7 @@ namespace {
             if (glz::read<permissive>(base, entry.str) || !wanted.contains(base.name)) {
                 continue;
             }
+            implicits.insert(base.implicits.begin(), base.implicits.end());
             std::string quoted;
             (void) glz::write_json(key, quoted);
             out += (kept == 0 ? "\n" : ",\n") + QByteArray::fromStdString(quoted) + ":"
@@ -393,6 +430,14 @@ namespace {
     // A line has the source of the one kind of mod that shows it, so the
     // excerpt gives each line of the corpus the source the whole does.
     //
+    // And the mods whose values a line is held against (#845): an entry is
+    // kept when, loaded alone, it is among the affixes of one of the
+    // corpus's keys (GameData::AffixesOf).
+    //
+    // And every mod that `implicits` names, the implicits of the base items
+    // the excerpt has (#838), whatever its text: GameData knows a base
+    // item's implicits only when it has every one of their mods.
+    //
     // A mod gives a line a side only if it is filed under the line's key,
     // so the lines are indexed by key once, and an entry is loaded alone
     // only when one of the keys of its text (AffixTable::KeysOf, as the
@@ -402,6 +447,8 @@ namespace {
                               const QString &to,
                               const std::vector<SidedLine> &lines,
                               const std::set<QString> &enchant_lines,
+                              const std::map<QString, std::vector<GameData::ItemClass>> &valued_keys,
+                              const std::set<QString> &implicits,
                               const QByteArray &domains)
     {
         // What a line asks depends on its key and on the item's domain:
@@ -440,16 +487,32 @@ namespace {
                        qPrintable(from),
                        glz::format_error(error, entry.str).c_str());
             }
+            std::string quoted;
+            (void) glz::write_json(key, quoted);
+            const QByteArray written = QByteArray::fromStdString(quoted) + ":"
+                                       + QByteArray::fromStdString(entry.str);
+            if (implicits.contains(QString::fromStdString(key))) {
+                out += (kept.empty() ? "\n" : ",\n") + written;
+                kept.insert(QString::fromStdString(key));
+                continue;
+            }
             if (!mod.text) {
                 continue; // filed under no line
             }
             std::vector<const SidedLine *> asked;
             std::vector<const QString *> enchant_asked;
+            std::vector<std::pair<QString, const GameData::ItemClass *>> valued_asked;
             for (const QString &mod_key : AffixTable::KeysOf(Util::WithoutMarkup(*mod.text))) {
                 const auto of_key = asks.find(mod_key);
                 if (of_key != asks.end()) {
                     for (const SidedLine &line : of_key->second) {
                         asked.push_back(&line);
+                    }
+                }
+                const auto valued_of_key = valued_keys.find(mod_key);
+                if (valued_of_key != valued_keys.end()) {
+                    for (const GameData::ItemClass &item_class : valued_of_key->second) {
+                        valued_asked.emplace_back(mod_key, &item_class);
                     }
                 }
                 const auto enchant_of_key = enchant_asks.find(mod_key);
@@ -459,13 +522,9 @@ namespace {
                     }
                 }
             }
-            if (asked.empty() && enchant_asked.empty()) {
+            if (asked.empty() && enchant_asked.empty() && valued_asked.empty()) {
                 continue;
             }
-            std::string quoted;
-            (void) glz::write_json(key, quoted);
-            const QByteArray written = QByteArray::fromStdString(quoted) + ":"
-                                       + QByteArray::fromStdString(entry.str);
             // No item classes and no stat translations: neither is read
             // for a side. A file the application could not read would give
             // no line a side, which must not pass for a mod that is not
@@ -486,8 +545,13 @@ namespace {
                                          return alone->SideOf(line->item_class, line->line)
                                                 != AffixSide::Undecided;
                                      })
-                && std::ranges::none_of(enchant_asked, [&alone](const QString *line) {
-                       return alone->EnchantmentSourceOf(*line) != EnchantmentSource::Other;
+                && std::ranges::none_of(enchant_asked,
+                                        [&alone](const QString *line) {
+                                            return alone->EnchantmentSourceOf(*line)
+                                                   != EnchantmentSource::Other;
+                                        })
+                && std::ranges::none_of(valued_asked, [&alone](const auto &valued) {
+                       return !alone->AffixesOf(*valued.second, valued.first).empty();
                    })) {
                 continue;
             }
@@ -590,9 +654,11 @@ int main(int argc, char *argv[])
         }
     }
 
+    std::set<QString> implicits;
     const size_t base_items = cutBaseItems(repoe.filePath("base_items.min.json"),
                                            out.filePath("base_items.min.json"),
-                                           base_names);
+                                           base_names,
+                                           implicits);
     std::vector<std::pair<QString, size_t>> translations;
     for (const QString &name : corpus::translationFiles(*game)) {
         translations
@@ -606,6 +672,8 @@ int main(int argc, char *argv[])
                                            out.filePath("mods.min.json"),
                                            whole.asked.sided_lines,
                                            whole.asked.enchant_lines,
+                                           whole.asked.valued_keys,
+                                           implicits,
                                            domainsOf(repoe.filePath("base_items.min.json")));
 
     const auto excerpt_data = loadWhole(out, *game);

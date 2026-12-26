@@ -60,7 +60,7 @@
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
-#include "datastore/sqlitedatastore.h"
+#include "datastore/globalstore.h"
 #include "replytimeout.h"
 #include "shop.h"
 #include "testsuite.h"
@@ -217,9 +217,10 @@ namespace {
             .toJson(QJsonDocument::Compact);
     }
 
-    QString globalStorePath(const AppFixture &fixture)
+    // The global store on disk, through a connection of its own.
+    GlobalStore globalStore(const AppFixture &fixture)
     {
-        return fixture.dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+        return GlobalStore(QDir(fixture.dir.filePath("data")));
     }
 
     // Stores a token the way OAuthManager stores the one it receives, as
@@ -228,21 +229,13 @@ namespace {
     {
         const QVariantMap fields
             = QJsonDocument::fromJson(grantedToken(access, refresh)).object().toVariantMap();
-        SqliteDataStore(globalStorePath(fixture))
-            .Set(DataStore::ReplaceOnly::OAuthToken,
-                 serializeTestToken(OAuthToken::fromTokens(fields)));
+        globalStore(fixture).setToken(serializeTestToken(OAuthToken::fromTokens(fields)));
     }
 
-    // The token in the global store on disk, if there is one. Read from a
-    // thread of its own: SqliteDataStore names its connection by file and
-    // thread, and the application's store holds that name on this thread.
+    // The token in the global store on disk, if there is one.
     std::optional<OAuthToken> storedToken(const AppFixture &fixture)
     {
-        QString stored;
-        std::thread([&] {
-            stored = SqliteDataStore(globalStorePath(fixture))
-                         .Get(DataStore::ReplaceOnly::OAuthToken);
-        }).join();
+        const QString stored = globalStore(fixture).token();
         if (stored.isEmpty()) {
             return std::nullopt;
         }
@@ -630,11 +623,11 @@ namespace {
     }
 
     // The file a version before schema 4 kept the settings of the session's
-    // account and league in (#536).
+    // account and league in (#536): the MD5 of "ExampleAccount|Hardcore", and
+    // the account's discriminator.
     QString leagueSettingsPath(const AppFixture &f)
     {
-        return QDir(f.dir.filePath("data"))
-            .filePath(SqliteDataStore::MakeFilename(AppFixture::kAccount, AppFixture::kLeague));
+        return f.dir.filePath("data/c4af794bfc6ded46e0ece33573343b62-0000");
     }
 
     // Runs `statements` on the user store through a connection of the
@@ -671,7 +664,7 @@ namespace {
     // Every setting, as the application holds them.
     QVariantMap allSettings(const AppFixture &f)
     {
-        QSettings &settings = f.access().settings();
+        QSettings &settings = f.settings();
         QVariantMap all;
         for (const QString &key : settings.allKeys()) {
             all.insert(key, settings.value(key));
@@ -733,8 +726,7 @@ namespace {
         QCOMPARE(login.text(), QString("Login"));
         QVERIFY(login.isEnabled());
         QCOMPARE(allSettings(fixture), settings);
-        QCOMPARE(fixture.access().settings().value("account").toString(),
-                 QString("PreviousAccount#1111"));
+        QCOMPARE(fixture.settings().value("account").toString(), QString("PreviousAccount#1111"));
         // Nor does what the press left to the event loop start one: only a
         // session has a way to the API.
         settleEvents();
@@ -917,10 +909,7 @@ void AppLoginTest::loginRefusedByTheStoreWorksOnceTheStoreOpens()
     }
 
     QVERIFY(QFile::remove(leagueSettingsPath(fixture)));
-    {
-        TestDataStore settings(leagueSettingsPath(fixture));
-        QVERIFY(settings.Set("shop", "123;456"));
-    }
+    QVERIFY(writeOldLeagueFile(leagueSettingsPath(fixture), {{"shop", "123;456"}}));
     LoginDialog &dialog = fixture.access().login();
     child<QPushButton>(dialog, "loginButton").click();
 
@@ -992,8 +981,8 @@ void AppLoginTest::refusedStoreLeavesTheLeagueSettingsAlone()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
         runOnUserStore(f, {"PRAGMA user_version = 6"});
-        TestDataStore settings(leagueSettingsPath(f));
-        if (!settings.Set("shop", "123;456") || !settings.Set("shop_template", "[items]")) {
+        if (!writeOldLeagueFile(leagueSettingsPath(f),
+                                {{"shop", "123;456"}, {"shop_template", "[items]"}})) {
             qFatal("refusedStoreLeavesTheLeagueSettingsAlone: cannot write the settings");
         }
     });
@@ -1012,9 +1001,10 @@ void AppLoginTest::earlierLeagueSettingsAreCopiedAtLogin()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
         leaveTheStoreAsVersion0_18_12(f);
-        TestDataStore settings(leagueSettingsPath(f));
-        if (!settings.Set("shop", "123;456") || !settings.Set("shop_template", "Mine: [items]")
-            || !settings.Set("buyouts", "{}")
+        if (!writeOldLeagueFile(leagueSettingsPath(f),
+                                {{"shop", "123;456"},
+                                 {"shop_template", "Mine: [items]"},
+                                 {"buyouts", "{}"}})
             || !runOnSqliteFile(leagueSettingsPath(f),
                                 {"INSERT INTO currency (timestamp, value) VALUES (10, '1;0')"})) {
             qFatal("earlierLeagueSettingsAreCopiedAtLogin: cannot write the settings");
@@ -1082,15 +1072,10 @@ namespace {
         return f.dir.filePath("backups");
     }
 
-    // The version recorded in the global store on disk. Read from a thread
-    // of its own, as storedToken() reads.
+    // The version recorded in the global store on disk.
     QString storedVersion(const AppFixture &fixture)
     {
-        QString stored;
-        std::thread([&] {
-            stored = SqliteDataStore(globalStorePath(fixture)).Get(DataStore::ReplaceOnly::Version);
-        }).join();
-        return stored;
+        return globalStore(fixture).version();
     }
 
 } // namespace
@@ -1106,7 +1091,7 @@ void AppLoginTest::failedBackupRefusesTheLoginUntilItIsMade()
 {
     QByteArray store_bytes;
     AppFixture fixture = refusedStoreFixture([&store_bytes](AppFixture &f) {
-        SqliteDataStore(globalStorePath(f)).Set(DataStore::ReplaceOnly::Version, kEarlierVersion);
+        globalStore(f).setVersion(kEarlierVersion);
         // A store this version migrates at login.
         runOnUserStore(f, {"PRAGMA user_version = 2"});
         store_bytes = fileBytes(userStorePath(f));

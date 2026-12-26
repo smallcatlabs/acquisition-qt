@@ -295,8 +295,8 @@ passes 'a key with a longer name in tests.yml passes'
 # end. Each is tried apart, in a subshell, so that it does not count here.
 begin
 change "$setup" 'a line the action does not have' 'another'
-if (passes 'a change to a line that is not there') | grep -q '^FAILED: ' &&
-    (refuses 'a change to a line that is not there' "$named") | grep -q '^FAILED: '; then
+if grep -q '^FAILED: ' <<<"$(passes 'a change to a line that is not there')" &&
+    grep -q '^FAILED: ' <<<"$(refuses 'a change to a line that is not there' "$named")"; then
     echo 'ok: a case whose change cannot be made fails'
 else
     failures=$((failures + 1))

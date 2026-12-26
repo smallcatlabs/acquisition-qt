@@ -375,6 +375,14 @@ site", and of the site's form against this application's: "from what i
 can tell, the fields matched." That is one link, compared by eye. The
 searches were run by the maintainer's leave, as those of T37 to T45 were.
 
+**T48. A scourge line counts in the site's pseudo totals.** [SITE —
+Confirmed for the total lightning resistance of one item; read by the owner
+on the site, December 25, 2026]
+The owner found a scourged item and "confirmed that the pseudo "total to
+lightning resistance" includes the scourged modifier" (#797). One item and
+one total: that the other totals count such a line is taken from it, not
+seen.
+
 ### The API
 
 **T5. `Item` carries both `note` and `forum_note`, each "user-generated

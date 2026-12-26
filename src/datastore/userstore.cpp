@@ -54,19 +54,6 @@ namespace {
         }
     }
 
-    // Closes a connection and removes it by name, once nothing uses it.
-    void removeConnection(QSqlDatabase &db)
-    {
-        if (db.isValid()) {
-            db.close();
-        }
-        const QString connection = db.connectionName();
-        db = QSqlDatabase();
-        if (QSqlDatabase::contains(connection)) {
-            QSqlDatabase::removeDatabase(connection);
-        }
-    }
-
 } // namespace
 
 QString UserStoreError::message() const
@@ -248,7 +235,7 @@ UserStore::~UserStore()
     m_buyouts = nullptr;
     m_characters = nullptr;
     m_stashes = nullptr;
-    removeConnection(m_db);
+    ds::removeConnection(m_db);
 }
 
 std::expected<std::unique_ptr<UserStoreReader>, UserStoreError> UserStoreReader::open(
@@ -296,7 +283,7 @@ UserStoreReader::~UserStoreReader()
 {
     m_characters = nullptr;
     m_stashes = nullptr;
-    removeConnection(m_db);
+    ds::removeConnection(m_db);
 }
 
 namespace {

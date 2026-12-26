@@ -8,6 +8,9 @@
 #include "item.h"
 #include "itemlegacy/itemlegacy.h"
 
+// The game's orange for what the scourge gave an item.
+static const char *const kScourgeColor = "#ff6e25";
+
 /*
     PoE colors:
     Default: 0
@@ -48,7 +51,7 @@ QString FormatProperty(const ItemProperty &prop)
         return format;
     }
     QString text = prop.name;
-    if (prop.values.size()) {
+    if (!prop.values.empty()) {
         if (prop.name.size() > 0) {
             text += ": ";
         }
@@ -147,7 +150,8 @@ std::vector<QString> GenerateMods(const Item &item)
         main_section.push_back(mutatedMods);
     }
 
-    // There are spacers between enchants, rune mods, implicits, vestigial
+    // There are spacers between enchants, rune mods, scourge mods (below the
+    // enchants, where the game's own tooltip has them), implicits, vestigial
     // mods (shown apart so the flag can be seen, #266) and the main section.
     std::vector<QString> sections;
     if (!enchantMods.isEmpty()) {
@@ -155,6 +159,9 @@ std::vector<QString> GenerateMods(const Item &item)
     }
     if (!runeMods.isEmpty()) {
         sections.push_back(runeMods);
+    }
+    if (!item.scourge_mods().empty()) {
+        sections.push_back(ColorLines(item.scourge_mods(), kScourgeColor));
     }
     if (!implicitMods.isEmpty()) {
         sections.push_back(implicitMods);
@@ -212,6 +219,12 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
         sections.emplace_back(ColorPropertyValue(ItemPropertyValue{unmet, 2}));
     }
 
+    // The game ends its tooltip with the tier of a scourged item.
+    if (item.scourge_tier()) {
+        sections.push_back(
+            ColorLines({QString("Scourged (Tier %1)").arg(*item.scourge_tier())}, kScourgeColor));
+    }
+
     // What makes the item a legacy one, a line for each kind (#836). The
     // game shows nothing of the sort, so it is last and in the grey of a
     // property's name.
@@ -241,5 +254,8 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
     if (!fancy) {
         text = ColorPropertyValue(ItemPropertyValue{item.PrettyName(), 0}) + "<hr>" + text;
     }
+    // A break the game sent inside a text, of a mod line or of a property, is
+    // a new line here too: rich text shows a line break as a space (#858).
+    text.replace("\r\n", "<br>").replace('\n', "<br>");
     return "<center>" + text + "</center>";
 }

@@ -253,7 +253,8 @@ tooltip:
   Attacks with this Weapon have 105% increased Elemental Damage<br>
   Damage with Weapons Penetrates 5% Elemental Resistances</font><br>
   <hr>
-  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)</font></center>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)<br>
+  Legacy (Old variant): has the implicit "37% increased Spell Damage", which the unique had before 3.27.0, and 1 more such line</font></center>
 hash: 04964cff2ebc7143af6870b118780619
 filters:
   acquisition.tab = #93, "Mercenary Items (Remove-only)"
@@ -267,7 +268,7 @@ filters:
   req_filters.lvl = 59
   req_filters.int = 188
   misc_filters.ilvl = 77
-  acquisition.legacy: Any legacy; Discontinued
+  acquisition.legacy: Any legacy; Discontinued; Old variant
   0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 

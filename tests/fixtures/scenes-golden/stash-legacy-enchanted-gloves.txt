@@ -1,0 +1,427 @@
+7 item(s)
+
+=== Call of the Brotherhood Two-Stone Ring
+id: b31c61f168184714af20047b4cdba9cbf0897c1546bcbe2e4fa19193578c99d9
+location: #207, "Tab 3951 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="5" realm="pc"]
+frame type 3, category 'rings', item level 85, 1x1, count 1
+flags: identified, corrupted, path of building item
+properties:
+  Quality (Elemental Damage Modifiers) = +20% (number 20)
+number without a property: Quality = 20
+requirements: Level 20
+mod table:
+  #% increased Lightning Damage = 19
+  #% increased Lightning Spell Damage = 19
+  #% increased Mana Regeneration Rate = 35
+  #% of Lightning Damage Converted to Cold Damage = 48
+  +# to Intelligence = 20
+  +# total maximum Mana = 10
+  +# total to Intelligence = 20
+  +#% to Cold and Lightning Resistances = 16
+  +#% total Elemental Resistance = 32
+  +#% total Resistance = 32
+  +#% total to Cold Resistance = 16
+  +#% total to Lightning Resistance = 16
+  Your spells have #% chance to Shock against Frozen Enemies = 100
+  explicit #% increased Lightning Damage = 19
+  explicit #% increased Mana Regeneration Rate = 35
+  explicit #% of Lightning Damage Converted to Cold Damage = 48
+  explicit +# to Intelligence = 20
+  explicit Your spells have #% chance to Shock against Frozen Enemies = 100
+  implicit +#% to Cold and Lightning Resistances = 16
+  pseudo #% increased Lightning Damage = 19
+  pseudo #% increased Lightning Damage with Attack Skills = 19
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Call of the Brotherhood
+  Two-Stone Ring
+  --------
+  Quality (Elemental Damage Modifiers): +20% (augmented)
+  --------
+  Requirements:
+  Level: 20
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +16% to Cold and Lightning Resistances
+  --------
+  { Unique Modifier }
+  +20 to Intelligence
+  { Unique Modifier }
+  19% increased Lightning Damage
+  { Unique Modifier }
+  35% increased Mana Regeneration Rate
+  { Unique Modifier }
+  48% of Lightning Damage Converted to Cold Damage
+  { Unique Modifier }
+  Your spells have 100% chance to Shock against Frozen Enemies
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Call of the Brotherhood Two-Stone Ring</font><hr>
+  Quality (Elemental Damage Modifiers): <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>20</font><br>
+  <hr>
+  <font color='#88f'>+16% to Cold and Lightning Resistances</font><br>
+  <hr>
+  <font color='#88f'>+20 to Intelligence<br>
+  19% increased Lightning Damage<br>
+  35% increased Mana Regeneration Rate<br>
+  48% of Lightning Damage Converted to Cold Damage<br>
+  Your spells have 100% chance to Shock against Frozen Enemies</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "valuable Currency Shards or Harbinger Item"</font></center>
+hash: fa2dadbdc1fae31cc339fc6d655bc4ab
+filters:
+  acquisition.tab = #207, "Tab 3951 (Remove-only)"
+  acquisition.name = Call of the Brotherhood Two-Stone Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  req_filters.lvl = 20
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Incubated
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Survival Instincts Viridian Jewel
+id: c1aa3a831b22660599958f00a8ef8c1ac81c563ca54e7e4915456cdd75053ebd
+location: #207, "Tab 3951 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="3" realm="pc"]
+frame type 3, category 'jewels', item level 1, 1x1, count 1
+flags: identified, corrupted, path of building item
+properties:
+  Limited to = 1 Survival
+mod table:
+  #% increased Reservation Efficiency of Skills = 2
+  +# to Dexterity = 20
+  +# total to Dexterity = 20
+  +#% to all Elemental Resistances = 6
+  +#% total Elemental Resistance = 18
+  +#% total Resistance = 18
+  +#% total to Cold Resistance = 6
+  +#% total to Fire Resistance = 6
+  +#% total to Lightning Resistance = 6
+  Survival = 0
+  explicit +# to Dexterity = 20
+  explicit +#% to all Elemental Resistances = 6
+  explicit Survival = 0
+  implicit #% increased Reservation Efficiency of Skills = 2
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Survival Instincts
+  Viridian Jewel
+  --------
+  Limited to: 1 Survival
+  --------
+  Item Level: 1
+  --------
+  { Implicit Modifier }
+  2% increased Reservation Efficiency of Skills
+  --------
+  { Unique Modifier }
+  +20 to Dexterity
+  { Unique Modifier }
+  +6% to all Elemental Resistances
+  { Unique Modifier }
+  Survival
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Survival Instincts Viridian Jewel</font><hr>
+  Limited to: <font color='#fff'>1 Survival</font><br>
+  <hr>
+  <font color='#88f'>2% increased Reservation Efficiency of Skills</font><br>
+  <hr>
+  <font color='#88f'>+20 to Dexterity<br>
+  +6% to all Elemental Resistances<br>
+  Survival</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained<br>
+  Legacy (Old variant): has the line "+20 to Dexterity", which the unique had before 3.16.0, and 1 more such line</font></center>
+hash: 441acbe2864a05bf8e2699de7dd92b5f
+filters:
+  acquisition.tab = #207, "Tab 3951 (Remove-only)"
+  acquisition.name = Survival Instincts Viridian Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 1
+  acquisition.legacy: Any legacy; Discontinued; Old variant
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Maligaro's Virtuosity Deerskin Gloves
+id: 8b6bd4c6f366def06c58b0a53a2aa64573832bba8e4c5e2c4d2c2d9a744e2df9
+location: #207, "Tab 3951 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
+frame type 3, category 'gloves', item level 17, 2x2, count 1
+flags: identified, enchanted, path of building item
+sockets: W-W-W-R (4 sockets, 4 linked; r1 g0 b0 w3)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w3
+properties:
+  Evasion Rating = 149 (number 149)
+  Quality = 20 (number 20)
+requirements: Dex 155, Level 70, Str 119
+mod table:
+  #% increased Attack Speed = 5
+  #% increased Evasion Rating = 75
+  #% increased Global Critical Strike Chance = 50
+  +# to Dexterity = 29
+  +# total to Dexterity = 29
+  +#% Global Critical Strike Chance = 50
+  +#% total Attack Speed = 5
+  +#% total Critical Strike Chance for Spells = 50
+  Trigger Word of Blades on Hit = 0
+  Your Critical Strike Multiplier is 300% = 0
+  enchant Trigger Word of Blades on Hit = 0
+  explicit #% increased Attack Speed = 5
+  explicit #% increased Evasion Rating = 75
+  explicit #% increased Global Critical Strike Chance = 50
+  explicit +# to Dexterity = 29
+  explicit Your Critical Strike Multiplier is 300% = 0
+path of building:
+  Item Class: Gloves
+  Rarity: Unique
+  Maligaro's Virtuosity
+  Deerskin Gloves
+  --------
+  Quality: +20% (augmented)
+  Evasion Rating: 149 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Str: 119
+  Dex: 155
+  --------
+  Sockets: W-W-W-R 
+  --------
+  Item Level: 17
+  --------
+  Trigger Word of Blades on Hit (enchant)
+  --------
+  { Unique Modifier }
+  +29 to Dexterity
+  { Unique Modifier }
+  5% increased Attack Speed
+  { Unique Modifier }
+  50% increased Global Critical Strike Chance
+  { Unique Modifier }
+  75% increased Evasion Rating
+  { Unique Modifier }
+  Your Critical Strike Multiplier is 300%
+tooltip:
+  <center><font color='#fff'>Maligaro's Virtuosity Deerskin Gloves</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Evasion Rating: <font color='#88f'>149</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>119</font>, Dex <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#b4b4ff'>Trigger Word of Blades on Hit</font><br>
+  <hr>
+  <font color='#88f'>+29 to Dexterity<br>
+  5% increased Attack Speed<br>
+  50% increased Global Critical Strike Chance<br>
+  75% increased Evasion Rating<br>
+  Your Critical Strike Multiplier is 300%</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "Trigger Word of Blades on Hit"</font></center>
+hash: f6486491d39754c0532412cc07597042
+filters:
+  acquisition.tab = #207, "Tab 3951 (Remove-only)"
+  acquisition.name = Maligaro's Virtuosity Deerskin Gloves
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Unique
+  armour_filters.ev = 149
+  socket_filters.sockets: 4 (r1 g0 b0 w3)
+  socket_filters.links: 4 (r1 g0 b0 w3)
+  req_filters.lvl = 70
+  req_filters.str = 119
+  req_filters.dex = 155
+  misc_filters.quality = 20
+  misc_filters.ilvl = 17
+  acquisition.legacy: Any legacy; Labyrinth enchantment
+  0: req_filters.int
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== Precision
+id: a357e0cf428e2406ffdc271cad1faa159d23acc5f8d4025f520516820bd1ca81
+location: #207, "Tab 3951 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+  Reservation = 186 Mana
+requirements: Dex 119, Level 70
+mod table:
+  #% increased Area of Effect = 40
+  explicit #% increased Area of Effect = 40
+tooltip:
+  <center><font color='#fff'>Precision</font><hr>
+  Aura, Critical, Spell, AoE<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation: <font color='#fff'>186 Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>119</font><br>
+  <hr>
+  <font color='#88f'>+1.9 metres to radius<br>
+  40% increased Area of Effect<br>
+  You and nearby allies gain 58% increased Critical Strike Chance<br>
+  You and nearby allies gain +701 to Accuracy Rating</font></center>
+hash: f726e69a61f0482f766ebdfc6bfd7e8d
+filters:
+  acquisition.tab = #207, "Tab 3951 (Remove-only)"
+  acquisition.name = Precision
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.dex = 119
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Vaal Grace
+id: 4b40a7e72958b82691846ecea22753b8723a1accdaffff212455023d86956e27
+location: #207, "Tab 3951 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 20 (number 20)
+  Quality = 6 (number 6)
+  Reservation = 50% Mana
+requirements: Dex 155, Level 70
+mod table:
+  #% increased Area of Effect = 12
+  explicit #% increased Area of Effect = 12
+tooltip:
+  <center><font color='#fff'>Vaal Grace</font><hr>
+  Aura, Spell, AoE, Duration, Vaal<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation: <font color='#fff'>50% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Quality: <font color='#88f'>+6%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>+1.9 metres to radius<br>
+  12% increased Area of Effect<br>
+  You and nearby allies gain 1545 additional Evasion Rating<br>
+  You and nearby allies gain 29% more Evasion rating</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 895adcdeb2573e2c8888cb8b8a8b406f
+filters:
+  acquisition.tab = #207, "Tab 3951 (Remove-only)"
+  acquisition.name = Vaal Grace
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.dex = 155
+  misc_filters.quality = 6
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Vaal Haste
+id: 993181be85f750b0bd766380f25b8e73c2e0457951227f60fa318066c212e189
+location: #207, "Tab 3951 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 20 (number 20)
+  Reservation = 50% Mana
+requirements: Dex 155, Level 70
+tooltip:
+  <center><font color='#fff'>Vaal Haste</font><hr>
+  Aura, Spell, AoE, Duration, Vaal<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation: <font color='#fff'>50% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>+1.9 metres to radius<br>
+  You and nearby allies gain 16% increased Movement Speed<br>
+  You and nearby allies gain 24% increased Cast Speed<br>
+  You and nearby allies gain 24% increased Attack Speed</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 3bead8959482595199a4dd3aa3f64fdb
+filters:
+  acquisition.tab = #207, "Tab 3951 (Remove-only)"
+  acquisition.name = Vaal Haste
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.dex = 155
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Vitality
+id: bdac41bb7e0e5aa82cbec13cef35fb2285b20ff2829580f19c76288b77010b1c
+location: #207, "Tab 3951 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 20 (number 20)
+  Reservation = 233 Mana
+requirements: Level 70, Str 119
+tooltip:
+  <center><font color='#fff'>Vitality</font><hr>
+  Aura, Spell, AoE<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation: <font color='#fff'>233 Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>119</font><br>
+  <hr>
+  <font color='#88f'>+1.9 metres to radius<br>
+  You and nearby Allies Regenerate 193.2 Life per second</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 6aa50888251cb1240581b1d85c3987fb
+filters:
+  acquisition.tab = #207, "Tab 3951 (Remove-only)"
+  acquisition.name = Vitality
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.str = 119
+  misc_filters.gem_level = 20
+  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="5" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="3" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"][/spoiler][/spoiler]

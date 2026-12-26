@@ -31,8 +31,8 @@
 include("${CMAKE_CURRENT_LIST_DIR}/check_control.cmake")
 
 set(sources
-    src/itemsmanagerworker.h
-    src/itemsmanagerworker.cpp
+    src/refreshworker.h
+    src/refreshworker.cpp
     src/itemsmanager.h
     src/itemsmanager.cpp
     src/itemsfromwire.h
@@ -100,13 +100,13 @@ endfunction()
 # The control (cmake/check_control.cmake): two of the sources, each breaking
 # one rule on the line its finding must name, after a line with the
 # characters a CMake list cannot hold; and the other six missing.
-acq_control_file(src/itemsmanagerworker.cpp
+acq_control_file(src/refreshworker.cpp
     "// [ one; two \\\n#include <QNetworkReply> // three; four\n")
 acq_control_file(src/itemsmanager.cpp
     "// ] one; two\n\nQNetworkReply *reply = nullptr; // [\n")
 acq_worker_network_boundary("${CONTROL_DIR}" control_report)
 acq_control_refused("worker_network_boundary" "${control_report}"
-    "src/itemsmanagerworker.cpp:2: #include <QNetworkReply> // three; four\n    the refresh pipeline includes no"
+    "src/refreshworker.cpp:2: #include <QNetworkReply> // three; four\n    the refresh pipeline includes no"
     "src/itemsmanager.cpp:3: QNetworkReply *reply = nullptr; // [\n    the refresh pipeline names no"
     "src/cacheload.cpp\n    does not exist")
 

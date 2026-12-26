@@ -46,11 +46,11 @@ private slots:
     // selection is the user's to act on.
     void currentRowTransitions_data();
     void currentRowTransitions();
-    // M3 R1-3: the current item that leaves mid-refresh is remembered by id
+    // M3 D3: the current item that leaves mid-refresh is remembered by id
     // and made current again where a later delta of the same refresh shows
     // it.
     void intentFollowsTheItemWithinARefresh();
-    // R2-1: every end of a refresh forgets the intent, so a later refresh
+    // M3 D3: every end of a refresh forgets the intent, so a later refresh
     // does not bring its item back.
     void intentClosesWhenTheRefreshEnds_data();
     void intentClosesWhenTheRefreshEnds();
@@ -61,8 +61,8 @@ private slots:
     void itemThatLeavesOutsideARefreshIsNotRemembered();
     // Within a refresh a refilter keeps the intent, as a delta does.
     void refilterWithinARefreshKeepsTheIntent();
-    // M2 R6-3 and M3 D6: where a reset leaves the scroll position, by the
-    // reset's LostScrollAnchor policy.
+    // M3 D6: where a reset leaves the scroll position, by the reset's
+    // LostScrollAnchor policy.
     void resetKeepsTheScrollPosition_data();
     void resetKeepsTheScrollPosition();
     // Folder-tree D9 and #387: open tabs and closed folders survive a
@@ -182,10 +182,13 @@ namespace {
             other->FilterItems(published);
             QObject::connect(&tree,
                              &TreeViewController::currentRowChanged,
+                             &tree,
                              [this](const CurrentRow &row, CurrentRowDraw draw) {
                                  drawn << drawName(draw) + ": " + describe(row);
                              });
-            QObject::connect(&tree, &TreeViewController::selectionSettled, [this] { ++settled; });
+            QObject::connect(&tree, &TreeViewController::selectionSettled, &tree, [this] {
+                ++settled;
+            });
             view.resize(400, 160);
             view.show();
             if (!QTest::qWaitForWindowExposed(&view)) {
@@ -209,7 +212,7 @@ namespace {
         void switchTo(Search &next)
         {
             tree.LeaveSearch();
-            next.SetRefreshReason(RefreshReason::TabChanged);
+            next.SetRefreshReason(Search::RefreshReason::TabChanged);
             show(next);
         }
         // As the window refilters: the search is filtered and shown.
@@ -233,7 +236,7 @@ namespace {
             tree.ResetModel(anchor, [this, mode] { search->SetViewMode(mode); });
         }
         // As the items manager hands the window a delta: its location
-        // feeds the inventory first (D6/R6-1).
+        // feeds the inventory first (D6).
         Search::DeltaApplication delta(const ItemLocation &location, const Items &items)
         {
             inventory.Ingest(location);
@@ -616,7 +619,7 @@ void TreeViewControllerTest::resetKeepsTheScrollPosition_data()
     QTest::newRow("a refilter keeping the top row") << "refilter" << "same top row";
     // The top row's item is filtered out while its tab stays: the raw
     // scroll value is restored, and the tab's header is not scrolled to the
-    // top in its place (the R6-3 post-freeze amendment).
+    // top in its place (M3 D6).
     QTest::newRow("a refilter hiding the top row") << "filterTopRowOut" << "raw value";
     // A mode switch never finds its top row: the raw value, then the
     // current row, which was on screen, brought back on screen.
@@ -1013,8 +1016,8 @@ void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
     }
     int drawn = 0;
     int settled = 0;
-    QObject::connect(tree, &TreeViewController::currentRowChanged, [&] { ++drawn; });
-    QObject::connect(tree, &TreeViewController::selectionSettled, [&] { ++settled; });
+    QObject::connect(tree, &TreeViewController::currentRowChanged, tree, [&] { ++drawn; });
+    QObject::connect(tree, &TreeViewController::selectionSettled, tree, [&] { ++settled; });
 
     bool reset = false;
     bool applied = false;

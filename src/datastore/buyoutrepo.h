@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include <QObject>
+#include <QString>
 
 #include <optional>
 #include <unordered_map>
@@ -47,11 +47,12 @@ struct BuyoutBatchSaveResult
     QString error;
 };
 
-class BuyoutRepo : public QObject
+class BuyoutRepo
 {
-    Q_OBJECT
 public:
     explicit BuyoutRepo(QSqlDatabase &db);
+    BuyoutRepo(const BuyoutRepo &) = delete;
+    BuyoutRepo &operator=(const BuyoutRepo &) = delete;
 
     // Reads that report a failed query as nullopt, distinct from "no rows"
     // (#250).

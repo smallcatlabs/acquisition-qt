@@ -15,13 +15,11 @@ namespace RateLimit {
 
     enum class SleepResult { Deadline, Stopped };
 
-    // The stop-interruptible sleep (network-redesign spec, D2/D3): QCoro's
-    // sleeps take no stop token, so the pump's pacing and retry sleeps use
-    // this primitive instead.
+    // The stop-interruptible sleep (D2): QCoro's sleeps take no stop token, so
+    // the pump's pacing and retry sleeps use this primitive instead.
     //
-    // Contract (D2, R4-2, R5-2; spike-verified S1-5):
-    //  - One wait takes exactly one token — the entry's (R5-2: there is no
-    //    second, hub-level token anywhere).
+    // Contract:
+    //  - One wait takes exactly one token, the entry's.
     //  - Completes SleepResult::Deadline when the scheduler reaches the
     //    deadline, or SleepResult::Stopped when the token is stopped —
     //    whichever settles first wins; the loser is a no-op.
@@ -31,7 +29,7 @@ namespace RateLimit {
     //    QCoro QFuture awaiter delivers the resumption through the event
     //    loop (QFutureWatcher), never on the requesting stack.
     //  - A wait on an already-stopped token returns Stopped without
-    //    suspending — the checkpoint shape from D2.
+    //    suspending.
     QCoro::Task<SleepResult> SleepUntil(Scheduler &scheduler,
                                         std::chrono::milliseconds deadline,
                                         std::stop_token token);

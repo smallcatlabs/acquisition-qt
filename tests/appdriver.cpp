@@ -29,14 +29,13 @@
 #include <algorithm>
 #include <map>
 #include <mutex>
-#include <thread>
 
 #include <spdlog/sinks/callback_sink.h>
 #include <spdlog/sinks/dist_sink.h>
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
-#include "datastore/sqlitedatastore.h"
+#include "datastore/globalstore.h"
 #include "oauthtestaccess.h"
 #include "ui/uidelays.h"
 #include "util/databackup.h"
@@ -690,9 +689,8 @@ private:
     // global store records: the store is the scene's.
     QString dataOfVersion(const QString &version)
     {
-        m_given.push_back([version](AppFixture &f) {
-            SqliteDataStore(f.globalStorePath()).Set(DataStore::ReplaceOnly::Version, version);
-        });
+        m_given.push_back(
+            [version](AppFixture &f) { GlobalStore(f.dataDir()).setVersion(version); });
         return {};
     }
 
@@ -1243,8 +1241,8 @@ private:
                     m_served[tab] = QJsonDocument(stash).toJson(QJsonDocument::Compact);
                 }
             }
-            for (const auto &[number, reply] : m_served) {
-                f.serveStash(f.tabs[number - 1].id, reply);
+            for (const auto &[number, answer] : m_served) {
+                f.serveStash(f.tabs[number - 1].id, answer);
             }
             return {};
         }
@@ -1903,7 +1901,7 @@ private:
         } else {
             lines << "(no session)";
         }
-        const QSettings &saved = f.access().settings();
+        const QSettings &saved = f.settings();
         lines << QString("saved: account %1, realm %2, league %3")
                      .arg(saved.value("account").toString(),
                           saved.value("realm").toString(),
@@ -1916,14 +1914,8 @@ private:
 
     std::optional<QStringList> showStoredToken(const QString &)
     {
-        // Read from a thread of its own: SqliteDataStore names its
-        // connection by file and thread, and the application's store holds
-        // that name on this thread.
-        QString stored;
-        std::thread([&] {
-            stored = SqliteDataStore(m_fixture->globalStorePath())
-                         .Get(DataStore::ReplaceOnly::OAuthToken);
-        }).join();
+        // A connection of its own beside the application's.
+        const QString stored = GlobalStore(m_fixture->dataDir()).token();
         // Nothing stored is not read: the reader logs what it cannot read.
         if (stored.isEmpty()) {
             return QStringList{"(none)"};

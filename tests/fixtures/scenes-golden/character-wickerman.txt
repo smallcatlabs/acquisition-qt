@@ -188,7 +188,8 @@ tooltip:
   <font color='#88f'>Deals 958 to 1437 Cold Damage<br>
   Base duration is 3.00 seconds<br>
   +0.3 metres to radius<br>
-  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n98% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
+  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area<br>
+  98% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
   36% increased maximum travel distance</font></center>
 hash: 0c2f76c0ac6de1c09787775992fdc4cb
 filters:
@@ -802,7 +803,8 @@ tooltip:
   <hr>
   <font color='#88f'>Supported Skills have 9% increased Aura effect<br>
   Supported Skills have no Reservation<br>
-  Supported Skills also count as Blessing Skills\nYou can only have one Aura on you from your Blessing Skills<br>
+  Supported Skills also count as Blessing Skills<br>
+  You can only have one Aura on you from your Blessing Skills<br>
   Your Non-Blessing Skills which Reserve Mana are Disabled while you have an Aura from a Supported Skill on you</font></center>
 hash: 4cc72236c3ea00c4969564f44fff174f
 filters:
@@ -1057,7 +1059,8 @@ tooltip:
   <hr>
   <font color='#88f'>Base duration is 3.00 seconds<br>
   Spends 62% of current Mana<br>
-  75% of Damage from Hits is taken from Buff before your Life or Energy Shield\nBuff can take Damage equal to Mana Spent by this Skill's effect<br>
+  75% of Damage from Hits is taken from Buff before your Life or Energy Shield<br>
+  Buff can take Damage equal to Mana Spent by this Skill's effect<br>
   Buff grants Added Lightning Damage equal to 10% of Mana Spent by this Skill's effect<br>
   This Skill's Cooldown does not recover during its effect</font></center>
 hash: f6cc515fb7ed128c5fe4a18347c93ab1
@@ -1249,7 +1252,8 @@ tooltip:
   <font color='#88f'>Deals 362 to 543 Physical Damage<br>
   50% of Physical Damage Converted to Lightning Damage<br>
   Damages 5 nearby Enemies when you gain Stages<br>
-  Beam deals 250% more Damage with Hits per Stage after the first\nBeam deals 105% more Damage with Ailments per Stage after the first</font><br>
+  Beam deals 250% more Damage with Hits per Stage after the first<br>
+  Beam deals 105% more Damage with Ailments per Stage after the first</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
 hash: 5c03752630782be9a87ffef2eeee1a5b
@@ -1346,9 +1350,11 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>67</font>, Int <font color='#fff'>106</font><br>
   <hr>
-  <font color='#88f'>68% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions\nfrom Supported Skills, deal a Killing Blow<br>
+  <font color='#88f'>68% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions<br>
+  from Supported Skills, deal a Killing Blow<br>
   Maximum 10 Summoned Phantasm<br>
-  20% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions\nfrom Supported Skills, Hit a Rare or Unique Enemy<br>
+  20% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions<br>
+  from Supported Skills, Hit a Rare or Unique Enemy<br>
   Phantasms last 15 seconds</font></center>
 hash: 4e64d5cbdd04a194e9b9b4f056542f5f
 filters:

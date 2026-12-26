@@ -1,0 +1,77 @@
+1 item(s)
+
+=== Divination Distillate Large Hybrid Flask
+id: 751df0e9a97d0c2b3c4b4214250b64fb465e55f56e54ac2384d36607af1ca52a
+location: #141, "Tab 3890 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="30" y="0" realm="pc"]
+frame type 3, category 'hybrid flasks', item level 85, 1x2, count 1
+flags: identified, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 20 (number 20)
+  Currently has {0} Charges = 0 (number 0)
+  Recovers {0} Life over {1} Seconds = 510 (number 510)
+  Recovers {0} Mana over {1} Seconds = 140 (number 140)
+requirements: Level 30
+mod table:
+  #% increased Light Radius during Effect = 25
+  #% increased Quantity of Items found during Effect = 12
+  +#% to Elemental Resistances during Effect = 50
+  +#% to Item Rarity during Effect = 20
+  explicit #% increased Light Radius during Effect = 25
+  explicit #% increased Quantity of Items found during Effect = 12
+  explicit +#% to Elemental Resistances during Effect = 50
+  explicit +#% to Item Rarity during Effect = 20
+path of building:
+  Item Class: Hybrid Flasks
+  Rarity: Unique
+  Divination Distillate
+  Large Hybrid Flask
+  --------
+  Recovers 510 Life over 5 Seconds
+  Recovers 140 Mana over 5 Seconds
+  Consumes 20 of 40 Charges on use
+  Currently has 0 Charges
+  --------
+  Requirements:
+  Level: 30
+  --------
+  Item Level: 85
+  --------
+  { Unique Modifier }
+  12% increased Quantity of Items found during Effect
+  { Unique Modifier }
+  +20% to Item Rarity during Effect
+  { Unique Modifier }
+  25% increased Light Radius during Effect
+  { Unique Modifier }
+  +50% to Elemental Resistances during Effect
+tooltip:
+  <center><font color='#fff'>Divination Distillate Large Hybrid Flask</font><hr>
+  Recovers <font color='#fff'>510</font> Life over <font color='#fff'>5</font> Seconds<br>
+  Recovers <font color='#fff'>140</font> Mana over <font color='#fff'>5</font> Seconds<br>
+  Consumes <font color='#fff'>20</font> of <font color='#fff'>40</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>30</font><br>
+  <hr>
+  <font color='#88f'>12% increased Quantity of Items found during Effect<br>
+  +20% to Item Rarity during Effect<br>
+  25% increased Light Radius during Effect<br>
+  +50% to Elemental Resistances during Effect</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): has the line "12% increased Quantity of Items found during Effect", which the unique had before 3.25.0, and 2 more such lines</font></center>
+hash: aa56bc368896512845980843fe2603d7
+filters:
+  acquisition.tab = #141, "Tab 3890 (Remove-only)"
+  acquisition.name = Divination Distillate Large Hybrid Flask
+  type_filters.category: Any Flask; Hybrid Flasks
+  type_filters.rarity: Unique
+  req_filters.lvl = 30
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Old variant
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="30" y="0" realm="pc"][/spoiler][/spoiler]

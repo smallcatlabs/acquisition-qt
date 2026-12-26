@@ -10,7 +10,8 @@ dataset is refreshed for a release, and what its format means.
   `pathofbuilding/LICENSE.md`. Do not edit it: the script replaces it whole.
 - `curated.json` is written by hand, from Grinding Gear Games' patch notes:
   the item types and uniques that can no longer be obtained, and the uniques
-  that were renamed (#841).
+  that were renamed (#841), and the lines of uniques whose change reached
+  the copies there were (#842).
 - `legacy_reference.json` is written by the script. Do not edit it: the
   `legacy_dataset` test compares it with what the script writes.
 

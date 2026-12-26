@@ -13,14 +13,12 @@
 #include "fetchsourcekey.h"
 #include "item.h"
 #include "itemlocation.h"
-#include "itemsmanagerworker.h"
 #include "locationinventory.h"
+#include "refreshworker.h"
 #include "sourcekeyeditems.h"
 #include "util/programstate.h"
-#include "util/util.h"
 
-class QSettings;
-
+class AppSettings;
 class BuyoutManager;
 
 // ItemsManager holds the published item collection: it applies the
@@ -30,26 +28,28 @@ class ItemsManager : public QObject
 {
     Q_OBJECT
 public:
-    explicit ItemsManager(QSettings &settings, BuyoutManager &buyout_manager);
-    ~ItemsManager();
+    explicit ItemsManager(AppSettings &settings, BuyoutManager &buyout_manager);
     void Update(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
+    // Minutes between automatic refreshes: the setting, or its default when
+    // the file holds less than one, or no number.
+    int AutoUpdateInterval() const;
     void SetAutoUpdateInterval(int minutes);
     void SetAutoUpdate(bool update);
     // The published collection as a flat vector, lazily rebuilt from the
-    // source-keyed store after a delta (M2 D3, post-M2-M2): snapshot and
+    // source-keyed store after a delta (M2 D3): snapshot and
     // tick consumers only — nothing on the per-reply path calls this.
     const Items &items() const { return m_items.Flat(); }
     // The freshest tab metadata seen per stable display key (M2 D6): fed by
     // every delta's location anchor and reset by every snapshot. Search
     // buckets render through it.
     const LocationInventory &locationInventory() const { return m_location_inventory; }
-    // The final pass's refresh locks (the name is from when it also copied
-    // each tab's price onto its items).
-    void PropagateTabBuyouts();
-public slots:
+    // Work out from the prices in force which tabs must stay refreshed, and
+    // hand them to the buyout manager, which holds the locks.
+    void RecomputeRefreshLocks();
+
     void OnAutoRefreshTimer();
     void OnStatusUpdate(ProgramState state, const QString &status);
-    // A whole snapshot: the start-up cache seed (ItemsManagerWorker::Seed)
+    // A whole snapshot: the start-up cache seed (RefreshWorker::Seed)
     // when `initial_refresh`, otherwise the end of a refresh.
     void OnItemsRefreshed(const Items &items,
                           const std::vector<ItemLocation> &tabs,
@@ -59,16 +59,16 @@ public slots:
     // (SourceKeyedItems::ReplaceSource, no whole-collection pass), is
     // priced for the delta's items only (D7), and is re-emitted for the UI.
     void OnTabRefreshed(const ItemLocation &location, const Items &items);
-    // An aggregate child reconciliation applies the authoritative expected
-    // set to OUR OWN baseline (R5-2/R6-2): items under the parent's stable
-    // id whose key is outside the set are erased — correct even where the
-    // published copy diverged from worker memory across a failed update.
+    // An aggregate child reconciliation applies the authoritative expected set
+    // to OUR OWN baseline (M2 D3): items under the parent's stable id whose key
+    // is outside the set are erased, also where the published copy differs from
+    // the worker's memory after a failed update.
     void OnChildrenReconciled(const ItemLocation &parent,
                               const std::vector<FetchSourceKey> &expected);
 signals:
     // A refresh the user asked for; the worker may tell them it is refused
     // or queued.
-    void UpdateSignal(Util::TabSelection type, const std::vector<ItemLocation> &tab_names = {});
+    void UpdateSignal(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
     // A refresh the auto-refresh timer asked for; the worker runs it only
     // when idle and otherwise drops it without a word (#279).
     void AutoUpdateSignal();
@@ -89,12 +89,11 @@ private:
     // refreshed to stay current (refresh locks).
     bool PriceRequiresRefresh(const Item &item) const;
 
-    QSettings &m_settings;
+    AppSettings &m_settings;
     BuyoutManager &m_buyout_manager;
 
-    std::unique_ptr<QTimer> m_auto_update_timer;
-    // Source-keyed published copy (M2 D3): the M2-M2 measurement fired the
-    // spec's storage conditional, so the per-delta replace and the child
+    QTimer m_auto_update_timer;
+    // Source-keyed published copy (M2 D3): the per-delta replace and the child
     // reconciliation are bucket operations, never O(all-items) passes.
     SourceKeyedItems m_items;
     LocationInventory m_location_inventory;
@@ -106,5 +105,5 @@ private:
 // application, while the login is Active (#500). The one place these
 // connections are made, for Application and the tests alike.
 void ConnectRefreshRequests(ItemsManager &manager,
-                            ItemsManagerWorker &worker,
+                            RefreshWorker &worker,
                             std::function<bool()> may_refresh_automatically);

@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <tuple>
 
-#include "util/util.h"
+#include "util/text.h"
 
 namespace {
 
@@ -126,9 +126,8 @@ RenderedShop RenderShop(const ShopRenderInput &input)
         shop.listed = std::move(listed);
     }
     for (auto &page : shop.pages) {
-        page = Util::StringReplace(input.shop_template,
-                                   kShopTemplateItems,
-                                   "[spoiler]" + page + "[/spoiler]");
+        page = QString(input.shop_template)
+                   .replace(kShopTemplateItems, "[spoiler]" + page + "[/spoiler]");
     }
 
     shop.hash = Util::Md5(shop.pages.join(";"));

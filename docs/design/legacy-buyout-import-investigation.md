@@ -44,7 +44,7 @@ sqlite file. Run it as `python3 legacy-buyout-hash-check.py <old-db-file>`.
 
 One sqlite file per account+league at
 `data/<md5(account "|" league)>[-<discriminator>]` (see
-`SqliteDataStore::MakeFilename`, unchanged since then). Contents:
+`oldFileName` in `src/datastore/leaguesettings.cpp`). Contents:
 
 - `data` table (`key TEXT PRIMARY KEY, value BLOB`):
   - `buyouts` — JSON map, legacy MD5 hash → buyout

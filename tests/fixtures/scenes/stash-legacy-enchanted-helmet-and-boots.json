@@ -1,0 +1,325 @@
+{
+ "id": "8056b11f88",
+ "name": "Tab 3942 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 197,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Cb290c0RleDQiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/76eb290c9b/BootsDex4.png",
+   "league": "Standard",
+   "id": "b924bf04ec423411410f947f7f04f91f818fc98200a8b25a0bc9a2580f71ddad",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Pain Hoof",
+   "typeLine": "Shagreen Boots",
+   "baseType": "Shagreen Boots",
+   "rarity": "Rare",
+   "ilvl": 70,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "241",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "97",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    }
+   ],
+   "enchantMods": [
+    "10% increased Movement Speed if you haven't been Hit Recently"
+   ],
+   "explicitMods": [
+    {
+     "description": "+32 to Dexterity"
+    },
+    {
+     "description": "+37 to Evasion Rating"
+    },
+    {
+     "description": "+49 to maximum Life"
+    },
+    {
+     "description": "+39% to Fire Resistance"
+    },
+    {
+     "description": "+28% to Cold Resistance"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 2,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldERleEludDExIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/ff51fc2e8c/HelmetDexInt11.png",
+   "league": "Standard",
+   "id": "b2286f44cf6c94c117d2b8c72e343cf7ba0a1d4c064fcfa8ea8123c04c7d4215",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 1,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Dire Ward",
+   "typeLine": "Deicide Mask",
+   "baseType": "Deicide Mask",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Evasion Rating",
+     "values": [
+      [
+       "195",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 17
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "48",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "67",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "73",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "88",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "enchantMods": [
+    "Pestilent Strike has 24% increased Area of Effect"
+   ],
+   "explicitMods": [
+    {
+     "description": "+10% chance to Suppress Spell Damage"
+    },
+    {
+     "description": "+394 to Accuracy Rating"
+    },
+    {
+     "description": "+37 to maximum Life"
+    },
+    {
+     "description": "+42% to Lightning Resistance"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 5,
+   "y": 4,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9XYW5kMyIsInciOjEsImgiOjMsInNjYWxlIjoxfV0/6322bd53f5/Wand3.png",
+   "league": "Standard",
+   "id": "70c556b437a8783ba99141a7ed42b04f43214263b79db1b950891c3026eb42bc",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "",
+   "typeLine": "Frigid Carved Wand of Craft",
+   "baseType": "Carved Wand",
+   "rarity": "Magic",
+   "ilvl": 23,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Wand",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "9-16",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "8.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.60",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "20",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "47",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "12% increased Spell Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Adds 12 to 25 Cold Damage to Spells"
+    },
+    {
+     "description": "+16% to Cold Resistance",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 10,
+   "y": 9,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

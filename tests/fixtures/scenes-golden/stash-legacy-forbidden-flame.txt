@@ -1,0 +1,53 @@
+1 item(s)
+
+=== Forbidden Flame Crimson Jewel
+id: 71231b7ebafd121b10f11906d9bd7e983b3f1bcce188c5756ffb9234310711da
+location: #210, "Tab 3953 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="4" realm="pc"]
+frame type 3, category 'jewels', item level 86, 1x1, count 1
+flags: identified, corrupted, path of building item
+properties:
+  Limited to = 1 (number 1)
+requirements: Class: 0
+mod table:
+  Allocates Unholy Authority if you have the matching modifier on Forbidden Flesh = 0
+  explicit Allocates Unholy Authority if you have the matching modifier on Forbidden Flesh = 0
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Forbidden Flame
+  Crimson Jewel
+  --------
+  Limited to: 1
+  --------
+  Requirements:
+  Class:: Witch
+  --------
+  Item Level: 86
+  --------
+  { Unique Modifier }
+  Allocates Unholy Authority if you have the matching modifier on Forbidden Flesh
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Forbidden Flame Crimson Jewel</font><hr>
+  Limited to: <font color='#fff'>1</font><br>
+  <hr>
+  Requires Class: <font color='#fff'>Witch</font><br>
+  <hr>
+  <font color='#88f'>Allocates Unholy Authority if you have the matching modifier on Forbidden Flesh</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: bd402eab43c690f97664381ad49e6d64
+filters:
+  acquisition.tab = #210, "Tab 3953 (Remove-only)"
+  acquisition.name = Forbidden Flame Crimson Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 86
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="4" realm="pc"][/spoiler][/spoiler]

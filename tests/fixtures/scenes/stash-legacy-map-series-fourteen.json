@@ -1,0 +1,86 @@
+{
+ "id": "0b1e178aaa",
+ "parent": "19fd7587cc",
+ "name": "Tab 825 (Remove-only)",
+ "type": "MapStash",
+ "metadata": {
+  "items": 3,
+  "map": {
+   "section": "tier7",
+   "name": "Map (Tier 7)",
+   "index": 0
+  }
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9EcnlXb29kcyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJtbiI6MTQsIm10IjowfV0/8315631f67/DryWoods.png",
+   "league": "Standard",
+   "id": "969db587ebb0705c8e5f7c6c577865feb71cfacb42e76e27750b37008e23f09e",
+   "name": "Hate Trap",
+   "typeLine": "Map (Tier 7)",
+   "baseType": "Map (Tier 7)",
+   "rarity": "Rare",
+   "ilvl": 74,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[AtlasDropScaling|Atlas Drops]",
+     "values": [
+      [
+       "+49%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 112
+    },
+    {
+     "name": "Item Rarity",
+     "values": [
+      [
+       "+30%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 3
+    },
+    {
+     "name": "Monster Pack Size",
+     "values": [
+      [
+       "+19%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 4
+    }
+   ],
+   "monsterLevel": 74,
+   "explicitMods": [
+    {
+     "description": "25% increased Magic Monsters"
+    },
+    {
+     "description": "Monsters have 70% increased Area of Effect"
+    },
+    {
+     "description": "+30% Monster Physical Damage Reduction"
+    },
+    {
+     "description": "Players gain 40% reduced Flask Charges"
+    }
+   ],
+   "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 1,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

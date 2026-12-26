@@ -25,7 +25,7 @@
 // here calls into the limiter.
 #include "ratelimit/ratelimiter.h"
 
-// A controllable stand-in for the typed API facade (testing-plan item 5).
+// A controllable stand-in for the typed API facade.
 //
 // Worker tests say "when asked for stash X, return this tab / this error"
 // instead of crafting response bytes: every call records the domain arguments
@@ -37,8 +37,8 @@
 // against the real facade in tst_poeapiclient.
 //
 // Deliveries name a call by its domain identity, never a global submission
-// index (phase 5): the pending-call finders below match only DELIVERABLE calls
-// — unsettled and not stopped — so a test that fetches the same stash id in two
+// index: the pending-call finders below match only DELIVERABLE calls —
+// unsettled and not stopped — so a test that fetches the same stash id in two
 // successive updates settles each update's call in turn with no per-id
 // scripting. Exactly one deliverable call may match an identity; two is a
 // within-update duplicate fetch (F49 tripwire). A stopped old-update straggler
@@ -49,9 +49,7 @@
 // Each call is settled exactly once: not because a QFuture forbids more (it is
 // a multi-result container — addResult() may be called repeatedly), but because
 // settling a call clears its slot and a second attempt qFatals. This mirrors
-// the worker's own one-shot completion. The legacy signal boundary this
-// replaced could re-emit the same reply; nothing here reproduces that,
-// deliberately.
+// the worker's own one-shot completion.
 class FakePoeApiClient : public PoeApiClient
 {
 public:
@@ -78,11 +76,10 @@ public:
         QString stash_id{};
         QString substash_id{};
         QString name{};
-        // The stop_token the worker passed with this call. From phase 5 the
-        // worker threads one per-update token through every call in the update;
-        // the identity/token finders below expose it so tests can assert token
-        // sharing, first-failure stopping, and cross-update distinctness
-        // (W-TOKEN/W-IDENTITY).
+        // The stop_token the worker passed with this call. The worker threads
+        // one per-update token through every call in the update; the
+        // identity/token finders below expose it so tests can assert token
+        // sharing, first-failure stopping, and cross-update distinctness.
         std::stop_token token{};
     };
 
@@ -149,13 +146,12 @@ public:
     size_t callCount() const { return m_pending.size(); }
     const Call &call(size_t i) const { return m_pending.at(i).call; }
 
-    // --- identity-based lookup (phase 5) ---------------------------------
+    // --- identity-based lookup --------------------------------------------
     //
-    // Tests name a call by what the worker asked for — realm/league, stash id
-    // + substash id, or character name — never by a global submission index.
-    // With serial submission exactly one call is pending at a time; once
-    // phase-5 batching lands, several are, and the identity selects which one
-    // a delivery settles. Exactly one *pending* (unsettled) call must match an
+    // Tests name a call by what the worker asked for — realm/league, stash id +
+    // substash id, or character name — never by a global submission index.
+    // Several calls are pending at once, and the identity selects which one a
+    // delivery settles. Exactly one *pending* (unsettled) call must match an
     // identity: none means the worker never issued it, more than one means two
     // identical requests are in flight at once — the F49 duplicate-fetch
     // tripwire, not something a test may silently settle.
@@ -248,13 +244,13 @@ public:
 
     // --- stopped-straggler lookup, by identity (never a global index) --------
     //
-    // The index of the unique STOPPED straggler (token stopped, still unsettled)
-    // matching an identity, so a test can settle an old update's straggler with a
-    // SUCCESS value — the W-IDENTITY case (verification §5) where a successful old
-    // reply resumes while a subsequent update is active. This is the mirror image
-    // of the deliverable finders above, which deliberately EXCLUDE stopped
-    // stragglers (so a new update's same-identity call is the one delivery
-    // settles). qFatal unless exactly one stopped straggler matches.
+    // The index of the unique STOPPED straggler (token stopped, still
+    // unsettled) matching an identity, so a test can settle an old update's
+    // straggler with a SUCCESS value: a successful old reply that resumes while
+    // a subsequent update is active. This is the mirror image of the
+    // deliverable finders above, which deliberately EXCLUDE stopped stragglers
+    // (so a new update's same-identity call is the one delivery settles).
+    // qFatal unless exactly one stopped straggler matches.
     size_t stoppedStash(const QString &stash_id, const QString &substash_id = {}) const
     {
         return findStopped("get-stash", Call::Kind::GetStash, [&](const Call &c) {
@@ -272,9 +268,9 @@ public:
     // --- lane-local submission order, by identity (never a global index) ------
     //
     // The order in which each lane's calls were submitted, expressed as the
-    // calls' own identities. A test pins D6/P-ORDER source traversal order with
-    // these instead of indexing into the global call history, which would bake
-    // in unrelated cross-lane positions the harness forbids as identity.
+    // calls' own identities. A test pins source traversal order (D6) with these
+    // instead of indexing into the global call history, which would bake in
+    // unrelated cross-lane positions.
 
     // Every top-level GetStash (empty substash) stash id, in submission order.
     QStringList stashFetchOrder() const
@@ -302,8 +298,7 @@ public:
 
     // Every reply-discovered child (non-empty substash) of one parent stash id,
     // by substash id, in submission order. The child batch is its own policy
-    // lane, so W-F56-ORDER's source-order guarantee applies to it too; this
-    // addresses children by parent/substash identity rather than a global index.
+    // lane, so the source-order guarantee applies to it too.
     QStringList substashFetchOrder(const QString &parent_stash_id) const
     {
         QStringList ids;
@@ -406,11 +401,9 @@ public:
 
     // Settle call i with an EXCEPTIONAL future: its shared state carries a
     // std::exception_ptr, so a consumer's co_await (qCoro(future).takeResult())
-    // rethrows at the await instead of yielding a value. This is the real
-    // R5-1 shape the worker's per-fetch catch-all must contain — an IR4
-    // boundary violation that produces a throwing future rather than an
-    // expected value (verification §2/§3, W-THROW). Settled exactly once, like
-    // every other delivery.
+    // rethrows at the await instead of yielding a value. The facade never
+    // delivers one by contract, and the worker's per-fetch catch-all must
+    // contain it all the same. Settled exactly once, like every other delivery.
     void throwAt(size_t i)
     {
         Slot &slot = m_pending.at(i);
@@ -428,12 +421,12 @@ public:
     // --- pre-completed (ready) futures -----------------------------------
     //
     // Arm the NEXT call of a kind to return an ALREADY-FINISHED future, so its
-    // consumer's co_await does not suspend (S1-6) and runs inline during the
-    // worker's launch loop. This is how the initialize-before-launch invariant
-    // is exercised (IR2/W-INIT): a synchronously ready success or error must
-    // not finalize early or corrupt counters that were set before the launch.
-    // FIFO per registration; the call is still recorded (callCount and the
-    // token are observable) but never pending.
+    // consumer's co_await does not suspend and runs inline during the worker's
+    // launch loop. This is how the initialize-before-launch invariant is
+    // exercised: a synchronously ready success or error must not finalize early
+    // or corrupt counters that were set before the launch. FIFO per
+    // registration; the call is still recorded (callCount and the token are
+    // observable) but never pending.
     void preresolveStashList(std::vector<poe::StashTab> stashes)
     {
         armReady<poe::StashListWrapper>(Call::Kind::ListStashes,
@@ -449,7 +442,7 @@ public:
     // Per-kind FIFO: arming several applies to successive GetStash calls in the
     // order they are launched, so a whole ready content batch can be scripted.
     // These drive the content/child variants of the initialize-before-launch
-    // invariant (W-INIT): a ready fetch runs its handler inline in the batch
+    // invariant: a ready fetch runs its handler inline in the batch
     // launch loop, and must not finalize early or corrupt the counters and
     // parent bookkeeping that were set before the launch.
     void preresolveStash(poe::StashTab stash)
@@ -570,9 +563,9 @@ private:
     // The index of the unique STOPPED straggler (unsettled, token stopped)
     // matching an identity. Unlike findPending it matches non-deliverable
     // stopped slots — an old update's straggler awaiting settlement — so a test
-    // can resolve one with a success value (W-IDENTITY). qFatal unless the match
-    // is exactly one; a deliverable (unstopped) slot of the same identity is a
-    // live call, not a straggler, and is excluded here.
+    // can resolve one with a success value. qFatal unless the match is exactly
+    // one; a deliverable (unstopped) slot of the same identity is a live call,
+    // not a straggler, and is excluded here.
     template<typename Pred>
     size_t findStopped(const char *what, Call::Kind kind, Pred pred) const
     {
@@ -684,7 +677,7 @@ private:
         // Drop the settled promise: the returned QFuture keeps the result
         // alive for as long as a consumer holds it, so nothing here needs to.
         // Holding it would retain every settled payload (whole stash bodies)
-        // until fixture teardown and skew phase-5 batch/memory tests.
+        // until fixture teardown and skew batch and memory tests.
         slot.promise.reset();
     }
 

@@ -48,7 +48,9 @@ tooltip:
   Monsters deal 33% extra Physical Damage as Lightning<br>
   Monsters gain 53% of Maximum Life as Extra Maximum Energy Shield<br>
   Monsters Hinder on Hit with Spells<br>
-  30% increased Dead Man's Sulphur found in this Area</font></center>
+  30% increased Dead Man's Sulphur found in this Area</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.30.0 (Coral Forest Chart)</font></center>
 hash: 8b32b48b4d6984897de3ce49bae1c4e6
 filters:
   acquisition.tab = #354, "Deepwater (Remove-only)"
@@ -60,6 +62,7 @@ filters:
   map_filters.map_iir = 148
   map_filters.area_level = 83
   misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Discontinued
   0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 

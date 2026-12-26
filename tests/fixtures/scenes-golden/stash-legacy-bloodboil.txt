@@ -1,0 +1,80 @@
+1 item(s)
+
+=== Bloodboil Coral Ring
+id: d64d24dbe9f8b2100f9c128254f8ea6c3e41f4b43b19fb97c36d6032a19fe52b
+location: #86, "Tab 3836"
+forum code: [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"]
+frame type 3, category 'rings', item level 78, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 24
+mod table:
+  #% increased Movement Speed while Ignited = 10
+  #% reduced Effect of Chill on you = 75
+  +# to maximum Life = 45
+  +# total maximum Life = 45
+  +#% to Cold Resistance = 12
+  +#% total Elemental Resistance = 12
+  +#% total Resistance = 12
+  +#% total to Cold Resistance = 12
+  Adds # to # Damage to Attacks = 20
+  Adds # to # Elemental Damage to Attacks = 20
+  Adds # to # Fire Damage to Attacks = 20
+  explicit #% increased Movement Speed while Ignited = 10
+  explicit #% reduced Effect of Chill on you = 75
+  explicit +# to maximum Life = 21
+  explicit +#% to Cold Resistance = 12
+  explicit Adds # to # Fire Damage to Attacks = 20
+  implicit +# to maximum Life = 24
+  pseudo Adds # to # Fire Damage to Attacks = 20
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Bloodboil
+  Coral Ring
+  --------
+  Requirements:
+  Level: 24
+  --------
+  Item Level: 78
+  --------
+  { Implicit Modifier }
+  +24 to maximum Life
+  --------
+  { Unique Modifier }
+  Adds 15 to 25 Fire Damage to Attacks
+  { Unique Modifier }
+  +21 to maximum Life
+  { Unique Modifier }
+  +12% to Cold Resistance
+  { Unique Modifier }
+  75% reduced Effect of Chill on you
+  { Unique Modifier }
+  10% increased Movement Speed while Ignited
+tooltip:
+  <center><font color='#fff'>Bloodboil Coral Ring</font><hr>
+  Requires Level <font color='#fff'>24</font><br>
+  <hr>
+  <font color='#88f'>+24 to maximum Life</font><br>
+  <hr>
+  <font color='#88f'>Adds 15 to 25 Fire Damage to Attacks<br>
+  +21 to maximum Life<br>
+  +12% to Cold Resistance<br>
+  75% reduced Effect of Chill on you<br>
+  10% increased Movement Speed while Ignited</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Renamed): has the name it had before 3.17.0; the unique is now Winterweave</font></center>
+hash: b613d399cdda3ce57bec03793f348d2a
+filters:
+  acquisition.tab = #86, "Tab 3836"
+  acquisition.name = Bloodboil Coral Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  req_filters.lvl = 24
+  misc_filters.ilvl = 78
+  acquisition.legacy: Any legacy; Renamed
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"][/spoiler][/spoiler]

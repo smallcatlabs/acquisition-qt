@@ -28,7 +28,8 @@
 #include <utility>
 #include <vector>
 
-#include "datastore/sqlitedatastore.h"
+#include "appsettings.h"
+#include "datastore/globalstore.h"
 #include "fakesender.h"
 #include "logcapture.h"
 #include "oauthtestaccess.h"
@@ -453,8 +454,6 @@ private:
         return *widget;
     }
 
-    QString globalStorePath() const { return dir.filePath("global.db"); }
-
     // What an earlier run left: its settings, and its login if it had one.
     void prepare(bool stored)
     {
@@ -464,16 +463,18 @@ private:
         }
         if (stored) {
             // As OAuthManager stores the token it receives.
-            datastore->Set(DataStore::ReplaceOnly::OAuthToken,
-                           serializeTestToken(
-                               OAuthToken::fromTokens(tokenFields("A", 36000).toVariantMap())));
+            datastore->setToken(
+                serializeTestToken(OAuthToken::fromTokens(tokenFields("A", 36000).toVariantMap())));
         }
     }
 
     void open()
     {
+        // The window's settings, and the same file as its keys are written:
+        // every QSettings on one file in a process holds the same values.
+        app_settings.emplace(QDir(dir.path()));
         settings.emplace(dir.filePath("settings.ini"), QSettings::IniFormat);
-        datastore.emplace(globalStorePath());
+        datastore.emplace(QDir(dir.path()));
     }
 
     void build()
@@ -504,7 +505,7 @@ private:
                              }
                              heard_state = state;
                          });
-        dialog = std::make_unique<LoginDialog>(*settings, network, *oauth, *datastore);
+        dialog = std::make_unique<LoginDialog>(*app_settings, network, *oauth, *datastore);
         QObject::connect(dialog.get(),
                          &LoginDialog::LoginRequested,
                          &context,
@@ -556,6 +557,7 @@ private:
             oauth.reset();
             datastore.reset();
             settings.reset();
+            app_settings.reset();
             open();
             build();
         } else if (verb == "authenticate") {
@@ -823,10 +825,7 @@ private:
 
     // Read through a connection that is gone at once: the login's own holds
     // the file, and writes every change to it as it is made.
-    QString storedToken() const
-    {
-        return datastore ? datastore->Get(DataStore::ReplaceOnly::OAuthToken) : QString();
-    }
+    QString storedToken() const { return datastore ? datastore->token() : QString(); }
 
     std::optional<int> waitLeft() const
     {
@@ -971,7 +970,7 @@ private:
     void checkTokenRequest(const BenchNetwork::Sent &sent)
     {
         const QMap<QString, QString> form = formFields(sent.body);
-        if (sent.request.transferTimeout() != kOAuthTokenTimeout) {
+        if (sent.request.transferTimeoutAsDuration() != kOAuthTokenTimeout) {
             broken << "a request to the token endpoint does not carry its transfer timeout (F60)";
         }
         if ((sent.op != QNetworkAccessManager::PostOperation)
@@ -1019,7 +1018,7 @@ private:
                 }
                 [[fallthrough]];
             case Kind::Characters:
-                if (sent.request.transferTimeout() != kPoeApiTimeout) {
+                if (sent.request.transferTimeoutAsDuration() != kPoeApiTimeout) {
                     broken << "a request to the API does not carry its transfer timeout (F60)";
                 }
                 break;
@@ -1105,8 +1104,9 @@ private:
     QObject context;
     // Read by what only describes: a store and a settings file have no
     // reading that is const.
+    std::optional<AppSettings> app_settings;
     mutable std::optional<QSettings> settings;
-    mutable std::optional<SqliteDataStore> datastore;
+    mutable std::optional<GlobalStore> datastore;
     mutable std::optional<OAuthManager> oauth;
 
     QList<std::pair<QString, QString>> before_start;

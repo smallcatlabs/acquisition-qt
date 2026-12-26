@@ -40,31 +40,32 @@ public:
     QModelIndex BucketIndex(int bucket_row, int column = 0) const;
     RowRef Locate(const QModelIndex &index) const;
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-    QModelIndex parent(const QModelIndex &index) const;
-    QModelIndex index(int row, int column = 0, const QModelIndex &parent = QModelIndex()) const;
-    QVariant headerData(int section, Qt::Orientation orientation, int role) const;
-    Qt::ItemFlags flags(const QModelIndex &index) const;
-    bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole);
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QModelIndex parent(const QModelIndex &index) const override;
+    QModelIndex index(int row,
+                      int column = 0,
+                      const QModelIndex &parent = QModelIndex()) const override;
+    QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
+    Qt::ItemFlags flags(const QModelIndex &index) const override;
+    bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
     // The view-wide sort entry (header clicks, the post-refilter
     // indicator pass). This is also where D1's invalidation rules 2-3
     // act: switching the column evicts every resident key vector, and any
     // (column, order) change clears every bucket's sorted flag — then the
     // materialized buckets re-establish order (Search::Sort) and collapsed
     // ones defer to expansion.
-    void sort(int column, Qt::SortOrder order);
-    // Re-sorts on the current sort indicator unconditionally (M3 S2): a
-    // buyout batch changes Price/Date order without touching the
-    // indicator, so sort()'s already-sorted skip must not apply. The
-    // caller (OnBuyoutsChanged) invalidates the affected buckets first
-    // (R3-2), so the per-bucket flags make this exact.
+    void sort(int column, Qt::SortOrder order) override;
+    // Re-sorts on the current sort indicator unconditionally: a buyout batch
+    // changes Price/Date order without touching the indicator, so sort()'s
+    // already-sorted skip must not apply. The caller (OnBuyoutsChanged)
+    // invalidates the affected buckets first, so the per-bucket flags make this
+    // exact (D1 rule 4).
     void Resort();
-    // The single-bucket form (S3 review round 1): a batch whose affected
-    // materialized set is one bucket scopes the whole layout operation —
-    // signals, persistent-index walk, sort — to that bucket instead of
-    // paying the view-wide dance.
+    // The single-bucket form: a batch whose affected materialized set is one
+    // bucket scopes the whole layout operation — signals, persistent-index
+    // walk, sort — to that bucket, not to the whole view.
     void ResortBucket(int row);
     // Sorts the materialized buckets whose flags are invalid, whichever
     // they are, in the scope they have: none, and no layout operation;
@@ -84,12 +85,12 @@ public:
     // (folder-tree D9).
     void OnBucketExpanded(int row);
     void OnBucketCollapsed(int row);
-    // Batching rule 5 (M3 R1-6): repaint the affected visible Price/Date
-    // cells — and affected bucket headers, which render tab buyouts —
-    // under any active sort column.
+    // Repaints the affected visible Price/Date cells, and the affected bucket
+    // headers, which render tab buyouts, under any active sort column (D1 rule
+    // 4).
     void RepaintBuyoutCells(const BuyoutChangeSet &changes);
 
-    // The S4 delta-operation protocol (D3): thin wrappers around the
+    // The delta-operation protocol (D3): thin wrappers around the
     // protected begin/end pairs, driven by Search while it mutates the
     // bucket vectors — refresh-driven changes are row operations scoped
     // to the affected bucket, never a reset (noModelResetDuringRefresh).
@@ -102,19 +103,19 @@ public:
     // the header's row within that parent.
     void BeginInsertBucketRow(int parent_bucket_row, int row);
     void EndInsertBucketRow() { endInsertRows(); }
-    // Filtered searches hide empty buckets (S4 review round 1): a bucket
+    // Filtered searches hide empty buckets: a bucket
     // a delta emptied leaves as a row removal under its parent.
     void BeginRemoveBucketRow(int parent_bucket_row, int row);
     void EndRemoveBucketRow() { endRemoveRows(); }
     // Moves one bucket header — with its subtree — within its parent or
-    // across parents (folder-tree D8, S0: beginMoveRows between parents).
+    // across parents (folder-tree D8).
     // `to` is the header's row within the destination AFTER the move.
     // Returns false when Qt rejects the move (no-op moves included) — the
     // caller must then not mutate.
     bool BeginMoveBucketRow(int from_parent_bucket_row, int from, int to_parent_bucket_row, int to);
     void EndMoveBucketRow() { endMoveRows(); }
     // A metadata delta's header repaint: text, color, and the checkbox
-    // column all live on the bucket row (R1-4).
+    // column all live on the bucket row (D3).
     void EmitBucketMetadataChanged(int row);
     Qt::SortOrder GetSortOrder() const { return m_sort_order; }
     int GetSortColumn() const { return m_sort_column; }

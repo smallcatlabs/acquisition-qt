@@ -67,7 +67,7 @@ struct ItemSocket
 
 class GameData;
 
-typedef std::vector<QString> ItemMods;
+using ItemMods = std::vector<QString>;
 enum class UnnamedLine;               // modlist.h
 enum class AffixSide : unsigned char; // affixtable.h
 
@@ -126,6 +126,8 @@ public:
     QString id() const { return m_uid; }
     QString name() const { return m_name; }
     QString typeLine() const { return m_typeLine; }
+    // The base type the item's class was found by (GameData::ClassOf).
+    const QString &baseType() const { return m_baseType; }
     QString PrettyName() const;
     bool identified() const { return m_identified; }
     bool corrupted() const { return m_corrupted; }
@@ -147,11 +149,11 @@ public:
     }
     INFLUENCE_TYPES influenceLeft() const
     {
-        return m_influenceList.size() == 0 ? NONE : m_influenceList[0];
+        return m_influenceList.empty() ? NONE : m_influenceList[0];
     }
     INFLUENCE_TYPES influenceRight() const
     {
-        return m_influenceList.size() == 0   ? NONE
+        return m_influenceList.empty()       ? NONE
                : m_influenceList.size() == 1 ? m_influenceList[0]
                                              : m_influenceList[1];
     }
@@ -199,6 +201,10 @@ public:
     // use: the game shows these lines after the properties. They are not in
     // the mod table, since the item gives them only then (#645).
     const std::vector<QString> &utility_mods() const { return m_utility_mods; }
+    // The mods the scourging gave an item, and the tier it was scourged to; a
+    // scourged map has the tier alone.
+    const std::vector<QString> &scourge_mods() const { return m_scourge_mods; }
+    std::optional<unsigned> scourge_tier() const { return m_scourge_tier; }
     // The item's mod lines by section, as the game shows them, its markup
     // read as text: "enchantMods", "runeMods", "implicitMods",
     // "fracturedMods", "explicitMods", "craftedMods", "mutatedMods",
@@ -206,7 +212,8 @@ public:
     // of them without a line. The crucible section holds the lines of the
     // allocated nodes of the item's crucible tree, that of a node that gives
     // a support gem among them, and nothing of a node that is not allocated
-    // (#675). The mod table is made of the lines of all the sections.
+    // (#675). The mod table is made of the lines of all the sections, and of
+    // the item's scourge mods, which are in none of them (#797).
     const std::map<QString, ItemMods> &text_mods() const { return m_text_mods; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
     const QString &hash_v4() const { return m_hash; }
@@ -304,10 +311,11 @@ private:
     bool m_wearable{false};
     bool m_stacks{false};
     // The API's doubleCorrupted (corrupted() is true too) and duplicated,
-    // and scourged, which only the game's copy of the item writes (GameText).
+    // which only the game's copy of the item writes (GameText), and the tier
+    // of its scourged.
     bool m_double_corrupted{false};
     bool m_mirrored{false};
-    bool m_scourged{false};
+    std::optional<unsigned> m_scourge_tier;
     std::vector<INFLUENCE_TYPES> m_influenceList;
     // Veiled affixes, by side. The API sends no text for them, only an id
     // that names the side ("Suffix05").
@@ -348,7 +356,6 @@ private:
     std::vector<size_t> m_fractured_crafted;
     std::vector<ItemSocket> m_text_sockets;
     std::vector<QString> m_utility_mods;
-    // An item's scourge mods, which only the game's copy of the item writes.
     std::vector<QString> m_scourge_mods;
     // The allocated nodes of the item's crucible tree, in the order of their
     // numbers in the tree, which is the order the game's copy writes them in
@@ -371,4 +378,4 @@ private:
     Buyout m_note_price;
 };
 
-typedef std::vector<std::shared_ptr<Item>> Items;
+using Items = std::vector<std::shared_ptr<Item>>;

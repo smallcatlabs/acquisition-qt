@@ -1,0 +1,121 @@
+2 item(s)
+
+=== Fortress Covenant Cobalt Jewel
+id: 9a6f4d84f5459a21dbd234b08193e11b0a105c54909c041667cfde1b35d14a89
+location: #205, "Tab 3949 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="1" realm="pc"]
+frame type 3, category 'jewels', item level 80, 1x1, count 1
+flags: identified, path of building item
+properties:
+  Limited to = 1 (number 1)
+  Radius = Medium
+mod table:
+  Minions deal #% increased Damage = 45
+  Minions have +#% Chance to Block Attack Damage = 12
+  Minions have +#% Chance to Block Spell Damage = 12
+  Notable Passive Skills in Radius are Transformed to\ninstead grant: Minions take #% increased Damage = 20
+  explicit Minions deal #% increased Damage = 45
+  explicit Minions have +#% Chance to Block Attack Damage = 12
+  explicit Minions have +#% Chance to Block Spell Damage = 12
+  explicit Notable Passive Skills in Radius are Transformed to\ninstead grant: Minions take #% increased Damage = 20
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Fortress Covenant
+  Cobalt Jewel
+  --------
+  Limited to: 1
+  Radius: Medium
+  --------
+  Item Level: 80
+  --------
+  { Unique Modifier }
+  Minions deal 45% increased Damage
+  { Unique Modifier }
+  Minions have +12% Chance to Block Attack Damage
+  { Unique Modifier }
+  Minions have +12% Chance to Block Spell Damage
+  { Unique Modifier }
+  Notable Passive Skills in Radius are Transformed to
+  instead grant: Minions take 20% increased Damage
+tooltip:
+  <center><font color='#fff'>Fortress Covenant Cobalt Jewel</font><hr>
+  Limited to: <font color='#fff'>1</font><br>
+  Radius: <font color='#fff'>Medium</font><br>
+  <hr>
+  <font color='#88f'>Minions deal 45% increased Damage<br>
+  Minions have +12% Chance to Block Attack Damage<br>
+  Minions have +12% Chance to Block Spell Damage<br>
+  Notable Passive Skills in Radius are Transformed to<br>
+  instead grant: Minions take 20% increased Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): is not corrupted, as the unique was not before 3.20.0</font></center>
+hash: e482777e285cdf31556160fcd950d75c
+filters:
+  acquisition.tab = #205, "Tab 3949 (Remove-only)"
+  acquisition.name = Fortress Covenant Cobalt Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 80
+  acquisition.legacy: Any legacy; Old variant
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Energised Armour Crimson Jewel
+id: e457d25682fddf4f0d60497456a6fb1de0d6648f77236d65b10a8e4914848f30
+location: #205, "Tab 3949 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="1" realm="pc"]
+frame type 3, category 'jewels', item level 85, 1x1, count 1
+flags: identified, corrupted, path of building item
+properties:
+  Radius = Large
+mod table:
+  #% increased Armour = 18
+  Corrupted Blood cannot be inflicted on you = 0
+  Increases and Reductions to Energy Shield in Radius are Transformed to apply to Armour at 200% of their value = 0
+  explicit #% increased Armour = 18
+  explicit Increases and Reductions to Energy Shield in Radius are Transformed to apply to Armour at 200% of their value = 0
+  implicit Corrupted Blood cannot be inflicted on you = 0
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Energised Armour
+  Crimson Jewel
+  --------
+  Radius: Large
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  Corrupted Blood cannot be inflicted on you
+  --------
+  { Unique Modifier }
+  18% increased Armour
+  { Unique Modifier }
+  Increases and Reductions to Energy Shield in Radius are Transformed to apply to Armour at 200% of their value
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Energised Armour Crimson Jewel</font><hr>
+  Radius: <font color='#fff'>Large</font><br>
+  <hr>
+  <font color='#88f'>Corrupted Blood cannot be inflicted on you</font><br>
+  <hr>
+  <font color='#88f'>18% increased Armour<br>
+  Increases and Reductions to Energy Shield in Radius are Transformed to apply to Armour at 200% of their value</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 778b67d6d487174709f9cefae943e8d5
+filters:
+  acquisition.tab = #205, "Tab 3949 (Remove-only)"
+  acquisition.name = Energised Armour Crimson Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="1" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="4" y="1" realm="pc"][/spoiler][/spoiler]

@@ -164,14 +164,13 @@ function(acq_add_test name)
 endfunction()
 
 # Adds a suite and registers each of its test functions as its OWN CTest
-# invocation, ${name}.<function> (network-redesign phase 5, verification §6):
-# each shutdown proof intentionally leaves detached QCoro frames and forbids
-# any event-loop turn after owner destruction, so exactly one destructive
-# scenario may run per process. The suite registers with
-# ACQ_TEST_SCENARIO_MAIN, so the runner passes the single slot-name argument
-# to QTest::qExec (and rejects any other count), and
-# `acq_tests ${name} <scenario>` runs only that slot. GUILESS is as for
-# acq_add_test.
+# invocation, ${name}.<function> (network-redesign.md, "Shutdown and task
+# ownership"): each shutdown proof intentionally leaves detached QCoro frames
+# and forbids any event-loop turn after owner destruction, so exactly one
+# destructive scenario may run per process. The suite registers with
+# ACQ_TEST_SCENARIO_MAIN, so the runner passes the single slot-name argument to
+# QTest::qExec (and rejects any other count), and `acq_tests ${name} <scenario>`
+# runs only that slot. GUILESS is as for acq_add_test.
 #
 # The scenarios are the suite's own test functions, read from its source
 # (cmake/test_slots.cmake): a scenario is named in one place, so one cannot be
@@ -211,7 +210,6 @@ target_link_libraries(gamedata_benchmark PRIVATE acquisition_core)
 # on Windows too: the Windows pull-request job builds it (#379).
 qt_add_executable(live_capture live_capture.cpp)
 acq_first_party(live_capture)
-target_include_directories(live_capture PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(live_capture PRIVATE acq_testsupport)
 # It looks at this source tree's branch before it runs (tests/liveguards.h).
 target_compile_definitions(live_capture PRIVATE ACQ_SOURCE_DIR="${acquisition_SOURCE_DIR}")
@@ -227,7 +225,7 @@ target_link_libraries(acq_drive PRIVATE acq_testsupport)
 # stat translation files named on the command line. Not a test; build
 # explicitly with --target modmatch_census.
 qt_add_executable(modmatch_census EXCLUDE_FROM_ALL modmatch_census.cpp)
-target_include_directories(modmatch_census PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+acq_first_party(modmatch_census)
 target_link_libraries(modmatch_census PRIVATE acquisition_core)
 
 # The game data the payload corpus needs (#246): cuts the excerpt in
@@ -237,7 +235,6 @@ target_link_libraries(modmatch_census PRIVATE acquisition_core)
 # as it does live_capture.
 qt_add_executable(corpus_gamedata corpus_gamedata.cpp)
 acq_first_party(corpus_gamedata)
-target_include_directories(corpus_gamedata PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 # The GUI library for the tooltip text (ui/itemtooltiptext), which is free
 # of widgets but kept with the rest of src/ui.
 target_link_libraries(corpus_gamedata PRIVATE acq_testsupport)
@@ -253,7 +250,6 @@ target_link_libraries(corpus_gamedata PRIVATE acq_testsupport)
 target_sources(acq_testsupport PRIVATE corpusaudit.cpp corpusaudit.h)
 qt_add_executable(corpus_audit corpus_audit.cpp)
 acq_first_party(corpus_audit)
-target_include_directories(corpus_audit PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(corpus_audit PRIVATE acq_testsupport)
 acq_add_test(tst_corpusaudit GUILESS)
 
@@ -289,7 +285,6 @@ add_test(NAME filters_boundary
         -D "ARCHIVE=$<TARGET_FILE:acquisition_filters>"
         -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/filters_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake")
-add_dependencies(acq_tests acquisition_filters)
 
 # The refresh pipeline holds no request or reply of a rate-limited call
 # (network-redesign D7, #573). FetchError carries Qt's error code, so
@@ -362,7 +357,6 @@ add_test(NAME core_boundary
         -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/core_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake"
     WORKING_DIRECTORY "${acquisition_SOURCE_DIR}")
-add_dependencies(acq_tests acquisition_core)
 
 # glaze is reached only through util/json_glaze.h, and only from .cpp files
 # (#476): a file that went around it would compile and use other JSON keys.
@@ -423,7 +417,9 @@ add_test(NAME payloads_boundary
 # tag in the comment. The script that writes the legacy reference dataset
 # (#840) is tested beside it, in tools/legacy_dataset; its test also fails
 # when the dataset the application carries is not what the script writes from
-# data/legacy. They need a Python interpreter and nothing that
+# data/legacy. The script that checks the dataset's retired modifiers against
+# a RePoE export (#846) is tested there too, on game data written down. They
+# need a Python interpreter and nothing that
 # is built; where CMake finds none, the tests are left out.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
@@ -442,10 +438,14 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME legacy_dataset
         COMMAND "${Python3_EXECUTABLE}" -I
             "${acquisition_SOURCE_DIR}/tools/legacy_dataset/test_build_legacy_dataset.py")
+    add_test(NAME legacy_retired_mods
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${acquisition_SOURCE_DIR}/tools/legacy_dataset/test_check_retired_mods.py")
 else()
     message(STATUS "No Python 3 interpreter found: the cut_replies, export_replies, "
-                   "stale_examples, watch_dependencies, legacy_dataset and drive_mcp "
-                   "tests are not registered.")
+                   "stale_examples, watch_dependencies, legacy_dataset, "
+                   "legacy_retired_mods and drive_mcp tests are not "
+                   "registered.")
 endif()
 
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
@@ -496,6 +496,7 @@ add_test(NAME qt_pin
         -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/qt_pin"
         -P "${acquisition_SOURCE_DIR}/cmake/qt_pin_test.cmake")
 
+acq_add_test(tst_appsettings GUILESS)
 acq_add_test(tst_buyout GUILESS)
 acq_add_test(tst_buyoutmanager GUILESS)
 acq_add_test(tst_applybuyout GUILESS)
@@ -506,9 +507,10 @@ acq_add_test(tst_currency)
 acq_add_test(tst_itemlocation GUILESS)
 acq_add_test(tst_item GUILESS)
 acq_add_test(tst_itemlegacy GUILESS)
+acq_add_test(tst_legacybaseimplicit GUILESS)
 acq_add_test(tst_liveguards GUILESS)
 acq_add_test(tst_logcapture GUILESS)
-acq_add_test(tst_sqlitedatastore GUILESS)
+acq_add_test(tst_globalstore GUILESS)
 acq_add_test(tst_leaguesettings GUILESS)
 acq_add_test(tst_qtassumptions)
 # The legacy importer's suites need its library (#302), which a build with
@@ -533,7 +535,7 @@ acq_add_test(tst_payloads GUILESS)
 acq_add_test(tst_poeapiclient GUILESS)
 acq_add_test(tst_realm GUILESS)
 acq_add_test(tst_ratelimitdialog)
-acq_add_test(tst_ratelimitmanager GUILESS)
+acq_add_test(tst_policypump GUILESS)
 acq_add_test(tst_ratelimitpolicy GUILESS)
 acq_add_test(tst_ratelimiter GUILESS)
 acq_add_test(tst_search)
@@ -562,6 +564,10 @@ set_tests_properties(qttest_output_reaches_ctest PROPERTIES
     PASS_REGULAR_EXPRESSION "Totals: [0-9]+ passed, 0 failed")
 acq_add_test(tst_gamedata GUILESS)
 acq_add_test(tst_legacyreference GUILESS)
+acq_add_test(tst_uniquevariant GUILESS)
+acq_add_test(tst_legacyoldvalue GUILESS)
+acq_add_test(tst_legacyretiredmod GUILESS)
+acq_add_test(tst_legacyscenes GUILESS)
 acq_add_test(tst_gate GUILESS)
 acq_add_test(tst_gunzip GUILESS)
 acq_add_test(tst_golden GUILESS)

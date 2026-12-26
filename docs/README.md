@@ -51,6 +51,9 @@ its decision.
   limits requests, each with evidence.
 - `design/trade-ground-truth.md` — T-claims: the trade site, forum link
   code, and the in-game price dialog and its notes.
+- `design/legacy-ground-truth.md` — L-claims: how an item comes to be one
+  the game no longer makes, and what a reply and the reference data show
+  of it. The legacy filters (#835) rest on it.
 - `cleanup/findings.md` — the register: open findings, standing
   constraints, the resolved ledger (F-numbers). The `cleanup/` path is
   historical and kept for its git history.
@@ -61,10 +64,11 @@ its decision.
 - <https://github.com/smallcatlabs/acquisition> — the Rust
   implementation. Its decision registry is its `decisions/` directory,
   with the cross-cutting rulings in its `AGENTS.md`. It keeps
-  ground-truth ledgers of its own under the same file names. The two
-  ledgers above are kept in this repository and are the authority for
-  this code; neither repository's ledgers are copies of the other's,
-  and an N- or T-number cited here means the claim written here.
+  ground-truth ledgers of its own for the network and the trade site,
+  under the same file names. The ledgers above are kept in this
+  repository and are the authority for this code; neither repository's
+  ledgers are copies of the other's, and an N- or T-number cited here
+  means the claim written here.
 
 ## Test data
 
@@ -108,13 +112,26 @@ Finished work. Not authority; read it to resolve a citation.
   bare file name inside these documents, such as `items-pipeline-m2.md`,
   means the file in `design/`. The harnesses the first three results were
   measured with, and their dataset generator `tests/spikedataset.h`, are no
-  longer in the tree: `v0.20.0-beta.1` is the last release that has them,
+  longer in the tree: `v0.20.0-beta.2` is the last release that has them,
   and each result names its own.
 - `adr/0001-qml-ui-migration-strategy.md` — superseded: incremental QML
   migration proposal. Its plan was on the `prepare-qml` branch, which is
   gone: the plan is in no branch, tag or pull request of this repository.
 - `adr/0002-defer-qml-migration.md` — accepted: defer the QML migration,
   do the interior design cleanup instead.
+
+## Names that changed
+
+Classes and methods renamed since the specs were written. The bodies of the
+frozen specs, the resolved ledger, other dated records and `archive/` keep
+the old name; the code, and each spec's "Current rules", have the new one. A
+file, test suite or log prefix named after a class changed with it.
+
+| Old name | New name | File |
+|---|---|---|
+| `ItemsManagerWorker` | `RefreshWorker` | `src/refreshworker.*` |
+| `RateLimitManager` | `PolicyPump` | `src/ratelimit/policypump.*`, `tests/tst_policypump.cpp` |
+| `ItemsManager::PropagateTabBuyouts` | `ItemsManager::RecomputeRefreshLocks` | `src/itemsmanager.*` |
 
 ## Citation rules
 
@@ -123,8 +140,9 @@ Finished work. Not authority; read it to resolve a citation.
   resolved ledger; an open finding names the issue that carries its work.
 - Problems get F-numbers in `cleanup/findings.md`, are never renumbered,
   and are cited by number everywhere else.
-- Ground-truth claims get N-numbers in `network-ground-truth.md` and
-  T-numbers in `trade-ground-truth.md`, and are never renumbered;
+- Ground-truth claims get N-numbers in `network-ground-truth.md`,
+  T-numbers in `trade-ground-truth.md` and L-numbers in
+  `legacy-ground-truth.md`, and are never renumbered;
   designs cite claims rather than restating evidence. When a claim
   falls, every design that cites it falls with it.
 - Spec review findings get round-scoped IDs (ER, IR, R4-\*, …) recorded

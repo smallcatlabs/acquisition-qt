@@ -27,7 +27,7 @@
 #include "poe/types/displaymode.h"
 #include "poe/types/item.h"
 #include "util/spdlog_qt.h"
-#include "util/util.h"
+#include "util/text.h"
 
 static QString item_unique_properties(const std::optional<std::vector<poe::ItemProperty>> &props)
 {
@@ -253,7 +253,9 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         m_double_corrupted = true;
     }
     m_mirrored = item.duplicated.value_or(false);
-    m_scourged = item.scourged.has_value();
+    if (item.scourged) {
+        m_scourge_tier = item.scourged->tier;
+    }
     m_foil_variation = item.foilVariation.value_or(0);
     if (item.utilityMods) {
         for (const auto &[mod] : *item.utilityMods) {
@@ -662,7 +664,7 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
                 const poe::ItemMod::Flags flags = mod.flags.value_or(poe::ItemMod::Flags{});
                 probe_flags(item, mod, flags, arrived_in);
                 const ModSection section = route_mod(arrived_in, flags);
-                const QString line = Util::WithoutMarkup(mod.description);
+                const QString line = Util::WithoutTags(Util::WithoutMarkup(mod.description));
                 const size_t place = add(section,
                                          line,
                                          side_asked(arrived_in, section, flags)
@@ -717,6 +719,13 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
             AddModToTable(game_data, mods[i], m_mod_table, unnamed_lines(), sources[name][i]);
         }
     }
+    // The scourge lines are no section of m_text_mods, but the trade site
+    // counts them in its pseudo totals (#797; trade-ground-truth T48), so
+    // they are in the table as well, with no source of those searched for
+    // here.
+    for (const QString &line : m_scourge_mods) {
+        AddModToTable(game_data, line, m_mod_table, unnamed_lines());
+    }
 
     for (const auto &[name, value] : m_mod_table) {
         if (!game_data.IsModName(name)) {
@@ -770,7 +779,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
                 // We use std::get to explicitly convert from std::tuple to std::pair.
                 m_elemental_damage.emplace_back(std::get<0>(value), std::get<1>(value));
             }
-        } else if (values.size() > 0) {
+        } else if (!values.empty()) {
             const auto &firstValue = values[0];
             QString strval = Util::WithoutMarkup(std::get<0>(firstValue));
             if (name == "Quality") {
@@ -831,7 +840,7 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
 {
     for (const auto &req : requirements) {
         const auto &values = req.values;
-        if (values.size() < 1) {
+        if (values.empty()) {
             continue;
         }
         const QString name = Util::WithoutMarkup(req.name);
@@ -918,17 +927,7 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
         }
 
         const ItemSocket current_socket = {static_cast<unsigned char>(socket.group), *kind};
-        // GCC 13 at -O2 and above reports a false -Wstringop-overflow inside
-        // the vector's reallocation here ("writing 1 byte into a region of
-        // size 0"), which fails a -Werror build. GCC 14 and Clang do not.
-#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 13
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wstringop-overflow"
-#endif
         m_text_sockets.push_back(current_socket);
-#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 13
-#pragma GCC diagnostic pop
-#endif
         if (prev_group != current_socket.group) {
             counter = 0;
             m_socket_groups.push_back(current_group);
@@ -970,6 +969,16 @@ double Item::DPS() const
     return pDPS() + eDPS() + cDPS();
 }
 
+static double AverageDamage(const QString &s)
+{
+    const QStringList parts = s.split("-");
+    if (parts.size() < 2) {
+        return s.toDouble();
+    } else {
+        return (parts[0].toDouble() + parts[1].toDouble()) / 2;
+    }
+}
+
 double Item::pDPS() const
 {
     const auto phys = m_properties.find(QStringLiteral("Physical Damage"));
@@ -982,7 +991,7 @@ double Item::pDPS() const
     }
     const double attacks = aps->second.toDouble();
     const QString hit = phys->second;
-    return attacks * Util::AverageDamage(hit);
+    return attacks * AverageDamage(hit);
 }
 
 double Item::eDPS() const
@@ -996,7 +1005,7 @@ double Item::eDPS() const
     }
     double damage = 0;
     for (auto &x : m_elemental_damage) {
-        damage += Util::AverageDamage(x.first);
+        damage += AverageDamage(x.first);
     }
     const double attacks = aps->second.toDouble();
     return attacks * damage;
@@ -1016,7 +1025,7 @@ double Item::cDPS() const
     const double attacks = aps->second.toDouble();
     const QString hit = chaos->second;
 
-    return attacks * Util::AverageDamage(hit);
+    return attacks * AverageDamage(hit);
 }
 
 void Item::CalculateHash(const poe::Item &json)
@@ -1302,7 +1311,7 @@ QString Item::GameText() const
     } else if (m_corrupted) {
         sections.push_back({QStringLiteral("Corrupted")});
     }
-    if (m_scourged) {
+    if (m_scourge_tier) {
         sections.push_back({QStringLiteral("Scourged")});
     }
 

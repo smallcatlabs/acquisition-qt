@@ -74,22 +74,18 @@ These situations stop or limit a post, and Acquisition tells you about each:
   out of the post. A warning says how many items were left out, the log names
   them, and the update's record counts them. It appears each time you update
   by hand, and once per session when the shop updates automatically.
-- **An item is in two tabs.** After you move an item in the game,
-  Acquisition lists it in both tabs until the tab it left has been refreshed
-  too (see [Setting a price](pricing.md#setting-a-price)). It cannot tell
-  which of the two is the old place, and a link to the old place would be
-  refused by the forum or would offer whatever lies there now. So the item is
-  left out of the post, and of a copy to the clipboard, until only one place
-  is left. A warning in the log names the item and both tabs or characters,
-  a tab by its number and name as the item list shows them, and the update's
-  record counts such items. Refresh both and update
-  again. If one is a map or unique tab, turn on **Get map stashes** or **Get
-  unique stashes** first: without it, a refresh leaves the saved sub-tabs as
-  they were. Do this also with automatic updates on: a refresh of the checked
-  tabs does not fetch the tab the item left if that tab is not checked and
-  nothing in it is priced. The log has the warning each time you update or
-  copy by hand; automatic updates do not repeat it while nothing about it
-  changes.
+- **An item is in two tabs.** An item you moved in the game is listed once,
+  where the last refresh found it (see
+  [Setting a price](pricing.md#setting-a-price)). In one case it can still be
+  in two places: the tab or character it was in has been deleted in the game,
+  and no refresh has completed since. A link to the old place would be refused
+  by the forum, so the item is left out of the post, and of a copy to the
+  clipboard, until only one place is left. A warning in the log names the item
+  and both tabs or characters, a tab by its number and name as the item list
+  shows them, and the update's record counts such items. Refresh the tab the
+  item is in now and update again. The log has the warning each time you
+  update or copy by hand; automatic updates do not repeat it while nothing
+  about it changes.
 - **A thread is listed twice.** Each thread holds a page of the shop, so a
   thread listed twice would be posted and then overwritten. If the saved
   threads name one twice (an earlier version allowed it), nothing is posted
@@ -106,10 +102,13 @@ These situations stop or limit a post, and Acquisition tells you about each:
   forum gives a reason, the message repeats it in the forum's own words. Two
   you may see:
   - *"Failed to find item. Did you specify the correct location and x y?"*
-    Your stash has probably changed since the last refresh. Refresh your
-    tabs and update again. For an item from a sub-tab of a map or unique
-    tab, turn on **Get map stashes** or **Get unique stashes** before you
-    refresh.
+    An item is not where the shop says it is: your stash has probably
+    changed in the game since the last refresh. Refresh your tabs and update
+    again. For an item you moved, refreshing the tab it went to is enough:
+    the shop lists an item once, where the last refresh found it, and no
+    longer also at the place it left. For an item from a sub-tab of a map or
+    unique tab, turn on **Get map stashes** or **Get unique stashes** before
+    you refresh.
   - *"Permission Denied: You don't have permission to access this area."*
     The thread number belongs to a thread another account started. Check
     the number under **Shop → Forum shop thread…**.

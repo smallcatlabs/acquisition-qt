@@ -22,7 +22,7 @@ namespace RateLimit {
     struct Gate::WaiterState
     {
         QPromise<bool> promise;
-        std::atomic_flag settled = ATOMIC_FLAG_INIT;
+        std::atomic_flag settled;
 
         bool TrySettle(bool granted)
         {
@@ -117,16 +117,15 @@ namespace RateLimit {
         (head ? m_heads : m_ordinary).push_back(state);
 
         // Fast path: this may settle the promise synchronously, in which
-        // case the await below never suspends (S1-6).
+        // case the await below never suspends.
         GrantPass();
 
-        // Wake-on-stop mirrors the sleep primitive (S1-5): settling the
-        // promise is safe on the request_stop() stack because the only
-        // consumer is the QFuture awaiter below, which resumes through the
-        // event loop — request_stop() returns before the waiter resumes
-        // (R4-2). The pruning pass is deferred through the scheduler so a
-        // request_stop() that stops several waiters at once settles them
-        // all before any grant decision is re-made.
+        // Wake-on-stop, as in SleepUntil: settling the promise is safe on the
+        // request_stop() stack because the only consumer is the QFuture awaiter
+        // below, which resumes through the event loop, so request_stop()
+        // returns before the waiter resumes (D2). The pruning pass is deferred
+        // through the scheduler so a request_stop() that stops several waiters
+        // at once settles them all before any grant decision is re-made.
         QPointer<Gate> guard(this);
         std::stop_callback wake(token, [state, guard] {
             if (state->TrySettle(false) && guard) {
@@ -161,7 +160,7 @@ namespace RateLimit {
             std::shared_ptr<WaiterState> next;
             bool head = false;
             if (!m_heads.empty()) {
-                // Writer preference (IR6): while a HEAD waits, no ordinary
+                // Writer preference (D5): while a HEAD waits, no ordinary
                 // permit is issued; the HEAD itself needs the gate empty.
                 if (m_active > 0 || m_head_active) {
                     return;

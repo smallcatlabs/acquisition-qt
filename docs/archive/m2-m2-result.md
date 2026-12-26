@@ -25,8 +25,8 @@ production reply path, with per-component attribution, at the 100k and
 and points here.
 
 Note (December 24, 2026): the harness this was measured with,
-`tests/m2m2_benchmark.cpp`, is no longer in the tree. `v0.20.0-beta.1` is the
-last release that has it: `git show v0.20.0-beta.1:tests/m2m2_benchmark.cpp`.
+`tests/m2m2_benchmark.cpp`, is no longer in the tree. `v0.20.0-beta.2` is the
+last release that has it: `git show v0.20.0-beta.2:tests/m2m2_benchmark.cpp`.
 
 ## What was measured
 

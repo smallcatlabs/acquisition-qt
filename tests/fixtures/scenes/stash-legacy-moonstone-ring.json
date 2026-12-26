@@ -1,0 +1,304 @@
+{
+ "id": "fa2a14e462",
+ "name": "Tab 3843 (Remove-only)",
+ "type": "NormalStash",
+ "index": 92,
+ "metadata": {
+  "colour": "7c5436"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9QaXNjYXRvcnNWaWdpbCIsInciOjEsImgiOjMsInNjYWxlIjoxfV0/332f80f7ac/PiscatorsVigil.png",
+   "league": "Standard",
+   "id": "1a86b836a1f2193110dd84c13df6e2da04750204db6ac1485d1c2bd397d880a1",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Piscator's Vigil",
+   "typeLine": "Imbued Wand",
+   "baseType": "Imbued Wand",
+   "rarity": "Unique",
+   "ilvl": 77,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Wand",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "10.00%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.76",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "59",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "188",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "37% increased Spell Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "No Physical Damage"
+    },
+    {
+     "description": "10% increased Attack Speed"
+    },
+    {
+     "description": "25% increased Critical Strike Chance"
+    },
+    {
+     "description": "+399 to Accuracy Rating"
+    },
+    {
+     "description": "Attacks with this Weapon have 105% increased Elemental Damage"
+    },
+    {
+     "description": "Damage with Weapons Penetrates 5% Elemental Resistances"
+    }
+   ],
+   "flavourText": [
+    "\"Stone still, amidst the reeds,\r",
+    "breath fogging in the iron cold air. \r",
+    "he sits, he waits, he watches. \r",
+    "A piscatorial vigil, sat by the river, \r",
+    "his cathedral, his patience his unanswered prayer.\"\r",
+    "- Jojoba Mansell, bard, angler, adventurer"
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 8,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9SYWxha2VzaHNJbXBhdGllbmNlIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/54540f0f3d/RalakeshsImpatience.png",
+   "league": "Standard",
+   "id": "c4e8b5d21398a2948ca68e4e757ba2aadd2122f48b0db16a86755888e4758bef",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Ralakesh's Impatience",
+   "typeLine": "Riveted Boots",
+   "baseType": "Riveted Boots",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "68",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    },
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "15",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "36",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "35",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "35",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+17% to Cold Resistance"
+    },
+    {
+     "description": "+15% to Chaos Resistance"
+    },
+    {
+     "description": "15% increased Movement Speed"
+    },
+    {
+     "description": "Corrupted Blood cannot be inflicted on you"
+    },
+    {
+     "description": "Count as having maximum number of Frenzy Charges"
+    }
+   ],
+   "flavourText": [
+    "The Master of a Million Faces lived by one\r",
+    "simple ethos: why make the effort, when\r",
+    "you can simply mimic what others have?"
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 9,
+   "y": 2,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvTW9vbnN0b25lUmluZyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/6dbab29358/MoonstoneRing.png",
+   "league": "Standard",
+   "id": "8a25f9544cc16c3ae91a05e1a60016263da46cd5e82d20732c41fcda262f6e3f",
+   "name": "Plague Grasp",
+   "typeLine": "Moonstone Ring",
+   "baseType": "Moonstone Ring",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "65",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+18 to maximum Energy Shield"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+52 to Dexterity"
+    },
+    {
+     "description": "+15% to all Elemental Resistances"
+    },
+    {
+     "description": "+20% to Cold and Chaos Resistances"
+    },
+    {
+     "description": "6% increased Elemental Damage with Attack Skills"
+    },
+    {
+     "description": "+51 to maximum Life",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 11,
+   "y": 2,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

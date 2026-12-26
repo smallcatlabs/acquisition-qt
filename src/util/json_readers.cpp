@@ -43,7 +43,7 @@ namespace {
         // Tolerate unknown keys so new fields in GGG's API responses do
         // not break parsing.
         static constexpr glz::opts opts{.error_on_unknown_keys = false};
-        T result;
+        T result{}; // a number the reply leaves out reads as 0
         const std::string_view str{json.constData(), size_t(json.size())};
         const auto err = glz::read<opts>(result, str);
         if (err) {
@@ -80,7 +80,7 @@ namespace {
     // payload from that same substring, so the stored bytes and the parsed
     // object cannot diverge. The whole read fails — which the facade
     // classifies as FetchError{Parse} — when the sub-object is missing or
-    // null (M2 D5/R2-4: a 200 without its payload is deterministic, and it
+    // null (M2 D5: a 200 without its payload is deterministic, and it
     // must arrive as a typed error, not as a success the worker has to
     // second-guess) or when the sub-object fails the typed parse.
     template<typename Payload, typename Value, typename Raw>

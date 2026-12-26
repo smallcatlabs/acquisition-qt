@@ -49,8 +49,8 @@ The F-numbers refer to the ledger below.
   any change to the gate's HEAD exclusivity must preserve
   one-HEAD-at-a-time deliberately.
 - **F28, F56 — an update's identity is its `std::stop_token`.** Every
-  per-fetch coroutine checks it right after its `co_await`
-  (`ProcessIfLive`), before touching worker state, and a reply replaces
+  per-fetch coroutine checks it after each `co_await`, the last time
+  in `ProcessIfLive`, before touching worker state, and a reply replaces
   its source's items atomically (network-redesign D2, D6).
 - **F22 — scope goes in columns, not in filenames.** A setting's or a
   row's scope (realm, league) is kept in the columns of the user store's
@@ -64,7 +64,8 @@ The F-numbers refer to the ledger below.
   from the old file once. `tst_leaguesettings` holds it
   (`leaguesOfTwoRealmsShareNothing`, `newLeagueStartsEmptyAndMakesNoFile`).
 - **F29 — logging teardown comes last.** Any log call after
-  `spdlog::shutdown()` crashes from any thread. Shutdown lives in a
+  `spdlog::shutdown()` crashes from any thread. Shutdown (`logging::shutdown`,
+  which first stops Qt's messages from reaching the log) lives in a
   `qScopeGuard` declared before `Application` in `main.cpp` so it runs
   after all threads are joined; keep it that way.
 - **F30 — BORDERLINE is not an error.** The frequent "policy is
@@ -85,12 +86,14 @@ The F-numbers refer to the ledger below.
   `tst_poeapiclient`'s `everyRequestCarriesTheTransferTimeout` checks each
   builder, and the hub refuses a request that carries none
   (`tst_ratelimiter`'s `requestWithoutTransferTimeoutIsRefused`).
+  `NetworkManager`'s default timeout, for requests outside the hub that set
+  none, does not count: Qt adds it only as it sends, after the hub's check.
 - **F62 — only accepted replies are persisted.** A stash or character reply
   is accepted when the update it belongs to is still live (the post-await
   check, `ProcessIfLive`), it arrived as a value and not an error, and its
   items have been built. Only then are its bytes saved, verbatim, from the
   worker's emit, before the reply replaces its source:
-  `ItemsManagerWorker::ApplyAcceptedReply` is the one place that emits, and
+  `RefreshWorker::ApplyAcceptedReply` is the one place that emits, and
   it takes the built items as an argument. A stopped straggler, a failed
   parse and a reply whose items could not be built never reach the store.
   What the worker keeps of an accepted reply's items is another matter: a
@@ -184,12 +187,12 @@ above). "PR #161" refers to the post-Phase-6 follow-ups branch
 | F19 | Filter classes were widgets-plus-logic | Fixed, Phase 5 |
 | F20 | `MainWindow` owns workflow state | Scoped down and done, Phase 6 (opportunistic extraction only) |
 | F21 | Every `Item` stores its raw JSON | Overtaken by events (glaze migration); dead persistence path swept, PR #161 |
-| F22 | The settings a session keeps per league (the forum shop's threads, template, posted hash and last post, the Refresh Checked boxes, the currency ratios, last value and history) were kept beside the user store, in a file per account and league whose name was a hash of the two (`SqliteDataStore::MakeFilename`). The cause was scope encoded in a filename: the name had no realm and could take none, so two realms with a league of one name, and Path of Exile 1 and 2 with their Standard, would have shared one file. One type, `LeagueSettings`, knew the keys and the file since #295 | Fixed in #536 with schema 4, which ships in 0.19.0. The settings are in the user store, in `league_settings` and `currency_history`, keyed by realm and league; no game is stored, since the game is derived from the realm (ruled on #492). `UserStore::open` takes the session's identity and gives a store with the league's settings loaded, or refuses. In the transaction of the migration it copies the nine keys and the history from the old file, byte for byte, once for each of `pc`, `sony` and `xbox` and the league; `poe2` and any other realm start empty. The old file is opened for reading and writing, so that a journal an earlier version left is rolled back, and is only read: it stays as input to the buyout importer. One that cannot be read refuses the login and is asked again at the next. The same step deletes the game-set price rows (ruled on #292). Versions 0.18.10-beta.1 to 0.18.12 refuse a store at schema 4 (#257). Versions 0.16.0-alpha.1 to 0.18.9 have no such check and open it: they read and write the league's settings in the old file again, which is not copied a second time, and a game-set price row they store stays, since the step does not run again (`selectAuthored` still leaves such rows out). Standing constraint (above) |
+| F22 | The settings a session keeps per league (the forum shop's threads, template, posted hash and last post, the Refresh Checked boxes, the currency ratios, last value and history) were kept beside the user store, in a file per account and league whose name was a hash of the two (`oldFileName` in `leaguesettings.cpp`). The cause was scope encoded in a filename: the name had no realm and could take none, so two realms with a league of one name, and Path of Exile 1 and 2 with their Standard, would have shared one file. One type, `LeagueSettings`, knew the keys and the file since #295 | Fixed in #536 with schema 4, which ships in 0.19.0. The settings are in the user store, in `league_settings` and `currency_history`, keyed by realm and league; no game is stored, since the game is derived from the realm (ruled on #492). `UserStore::open` takes the session's identity and gives a store with the league's settings loaded, or refuses. In the transaction of the migration it copies the nine keys and the history from the old file, byte for byte, once for each of `pc`, `sony` and `xbox` and the league; `poe2` and any other realm start empty. The old file is opened for reading and writing, so that a journal an earlier version left is rolled back, and is only read: it stays as input to the buyout importer. One that cannot be read refuses the login and is asked again at the next. The same step deletes the game-set price rows (ruled on #292). Versions 0.18.10-beta.1 to 0.18.12 refuse a store at schema 4 (#257). Versions 0.16.0-alpha.1 to 0.18.9 have no such check and open it: they read and write the league's settings in the old file again, which is not copied a second time, and a game-set price row they store stays, since the step does not run again (`selectAuthored` still leaves such rows out). Standing constraint (above) |
 | F23 | `ModelViewRefresh` accumulated duplicate connections | Fixed, Phase 3 |
 | F24 | Dead update-cancellation members | Removed, Phase 2 |
 | F25 | `ItemsModel` minted out-of-contract indexes | Fixed, Phase 3 |
 | F26 | `MemoryDataStore` dead code | Deleted, Phase 1 |
-| F27 | Re-entrant completions could finish an update early | Resolved twice. The Phase 2 network rework closed it with a single request in flight; batched content fetches (network-redesign D6) put several in flight and made it reachable again, by a slot that runs the event loop while a reply is handled (#598, latent: no slot did). Fixed there: the completion check is made by `ProcessIfLive` when a reply's handler returns, and completes nothing while a handler is running (`updateStaysOpenWhileAReplyIsBeingHandled`); nor does an update start then (`updateIsRefusedWhileAReplyOfAFailedUpdateIsStillBeingHandled`) |
+| F27 | Re-entrant completions could finish an update early | Resolved three times. The Phase 2 network rework closed it with a single request in flight; batched content fetches (network-redesign D6) put several in flight and made it reachable again, by a slot that runs the event loop while a reply is handled (#598, latent: no slot did). #598 left replies handled inside one another and had the completion check stand back while any handler ran. #693 ended the nesting: a reply is handled alone, one that arrives while another is being handled waits for it (`ReplyTurn`), and `ProcessIfLive` makes the check when a handler has returned (network-redesign D6, "A reply is handled alone"; `replyThatWaitedCannotCompleteTheUpdateBeforeTheChildrenAreCounted`, and for a reply ready at once `readyChildWaitsForItsParentsHandler`) |
 | F28 | In-flight replies from an aborted update were misattributed to the next one, and updates began destructively — a terminal failure left `m_items` silently short, published by the next successful partial refresh (the likely "item missing until restart" mechanism) | Fixed, items-pipeline M1 (update generation tag + atomic per-reply replacement). Validated by the offline fake-network harness (mutation-verified stale-discard and fail-mid-update pins) and the July 16 live network-kill; the recorded missing-item repro was retired as moot once the destructive cull path was deleted. **Superseded mechanism (network-redesign phases 4b/5, July 2026):** the generation guard was first made unreachable by the phase-4b future boundary (each fetch is completed exactly once by the pump; the old duplicate-emission path the stale-discard pin relied on is gone), then deleted outright with the generation tag in phase 5 (D6). Update identity is the per-update `std::stop_token`: batch submission puts several fetches in flight at abort, but they resolve `Canceled` as accounted stopped siblings, and a straggler that resolved successfully is discarded by the mandatory post-await check. F28's protection is structural at the future boundary; no generation machinery remains. `tst_workerupdate`'s `failedUpdateDoesNotLeakIntoTheNext` asserts the observable half — a terminal failure loses nothing and the next update starts clean. Standing constraint (above) |
 | F29 | `spdlog::shutdown()` raced logging threads | Fixed, Phase 2; standing lesson (above) |
 | F30 | Rate limiter never surfaced failed replies | Fixed, Phase 2; BORDERLINE note (above) |

@@ -30,11 +30,11 @@ namespace RateLimit {
             // A facade-level payload (JSON) failure.
             Parse,
             // A 2xx whose rate-limit headers fail to parse or name a
-            // different policy — setup or steady state (D4/D8/IR1).
+            // different policy — setup or steady state (D4, D8).
             Protocol,
             // A terminal 429: retries exhausted *or* non-retryable. One kind
-            // for every terminal 429 (R7); carries the attempt count and
-            // whether an acceptable Retry-After was present.
+            // for both (D8); carries the attempt count and whether an
+            // acceptable Retry-After was present.
             RateLimited,
             // An exception escaped inside the pump or the facade, or the hub
             // refused a submission that broke one of its rules — a bug,

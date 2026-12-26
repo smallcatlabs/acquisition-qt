@@ -6,6 +6,7 @@
 #include <QString>
 
 #include <optional>
+#include <vector>
 
 namespace repoe {
 
@@ -13,7 +14,7 @@ namespace repoe {
     //
     // Only the parts used by acquisition are defined here: what says which
     // side of an item an affix takes, which lines it shows and which items
-    // it is asked on (#551).
+    // it is asked on (#551), and which mods keep each other off an item (#845).
     struct Mod
     {
         // A base item's domain ("item", "flask", "jewel"), or one that
@@ -28,6 +29,9 @@ namespace repoe {
         // in. Absent for a mod that shows nothing, and for most monsters'
         // mods.
         std::optional<QString> text;
+        // The groups the mod is in. An item has one mod of a group at most:
+        // the tiers of one affix are a group.
+        std::vector<QString> groups;
     };
 
 } // namespace repoe

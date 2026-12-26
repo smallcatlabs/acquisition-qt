@@ -9,7 +9,6 @@
 
 #include "poe/types/character.h"
 #include "poe/types/item.h"
-#include "poe/types/leagueaccount.h"
 #include "poe/types/stashtab.h"
 #include "util/json_glaze.h"
 
@@ -97,10 +96,4 @@ std::optional<strictread::Refusal> strictread::refusal(Reply reply, const std::s
 std::optional<strictread::Refusal> strictread::refusal(const std::string &json, poe::Item &item)
 {
     return read(json, item);
-}
-
-std::optional<strictread::Refusal> strictread::refusal(const std::string &json,
-                                                       poe::LeagueAccount &account)
-{
-    return read(json, account);
 }

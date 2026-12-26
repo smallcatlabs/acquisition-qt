@@ -1,0 +1,106 @@
+1 item(s)
+
+=== Empyrean Call Fossilised Spirit Shield
+id: 46662700325361318678c5cbc85dadb2fceec4d26e2e803fa1d732025668ac74
+location: #260, "Tab 4002 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="13" y="11" realm="pc"]
+frame type 2, category 'shields', item level 79, 2x2, count 1
+flags: identified, path of building item
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b1 w0
+properties:
+  Chance to Block = 22% (number 22)
+  Energy Shield = 54 (number 54)
+requirements: Int 141, Level 59
+mod table:
+  # Life Regenerated per Second = 32
+  #% Chance to Block Spell Damage = 11
+  #% increased Cold Spell Damage = 45
+  #% increased Fire Spell Damage = 45
+  #% increased Lightning Spell Damage = 45
+  #% increased Spell Damage = 45
+  +# to maximum Energy Shield = 3
+  +# to maximum Life = 35
+  +# total maximum Energy Shield = 3
+  +# total maximum Life = 35
+  +#% to Fire Resistance = 33
+  +#% total Elemental Resistance = 33
+  +#% total Resistance = 33
+  +#% total to Fire Resistance = 33
+  Regenerate # Life per second = 32
+  explicit #% Chance to Block Spell Damage = 11
+  explicit #% increased Spell Damage = 30
+  explicit +# to maximum Energy Shield = 3
+  explicit +# to maximum Life = 35
+  explicit +#% to Fire Resistance = 33
+  explicit Regenerate # Life per second = 32
+  implicit #% increased Spell Damage = 15
+path of building:
+  Item Class: Shields
+  Rarity: Rare
+  Empyrean Call
+  Fossilised Spirit Shield
+  --------
+  Chance to Block: 22%
+  Energy Shield: 54 (augmented)
+  --------
+  Requirements:
+  Level: 59
+  Int: 141
+  --------
+  Sockets: B 
+  --------
+  Item Level: 79
+  --------
+  { Implicit Modifier }
+  15% increased Spell Damage
+  --------
+  { Explicit Modifier }
+  11% Chance to Block Spell Damage
+  { Explicit Modifier }
+  30% increased Spell Damage
+  { Explicit Modifier }
+  +3 to maximum Energy Shield
+  { Explicit Modifier }
+  +35 to maximum Life
+  { Explicit Modifier }
+  Regenerate 32 Life per second
+  { Explicit Modifier }
+  +33% to Fire Resistance
+tooltip:
+  <center><font color='#fff'>Empyrean Call Fossilised Spirit Shield</font><hr>
+  Chance to Block: <font color='#fff'>22%</font><br>
+  Energy Shield: <font color='#88f'>54</font><br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Int <font color='#fff'>141</font><br>
+  <hr>
+  <font color='#88f'>15% increased Spell Damage</font><br>
+  <hr>
+  <font color='#88f'>11% Chance to Block Spell Damage<br>
+  30% increased Spell Damage<br>
+  +3 to maximum Energy Shield<br>
+  +35 to maximum Life<br>
+  Regenerate 32 Life per second<br>
+  +33% to Fire Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "15% increased Spell Damage"; Fossilised Spirit Shield now has "Minions deal (5-10)% increased Damage"</font></center>
+hash: 7160e43eb0d46a431943b9501bf1a824
+filters:
+  acquisition.tab = #260, "Tab 4002 (Remove-only)"
+  acquisition.name = Empyrean Call Fossilised Spirit Shield
+  type_filters.category: Any Armour; Shields
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 54
+  armour_filters.block = 22
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.lvl = 59
+  req_filters.int = 141
+  misc_filters.ilvl = 79
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="13" y="11" realm="pc"][/spoiler][/spoiler]

@@ -4,7 +4,10 @@
 
 #include "column.h"
 
+#include <algorithm>
+#include <array>
 #include <cmath>
+#include <QDateTime>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QPalette>
@@ -16,11 +19,8 @@
 #include "itemconstants.h"
 #include "itemlocation.h"
 #include "modelprobes.h"
-#include "util/util.h"
 
 const double EPS = 1e-6;
-const char *SORT_DOUBLE_MATCH = "^\\+?([\\d.]+)%?$";
-const char *SORT_TWO_VALUES = "^(\\d+)([-/])(\\d+)$";
 
 QColor Column::color(const Item & /* item */) const
 {
@@ -31,8 +31,8 @@ Column::MultivalueParts Column::parts(const Item *item, const QString &pretty) c
 {
     // Transform values into something optimal for sorting
     // Possibilities: 12, 12.12, 10%, 10.13%, +16%, 12-14, 10/20
-    static const QRegularExpression sort_double_match(SORT_DOUBLE_MATCH);
-    static const QRegularExpression sort_two_values(SORT_TWO_VALUES);
+    static const QRegularExpression sort_double_match("^\\+?([\\d.]+)%?$");
+    static const QRegularExpression sort_two_values("^(\\d+)([-/])(\\d+)$");
 
     MultivalueParts result;
 
@@ -175,12 +175,12 @@ QVariant EnchantedColumn::value(const Item &item) const
     return QVariant();
 }
 
-QString InfluncedColumn::name() const
+QString InfluencedColumn::name() const
 {
     return "Inf";
 }
 
-QVariant InfluncedColumn::value(const Item & /* item */) const
+QVariant InfluencedColumn::value(const Item & /* item */) const
 {
     // The cell shows the influence icons only (icon()); sorting reads the
     // letters from sortValue().
@@ -188,7 +188,7 @@ QVariant InfluncedColumn::value(const Item & /* item */) const
     return "";
 }
 
-QVariant InfluncedColumn::sortValue(const Item &item) const
+QVariant InfluencedColumn::sortValue(const Item &item) const
 {
     QString influencesString = "";
 
@@ -213,12 +213,12 @@ QVariant InfluncedColumn::sortValue(const Item &item) const
     return influencesString;
 }
 
-QVariant InfluncedColumn::icon(const Item &item) const
+QVariant InfluencedColumn::icon(const Item &item) const
 {
     const Item::INFLUENCE_TYPES leftInf = item.influenceLeft();
     const Item::INFLUENCE_TYPES rightInf = item.influenceRight();
     if (leftInf == Item::NONE) {
-        return QVariant::fromValue(NULL);
+        return Column::icon(item);
     }
     const QIcon leftIcon(InfluenceSymbolPath(leftInf));
     if (rightInf != Item::NONE && rightInf != leftInf) {
@@ -423,12 +423,44 @@ QString DateColumn::name() const
     return "Last Update";
 }
 
+QString DateColumn::TimeAgoInWords(const QDateTime &then, const QDateTime &now)
+{
+    struct Unit
+    {
+        qint64 seconds;
+        const char *one;
+        const char *many;
+    };
+    constexpr qint64 DAY = 24 * 60 * 60;
+    static constexpr std::array<Unit, 6> UNITS{{{365 * DAY, "year", "years"},
+                                                {30 * DAY, "month", "months"},
+                                                {DAY, "day", "days"},
+                                                {60 * 60, "hour", "hours"},
+                                                {60, "minute", "minutes"},
+                                                {1, "second", "seconds"}}};
+
+    const qint64 secs = then.secsTo(now);
+    // A time still to come is "just now" too.
+    if (secs < 5) {
+        return "just now";
+    }
+    // The largest unit of which at least one whole one has passed: the last
+    // unit is a second, so there is one.
+    const Unit &unit = *std::ranges::find_if(UNITS,
+                                             [secs](const Unit &u) { return secs >= u.seconds; });
+    // Counted whole: 366 days is "1 year ago". To round up instead, count
+    // (secs + unit.seconds - 1) / unit.seconds.
+    const qint64 count = secs / unit.seconds;
+    return QString("%1 %2 ago").arg(count).arg(count == 1 ? unit.one : unit.many);
+}
+
 QVariant DateColumn::value(const Item &item) const
 {
     const Buyout bo = m_bo_manager.Effective(item).buyout;
     // A price the game set has no date (#293): nothing is shown for it.
-    return (bo.IsActive() && bo.last_update.isValid()) ? Util::TimeAgoInWords(bo.last_update)
-                                                       : QVariant();
+    return (bo.IsActive() && bo.last_update.isValid())
+               ? TimeAgoInWords(bo.last_update, QDateTime::currentDateTime())
+               : QVariant();
 }
 
 ItemSortKey::DateHead DateColumn::head(const Item &item) const

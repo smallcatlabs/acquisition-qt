@@ -7,9 +7,11 @@
 #include <QRegularExpressionMatch>
 #include <QStringBuilder>
 
+#include <optional>
+
 #include "gamedata.h"
+#include "modcatalogue.h"
 #include "pseudomods.h"
-#include "util/util.h"
 
 void AddModToTable(const GameData &game_data,
                    const QString &raw_mod,
@@ -63,17 +65,14 @@ void AddModToTable(const GameData &game_data,
     if (it == PseudoModManager::SUMMING_MODS_LOOKUP.end()) {
         return;
     }
-    double value = 0.0;
-    if (match) {
-        value = match->value;
-    } else if (!Util::MatchMod(generic_mod.toStdString().c_str(),
-                               raw_mod.toStdString().c_str(),
-                               &value)) {
+    const std::optional<double> value = match ? match->value
+                                              : ModCatalogue::MatchMod(generic_mod, raw_mod);
+    if (!value) {
         // No value can be read, so the line does not count (#265).
         return;
     }
     for (const auto &[pseudo_mod, weight] : it->second) {
-        output[pseudo_mod] += value * weight;
+        output[pseudo_mod] += *value * weight;
     }
 }
 

@@ -98,7 +98,7 @@ SearchComboBox::SearchComboBox(QAbstractItemModel *model, const QString &value, 
     connect(&m_edit_timer, &QTimer::timeout, this, &SearchComboBox::OnEditTimeout);
 
     connect(&m_completer,
-            QOverload<const QString &>::of(&QCompleter::activated),
+            qOverload<const QString &>(&QCompleter::activated),
             this,
             &SearchComboBox::OnCompleterActivated);
 }

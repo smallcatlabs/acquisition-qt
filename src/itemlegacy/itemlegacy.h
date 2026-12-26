@@ -30,6 +30,8 @@ namespace poe {
 enum class LegacyKind : unsigned char {
     Crucible,                // has a crucible tree (crucible.cpp)
     Scourged,                // is scourged, or has a scourge mod (scourged.cpp)
+    Synthesised,             // is synthesised in a way no item can be today (synthesised.cpp)
+    FracturedUnique,         // a unique with a fractured line (fracturedunique.cpp)
     LabyrinthEnchantment,    // has an enchantment of the Labyrinth's font (labyrinth.cpp)
     Incubated,               // has an incubator applied (incubated.cpp)
     HarvestFlaskEnchantment, // a flask with an enchantment of the Sacred Grove (harvestflask.cpp)
@@ -37,6 +39,14 @@ enum class LegacyKind : unsigned char {
     // cannot (discontinued.cpp).
     Discontinued,
     RenamedUnique, // a unique under a name new copies do not have (renamedunique.cpp)
+    // A unique in a form it had before some version: a line, a value, an
+    // implicit or a base type of then (uniquevariant.cpp).
+    UniqueVariant,
+    // has a line that can no longer roll on its kind of item (retiredmod.cpp)
+    RetiredMod,
+    // has a line at a value no modifier gives it today (oldvalue.cpp)
+    OldValue,
+    BaseImplicit, // has an implicit its base does not have today (baseimplicit.cpp)
 };
 
 // A kind an item is of, and the line or field of the item that decided it,

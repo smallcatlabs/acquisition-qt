@@ -23,7 +23,6 @@
 
 namespace poe {
     struct Item;
-    struct LeagueAccount;
 } // namespace poe
 
 namespace strictread {
@@ -65,9 +64,5 @@ namespace strictread {
     // A key the text leaves out leaves its member as it was: hand in a
     // value-initialized one (`poe::Item item{};`).
     std::optional<Refusal> refusal(const std::string &json, poe::Item &item);
-
-    // And for a league account, which holds items (its mercenaries'). The
-    // application reads none, so there is no reader of its own to ask.
-    std::optional<Refusal> refusal(const std::string &json, poe::LeagueAccount &account);
 
 } // namespace strictread

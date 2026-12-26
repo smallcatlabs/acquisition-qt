@@ -11,7 +11,12 @@
 
 namespace logging {
 
+    // Opens the log and sends Qt's own warnings and errors to the file too.
     void init(const QString &filename);
+
+    // Gives Qt's messages back to the handler init() found and shuts spdlog
+    // down. Nothing may log after it (F29).
+    void shutdown();
 
     struct LevelName
     {

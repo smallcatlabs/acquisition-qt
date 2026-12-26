@@ -9,7 +9,32 @@
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
+
+namespace {
+
+    // The colour of a tab; black when it has none or one that cannot be read.
+    QColor GetTabColor(const poe::StashTab &stash)
+    {
+        if (!stash.metadata.colour) {
+            spdlog::debug("StashTab metadata does not have a colour: {} ({})", stash.id, stash.name);
+            return QColorConstants::Black;
+        }
+        // The colour field is supposed to be a 6-character string, but in some really old
+        // tabs it's only 4 characters or 2 characters, and GGG has confirmed that in these
+        // cases the leading values should be treated as zeros.
+        bool ok = false;
+        const uint rgb = stash.metadata.colour->toUInt(&ok, 16);
+        if (!ok || rgb > 0xffffff) {
+            spdlog::debug("Could not parse stash tab colour from {}: {} ({})",
+                          *stash.metadata.colour,
+                          stash.id,
+                          stash.name);
+            return QColorConstants::Black;
+        }
+        return QColor::fromRgb(rgb);
+    }
+
+} // namespace
 
 ItemLocation::ItemLocation()
     : m_type(ItemLocationType::STASH)
@@ -25,7 +50,8 @@ ItemLocation::ItemLocation(const poe::Character &character, const QString &realm
 {}
 
 ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
-    : m_removeonly{stash.name.endsWith("(Remove-only)")}
+    : m_color{GetTabColor(stash)}
+    , m_removeonly{stash.name.endsWith("(Remove-only)")}
     , m_type{ItemLocationType::STASH}
     , m_tab_id{int(stash.index.value_or(0))}
     , m_unique_id{stash.id}
@@ -35,9 +61,7 @@ ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
     , m_tab_label{stash.name}
     , m_folder_id{stash.folder.value_or(QString())}
     , m_is_folder{stash.type == "Folder"}
-{
-    Util::GetTabColor(stash, m_red, m_green, m_blue);
-}
+{}
 
 ItemLocation ItemLocation::getItemLocation(const poe::Item &item) const
 {
@@ -88,9 +112,7 @@ QString ItemLocation::GetItemHeader(const ItemLocation &row) const
 
 void ItemLocation::rebaseTabMetadata(const ItemLocation &fresh)
 {
-    m_red = fresh.m_red;
-    m_green = fresh.m_green;
-    m_blue = fresh.m_blue;
+    m_color = fresh.m_color;
     m_removeonly = fresh.m_removeonly;
     m_tab_id = fresh.m_tab_id;
     m_tab_type = fresh.m_tab_type;
@@ -130,7 +152,7 @@ QRectF ItemLocation::GetRect() const
         } else if (m_inventory_id == "Flask") {
             itemPos.x += map.at(m_inventory_id).x;
             itemPos.y = map.at(m_inventory_id).y;
-        } else if (map.count(m_inventory_id)) {
+        } else if (map.contains(m_inventory_id)) {
             itemPos = map.at(m_inventory_id);
         }
     }
@@ -183,7 +205,7 @@ QString ItemLocation::GetLegacyHash() const
 {
     if (!IsValid()) {
         spdlog::error("ItemLocation is invalid: {}", GetHeader());
-    };
+    }
     switch (m_type) {
     case ItemLocationType::STASH:
         // Tab labels are not unique; in the hash's one remaining use, the
@@ -221,6 +243,5 @@ bool ItemLocation::operator==(const ItemLocation &other) const
 
 bool ItemLocation::RendersSameAs(const ItemLocation &other) const
 {
-    return (GetHeader() == other.GetHeader()) && (m_red == other.m_red)
-           && (m_green == other.m_green) && (m_blue == other.m_blue);
+    return (GetHeader() == other.GetHeader()) && (m_color == other.m_color);
 }

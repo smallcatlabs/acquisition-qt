@@ -106,7 +106,8 @@ implicit and an explicit), its values add up: `+30 to maximum Life` and
 `+80 to maximum Life` make `+# to maximum Life` 110. Use the `… total …`
 pseudomods below when you need different mods added together. The lines of an
 item's allocated crucible passives are in the same table, and add up with the
-others; see [Crucible passives](#crucible-passives).
+others; see [Crucible passives](#crucible-passives). So are the lines a
+scourged item was given by the scourging.
 
 The game marks some words in its texts with square brackets, such as
 `[Onslaught]`. Acquisition shows the word without them, in the tooltip and in
@@ -168,8 +169,8 @@ explicit mod and `+20 to maximum Life` crafted, `+# to maximum Life` is 130,
 `crafted +# to maximum Life` is 20.
 
 Pseudomods have no source: they sum the lines of every kind. The lines of
-allocated crucible passives and of Path of Exile 2 runes are found by the
-mod's name alone. The trade site's other sources, such as scourge, are not
+allocated crucible passives, of the scourge and of Path of Exile 2 runes are
+found by the mod's name alone. The trade site's other sources, such as scourge, are not
 offered.
 
 ### Lines the game data has no name for
@@ -260,8 +261,8 @@ Life, and a line of all resistances counts four times toward the total of them.
 The weights are the Path of Exile 1 trade site's, and an item of Path of
 Exile 2 is counted the same way.
 
-Lines of every kind feed into the sum, implicit and explicit ones and the
-lines of allocated crucible passives alike, with their signs, so a
+Lines of every kind feed into the sum, implicit and explicit ones, scourge
+lines and the lines of allocated crucible passives alike, with their signs, so a
 negative resistance lowers the totals it belongs to, and
 `10% reduced Attack Speed` lowers `+#% total Attack Speed` by 10. A pseudomod is only
 present on an item that has at least one of its contributing mods.
