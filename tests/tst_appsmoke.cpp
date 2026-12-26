@@ -2139,8 +2139,9 @@ namespace {
         return fixture.dir.filePath("settings.ini");
     }
 
-    // What settings.ini holds once every change is on disk, with the line
-    // ends of a Windows file taken for plain ones.
+    // What settings.ini holds once every change is on disk: its one section,
+    // with the keys in alphabetical order. On Windows Qt keeps them in the order
+    // they were first written, and ends each line with "\r\n".
     QString savedSettings(const AppFixture &fixture)
     {
         fixture.settings().sync();
@@ -2148,7 +2149,12 @@ namespace {
         if (!file.open(QIODevice::ReadOnly)) {
             qFatal("savedSettings: cannot read settings.ini");
         }
-        return QString::fromUtf8(file.readAll()).replace("\r\n", "\n");
+        QStringList lines = QString::fromUtf8(file.readAll()).replace("\r\n", "\n").split('\n');
+        // The section's name stays first, and the end of the last line last.
+        if (lines.size() > 2) {
+            std::sort(lines.begin() + 1, lines.end() - 1);
+        }
+        return lines.join('\n');
     }
 
     // The named boxes of the login dialog and the named entries of the
