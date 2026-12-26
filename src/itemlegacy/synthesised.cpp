@@ -3,6 +3,7 @@
 
 #include "itemlegacy/rules.h"
 
+#include "item.h"
 #include "poe/types/frametype.h"
 #include "poe/types/item.h"
 
@@ -22,7 +23,7 @@ std::optional<QString> SynthesisedLegacy(const LegacySubject &subject)
         return std::nullopt;
     }
     const auto frame = reply.frameType;
-    const bool made_by_corruption = (frame == Rare) && reply.corrupted.value_or(false);
+    const bool made_by_corruption = (frame == Rare) && subject.item.corrupted();
     if (((frame != Normal) && (frame != Magic) && (frame != Rare)) || made_by_corruption) {
         return std::nullopt;
     }

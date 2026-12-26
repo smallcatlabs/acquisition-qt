@@ -353,26 +353,30 @@ void ItemLegacyTest::aScourgedItemIsScourged()
 // a Synthesis unique into a rare item.
 void ItemLegacyTest::aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade_data()
 {
+    // `corrupted` is the member the reply says it with, or none. Twice
+    // corrupted is corrupted, also when the game says only that
+    // (WireTypesTest::doubleCorruptedCountsAsCorrupted, #915).
     QTest::addColumn<QString>("rarity");
     QTest::addColumn<bool>("synthesised");
-    QTest::addColumn<bool>("corrupted");
+    QTest::addColumn<QString>("corrupted");
     QTest::addColumn<bool>("legacy");
-    QTest::newRow("normal") << "Normal" << true << false << true;
-    QTest::newRow("magic") << "Magic" << true << false << true;
-    QTest::newRow("rare") << "Rare" << true << false << true;
-    QTest::newRow("unique") << "Unique" << true << false << false;
-    QTest::newRow("corrupted normal") << "Normal" << true << true << true;
-    QTest::newRow("corrupted magic") << "Magic" << true << true << true;
-    QTest::newRow("corrupted rare") << "Rare" << true << true << false;
-    QTest::newRow("corrupted unique") << "Unique" << true << true << false;
-    QTest::newRow("rare, not synthesised") << "Rare" << false << false << false;
+    QTest::newRow("normal") << "Normal" << true << "" << true;
+    QTest::newRow("magic") << "Magic" << true << "" << true;
+    QTest::newRow("rare") << "Rare" << true << "" << true;
+    QTest::newRow("unique") << "Unique" << true << "" << false;
+    QTest::newRow("corrupted normal") << "Normal" << true << "corrupted" << true;
+    QTest::newRow("corrupted magic") << "Magic" << true << "corrupted" << true;
+    QTest::newRow("corrupted rare") << "Rare" << true << "corrupted" << false;
+    QTest::newRow("twice corrupted rare") << "Rare" << true << "doubleCorrupted" << false;
+    QTest::newRow("corrupted unique") << "Unique" << true << "corrupted" << false;
+    QTest::newRow("rare, not synthesised") << "Rare" << false << "" << false;
 }
 
 void ItemLegacyTest::aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade()
 {
     QFETCH(QString, rarity);
     QFETCH(bool, synthesised);
-    QFETCH(bool, corrupted);
+    QFETCH(QString, corrupted);
     QFETCH(bool, legacy);
     QJsonObject json = QJsonDocument::fromJson(belt("Standard")).object();
     json.insert("rarity", rarity);
@@ -380,8 +384,8 @@ void ItemLegacyTest::aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade()
     if (synthesised) {
         json.insert("synthesised", true);
     }
-    if (corrupted) {
-        json.insert("corrupted", true);
+    if (!corrupted.isEmpty()) {
+        json.insert(corrupted, true);
     }
     const Item item = build(QJsonDocument(json).toJson());
     QCOMPARE(item.legacy(),

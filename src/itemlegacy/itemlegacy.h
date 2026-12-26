@@ -68,6 +68,11 @@ const QString &LegacyKindName(LegacyKind kind);
 // What a rule is given: the item as the game sent it, the item built from
 // it, and the game data it was built from. The item is whole but for its
 // legacy kinds, which are worked out last (Item::Item).
+//
+// Where the item has an answer, a rule asks the item and not the reply: the
+// item has settled what the reply leaves open. `item.corrupted()` is true
+// for a reply with `doubleCorrupted` alone, and `reply.corrupted` is not
+// (ruled 2026-11-12; #915).
 struct LegacySubject
 {
     const poe::Item &reply;
