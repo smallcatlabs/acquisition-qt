@@ -336,6 +336,9 @@ void LoginDialog::FollowLogin()
         m_character_leagues_account = account;
         if (!std::holds_alternative<Waiting>(m_character_leagues)) {
             EnterLeagueList(m_character_leagues, NotAsked{});
+        } else if (!RealmHasLeagueList()) {
+            // The wait stays, but what the box says depends on the account too.
+            ShowLeagueList();
         }
     }
     if (!RealmHasLeagueList() && std::holds_alternative<NotAsked>(m_character_leagues)
