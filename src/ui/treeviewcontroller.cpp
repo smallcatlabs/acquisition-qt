@@ -375,7 +375,7 @@ void TreeViewController::RestoreViewExpansion(Search &search)
             }
             continue;
         }
-        if (keys.count(key) > 0) {
+        if (keys.contains(key)) {
             m_view.expand(index);
         } else {
             m_view.collapse(index);
@@ -574,7 +574,7 @@ void TreeViewController::RestoreSelection(const SelectionCapture &capture)
                 ++probes.selection_restore_steps;
             }
             const Item &item = *items[row];
-            if (capture.items.count({item.id(), LocationInventory::KeyFor(item.location())}) == 0) {
+            if (!capture.items.contains({item.id(), LocationInventory::KeyFor(item.location())})) {
                 continue;
             }
             const QModelIndex index = model.index(static_cast<int>(row), 0, parent);

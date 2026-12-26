@@ -396,7 +396,7 @@ bool BuyoutManager::GetRefreshChecked(const ItemLocation &loc) const
 
 bool BuyoutManager::GetRefreshLocked(const ItemLocation &loc) const
 {
-    return m_refresh_locked.count(loc.id());
+    return m_refresh_locked.contains(loc.id());
 }
 
 void BuyoutManager::SetRefreshLocks(std::set<QString> tab_ids)

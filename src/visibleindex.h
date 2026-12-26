@@ -38,7 +38,7 @@ public:
     // occurrence only — R6-3 reselection wants exactly one item) or the
     // empty id shared by id-less items. The buyout repaint falls back to
     // scanning every bucket for such ids.
-    bool unindexed(const QString &id) const { return m_unindexed_ids.count(id) > 0; }
+    bool unindexed(const QString &id) const { return m_unindexed_ids.contains(id); }
 
     // The visible items' stack sizes, summed.
     std::size_t itemCount() const { return m_item_count; }

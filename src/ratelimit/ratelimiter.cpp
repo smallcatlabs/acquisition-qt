@@ -93,7 +93,7 @@ RateLimiter::RateLimiter(NetworkManager &network_manager, RateLimit::Scheduler *
     connect(&m_update_timer, &QTimer::timeout, this, &RateLimiter::SendStatusUpdate);
 }
 
-RateLimiter::~RateLimiter() {}
+RateLimiter::~RateLimiter() = default;
 
 void RateLimiter::EnableCapture(const QString &file_path)
 {

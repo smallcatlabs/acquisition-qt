@@ -75,7 +75,7 @@ RateLimitManager::RateLimitManager(SendFcn sender,
     , m_policy(nullptr)
 {}
 
-RateLimitManager::~RateLimitManager() {}
+RateLimitManager::~RateLimitManager() = default;
 
 void RateLimitManager::HoldUntil(std::chrono::milliseconds until)
 {

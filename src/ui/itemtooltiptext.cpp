@@ -51,7 +51,7 @@ QString FormatProperty(const ItemProperty &prop)
         return format;
     }
     QString text = prop.name;
-    if (prop.values.size()) {
+    if (!prop.values.empty()) {
         if (prop.name.size() > 0) {
             text += ": ";
         }

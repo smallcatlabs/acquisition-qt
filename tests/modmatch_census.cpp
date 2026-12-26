@@ -130,7 +130,7 @@ int main(int argc, char *argv[])
         if (name.isEmpty()) {
             continue;
         }
-        const bool isSigned = entry.format.size() > 0
+        const bool isSigned = !entry.format.empty()
                               && std::find(entry.format.begin(), entry.format.end(), "+#")
                                      != entry.format.end();
         for (const int value : {7, -7}) {

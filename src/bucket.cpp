@@ -611,7 +611,7 @@ void Bucket::RebuildKeyEntries(const Column &column, const std::set<QString> &id
     }
     std::int64_t delta = 0;
     for (size_t n = 0; n < m_items.size(); ++n) {
-        if (everything || (ids.count(m_items[n]->id()) > 0)) {
+        if (everything || ids.contains(m_items[n]->id())) {
             delta -= keyBytes(m_keys.keys[n]);
             m_keys.keys[n] = column.key(*m_items[n]);
             delta += keyBytes(m_keys.keys[n]);

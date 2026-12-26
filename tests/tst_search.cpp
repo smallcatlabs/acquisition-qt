@@ -586,7 +586,7 @@ void SearchTest::keyedOrderMatchesComparatorOrder()
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Keyed", catalog);
     const auto &columns = search.columns();
-    QVERIFY(columns.size() > 0);
+    QVERIFY(!columns.empty());
 
     for (size_t column_index = 0; column_index < columns.size(); ++column_index) {
         const Column &column = *columns[column_index];
