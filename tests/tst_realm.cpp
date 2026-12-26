@@ -557,31 +557,31 @@ void RealmTest::requestsOfPathOfExile1AreAsTheyWere()
     QVERIFY(stash_list.has_value());
     QCOMPARE(stash_list->first, QString("List Stashes"));
     QCOMPARE(text(stash_list->second), api + "/stash" + segment + "/Standard");
-    QCOMPARE(stash_list->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(stash_list->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto stash = poe::MakeStashRequest(realm, "Standard", "0123456789");
     QVERIFY(stash.has_value());
     QCOMPARE(stash->first, QString("Get Stash"));
     QCOMPARE(text(stash->second), api + "/stash" + segment + "/Standard/0123456789");
-    QCOMPARE(stash->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(stash->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto child = poe::MakeStashRequest(realm, "Standard", "0123456789", "abcdef0123");
     QVERIFY(child.has_value());
     QCOMPARE(child->first, QString("Get Stash"));
     QCOMPARE(text(child->second), api + "/stash" + segment + "/Standard/0123456789/abcdef0123");
-    QCOMPARE(child->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(child->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto character_list = poe::MakeCharacterListRequest(realm);
     QVERIFY(character_list.has_value());
     QCOMPARE(character_list->first, QString("List Characters"));
     QCOMPARE(text(character_list->second), api + "/character" + segment);
-    QCOMPARE(character_list->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(character_list->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto character = poe::MakeCharacterRequest(realm, "Someone");
     QVERIFY(character.has_value());
     QCOMPARE(character->first, QString("Get Character"));
     QCOMPARE(text(character->second), api + "/character" + segment + "/Someone");
-    QCOMPARE(character->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(character->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const QString website = "https://www.pathofexile.com/character-window/get-stash-items";
     const auto index = poe::MakeLegacyStashIndexRequest("someone", realm, "Standard");
@@ -589,12 +589,12 @@ void RealmTest::requestsOfPathOfExile1AreAsTheyWere()
     QCOMPARE(index->first, website);
     QCOMPARE(text(index->second),
              website + "?accountName=someone&realm=" + realm + "&league=Standard&tabs=1&tabIndex=0");
-    QCOMPARE(index->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(index->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto leagues = poe::MakeLeagueListRequest(realm);
     QVERIFY(leagues.has_value());
     QCOMPARE(text(*leagues), api + "/leagues?type=main&compact=1&realm=" + realm);
-    QCOMPARE(leagues->transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(leagues->transferTimeoutAsDuration(), kPoeApiTimeout);
 }
 
 // The two character requests of `poe2` are built, to the routes N41 found
@@ -608,14 +608,14 @@ void RealmTest::characterRequestsOfPoe2CanBeBuilt()
     QCOMPARE(list->first, QString("List Characters (poe2)"));
     QCOMPARE(list->second.url().toString(QUrl::FullyEncoded),
              QString("https://api.pathofexile.com/character/poe2"));
-    QCOMPARE(list->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(list->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto character = poe::MakeCharacterRequest("poe2", "Someone");
     QVERIFY(character.has_value());
     QCOMPARE(character->first, QString("Get Character (poe2)"));
     QCOMPARE(character->second.url().toString(QUrl::FullyEncoded),
              QString("https://api.pathofexile.com/character/poe2/Someone"));
-    QCOMPARE(character->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(character->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     // A limiter handed both realms' requests keeps them apart.
     QVERIFY(list->first != poe::MakeCharacterListRequest("pc")->first);

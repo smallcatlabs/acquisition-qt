@@ -2751,7 +2751,7 @@ void MainWindowTest::itemDetailsUploadToImgur()
     QCOMPARE(post.op, QNetworkAccessManager::PostOperation);
     QCOMPARE(post.request.url(), QUrl("https://api.imgur.com/3/upload/"));
     QCOMPARE(post.request.rawHeader("Authorization"), QByteArray("Client-ID d6d2d8a0437a90f"));
-    QCOMPARE(post.request.transferTimeout(), kImgurUploadTimeout);
+    QCOMPARE(post.request.transferTimeoutAsDuration(), kImgurUploadTimeout);
     QVERIFY(post.reply);
 
     // The shape of the example upload reply in Imgur's v3 API documentation.

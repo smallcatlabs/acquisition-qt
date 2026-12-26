@@ -77,8 +77,8 @@ public:
         QNetworkAccessManager::Operation op;
         QUrl url;
         bool claimed;
-        QByteArray body;          // what a POST or PUT sent, as sent
-        int transfer_timeout = 0; // the request's, in milliseconds; 0 for none
+        QByteArray body;                               // what a POST or PUT sent, as sent
+        std::chrono::milliseconds transfer_timeout{0}; // the request's own; 0 for none
     };
 
     // The rule added last is asked first, so a scenario's rule overrides the
@@ -149,7 +149,7 @@ protected:
         }
         const QByteArray sent = outgoing ? outgoing->readAll() : QByteArray();
         m_requests.push_back(
-            {op, request.url(), found.has_value(), sent, request.transferTimeout()});
+            {op, request.url(), found.has_value(), sent, request.transferTimeoutAsDuration()});
         if (found && found->silent) {
             return sendToSilentServer(op, request, sent);
         }
