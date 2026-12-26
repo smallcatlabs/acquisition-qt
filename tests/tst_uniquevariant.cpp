@@ -449,6 +449,10 @@ void UniqueVariantTest::aUniqueThatNowDropsCorruptedIsToldByItsFlag()
     jewel.implicits = {"Corrupted Blood cannot be inflicted on you"};
     jewel.more = R"(,"corrupted": true)";
     QVERIFY(looked(jewel).legacy().empty());
+    // Twice corrupted is corrupted, also when the game says only that
+    // (WireTypesTest::doubleCorruptedCountsAsCorrupted, #915).
+    jewel.more = R"(,"doubleCorrupted": true)";
+    QVERIFY(looked(jewel).legacy().empty());
 }
 
 void UniqueVariantTest::aLineTheDatasetDoesNotHaveSaysNothing()
@@ -590,6 +594,8 @@ void UniqueVariantTest::anImplicitACorruptionCanHaveGivenSaysNothing()
               .implicits = {"13% increased Spell Damage"}};
     QVERIFY(!oldVariant(horn).isEmpty());
     horn.more = R"(,"corrupted": true)";
+    QVERIFY(looked(horn).legacy().empty());
+    horn.more = R"(,"doubleCorrupted": true)";
     QVERIFY(looked(horn).legacy().empty());
     horn.more = R"(,"synthesised": true)";
     QVERIFY(looked(horn).legacy().empty());
