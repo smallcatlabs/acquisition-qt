@@ -29,6 +29,7 @@ private slots:
     void allocatedCrucibleLinesAreShownInTheirColour();
     void scourgeLinesAndTierAreShownWhereTheGameHasThem();
     void legacyKindsAreTheLastSection();
+    void aBreakTheGameSentIsANewLine();
 };
 
 void ItemTooltipTextTest::rareWithImplicitAndExplicitMods()
@@ -329,6 +330,41 @@ void ItemTooltipTextTest::valuesWithMarkup()
              qPrintable(made_up_text));
 }
 
+// #858: the text is rich text, where a line break is a space, so a break the
+// game sends in a text has to be written as one. It sends "\r\n" and "\n", in
+// mod lines, in the names of properties and in their values: the lines of a
+// Serrated Fossil and of a Blighted Map, a property of a Blood-filled Vessel
+// and one of a Voltaxic Flashpowder.
+void ItemTooltipTextTest::aBreakTheGameSentIsANewLine()
+{
+    const Item item = makeTestItem(R"json({
+        "verified": false, "w": 1, "h": 1, "icon": "", "name": "", "typeLine": "Test",
+        "baseType": "Test", "identified": true, "ilvl": 1, "frameType": 0, "frameTypeId": "Normal",
+        "properties": [
+            {"name": "Monsters:\n{0}", "displayMode": 3, "type": 106, "values": [["Warmonger", 10]]},
+            {"name": "This item can be equipped by:\n{0}", "displayMode": 3,
+             "values": [["Huck, the Soldier\nTibbs, the Giant", 0]]}],
+        "implicitMods": [
+            {"description": "Area is infested with Fungal Growths\nCan be Anointed up to 3 times"}],
+        "explicitMods": [{"description": "More Attack modifiers\r\nFewer Caster modifiers"}]
+    })json",
+                                   makeTestStashLocation());
+
+    // Both tabs of the item panel.
+    for (const bool fancy : {true, false}) {
+        const QString text = GenerateItemInfo(item, "Normal", fancy);
+        QVERIFY2(text.contains("Monsters:<br><font color='#fff'>Warmonger</font>"),
+                 qPrintable(text));
+        QVERIFY2(text.contains("This item can be equipped by:<br>"
+                               "<font color='#fff'>Huck, the Soldier<br>Tibbs, the Giant</font>"),
+                 qPrintable(text));
+        QVERIFY2(text.contains("Area is infested with Fungal Growths<br>"
+                               "Can be Anointed up to 3 times"),
+                 qPrintable(text));
+        QVERIFY2(text.contains("More Attack modifiers<br>Fewer Caster modifiers"), qPrintable(text));
+    }
+}
+
 void ItemTooltipTextTest::talismanRequirements()
 {
     const Item item = makeTestItem(R"json({
@@ -491,7 +527,7 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
     const Item staff = makeTestItem(kCrucibleStaff, makeTestStashLocation());
     const QString unique = GenerateItemInfo(staff, "Unique", true);
     QVERIFY2(unique.endsWith(
-                 "Has a Crucible Passive Skill Tree with only Support Passive Skills\n"
+                 "Has a Crucible Passive Skill Tree with only Support Passive Skills<br>"
                  "Crucible Passive Skill Tree is removed if this Modifier is removed</font>"
                  "<br><img src=':/separators/SeparatorUnique.png'><br>"
                  "<font color='#ff7339'>"

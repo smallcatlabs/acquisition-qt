@@ -10,10 +10,16 @@ properties:
   Armour = 776 (number 776)
 requirements: Level 68, Str 158
 mod table:
+  #% increased Attribute Requirements = -17
   #% increased Fire Damage = 25
   #% increased Fire Spell Damage = 25
+  #% reduced Attribute Requirements = 17
   +# to maximum Life = 500
   +# total maximum Life = 500
+  +#% to Fire Resistance = -27
+  +#% total Elemental Resistance = -27
+  +#% total Resistance = -27
+  +#% total to Fire Resistance = -27
   Has no Sockets = 0
   explicit #% increased Fire Damage = 25
   explicit +# to maximum Life = 500

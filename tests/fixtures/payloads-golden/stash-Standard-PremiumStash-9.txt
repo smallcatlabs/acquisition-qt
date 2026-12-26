@@ -33,7 +33,9 @@ tooltip:
   Monster Level: <font color='#fff'>83</font><br>
   From: <font color='#fff'>Underground River</font><br>
   <hr>
-  <font color='#88f'>Rituals have 20% improved Favour Rewards\nRituals spawn Monsters 20% faster\nRituals have 20% more maximum monsters alive</font></center>
+  <font color='#88f'>Rituals have 20% improved Favour Rewards<br>
+  Rituals spawn Monsters 20% faster<br>
+  Rituals have 20% more maximum monsters alive</font></center>
 hash: 45d98ea4013720fe16e93a232444ee88
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

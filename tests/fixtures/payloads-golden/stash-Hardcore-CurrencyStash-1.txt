@@ -12,7 +12,8 @@ tooltip:
   <center><font color='#fff'>Rogue's Marker</font><hr>
   Stack Size: <font color='#fff'>13355/50000</font><br>
   <hr>
-  <font color='#88f'>Creates a portal to the Rogue Harbour from a Town or Hideout\nUsed as Currency for services in the Rogue Harbour</font></center>
+  <font color='#88f'>Creates a portal to the Rogue Harbour from a Town or Hideout<br>
+  Used as Currency for services in the Rogue Harbour</font></center>
 hash: e09cd8b0d5d25cd8f72e84478fc1ade5
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

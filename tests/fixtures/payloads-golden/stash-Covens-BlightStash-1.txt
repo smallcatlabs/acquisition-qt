@@ -35,7 +35,8 @@ path of building:
   Passive Skills grown are influenced by Oils used when Anointing
 tooltip:
   <center><font color='#fff'>Putrid Seed Mycelium Core</font><hr>
-  <font color='#88f'>Grows four random Passive Skills when Anointed\nPassive Skills grown are influenced by Oils used when Anointing</font></center>
+  <font color='#88f'>Grows four random Passive Skills when Anointed<br>
+  Passive Skills grown are influenced by Oils used when Anointing</font></center>
 hash: a722a2a9350b604feed984d8847add65
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

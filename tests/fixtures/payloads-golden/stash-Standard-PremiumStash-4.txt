@@ -122,9 +122,12 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>48</font>, Dex <font color='#fff'>70</font><br>
   <hr>
-  <font color='#88f'>Gain 1 Momentum when you Use a Supported Skill\nGain 1 Momentum every 0.51 seconds while Channelling a Supported Skill\nLose all Momentum if you Move<br>
+  <font color='#88f'>Gain 1 Momentum when you Use a Supported Skill<br>
+  Gain 1 Momentum every 0.51 seconds while Channelling a Supported Skill<br>
+  Lose all Momentum if you Move<br>
   Supported Skills have 20% increased Attack Speed per Momentum<br>
-  When you reach 5 Momentum, lose all Momentum and gain\nSwiftness for 2.0 seconds<br>
+  When you reach 5 Momentum, lose all Momentum and gain<br>
+  Swiftness for 2.0 seconds<br>
   Swiftness grants 15% increased Movement Speed per Momentum lost</font></center>
 hash: 124b03aec4e9e4a6ab05f4c1b2cf5df1
 

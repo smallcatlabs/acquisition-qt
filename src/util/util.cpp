@@ -212,6 +212,24 @@ QString Util::WithoutMarkup(const QString &text)
     return plain;
 }
 
+QString Util::WithoutTags(const QString &line)
+{
+    // Few lines carry any, and this runs for the mod lines of every item.
+    if (!line.contains('<')) {
+        return line;
+    }
+    // "<tag>{text}" or "<tag:number>{text}". The text has no braces, so of
+    // tags in one another the innermost is read first.
+    static const QRegularExpression tag(R"(<[A-Za-z]+(?::\d+)?>\{([^{}]*)\})");
+    QString plain = line;
+    qsizetype length;
+    do {
+        length = plain.size();
+        plain.replace(tag, QStringLiteral("\\1"));
+    } while (plain.size() < length);
+    return plain;
+}
+
 QString Util::Decode(const QString &entity)
 {
     QTextDocument text;

@@ -116,6 +116,8 @@ From top to bottom:
   after the explicit mods, in the game's orange; passives that are not
   allocated are not shown (see
   [Crucible passives](mods-and-pseudomods.md#crucible-passives)).
+  A line that the game breaks in two, such as a fossil's, is two lines in
+  both tabs.
   What a utility flask does while it is in use, such as
   `40% increased Movement Speed`, is shown after its charges; the *Stat
   Filters* do not search it (see

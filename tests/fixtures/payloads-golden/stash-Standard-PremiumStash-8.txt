@@ -17,8 +17,13 @@ mod table:
   #% increased Armour and Evasion = 184
   #% increased Chaos Damage = 69
   #% increased total Recovery per second from Life Leech = 100
+  +# Dexterity Requirement = 46
   +# to maximum Life = 79
   +# total maximum Life = 79
+  +#% to Fire Resistance = 20
+  +#% total Elemental Resistance = 20
+  +#% total Resistance = 20
+  +#% total to Fire Resistance = 20
   explicit #% increased Armour and Evasion = 184
   explicit #% increased Chaos Damage = 69
   explicit #% increased total Recovery per second from Life Leech = 100

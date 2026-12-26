@@ -212,7 +212,8 @@ public:
     // of them without a line. The crucible section holds the lines of the
     // allocated nodes of the item's crucible tree, that of a node that gives
     // a support gem among them, and nothing of a node that is not allocated
-    // (#675). The mod table is made of the lines of all the sections.
+    // (#675). The mod table is made of the lines of all the sections, and of
+    // the item's scourge mods, which are in none of them (#797).
     const std::map<QString, ItemMods> &text_mods() const { return m_text_mods; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
     const QString &hash_v4() const { return m_hash; }

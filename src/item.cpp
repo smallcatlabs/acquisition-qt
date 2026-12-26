@@ -664,7 +664,7 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
                 const poe::ItemMod::Flags flags = mod.flags.value_or(poe::ItemMod::Flags{});
                 probe_flags(item, mod, flags, arrived_in);
                 const ModSection section = route_mod(arrived_in, flags);
-                const QString line = Util::WithoutMarkup(mod.description);
+                const QString line = Util::WithoutTags(Util::WithoutMarkup(mod.description));
                 const size_t place = add(section,
                                          line,
                                          side_asked(arrived_in, section, flags)
@@ -718,6 +718,13 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
         for (size_t i = 0; i < mods.size(); ++i) {
             AddModToTable(game_data, mods[i], m_mod_table, unnamed_lines(), sources[name][i]);
         }
+    }
+    // The scourge lines are no section of m_text_mods, but the trade site
+    // counts them in its pseudo totals (#797; trade-ground-truth T48), so
+    // they are in the table as well, with no source of those searched for
+    // here.
+    for (const QString &line : m_scourge_mods) {
+        AddModToTable(game_data, line, m_mod_table, unnamed_lines());
     }
 
     for (const auto &[name, value] : m_mod_table) {

@@ -18,7 +18,8 @@ tooltip:
   <center><font color='#fff'>Blighted Map (Tier 1)</font><hr>
   Map Area: <font color='#fff'>Arcade</font><br>
   <hr>
-  <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
+  <font color='#88f'>Area is infested with Fungal Growths<br>
+  Can be Anointed up to 3 times<br>
   Natural inhabitants of this area have been removed</font></center>
 hash: 61eb4e4565fc03551ed2ec9de7a047d0
 
@@ -45,7 +46,8 @@ tooltip:
   Item Quantity: <font color='#88f'>+5%</font><br>
   Quality (Quantity): <font color='#88f'>+5%</font><br>
   <hr>
-  <font color='#88f'>Area is infested with Fungal Growths\nCan be Anointed up to 3 times<br>
+  <font color='#88f'>Area is infested with Fungal Growths<br>
+  Can be Anointed up to 3 times<br>
   Natural inhabitants of this area have been removed</font></center>
 hash: 695125688c13a3136e5e44cf59576093
 
