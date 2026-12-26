@@ -856,7 +856,13 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
         } else if (name == "Intelligence") {
             key = QStringLiteral("Int");
         }
-        m_requirements[key] = str.toInt();
+        // A requirement whose value is a text is shown and is not a number:
+        // Forbidden Flame's class, sent as "Class:" and "Witch" (#914).
+        bool is_number = false;
+        const int number = str.toInt(&is_number);
+        if (is_number) {
+            m_requirements[key] = number;
+        }
 
         // The display list keeps every value and the display mode: where
         // the mode is 3 the name is a pattern, "Level {0} in {1}", and the
