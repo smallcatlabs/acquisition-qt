@@ -106,6 +106,7 @@ private slots:
     void imageCacheDeletesReplies();
     void updateCheckerDeletesReplies_data();
     void updateCheckerDeletesReplies();
+    void failedUpdateCheckIsLoggedOnce();
     void unreadableSkippedVersionSkipsNothing_data();
     void unreadableSkippedVersionSkipsNothing();
     void networkManagerHasNoDiskCache();
@@ -1211,6 +1212,27 @@ void ShellTest::updateCheckerDeletesReplies()
         reply->finish({}, 200, QNetworkReply::NoError, "[]");
     }
     QTRY_VERIFY_WITH_TIMEOUT(reply.isNull(), 500);
+}
+
+void ShellTest::failedUpdateCheckIsLoggedOnce()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    FakeNetworkManager network;
+    UpdateChecker checker(settings, network);
+    checker.CheckForUpdates();
+    auto reply = network.sent(0).reply;
+    QVERIFY(reply);
+
+    LogCapture log(spdlog::level::err);
+    // Qt announces an error just before the end; the fake reply does not.
+    emit reply->errorOccurred(QNetworkReply::ServiceUnavailableError);
+    reply->finish({}, 503, QNetworkReply::ServiceUnavailableError);
+    const QStringList lines = LogCapture::withLevels(log.take());
+    QVERIFY2(lines.size() == 1 && lines[0].contains("ServiceUnavailableError")
+                 && lines[0].contains("fake network error"),
+             qPrintable(lines.join('\n')));
 }
 
 void ShellTest::unreadableSkippedVersionSkipsNothing_data()
