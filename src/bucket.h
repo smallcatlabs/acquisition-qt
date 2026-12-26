@@ -86,12 +86,12 @@ public:
     const std::shared_ptr<Item> &item(int row) const;
     const ItemLocation &location() const { return m_location; }
 
-    // Metadata refresh (M3 D3, R1-4): a delta's location anchor supersedes
+    // Metadata refresh (D3): a delta's location anchor supersedes
     // the bucket's rendered metadata; identity (the stable (type, id) key)
     // never changes through this.
     void SetLocation(const ItemLocation &location) { m_location = location; }
 
-    // The stable bucket identity the model's child indexes carry (M3 S4):
+    // The stable bucket identity the model's child indexes carry:
     // assigned by Search when the bucket enters a bucket vector, unique
     // within the search for the model's lifetime, and independent of the
     // bucket's display row — so top-level insert/remove/move operations
@@ -106,7 +106,7 @@ public:
     std::uint64_t parentSerial() const { return m_parent_serial; }
     void SetParentSerial(std::uint64_t serial) { m_parent_serial = serial; }
 
-    // Row-level content operations for the S4 delta path (D3). Both keep
+    // Row-level content operations for the delta path (D3). Both keep
     // the resident key vector index-aligned with the items and the
     // live-key-bytes gauge balanced. InsertRows takes the arrivals' keys
     // when the caller merged into a key-resident bucket; passing no keys
@@ -116,19 +116,18 @@ public:
     void RemoveRows(int first, int count);
     void InsertRows(int first, const Items &items, const std::vector<ItemSortKey> *keys = nullptr);
 
-    // The A′ flat replace (D4 rule 2, S5 remedy): removes every row
-    // matching `predicate` and inserts `arrivals` — merged into the
-    // resident sorted order when `column` is non-null (hydrating first,
-    // R3-1), appended arrival-ordered with order invalidated and keys
-    // evicted when null. The item and key vectors are rebuilt in ONE
-    // O(n + d) pass — no per-run splice — while the same contiguous-run
-    // removeRows/insertRows batches a per-run splice would emit are
-    // driven through the callbacks; between each begin/end pair the
-    // bucket answers size()/item() through a row translation over the
-    // outgoing and final vectors, so the model is consistent at every
-    // notification boundary. Removals notify back-to-front and
-    // insertions forward, both in current logical coordinates. Returns
-    // the removed items for the caller's index maintenance.
+    // The flat bucket's replace (D4 rule 2): removes every row matching
+    // `predicate` and inserts `arrivals` — merged into the resident sorted
+    // order when `column` is non-null (hydrating first), appended
+    // arrival-ordered with order invalidated and keys evicted when null. The
+    // item and key vectors are rebuilt in ONE O(n + d) pass, while the
+    // callbacks are driven with the contiguous-run removeRows/insertRows
+    // batches of a run-by-run splice; between each begin/end pair the bucket
+    // answers size()/item() through a row translation over the outgoing and
+    // final vectors, so the model is consistent at every notification boundary.
+    // Removals notify back-to-front and insertions forward, both in current
+    // logical coordinates. Returns the removed items for the caller's index
+    // maintenance.
     Items ReplaceSourceRows(const std::function<bool(const Item &)> &predicate,
                             const Items &arrivals,
                             const Column *column,
@@ -138,21 +137,19 @@ public:
                             const std::function<void(int, int)> &begin_insert,
                             const std::function<void()> &end_insert);
 
-    // Public hydration entry (R3-1): every key-consuming operation
-    // hydrates missing keys first. The S4 merge consumes keys outside
-    // Sort, so the entry is exposed.
+    // Every operation that consumes keys hydrates missing ones first (D1).
+    // Public because the delta merge consumes keys outside Sort.
     void EnsureResidentKeys(const Column &column) { HydrateKeys(column); }
     const std::vector<ItemSortKey> &residentKeys() const { return m_keys.keys; }
 
-    // Sorts unconditionally on this column's keys — hydrating the resident
-    // vector if evicted (R3-1), reusing it otherwise (R2-3) — and sets the
-    // sorted flag. The D2 skip-when-valid lives in the callers (Search,
-    // ItemsModel), which own flag validity against the model's current
-    // (column, order).
+    // Sorts unconditionally on this column's keys, hydrating the resident
+    // vector if evicted and reusing it otherwise (D1), and sets the sorted
+    // flag. The D2 skip-when-valid lives in the callers (Search, ItemsModel),
+    // which own flag validity against the model's current (column, order).
     void Sort(const Column &column, Qt::SortOrder order);
 
     // D2's per-bucket sorted-validity flag. Sorted-order validity and key
-    // residency are independent axes (R3-1): sorted-but-keyless is a
+    // residency are independent axes (D1): sorted-but-keyless is a
     // legitimate state, entered by expanding with a valid flag or by
     // collapse/deactivation eviction.
     bool sorted() const { return m_sorted; }
@@ -166,11 +163,11 @@ public:
     bool expanded() const { return m_expanded; }
     void SetExpanded(bool expanded) { m_expanded = expanded; }
 
-    // Collapse/deactivation eviction (D1/R2-3/R2-4): keys leave, order and
+    // Collapse/deactivation eviction (D1): keys leave, order and
     // flag persist.
     void EvictKeys() { m_keys.Release(); }
 
-    // The buyout key effect (R3-2): rebuild the resident entries of the
+    // The buyout key effect (D1 rule 4): rebuild the resident entries of the
     // affected items — every entry when `everything` — so a batch's
     // re-sort never runs on stale resident keys. No-op when evicted (a
     // collapsed bucket's keys stay absent); keys resident for another

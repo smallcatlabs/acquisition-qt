@@ -12,11 +12,11 @@
 
 #include "item.h"
 
-// A search's visible result by stable item id (M2 R6-3 reselection),
-// rebuilt by every refilter and maintained per delta (M3 S4): inserting
-// and removing one item is O(1), and the index answers as if freshly
-// refiltered (deltaUpdatesVisibleIndexesIncrementally). It also keeps the
-// visible item count the search caption shows.
+// A search's visible result by stable item id, for reselection (M3 D6), rebuilt
+// by every refilter and maintained per delta: inserting and removing one item
+// is O(1), and the index answers as if freshly refiltered
+// (deltaUpdatesVisibleIndexesIncrementally). It also keeps the visible item
+// count the search caption shows.
 class VisibleIndex
 {
 public:
@@ -33,11 +33,9 @@ public:
         return (it != m_by_id.end()) ? it->second : nullptr;
     }
 
-    // True when the id index cannot represent every visible occurrence of
-    // this id (M3 S2): a duplicated id (the index keeps the first
-    // occurrence only — R6-3 reselection wants exactly one item) or the
-    // empty id shared by id-less items. The buyout repaint falls back to
-    // scanning every bucket for such ids.
+    // True when the id index cannot represent every visible occurrence of this
+    // id: a duplicated id, of which the index keeps the first occurrence only,
+    // or the empty id shared by id-less items (Search::visibleIdUnindexed).
     bool unindexed(const QString &id) const { return m_unindexed_ids.contains(id); }
 
     // The visible items' stack sizes, summed.
