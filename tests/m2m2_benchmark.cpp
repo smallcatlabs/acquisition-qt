@@ -35,6 +35,7 @@
 #include <spdlog/sinks/dist_sink.h>
 #include <spdlog/spdlog.h>
 
+#include "appsettings.h"
 #include "buyoutmanager.h"
 #include "column.h"
 #include "currencymanager.h"
@@ -248,11 +249,12 @@ int main(int argc, char *argv[])
     NetworkManager network;
     RateLimiter limiter(network);
     FakePoeApiClient api(limiter);
-    ItemsManager manager(settings, *bm.manager);
-    CurrencyManager currency(settings, *bm.leagueSettings, manager);
+    AppSettings appSettings(QDir(bm.tempDir.path()));
+    ItemsManager manager(appSettings, *bm.manager);
+    CurrencyManager currency(appSettings, *bm.leagueSettings, manager);
     const SessionIdentity identity = makeTestIdentity(kAccount, kRealm, kLeague);
     RateLimit::TimerScheduler shop_scheduler;
-    Shop shop(settings,
+    Shop shop(appSettings,
               identity,
               network,
               api,
@@ -282,7 +284,7 @@ int main(int argc, char *argv[])
     // production path. (M2's runs excluded the then-asynchronous tick via
     // SetDeltaThrottleInterval, deleted with the timer.)
 
-    ItemsManagerWorker worker(settings, identity, *bm.manager, api);
+    ItemsManagerWorker worker(appSettings, identity, *bm.manager, api);
     WorkerTestAccess access(worker);
 
     Probes probes;

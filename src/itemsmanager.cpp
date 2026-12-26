@@ -4,28 +4,26 @@
 
 #include "itemsmanager.h"
 
-#include <QSettings>
-
 #include <optional>
 #include <set>
 
+#include "appsettings.h"
 #include "buyoutmanager.h"
 #include "item.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 #include "util/util.h"
 
-ItemsManager::ItemsManager(QSettings &settings, BuyoutManager &buyout_manager)
+ItemsManager::ItemsManager(AppSettings &settings, BuyoutManager &buyout_manager)
     : m_settings(settings)
     , m_buyout_manager(buyout_manager)
     , m_auto_update_timer(std::make_unique<QTimer>())
 {
-    const int interval = m_settings.value("autoupdate_interval", 30).toInt();
+    const int interval = m_settings.autoupdateInterval.get();
     m_auto_update_timer->setSingleShot(false);
     m_auto_update_timer->setInterval(interval * 60 * 1000);
     connect(m_auto_update_timer.get(), &QTimer::timeout, this, &ItemsManager::OnAutoRefreshTimer);
 
-    const bool autoupdate = m_settings.value("autoupdate", false).toBool();
-    if (autoupdate) {
+    if (m_settings.autoupdate.get()) {
         m_auto_update_timer->start();
     }
 }
@@ -199,7 +197,7 @@ void ItemsManager::Update(TabSelection type, const std::vector<ItemLocation> &lo
 
 void ItemsManager::SetAutoUpdate(bool update)
 {
-    m_settings.setValue("autoupdate", update);
+    m_settings.autoupdate.set(update);
     if (update) {
         spdlog::trace("ItemsManager::SetAutoUpdate() starting automatic updates");
         m_auto_update_timer->start();
@@ -212,7 +210,7 @@ void ItemsManager::SetAutoUpdate(bool update)
 void ItemsManager::SetAutoUpdateInterval(int minutes)
 {
     spdlog::trace("ItemsManager::SetAutoUpdateInterval() setting interval to {} minutes", minutes);
-    m_settings.setValue("autoupdate_interval", minutes);
+    m_settings.autoupdateInterval.set(minutes);
     m_auto_update_timer->setInterval(minutes * 60 * 1000);
 }
 

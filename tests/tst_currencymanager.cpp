@@ -19,6 +19,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include "appsettings.h"
 #include "currencymanager.h"
 #include "datastore/sqlitedatastore.h"
 #include "itemsmanager.h"
@@ -65,11 +66,13 @@ namespace {
     {
         CurrencyFixture()
             : settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat)
-            , items(settings, *buyouts.manager)
+            , appSettings(QDir(buyouts.tempDir.path()))
+            , items(appSettings, *buyouts.manager)
         {}
 
         BuyoutManagerFixture buyouts;
         QSettings settings;
+        AppSettings appSettings;
         ItemsManager items;
     };
 
@@ -132,7 +135,7 @@ void CurrencyManagerTest::firstRunCountsWisdom()
                                    false);
 
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     currency.Update();
 
     QCOMPARE(currency.TotalWisdomValue(), 10);
@@ -144,7 +147,7 @@ void CurrencyManagerTest::ratioEditIsSavedAtOnce()
 {
     CurrencyFixture fixture;
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     CurrencyDialog dialog(fixture.settings, currency);
 
     // The ratio boxes are the editable spin boxes; the value boxes are
@@ -183,7 +186,7 @@ void CurrencyManagerTest::dialogOwnsOneRowPerCurrency()
 {
     CurrencyFixture fixture;
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     CurrencyDialog dialog(fixture.settings, currency);
 
     const auto rows = dialog.findChildren<CurrencyWidget *>();
@@ -205,7 +208,7 @@ void CurrencyManagerTest::failedHistoryInsertKeepsLastValue()
     const ItemLocation tab = makeTestStashLocation("stash-285e", "Currency", 0);
     fixture.items.OnItemsRefreshed({makeStack("chaos-285e", "Chaos Orb", 3, 20, tab)}, {tab}, false);
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     const QString before = fixture.buyouts.data->Get("currency_last_value");
 
     // A second connection to the same file blocks the insert.
@@ -240,7 +243,7 @@ void CurrencyManagerTest::hiddenColumnsAreOwnedByTheDialog()
 {
     CurrencyFixture fixture;
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     fixture.settings.setValue("show_chaos", false);
     fixture.settings.setValue("show_divine", false);
     CurrencyDialog dialog(fixture.settings, currency);
@@ -262,7 +265,7 @@ void CurrencyManagerTest::typedRatioIsSavedWhenFinished()
 {
     CurrencyFixture fixture;
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     fixture.settings.setValue("show_chaos", true);
     CurrencyDialog dialog(fixture.settings, currency);
 
@@ -317,7 +320,7 @@ void CurrencyManagerTest::historyOfExistingCurrenciesIsUnchanged()
                                    {tab},
                                    false);
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     currency.Update();
 
     QCOMPARE(fixture.buyouts.data->Get("currency_last_value"),
@@ -334,7 +337,7 @@ void CurrencyManagerTest::legacyRatioListSkipsNoCurrency()
     CurrencyFixture fixture;
     fixture.buyouts.data->Set("currency_base", "0;5;7");
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
 
     QCOMPARE(currency.currencies().at(0)->currency, Currency::CURRENCY_ORB_OF_ALTERATION);
     QCOMPARE(currency.currencies().at(0)->divine.value1, 5.0);
@@ -380,7 +383,7 @@ void CurrencyManagerTest::savedRatiosFromBeforeTheTableLoad()
     fixture.buyouts.data->Set("currency_items", saved);
 
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
 
     QCOMPARE(currency.currencies().size(), size_t(19));
     for (const auto &row : currency.currencies()) {
@@ -408,7 +411,7 @@ void CurrencyManagerTest::ratiosFromBeforeVersion016AreReplacedOnce()
     fixture.items.OnItemsRefreshed({makeStack("chaos-295v", "Chaos Orb", 3, 20, tab)}, {tab}, false);
     {
         const auto currency_settings = fixture.buyouts.openSettings();
-        CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+        CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
         currency.currencies().at(0)->divine.value1 = 7;
         currency.SaveCurrencyItems();
         currency.Update();
@@ -459,7 +462,7 @@ void CurrencyManagerTest::dialogIsAnchoredOnDivine()
 {
     CurrencyFixture fixture;
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     CurrencyDialog dialog(fixture.settings, currency);
 
     QStringList labels;
@@ -491,7 +494,7 @@ void CurrencyManagerTest::exaltedRatiosBecomeDivineRatios()
     QVERIFY(store.Set("currency_items", stored));
     {
         const auto currency_settings = fixture.buyouts.openSettings();
-        CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+        CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     }
 
     // So one Divine Orb buys ten times that.
@@ -506,7 +509,7 @@ void CurrencyManagerTest::exaltedRatiosBecomeDivineRatios()
     // not, and does not convert again.
     {
         const auto currency_settings = fixture.buyouts.openSettings();
-        CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+        CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     }
     QCOMPARE(savedDivineRatio(store, "chaos"), 150.0);
 }
@@ -522,7 +525,7 @@ void CurrencyManagerTest::exaltedRatiosWithNoDivineRateAreNotConverted()
     QVERIFY(store.Set("currency_items", stored));
     {
         const auto currency_settings = fixture.buyouts.openSettings();
-        CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+        CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     }
 
     QCOMPARE(savedDivineRatio(store, "divine"), 1.0);
@@ -577,7 +580,7 @@ void CurrencyManagerTest::storedCurrencyIsUnchanged()
                                    false);
     {
         const auto currency_settings = fixture.buyouts.openSettings();
-        CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+        CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
         currency.currencies().at(0)->divine.value1 = 12.5;
         currency.SaveCurrencyItems();
         currency.Update();
@@ -596,7 +599,7 @@ void CurrencyManagerTest::storedMigrationIsUnchanged()
     QVERIFY(fixture.buyouts.data->Set("currency_base", "0;5;7"));
     {
         const auto currency_settings = fixture.buyouts.openSettings();
-        CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+        CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     }
     QCOMPARE(dumpStoredSettings(fixture.buyouts.settingsPath(), fixture.buyouts.identity),
              (QStringList{"currency_base=''",
@@ -613,7 +616,7 @@ void CurrencyManagerTest::historyAndLastValueAreSavedTogether()
     const ItemLocation tab = makeTestStashLocation("stash-295t", "Currency", 0);
     fixture.items.OnItemsRefreshed({makeStack("chaos-295t", "Chaos Orb", 3, 20, tab)}, {tab}, false);
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     const QString before = fixture.buyouts.data->Get("currency_last_value");
     QVERIFY(runOnSqliteFile(fixture.buyouts.settingsPath(),
                             {"CREATE TRIGGER block_last BEFORE INSERT ON league_settings "
@@ -635,7 +638,7 @@ void CurrencyManagerTest::exportOfAnUnreadableHistoryWritesNothing()
 {
     CurrencyFixture fixture;
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     QVERIFY(runOnSqliteFile(fixture.buyouts.settingsPath(),
                             {"ALTER TABLE currency_history RENAME TO currency_hidden"}));
     const QString file_name = fixture.buyouts.tempDir.filePath("export.csv");
@@ -656,7 +659,7 @@ void CurrencyManagerTest::exportThatCannotBeSavedKeepsThePreviousFile()
 {
     CurrencyFixture fixture;
     const auto currency_settings = fixture.buyouts.openSettings();
-    CurrencyManager currency(fixture.settings, *currency_settings, fixture.items);
+    CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     QTemporaryDir folder;
     QVERIFY(folder.isValid());
     const QString file_name = QDir(folder.path()).filePath("export.csv");

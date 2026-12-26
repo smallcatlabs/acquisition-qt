@@ -24,6 +24,7 @@
 #include <spdlog/sinks/ostream_sink.h>
 #include <spdlog/spdlog.h>
 
+#include "appsettings.h"
 #include "cacheload.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
@@ -504,6 +505,7 @@ namespace {
     {
         explicit WorkerFixture(const QString &account)
             : settings(bm.tempDir.filePath("settings.ini"), QSettings::IniFormat)
+            , appSettings(QDir(bm.tempDir.path()))
             , account_name(account)
             , unused_limiter(network)
             , api(unused_limiter)
@@ -549,7 +551,7 @@ namespace {
         void start()
         {
             const SessionIdentity identity = makeTestIdentity(account_name, kRealm, kLeague);
-            worker = std::make_unique<ItemsManagerWorker>(settings, identity, *bm.manager, api);
+            worker = std::make_unique<ItemsManagerWorker>(appSettings, identity, *bm.manager, api);
             access().setSweepObserver(&sweep);
             QObject::connect(worker.get(),
                              &ItemsManagerWorker::ItemsRefreshed,
@@ -652,7 +654,7 @@ namespace {
         // manager sees every emission of the run.
         void attachManager(bool connect_deltas = true)
         {
-            manager = std::make_unique<ItemsManager>(settings, *bm.manager);
+            manager = std::make_unique<ItemsManager>(appSettings, *bm.manager);
             QObject::connect(worker.get(),
                              &ItemsManagerWorker::ItemsRefreshed,
                              manager.get(),
@@ -871,6 +873,7 @@ namespace {
 
         BuyoutManagerFixture bm;
         QSettings settings;
+        AppSettings appSettings;
         QString account_name;
         NetworkManager network;
         // Never called: FakePoeApiClient overrides every method. It exists
@@ -5968,7 +5971,8 @@ namespace {
         RateLimiter limiter(network, &scheduler);
         PoeApiClient api(limiter);
         const SessionIdentity identity = makeTestIdentity("status-text", kRealm, kLeague);
-        ItemsManagerWorker worker(settings, identity, *bm.manager, api);
+        AppSettings appSettings(QDir(bm.tempDir.path()));
+        ItemsManagerWorker worker(appSettings, identity, *bm.manager, api);
 
         int initial = 0;
         QStringList ready;
@@ -6342,9 +6346,10 @@ namespace {
     {
         BareWorker()
             : settings(bm.tempDir.filePath("settings.ini"), QSettings::IniFormat)
+            , appSettings(QDir(bm.tempDir.path()))
             , limiter(network)
             , api(limiter)
-            , worker(settings, identity, *bm.manager, api)
+            , worker(appSettings, identity, *bm.manager, api)
         {
             QObject::connect(&worker,
                              &ItemsManagerWorker::ItemsRefreshed,
@@ -6366,6 +6371,7 @@ namespace {
 
         BuyoutManagerFixture bm;
         QSettings settings;
+        AppSettings appSettings;
         const SessionIdentity identity = makeTestIdentity("bare-worker", kRealm, kLeague);
         NetworkManager network;
         RateLimiter limiter;

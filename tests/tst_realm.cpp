@@ -17,6 +17,7 @@
 #include <variant>
 #include <vector>
 
+#include "appsettings.h"
 #include "cacheload.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
@@ -164,7 +165,8 @@ namespace {
         explicit RefreshRig(const QString &realm)
             : identity(makeTestIdentity("realm-test", realm, kLeague))
             , settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat)
-            , worker(settings, identity, *buyouts.manager, api)
+            , appSettings(QDir(buyouts.tempDir.path()))
+            , worker(appSettings, identity, *buyouts.manager, api)
         {
             QObject::connect(&worker,
                              &ItemsManagerWorker::ItemsRefreshed,
@@ -246,6 +248,7 @@ namespace {
         BuyoutManagerFixture buyouts;
         const SessionIdentity identity;
         QSettings settings;
+        AppSettings appSettings;
         NetworkManager network;
         FakeRateLimiter limiter{network};
         PoeApiClient api{limiter};

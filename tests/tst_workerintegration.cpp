@@ -18,6 +18,7 @@
 #include <expected>
 #include <memory>
 
+#include "appsettings.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "fakenetworkmanager.h"
@@ -240,6 +241,7 @@ namespace {
         // the capture file) — the two halves i_cancel_flight needs.
         explicit Rig(const QString &account, bool tap = false)
             : settings(bm.tempDir.filePath("settings.ini"), QSettings::IniFormat)
+            , appSettings(QDir(bm.tempDir.path()))
             , account_name(account)
         {
             settings.setValue("realm", kRealm);
@@ -258,7 +260,7 @@ namespace {
             } else {
                 api = std::make_unique<PoeApiClient>(*limiter);
             }
-            worker = std::make_unique<ItemsManagerWorker>(settings,
+            worker = std::make_unique<ItemsManagerWorker>(appSettings,
                                                           makeTestIdentity(account, kRealm, kLeague),
                                                           *bm.manager,
                                                           *api);
@@ -373,6 +375,7 @@ namespace {
 
         BuyoutManagerFixture bm;
         QSettings settings;
+        AppSettings appSettings;
         QString account_name;
         ItemLocation selection;
         std::vector<ItemLocation> selections;

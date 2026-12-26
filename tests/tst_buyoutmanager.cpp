@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include <QSettings>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QTest>
@@ -11,6 +10,7 @@
 #include <sstream>
 
 #include "applybuyout.h"
+#include "appsettings.h"
 #include "itemsmanager.h"
 #include "shoprender.h"
 #include "testfixtures.h"
@@ -115,12 +115,12 @@ namespace {
     struct PricingFixture
     {
         PricingFixture()
-            : settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat)
+            : settings(QDir(buyouts.tempDir.path()))
             , items(settings, *buyouts.manager)
         {}
 
         BuyoutManagerFixture buyouts;
-        QSettings settings;
+        AppSettings settings;
         ItemsManager items;
     };
 

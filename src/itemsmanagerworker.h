@@ -31,8 +31,7 @@
 #include "util/programstate.h"
 #include "util/util.h"
 
-class QSettings;
-
+class AppSettings;
 class BuyoutManager;
 class DataStore;
 class GameData;
@@ -81,7 +80,7 @@ class ItemsManagerWorker : public QObject
 public:
     // `identity` is who the session runs as, decided at login (#299). The
     // settings are read only for the per-reply child-fetching choices.
-    explicit ItemsManagerWorker(QSettings &settings,
+    explicit ItemsManagerWorker(AppSettings &settings,
                                 const SessionIdentity &identity,
                                 BuyoutManager &buyout_manager,
                                 PoeApiClient &api,
@@ -441,7 +440,7 @@ private:
 
     void ProcessTab(const poe::StashTab &tab, std::vector<ItemsRequest> &batch);
 
-    QSettings &m_settings;
+    AppSettings &m_settings;
     BuyoutManager &m_buyout_manager;
     PoeApiClient &m_api;
 

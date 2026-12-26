@@ -7,12 +7,12 @@
 #include <QCoroFuture>
 
 #include <QScopeGuard>
-#include <QSettings>
 
 #include <algorithm>
 #include <unordered_map>
 #include <utility>
 
+#include "appsettings.h"
 #include "buyoutmanager.h"
 #include "gamedata.h"
 #include "itemlocation.h"
@@ -69,7 +69,7 @@ namespace {
 
 } // namespace
 
-ItemsManagerWorker::ItemsManagerWorker(QSettings &settings,
+ItemsManagerWorker::ItemsManagerWorker(AppSettings &settings,
                                        const SessionIdentity &identity,
                                        BuyoutManager &buyout_manager,
                                        PoeApiClient &api,
@@ -1058,9 +1058,9 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
     bool get_children{false};
 
     if (stash.type == "MapStash") {
-        get_children = m_settings.value("get_map_stashes", false).toBool();
+        get_children = m_settings.getMapStashes.get();
     } else if (stash.type == "UniqueStash") {
-        get_children = m_settings.value("get_unique_stashes", false).toBool();
+        get_children = m_settings.getUniqueStashes.get();
     } else if (stash.type == "Folder") {
         get_children = true;
     }

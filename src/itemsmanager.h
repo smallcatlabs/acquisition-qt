@@ -19,8 +19,7 @@
 #include "util/programstate.h"
 #include "util/util.h"
 
-class QSettings;
-
+class AppSettings;
 class BuyoutManager;
 
 // ItemsManager holds the published item collection: it applies the
@@ -30,7 +29,7 @@ class ItemsManager : public QObject
 {
     Q_OBJECT
 public:
-    explicit ItemsManager(QSettings &settings, BuyoutManager &buyout_manager);
+    explicit ItemsManager(AppSettings &settings, BuyoutManager &buyout_manager);
     ~ItemsManager();
     void Update(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
     void SetAutoUpdateInterval(int minutes);
@@ -89,7 +88,7 @@ private:
     // refreshed to stay current (refresh locks).
     bool PriceRequiresRefresh(const Item &item) const;
 
-    QSettings &m_settings;
+    AppSettings &m_settings;
     BuyoutManager &m_buyout_manager;
 
     std::unique_ptr<QTimer> m_auto_update_timer;

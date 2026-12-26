@@ -14,6 +14,7 @@
 #include "sessionidentity.h"
 
 class QNetworkReply;
+class AppSettings;
 class QSettings;
 
 class BuyoutManager;
@@ -103,6 +104,7 @@ private:
 
         const QDir dir;
         std::unique_ptr<QSettings> settings;
+        std::unique_ptr<AppSettings> app_settings;
         std::unique_ptr<NetworkManager> network_manager;
         std::unique_ptr<DataStore> global_data;
         // Why every login is refused, if one is (OpenGlobalDataStore).

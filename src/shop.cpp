@@ -10,7 +10,6 @@
 #include <QNetworkRequest>
 #include <QRegularExpression>
 #include <QSet>
-#include <QSettings>
 #include <QTextDocumentFragment>
 #include <QUrl>
 
@@ -20,6 +19,7 @@
 #include <optional>
 #include <variant>
 
+#include "appsettings.h"
 #include "buyoutmanager.h"
 #include "datastore/leaguesettings.h"
 #include "item.h"
@@ -392,7 +392,7 @@ namespace {
 
 } // namespace
 
-Shop::Shop(QSettings &settings,
+Shop::Shop(AppSettings &settings,
            const SessionIdentity &identity,
            NetworkManager &network_manager,
            PoeApiClient &api,
@@ -414,7 +414,7 @@ Shop::Shop(QSettings &settings,
     // threads, or the no-threads warning in SubmitShopToForum is
     // unreachable (F45).
     m_threads = m_league_settings.shopThreads().split(";", Qt::SkipEmptyParts);
-    m_auto_update = m_settings.value("shop_autoupdate").toBool();
+    m_auto_update = m_settings.shopAutoupdate.get();
     m_shop_template = m_league_settings.shopTemplate();
     if (m_shop_template.isEmpty()) {
         m_shop_template = kShopTemplateItems;
@@ -463,7 +463,7 @@ void Shop::SetAutoUpdate(bool update)
     spdlog::debug("Shop: setting autoupdate to {}", update);
     const bool changed = (update != m_auto_update);
     m_auto_update = update;
-    m_settings.setValue("shop_autoupdate", update);
+    m_settings.shopAutoupdate.set(update);
     // Disabling automation drops the waiting automatic capture (M2 D8):
     // the active job finishes normally, but no new automatic job may start
     // after the user turned automation off.
@@ -627,7 +627,7 @@ bool Shop::ReadyToPost(bool automatic)
                  .arg(repeated));
         return false;
     }
-    if (m_settings.value("session_id").toString().isEmpty()) {
+    if (m_settings.sessionId.get().isEmpty()) {
         spdlog::error("Shop: cannot submit a shop because the POESESSID is not set");
         RecordRefusal(automatic, "no POESESSID is set");
         Warn(Notice::NoSession,
@@ -1161,7 +1161,7 @@ void Shop::CopyToClipboard()
              "Check the log file for details.");
         return;
     }
-    if (m_settings.value("session_id").toString().isEmpty()) {
+    if (m_settings.sessionId.get().isEmpty()) {
         spdlog::error("Shop: cannot copy the shop because the POESESSID is not set");
         emit StatusUpdate(ProgramState::Ready, "Shop not copied: no POESESSID");
         Warn(Notice::NoSession,

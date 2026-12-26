@@ -12,8 +12,7 @@
 
 #include "currency.h"
 
-class QSettings;
-
+class AppSettings;
 class Item;
 class ItemsManager;
 class LeagueSettings;
@@ -60,7 +59,7 @@ class CurrencyManager : public QObject
 {
     Q_OBJECT
 public:
-    explicit CurrencyManager(QSettings &settings,
+    explicit CurrencyManager(AppSettings &settings,
                              LeagueSettings &league_settings,
                              ItemsManager &items_manager);
     ~CurrencyManager();
@@ -86,7 +85,7 @@ public:
     void SaveCurrencyItems();
 
 private:
-    QSettings &m_settings;
+    AppSettings &m_settings;
     // The ratios, the last value and the history, as stored (#295). A save
     // that fails is logged; the ratios are saved again by the next edit and
     // at exit, and an update not recorded is recorded by the next one.

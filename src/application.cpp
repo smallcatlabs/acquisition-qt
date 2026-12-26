@@ -3,6 +3,7 @@
 // Decisions: M2
 
 #include "application.h"
+#include "appsettings.h"
 
 #include <QAction>
 #include <QApplication>
@@ -316,6 +317,7 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
     const QString settings_path = dir.filePath("settings.ini");
     spdlog::trace("Application: creating the settings object: {}", settings_path);
     settings = std::make_unique<QSettings>(settings_path, QSettings::IniFormat);
+    app_settings = std::make_unique<AppSettings>(dir);
 
     GlobalDataStore global = OpenGlobalDataStore(dir, *settings);
     global_data = std::move(global.store);
@@ -345,6 +347,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
 {
     const auto &dir = core.dir;
     auto &settings = *core.settings;
+    auto &app_settings = *core.app_settings;
     auto &network_manager = *core.network_manager;
     auto &image_cache = *core.image_cache;
 
@@ -373,13 +376,16 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     buyout_manager = std::make_unique<BuyoutManager>(userstore->league(), userstore->buyouts());
 
     spdlog::trace("Application::UserSession::UserSession() creating items manager");
-    items_manager = std::make_unique<ItemsManager>(settings, *buyout_manager);
+    items_manager = std::make_unique<ItemsManager>(app_settings, *buyout_manager);
 
     spdlog::trace("Application::UserSession::UserSession() creating items worker");
-    items_worker = std::make_unique<ItemsManagerWorker>(settings, identity, *buyout_manager, *api);
+    items_worker = std::make_unique<ItemsManagerWorker>(app_settings,
+                                                        identity,
+                                                        *buyout_manager,
+                                                        *api);
 
     spdlog::trace("Application::UserSession::UserSession() creating shop");
-    shop = std::make_unique<Shop>(settings,
+    shop = std::make_unique<Shop>(app_settings,
                                   identity,
                                   network_manager,
                                   *api,
@@ -389,7 +395,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                   *buyout_manager);
 
     spdlog::trace("Application::UserSession::UserSession() creating currency manager");
-    currency_manager = std::make_unique<CurrencyManager>(settings,
+    currency_manager = std::make_unique<CurrencyManager>(app_settings,
                                                          userstore->league(),
                                                          *items_manager);
 

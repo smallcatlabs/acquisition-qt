@@ -31,6 +31,7 @@
 #include <spdlog/spdlog.h>
 
 #include "applybuyout.h"
+#include "appsettings.h"
 #include "column.h"
 #include "datastore/userstore.h"
 #include "fakenetwork.h"
@@ -63,20 +64,21 @@ public:
         QStandardPaths::setTestModeEnabled(true);
         settings = std::make_unique<QSettings>(buyoutFixture.tempDir.filePath("settings.ini"),
                                                QSettings::IniFormat);
+        appSettings = std::make_unique<AppSettings>(QDir(buyoutFixture.tempDir.path()));
         // Offline: the success path goes on to fetch the forum edit-thread
         // page, which against a real NetworkManager would be a live GET to
         // pathofexile.com from a unit test.
         networkManager = std::make_unique<FakeNetworkManager>();
         rateLimiter = std::make_unique<FakeRateLimiter>(*networkManager);
         api = std::make_unique<PoeApiClient>(*rateLimiter);
-        itemsManager = std::make_unique<ItemsManager>(*settings, *buyoutFixture.manager);
+        itemsManager = std::make_unique<ItemsManager>(*appSettings, *buyoutFixture.manager);
         shop = makeShop();
     }
 
     // A fresh Shop over `league_settings`, by default the fixture's.
     std::unique_ptr<Shop> makeShop(LeagueSettings *league_settings = nullptr)
     {
-        return std::make_unique<Shop>(*settings,
+        return std::make_unique<Shop>(*appSettings,
                                       identity,
                                       *networkManager,
                                       *api,
@@ -89,6 +91,7 @@ public:
 
     BuyoutManagerFixture buyoutFixture;
     std::unique_ptr<QSettings> settings;
+    std::unique_ptr<AppSettings> appSettings;
     // The identity armForSubmission's settings describe.
     const SessionIdentity identity = makeTestIdentity("someone", "pc", "Standard");
     std::unique_ptr<FakeNetworkManager> networkManager;
@@ -453,8 +456,8 @@ namespace {
         StoreBackedShop(ShopFixture &fixture, const QDir &dir)
             : store(openTestUserStore(dir, "TESTER#1234"))
             , buyouts(*fixture.buyoutFixture.leagueSettings, store->buyouts())
-            , items(*fixture.settings, buyouts)
-            , shop(*fixture.settings,
+            , items(*fixture.appSettings, buyouts)
+            , shop(*fixture.appSettings,
                    fixture.identity,
                    *fixture.networkManager,
                    *fixture.api,

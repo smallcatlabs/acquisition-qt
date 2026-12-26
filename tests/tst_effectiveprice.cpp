@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
 #include <QApplication>
-#include <QSettings>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QTest>
@@ -11,6 +10,7 @@
 #include <set>
 
 #include "applybuyout.h"
+#include "appsettings.h"
 #include "column.h"
 #include "filters/filterspec.h"
 #include "itemsfromwire.h"
@@ -59,12 +59,12 @@ namespace {
     struct Fixture
     {
         Fixture()
-            : settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat)
+            : settings(QDir(buyouts.tempDir.path()))
             , items(settings, *buyouts.manager)
         {}
 
         BuyoutManagerFixture buyouts;
-        QSettings settings;
+        AppSettings settings;
         ItemsManager items;
     };
 

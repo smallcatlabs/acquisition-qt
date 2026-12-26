@@ -23,8 +23,7 @@
 #include "shopupdate.h"
 #include "util/programstate.h"
 
-class QSettings;
-
+class AppSettings;
 class BuyoutManager;
 class ItemsManager;
 class LeagueSettings;
@@ -40,7 +39,7 @@ class Shop : public QObject
     Q_OBJECT
 public:
     // The scheduler times the pauses between a submission's requests.
-    explicit Shop(QSettings &settings,
+    explicit Shop(AppSettings &settings,
                   const SessionIdentity &identity,
                   NetworkManager &network_manager,
                   PoeApiClient &api,
@@ -253,7 +252,7 @@ private:
     void SubmitNextShop(const QString &title, const QString &hash);
     void OnShopSubmitted(QNetworkReply *reply);
 
-    QSettings &m_settings;
+    AppSettings &m_settings;
     // Who the shop indexes and posts as, decided at login (#299).
     const SessionIdentity m_identity;
     NetworkManager &m_network_manager;
