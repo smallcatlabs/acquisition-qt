@@ -375,8 +375,8 @@ jobs:
           restore-keys: |
             ccache-tests-${{ runner.os }}-
 
-      # No ACQ_WERROR: first-party code has never been held to no warnings
-      # under MSVC, and this job is to show a broken build, not a new warning.
+      # ACQ_WERROR: a warning only MSVC gives in first-party code turns this job
+      # red; it still blocks no merge.
       # ACQ_MSVC_EMBEDDED_DEBUG_INFO: the cache cannot store a compile that
       # uses /Zi (CMakeLists.txt, "Platform-specific section").
       - name: Configure
@@ -387,6 +387,7 @@ jobs:
           -DCMAKE_C_COMPILER_LAUNCHER="${{ env.CCACHE_EXE }}"
           -DCMAKE_CXX_COMPILER_LAUNCHER="${{ env.CCACHE_EXE }}"
           -DACQ_MSVC_EMBEDDED_DEBUG_INFO=ON
+          -DACQ_WERROR=ON
 
       - name: Build
         run: cmake --build --preset release --parallel 4

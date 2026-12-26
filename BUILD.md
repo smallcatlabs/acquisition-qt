@@ -320,8 +320,8 @@ needed, put it in a namespace named after the suite.
 `.github/workflows/tests.yml` builds the `check` preset on Linux with GCC 14,
 the AppImage's compiler, and runs the whole suite on every pull request and
 every push to `master`; that job is the one required check. The preset sets
-`ACQ_WERROR`, which makes a warning in first-party code an error; `dev` does
-not. It compiles without optimization, because that is quicker and the tests
+`ACQ_WERROR`, which makes a warning in first-party code an error, and the
+Windows job does too; `dev` does not. It compiles without optimization, because that is quicker and the tests
 run about as fast, and it keeps assertions on. Some warnings appear only in an
 optimized build, and no check fails for those. The optimized build is tested by
 the Windows job, the nightly sanitizer run and the release builds. To build
@@ -841,13 +841,13 @@ ssh acq-win '
   Set-Location C:\src\acquisition-qt
   git fetch origin; if ($LASTEXITCODE) { exit 1 }
   git checkout --detach origin/<branch>; if ($LASTEXITCODE) { exit 1 }
-  cmake --preset release -G Ninja "-DCMAKE_PREFIX_PATH=C:\Qt\6.11.3\msvc2022_64"; if ($LASTEXITCODE) { exit 1 }
+  cmake --preset release -G Ninja "-DCMAKE_PREFIX_PATH=C:\Qt\6.11.3\msvc2022_64" -DACQ_WERROR=ON; if ($LASTEXITCODE) { exit 1 }
   cmake --build --preset release --parallel 4; if ($LASTEXITCODE) { exit 1 }
   ctest --preset release --parallel
 '
 ```
 
-This is the `release` preset without `ACQ_WERROR`, as in the Windows
+This is the `release` preset with `ACQ_WERROR`, as in the Windows
 pull-request job. Give a long run `-o ServerAliveInterval=30`. To run one
 suite, add `-R '^tst_search$'` to `ctest`, or run the executable, which on
 Windows is `build\release\acq_tests.exe` and needs Qt on the path. Without a console
