@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2023 Tom Holz
 // Decisions: network-redesign
 
-#include "ratelimit/ratelimitmanager.h"
+#include "ratelimit/policypump.h"
 
 #include <QCoroNetworkReply>
 
@@ -63,10 +63,10 @@ namespace {
 
 } // namespace
 
-RateLimitManager::RateLimitManager(SendFcn sender,
-                                   RateLimit::Scheduler &scheduler,
-                                   RateLimit::Gate &gate,
-                                   NetworkCapture *capture)
+PolicyPump::PolicyPump(SendFcn sender,
+                       RateLimit::Scheduler &scheduler,
+                       RateLimit::Gate &gate,
+                       NetworkCapture *capture)
     : m_sender(sender)
     , m_scheduler(scheduler)
     , m_gate(gate)
@@ -74,26 +74,26 @@ RateLimitManager::RateLimitManager(SendFcn sender,
     , m_policy(nullptr)
 {}
 
-RateLimitManager::~RateLimitManager() = default;
+PolicyPump::~PolicyPump() = default;
 
-void RateLimitManager::HoldUntil(std::chrono::milliseconds until)
+void PolicyPump::HoldUntil(std::chrono::milliseconds until)
 {
     if (!m_earliest_send || *m_earliest_send < until) {
         m_earliest_send = until;
     }
 }
 
-const RateLimitPolicy *RateLimitManager::policy() const
+const RateLimitPolicy *PolicyPump::policy() const
 {
     return m_policy.get();
 }
 
-QString RateLimitManager::policyName() const
+QString PolicyPump::policyName() const
 {
     return m_policy ? m_policy->name() : QString("<no policy>");
 }
 
-int RateLimitManager::msecToNextSend() const
+int PolicyPump::msecToNextSend() const
 {
     if (!m_next_send_deadline) {
         return -1;
@@ -102,7 +102,7 @@ int RateLimitManager::msecToNextSend() const
     return static_cast<int>(std::max<std::chrono::milliseconds::rep>(remaining.count(), 0));
 }
 
-RateLimitManager::Observation RateLimitManager::Update(QNetworkReply *reply)
+PolicyPump::Observation PolicyPump::Update(QNetworkReply *reply)
 {
     // Get the rate limit policy from this reply. The parse is total (D8): a
     // reply whose rate-limit headers fail the grammar updates nothing.
@@ -187,9 +187,9 @@ RateLimitManager::Observation RateLimitManager::Update(QNetworkReply *reply)
     return Observation::Updated;
 }
 
-QFuture<RateLimit::FetchOutcome> RateLimitManager::QueueRequest(const QString &endpoint,
-                                                                const QNetworkRequest &request,
-                                                                std::stop_token token)
+QFuture<RateLimit::FetchOutcome> PolicyPump::QueueRequest(const QString &endpoint,
+                                                          const QNetworkRequest &request,
+                                                          std::stop_token token)
 {
     auto entry = std::make_unique<RateLimitedRequest>(endpoint, request, std::move(token));
     QFuture<RateLimit::FetchOutcome> future = entry->promise.future();
@@ -197,7 +197,7 @@ QFuture<RateLimit::FetchOutcome> RateLimitManager::QueueRequest(const QString &e
     return future;
 }
 
-void RateLimitManager::Enqueue(std::unique_ptr<RateLimitedRequest> entry)
+void PolicyPump::Enqueue(std::unique_ptr<RateLimitedRequest> entry)
 {
     if (m_failed) {
         // The terminal state refuses new work, but it refuses it cleanly:
@@ -225,7 +225,7 @@ void RateLimitManager::Enqueue(std::unique_ptr<RateLimitedRequest> entry)
     m_drain_task = Drain();
 }
 
-QCoro::Task<> RateLimitManager::Drain()
+QCoro::Task<> PolicyPump::Drain()
 {
     // No exception ever escapes a root coroutine: the catch-all
     // is what implements the terminal failed state.
@@ -290,7 +290,7 @@ QCoro::Task<> RateLimitManager::Drain()
     m_draining = false;
 }
 
-QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
+QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
 {
     // Stop checkpoint (D2): dequeue. Every checkpoint completes Canceled
     // and returns — Canceled is an outcome, not a failure.
@@ -403,7 +403,7 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
         if (!reply) {
             // A sender that cannot send is a wiring bug; contained as a
             // pump failure rather than a null dereference.
-            throw std::runtime_error("the rate limit manager's sender returned no reply");
+            throw std::runtime_error("the policy pump's sender returned no reply");
         }
 
         co_await reply.get();
@@ -505,7 +505,7 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
             // Non-429 failures are not retried. The status governs even
             // though Qt reports many of these as reply errors too (D8
             // precedence rule 2).
-            spdlog::error("policy manager for {} request {} reply status was {} and error was {}",
+            spdlog::error("policy pump for {} request {} reply status was {} and error was {}",
                           m_policy->name(),
                           entry.id,
                           status,
@@ -524,7 +524,7 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
             // A transport failure with no status at all, or an error
             // alongside a 2xx — a body truncated after the status arrived
             // (D8 precedence rule 3).
-            spdlog::error("policy manager for {} request {} reply status was {} and error was {}",
+            spdlog::error("policy pump for {} request {} reply status was {} and error was {}",
                           m_policy->name(),
                           entry.id,
                           status,
@@ -571,9 +571,9 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
     }
 }
 
-RateLimit::FetchError RateLimitManager::MakeError(const RateLimitedRequest &entry,
-                                                  QNetworkReply *reply,
-                                                  int status) const
+RateLimit::FetchError PolicyPump::MakeError(const RateLimitedRequest &entry,
+                                            QNetworkReply *reply,
+                                            int status) const
 {
     RateLimit::FetchError error;
     error.endpoint = entry.endpoint;
@@ -586,8 +586,8 @@ RateLimit::FetchError RateLimitManager::MakeError(const RateLimitedRequest &entr
     return error;
 }
 
-RateLimitManager::Observation RateLimitManager::RecordLandedReply(RateLimitedRequest &entry,
-                                                                  QNetworkReply *reply)
+PolicyPump::Observation PolicyPump::RecordLandedReply(RateLimitedRequest &entry,
+                                                      QNetworkReply *reply)
 {
     const QDateTime now = QDateTime::currentDateTime();
 
@@ -625,7 +625,7 @@ RateLimitManager::Observation RateLimitManager::RecordLandedReply(RateLimitedReq
         }
     }
 
-    spdlog::trace("RateLimitManager {} received reply for request {} with status {}",
+    spdlog::trace("PolicyPump {} received reply for request {} with status {}",
                   m_policy->name(),
                   event.request_id,
                   event.reply_status);
@@ -648,13 +648,13 @@ RateLimitManager::Observation RateLimitManager::RecordLandedReply(RateLimitedReq
     return observation;
 }
 
-void RateLimitManager::AnnouncePause(const QDateTime &until, std::chrono::milliseconds deadline)
+void PolicyPump::AnnouncePause(const QDateTime &until, std::chrono::milliseconds deadline)
 {
     m_next_send_deadline = deadline;
     emit Paused(m_policy->name(), until);
 }
 
-void RateLimitManager::LogPolicyHistory()
+void PolicyPump::LogPolicyHistory()
 {
     const QString status = RateLimit::StatusName(m_policy->status());
     QStringList lines;

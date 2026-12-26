@@ -32,7 +32,7 @@ struct RateLimitedRequest
     }
 
     // Unique identified for each request, even through different requests can be
-    // routed to different policy managers based on different endpoints.
+    // routed to different policy pumps based on different endpoints.
     const unsigned long id;
 
     // A copy of this request's API endpoint, if any.
@@ -44,7 +44,7 @@ struct RateLimitedRequest
     // The time the request was made.
     QDateTime send_time;
 
-    // The time the manager decided this request should be sent (the computed
+    // The time the pump decided this request should be sent (the computed
     // next safe send, buffers included). Recorded so the network capture can
     // compare predicted against actual timing.
     QDateTime scheduled_time;

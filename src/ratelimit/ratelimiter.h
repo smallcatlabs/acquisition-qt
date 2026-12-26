@@ -29,7 +29,7 @@
 
 class NetworkCapture;
 class NetworkManager;
-class RateLimitManager;
+class PolicyPump;
 class RateLimitPolicy;
 // The generated moc file registers signals/slots that take a RateLimitPolicy,
 // so it needs the full type, not the forward declaration (GCC 16
@@ -76,11 +76,11 @@ public:
 
     // Start recording every rate-limited exchange to a JSONL capture file
     // (see docs/design/network-ground-truth.md). Call before the first
-    // submission so no manager is created without the capture hook.
+    // submission so no pump is created without the capture hook.
     void EnableCapture(const QString &file_path);
 
 signals:
-    // Emitted when one of the policy managers has signalled a policy update.
+    // Emitted when one of the policy pumps has signalled a policy update.
     void PolicyUpdate(const RateLimitPolicy &policy);
 
     // Emitted when a request has been added to a queue. Parked traffic is
@@ -97,16 +97,16 @@ private slots:
 
     void SendStatusUpdate();
 
-    // Received from individual policy managers.
+    // Received from individual policy pumps.
     void OnPolicyUpdated(const RateLimitPolicy &policy);
 
-    // Received from individual policy managers.
+    // Received from individual policy pumps.
     void OnQueueUpdated(const QString &policy_name, int queued_requests);
 
-    // Received from individual policy managers: starts the status timer.
-    void OnManagerPaused();
+    // Received from individual policy pumps: starts the status timer.
+    void OnPumpPaused();
 
-    // Received from individual policy managers.
+    // Received from individual policy pumps.
     void OnViolation(const QString &policy_name);
 
 private:
@@ -179,10 +179,10 @@ private:
     // Log extra details about the HEAD request and replies
     void LogSetupReply(const QNetworkRequest &request, const QNetworkReply *reply);
 
-    // Get or create the rate limit policy manager for the given endpoint.
-    RateLimitManager &GetManager(const QString &endpoint, const QString &policy_name);
+    // Get or create the policy pump for the given endpoint.
+    PolicyPump &GetPump(const QString &endpoint, const QString &policy_name);
 
-    // This function is passed to individual managers via a bound
+    // This function is passed to individual pumps via a bound
     // function so they can send network requests without having
     // to know anything about OAuth.
     QNetworkReply *SendRequest(const QNetworkRequest &network_request);
@@ -197,11 +197,11 @@ private:
     RateLimit::Scheduler &m_scheduler;
 
     // The layer-1 gate (D5): every send the pumps and the setup path
-    // dispatch acquires it. Declared before the managers so it outlives
+    // dispatch acquires it. Declared before the pumps so it outlives
     // them.
     RateLimit::Gate m_gate{m_scheduler};
 
-    // Research instrument shared by all policy managers; null unless
+    // Research instrument shared by all policy pumps; null unless
     // capture is enabled.
     std::unique_ptr<NetworkCapture> m_capture;
 
@@ -220,9 +220,9 @@ private:
     // the window fail fast with the recorded failure, no probe sent.
     std::map<QString, SetupFailure> m_cooldowns;
 
-    std::list<std::unique_ptr<RateLimitManager>> m_managers;
-    std::map<QString, RateLimitManager *> m_manager_by_policy;
-    std::map<QString, RateLimitManager *> m_manager_by_endpoint;
+    std::list<std::unique_ptr<PolicyPump>> m_pumps;
+    std::map<QString, PolicyPump *> m_pump_by_policy;
+    std::map<QString, PolicyPump *> m_pump_by_endpoint;
 
     unsigned int m_violation_count{0};
 

@@ -16,7 +16,7 @@
 # it is NOT a general "this allocation is fine" statement, which is exactly why
 # this file must never be applied to the leak-clean scenarios.
 #
-# Any leak whose stack falls OUTSIDE this closure — a RateLimitManager, the
+# Any leak whose stack falls OUTSIDE this closure — a PolicyPump, the
 # Gate, a QNetworkReply, an unrelated allocation — has a different stack, is NOT
 # matched here, and MUST fail the job. That failure IS the I-LEAK-BOUND
 # enforcement (docs/design/network-redesign-phase5-verification.md §6): never
@@ -31,8 +31,8 @@ leak:RefreshWorker::FetchCharacterList
 leak:RefreshWorker::FetchStash
 leak:RefreshWorker::FetchCharacter
 
-# Hub drain/setup coroutines (src/ratelimit/ratelimitmanager.cpp,
+# Hub drain/setup coroutines (src/ratelimit/policypump.cpp,
 # src/ratelimit/ratelimiter.cpp).
-leak:RateLimitManager::Drain
-leak:RateLimitManager::ProcessEntry
+leak:PolicyPump::Drain
+leak:PolicyPump::ProcessEntry
 leak:RateLimiter::ProbeEndpoint

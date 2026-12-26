@@ -57,7 +57,7 @@
 // waits at the gate for the 250ms spacing floor the HEAD's t=0 dispatch charged,
 // then dispatches and sits in flight until its reply is finished. No production
 // timing is asserted here — those constants are pinned in tst_ratelimiter and
-// tst_ratelimitmanager; this file uses them only to park the chain
+// tst_policypump; this file uses them only to park the chain
 // deterministically.
 
 // moc-lexer note (see tst_workerupdate.cpp / tst_ratelimiter.cpp): the Q_OBJECT
@@ -773,7 +773,7 @@ void WorkerIntegrationTest::i_cancel_flight()
     QCOMPARE(rig.access().outstandingFetchTasks(), size_t(0));
 
     // The two halves the worker-visible state cannot show, isolating the pump's
-    // post-land cancellation checkpoint (RateLimitManager::ProcessEntry):
+    // post-land cancellation checkpoint (PolicyPump::ProcessEntry):
     // (1) the pump delivered the victim Canceled — NOT a success the worker's own
     //     token gate then discarded (that would leave the assertions above
     //     identical). A mutation that skipped the post-land token check would make

@@ -36,7 +36,8 @@ namespace RateLimit {
     class Scheduler;
 } // namespace RateLimit
 
-// Manages a single rate limit policy, which may apply to multiple endpoints.
+// Queues and paces the requests of one rate limit policy, which may apply to
+// multiple endpoints. RateLimiter, the hub, owns one pump for each policy.
 //
 // The policy pump (D3): a plain deque of entries and an on-demand drain
 // coroutine, one linear loop (take, pace, gate, send, maybe retry, deliver).
@@ -46,7 +47,7 @@ namespace RateLimit {
 // Completion is a QFuture<FetchOutcome> (D1): body bytes on success, a
 // FetchError value otherwise. Every entry's promise reaches a final state
 // (payload, error, or Canceled), so awaiting is always safe (D2).
-class RateLimitManager : public QObject
+class PolicyPump : public QObject
 {
     Q_OBJECT
 
@@ -54,11 +55,11 @@ public:
     // This is the signature of the function used to send requests.
     using SendFcn = std::function<QNetworkReply *(QNetworkRequest &)>;
 
-    RateLimitManager(SendFcn sender,
-                     RateLimit::Scheduler &scheduler,
-                     RateLimit::Gate &gate,
-                     NetworkCapture *capture = nullptr);
-    ~RateLimitManager();
+    PolicyPump(SendFcn sender,
+               RateLimit::Scheduler &scheduler,
+               RateLimit::Gate &gate,
+               NetworkCapture *capture = nullptr);
+    ~PolicyPump();
 
     // Queue a request and return the future the caller awaits. The drain
     // starts (or is joined) if a policy is installed; entries queued before
@@ -176,7 +177,7 @@ private:
     // owned by the RateLimiter, null when capture is disabled.
     NetworkCapture *const m_capture;
 
-    // Keep a unique_ptr to the policy associated with this manager,
+    // Keep a unique_ptr to the policy associated with this pump,
     // which will be updated whenever a reply with valid rate limit
     // headers and a matching policy name is received.
     std::unique_ptr<RateLimitPolicy> m_policy;

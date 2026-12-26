@@ -475,14 +475,14 @@ set(ACQ_RATELIMIT
     src/ratelimit/gate.h
     src/ratelimit/networkcapture.cpp
     src/ratelimit/networkcapture.h
+    src/ratelimit/policypump.cpp
+    src/ratelimit/policypump.h
     src/ratelimit/ratelimit.cpp
     src/ratelimit/ratelimit.h
     src/ratelimit/ratelimitedrequest.cpp
     src/ratelimit/ratelimitedrequest.h
     src/ratelimit/ratelimiter.cpp
     src/ratelimit/ratelimiter.h
-    src/ratelimit/ratelimitmanager.cpp
-    src/ratelimit/ratelimitmanager.h
     src/ratelimit/ratelimitpolicy.cpp
     src/ratelimit/ratelimitpolicy.h
     src/ratelimit/scheduler.cpp
