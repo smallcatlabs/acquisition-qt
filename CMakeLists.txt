@@ -234,101 +234,91 @@ include(FetchContent)
 # builds only the targets that one of ours needs. A target needed only at run
 # time has to be named with add_dependencies(), as crashpad_handler is.
 
-if(NOT TARGET sentry-native)
-    FetchContent_Declare(
-        sentry-native
-        GIT_REPOSITORY https://github.com/getsentry/sentry-native
-        GIT_TAG        3a75314cf1549faf24ba34e63162687469d57b69 # 0.17.8
-        GIT_SHALLOW    TRUE
-        EXCLUDE_FROM_ALL
-    )
-    FetchContent_MakeAvailable(sentry-native)
+FetchContent_Declare(
+    sentry-native
+    GIT_REPOSITORY https://github.com/getsentry/sentry-native
+    GIT_TAG        3a75314cf1549faf24ba34e63162687469d57b69 # 0.17.8
+    GIT_SHALLOW    TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(sentry-native)
 
-    # Sentry causes some compiler warnings we want to ignore. Sentry sets its own
-    # warning flags on this target (/W4 on MSVC, -Werror -Wall on gcc/clang), and
-    # target_compile_options only appends, which makes MSVC emit D9025 for every
-    # sentry translation unit. Replace the target's options instead of adding to
-    # them; everything sentry puts there is warning-related.
-    set_property(TARGET sentry PROPERTY COMPILE_OPTIONS
-        $<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-w>
-        $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-w>
-        $<$<C_COMPILER_ID:MSVC>:/w>
-        $<$<CXX_COMPILER_ID:MSVC>:/w>
-    )
-endif()
+# Sentry causes some compiler warnings we want to ignore. Sentry sets its own
+# warning flags on this target (/W4 on MSVC, -Wall -Wextra on gcc/clang), and
+# target_compile_options only appends, which makes MSVC emit D9025 for every
+# sentry translation unit. Replace the target's options instead of adding to
+# them; everything sentry puts there is warning-related.
+set_property(TARGET sentry PROPERTY COMPILE_OPTIONS
+    $<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-w>
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-w>
+    $<$<C_COMPILER_ID:MSVC>:/w>
+    $<$<CXX_COMPILER_ID:MSVC>:/w>
+)
 
-if(NOT TARGET glaze)
-    FetchContent_Declare(
-        glaze
-        GIT_REPOSITORY https://github.com/stephenberry/glaze.git
-        GIT_TAG        43b175e7446862b84ed07b2e5f5138433777680e # v9.1.0
-        GIT_SHALLOW    TRUE
-        EXCLUDE_FROM_ALL
-    )
-    FetchContent_MakeAvailable(glaze)
-endif()
+FetchContent_Declare(
+    glaze
+    GIT_REPOSITORY https://github.com/stephenberry/glaze.git
+    GIT_TAG        43b175e7446862b84ed07b2e5f5138433777680e # v9.1.0
+    GIT_SHALLOW    TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(glaze)
 
-if(NOT TARGET semver)
-    FetchContent_Declare(
-        semver
-        GIT_REPOSITORY https://github.com/z4kn4fein/cpp-semver
-        GIT_TAG        b2f4696a2dfac6a0b8d221529471a982e561f539 # v0.4.0
-        GIT_SHALLOW    TRUE
-        EXCLUDE_FROM_ALL
-    )
-    FetchContent_MakeAvailable(semver)
-endif()
+FetchContent_Declare(
+    semver
+    GIT_REPOSITORY https://github.com/z4kn4fein/cpp-semver
+    GIT_TAG        b2f4696a2dfac6a0b8d221529471a982e561f539 # v0.4.0
+    GIT_SHALLOW    TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(semver)
 
-if(NOT TARGET QCoro6::Core)
-    # QCoro v0.13.0 is a hard floor, pinned exactly (network-redesign spec,
-    # "Dependency: QCoro"): the semantics the shutdown contract leans on are
-    # spike-verified at 0.13 exactly, and the FetchContent include-path fix
-    # landed in that release.
-    #
-    # FetchContent hygiene (spike-verified S1-10): QCoro's examples default ON
-    # and its tests follow BUILD_TESTING, which this project enables globally.
-    # QCORO_BUILD_TESTING maps onto a directory-scoped BUILD_TESTING of QCoro's
-    # own, so the parent flag — and acquisition's own test suite — stay
-    # intact. Never force the global BUILD_TESTING off here.
-    set(QCORO_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-    set(QCORO_BUILD_TESTING OFF CACHE BOOL "" FORCE)
-    set(QCORO_WITH_QTDBUS OFF CACHE BOOL "" FORCE)
-    set(QCORO_WITH_QTWEBSOCKETS OFF CACHE BOOL "" FORCE)
-    set(QCORO_WITH_QTQUICK OFF CACHE BOOL "" FORCE)
-    set(QCORO_WITH_QML OFF CACHE BOOL "" FORCE)
-    FetchContent_Declare(
-        qcoro
-        GIT_REPOSITORY https://github.com/qcoro/qcoro.git
-        GIT_TAG        98f23d8d8d67e9e24217d268927faec97c713fb0 # v0.13.0
-        GIT_SHALLOW    TRUE
-        EXCLUDE_FROM_ALL
-    )
-    FetchContent_MakeAvailable(qcoro)
-endif()
+# QCoro v0.13.0 is a hard floor, pinned exactly (network-redesign spec,
+# "Dependency: QCoro"): the semantics the shutdown contract leans on are
+# spike-verified at 0.13 exactly, and the FetchContent include-path fix
+# landed in that release.
+#
+# FetchContent hygiene (spike-verified S1-10): QCoro's examples default ON
+# and its tests follow BUILD_TESTING, which this project enables globally.
+# QCORO_BUILD_TESTING maps onto a directory-scoped BUILD_TESTING of QCoro's
+# own, so the parent flag — and acquisition's own test suite — stay
+# intact. Never force the global BUILD_TESTING off here.
+set(QCORO_BUILD_EXAMPLES OFF)
+set(QCORO_BUILD_TESTING OFF)
+set(QCORO_WITH_QTDBUS OFF)
+set(QCORO_WITH_QTWEBSOCKETS OFF)
+set(QCORO_WITH_QTQUICK OFF)
+set(QCORO_WITH_QML OFF)
+FetchContent_Declare(
+    qcoro
+    GIT_REPOSITORY https://github.com/qcoro/qcoro.git
+    GIT_TAG        98f23d8d8d67e9e24217d268927faec97c713fb0 # v0.13.0
+    GIT_SHALLOW    TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(qcoro)
 
-if(NOT TARGET spdlog)
-    # spdlog is linked as a compiled library (spdlog::spdlog), not header-only:
-    # header-only, every translation unit that logs compiled spdlog and its
-    # bundled fmt again, about 0.3 GB and 2.5 s each (#476). The archive goes
-    # into position-independent executables, so it is built that way too.
-    set(SPDLOG_BUILD_PIC ON CACHE BOOL "" FORCE)
-    # On Windows spdlog opens files by a narrow path, which the C runtime
-    # reads in the ANSI code page, so a data directory under a profile named
-    # outside it got no log (#288). spdlog's own option puts the definition on
-    # both of its targets, so every translation unit agrees on filename_t;
-    # src/util/logging.cpp refuses to build on Windows without it.
-    if(WIN32)
-        set(SPDLOG_WCHAR_FILENAMES ON)
-    endif()
-    FetchContent_Declare(
-        spdlog
-        GIT_REPOSITORY https://github.com/gabime/spdlog.git
-        GIT_TAG        79524ddd08a4ec981b7fea76afd08ee05f83755d # v1.17.0
-        GIT_SHALLOW    TRUE
-        EXCLUDE_FROM_ALL
-    )
-    FetchContent_MakeAvailable(spdlog)
+# spdlog is linked as a compiled library (spdlog::spdlog), not header-only:
+# header-only, every translation unit that logs compiled spdlog and its
+# bundled fmt again, about 0.3 GB and 2.5 s each (#476). The archive goes
+# into position-independent executables, so it is built that way too.
+set(SPDLOG_BUILD_PIC ON)
+# On Windows spdlog opens files by a narrow path, which the C runtime
+# reads in the ANSI code page, so a data directory under a profile named
+# outside it got no log (#288). spdlog's own option puts the definition on
+# both of its targets, so every translation unit agrees on filename_t;
+# src/util/logging.cpp refuses to build on Windows without it.
+if(WIN32)
+    set(SPDLOG_WCHAR_FILENAMES ON)
 endif()
+FetchContent_Declare(
+    spdlog
+    GIT_REPOSITORY https://github.com/gabime/spdlog.git
+    GIT_TAG        79524ddd08a4ec981b7fea76afd08ee05f83755d # v1.17.0
+    GIT_SHALLOW    TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(spdlog)
 
 # The legacy buyout importer (#302) is the only user of QXlsx, and QXlsx is
 # the only reason the build needs Qt's private Gui module, which a
@@ -337,7 +327,7 @@ endif()
 option(ACQ_LEGACY_IMPORT
     "Build the legacy buyout importer, which needs QXlsx and Qt's private Gui module." ON)
 
-if(ACQ_LEGACY_IMPORT AND NOT TARGET QXlsx::QXlsx)
+if(ACQ_LEGACY_IMPORT)
     FetchContent_Declare(
         qxlsx
         GIT_REPOSITORY https://github.com/QtExcel/QXlsx.git
