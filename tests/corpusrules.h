@@ -110,8 +110,10 @@ namespace corpus {
     //   category-list an item's category is one the Category filter's list
     //                 offers and finds it by: a category nobody can choose
     //                 is no category to a search (#779).
-    //   map-tier      a map has a tier, and the Map Tier filter reads it
-    //                 (#669: a blighted map was found by no tier).
+    //   map-tier      a map has a tier, which the Map Tier filter reads, and
+    //                 nothing but a map has one (#669: a blighted map was
+    //                 found by no tier; #920: so was a map the game names
+    //                 without one).
     //   gem           an item in a gem's frame is a gem, and a gem is in a
     //                 gem's frame (#562: Energy Blade, the gem, was a
     //                 sword).
@@ -189,7 +191,9 @@ namespace corpus {
                 violates("category-list", item.category());
             }
 
-            if ((item.category() == "maps") && read_by("map_filters.map_tier").isEmpty()) {
+            const bool map = (item.category() == "maps");
+            const bool tier = !read_by("map_filters.map_tier").isEmpty();
+            if (map != tier) {
                 violates("map-tier", item.typeLine());
             }
 
