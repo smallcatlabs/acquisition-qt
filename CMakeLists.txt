@@ -1032,7 +1032,8 @@ elseif(APPLE)
         MACOSX_BUNDLE_BUNDLE_NAME "Acquisition"
         MACOSX_BUNDLE_BUNDLE_VERSION "${app_version}"
         MACOSX_BUNDLE_COPYRIGHT "${app_copyright}"
-        #MACOSX_BUNDLE_GUI_IDENTIFIER ""
+        # build-macos.yml checks the packaged bundle for this: change both.
+        MACOSX_BUNDLE_GUI_IDENTIFIER "com.smallcatlabs.acquisition"
         MACOSX_BUNDLE_ICON_FILE "icon.icns"
         MACOSX_BUNDLE_INFO_STRING "${acquisition_DESCRIPTION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${app_version}"

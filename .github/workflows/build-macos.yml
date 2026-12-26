@@ -98,6 +98,17 @@ jobs:
           -appstore-compliant \
           -dmg
 
+    # A signature carries the bundle identifier, and macOS keys what it
+    # remembers of an application on it. Qt's template writes
+    # com.yourcompany.<target> when CMakeLists.txt names none.
+    # The identifier is MACOSX_BUNDLE_GUI_IDENTIFIER in CMakeLists.txt: change both.
+    - name: Check the bundle identifier
+      run: |
+        plist=$(plutil -extract CFBundleIdentifier raw build/acquisition.app/Contents/Info.plist)
+        signed=$(codesign -dv build/acquisition.app 2>&1 | sed -n 's/^Identifier=//p')
+        echo "Info.plist: $plist. Signature: $signed."
+        [ "$plist" = com.smallcatlabs.acquisition ] && [ "$signed" = "$plist" ]
+
     # The floor is CMAKE_OSX_DEPLOYMENT_TARGET (BUILD.md, "Platform Notes").
     # That sets what this build compiles; the frameworks macdeployqt copies in
     # were built elsewhere. Every Mach-O file in the packaged bundle must ask
