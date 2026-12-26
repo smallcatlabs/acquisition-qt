@@ -59,15 +59,15 @@ public:
         // request is on its way.
         bool hold = false;
         // Sent, through Qt's own HTTP stack, to a local server that takes it
-        // and never answers: only the request's transfer timeout, if it has
-        // one, ends it. The other members are then unused.
+        // and never answers: only its transfer timeout, the request's own or
+        // else the manager's, ends it. The other members are then unused.
         bool silent = false;
     };
 
     // How long a silent server is waited for, in place of the transfer
-    // timeout the request carries, for a scenario that cannot wait that
-    // long. Only a request with a timeout is shortened; requests() records
-    // the request's own.
+    // timeout that would end the request (its own, or else the manager's),
+    // for a scenario that cannot wait that long. A request with neither is
+    // not shortened; requests() records the request's own.
     std::optional<std::chrono::milliseconds> silent_wait;
 
     using Rule = std::function<std::optional<Answer>(QNetworkAccessManager::Operation, const QUrl &)>;
@@ -77,8 +77,8 @@ public:
         QNetworkAccessManager::Operation op;
         QUrl url;
         bool claimed;
-        QByteArray body;          // what a POST or PUT sent, as sent
-        int transfer_timeout = 0; // the request's, in milliseconds; 0 for none
+        QByteArray body;                               // what a POST or PUT sent, as sent
+        std::chrono::milliseconds transfer_timeout{0}; // the request's own; 0 for none
     };
 
     // The rule added last is asked first, so a scenario's rule overrides the
@@ -149,7 +149,7 @@ protected:
         }
         const QByteArray sent = outgoing ? outgoing->readAll() : QByteArray();
         m_requests.push_back(
-            {op, request.url(), found.has_value(), sent, request.transferTimeout()});
+            {op, request.url(), found.has_value(), sent, request.transferTimeoutAsDuration()});
         if (found && found->silent) {
             return sendToSilentServer(op, request, sent);
         }
@@ -193,7 +193,7 @@ private:
             });
         }
         QNetworkRequest redirected = request;
-        if (silent_wait && (request.transferTimeout() > 0)) {
+        if (silent_wait && ((request.transferTimeout() > 0) || (transferTimeout() > 0))) {
             redirected.setTransferTimeout(*silent_wait);
         }
         QUrl url = request.url();

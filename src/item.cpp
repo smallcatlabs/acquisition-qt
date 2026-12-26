@@ -779,7 +779,7 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
                 // We use std::get to explicitly convert from std::tuple to std::pair.
                 m_elemental_damage.emplace_back(std::get<0>(value), std::get<1>(value));
             }
-        } else if (values.size() > 0) {
+        } else if (!values.empty()) {
             const auto &firstValue = values[0];
             QString strval = Util::WithoutMarkup(std::get<0>(firstValue));
             if (name == "Quality") {
@@ -840,7 +840,7 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
 {
     for (const auto &req : requirements) {
         const auto &values = req.values;
-        if (values.size() < 1) {
+        if (values.empty()) {
             continue;
         }
         const QString name = Util::WithoutMarkup(req.name);

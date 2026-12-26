@@ -344,7 +344,7 @@ void PayloadsTest::strictReadRejectsAnUnmodelledKey()
 {
     const std::string error = strictReadError<poe::StashTab>(payloadWithAnUnmodelledKey());
     QVERIFY(!error.empty());
-    QVERIFY2(error.find("notInTheModel") != std::string::npos, error.c_str());
+    QVERIFY2(error.contains("notInTheModel"), error.c_str());
 }
 
 void PayloadsTest::strictReadRejectsAnUnmodelledKeyInsideAnItem()
@@ -359,7 +359,7 @@ void PayloadsTest::strictReadRejectsAnUnmodelledKeyInsideAnItem()
         }
         json.insert(brace + 1, R"("notInTheModel": 1,)");
         const std::string error = strictReadError<poe::StashTab>(json);
-        QVERIFY2(error.find("notInTheModel") != std::string::npos, error.c_str());
+        QVERIFY2(error.contains("notInTheModel"), error.c_str());
         return;
     }
     QFAIL("no stash payload has an item");
@@ -390,7 +390,7 @@ void PayloadsTest::strictReadAcceptsAKeyLeftOutOnPurpose()
 
         unmodelled.insert(brace + 1, skipped + R"("notInTheModel": 1,)");
         const std::string unknown = strictReadError<poe::StashTab>(unmodelled);
-        QVERIFY2(unknown.find("notInTheModel") != std::string::npos, unknown.c_str());
+        QVERIFY2(unknown.contains("notInTheModel"), unknown.c_str());
         return;
     }
     QFAIL("no stash payload has an item");

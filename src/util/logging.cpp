@@ -3,6 +3,12 @@
 
 #include "util/logging.h"
 
+#include <QtLogging>
+
+#include <memory>
+#include <mutex>
+#include <utility>
+
 #include <sentry.h>
 #include <spdlog/sinks/callback_sink.h>
 #include <spdlog/sinks/dist_sink.h>
@@ -31,6 +37,49 @@ using DEBUG_SINK = spdlog::sinks::msvc_sink_mt;
 // Debug console output sink for macOS/Linux)
 using DEBUG_SINK = spdlog::sinks::stdout_color_sink_mt;
 #endif
+
+namespace {
+
+    // The handler that was there before ours: Qt's own, which prints to the
+    // console, or Qt Test's.
+    QtMessageHandler next_handler = nullptr;
+
+    // The logger for Qt's messages. It is kept here, as spdlog::get() takes the
+    // registry's lock: the periodic flush holds that while it waits for the log
+    // panel's, and a warning raised under the panel's would wait for it in turn.
+    std::mutex qt_logger_mutex;
+    std::shared_ptr<spdlog::logger> qt_logger;
+
+    std::shared_ptr<spdlog::logger> qtLogger()
+    {
+        const std::lock_guard lock(qt_logger_mutex);
+        return qt_logger;
+    }
+
+    void setQtLogger(std::shared_ptr<spdlog::logger> logger)
+    {
+        const std::lock_guard lock(qt_logger_mutex);
+        qt_logger = std::move(logger);
+    }
+
+    // Writes Qt's warnings and errors to the log file, then hands every message
+    // on. Qt aborts after a fatal one, when this returns.
+    void logQtMessage(QtMsgType type, const QMessageLogContext &context, const QString &message)
+    {
+        const auto level = (type == QtWarningMsg)    ? spdlog::level::warn
+                           : (type == QtCriticalMsg) ? spdlog::level::err
+                           : (type == QtFatalMsg)    ? spdlog::level::critical
+                                                     : spdlog::level::off;
+        const auto logger = qtLogger();
+        if (logger && level != spdlog::level::off) {
+            // Cut at a '?': when no browser opens, Qt prints the address of
+            // the login page, and its query holds the login's state.
+            logger->log(level, "Qt: {}: {}", context.category, message.section('?', 0, 0));
+        }
+        next_handler(type, context, message);
+    }
+
+} // namespace
 
 void logging::init(const QString &filename)
 {
@@ -86,7 +135,28 @@ void logging::init(const QString &filename)
     auto logger = std::make_shared<spdlog::logger>("main", sinks.begin(), sinks.end());
 
     spdlog::set_default_logger(logger);
+
+    // Qt's messages have a logger of their own, for the file alone. The log
+    // panel writes to a widget while its sink is locked; a warning Qt raised
+    // there would come back to that sink and wait for itself. It is registered
+    // so that the level and the flushing set for the log hold for it too.
+    const auto for_qt = std::make_shared<spdlog::logger>("qt", file_sink);
+    spdlog::register_or_replace(for_qt);
+    setQtLogger(for_qt);
+
     spdlog::set_pattern("[%Y-%m-%d %H:%M:%S.%e] [%l] %v");
+
+    // Another thread may send a message as soon as ours is installed, so the
+    // previous handler is known before that.
+    next_handler = qInstallMessageHandler(nullptr);
+    qInstallMessageHandler(logQtMessage);
+}
+
+void logging::shutdown()
+{
+    qInstallMessageHandler(next_handler);
+    setQtLogger(nullptr);
+    spdlog::shutdown();
 }
 
 spdlog::level::level_enum logging::parseLevel(const QString &name,

@@ -42,7 +42,7 @@ base=$(sed -n '/^project(/,/)/s/^ *VERSION \([0-9][0-9.]*\) *$/\1/p' "$cmakelist
 suffix_lines=$(grep -c '^set(app_version_suffix "[^"]*")$' "$cmakelists" || true)
 suffix=$(sed -n 's/^set(app_version_suffix "\([^"]*\)")$/\1/p' "$cmakelists")
 
-if ! printf '%s' "$base" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+if ! [[ $base =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "::error::Could not read one project(VERSION x.y.z) from $cmakelists (got '$base')"
     exit 1
 fi

@@ -287,9 +287,10 @@ void RateLimitManagerTest::updateInstallsPolicyFromHeadReply()
     Rig rig;
 
     int policy_updates = 0;
-    connect(&rig.manager, &RateLimitManager::PolicyUpdated, [&](const RateLimitPolicy &) {
-        ++policy_updates;
-    });
+    connect(&rig.manager,
+            &RateLimitManager::PolicyUpdated,
+            &rig.manager,
+            [&](const RateLimitPolicy &) { ++policy_updates; });
 
     installPolicy(rig.manager, "30:60:60", "0:60:0");
 
@@ -306,9 +307,10 @@ void RateLimitManagerTest::updateAdoptsChangedPolicyDefinition()
     Rig rig;
 
     int policy_updates = 0;
-    connect(&rig.manager, &RateLimitManager::PolicyUpdated, [&](const RateLimitPolicy &) {
-        ++policy_updates;
-    });
+    connect(&rig.manager,
+            &RateLimitManager::PolicyUpdated,
+            &rig.manager,
+            [&](const RateLimitPolicy &) { ++policy_updates; });
 
     installPolicy(rig.manager, "2:60:60", "0:60:0");
     // A changed definition under the SAME name (limit 2 -> 5) is logged as
@@ -361,9 +363,10 @@ void RateLimitManagerTest::nameMismatchLeavesPolicyUntouched()
     installPolicy(rig.manager, "10:60:60", "0:60:0");
 
     int policy_updates = 0;
-    connect(&rig.manager, &RateLimitManager::PolicyUpdated, [&](const RateLimitPolicy &) {
-        ++policy_updates;
-    });
+    connect(&rig.manager,
+            &RateLimitManager::PolicyUpdated,
+            &rig.manager,
+            [&](const RateLimitPolicy &) { ++policy_updates; });
 
     Caller c1;
     c1.attach(rig.manager.QueueRequest(kEndpoint, request("one"), c1.token()));

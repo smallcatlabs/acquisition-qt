@@ -124,6 +124,8 @@ jobs:
         base64 --decode <<<"$P12" > "$RUNNER_TEMP/certificate.p12"
         security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign
         security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" >/dev/null
+        # One word for each keychain.
+        # shellcheck disable=SC2046
         security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
         identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ {print $2; exit}')
         [ -n "$identity" ] || { echo "::error::The certificate holds no Developer ID Application identity."; exit 1; }
@@ -168,7 +170,7 @@ jobs:
         fi
         bad=0 checked=0
         while IFS= read -r -d '' f; do
-          file -b "$f" | grep -q '^Mach-O' || continue
+          [[ $(file -b "$f") == Mach-O* ]] || continue
           if ! load=$(otool -arch all -l "$f"); then
             echo "::error::otool cannot read ${f#build/}."
             bad=1

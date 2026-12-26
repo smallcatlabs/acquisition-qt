@@ -84,7 +84,7 @@ public:
     ViewMode GetViewMode() const { return m_current_mode; }
     bool has_bucket(int row) const;
     const Bucket &bucket(int row) const;
-    const QModelIndex index(const std::shared_ptr<Item> &item) const;
+    QModelIndex index(const std::shared_ptr<Item> &item) const;
     void SetRefreshReason(RefreshReason reason) { m_refresh_reason = reason; }
 
     // Sorts the materialized buckets whose flags are invalid (D2): the

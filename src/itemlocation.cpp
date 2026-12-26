@@ -127,7 +127,7 @@ QRectF ItemLocation::GetRect() const
         } else if (m_inventory_id == "Flask") {
             itemPos.x += map.at(m_inventory_id).x;
             itemPos.y = map.at(m_inventory_id).y;
-        } else if (map.count(m_inventory_id)) {
+        } else if (map.contains(m_inventory_id)) {
             itemPos = map.at(m_inventory_id);
         }
     }

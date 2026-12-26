@@ -319,7 +319,7 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
         m_need_stash_list = false;
         m_need_character_list = false;
         for (auto const &tab : m_tabs) {
-            if (m_tabs_to_update.count(tab.id()) == 0) {
+            if (!m_tabs_to_update.contains(tab.id())) {
                 continue;
             }
             switch (tab.type()) {
@@ -738,7 +738,7 @@ void ItemsManagerWorker::ProcessTab(const poe::StashTab &tab, std::vector<ItemsR
     ItemLocation location(tab, m_identity.realm());
 
     // Guard against duplicates within one list (and re-processed children).
-    if (m_tab_id_index.count(location.id()) > 0) {
+    if (m_tab_id_index.contains(location.id())) {
         return;
     }
 
@@ -751,7 +751,7 @@ void ItemsManagerWorker::ProcessTab(const poe::StashTab &tab, std::vector<ItemsR
     // above but left unfetched: a partial refresh touches only what it was
     // asked to, so new tabs wait for a full refresh or an explicit selection
     // rather than turning a partial refresh into a full one (F55, revised).
-    const bool selected = m_update_all || (m_tabs_to_update.count(location.id()) > 0);
+    const bool selected = m_update_all || m_tabs_to_update.contains(location.id());
     if (m_update_tab_contents && selected) {
         batch.push_back(ItemsRequest{StashFetch{location.id(), {}}, location});
     }
@@ -825,10 +825,10 @@ void ItemsManagerWorker::OnStashListReceived(const Result<poe::StashListWrapper>
     // bucket's stable id is its display parent's), so a deleted parent
     // takes its children's buckets with it — the same predicate the old
     // per-item pass applied.
-    const size_t dropped = m_items.EraseSourcesIf([this](const FetchSourceKey &key,
-                                                         const ItemLocation &location) {
-        return (key.type == ItemLocationType::STASH) && (m_tab_id_index.count(location.id()) == 0);
-    });
+    const size_t dropped = m_items.EraseSourcesIf(
+        [this](const FetchSourceKey &key, const ItemLocation &location) {
+            return (key.type == ItemLocationType::STASH) && !m_tab_id_index.contains(location.id());
+        });
     if (dropped > 0) {
         spdlog::debug("ItemsManagerWorker: dropped {} items from deleted stash tabs", dropped);
     }
@@ -901,7 +901,7 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
             continue;
         }
         ItemLocation location(character, m_identity.realm());
-        if (m_tab_id_index.count(location.id()) > 0) {
+        if (m_tab_id_index.contains(location.id())) {
             spdlog::trace("Skipping {} because it appears twice in the character list.", name);
             continue;
         }
@@ -911,7 +911,7 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
         // Fetch this character's items only if it is part of the update
         // selection (same rule as ProcessTab): a newly discovered character
         // waits for a full refresh or an explicit selection (F55, revised).
-        const bool selected = m_update_all || (m_tabs_to_update.count(location.id()) > 0);
+        const bool selected = m_update_all || m_tabs_to_update.contains(location.id());
         if (m_update_tab_contents && selected) {
             batch.push_back(ItemsRequest{CharacterFetch{name}, location});
         }
@@ -919,11 +919,10 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
     spdlog::debug("There are {} characters to update in '{}'", batch.size(), m_identity.league());
 
     // Drop items belonging to characters the server no longer lists.
-    const size_t dropped = m_items.EraseSourcesIf(
-        [this](const FetchSourceKey &key, const ItemLocation &location) {
-            return (key.type == ItemLocationType::CHARACTER)
-                   && (m_tab_id_index.count(location.id()) == 0);
-        });
+    const size_t dropped = m_items.EraseSourcesIf([this](const FetchSourceKey &key,
+                                                         const ItemLocation &location) {
+        return (key.type == ItemLocationType::CHARACTER) && !m_tab_id_index.contains(location.id());
+    });
     if (dropped > 0) {
         spdlog::debug("ItemsManagerWorker: dropped {} items from deleted characters", dropped);
     }
@@ -1069,7 +1068,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
         // keeps it fetched).
     } else if (stash.items) {
         const auto &items = *stash.items;
-        if (items.size() > 0) {
+        if (!items.empty()) {
             AppendWireItems(*m_game_data, stash, location, delta);
         } else {
             spdlog::debug("Stash 'items' does not contain any items: {}", location.GetHeader());
@@ -1115,7 +1114,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
             // this can be its only fetch). Warn (visible in the Event Log)
             // so a live account with folder tabs can confirm or refute the
             // finding.
-            if (m_tab_id_index.count(child.id) > 0) {
+            if (m_tab_id_index.contains(child.id)) {
                 spdlog::warn("F49: child '{}' ({}) of {} '{}' is already a known tab; "
                              "its contents may be fetched twice this update",
                              child.name,
@@ -1173,7 +1172,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
         const size_t dropped = m_items.EraseSourcesIf(
             [&](const FetchSourceKey &key, const ItemLocation &item_location) {
                 return (key.type == ItemLocationType::STASH)
-                       && (item_location.id() == location.id()) && (expected_keys.count(key) == 0);
+                       && (item_location.id() == location.id()) && !expected_keys.contains(key);
             });
         if (dropped > 0) {
             spdlog::debug("ItemsManagerWorker: dropped {} ghost child items from {}",
@@ -1349,7 +1348,7 @@ void ItemsManagerWorker::SendStatusUpdate()
     // an update does not end under a handler that has more to report.
     QString message;
     if ((m_stashes_needed > 0) && (m_characters_needed > 0)) {
-        message = QString("Receieved %1/%2 stash tabs and %3/%4 character locations")
+        message = QString("Received %1/%2 stash tabs and %3/%4 character locations")
                       .arg(QString::number(m_stashes_received),
                            QString::number(m_stashes_needed),
                            QString::number(m_characters_received),

@@ -127,7 +127,7 @@ jobs:
         # Every ELF file must be read: one objdump cannot read would go
         # unchecked.
         root="$RUNNER_TEMP/squashfs-root"
-        symbols= bad=0
+        symbols='' bad=0
         while IFS= read -r -d '' f; do
           [ "$(head -c 4 "$f" | od -An -c | tr -d ' ')" = '177ELF' ] || continue
           if ! out=$(objdump -T "$f" 2>&1); then

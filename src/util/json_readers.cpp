@@ -43,7 +43,7 @@ namespace {
         // Tolerate unknown keys so new fields in GGG's API responses do
         // not break parsing.
         static constexpr glz::opts opts{.error_on_unknown_keys = false};
-        T result;
+        T result{}; // a number the reply leaves out reads as 0
         const std::string_view str{json.constData(), size_t(json.size())};
         const auto err = glz::read<opts>(result, str);
         if (err) {

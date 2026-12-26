@@ -3,10 +3,13 @@
 
 #pragma once
 
-constexpr int kEditThreadTimeout = 300000; // 5 minutes, pathofexile.com can be very slow
-constexpr int kImgurUploadTimeout = 10000; // 10s
-constexpr int kPoeApiTimeout = 10000;
+#include <chrono>
+
+// pathofexile.com can be very slow to answer a forum request.
+constexpr std::chrono::milliseconds kEditThreadTimeout = std::chrono::minutes(5);
+constexpr std::chrono::milliseconds kImgurUploadTimeout = std::chrono::seconds(10);
+constexpr std::chrono::milliseconds kPoeApiTimeout = std::chrono::seconds(10);
 // A request to the OAuth token endpoint. Longer than kPoeApiTimeout: the
 // server may honour a refresh and rotate the refresh token, and an answer
 // abandoned after that leaves a refresh token stored that no longer works.
-constexpr int kOAuthTokenTimeout = 30000;
+constexpr std::chrono::milliseconds kOAuthTokenTimeout = std::chrono::seconds(30);

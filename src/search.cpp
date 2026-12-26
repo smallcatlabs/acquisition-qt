@@ -151,7 +151,7 @@ const Bucket &Search::bucket(int row) const
     return bucket_list[row];
 }
 
-const QModelIndex Search::index(const std::shared_ptr<Item> &item) const
+QModelIndex Search::index(const std::shared_ptr<Item> &item) const
 {
     if (!item) {
         // Return an invalid index because there is no current item.
@@ -304,7 +304,7 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
         if (m_tab_buckets_stale) {
             for (const Bucket &bucket : m_bucket_by_item) {
                 for (const auto &item : bucket.items()) {
-                    if (changes.tab_ids.count(item->location().id()) > 0) {
+                    if (changes.tab_ids.contains(item->location().id())) {
                         affected_tabs.insert(LocationInventory::KeyFor(item->location()));
                         ids.insert(item->id());
                     }
@@ -312,7 +312,7 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
             }
         } else {
             for (const Bucket &bucket : m_bucket_by_tab) {
-                if (changes.tab_ids.count(bucket.location().id()) > 0) {
+                if (changes.tab_ids.contains(bucket.location().id())) {
                     affected_tabs.insert(LocationInventory::KeyFor(bucket.location()));
                     for (const auto &item : bucket.items()) {
                         ids.insert(item->id());
@@ -342,8 +342,8 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
     for (size_t row = 0; row < m_bucket_by_tab.size(); ++row) {
         Bucket &bucket = m_bucket_by_tab[row];
         const bool affected = every_bucket
-                              || (affected_tabs.count(LocationInventory::KeyFor(bucket.location()))
-                                  > 0);
+                              || affected_tabs.contains(
+                                  LocationInventory::KeyFor(bucket.location()));
         if (affected) {
             bucket.RebuildKeyEntries(col, ids, every_bucket);
             bucket.InvalidateOrder();
@@ -422,7 +422,7 @@ void Search::FilterItems(const Items &items)
     // Try to minimize the number of times we have to loop over each item,
     // because some players have hundreds of thousands or millions of items.
     for (const auto &item : items) {
-        // Start by assuming there is a match and run through evey
+        // Start by assuming there is a match and run through every
         // filter until we find that one that will filter out the
         // current item.
         bool matches = true;
@@ -727,7 +727,7 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
                 if (LocationInventory::KeyFor(item.location()) != parent_key) {
                     return false;
                 }
-                return allowed.count(FetchSourceKey::ForLocation(item.location())) == 0;
+                return !allowed.contains(FetchSourceKey::ForLocation(item.location()));
             },
             Items{},
             nullptr,
@@ -779,7 +779,7 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
     // already source-predicate-shaped — keys outside the expected set.
     const std::set<FetchSourceKey> allowed(expected.begin(), expected.end());
     const bool removed = RemoveBucketRows(bucket_row, [&allowed](const Item &item) {
-        return allowed.count(FetchSourceKey::ForLocation(item.location())) == 0;
+        return !allowed.contains(FetchSourceKey::ForLocation(item.location()));
     });
     if (removed) {
         m_flat_bucket_stale = true;
@@ -859,8 +859,9 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         const bool sortable = (column >= 0) && (column < static_cast<int>(m_columns.size()));
         const Column *merge_column = (sortable && flat.sorted()) ? m_columns[column].get()
                                                                  : nullptr;
+        const auto gone = [&state](const Item &item) { return !state.contains(&item); };
         const Items removed_items = flat.ReplaceSourceRows(
-            [&state](const Item &item) { return state.find(&item) == state.end(); },
+            gone,
             missing,
             merge_column,
             m_model.GetSortOrder(),
@@ -1001,7 +1002,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         }
         const ItemLocation &bucket_location = m_bucket_by_tab[static_cast<size_t>(row)].location();
         bool bucket_changed = RemoveBucketRows(row, [&state, &bucket_location](const Item &item) {
-            if (state.find(&item) == state.end()) {
+            if (!state.contains(&item)) {
                 return true;
             }
             const ItemLocation &location = item.location();

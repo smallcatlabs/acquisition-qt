@@ -149,11 +149,11 @@ public:
     }
     INFLUENCE_TYPES influenceLeft() const
     {
-        return m_influenceList.size() == 0 ? NONE : m_influenceList[0];
+        return m_influenceList.empty() ? NONE : m_influenceList[0];
     }
     INFLUENCE_TYPES influenceRight() const
     {
-        return m_influenceList.size() == 0   ? NONE
+        return m_influenceList.empty()       ? NONE
                : m_influenceList.size() == 1 ? m_influenceList[0]
                                              : m_influenceList[1];
     }

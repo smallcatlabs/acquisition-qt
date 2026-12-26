@@ -108,7 +108,7 @@ private slots:
     // Received from individual policy managers: starts the status timer.
     void OnManagerPaused();
 
-    // Recieved from indivual policy managers.
+    // Received from individual policy managers.
     void OnViolation(const QString &policy_name);
 
 private:

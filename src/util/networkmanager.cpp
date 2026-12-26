@@ -72,6 +72,10 @@ NetworkManager::NetworkManager(QObject *parent)
 {
     // Takes ownership; m_cookie_jar is the same object, kept typed.
     setCookieJar(m_cookie_jar);
+    // Qt's standard timeout, for a request that sets none of its own. Qt adds
+    // it as it sends, so the rate limiter still refuses a request that
+    // reaches it without one (F60).
+    setTransferTimeout();
 }
 
 void NetworkManager::removeLegacyDiskCache(const QDir &dataDir)

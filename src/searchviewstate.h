@@ -35,7 +35,7 @@ struct SearchViewState
     std::set<LocationInventory::Key> collapsed_folder_keys;
     bool folderCollapsed(const LocationInventory::Key &key) const
     {
-        return collapsed_folder_keys.count(key) > 0;
+        return collapsed_folder_keys.contains(key);
     }
     void setFolderCollapsed(const LocationInventory::Key &key, bool collapsed)
     {

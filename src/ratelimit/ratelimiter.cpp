@@ -93,7 +93,7 @@ RateLimiter::RateLimiter(NetworkManager &network_manager, RateLimit::Scheduler *
     connect(&m_update_timer, &QTimer::timeout, this, &RateLimiter::SendStatusUpdate);
 }
 
-RateLimiter::~RateLimiter() {}
+RateLimiter::~RateLimiter() = default;
 
 void RateLimiter::EnableCapture(const QString &file_path)
 {
@@ -497,7 +497,7 @@ RateLimitManager &RateLimiter::GetManager(const QString &endpoint, const QString
     if (it == m_manager_by_policy.end()) {
         // Create a new policy manager.
         spdlog::debug("Creating rate limit policy {} for {}", policy_name, endpoint);
-        auto sender = std::bind_front(&RateLimiter::SendRequest, this);
+        auto sender = [this](const QNetworkRequest &request) { return SendRequest(request); };
         auto mgr = std::make_unique<RateLimitManager>(sender, m_scheduler, m_gate, m_capture.get());
         auto &manager = m_managers.emplace_back(std::move(mgr));
         connect(manager.get(),

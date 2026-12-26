@@ -9,11 +9,6 @@ cmake_minimum_required(VERSION 3.31)
 # Other platforms ignore it.
 set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0" CACHE STRING "Oldest macOS to run on")
 
-# NOTE: For automatic update detection to work, the 'app_version' variable
-# defined below should match a tag in github. Historically, the github tags
-# have been identical to the 'app_version' as defined below, except the 
-# tags on github are prefixed with a 'v'.
-
 project(acquisition
     VERSION 0.20.0
     DESCRIPTION "Stash and forum shop management for Path of Exile (TM)"
@@ -31,11 +26,11 @@ include(GNUInstallDirs)
 # tagged and before that commit reports itself as that beta.
 set(app_version_suffix "-beta.2")
 
-# Variables used in version_defines.h and platforn-specific files and properties.
-set(app_name            "${CMAKE_PROJECT_NAME}")
-set(app_version         "${CMAKE_PROJECT_VERSION}")
-set(app_version_string  "${CMAKE_PROJECT_VERSION}${app_version_suffix}")
-set(app_url             "${CMAKE_PROJECT_HOMEPAGE_URL}")
+# Variables used in version_defines.h and platform-specific files and properties.
+set(app_name            "${PROJECT_NAME}")
+set(app_version         "${PROJECT_VERSION}")
+set(app_version_string  "${PROJECT_VERSION}${app_version_suffix}")
+set(app_url             "${PROJECT_HOMEPAGE_URL}")
 set(app_publisher       "GERWARIC")
 set(app_publisher_email "gerwaric@gmail.com")
 set(app_copyright       "Copyright (C) 2014-2026 Ilya Zhuravlev and other Acquisition Contributors")
@@ -45,56 +40,20 @@ set(app_trademark       "Path of Exile is a trademark of Grinding Gear Games, Lt
 # Version Checks
 #------------------------------------------------------
 
-# Enforce semantic versioning 2.0 per https://semver.org/spec/v2.0.0.html
-
-if(acquisition_VERSION_MINOR STREQUAL "")
-    message(FATAL_ERROR "Minor version is missing: ${acquisition_VERSION}")
+# The version is a semantic one (https://semver.org/spec/v2.0.0.html): three
+# numbers, then a pre-release suffix or nothing.
+if(NOT PROJECT_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+    message(FATAL_ERROR "The project version is not MAJOR.MINOR.PATCH: '${PROJECT_VERSION}'")
 endif()
 
-if(acquisition_VERSION_PATCH STREQUAL "")
-    message(FATAL_ERROR "Patch version is missing: ${acquisition_VERSION}")
+# The suffix is a hyphen and identifiers with dots between them. One that is a
+# number has no leading zero.
+set(identifier "(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)")
+if(NOT app_version_suffix MATCHES "^(-${identifier}(\\.${identifier})*)?$")
+    message(FATAL_ERROR "app_version_suffix is neither empty nor a pre-release "
+        "suffix such as -beta.1: '${app_version_suffix}'")
 endif()
-
-if(NOT acquisition_VERSION_TWEAK STREQUAL "")
-    message(FATAL_ERROR "Tweak version cannot be present: ${acquisition_VERSION}")
-endif()
-
-# Do extra careful checking of the pre-release suffix when it's present.
-if(NOT app_version_suffix STREQUAL "")
-
-    # Check for the leading hyphen.
-    if(NOT app_version_suffix MATCHES "^-")
-        message(FATAL_ERROR "Pre-release suffix does not start with a hyphen: '${app_version_suffix}'")
-    endif()
-
-    # Split into groups after the hyphen into dot-separated parts.
-    string(SUBSTRING "${app_version_suffix}" 1 -1 _parts)
-    string(REPLACE "." ";" _parts "${_parts}")
-
-    # Check each part.
-    foreach(id IN LISTS _parts)
-
-        # Identifiers cannot be empty.
-        if(id STREQUAL "")
-            message(FATAL_ERROR "Pre-release suffix contains and empty identifier in '${app_version_suffix}'")
-        endif()
-
-        # Numeric identifiers cannot have leading zeros.
-        if(id MATCHES "^0[0-9]+$")
-            message(FATAL_ERROR "Numeric identifier has leading zero: '${id}' in '${app_version_suffix}'")
-        endif()
-
-        # Check the identifier against allowable characters.
-        if(NOT id MATCHES "^[0-9A-Za-z-]+$")
-            message(FATAL_ERROR "Invalid pre-release identifier '${id}' in '${app_version_suffix}'")
-        endif()
-
-    endforeach()
-
-    # Get rid of the temporary variable.
-    unset(_parts)
-
-endif()
+unset(identifier)
 
 #------------------------------------------------------
 # Compiler Floors
@@ -229,97 +188,96 @@ include(FetchContent)
 # CMake documents GIT_SHALLOW as not working with a commit hash. It works for
 # these because the shallow clone holds the tip of every tag, and each commit
 # here is one. If a tag is moved or deleted, a fresh configure fails.
+#
+# EXCLUDE_FROM_ALL keeps a library's install rules out of this project's, and
+# builds only the targets that one of ours needs. A target needed only at run
+# time has to be named with add_dependencies(), as crashpad_handler is.
 
-if(NOT TARGET sentry-native)
-    FetchContent_Declare(
-        sentry-native
-        GIT_REPOSITORY https://github.com/getsentry/sentry-native
-        GIT_TAG        3a75314cf1549faf24ba34e63162687469d57b69 # 0.17.8
-        GIT_SHALLOW    TRUE
-    )
-    FetchContent_MakeAvailable(sentry-native)
+FetchContent_Declare(
+    sentry-native
+    GIT_REPOSITORY https://github.com/getsentry/sentry-native
+    GIT_TAG        3a75314cf1549faf24ba34e63162687469d57b69 # 0.17.8
+    GIT_SHALLOW    TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(sentry-native)
 
-    # Sentry causes some compiler warnings we want to ignore. Sentry sets its own
-    # warning flags on this target (/W4 on MSVC, -Werror -Wall on gcc/clang), and
-    # target_compile_options only appends, which makes MSVC emit D9025 for every
-    # sentry translation unit. Replace the target's options instead of adding to
-    # them; everything sentry puts there is warning-related.
-    set_property(TARGET sentry PROPERTY COMPILE_OPTIONS
-        $<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-w>
-        $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-w>
-        $<$<C_COMPILER_ID:MSVC>:/w>
-        $<$<CXX_COMPILER_ID:MSVC>:/w>
-    )
+# Sentry causes some compiler warnings we want to ignore. Sentry sets its own
+# warning flags on this target (/W4 on MSVC, -Wall -Wextra on gcc/clang), and
+# target_compile_options only appends, which makes MSVC emit D9025 for every
+# sentry translation unit. Replace the target's options instead of adding to
+# them; everything sentry puts there is warning-related.
+set_property(TARGET sentry PROPERTY COMPILE_OPTIONS
+    $<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-w>
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-w>
+    $<$<C_COMPILER_ID:MSVC>:/w>
+    $<$<CXX_COMPILER_ID:MSVC>:/w>
+)
+
+FetchContent_Declare(
+    glaze
+    GIT_REPOSITORY https://github.com/stephenberry/glaze.git
+    GIT_TAG        43b175e7446862b84ed07b2e5f5138433777680e # v9.1.0
+    GIT_SHALLOW    TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(glaze)
+
+FetchContent_Declare(
+    semver
+    GIT_REPOSITORY https://github.com/z4kn4fein/cpp-semver
+    GIT_TAG        b2f4696a2dfac6a0b8d221529471a982e561f539 # v0.4.0
+    GIT_SHALLOW    TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(semver)
+
+# QCoro v0.13.0 is a hard floor, pinned exactly (network-redesign spec,
+# "Dependency: QCoro"): the semantics the shutdown contract leans on are
+# spike-verified at 0.13 exactly, and the FetchContent include-path fix
+# landed in that release.
+#
+# FetchContent hygiene (spike-verified S1-10): QCoro's examples default ON
+# and its tests follow BUILD_TESTING, which this project enables globally.
+# QCORO_BUILD_TESTING maps onto a directory-scoped BUILD_TESTING of QCoro's
+# own, so the parent flag — and acquisition's own test suite — stay
+# intact. Never force the global BUILD_TESTING off here.
+set(QCORO_BUILD_EXAMPLES OFF)
+set(QCORO_BUILD_TESTING OFF)
+set(QCORO_WITH_QTDBUS OFF)
+set(QCORO_WITH_QTWEBSOCKETS OFF)
+set(QCORO_WITH_QTQUICK OFF)
+set(QCORO_WITH_QML OFF)
+FetchContent_Declare(
+    qcoro
+    GIT_REPOSITORY https://github.com/qcoro/qcoro.git
+    GIT_TAG        98f23d8d8d67e9e24217d268927faec97c713fb0 # v0.13.0
+    GIT_SHALLOW    TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(qcoro)
+
+# spdlog is linked as a compiled library (spdlog::spdlog), not header-only:
+# header-only, every translation unit that logs compiled spdlog and its
+# bundled fmt again, about 0.3 GB and 2.5 s each (#476). The archive goes
+# into position-independent executables, so it is built that way too.
+set(SPDLOG_BUILD_PIC ON)
+# On Windows spdlog opens files by a narrow path, which the C runtime
+# reads in the ANSI code page, so a data directory under a profile named
+# outside it got no log (#288). spdlog's own option puts the definition on
+# both of its targets, so every translation unit agrees on filename_t;
+# src/util/logging.cpp refuses to build on Windows without it.
+if(WIN32)
+    set(SPDLOG_WCHAR_FILENAMES ON)
 endif()
-
-if(NOT TARGET glaze)
-    FetchContent_Declare(
-        glaze
-        GIT_REPOSITORY https://github.com/stephenberry/glaze.git
-        GIT_TAG        43b175e7446862b84ed07b2e5f5138433777680e # v9.1.0
-        GIT_SHALLOW    TRUE
-    )
-    FetchContent_MakeAvailable(glaze)
-endif()
-
-if(NOT TARGET semver)
-    FetchContent_Declare(
-        semver
-        GIT_REPOSITORY https://github.com/z4kn4fein/cpp-semver
-        GIT_TAG        b2f4696a2dfac6a0b8d221529471a982e561f539 # v0.4.0
-        GIT_SHALLOW    TRUE
-    )
-    FetchContent_MakeAvailable(semver)
-endif()
-
-if(NOT TARGET QCoro6::Core)
-    # QCoro v0.13.0 is a hard floor, pinned exactly (network-redesign spec,
-    # "Dependency: QCoro"): the semantics the shutdown contract leans on are
-    # spike-verified at 0.13 exactly, and the FetchContent include-path fix
-    # landed in that release.
-    #
-    # FetchContent hygiene (spike-verified S1-10): QCoro's examples default ON
-    # and its tests follow BUILD_TESTING, which this project enables globally.
-    # QCORO_BUILD_TESTING maps onto a directory-scoped BUILD_TESTING of QCoro's
-    # own, so the parent flag — and acquisition's own test suite — stay
-    # intact. Never force the global BUILD_TESTING off here.
-    set(QCORO_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-    set(QCORO_BUILD_TESTING OFF CACHE BOOL "" FORCE)
-    set(QCORO_WITH_QTDBUS OFF CACHE BOOL "" FORCE)
-    set(QCORO_WITH_QTWEBSOCKETS OFF CACHE BOOL "" FORCE)
-    set(QCORO_WITH_QTQUICK OFF CACHE BOOL "" FORCE)
-    set(QCORO_WITH_QML OFF CACHE BOOL "" FORCE)
-    FetchContent_Declare(
-        qcoro
-        GIT_REPOSITORY https://github.com/qcoro/qcoro.git
-        GIT_TAG        98f23d8d8d67e9e24217d268927faec97c713fb0 # v0.13.0
-        GIT_SHALLOW    TRUE
-    )
-    FetchContent_MakeAvailable(qcoro)
-endif()
-
-if(NOT TARGET spdlog)
-    # spdlog is linked as a compiled library (spdlog::spdlog), not header-only:
-    # header-only, every translation unit that logs compiled spdlog and its
-    # bundled fmt again, about 0.3 GB and 2.5 s each (#476). The archive goes
-    # into position-independent executables, so it is built that way too.
-    set(SPDLOG_BUILD_PIC ON CACHE BOOL "" FORCE)
-    # On Windows spdlog opens files by a narrow path, which the C runtime
-    # reads in the ANSI code page, so a data directory under a profile named
-    # outside it got no log (#288). spdlog's own option puts the definition on
-    # both of its targets, so every translation unit agrees on filename_t;
-    # src/util/logging.cpp refuses to build on Windows without it.
-    if(WIN32)
-        set(SPDLOG_WCHAR_FILENAMES ON)
-    endif()
-    FetchContent_Declare(
-        spdlog
-        GIT_REPOSITORY https://github.com/gabime/spdlog.git
-        GIT_TAG        79524ddd08a4ec981b7fea76afd08ee05f83755d # v1.17.0
-        GIT_SHALLOW    TRUE
-    )
-    FetchContent_MakeAvailable(spdlog)
-endif()
+FetchContent_Declare(
+    spdlog
+    GIT_REPOSITORY https://github.com/gabime/spdlog.git
+    GIT_TAG        79524ddd08a4ec981b7fea76afd08ee05f83755d # v1.17.0
+    GIT_SHALLOW    TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(spdlog)
 
 # The legacy buyout importer (#302) is the only user of QXlsx, and QXlsx is
 # the only reason the build needs Qt's private Gui module, which a
@@ -328,12 +286,13 @@ endif()
 option(ACQ_LEGACY_IMPORT
     "Build the legacy buyout importer, which needs QXlsx and Qt's private Gui module." ON)
 
-if(ACQ_LEGACY_IMPORT AND NOT TARGET QXlsx::QXlsx)
+if(ACQ_LEGACY_IMPORT)
     FetchContent_Declare(
         qxlsx
         GIT_REPOSITORY https://github.com/QtExcel/QXlsx.git
         GIT_TAG        8a13e1c86e5d4fb5e3b2fb09c7b632514f1d54ca # v1.5.1.1
         GIT_SHALLOW    TRUE
+        EXCLUDE_FROM_ALL
         SOURCE_SUBDIR  QXlsx
     )
     FetchContent_MakeAvailable(qxlsx)
@@ -732,38 +691,6 @@ set(ACQ_RESOURCES
 # Automatically populate and include the versions header file.
 configure_file("src/version_defines.h.in" "version_defines.h" @ONLY)
 
-# Add other project files so they show up in Qt Creator.
-add_custom_target(project_files SOURCES
-    .clang-format
-    .gitignore
-    .github/workflows/build-linux.yml
-    .github/workflows/build-macos.yml
-    .github/workflows/build-windows.yml
-    .github/workflows/codeql.yml
-    .github/workflows/release.yml
-    AGENTS.md
-    CLAUDE.md
-    CONTRIBUTORS.md
-    LICENSE
-    README.md
-    BUILD.md
-    RELEASE.md
-    acquisition.desktop
-    installer.iss
-    # Project documents
-    docs/adr/0001-qml-ui-migration-strategy.md
-    docs/adr/0002-defer-qml-migration.md
-    docs/cleanup/findings.md
-    docs/design/items-pipeline.md
-    docs/design/legacy-ground-truth.md
-    docs/design/network-ground-truth.md
-    docs/design/network-redesign.md
-    docs/design/network-redesign-phase5-verification.md
-    docs/archive/network-redesign-reviews.md
-    docs/README.md
-
-)
-
 #------------------------------------------------------
 # Qt Project Setup
 #------------------------------------------------------
@@ -804,6 +731,11 @@ target_compile_options(acq_warnings INTERFACE
     $<$<CXX_COMPILER_ID:AppleClang>:-Werror=unguarded-availability>
     $<$<AND:$<BOOL:${ACQ_WERROR}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
 )
+
+# Qt's strict mode, at the oldest Qt this builds with (find_package above): no
+# implicit conversion from QByteArray, no connection without a context. A newer
+# Qt adds no rule until the number is raised; -Wall reports deprecated calls.
+target_compile_definitions(acq_warnings INTERFACE QT_ENABLE_STRICT_MODE_UP_TO=0x060B00)
 
 # The job pool the first-party sources compile in, sized from memory (#476).
 include(cmake/compile_pool.cmake)
@@ -873,8 +805,6 @@ qt_add_resources(acquisition_core "legacy_reference"
     FILES data/legacy/legacy_reference.json
 )
 
-set_target_properties(acquisition_core PROPERTIES AUTORCC ON)
-
 # Setup include directories.
 target_include_directories(acquisition_core PUBLIC
     "${acquisition_SOURCE_DIR}/src"
@@ -892,7 +822,7 @@ target_link_libraries(acquisition_core PUBLIC
     Qt6::Network
     Qt6::NetworkAuth
     Qt6::Sql
-    # Extenal libraries
+    # External libraries
     glaze::glaze
     QCoro6::Core
     QCoro6::Network
@@ -943,14 +873,6 @@ qt_add_executable(acquisition WIN32 MACOSX_BUNDLE
     src/main.cpp
 )
 acq_first_party(acquisition)
-
-# Add configure_file() inputs so they show up in Qt Creator.
-target_sources(acquisition PRIVATE
-    FILE_SET project_files TYPE HEADERS
-    FILES
-        version_info.rc.in
-        src/version_defines.h.in
-)
 
 target_link_libraries(acquisition PRIVATE acquisition_gui)
 
@@ -1050,12 +972,13 @@ elseif(UNIX)
     endforeach()
     target_compile_options(acquisition PRIVATE $<$<NOT:$<CONFIG:Debug>>:-g>)
     if(CMAKE_OBJCOPY AND CMAKE_STRIP)
-        add_custom_command(TARGET acquisition
-            POST_BUILD
-            COMMAND ${CMAKE_OBJCOPY} --only-keep-debug acquisition acquisition.debug
-            COMMAND ${CMAKE_STRIP} --strip-debug --strip-unneeded acquisition
-            COMMAND ${CMAKE_OBJCOPY} --add-gnu-debuglink=acquisition.debug acquisition
-            COMMAND chmod -x acquisition.debug
+        set(binary "$<TARGET_FILE:acquisition>")
+        add_custom_command(TARGET acquisition POST_BUILD
+            COMMAND ${CMAKE_OBJCOPY} --only-keep-debug "${binary}" "${binary}.debug"
+            COMMAND ${CMAKE_STRIP} --strip-debug --strip-unneeded "${binary}"
+            COMMAND ${CMAKE_OBJCOPY} "--add-gnu-debuglink=${binary}.debug" "${binary}"
+            COMMAND chmod -x "${binary}.debug"
+            VERBATIM
         )
     else()
         message(NOTICE "Could not create acquisition.debug")

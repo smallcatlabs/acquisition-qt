@@ -1471,7 +1471,7 @@ void MainWindow::NewSearch()
 
         // this can't be done in ctor because it'll call OnSearchFormChange slot
         // and remove all previous search data
-        spdlog::trace("MainWindow::NewSearch() reseting search form and adding the search");
+        spdlog::trace("MainWindow::NewSearch() resetting search form and adding the search");
         m_search_form->reset();
         m_searches.push_back(std::move(search));
 

@@ -2751,7 +2751,7 @@ void MainWindowTest::itemDetailsUploadToImgur()
     QCOMPARE(post.op, QNetworkAccessManager::PostOperation);
     QCOMPARE(post.request.url(), QUrl("https://api.imgur.com/3/upload/"));
     QCOMPARE(post.request.rawHeader("Authorization"), QByteArray("Client-ID d6d2d8a0437a90f"));
-    QCOMPARE(post.request.transferTimeout(), kImgurUploadTimeout);
+    QCOMPARE(post.request.transferTimeoutAsDuration(), kImgurUploadTimeout);
     QVERIFY(post.reply);
 
     // The shape of the example upload reply in Imgur's v3 API documentation.
@@ -10805,8 +10805,8 @@ void MainWindowTest::viewSignalsWhileRowsMoveAreIgnored()
     };
     QAbstractItemModel *model = s.tree->model();
     const auto hook = (move == "delta" || move == "snapshot")
-                          ? QObject::connect(model, &QAbstractItemModel::rowsInserted, inject)
-                          : QObject::connect(model, &QAbstractItemModel::modelReset, inject);
+                          ? QObject::connect(model, &QAbstractItemModel::rowsInserted, model, inject)
+                          : QObject::connect(model, &QAbstractItemModel::modelReset, model, inject);
 
     Items beta = s.betaItems();
     beta.push_back(makeMainWindowItem("item-81", "Item 81", "Shield", s.beta));

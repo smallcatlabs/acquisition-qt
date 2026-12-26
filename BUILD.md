@@ -75,8 +75,9 @@ stricter:
   failed on `std::expected`, and Clang 19.1.1 built the project and passed
   its tests (#632). With libc++, `std::jthread` and `std::stop_token` need
   libc++ 20, and no build has tried it: the official Qt kits for Linux are
-  built against libstdc++. No job builds with Clang, so nothing checks this
-  floor again.
+  built against libstdc++. No job builds with Clang 19, so nothing checks this
+  floor again; the clang-tidy job reads the code with a newer Clang ("Static
+  analysis").
 
 ## Third-Party Dependencies
 
@@ -113,8 +114,8 @@ glaze is the dependency most likely to raise a floor. It already sets the
 CMake minimum ("CMake"). It aims to support only the latest three releases
 of GCC and Clang, and v9.1.0 is tested with Clang 18 and newer and GCC 13 and
 newer. When glaze is bumped, compare the compilers its README names with
-"Compiler Requirements". No job builds with Clang (#632), so a newer glaze
-that leaves Clang 19 behind would go unnoticed.
+"Compiler Requirements". No job builds with Clang 19 (#632), so a newer glaze
+that leaves it behind would go unnoticed.
 
 QXlsx links against Qt's private Gui module (`GuiPrivate`), which a
 distribution's Qt usually does not ship. Only the legacy buyout importer
@@ -161,6 +162,10 @@ to the build tree. Run it with a temporary data directory while testing:
 ./build/dev/acquisition.app/Contents/MacOS/acquisition --data-dir /tmp/acq-data --log-level debug   # macOS
 ./build/dev/acquisition --data-dir /tmp/acq-data --log-level debug                                  # Linux
 ```
+
+With Ninja or Makefiles, configuring a preset also writes
+`build/<preset>/compile_commands.json`, the compile command of every source
+file, which clangd and clang-tidy read.
 
 ### Memory and parallel jobs
 
@@ -308,7 +313,7 @@ run.
 
 A struct that glaze reads or writes by reflection cannot be in an anonymous
 namespace: Clang and MSVC refuse it, and GCC does not, so the Linux check
-passes.
+passes and only the advisory jobs fail.
 Use a standard container or a wire type; if a struct of the suite's own is
 needed, put it in a namespace named after the suite.
 
@@ -910,6 +915,45 @@ Each of those files, and `tests/CMakeLists.txt`, starts with an
 `SPDX-License-Identifier: GPL-3.0-or-later` comment line; the test workflow
 fails a pull request that adds one without it and names the file.
 
+## Static analysis
+
+`.clang-tidy` lists the clang-tidy checks the C++ files under `src/` and
+`tests/` are held to. The version is pinned in `pyproject.toml` beside
+clang-format's, and `uv sync` installs it. It reads the compile commands of a
+tree that has been built, as it needs the generated `moc` and `ui` files:
+
+```sh
+uv run run-clang-tidy.py -p build/dev -quiet -j 8 "^$PWD/(src|tests)/"
+```
+
+That is the whole tree, in about a minute at 8 jobs of up to 1 GB
+each. For a few files, name them in the pattern: `"^$PWD/src/search"`. A finding
+in a header is reported with a file that includes it. `-fix` makes the edits
+clang-tidy knows; format after it, and read them.
+
+On a pull request `Clang-tidy (advisory)` does the same with GCC 14's compile
+commands, and is red when there is a finding. It builds nothing, but it is the
+one job where Clang reads the code: it fails on what Clang refuses and GCC
+accepts.
+
+A finding is fixed. Where the code is meant, `// NOLINTNEXTLINE(<check>):` and
+the reason say so; a check that needs that in several places is dropped from
+the list instead.
+
+## Workflows
+
+The required Linux check runs [actionlint](https://github.com/rhysd/actionlint)
+over the workflows and shellcheck over the shell in them, in `.github/scripts/`
+and in `.githooks/`: a mistake in a release workflow otherwise shows only when a
+release is tagged. actionlint does not read the actions under
+`.github/actions/`. Both are pinned in `pyproject.toml`, in a group that
+`uv sync` leaves out:
+
+```sh
+uv run --group workflows actionlint
+uv run --group workflows shellcheck .github/scripts/*.sh .githooks/*
+```
+
 ## Sanitizer Builds (test/CI only)
 
 The `ACQ_SANITIZE` CMake option builds the checked-in test suite with a runtime
@@ -1014,7 +1058,7 @@ the default branch are blocked.
 The same workflow (`.github/workflows/tests.yml`) builds and tests on Windows
 as `Build + CTest (Windows, advisory)`. The ruleset does not require that job:
 it shows a broken Windows build on the pull request that breaks it, and blocks
-nothing.
+nothing. Nor does it require `Clang-tidy (advisory)` ("Static analysis").
 
 The required check builds on the AppImage's image with its compilers
 ("Platform Notes"), so code that only a newer GCC accepts fails there and not
@@ -1025,13 +1069,14 @@ else checks that they agree.
 ## Where CI runs
 
 Every pull-request job runs on GitHub's own runners: `Build + CTest (Linux)`
-on `ubuntu-24.04`, the AppImage's image, and the sanitizer job on
-`ubuntu-latest`. From November to December 2026 both ran on a pool of the
+and the clang-tidy job on `ubuntu-24.04`, the AppImage's image, and the
+sanitizer job on `ubuntu-latest`. From November to December 2026 the required
+and the sanitizer job ran on a pool of the
 project's own machines. It took two jobs at a time, and over three days the
 required check's median from queued to done was 19 minutes there and 6 on
 GitHub's runners.
 
-All these jobs build through ccache, each with a cache of its own, as another
+The clang-tidy job compiles nothing. The others build through ccache, each with a cache of its own, as another
 compiler or other flags can use none of the rest. The caches are saved only
 from `master`: by the push for the Linux and Windows jobs (#635), by the
 nightly run for the sanitizers. A pull request restores master's and saves

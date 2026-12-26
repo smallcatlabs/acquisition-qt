@@ -169,6 +169,7 @@ namespace {
         if (verify_emissions) {
             observer = QObject::connect(&rig.limiter,
                                         &RateLimiter::QueueUpdate,
+                                        &rig.limiter,
                                         [&observed](const QString &, int) { ++observed; });
         }
 

@@ -70,8 +70,10 @@ a refresh is paused.
 
 Log output goes to `log.txt` in the data directory, at the level chosen; the
 **Event Log** panel at the bottom of the window shows its warnings and
-errors. When reporting a problem, set the level to DEBUG, reproduce it, and
-attach `log.txt`. You can also start with `acquisition --log-level DEBUG`.
+errors. Lines that start with `Qt:` come from the Qt library Acquisition is
+built on; they are only in the file. When reporting a problem, set the level
+to DEBUG, reproduce it, and attach `log.txt`. You can also start with
+`acquisition --log-level DEBUG`.
 What the forum shop's updates write at each level is in
 [Forum shop](forum-shop.md#what-each-update-did).
 

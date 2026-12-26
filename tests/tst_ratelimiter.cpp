@@ -1057,7 +1057,9 @@ void RateLimiterTest::hubOffTheMainThreadRefusesItsOwnThread()
     std::thread other([&] {
         Rig rig;
         int updates = 0;
-        QObject::connect(&rig.limiter, &RateLimiter::QueueUpdate, [&updates] { ++updates; });
+        QObject::connect(&rig.limiter, &RateLimiter::QueueUpdate, &rig.limiter, [&updates] {
+            ++updates;
+        });
         future = rig.limiter.SubmitFuture("ep", request("one"));
         finished_at_once = future.isFinished();
         advanceAndSettle(rig.scheduler, 1s);

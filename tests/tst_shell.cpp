@@ -29,8 +29,11 @@
 #include <QVersionNumber>
 
 #include <algorithm>
+#include <chrono>
 #include <functional>
+#include <future>
 #include <memory>
+#include <optional>
 
 #include <semver/semver.hpp>
 #include <spdlog/logger.h>
@@ -46,6 +49,7 @@
 #include "imagecache.h"
 #include "logcapture.h"
 #include "mainwindowfixture.h"
+#include "scriptednetwork.h"
 #include "testsuite.h"
 #include "ui/logindialog.h"
 #include "ui/mainwindow_bridge.h"
@@ -77,6 +81,8 @@ private slots:
     void logLevelParsing_data();
     void logLevelParsing();
     void logFileOpensUnderNonAnsiDirectory();
+    void qtWarningsGoToTheLogFileOnly();
+    void qtWarningDoesNotWaitForTheLoggerRegistry();
     void forgettingUserKeepsOtherSettings();
     void theWindowOffersTheLogLevelsItReads();
     void tokenWithoutAccountNameDoesNotLogIn();
@@ -107,6 +113,8 @@ private slots:
     void updateCheckerDeletesReplies_data();
     void updateCheckerDeletesReplies();
     void failedUpdateCheckIsLoggedOnce();
+    void unansweredRequestEndsAtTheDefaultTimeout_data();
+    void unansweredRequestEndsAtTheDefaultTimeout();
     void unreadableSkippedVersionSkipsNothing_data();
     void unreadableSkippedVersionSkipsNothing();
     void networkManagerHasNoDiskCache();
@@ -139,6 +147,20 @@ private slots:
     void dataDirLockRefusalNamesHolderAndFile();
 
 private:
+    // Runs logging::init on `path` and, when the returned guard goes, shuts it
+    // down and puts the suite's loggers back. Declare it after the directory
+    // the file is in: Windows does not remove a file that is open.
+    auto openLog(const QString &path)
+    {
+        auto restore = qScopeGuard([this, previous = spdlog::default_logger()] {
+            logging::shutdown();
+            spdlog::set_default_logger(previous);
+            spdlog::register_logger(m_main_logger);
+        });
+        logging::init(path);
+        return restore;
+    }
+
     std::shared_ptr<spdlog::logger> m_main_logger;
 };
 
@@ -277,16 +299,7 @@ void ShellTest::logFileOpensUnderNonAnsiDirectory()
     QVERIFY(QDir().mkpath(dir_path));
     const QString log_path = QDir(dir_path).filePath(QStringLiteral("log.txt"));
 
-    // logging::init replaces the default logger and the registry's 'main'
-    // entry; put back the suite's own before the directory goes, so that the
-    // file sink is closed first.
-    const auto previous = spdlog::default_logger();
-    const auto restore = qScopeGuard([&] {
-        spdlog::drop("main");
-        spdlog::set_default_logger(previous);
-        spdlog::register_logger(m_main_logger);
-    });
-    logging::init(log_path);
+    const auto restore = openLog(log_path);
     spdlog::info("written under a non-ANSI directory");
     spdlog::default_logger()->flush();
 
@@ -294,6 +307,79 @@ void ShellTest::logFileOpensUnderNonAnsiDirectory()
     QFile file(log_path);
     QVERIFY(file.open(QIODevice::ReadOnly));
     QVERIFY(file.readAll().contains("written under a non-ANSI directory"));
+}
+
+void ShellTest::qtWarningsGoToTheLogFileOnly()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString log_path = dir.filePath("log.txt");
+    const auto restore = openLog(log_path);
+
+    // Where the log panel listens. Qt's messages must not come here: one
+    // raised while the panel writes a line would wait for the panel's lock.
+    QStringList panel;
+    for (const auto &sink : spdlog::default_logger()->sinks()) {
+        if (const auto hub = std::dynamic_pointer_cast<spdlog::sinks::dist_sink_mt>(sink)) {
+            hub->add_sink(std::make_shared<spdlog::sinks::callback_sink_mt>(
+                [&panel](const spdlog::details::log_msg &message) {
+                    panel << QString::fromUtf8(message.payload.data(),
+                                               qsizetype(message.payload.size()));
+                }));
+        }
+    }
+
+    // As Qt says it when no browser opens for a login.
+    const char *launch
+        = "Launch failed (xdg-open https://example.test/authorize?scope=a b&state=s1)";
+    QTest::ignoreMessage(QtInfoMsg, "an info message");
+    QTest::ignoreMessage(QtWarningMsg, launch);
+    QTest::ignoreMessage(QtWarningMsg, "while the log is off");
+    QTest::ignoreMessage(QtCriticalMsg, "an error message");
+    spdlog::warn("the application's own warning");
+    qInfo("an info message");
+    qWarning("%s", launch);
+    spdlog::set_level(spdlog::level::off);
+    qWarning("while the log is off");
+    spdlog::set_level(spdlog::level::info);
+    qCritical("an error message");
+    spdlog::default_logger()->flush();
+
+    QFile file(log_path);
+    QVERIFY(file.open(QIODevice::ReadOnly | QIODevice::Text));
+    QStringList lines = QString::fromUtf8(file.readAll()).split('\n', Qt::SkipEmptyParts);
+    for (QString &line : lines) {
+        line = line.section("] ", 1); // without the time
+    }
+    QCOMPARE(lines,
+             QStringList({"[warning] the application's own warning",
+                          "[warning] Qt: default: Launch failed (xdg-open "
+                          "https://example.test/authorize",
+                          "[error] Qt: default: an error message"}));
+    QCOMPARE(panel, QStringList{"the application's own warning"});
+}
+
+// spdlog's periodic flush holds the registry's lock while it waits for the log
+// panel's. A Qt warning raised while the panel takes a line must not wait for
+// the registry in turn.
+void ShellTest::qtWarningDoesNotWaitForTheLoggerRegistry()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto restore = openLog(dir.filePath("log.txt"));
+
+    QTest::ignoreMessage(QtWarningMsg, "while the registry is locked");
+    std::future<void> warned;
+    bool finished = false;
+    spdlog::apply_all([&](const std::shared_ptr<spdlog::logger> &) {
+        if (!warned.valid()) {
+            warned = std::async(std::launch::async,
+                                [] { qWarning("while the registry is locked"); });
+            finished = warned.wait_for(std::chrono::seconds(5)) == std::future_status::ready;
+        }
+    });
+    warned.wait();
+    QVERIFY(finished);
 }
 
 // The services a LoginDialog needs, all offline and in a temporary directory.
@@ -946,7 +1032,7 @@ namespace {
         bool answered = false;
         QTimer poll;
         poll.setInterval(10);
-        QObject::connect(&poll, &QTimer::timeout, [&] {
+        QObject::connect(&poll, &QTimer::timeout, &poll, [&] {
             if (auto *modal = qobject_cast<T *>(QApplication::activeModalWidget())) {
                 poll.stop();
                 answered = true;
@@ -1074,7 +1160,7 @@ void ShellTest::declinedUpdateBeforeLoginOpensOnePrompt()
     int prompts = 0;
     QTimer poll;
     poll.setInterval(10);
-    QObject::connect(&poll, &QTimer::timeout, [&] {
+    QObject::connect(&poll, &QTimer::timeout, &poll, [&] {
         auto *modal = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
         if (!modal) {
             return;
@@ -1132,7 +1218,7 @@ void ShellTest::prereleaseOfADeclinedReleaseIsNotOffered()
     int prompts = 0;
     QTimer poll;
     poll.setInterval(10);
-    QObject::connect(&poll, &QTimer::timeout, [&] {
+    QObject::connect(&poll, &QTimer::timeout, &poll, [&] {
         if (auto *modal = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
             ++prompts;
             modal->reject();
@@ -1233,6 +1319,49 @@ void ShellTest::failedUpdateCheckIsLoggedOnce()
     QVERIFY2(lines.size() == 1 && lines[0].contains("ServiceUnavailableError")
                  && lines[0].contains("fake network error"),
              qPrintable(lines.join('\n')));
+}
+
+// The two requests that set no transfer timeout of their own: a server that
+// takes one and never answers is given up on, once, and nothing asks again.
+void ShellTest::unansweredRequestEndsAtTheDefaultTimeout_data()
+{
+    QTest::addColumn<bool>("image");
+    QTest::newRow("item image") << true;
+    QTest::newRow("update check") << false;
+}
+
+void ShellTest::unansweredRequestEndsAtTheDefaultTimeout()
+{
+    QFETCH(bool, image);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    ScriptedNetwork network;
+    network.answer([](QNetworkAccessManager::Operation, const QUrl &) {
+        return std::optional(ScriptedNetwork::Answer{.silent = true});
+    });
+    network.silent_wait = std::chrono::milliseconds(100);
+    ImageCache cache(network, dir.filePath("cache"));
+    UpdateChecker checker(settings, network);
+    QSignalSpy ready(&cache, &ImageCache::imageReady);
+
+    const LogCapture log(spdlog::level::err);
+    if (image) {
+        cache.fetch("https://web.poecdn.com/image/Art/2DItems/Rings/Ring1.png");
+    } else {
+        checker.CheckForUpdates();
+    }
+    // The server never answers, so only the timeout can end the request; how
+    // long that takes on a busy machine does not matter.
+    QTRY_VERIFY_WITH_TIMEOUT(!log.lines().empty(), 10000);
+
+    const QStringList lines = LogCapture::withLevels(log.lines());
+    QVERIFY2(lines.size() == 1 && lines[0].contains("Operation timed out"),
+             qPrintable(lines.join('\n')));
+    QCOMPARE(ready.count(), image ? 1 : 0);
+    QCOMPARE(network.requests().size(), size_t(1));
+    // The wait above stands in for this one.
+    QCOMPARE(network.transferTimeoutAsDuration(), QNetworkRequest::DefaultTransferTimeout);
 }
 
 void ShellTest::unreadableSkippedVersionSkipsNothing_data()

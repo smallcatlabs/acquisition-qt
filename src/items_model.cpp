@@ -612,8 +612,7 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
         // the affected tab's rows below (S5 review round 1 — never the
         // whole flat bucket), and its header renders no buyout.
         const bool whole_bucket = changes.everything
-                                  || (!by_item
-                                      && (changes.tab_ids.count(bucket.location().id()) > 0));
+                                  || (!by_item && changes.tab_ids.contains(bucket.location().id()));
         if (whole_bucket) {
             if (!by_item) {
                 emit dataChanged(header, header);
@@ -641,12 +640,12 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
         const auto affected = [&](int n) {
             const Item &item = *items[n];
             if (bucket_ids) {
-                return bucket_ids->count(item.id()) > 0;
+                return bucket_ids->contains(item.id());
             }
-            if (changes.item_ids.count(item.id()) > 0) {
+            if (changes.item_ids.contains(item.id())) {
                 return true;
             }
-            return by_item && (changes.tab_ids.count(item.location().id()) > 0);
+            return by_item && changes.tab_ids.contains(item.location().id());
         };
         int run_first = -1;
         for (int n = 0; n <= item_count; ++n) {

@@ -168,7 +168,6 @@ add_test(NAME test_slots_cases
 foreach(benchmark m2m2_benchmark m3_holdpoint_benchmark m1m2_benchmark)
     qt_add_executable(${benchmark} ${benchmark}.cpp)
     acq_first_party(${benchmark})
-    target_include_directories(${benchmark} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(${benchmark} PRIVATE acq_testsupport)
     if(WIN32)
         set_target_properties(${benchmark} PROPERTIES EXCLUDE_FROM_ALL TRUE)
@@ -195,7 +194,6 @@ endif()
 # on Windows too: the Windows pull-request job builds it (#379).
 qt_add_executable(live_capture live_capture.cpp)
 acq_first_party(live_capture)
-target_include_directories(live_capture PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(live_capture PRIVATE acq_testsupport)
 # It looks at this source tree's branch before it runs (tests/liveguards.h).
 target_compile_definitions(live_capture PRIVATE ACQ_SOURCE_DIR="${acquisition_SOURCE_DIR}")
@@ -204,7 +202,7 @@ target_compile_definitions(live_capture PRIVATE ACQ_SOURCE_DIR="${acquisition_SO
 # stat translation files named on the command line. Not a test; build
 # explicitly with --target modmatch_census.
 qt_add_executable(modmatch_census EXCLUDE_FROM_ALL modmatch_census.cpp)
-target_include_directories(modmatch_census PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+acq_first_party(modmatch_census)
 target_link_libraries(modmatch_census PRIVATE acquisition_core)
 
 # The game data the payload corpus needs (#246): cuts the excerpt in
@@ -214,7 +212,6 @@ target_link_libraries(modmatch_census PRIVATE acquisition_core)
 # as it does live_capture.
 qt_add_executable(corpus_gamedata corpus_gamedata.cpp)
 acq_first_party(corpus_gamedata)
-target_include_directories(corpus_gamedata PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 # The GUI library for the tooltip text (ui/itemtooltiptext), which is free
 # of widgets but kept with the rest of src/ui.
 target_link_libraries(corpus_gamedata PRIVATE acq_testsupport)
@@ -230,7 +227,6 @@ target_link_libraries(corpus_gamedata PRIVATE acq_testsupport)
 target_sources(acq_testsupport PRIVATE corpusaudit.cpp corpusaudit.h)
 qt_add_executable(corpus_audit corpus_audit.cpp)
 acq_first_party(corpus_audit)
-target_include_directories(corpus_audit PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(corpus_audit PRIVATE acq_testsupport)
 acq_add_test(tst_corpusaudit GUILESS)
 
@@ -259,7 +255,6 @@ add_test(NAME filters_boundary
         -D "SOURCES_DIR=${acquisition_SOURCE_DIR}/src/filters"
         -D "ARCHIVE=$<TARGET_FILE:acquisition_filters>"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake")
-add_dependencies(acq_tests acquisition_filters)
 
 # The checks that read sources walk a file's lines, each as the file has it
 # (#606): the reader is tried on lines a CMake list would split or join.
@@ -353,7 +348,6 @@ add_test(NAME core_boundary
         -D "WIDGETS_SEEN=${_acq_widgets_seen}"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake"
     WORKING_DIRECTORY "${acquisition_SOURCE_DIR}")
-add_dependencies(acq_tests acquisition_core)
 
 # glaze is reached only through util/json_glaze.h, and only from .cpp files
 # (#476): a file that went around it would compile and use other JSON keys.

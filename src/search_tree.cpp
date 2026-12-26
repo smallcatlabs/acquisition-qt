@@ -244,7 +244,7 @@ std::map<LocationInventory::Key, Bucket> Search::GroupByTab(const Items &accepte
     }
     for (const QString &folder_id : folder_ids) {
         const LocationInventory::Key key{ItemLocationType::STASH, folder_id};
-        if (grouped.count(key) > 0) {
+        if (grouped.contains(key)) {
             continue;
         }
         if (const auto folder = KnownFolderLocation(folder_id)) {

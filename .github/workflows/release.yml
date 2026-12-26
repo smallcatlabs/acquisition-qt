@@ -94,7 +94,7 @@ jobs:
     secrets: inherit
 
   # Picks the Mac (BUILD.md, "Where CI runs"): the maintainer's one-job VM, or
-  # a GitHub-hosted one, by the rule tests.yml has for Linux. While the VM is
+  # a GitHub-hosted one. While the VM is
   # up and free its host writes the time into the organization variable
   # SMALLCAT_MAC_POOL every minute, and `off` when it stops. Anything
   # unexpected picks GitHub's. It runs after the version job, so nothing is

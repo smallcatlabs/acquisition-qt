@@ -139,7 +139,7 @@ int main(int argc, char *argv[])
     std::setlocale(LC_NUMERIC, "C");
 
     // Holds the date and time of the current build based on m___DATE_ and m___TIME_ macros.
-    // This needs to be done after creating QApplication, otherwise there can be unexecpted
+    // This needs to be done after creating QApplication, otherwise there can be unexpected
     // behavior, e.g. QStandardPaths::AppLocalDataLocation not being as expected.
     const QString build_timestamp = QString(BUILD_TIMESTAMP).simplified();
     const QDateTime build_date = QLocale("en_US").toDateTime(build_timestamp, "MMM d yyyy hh:mm:ss");
@@ -250,10 +250,10 @@ int main(int argc, char *argv[])
     // aboutToQuit hook is too early: it fires before Application is
     // destroyed, and a still-running load would then log through a destroyed
     // default logger and crash.)
-    auto loggingShutdown = qScopeGuard([] { spdlog::shutdown(); });
+    auto loggingShutdown = qScopeGuard([] { logging::shutdown(); });
 
     // Determine the logging level. The command-line argument takes first priority.
-    // If no command line argument is present, Acquistion will check for a logging
+    // If no command line argument is present, Acquisition will check for a logging
     // level in the settings file. Otherwise it will fallback to a default.
     QString logging_option;
     if (parser.isSet(option_log_level)) {

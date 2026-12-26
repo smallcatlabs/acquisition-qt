@@ -30,7 +30,7 @@ ItemsManager::ItemsManager(QSettings &settings, BuyoutManager &buyout_manager)
     }
 }
 
-ItemsManager::~ItemsManager() {}
+ItemsManager::~ItemsManager() = default;
 
 void ConnectRefreshRequests(ItemsManager &manager,
                             ItemsManagerWorker &worker,
@@ -167,7 +167,7 @@ void ItemsManager::OnChildrenReconciled(const ItemLocation &parent,
     const std::set<FetchSourceKey> expected_keys(expected.begin(), expected.end());
     m_items.EraseSourcesIf([&](const FetchSourceKey &key, const ItemLocation &loc) {
         return (key.type == ItemLocationType::STASH) && (loc.id() == parent.id())
-               && (expected_keys.count(key) == 0);
+               && !expected_keys.contains(key);
     });
 
     m_location_inventory.Ingest(parent);

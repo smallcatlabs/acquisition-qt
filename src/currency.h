@@ -120,6 +120,7 @@ public:
     Q_ENUM(CurrencyType)
 
     Currency() = default;
+    // NOLINTNEXTLINE(google-explicit-constructor): a currency is written as its enumerator
     Currency(CurrencyType in_type)
         : type(in_type)
     {}

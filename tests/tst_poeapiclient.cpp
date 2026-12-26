@@ -105,7 +105,7 @@ void PoeApiClientTest::everyRequestCarriesTheTransferTimeout()
     QCOMPARE(rig.limiter.futureCount(), size_t(5));
     for (size_t i = 0; i < rig.limiter.futureCount(); ++i) {
         const QNetworkRequest &request = rig.limiter.pendingFuture(i).request;
-        QCOMPARE(request.transferTimeout(), kPoeApiTimeout);
+        QCOMPARE(request.transferTimeoutAsDuration(), kPoeApiTimeout);
     }
 }
 

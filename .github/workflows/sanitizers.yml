@@ -183,7 +183,7 @@ jobs:
         env:
           ASAN_OPTIONS: abort_on_error=1:detect_leaks=1
         run: |
-          ctest --test-dir build/asan --no-tests=error -R tst_workerintegration -E 'i_shut_|i_leak_bound' -V
+          ctest --preset asan -R tst_workerintegration -E 'i_shut_|i_leak_bound' -V
 
       # Shutdown scenarios (i_shut_*) and the bounded-leak proof (i_leak_bound)
       # intentionally leave detached QCoro frames at process exit (S1-1/S1-2), so
@@ -195,7 +195,7 @@ jobs:
           ASAN_OPTIONS: abort_on_error=1:detect_leaks=1
           LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/lsan.supp:print_suppressions=1
         run: |
-          ctest --test-dir build/asan --no-tests=error -R 'tst_workerintegration\.(i_shut_|i_leak_bound)' -V
+          ctest --preset asan -R 'tst_workerintegration\.(i_shut_|i_leak_bound)' -V
 
       # Every other test, under ASan + UBSan with leak detection off: their
       # leaks have not been measured, and the suppression file must never be
@@ -210,4 +210,4 @@ jobs:
           ASAN_OPTIONS: abort_on_error=1:detect_leaks=0
           UBSAN_OPTIONS: print_stacktrace=1
         run: |
-          ctest --test-dir build/asan --no-tests=error -E '^tst_workerintegration\.' --output-on-failure --parallel
+          ctest --preset asan -E '^tst_workerintegration\.' --parallel
