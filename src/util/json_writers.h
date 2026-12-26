@@ -31,7 +31,10 @@ namespace json {
     // the wire format changes (a mechanical transform instead of emptying
     // the cache). Version-2 rows written before the fix are lossy
     // re-serializations of the same shape; the tolerant reader parses both
-    // alike, so they share the label.
+    // alike, so they share the label. So do rows an import wrote
+    // (FactsImporter): the reply's content joined back together by this
+    // application, not the bytes GGG sent; factsimporter.h lists what can
+    // differ.
     //
     // Bump this whenever the blob a current-version reader would produce
     // stops meaning what the poe:: types expect: a wire-format change from

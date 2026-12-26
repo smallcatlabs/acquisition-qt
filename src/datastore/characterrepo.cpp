@@ -52,6 +52,15 @@ SET
 WHERE id = :id
 )"};
 
+constexpr const char *INSERT_CHARACTER_ENTRY{R"(
+INSERT INTO characters (
+    id, name, realm, league, listed_at
+) VALUES (
+    :id, :name, :realm, :league, :listed_at
+)
+ON CONFLICT(id) DO NOTHING
+)"};
+
 CharacterRepo::CharacterRepo(QSqlDatabase &db)
     : m_db(db) {};
 
@@ -79,6 +88,59 @@ bool CharacterRepo::ensureSchema()
 
 bool CharacterRepo::saveCharacter(const poe::Character &character, const QByteArray &bytes)
 {
+    return saveCharacterAt(character, bytes, ds::timestamp());
+}
+
+CharacterRepo::CachedRow CharacterRepo::cachedRow(const QString &id)
+{
+    QSqlQuery q(m_db);
+    if (!q.prepare("SELECT json_data IS NOT NULL, json_version, json_fetched_at"
+                   " FROM characters WHERE id = :id")) {
+        ds::logQueryError("CharacterRepo::cachedRow()", q);
+        return {};
+    }
+    q.bindValue(":id", id);
+    if (!q.exec()) {
+        ds::logQueryError("CharacterRepo::cachedRow()", q);
+        return {};
+    }
+    if (!q.next()) {
+        return {};
+    }
+    CachedRow row{.listed = true, .fetched_at = {}};
+    // The rule getCharacter() reads by: contents of another payload version
+    // are contents that were never fetched.
+    if (q.value(0).toBool() && !q.isNull(1) && (q.value(1).toInt() == json::PAYLOAD_VERSION)) {
+        row.fetched_at = ds::readTimestamp(q.value(2));
+    }
+    return row;
+}
+
+bool CharacterRepo::addCharacterEntry(const poe::Character &character, const QDateTime &listed_at)
+{
+    QSqlQuery q(m_db);
+    if (!q.prepare(INSERT_CHARACTER_ENTRY)) {
+        spdlog::error("CharacterRepo: prepare() failed: {}", q.lastError().text());
+        return false;
+    }
+
+    q.bindValue(":id", character.id);
+    q.bindValue(":name", character.name);
+    q.bindValue(":realm", character.realm);
+    q.bindValue(":league", ds::optionalAsNull(character.league));
+    q.bindValue(":listed_at", listed_at);
+
+    if (!q.exec()) {
+        ds::logQueryError("CharacterRepo::addCharacterEntry()", q);
+        return false;
+    }
+    return true;
+}
+
+bool CharacterRepo::saveCharacterAt(const poe::Character &character,
+                                    const QByteArray &bytes,
+                                    const QDateTime &json_fetched_at)
+{
     spdlog::debug("CharacterRepo: saving character: name='{}', id='{}', realm='{}', league='{}'",
                   character.name,
                   character.id,
@@ -90,8 +152,6 @@ bool CharacterRepo::saveCharacter(const poe::Character &character, const QByteAr
         spdlog::error("CharacterRepo: prepare() failed: {}", q.lastError().text());
         return false;
     }
-
-    const QDateTime json_fetched_at = ds::timestamp();
 
     q.bindValue(":id", character.id);
     q.bindValue(":name", character.name);

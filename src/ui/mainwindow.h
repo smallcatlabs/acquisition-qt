@@ -158,6 +158,10 @@ private slots:
     void OnSetAutomaticShopUpdate();
     void OnShowPOESESSID();
 
+    // Reads the tabs and characters another implementation's store holds
+    // into the user store (FactsImporter); a restart loads them.
+    void OnImportFactsStore();
+
     // Currency menu actions
     void OnListCurrency();
     void OnExportCurrency();

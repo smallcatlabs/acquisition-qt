@@ -477,6 +477,9 @@ void MainWindowTest::fixtureConstructsOffline()
             "actionImportLegacyBuyoutPlan");
         QVERIFY(plan_action);
         QCOMPARE(plan_action->text(), QString("Import buyout plan…"));
+        const auto *facts_action = fixture.window->findChild<QAction *>("actionImportFactsStore");
+        QVERIFY(facts_action);
+        QCOMPARE(facts_action->text(), QString("Import items from an acq store…"));
         QCOMPARE(static_cast<int>(m_sink_hub->sinks().size()), 2);
     }
     QCOMPARE(static_cast<int>(m_sink_hub->sinks().size()), 0);

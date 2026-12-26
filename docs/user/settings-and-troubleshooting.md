@@ -26,6 +26,34 @@ If a refresh fails, the status bar reads *Update failed:* followed by the reason
 for example a network error, an HTTP status, or rate limiting. The tabs that
 arrived before the failure keep their new contents.
 
+### Importing items from an acq store
+
+If you also run `acq`, the command-line build of Acquisition
+(<https://github.com/smallcatlabs/acquisition>), it has already downloaded your
+tabs. **Tabs → Import items from an acq store…** copies them from its store file
+instead of downloading them again.
+
+Choose your account's store file: `acq daemon status` prints the store root, and
+the file is in its `ggg` folder, named after the account, `Name_1234.db`.
+Acquisition shows what the file holds for the league you are logged in to, and
+how old it is, before it writes anything. The file is only read.
+
+What is imported is what `acq` last downloaded, so it can be older than the
+game:
+
+- A tab or character that Acquisition downloaded more recently itself is kept
+  as it is.
+- A tab is left out when the file does not hold exactly what its last download
+  carried, for example because `acq` has since seen one of its items in another
+  tab. The result lists those tabs; refresh them.
+- Nothing is deleted. A tab that no longer exists in the game goes at the next
+  **Fetch tabs list** or refresh.
+
+Restart Acquisition to see the imported items. Prices are not imported.
+
+The file must come from an `acq` build whose store this version of Acquisition
+knows how to read; any other is refused with a message saying so.
+
 ## Rate limiting
 
 The Path of Exile API limits how fast Acquisition may fetch. Acquisition reads the

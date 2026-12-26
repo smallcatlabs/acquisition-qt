@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QDateTime>
 #include <QObject>
 #include <QStringList>
 
@@ -34,6 +35,30 @@ public:
 
     bool resetRepo();
     bool ensureSchema();
+
+    // What the cache holds for one tab, whatever its realm and league (the
+    // key is the id alone). `fetched_at` is valid only when the row holds
+    // contents a current reader would load.
+    struct CachedRow
+    {
+        bool listed{false};
+        QDateTime fetched_at;
+    };
+    CachedRow cachedRow(const QString &id);
+
+    // For an import (FactsImporter). addStashEntry adds a list row for a tab
+    // the cache does not list and leaves a listed one as it is; it returns
+    // false only on an error. saveStashAt is saveStash with the moment the
+    // contents were fetched, where saveStash records now.
+    bool addStashEntry(const poe::StashTab &stash,
+                       const QString &realm,
+                       const QString &league,
+                       const QDateTime &listed_at);
+    bool saveStashAt(const poe::StashTab &stash,
+                     const QByteArray &bytes,
+                     const QString &realm,
+                     const QString &league,
+                     const QDateTime &fetched_at);
 
 public slots:
     // `bytes` is the exact wire JSON of the reply's stash sub-object (F62):

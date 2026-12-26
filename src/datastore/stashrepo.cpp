@@ -96,6 +96,20 @@ ON CONFLICT(id) DO UPDATE SET
     json_version    = excluded.json_version
 )"};
 
+constexpr const char *INSERT_STASH_ENTRY{R"(
+INSERT INTO stashes (
+    id, realm, league, parent, folder, name, type, stash_index,
+    meta_public, meta_folder, meta_colour,
+    listed_at
+)
+VALUES (
+    :id, :realm, :league, :parent, :folder, :name, :type, :stash_index,
+    :meta_public, :meta_folder, :meta_colour,
+    :listed_at
+)
+ON CONFLICT(id) DO NOTHING
+)"};
+
 StashRepo::StashRepo(QSqlDatabase &db)
     : m_db(db) {};
 
@@ -136,6 +150,15 @@ bool StashRepo::saveStash(const poe::StashTab &stash,
                           const QString &realm,
                           const QString &league)
 {
+    return saveStashAt(stash, bytes, realm, league, ds::timestamp());
+}
+
+bool StashRepo::saveStashAt(const poe::StashTab &stash,
+                            const QByteArray &bytes,
+                            const QString &realm,
+                            const QString &league,
+                            const QDateTime &json_fetched_at)
+{
     spdlog::debug("StashRepo: saving stash: realm='{}', league='{}', id='{}', name='{}'",
                   realm,
                   league,
@@ -147,8 +170,6 @@ bool StashRepo::saveStash(const poe::StashTab &stash,
         spdlog::error("StashRepo: prepare() failed: {}", q.lastError().text());
         return false;
     }
-
-    const QDateTime json_fetched_at = ds::timestamp();
 
     q.bindValue(":id", stash.id);
     q.bindValue(":realm", realm);
@@ -167,6 +188,62 @@ bool StashRepo::saveStash(const poe::StashTab &stash,
 
     if (!q.exec()) {
         ds::logQueryError("StashRepo::saveStash()", q);
+        return false;
+    }
+    return true;
+}
+
+StashRepo::CachedRow StashRepo::cachedRow(const QString &id)
+{
+    QSqlQuery q(m_db);
+    if (!q.prepare("SELECT json_data IS NOT NULL, json_version, json_fetched_at"
+                   " FROM stashes WHERE id = :id")) {
+        ds::logQueryError("StashRepo::cachedRow()", q);
+        return {};
+    }
+    q.bindValue(":id", id);
+    if (!q.exec()) {
+        ds::logQueryError("StashRepo::cachedRow()", q);
+        return {};
+    }
+    if (!q.next()) {
+        return {};
+    }
+    CachedRow row{.listed = true, .fetched_at = {}};
+    // The rule getStash() reads by: contents of another payload version are
+    // contents that were never fetched.
+    if (q.value(0).toBool() && !q.isNull(1) && (q.value(1).toInt() == json::PAYLOAD_VERSION)) {
+        row.fetched_at = ds::readTimestamp(q.value(2));
+    }
+    return row;
+}
+
+bool StashRepo::addStashEntry(const poe::StashTab &stash,
+                              const QString &realm,
+                              const QString &league,
+                              const QDateTime &listed_at)
+{
+    QSqlQuery q(m_db);
+    if (!q.prepare(INSERT_STASH_ENTRY)) {
+        spdlog::error("StashRepo: prepare() failed: {}", q.lastError().text());
+        return false;
+    }
+
+    q.bindValue(":id", stash.id);
+    q.bindValue(":realm", realm);
+    q.bindValue(":league", league);
+    q.bindValue(":parent", ds::optionalAsNull(stash.parent));
+    q.bindValue(":folder", ds::optionalAsNull(stash.folder));
+    q.bindValue(":name", stash.name);
+    q.bindValue(":type", stash.type);
+    q.bindValue(":stash_index", ds::optionalAsNull(stash.index));
+    q.bindValue(":meta_public", stash.metadata.public_.value_or(false));
+    q.bindValue(":meta_folder", stash.metadata.folder.value_or(false));
+    q.bindValue(":meta_colour", ds::optionalAsNull(stash.metadata.colour));
+    q.bindValue(":listed_at", listed_at);
+
+    if (!q.exec()) {
+        ds::logQueryError("StashRepo::addStashEntry()", q);
         return false;
     }
     return true;

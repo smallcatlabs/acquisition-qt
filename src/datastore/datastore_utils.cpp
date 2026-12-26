@@ -20,6 +20,27 @@ QDateTime ds::timestamp()
     return now;
 }
 
+QDateTime ds::timestampAt(qint64 secs_since_epoch)
+{
+    QDateTime at = QDateTime::fromSecsSinceEpoch(secs_since_epoch);
+    at = at.toOffsetFromUtc(at.offsetFromUtc());
+    return at;
+}
+
+QDateTime ds::readTimestamp(const QVariant &column)
+{
+    if (column.isNull()) {
+        return {};
+    }
+    // The driver binds a QDateTime as Qt::ISODateWithMs text.
+    const QString text = column.toString();
+    QDateTime at = QDateTime::fromString(text, Qt::ISODateWithMs);
+    if (!at.isValid()) {
+        at = QDateTime::fromString(text, Qt::ISODate);
+    }
+    return at;
+}
+
 QString ds::placeholders(qsizetype n)
 {
     QStringList list;

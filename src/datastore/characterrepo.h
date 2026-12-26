@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QDateTime>
 #include <QObject>
 
 #include <optional>
@@ -26,6 +27,19 @@ public:
 
     bool resetRepo();
     bool ensureSchema();
+
+    // As StashRepo's: what the cache holds for one character, and the two
+    // writes an import (FactsImporter) makes.
+    struct CachedRow
+    {
+        bool listed{false};
+        QDateTime fetched_at;
+    };
+    CachedRow cachedRow(const QString &id);
+    bool addCharacterEntry(const poe::Character &character, const QDateTime &listed_at);
+    bool saveCharacterAt(const poe::Character &character,
+                         const QByteArray &bytes,
+                         const QDateTime &fetched_at);
 
 public slots:
     // `bytes` is the exact wire JSON of the reply's character sub-object

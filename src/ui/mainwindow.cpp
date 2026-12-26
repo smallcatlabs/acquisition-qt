@@ -46,6 +46,7 @@
 #include "currencymanager.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
+#include "datastore/factsimporter.h"
 #include "datastore/stashrepo.h"
 #include "imagecache.h"
 #include "item.h"
@@ -565,6 +566,7 @@ void MainWindow::InitializeUi()
     connect(ui->actionExportCurrency, &QAction::triggered, this, &MainWindow::OnExportCurrency);
 
     // Connect the Buyouts menu.
+    connect(ui->actionImportFactsStore, &QAction::triggered, this, &MainWindow::OnImportFactsStore);
     connect(ui->actionImportLegacyBuyouts,
             &QAction::triggered,
             this,
@@ -1045,6 +1047,68 @@ bool MainWindow::ConfirmLegacyBuyoutWrite()
                             tr("This will write the selected buyouts to the current account's data "
                                "file. Are you sure you want to continue?"),
                             tr("Import buyouts"));
+}
+
+void MainWindow::OnImportFactsStore()
+{
+    const QString title = tr("acq store import");
+    const QString file_name
+        = QFileDialog::getOpenFileName(this,
+                                       tr("Open an acq store file"),
+                                       QDir::toNativeSeparators(QDir::homePath()),
+                                       tr("acq store files (*.db);;All files (*)"));
+    if (file_name.isEmpty()) {
+        return;
+    }
+
+    FactsImporter importer(m_stash_repo, m_character_repo, m_identity);
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const FactsImporter::Survey survey = importer.survey(file_name);
+    QApplication::restoreOverrideCursor();
+    if (!survey.readable) {
+        spdlog::info("acq store import: '{}' was not read: {}", file_name, survey.error);
+        QMessageBox::warning(this, title, survey.error + "\n\n" + tr("Nothing was imported."));
+        return;
+    }
+    if ((survey.stashes == 0) && (survey.characters == 0)) {
+        QMessageBox::information(this, title, survey.summary());
+        return;
+    }
+    if (!showActionPrompt(this,
+                          QMessageBox::Information,
+                          title,
+                          survey.summary(),
+                          tr("Tabs and characters downloaded more recently here are kept as "
+                             "they are, and the file is only read.\n\nImport them into the "
+                             "current account's data file?"),
+                          tr("Import"))) {
+        return;
+    }
+
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const FactsImporter::Report report = importer.apply(file_name);
+    QApplication::restoreOverrideCursor();
+    for (const QString &line : report.refused) {
+        spdlog::warn("acq store import: not imported: {}", line);
+    }
+    spdlog::info("acq store import from '{}': {} stash tabs, {} characters, {} items; {} newly "
+                 "listed, {} kept, {} not imported",
+                 file_name,
+                 report.stashes,
+                 report.characters,
+                 report.items,
+                 report.listed,
+                 report.kept,
+                 report.refused.size());
+    if (!report.success) {
+        spdlog::error("acq store import: {}", report.error);
+        QMessageBox::warning(this, title, report.error);
+        return;
+    }
+    QMessageBox::information(this,
+                             title,
+                             report.summary() + "\n\n"
+                                 + tr("Restart Acquisition to see the imported items."));
 }
 
 void MainWindow::OnImportLegacyBuyouts()

@@ -396,6 +396,8 @@
     <addaction name="separator"/>
     <addaction name="actionGetMapStashes"/>
     <addaction name="actionGetUniqueStashes"/>
+    <addaction name="separator"/>
+    <addaction name="actionImportFactsStore"/>
    </widget>
    <widget class="QMenu" name="menuCurrency">
     <property name="title">
@@ -671,6 +673,11 @@
    </property>
    <property name="text">
     <string>Get unique stashes</string>
+   </property>
+  </action>
+  <action name="actionImportFactsStore">
+   <property name="text">
+    <string>Import items from an acq store…</string>
    </property>
   </action>
  </widget>

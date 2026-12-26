@@ -1,0 +1,353 @@
+{
+ "store": "facts-v9.db",
+ "schema": 9,
+ "written_by": "655abc69b6b1487fb05a23d405ab6636dadcc9b9",
+ "account": "FactsFixture#0001",
+ "realm": "pc",
+ "payloads": [
+  {
+   "file": "character-1.json",
+   "kind": "character",
+   "league": "Covens",
+   "id": "380692c638675c67bd16c769f671a2ab2b1531e4183e119cd5527cf74aacf1bf",
+   "name": "ExampleCharacter1"
+  },
+  {
+   "file": "character-2.json",
+   "kind": "character",
+   "league": "Standard",
+   "id": "7721635a97e27f4834b70cbd54fd6d0c0e058a46be8096dc86161acbb0e2738b",
+   "name": "ExampleCharacter2"
+  },
+  {
+   "file": "stash-Covens-BlightStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "652cb2af2a"
+  },
+  {
+   "file": "stash-Covens-CurrencyStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "e7be12f549"
+  },
+  {
+   "file": "stash-Covens-DeliriumStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "f48903500f"
+  },
+  {
+   "file": "stash-Covens-DivinationCardStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "b717db09d5"
+  },
+  {
+   "file": "stash-Covens-FlaskStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "92245fb181"
+  },
+  {
+   "file": "stash-Covens-Folder-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "43f78d857d"
+  },
+  {
+   "file": "stash-Covens-FragmentStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "6c4b408472"
+  },
+  {
+   "file": "stash-Covens-GemStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "ae6d51b49c"
+  },
+  {
+   "file": "stash-Covens-MapStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "03be721af3"
+  },
+  {
+   "file": "stash-Covens-MapStash-2.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "8600326411"
+  },
+  {
+   "file": "stash-Covens-MapStash-3.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "4259f33ad9"
+  },
+  {
+   "file": "stash-Covens-MapStash-4.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "4834502fda"
+  },
+  {
+   "file": "stash-Covens-PremiumStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "25e6f19ded"
+  },
+  {
+   "file": "stash-Covens-QuadStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "5d51f2b1cf"
+  },
+  {
+   "file": "stash-Covens-UltimatumStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "2a152bd36e"
+  },
+  {
+   "file": "stash-Covens-UniqueStash-1.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "331e960beb"
+  },
+  {
+   "file": "stash-Covens-UniqueStash-2.json",
+   "kind": "stash",
+   "league": "Covens",
+   "id": "663128e9c2"
+  },
+  {
+   "file": "stash-Hardcore-CurrencyStash-1.json",
+   "kind": "stash",
+   "league": "Hardcore",
+   "id": "5bf93ff8ce"
+  },
+  {
+   "file": "stash-Hardcore-DelveStash-1.json",
+   "kind": "stash",
+   "league": "Hardcore",
+   "id": "01852f3a72"
+  },
+  {
+   "file": "stash-Hardcore-EssenceStash-1.json",
+   "kind": "stash",
+   "league": "Hardcore",
+   "id": "94ec670ae6"
+  },
+  {
+   "file": "stash-Hardcore-MapStash-1.json",
+   "kind": "stash",
+   "league": "Hardcore",
+   "id": "6f95e17861"
+  },
+  {
+   "file": "stash-Hardcore-PremiumStash-1.json",
+   "kind": "stash",
+   "league": "Hardcore",
+   "id": "334e2297b2"
+  },
+  {
+   "file": "stash-Hardcore-PremiumStash-2.json",
+   "kind": "stash",
+   "league": "Hardcore",
+   "id": "9d17e33ace"
+  },
+  {
+   "file": "stash-Hardcore-PremiumStash-3.json",
+   "kind": "stash",
+   "league": "Hardcore",
+   "id": "841d47b994"
+  },
+  {
+   "file": "stash-Hardcore-PremiumStash-4.json",
+   "kind": "stash",
+   "league": "Hardcore",
+   "id": "12f94873f1"
+  },
+  {
+   "file": "stash-Hardcore-PremiumStash-5.json",
+   "kind": "stash",
+   "league": "Hardcore",
+   "id": "11ecbfa123"
+  },
+  {
+   "file": "stash-Hardcore-QuadStash-1.json",
+   "kind": "stash",
+   "league": "Hardcore",
+   "id": "d9b2101952"
+  },
+  {
+   "file": "stash-SoloSelf-Found-CurrencyStash-1.json",
+   "kind": "stash",
+   "league": "Solo Self-Found",
+   "id": "757bb27c06"
+  },
+  {
+   "file": "stash-SoloSelf-Found-FlaskStash-1.json",
+   "kind": "stash",
+   "league": "Solo Self-Found",
+   "id": "11a8e02121"
+  },
+  {
+   "file": "stash-SoloSelf-Found-PremiumStash-1.json",
+   "kind": "stash",
+   "league": "Solo Self-Found",
+   "id": "c0500ca76c"
+  },
+  {
+   "file": "stash-SoloSelf-Found-PremiumStash-2.json",
+   "kind": "stash",
+   "league": "Solo Self-Found",
+   "id": "2e12a4def8"
+  },
+  {
+   "file": "stash-SoloSelf-Found-PremiumStash-3.json",
+   "kind": "stash",
+   "league": "Solo Self-Found",
+   "id": "5834ef6d84"
+  },
+  {
+   "file": "stash-SoloSelf-Found-QuadStash-1.json",
+   "kind": "stash",
+   "league": "Solo Self-Found",
+   "id": "78b2aca40d"
+  },
+  {
+   "file": "stash-SoloSelf-Found-QuadStash-2.json",
+   "kind": "stash",
+   "league": "Solo Self-Found",
+   "id": "e8008b3f15"
+  },
+  {
+   "file": "stash-SoloSelf-Found-UniqueStash-1.json",
+   "kind": "stash",
+   "league": "Solo Self-Found",
+   "id": "5bf2daa132"
+  },
+  {
+   "file": "stash-SoloSelf-Found-UniqueStash-2.json",
+   "kind": "stash",
+   "league": "Solo Self-Found",
+   "id": "d634d6ab5d"
+  },
+  {
+   "file": "stash-Standard-GemStash-1.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "b8f48f6ff6"
+  },
+  {
+   "file": "stash-Standard-GemStash-2.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "3ef4f9ceac"
+  },
+  {
+   "file": "stash-Standard-MapStash-1.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "26550ea79a"
+  },
+  {
+   "file": "stash-Standard-MapStash-2.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "27725fbcb7"
+  },
+  {
+   "file": "stash-Standard-MapStash-3.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "9065b5f529"
+  },
+  {
+   "file": "stash-Standard-NormalStash-1.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "592192994e"
+  },
+  {
+   "file": "stash-Standard-NormalStash-2.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "565767d0e8"
+  },
+  {
+   "file": "stash-Standard-PremiumStash-1.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "439cdc05be"
+  },
+  {
+   "file": "stash-Standard-PremiumStash-2.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "2778d557c8"
+  },
+  {
+   "file": "stash-Standard-PremiumStash-3.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "f5625b2bc9"
+  },
+  {
+   "file": "stash-Standard-PremiumStash-4.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "bb030e0e61"
+  },
+  {
+   "file": "stash-Standard-PremiumStash-5.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "d665132766"
+  },
+  {
+   "file": "stash-Standard-PremiumStash-6.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "ec7a2db14a"
+  },
+  {
+   "file": "stash-Standard-QuadStash-1.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "cf637748c0"
+  },
+  {
+   "file": "stash-Standard-UniqueStash-1.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "256022a2bb"
+  },
+  {
+   "file": "stash-Standard-UniqueStash-2.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "2c0b990119"
+  },
+  {
+   "file": "stash-Standard-UniqueStash-3.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "359cb5fa4c"
+  },
+  {
+   "file": "stash-Standard-UniqueStash-4.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "52ae170cf1"
+  },
+  {
+   "file": "stash-Standard-UniqueStash-5.json",
+   "kind": "stash",
+   "league": "Standard",
+   "id": "99cce54b31"
+  }
+ ]
+}

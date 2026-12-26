@@ -213,6 +213,14 @@ The suite runs on an excerpt of the game data,
 holds, how `corpus_gamedata` cuts it, and when to run the suite on the whole
 game data instead.
 
+### The facts-store fixture
+
+`tst_factsimport` imports `tests/fixtures/facts-store/facts-v9.db`, a store
+file the Rust implementation's own ingest wrote from `tests/fixtures/payloads`,
+and compares what arrives with those replies. Its `README.md` says when to make
+the file again and how; that needs a checkout of `smallcatlabs/acquisition` and
+`cargo`, and nothing else in this repository does.
+
 ### Live capture (hand-run, not a test)
 
 `live_capture` (`tests/live_capture.cpp`) builds the real `Application` on a
