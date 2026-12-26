@@ -101,7 +101,7 @@ int ItemsModel::rowCount(const QModelIndex &parent) const
     const RowRef ref = Locate(parent);
     if (ref.isBucket()) {
         // A folder holds bucket headers (D2); its own items — none, D12 —
-        // are never rendered (R8).
+        // are never rendered.
         if (m_search.isFolderBucket(ref.bucket_row)) {
             return m_search.childBucketCount(ref.bucket_row);
         }
@@ -283,7 +283,7 @@ bool ItemsModel::setData(const QModelIndex &index, const QVariant &value, int ro
 
 QVariant ItemsModel::FolderCheckState(int folder_row) const
 {
-    // D10 / R5: derived from the members present in this search — all
+    // D10: derived from the members present in this search — all
     // refreshing, none, or mixed; a refresh-locked member counts as
     // refreshing (GetRefreshChecked includes the lock). No members, no
     // checkbox.

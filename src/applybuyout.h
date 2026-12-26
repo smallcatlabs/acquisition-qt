@@ -288,7 +288,7 @@ PricePlan PlanBuyout(const BuyoutManager &buyouts,
                      const Currency &last_used);
 
 // Applies one price edit to its targets as one user command: one buyout
-// batch (M3 R2-5) that also encloses the refresh locks, recomputed where a
+// batch (M3 D1) that also encloses the refresh locks, recomputed where a
 // price was written (ItemsManager::PropagateTabBuyouts). It makes the plan
 // (PlanBuyout) and writes it: every price is composed before any is
 // written, so a tab and an item that shows its price, edited together, are

@@ -282,9 +282,9 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
         break;
     case TabSelection::Checked:
         // Use the buyout manager to determine which tabs are checked.
-        // Folder-tree A2 (R9, folder-tree D10): a folder id is never read from the
-        // stored flags; a Folder tab joins the selection — and keeps being
-        // fetched — when at least one of its member tabs is in it.
+        // Folder-tree D10: a folder id is never read from the stored flags; a
+        // Folder tab joins the selection — and keeps being fetched — when at
+        // least one of its member tabs is in it.
         spdlog::trace("ItemsManagerWorker: updating checked tabs.");
         for (auto const &tab : m_tabs) {
             if (tab.IsValid() && !tab.IsFolder() && m_buyout_manager.GetRefreshChecked(tab)) {

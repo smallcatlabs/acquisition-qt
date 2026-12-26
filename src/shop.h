@@ -56,10 +56,10 @@ public:
     void SetShopTemplate(const QString &shop_template);
     void CopyToClipboard();
     // An output-affecting LOCAL edit (buyout, template, threads): drops any
-    // waiting automatic capture (M2 D8/R6-4) — draining a pre-edit capture
-    // after the user's edit would post data older than their intent. The
-    // active job is deliberately unaffected: its capture is immutable and
-    // posts as captured.
+    // waiting automatic capture (D8), because draining a pre-edit capture after
+    // the user's edit would post data older than their intent. The active job
+    // is deliberately unaffected: its capture is immutable and posts as
+    // captured.
     void DropWaitingCapture();
     void SubmitShopToForum(bool force = false);
     bool auto_update() const { return m_auto_update; }
@@ -99,10 +99,10 @@ public:
     };
 
 public slots:
-    // The automatic-submission gate (items-pipeline M2, D8/R1-1): auto
-    // update fires only on a CLEAN completed refresh. A completed-with-skips
-    // outcome must never auto-post — the skipped tabs' stale contents would
-    // reach the forum as if fresh — and a failed refresh posts nothing.
+    // The automatic-submission gate (D8): auto update fires only on a CLEAN
+    // completed refresh. A completed-with-skips outcome must never auto-post —
+    // the skipped tabs' stale contents would reach the forum as if fresh — and
+    // a failed refresh posts nothing.
     void OnRefreshFinished(const RefreshOutcome &outcome);
 
 signals:
@@ -126,16 +126,15 @@ private:
         qsizetype do_not_index{0};
     };
 
-    // One forum submission job (items-pipeline M2, D8/R2-1): its input is
-    // captured BY VALUE at request time — the postable items' identity,
-    // location, and buyout fields plus every other output-affecting input
-    // (template, realm/league, target thread list) — and is immutable from
-    // then on. The job also owns all of its transport state (stash index,
-    // rendered data and hash, request counter), so nothing it reads can be
-    // mutated by streamed deltas, local edits, or a later job. Value
-    // capture, not retained shared_ptrs: a successful FinishUpdate rebases
-    // the shared Item objects in place, so a pointer capture would mutate
-    // under the submission.
+    // One forum submission job (D8): its input is captured BY VALUE at request
+    // time — the postable items' identity, location, and buyout fields plus
+    // every other output-affecting input (template, realm/league, target thread
+    // list) — and is immutable from then on. The job also owns all of its
+    // transport state (stash index, rendered data and hash, request counter),
+    // so nothing it reads can be mutated by streamed deltas, local edits, or a
+    // later job. Value capture, not retained shared_ptrs: a successful
+    // FinishUpdate rebases the shared Item objects in place, so a pointer
+    // capture would mutate under the submission.
     struct ShopJob
     {
         // Immutable capture: the postable items, template and realm/league
@@ -168,10 +167,10 @@ private:
     // out those the last evaluation of the shop had too.
     void LogInTwoTabs(const QStringList &in_two_tabs, bool automatic);
 
-    // Automatic admission (M2 D8/R3-1): captures BEFORE applying the busy
-    // policy — when a job is active, the capture becomes (or replaces) the
-    // single waiting automatic capture instead of being refused. Manual
-    // admission (SubmitShopToForum) still refuses while a job is active.
+    // Automatic admission (D8): captures BEFORE applying the busy policy — when
+    // a job is active, the capture becomes (or replaces) the single waiting
+    // automatic capture instead of being refused. Manual admission
+    // (SubmitShopToForum) still refuses while a job is active.
     void SubmitAutomaticShop();
 
     // What the user is told about. A manual request hears every notice and
@@ -217,15 +216,15 @@ private:
     // False when it could not be saved.
     bool Remember(const ShopJob &job);
 
-    // The two terminal exits every submission converges on (M2 D8).
-    // Success — including the unchanged-hash no-post — releases the job and
-    // drains the newest waiting automatic capture; failure releases the job,
-    // drains nothing, and discards the waiting capture (R4-3: no kind
-    // discrimination), so the next clean automatic or manual request
-    // recaptures the latest published state. FailActiveJob is the only
-    // failure exit: it always sets the status line, tells the user by
-    // Warn's rule, and for a rejected session also turns automatic updates
-    // off and asks for the POESESSID to be cleared.
+    // The two terminal exits every submission converges on (D8). Success —
+    // including the unchanged-hash no-post — releases the job and drains the
+    // newest waiting automatic capture; failure releases the job, drains
+    // nothing, and discards the waiting capture, whatever kind of failure it
+    // is, so the next clean automatic or manual request recaptures the latest
+    // published state. FailActiveJob is the only failure exit: it always sets
+    // the status line, tells the user by Warn's rule, and for a rejected
+    // session also turns automatic updates off and asks for the POESESSID to be
+    // cleared.
     void CompleteActiveJob();
     void FailActiveJob(const Failure &failure);
 
@@ -275,10 +274,10 @@ private:
     // The lines the last evaluation of the shop gave LogInTwoTabs.
     QStringList m_in_two_tabs;
 
-    // The submission desired state (M2 D8/R3-1): at most one active job and
-    // at most one waiting automatic capture behind it — the newest clean
-    // capture wins, so intermediate clean snapshots coalesce rather than
-    // making the forum observe every refresh generation.
+    // The submission desired state (D8): at most one active job and at most one
+    // waiting automatic capture behind it — the newest clean capture wins, so
+    // intermediate clean snapshots coalesce rather than making the forum
+    // observe every refresh generation.
     std::unique_ptr<ShopJob> m_active_job;
     std::unique_ptr<ShopJob> m_waiting_capture;
 

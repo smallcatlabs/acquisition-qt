@@ -464,7 +464,7 @@ void Shop::SetAutoUpdate(bool update)
     const bool changed = (update != m_auto_update);
     m_auto_update = update;
     m_settings.setValue("shop_autoupdate", update);
-    // Disabling automation drops the waiting automatic capture (M2 D8/R5-6):
+    // Disabling automation drops the waiting automatic capture (M2 D8):
     // the active job finishes normally, but no new automatic job may start
     // after the user turned automation off.
     if (!update && m_waiting_capture) {
@@ -506,20 +506,19 @@ void Shop::OnRefreshFinished(const RefreshOutcome &outcome)
     if (!poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
         return;
     }
-    // The gate (M2 D8/R1-1): automatic submission requires a CLEAN
-    // completed refresh. A failed refresh posts nothing; a
-    // completed-with-skips refresh posts nothing either — the skipped
-    // sources' published items are stale, and auto-posting them would
-    // present them to buyers as fresh.
+    // The gate (M2 D8): automatic submission requires a CLEAN completed
+    // refresh. A failed refresh posts nothing; a completed-with-skips refresh
+    // posts nothing either — the skipped sources' published items are stale,
+    // and auto-posting them would present them to buyers as fresh.
     const auto *completed = std::get_if<CompletedRefresh>(&outcome);
     if (!completed) {
         spdlog::debug("Shop: no automatic submission — the refresh failed");
         return;
     }
     if (!completed->skipped.empty()) {
-        // Keep-and-drain (R5-6): the refresh was not clean, so it never
-        // becomes eligible — but an already-waiting clean capture is still
-        // the newest clean published state and survives untouched.
+        // The refresh was not clean, so it never becomes eligible — but an
+        // already-waiting clean capture is still the newest clean published
+        // state and survives untouched.
         spdlog::warn("Shop: no automatic submission — {} sources were skipped this refresh",
                      completed->skipped.size());
         return;
@@ -651,11 +650,10 @@ void Shop::SubmitAutomaticShop()
     }
     WarnIfTemplateHasNoItems(true);
 
-    // Automatic admission captures BEFORE applying the busy policy (M2
-    // D8/R3-1): while a job is active, the newest clean capture becomes —
-    // or replaces — the single waiting automatic capture, so the pipeline
-    // converges to the newest clean snapshot instead of posting every
-    // clean refresh generation.
+    // Automatic admission captures BEFORE applying the busy policy (M2 D8):
+    // while a job is active, the newest clean capture becomes — or replaces —
+    // the single waiting automatic capture, so the pipeline converges to the
+    // newest clean snapshot instead of posting every clean refresh generation.
     auto job = CaptureJob(false);
     job->automatic = true;
     job->update.trigger = ShopUpdate::Trigger::Automatic;
@@ -686,11 +684,11 @@ void Shop::SubmitShopToForum(bool force)
 
     WarnIfTemplateHasNoItems(false);
 
-    // The complete submission input is captured by value here, at request
-    // time (M2 D8/R2-1): an update legally started after this point can
-    // stream deltas into the published state, and this job must never read
-    // them. Only the legacy stash index is still missing; it is applied to
-    // the job when it arrives.
+    // The complete submission input is captured by value here, at request time
+    // (M2 D8): an update legally started after this point can stream deltas
+    // into the published state, and this job must never read them. Only the
+    // legacy stash index is still missing; it is applied to the job when it
+    // arrives.
     m_active_job = CaptureJob(force);
 
     UpdateStashIndex();
@@ -762,9 +760,8 @@ void Shop::UpdateStashIndex()
 
     const QString &account = m_identity.account();
 
-    // Context-bound (R6-2): the continuation is tied to this Shop, so it
-    // never runs against a destroyed one. Shop stays callback-style — no
-    // coroutines here (R6-3).
+    // Context-bound: the continuation is tied to this Shop, so it never runs
+    // against a destroyed one. Shop stays callback-style, with no coroutines.
     m_api.getLegacyStashIndex(account, m_active_job->input.realm, m_active_job->input.league)
         .then(this,
               [this](const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result) {
@@ -788,10 +785,10 @@ void Shop::OnStashIndexReceived(
 
 void Shop::DropWaitingCapture()
 {
-    // An output-affecting local edit drops the waiting automatic capture
-    // (R6-4): draining a pre-edit capture after the user's edit would post
-    // data older than their intent while telling them the shop updated. The
-    // active job's immutable capture is deliberately unaffected.
+    // An output-affecting local edit drops the waiting automatic capture (M2
+    // D8): draining a pre-edit capture after the user's edit would post data
+    // older than their intent while telling them the shop updated. The active
+    // job's immutable capture is deliberately unaffected.
     if (m_waiting_capture) {
         spdlog::debug("Shop: dropping the waiting automatic capture — the shop input changed");
         m_waiting_capture.reset();
@@ -800,9 +797,9 @@ void Shop::DropWaitingCapture()
 
 void Shop::CompleteActiveJob()
 {
-    // The success terminal exit (M2 D8): including the unchanged-hash
-    // no-post. Drain the newest waiting automatic capture, converging to
-    // the newest clean snapshot (R3-1).
+    // The success terminal exit (M2 D8), the unchanged-hash no-post included.
+    // Drain the newest waiting automatic capture, converging to the newest
+    // clean snapshot.
     m_active_job.reset();
     if (m_waiting_capture) {
         spdlog::debug("Shop: starting the waiting automatic submission");
@@ -813,7 +810,7 @@ void Shop::CompleteActiveJob()
 
 void Shop::FailActiveJob(const Failure &failure)
 {
-    // The failure terminal exit (M2 D8/R4-3, no kind discrimination):
+    // The failure terminal exit (M2 D8), whatever kind of failure it is:
     // drain nothing and discard the waiting capture, leaving the input
     // revision dirty — the next clean automatic request or manual request
     // recaptures the latest published state instead of retrying a possibly
@@ -1181,8 +1178,7 @@ void Shop::CopyToClipboard()
     emit StatusUpdate(ProgramState::Busy, "Copying the shop: reading your stash tab list");
     HeldBack held_back;
     const ShopRenderInput input = CaptureInput(held_back);
-    // Context-bound (R6-2): the continuation never runs against a
-    // destroyed Shop.
+    // Context-bound: the continuation never runs against a destroyed Shop.
     m_api.getLegacyStashIndex(m_identity.account(), input.realm, input.league)
         .then(this,
               [this, input, held_back](

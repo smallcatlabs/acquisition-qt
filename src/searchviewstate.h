@@ -27,11 +27,10 @@ struct SearchViewState
     // Item is shown (#387).
     std::set<LocationInventory::Key> expanded_keys;
 
-    // Folder expansion (folder-tree D9, R3): folders are expanded unless
-    // the user collapsed them. The folders this search's user collapsed,
-    // by stable key, maintained from the view's expanded and collapsed
-    // signals; a folder in the set stays collapsed across resets and
-    // re-insertion.
+    // Folder expansion (folder-tree D9): folders are expanded unless the user
+    // collapsed them. The folders this search's user collapsed, by stable key,
+    // maintained from the view's expanded and collapsed signals; a folder in
+    // the set stays collapsed across resets and re-insertion.
     std::set<LocationInventory::Key> collapsed_folder_keys;
     bool folderCollapsed(const LocationInventory::Key &key) const
     {

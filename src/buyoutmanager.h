@@ -21,10 +21,9 @@ class Item;
 class ItemLocation;
 class LeagueSettings;
 
-// The affected scope of one outer buyout batch (M3 D1
-// rule 4 / R1-6): stable ids whose buyout lookup results changed. Item ids
-// render in Price/Date cells and sort keys; tab ids render in bucket
-// headers.
+// The affected scope of one outer buyout batch (D1 rule 4): stable ids whose
+// buyout lookup results changed. Item ids render in Price/Date cells and sort
+// keys; tab ids render in bucket headers.
 struct BuyoutChangeSet
 {
     std::set<QString> item_ids;
@@ -128,11 +127,10 @@ public:
     explicit BuyoutManager(LeagueSettings &league_settings, BuyoutRepo &repo);
     ~BuyoutManager();
 
-    // M3 S2 batching (the five R1-6 rules): batches nest, and only the
-    // outermost EndBatch emits BuyoutsChanged — a pass or command boundary
-    // reached inside an enclosing batch emits nothing of its own (R3-3).
-    // A mutation outside any batch emits immediately as its own batch.
-    // Prefer the scoped BuyoutBatch guard to calling these directly.
+    // Batches nest, and only the outermost EndBatch emits BuyoutsChanged: a
+    // pass or command boundary reached inside an enclosing batch emits nothing
+    // of its own (D1). A mutation outside any batch emits immediately as its
+    // own batch. Prefer the scoped BuyoutBatch guard to calling these directly.
     void BeginBatch();
     void EndBatch();
 
@@ -216,16 +214,16 @@ private:
     // The tab's price for one of its items: `by_the_lot` says the item
     // stacks, so a name that is a ratio prices it.
     EffectivePrice EffectiveTab(const ItemLocation &location, bool by_the_lot) const;
-    // The single M3 choke point (D1 rule 4, R1-6): every mutation of the
-    // buyout lookup state (m_buyouts / m_tab_prices) reports here — item
-    // and tab set-and-clear, the tab-name prices of a snapshot's tab list,
-    // and a reload. Refresh-check state is not buyout lookup state and
-    // does not report.
+    // The single choke point (D1 rule 4): every mutation of the buyout lookup
+    // state (m_buyouts / m_tab_prices) reports here — item and tab
+    // set-and-clear, the tab-name prices of a snapshot's tab list, and a
+    // reload. Refresh-check state is not buyout lookup state and does not
+    // report.
     enum class ChangeScope { Item, Tab, Everything, RefreshLock };
     void RecordChange(ChangeScope scope, const QString &id);
-    // Construction-time only (no model exists yet, nothing to notify);
-    // private so the D1 rule 4 enumeration has no public non-reporting
-    // mutation of the lookup state (M3 S8 design review).
+    // Construction-time only (no model exists yet, nothing to notify); private
+    // so that no public function changes the lookup state without reporting it
+    // (D1 rule 4).
     void Load();
     // Reads both buyout tables into the maps; returns whether both reads
     // succeeded. A failed read leaves its map as is.
@@ -262,8 +260,8 @@ private:
     BuyoutChangeSet m_pending_changes;
 };
 
-// Scoped batch boundary (M3 S2): user commands and pricing passes hold one
-// across their mutations; nested guards coalesce into the outermost.
+// Scoped batch boundary: user commands and pricing passes hold one across their
+// mutations; nested guards coalesce into the outermost.
 class BuyoutBatch
 {
 public:

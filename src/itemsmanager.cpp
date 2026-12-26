@@ -57,10 +57,9 @@ void ItemsManager::OnStatusUpdate(ProgramState state, const QString &status)
 
 void ItemsManager::PropagateTabBuyouts()
 {
-    // A tab's price is no longer copied onto its items (#293): an item
-    // without its own price shows its tab's when it is read
-    // (BuyoutManager::Effective). What is left of this final pass is the
-    // refresh locks, recomputed from the prices in force and handed over
+    // An item without its own price shows its tab's when it is read
+    // (BuyoutManager::Effective, #293), so no price is written here. This pass
+    // recomputes the refresh locks from the prices in force and hands them over
     // whole.
     std::set<QString> locked;
     // A tab whose own price requires a refresh is locked from the tab list,

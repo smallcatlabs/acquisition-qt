@@ -83,8 +83,8 @@ std::jthread StartCacheLoad(ItemsManagerWorker &worker,
                             const QDir &data_dir,
                             const SessionIdentity &identity);
 
-// Folder-tree D12 (R8, A4): a Folder-type stash holds tabs, never items.
-// Returns true, with one warning naming the count, when `stash` is a folder
-// carrying items, which the caller must then discard; used by the cache load
-// and the live refresh alike, so the two cannot disagree.
+// Folder-tree D12: a Folder-type stash holds tabs, never items. Returns true,
+// with one warning naming the count, when `stash` is a folder carrying items,
+// which the caller must then discard; used by the cache load and the live
+// refresh alike, so the two cannot disagree.
 bool DiscardFolderItems(const poe::StashTab &stash);

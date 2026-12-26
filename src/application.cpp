@@ -136,8 +136,8 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
     // manager adds nothing to it.
     connect(worker, &ItemsManagerWorker::RefreshFinished, item_mgr, &ItemsManager::RefreshFinished);
     connect(item_mgr, &ItemsManager::ItemsRefreshed, this, &Application::OnItemsRefreshed);
-    // Automatic forum submission rides the terminal event (M2 D8/R1-1):
-    // the shop's slot gates on a clean CompletedRefresh.
+    // Automatic forum submission rides the terminal event (D8): the shop's slot
+    // gates on a clean CompletedRefresh.
     connect(item_mgr, &ItemsManager::RefreshFinished, &shop(), &Shop::OnRefreshFinished);
     connect(&shop(), &Shop::PoeSessionRejected, this, &Application::ClearSessionId);
 
@@ -551,7 +551,7 @@ void Application::OnItemsRefreshed(bool initial_refresh)
     spdlog::trace("Application::OnItemsRefreshed() initial_refresh = {}", initial_refresh);
     Q_UNUSED(initial_refresh);
     currency_manager().Update();
-    // Automatic forum submission moved to the typed terminal event (M2
-    // D8/R1-1): Shop::OnRefreshFinished gates it on a CLEAN CompletedRefresh,
-    // which the initial cached load never emits (it is not an update).
+    // The shop is not told here: Shop::OnRefreshFinished submits on a CLEAN
+    // CompletedRefresh, which the initial cached load never emits (it is not an
+    // update).
 }

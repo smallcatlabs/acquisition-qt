@@ -409,11 +409,10 @@ LegacyBuyoutPlanReport LegacyBuyoutImporter::createPlan(const QString &source_fi
         report.error = "The selected file is not a readable legacy Acquisition database.";
         return report;
     }
-    // Both 4 and 5 hold v4-generation hash keys: earlier releases'
-    // MigrateBuyouts (removed in #290) stamped db_version 5 into upgraded
-    // legacy files without touching the buyouts, so the live file of a
-    // <=0.15 upgrader reads 5 (R1-1). Only pre-4 files used the
-    // <<set:...>>-prefixed hash this importer does not compute.
+    // Both 4 and 5 hold v4-generation hash keys: earlier releases (until #290)
+    // stamped db_version 5 into upgraded legacy files without touching the
+    // buyouts, so the live file of a <=0.15 upgrader reads 5. Only pre-4 files
+    // used the <<set:...>>-prefixed hash this importer does not compute.
     const QString db_version = store.data().db_version.trimmed();
     if (db_version != "4" && db_version != "5") {
         report.error = QString("Unsupported legacy database version '%1'. This importer currently "
@@ -955,11 +954,10 @@ LegacyBuyoutApplyReport LegacyBuyoutImporter::applyPlan(const QString &plan_file
         Buyout write_buyout = *buyout;
         write_buyout.inherited = false;
 
-        // A manual row at the target may only be overwritten when the
-        // plan knew about it (the user saw existing_source=manual and
-        // still chose import); otherwise the write-time guard in
-        // saveImportBatch protects a manual price set after planning
-        // (R2-1).
+        // A manual row at the target may only be overwritten when the plan knew
+        // about it (the user saw existing_source=manual and still chose
+        // import); otherwise the write-time guard in saveImportBatch protects a
+        // manual price set after planning.
         const bool allow_manual = columns.contains("existing_source")
                                   && cell(row, "existing_source").toString().trimmed() == "manual";
 
@@ -1061,9 +1059,9 @@ LegacyBuyoutApplyReport LegacyBuyoutImporter::applyPlan(const QString &plan_file
         record(location_writes.at(index).row, batch.location_results.at(index));
     }
 
-    // The database changes are committed at this point, and the manager
-    // holds them (R2-3), so the import succeeded no matter what happens to
-    // the workbook. A failed outcome save is only a warning.
+    // The database changes are committed at this point, and the manager holds
+    // them, so the import succeeded no matter what happens to the workbook. A
+    // failed outcome save is only a warning.
     report.success = true;
     if (!document.save()) {
         report.warning = "The buyouts were applied, but the plan outcomes could not be saved "
