@@ -732,38 +732,6 @@ set(ACQ_RESOURCES
 # Automatically populate and include the versions header file.
 configure_file("src/version_defines.h.in" "version_defines.h" @ONLY)
 
-# Add other project files so they show up in Qt Creator.
-add_custom_target(project_files SOURCES
-    .clang-format
-    .gitignore
-    .github/workflows/build-linux.yml
-    .github/workflows/build-macos.yml
-    .github/workflows/build-windows.yml
-    .github/workflows/codeql.yml
-    .github/workflows/release.yml
-    AGENTS.md
-    CLAUDE.md
-    CONTRIBUTORS.md
-    LICENSE
-    README.md
-    BUILD.md
-    RELEASE.md
-    acquisition.desktop
-    installer.iss
-    # Project documents
-    docs/adr/0001-qml-ui-migration-strategy.md
-    docs/adr/0002-defer-qml-migration.md
-    docs/cleanup/findings.md
-    docs/design/items-pipeline.md
-    docs/design/legacy-ground-truth.md
-    docs/design/network-ground-truth.md
-    docs/design/network-redesign.md
-    docs/design/network-redesign-phase5-verification.md
-    docs/archive/network-redesign-reviews.md
-    docs/README.md
-
-)
-
 #------------------------------------------------------
 # Qt Project Setup
 #------------------------------------------------------
@@ -948,14 +916,6 @@ qt_add_executable(acquisition WIN32 MACOSX_BUNDLE
     src/main.cpp
 )
 acq_first_party(acquisition)
-
-# Add configure_file() inputs so they show up in Qt Creator.
-target_sources(acquisition PRIVATE
-    FILE_SET project_files TYPE HEADERS
-    FILES
-        version_info.rc.in
-        src/version_defines.h.in
-)
 
 target_link_libraries(acquisition PRIVATE acquisition_gui)
 
