@@ -21,7 +21,7 @@ namespace {
     // The By-Tab display order: rendered location order with the stable id
     // breaking positional ties, so two tabs colliding on one position
     // mid-refresh keep a deterministic order. Shared by the refilter's
-    // bucket sort and the delta path's insertion/reposition (S4) — one
+    // bucket sort and the delta path's insertion/reposition — one
     // definition of display order.
     bool bucketDisplayLess(const Bucket &a, const Bucket &b)
     {
@@ -196,12 +196,12 @@ std::optional<ItemLocation> Search::KnownFolderLocation(const QString &folder_id
 
 std::map<LocationInventory::Key, Bucket> Search::GroupByTab(const Items &accepted) const
 {
-    // Keyed by the STABLE display identity (M2 D6/R5-1): ItemLocation
-    // orders stash locations by position, so keying on the location itself
-    // can split a moved tab into old- and new-position buckets, file fresh
-    // items under a stale header, or merge two different tabs whose
-    // positions collide mid-refresh. Each bucket renders the canonical
-    // location of the first item seen for its key.
+    // Keyed by the STABLE display identity (M2 D6): ItemLocation orders stash
+    // locations by position, so keying on the location itself can split a moved
+    // tab into old- and new-position buckets, file fresh items under a stale
+    // header, or merge two different tabs whose positions collide mid-refresh.
+    // Each bucket renders the canonical location of the first item seen for its
+    // key.
     std::map<LocationInventory::Key, Bucket> grouped;
     for (const auto &item : accepted) {
         const ItemLocation &location = item->location();
@@ -215,11 +215,10 @@ std::map<LocationInventory::Key, Bucket> Search::GroupByTab(const Items &accepte
         it->second.AddItem(item);
     }
 
-    // An unfiltered search also shows the empty tabs: the published tab
-    // list, resolved through the canonical inventory, and the tabs known
-    // only to the inventory (discovered mid-refresh by an empty delta,
-    // R6-1) until the final snapshot publishes them. A filtered search
-    // hides empty tabs.
+    // An unfiltered search also shows the empty tabs: the published tab list,
+    // resolved through the canonical inventory, and the tabs known only to the
+    // inventory (discovered mid-refresh by an empty delta) until the final
+    // snapshot publishes them (M2 D6). A filtered search hides empty tabs.
     if (!m_filtered) {
         for (const auto &location : m_bo_manager.GetStashTabLocations()) {
             grouped.try_emplace(LocationInventory::KeyFor(location), canonicalLocation(location));
@@ -698,13 +697,12 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
     const bool materialized = (m_current_mode == ViewMode::ByItem) || bucket.expanded();
 
     if (materialized && bucket.sorted() && sortable) {
-        // R2-2: the visible-bucket sorted merge (the same single merge
-        // pass M3 D4 rule 2 states for the flat bucket). Sorting the
-        // arrivals alone cannot establish the bucket's global order when
-        // sibling sources' rows interleave under the sort; merging them
-        // into the retained rows' order does.
+        // The visible-bucket sorted merge (M3 D3). Sorting the arrivals alone
+        // cannot establish the bucket's global order when sibling sources' rows
+        // interleave under the sort; merging them into the retained rows' order
+        // does.
         const Column &col = *m_columns[column];
-        bucket.EnsureResidentKeys(col); // key-consuming op hydrates first (R3-1)
+        bucket.EnsureResidentKeys(col); // key-consuming op hydrates first
         const Qt::SortOrder order = m_model.GetSortOrder();
         auto &probes = ModelProbes::instance();
         const auto less = [&probes, order](const ItemSortKey &lhs, const ItemSortKey &rhs) {
