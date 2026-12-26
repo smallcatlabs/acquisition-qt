@@ -60,14 +60,18 @@ void UpdateChecker::CheckForUpdates()
     spdlog::trace("UpdateChecker: requesting GitHub releases: {}", GITHUB_RELEASES_URL);
     QNetworkRequest request = QNetworkRequest(QUrl(GITHUB_RELEASES_URL));
     QNetworkReply *reply = m_nm.get(request);
-    connect(reply, &QNetworkReply::errorOccurred, this, &UpdateChecker::OnUpdateErrorOccurred);
+    connect(reply,
+            &QNetworkReply::errorOccurred,
+            this,
+            [this, reply](QNetworkReply::NetworkError code) { OnUpdateErrorOccurred(reply, code); });
     connect(reply, &QNetworkReply::sslErrors, this, &UpdateChecker::OnUpdateSslErrors);
-    connect(reply, &QNetworkReply::finished, this, &UpdateChecker::OnUpdateReplyReceived);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        OnUpdateReplyReceived(reply);
+    });
 }
 
-void UpdateChecker::OnUpdateErrorOccurred(QNetworkReply::NetworkError code)
+void UpdateChecker::OnUpdateErrorOccurred(QNetworkReply *reply, QNetworkReply::NetworkError code)
 {
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
     spdlog::error("Network error {} occurred while checking for an update: {}",
                   code,
                   reply->errorString());
@@ -82,13 +86,12 @@ void UpdateChecker::OnUpdateSslErrors(const QList<QSslError> &errors)
     }
 }
 
-void UpdateChecker::OnUpdateReplyReceived()
+void UpdateChecker::OnUpdateReplyReceived(QNetworkReply *reply)
 {
     // Process the releases received from GitHub.
     spdlog::trace("UpdateChecker: received an update reply from GitHub.");
 
     // Check for network errors.
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
     // The reply is ours to release on every path; it stays readable until
     // control returns to the event loop.
     reply->deleteLater();

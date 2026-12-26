@@ -44,9 +44,6 @@ signals:
     // A newer export was installed while the session runs on the saved one:
     // the next start uses it. After finished(), at most once per Init.
     void updateInstalled();
-public slots:
-    void OnVersionReceived();
-    void OnFileReceived();
 
 private:
     // Where one game's export is, and where it is kept (repoe.cpp).
@@ -55,8 +52,10 @@ private:
 
     static QNetworkRequest MakeRequest(const QString &url);
     static bool ReplySucceeded(QNetworkReply *reply, const QString &what, QString &reason);
+    void OnVersionReceived(QNetworkReply *reply);
     void BeginUpdate();
     void RequestNextFile();
+    void OnFileReceived(QNetworkReply *reply);
     void DiscardDownloads();
     void InstallDownloads();
     void FinishWithLocalFiles(const QString &reason);

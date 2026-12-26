@@ -45,11 +45,12 @@ signals:
 public slots:
     void CheckForUpdates();
 private slots:
-    void OnUpdateReplyReceived();
-    void OnUpdateErrorOccurred(QNetworkReply::NetworkError code);
     void OnUpdateSslErrors(const QList<QSslError> &errors);
 
 private:
+    void OnUpdateReplyReceived(QNetworkReply *reply);
+    void OnUpdateErrorOccurred(QNetworkReply *reply, QNetworkReply::NetworkError code);
+
     struct ReleaseTag
     {
         semver::version version;

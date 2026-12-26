@@ -10,6 +10,7 @@
 
 #include "currentrow.h"
 
+class QNetworkReply;
 class QSettings;
 
 class ImageCache;
@@ -79,7 +80,7 @@ private:
     void updateCurrentItem();
     void uploadToImgur();
     void copyForPathOfBuilding();
-    void onUploadFinished();
+    void onUploadFinished(QNetworkReply *reply);
 
     Ui::ItemDetailsPanel *ui;
     QSettings *m_settings{nullptr};

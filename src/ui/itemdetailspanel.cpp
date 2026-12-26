@@ -268,7 +268,7 @@ void ItemDetailsPanel::uploadToImgur()
     request.setTransferTimeout(kImgurUploadTimeout);
     QByteArray image_data = "image=" + QUrl::toPercentEncoding(bytes.toBase64());
     QNetworkReply *reply = m_network_manager->post(request, image_data);
-    connect(reply, &QNetworkReply::finished, this, &ItemDetailsPanel::onUploadFinished);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { onUploadFinished(reply); });
 }
 
 void CopyForPathOfBuilding(const Item &item)
@@ -290,12 +290,11 @@ void ItemDetailsPanel::copyForPathOfBuilding()
     }
 }
 
-void ItemDetailsPanel::onUploadFinished()
+void ItemDetailsPanel::onUploadFinished(QNetworkReply *reply)
 {
     ui->uploadTooltipButton->setDisabled(false);
     ui->uploadTooltipButton->setText("Upload to imgur");
 
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
     const QByteArray bytes = reply->readAll();
     reply->deleteLater();
 
