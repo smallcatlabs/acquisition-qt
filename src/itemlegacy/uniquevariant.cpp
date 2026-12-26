@@ -329,7 +329,7 @@ namespace {
                               QStringLiteral("has \"%1\", a value the unique had"));
         std::vector<Finding> findings = std::move(judged.findings);
         // A flag Path of Building writes as a line is a line the copy has.
-        if (reply.corrupted.value_or(false)) {
+        if (subject.item.corrupted()) {
             judged.words.insert(ModLine::Read(u"Corrupted").words);
         }
         if (reply.duplicated.value_or(false)) {
@@ -350,7 +350,7 @@ namespace {
         // A corruption puts an implicit of its own in the place of the
         // unique's, and a synthesised unique has others; either can read as
         // an implicit the unique once had.
-        if (!reply.corrupted.value_or(false) && !reply.synthesised.value_or(false)) {
+        if (!subject.item.corrupted() && !reply.synthesised.value_or(false)) {
             const QString reason = QStringLiteral("has the implicit \"%1\", which the unique had");
             Judged implicits = Judge(section("implicitMods"),
                                      KnownLines(unique.implicits, forms),
