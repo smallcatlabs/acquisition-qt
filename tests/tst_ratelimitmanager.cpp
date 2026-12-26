@@ -347,8 +347,8 @@ void RateLimitManagerTest::policyShapeChangeClearsHistory()
 void RateLimitManagerTest::nameMismatchLeavesPolicyUntouched()
 {
     // A steady-state reply carrying a DIFFERENT policy name is refused loudly
-    // (D8): the policy stays byte-for-byte un-updated and no PolicyUpdated
-    // fires.
+    // (D8): the request fails as a protocol error, the policy stays
+    // byte-for-byte un-updated and no PolicyUpdated fires.
     Rig rig;
     installPolicy(rig.manager, "10:60:60", "0:60:0");
 
@@ -367,6 +367,7 @@ void RateLimitManagerTest::nameMismatchLeavesPolicyUntouched()
                                      200);
     drainEvents();
     QCOMPARE(c1.completions, 1);
+    QCOMPARE(c1.kind(), RateLimit::FetchError::Kind::Protocol);
     QCOMPARE(c1.last_status(), 200);
     QCOMPARE(rig.manager.policy()->name(), QString(kPolicyName));
     QCOMPARE(rig.manager.policy()->maximum_hits(), 10);
