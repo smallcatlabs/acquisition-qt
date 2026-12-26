@@ -3,11 +3,8 @@
 
 #pragma once
 
-#include <QMetaEnum>
 #include <QObject>
 #include <QString>
-
-#include <type_traits>
 
 namespace Util {
     Q_NAMESPACE
@@ -40,13 +37,6 @@ namespace Util {
     // WithoutMarkup leaves them, because it also reads game data, where
     // "{0}" is the place of a value.
     QString WithoutTags(const QString &line);
-
-    // Convert Q_ENUM and Q_ENUM_NS objects to their string value.
-    template<typename T>
-    QString toString(const T &value)
-    {
-        return QMetaEnum::fromType<T>().valueToKey(static_cast<std::underlying_type_t<T>>(value));
-    }
 
 } // namespace Util
 

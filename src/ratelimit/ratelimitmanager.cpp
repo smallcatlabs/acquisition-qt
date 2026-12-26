@@ -20,7 +20,6 @@
 #include "ratelimit/stopsleep.h"
 #include "util/networkmanager.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
 
 // For debugging rate limit violations, keep around more history than should be needed
 constexpr int HISTORY_BUFFER = 5;
@@ -657,7 +656,7 @@ void RateLimitManager::AnnouncePause(const QDateTime &until, std::chrono::millis
 
 void RateLimitManager::LogPolicyHistory()
 {
-    const QString status = Util::toString(m_policy->status());
+    const QString status = RateLimit::StatusName(m_policy->status());
     QStringList lines;
     lines.append("Rate Limit Policy details:");
     lines.append(

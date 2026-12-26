@@ -59,6 +59,9 @@ namespace RateLimit {
     enum class Status { OK, BORDERLINE, VIOLATION, INVALID };
     Q_ENUM_NS(Status)
 
+    // The status as the reports in the log and the rate limit window name it.
+    QString StatusName(Status status);
+
     // Product-policy cap on Retry-After (network-redesign spec, D3): the
     // grammar accepts any nonnegative integer, but obeying a never-observed
     // multi-hour wait would be continuation through the unexpected — longer

@@ -8,11 +8,13 @@
 #include <QNetworkRequest>
 
 #include <deque>
+#include <string>
 
 #include "fakenetwork.h"
 #include "ratelimit/ratelimit.h"
 #include "ratelimit/ratelimitpolicy.h"
 #include "testsuite.h"
+#include "util/spdlog_qt.h" // IWYU pragma: keep
 
 // The total-parse suite (network-redesign spec, D8 and "Testing plan"
 // item 3): RateLimitPolicy::Parse either yields a policy whose every
@@ -32,6 +34,7 @@ private slots:
     void parsesMultiRuleMultiItemPolicy();
     void statusReflectsWorstItem_data();
     void statusReflectsWorstItem();
+    void everyStatusHasItsName();
     void malformedHeadersFailToParse_data();
     void malformedHeadersFailToParse();
     void fullLimitIsWaitedOutFromTheLastReply_data();
@@ -155,6 +158,18 @@ void RateLimitPolicyTest::statusReflectsWorstItem()
     const auto policy = RateLimitPolicy::Parse(&reply);
     QVERIFY(policy.has_value());
     QCOMPARE(policy->status(), expected);
+}
+
+// The names the reports in the log and the rate limit window give a status.
+// The log formats a status by the same names.
+void RateLimitPolicyTest::everyStatusHasItsName()
+{
+    using enum RateLimit::Status;
+    QCOMPARE(RateLimit::StatusName(OK), QString("OK"));
+    QCOMPARE(RateLimit::StatusName(BORDERLINE), QString("BORDERLINE"));
+    QCOMPARE(RateLimit::StatusName(VIOLATION), QString("VIOLATION"));
+    QCOMPARE(RateLimit::StatusName(INVALID), QString("INVALID"));
+    QCOMPARE(fmt::format("{}", VIOLATION), std::string("VIOLATION"));
 }
 
 void RateLimitPolicyTest::malformedHeadersFailToParse_data()
