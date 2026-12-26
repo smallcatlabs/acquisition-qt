@@ -44,14 +44,14 @@ MenuChoiceButton::MenuChoiceButton(QWidget *parent)
     });
 }
 
-void MenuChoiceButton::addEntry(const QString &text, const QVariant &data)
+void MenuChoiceButton::addEntry(const QString &text, const QVariant &value)
 {
     const int entry = count();
     QAction *action = menu()->addAction(literal(text));
     action->setCheckable(true);
     m_marks->addAction(action);
     connect(action, &QAction::triggered, this, [this, entry] { emit chosen(entry); });
-    m_entries.push_back(Entry{.text = text, .data = data, .action = action});
+    m_entries.push_back(Entry{.text = text, .data = value, .action = action});
     updateGeometry();
 }
 
@@ -72,10 +72,10 @@ QVariant MenuChoiceButton::entryData(int entry) const
                                                : QVariant();
 }
 
-int MenuChoiceButton::findData(const QVariant &data) const
+int MenuChoiceButton::findData(const QVariant &value) const
 {
     for (int entry = 0; entry < count(); ++entry) {
-        if (m_entries[static_cast<size_t>(entry)].data == data) {
+        if (m_entries[static_cast<size_t>(entry)].data == value) {
             return entry;
         }
     }
