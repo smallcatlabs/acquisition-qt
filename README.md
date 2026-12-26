@@ -8,7 +8,7 @@ Acquisition is an inventory management tool for [Path of Exile](https://www.path
 
 Acquisition can run on Windows, macOS, Linux.
 
-Acquisition works with Path of Exile 1. For Path of Exile 2 it shows your characters' items only, without stash tabs, prices or a forum shop ([what it covers](docs/user/getting-started.md#path-of-exile-2)); more is planned ([#492](https://github.com/smallcatlabs/acquisition-qt/issues/492)).
+Acquisition works with Path of Exile 1. For Path of Exile 2 it shows your characters' items only, without stash tabs, prices or a forum shop ([what it covers](docs/user/getting-started.md#path-of-exile-2)); more is planned ([#893](https://github.com/smallcatlabs/acquisition-qt/issues/893)).
 
 Acquisition is being reimplemented in Rust at [smallcatlabs/acquisition](https://github.com/smallcatlabs/acquisition): a daemon, a CLI and an MCP server first, with a GUI to follow (see [ADR 0003](docs/adr/0003-rewrite-vs-evolve.md)). This repository is the Qt application, maintained and released indefinitely.
 
