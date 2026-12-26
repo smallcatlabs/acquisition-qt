@@ -946,7 +946,7 @@ namespace {
         bool answered = false;
         QTimer poll;
         poll.setInterval(10);
-        QObject::connect(&poll, &QTimer::timeout, [&] {
+        QObject::connect(&poll, &QTimer::timeout, &poll, [&] {
             if (auto *modal = qobject_cast<T *>(QApplication::activeModalWidget())) {
                 poll.stop();
                 answered = true;
@@ -1074,7 +1074,7 @@ void ShellTest::declinedUpdateBeforeLoginOpensOnePrompt()
     int prompts = 0;
     QTimer poll;
     poll.setInterval(10);
-    QObject::connect(&poll, &QTimer::timeout, [&] {
+    QObject::connect(&poll, &QTimer::timeout, &poll, [&] {
         auto *modal = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
         if (!modal) {
             return;
@@ -1132,7 +1132,7 @@ void ShellTest::prereleaseOfADeclinedReleaseIsNotOffered()
     int prompts = 0;
     QTimer poll;
     poll.setInterval(10);
-    QObject::connect(&poll, &QTimer::timeout, [&] {
+    QObject::connect(&poll, &QTimer::timeout, &poll, [&] {
         if (auto *modal = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
             ++prompts;
             modal->reject();

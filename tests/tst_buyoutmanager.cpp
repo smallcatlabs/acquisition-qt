@@ -1059,7 +1059,7 @@ void BuyoutManagerTest::aPriceAMillionthFromTheStoredOneIsStored()
     QVERIFY(manager.Set(item, makeChaosBuyout(1.0000005)));
     QVERIFY(manager.SetTab(tab, makeChaosBuyout(1.0000005)));
     int changes = 0;
-    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, [&changes] { ++changes; });
+    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, &manager, [&changes] { ++changes; });
 
     QVERIFY(manager.Set(item, makeChaosBuyout(1.0)));
     QVERIFY2(manager.Get(item).value == 1.0, qPrintable(manager.Get(item).AmountAsText()));
@@ -1087,9 +1087,12 @@ void BuyoutManagerTest::aTabRenamedToAPriceAMillionthOffHasTheNewPrice()
     QVERIFY2(manager.EffectiveTab(nearly).buyout.value == 1.0000005,
              qPrintable(manager.EffectiveTab(nearly).buyout.AmountAsText()));
     std::set<QString> reported;
-    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, [&](const BuyoutChangeSet &c) {
-        reported.insert(c.tab_ids.begin(), c.tab_ids.end());
-    });
+    QObject::connect(&manager,
+                     &BuyoutManager::BuyoutsChanged,
+                     &manager,
+                     [&](const BuyoutChangeSet &c) {
+                         reported.insert(c.tab_ids.begin(), c.tab_ids.end());
+                     });
 
     manager.SetStashTabLocations({one});
     QVERIFY2(manager.EffectiveTab(one).buyout.value == 1.0,
@@ -1256,6 +1259,7 @@ void BuyoutManagerTest::failedSaveLeavesEntryUnchanged()
     int changes = 0;
     QObject::connect(fixture.manager.get(),
                      &BuyoutManager::BuyoutsChanged,
+                     fixture.manager.get(),
                      [&changes](const BuyoutChangeSet &) { ++changes; });
     fixture.manager->Set(item, makeChaosBuyout(5.0));
     fixture.manager->SetTab(location, makeChaosBuyout(6.0));
@@ -1281,6 +1285,7 @@ void BuyoutManagerTest::unbatchedTabListEmitsOnceAfterErase()
     std::set<QString> reportedTabs;
     QObject::connect(fixture.manager.get(),
                      &BuyoutManager::BuyoutsChanged,
+                     fixture.manager.get(),
                      [&](const BuyoutChangeSet &changes) {
                          ++emissions;
                          reportedTabs = changes.tab_ids;
@@ -1311,9 +1316,12 @@ void BuyoutManagerTest::snapshotWithoutATabKeepsItsManualPrice()
     QVERIFY(manager.SetTab(unlisted, makeChaosBuyout(2.0)));
 
     std::set<QString> reportedTabs;
-    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, [&](const BuyoutChangeSet &c) {
-        reportedTabs.insert(c.tab_ids.begin(), c.tab_ids.end());
-    });
+    QObject::connect(&manager,
+                     &BuyoutManager::BuyoutsChanged,
+                     &manager,
+                     [&](const BuyoutChangeSet &c) {
+                         reportedTabs.insert(c.tab_ids.begin(), c.tab_ids.end());
+                     });
     fixture.items.OnItemsRefreshed({}, {listed}, false);
     fixture.items.OnItemsRefreshed({}, {}, true);
 
@@ -1452,6 +1460,7 @@ void BuyoutManagerTest::inheritedGameTabPriceIsNotRewritten()
     int changes = 0;
     QObject::connect(fixture.buyouts.manager.get(),
                      &BuyoutManager::BuyoutsChanged,
+                     fixture.buyouts.manager.get(),
                      [&changes](const BuyoutChangeSet &) { ++changes; });
     fixture.items.OnItemsRefreshed({item}, {tab}, false);
     fixture.items.OnTabRefreshed(tab, {item});
@@ -1686,6 +1695,7 @@ void BuyoutManagerTest::refreshLockChangesAreReportedWithTheBatch()
     std::vector<BuyoutChangeSet> batches;
     QObject::connect(&manager,
                      &BuyoutManager::BuyoutsChanged,
+                     &manager,
                      [&batches](const BuyoutChangeSet &changes) { batches.push_back(changes); });
 
     manager.AddRefreshLocks({"kept", "dropped"});

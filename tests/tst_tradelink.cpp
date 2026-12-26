@@ -548,7 +548,9 @@ void TradeLinkTest::aNegativeBoundFindsTheNegatedLine()
             "ilvl": 84, "name": "Alpha Pace", "typeLine": "Iron Greaves", "verified": false,
             "w": 2, "x": 0, "y": 0, "explicitMods": [{"description": "%1"}]
         })json";
-        return makeTestItem(*m_game_data, json.arg(line).toUtf8(), makeTestStashLocation());
+        return makeTestItem(*m_game_data,
+                            json.arg(line).toUtf8().constData(),
+                            makeTestStashLocation());
     };
     const auto stats = m_catalog->indexOf("acquisition.stats");
     const auto finds = [&](const Item &item) {
@@ -570,7 +572,7 @@ void TradeLinkTest::aTotalNamedLikeAModFindsWhatTheTotalCounts()
         "w": 1, "x": 0, "y": 0,
         "explicitMods": [{"description": "12% increased Elemental Damage"}]
     })json";
-    const Item ring = makeTestItem(*m_game_data, json.toUtf8(), makeTestStashLocation());
+    const Item ring = makeTestItem(*m_game_data, json.toUtf8().constData(), makeTestStashLocation());
     const auto stats = m_catalog->indexOf("acquisition.stats");
     const auto read = [this](const char *id) {
         return ReadTradeQuery(R"({"stats":[{"type":"and","filters":[{"id":")" + QByteArray(id)

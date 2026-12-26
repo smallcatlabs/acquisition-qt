@@ -998,6 +998,7 @@ void LegacyBuyoutImporterTest::rollsBackAndReportsDatabaseErrors()
     int changes = 0;
     QObject::connect(destination.buyouts.manager.get(),
                      &BuyoutManager::BuyoutsChanged,
+                     destination.buyouts.manager.get(),
                      [&changes](const BuyoutChangeSet &) { ++changes; });
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
     QVERIFY(!report.success);
@@ -1191,6 +1192,7 @@ void LegacyBuyoutImporterTest::importReachesTheManagerInOneBatch()
     std::vector<BuyoutChangeSet> batches;
     QObject::connect(&manager,
                      &BuyoutManager::BuyoutsChanged,
+                     &manager,
                      [&batches](const BuyoutChangeSet &changes) { batches.push_back(changes); });
 
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);

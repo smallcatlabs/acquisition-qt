@@ -10805,8 +10805,8 @@ void MainWindowTest::viewSignalsWhileRowsMoveAreIgnored()
     };
     QAbstractItemModel *model = s.tree->model();
     const auto hook = (move == "delta" || move == "snapshot")
-                          ? QObject::connect(model, &QAbstractItemModel::rowsInserted, inject)
-                          : QObject::connect(model, &QAbstractItemModel::modelReset, inject);
+                          ? QObject::connect(model, &QAbstractItemModel::rowsInserted, model, inject)
+                          : QObject::connect(model, &QAbstractItemModel::modelReset, model, inject);
 
     Items beta = s.betaItems();
     beta.push_back(makeMainWindowItem("item-81", "Item 81", "Shield", s.beta));

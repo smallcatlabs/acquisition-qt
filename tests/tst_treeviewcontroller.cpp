@@ -182,10 +182,13 @@ namespace {
             other->FilterItems(published);
             QObject::connect(&tree,
                              &TreeViewController::currentRowChanged,
+                             &tree,
                              [this](const CurrentRow &row, CurrentRowDraw draw) {
                                  drawn << drawName(draw) + ": " + describe(row);
                              });
-            QObject::connect(&tree, &TreeViewController::selectionSettled, [this] { ++settled; });
+            QObject::connect(&tree, &TreeViewController::selectionSettled, &tree, [this] {
+                ++settled;
+            });
             view.resize(400, 160);
             view.show();
             if (!QTest::qWaitForWindowExposed(&view)) {
@@ -1013,8 +1016,8 @@ void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
     }
     int drawn = 0;
     int settled = 0;
-    QObject::connect(tree, &TreeViewController::currentRowChanged, [&] { ++drawn; });
-    QObject::connect(tree, &TreeViewController::selectionSettled, [&] { ++settled; });
+    QObject::connect(tree, &TreeViewController::currentRowChanged, tree, [&] { ++drawn; });
+    QObject::connect(tree, &TreeViewController::selectionSettled, tree, [&] { ++settled; });
 
     bool reset = false;
     bool applied = false;
