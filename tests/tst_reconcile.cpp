@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QSqlRecord>
 #include <QTest>
 #include <QUuid>
 
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "datastore/characterrepo.h"
+#include "datastore/datastore_utils.h"
 #include "datastore/stashrepo.h"
 #include "logcapture.h"
 #include "poe/types/character.h"
@@ -35,6 +39,8 @@
 // And to the #295 read pins: a single-row read has three outcomes (failed,
 // nothing cached, the value), and a list read that fails is not an empty
 // list.
+//
+// And each value of a saved list is in the column of its name.
 
 class ReconcileTest : public QObject
 {
@@ -50,6 +56,8 @@ private slots:
     void emptyChildListDeletesAllChildren();
     void characterRowsAbsentFromFreshListAreDeleted();
     void emptyCharacterListDeletesRealmRows();
+    void savedStashListFillsEachColumn();
+    void savedCharacterListFillsEachColumn();
     void savedStashBytesAreStoredVerbatim();
     void savedCharacterBytesAreStoredVerbatim();
     void stashReadGivesTheCachedStash();
@@ -180,6 +188,32 @@ namespace {
         }
         ids.sort();
         return ids;
+    }
+
+    // The rows of `table` in the order of their ids, each the values of
+    // `columns` as text, and its listed_at apart.
+    struct ListedRows
+    {
+        QStringList rows;
+        std::vector<QDateTime> listed_at;
+    };
+
+    ListedRows listedRows(QSqlDatabase &db, const QString &table, const QString &columns)
+    {
+        ListedRows result;
+        QSqlQuery q(db);
+        if (!q.exec(QString("SELECT listed_at, %1 FROM %2 ORDER BY id").arg(columns, table))) {
+            qFatal("Failed to read %s: %s", qPrintable(table), qPrintable(q.lastError().text()));
+        }
+        while (q.next()) {
+            result.listed_at.push_back(ds::readTimestamp(q.value(0)));
+            QStringList values;
+            for (int i = 1; i < q.record().count(); ++i) {
+                values.append(q.isNull(i) ? "NULL" : q.value(i).toString());
+            }
+            result.rows.append(values.join("|"));
+        }
+        return result;
     }
 
 } // namespace
@@ -323,6 +357,46 @@ void ReconcileTest::emptyCharacterListDeletesRealmRows()
     QVERIFY(f.characters->reconcileCharacterList({}, kRealm));
 
     QCOMPARE(characterIds(*f.characters), QStringList());
+}
+
+void ReconcileTest::savedStashListFillsEachColumn()
+{
+    RepoFixture f;
+    poe::StashTab full = makeTab("tab-a", "PremiumStash", "parent-1");
+    full.folder = "folder-1";
+    full.index = 7;
+    full.metadata.public_ = true;
+    full.metadata.folder = false;
+    full.metadata.colour = "638000";
+    const QDateTime before = ds::timestamp();
+    QVERIFY(f.stashes->saveStashList({full, makeTab("tab-b")}, kRealm, kLeague));
+
+    const auto saved = listedRows(*f.db,
+                                  "stashes",
+                                  "id, realm, league, parent, folder, name, type, stash_index,"
+                                  " meta_public, meta_folder, meta_colour");
+    QCOMPARE(saved.rows,
+             QStringList({"tab-a|pc|Reconcile League|parent-1|folder-1|Tab tab-a|PremiumStash|7"
+                          "|1|0|638000",
+                          "tab-b|pc|Reconcile League|NULL|NULL|Tab tab-b|PremiumStash|NULL"
+                          "|0|0|NULL"}));
+    QVERIFY(saved.listed_at[0] >= before);
+    QCOMPARE(saved.listed_at[1], saved.listed_at[0]);
+}
+
+void ReconcileTest::savedCharacterListFillsEachColumn()
+{
+    RepoFixture f;
+    poe::Character no_league = makeCharacter("charid0002", "CharTwo");
+    no_league.league.reset();
+    const QDateTime before = ds::timestamp();
+    QVERIFY(f.characters->saveCharacterList({makeCharacter("charid0001", "CharOne"), no_league}));
+
+    const auto saved = listedRows(*f.db, "characters", "id, name, realm, league");
+    QCOMPARE(saved.rows,
+             QStringList({"charid0001|CharOne|pc|Reconcile League", "charid0002|CharTwo|pc|NULL"}));
+    QVERIFY(saved.listed_at[0] >= before);
+    QCOMPARE(saved.listed_at[1], saved.listed_at[0]);
 }
 
 // The F62 pins: what the save was handed is what the row holds, byte for

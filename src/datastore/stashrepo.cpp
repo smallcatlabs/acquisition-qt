@@ -188,48 +188,30 @@ bool StashRepo::saveStashList(const std::vector<poe::StashTab> &stashes,
 
     const QDateTime listed_at = ds::timestamp();
 
-    std::vector<QVariantList> data{12, QVariantList()};
-    for (auto list : data) {
-        list.reserve(stashes.size());
-    }
-
-    for (const auto &stash : stashes) {
-        data[0].push_back(stash.id);
-        data[1].push_back(realm);
-        data[2].push_back(league);
-        data[3].push_back(ds::optionalAsNull(stash.parent));
-        data[4].push_back(ds::optionalAsNull(stash.folder));
-        data[5].push_back(stash.name);
-        data[6].push_back(stash.type);
-        data[7].push_back(ds::optionalAsNull(stash.index));
-        data[8].push_back(stash.metadata.public_.value_or(false));
-        data[9].push_back(stash.metadata.folder.value_or(false));
-        data[10].push_back(ds::optionalAsNull(stash.metadata.colour));
-        data[11].push_back(listed_at);
-    }
-
     QSqlQuery q(m_db);
     if (!q.prepare(UPSERT_STASH_ENTRY)) {
         spdlog::error("StashRepo: prepare() failed: {}", q.lastError().text());
         return false;
     }
 
-    q.bindValue(":id", data[0]);
-    q.bindValue(":realm", data[1]);
-    q.bindValue(":league", data[2]);
-    q.bindValue(":parent", data[3]);
-    q.bindValue(":folder", data[4]);
-    q.bindValue(":name", data[5]);
-    q.bindValue(":type", data[6]);
-    q.bindValue(":stash_index", data[7]);
-    q.bindValue(":meta_public", data[8]);
-    q.bindValue(":meta_folder", data[9]);
-    q.bindValue(":meta_colour", data[10]);
-    q.bindValue(":listed_at", data[11]);
+    for (const auto &stash : stashes) {
+        q.bindValue(":id", stash.id);
+        q.bindValue(":realm", realm);
+        q.bindValue(":league", league);
+        q.bindValue(":parent", ds::optionalAsNull(stash.parent));
+        q.bindValue(":folder", ds::optionalAsNull(stash.folder));
+        q.bindValue(":name", stash.name);
+        q.bindValue(":type", stash.type);
+        q.bindValue(":stash_index", ds::optionalAsNull(stash.index));
+        q.bindValue(":meta_public", stash.metadata.public_.value_or(false));
+        q.bindValue(":meta_folder", stash.metadata.folder.value_or(false));
+        q.bindValue(":meta_colour", ds::optionalAsNull(stash.metadata.colour));
+        q.bindValue(":listed_at", listed_at);
 
-    if (!q.execBatch(QSqlQuery::ValuesAsRows)) {
-        ds::logQueryError("StashRepo::saveStashList()", q);
-        return false;
+        if (!q.exec()) {
+            ds::logQueryError("StashRepo::saveStashList()", q);
+            return false;
+        }
     }
     return true;
 }
