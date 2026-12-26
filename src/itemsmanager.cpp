@@ -18,9 +18,8 @@ ItemsManager::ItemsManager(AppSettings &settings, BuyoutManager &buyout_manager)
     , m_buyout_manager(buyout_manager)
     , m_auto_update_timer(std::make_unique<QTimer>())
 {
-    const int interval = m_settings.autoupdateInterval.get();
     m_auto_update_timer->setSingleShot(false);
-    m_auto_update_timer->setInterval(interval * 60 * 1000);
+    m_auto_update_timer->setInterval(AutoUpdateInterval() * 60 * 1000);
     connect(m_auto_update_timer.get(), &QTimer::timeout, this, &ItemsManager::OnAutoRefreshTimer);
 
     if (m_settings.autoupdate.get()) {
@@ -205,6 +204,12 @@ void ItemsManager::SetAutoUpdate(bool update)
         spdlog::trace("ItemsManager::SetAutoUpdate() stopping automatic updates");
         m_auto_update_timer->stop();
     }
+}
+
+int ItemsManager::AutoUpdateInterval() const
+{
+    const int minutes = m_settings.autoupdateInterval.get();
+    return (minutes >= 1) ? minutes : m_settings.autoupdateInterval.fallback();
 }
 
 void ItemsManager::SetAutoUpdateInterval(int minutes)

@@ -244,6 +244,8 @@ private slots:
     // UI papercuts (November 2026).
     void refreshIntervalDialogEditsCurrentValue();
     void refreshIntervalDialogCancelChangesNothing();
+    void refreshIntervalBelowAMinuteIsTheDefault_data();
+    void refreshIntervalBelowAMinuteIsTheDefault();
     void sessionIdDialogLeavesNothingBehind();
     void rateLimitButtonReturnsToItsLabelAfterAPause();
     void activeThemeStaysCheckedWhenClicked();
@@ -7071,6 +7073,35 @@ void MainWindowTest::refreshIntervalDialogCancelChangesNothing()
 
     QVERIFY(seen.seen);
     QCOMPARE(fixture.settings->value("autoupdate_interval").toInt(), 45);
+}
+
+// Only a file edited by hand holds such an interval. A timer started with it
+// would ask for a refresh at every turn of the event loop.
+void MainWindowTest::refreshIntervalBelowAMinuteIsTheDefault_data()
+{
+    QTest::addColumn<QString>("stored");
+    QTest::newRow("zero") << "0";
+    QTest::newRow("negative") << "-5";
+    QTest::newRow("not a number") << "soon";
+}
+
+void MainWindowTest::refreshIntervalBelowAMinuteIsTheDefault()
+{
+    QFETCH(QString, stored);
+    MainWindowFixture fixture;
+    fixture.settings->setValue("autoupdate", true);
+    fixture.settings->setValue("autoupdate_interval", stored);
+
+    ItemsManager started(*fixture.appSettings, *fixture.buyoutFixture.manager);
+    QSignalSpy asked(&started, &ItemsManager::AutoUpdateSignal);
+    QTest::qWait(50);
+    QCOMPARE(asked.count(), 0);
+
+    IntDialogSeen seen;
+    answerNextIntDialog(seen, 12, false);
+    fixture.window->findChild<QAction *>("actionSetTabRefreshInterval")->trigger();
+    QVERIFY(seen.seen);
+    QCOMPARE(seen.value, 30);
 }
 
 // The session id is a credential: the dialog that shows it goes away with its

@@ -28,6 +28,7 @@ public:
     void remove() { m_file.remove(m_key); }
     bool isStored() const { return m_file.contains(m_key); }
     const QString &key() const { return m_key; }
+    const T &fallback() const { return m_fallback; }
 
 private:
     QSettings &m_file;

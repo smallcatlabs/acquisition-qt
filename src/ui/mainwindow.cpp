@@ -1672,7 +1672,7 @@ void MainWindow::OnSetTabRefreshInterval()
     // The maximum is a day, raised to the current value if that is larger so
     // that accepting the dialog unchanged never lowers it.
     constexpr int kMaximumMinutes = 24 * 60;
-    const int current = std::max(1, m_settings.autoupdateInterval.get());
+    const int current = m_items_manager.AutoUpdateInterval();
     bool ok = false;
     const int interval = QInputDialog::getInt(this,
                                               "Auto refresh items",

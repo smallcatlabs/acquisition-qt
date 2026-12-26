@@ -32,6 +32,9 @@ public:
     explicit ItemsManager(AppSettings &settings, BuyoutManager &buyout_manager);
     ~ItemsManager();
     void Update(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
+    // Minutes between automatic refreshes: the setting, or its default when
+    // the file holds less than one, or no number.
+    int AutoUpdateInterval() const;
     void SetAutoUpdateInterval(int minutes);
     void SetAutoUpdate(bool update);
     // The published collection as a flat vector, lazily rebuilt from the
