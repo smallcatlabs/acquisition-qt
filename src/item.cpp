@@ -969,6 +969,16 @@ double Item::DPS() const
     return pDPS() + eDPS() + cDPS();
 }
 
+static double AverageDamage(const QString &s)
+{
+    const QStringList parts = s.split("-");
+    if (parts.size() < 2) {
+        return s.toDouble();
+    } else {
+        return (parts[0].toDouble() + parts[1].toDouble()) / 2;
+    }
+}
+
 double Item::pDPS() const
 {
     const auto phys = m_properties.find(QStringLiteral("Physical Damage"));
@@ -981,7 +991,7 @@ double Item::pDPS() const
     }
     const double attacks = aps->second.toDouble();
     const QString hit = phys->second;
-    return attacks * Util::AverageDamage(hit);
+    return attacks * AverageDamage(hit);
 }
 
 double Item::eDPS() const
@@ -995,7 +1005,7 @@ double Item::eDPS() const
     }
     double damage = 0;
     for (auto &x : m_elemental_damage) {
-        damage += Util::AverageDamage(x.first);
+        damage += AverageDamage(x.first);
     }
     const double attacks = aps->second.toDouble();
     return attacks * damage;
@@ -1015,7 +1025,7 @@ double Item::cDPS() const
     const double attacks = aps->second.toDouble();
     const QString hit = chaos->second;
 
-    return attacks * Util::AverageDamage(hit);
+    return attacks * AverageDamage(hit);
 }
 
 void Item::CalculateHash(const poe::Item &json)

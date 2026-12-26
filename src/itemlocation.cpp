@@ -9,7 +9,32 @@
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
+
+namespace {
+
+    // The colour of a tab; black when it has none or one that cannot be read.
+    QColor GetTabColor(const poe::StashTab &stash)
+    {
+        if (!stash.metadata.colour) {
+            spdlog::debug("StashTab metadata does not have a colour: {} ({})", stash.id, stash.name);
+            return QColorConstants::Black;
+        }
+        // The colour field is supposed to be a 6-character string, but in some really old
+        // tabs it's only 4 characters or 2 characters, and GGG has confirmed that in these
+        // cases the leading values should be treated as zeros.
+        bool ok = false;
+        const uint rgb = stash.metadata.colour->toUInt(&ok, 16);
+        if (!ok || rgb > 0xffffff) {
+            spdlog::debug("Could not parse stash tab colour from {}: {} ({})",
+                          *stash.metadata.colour,
+                          stash.id,
+                          stash.name);
+            return QColorConstants::Black;
+        }
+        return QColor::fromRgb(rgb);
+    }
+
+} // namespace
 
 ItemLocation::ItemLocation()
     : m_type(ItemLocationType::STASH)
@@ -25,7 +50,7 @@ ItemLocation::ItemLocation(const poe::Character &character, const QString &realm
 {}
 
 ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
-    : m_color{Util::GetTabColor(stash)}
+    : m_color{GetTabColor(stash)}
     , m_removeonly{stash.name.endsWith("(Remove-only)")}
     , m_type{ItemLocationType::STASH}
     , m_tab_id{int(stash.index.value_or(0))}

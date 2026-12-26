@@ -10,8 +10,8 @@
 #include <optional>
 
 #include "gamedata.h"
+#include "modcatalogue.h"
 #include "pseudomods.h"
-#include "util/util.h"
 
 void AddModToTable(const GameData &game_data,
                    const QString &raw_mod,
@@ -65,7 +65,8 @@ void AddModToTable(const GameData &game_data,
     if (it == PseudoModManager::SUMMING_MODS_LOOKUP.end()) {
         return;
     }
-    const std::optional<double> value = match ? match->value : Util::MatchMod(generic_mod, raw_mod);
+    const std::optional<double> value = match ? match->value
+                                              : ModCatalogue::MatchMod(generic_mod, raw_mod);
     if (!value) {
         // No value can be read, so the line does not count (#265).
         return;

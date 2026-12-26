@@ -19,6 +19,7 @@
 #include "item.h"
 #include "itemsfromwire.h"
 #include "logcapture.h"
+#include "modcatalogue.h"
 #include "modlist.h"
 #include "modnamelist.h"
 #include "pseudomods.h"
@@ -519,11 +520,13 @@ void ItemTest::stackSizeCount()
 // #229: a line that does not fit the template has no value, not a partial one.
 void ItemTest::matchModGivesNothingOnMismatch()
 {
-    QCOMPARE(Util::MatchMod(u"+#% to Fire Resistance", u"+12% to Cold Resistance"), std::nullopt);
+    QCOMPARE(ModCatalogue::MatchMod(u"+#% to Fire Resistance", u"+12% to Cold Resistance"),
+             std::nullopt);
     // It fits up to the template's end and then runs on.
-    QCOMPARE(Util::MatchMod(u"+# to maximum Life", u"+80 to maximum Life and Mana"), std::nullopt);
+    QCOMPARE(ModCatalogue::MatchMod(u"+# to maximum Life", u"+80 to maximum Life and Mana"),
+             std::nullopt);
     // It ends before the template does.
-    QCOMPARE(Util::MatchMod(u"+# to maximum Life", u"+80 to maximum"), std::nullopt);
+    QCOMPARE(ModCatalogue::MatchMod(u"+# to maximum Life", u"+80 to maximum"), std::nullopt);
 }
 
 // The hash names the files of the image cache and is stored for the shop last
@@ -656,7 +659,7 @@ void ItemTest::valuelessModStoresZero()
     QVERIFY(!std::isnan(table.at("Cannot be Frozen")));
     QCOMPARE(table.at("Cannot be Frozen"), 0.0);
 
-    QCOMPARE(Util::MatchMod(u"Cannot be Frozen", u"Cannot be Frozen"), 0.0);
+    QCOMPARE(ModCatalogue::MatchMod(u"Cannot be Frozen", u"Cannot be Frozen"), 0.0);
 }
 
 // #132: QCoreApplication adopts the system locale on Unix, so a process
@@ -692,8 +695,8 @@ void ItemTest::decimalModValueIgnoresProcessLocale()
 
     const auto data = realStatTranslations();
     // A line from a real ring.
-    QCOMPARE(Util::MatchMod(u"#% of Physical Attack Damage Leeched as Life",
-                            u"0.26% of Physical Attack Damage Leeched as Life"),
+    QCOMPARE(ModCatalogue::MatchMod(u"#% of Physical Attack Damage Leeched as Life",
+                                    u"0.26% of Physical Attack Damage Leeched as Life"),
              0.26);
 
     const auto item = makeItem(*data, "leech", R"json(,

@@ -11,13 +11,29 @@
 #include "modelprobes.h"
 #include "search.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
 
+#include <cmath>
 #include <map>
 #include <memory>
 #include <set>
 #include <unordered_map>
 #include <vector>
+
+namespace {
+
+    QColor recommendedForegroundTextColor(const QColor &backgroundColor)
+    {
+        const float R = (float) backgroundColor.red() / 255.0f;
+        const float G = (float) backgroundColor.green() / 255.0f;
+        const float B = (float) backgroundColor.blue() / 255.0f;
+
+        const float gamma = 2.2f;
+        const float L = 0.2126f * pow(R, gamma) + 0.7152f * pow(G, gamma) + 0.0722f * pow(B, gamma);
+
+        return (L > 0.5f) ? QColor(QColorConstants::Black) : QColor(QColorConstants::White);
+    }
+
+} // namespace
 
 ItemsModel::ItemsModel(BuyoutManager &bo_manager, Search &search)
     : m_bo_manager(bo_manager)
@@ -183,7 +199,7 @@ QVariant ItemsModel::data(const QModelIndex &index, int role) const
                 return location.color();
             }
             if (role == Qt::ForegroundRole) {
-                return Util::recommendedForegroundTextColor(location.color());
+                return recommendedForegroundTextColor(location.color());
             }
         }
         return QVariant();

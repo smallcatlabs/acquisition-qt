@@ -10,6 +10,7 @@
 #include <QNetworkRequest>
 #include <QRegularExpression>
 #include <QSet>
+#include <QTextDocument>
 #include <QTextDocumentFragment>
 #include <QUrl>
 
@@ -17,7 +18,9 @@
 #include <expected>
 #include <map>
 #include <optional>
+#include <utility>
 #include <variant>
+#include <vector>
 
 #include "appsettings.h"
 #include "buyoutmanager.h"
@@ -34,7 +37,6 @@
 #include "util/networkmanager.h"
 #include "util/programstate.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
 
 namespace {
 
@@ -222,6 +224,46 @@ namespace {
         QString hash;
     };
 
+    // The forum's CSRF token: the value of the form field named "hash".
+    QString GetCsrfToken(const QByteArray &page)
+    {
+        // As of October 2023, the CSRF token can appear in one of two ways:
+        //  name="hash" value="..."
+        //	or
+        //	name="hash" class="input-error" value="..."
+        //
+        // clang-format off
+        static const QString expr = QString(R"regex(
+		name="hash"
+		\s+
+		(?:
+			class=".*?"
+			\s+
+		)?
+		value="(.*?)")regex").simplified();
+        // clang-format on
+        static const QRegularExpression re(expr,
+                                           QRegularExpression::CaseInsensitiveOption
+                                               | QRegularExpression::MultilineOption
+                                               | QRegularExpression::DotMatchesEverythingOption
+                                               | QRegularExpression::ExtendedPatternSyntaxOption);
+        const QRegularExpressionMatch match = re.match(page);
+        return match.captured(1);
+    }
+
+    // The text between the first `left` and the next `right` after it; empty
+    // when the page does not have both.
+    QString FindTextBetween(const QString &page, const QString &left, const QString &right)
+    {
+        const qsizetype before = page.indexOf(left);
+        if (before < 0) {
+            return {};
+        }
+        const qsizetype first = before + left.size();
+        const qsizetype last = page.indexOf(right, first);
+        return (last < 0) ? QString() : page.sliced(first, last - first);
+    }
+
     std::variant<EditForm, Shop::Failure> ParseEditPage(const ForumReply &reply,
                                                         const QString &thread)
     {
@@ -255,12 +297,12 @@ namespace {
                              .arg(thread, Quote(page)));
         }
         EditForm form;
-        form.hash = Util::GetCsrfToken(reply.body);
-        form.title = Util::FindTextBetween(QString::fromUtf8(reply.body),
-                                           "<input type=\"text\" name=\"title\" id=\"title\" "
-                                           "onkeypress=\"return&#x20;event.keyCode&#x21;&#x3D;13\" "
-                                           "value=\"",
-                                           "\">");
+        form.hash = GetCsrfToken(reply.body);
+        form.title = FindTextBetween(QString::fromUtf8(reply.body),
+                                     "<input type=\"text\" name=\"title\" id=\"title\" "
+                                     "onkeypress=\"return&#x20;event.keyCode&#x21;&#x3D;13\" "
+                                     "value=\"",
+                                     "\">");
         if (form.hash.isEmpty() || form.title.isEmpty()) {
             return Error(Cause::ThreadNotEditable,
                          QString("The forum's page for thread %1 had no edit form. Check the "
@@ -269,6 +311,32 @@ namespace {
                              .arg(thread));
         }
         return form;
+    }
+
+    QString DecodeHtml(const QString &entity)
+    {
+        QTextDocument text;
+        text.setHtml(entity);
+        return text.toPlainText();
+    }
+
+    // An application/x-www-form-urlencoded body: each key and value
+    // percent-encoded as UTF-8, joined with '=' and '&'.
+    QByteArray EncodeForm(const std::vector<std::pair<QString, QString>> &fields)
+    {
+        // application/x-www-form-urlencoded: every byte of the UTF-8 text that
+        // is not unreserved is percent-encoded, '+' and '%' included, so the
+        // receiver's form decoder gives back exactly the text sent. QUrlQuery
+        // cannot do this: it never encodes '+' (which a form decoder reads as a
+        // space) and takes a valid "%41" in its input as already encoded.
+        QByteArray body;
+        for (const auto &[key, value] : fields) {
+            if (!body.isEmpty()) {
+                body += '&';
+            }
+            body += QUrl::toPercentEncoding(key) + '=' + QUrl::toPercentEncoding(value);
+        }
+        return body;
     }
 
     struct Posted
@@ -1053,11 +1121,11 @@ void Shop::SubmitNextShop(const QString &title, const QString &hash)
     const QString content = job.requests_completed < job.rendered.pages.size()
                                 ? job.rendered.pages[job.requests_completed]
                                 : "Empty";
-    const QByteArray data = Util::EncodeForm({{"title", Util::Decode(title)},
-                                              {"content", content},
-                                              {"notify_owner", "0"},
-                                              {"hash", hash},
-                                              {"post_submit", "Submit"}});
+    const QByteArray data = EncodeForm({{"title", DecodeHtml(title)},
+                                        {"content", content},
+                                        {"notify_owner", "0"},
+                                        {"hash", hash},
+                                        {"post_submit", "Submit"}});
     QNetworkRequest request(QUrl(kPoeEditThread + job.threads[job.requests_completed]));
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-www-form-urlencoded");
     request.setRawHeader("Cache-Control", "max-age=0");
