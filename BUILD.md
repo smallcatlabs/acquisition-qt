@@ -914,6 +914,26 @@ Each of those files, and `tests/CMakeLists.txt`, starts with an
 `SPDX-License-Identifier: GPL-3.0-or-later` comment line; the test workflow
 fails a pull request that adds one without it and names the file.
 
+## Static analysis
+
+`.clang-tidy` lists the clang-tidy checks the C++ files under `src/` and
+`tests/` are held to. The version is pinned in `pyproject.toml` beside
+clang-format's, and `uv sync` installs it. It reads the compile commands of a
+tree that has been built, as it needs the generated `moc` and `ui` files:
+
+```sh
+uv run run-clang-tidy.py -p build/dev -quiet -j 8 "^$PWD/(src|tests)/"
+```
+
+That is the whole tree, in about a minute at 8 jobs of up to 1 GB
+each. For a few files, name them in the pattern: `"^$PWD/src/search"`. A finding
+in a header is reported with a file that includes it. `-fix` makes the edits
+clang-tidy knows; format after it, and read them.
+
+A finding is fixed. Where the code is meant, `// NOLINTNEXTLINE(<check>):` and
+the reason say so; a check that needs that in several places is dropped from
+the list instead.
+
 ## Sanitizer Builds (test/CI only)
 
 The `ACQ_SANITIZE` CMake option builds the checked-in test suite with a runtime

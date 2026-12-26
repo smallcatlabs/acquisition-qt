@@ -13,6 +13,9 @@ dev = [
     # Formatting depends on the version; change it only together with a
     # reformat of the tree.
     "clang-format==23.1.5",
+    # A new version can report more in the same checks (BUILD.md, "Static
+    # analysis").
+    "clang-tidy==23.1.8",
 ]
 
 [tool.uv]
