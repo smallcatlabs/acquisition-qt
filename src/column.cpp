@@ -175,12 +175,12 @@ QVariant EnchantedColumn::value(const Item &item) const
     return QVariant();
 }
 
-QString InfluncedColumn::name() const
+QString InfluencedColumn::name() const
 {
     return "Inf";
 }
 
-QVariant InfluncedColumn::value(const Item & /* item */) const
+QVariant InfluencedColumn::value(const Item & /* item */) const
 {
     // The cell shows the influence icons only (icon()); sorting reads the
     // letters from sortValue().
@@ -188,7 +188,7 @@ QVariant InfluncedColumn::value(const Item & /* item */) const
     return "";
 }
 
-QVariant InfluncedColumn::sortValue(const Item &item) const
+QVariant InfluencedColumn::sortValue(const Item &item) const
 {
     QString influencesString = "";
 
@@ -213,12 +213,12 @@ QVariant InfluncedColumn::sortValue(const Item &item) const
     return influencesString;
 }
 
-QVariant InfluncedColumn::icon(const Item &item) const
+QVariant InfluencedColumn::icon(const Item &item) const
 {
     const Item::INFLUENCE_TYPES leftInf = item.influenceLeft();
     const Item::INFLUENCE_TYPES rightInf = item.influenceRight();
     if (leftInf == Item::NONE) {
-        return QVariant::fromValue(NULL);
+        return Column::icon(item);
     }
     const QIcon leftIcon(InfluenceSymbolPath(leftInf));
     if (rightInf != Item::NONE && rightInf != leftInf) {
