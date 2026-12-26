@@ -103,6 +103,12 @@ dataset carries that licence's notice in itself.
 `legacy_dataset` test fails when the dataset is not what the script writes
 from the copy.
 
+`THIRD_PARTY_NOTICES.txt` carries the licence notices of all of this, of what
+the libraries bundle, and of the font in `assets/fonts`. It is kept by hand:
+when a library is added, or a new version brings other code or another licence,
+change it in the same pull request. Every package carries it beside `LICENSE`,
+and its workflow checks that it does (#902).
+
 QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
 the coroutine semantics acquisition relies on are verified at that release (see
 `docs/design/network-redesign.md`, "Dependency: QCoro"). Its examples and tests
@@ -1234,6 +1240,13 @@ reported "SSL support is missing" when installed over a folder that still held
 a Qt 6.5 `tls\qopensslbackend.dll` (#440). The workflow installs the finished
 installer over a folder seeded with such files, and fails if TLS does not work
 afterwards or if any of them remain.
+
+Crash reports need files beside the application that nothing links against:
+`crashpad_handler` on every platform and, on Windows, `crashpad_wer.dll`.
+Without the handler no crash is reported; without the DLL, a `__fastfail` is
+not, which is how Qt's `qFatal()` ends the process there (#903). Nothing tells
+the user when one is missing, so the Linux and Windows workflows check their
+packages for them.
 
 ## Platform Notes
 

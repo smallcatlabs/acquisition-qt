@@ -156,6 +156,12 @@ jobs:
         echo "Info.plist: $plist. Signature: $signed."
         [ "$plist" = com.smallcatlabs.acquisition ] && [ "$signed" = "$plist" ]
 
+    - name: Check the bundle has the licence notices
+      run: |
+        for notice in LICENSE THIRD_PARTY_NOTICES.txt; do
+          test -f "build/acquisition.app/Contents/Resources/$notice" || { echo "::error::The bundle has no $notice (#902)."; exit 1; }
+        done
+
     # The floor is CMAKE_OSX_DEPLOYMENT_TARGET (BUILD.md, "Platform Notes").
     # That sets what this build compiles; the frameworks macdeployqt copies in
     # were built elsewhere. Every Mach-O file in the packaged bundle must ask

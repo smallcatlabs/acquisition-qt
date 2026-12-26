@@ -185,6 +185,9 @@ include(FetchContent)
 # the commit is what `git ls-remote <url> 'refs/tags/<tag>^{}'` prints; the
 # line without ^{} is the tag object. To take a new release, change both.
 #
+# THIRD_PARTY_NOTICES.txt carries the licence notice of each library here and
+# of what it bundles. A new library, or a changed licence, changes it too.
+#
 # CMake documents GIT_SHALLOW as not working with a commit hash. It works for
 # these because the shallow clone holds the tip of every tag, and each commit
 # here is one. If a tag is moved or deleted, a fresh configure fails.
@@ -950,6 +953,12 @@ elseif(APPLE)
     set_source_files_properties("${macos_app_icon}" PROPERTIES
         MACOSX_PACKAGE_LOCATION "Resources"
     )
+
+    # The licence and the third-party notices ship in the bundle.
+    target_sources(acquisition PRIVATE LICENSE THIRD_PARTY_NOTICES.txt)
+    set_source_files_properties(LICENSE THIRD_PARTY_NOTICES.txt PROPERTIES
+        MACOSX_PACKAGE_LOCATION "Resources"
+    )
     
     # Generate debugging symbols file.
     target_compile_options(acquisition PRIVATE $<$<NOT:$<CONFIG:Debug>>:-g>)
@@ -1002,6 +1011,22 @@ add_custom_command(TARGET acquisition POST_BUILD
     VERBATIM
 )
 
+# On Windows, Crashpad's module for Windows Error Reporting goes beside the
+# handler, where sentry looks for it. Without it no report is sent of a
+# __fastfail, which is how qFatal() ends the process there (#903).
+if(WIN32)
+    add_dependencies(acquisition crashpad_wer)
+    add_custom_command(TARGET acquisition POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$<TARGET_FILE:crashpad_wer>" "$<TARGET_FILE_DIR:acquisition>"
+        VERBATIM
+    )
+    install(FILES "$<TARGET_FILE:crashpad_wer>"
+        DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        COMPONENT Runtime
+    )
+endif()
+
 # Install the application and the Crashpad handler it launches at runtime.
 install(TARGETS acquisition
     BUNDLE DESTINATION . COMPONENT Runtime
@@ -1016,6 +1041,14 @@ if(APPLE)
 else()
     install(PROGRAMS "$<TARGET_FILE:crashpad_handler>"
         DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        COMPONENT Runtime
+    )
+endif()
+
+# On macOS both are in the bundle.
+if(NOT APPLE)
+    install(FILES LICENSE THIRD_PARTY_NOTICES.txt
+        DESTINATION "${CMAKE_INSTALL_DOCDIR}"
         COMPONENT Runtime
     )
 endif()
