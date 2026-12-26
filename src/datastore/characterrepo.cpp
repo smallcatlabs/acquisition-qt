@@ -53,7 +53,8 @@ WHERE id = :id
 )"};
 
 CharacterRepo::CharacterRepo(QSqlDatabase &db)
-    : m_db(db) {};
+    : m_db(db)
+{}
 
 bool CharacterRepo::resetRepo()
 {

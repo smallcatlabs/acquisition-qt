@@ -77,11 +77,11 @@ class MainWindow : public QMainWindow
 {
     Q_OBJECT
 public:
-    explicit MainWindow(QSettings &m_settings,
+    explicit MainWindow(QSettings &settings,
                         const SessionIdentity &identity,
                         NetworkManager &network_manager,
                         RateLimiter &rate_limiter,
-                        ItemsManager &items_mangaer,
+                        ItemsManager &items_manager,
                         BuyoutManager &buyout_manager,
                         StashRepo &stash_repo,
                         CharacterRepo &character_repo,

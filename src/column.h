@@ -61,7 +61,7 @@ protected:
     static ItemSortKey::Suffix suffix(const Item &item, const QString &pretty);
 
 private:
-    typedef std::tuple<double, QString, double, QString, const Item &> sort_tuple;
+    using sort_tuple = std::tuple<double, QString, double, QString, const Item &>;
     struct MultivalueParts
     {
         double d1 = 0.0;

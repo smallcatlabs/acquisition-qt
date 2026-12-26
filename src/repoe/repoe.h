@@ -23,7 +23,7 @@ class RePoE : public QObject
 {
     Q_OBJECT
 public:
-    RePoE(NetworkManager &network_manager);
+    explicit RePoE(NetworkManager &network_manager);
     // Loads the game data of one game: its export is downloaded from its own
     // address and kept in its own directory, with a version of its own.
     //

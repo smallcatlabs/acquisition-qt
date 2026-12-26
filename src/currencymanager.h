@@ -52,7 +52,8 @@ struct CurrencyItem
         , currency(curr)
         , name(curr.AsString())
         , divine(curr, Currency::CURRENCY_DIVINE_ORB, divine_ratio, 1)
-        , chaos(curr, Currency::CURRENCY_CHAOS_ORB, chaos_ratio, 1) {};
+        , chaos(curr, Currency::CURRENCY_CHAOS_ORB, chaos_ratio, 1)
+    {}
 };
 
 class CurrencyManager : public QObject

@@ -52,7 +52,7 @@ class RateLimiter : public QObject
 public:
     // Create a rate limiter. The scheduler is injectable for tests; by
     // default the hub runs on its own precise timers.
-    RateLimiter(NetworkManager &network_manager, RateLimit::Scheduler *scheduler = nullptr);
+    explicit RateLimiter(NetworkManager &network_manager, RateLimit::Scheduler *scheduler = nullptr);
 
     ~RateLimiter();
 

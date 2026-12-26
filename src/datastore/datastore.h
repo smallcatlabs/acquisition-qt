@@ -19,7 +19,7 @@ public:
     // and a version that could not be read only costs one more backup.
     enum class ReplaceOnly { OAuthToken, Version };
 
-    virtual ~DataStore() {};
+    virtual ~DataStore() {}
     // False when the value was not written.
     bool Set(ReplaceOnly key, const QString &value);
     // The stored value, or `default_value` when there is none OR the read

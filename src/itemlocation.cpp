@@ -183,7 +183,7 @@ QString ItemLocation::GetLegacyHash() const
 {
     if (!IsValid()) {
         spdlog::error("ItemLocation is invalid: {}", GetHeader());
-    };
+    }
     switch (m_type) {
     case ItemLocationType::STASH:
         // Tab labels are not unique; in the hash's one remaining use, the

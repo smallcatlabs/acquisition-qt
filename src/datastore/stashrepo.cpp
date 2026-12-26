@@ -97,7 +97,8 @@ ON CONFLICT(id) DO UPDATE SET
 )"};
 
 StashRepo::StashRepo(QSqlDatabase &db)
-    : m_db(db) {};
+    : m_db(db)
+{}
 
 bool StashRepo::resetRepo()
 {

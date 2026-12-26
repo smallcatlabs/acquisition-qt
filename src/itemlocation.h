@@ -43,7 +43,7 @@ public:
     // A character has no tab index: nothing reads one for a character (its
     // header and sort order use its name), so it stays at the default (#294).
     explicit ItemLocation(const poe::Character &character, const QString &realm = {});
-    ItemLocation(const poe::StashTab &stash, const QString &realm = {});
+    explicit ItemLocation(const poe::StashTab &stash, const QString &realm = {});
 
     ItemLocation getItemLocation(const poe::Item &item) const;
     // The same location, for the items of one of the character's containers.
@@ -151,4 +151,4 @@ private:
 
 using ItemLocationType = ItemLocation::ItemLocationType;
 
-typedef std::vector<ItemLocation> Locations;
+using Locations = std::vector<ItemLocation>;

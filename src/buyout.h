@@ -53,15 +53,15 @@ public:
     };
     Q_ENUM(BuyoutSource)
 
-    typedef std::map<BuyoutType, QString> BuyoutTypeMap;
-    typedef std::map<BuyoutSource, QString> BuyoutSourceMap;
+    using BuyoutTypeMap = std::map<BuyoutType, QString>;
+    using BuyoutSourceMap = std::map<BuyoutSource, QString>;
 
     Buyout() = default;
-    Buyout(double m_value, BuyoutType m_type, Currency m_currency, QDateTime m_last_update)
-        : value(m_value)
-        , type(m_type)
-        , currency(m_currency)
-        , last_update(m_last_update)
+    Buyout(double in_value, BuyoutType in_type, Currency in_currency, QDateTime in_last_update)
+        : value(in_value)
+        , type(in_type)
+        , currency(in_currency)
+        , last_update(in_last_update)
     {}
 
     double value{0.0};
@@ -84,7 +84,7 @@ public:
         return (value == 0.0) && !m_lot && (type == BuyoutType::BUYOUT_TYPE_INHERIT)
                && (source == BUYOUT_SOURCE_MANUAL) && (currency == CurrencyType::CURRENCY_NONE)
                && last_update.isNull() && (inherited == false);
-    };
+    }
     bool IsValid() const;
     bool IsActive() const;
     bool IsInherited() const { return inherited || type == BuyoutType::BUYOUT_TYPE_INHERIT; }

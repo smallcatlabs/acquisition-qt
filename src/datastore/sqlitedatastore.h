@@ -14,7 +14,7 @@ class Application;
 class SqliteDataStore : public DataStore
 {
 public:
-    SqliteDataStore(const QString &m_filename);
+    explicit SqliteDataStore(const QString &filename);
     ~SqliteDataStore();
     static QString MakeFilename(const QString &name, const QString &league);
 

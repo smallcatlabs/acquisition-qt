@@ -669,7 +669,7 @@ void LoginDialog::OnLoginTabChanged(int index)
     ui->loginButton->setHidden(hide_options);
     UpdateLoginButton();
     m_settings.setValue("login_tab", tab->objectName());
-};
+}
 
 // Another realm has its own leagues (#287).
 void LoginDialog::OnRealmChanged(const QString &realm)
