@@ -65,12 +65,17 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>69</font>, Str <font color='#fff'>95</font>, Dex <font color='#88f'>162</font><br>
   <hr>
+  <font color='#ff6e25'>+46 Dexterity Requirement<br>
+  +20% to Fire Resistance</font><br>
+  <hr>
   <font color='#88f'>69% increased Chaos Damage<br>
   184% increased Armour and Evasion<br>
   +79 to maximum Life<br>
   100% increased total Recovery per second from Life Leech</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#ff6e25'>Scourged (Tier 1)</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 1)</font></center>
 hash: 7e0c2bca5d8e0176cef45da694dbfd93

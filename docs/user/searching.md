@@ -120,6 +120,9 @@ From top to bottom:
   `40% increased Movement Speed`, is shown after its charges; the *Stat
   Filters* do not search it (see
   [Utility flask effects](mods-and-pseudomods.md#utility-flask-effects)).
+  The lines a scourged item got from the scourge are shown below its
+  enchantments, and its tier, such as *Scourged (Tier 3)*, near the end, as in
+  the game.
   **Upload to imgur** uploads the rendered
   tooltip and copies the URL to the clipboard; **Copy for Path of Building**
   copies the item as the game copies it with Ctrl+Alt+C, so it can be pasted

@@ -253,7 +253,9 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         m_double_corrupted = true;
     }
     m_mirrored = item.duplicated.value_or(false);
-    m_scourged = item.scourged.has_value();
+    if (item.scourged) {
+        m_scourge_tier = item.scourged->tier;
+    }
     m_foil_variation = item.foilVariation.value_or(0);
     if (item.utilityMods) {
         for (const auto &[mod] : *item.utilityMods) {
@@ -1302,7 +1304,7 @@ QString Item::GameText() const
     } else if (m_corrupted) {
         sections.push_back({QStringLiteral("Corrupted")});
     }
-    if (m_scourged) {
+    if (m_scourge_tier) {
         sections.push_back({QStringLiteral("Scourged")});
     }
 
