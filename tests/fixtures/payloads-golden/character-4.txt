@@ -161,7 +161,8 @@ tooltip:
   <font color='#88f'>Deals 1144 to 1716 Cold Damage<br>
   Base duration is 3.00 seconds<br>
   +0.3 metres to radius<br>
-  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
+  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area<br>
+  99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
   38% increased maximum travel distance</font></center>
 hash: 30adff53414185325821fd04d764c0d9
 

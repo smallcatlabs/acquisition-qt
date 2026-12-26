@@ -12,7 +12,8 @@ tooltip:
   <center><font color='#fff'>Cartographer's Incubator</font><hr>
   Stack Size: <font color='#fff'>1/10</font><br>
   <hr>
-  <font color='#88f'>Adds an incubated Map item to an equippable item\r\nItem drops after killing 3050 monsters</font><br>
+  <font color='#88f'>Adds an incubated Map item to an equippable item<br>
+  Item drops after killing 3050 monsters</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.29.0 (Cartographer's Incubator)</font></center>
 hash: f32fc65166adcb85121520227148f2fd

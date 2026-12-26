@@ -73,6 +73,12 @@ namespace Util {
     // begins some names of the game data, is not markup and is kept.
     QString WithoutMarkup(const QString &text);
 
+    // A mod line of the game's with its tags read as the text they hold:
+    // "<uniqueitem>{Staff}", a divination card's reward, is "Staff" (#859).
+    // WithoutMarkup leaves them, because it also reads game data, where
+    // "{0}" is the place of a value.
+    QString WithoutTags(const QString &line);
+
     // An application/x-www-form-urlencoded body: each key and value
     // percent-encoded as UTF-8, joined with '=' and '&'.
     QByteArray EncodeForm(const std::vector<std::pair<QString, QString>> &fields);

@@ -33,7 +33,8 @@ tooltip:
   <center><font color='#fff'>Serrated Fossil</font><hr>
   Stack Size: <font color='#fff'>1/20</font><br>
   <hr>
-  <font color='#88f'>More Attack modifiers\r\nFewer Caster modifiers</font></center>
+  <font color='#88f'>More Attack modifiers<br>
+  Fewer Caster modifiers</font></center>
 hash: bcf16b2d95eb95f1e5e5c3ace0621ec1
 
 === Potent Chaotic Resonator

@@ -59,7 +59,8 @@ tooltip:
   <hr>
   <font color='#88f'>Gain 4 Charges when you are Hit by an Enemy<br>
   Removes 18% of Life when Used<br>
-  4% chance for a damaging Retaliation skill to\nbecome usable for every 100 life removed this way</font></center>
+  4% chance for a damaging Retaliation skill to<br>
+  become usable for every 100 life removed this way</font></center>
 hash: 733c3cd5974920e80764f71997f16f86
 
 === Kiara's Determination Silver Flask

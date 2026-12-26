@@ -12,7 +12,7 @@ tooltip:
   <center><font color='#fff'>The Tower</font><hr>
   Stack Size: <font color='#fff'>5/6</font><br>
   <hr>
-  <font color='#88f'><uniqueitem>{Staff}</font></center>
+  <font color='#88f'>Staff</font></center>
 hash: f397dbc7544d606d5de80e19c5433012
 
 === The Coming Storm
@@ -27,7 +27,7 @@ tooltip:
   <center><font color='#fff'>The Coming Storm</font><hr>
   Stack Size: <font color='#fff'>2/8</font><br>
   <hr>
-  <font color='#88f'><uniqueitem>{Lightning Coil}</font></center>
+  <font color='#88f'>Lightning Coil</font></center>
 hash: 59786a2718befe1a4f824ab06566a52d
 
 === The Wilted Rose
@@ -42,7 +42,8 @@ tooltip:
   <center><font color='#fff'>The Wilted Rose</font><hr>
   Stack Size: <font color='#fff'>2/7</font><br>
   <hr>
-  <font color='#88f'><gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}</font></center>
+  <font color='#88f'>Level 21 Aura Gem<br>
+  Corrupted</font></center>
 hash: 4e63a7c661d7d961eacae80a471a9128
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

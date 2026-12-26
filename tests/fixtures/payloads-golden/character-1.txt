@@ -52,7 +52,8 @@ tooltip:
   <hr>
   <font color='#88f'>38% increased Life Recovered<br>
   Removes 10% of Life Recovered from Mana when used<br>
-  Grants Immunity to Chill for 15 seconds if used while Chilled\nGrants Immunity to Freeze for 15 seconds if used while Frozen</font></center>
+  Grants Immunity to Chill for 15 seconds if used while Chilled<br>
+  Grants Immunity to Freeze for 15 seconds if used while Frozen</font></center>
 hash: 839ff41bb2e017e78345d3325b5938bc
 
 === Morbid Call Convoking Wand
@@ -149,7 +150,8 @@ tooltip:
   Minions deal 24% increased Damage<br>
   Minions have 18% increased Attack Speed<br>
   Minions have 20% increased Cast Speed</font><br>
-  <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost</font></center>
+  <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown<br>
+  Spells Triggered this way have 150% more Cost</font></center>
 hash: f6359c91e47a086009435234cc778bbd
 
 === Desecrate
@@ -649,7 +651,8 @@ tooltip:
   Requires Level <font color='#fff'>40</font><br>
   <hr>
   <font color='#88f'>+10 to all Attributes<br>
-  Minions have +6% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
+  Minions have +6% to Damage over Time Multiplier per<br>
+  Ghastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
 hash: a5c498e4e35f9a28da1784cf3fe51e00
 
 === The Green Nightmare Viridian Jewel
@@ -688,7 +691,8 @@ tooltip:
   Radius: <font color='#fff'>Large</font><br>
   <hr>
   <font color='#88f'>Gain 9% of Cold Damage as Extra Chaos Damage<br>
-  Passives granting Cold Resistance or all Elemental Resistances in Radius\nalso grant Chance to Suppress Spell Damage at 70% of its value</font></center>
+  Passives granting Cold Resistance or all Elemental Resistances in Radius<br>
+  also grant Chance to Suppress Spell Damage at 70% of its value</font></center>
 hash: 45e2fbde54a8e126f6624db6cf5810cb
 
 === Cospri's Will Assassin's Garb

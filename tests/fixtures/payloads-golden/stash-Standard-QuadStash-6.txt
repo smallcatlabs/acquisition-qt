@@ -93,7 +93,8 @@ tooltip:
   93% increased Spell Critical Strike Chance<br>
   +170 to maximum Mana<br>
   Gain 150 Life per Enemy Killed<br>
-  Has a Crucible Passive Skill Tree with only Support Passive Skills\nCrucible Passive Skill Tree is removed if this Modifier is removed</font><br>
+  Has a Crucible Passive Skill Tree with only Support Passive Skills<br>
+  Crucible Passive Skill Tree is removed if this Modifier is removed</font><br>
   <hr>
   <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font><br>
   <hr>

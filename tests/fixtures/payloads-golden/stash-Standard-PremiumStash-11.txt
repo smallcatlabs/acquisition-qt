@@ -207,8 +207,10 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>60</font>, Int <font color='#fff'>96</font><br>
   <hr>
-  <font color='#88f'>Gain Arcane Surge after Spending a total of 252 Mana on\nUpfront Costs and Effects of a Supported Skill<br>
-  Arcane Surge grants 20% increased Cast Speed\nArcane Surge grants 30% increased Mana Regeneration rate<br>
+  <font color='#88f'>Gain Arcane Surge after Spending a total of 252 Mana on<br>
+  Upfront Costs and Effects of a Supported Skill<br>
+  Arcane Surge grants 20% increased Cast Speed<br>
+  Arcane Surge grants 30% increased Mana Regeneration rate<br>
   Arcane Surge lasts 4 seconds<br>
   Supported Skills deal 31% more Spell Damage while you have Arcane Surge</font></center>
 hash: 8d8f5e9b97b36d0292883f861cb43748

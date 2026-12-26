@@ -150,7 +150,8 @@ tooltip:
   <font color='#88f'>Deals 1144 to 1716 Cold Damage<br>
   Base duration is 3.00 seconds<br>
   +0.3 metres to radius<br>
-  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
+  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area<br>
+  99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
   38% increased maximum travel distance</font></center>
 hash: 91433abb70ed84b98d768e7ae239a29d
 
@@ -370,7 +371,8 @@ tooltip:
   26% increased Attack Speed<br>
   Minions deal 91% increased Damage</font><br>
   <font color='#b4b4ff'>Can have up to 3 Crafted Modifiers<br>
-  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost<br>
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown<br>
+  Spells Triggered this way have 150% more Cost<br>
   Hits can't be Evaded</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique</font></center>
@@ -725,7 +727,8 @@ tooltip:
   Requires Level <font color='#fff'>40</font><br>
   <hr>
   <font color='#88f'>+6 to all Attributes<br>
-  Minions have +6% to Damage over Time Multiplier per\nGhastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
+  Minions have +6% to Damage over Time Multiplier per<br>
+  Ghastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
 hash: c2f65122187800ce9ed780e7da4b419b
 
 === Bramble Essence Large Cluster Jewel
@@ -817,7 +820,8 @@ tooltip:
   Limited to: <font color='#fff'>1 Historic</font><br>
   Radius: <font color='#fff'>Large</font><br>
   <hr>
-  <font color='#88f'>Commissioned 6960 coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire<br>
+  <font color='#88f'>Commissioned 6960 coins to commemorate Caspiro<br>
+  Passives in radius are Conquered by the Eternal Empire<br>
   Historic</font></center>
 hash: 281e868de1cc84ab78b1395aeea2a82e
 
