@@ -84,6 +84,7 @@ private slots:
     void copiedTextWritesTheFoil();
     void copiedTextWritesAFlasksUtilityMods();
     void copiedTextWritesScourgeLines();
+    void scourgeLinesFeedThePseudoMods();
     // #551: the affix side of a fractured, a crafted and a rare-only mod.
     void copiedTextNamesTheSideOfAFracturedAndACraftedMod();
     void copiedTextNamesTheSidesOfRealItems();
@@ -2499,6 +2500,33 @@ void ItemTest::copiedTextWritesScourgeLines()
                              "--------\n"
                              "Scourged"),
              qPrintable(copied));
+}
+
+// #797: the trade site counts a scourge line in its pseudo totals (T48), and
+// so does the item here: beside an explicit resistance it adds to it, by
+// itself it gives the item the total, and a negative one lowers it. The
+// line is in the table under the mod's plain name and under no source.
+void ItemTest::scourgeLinesFeedThePseudoMods()
+{
+    const auto data = realStatTranslations();
+    const auto both = makeItem(*data, "both", R"json(,
+        "explicitMods": [{"description": "+30% to Fire Resistance"}],
+        "scourgeMods": ["+20% to Fire Resistance"],
+        "scourged": {"tier": 1}
+    )json");
+    const ModTable expected{{"+#% to Fire Resistance", 50.0},
+                            {"explicit +#% to Fire Resistance", 30.0},
+                            {"+#% total to Fire Resistance", 50.0},
+                            {"+#% total Elemental Resistance", 50.0},
+                            {"+#% total Resistance", 50.0}};
+    QCOMPARE(both->mod_table(), expected);
+
+    const auto alone = makeItem(*data, "alone", R"json(,
+        "scourgeMods": ["-27% to Fire Resistance"],
+        "scourged": {"tier": 1}
+    )json");
+    QVERIFY(alone->mod_table().contains("+#% total to Fire Resistance"));
+    QCOMPARE(alone->mod_table().at("+#% total to Fire Resistance"), -27.0);
 }
 
 // Real game data with the affixes (tests/fixtures/repoe): the mods beside

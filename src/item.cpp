@@ -717,6 +717,13 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
             AddModToTable(game_data, mods[i], m_mod_table, unnamed_lines(), sources[name][i]);
         }
     }
+    // The scourge lines are no section of m_text_mods, but the trade site
+    // counts them in its pseudo totals (#797; trade-ground-truth T48), so
+    // they are in the table as well, with no source of those searched for
+    // here.
+    for (const QString &line : m_scourge_mods) {
+        AddModToTable(game_data, line, m_mod_table, unnamed_lines());
+    }
 
     for (const auto &[name, value] : m_mod_table) {
         if (!game_data.IsModName(name)) {
