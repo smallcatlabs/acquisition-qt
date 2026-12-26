@@ -403,7 +403,7 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
             }
         }
 
-        entry.send_time = QDateTime::currentDateTime().toLocalTime();
+        entry.send_time = QDateTime::currentDateTime();
         permit.MarkDispatched();
         ReplyGuard reply(m_sender(entry.network_request));
         if (!reply) {
@@ -597,7 +597,7 @@ RateLimit::FetchError RateLimitManager::MakeError(const RateLimitedRequest &entr
 RateLimitManager::Observation RateLimitManager::RecordLandedReply(RateLimitedRequest &entry,
                                                                   QNetworkReply *reply)
 {
-    const QDateTime now = QDateTime::currentDateTime().toLocalTime();
+    const QDateTime now = QDateTime::currentDateTime();
 
     // Capture before any validation, so degraded replies are recorded too.
     if (m_capture) {
@@ -611,7 +611,7 @@ RateLimitManager::Observation RateLimitManager::RecordLandedReply(RateLimitedReq
     event.request_url = entry.network_request.url().toString();
     event.request_time = entry.send_time;
     event.received_time = now;
-    event.reply_time = RateLimit::ParseDate(reply).toLocalTime();
+    event.reply_time = RateLimit::ParseDate(reply);
     event.reply_status = RateLimit::ParseStatus(reply);
     m_history.push_front(event);
     if (m_history.size() > m_history_size) {

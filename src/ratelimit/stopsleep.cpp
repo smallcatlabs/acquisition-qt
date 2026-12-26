@@ -23,7 +23,7 @@ namespace {
     struct SleepState
     {
         QPromise<RateLimit::SleepResult> promise;
-        std::atomic_flag settled = ATOMIC_FLAG_INIT;
+        std::atomic_flag settled;
 
         void Settle(RateLimit::SleepResult result)
         {

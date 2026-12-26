@@ -338,7 +338,7 @@ QDateTime RateLimitPolicy::GetNextSafeSend(const QDateTime &reported_at,
                                            const std::deque<RateLimit::Event> &history,
                                            size_t unreported)
 {
-    const QDateTime now = QDateTime::currentDateTime().toLocalTime();
+    const QDateTime now = QDateTime::currentDateTime();
 
     // We can send immediately if the status is OK and nothing was sent since.
     if (m_status < RateLimit::Status::BORDERLINE && unreported == 0) {

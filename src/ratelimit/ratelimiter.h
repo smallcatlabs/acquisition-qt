@@ -223,8 +223,8 @@ private:
     std::map<QString, SetupFailure> m_cooldowns;
 
     std::list<std::unique_ptr<RateLimitManager>> m_managers;
-    std::map<const QString, RateLimitManager *> m_manager_by_policy;
-    std::map<const QString, RateLimitManager *> m_manager_by_endpoint;
+    std::map<QString, RateLimitManager *> m_manager_by_policy;
+    std::map<QString, RateLimitManager *> m_manager_by_endpoint;
 
     unsigned int m_violation_count{0};
 
