@@ -28,10 +28,10 @@
 
 namespace {
 
-    // The Internal FetchError a per-fetch task's catch-all synthesizes from an
-    // exceptional future (R5-1): it routes an unexpected throw through the same
-    // failure branch a value-level failure takes, so the update aborts cleanly
-    // instead of wedging on a completion that never counts.
+    // The failure a per-fetch task makes of an exceptional future: it takes an
+    // unexpected throw through the same failure branch a value-level failure
+    // takes, so the update aborts cleanly instead of waiting for a completion
+    // that never counts.
     RateLimit::FetchError MakeInternalError(const QString &message)
     {
         RateLimit::FetchError error;
@@ -93,16 +93,13 @@ ItemsManagerWorker::ItemsManagerWorker(QSettings &settings,
 
 ItemsManagerWorker::~ItemsManagerWorker() = default;
 
-// The single post-await identity gate (IR2/W-IDENTITY), and the one place a
-// reply handler runs. Every per-fetch coroutine routes its handler through
-// this ONE helper after its last co_await, the wait for its reply's turn, so
-// there is one gate to get right — not four independent copies — and the
-// W-IDENTITY mutation proof (bypassing the token check here) regression-covers
-// all four fetch kinds at once. The update token is the update's identity,
-// stopped when the update is over, however it ended: a fetch that resumes
-// afterwards, or whose turn comes afterwards, carries that stopped token, so
-// its result is discarded rather than applied to whatever update is now
-// active.
+// The single post-await identity gate, and the one place a reply handler runs.
+// Every per-fetch coroutine calls it after its last co_await, the wait for its
+// reply's turn. The update's token is its identity (D6), stopped when the
+// update is over, however it ended: a future can resolve an instant before
+// that, and a fetch that resumes afterwards, or whose turn comes afterwards,
+// carries the stopped token, so its result is discarded and does not touch
+// state that belongs to a later update.
 //
 // A reply is handled alone (D6). A handler counts its reply as received,
 // emits, and only then counts and launches what the reply discovered. A reply
@@ -237,11 +234,11 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     }
 
     if (isUpdating() || isDeliveringTerminal()) {
-        // The DeliveringTerminal case (M2 D4/R4-4): the update is over and
-        // its last signals are going out. Accepting an update there could
-        // nest update N+1's signals — including its own terminal — inside
-        // N's fan-out. Refused exactly as if an update were active; an
-        // observer that chains a restart must queue it to the next loop turn.
+        // The DeliveringTerminal case (M2 D4): the update is over and its last
+        // signals are going out. Accepting an update there could nest update
+        // N+1's signals, its own terminal included, inside N's fan-out. Refused
+        // exactly as if an update were active; an observer that chains a
+        // restart must queue it to the next loop turn.
         spdlog::warn("ItemsManagerWorker: update called while updating");
         emit NotifyUser("An update is already in progress.");
         return;
@@ -360,13 +357,10 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     }
 
     m_state = WorkerState::Updating;
-    // A fresh stop_source per update (network-redesign D2): every facade call
-    // below takes this update's token, which is stopped when the update is
-    // over, however it ends (DeliverTerminal), and at once by its first
-    // failure. The source of the update before, stopped the same way, is
-    // dropped here, so the new update's calls carry a distinct, unstopped
-    // token — which is what makes the token the update's sole identity under
-    // the post-await check (W-IDENTITY).
+    // A fresh stop_source per update (D2): every facade call below takes this
+    // update's token. The source of the update before, stopped when that update
+    // ended, is dropped here, so the new update's calls carry a distinct,
+    // unstopped token.
     m_stop_source = std::stop_source{};
     m_update_tab_contents = (type != TabSelection::TabsOnly);
 
@@ -389,9 +383,9 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     m_has_character_list = false;
 
     // Every per-update counter and selection flag above is initialized before
-    // the root orchestration launches its first fetch: a ready/fail-fast future
-    // can run its continuation synchronously during launch (S1-6/IR2), so nothing
-    // it touches may still be uninitialized. Run the root orchestration last.
+    // the first fetch is launched: a future that is ready at once can run its
+    // continuation during the launch (D6), so nothing it touches may still be
+    // uninitialized. Launch last.
     RunUpdate();
 }
 
@@ -425,31 +419,20 @@ void ItemsManagerWorker::RebaseItemLocations(ItemLocationType type)
 
 void ItemsManagerWorker::RunUpdate()
 {
-    // The root orchestration (D6, rev. 10): it launches the update's required
-    // list(s) without awaiting one another and returns; the per-fetch tasks
-    // self-drive from there and the completion that reconciles the counters
-    // finalizes the update. This is an ordinary synchronous method, not a
-    // coroutine: it never co_awaits (the fan-out is counter-driven, not a linear
-    // await), so there is no asynchronous lifetime for an owned task handle to
-    // manage — only the per-fetch tasks suspend and are owned in m_fetch_tasks.
-    //
-    // The whole body is wrapped in a catch-all (R5-1): a throw in orchestration
-    // itself aborts and finalizes the update rather than unwinding into the
-    // caller (ItemsManager / the UI). A plain function's try/catch does this
-    // exactly as a coroutine's would, since nothing here suspends. The
-    // AbortUpdate() in the catch blocks is outside the try: a throw out of it
-    // reaches the caller (see the note on slots above the per-fetch tasks).
+    // The whole body is wrapped in a catch-all: a throw here aborts and
+    // finalizes the update rather than unwinding into the caller (ItemsManager
+    // / the UI). The AbortUpdate() in the catch blocks is outside the try: a
+    // throw out of it reaches the caller (see the note on slots above the
+    // per-fetch tasks).
     try {
         spdlog::trace("ItemsManagerWorker: starting the update");
         // Root orchestration fault site (test-only; no-op in production).
         FireFaultHook();
-        // Launch every required list without awaiting one another (D6): with
-        // ordinary pending futures both are concurrently outstanding, resolving
-        // F56's one-lane serialization. Each submission is made unconditionally
-        // even if the first ran a ready/fail-fast handler inline that already
-        // stopped the token — the second list simply carries that stopped token
-        // and completes through the ordinary cancellation path. Every per-update
-        // counter was initialized in Update() before this launch (IR2/S1-6).
+        // Launch every required list without awaiting one another (D6), so that
+        // both are outstanding at once (F56). The second is submitted even if
+        // the first failed at once, inside this call, and stopped the token: it
+        // then carries that stopped token and completes through the ordinary
+        // cancellation path.
         if (m_need_stash_list) {
             SubmitStashListRequest();
         }
@@ -471,19 +454,14 @@ void ItemsManagerWorker::RunUpdate()
 
 void ItemsManagerWorker::AbortUpdate()
 {
-    // The single, idempotent terminal transition for a failed update. Every
-    // failure — a list error, a content error, an exceptional future, a throw in
-    // orchestration or a handler — routes here. It is deliberately INDEPENDENT of
-    // the completion counters: the first terminal failure returns the worker to
-    // idle immediately (D6), abandoning in-flight siblings as stopped stragglers
-    // that resolve Canceled later. It must never rewrite the counters to force
-    // CheckUpdateFinished()'s success-equality — doing so drove `needed` backward
-    // below `received` and made the reported progress non-monotonic (P-STATUS).
-    // Success uses the counter equality in CheckUpdateFinished(); failure uses
-    // this direct path, so the two never contend.
+    // Independent of the completion counters (D6): the first terminal failure
+    // returns the worker to idle immediately, abandoning in-flight siblings as
+    // stopped stragglers that resolve Canceled later. It must never rewrite the
+    // counters to force CheckUpdateFinished()'s success-equality: that takes
+    // `needed` below `received`, and the reported progress backward.
     if (m_state != WorkerState::Updating) {
         // Already terminal: a later straggler or a second failure must not emit a
-        // second Ready/failure transition (P-FAILURE) or reset a live update.
+        // second Ready/failure transition or reset a live update.
         return;
     }
     // Every failure path routes an error through RecordFirstError before
@@ -507,10 +485,10 @@ void ItemsManagerWorker::AbortUpdate()
 
 void ItemsManagerWorker::DeliverTerminal(const RefreshOutcome &outcome)
 {
-    // The update is over before its last signals go out (M2 D4): no observer
-    // of them sees a worker that is still Updating, and an Update() or
+    // The update is over before its last signals go out (M2 D4): no observer of
+    // them sees a worker that is still Updating, and an Update() or
     // AutoUpdate() made from a slot of them is refused, so that update N+1's
-    // signals cannot nest inside N's (R4-4).
+    // signals cannot nest inside N's.
     m_state = WorkerState::DeliveringTerminal;
     // Over for its fetches as well (network-redesign D6): the update's token
     // is stopped here, however the update ended, so the post-await gate
@@ -579,11 +557,10 @@ void ItemsManagerWorker::SubmitCharacterListRequest()
     m_fetch_tasks.push_back(FetchCharacterList(m_stop_source.get_token()));
 }
 
-// Each per-fetch task wraps its ENTIRE body in a catch-all (R5-1): a throw
-// from the facade future, from the OnX handler or from a nested launch must
-// not escape into the unawaited task, where it would vanish silently (S1-8)
-// and wedge the update on a completion that never counts. There are two
-// layers:
+// Each per-fetch task wraps its ENTIRE body in a catch-all: a throw from the
+// facade future, from the OnX handler or from a nested launch must not escape
+// into the unawaited task, where it would vanish silently and leave the update
+// waiting for a completion that never counts. There are two layers:
 //   * the inner try converts an exceptional facade future into an ordinary
 //     Internal failure value, so it flows through the handler's failure branch.
 //     Building that value allocates nothing: its message is a literal's own
@@ -602,17 +579,11 @@ void ItemsManagerWorker::SubmitCharacterListRequest()
 // signals go out in DeliverTerminal, and when they end, however they end, the
 // worker is Idle and takes the next update. A terminal event that a throw cut
 // short is not sent again.
-// The post-await identity gate is centralized in ProcessIfLive (see above): each
-// of the four fetch coroutines routes its handler through that one helper right
-// after its last co_await, so there is a single gate to protect rather than four
-// copies, and one W-IDENTITY mutation regression-covers them all. A future can
-// resolve an instant before request_stop(), and its consumer must not touch
-// state that now belongs to a later update; the token IS the update's identity.
 // Each coroutine awaits twice: the facade future, and then its reply's turn
-// (ReplyTurn), which suspends it only while another reply is being handled,
-// and never when its own update is over. The gate comes after both. Nothing
-// of the reply is looked at in between, so a failure waits its turn like any
-// reply, and stops the update when it is handled.
+// (ReplyTurn), which suspends it only while another reply is being handled, and
+// never when its own update is over. The identity gate, ProcessIfLive, comes
+// after both. Nothing of the reply is looked at in between, so a failure waits
+// its turn like any reply, and stops the update when it is handled.
 // Every exit through the catch-all schedules the sweep, so no completed handle
 // leaks, and then gives the replies that waited their turn
 // (HandleRepliesThatWaited): after the catch-all, so that an update this
@@ -626,7 +597,7 @@ QCoro::Task<> ItemsManagerWorker::FetchStashList(std::stop_token token)
     try {
         Result<poe::StashListWrapper> result;
         try {
-            // Move the payload out (S1-7): the worker is the single consumer.
+            // Move the payload out: the worker is the single consumer.
             auto future = m_api.listStashes(m_identity.realm(), m_identity.league(), token);
             result = co_await qCoro(future).takeResult();
         } catch (...) {
@@ -774,11 +745,10 @@ void ItemsManagerWorker::OnStashListReceived(const Result<poe::StashListWrapper>
         spdlog::warn("Aborting update because there was an error fetching the stash list ({}): {}",
                      RateLimit::ToString(result.error().kind),
                      result.error().message);
-        // First-failure terminal (D2/D6): stop the token so any sibling launched
-        // concurrently — the character list or its content — resolves Canceled,
-        // then take the direct terminal path. AbortUpdate() returns the worker to
-        // idle immediately without touching the progress counters, so a six-tab
-        // batch reporting 0/6 does not lurch to 1/1 (P-STATUS).
+        // First-failure terminal (D6): stop the token so any sibling launched
+        // concurrently, the character list or its content, resolves Canceled,
+        // then abort. The failed list is not counted as received, so a six-tab
+        // batch reporting 0/6 does not lurch to 1/1.
         StopUpdateForFailure(result.error());
         AbortUpdate();
         return;
@@ -865,10 +835,8 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
     emit characterListReplaced(characters, m_identity.realm());
 
     // The fresh list is authoritative for characters: rebuild the character
-    // entries of m_tabs from it, keeping stash entries untouched. This also
-    // fixes the old skip-check, which compared character *names* against an
-    // index keyed by character *ids* and so never matched (F48): a partial
-    // update used to re-add and re-fetch every character in the league.
+    // entries of m_tabs from it, keeping stash entries untouched.
+    // m_tab_id_index holds ids, never a character's name (F48).
     std::vector<ItemLocation> kept_tabs;
     kept_tabs.reserve(m_tabs.size());
     for (auto const &tab : m_tabs) {
@@ -963,8 +931,8 @@ void ItemsManagerWorker::ApplyAcceptedReply(const Payload &reply,
     // one step: for a normal tab or a character that is its items, for a
     // child of a special tab it is just that child's share of the parent
     // location's items. Bucket swaps in the source-keyed store, O(replaced +
-    // delta + what each source that loses an item holds), never a pass over
-    // the collection (M2 D3, post-M2-M2).
+    // delta + what each source that loses an item holds), never a pass over the
+    // collection (M2 D3).
     const SourceExclusiveItems::Replacement replacement
         = m_items.ReplaceSource(FetchSourceKey::ForLocation(location), items);
     spdlog::debug("ItemsManagerWorker: replacing {} items fetched by '{}'",
@@ -1029,7 +997,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
         // is futile, and one bad tab must not abort an hours-long update
         // (the 3.29 flags:[] incident class). Skip and continue: record the
         // skipped source, count the fetch as received so the counter join
-        // still reconciles (P-STATUS), emit NO delta — the atomic replace
+        // still reconciles, emit NO delta — the atomic replace
         // never ran, so this source's previous items survive, in memory and
         // datastore. Everything else stays first-failure terminal.
         if (result.error().kind == RateLimit::FetchError::Kind::Parse) {
@@ -1045,10 +1013,9 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
         spdlog::warn("Aborting update because there was an error fetching the stash ({}): {}",
                      RateLimit::ToString(result.error().kind),
                      result.error().message);
-        // First-failure terminal (D2/D6): stop the token and take the direct
-        // terminal path. The progress counters are left untouched — this failed
-        // fetch is not counted as received, and the batch's `needed` total is not
-        // snapped down, so reported progress stays monotonic (P-STATUS).
+        // First-failure terminal (D6): stop the token and abort. This failed
+        // fetch is not counted as received, and the batch's `needed` total is
+        // not snapped down, so the reported progress never moves backward.
         StopUpdateForFailure(result.error());
         AbortUpdate();
         return;
@@ -1128,10 +1095,10 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
             // it into m_stashes_needed before launching any of it, so a ready
             // child future cannot complete against a half-tallied count.
             //
-            // Folder-tree amendment (S1): a Folder's reply-discovered child
-            // (defensive — unobserved live, F49) displays under its own tab,
-            // as the folder's listed children and the cached rows of the
-            // same children do, so no item ever displays under a folder.
+            // A Folder's reply-discovered child (defensive: never seen from the
+            // live API, F49) displays under its own tab, as the folder's listed
+            // children and the cached rows of the same children do, so no item
+            // ever displays under a folder.
             ItemLocation child_location = location;
             if (stash.type == "Folder") {
                 child_location = ItemLocation(child, m_identity.realm());
@@ -1179,7 +1146,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
                           dropped,
                           location.GetHeader());
         }
-        // Presentation-lane aggregate reconciliation (M2 D3, R5-2/R6-2):
+        // Presentation-lane aggregate reconciliation (M2 D3):
         // emitted for every top-level parent reply — the same condition as
         // the ghost erase above, deliberately wider than the Map/Unique-only
         // condition gating the persistence-lane stashChildrenReplaced emit.
@@ -1217,8 +1184,8 @@ void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload>
                      "({}): {}",
                      RateLimit::ToString(result.error().kind),
                      result.error().message);
-        // First-failure terminal (D2/D6): stop the token and take the direct
-        // terminal path, leaving the progress counters untouched (P-STATUS).
+        // First-failure terminal (D6): stop the token and abort, leaving the
+        // progress counters untouched.
         StopUpdateForFailure(result.error());
         AbortUpdate();
         return;
@@ -1311,7 +1278,7 @@ void ItemsManagerWorker::ScheduleSweep()
     }
     // Queued, so the sweep runs on a later turn — outside the completing
     // coroutine whose final_suspend has not yet released its own handle
-    // (D6/R5-1): finalization must never destroy the frame it is running in.
+    // (D6): finalization must never destroy the frame it is running in.
     QMetaObject::invokeMethod(this, [this]() { SweepTasks(); }, Qt::QueuedConnection);
 }
 
@@ -1321,7 +1288,7 @@ void ItemsManagerWorker::SweepTasks()
     int destroyed = 0;
     // Destroy completed handles only. isReady() is true for a finished (or
     // empty) coroutine; a suspended straggler is not ready and survives —
-    // destroying its handle would detach the frame, not stop it (S1-1/S1-4),
+    // destroying its handle would detach the frame, not stop it,
     // and it would still resume later.
     //
     // isReady() may only be asked of a suspended coroutine. That holds
@@ -1422,7 +1389,7 @@ void ItemsManagerWorker::FinishUpdate()
     } else {
         message = "Received nothing";
     }
-    // Skips are user-visible (M2 D5/R1-1): a completed-with-skips refresh must
+    // Skips are user-visible (M2 D5): a completed-with-skips refresh must
     // never be indistinguishable from a clean one. Each skipped source was
     // already named in the log at warn level when it was skipped.
     if (!m_skipped_sources.empty()) {

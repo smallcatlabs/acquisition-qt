@@ -36,7 +36,7 @@ public:
     void SetAutoUpdateInterval(int minutes);
     void SetAutoUpdate(bool update);
     // The published collection as a flat vector, lazily rebuilt from the
-    // source-keyed store after a delta (M2 D3, post-M2-M2): snapshot and
+    // source-keyed store after a delta (M2 D3): snapshot and
     // tick consumers only — nothing on the per-reply path calls this.
     const Items &items() const { return m_items.Flat(); }
     // The freshest tab metadata seen per stable display key (M2 D6): fed by
@@ -59,10 +59,10 @@ public slots:
     // (SourceKeyedItems::ReplaceSource, no whole-collection pass), is
     // priced for the delta's items only (D7), and is re-emitted for the UI.
     void OnTabRefreshed(const ItemLocation &location, const Items &items);
-    // An aggregate child reconciliation applies the authoritative expected
-    // set to OUR OWN baseline (R5-2/R6-2): items under the parent's stable
-    // id whose key is outside the set are erased — correct even where the
-    // published copy diverged from worker memory across a failed update.
+    // An aggregate child reconciliation applies the authoritative expected set
+    // to OUR OWN baseline (M2 D3): items under the parent's stable id whose key
+    // is outside the set are erased, also where the published copy differs from
+    // the worker's memory after a failed update.
     void OnChildrenReconciled(const ItemLocation &parent,
                               const std::vector<FetchSourceKey> &expected);
 signals:
@@ -93,8 +93,7 @@ private:
     BuyoutManager &m_buyout_manager;
 
     std::unique_ptr<QTimer> m_auto_update_timer;
-    // Source-keyed published copy (M2 D3): the M2-M2 measurement fired the
-    // spec's storage conditional, so the per-delta replace and the child
+    // Source-keyed published copy (M2 D3): the per-delta replace and the child
     // reconciliation are bucket operations, never O(all-items) passes.
     SourceKeyedItems m_items;
     LocationInventory m_location_inventory;

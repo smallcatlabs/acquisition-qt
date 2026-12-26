@@ -98,8 +98,8 @@ void ItemsManager::OnItemsRefreshed(const Items &items,
 
     spdlog::debug("There are {} items and {} tabs after the refresh.", m_items.size(), tabs.size());
     // Debug-only diagnostic, gated so release users never pay a
-    // whole-collection scan for a log they cannot see (F46, absorbed by M2
-    // per R1-9). The scan never runs on the delta path either way.
+    // whole-collection scan for a log they cannot see (F46). The scan never
+    // runs on the delta path either way.
     if (spdlog::should_log(spdlog::level::debug)) {
         int n = 0;
         for (const auto &item : items) {
@@ -118,7 +118,7 @@ void ItemsManager::OnItemsRefreshed(const Items &items,
     m_location_inventory.ResetTo(tabs);
 
     {
-        // The snapshot's pricing sequence is one batch (M3 R3-4): nothing
+        // The snapshot's pricing sequence is one batch (M3 D1): nothing
         // observes UI state between these steps, so they produce a single
         // model update. The game's prices are never stored (#293): the tab
         // list's names are read here, the notes with their items, and the
@@ -142,13 +142,13 @@ void ItemsManager::OnTabRefreshed(const ItemLocation &location, const Items &ite
     // The published copy stays the pre-update snapshot plus applied
     // replacements (D6): everything previously published for this fetch
     // source is dropped and the delta takes its place — one bucket swap in
-    // the source-keyed store, O(replaced + delta) (D3, post-M2-M2). An
+    // the source-keyed store, O(replaced + delta) (D3). An
     // empty delta empties the fetch source and nothing else; tab deletion
     // stays snapshot-boundary.
     m_items.ReplaceSource(FetchSourceKey::ForLocation(location), items);
 
     // Every delta's location anchor feeds the canonical inventory, empty
-    // deltas included (D6/R6-1).
+    // deltas included (D6).
     m_location_inventory.Ingest(location);
 
     ApplyScopedPricing(items);
@@ -159,11 +159,10 @@ void ItemsManager::OnTabRefreshed(const ItemLocation &location, const Items &ite
 void ItemsManager::OnChildrenReconciled(const ItemLocation &parent,
                                         const std::vector<FetchSourceKey> &expected)
 {
-    // Run the worker's own reconcile predicate against OUR baseline
-    // (R5-2/R6-2): the expected set is authoritative, so ghosts that only
-    // the published copy still holds (divergence across a failed update)
-    // are erased too. A walk of the bucket index with set lookup — the
-    // erased items are the only ones touched (D3, post-M2-M2).
+    // Run the worker's own reconcile predicate against OUR baseline (D3): the
+    // expected set is authoritative, so ghosts that only the published copy
+    // still holds (after a failed update) are erased too. A walk of the bucket
+    // index with set lookup: the erased items are the only ones touched.
     const std::set<FetchSourceKey> expected_keys(expected.begin(), expected.end());
     m_items.EraseSourcesIf([&](const FetchSourceKey &key, const ItemLocation &loc) {
         return (key.type == ItemLocationType::STASH) && (loc.id() == parent.id())
@@ -177,8 +176,8 @@ void ItemsManager::OnChildrenReconciled(const ItemLocation &parent,
 
 void ItemsManager::ApplyScopedPricing(const Items &delta_items)
 {
-    // Scoped per-delta pricing (D7), restricted to steps that are safe on
-    // BOTH update outcomes (R1-4) — an update can end without a final pass.
+    // Scoped per-delta pricing (D7), restricted to steps that are safe on BOTH
+    // update outcomes: an update can end without a final pass.
     // A note's price comes with its item (#293), and the delta's rows are
     // rebuilt from the new items; what is left is to lock their tabs.
     // Monotone refresh-lock additions only — replacing the whole set stays
