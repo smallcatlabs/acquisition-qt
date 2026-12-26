@@ -846,8 +846,6 @@ qt_add_resources(acquisition_core "legacy_reference"
     FILES data/legacy/legacy_reference.json
 )
 
-set_target_properties(acquisition_core PROPERTIES AUTORCC ON)
-
 # Setup include directories.
 target_include_directories(acquisition_core PUBLIC
     "${acquisition_SOURCE_DIR}/src"
