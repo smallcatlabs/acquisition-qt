@@ -64,7 +64,8 @@ The F-numbers refer to the ledger below.
   from the old file once. `tst_leaguesettings` holds it
   (`leaguesOfTwoRealmsShareNothing`, `newLeagueStartsEmptyAndMakesNoFile`).
 - **F29 — logging teardown comes last.** Any log call after
-  `spdlog::shutdown()` crashes from any thread. Shutdown lives in a
+  `spdlog::shutdown()` crashes from any thread. Shutdown (`logging::shutdown`,
+  which first stops Qt's messages from reaching the log) lives in a
   `qScopeGuard` declared before `Application` in `main.cpp` so it runs
   after all threads are joined; keep it that way.
 - **F30 — BORDERLINE is not an error.** The frequent "policy is

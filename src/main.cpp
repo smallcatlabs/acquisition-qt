@@ -250,7 +250,7 @@ int main(int argc, char *argv[])
     // aboutToQuit hook is too early: it fires before Application is
     // destroyed, and a still-running load would then log through a destroyed
     // default logger and crash.)
-    auto loggingShutdown = qScopeGuard([] { spdlog::shutdown(); });
+    auto loggingShutdown = qScopeGuard([] { logging::shutdown(); });
 
     // Determine the logging level. The command-line argument takes first priority.
     // If no command line argument is present, Acquistion will check for a logging
