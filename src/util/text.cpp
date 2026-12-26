@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
 
-#include "util/util.h"
+#include "util/text.h"
 
 #include <QCryptographicHash>
 #include <QRegularExpression>

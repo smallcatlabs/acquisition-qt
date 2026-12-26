@@ -620,10 +620,10 @@ set(ACQ_UTIL
     src/util/poecookiejar.h
     src/util/programstate.h
     src/util/spdlog_qt.h
+    src/util/text.cpp
+    src/util/text.h
     src/util/updatechecker.cpp
     src/util/updatechecker.h
-    src/util/util.cpp
-    src/util/util.h
 )
 
 #------------------------------------------------------

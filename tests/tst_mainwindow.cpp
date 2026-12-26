@@ -70,7 +70,7 @@
 #include "ui/uidelays.h"
 #include "util/gunzip.h"
 #include "util/json_readers.h"
-#include "util/util.h"
+#include "util/text.h"
 #include "viewtranscript.h"
 
 // The themes' style sheets are resources of the static qdarkstyle library,

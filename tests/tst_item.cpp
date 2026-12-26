@@ -26,7 +26,7 @@
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
-#include "util/util.h"
+#include "util/text.h"
 
 // Item is built once from a wire item; these tests pin what its constructor
 // derives from the game's own formats.

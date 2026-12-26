@@ -30,7 +30,7 @@
 #include "pseudomods.h"
 #include "repoe/stattranslation.h"
 #include "util/json_glaze.h"
-#include "util/util.h"
+#include "util/text.h"
 
 namespace {
 
