@@ -112,7 +112,7 @@ Finished work. Not authority; read it to resolve a citation.
   bare file name inside these documents, such as `items-pipeline-m2.md`,
   means the file in `design/`. The harnesses the first three results were
   measured with, and their dataset generator `tests/spikedataset.h`, are no
-  longer in the tree: `v0.20.0-beta.1` is the last release that has them,
+  longer in the tree: `v0.20.0-beta.2` is the last release that has them,
   and each result names its own.
 - `adr/0001-qml-ui-migration-strategy.md` — superseded: incremental QML
   migration proposal. Its plan was on the `prepare-qml` branch, which is
