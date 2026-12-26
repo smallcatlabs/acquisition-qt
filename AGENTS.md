@@ -120,6 +120,13 @@ for the change in hand:
   "Formatting"); format with that version (`uv sync`, then
   `uv run clang-format`), respect existing `// clang-format off/on` blocks, and keep
   nearby naming and organization.
+- **Names.** A new class has camelCase member functions, and signals named as
+  the event that happened (`imageRequested`). Types, enumerators and free
+  functions are PascalCase; data members are `m_snake_case`, locals and struct
+  fields `snake_case`. A `slots:` section is only for what is called by name;
+  connect by function pointer. An older class keeps its own style, also for
+  what is added to it, until it is rewritten for another reason: never rename
+  in bulk.
 - Prefer existing Qt and local helper patterns over new abstractions.
 - **State is explicit.** When a fix needs edge cases, flags, "tell once"
   bookkeeping or clock checks spread across components, look first for the
