@@ -35,6 +35,7 @@
 #include <spdlog/sinks/dist_sink.h>
 #include <spdlog/spdlog.h>
 
+#include "appsettings.h"
 #include "buyoutmanager.h"
 #include "column.h"
 #include "currencymanager.h"
@@ -46,10 +47,10 @@
 #include "filters/filterstate.h"
 #include "imagecache.h"
 #include "itemsmanager.h"
-#include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/ratelimiter.h"
 #include "ratelimit/scheduler.h"
+#include "refreshworker.h"
 #include "search.h"
 #include "shop.h"
 #include "sourceexclusiveitems.h"
@@ -248,11 +249,12 @@ int main(int argc, char *argv[])
     NetworkManager network;
     RateLimiter limiter(network);
     FakePoeApiClient api(limiter);
-    ItemsManager manager(settings, *bm.manager);
-    CurrencyManager currency(settings, *bm.leagueSettings, manager);
+    AppSettings appSettings(QDir(bm.tempDir.path()));
+    ItemsManager manager(appSettings, *bm.manager);
+    CurrencyManager currency(appSettings, *bm.leagueSettings, manager);
     const SessionIdentity identity = makeTestIdentity(kAccount, kRealm, kLeague);
     RateLimit::TimerScheduler shop_scheduler;
-    Shop shop(settings,
+    Shop shop(appSettings,
               identity,
               network,
               api,
@@ -262,7 +264,7 @@ int main(int argc, char *argv[])
               *bm.manager);
     ImageCache image_cache(network, bm.tempDir.filePath("cache"));
     const auto store = openTestUserStore(QDir(bm.tempDir.filePath("data")), kAccount);
-    MainWindow window(settings,
+    MainWindow window(appSettings,
                       identity,
                       network,
                       limiter,
@@ -282,7 +284,7 @@ int main(int argc, char *argv[])
     // production path. (M2's runs excluded the then-asynchronous tick via
     // SetDeltaThrottleInterval, deleted with the timer.)
 
-    ItemsManagerWorker worker(settings, identity, *bm.manager, api);
+    RefreshWorker worker(appSettings, identity, *bm.manager, api);
     WorkerTestAccess access(worker);
 
     Probes probes;
@@ -290,59 +292,53 @@ int main(int argc, char *argv[])
     int refresh_count = 0;
 
     // Persistence lane, with probes around the production repo slot.
-    QObject::connect(&worker, &ItemsManagerWorker::stashReceived, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::stashReceived, &worker, [&] {
         probes.persist_a = g_clock.nsecsElapsed();
     });
     QObject::connect(&worker,
-                     &ItemsManagerWorker::stashReceived,
+                     &RefreshWorker::stashReceived,
                      &store->stashes(),
                      &StashRepo::saveStash);
-    QObject::connect(&worker, &ItemsManagerWorker::stashReceived, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::stashReceived, &worker, [&] {
         probes.persist_b = g_clock.nsecsElapsed();
     });
     QObject::connect(&worker,
-                     &ItemsManagerWorker::stashListReceived,
+                     &RefreshWorker::stashListReceived,
                      &store->stashes(),
                      &StashRepo::saveStashList);
     QObject::connect(&worker,
-                     &ItemsManagerWorker::stashListReplaced,
+                     &RefreshWorker::stashListReplaced,
                      &store->stashes(),
                      &StashRepo::reconcileStashList);
     QObject::connect(&worker,
-                     &ItemsManagerWorker::stashChildrenReplaced,
+                     &RefreshWorker::stashChildrenReplaced,
                      &store->stashes(),
                      &StashRepo::reconcileStashChildren);
 
     // Presentation lane: worker -> manager, with probes bracketing the
     // manager's application (which nests the UI consumption below).
-    QObject::connect(&worker, &ItemsManagerWorker::TabRefreshed, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::TabRefreshed, &worker, [&] {
         probes.delta_a = g_clock.nsecsElapsed();
     });
-    QObject::connect(&worker,
-                     &ItemsManagerWorker::TabRefreshed,
-                     &manager,
-                     &ItemsManager::OnTabRefreshed);
-    QObject::connect(&worker, &ItemsManagerWorker::TabRefreshed, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::TabRefreshed, &manager, &ItemsManager::OnTabRefreshed);
+    QObject::connect(&worker, &RefreshWorker::TabRefreshed, &worker, [&] {
         probes.delta_b = g_clock.nsecsElapsed();
     });
-    QObject::connect(&worker, &ItemsManagerWorker::ChildrenReconciled, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::ChildrenReconciled, &worker, [&] {
         probes.reconcile_a = g_clock.nsecsElapsed();
     });
     QObject::connect(&worker,
-                     &ItemsManagerWorker::ChildrenReconciled,
+                     &RefreshWorker::ChildrenReconciled,
                      &manager,
                      &ItemsManager::OnChildrenReconciled);
-    QObject::connect(&worker, &ItemsManagerWorker::ChildrenReconciled, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::ChildrenReconciled, &worker, [&] {
         probes.reconcile_b = g_clock.nsecsElapsed();
     });
     QObject::connect(&worker,
-                     &ItemsManagerWorker::ItemsRefreshed,
+                     &RefreshWorker::ItemsRefreshed,
                      &manager,
                      &ItemsManager::OnItemsRefreshed);
-    QObject::connect(&worker,
-                     &ItemsManagerWorker::StatusUpdate,
-                     &manager,
-                     &ItemsManager::OnStatusUpdate);
+    QObject::connect(&worker, &RefreshWorker::StatusUpdate, &manager, &ItemsManager::OnStatusUpdate);
 
     // UI lane: manager -> window, probes bracketing the intersection and
     // fan-out work.
@@ -532,7 +528,7 @@ int main(int argc, char *argv[])
         filtered.setFilterState(priced_index, BoolState{true});
         std::vector<qint64> refilters;
         for (int run = 0; run < 3; ++run) {
-            filtered.SetRefreshReason(RefreshReason::ItemsChanged);
+            filtered.SetRefreshReason(Search::RefreshReason::ItemsChanged);
             const qint64 t0 = g_clock.nsecsElapsed();
             filtered.FilterItems(manager.items());
             refilters.push_back(g_clock.nsecsElapsed() - t0);

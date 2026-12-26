@@ -11,6 +11,7 @@
 
 #include <spdlog/spdlog.h>
 
+#include "appsettings.h"
 #include "currencymanager.h"
 #include "datastore/searchrepo.h"
 #include "fakenetwork.h"
@@ -56,6 +57,7 @@ public:
 
         settings = std::make_unique<QSettings>(tempDir.filePath("settings.ini"),
                                                QSettings::IniFormat);
+        appSettings = std::make_unique<AppSettings>(QDir(tempDir.path()));
         stashRepo = std::make_unique<StashRepo>(*buyoutFixture.db);
         characterRepo = std::make_unique<CharacterRepo>(*buyoutFixture.db);
         searchRepo = std::make_unique<SearchRepo>(*buyoutFixture.db);
@@ -71,11 +73,11 @@ public:
             rateLimiter = std::make_unique<RateLimiter>(*networkManager);
         }
         api = std::make_unique<PoeApiClient>(*rateLimiter);
-        itemsManager = std::make_unique<ItemsManager>(*settings, *buyoutFixture.manager);
-        currencyManager = std::make_unique<CurrencyManager>(*settings,
+        itemsManager = std::make_unique<ItemsManager>(*appSettings, *buyoutFixture.manager);
+        currencyManager = std::make_unique<CurrencyManager>(*appSettings,
                                                             *buyoutFixture.leagueSettings,
                                                             *itemsManager);
-        shop = std::make_unique<Shop>(*settings,
+        shop = std::make_unique<Shop>(*appSettings,
                                       identity,
                                       *networkManager,
                                       *api,
@@ -93,7 +95,7 @@ public:
     void openWindow(const SessionIdentity &session, const std::shared_ptr<const GameData> &data)
     {
         window.reset();
-        window = std::make_unique<MainWindow>(*settings,
+        window = std::make_unique<MainWindow>(*appSettings,
                                               session,
                                               *networkManager,
                                               *rateLimiter,
@@ -137,7 +139,10 @@ public:
     std::unique_ptr<StashRepo> stashRepo;
     std::unique_ptr<CharacterRepo> characterRepo;
     std::unique_ptr<SearchRepo> searchRepo;
+    // The test's own view of the settings file, by its raw keys, and the one
+    // the application's objects are given.
     std::unique_ptr<QSettings> settings;
+    std::unique_ptr<AppSettings> appSettings;
     const SessionIdentity identity = makeTestIdentity("TestAccount", "pc", "Standard");
     std::unique_ptr<NetworkManager> networkManager;
     std::unique_ptr<RateLimiter> rateLimiter;

@@ -60,15 +60,16 @@ unset(identifier)
 #------------------------------------------------------
 
 # The coroutine code (QCoro and the ratelimit primitives) needs more than
-# CXX_STANDARD 23, which does not enforce a compiler version (network-redesign
-# spec, ER9). GCC below 13 miscompiles coroutines with captures in temporary
-# lambdas, and GCC 14 is the oldest any build uses (the AppImage's). Xcode 16's
-# libc++ keeps std::jthread and std::stop_token experimental, so AppleClang's
-# floor is Xcode 26.0's, which also calls itself 17.0.0: the build number
-# tells them apart. libstdc++ declares std::expected only to a compiler that
-# reports C++20 concepts in full (__cpp_concepts 202002L), which Clang does
-# from 19, so Clang 18 fails to compile. The MSVC minimum is the one QCoro
-# v0.13.0 documents. BUILD.md states the same floors.
+# CXX_STANDARD 23, which does not enforce a compiler version
+# (network-redesign.md, "Dependency: QCoro"). GCC below 13 miscompiles
+# coroutines with captures in temporary lambdas, and GCC 14 is the oldest any
+# build uses (the AppImage's). Xcode 16's libc++ keeps std::jthread and
+# std::stop_token experimental, so AppleClang's floor is Xcode 26.0's, which
+# also calls itself 17.0.0: the build number tells them apart. libstdc++
+# declares std::expected only to a compiler that reports C++20 concepts in
+# full (__cpp_concepts 202002L), which Clang does from 19, so Clang 18 fails
+# to compile. The MSVC minimum is the one QCoro v0.13.0 documents. BUILD.md
+# states the same floors.
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 14)
@@ -240,11 +241,11 @@ FetchContent_MakeAvailable(semver)
 # spike-verified at 0.13 exactly, and the FetchContent include-path fix
 # landed in that release.
 #
-# FetchContent hygiene (spike-verified S1-10): QCoro's examples default ON
-# and its tests follow BUILD_TESTING, which this project enables globally.
-# QCORO_BUILD_TESTING maps onto a directory-scoped BUILD_TESTING of QCoro's
-# own, so the parent flag — and acquisition's own test suite — stay
-# intact. Never force the global BUILD_TESTING off here.
+# FetchContent hygiene: QCoro's examples default ON and its tests follow
+# BUILD_TESTING, which this project enables globally. QCORO_BUILD_TESTING maps
+# onto a directory-scoped BUILD_TESTING of QCoro's own, so the parent flag — and
+# acquisition's own test suite — stay intact. Never force the global
+# BUILD_TESTING off here.
 set(QCORO_BUILD_EXAMPLES OFF)
 set(QCORO_BUILD_TESTING OFF)
 set(QCORO_WITH_QTDBUS OFF)
@@ -339,6 +340,8 @@ set(ACQ_CORE
     src/fetchsourcekey.h
     src/affixtable.cpp
     src/affixtable.h
+    src/appsettings.cpp
+    src/appsettings.h
     src/gamedata.cpp
     src/gamedata.h
     src/imagecache.cpp
@@ -378,8 +381,6 @@ set(ACQ_CORE
     src/modelprobes.h
     src/itemsmanager.cpp
     src/itemsmanager.h
-    src/itemsmanagerworker.cpp
-    src/itemsmanagerworker.h
     src/itemsfromwire.cpp
     src/itemsfromwire.h
     src/legacyreference.cpp
@@ -395,6 +396,8 @@ set(ACQ_CORE
     src/pseudomods.cpp
     src/pseudomods.h
     src/refreshoutcome.h
+    src/refreshworker.cpp
+    src/refreshworker.h
     src/replytimeout.h
     src/search.cpp
     src/searchjson.cpp
@@ -436,16 +439,14 @@ set(ACQ_DATASTORE
     src/datastore/buyoutrepo.h
     src/datastore/characterrepo.cpp
     src/datastore/characterrepo.h
-    src/datastore/datastore.cpp
-    src/datastore/datastore.h
     src/datastore/datastore_utils.cpp
     src/datastore/datastore_utils.h
+    src/datastore/globalstore.cpp
+    src/datastore/globalstore.h
     src/datastore/leaguesettings.cpp
     src/datastore/leaguesettings.h
     src/datastore/searchrepo.cpp
     src/datastore/searchrepo.h
-    src/datastore/sqlitedatastore.cpp
-    src/datastore/sqlitedatastore.h
     src/datastore/stashrepo.cpp
     src/datastore/stashrepo.h
     src/datastore/userstore.cpp
@@ -474,14 +475,14 @@ set(ACQ_RATELIMIT
     src/ratelimit/gate.h
     src/ratelimit/networkcapture.cpp
     src/ratelimit/networkcapture.h
+    src/ratelimit/policypump.cpp
+    src/ratelimit/policypump.h
     src/ratelimit/ratelimit.cpp
     src/ratelimit/ratelimit.h
     src/ratelimit/ratelimitedrequest.cpp
     src/ratelimit/ratelimitedrequest.h
     src/ratelimit/ratelimiter.cpp
     src/ratelimit/ratelimiter.h
-    src/ratelimit/ratelimitmanager.cpp
-    src/ratelimit/ratelimitmanager.h
     src/ratelimit/ratelimitpolicy.cpp
     src/ratelimit/ratelimitpolicy.h
     src/ratelimit/scheduler.cpp
@@ -585,8 +586,6 @@ set(ACQ_UI
     src/ui/updateprompt.h
     src/ui/verticalscrollarea.cpp
     src/ui/verticalscrollarea.h
-    src/ui/widgetutil.cpp
-    src/ui/widgetutil.h
     # Forms
     src/ui/itemdetailspanel.ui
     src/ui/logindialog.ui
@@ -594,8 +593,6 @@ set(ACQ_UI
 )
 
 set(ACQ_UTIL
-    src/util/crashreporting.cpp
-    src/util/crashreporting.h
     src/util/credential.h
     src/util/databackup.cpp
     src/util/databackup.h
@@ -623,10 +620,10 @@ set(ACQ_UTIL
     src/util/poecookiejar.h
     src/util/programstate.h
     src/util/spdlog_qt.h
+    src/util/text.cpp
+    src/util/text.h
     src/util/updatechecker.cpp
     src/util/updatechecker.h
-    src/util/util.cpp
-    src/util/util.h
 )
 
 #------------------------------------------------------

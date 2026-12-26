@@ -49,12 +49,12 @@ public:
     Search *search() const { return m_search; }
     // What is current in the tree.
     const CurrentRow &currentRow() const;
-    // Whether a refresh holds the selection intent's window open (R1-3):
+    // Whether a refresh holds the selection intent's window open (M3 D3):
     // opened by the first delta, closed by EndRefresh.
     bool refreshOpen() const { return m_refresh_open; }
 
     // Leaves the shown search: its expansion, scroll and current row are
-    // kept in its view state, and its keys evicted (R2-4).
+    // kept in its view state, and its keys evicted (M3 D1).
     void LeaveSearch();
     // Shows `incoming`, whose saved current row becomes current. `activate`
     // makes it ready to be shown (and resets its model through ResetModel);
@@ -76,7 +76,7 @@ public:
     // `lost_anchor` says what happens when the scroll position's top row
     // is not found after the reset.
     enum class LostScrollAnchor {
-        // The scroll bar's old value (M2 R6-3, kept by M3 D6): a refilter.
+        // The scroll bar's old value (M3 D6): a refilter.
         RestoreRawScrollValue,
         // The old value, then the current row, if it was on screen, brought
         // back on screen: a view-mode switch, whose anchor never resolves.
@@ -86,7 +86,7 @@ public:
 
     // What the owner does once rows have moved and inserted buckets are
     // expanded, before the selection settles: `model_changed` says whether
-    // any model operation ran (S6 review round 1).
+    // any model operation ran.
     using RowsApplied = std::function<void(bool model_changed)>;
     // A delta, applied to the shown search as row operations (M3 D3/D4):
     // opens the intent's window, keeps the selection of the bucket it
@@ -98,14 +98,13 @@ public:
     Search::DeltaApplication ApplyChildReconciliation(const ItemLocation &parent,
                                                       const std::vector<FetchSourceKey> &expected,
                                                       const RowsApplied &applied);
-    // The R1-2 row reconciliation against the published items: the final
+    // The row reconciliation against the published items: the final
     // snapshot, and a price change with a price-dependent filter (#268).
     Search::SnapshotReconciliation ReconcileFinalSnapshot(const Items &published,
                                                           const RowsApplied &applied);
-    // Closes the intent's window: the final snapshot (after its
-    // reconciliation) or the terminal event. A lapsed item, which the
-    // refresh did not show again, is forgotten (R2-1), so that no later
-    // refresh selects it.
+    // Closes the intent's window: the final snapshot (after its reconciliation)
+    // or the terminal event. A lapsed item, which the refresh did not show
+    // again, is forgotten, so that no later refresh selects it.
     void EndRefresh();
 
     // Every bucket header, and never an item row (folder-tree D9).
@@ -222,11 +221,11 @@ private:
     // has sorted its own.
     void FinishPress();
 
-    // One delta's view of the selection (M3 R1-3 as amended, #282). The
-    // current item follows R1-3's intent (below). Every other selected row
-    // stays selected across a refresh while its item stays in its tab; an
-    // item that leaves its tab loses its selection. Nothing is kept for
-    // those rows from one delta to the next.
+    // One delta's view of the selection (M3 D3 as amended, #282). The current
+    // item follows the intent (Row). Every other selected row stays selected
+    // across a refresh while its item stays in its tab; an item that leaves its
+    // tab loses its selection. Nothing is kept for those rows from one delta to
+    // the next.
     struct SelectionCapture
     {
         // The bucket the delta touches, walked to restore the selection;
@@ -267,18 +266,18 @@ private:
     // Selects again, by one walk of the captured bucket, the captured
     // items it still holds from the same tab.
     void RestoreSelection(const SelectionCapture &capture);
-    // The S4 delta-application tail: view-side default-expansion of an
+    // What follows a delta's row operations: view-side default-expansion of an
     // inserted bucket, the owner's part, and the selection-intent pass.
     void FinishRows(bool model_changed,
                     const std::vector<int> &inserted_bucket_rows,
                     const SelectionCapture &capture,
                     const RowsApplied &applied);
-    // R1-3: reconciles the current row with the stable-id intent after
-    // row operations — a removed current row lapses but keeps the intent;
-    // a visible item with the intent's id re-adopts the current row
-    // through the global identity index. It never clears or replaces the
-    // rest of the selection, and selects the row only if it was selected
-    // (as `capture` records for a delta) (#282).
+    // Reconciles the current row with the stable-id intent after row
+    // operations: a removed current row lapses but keeps the intent; a visible
+    // item with the intent's id re-adopts the current row through the global
+    // identity index. It never clears or replaces the rest of the selection,
+    // and selects the row only if it was selected (as `capture` records for a
+    // delta) (#282).
     void ReconcileSelectionIntent(const SelectionCapture *capture = nullptr);
     // Leaves the view no current index, as the window's own move.
     void ClearViewCurrentIndex();
@@ -290,12 +289,12 @@ private:
     // Records whether the current row is selected, while it is present.
     void NoteCurrentRowSelection();
     // What is current in the tree: the shown search's own (its view state),
-    // including the selection intent (M3 R1-3): the lapsed item's stable
-    // id, held independently of row existence. During an active refresh
-    // (first delta to the terminal outcome) a removal keeps it and a later
-    // insertion re-adopts it; every RefreshFinished outcome closes the
-    // window (R2-1). A user selection overwrites it at any time. Changed
-    // only by SetCurrentRow, and recorded by NoteCurrentRowSelection.
+    // including the selection intent (M3 D3): the lapsed item's stable id, held
+    // independently of row existence. During an active refresh (first delta to
+    // the terminal outcome) a removal keeps it and a later insertion re-adopts
+    // it; every RefreshFinished outcome closes the window. A user selection
+    // overwrites it at any time. Changed only by SetCurrentRow, and recorded by
+    // NoteCurrentRowSelection.
     CurrentRow &Row();
     // The one place what is current changes (#298). The details pane draws
     // the result as `draw` says; with none, what it shows does not change (a
@@ -304,7 +303,7 @@ private:
     void SetCurrentRow(CurrentRow next, std::optional<CurrentRowDraw> draw);
     // The current row has left the results. Every such change goes through
     // this: while a refresh is open an item is remembered by its id (the
-    // intent, R1-3); outside a refresh nothing is current (#529).
+    // intent); outside a refresh nothing is current (#529).
     void LapseCurrentRow();
     // Makes `index` the current row, applying `flags` to the selection,
     // without the view expanding its collapsed ancestors: a reselection
@@ -333,10 +332,10 @@ private:
     void ExpandInsertedBuckets(const std::vector<int> &bucket_rows);
     void SaveViewExpansion(Search &search);
     void RestoreViewExpansion(Search &search);
-    // R6-3 scroll preservation: a top-row anchor (bucket stable key +
-    // item stable id) with the raw scrollbar value as the fallback when
-    // the anchored row no longer exists after the reset. Restoring returns
-    // whether the anchor was found.
+    // Scroll preservation (M3 D6): a top-row anchor (bucket stable key + item
+    // stable id) with the raw scrollbar value as the fallback when the anchored
+    // row no longer exists after the reset. Restoring returns whether the
+    // anchor was found.
     void SaveViewScroll(Search &search);
     bool RestoreViewScroll(Search &search);
     // The view's expanded/collapsed signals (folder-tree D9): the
@@ -354,9 +353,9 @@ private:
     // does, and the view can by then no longer be asked for its viewport.
     const QObject *const m_viewport;
     Search *m_search{nullptr};
-    // The selection intent's window (R1-3): opened by the first delta,
-    // closed by the final snapshot or the terminal event, whichever comes
-    // first. The current row is a LapsedItem only while it is open.
+    // The selection intent's window: opened by the first delta, closed by the
+    // final snapshot or the terminal event, whichever comes first. The current
+    // row is a LapsedItem only while it is open.
     bool m_refresh_open{false};
     TreePhase m_phase{TreePhase::Idle};
     Press m_press{Press::None};

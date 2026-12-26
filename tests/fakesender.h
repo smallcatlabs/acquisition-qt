@@ -14,7 +14,7 @@
 #include <cstring>
 #include <vector>
 
-#include "ratelimit/ratelimitmanager.h"
+#include "ratelimit/policypump.h"
 
 // The Date header of a reply made now: an HTTP-date, which is always in GMT
 // (RFC 9110, 5.6.7), as a server writes it.
@@ -26,7 +26,7 @@ inline QByteArray httpDateNow()
 }
 
 // A QNetworkReply that starts out in flight, unlike FakeNetworkReply
-// (fakenetwork.h) which is born finished. RateLimitManager connects to
+// (fakenetwork.h) which is born finished. PolicyPump connects to
 // finished() after its SendFcn returns, so the harness must hand back an
 // unfinished reply and complete it later with finish().
 //
@@ -47,7 +47,7 @@ public:
     // optional response body (served through readData so readAll() works, for
     // full-chain tests whose consumer parses the payload — the manager's own
     // suite never reads a body and passes none), then emit finished() so
-    // RateLimitManager::ReceiveReply runs synchronously on the caller's stack.
+    // PolicyPump::ReceiveReply runs synchronously on the caller's stack.
     void finish(const QList<QNetworkReply::RawHeaderPair> &headers,
                 int http_status = 0,
                 QNetworkReply::NetworkError error = QNetworkReply::NoError,
@@ -105,7 +105,7 @@ private:
 // The fake sender the F57 finding and the network-redesign testing plan
 // (item 1) demand: records every request the manager sends, with a
 // monotonic timestamp, and returns an in-flight reply for the test to
-// complete. Must outlive any RateLimitManager holding fcn(): declare the
+// complete. Must outlive any PolicyPump holding fcn(): declare the
 // sender first so it is destroyed last.
 class FakeSender : public QObject
 {
@@ -119,7 +119,7 @@ public:
 
     FakeSender() { m_clock.start(); }
 
-    RateLimitManager::SendFcn fcn()
+    PolicyPump::SendFcn fcn()
     {
         return [this](QNetworkRequest &request) -> QNetworkReply * {
             auto *reply = new InFlightReply(request, this);

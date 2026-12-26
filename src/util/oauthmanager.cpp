@@ -20,7 +20,7 @@
 #include <type_traits>
 #include <utility>
 
-#include "datastore/datastore.h"
+#include "datastore/globalstore.h"
 #include "ratelimit/ratelimit.h"
 #include "replytimeout.h"
 #include "util/json_glaze.h"
@@ -152,10 +152,12 @@ namespace {
 
 } // namespace
 
-OAuthManager::OAuthManager(NetworkManager &network_manager, DataStore &datastore, QObject *parent)
+OAuthManager::OAuthManager(NetworkManager &network_manager,
+                           GlobalStore &global_store,
+                           QObject *parent)
     : QObject(parent)
     , m_network_manager(network_manager)
-    , m_data(datastore)
+    , m_global_store(global_store)
 {
     // Qt's handler listens for the redirect, answers the browser with a page
     // and reports the redirect's query; the token requests are not its
@@ -183,7 +185,7 @@ OAuthManager::OAuthManager(NetworkManager &network_manager, DataStore &datastore
 
     // A stored login is refreshed at once: whether its access token still
     // works is not known, and only a refresh says whether the login does.
-    const QString stored = m_data.Get(DataStore::ReplaceOnly::OAuthToken);
+    const QString stored = m_global_store.token();
     if (!stored.isEmpty()) {
         renew(OAuthToken::fromJson(stored), 0);
     }
@@ -454,7 +456,7 @@ void OAuthManager::refreshAnswered(const Answer &answer)
         spdlog::error("OAuth: the server refused the login (HTTP {}): {}: removing it",
                       answer.http_status,
                       answer.error);
-        m_data.Set(DataStore::ReplaceOnly::OAuthToken, "");
+        m_global_store.setToken("");
         enter(Ended{});
         return;
     case Verdict::Transient: {
@@ -494,7 +496,7 @@ void OAuthManager::hold(const OAuthToken &token)
         const std::string msg = glz::format_error(ec);
         spdlog::error("OAuthManager: error serializing received token: {}", msg);
     } else {
-        m_data.Set(DataStore::ReplaceOnly::OAuthToken, QString::fromStdString(serialized));
+        m_global_store.setToken(QString::fromStdString(serialized));
     }
     m_network_manager.setBearerToken(token.access_token);
 

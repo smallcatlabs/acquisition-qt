@@ -32,7 +32,6 @@ public:
     // output QTextEdit before ~LogPanel runs (F42).
     void DetachSinks();
 
-public slots:
     void TogglePanelVisibility();
 
 private:

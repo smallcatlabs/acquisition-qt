@@ -25,7 +25,6 @@
 #include "items_model.h"
 #include "locationinventory.h"
 #include "searchviewstate.h"
-#include "util/util.h"
 #include "visibleindex.h"
 
 class BuyoutManager;
@@ -40,6 +39,9 @@ public:
     enum class ViewMode : int { ByTab = 0, ByItem = 1 };
     Q_ENUM(ViewMode)
 
+    enum class RefreshReason { Unknown, ItemsChanged, SearchFormChanged, TabCreated, TabChanged };
+    Q_ENUM(RefreshReason)
+
     // The inventory resolves bucket metadata to the freshest location seen
     // per stable display key (M2 D6); null (tests without a pipeline) keeps
     // each item's embedded location and the published tab list alone.
@@ -51,8 +53,8 @@ public:
     void FilterItems(const Items &items);
     const QString &caption() const { return m_caption; }
     // The visible filtered collection, read from the side the delta path
-    // maintains (S4/S5): the flat bucket while it is fresh, else the tab
-    // buckets in tree order.
+    // maintains: the flat bucket while it is fresh, else the tab buckets in
+    // tree order.
     Items items() const;
     const std::vector<std::unique_ptr<Column>> &columns() const { return m_columns; }
     ItemsModel &model() { return m_model; }
@@ -60,20 +62,20 @@ public:
     // only by the tree's controller, never here.
     SearchViewState &viewState() { return m_view_state; }
 
-    // Global stable-identity lookup over the visible filtered result (M2
-    // R6-3): index-backed, rebuilt by every refilter, so reselection never
-    // scans the model and survives an item moving to another tab
-    // mid-refresh. Returns null for unknown or empty ids.
+    // Global stable-identity lookup over the visible filtered result:
+    // index-backed, so reselection never scans the model and survives an item
+    // moving to another tab mid-refresh (D6). Returns null for unknown or empty
+    // ids.
     std::shared_ptr<Item> visibleItemById(const QString &id) const
     {
         return m_visible.itemById(id);
     }
 
-    // True when the id index cannot represent every visible occurrence of
-    // this id (M3 S2): a duplicated id (the index keeps the first
-    // occurrence only — R6-3 reselection wants exactly one item) or the
-    // empty id shared by id-less items. The buyout repaint falls back to
-    // scanning every bucket for such ids; rebuilt by every refilter.
+    // True when the id index cannot represent every visible occurrence of this
+    // id: a duplicated id (the index keeps the first occurrence only, because
+    // reselection wants exactly one item) or the empty id shared by id-less
+    // items. The buyout repaint falls back to scanning every bucket for such
+    // ids.
     bool visibleIdUnindexed(const QString &id) const { return m_visible.unindexed(id); }
     bool defaultExpanded() const { return m_filtered || (m_current_mode == ViewMode::ByItem); }
     const std::vector<Bucket> &buckets() const;
@@ -106,32 +108,28 @@ public:
     void MarkBucketExpanded(int row);
     void MarkBucketCollapsed(int row);
 
-    // R2-4 / D1 rule 2: evicts every resident key vector, both view modes.
-    // Orders and flags persist. Runs on deactivation and on a sort-column
-    // switch.
+    // Evicts every resident key vector, both view modes (D1 rule 2). Orders and
+    // flags persist. Runs on deactivation and on a sort-column switch.
     void EvictResidentKeys();
 
-    // The R3-1 eager carve-out at the activation boundary (D4 rule 1, M3
-    // S5): a clean By-Item search's flat bucket holds resident keys
-    // whenever the search is active, so no delta ever meets a keyless
-    // flat bucket and the merge budget holds unconditionally. Called
-    // after activation has decided dirtiness — a dirty search refiltered
-    // instead, its sort supplying the keys. No-op in By-Tab mode and
-    // when keys are already resident.
+    // Makes the keys of a By-Item search's flat bucket resident when the search
+    // is activated, so no delta ever meets a flat bucket without keys (D4 rule
+    // 1). Called after activation has decided dirtiness: a dirty search
+    // refilters instead, and its sort supplies the keys. No-op in By-Tab mode
+    // and when keys are already resident.
     void HydrateFlatBucketKeys();
 
     // D1 rules 2-3: clears every bucket's sorted flag, both view modes —
     // any (column, order) change invalidates every order at once.
     void InvalidateAllOrder();
 
-    // The buyout key effect (D1 rule 4, R3-2): rebuilds the affected
-    // items' entries in whichever key vectors are resident and clears the
-    // affected buckets' sorted flags, both view modes — so the batch's
-    // re-sort never runs on stale resident keys. Returns the active-mode
-    // rows of the affected MATERIALIZED buckets — exactly the set the
-    // batch must reorder now; an empty return means the batch needs no
-    // layout operation at all (collapsed buckets defer to expansion).
-    // `column` is the active sort column.
+    // The buyout key effect (D1 rule 4): rebuilds the affected items' entries
+    // in whichever key vectors are resident and clears the affected buckets'
+    // sorted flags, both view modes, so the batch's re-sort never runs on stale
+    // resident keys. Returns the active-mode rows of the affected MATERIALIZED
+    // buckets, exactly the set the batch must reorder; an empty return means
+    // the batch needs no layout operation at all (collapsed buckets defer to
+    // expansion). `column` is the active sort column.
     std::vector<int> InvalidateBuyoutOrder(const BuyoutChangeSet &changes, int column);
 
     const FilterCatalog &catalog() const { return m_filter_catalog; }
@@ -152,7 +150,7 @@ public:
     // Items-dirty: the items under this search changed and its rows were
     // not brought up to date. Set for a background search by every delta
     // and the final snapshot, for the active search by a delta it could not
-    // apply (M3 R1-7), and for any search with a price-dependent filter
+    // apply (D3), and for any search with a price-dependent filter
     // active by a price change (#268). Cleared by this search's successful
     // refilter and by ReconcileFinalSnapshot, which is authoritative.
     // Consumed by the same refilter-on-next-activation gate as
@@ -163,28 +161,22 @@ public:
     // (#268): one state check per such filter.
     bool UsesBuyoutDependentFilter() const;
 
-    // The active-filter membership test the delta path applies to every
-    // arrival (D3; formerly the M2 D9 intersection's match half — the
-    // intersection sets themselves were deleted by the spec's July 31,
-    // 2026 post-freeze amendment when S5's throttle retirement removed
-    // their final consumer).
+    // The active-filter membership test the delta path applies to every arrival
+    // (D3).
     bool MatchesActiveFilters(const Item &item) const;
     // Whether the filter is in force: it is active and its group is not
     // switched off. Every question of what filters this search asks this one.
     bool TakesPart(qsizetype index) const;
 
-    // The result of one delta application (M3 S4, D3). `processed` is the
-    // R1-7 adjudication: true when the delta was applied or correctly
-    // adjudicated "no visible change" — the search stays clean; false when
-    // application was skipped for any reason — the caller marks the search
-    // dirty (fail-safe direction). The two change flags separate grains
-    // that S4/S6 originally conflated (S6 review round 1):
-    // `content_changed` means item rows were removed or inserted — it
-    // drives the staleness marks and lazy rebuilds; `model_changed` means
-    // ANY model operation ran (row ops, bucket insert/remove/move,
-    // metadata repaint) — it drives view-side presentation work such as
-    // the column resize. Metadata-only deltas and empty-bucket
-    // structural changes set only the latter.
+    // What applying one delta did (D3).
+    //   processed        the search is up to date: the delta was applied, or
+    //                    changes nothing visible here. False when it was
+    //                    skipped; the caller then marks the search dirty.
+    //   content_changed  item rows were removed or inserted: what is derived
+    //                    from the rows is stale.
+    //   model_changed    any model operation ran, a metadata repaint or an empty
+    //                    bucket's included: the view has work to do, such as
+    //                    resizing the columns.
     struct DeltaApplication
     {
         bool processed{false};
@@ -198,24 +190,21 @@ public:
         std::vector<int> inserted_bucket_rows;
     };
 
-    // Applies a TabRefreshed delta. By-Tab: bucket-scoped operations
-    // (D3) — metadata first (R1-4 — rename/move/color render now, item
-    // intersection notwithstanding), then a source-scoped row replacement
-    // within the display bucket — arrivals merged into the retained sorted
-    // order when the bucket is visible (R2-2), appended arrival-ordered
-    // when collapsed. By-Item (D4, S5): the flat bucket's per-delta
-    // contract — erase the source's rows as contiguous removeRows runs,
-    // then merge the filter-accepted arrivals into the resident sorted
-    // order; the By-Tab side is marked stale and rebuilds at the next
-    // mode switch. Visible indexes are maintained incrementally in both.
+    // Applies a TabRefreshed delta. By-Tab, bucket-scoped operations (D3):
+    // metadata first, so a rename, move or color shows whether or not any item
+    // passes the filters; then a source-scoped row replacement within the
+    // display bucket, with arrivals merged into the retained sorted order when
+    // the bucket is visible and appended arrival-ordered when collapsed.
+    // By-Item, on the flat bucket (D4): erase the source's rows as contiguous
+    // removeRows runs, then merge the filter-accepted arrivals into the
+    // resident sorted order; the By-Tab side is marked stale and rebuilds at
+    // the next mode switch. Visible indexes are maintained incrementally in
+    // both.
     DeltaApplication ApplyTabDelta(const ItemLocation &location, const Items &items);
 
-    // The result of the final snapshot's reconciliation (M3 S6, R1-2).
-    // The change flags carry the same grains as DeltaApplication's:
-    // `content_changed` = item rows removed/inserted (staleness marks),
-    // `model_changed` = any model operation (presentation work). A new
-    // empty tab or a deleted empty bucket is model-only — it must not
-    // mark the flat bucket stale (S6 review round 1).
+    // The result of the final snapshot's reconciliation. The change flags mean
+    // what DeltaApplication's do. A new empty tab or a deleted empty bucket
+    // sets model_changed only: it must not mark the flat bucket stale.
     struct SnapshotReconciliation
     {
         bool content_changed{false};
@@ -226,20 +215,18 @@ public:
         std::vector<int> inserted_bucket_rows;
     };
 
-    // The R1-2 authoritative row reconciliation on `ItemsRefreshed` (S6),
-    // also run after a price change under a price-dependent filter (#268):
-    // one pass diffing this search's model against the post-snapshot
-    // published state per stable key — buckets and rows for deleted tabs
-    // removed, newly listed tabs inserted at their display positions
-    // (unfiltered searches; filtered ones still hide empty buckets),
-    // metadata refreshed against the rebased locations, bucket order
-    // corrected via move ops. Row operations only — never a reset;
-    // O(collection) once per refresh is accepted. The pass is
-    // authoritative at the row grain (the diff is by item identity, and
-    // the worker publishes the same Item objects the deltas delivered),
-    // so it also discharges R1-7's fail-safe dirtiness: any content a
-    // skipped delta left stale is replaced here and the items-dirty flag
-    // clears. In By-Item mode the diff runs against the flat bucket and
+    // The authoritative row reconciliation on `ItemsRefreshed` (D3), also run
+    // after a price change under a price-dependent filter (#268): one pass
+    // diffing this search's model against the post-snapshot published state per
+    // stable key — buckets and rows for deleted tabs removed, newly listed tabs
+    // inserted at their display positions (unfiltered searches; filtered ones
+    // still hide empty buckets), metadata refreshed against the rebased
+    // locations, bucket order corrected via move ops. Row operations only,
+    // never a reset; O(collection) once per refresh is accepted. The pass is
+    // authoritative at the row grain (the diff is by item identity, and the
+    // worker publishes the same Item objects the deltas delivered), so any
+    // content a skipped delta left stale is replaced here and the items-dirty
+    // flag clears. In By-Item mode the diff runs against the flat bucket and
     // the By-Tab side is marked stale for the next mode switch.
     SnapshotReconciliation ReconcileFinalSnapshot(const Items &published);
 
@@ -247,11 +234,11 @@ public:
     // visible items under the parent's stable key whose fetch source is
     // outside the expected set leave via contiguous removeRows batches —
     // scoped to the parent's bucket in By-Tab, to the parent's rows
-    // within the flat bucket in By-Item (S5).
+    // within the flat bucket in By-Item.
     DeltaApplication ApplyChildReconciliation(const ItemLocation &parent,
                                               const std::vector<FetchSourceKey> &expected);
 
-    // The model's child-index identity (M3 S4): child indexes carry the
+    // The model's child-index identity: child indexes carry the
     // bucket's stable serial, so top-level insert/remove/move operations
     // never invalidate a child's parent mapping. -1 for unknown serials.
     int rowForSerial(std::uint64_t serial) const;
@@ -279,7 +266,7 @@ public:
     bool isFolderBucket(int bucket_row) const;
 
     // The active-mode bucket row for a stable display key, -1 when
-    // absent (S4 review round 2): O(log tabs) through the delta path's
+    // absent: O(log tabs) through the delta path's
     // key map in By-Tab; the By-Item flat bucket answers only for its
     // own null-location key. Keeps per-delta consumers (the selected-
     // bucket reconcile) off O(tabs) scans.
@@ -314,7 +301,7 @@ private:
     // A folder's location when the canonical inventory or the published
     // tab list knows it as a Folder-type stash (folder-tree D2 folder presence).
     std::optional<ItemLocation> KnownFolderLocation(const QString &folder_id) const;
-    // The one By-Tab grouping rule (M2 D6/R5-1, D2 rule 5, folder-tree
+    // The one By-Tab grouping rule (M2 D6, D2 rule 5, folder-tree
     // D2), shared by the refilter, the mode switch and the final
     // snapshot's reconciliation: `accepted` grouped by stable display key
     // under each key's canonical location; every listed tab, empty or
@@ -386,17 +373,17 @@ private:
     template<typename Predicate>
     bool RemoveBucketRows(int bucket_row, Predicate &&predicate);
     // Inserts filter-accepted arrivals into a By-Tab bucket: sorted merge
-    // into a materialized sorted bucket (R2-2), arrival-ordered append
+    // into a materialized sorted bucket (D3), arrival-ordered append
     // otherwise. By-Item arrivals never come here: they go through
     // Bucket::ReplaceSourceRows (ApplyFlatDelta).
     void InsertArrivals(int bucket_row, const Items &accepted);
-    // The D4 flat-bucket content application (S5): source-scoped erase,
-    // then the sorted merge of the accepted arrivals; visible indexes and
-    // staleness marks maintained. The arrivals were already filtered.
+    // The flat bucket's content application (D4): source-scoped erase, then the
+    // sorted merge of the accepted arrivals; visible indexes and staleness
+    // marks maintained. The arrivals were already filtered.
     DeltaApplication ApplyFlatDelta(const FetchSourceKey &source, const Items &accepted);
-    // Rebuilds the By-Tab display buckets from the maintained flat
-    // collection when leaving By-Item mode (S5): By-Item deltas mark the
-    // By-Tab side stale instead of maintaining two structures per delta.
+    // Rebuilds the By-Tab display buckets from the maintained flat collection
+    // when leaving By-Item mode: By-Item deltas mark the By-Tab side stale
+    // instead of maintaining two structures per delta.
     void RebuildTabBucketsFromFlat();
 
     BuyoutManager &m_bo_manager;
@@ -417,7 +404,7 @@ private:
     bool m_items_dirty{false};
 
     // The visible result by stable item id and the visible item count,
-    // rebuilt by every refilter and maintained per delta (S4).
+    // rebuilt by every refilter and maintained per delta.
     VisibleIndex m_visible;
 
     std::vector<std::unique_ptr<Column>> m_columns;
@@ -426,15 +413,14 @@ private:
     std::vector<Bucket> m_bucket_by_tab;
     std::vector<Bucket> m_bucket_by_item;
 
-    // Child-index identity (S4): the active mode's bucket row per stable
-    // bucket serial, rebuilt on refilter/mode switch and maintained by
-    // the structural delta operations. The stable-key map is its By-Tab
-    // sibling, giving the delta path O(log tabs) bucket lookup instead of
-    // a linear scan (S4 review round 1); both are remapped together.
-    // Structural ops (bucket insert/remove/move) inherently pay O(tabs)
-    // to remap row positions — accepted: they are rare (metadata
-    // reposition, tab discovery, filtered-empty drop), and any
-    // row-position scheme pays the same.
+    // Child-index identity: the active mode's bucket row per stable bucket
+    // serial, rebuilt on refilter/mode switch and maintained by the structural
+    // delta operations. The stable-key map is its By-Tab sibling, giving the
+    // delta path O(log tabs) bucket lookup; both are remapped together.
+    // Structural ops (bucket insert/remove/move) inherently pay O(tabs) to
+    // remap row positions — accepted: they are rare (metadata reposition, tab
+    // discovery, filtered-empty drop), and any row-position scheme pays the
+    // same.
     std::unordered_map<std::uint64_t, int> m_row_by_serial;
     std::map<LocationInventory::Key, int> m_row_by_key;
     // The active mode's row mapping (folder-tree D4, rebuilt with the maps
@@ -451,19 +437,17 @@ private:
     std::uint64_t m_structural_ops{0};
     std::uint64_t m_next_bucket_serial{1};
 
-    // Staleness marks: the delta path maintains the ACTIVE mode's buckets
-    // and the indexes (S4 By-Tab, S5 By-Item); the inactive mode's
-    // buckets rebuild at the next mode switch. At most one of the two
-    // marks is set: each mode's application stales the other side, and a
-    // refilter clears both.
+    // Staleness marks: the delta path maintains the ACTIVE mode's buckets and
+    // the indexes; the inactive mode's buckets rebuild at the next mode switch.
+    // At most one of the two marks is set: each mode's application stales the
+    // other side, and a refilter clears both.
     bool m_flat_bucket_stale{false};
     bool m_tab_buckets_stale{false};
 
     QString m_caption;
-    // True when any filter is active (the spec's post-freeze amendment
-    // at D2 rule 5 — see the FilterItems comment): stable across
-    // deltas, flips only at filter edits. Drives hidden empty buckets
-    // and default expansion.
+    // True when any filter is active (D2 rule 5; see the FilterItems comment):
+    // stable across deltas, flips only at filter edits. Drives hidden empty
+    // buckets and default expansion.
     bool m_filtered;
     SearchViewState m_view_state;
     ViewMode m_current_mode;

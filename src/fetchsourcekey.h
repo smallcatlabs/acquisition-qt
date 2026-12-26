@@ -10,14 +10,13 @@
 
 #include "itemlocation.h"
 
-// The key that M2's delta replacements are applied by, used identically on
-// both sides of the presentation-lane signals (items-pipeline M2, D3/R1-3):
-// the worker's per-reply erase and the published copy's erase share this one
-// predicate, so they can never diverge on a cross-type id collision.
-// ItemLocation equality deliberately ignores fetch_id, so location equality
-// must never stand in for this key. Scope (R6-5): the typed key governs
-// exactly the predicates M2 introduces — the replacement erases and the
-// child reconciliation; legacy bare-id stores are recorded in F66.
+// The key that delta replacements are applied by, used identically on both
+// sides of the presentation-lane signals (D3): the worker's per-reply erase and
+// the published copy's erase share this one predicate, so they can never
+// diverge on a cross-type id collision. ItemLocation equality deliberately
+// ignores fetch_id, so location equality must never stand in for this key. It
+// governs only the replacement erases and the child reconciliation; the stores
+// that key by a bare id are recorded in F66.
 struct FetchSourceKey
 {
     ItemLocationType type;

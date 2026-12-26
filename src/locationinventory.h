@@ -12,12 +12,12 @@
 
 #include "itemlocation.h"
 
-// The canonical-location inventory behind M2's stable-identity bucket rule
-// (items-pipeline M2, D6/R5-1/R6-1): the freshest tab metadata the UI has
-// seen per stable (type, id) display key. Every delta's location anchor is
-// ingested — empty deltas included — a delta's location supersedes embedded
-// item metadata, and the final snapshot supersedes everything (ResetTo,
-// which is also where tab deletions take effect; deletion never streams).
+// The canonical-location inventory behind the stable-identity bucket rule (D6):
+// the freshest tab metadata the UI has seen per stable (type, id) display key.
+// Every delta's location anchor is ingested, empty deltas included; a delta's
+// location supersedes embedded item metadata, and the final snapshot supersedes
+// everything (ResetTo, which is also where tab deletions take effect; deletion
+// never streams).
 class LocationInventory
 {
 public:

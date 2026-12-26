@@ -356,7 +356,7 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
     };
     // One command, one batch: the edits and the trailing propagation pass
     // reach the model as one update. The pass's own boundary nests inside
-    // this one and emits nothing (M3 R3-3).
+    // this one and emits nothing (M3 D1).
     const BuyoutBatch batch(buyouts);
     // The plan's rows are the tabs and then the items (PlanBuyout). An item
     // that is written is the only row of its id.
@@ -376,7 +376,7 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
     // The refresh locks follow the prices in force: nothing written, and
     // they are as they were.
     if (result.applied > 0) {
-        items.PropagateTabBuyouts();
+        items.RecomputeRefreshLocks();
     }
     if (result.skipped > 0) {
         spdlog::warn("A price edit left {} row(s) as they were: each needs a type, a currency or "

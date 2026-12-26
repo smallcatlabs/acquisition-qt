@@ -18,7 +18,6 @@ public:
     explicit ImageCache(NetworkManager &network_manager, const QString &directory);
     bool contains(const QString &url) const;
     QImage load(const QString &url) const;
-public slots:
     void fetch(const QString &url);
 signals:
     // Emitted when a fetch finishes, whatever the outcome: load() returns a

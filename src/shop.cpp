@@ -10,7 +10,7 @@
 #include <QNetworkRequest>
 #include <QRegularExpression>
 #include <QSet>
-#include <QSettings>
+#include <QTextDocument>
 #include <QTextDocumentFragment>
 #include <QUrl>
 
@@ -18,8 +18,11 @@
 #include <expected>
 #include <map>
 #include <optional>
+#include <utility>
 #include <variant>
+#include <vector>
 
+#include "appsettings.h"
 #include "buyoutmanager.h"
 #include "datastore/leaguesettings.h"
 #include "item.h"
@@ -34,7 +37,6 @@
 #include "util/networkmanager.h"
 #include "util/programstate.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
 
 namespace {
 
@@ -222,6 +224,46 @@ namespace {
         QString hash;
     };
 
+    // The forum's CSRF token: the value of the form field named "hash".
+    QString GetCsrfToken(const QByteArray &page)
+    {
+        // As of October 2023, the CSRF token can appear in one of two ways:
+        //  name="hash" value="..."
+        //	or
+        //	name="hash" class="input-error" value="..."
+        //
+        // clang-format off
+        static const QString expr = QString(R"regex(
+		name="hash"
+		\s+
+		(?:
+			class=".*?"
+			\s+
+		)?
+		value="(.*?)")regex").simplified();
+        // clang-format on
+        static const QRegularExpression re(expr,
+                                           QRegularExpression::CaseInsensitiveOption
+                                               | QRegularExpression::MultilineOption
+                                               | QRegularExpression::DotMatchesEverythingOption
+                                               | QRegularExpression::ExtendedPatternSyntaxOption);
+        const QRegularExpressionMatch match = re.match(page);
+        return match.captured(1);
+    }
+
+    // The text between the first `left` and the next `right` after it; empty
+    // when the page does not have both.
+    QString FindTextBetween(const QString &page, const QString &left, const QString &right)
+    {
+        const qsizetype before = page.indexOf(left);
+        if (before < 0) {
+            return {};
+        }
+        const qsizetype first = before + left.size();
+        const qsizetype last = page.indexOf(right, first);
+        return (last < 0) ? QString() : page.sliced(first, last - first);
+    }
+
     std::variant<EditForm, Shop::Failure> ParseEditPage(const ForumReply &reply,
                                                         const QString &thread)
     {
@@ -255,12 +297,12 @@ namespace {
                              .arg(thread, Quote(page)));
         }
         EditForm form;
-        form.hash = Util::GetCsrfToken(reply.body);
-        form.title = Util::FindTextBetween(QString::fromUtf8(reply.body),
-                                           "<input type=\"text\" name=\"title\" id=\"title\" "
-                                           "onkeypress=\"return&#x20;event.keyCode&#x21;&#x3D;13\" "
-                                           "value=\"",
-                                           "\">");
+        form.hash = GetCsrfToken(reply.body);
+        form.title = FindTextBetween(QString::fromUtf8(reply.body),
+                                     "<input type=\"text\" name=\"title\" id=\"title\" "
+                                     "onkeypress=\"return&#x20;event.keyCode&#x21;&#x3D;13\" "
+                                     "value=\"",
+                                     "\">");
         if (form.hash.isEmpty() || form.title.isEmpty()) {
             return Error(Cause::ThreadNotEditable,
                          QString("The forum's page for thread %1 had no edit form. Check the "
@@ -269,6 +311,32 @@ namespace {
                              .arg(thread));
         }
         return form;
+    }
+
+    QString DecodeHtml(const QString &entity)
+    {
+        QTextDocument text;
+        text.setHtml(entity);
+        return text.toPlainText();
+    }
+
+    // An application/x-www-form-urlencoded body: each key and value
+    // percent-encoded as UTF-8, joined with '=' and '&'.
+    QByteArray EncodeForm(const std::vector<std::pair<QString, QString>> &fields)
+    {
+        // application/x-www-form-urlencoded: every byte of the UTF-8 text that
+        // is not unreserved is percent-encoded, '+' and '%' included, so the
+        // receiver's form decoder gives back exactly the text sent. QUrlQuery
+        // cannot do this: it never encodes '+' (which a form decoder reads as a
+        // space) and takes a valid "%41" in its input as already encoded.
+        QByteArray body;
+        for (const auto &[key, value] : fields) {
+            if (!body.isEmpty()) {
+                body += '&';
+            }
+            body += QUrl::toPercentEncoding(key) + '=' + QUrl::toPercentEncoding(value);
+        }
+        return body;
     }
 
     struct Posted
@@ -392,7 +460,7 @@ namespace {
 
 } // namespace
 
-Shop::Shop(QSettings &settings,
+Shop::Shop(AppSettings &settings,
            const SessionIdentity &identity,
            NetworkManager &network_manager,
            PoeApiClient &api,
@@ -414,7 +482,7 @@ Shop::Shop(QSettings &settings,
     // threads, or the no-threads warning in SubmitShopToForum is
     // unreachable (F45).
     m_threads = m_league_settings.shopThreads().split(";", Qt::SkipEmptyParts);
-    m_auto_update = m_settings.value("shop_autoupdate").toBool();
+    m_auto_update = m_settings.shopAutoupdate.get();
     m_shop_template = m_league_settings.shopTemplate();
     if (m_shop_template.isEmpty()) {
         m_shop_template = kShopTemplateItems;
@@ -463,8 +531,8 @@ void Shop::SetAutoUpdate(bool update)
     spdlog::debug("Shop: setting autoupdate to {}", update);
     const bool changed = (update != m_auto_update);
     m_auto_update = update;
-    m_settings.setValue("shop_autoupdate", update);
-    // Disabling automation drops the waiting automatic capture (M2 D8/R5-6):
+    m_settings.shopAutoupdate.set(update);
+    // Disabling automation drops the waiting automatic capture (M2 D8):
     // the active job finishes normally, but no new automatic job may start
     // after the user turned automation off.
     if (!update && m_waiting_capture) {
@@ -506,20 +574,19 @@ void Shop::OnRefreshFinished(const RefreshOutcome &outcome)
     if (!poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
         return;
     }
-    // The gate (M2 D8/R1-1): automatic submission requires a CLEAN
-    // completed refresh. A failed refresh posts nothing; a
-    // completed-with-skips refresh posts nothing either — the skipped
-    // sources' published items are stale, and auto-posting them would
-    // present them to buyers as fresh.
+    // The gate (M2 D8): automatic submission requires a CLEAN completed
+    // refresh. A failed refresh posts nothing; a completed-with-skips refresh
+    // posts nothing either — the skipped sources' published items are stale,
+    // and auto-posting them would present them to buyers as fresh.
     const auto *completed = std::get_if<CompletedRefresh>(&outcome);
     if (!completed) {
         spdlog::debug("Shop: no automatic submission — the refresh failed");
         return;
     }
     if (!completed->skipped.empty()) {
-        // Keep-and-drain (R5-6): the refresh was not clean, so it never
-        // becomes eligible — but an already-waiting clean capture is still
-        // the newest clean published state and survives untouched.
+        // The refresh was not clean, so it never becomes eligible — but an
+        // already-waiting clean capture is still the newest clean published
+        // state and survives untouched.
         spdlog::warn("Shop: no automatic submission — {} sources were skipped this refresh",
                      completed->skipped.size());
         return;
@@ -628,7 +695,7 @@ bool Shop::ReadyToPost(bool automatic)
                  .arg(repeated));
         return false;
     }
-    if (m_settings.value("session_id").toString().isEmpty()) {
+    if (m_settings.sessionId.get().isEmpty()) {
         spdlog::error("Shop: cannot submit a shop because the POESESSID is not set");
         RecordRefusal(automatic, "no POESESSID is set");
         Warn(Notice::NoSession,
@@ -651,11 +718,10 @@ void Shop::SubmitAutomaticShop()
     }
     WarnIfTemplateHasNoItems(true);
 
-    // Automatic admission captures BEFORE applying the busy policy (M2
-    // D8/R3-1): while a job is active, the newest clean capture becomes —
-    // or replaces — the single waiting automatic capture, so the pipeline
-    // converges to the newest clean snapshot instead of posting every
-    // clean refresh generation.
+    // Automatic admission captures BEFORE applying the busy policy (M2 D8):
+    // while a job is active, the newest clean capture becomes — or replaces —
+    // the single waiting automatic capture, so the pipeline converges to the
+    // newest clean snapshot instead of posting every clean refresh generation.
     auto job = CaptureJob(false);
     job->automatic = true;
     job->update.trigger = ShopUpdate::Trigger::Automatic;
@@ -686,11 +752,11 @@ void Shop::SubmitShopToForum(bool force)
 
     WarnIfTemplateHasNoItems(false);
 
-    // The complete submission input is captured by value here, at request
-    // time (M2 D8/R2-1): an update legally started after this point can
-    // stream deltas into the published state, and this job must never read
-    // them. Only the legacy stash index is still missing; it is applied to
-    // the job when it arrives.
+    // The complete submission input is captured by value here, at request time
+    // (M2 D8): an update legally started after this point can stream deltas
+    // into the published state, and this job must never read them. Only the
+    // legacy stash index is still missing; it is applied to the job when it
+    // arrives.
     m_active_job = CaptureJob(force);
 
     UpdateStashIndex();
@@ -762,9 +828,8 @@ void Shop::UpdateStashIndex()
 
     const QString &account = m_identity.account();
 
-    // Context-bound (R6-2): the continuation is tied to this Shop, so it
-    // never runs against a destroyed one. Shop stays callback-style — no
-    // coroutines here (R6-3).
+    // Context-bound: the continuation is tied to this Shop, so it never runs
+    // against a destroyed one. Shop stays callback-style, with no coroutines.
     m_api.getLegacyStashIndex(account, m_active_job->input.realm, m_active_job->input.league)
         .then(this,
               [this](const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result) {
@@ -788,10 +853,10 @@ void Shop::OnStashIndexReceived(
 
 void Shop::DropWaitingCapture()
 {
-    // An output-affecting local edit drops the waiting automatic capture
-    // (R6-4): draining a pre-edit capture after the user's edit would post
-    // data older than their intent while telling them the shop updated. The
-    // active job's immutable capture is deliberately unaffected.
+    // An output-affecting local edit drops the waiting automatic capture (M2
+    // D8): draining a pre-edit capture after the user's edit would post data
+    // older than their intent while telling them the shop updated. The active
+    // job's immutable capture is deliberately unaffected.
     if (m_waiting_capture) {
         spdlog::debug("Shop: dropping the waiting automatic capture — the shop input changed");
         m_waiting_capture.reset();
@@ -800,9 +865,9 @@ void Shop::DropWaitingCapture()
 
 void Shop::CompleteActiveJob()
 {
-    // The success terminal exit (M2 D8): including the unchanged-hash
-    // no-post. Drain the newest waiting automatic capture, converging to
-    // the newest clean snapshot (R3-1).
+    // The success terminal exit (M2 D8), the unchanged-hash no-post included.
+    // Drain the newest waiting automatic capture, converging to the newest
+    // clean snapshot.
     m_active_job.reset();
     if (m_waiting_capture) {
         spdlog::debug("Shop: starting the waiting automatic submission");
@@ -813,7 +878,7 @@ void Shop::CompleteActiveJob()
 
 void Shop::FailActiveJob(const Failure &failure)
 {
-    // The failure terminal exit (M2 D8/R4-3, no kind discrimination):
+    // The failure terminal exit (M2 D8), whatever kind of failure it is:
     // drain nothing and discard the waiting capture, leaving the input
     // revision dirty — the next clean automatic request or manual request
     // recaptures the latest published state instead of retrying a possibly
@@ -1056,11 +1121,11 @@ void Shop::SubmitNextShop(const QString &title, const QString &hash)
     const QString content = job.requests_completed < job.rendered.pages.size()
                                 ? job.rendered.pages[job.requests_completed]
                                 : "Empty";
-    const QByteArray data = Util::EncodeForm({{"title", Util::Decode(title)},
-                                              {"content", content},
-                                              {"notify_owner", "0"},
-                                              {"hash", hash},
-                                              {"post_submit", "Submit"}});
+    const QByteArray data = EncodeForm({{"title", DecodeHtml(title)},
+                                        {"content", content},
+                                        {"notify_owner", "0"},
+                                        {"hash", hash},
+                                        {"post_submit", "Submit"}});
     QNetworkRequest request(QUrl(kPoeEditThread + job.threads[job.requests_completed]));
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-www-form-urlencoded");
     request.setRawHeader("Cache-Control", "max-age=0");
@@ -1164,7 +1229,7 @@ void Shop::CopyToClipboard()
              "Check the log file for details.");
         return;
     }
-    if (m_settings.value("session_id").toString().isEmpty()) {
+    if (m_settings.sessionId.get().isEmpty()) {
         spdlog::error("Shop: cannot copy the shop because the POESESSID is not set");
         emit StatusUpdate(ProgramState::Ready, "Shop not copied: no POESESSID");
         Warn(Notice::NoSession,
@@ -1181,8 +1246,7 @@ void Shop::CopyToClipboard()
     emit StatusUpdate(ProgramState::Busy, "Copying the shop: reading your stash tab list");
     HeldBack held_back;
     const ShopRenderInput input = CaptureInput(held_back);
-    // Context-bound (R6-2): the continuation never runs against a
-    // destroyed Shop.
+    // Context-bound: the continuation never runs against a destroyed Shop.
     m_api.getLegacyStashIndex(m_identity.account(), input.realm, input.league)
         .then(this,
               [this, input, held_back](

@@ -19,7 +19,7 @@
 #include "repoe/stattranslation.h"
 #include "util/json_glaze.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
+#include "util/text.h"
 
 namespace {
 

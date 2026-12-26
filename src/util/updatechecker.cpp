@@ -5,13 +5,13 @@
 
 #include <QDesktopServices>
 #include <QNetworkRequest>
-#include <QSettings>
 #include <QUrl>
 
 #include <chrono>
 
 #include <semver/semver.hpp>
 
+#include "appsettings.h"
 #include "util/json_glaze.h"
 #include "util/networkmanager.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
@@ -32,29 +32,32 @@ struct GitHubReleaseTag
 // How often to check for updates.
 constexpr std::chrono::hours UPDATE_INTERVAL{24};
 
-// The version stored under `key` when the user asked not to be offered it
+// The version stored in `skipped` when the user asked not to be offered it
 // again. One that does not parse skips nothing: Acquisition 0.11.0 stored
 // tags such as "v0.11.0" here.
-static semver::version SkippedVersion(const QSettings &settings, const char *key)
+static semver::version SkippedVersion(const Setting<QString> &skipped)
 {
-    const QString stored = settings.value(key).toString();
+    const QString stored = skipped.get();
     if (stored.isEmpty()) {
         return semver::version();
     }
     try {
         return semver::version::parse(stored.toStdString());
     } catch (const semver::semver_exception &e) {
-        spdlog::warn("UpdateChecker: ignoring the setting {} '{}': {}", key, stored, e.what());
+        spdlog::warn("UpdateChecker: ignoring the setting {} '{}': {}",
+                     skipped.key(),
+                     stored,
+                     e.what());
         return semver::version();
     }
 }
 
-UpdateChecker::UpdateChecker(QSettings &settings, NetworkManager &network_manager)
+UpdateChecker::UpdateChecker(AppSettings &settings, NetworkManager &network_manager)
     : m_settings(settings)
     , m_nm(network_manager)
     , m_running_version(semver::version::parse(APP_VERSION_STRING))
-    , m_skipped_release(SkippedVersion(settings, "skip_release"))
-    , m_skipped_prerelease(SkippedVersion(settings, "skip_prerelease"))
+    , m_skipped_release(SkippedVersion(settings.skipRelease))
+    , m_skipped_prerelease(SkippedVersion(settings.skipPrerelease))
 {
     spdlog::debug("UpdateChecker: running version is {}", m_running_version.str());
     spdlog::debug("UpdateChecker: skipped release is {}", m_skipped_release.str());
@@ -235,14 +238,14 @@ void UpdateChecker::ApplyUpdateChoice(UpdateChoice choice)
     if (choice == UpdateChoice::DontAskAgain) {
         m_skipped_release = m_latest_release;
         m_skipped_prerelease = m_latest_prerelease;
-        m_settings.setValue("skip_release", QString::fromStdString(m_latest_release.str()));
-        m_settings.setValue("skip_prerelease", QString::fromStdString(m_latest_prerelease.str()));
+        m_settings.skipRelease.set(QString::fromStdString(m_latest_release.str()));
+        m_settings.skipPrerelease.set(QString::fromStdString(m_latest_prerelease.str()));
         emit UpdateAvailable(false);
     } else {
         m_skipped_release = semver::version();
         m_skipped_prerelease = semver::version();
-        m_settings.setValue("skip_release", "");
-        m_settings.setValue("skip_prerelease", "");
+        m_settings.skipRelease.set("");
+        m_settings.skipPrerelease.set("");
     }
 
     // Open a desktop web browser window if the user asked for it.

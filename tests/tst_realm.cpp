@@ -17,19 +17,20 @@
 #include <variant>
 #include <vector>
 
+#include "appsettings.h"
 #include "cacheload.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "fakenetwork.h"
 #include "gamedata.h"
-#include "itemsmanagerworker.h"
 #include "poe/poe_utils.h"
 #include "poe/poeapiclient.h"
 #include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "refreshoutcome.h"
+#include "refreshworker.h"
 #include "replytimeout.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -164,10 +165,11 @@ namespace {
         explicit RefreshRig(const QString &realm)
             : identity(makeTestIdentity("realm-test", realm, kLeague))
             , settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat)
-            , worker(settings, identity, *buyouts.manager, api)
+            , appSettings(QDir(buyouts.tempDir.path()))
+            , worker(appSettings, identity, *buyouts.manager, api)
         {
             QObject::connect(&worker,
-                             &ItemsManagerWorker::ItemsRefreshed,
+                             &RefreshWorker::ItemsRefreshed,
                              &worker,
                              [this](const Items &refreshed,
                                     const std::vector<ItemLocation> &listed,
@@ -176,13 +178,13 @@ namespace {
                                  tabs = listed;
                              });
             QObject::connect(&worker,
-                             &ItemsManagerWorker::TabRefreshed,
+                             &RefreshWorker::TabRefreshed,
                              &worker,
                              [this](const ItemLocation &location, const Items &) {
                                  deltas.push_back(location);
                              });
             QObject::connect(&worker,
-                             &ItemsManagerWorker::RefreshFinished,
+                             &RefreshWorker::RefreshFinished,
                              &worker,
                              [this](const RefreshOutcome &outcome) { outcomes.push_back(outcome); });
             // The children of a map tab are asked for only if the user says so.
@@ -246,10 +248,11 @@ namespace {
         BuyoutManagerFixture buyouts;
         const SessionIdentity identity;
         QSettings settings;
+        AppSettings appSettings;
         NetworkManager network;
         FakeRateLimiter limiter{network};
         PoeApiClient api{limiter};
-        ItemsManagerWorker worker;
+        RefreshWorker worker;
 
         Items items;
         std::vector<ItemLocation> tabs;

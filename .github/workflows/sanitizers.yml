@@ -45,7 +45,7 @@ on:
       - 'src/poe/poeapiclient.*'
       - 'src/poe/realm.*'
       - 'src/poe/poe_utils.*'
-      - 'src/itemsmanagerworker.*'
+      - 'src/refreshworker.*'
       # The worker's items, and what a reply takes from another source (#653).
       - 'src/sourceexclusiveitems.*'
       - 'src/itemsfromwire.*'
@@ -186,8 +186,8 @@ jobs:
           ctest --preset asan -R tst_workerintegration -E 'i_shut_|i_leak_bound' -V
 
       # Shutdown scenarios (i_shut_*) and the bounded-leak proof (i_leak_bound)
-      # intentionally leave detached QCoro frames at process exit (S1-1/S1-2), so
-      # they -- and only they -- run with the suppression file. print_suppressions=1
+      # intentionally leave detached QCoro frames at process exit, so they --
+      # and only they -- run with the suppression file. print_suppressions=1
       # prints the accounting so the tight closure stays visible; a leak whose
       # stack falls outside the closure is unmatched and still fails the job.
       - name: Run shutdown scenarios (detached-frame suppressions)

@@ -2,17 +2,17 @@
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
 // Decisions: network-redesign
 
-#include "itemsmanagerworker.h"
+#include "refreshworker.h"
 
 #include <QCoroFuture>
 
 #include <QScopeGuard>
-#include <QSettings>
 
 #include <algorithm>
 #include <unordered_map>
 #include <utility>
 
+#include "appsettings.h"
 #include "buyoutmanager.h"
 #include "gamedata.h"
 #include "itemlocation.h"
@@ -24,14 +24,13 @@
 #include "poe/types/stashtab.h"
 #include "util/json_readers.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
 
 namespace {
 
-    // The Internal FetchError a per-fetch task's catch-all synthesizes from an
-    // exceptional future (R5-1): it routes an unexpected throw through the same
-    // failure branch a value-level failure takes, so the update aborts cleanly
-    // instead of wedging on a completion that never counts.
+    // The failure a per-fetch task makes of an exceptional future: it takes an
+    // unexpected throw through the same failure branch a value-level failure
+    // takes, so the update aborts cleanly instead of waiting for a completion
+    // that never counts.
     RateLimit::FetchError MakeInternalError(const QString &message)
     {
         RateLimit::FetchError error;
@@ -69,11 +68,11 @@ namespace {
 
 } // namespace
 
-ItemsManagerWorker::ItemsManagerWorker(QSettings &settings,
-                                       const SessionIdentity &identity,
-                                       BuyoutManager &buyout_manager,
-                                       PoeApiClient &api,
-                                       QObject *parent)
+RefreshWorker::RefreshWorker(AppSettings &settings,
+                             const SessionIdentity &identity,
+                             BuyoutManager &buyout_manager,
+                             PoeApiClient &api,
+                             QObject *parent)
     : QObject(parent)
     , m_settings(settings)
     , m_buyout_manager(buyout_manager)
@@ -87,22 +86,19 @@ ItemsManagerWorker::ItemsManagerWorker(QSettings &settings,
     , m_has_character_list(false)
     , m_update_tab_contents(true)
 {
-    spdlog::trace("ItemsManagerWorker: league = {}", m_identity.league());
-    spdlog::trace("ItemsManagerWorker: account = {}", m_identity.account());
+    spdlog::trace("RefreshWorker: league = {}", m_identity.league());
+    spdlog::trace("RefreshWorker: account = {}", m_identity.account());
 }
 
-ItemsManagerWorker::~ItemsManagerWorker() = default;
+RefreshWorker::~RefreshWorker() = default;
 
-// The single post-await identity gate (IR2/W-IDENTITY), and the one place a
-// reply handler runs. Every per-fetch coroutine routes its handler through
-// this ONE helper after its last co_await, the wait for its reply's turn, so
-// there is one gate to get right — not four independent copies — and the
-// W-IDENTITY mutation proof (bypassing the token check here) regression-covers
-// all four fetch kinds at once. The update token is the update's identity,
-// stopped when the update is over, however it ended: a fetch that resumes
-// afterwards, or whose turn comes afterwards, carries that stopped token, so
-// its result is discarded rather than applied to whatever update is now
-// active.
+// The single post-await identity gate, and the one place a reply handler runs.
+// Every per-fetch coroutine calls it after its last co_await, the wait for its
+// reply's turn. The update's token is its identity (D6), stopped when the
+// update is over, however it ended: a future can resolve an instant before
+// that, and a fetch that resumes afterwards, or whose turn comes afterwards,
+// carries the stopped token, so its result is discarded and does not touch
+// state that belongs to a later update.
 //
 // A reply is handled alone (D6). A handler counts its reply as received,
 // emits, and only then counts and launches what the reply discovered. A reply
@@ -116,7 +112,7 @@ ItemsManagerWorker::~ItemsManagerWorker() = default;
 // The completion check is made here and by no handler, when the handler has
 // returned: the counts mean what they say between handlers.
 template<typename Handler>
-void ItemsManagerWorker::ProcessIfLive(const std::stop_token &token, Handler &&handler)
+void RefreshWorker::ProcessIfLive(const std::stop_token &token, Handler &&handler)
 {
     if (token.stop_requested()) {
         return;
@@ -130,7 +126,7 @@ void ItemsManagerWorker::ProcessIfLive(const std::stop_token &token, Handler &&h
     CheckUpdateFinished();
 }
 
-void ItemsManagerWorker::ReplyTurn::await_suspend(std::coroutine_handle<> fetch) noexcept
+void RefreshWorker::ReplyTurn::await_suspend(std::coroutine_handle<> fetch) noexcept
 {
     m_fetch = fetch;
     if (m_worker.m_latest_waiting) {
@@ -141,7 +137,7 @@ void ItemsManagerWorker::ReplyTurn::await_suspend(std::coroutine_handle<> fetch)
     m_worker.m_latest_waiting = this;
 }
 
-void ItemsManagerWorker::HandleRepliesThatWaited()
+void RefreshWorker::HandleRepliesThatWaited()
 {
     if (m_giving_turns) {
         return;
@@ -165,17 +161,17 @@ void ItemsManagerWorker::HandleRepliesThatWaited()
     }
 }
 
-void ItemsManagerWorker::UpdateRequest(TabSelection type, const std::vector<ItemLocation> &locations)
+void RefreshWorker::UpdateRequest(TabSelection type, const std::vector<ItemLocation> &locations)
 {
     m_updateRequest = true;
     m_type = type;
     m_locations = locations;
 }
 
-void ItemsManagerWorker::Seed(std::shared_ptr<const GameData> game_data, CachedItems cached)
+void RefreshWorker::Seed(std::shared_ptr<const GameData> game_data, CachedItems cached)
 {
     if (m_state != WorkerState::Initializing) {
-        spdlog::error("ItemsManagerWorker: ignoring a second cache load");
+        spdlog::error("RefreshWorker: ignoring a second cache load");
         return;
     }
     Q_ASSERT(game_data);
@@ -187,12 +183,12 @@ void ItemsManagerWorker::Seed(std::shared_ptr<const GameData> game_data, CachedI
     // amended, #653).
     const auto left_out = m_items.ResetTo(std::move(cached.items), cached.fetched_at);
     if (left_out.items > 0) {
-        spdlog::info("ItemsManagerWorker: left out {} stored items that another stored reply "
+        spdlog::info("RefreshWorker: left out {} stored items that another stored reply "
                      "also holds; each is kept where the reply fetched later has it",
                      left_out.items);
     }
     if (left_out.undecided > 0) {
-        spdlog::warn("ItemsManagerWorker: for {} of them the two stored replies do not say "
+        spdlog::warn("RefreshWorker: for {} of them the two stored replies do not say "
                      "which was fetched later; each is kept in the first of its two sources "
                      "until either is refreshed",
                      left_out.undecided);
@@ -205,30 +201,30 @@ void ItemsManagerWorker::Seed(std::shared_ptr<const GameData> game_data, CachedI
                                 .arg(QString::number(m_items.size()), QString::number(m_tabs.size()))
                           : QString("Could not read the cached items; see the log"));
     // let ItemManager know that the retrieval of cached items/tabs has been completed (calls ItemsManager::OnItemsRefreshed method)
-    spdlog::trace("ItemsManagerWorker::Seed() emitting ItemsRefreshed signal");
+    spdlog::trace("RefreshWorker::Seed() emitting ItemsRefreshed signal");
     emit ItemsRefreshed(m_items.Flat(), m_tabs, true);
 
     if (m_updateRequest) {
-        spdlog::trace("ItemsManagerWorker::Seed() triggering requested update");
+        spdlog::trace("RefreshWorker::Seed() triggering requested update");
         m_updateRequest = false;
         Update(m_type, m_locations);
     }
 }
 
-void ItemsManagerWorker::AutoUpdate()
+void RefreshWorker::AutoUpdate()
 {
     if (!isInitialized() || isUpdating() || isDeliveringTerminal()) {
-        spdlog::debug("ItemsManagerWorker: skipping an automatic refresh because the worker is "
+        spdlog::debug("RefreshWorker: skipping an automatic refresh because the worker is "
                       "busy");
         return;
     }
     Update(TabSelection::Checked);
 }
 
-void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocation> &locations)
+void RefreshWorker::Update(TabSelection type, const std::vector<ItemLocation> &locations)
 {
     if (!isInitialized()) {
-        // tell ItemsManagerWorker to run an Update() after it's finished updating mods
+        // tell RefreshWorker to run an Update() after it's finished updating mods
         UpdateRequest(type, locations);
         spdlog::debug("Update deferred until item mods parsing is complete");
         emit NotifyUser(
@@ -237,12 +233,12 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     }
 
     if (isUpdating() || isDeliveringTerminal()) {
-        // The DeliveringTerminal case (M2 D4/R4-4): the update is over and
-        // its last signals are going out. Accepting an update there could
-        // nest update N+1's signals — including its own terminal — inside
-        // N's fan-out. Refused exactly as if an update were active; an
-        // observer that chains a restart must queue it to the next loop turn.
-        spdlog::warn("ItemsManagerWorker: update called while updating");
+        // The DeliveringTerminal case (M2 D4): the update is over and its last
+        // signals are going out. Accepting an update there could nest update
+        // N+1's signals, its own terminal included, inside N's fan-out. Refused
+        // exactly as if an update were active; an observer that chains a
+        // restart must queue it to the next loop turn.
+        spdlog::warn("RefreshWorker: update called while updating");
         emit NotifyUser("An update is already in progress.");
         return;
     }
@@ -253,7 +249,7 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     // event loop such a slot runs, was refused above.
     Q_ASSERT(!isHandlingReply());
 
-    spdlog::debug("ItemsManagerWorker: updating {} tabs", type);
+    spdlog::debug("RefreshWorker: updating {} tabs", type);
     if (spdlog::should_log(spdlog::level::trace)) {
         QStringList character_names;
         QStringList stash_names;
@@ -267,8 +263,8 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
                 break;
             }
         }
-        spdlog::trace("ItemsManagerWorker: characters = {}", character_names.join(", "));
-        spdlog::trace("ItemsManagerWorker: stashes = {}", stash_names.join(", "));
+        spdlog::trace("RefreshWorker: characters = {}", character_names.join(", "));
+        spdlog::trace("RefreshWorker: stashes = {}", stash_names.join(", "));
     }
     // Build the content selection. Nothing is culled here: tab entries are
     // reconciled against the fresh lists as they arrive, and each tab's
@@ -278,17 +274,17 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     m_tabs_to_update.clear();
     switch (type) {
     case TabSelection::All:
-        spdlog::debug("ItemsManagerWorker: updating all tabs and items.");
+        spdlog::debug("RefreshWorker: updating all tabs and items.");
         break;
     case TabSelection::TabsOnly:
-        spdlog::debug("ItemsManagerWorker: updating stash and character lists.");
+        spdlog::debug("RefreshWorker: updating stash and character lists.");
         break;
     case TabSelection::Checked:
         // Use the buyout manager to determine which tabs are checked.
-        // Folder-tree A2 (R9, folder-tree D10): a folder id is never read from the
-        // stored flags; a Folder tab joins the selection — and keeps being
-        // fetched — when at least one of its member tabs is in it.
-        spdlog::trace("ItemsManagerWorker: updating checked tabs.");
+        // Folder-tree D10: a folder id is never read from the stored flags; a
+        // Folder tab joins the selection — and keeps being fetched — when at
+        // least one of its member tabs is in it.
+        spdlog::trace("RefreshWorker: updating checked tabs.");
         for (auto const &tab : m_tabs) {
             if (tab.IsValid() && !tab.IsFolder() && m_buyout_manager.GetRefreshChecked(tab)) {
                 m_tabs_to_update.emplace(tab.id());
@@ -300,7 +296,7 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
         break;
     case TabSelection::Selected:
         // Use the function argument to determine which tabs were selected.
-        spdlog::trace("ItemsManagerWorker::Update() updating selected tabs");
+        spdlog::trace("RefreshWorker::Update() updating selected tabs");
         for (auto const &tab : locations) {
             if (tab.IsValid()) {
                 m_tabs_to_update.emplace(tab.id());
@@ -354,19 +350,16 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
                             : (type == TabSelection::Checked)
                                 ? "no tab is checked for refresh"
                                 : "the selected tabs are no longer listed";
-        spdlog::info("ItemsManagerWorker: not refreshing: {}", why);
+        spdlog::info("RefreshWorker: not refreshing: {}", why);
         emit StatusUpdate(ProgramState::Ready, "Nothing refreshed: " + why);
         return;
     }
 
     m_state = WorkerState::Updating;
-    // A fresh stop_source per update (network-redesign D2): every facade call
-    // below takes this update's token, which is stopped when the update is
-    // over, however it ends (DeliverTerminal), and at once by its first
-    // failure. The source of the update before, stopped the same way, is
-    // dropped here, so the new update's calls carry a distinct, unstopped
-    // token — which is what makes the token the update's sole identity under
-    // the post-await check (W-IDENTITY).
+    // A fresh stop_source per update (D2): every facade call below takes this
+    // update's token. The source of the update before, stopped when that update
+    // ended, is dropped here, so the new update's calls carry a distinct,
+    // unstopped token.
     m_stop_source = std::stop_source{};
     m_update_tab_contents = (type != TabSelection::TabsOnly);
 
@@ -389,13 +382,13 @@ void ItemsManagerWorker::Update(TabSelection type, const std::vector<ItemLocatio
     m_has_character_list = false;
 
     // Every per-update counter and selection flag above is initialized before
-    // the root orchestration launches its first fetch: a ready/fail-fast future
-    // can run its continuation synchronously during launch (S1-6/IR2), so nothing
-    // it touches may still be uninitialized. Run the root orchestration last.
+    // the first fetch is launched: a future that is ready at once can run its
+    // continuation during the launch (D6), so nothing it touches may still be
+    // uninitialized. Launch last.
     RunUpdate();
 }
 
-void ItemsManagerWorker::RebaseItemLocations(ItemLocationType type)
+void RefreshWorker::RebaseItemLocations(ItemLocationType type)
 {
     // After a list reconciliation m_tabs carries fresh metadata, but
     // surviving items still embed the ItemLocation they were parsed with.
@@ -423,33 +416,22 @@ void ItemsManagerWorker::RebaseItemLocations(ItemLocationType type)
     }
 }
 
-void ItemsManagerWorker::RunUpdate()
+void RefreshWorker::RunUpdate()
 {
-    // The root orchestration (D6, rev. 10): it launches the update's required
-    // list(s) without awaiting one another and returns; the per-fetch tasks
-    // self-drive from there and the completion that reconciles the counters
-    // finalizes the update. This is an ordinary synchronous method, not a
-    // coroutine: it never co_awaits (the fan-out is counter-driven, not a linear
-    // await), so there is no asynchronous lifetime for an owned task handle to
-    // manage — only the per-fetch tasks suspend and are owned in m_fetch_tasks.
-    //
-    // The whole body is wrapped in a catch-all (R5-1): a throw in orchestration
-    // itself aborts and finalizes the update rather than unwinding into the
-    // caller (ItemsManager / the UI). A plain function's try/catch does this
-    // exactly as a coroutine's would, since nothing here suspends. The
-    // AbortUpdate() in the catch blocks is outside the try: a throw out of it
-    // reaches the caller (see the note on slots above the per-fetch tasks).
+    // The whole body is wrapped in a catch-all: a throw here aborts and
+    // finalizes the update rather than unwinding into the caller (ItemsManager
+    // / the UI). The AbortUpdate() in the catch blocks is outside the try: a
+    // throw out of it reaches the caller (see the note on slots above the
+    // per-fetch tasks).
     try {
-        spdlog::trace("ItemsManagerWorker: starting the update");
+        spdlog::trace("RefreshWorker: starting the update");
         // Root orchestration fault site (test-only; no-op in production).
         FireFaultHook();
-        // Launch every required list without awaiting one another (D6): with
-        // ordinary pending futures both are concurrently outstanding, resolving
-        // F56's one-lane serialization. Each submission is made unconditionally
-        // even if the first ran a ready/fail-fast handler inline that already
-        // stopped the token — the second list simply carries that stopped token
-        // and completes through the ordinary cancellation path. Every per-update
-        // counter was initialized in Update() before this launch (IR2/S1-6).
+        // Launch every required list without awaiting one another (D6), so that
+        // both are outstanding at once (F56). The second is submitted even if
+        // the first failed at once, inside this call, and stopped the token: it
+        // then carries that stopped token and completes through the ordinary
+        // cancellation path.
         if (m_need_stash_list) {
             SubmitStashListRequest();
         }
@@ -458,32 +440,27 @@ void ItemsManagerWorker::RunUpdate()
         }
         CheckUpdateFinished();
     } catch (const std::exception &e) {
-        spdlog::error("ItemsManagerWorker: the update orchestration threw: {}", e.what());
+        spdlog::error("RefreshWorker: the update orchestration threw: {}", e.what());
         RecordFirstError(
             MakeInternalError(QString("the update orchestration threw: %1").arg(e.what())));
         AbortUpdate();
     } catch (...) {
-        spdlog::error("ItemsManagerWorker: the update orchestration threw an unknown exception");
+        spdlog::error("RefreshWorker: the update orchestration threw an unknown exception");
         RecordFirstError(MakeInternalError("the update orchestration threw an unknown exception"));
         AbortUpdate();
     }
 }
 
-void ItemsManagerWorker::AbortUpdate()
+void RefreshWorker::AbortUpdate()
 {
-    // The single, idempotent terminal transition for a failed update. Every
-    // failure — a list error, a content error, an exceptional future, a throw in
-    // orchestration or a handler — routes here. It is deliberately INDEPENDENT of
-    // the completion counters: the first terminal failure returns the worker to
-    // idle immediately (D6), abandoning in-flight siblings as stopped stragglers
-    // that resolve Canceled later. It must never rewrite the counters to force
-    // CheckUpdateFinished()'s success-equality — doing so drove `needed` backward
-    // below `received` and made the reported progress non-monotonic (P-STATUS).
-    // Success uses the counter equality in CheckUpdateFinished(); failure uses
-    // this direct path, so the two never contend.
+    // Independent of the completion counters (D6): the first terminal failure
+    // returns the worker to idle immediately, abandoning in-flight siblings as
+    // stopped stragglers that resolve Canceled later. It must never rewrite the
+    // counters to force CheckUpdateFinished()'s success-equality: that takes
+    // `needed` below `received`, and the reported progress backward.
     if (m_state != WorkerState::Updating) {
         // Already terminal: a later straggler or a second failure must not emit a
-        // second Ready/failure transition (P-FAILURE) or reset a live update.
+        // second Ready/failure transition or reset a live update.
         return;
     }
     // Every failure path routes an error through RecordFirstError before
@@ -505,12 +482,12 @@ void ItemsManagerWorker::AbortUpdate()
     DeliverTerminal(RefreshOutcome{FailedRefresh{error}});
 }
 
-void ItemsManagerWorker::DeliverTerminal(const RefreshOutcome &outcome)
+void RefreshWorker::DeliverTerminal(const RefreshOutcome &outcome)
 {
-    // The update is over before its last signals go out (M2 D4): no observer
-    // of them sees a worker that is still Updating, and an Update() or
+    // The update is over before its last signals go out (M2 D4): no observer of
+    // them sees a worker that is still Updating, and an Update() or
     // AutoUpdate() made from a slot of them is refused, so that update N+1's
-    // signals cannot nest inside N's (R4-4).
+    // signals cannot nest inside N's.
     m_state = WorkerState::DeliveringTerminal;
     // Over for its fetches as well (network-redesign D6): the update's token
     // is stopped here, however the update ended, so the post-await gate
@@ -538,7 +515,7 @@ void ItemsManagerWorker::DeliverTerminal(const RefreshOutcome &outcome)
     emit RefreshFinished(outcome);
 }
 
-void ItemsManagerWorker::StopUpdateForFailure(const RateLimit::FetchError &error)
+void RefreshWorker::StopUpdateForFailure(const RateLimit::FetchError &error)
 {
     // The error is recorded BEFORE the throwable test fault hook (M2 D4): the
     // stopped-but-still-active window the catch-alls must recognize already
@@ -548,7 +525,7 @@ void ItemsManagerWorker::StopUpdateForFailure(const RateLimit::FetchError &error
     FireFaultHook();
 }
 
-void ItemsManagerWorker::RecordFirstError(const RateLimit::FetchError &error)
+void RefreshWorker::RecordFirstError(const RateLimit::FetchError &error)
 {
     if (!m_first_error_set) {
         m_first_error = error;
@@ -556,7 +533,7 @@ void ItemsManagerWorker::RecordFirstError(const RateLimit::FetchError &error)
     }
 }
 
-void ItemsManagerWorker::FireFaultHook()
+void RefreshWorker::FireFaultHook()
 {
     if (m_fault_hook) {
         // One-shot: consume before invoking so a re-entrant path cannot fire it
@@ -567,23 +544,22 @@ void ItemsManagerWorker::FireFaultHook()
     }
 }
 
-void ItemsManagerWorker::SubmitStashListRequest()
+void RefreshWorker::SubmitStashListRequest()
 {
-    spdlog::trace("ItemsManagerWorker: requesting the stash list");
+    spdlog::trace("RefreshWorker: requesting the stash list");
     m_fetch_tasks.push_back(FetchStashList(m_stop_source.get_token()));
 }
 
-void ItemsManagerWorker::SubmitCharacterListRequest()
+void RefreshWorker::SubmitCharacterListRequest()
 {
-    spdlog::trace("ItemsManagerWorker: requesting the character list");
+    spdlog::trace("RefreshWorker: requesting the character list");
     m_fetch_tasks.push_back(FetchCharacterList(m_stop_source.get_token()));
 }
 
-// Each per-fetch task wraps its ENTIRE body in a catch-all (R5-1): a throw
-// from the facade future, from the OnX handler or from a nested launch must
-// not escape into the unawaited task, where it would vanish silently (S1-8)
-// and wedge the update on a completion that never counts. There are two
-// layers:
+// Each per-fetch task wraps its ENTIRE body in a catch-all: a throw from the
+// facade future, from the OnX handler or from a nested launch must not escape
+// into the unawaited task, where it would vanish silently and leave the update
+// waiting for a completion that never counts. There are two layers:
 //   * the inner try converts an exceptional facade future into an ordinary
 //     Internal failure value, so it flows through the handler's failure branch.
 //     Building that value allocates nothing: its message is a literal's own
@@ -602,17 +578,11 @@ void ItemsManagerWorker::SubmitCharacterListRequest()
 // signals go out in DeliverTerminal, and when they end, however they end, the
 // worker is Idle and takes the next update. A terminal event that a throw cut
 // short is not sent again.
-// The post-await identity gate is centralized in ProcessIfLive (see above): each
-// of the four fetch coroutines routes its handler through that one helper right
-// after its last co_await, so there is a single gate to protect rather than four
-// copies, and one W-IDENTITY mutation regression-covers them all. A future can
-// resolve an instant before request_stop(), and its consumer must not touch
-// state that now belongs to a later update; the token IS the update's identity.
 // Each coroutine awaits twice: the facade future, and then its reply's turn
-// (ReplyTurn), which suspends it only while another reply is being handled,
-// and never when its own update is over. The gate comes after both. Nothing
-// of the reply is looked at in between, so a failure waits its turn like any
-// reply, and stops the update when it is handled.
+// (ReplyTurn), which suspends it only while another reply is being handled, and
+// never when its own update is over. The identity gate, ProcessIfLive, comes
+// after both. Nothing of the reply is looked at in between, so a failure waits
+// its turn like any reply, and stops the update when it is handled.
 // Every exit through the catch-all schedules the sweep, so no completed handle
 // leaks, and then gives the replies that waited their turn
 // (HandleRepliesThatWaited): after the catch-all, so that an update this
@@ -621,12 +591,12 @@ void ItemsManagerWorker::SubmitCharacterListRequest()
 // (the inner try, above). So its catch-all's AbortUpdate() is reached only
 // from its own reply's turn: never under another reply's handler, and never
 // in a fetch whose update is over.
-QCoro::Task<> ItemsManagerWorker::FetchStashList(std::stop_token token)
+QCoro::Task<> RefreshWorker::FetchStashList(std::stop_token token)
 {
     try {
         Result<poe::StashListWrapper> result;
         try {
-            // Move the payload out (S1-7): the worker is the single consumer.
+            // Move the payload out: the worker is the single consumer.
             auto future = m_api.listStashes(m_identity.realm(), m_identity.league(), token);
             result = co_await qCoro(future).takeResult();
         } catch (...) {
@@ -636,7 +606,7 @@ QCoro::Task<> ItemsManagerWorker::FetchStashList(std::stop_token token)
         co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnStashListReceived(result); });
     } catch (...) {
-        spdlog::error("ItemsManagerWorker: a stash list continuation threw; aborting the update");
+        spdlog::error("RefreshWorker: a stash list continuation threw; aborting the update");
         // A handler that reached this catch ran because the token was live at the
         // post-await gate, so it belongs to the active update — even if its own
         // failure branch stopped the token before throwing. Abort it. A resumed
@@ -652,7 +622,7 @@ QCoro::Task<> ItemsManagerWorker::FetchStashList(std::stop_token token)
     HandleRepliesThatWaited();
 }
 
-QCoro::Task<> ItemsManagerWorker::FetchCharacterList(std::stop_token token)
+QCoro::Task<> RefreshWorker::FetchCharacterList(std::stop_token token)
 {
     try {
         Result<poe::CharacterListWrapper> result;
@@ -666,8 +636,7 @@ QCoro::Task<> ItemsManagerWorker::FetchCharacterList(std::stop_token token)
         co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnCharacterListReceived(result); });
     } catch (...) {
-        spdlog::error(
-            "ItemsManagerWorker: a character list continuation threw; aborting the update");
+        spdlog::error("RefreshWorker: a character list continuation threw; aborting the update");
         RecordFirstError(MakeInternalError("a character list continuation threw"));
         AbortUpdate();
     }
@@ -675,10 +644,10 @@ QCoro::Task<> ItemsManagerWorker::FetchCharacterList(std::stop_token token)
     HandleRepliesThatWaited();
 }
 
-QCoro::Task<> ItemsManagerWorker::FetchStash(ItemLocation location,
-                                             QString stash_id,
-                                             QString substash_id,
-                                             std::stop_token token)
+QCoro::Task<> RefreshWorker::FetchStash(ItemLocation location,
+                                        QString stash_id,
+                                        QString substash_id,
+                                        std::stop_token token)
 {
     try {
         Result<poe::StashPayload> result;
@@ -695,7 +664,7 @@ QCoro::Task<> ItemsManagerWorker::FetchStash(ItemLocation location,
         co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnStashReceived(result, location); });
     } catch (...) {
-        spdlog::error("ItemsManagerWorker: a stash continuation threw; aborting the update");
+        spdlog::error("RefreshWorker: a stash continuation threw; aborting the update");
         RecordFirstError(MakeInternalError("a stash continuation threw"));
         AbortUpdate();
     }
@@ -703,9 +672,9 @@ QCoro::Task<> ItemsManagerWorker::FetchStash(ItemLocation location,
     HandleRepliesThatWaited();
 }
 
-QCoro::Task<> ItemsManagerWorker::FetchCharacter(ItemLocation location,
-                                                 QString name,
-                                                 std::stop_token token)
+QCoro::Task<> RefreshWorker::FetchCharacter(ItemLocation location,
+                                            QString name,
+                                            std::stop_token token)
 {
     try {
         Result<poe::CharacterPayload> result;
@@ -719,7 +688,7 @@ QCoro::Task<> ItemsManagerWorker::FetchCharacter(ItemLocation location,
         co_await ReplyTurn{*this, token};
         ProcessIfLive(token, [&] { OnCharacterReceived(result, location); });
     } catch (...) {
-        spdlog::error("ItemsManagerWorker: a character continuation threw; aborting the update");
+        spdlog::error("RefreshWorker: a character continuation threw; aborting the update");
         RecordFirstError(MakeInternalError("a character continuation threw"));
         AbortUpdate();
     }
@@ -727,7 +696,7 @@ QCoro::Task<> ItemsManagerWorker::FetchCharacter(ItemLocation location,
     HandleRepliesThatWaited();
 }
 
-void ItemsManagerWorker::ProcessTab(const poe::StashTab &tab, std::vector<ItemsRequest> &batch)
+void RefreshWorker::ProcessTab(const poe::StashTab &tab, std::vector<ItemsRequest> &batch)
 {
     // The modern API documents stash ids as 10 hexadecimal digits; longer
     // ids were a legacy-API artifact. Warn if one ever shows up.
@@ -768,17 +737,16 @@ void ItemsManagerWorker::ProcessTab(const poe::StashTab &tab, std::vector<ItemsR
     }
 }
 
-void ItemsManagerWorker::OnStashListReceived(const Result<poe::StashListWrapper> &result)
+void RefreshWorker::OnStashListReceived(const Result<poe::StashListWrapper> &result)
 {
     if (!result) {
         spdlog::warn("Aborting update because there was an error fetching the stash list ({}): {}",
                      RateLimit::ToString(result.error().kind),
                      result.error().message);
-        // First-failure terminal (D2/D6): stop the token so any sibling launched
-        // concurrently — the character list or its content — resolves Canceled,
-        // then take the direct terminal path. AbortUpdate() returns the worker to
-        // idle immediately without touching the progress counters, so a six-tab
-        // batch reporting 0/6 does not lurch to 1/1 (P-STATUS).
+        // First-failure terminal (D6): stop the token so any sibling launched
+        // concurrently, the character list or its content, resolves Canceled,
+        // then abort. The failed list is not counted as received, so a six-tab
+        // batch reporting 0/6 does not lurch to 1/1.
         StopUpdateForFailure(result.error());
         AbortUpdate();
         return;
@@ -830,7 +798,7 @@ void ItemsManagerWorker::OnStashListReceived(const Result<poe::StashListWrapper>
             return (key.type == ItemLocationType::STASH) && !m_tab_id_index.contains(location.id());
         });
     if (dropped > 0) {
-        spdlog::debug("ItemsManagerWorker: dropped {} items from deleted stash tabs", dropped);
+        spdlog::debug("RefreshWorker: dropped {} items from deleted stash tabs", dropped);
     }
 
     m_has_stash_list = true;
@@ -843,7 +811,7 @@ void ItemsManagerWorker::OnStashListReceived(const Result<poe::StashListWrapper>
     LaunchContent(std::move(batch));
 }
 
-void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterListWrapper> &result)
+void RefreshWorker::OnCharacterListReceived(const Result<poe::CharacterListWrapper> &result)
 {
     if (!result) {
         spdlog::warn("Aborting update because there was an error fetching the character list "
@@ -865,10 +833,8 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
     emit characterListReplaced(characters, m_identity.realm());
 
     // The fresh list is authoritative for characters: rebuild the character
-    // entries of m_tabs from it, keeping stash entries untouched. This also
-    // fixes the old skip-check, which compared character *names* against an
-    // index keyed by character *ids* and so never matched (F48): a partial
-    // update used to re-add and re-fetch every character in the league.
+    // entries of m_tabs from it, keeping stash entries untouched.
+    // m_tab_id_index holds ids, never a character's name (F48).
     std::vector<ItemLocation> kept_tabs;
     kept_tabs.reserve(m_tabs.size());
     for (auto const &tab : m_tabs) {
@@ -924,7 +890,7 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
         return (key.type == ItemLocationType::CHARACTER) && !m_tab_id_index.contains(location.id());
     });
     if (dropped > 0) {
-        spdlog::debug("ItemsManagerWorker: dropped {} items from deleted characters", dropped);
+        spdlog::debug("RefreshWorker: dropped {} items from deleted characters", dropped);
     }
 
     m_has_character_list = true;
@@ -934,23 +900,23 @@ void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterList
     LaunchContent(std::move(batch));
 }
 
-void ItemsManagerWorker::PersistReply(const poe::StashPayload &reply)
+void RefreshWorker::PersistReply(const poe::StashPayload &reply)
 {
     // The bytes ride along untouched (F62): the facade parsed this stash
     // from exactly this substring of the reply, and the datastore stores it.
     emit stashReceived(reply.stash, reply.bytes, m_identity.realm(), m_identity.league());
 }
 
-void ItemsManagerWorker::PersistReply(const poe::CharacterPayload &reply)
+void RefreshWorker::PersistReply(const poe::CharacterPayload &reply)
 {
     // As for a stash: the character's bytes, untouched (F62).
     emit characterReceived(reply.character, reply.bytes, m_identity.realm());
 }
 
 template<typename Payload>
-void ItemsManagerWorker::ApplyAcceptedReply(const Payload &reply,
-                                            const ItemLocation &location,
-                                            const Items &items)
+void RefreshWorker::ApplyAcceptedReply(const Payload &reply,
+                                       const ItemLocation &location,
+                                       const Items &items)
 {
     // Persistence lane (F62, M2 D3): the reply is accepted, so it is saved,
     // before it replaces anything.
@@ -963,11 +929,11 @@ void ItemsManagerWorker::ApplyAcceptedReply(const Payload &reply,
     // one step: for a normal tab or a character that is its items, for a
     // child of a special tab it is just that child's share of the parent
     // location's items. Bucket swaps in the source-keyed store, O(replaced +
-    // delta + what each source that loses an item holds), never a pass over
-    // the collection (M2 D3, post-M2-M2).
+    // delta + what each source that loses an item holds), never a pass over the
+    // collection (M2 D3).
     const SourceExclusiveItems::Replacement replacement
         = m_items.ReplaceSource(FetchSourceKey::ForLocation(location), items);
-    spdlog::debug("ItemsManagerWorker: replacing {} items fetched by '{}'",
+    spdlog::debug("RefreshWorker: replacing {} items fetched by '{}'",
                   replacement.replaced,
                   location.fetch_id());
 
@@ -981,7 +947,7 @@ void ItemsManagerWorker::ApplyAcceptedReply(const Payload &reply,
     // ends the update with the deltas after it unsent: the published copy is
     // behind the worker until the next final snapshot.
     for (const auto &loser : replacement.losers) {
-        spdlog::debug("ItemsManagerWorker: '{}' lost items to another source's reply",
+        spdlog::debug("RefreshWorker: '{}' lost items to another source's reply",
                       loser.source.fetch_id);
         emit TabRefreshed(AnchorOf(loser), m_items.SourceItems(loser.source));
         // Fault site (test-only; no-op in production): a slot of that delta
@@ -994,7 +960,7 @@ void ItemsManagerWorker::ApplyAcceptedReply(const Payload &reply,
     emit TabRefreshed(location, items);
 }
 
-ItemLocation ItemsManagerWorker::AnchorOf(const SourceExclusiveItems::Loser &loser) const
+ItemLocation RefreshWorker::AnchorOf(const SourceExclusiveItems::Loser &loser) const
 {
     // The source was not fetched, but its tab may be listed afresh by this
     // update: a delta carries the tab as the worker knows it now, as the
@@ -1010,7 +976,7 @@ ItemLocation ItemsManagerWorker::AnchorOf(const SourceExclusiveItems::Loser &los
     return loser.location;
 }
 
-void ItemsManagerWorker::FireItemBuildFaultHook()
+void RefreshWorker::FireItemBuildFaultHook()
 {
     if (m_item_build_fault_hook) {
         // One-shot, as FireFaultHook is: consumed before it is invoked.
@@ -1018,8 +984,8 @@ void ItemsManagerWorker::FireItemBuildFaultHook()
     }
 }
 
-void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result,
-                                         const ItemLocation &location)
+void RefreshWorker::OnStashReceived(const Result<poe::StashPayload> &result,
+                                    const ItemLocation &location)
 {
     // Every failure arrives as one typed FetchError — including a 200 whose
     // reply lacked its stash sub-object, which the facade classifies as
@@ -1029,7 +995,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
         // is futile, and one bad tab must not abort an hours-long update
         // (the 3.29 flags:[] incident class). Skip and continue: record the
         // skipped source, count the fetch as received so the counter join
-        // still reconciles (P-STATUS), emit NO delta — the atomic replace
+        // still reconciles, emit NO delta — the atomic replace
         // never ran, so this source's previous items survive, in memory and
         // datastore. Everything else stays first-failure terminal.
         if (result.error().kind == RateLimit::FetchError::Kind::Parse) {
@@ -1045,10 +1011,9 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
         spdlog::warn("Aborting update because there was an error fetching the stash ({}): {}",
                      RateLimit::ToString(result.error().kind),
                      result.error().message);
-        // First-failure terminal (D2/D6): stop the token and take the direct
-        // terminal path. The progress counters are left untouched — this failed
-        // fetch is not counted as received, and the batch's `needed` total is not
-        // snapped down, so reported progress stays monotonic (P-STATUS).
+        // First-failure terminal (D6): stop the token and abort. This failed
+        // fetch is not counted as received, and the batch's `needed` total is
+        // not snapped down, so the reported progress never moves backward.
         StopUpdateForFailure(result.error());
         AbortUpdate();
         return;
@@ -1091,9 +1056,9 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
     bool get_children{false};
 
     if (stash.type == "MapStash") {
-        get_children = m_settings.value("get_map_stashes", false).toBool();
+        get_children = m_settings.getMapStashes.get();
     } else if (stash.type == "UniqueStash") {
-        get_children = m_settings.value("get_unique_stashes", false).toBool();
+        get_children = m_settings.getUniqueStashes.get();
     } else if (stash.type == "Folder") {
         get_children = true;
     }
@@ -1101,7 +1066,7 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
     std::vector<ItemsRequest> batch;
     WarnMisfiledFolderChildren(stash);
     if (get_children && stash.children) {
-        spdlog::debug("ItemsManagerWorker: getting children ({}) of {} '{}' ({})",
+        spdlog::debug("RefreshWorker: getting children ({}) of {} '{}' ({})",
                       stash.children->size(),
                       stash.type,
                       stash.name,
@@ -1128,10 +1093,10 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
             // it into m_stashes_needed before launching any of it, so a ready
             // child future cannot complete against a half-tallied count.
             //
-            // Folder-tree amendment (S1): a Folder's reply-discovered child
-            // (defensive — unobserved live, F49) displays under its own tab,
-            // as the folder's listed children and the cached rows of the
-            // same children do, so no item ever displays under a folder.
+            // A Folder's reply-discovered child (defensive: never seen from the
+            // live API, F49) displays under its own tab, as the folder's listed
+            // children and the cached rows of the same children do, so no item
+            // ever displays under a folder.
             ItemLocation child_location = location;
             if (stash.type == "Folder") {
                 child_location = ItemLocation(child, m_identity.realm());
@@ -1175,11 +1140,11 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
                        && (item_location.id() == location.id()) && !expected_keys.contains(key);
             });
         if (dropped > 0) {
-            spdlog::debug("ItemsManagerWorker: dropped {} ghost child items from {}",
+            spdlog::debug("RefreshWorker: dropped {} ghost child items from {}",
                           dropped,
                           location.GetHeader());
         }
-        // Presentation-lane aggregate reconciliation (M2 D3, R5-2/R6-2):
+        // Presentation-lane aggregate reconciliation (M2 D3):
         // emitted for every top-level parent reply — the same condition as
         // the ghost erase above, deliberately wider than the Map/Unique-only
         // condition gating the persistence-lane stashChildrenReplaced emit.
@@ -1194,8 +1159,8 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
     LaunchContent(std::move(batch));
 }
 
-void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload> &result,
-                                             const ItemLocation &location)
+void RefreshWorker::OnCharacterReceived(const Result<poe::CharacterPayload> &result,
+                                        const ItemLocation &location)
 {
     // As with stashes, a reply without its character sub-object is a facade
     // Parse error (F62, M2 D5), so one typed check covers every failure.
@@ -1217,8 +1182,8 @@ void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload>
                      "({}): {}",
                      RateLimit::ToString(result.error().kind),
                      result.error().message);
-        // First-failure terminal (D2/D6): stop the token and take the direct
-        // terminal path, leaving the progress counters untouched (P-STATUS).
+        // First-failure terminal (D6): stop the token and abort, leaving the
+        // progress counters untouched.
         StopUpdateForFailure(result.error());
         AbortUpdate();
         return;
@@ -1246,7 +1211,7 @@ void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload>
     // whole content batch went out at once when the character list arrived.
 }
 
-void ItemsManagerWorker::LaunchContent(std::vector<ItemsRequest> batch)
+void RefreshWorker::LaunchContent(std::vector<ItemsRequest> batch)
 {
     // The whole batch goes out at once (D6, F56): no worker-side pacing, no
     // one-at-a-time submission. Only a reply's handler calls this, for an
@@ -1299,7 +1264,7 @@ void ItemsManagerWorker::LaunchContent(std::vector<ItemsRequest> batch)
     }
 }
 
-void ItemsManagerWorker::ScheduleSweep()
+void RefreshWorker::ScheduleSweep()
 {
     // Coalesce: many completions in one event-loop turn queue a single sweep.
     if (m_sweep_scheduled) {
@@ -1311,17 +1276,17 @@ void ItemsManagerWorker::ScheduleSweep()
     }
     // Queued, so the sweep runs on a later turn — outside the completing
     // coroutine whose final_suspend has not yet released its own handle
-    // (D6/R5-1): finalization must never destroy the frame it is running in.
+    // (D6): finalization must never destroy the frame it is running in.
     QMetaObject::invokeMethod(this, [this]() { SweepTasks(); }, Qt::QueuedConnection);
 }
 
-void ItemsManagerWorker::SweepTasks()
+void RefreshWorker::SweepTasks()
 {
     m_sweep_scheduled = false;
     int destroyed = 0;
     // Destroy completed handles only. isReady() is true for a finished (or
     // empty) coroutine; a suspended straggler is not ready and survives —
-    // destroying its handle would detach the frame, not stop it (S1-1/S1-4),
+    // destroying its handle would detach the frame, not stop it,
     // and it would still resume later.
     //
     // isReady() may only be asked of a suspended coroutine. That holds
@@ -1342,7 +1307,7 @@ void ItemsManagerWorker::SweepTasks()
     }
 }
 
-void ItemsManagerWorker::SendStatusUpdate()
+void RefreshWorker::SendStatusUpdate()
 {
     // Progress is an active update's: only a reply's handler reports it, and
     // an update does not end under a handler that has more to report.
@@ -1368,7 +1333,7 @@ void ItemsManagerWorker::SendStatusUpdate()
     emit StatusUpdate(ProgramState::Busy, message);
 }
 
-void ItemsManagerWorker::CheckUpdateFinished()
+void RefreshWorker::CheckUpdateFinished()
 {
     // The SUCCESS terminal only. A failed update never reaches its counter
     // equality — the first failure routes through AbortUpdate() and sets Idle
@@ -1394,11 +1359,11 @@ void ItemsManagerWorker::CheckUpdateFinished()
         return;
     }
 
-    spdlog::trace("ItemsManagerWorker::CheckUpdateFinished() finishing update");
+    spdlog::trace("RefreshWorker::CheckUpdateFinished() finishing update");
     FinishUpdate();
 }
 
-void ItemsManagerWorker::FinishUpdate()
+void RefreshWorker::FinishUpdate()
 {
     // It's possible that we receive character vs stash tabs out of order, or users
     // move items around in a tab and we get them in a different order. For
@@ -1422,7 +1387,7 @@ void ItemsManagerWorker::FinishUpdate()
     } else {
         message = "Received nothing";
     }
-    // Skips are user-visible (M2 D5/R1-1): a completed-with-skips refresh must
+    // Skips are user-visible (M2 D5): a completed-with-skips refresh must
     // never be indistinguishable from a clean one. Each skipped source was
     // already named in the log at warn level when it was skipped.
     if (!m_skipped_sources.empty()) {
@@ -1449,7 +1414,7 @@ void ItemsManagerWorker::FinishUpdate()
         [](const std::shared_ptr<Item> &a, const std::shared_ptr<Item> &b) { return *a < *b; });
 
     // Let everyone know the update is done.
-    spdlog::trace("ItemsManagerWorker::FinishUpdate() emitting ItemsRefreshed");
+    spdlog::trace("RefreshWorker::FinishUpdate() emitting ItemsRefreshed");
     emit ItemsRefreshed(m_items.Flat(), m_tabs, false);
     spdlog::debug("Update finished.");
 

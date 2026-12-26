@@ -115,14 +115,13 @@ function(acq_add_test name)
 endfunction()
 
 # Adds a suite and registers each of its test functions as its OWN CTest
-# invocation, ${name}.<function> (network-redesign phase 5, verification §6):
-# each shutdown proof intentionally leaves detached QCoro frames and forbids
-# any event-loop turn after owner destruction, so exactly one destructive
-# scenario may run per process. The suite registers with
-# ACQ_TEST_SCENARIO_MAIN, so the runner passes the single slot-name argument
-# to QTest::qExec (and rejects any other count), and
-# `acq_tests ${name} <scenario>` runs only that slot. GUILESS is as for
-# acq_add_test.
+# invocation, ${name}.<function> (network-redesign.md, "Shutdown and task
+# ownership"): each shutdown proof intentionally leaves detached QCoro frames
+# and forbids any event-loop turn after owner destruction, so exactly one
+# destructive scenario may run per process. The suite registers with
+# ACQ_TEST_SCENARIO_MAIN, so the runner passes the single slot-name argument to
+# QTest::qExec (and rejects any other count), and `acq_tests ${name} <scenario>`
+# runs only that slot. GUILESS is as for acq_add_test.
 #
 # The scenarios are the suite's own test functions, read from its source
 # (cmake/test_slots.cmake): a scenario is named in one place, so one cannot be
@@ -509,6 +508,7 @@ add_test(NAME qt_pin
         -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/qt_pin"
         -P "${acquisition_SOURCE_DIR}/cmake/qt_pin_test.cmake")
 
+acq_add_test(tst_appsettings GUILESS)
 acq_add_test(tst_buyout GUILESS)
 acq_add_test(tst_buyoutmanager GUILESS)
 acq_add_test(tst_applybuyout GUILESS)
@@ -522,7 +522,7 @@ acq_add_test(tst_itemlegacy GUILESS)
 acq_add_test(tst_legacybaseimplicit GUILESS)
 acq_add_test(tst_liveguards GUILESS)
 acq_add_test(tst_logcapture GUILESS)
-acq_add_test(tst_sqlitedatastore GUILESS)
+acq_add_test(tst_globalstore GUILESS)
 acq_add_test(tst_leaguesettings GUILESS)
 acq_add_test(tst_qtassumptions)
 # The legacy importer's suites need its library (#302), which a build with
@@ -547,7 +547,7 @@ acq_add_test(tst_payloads GUILESS)
 acq_add_test(tst_poeapiclient GUILESS)
 acq_add_test(tst_realm GUILESS)
 acq_add_test(tst_ratelimitdialog)
-acq_add_test(tst_ratelimitmanager GUILESS)
+acq_add_test(tst_policypump GUILESS)
 acq_add_test(tst_ratelimitpolicy GUILESS)
 acq_add_test(tst_ratelimiter GUILESS)
 acq_add_test(tst_search)

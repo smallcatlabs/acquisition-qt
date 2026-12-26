@@ -52,11 +52,9 @@ namespace json {
     // I understand" has to fail the same way "older" does.
     constexpr int PAYLOAD_VERSION = 2;
 
-    // These writers no longer feed the production cache (F62: the datastore
-    // stores received wire bytes, not a re-serialization). They remain for
-    // test fixtures, which serialize a typed value where a real reply's
-    // bytes would flow — harmless there; it is the production cache that
-    // must be faithful.
+    // For test fixtures only, which serialize a typed value where a real
+    // reply's bytes would flow. The production cache must be faithful, so the
+    // datastore stores the received wire bytes (F62), never a re-serialization.
 
     QByteArray writeCharacter(const poe::Character &character);
 

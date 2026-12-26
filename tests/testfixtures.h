@@ -2,8 +2,10 @@
 
 #pragma once
 
+#include <initializer_list>
 #include <memory>
 #include <optional>
+#include <utility>
 
 #include <QDir>
 #include <QSqlDatabase>
@@ -17,7 +19,6 @@
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
 #include "datastore/leaguesettings.h"
-#include "datastore/sqlitedatastore.h"
 #include "datastore/stashrepo.h"
 #include "item.h"
 #include "poe/types/character.h"
@@ -131,28 +132,13 @@ QStringList dumpStoredSettings(const QString &path, const SessionIdentity &scope
 // a table hidden so a read fails.
 bool runOnSqliteFile(const QString &path, const QStringList &statements);
 
-// A store whose keys a test reads and writes by name, to set up what the
-// application finds and to check what it saved: a global file, or a
-// per-league settings file as a version before schema 4 left it (#536).
-// The application itself reaches a key only through DataStore::ReplaceOnly
-// or LeagueSettings (#458, #295).
-class TestDataStore : public SqliteDataStore
-{
-public:
-    using DataStore::Get;
-    using DataStore::Set;
-    using SqliteDataStore::SqliteDataStore;
-    bool Set(const QString &key, const QString &value) { return Write(key, value); }
-    QString Get(const QString &key, const QString &default_value = "")
-    {
-        const ReadResult value = Read(key);
-        return (value && value->has_value()) ? **value : default_value;
-    }
-};
+// Makes the file a version before schema 4 kept the settings of an account
+// and league in (#536), with `settings`, each a key and its value.
+bool writeOldLeagueFile(const QString &path,
+                        std::initializer_list<std::pair<QString, QString>> settings);
 
 // The settings of one league in the user store at a path, which a test
-// reads and writes by key through a connection of its own, as TestDataStore
-// does a file's: to set up what the next session finds and to check what
+// reads and writes by key through a connection of its own: to set up what the next session finds and to check what
 // this one saved. The connection is one TestSqliteFile, open from when this
 // is made until it goes. Made after the store is opened and gone after the
 // store is closed, as BuyoutManagerFixture has it, it is the store's last

@@ -19,20 +19,20 @@ namespace RateLimit {
 
     class Scheduler;
 
-    // The gate (network-redesign spec, D5): the single layer-1 object every
-    // send the pumps and the setup path dispatch must acquire. Internal to
-    // the hub — it has no other callers. Properties, each pinned standalone
-    // in tst_gate.cpp:
+    // The gate (D5): every send that the pumps and the setup path dispatch must
+    // acquire a permit from it. Internal to the hub, it has no other callers.
+    // Properties, each pinned standalone in tst_gate.cpp:
     //
     //  - In-flight cap: IN_FLIGHT_CAP ordinary permits (P-B's stated global
     //    burst bound).
-    //  - HEAD exclusive, with writer preference (IR6): a HEAD permit takes
-    //    the whole gate, and once a HEAD is waiting no new ordinary permits
-    //    are issued — a busy pump cannot starve endpoint setup.
-    //  - FIFO among ordinary waiters (R7): permits grant in arrival order;
+    //  - HEAD exclusive, with writer preference: a HEAD permit takes the
+    //    whole gate, and once a HEAD is waiting no new ordinary permits are
+    //    issued — a busy pump cannot starve endpoint setup.
+    //  - FIFO among ordinary waiters: permits grant in arrival order; the
+    //    HEAD writer preference is the only queue-jump.
     //    the HEAD writer preference is the only queue-jump.
     //  - Minimum inter-send spacing: MIN_SEND_SPACING between sends,
-    //    across everything the gate sees (F58's intent, done deliberately).
+    //    across everything the gate sees (F58).
     //    Grant and dispatch are separate moments — the grant settles a
     //    promise, but the winner dispatches only after its queued resume,
     //    which a busy main thread can delay — so the floor is measured
@@ -42,19 +42,19 @@ namespace RateLimit {
     //    release arrives. A permit released without ever dispatching (the
     //    stopped-after-acquire path) charges no spacing interval — nothing
     //    was sent, so there is nothing to space from.
-    //  - Permit span (IR6/R4-1): a permit is held from acquisition until the
+    //  - Permit span: a permit is held from acquisition until the
     //    holder releases it — the pump releases at reply-finish, so a permit
     //    never survives into a retry sleep. Release is explicit or RAII.
     //
-    // Waits are stop-interruptible with the same queued-resume contract as
-    // the sleep primitive (D2/R4-2, S1-5): request_stop() returns before the
-    // waiter resumes, and a stopped wait yields an invalid Permit without
-    // ever holding a slot. Timing runs on the injected Scheduler, so the
-    // tests are deterministic and never sleep ("Testing plan" item 4).
+    // Waits are stop-interruptible with the same queued resume as the sleep
+    // primitive (SleepUntil): request_stop() returns before the waiter resumes,
+    // and a stopped wait yields an invalid Permit without ever holding a slot.
+    // Timing runs on the injected Scheduler, so the tests are deterministic and
+    // never sleep.
     //
     // Main-thread only, like every limiter object. Destroying the gate while
-    // waiters are suspended is only valid after the event loop has stopped
-    // (shutdown-by-destruction — nothing delivers resumptions there, S1-2).
+    // waiters are suspended is only valid after the event loop has stopped,
+    // when nothing is left to resume them.
     class Gate : public QObject
     {
         Q_OBJECT

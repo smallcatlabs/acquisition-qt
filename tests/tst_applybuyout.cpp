@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
-#include <QSettings>
 #include <QSignalSpy>
 #include <QSqlQuery>
 #include <QTest>
 
 #include "applybuyout.h"
+#include "appsettings.h"
 #include "buyoutmanager.h"
 #include "itemsmanager.h"
 #include "logcapture.h"
@@ -59,12 +59,12 @@ namespace {
     struct Fixture
     {
         Fixture()
-            : settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat)
+            : settings(QDir(buyouts.tempDir.path()))
             , items(settings, *buyouts.manager)
         {}
 
         BuyoutManagerFixture buyouts;
-        QSettings settings;
+        AppSettings settings;
         ItemsManager items;
     };
 
@@ -215,7 +215,7 @@ void ApplyBuyoutTest::countsWhatWasNotSaved()
     QVERIFY(f.buyouts.manager->Get(*item).IsInherited());
 }
 
-// One command is one model update (M3 R2-5), the propagation pass included.
+// One command is one model update (M3 D1), the propagation pass included.
 void ApplyBuyoutTest::isOneBatch()
 {
     Fixture f;

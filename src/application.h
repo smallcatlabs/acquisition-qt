@@ -14,14 +14,14 @@
 #include "sessionidentity.h"
 
 class QNetworkReply;
-class QSettings;
 
+class AppSettings;
 class BuyoutManager;
 class CurrencyManager;
-class DataStore;
+class GlobalStore;
 class ImageCache;
 class ItemsManager;
-class ItemsManagerWorker;
+class RefreshWorker;
 class LoginDialog;
 class MainWindow;
 class NetworkManager;
@@ -30,6 +30,8 @@ struct OAuthToken;
 class PoeApiClient;
 class RateLimiter;
 class RePoE;
+template<typename T>
+class Setting;
 class Shop;
 class UserStore;
 class UpdateChecker;
@@ -38,9 +40,9 @@ namespace RateLimit {
     class Scheduler;
 }
 
-struct GlobalDataStore
+struct OpenedGlobalStore
 {
-    std::unique_ptr<DataStore> store;
+    std::unique_ptr<GlobalStore> store;
     // Why no session may start on the data, as the login window says it;
     // none when one may. There is one when the data of an earlier version
     // could not be backed up.
@@ -50,12 +52,12 @@ struct GlobalDataStore
     std::optional<QString> backup_notice;
 };
 
-// Opens the global data store under <data dir>/data, first backing up that
+// Opens the global store under <data dir>/data, first backing up that
 // folder when the version that last used it is not this version. This
 // version is then recorded in the store, unless the backup failed: then the
 // next start tries again, and no session may start on the data. A backup
 // that was made is announced, in the log and in what is returned.
-GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings);
+OpenedGlobalStore OpenGlobalStore(const QDir &dataDir, Setting<QString> &version_setting);
 
 // Gives the application its name and version, whatever the executable is
 // called. Called by main() before anything asks for a standard path.
@@ -85,7 +87,6 @@ public:
     Application(const Application &) = delete;
     Application &operator=(const Application &) = delete;
 
-public slots:
     void ClearSessionId();
     void SetSessionId(const QString &poesessid);
     void SetTheme(const QString &theme);
@@ -103,13 +104,13 @@ private:
         CoreServices(const QDir &appDataDir, std::unique_ptr<NetworkManager> network);
 
         const QDir dir;
-        std::unique_ptr<QSettings> settings;
+        std::unique_ptr<AppSettings> settings;
         std::unique_ptr<NetworkManager> network_manager;
-        std::unique_ptr<DataStore> global_data;
-        // Why every login is refused, if one is (OpenGlobalDataStore).
+        std::unique_ptr<GlobalStore> global_store;
+        // Why every login is refused, if one is (OpenGlobalStore).
         std::optional<QString> data_refusal;
         // What the session's window says of a backup this start made, if it
-        // made one (OpenGlobalDataStore).
+        // made one (OpenGlobalStore).
         std::optional<QString> backup_notice;
         std::unique_ptr<UpdateChecker> update_checker;
         std::unique_ptr<OAuthManager> oauth_manager;
@@ -133,11 +134,11 @@ private:
         std::unique_ptr<UserStore> userstore;
         std::unique_ptr<RateLimiter> rate_limiter;
         // Declared immediately after the limiter it references, so it dies
-        // before the limiter and after every consumer that holds it (R6-2).
+        // before the limiter and after every consumer that holds it.
         std::unique_ptr<PoeApiClient> api;
         std::unique_ptr<BuyoutManager> buyout_manager;
         std::unique_ptr<ItemsManager> items_manager;
-        std::unique_ptr<ItemsManagerWorker> items_worker;
+        std::unique_ptr<RefreshWorker> items_worker;
         std::unique_ptr<Shop> shop;
         std::unique_ptr<CurrencyManager> currency_manager;
         std::unique_ptr<MainWindow, MainWindowDeleter> main_window;
@@ -150,11 +151,10 @@ private:
 
     CoreServices &core() const;
 
-    inline QSettings &settings() const { return *core().settings; }
+    inline AppSettings &settings() const { return *core().settings; }
     inline NetworkManager &network_manager() const { return *core().network_manager; }
     inline UpdateChecker &update_checker() const { return *core().update_checker; }
     inline OAuthManager &oauth_manager() const { return *core().oauth_manager; }
-    inline DataStore &global_data() const { return *core().global_data; }
     inline RePoE &repoe() const { return *core().repoe; }
     inline ImageCache &image_cache() const { return *core().image_cache; }
     inline LoginDialog &login() const { return *core().login; }
@@ -165,7 +165,7 @@ private:
     inline RateLimiter &rate_limiter() const { return *session().rate_limiter; }
     inline BuyoutManager &buyout_manager() const { return *session().buyout_manager; }
     inline ItemsManager &items_manager() const { return *session().items_manager; }
-    inline ItemsManagerWorker &items_worker() const { return *session().items_worker; }
+    inline RefreshWorker &items_worker() const { return *session().items_worker; }
     inline Shop &shop() const { return *session().shop; }
     inline CurrencyManager &currency_manager() const { return *session().currency_manager; }
     inline MainWindow &main_window() const { return *session().main_window; }

@@ -41,6 +41,18 @@ QString ds::placeholders(qsizetype n)
     return list.join(", ");
 }
 
+void ds::removeConnection(QSqlDatabase &db)
+{
+    if (db.isValid()) {
+        db.close();
+    }
+    const QString connection = db.connectionName();
+    db = QSqlDatabase();
+    if (QSqlDatabase::contains(connection)) {
+        QSqlDatabase::removeDatabase(connection);
+    }
+}
+
 void ds::logQueryError(const char *context, const QSqlQuery &q)
 {
     const QString err = q.lastError().text();

@@ -112,7 +112,7 @@ interface, and we make no compatibility promises beyond the import flow.
   fail the report loudly — a failed import must be distinguishable from
   an idempotent re-run (R1-4).
 - After a successful apply, `MainWindow::OnLegacyBuyoutsImported`
-  recomputes the refresh locks (`ItemsManager::PropagateTabBuyouts`) and
+  recomputes the refresh locks (`ItemsManager::RecomputeRefreshLocks`) and
   drops the shop's waiting capture (R1-8).
 
 ## Parse leniency

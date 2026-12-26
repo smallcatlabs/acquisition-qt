@@ -42,8 +42,8 @@
 #include <spdlog/spdlog.h>
 
 #include "application.h"
-#include "datastore/datastore.h"
-#include "datastore/sqlitedatastore.h"
+#include "appsettings.h"
+#include "datastore/globalstore.h"
 #include "datastore/userstore.h"
 #include "fakenetworkmanager.h"
 #include "imagecache.h"
@@ -55,7 +55,6 @@
 #include "ui/mainwindow_bridge.h"
 #include "ui/updateprompt.h"
 #include "util/checkmsvc.h"
-#include "util/crashreporting.h"
 #include "util/databackup.h"
 #include "util/datadirlock.h"
 #include "util/fatalerror.h"
@@ -75,9 +74,6 @@ private slots:
     void initTestCase();
     void cleanupTestCase();
     void defaultDataDirIgnoresExecutableName();
-    void crashReportingDefaultsOn();
-    void crashReportingFollowsSetting_data();
-    void crashReportingFollowsSetting();
     void logLevelParsing_data();
     void logLevelParsing();
     void logFileOpensUnderNonAnsiDirectory();
@@ -130,6 +126,7 @@ private slots:
     void msvcCheckAnswer();
     void fatalErrorReportsWithLoggingOff();
     void freshDataDirTakesNoBackup();
+    void brokenGlobalStoreRefusesNothing();
     void legacyStoreVersionNamesTheBackup();
     void fullBackupSeriesStillRecordsVersion();
     void clearedSettingsTakeNoBackup();
@@ -198,37 +195,6 @@ void ShellTest::defaultDataDirIgnoresExecutableName()
     QCOMPARE(default_data_dir("Acquisition-0.18.11-x86_64.AppImage"), data_dir);
     QCOMPARE(default_data_dir("Acquisition"), data_dir);
     QCOMPARE(QCoreApplication::applicationVersion(), APP_VERSION_STRING);
-}
-
-void ShellTest::crashReportingDefaultsOn()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
-    QVERIFY(!settings.contains("report_crashes"));
-    QCOMPARE(CrashReportingEnabled(settings), true);
-}
-
-void ShellTest::crashReportingFollowsSetting_data()
-{
-    QTest::addColumn<bool>("stored");
-    QTest::newRow("false") << false;
-    QTest::newRow("true") << true;
-}
-
-void ShellTest::crashReportingFollowsSetting()
-{
-    QFETCH(bool, stored);
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QString path = dir.filePath("settings.ini");
-    {
-        QSettings writer(path, QSettings::IniFormat);
-        writer.setValue("report_crashes", stored);
-    }
-    // Read back through a fresh object, as main() does at startup.
-    const QSettings settings(path, QSettings::IniFormat);
-    QCOMPARE(CrashReportingEnabled(settings), stored);
 }
 
 // --log-level and the stored setting read a level's name. Every name the
@@ -387,19 +353,21 @@ struct LoginDialogServices
 {
     LoginDialogServices()
         : settings(dir.filePath("settings.ini"), QSettings::IniFormat)
-        , datastore(dir.filePath("data/global.db"))
-        , oauth(network, datastore)
+        , appSettings(QDir(dir.path()))
+        , global_store(QDir(dir.filePath("data")))
+        , oauth(network, global_store)
     {}
 
     std::unique_ptr<LoginDialog> makeDialog()
     {
-        return std::make_unique<LoginDialog>(settings, network, oauth, datastore);
+        return std::make_unique<LoginDialog>(appSettings, network, oauth, global_store);
     }
 
     QTemporaryDir dir;
     QSettings settings;
+    AppSettings appSettings;
     FakeNetworkManager network;
-    SqliteDataStore datastore;
+    GlobalStore global_store;
     OAuthManager oauth;
 };
 
@@ -416,14 +384,14 @@ void ShellTest::forgettingUserKeepsOtherSettings()
     settings.setValue("theme", "dark");
     settings.setValue("version", "0.0.1-test");
     settings.setValue("report_crashes", false);
-    services.datastore.Set(DataStore::ReplaceOnly::OAuthToken, R"({"username":"TestAccount"})");
+    services.global_store.setToken(R"({"username":"TestAccount"})");
 
     services.makeDialog().reset();
 
     // Credentials are forgotten...
     QVERIFY(!settings.contains("session_id"));
     QVERIFY(!settings.contains("account"));
-    QCOMPARE(services.datastore.Get(DataStore::ReplaceOnly::OAuthToken, "absent"), QString());
+    QCOMPARE(services.global_store.token(), QString());
     // ...and nothing else is.
     QCOMPARE(settings.value("theme").toString(), QString("dark"));
     QCOMPARE(settings.value("version").toString(), QString("0.0.1-test"));
@@ -544,11 +512,12 @@ void ShellTest::tokenWithoutAccountNameDoesNotLogIn()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings appSettings(QDir(dir.path()));
     FakeNetworkManager network;
-    SqliteDataStore datastore(dir.filePath("data/global.db"));
-    datastore.Set(DataStore::ReplaceOnly::OAuthToken, R"({"refresh_token":"old-refresh"})");
-    OAuthManager oauth(network, datastore);
-    LoginDialog dialog(settings, network, oauth, datastore);
+    GlobalStore global_store(QDir(dir.filePath("data")));
+    global_store.setToken(R"({"refresh_token":"old-refresh"})");
+    OAuthManager oauth(network, global_store);
+    LoginDialog dialog(appSettings, network, oauth, global_store);
     int completions = 0;
     QObject::connect(&dialog, &LoginDialog::LoginRequested, &dialog, [&] { ++completions; });
 
@@ -673,7 +642,7 @@ namespace {
         QVERIFY(app_dir.mkpath("data"));
         writeFile(app_dir.filePath("data/userstore-TestAccount.db"), "rows");
         writeFile(app_dir.filePath("data/userstore-TestAccount.db-wal"), "log");
-        writeFile(app_dir.filePath("data/" + SqliteDataStore::MakeFilename("", "")), "global");
+        writeFile(GlobalStore::path(QDir(app_dir.filePath("data"))), "global");
     }
 
     // A backup that holds every file of the data folder, byte for byte.
@@ -818,7 +787,7 @@ void ShellTest::backupSkipsAFolderInData()
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
     QCOMPARE(entriesOf(made->path),
-             QStringList({SqliteDataStore::MakeFilename("", ""),
+             QStringList({"b99834bc19bbad24580b3adfa04fb947",
                           "userstore-TestAccount.db",
                           "userstore-TestAccount.db-wal"}));
 }
@@ -1092,7 +1061,7 @@ void ShellTest::updateButtonOpensUpdatePrompt()
 {
     MainWindowFixture fixture;
     FakeNetworkManager network;
-    UpdateChecker checker(*fixture.settings, network);
+    UpdateChecker checker(*fixture.appSettings, network);
     ConnectUpdateChecker(*fixture.window, checker);
 
     checker.CheckForUpdates();
@@ -1115,7 +1084,7 @@ void ShellTest::skippedReleaseIsNotOfferedAgain()
 {
     MainWindowFixture fixture;
     FakeNetworkManager network;
-    UpdateChecker checker(*fixture.settings, network);
+    UpdateChecker checker(*fixture.appSettings, network);
     ConnectUpdateChecker(*fixture.window, checker);
     QSignalSpy available(&checker, &UpdateChecker::UpdateAvailable);
 
@@ -1149,8 +1118,9 @@ void ShellTest::declinedUpdateBeforeLoginOpensOnePrompt()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings appSettings(QDir(dir.path()));
     FakeNetworkManager network;
-    UpdateChecker checker(settings, network);
+    UpdateChecker checker(appSettings, network);
     QObject::connect(&checker, &UpdateChecker::UpdateAvailable, &checker, [&checker] {
         AskUserToUpdate(checker);
     });
@@ -1207,7 +1177,7 @@ void ShellTest::prereleaseOfADeclinedReleaseIsNotOffered()
     fixture.settings->setValue("skip_release", next);
     fixture.settings->setValue("skip_prerelease", QString::fromStdString(semver::version().str()));
     FakeNetworkManager network;
-    UpdateChecker checker(*fixture.settings, network);
+    UpdateChecker checker(*fixture.appSettings, network);
     ConnectUpdateChecker(*fixture.window, checker);
     // The connection Application makes before login.
     QObject::connect(&checker, &UpdateChecker::UpdateAvailable, &checker, [&checker] {
@@ -1284,7 +1254,7 @@ void ShellTest::updateCheckerDeletesReplies()
     QFETCH(bool, fails);
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings settings(QDir(dir.path()));
     FakeNetworkManager network;
     UpdateChecker checker(settings, network);
 
@@ -1304,7 +1274,7 @@ void ShellTest::failedUpdateCheckIsLoggedOnce()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings settings(QDir(dir.path()));
     FakeNetworkManager network;
     UpdateChecker checker(settings, network);
     checker.CheckForUpdates();
@@ -1335,7 +1305,7 @@ void ShellTest::unansweredRequestEndsAtTheDefaultTimeout()
     QFETCH(bool, image);
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings settings(QDir(dir.path()));
     ScriptedNetwork network;
     network.answer([](QNetworkAccessManager::Operation, const QUrl &) {
         return std::optional(ScriptedNetwork::Answer{.silent = true});
@@ -1393,12 +1363,13 @@ void ShellTest::unreadableSkippedVersionSkipsNothing()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings appSettings(QDir(dir.path()));
     settings.setValue(key, stored);
     settings.setValue(other_key, "100.0.0");
     FakeNetworkManager network;
 
     LogCapture log(spdlog::level::warn);
-    UpdateChecker checker(settings, network);
+    UpdateChecker checker(appSettings, network);
     const auto lines = log.take();
     QCOMPARE(lines.size(), size_t(1));
     QVERIFY2(lines[0].text.contains(key) && lines[0].text.contains(stored),
@@ -1627,10 +1598,9 @@ void ShellTest::startupRefreshClosesTheListener()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     FakeNetworkManager network;
-    SqliteDataStore datastore(dir.filePath("data/global.db"));
-    datastore.Set(DataStore::ReplaceOnly::OAuthToken,
-                  R"({"username":"TestAccount","refresh_token":"old-refresh"})");
-    OAuthManager oauth(network, datastore);
+    GlobalStore global_store(QDir(dir.filePath("data")));
+    global_store.setToken(R"({"username":"TestAccount","refresh_token":"old-refresh"})");
+    OAuthManager oauth(network, global_store);
     QSignalSpy granted(&oauth, &OAuthManager::grantAccess);
     QVERIFY(callbackAddress(oauth).isNull());
 
@@ -1659,7 +1629,7 @@ void ShellTest::updatePromptAnswersAreApplied()
     fixture.settings->setValue("skip_release", "98.0.0");
     fixture.settings->setValue("skip_prerelease", "98.0.0");
     FakeNetworkManager network;
-    UpdateChecker checker(*fixture.settings, network);
+    UpdateChecker checker(*fixture.appSettings, network);
     ConnectUpdateChecker(*fixture.window, checker);
     UrlCatcher browser("https");
 
@@ -1796,16 +1766,35 @@ void ShellTest::freshDataDirTakesNoBackup()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
-    QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings settings(data_dir);
 
-    const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+    const OpenedGlobalStore opened = OpenGlobalStore(data_dir, settings.version);
     const auto &store = opened.store;
     QVERIFY(store);
     const QStringList backups = data_dir.entryList({"data-backup-*", "backups"}, QDir::AllEntries);
     QVERIFY2(backups.isEmpty(), qPrintable(backups.join(", ")));
-    QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+    // The file's name, which every version has used: another name would be a
+    // new file, without the user's login.
+    QCOMPARE(entriesOf(data_dir.filePath("data")), QStringList{"b99834bc19bbad24580b3adfa04fb947"});
+    QCOMPARE(store->version(), QString(APP_VERSION_STRING));
     // No backup, so nothing is said of backups (#292).
     QVERIFY(!opened.backup_notice);
+}
+
+// The application starts, and accepts a login, on a global store that is not
+// a database.
+void ShellTest::brokenGlobalStoreRefusesNothing()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir data_dir(dir.path());
+    writeData(data_dir);
+    AppSettings settings(data_dir);
+
+    const OpenedGlobalStore opened = OpenGlobalStore(data_dir, settings.version);
+    QVERIFY(opened.store);
+    QVERIFY(!opened.refusal);
+    QCOMPARE(opened.store->token(), QString());
 }
 
 void ShellTest::legacyStoreVersionNamesTheBackup()
@@ -1814,14 +1803,13 @@ void ShellTest::legacyStoreVersionNamesTheBackup()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
-    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
-    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
-    QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+    GlobalStore(QDir(data_dir.filePath("data"))).setVersion("0.9.0");
+    AppSettings settings(data_dir);
 
-    const auto store = OpenGlobalDataStore(data_dir, settings).store;
+    const auto store = OpenGlobalStore(data_dir, settings.version).store;
     QVERIFY(store);
     QVERIFY(data_dir.exists("backups/data-backup-0.9.0"));
-    QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+    QCOMPARE(store->version(), QString(APP_VERSION_STRING));
 }
 
 void ShellTest::fullBackupSeriesStillRecordsVersion()
@@ -1838,12 +1826,12 @@ void ShellTest::fullBackupSeriesStillRecordsVersion()
     for (int n = 1; n <= 20; ++n) {
         QVERIFY(data_dir.mkpath(QString("data-backup-UNKNOWN-VERSION-%1").arg(n)));
     }
-    QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings settings(data_dir);
 
     {
-        const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+        const OpenedGlobalStore opened = OpenGlobalStore(data_dir, settings.version);
         QVERIFY(opened.store);
-        QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+        QCOMPARE(opened.store->version(), QString(APP_VERSION_STRING));
         // The application goes on, and a login is accepted.
         QVERIFY(!opened.refusal);
         // No backup was made, so none is said.
@@ -1854,7 +1842,7 @@ void ShellTest::fullBackupSeriesStillRecordsVersion()
     // With a name free again, a start that still saw an unknown version would
     // fill it.
     QVERIFY(QDir(data_dir.filePath("backups/data-backup-UNKNOWN-VERSION-20")).removeRecursively());
-    const auto store = OpenGlobalDataStore(data_dir, settings).store;
+    const auto store = OpenGlobalStore(data_dir, settings.version).store;
     QVERIFY(store);
     QVERIFY(!data_dir.exists("backups/data-backup-UNKNOWN-VERSION-20"));
 }
@@ -1867,15 +1855,16 @@ void ShellTest::clearedSettingsTakeNoBackup()
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
     QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings appSettings(data_dir);
 
     {
-        const auto store = OpenGlobalDataStore(data_dir, settings).store;
+        const auto store = OpenGlobalStore(data_dir, appSettings.version).store;
         QVERIFY(store);
     }
     writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
     settings.clear();
 
-    const auto store = OpenGlobalDataStore(data_dir, settings).store;
+    const auto store = OpenGlobalStore(data_dir, appSettings.version).store;
     QVERIFY(store);
     QCOMPARE(backupDirs(data_dir), QStringList());
 }
@@ -1887,17 +1876,17 @@ void ShellTest::settingsVersionMovesIntoTheStore()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
-    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
     // Left in the store by a version older still; the setting is the later word.
-    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
+    GlobalStore(QDir(data_dir.filePath("data"))).setVersion("0.9.0");
     QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings appSettings(data_dir);
     settings.setValue("version", "0.0.1-old");
 
-    const auto store = OpenGlobalDataStore(data_dir, settings).store;
+    const auto store = OpenGlobalStore(data_dir, appSettings.version).store;
     QVERIFY(store);
     QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.0.1-old"});
     QVERIFY(!settings.contains("version"));
-    QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+    QCOMPARE(store->version(), QString(APP_VERSION_STRING));
 }
 
 // #577: a backup that cannot be made leaves the version as it was, the
@@ -1909,33 +1898,33 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
-    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
-    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
+    GlobalStore(QDir(data_dir.filePath("data"))).setVersion("0.9.0");
     writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
     QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings appSettings(data_dir);
     settings.setValue("version", "0.0.1-old");
     // A file where the backups folder is made.
     writeFile(data_dir.filePath("backups"), "in the way");
 
     {
-        const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+        const OpenedGlobalStore opened = OpenGlobalStore(data_dir, appSettings.version);
         QVERIFY(opened.store);
         QVERIFY(opened.refusal);
         QVERIFY2(opened.refusal->contains(QDir::toNativeSeparators(data_dir.absolutePath())),
                  qPrintable(*opened.refusal));
         QVERIFY(!opened.backup_notice);
-        QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString("0.9.0"));
+        QCOMPARE(opened.store->version(), QString("0.9.0"));
         QCOMPARE(settings.value("version").toString(), QString("0.0.1-old"));
         QCOMPARE(backupDirs(data_dir), QStringList());
     }
 
     QVERIFY(QFile::remove(data_dir.filePath("backups")));
-    const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+    const OpenedGlobalStore opened = OpenGlobalStore(data_dir, appSettings.version);
     QVERIFY(opened.store);
     QVERIFY(!opened.refusal);
     QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.0.1-old"});
     QVERIFY(!settings.contains("version"));
-    QCOMPARE(opened.store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
+    QCOMPARE(opened.store->version(), QString(APP_VERSION_STRING));
 }
 
 // #292: a start that backs up the data of an earlier version says how much
@@ -1947,18 +1936,17 @@ void ShellTest::backupMadeAtStartIsAnnounced()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
-    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
-    SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
+    GlobalStore(QDir(data_dir.filePath("data"))).setVersion("0.9.0");
     writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
     // An earlier upgrade's backup, beside 'data' as earlier versions left it.
     QVERIFY(data_dir.mkpath("data-backup-0.8.0"));
     writeFile(data_dir.filePath("data-backup-0.8.0/userstore-TestAccount.db"),
               QByteArray(3000, 'x'));
-    QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
+    AppSettings settings(data_dir);
 
     {
         const LogCapture log(spdlog::level::info);
-        const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+        const OpenedGlobalStore opened = OpenGlobalStore(data_dir, settings.version);
         QVERIFY(opened.store);
         QVERIFY(!opened.refusal);
         QCOMPARE(backupDirs(data_dir), QStringList({"data-backup-0.8.0", "data-backup-0.9.0"}));
@@ -1974,7 +1962,7 @@ void ShellTest::backupMadeAtStartIsAnnounced()
     }
 
     const LogCapture log(spdlog::level::info);
-    const GlobalDataStore opened = OpenGlobalDataStore(data_dir, settings);
+    const OpenedGlobalStore opened = OpenGlobalStore(data_dir, settings.version);
     QVERIFY(opened.store);
     QVERIFY(!opened.backup_notice);
     QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups use"), QStringList());

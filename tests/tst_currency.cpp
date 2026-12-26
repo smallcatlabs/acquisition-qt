@@ -10,8 +10,7 @@
 
 #include "currency.h"
 #include "testsuite.h"
-#include "ui/widgetutil.h"
-#include "util/util.h"
+#include "ui/buyoutpanel.h"
 
 // The currency table (#301, #273, #38).
 class CurrencyTest : public QObject
@@ -188,7 +187,7 @@ void CurrencyTest::currenciesSortByWorth()
 // on #638, 2026-12-13).
 void CurrencyTest::entriesCarryTheTag()
 {
-    const std::vector<std::pair<QString, QString>> entries = Util::BuyoutCurrencyEntries();
+    const std::vector<std::pair<QString, QString>> entries = BuyoutPanel::currencyEntries();
     QVERIFY(!entries.empty());
     for (const auto &[name, tag] : entries) {
         QVERIFY2(!name.isEmpty(), qPrintable(tag));
@@ -217,7 +216,7 @@ void CurrencyTest::entriesCarryTheTag()
 // and from a note.
 void CurrencyTest::entriesOfferOnlyTheCurrenciesAPriceCanBeSetIn()
 {
-    const std::vector<std::pair<QString, QString>> entries = Util::BuyoutCurrencyEntries();
+    const std::vector<std::pair<QString, QString>> entries = BuyoutPanel::currencyEntries();
     const auto offers = [&entries](const QString &tag) {
         return std::ranges::any_of(entries,
                                    [&tag](const auto &entry) { return entry.second == tag; });
@@ -328,7 +327,7 @@ void CurrencyTest::exalIsReadAsTheExaltedOrbAndNothingElseChanges()
 
     // The price editor offers the currency once, under its tag.
     int offered = 0;
-    for (const auto &[name, tag] : Util::BuyoutCurrencyEntries()) {
+    for (const auto &[name, tag] : BuyoutPanel::currencyEntries()) {
         QVERIFY2(tag != "exal", qPrintable(name));
         if (name == "Exalted Orb") {
             QCOMPARE(tag, QString("exa"));

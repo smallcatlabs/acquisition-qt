@@ -11,7 +11,6 @@
 
 #include "ratelimit/ratelimit.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
 
 // GGG counts requests in timing "buckets" (N11, N12): a request counts from
 // the start of its bucket, so never for longer than the limit's period (N59).
@@ -226,7 +225,7 @@ RateLimitPolicy::RateLimitPolicy(const QString &name, std::vector<RateLimitRule>
                               m_name,
                               rule.name(),
                               item.limit().period(),
-                              Util::toString(item.status()));
+                              item.status());
             }
             // Update metrics for this rule.
             if (m_maximum_hits < item.limit().hits()) {
@@ -296,7 +295,7 @@ QString RateLimitPolicy::GetPolicyReport() const
 {
     QStringList lines;
     lines.append(QString("<POLICY_STATE policy='%1'>").arg(m_name));
-    lines.append(QString("  status = %1:").arg(Util::toString(m_status)));
+    lines.append(QString("  status = %1:").arg(RateLimit::StatusName(m_status)));
     for (const auto &rule : m_rules) {
         for (const auto &item : rule.items()) {
             lines.append(QString("  %1/%2[%3s] = (%4/%5):%6:%7")
@@ -345,9 +344,7 @@ QDateTime RateLimitPolicy::GetNextSafeSend(const QDateTime &reported_at,
         return now;
     }
 
-    spdlog::debug("Rate Limiting: calculating next send for {} policy: {}",
-                  Util::toString(m_status),
-                  m_name);
+    spdlog::debug("Rate Limiting: calculating next send for {} policy: {}", m_status, m_name);
 
     QDateTime next_send(now);
 

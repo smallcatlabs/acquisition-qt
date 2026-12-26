@@ -6,6 +6,7 @@
 #include <QAbstractItemModel>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QFontMetrics>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -17,9 +18,11 @@
 #include <QWidget>
 
 #include <algorithm>
+#include <array>
 #include <optional>
 #include <set>
 #include <utility>
+#include <vector>
 
 #include "filters/fieldnumber.h"
 #include "search.h"
@@ -28,8 +31,25 @@
 #include "ui/flowlayout.h"
 #include "ui/modsfilterform.h"
 #include "ui/searchcombobox.h"
-#include "ui/widgetutil.h"
-#include "util/util.h"
+
+constexpr std::array width_strings = {"max#", "Map Tier", "R##"};
+
+int TextWidth(TextWidthId id)
+{
+    static bool calculated = false;
+    static std::vector<int> result;
+
+    if (!calculated) {
+        calculated = true;
+        result.resize(width_strings.size());
+        QLineEdit textbox;
+        QFontMetrics fm(textbox.fontMetrics());
+        for (size_t i = 0; i < width_strings.size(); ++i) {
+            result[i] = fm.horizontalAdvance(width_strings[i]);
+        }
+    }
+    return result[static_cast<int>(id)];
+}
 
 namespace {
 
@@ -41,7 +61,7 @@ namespace {
     {
         label.setFixedWidth(0);
         const int width = std::max(cellWidth - cell.minimumSize().width(),
-                                   Util::TextWidth(TextWidthId::WIDTH_LABEL));
+                                   TextWidth(TextWidthId::WIDTH_LABEL));
         label.setFixedWidth(width);
         // A theme pads a label, which leaves the text less than the width.
         label.ensurePolished();
@@ -64,7 +84,7 @@ namespace {
             auto *layout = new QHBoxLayout;
             layout->setContentsMargins(0, 0, 0, 0);
             auto *label = new QLabel(caption);
-            label->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_LABEL));
+            label->setFixedWidth(TextWidth(TextWidthId::WIDTH_LABEL));
             label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
             m_textbox = new QLineEdit;
             layout->addWidget(label);
@@ -121,7 +141,7 @@ namespace {
             const QString labelText = m_matchKind == ComboMatchKind::CategoryContains ? "Type"
                                                                                       : caption;
             auto *label = new QLabel(labelText);
-            label->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_LABEL));
+            label->setFixedWidth(TextWidth(TextWidthId::WIDTH_LABEL));
             label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
             switch (m_matchKind) {
@@ -244,7 +264,7 @@ namespace {
             // As wide as the two boxes of a number filter and the space
             // between them, so that the two line up. A style with no one
             // spacing for every widget says -1.
-            m_combobox->setFixedWidth((2 * Util::TextWidth(TextWidthId::WIDTH_MIN_MAX))
+            m_combobox->setFixedWidth((2 * TextWidth(TextWidthId::WIDTH_MIN_MAX))
                                       + std::max(0, layout->spacing()));
             FitCaption(*label, caption, *layout, cellWidth);
 
@@ -320,8 +340,8 @@ namespace {
             // (FittedComboBox), and a choice the closed box cuts short is
             // whole in its tool tip (#837).
             const int spacing = std::max(0, layout->spacing());
-            const int narrowest = (2 * Util::TextWidth(TextWidthId::WIDTH_MIN_MAX)) + spacing;
-            const int widest = cellWidth - Util::TextWidth(TextWidthId::WIDTH_LABEL) - spacing;
+            const int narrowest = (2 * TextWidth(TextWidthId::WIDTH_MIN_MAX)) + spacing;
+            const int widest = cellWidth - TextWidth(TextWidthId::WIDTH_LABEL) - spacing;
             m_combobox->setFixedWidth(
                 std::max(narrowest, std::min(m_combobox->sizeHint().width(), widest)));
             FitCaption(*label, caption, *layout, cellWidth);
@@ -407,8 +427,8 @@ namespace {
             m_textboxMax->setPlaceholderText("max");
             MarkWhenNotANumber(*m_textboxMin);
             MarkWhenNotANumber(*m_textboxMax);
-            m_textboxMin->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_MIN_MAX));
-            m_textboxMax->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_MIN_MAX));
+            m_textboxMin->setFixedWidth(TextWidth(TextWidthId::WIDTH_MIN_MAX));
+            m_textboxMax->setFixedWidth(TextWidth(TextWidthId::WIDTH_MIN_MAX));
             FitCaption(*label, caption, *layout, cellWidth);
 
             QObject::connect(m_textboxMin,
@@ -486,7 +506,7 @@ namespace {
             const auto addBox = [&](QHBoxLayout *line, const QString &placeholder) {
                 auto *box = new QLineEdit;
                 box->setPlaceholderText(placeholder);
-                box->setFixedWidth(Util::TextWidth(TextWidthId::WIDTH_MIN_MAX));
+                box->setFixedWidth(TextWidth(TextWidthId::WIDTH_MIN_MAX));
                 line->addWidget(box);
                 QObject::connect(box,
                                  &QLineEdit::textEdited,

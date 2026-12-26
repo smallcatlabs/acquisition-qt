@@ -5,12 +5,9 @@
 
 #include <QRegularExpression>
 #include <QRegularExpressionMatch>
-#include <QStringView>
 
 #include <algorithm>
 #include <utility>
-
-#include "util/util.h"
 
 namespace {
 
@@ -57,11 +54,43 @@ QString ModCatalogue::generic(const QString &line)
     return result;
 }
 
+std::optional<double> ModCatalogue::MatchMod(QStringView match, QStringView mod)
+{
+    double sum = 0.0;
+    int count = 0;
+    qsizetype pos = 0;
+    for (const QChar c : match) {
+        if (pos == mod.size()) {
+            return std::nullopt;
+        }
+        if (c == u'#') {
+            const qsizetype start = pos;
+            while (pos < mod.size()
+                   && ((mod[pos] >= u'0' && mod[pos] <= u'9') || mod[pos] == u'.')) {
+                ++pos;
+            }
+            // Read in the C locale whatever the process locale is: the
+            // game always writes a decimal point (#132).
+            sum += mod.sliced(start, pos - start).toDouble();
+            ++count;
+        } else if (c == mod[pos]) {
+            ++pos;
+        } else {
+            return std::nullopt;
+        }
+    }
+    if (pos != mod.size()) {
+        return std::nullopt;
+    }
+    // A mod with no number has no value to average (#265).
+    return count > 0 ? sum / count : 0.0;
+}
+
 std::optional<ModCatalogue::Match> ModCatalogue::match(const QString &line,
                                                        const QString &generic_line) const
 {
     if (const auto name = m_names.find(generic_line); name != m_names.end()) {
-        if (const auto value = Util::MatchMod(generic_line, line)) {
+        if (const auto value = MatchMod(generic_line, line)) {
             return Match{*name, *value};
         }
     }

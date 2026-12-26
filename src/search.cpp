@@ -293,10 +293,10 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
     // every item that shows it (BuyoutManager::Effective falls back to the
     // tab's), so a changed tab's items are affected too. They are found
     // through the By-Tab buckets while those are maintained. By-Item
-    // deltas maintain only the flat bucket and leave the By-Tab buckets
-    // stale (S5), missing the items that arrived since; the changed tab's
-    // items are then found in the flat bucket, the one bucket By-Item
-    // shows, which the rebuild below walks anyway.
+    // deltas maintain only the flat bucket and leave the By-Tab buckets stale,
+    // missing the items that arrived since; the changed tab's items are then
+    // found in the flat bucket, the one bucket By-Item shows, which the rebuild
+    // below walks anyway.
     bool every_bucket = changes.everything;
     std::set<LocationInventory::Key> affected_tabs;
     std::set<QString> ids = changes.item_ids;
@@ -404,14 +404,12 @@ void Search::FilterItems(const Items &items)
     if (auto &probes = ModelProbes::instance(); probes.enabled) {
         ++probes.index_rebuilds;
     }
-    // "Filtered" means ANY filter is active (the spec's July 31, 2026
-    // post-freeze amendment at D2 rule 5), not the old "at least one
-    // item was rejected" snapshot: the membership decisions hanging off
-    // this flag (hidden empty buckets, default expansion) must be stable
-    // across deltas, and the snapshot could be flipped by one delta — a
-    // whole-view change no bucket-scoped operation can express. This
-    // definition flips only at filter edits, which are full refilters by
-    // construction (D6).
+    // "Filtered" means ANY filter is active (D2 rule 5), not that some item was
+    // rejected: the membership decisions hanging off this flag (hidden empty
+    // buckets, default expansion) must be stable across deltas, and one delta
+    // can change what is rejected, a whole-view change no bucket-scoped
+    // operation can express. This definition flips only at filter edits, which
+    // are full refilters by construction (D6).
     m_filtered = !active_filters.empty();
     m_visible.Clear();
 
@@ -440,9 +438,8 @@ void Search::FilterItems(const Items &items)
             // "By Item" bucket.
             m_bucket_by_item.front().AddItem(item);
 
-            // Record the stable identity for R6-3 reselection and the
-            // count; the shared helper keeps refilter and delta
-            // bookkeeping identical (S4).
+            // Record the stable identity for reselection and the count; the
+            // shared helper keeps refilter and delta bookkeeping identical.
             m_visible.Insert(item);
         }
     }
@@ -451,7 +448,7 @@ void Search::FilterItems(const Items &items)
     // rendered locations — the grouping map is keyed for identity, not
     // display order.
     InstallTabBuckets(GroupByTab(m_bucket_by_item.front().items()));
-    // Fresh buckets get fresh identities (S4): the reset invalidates every
+    // Fresh buckets get fresh identities: the reset invalidates every
     // persistent index, so serial continuity across a refilter would buy
     // nothing.
     m_bucket_by_item.front().SetSerial(m_next_bucket_serial++);
@@ -485,11 +482,11 @@ void Search::FilterItems(const Items &items)
 
 Items Search::items() const
 {
-    // Read from whichever side is maintained: the delta path keeps the
-    // active mode's buckets (S4/S5), so the flat bucket is stale after
-    // By-Tab deltas and the tab buckets after By-Item ones; a refilter
-    // freshens both. Only the mode switch and tests read this, so no
-    // delta pays an O(collection) pass for it.
+    // Read from whichever side is maintained: the delta path keeps the active
+    // mode's buckets, so the flat bucket is stale after By-Tab deltas and the
+    // tab buckets after By-Item ones; a refilter freshens both. Only the mode
+    // switch and tests read this, so no delta pays an O(collection) pass for
+    // it.
     if (!m_flat_bucket_stale) {
         return m_bucket_by_item.empty() ? Items{} : m_bucket_by_item.front().items();
     }
@@ -551,9 +548,8 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
     }
 
     if (m_current_mode == ViewMode::ByItem) {
-        // D4 (S5): the flat bucket's per-delta contract. The flat view
-        // renders no per-tab metadata; the anchor lands when the By-Tab
-        // side rebuilds at the next mode switch.
+        // The flat view renders no per-tab metadata; the anchor lands when the
+        // By-Tab side rebuilds at the next mode switch (D4).
         return ApplyFlatDelta(source, accepted);
     }
 
@@ -583,12 +579,11 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
         bucket_row = -1;
     }
     if (bucket_row < 0) {
-        // No bucket owns this stable key. One appears when arrivals pass
-        // the filters, or metadata-only in an unfiltered search (R1-4's
-        // new-empty-tab clause), or — for a folder in a filtered search —
-        // when members it would hold are present (folder-tree D2 folder presence); a
-        // filtered search with nothing visible has adjudicated "no visible
-        // change".
+        // No bucket owns this stable key. One appears when arrivals pass the
+        // filters, or in an unfiltered search for a tab that is new and empty,
+        // or — for a folder in a filtered search — when members it would hold
+        // are present (folder-tree D2); a filtered search with nothing visible
+        // has adjudicated "no visible change".
         const bool wanted = !accepted.empty() || !m_filtered
                             || (canonical.IsFolder() && HasPresentMembers(canonical.id()));
         if (!wanted) {
@@ -602,14 +597,15 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
         return finish();
     }
 
-    // Metadata half first (R1-4): the anchor renders now, item
-    // intersection notwithstanding; the content ops below then target the
-    // bucket's settled row.
+    // Metadata half first (D3): the anchor renders whether or not any item
+    // passes the filters; the content ops below then target the bucket's
+    // settled row.
     bucket_row = ApplyBucketMetadata(bucket_row, canonical, &result.model_changed, &inserted);
 
-    // Content half: a source-scoped replace (R1-1) — remove exactly the
-    // rows fetched from this delta's source, then insert the arrivals. A
-    // folder holds no item rows (folder-tree D2; the worker discards its items, folder-tree D12).
+    // Content half: a source-scoped replace — remove exactly the rows fetched
+    // from this delta's source, then insert the arrivals. A folder holds no
+    // item rows (folder-tree D2; the worker discards its items, folder-tree
+    // D12).
     if (!isFolderBucket(bucket_row)) {
         const bool removed = RemoveBucketRows(bucket_row, [&source](const Item &item) {
             return FetchSourceKey::ForLocation(item.location()) == source;
@@ -625,12 +621,11 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
         }
     }
 
-    // A filtered search hides empty buckets (S4 review round 1): a bucket
-    // this delta emptied leaves the view, converging to the
-    // freshly-refiltered state — and so does a folder it was the last
-    // present member of (folder-tree D7). Unfiltered searches keep the empty row
-    // (emptyDeltaEmptiesBucketWithoutRemovingIt). The one emptiness
-    // predicate keeps a folder with members (folder-tree D7).
+    // A filtered search hides empty buckets: a bucket this delta emptied leaves
+    // the view, converging to the freshly-refiltered state — and so does a
+    // folder it was the last present member of (folder-tree D7). Unfiltered
+    // searches keep the empty row (emptyDeltaEmptiesBucketWithoutRemovingIt).
+    // The one emptiness predicate keeps a folder with members (folder-tree D7).
     if (m_filtered && IsEmptyForFilter(bucket_row)) {
         RemoveTabBucket(bucket_row, true);
         return finish();
@@ -652,14 +647,13 @@ Search::DeltaApplication Search::ApplyFlatDelta(const FetchSourceKey &source, co
 {
     DeltaApplication result;
     if (m_bucket_by_item.empty()) {
-        return result; // no flat bucket to apply to — fail-safe dirty (R1-7)
+        return result; // no flat bucket to apply to — fail-safe dirty (D3)
     }
 
-    // D4 rule 2 under the A′ remedy (S5 review round 1): erase the
-    // source's rows and merge the accepted arrivals in ONE O(n + d)
-    // rebuild, notified as the same contiguous-run removeRows/insertRows
-    // batches — never a per-run vector splice against the
-    // collection-sized item and key vectors.
+    // Erase the source's rows and merge the accepted arrivals in ONE O(n + d)
+    // rebuild (D4 rule 2), notified as contiguous-run removeRows/insertRows
+    // batches — never a per-run vector splice against the collection-sized item
+    // and key vectors.
     Bucket &flat = m_bucket_by_item.front();
     const int column = m_model.GetSortColumn();
     const bool sortable = (column >= 0) && (column < static_cast<int>(m_columns.size()));
@@ -711,17 +705,16 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
     DeltaApplication result;
     const auto parent_key = LocationInventory::KeyFor(parent);
     if (m_current_mode == ViewMode::ByItem) {
-        // D4/D3 (S5): the erase becomes row removals scoped to the
-        // parent's rows WITHIN the flat bucket — items under the parent's
-        // stable key whose fetch source is outside the expected set; other
-        // tabs' rows are untouched even though they share the bucket.
+        // The erase becomes row removals scoped to the parent's rows WITHIN the
+        // flat bucket — items under the parent's stable key whose fetch source
+        // is outside the expected set; other tabs' rows are untouched even
+        // though they share the bucket.
         if (m_bucket_by_item.empty()) {
-            return result; // fail-safe dirty (R1-7)
+            return result; // fail-safe dirty (D3)
         }
         const std::set<FetchSourceKey> allowed(expected.begin(), expected.end());
-        // Removal-only A′ replace: order and resident keys survive (the
-        // compaction keeps them aligned), and the erase never splices
-        // per run.
+        // A replace with no arrivals: order and resident keys survive (the
+        // compaction keeps them aligned), and the erase never splices per run.
         const Items removed_items = m_bucket_by_item.front().ReplaceSourceRows(
             [&parent_key, &allowed](const Item &item) {
                 if (LocationInventory::KeyFor(item.location()) != parent_key) {
@@ -785,8 +778,8 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
         m_flat_bucket_stale = true;
         result.content_changed = true;
         result.model_changed = true;
-        // Same filtered-empty convergence as the content delta (S4
-        // review round 1), through the one emptiness predicate (folder-tree D7).
+        // Same filtered-empty convergence as the content delta, through the one
+        // emptiness predicate (folder-tree D7).
         if (m_filtered && IsEmptyForFilter(bucket_row)) {
             RemoveTabBucket(bucket_row, true);
             result.inserted_bucket_rows = InsertedRows(inserted);
@@ -803,16 +796,15 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         ++probes.final_reconciliations;
     }
 
-    // The one accepted O(collection) pass per refresh (R1-2): decide
-    // target membership for every published item. Deltas already filtered
-    // their arrivals with the same states, so for a clean search the
-    // accepted set reproduces the visible result and the diffs below find
-    // only the snapshot-only mutations — deleted tabs, new listings, the
-    // rebased metadata (M2 D6). One reserved pointer→state table carries
-    // the whole diff (S6 review round 1): kAccepted marks target
-    // membership, kRetained is set for rows the removal pass kept, and
-    // "missing" falls out as accepted-but-never-retained — no second
-    // collection-sized set, no per-bucket set churn.
+    // The one accepted O(collection) pass per refresh (D3): decide target
+    // membership for every published item. Deltas already filtered their
+    // arrivals with the same states, so for a clean search the accepted set
+    // reproduces the visible result and the diffs below find only the
+    // snapshot-only mutations — deleted tabs, new listings, the rebased
+    // metadata (M2 D6). One reserved pointer→state table carries the whole
+    // diff: kAccepted marks target membership, kRetained is set for rows the
+    // removal pass kept, and "missing" falls out as accepted-but-never-retained
+    // — no second collection-sized set, no per-bucket set churn.
     constexpr std::uint8_t kAccepted = 1;
     constexpr std::uint8_t kRetained = 2;
     std::unordered_map<const Item *, std::uint8_t> state;
@@ -833,10 +825,10 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         if (m_bucket_by_item.empty()) {
             // No flat bucket to reconcile against (a never-populated
             // search) — the fail-safe direction keeps the flag dirty and
-            // activation refilters (R1-7).
+            // activation refilters (D3).
             return result;
         }
-        // D4's flat-bucket grain: one A′ replace — erase the rows the
+        // One replace of the flat bucket (D4): erase the rows the
         // snapshot no longer publishes (or no longer accepts), merge the
         // accepted items the bucket does not hold. A clean search's rows
         // are the published objects, so both sides are empty and no model
@@ -881,14 +873,14 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         }
         // The snapshot rebased every anchor and settled the tab list; the
         // By-Tab side rebuilds against the canonical inventory at the
-        // next mode switch (S5).
+        // next mode switch.
         m_tab_buckets_stale = true;
         // Defensive: the flat bucket must never keep stale order past the
         // reconciliation (staleOrderNeverSurvivesDelta's corner).
         if (result.content_changed && !flat.sorted()) {
             m_model.ResortBucket(0);
         }
-        m_items_dirty = false; // authoritative (R1-7)
+        m_items_dirty = false; // authoritative
         return result;
     }
 
@@ -916,8 +908,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
             continue;
         }
         // Item rows leave with the bucket; an empty deleted bucket is a
-        // model-only change (S6 review round 1 — it must not mark the flat
-        // bucket stale).
+        // model-only change, which must not mark the flat bucket stale.
         if (RemoveTabBucket(row, false)) {
             result.content_changed = true;
         }
@@ -953,13 +944,11 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         RemoveTabBucket(rowForSerial(serial), false);
     }
 
-    // Membership and order settled via move ops. bucketDisplayLess is a
-    // TOTAL order (stable-id tiebreak) and nesting is one function, so "no
-    // move needed" is exactly the in-order check — the clean snapshot pays
-    // one pass over the tabs (S6 review round 1: the unguarded selection
-    // pass was O(tabs²) on every clean snapshot, against the 2000+-tab
-    // driving use case). The settle survives as the rare displaced-path
-    // mechanism only.
+    // Membership and order settled via move ops. bucketDisplayLess is a TOTAL
+    // order (stable-id tiebreak) and nesting is one function, so "no move
+    // needed" is exactly the in-order check: the clean snapshot pays one pass
+    // over the tabs, and only a displaced one pays the settle, which is
+    // O(tabs²).
     if (!TabTreeInOrder()) {
         SettleTabTree();
     }
@@ -984,18 +973,17 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         }
     }
 
-    // The row-level diff, by item identity against the published objects
-    // (the worker publishes the Item objects the deltas delivered, so a
-    // clean search's surviving buckets diff to nothing; content a skipped
-    // delta left stale is replaced here — which is what licenses the
-    // dirty-flag clear below). The removal predicate is per stable key,
-    // not merely global membership (S6 review round 1): a row is retained
-    // only when its item is accepted AND belongs under this bucket's key,
-    // so an object parked in the wrong bucket (reachable through
-    // ApplyTabDelta, whose insertions target the delta anchor) is removed
-    // here and re-inserted under its own key — never duplicated. That
-    // guarantee is also what makes the kRetained mark sound: retained ⇒
-    // in exactly its own key's bucket.
+    // The row-level diff, by item identity against the published objects (the
+    // worker publishes the Item objects the deltas delivered, so a clean
+    // search's surviving buckets diff to nothing; content a skipped delta left
+    // stale is replaced here — which is what licenses the dirty-flag clear
+    // below). The removal predicate is per stable key, not merely global
+    // membership: a row is retained only when its item is accepted AND belongs
+    // under this bucket's key, so an object parked in the wrong bucket
+    // (reachable through ApplyTabDelta, whose insertions target the delta
+    // anchor) is removed here and re-inserted under its own key — never
+    // duplicated. That guarantee is also what makes the kRetained mark sound:
+    // retained ⇒ in exactly its own key's bucket.
     for (int row = 0; row < static_cast<int>(m_bucket_by_tab.size()); ++row) {
         if (isFolderBucket(row)) {
             continue; // a folder holds no item rows (folder-tree D2)
@@ -1045,7 +1033,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     if (result.content_changed) {
         m_flat_bucket_stale = true;
     }
-    m_items_dirty = false; // authoritative (R1-7)
+    m_items_dirty = false; // authoritative
 
     if (m_structural_ops != ops_before) {
         result.model_changed = true;
@@ -1127,16 +1115,15 @@ void Search::SetViewMode(ViewMode mode)
     }
     m_model.beginUpdate();
     // Leaving a mode dematerializes its buckets: keys evict, orders and
-    // flags persist (D1/R2-3 — a view event, like collapse).
+    // flags persist (D1: a view event, like collapse).
     for (auto &bucket : active_buckets()) {
         bucket.EvictKeys();
     }
     m_current_mode = mode;
-    // An items-dirty search skips the rebuilds and sort: its whole
-    // collection is stale (application was skipped — the R1-7 fail-safe
-    // direction), so working from it would present un-applied state. The
-    // caller's mode-switch refilter (D6 boundary, MainWindow)
-    // re-establishes everything from fresh state immediately after.
+    // An items-dirty search skips the rebuilds and sort: its whole collection
+    // is stale (application was skipped), so working from it would present
+    // un-applied state. The caller's mode-switch refilter (D6 boundary,
+    // MainWindow) re-establishes everything from fresh state immediately after.
     if (!m_items_dirty) {
         if (mode == ViewMode::ByItem) {
             // A flat bucket gone stale (By-Tab deltas maintained the tab
@@ -1158,17 +1145,17 @@ void Search::SetViewMode(ViewMode mode)
                 && (column < static_cast<int>(m_columns.size()))) {
                 m_bucket_by_item.front().Sort(*m_columns[column], m_model.GetSortOrder());
             }
-            // D4 rule 1 / R3-1 carve-out (S5): keys resident whenever the
-            // search is active. The sort above hydrated; a valid flag
-            // skipped it, leaving sorted-but-keyless — hydrate now.
+            // Keys are resident whenever the search is active (D4 rule 1). The
+            // sort above hydrated; a valid flag skipped it, leaving
+            // sorted-but-keyless, so hydrate here.
             HydrateFlatBucketKeys();
         } else if (m_tab_buckets_stale) {
-            // By-Item deltas maintained the flat bucket only (S5): the
-            // By-Tab side rebuilds from the maintained collection —
-            // membership is unchanged, so this is D6's honest rebuild
-            // minus the filter loop. Arriving buckets start collapsed
-            // with invalid flags; the caller's expansion restore sorts
-            // exactly the buckets it expands (D2 rule 2).
+            // By-Item deltas maintained the flat bucket only: the By-Tab side
+            // rebuilds from the maintained collection — membership is
+            // unchanged, so this is D6's honest rebuild minus the filter loop.
+            // Arriving buckets start collapsed with invalid flags; the caller's
+            // expansion restore sorts exactly the buckets it expands (D2 rule
+            // 2).
             RebuildTabBucketsFromFlat();
         }
     }

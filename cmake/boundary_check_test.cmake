@@ -29,7 +29,7 @@ set(check "-DBOUNDARY=The library" -D "SOURCES_DIR=<case>/src" -D "ARCHIVE=<case
 
 case("sources that include no widget are accepted, QStyleHints of Qt Gui among them")
 source(src/filter.h "#include <QString>\n#include <QStyleHints>\n")
-source(src/filter.cpp "#include \"filter.h\"\n\n#include <QtCore/QObject>\n#include \"util/util.h\"\n")
+source(src/filter.cpp "#include \"filter.h\"\n\n#include <QtCore/QObject>\n#include \"util/text.h\"\n")
 accepted("${ok}")
 
 case("a source that includes a widget is refused")
@@ -91,7 +91,7 @@ macro(listed_tree)
     source(sources.txt "${case_dir}/src/item.h\n${case_dir}/src/item.cpp\n")
     source(forbidden.txt "${case_dir}/src/application.h\n${case_dir}/src/legacy/import.h\n")
     source(src/item.h "#include <QString>\n")
-    source(src/item.cpp "#include \"item.h\"\n\n#include \"util/util.h\"\n")
+    source(src/item.cpp "#include \"item.h\"\n\n#include \"util/text.h\"\n")
     source(src/application.cpp "#include \"application.h\"\n\n#include <QWidget>\n")
 endmacro()
 

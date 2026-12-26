@@ -18,10 +18,10 @@ namespace {
     using RateLimit::FetchError;
     using RateLimit::FetchOutcome;
 
-    // Chain a parse onto a fetch. The continuation is exception-tight
-    // (IR4): anything that escapes becomes a value, because a throwing
-    // continuation produces an EXCEPTIONAL QFuture, which crosses the
-    // value-only boundary and rethrows out of the caller's co_await.
+    // Chain a parse onto a fetch. Anything that escapes the continuation
+    // becomes a value, because a throwing continuation produces an EXCEPTIONAL
+    // QFuture, which crosses the value-only boundary and rethrows out of the
+    // caller's co_await.
     //
     // No context object and values captured by copy — a context would bind
     // the continuation to an object's lifetime and thread affinity, and the

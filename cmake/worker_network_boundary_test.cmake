@@ -23,7 +23,7 @@ set(check -D "SOURCE_DIR=<case>" -P "${CHECKER}")
 # The pipeline's sources, as the check lists them, reaching the network only
 # as the rules allow: through the facade, and a failure as a FetchError.
 macro(allowed_tree)
-    foreach(name itemsmanagerworker itemsmanager itemsfromwire cacheload)
+    foreach(name refreshworker itemsmanager itemsfromwire cacheload)
         source(src/${name}.h "#include <QObject>\n\n#include \"ratelimit/fetcherror.h\"\n")
         source(src/${name}.cpp "#include \"${name}.h\"\n\n#include \"poe/poeapiclient.h\"\n")
     endforeach()
@@ -46,8 +46,8 @@ refused("src/cacheload.cpp does not exist: the list of the refresh pipeline's so
 
 case("including <QNetworkReply> is refused, with its line")
 allowed_tree()
-source(src/itemsmanagerworker.cpp "#include \"itemsmanagerworker.h\"\n\n#include <QNetworkReply>\n")
-refused("src/itemsmanagerworker.cpp:3: #include <QNetworkReply>" "${no_include}")
+source(src/refreshworker.cpp "#include \"refreshworker.h\"\n\n#include <QNetworkReply>\n")
+refused("src/refreshworker.cpp:3: #include <QNetworkReply>" "${no_include}")
 
 case("including <QNetworkRequest> through the module's directory is refused")
 allowed_tree()
@@ -72,8 +72,8 @@ refused("src/itemsmanager.cpp:1: #include \"util/networkmanager.h\"" "${no_inclu
 
 case("including poe/poe_utils.h is refused, by whatever path it is reached")
 allowed_tree()
-source(src/itemsmanagerworker.h "#include \"./poe/poe_utils.h\"\n")
-refused("src/itemsmanagerworker.h:1: #include \"./poe/poe_utils.h\"" "${no_include}")
+source(src/refreshworker.h "#include \"./poe/poe_utils.h\"\n")
+refused("src/refreshworker.h:1: #include \"./poe/poe_utils.h\"" "${no_include}")
 
 case("an include written with blanks around its #, and none before its header, is read")
 allowed_tree()
@@ -84,8 +84,8 @@ refused("src/cacheload.cpp:1: # include<QNetworkReply>" "${no_include}")
 
 case("naming QNetworkReply is refused, with its line")
 allowed_tree()
-source(src/itemsmanagerworker.cpp "#include \"itemsmanagerworker.h\"\n\nvoid f(QNetworkReply *reply)\n")
-refused("src/itemsmanagerworker.cpp:3: void f(QNetworkReply *reply)" "${no_name}")
+source(src/refreshworker.cpp "#include \"refreshworker.h\"\n\nvoid f(QNetworkReply *reply)\n")
+refused("src/refreshworker.cpp:3: void f(QNetworkReply *reply)" "${no_name}")
 
 case("naming Qt's error code by its type is refused")
 allowed_tree()
@@ -105,8 +105,8 @@ refused("src/itemsfromwire.h:1: class QNetworkRequest" "src/itemsfromwire.h:2: c
 
 case("a name in a // comment, and a longer name that holds one, are accepted")
 allowed_tree()
-source(src/itemsmanagerworker.cpp
-    "#include \"itemsmanagerworker.h\"\n\n// The facade holds the QNetworkReply.\nint MyNetworkManagers = 0 // not NetworkManager\nint network_errors = 0\nint FakeQNetworkReply = 0\n")
+source(src/refreshworker.cpp
+    "#include \"refreshworker.h\"\n\n// The facade holds the QNetworkReply.\nint MyNetworkManagers = 0 // not NetworkManager\nint network_errors = 0\nint FakeQNetworkReply = 0\n")
 accepted("(8 files checked).")
 
 # How a line is read.

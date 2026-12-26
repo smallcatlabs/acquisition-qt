@@ -18,7 +18,7 @@ public:
 
     // How many options complete() measures to set the list's width.
     static constexpr int MEASURED_ROWS = 1000;
-public slots:
+
     void complete(const QRect &rect = QRect());
 };
 
@@ -48,12 +48,12 @@ public:
 protected:
     // The wheel scrolls the form the box is in, and picks no entry.
     void wheelEvent(QWheelEvent *event) override;
-private slots:
+
+private:
     void OnTextEdited();
     void OnEditTimeout();
     void OnCompleterActivated(const QString &text);
 
-private:
     SearchComboCompleter m_completer;
     QTimer m_edit_timer;
     bool m_skip_completer{false};

@@ -31,7 +31,7 @@
 //
 // The stack below the signal is the real one: a real RateLimiter over the
 // offline FakeNetworkManager, the endpoint established through the real
-// HEAD probe path, the real RateLimitManager pump suspended in its pacing
+// HEAD probe path, the real PolicyPump suspended in its pacing
 // sleep on the FakeScheduler (never advanced during the burst) so every
 // enqueue takes the draining branch and emits. Excluded, deliberately: the
 // worker's per-future continuation attach (worker-side cost, covered by

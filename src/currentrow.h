@@ -11,7 +11,7 @@
 #include "item.h"
 #include "itemlocation.h"
 
-// What is current in the item tree (M3 R1-3 as amended by #282; #298): the
+// What is current in the item tree (M3 D3 as amended by #282; #298): the
 // row the details pane describes, which a refresh keeps by stable id. One of
 // four states, and no other combination exists.
 

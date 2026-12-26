@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
 
 #include "ui/logindialog.h"
+#include "appsettings.h"
 #include "ui_logindialog.h"
 
 #include <algorithm>
@@ -20,12 +21,11 @@
 #include <QNetworkRequest>
 #include <QPushButton>
 #include <QRegularExpression>
-#include <QSettings>
 #include <QSysInfo>
 #include <QTimer>
 #include <QUrl>
 
-#include "datastore/datastore.h"
+#include "datastore/globalstore.h"
 #include "poe/poe_utils.h"
 #include "poe/realm.h"
 #include "poe/types/character.h"
@@ -37,7 +37,6 @@
 #include "util/oauthmanager.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 #include "util/updatechecker.h"
-#include "util/util.h"
 #include "version_defines.h"
 
 #include "mainwindow.h"
@@ -89,9 +88,6 @@ namespace {
     // The longest Retry-After taken. The longest seen is ten minutes (N23).
     constexpr std::chrono::seconds RETRY_AFTER_MOST = 24h;
 
-    // The setting that holds until when nothing is asked, in UTC.
-    constexpr const char *NOT_BEFORE = "poe2_characters_not_before";
-
     QString LeaguesError(const QString &reason)
     {
         return "Error requesting leagues: " + reason;
@@ -132,15 +128,15 @@ namespace {
 
 } // namespace
 
-LoginDialog::LoginDialog(QSettings &settings,
+LoginDialog::LoginDialog(AppSettings &settings,
                          NetworkManager &network_manager,
                          OAuthManager &oauth_manager,
-                         DataStore &datastore)
+                         GlobalStore &global_store)
     : QDialog(nullptr)
     , m_settings(settings)
     , m_network_manager(network_manager)
     , m_oauth_manager(oauth_manager)
-    , m_datastore(datastore)
+    , m_global_store(global_store)
     , m_character_leagues_wait(new QTimer(this))
     , ui(new Ui::LoginDialog)
 {
@@ -234,7 +230,7 @@ LoginDialog::LoginDialog(QSettings &settings,
     // Any other timer may fire 5% early, which can be before the server allows.
     m_character_leagues_wait->setTimerType(Qt::PreciseTimer);
     connect(m_character_leagues_wait, &QTimer::timeout, this, [this] {
-        m_settings.remove(NOT_BEFORE);
+        m_settings.poe2CharactersNotBefore.remove();
         EnterLeagueList(m_character_leagues, NotAsked{});
         FollowLogin();
     });
@@ -260,37 +256,37 @@ LoginDialog::~LoginDialog()
         }
         // "Remember me" governs credentials only. Every other setting (theme,
         // proxy, log level, crash reporting, the recorded version, ...) stays.
-        m_settings.remove("session_id");
-        m_settings.remove("account");
-        m_datastore.Set(DataStore::ReplaceOnly::OAuthToken, "");
+        m_settings.sessionId.remove();
+        m_settings.account.remove();
+        m_global_store.setToken("");
     }
     delete ui;
 }
 
 void LoginDialog::LoadSettings()
 {
-    const QString realm = m_settings.value("realm").toString();
+    const QString realm = m_settings.realm.get();
     ui->realmComboBox->setCurrentText(realm);
 
     ui->loggingLevelComboBox->setCurrentIndex(
         ui->loggingLevelComboBox->findData(int(spdlog::get_level())));
 
-    const QString theme = m_settings.value("theme").toString();
+    const QString theme = m_settings.theme.get();
     ui->themeComboBox->setCurrentText(theme);
 
-    const bool show_advanced = m_settings.value("show_advanced_login_options").toBool();
+    const bool show_advanced = m_settings.showAdvancedLoginOptions.get();
     ui->advancedCheckBox->setChecked(show_advanced);
 
-    const bool remember_user = m_settings.value("remember_user", true).toBool();
+    const bool remember_user = m_settings.rememberUser.get();
     ui->rememberMeCheckBox->setChecked(remember_user);
 
-    const bool use_proxy = m_settings.value("use_system_proxy").toBool();
+    const bool use_proxy = m_settings.useSystemProxy.get();
     ui->proxyCheckBox->setChecked(use_proxy);
 
-    const bool report_crashes = m_settings.value("report_crashes", true).toBool();
+    const bool report_crashes = m_settings.reportCrashes.get();
     ui->reportCrashesCheckBox->setChecked(report_crashes);
 
-    const QString login_tab = m_settings.value("login_tab").toString();
+    const QString login_tab = m_settings.loginTab.get();
     spdlog::trace("LoginDialog::LoadSettings() login_tab = {}", login_tab);
     for (auto i = 0; i < ui->loginTabs->count(); ++i) {
         const QString tab_name = ui->loginTabs->widget(i)->objectName();
@@ -422,7 +418,7 @@ LoginDialog::Waiting LoginDialog::WaitForCharacters(std::chrono::milliseconds wa
                                                     const QString &reason)
 {
     const QDateTime until = QDateTime::currentDateTime().addDuration(wait);
-    m_settings.setValue(NOT_BEFORE, until.toUTC().toString(Qt::ISODateWithMs));
+    m_settings.poe2CharactersNotBefore.set(until.toUTC().toString(Qt::ISODateWithMs));
     m_character_leagues_wait->start(wait);
     const bool today = (until.date() == QDate::currentDate());
     const QString again = QString("Acquisition asks again at %1.")
@@ -436,17 +432,14 @@ LoginDialog::Waiting LoginDialog::WaitForCharacters(std::chrono::milliseconds wa
 
 void LoginDialog::RestoreWaitForCharacters()
 {
-    if (!m_settings.contains(NOT_BEFORE)) {
-        return;
-    }
     // A time that is past, or cannot be read, holds nobody up. Nor does one
     // further away than any the login sets: the clock was set back since.
-    const QDateTime until = QDateTime::fromString(m_settings.value(NOT_BEFORE).toString(),
+    const QDateTime until = QDateTime::fromString(m_settings.poe2CharactersNotBefore.get(),
                                                   Qt::ISODateWithMs);
     const std::chrono::milliseconds wait = until.isValid() ? until - QDateTime::currentDateTimeUtc()
                                                            : 0ms;
     if ((wait <= 0ms) || (wait > RETRY_AFTER_MOST + RETRY_PAD)) {
-        m_settings.remove(NOT_BEFORE);
+        m_settings.poe2CharactersNotBefore.remove();
         return;
     }
     EnterLeagueList(m_character_leagues, WaitForCharacters(wait, {}));
@@ -515,8 +508,7 @@ void LoginDialog::ShowLeagueList()
             // first league, and nothing is saved: the setting is written only
             // from the box, when the user picks a league (OnLeagueChanged) or
             // logs in (#480).
-            const QString saved = m_settings.value(LeagueSetting(ui->realmComboBox->currentText()))
-                                      .toString();
+            const QString saved = m_settings.league(ui->realmComboBox->currentText()).get();
             if (saved.isEmpty()) {
                 box.setCurrentIndex(0);
             } else if (editable) {
@@ -529,13 +521,6 @@ void LoginDialog::ShowLeagueList()
     box.setEnabled(have);
     ShowErrors();
     UpdateLoginButton();
-}
-
-QString LoginDialog::LeagueSetting(const QString &realm)
-{
-    // `league` is shared by the realms with a league list, as earlier
-    // versions wrote it.
-    return poe::RealmServes(realm, poe::RealmService::LeagueList) ? "league" : "league_" + realm;
 }
 
 QString LoginDialog::LeagueListError(const LeagueList &list)
@@ -663,7 +648,7 @@ void LoginDialog::OnLoginTabChanged(int index)
     ui->errorLabel->setHidden(hide_options || hide_error);
     ui->loginButton->setHidden(hide_options);
     UpdateLoginButton();
-    m_settings.setValue("login_tab", tab->objectName());
+    m_settings.loginTab.set(tab->objectName());
 }
 
 // Another realm has its own leagues (#287).
@@ -685,7 +670,7 @@ void LoginDialog::OnRealmActivated(int index)
 
 void LoginDialog::OnLeagueChanged(const QString &league)
 {
-    m_settings.setValue(LeagueSetting(ui->realmComboBox->currentText()), league);
+    m_settings.league(ui->realmComboBox->currentText()).set(league);
 }
 
 void LoginDialog::OnAdvancedCheckBoxChanged(Qt::CheckState state)
@@ -694,7 +679,7 @@ void LoginDialog::OnAdvancedCheckBoxChanged(Qt::CheckState state)
     const bool checked = (state == Qt::Checked);
     const bool hide_options = false;
     ui->advancedOptionsFrame->setHidden(!checked || hide_options);
-    m_settings.setValue("show_advanced_login_options", checked);
+    m_settings.showAdvancedLoginOptions.set(checked);
 }
 
 void LoginDialog::OnProxyCheckBoxChanged(Qt::CheckState state)
@@ -702,14 +687,14 @@ void LoginDialog::OnProxyCheckBoxChanged(Qt::CheckState state)
     spdlog::trace("LoginDialog: proxy checkbox changed to {}", state);
     const bool checked = (state == Qt::Checked);
     QNetworkProxyFactory::setUseSystemConfiguration(checked);
-    m_settings.setValue("use_system_proxy", checked);
+    m_settings.useSystemProxy.set(checked);
 }
 
 void LoginDialog::OnRememberMeCheckBoxChanged(Qt::CheckState state)
 {
     spdlog::trace("LoginDialog: remember me checkbox changed to {}", state);
     const bool checked = (state == Qt::Checked);
-    m_settings.setValue("remember_user", checked);
+    m_settings.rememberUser.set(checked);
 }
 
 void LoginDialog::OnReportCrashesCheckBoxChanged(Qt::CheckState state)
@@ -734,7 +719,7 @@ void LoginDialog::OnReportCrashesCheckBoxChanged(Qt::CheckState state)
         msgbox.addButton("  Cancel  ", msgbox.NoRole);
         msgbox.exec();
         const bool enable_reporting = (msgbox.clickedButton() == yes);
-        m_settings.setValue("report_crashes", enable_reporting);
+        m_settings.reportCrashes.set(enable_reporting);
         if (enable_reporting) {
             spdlog::info("Crash reporting will be enabled the next time Acquisition runs");
         } else {
@@ -752,7 +737,7 @@ void LoginDialog::OnReportCrashesCheckBoxChanged(Qt::CheckState state)
         msgbox.addButton("  No, keep crash reporting on  ", msgbox.NoRole);
         msgbox.exec();
         const bool disable_reporting = (msgbox.clickedButton() == yes);
-        m_settings.setValue("report_crashes", !disable_reporting);
+        m_settings.reportCrashes.set(!disable_reporting);
         if (disable_reporting) {
             spdlog::info("Crash reporting will be disabled the next time Acquisition runs");
             close();
@@ -766,7 +751,7 @@ void LoginDialog::OnLoggingLevelChanged(int index)
 {
     const auto level = spdlog::level::level_enum(ui->loggingLevelComboBox->itemData(index).toInt());
     spdlog::set_level(level);
-    m_settings.setValue("log_level", to_qstring(level));
+    m_settings.logLevel.set(to_qstring(level));
 }
 
 void LoginDialog::OnThemeChanged(const QString &theme)
@@ -776,9 +761,9 @@ void LoginDialog::OnThemeChanged(const QString &theme)
 
 void LoginDialog::AcceptLogin(const SessionIdentity &identity)
 {
-    m_settings.setValue("account", identity.account());
-    m_settings.setValue("realm", identity.realm());
-    m_settings.setValue(LeagueSetting(identity.realm()), identity.league());
+    m_settings.account.set(identity.account());
+    m_settings.realm.set(identity.realm());
+    m_settings.league(identity.realm()).set(identity.league());
     // The session is this token's account's from here on. A browser login
     // still waiting, started to authenticate as someone else, must not
     // finish under it (#408).

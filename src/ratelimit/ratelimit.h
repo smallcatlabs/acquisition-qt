@@ -41,7 +41,7 @@ class QNetworkReply;
 // Retry-After grammar and product cap, and the header-parsing helpers that
 // read the `X-Rate-Limit-*` fields off a reply. The machinery that acts on
 // them — the hub, the gate, the per-endpoint pumps — lives in `ratelimiter.h`
-// / `ratelimitmanager.h` and is specified in
+// / `policypump.h` and is specified in
 // `docs/design/network-redesign.md`. The policy *limits* are never
 // hard-coded — every rule, period, and hit count is read from the reply
 // headers at runtime — but the redesign does hard-code a small set of
@@ -58,6 +58,9 @@ namespace RateLimit {
 
     enum class Status { OK, BORDERLINE, VIOLATION, INVALID };
     Q_ENUM_NS(Status)
+
+    // The status as the reports in the log and the rate limit window name it.
+    QString StatusName(Status status);
 
     // Product-policy cap on Retry-After (network-redesign spec, D3): the
     // grammar accepts any nonnegative integer, but obeying a never-observed

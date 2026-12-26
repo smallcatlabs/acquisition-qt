@@ -11,13 +11,14 @@
 #include "currentrow.h"
 
 class QNetworkReply;
-class QSettings;
 
 class ImageCache;
 class Item;
 class ItemLocation;
 class LocationInventory;
 class NetworkManager;
+template<typename T>
+class Setting;
 
 namespace Ui {
     class ItemDetailsPanel;
@@ -43,7 +44,7 @@ public:
 
     // The services the panel reads from. Called once, before it is shown
     // anything.
-    void initialize(QSettings &settings,
+    void initialize(Setting<int> &tooltip_tab,
                     NetworkManager &network_manager,
                     ImageCache &image_cache,
                     const LocationInventory &inventory);
@@ -72,7 +73,7 @@ signals:
     // The image of the item shown is wanted from the image cache.
     void imageRequested(const QString &url);
 
-public slots:
+public:
     // The image cache has finished fetching `url`.
     void onImageFetched(const QString &url);
 
@@ -83,7 +84,7 @@ private:
     void onUploadFinished(QNetworkReply *reply);
 
     Ui::ItemDetailsPanel *ui;
-    QSettings *m_settings{nullptr};
+    Setting<int> *m_tooltip_tab{nullptr};
     NetworkManager *m_network_manager{nullptr};
     ImageCache *m_image_cache{nullptr};
     const LocationInventory *m_inventory{nullptr};

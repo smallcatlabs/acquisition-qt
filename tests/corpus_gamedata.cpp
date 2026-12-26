@@ -68,7 +68,7 @@
 #include "repoe/baseitem.h"
 #include "repoe/mod.h"
 #include "util/json_glaze.h"
-#include "util/util.h"
+#include "util/text.h"
 
 namespace {
 

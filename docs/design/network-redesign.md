@@ -177,7 +177,7 @@ wins.
 
 **Pumps and the gate**
 
-- Each `RateLimitManager` drains a plain deque with an on-demand
+- Each `PolicyPump` drains a plain deque with an on-demand
   `Drain()` task. A throw there fails the pump for the session: later
   submissions fail fast with `Internal`. (D3; Exception policy)
 - Every landed reply records history and capture, and every 429 a

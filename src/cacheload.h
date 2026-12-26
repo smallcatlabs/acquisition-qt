@@ -21,7 +21,7 @@
 #include "sessionidentity.h"
 
 class GameData;
-class ItemsManagerWorker;
+class RefreshWorker;
 
 namespace poe {
     struct StashTab;
@@ -68,7 +68,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
                             const CacheLoadProgress &progress = {});
 
 // Run LoadCachedItems on a thread of its own and hand the result, with the
-// game data, to `worker` (ItemsManagerWorker::Seed) on the worker's thread.
+// game data, to `worker` (RefreshWorker::Seed) on the main thread.
 // The thread holds its own reference to the game data, which is immutable,
 // so nothing the items are built from can change under the load. The returned
 // thread is the load's owner: destroying it stops the load and joins it, so
@@ -78,13 +78,13 @@ CachedItems LoadCachedItems(const GameData &game_data,
 // The session's own user store is opened (and migrated) first, on the main
 // thread, before the session exists (#295), so the load never opens a store
 // that would still need migrating.
-std::jthread StartCacheLoad(ItemsManagerWorker &worker,
+std::jthread StartCacheLoad(RefreshWorker &worker,
                             std::shared_ptr<const GameData> game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity);
 
-// Folder-tree D12 (R8, A4): a Folder-type stash holds tabs, never items.
-// Returns true, with one warning naming the count, when `stash` is a folder
-// carrying items, which the caller must then discard; used by the cache load
-// and the live refresh alike, so the two cannot disagree.
+// Folder-tree D12: a Folder-type stash holds tabs, never items. Returns true,
+// with one warning naming the count, when `stash` is a folder carrying items,
+// which the caller must then discard; used by the cache load and the live
+// refresh alike, so the two cannot disagree.
 bool DiscardFolderItems(const poe::StashTab &stash);

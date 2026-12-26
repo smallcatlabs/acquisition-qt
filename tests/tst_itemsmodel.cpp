@@ -9,10 +9,12 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 #include "filters/filterspec.h"
 #include "items_model.h"
 #include "modelprobes.h"
+#include "poe/types/stashtab.h"
 #include "search.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -25,12 +27,13 @@ private slots:
     void testerSurvivesRebuildModeSwitchAndSort();
     void selectionSurvivesSort();
     void sortDirectionMatchesOrder();
-    // Folder-tree S2 (folder-tree D4): the two conversions every bucket-or-item
-    // decision goes through.
+    // Folder-tree D4: the two conversions every bucket-or-item decision goes
+    // through.
     void bucketRowConversionsRoundTrip();
     // #272: relocating rows by item costs one walk, not one per row.
     void sortRemapWalksEachBucketOnce();
     void indexLooksInTheItemsBucketOnly();
+    void tabHeaderTextIsReadableOnTheTabsColour();
 };
 
 static std::shared_ptr<Item> makeModelItem(const QString &id,
@@ -84,7 +87,7 @@ void ItemsModelTest::testerSurvivesRebuildModeSwitchAndSort()
 
     QSignalSpy aboutToReset(model, &QAbstractItemModel::modelAboutToBeReset);
     QSignalSpy reset(model, &QAbstractItemModel::modelReset);
-    search.SetRefreshReason(RefreshReason::SearchFormChanged);
+    search.SetRefreshReason(Search::RefreshReason::SearchFormChanged);
     search.FilterItems(items);
     QCOMPARE(aboutToReset.count(), 1);
     QCOMPARE(reset.count(), 1);
@@ -151,9 +154,8 @@ void ItemsModelTest::selectionSurvivesSort()
     const QModelIndex bucket0 = model->index(0, 0);
     QCOMPARE(model->rowCount(bucket0), 5);
 
-    // Since S3, only materialized buckets sort (D2): mark the bucket
-    // expanded the way the view's expand signal would, so the view-wide
-    // sorts below reach it.
+    // Only materialized buckets sort (D2): mark the bucket expanded the way the
+    // view's expand signal would, so the view-wide sorts below reach it.
     model->OnBucketExpanded(0);
 
     // Sort one way first so the opposite re-sort below is guaranteed to
@@ -209,8 +211,8 @@ void ItemsModelTest::sortDirectionMatchesOrder()
     const QModelIndex bucket0 = model->index(0, 0);
     QCOMPARE(model->rowCount(bucket0), 3);
 
-    // Since S3, only materialized buckets sort (D2): materialize the
-    // bucket as the view's expand signal would.
+    // Only materialized buckets sort (D2): materialize the bucket as the view's
+    // expand signal would.
     model->OnBucketExpanded(0);
 
     const auto rowNames = [&]() {
@@ -387,6 +389,38 @@ void ItemsModelTest::indexLooksInTheItemsBucketOnly()
     // The item's bucket holds one item.
     QVERIFY2(probes.index_lookup_steps <= 1, qPrintable(QString::number(probes.index_lookup_steps)));
     probes.reset();
+}
+
+// A tab's header is drawn on the tab's colour, in black on a light one and
+// in white on a dark one.
+void ItemsModelTest::tabHeaderTextIsReadableOnTheTabsColour()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const auto coloured = [](const QString &id, unsigned index, const QString &colour) {
+        poe::StashTab stash;
+        stash.id = id;
+        stash.name = id;
+        stash.type = "PremiumStash";
+        stash.index = index;
+        stash.metadata.colour = colour;
+        return ItemLocation(stash);
+    };
+    const ItemLocation light = coloured("light", 0, "ffd500");
+    const ItemLocation dark = coloured("dark", 1, "638000");
+    buyoutFixture.manager->SetStashTabLocations({light, dark});
+
+    FilterCatalog catalog({});
+    Search search(*buyoutFixture.manager, "Model", catalog);
+    search.FilterItems({makeModelItem("item-a", "Bite", "Vaal Axe", light),
+                        makeModelItem("item-b", "Bite", "Vaal Axe", dark)});
+
+    const auto colours = [&search](int row) {
+        const QModelIndex header = search.model().index(row, 0);
+        return std::pair{header.data(Qt::BackgroundRole).value<QColor>(),
+                         header.data(Qt::ForegroundRole).value<QColor>()};
+    };
+    QCOMPARE(colours(0), (std::pair{light.color(), QColor(Qt::black)}));
+    QCOMPARE(colours(1), (std::pair{dark.color(), QColor(Qt::white)}));
 }
 
 ACQ_TEST_MAIN(ItemsModelTest)

@@ -12,15 +12,14 @@
 
 #include <semver/semver.hpp>
 
-class QSettings;
-
+class AppSettings;
 class NetworkManager;
 
 class UpdateChecker : public QObject
 {
     Q_OBJECT
 public:
-    explicit UpdateChecker(QSettings &settings, NetworkManager &network_manager);
+    explicit UpdateChecker(AppSettings &settings, NetworkManager &network_manager);
 
     // What the user can answer when an update is offered (AskUserToUpdate,
     // ui/updateprompt.h, asks).
@@ -41,12 +40,12 @@ signals:
     // once the user declines it with "don't ask again", so nothing is left
     // to offer.
     void UpdateAvailable(bool available);
-public slots:
+
+public:
     void CheckForUpdates();
-private slots:
-    void OnUpdateSslErrors(const QList<QSslError> &errors);
 
 private:
+    void OnUpdateSslErrors(const QList<QSslError> &errors);
     void OnUpdateReplyReceived(QNetworkReply *reply);
 
     struct ReleaseTag
@@ -59,7 +58,7 @@ private:
     bool has_newer_release() const;
     bool has_newer_prerelease() const;
 
-    QSettings &m_settings;
+    AppSettings &m_settings;
     NetworkManager &m_nm;
 
     // Trigger periodic update checks.

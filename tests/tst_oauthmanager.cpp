@@ -16,7 +16,7 @@
 #include <QTemporaryDir>
 #include <QTimeZone>
 
-#include "datastore/sqlitedatastore.h"
+#include "datastore/globalstore.h"
 #include "fakenetworkmanager.h"
 #include "oauthtestaccess.h"
 #include "testsuite.h"
@@ -296,12 +296,11 @@ void OAuthManagerTest::transitions()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     FakeNetworkManager network;
-    SqliteDataStore datastore(dir.filePath("global.db"));
+    GlobalStore global_store(QDir(dir.path()));
     if (stored) {
-        datastore.Set(DataStore::ReplaceOnly::OAuthToken,
-                      R"({"username":"Stored","refresh_token":"refresh-Stored"})");
+        global_store.setToken(R"({"username":"Stored","refresh_token":"refresh-Stored"})");
     }
-    OAuthManager manager(network, datastore);
+    OAuthManager manager(network, global_store);
     const OAuthTestAccess access(manager);
 
     QStringList emitted;
@@ -381,7 +380,7 @@ void OAuthManagerTest::transitions()
                                 .arg(steps[i], state(), states.value(i + 1))));
         QCOMPARE(heard, manager.state());
         if (manager.state() == OAuthManager::LoginState::Ended) {
-            QCOMPARE(datastore.Get(DataStore::ReplaceOnly::OAuthToken), QString());
+            QCOMPARE(global_store.token(), QString());
         }
     }
     QCOMPARE(emitted, signals_);
@@ -449,9 +448,9 @@ void OAuthManagerTest::storedLoginIsWritten()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     FakeNetworkManager network;
-    SqliteDataStore datastore(dir.filePath("global.db"));
-    datastore.Set(DataStore::ReplaceOnly::OAuthToken, R"({"refresh_token":"made-up-old"})");
-    const OAuthManager manager(network, datastore);
+    GlobalStore global_store(QDir(dir.path()));
+    global_store.setToken(R"({"refresh_token":"made-up-old"})");
+    const OAuthManager manager(network, global_store);
     QCOMPARE(network.count(), 1);
     network.sent(0).reply->finish({{"Content-Type", "application/json"}},
                                   200,
@@ -461,7 +460,7 @@ void OAuthManagerTest::storedLoginIsWritten()
                                   R"("username":"Tester#1234","sub":"made-up-sub",)"
                                   R"("refresh_token":"made-up/refresh+\\="})");
 
-    const QString stored = datastore.Get(DataStore::ReplaceOnly::OAuthToken);
+    const QString stored = global_store.token();
     const QString birthday
         = QJsonDocument::fromJson(stored.toUtf8()).object().value("birthday").toString();
     const QDateTime received = QDateTime::fromString(birthday, Qt::RFC2822Date).toLocalTime();

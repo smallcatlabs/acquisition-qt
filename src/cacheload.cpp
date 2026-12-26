@@ -12,9 +12,9 @@
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "itemsfromwire.h"
-#include "itemsmanagerworker.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
+#include "refreshworker.h"
 #include "util/programstate.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
@@ -215,7 +215,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
     return result;
 }
 
-std::jthread StartCacheLoad(ItemsManagerWorker &worker,
+std::jthread StartCacheLoad(RefreshWorker &worker,
                             std::shared_ptr<const GameData> game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity)

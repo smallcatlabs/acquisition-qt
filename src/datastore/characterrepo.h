@@ -44,7 +44,6 @@ public:
     bool resetRepo();
     bool ensureSchema();
 
-public slots:
     // `bytes` is the exact wire JSON of the reply's character sub-object
     // (F62): stored as-is in json_data, never a re-serialization of
     // `character` — see StashRepo::saveStash.

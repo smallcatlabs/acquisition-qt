@@ -44,7 +44,6 @@ public:
     bool resetRepo();
     bool ensureSchema();
 
-public slots:
     // `bytes` is the exact wire JSON of the reply's stash sub-object (F62):
     // it is stored as-is in json_data, never a re-serialization of `stash`,
     // so the cache keeps every field the poe:: types do not model. The typed

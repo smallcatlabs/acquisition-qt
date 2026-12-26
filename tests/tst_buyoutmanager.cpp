@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include <QSettings>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QTest>
@@ -11,6 +10,7 @@
 #include <sstream>
 
 #include "applybuyout.h"
+#include "appsettings.h"
 #include "itemsmanager.h"
 #include "shoprender.h"
 #include "testfixtures.h"
@@ -78,9 +78,8 @@ private slots:
     void failedDeleteKeepsEntryForRetry();
     void failedSaveLeavesEntryUnchanged();
 
-    // Items-pipeline M3 S2, review round 1: choke-point self-consistency
-    // for mutations outside any caller batch — one boundary per operation,
-    // emitted only after the mutation completes.
+    // A mutation outside any caller batch is one boundary of its own, emitted
+    // only after the mutation completes (M3 D1).
     void unbatchedTabListEmitsOnceAfterErase();
     void snapshotWithoutATabKeepsItsManualPrice();
 
@@ -116,12 +115,12 @@ namespace {
     struct PricingFixture
     {
         PricingFixture()
-            : settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat)
+            : settings(QDir(buyouts.tempDir.path()))
             , items(settings, *buyouts.manager)
         {}
 
         BuyoutManagerFixture buyouts;
-        QSettings settings;
+        AppSettings settings;
         ItemsManager items;
     };
 
@@ -1180,12 +1179,11 @@ void BuyoutManagerTest::clearingTabBuyoutRemovesRepoRow()
     QVERIFY(!fixture.repo->loadLocationBuyouts().value().contains(location.id()));
 }
 
-// Clearing a buyout the manager does not hold must not touch the repo (F52:
-// PropagateTabBuyouts clears nearly every item on every refresh, which used
-// to issue one no-op DELETE per item). Pinned by seeding a row behind the
-// manager's back: with the guard, the row survives the clear. This is the
-// accepted tradeoff — a desynced row lasts until the next Load() picks it
-// up — in exchange for not running ~item-count DELETEs per refresh.
+// Clearing a buyout the manager does not hold must not touch the repo (F52):
+// a pass that clears every item would otherwise issue one no-op DELETE for
+// each. Pinned by seeding a row behind the manager's back: with the guard, the
+// row survives the clear. This is the accepted tradeoff: a desynced row lasts
+// until the next Load() picks it up.
 void BuyoutManagerTest::clearingAbsentBuyoutSkipsRepo()
 {
     BuyoutManagerFixture fixture;

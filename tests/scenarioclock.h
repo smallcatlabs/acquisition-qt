@@ -28,7 +28,7 @@
 //
 // The clock never runs behind real time and never goes back. The rate
 // limiter works out how long to wait from the time of day and then waits
-// that long on this clock (ratelimitmanager.cpp): after a skip the time of
+// that long on this clock (policypump.cpp): after a skip the time of
 // day is behind the clock, so the limiter waits longer than it needs to,
 // never shorter. A scripted server that counts requests in a period counts
 // on this clock (Now()), which is the one the application waits on.

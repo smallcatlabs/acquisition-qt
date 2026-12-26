@@ -44,14 +44,13 @@
 #include <map>
 #include <mutex>
 #include <string>
-#include <thread>
 
 #include <spdlog/sinks/callback_sink.h>
 #include <spdlog/sinks/dist_sink.h>
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
-#include "datastore/sqlitedatastore.h"
+#include "datastore/globalstore.h"
 #include "oauthtestaccess.h"
 #include "replytimeout.h"
 #include "shop.h"
@@ -318,9 +317,10 @@ namespace {
             .toJson(QJsonDocument::Compact);
     }
 
-    QString globalStorePath(const AppFixture &fixture)
+    // The global store on disk, through a connection of its own.
+    GlobalStore globalStore(const AppFixture &fixture)
     {
-        return fixture.dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+        return GlobalStore(QDir(fixture.dir.filePath("data")));
     }
 
     // Stores a token the way OAuthManager stores the one it receives, as
@@ -329,21 +329,13 @@ namespace {
     {
         const QVariantMap fields
             = QJsonDocument::fromJson(grantedToken(access, refresh)).object().toVariantMap();
-        SqliteDataStore(globalStorePath(fixture))
-            .Set(DataStore::ReplaceOnly::OAuthToken,
-                 serializeTestToken(OAuthToken::fromTokens(fields)));
+        globalStore(fixture).setToken(serializeTestToken(OAuthToken::fromTokens(fields)));
     }
 
-    // The token in the global store on disk, if there is one. Read from a
-    // thread of its own: SqliteDataStore names its connection by file and
-    // thread, and the application's store holds that name on this thread.
+    // The token in the global store on disk, if there is one.
     std::optional<OAuthToken> storedToken(const AppFixture &fixture)
     {
-        QString stored;
-        std::thread([&] {
-            stored = SqliteDataStore(globalStorePath(fixture))
-                         .Get(DataStore::ReplaceOnly::OAuthToken);
-        }).join();
+        const QString stored = globalStore(fixture).token();
         if (stored.isEmpty()) {
             return std::nullopt;
         }
@@ -625,9 +617,9 @@ void AppLoginTest::storedTokenIsRefreshedAndLogsIn()
     QCOMPARE(fixture.access().identity().realm(), QString(AppFixture::kRealm));
     QCOMPARE(fixture.access().identity().league(), QString(AppFixture::kLeague));
     // The accepted login is saved for the next launch.
-    QCOMPARE(fixture.access().settings().value("account").toString(), QString(AppFixture::kAccount));
-    QCOMPARE(fixture.access().settings().value("realm").toString(), QString(AppFixture::kRealm));
-    QCOMPARE(fixture.access().settings().value("league").toString(), QString(AppFixture::kLeague));
+    QCOMPARE(fixture.settings().value("account").toString(), QString(AppFixture::kAccount));
+    QCOMPARE(fixture.settings().value("realm").toString(), QString(AppFixture::kRealm));
+    QCOMPARE(fixture.settings().value("league").toString(), QString(AppFixture::kLeague));
     QVERIFY(!dialog.isVisible());
     QVERIFY(fixture.window().isVisible());
     // The leagues the dialog had are those a trade link can be for (#798).
@@ -2903,7 +2895,7 @@ void AppLoginTest::firstRunSavesTheLeagueOnlyOnceChosen()
         });
     });
     LoginDialog &dialog = fixture.access().login();
-    QSettings &settings = fixture.access().settings();
+    QSettings &settings = fixture.settings();
     auto &league = child<QComboBox>(dialog, "leagueComboBox");
     auto &login = child<QPushButton>(dialog, "loginButton");
 
@@ -3113,7 +3105,7 @@ void AppLoginTest::savedLeagueIsShownThoughNoListHasIt()
 {
     const QString saved = "Invented League (PL12345)";
     LeagueListScene scene(saved);
-    const QSettings &settings = scene.fixture.access().settings();
+    const QSettings &settings = scene.fixture.settings();
     QVERIFY(scene.waitUntilOffered());
     QCOMPARE(scene.league.currentText(), saved);
     QCOMPARE(scene.listed(), (QStringList{"Standard", "Hardcore"}));
@@ -3257,7 +3249,7 @@ void AppLoginTest::poe2AsksForItsLeaguesOnceSignedIn()
     QVERIFY2(scene.fixture.access().hasSession(), qPrintable(scene.error.text()));
     QCOMPARE(scene.fixture.access().identity().realm(), QString("poe2"));
     QCOMPARE(scene.fixture.access().identity().league(), kPoe2Leagues.last());
-    const QSettings &settings = scene.fixture.access().settings();
+    const QSettings &settings = scene.fixture.settings();
     QCOMPARE(settings.value("realm").toString(), QString("poe2"));
     QCOMPARE(settings.value("league_poe2").toString(), kPoe2Leagues.last());
     QCOMPARE(settings.value("league").toString(), QString(AppFixture::kLeague));
@@ -3562,7 +3554,7 @@ void AppLoginTest::poe2WaitOutlastsARestart()
     wait().start(0);
     QVERIFY(QTest::qWaitFor(offered, 10000));
     QCOMPARE(lists(), 1);
-    QVERIFY(!fixture.access().settings().contains(key));
+    QVERIFY(!fixture.settings().contains(key));
 
     const QDateTime now = QDateTime::currentDateTimeUtc();
     for (const QString &value : {now.addSecs(-1).toString(Qt::ISODate),
@@ -3572,7 +3564,7 @@ void AppLoginTest::poe2WaitOutlastsARestart()
         fixture.restart(script);
         QVERIFY2(QTest::qWaitFor(offered, 10000), qPrintable(value + ": " + error()));
         QCOMPARE(lists(), 1);
-        QVERIFY(!fixture.access().settings().contains(key));
+        QVERIFY(!fixture.settings().contains(key));
     }
     QCOMPARE(surprises(fixture), QString());
 }
@@ -3633,13 +3625,11 @@ void AppLoginTest::savedPoe2LeagueIsChosenOnlyWhileItIsListed()
     scene.login.click();
     QVERIFY(!scene.fixture.access().hasSession());
     QCOMPARE(scene.error.text(), QString("Please select a league before logging in."));
-    QCOMPARE(scene.fixture.access().settings().value("league_poe2").toString(), kPoe2Leagues.last());
+    QCOMPARE(scene.fixture.settings().value("league_poe2").toString(), kPoe2Leagues.last());
 
     scene.league.setCurrentIndex(0);
-    QCOMPARE(scene.fixture.access().settings().value("league_poe2").toString(),
-             QString("Invented League"));
-    QCOMPARE(scene.fixture.access().settings().value("league").toString(),
-             QString(AppFixture::kLeague));
+    QCOMPARE(scene.fixture.settings().value("league_poe2").toString(), QString("Invented League"));
+    QCOMPARE(scene.fixture.settings().value("league").toString(), QString(AppFixture::kLeague));
     QCOMPARE(surprises(scene.fixture), QString());
 }
 
@@ -4249,7 +4239,7 @@ void AppLoginTest::accountShownAndLoggedInIsTheOneHeld()
     login.click();
     QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
     QCOMPARE(fixture.access().identity().account(), kOtherAccount);
-    QCOMPARE(fixture.access().settings().value("account").toString(), kOtherAccount);
+    QCOMPARE(fixture.settings().value("account").toString(), kOtherAccount);
 
     const QList<QByteArray> posts = tokenPosts(fixture);
     QCOMPARE(posts.size(), 3);
@@ -4276,11 +4266,11 @@ namespace {
     }
 
     // The file a version before schema 4 kept the settings of the session's
-    // account and league in (#536).
+    // account and league in (#536): the MD5 of "ExampleAccount|Hardcore", and
+    // the account's discriminator.
     QString leagueSettingsPath(const AppFixture &f)
     {
-        return QDir(f.dir.filePath("data"))
-            .filePath(SqliteDataStore::MakeFilename(AppFixture::kAccount, AppFixture::kLeague));
+        return f.dir.filePath("data/c4af794bfc6ded46e0ece33573343b62-0000");
     }
 
     // Runs `statements` on the user store through a connection of the
@@ -4317,7 +4307,7 @@ namespace {
     // Every setting, as the application holds them.
     QVariantMap allSettings(const AppFixture &f)
     {
-        QSettings &settings = f.access().settings();
+        QSettings &settings = f.settings();
         QVariantMap all;
         for (const QString &key : settings.allKeys()) {
             all.insert(key, settings.value(key));
@@ -4379,8 +4369,7 @@ namespace {
         QCOMPARE(login.text(), QString("Login"));
         QVERIFY(login.isEnabled());
         QCOMPARE(allSettings(fixture), settings);
-        QCOMPARE(fixture.access().settings().value("account").toString(),
-                 QString("PreviousAccount#1111"));
+        QCOMPARE(fixture.settings().value("account").toString(), QString("PreviousAccount#1111"));
         // Nor does what the press left to the event loop start one: only a
         // session has a way to the API.
         settleEvents();
@@ -4543,7 +4532,7 @@ void AppLoginTest::refusedStoreLeavesTheBrowserLoginWaiting()
     login.click();
     QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
     QCOMPARE(fixture.access().identity().account(), kOtherAccount);
-    QCOMPARE(fixture.access().settings().value("account").toString(), kOtherAccount);
+    QCOMPARE(fixture.settings().value("account").toString(), kOtherAccount);
     QVERIFY(!dialog.isVisible());
 
     QCOMPARE(m_browser.opened.size(), 1);
@@ -4623,10 +4612,7 @@ void AppLoginTest::loginRefusedByTheStoreWorksOnceTheStoreOpens()
     }
 
     QVERIFY(QFile::remove(leagueSettingsPath(fixture)));
-    {
-        TestDataStore settings(leagueSettingsPath(fixture));
-        QVERIFY(settings.Set("shop", "123;456"));
-    }
+    QVERIFY(writeOldLeagueFile(leagueSettingsPath(fixture), {{"shop", "123;456"}}));
     LoginDialog &dialog = fixture.access().login();
     child<QPushButton>(dialog, "loginButton").click();
 
@@ -4698,8 +4684,8 @@ void AppLoginTest::refusedStoreLeavesTheLeagueSettingsAlone()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
         runOnUserStore(f, {"PRAGMA user_version = 6"});
-        TestDataStore settings(leagueSettingsPath(f));
-        if (!settings.Set("shop", "123;456") || !settings.Set("shop_template", "[items]")) {
+        if (!writeOldLeagueFile(leagueSettingsPath(f),
+                                {{"shop", "123;456"}, {"shop_template", "[items]"}})) {
             qFatal("refusedStoreLeavesTheLeagueSettingsAlone: cannot write the settings");
         }
     });
@@ -4718,9 +4704,10 @@ void AppLoginTest::earlierLeagueSettingsAreCopiedAtLogin()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
         leaveTheStoreAsVersion0_18_12(f);
-        TestDataStore settings(leagueSettingsPath(f));
-        if (!settings.Set("shop", "123;456") || !settings.Set("shop_template", "Mine: [items]")
-            || !settings.Set("buyouts", "{}")
+        if (!writeOldLeagueFile(leagueSettingsPath(f),
+                                {{"shop", "123;456"},
+                                 {"shop_template", "Mine: [items]"},
+                                 {"buyouts", "{}"}})
             || !runOnSqliteFile(leagueSettingsPath(f),
                                 {"INSERT INTO currency (timestamp, value) VALUES (10, '1;0')"})) {
             qFatal("earlierLeagueSettingsAreCopiedAtLogin: cannot write the settings");
@@ -4788,15 +4775,10 @@ namespace {
         return f.dir.filePath("backups");
     }
 
-    // The version recorded in the global store on disk. Read from a thread
-    // of its own, as storedToken() reads.
+    // The version recorded in the global store on disk.
     QString storedVersion(const AppFixture &fixture)
     {
-        QString stored;
-        std::thread([&] {
-            stored = SqliteDataStore(globalStorePath(fixture)).Get(DataStore::ReplaceOnly::Version);
-        }).join();
-        return stored;
+        return globalStore(fixture).version();
     }
 
 } // namespace
@@ -4812,7 +4794,7 @@ void AppLoginTest::failedBackupRefusesTheLoginUntilItIsMade()
 {
     QByteArray store_bytes;
     AppFixture fixture = refusedStoreFixture([&store_bytes](AppFixture &f) {
-        SqliteDataStore(globalStorePath(f)).Set(DataStore::ReplaceOnly::Version, kEarlierVersion);
+        globalStore(f).setVersion(kEarlierVersion);
         // A store this version migrates at login.
         runOnUserStore(f, {"PRAGMA user_version = 2"});
         store_bytes = fileBytes(userStorePath(f));

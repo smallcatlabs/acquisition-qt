@@ -5,6 +5,7 @@
 
 #include <QHashFunctions> // Needed for std::unordered_map<QString, ...>
 #include <QString>
+#include <QStringView>
 
 #include <cstddef>
 #include <optional>
@@ -38,6 +39,11 @@ public:
 
     // The rewrite the lookup has always used.
     static QString generic(const QString &line);
+
+    // The value of a mod line that fits a template: the average of the numbers
+    // at its "#", or 0 when it has none. MatchMod("+# to Life", "+12.3 to Life")
+    // is 12.3. Nothing when the line does not fit.
+    static std::optional<double> MatchMod(QStringView match, QStringView mod);
 
     bool contains(const QString &name) const { return m_names.contains(name); }
 

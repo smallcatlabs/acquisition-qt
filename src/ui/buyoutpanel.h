@@ -8,12 +8,13 @@
 
 #include <functional>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "applybuyout.h"
 // The whole types (PriceTargets and PriceEdit are in applybuyout.h), not
-// declarations: moc records the metatype of an argument of committed() only
-// for a type it sees complete (#299 split the moc unit that used to see it).
+// declarations: moc records the metatype of an argument of committed() only for
+// a type it sees complete.
 #include "buyout.h"
 #include "buyoutmanager.h"
 
@@ -69,6 +70,10 @@ public:
         = std::function<PricePlan(const PriceTargets &, const PriceEdit &, const Currency &)>;
 
     explicit BuyoutPanel(QWidget *parent = nullptr);
+
+    // The entries of the currency menu, in order: the name an entry reads,
+    // and the currency's tag.
+    static std::vector<std::pair<QString, QString>> currencyEntries();
 
     void setPriceLookup(PriceLookup lookup);
     // Without a planner every edit is sent, and dropped once sent.

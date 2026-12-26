@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QColor>
+#include <QDateTime>
 #include <QString>
 #include <QVariant>
 
@@ -198,6 +199,12 @@ class DateColumn : public Column
 {
 public:
     explicit DateColumn(const BuyoutManager &bo_manager);
+
+    // How long before now a time was, in the largest unit of which at least
+    // one whole one has passed: "3 months ago", "1 day ago". Under five
+    // seconds, or still to come, it is "just now".
+    static QString TimeAgoInWords(const QDateTime &then, const QDateTime &now);
+
     QString name() const override;
     QVariant value(const Item &item) const override;
     bool buyoutDependent() const override { return true; }

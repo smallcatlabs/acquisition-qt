@@ -44,7 +44,7 @@ void BuyoutManager::EndBatch()
         m_batch_depth = 0;
         return;
     }
-    // Only the outermost boundary emits (R3-3): an inner pass or command
+    // Only the outermost boundary emits (M3 D1): an inner pass or command
     // boundary leaves its accumulated scope for the enclosing batch.
     if (--m_batch_depth == 0) {
         EmitPendingChanges();
@@ -95,9 +95,7 @@ bool BuyoutManager::Set(const Item &item, const Buyout &buyout)
     }
 
     const auto it = m_buyouts.find(item.id());
-    // "Inherit" is no price of its own: the row goes, as a cleared one does
-    // (the pricing passes used to delete an item's inherit row; a tab's
-    // stayed, unread).
+    // "Inherit" is no price of its own: the row goes, as a cleared one does.
     if (buyout.IsNull() || (buyout.type == Buyout::BUYOUT_TYPE_INHERIT)) {
         // Only touch the database when the manager holds an entry to clear:
         // clearing the price of items that have none of their own would
@@ -283,9 +281,7 @@ bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
 
     const auto it = m_tab_prices.find(location.id());
     const bool stored = (it != m_tab_prices.end()) && it->second.manual.has_value();
-    // "Inherit" is no price of its own: the row goes, as a cleared one does
-    // (the pricing passes used to delete an item's inherit row; a tab's
-    // stayed, unread).
+    // "Inherit" is no price of its own: the row goes, as a cleared one does.
     if (buyout.IsNull() || (buyout.type == Buyout::BUYOUT_TYPE_INHERIT)) {
         if (!stored) {
             return true;

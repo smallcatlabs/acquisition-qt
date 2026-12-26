@@ -29,12 +29,9 @@
 #include "sessionidentity.h"
 #include "sourceexclusiveitems.h"
 #include "util/programstate.h"
-#include "util/util.h"
 
-class QSettings;
-
+class AppSettings;
 class BuyoutManager;
-class DataStore;
 class GameData;
 class ItemLocation;
 class PoeApiClient;
@@ -64,11 +61,9 @@ struct ItemsRequest
     ItemLocation location;
 };
 
-// Read-only observation of the deferred task sweep (network-redesign phase 5,
-// verification §2). Injected by the worker suite; null in production. The
-// worker only ever writes to it — the seam observes lifecycle, it never drives
-// it. W-SWEEP asserts that a completion schedules a sweep that runs on a later
-// event-loop turn and destroys only completed (ready) per-fetch handles.
+// Read-only observation of the deferred task sweep. Injected by the worker
+// suite; null in production. The worker only ever writes to it: it observes the
+// sweeps and never drives them.
 struct WorkerSweepObserver
 {
     int scheduled = 0;     // ScheduleSweep() actually queued a sweep (coalesced)
@@ -77,32 +72,38 @@ struct WorkerSweepObserver
     size_t live_after = 0; // per-fetch handles still held after the last sweep
 };
 
-class ItemsManagerWorker : public QObject
+// Runs the refreshes, one at a time: chooses what an update reads, fetches it
+// through the API facade, and publishes each tab and character as it arrives.
+// It runs on the main thread; its waits are coroutines, not a thread.
+class RefreshWorker : public QObject
 {
     Q_OBJECT
 public:
+    // What an update reads; TabsOnly is the tab lists without their items.
+    enum class TabSelection { All, Checked, Selected, TabsOnly };
+    Q_ENUM(TabSelection)
+
     // `identity` is who the session runs as, decided at login (#299). The
     // settings are read only for the per-reply child-fetching choices.
-    explicit ItemsManagerWorker(QSettings &settings,
-                                const SessionIdentity &identity,
-                                BuyoutManager &buyout_manager,
-                                PoeApiClient &api,
-                                QObject *parent = nullptr);
-    ~ItemsManagerWorker() override;
+    explicit RefreshWorker(AppSettings &settings,
+                           const SessionIdentity &identity,
+                           BuyoutManager &buyout_manager,
+                           PoeApiClient &api,
+                           QObject *parent = nullptr);
+    ~RefreshWorker() override;
 
     void UpdateRequest(TabSelection type, const std::vector<ItemLocation> &locations);
 
-    // The single test-only seam into the worker (network-redesign phase 5,
-    // verification §2). Only forward-declared here and DEFINED in a test-only
-    // header (tests/workertestaccess.h), so it grants the worker suite private
-    // access without adding any test surface — production code cannot reach it,
-    // and the worker's public API carries no standing *ForTest / Set* methods.
+    // The single test-only seam into the worker. Only forward-declared here and
+    // DEFINED in a test-only header (tests/workertestaccess.h), so production
+    // code cannot reach it, and the worker's public API carries no *ForTest /
+    // Set* methods.
     friend class WorkerTestAccess;
 
     // Start from the cached tabs and items (#294): the worker leaves
     // Initializing, publishes them as the initial snapshot, and runs a
     // refresh the user asked for while it was loading. Called once, on the
-    // worker's thread (StartCacheLoad posts it there). Every item the worker
+    // main thread (StartCacheLoad posts it there). Every item the worker
     // builds from then on is built from `game_data` (#296).
     void Seed(std::shared_ptr<const GameData> game_data, CachedItems cached);
 
@@ -142,16 +143,16 @@ signals:
     // the reply's own fetch source plus every child it lists, whether or not
     // the settings have it fetched (#741).
     // Consumers erase items under the parent's stable id whose key is not in
-    // the set, against their OWN baseline — correct even where published
-    // state diverged from worker memory across a failed update (R5-2/R6-2).
+    // the set, against their OWN baseline, which can differ from the worker's
+    // memory after a failed update (D3).
     void ChildrenReconciled(const ItemLocation &parent, const std::vector<FetchSourceKey> &expected);
 
     // The typed terminal event (M2 D4): exactly once per accepted Update(),
     // from a worker that is no longer updating — FinishUpdate sends
     // CompletedRefresh after the final ItemsRefreshed; the first AbortUpdate
     // sends FailedRefresh with the update's first terminal error. Update()
-    // during this fan-out is refused (R4-4): an observer that chains a
-    // restart queues it.
+    // during this fan-out is refused: an observer that chains a restart queues
+    // it.
     void RefreshFinished(const RefreshOutcome &outcome);
 
     void characterListReceived(const std::vector<poe::Character> &characters, const QString &realm);
@@ -190,8 +191,8 @@ signals:
                                const QString &realm,
                                const QString &league);
 
-public slots:
-    void Update(Util::TabSelection type, const std::vector<ItemLocation> &tab_names = {});
+public:
+    void Update(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
     // The auto-refresh timer's entry: refresh the checked tabs if the worker
     // is idle; otherwise do nothing. It never queues and never notifies, so a
     // tick during an update or the cache load cannot open a dialog or replace
@@ -199,14 +200,13 @@ public slots:
     void AutoUpdate();
 
 private:
-    // Every handler takes one already-classified result (phase 4b): the
-    // transport check, the status check, and the parse the handlers used to
-    // do all live below the facade now, so a failure of any flavour arrives
-    // as the same unexpected value.
+    // Every handler takes one already-classified result: the transport check,
+    // the status check and the parse are made below the facade, so a failure of
+    // any kind arrives as the same unexpected value.
     template<typename T>
     using Result = std::expected<T, RateLimit::FetchError>;
 
-    // The one way a reply reaches its handler (IR2/W-IDENTITY). Every
+    // The one way a reply reaches its handler. Every
     // per-fetch coroutine calls it when its reply's turn has come (ReplyTurn),
     // with the token its fetch was launched with and the handler for its
     // reply. It does three things, so that no handler has to:
@@ -245,7 +245,7 @@ private:
     class ReplyTurn
     {
     public:
-        ReplyTurn(ItemsManagerWorker &worker, const std::stop_token &token)
+        ReplyTurn(RefreshWorker &worker, const std::stop_token &token)
             : m_worker(worker)
             , m_token(token)
         {}
@@ -263,7 +263,7 @@ private:
         ReplyTurn *behind() const { return m_behind; }
 
     private:
-        ItemsManagerWorker &m_worker;
+        RefreshWorker &m_worker;
         const std::stop_token &m_token;
         std::coroutine_handle<> m_fetch;
         ReplyTurn *m_behind{nullptr};
@@ -351,38 +351,24 @@ private:
     // inside the launch loop.
     void LaunchContent(std::vector<ItemsRequest> batch);
 
-    // The root orchestration (network-redesign D6, rev. 10): it launches the update's required
-    // list(s) without awaiting one another and returns. It is an ordinary
-    // synchronous method, NOT a coroutine — the fan-out is a counter-driven join,
-    // not a linear await (content and reply-discovered child batches are
-    // discovered dynamically and cannot be a static co_await sequence), so it
-    // never suspends and there is no asynchronous lifetime for an owned task
-    // handle to manage. Only the per-fetch tasks suspend, and they are owned in
-    // m_fetch_tasks (R4-3). Its whole body is wrapped in a catch-all (R5-1) so a
-    // throw in orchestration aborts and finalizes rather than escaping into the
-    // caller; a plain function's try/catch does this exactly as a coroutine's
-    // would, since nothing here suspends. Each list handler launches its own
-    // complete content batch (character content is never held behind the stash
-    // list), each per-fetch coroutine self-drives, and the completion that
-    // reconciles the counters finalizes the update. The m_has_*_list /
-    // m_need_*_list flags stay because a counter-driven join cannot tell a
-    // required-but-empty list from one that has not arrived yet; they are the
-    // minimal list-arrival state, not a residual callback pyramid.
+    // Launches the update's required list(s) and returns; it awaits nothing, so
+    // it is an ordinary method and not a coroutine (network-redesign D6). From
+    // there each list handler launches its own complete content batch
+    // (character content is never held behind the stash list), and the update
+    // completes when the counters agree. The whole body is in a catch-all, so a
+    // throw here aborts the update and does not reach the caller. The
+    // m_need_*_list and m_has_*_list flags tell a required list that was empty
+    // from one that has not arrived yet, which the counters cannot.
     void RunUpdate();
 
-    // Per-fetch tasks (network-redesign D6): each co_awaits one facade future via
-    // qCoro(future).takeResult(), then its reply's turn (ReplyTurn), checks
-    // the update token after that (post-await identity invariant, IR2), then
-    // hands the result to the matching handler. The token is the update's
-    // sole identity: a fetch that resumes, or has its turn, after its update
-    // is over, failed or completed, carries that update's stopped token, so
-    // the post-await check discards it before it can touch a later update's
-    // state (W-IDENTITY).
-    // A per-fetch catch-all turns an exceptional future (R5-1) into an ordinary
-    // Internal failure so it flows through the handler's failure branch and takes
-    // the direct terminal abort, instead of escaping into the unawaited task and
-    // wedging the update. Every handle is owned in m_fetch_tasks — no
-    // fire-and-forget.
+    // The fetches (network-redesign D6). Each awaits one reply, then the
+    // reply's turn (ReplyTurn), and hands it to its handler through
+    // ProcessIfLive, which discards the reply of an update that is over.
+    //
+    // Nothing awaits these tasks, so an exception that escaped one would be
+    // lost and the update would never end. A fetch that throws becomes an
+    // Internal failure for its handler, and a handler that throws aborts the
+    // update. Every handle is kept in m_fetch_tasks.
     QCoro::Task<> FetchStashList(std::stop_token token);
     QCoro::Task<> FetchCharacterList(std::stop_token token);
     QCoro::Task<> FetchStash(ItemLocation location,
@@ -391,15 +377,15 @@ private:
                              std::stop_token token);
     QCoro::Task<> FetchCharacter(ItemLocation location, QString name, std::stop_token token);
 
-    // The single, idempotent terminal transition for a failed update (R5-1):
-    // every failure — a list/content error, an exceptional future, or a throw in
-    // orchestration or a handler — routes here. Through DeliverTerminal it stops
-    // the update's token, shows the first error on the status line, and returns
-    // the worker to Idle immediately, abandoning in-flight siblings as stopped
-    // stragglers. It is deliberately INDEPENDENT of the completion counters:
-    // success reconciles the counters in CheckUpdateFinished(); failure takes
-    // this direct path, so the two never contend and a failed fetch never
-    // rewrites the counters (which drove reported progress backward, P-STATUS).
+    // The single, idempotent terminal transition for a failed update: every
+    // failure — a list/content error, an exceptional future, or a throw in
+    // orchestration or a handler — routes here. Through DeliverTerminal it
+    // stops the update's token, shows the first error on the status line, and
+    // returns the worker to Idle immediately, abandoning in-flight siblings as
+    // stopped stragglers. It is deliberately INDEPENDENT of the completion
+    // counters: success reconciles them in CheckUpdateFinished(), and a failure
+    // never rewrites them, because that would move the reported progress
+    // backward.
     void AbortUpdate();
 
     // Send the update's last signals (M2 D4), for FinishUpdate and for the
@@ -441,10 +427,10 @@ private:
     void FireItemBuildFaultHook();
 
     // Queue a deferred, coalesced reclaim of completed per-fetch handles. Runs
-    // outside any completing coroutine (network-redesign D6/R5-1): the completion that
-    // finalizes the update must not destroy the frame it is running in. Only
-    // ready (finished) handles are destroyed — destroying a suspended
-    // straggler's handle would detach, not stop, it (S1-1/S1-4).
+    // outside any completing coroutine (network-redesign D6): the completion
+    // that finalizes the update must not destroy the frame it is running in.
+    // Only ready (finished) handles are destroyed: destroying a suspended
+    // straggler's handle would detach it, not stop it.
     void ScheduleSweep();
     void SweepTasks();
 
@@ -459,7 +445,7 @@ private:
 
     void ProcessTab(const poe::StashTab &tab, std::vector<ItemsRequest> &batch);
 
-    QSettings &m_settings;
+    AppSettings &m_settings;
     BuyoutManager &m_buyout_manager;
     PoeApiClient &m_api;
 
@@ -472,14 +458,12 @@ private:
 
     std::vector<ItemLocation> m_tabs;
 
-    // Source-keyed item storage (M2 D3): the M2-M2 measurement fired the
-    // spec's storage conditional, so the per-reply replace and the
-    // reconcile/list erases are bucket operations, never O(all-items)
-    // passes. Whole-collection reads (ItemsRefreshed emits, rebasing, the
-    // finish sort) go through Flat()/buckets() at snapshot boundaries only.
-    // The store holds an item in one source (D6 as amended, #653): it owns
-    // the index from item id to source, and nothing changes the items but
-    // through it.
+    // Source-keyed item storage (D3): the per-reply replace and the
+    // reconcile/list erases are bucket operations, never O(all-items) passes.
+    // Whole-collection reads (ItemsRefreshed emits, rebasing, the finish sort)
+    // go through Flat()/buckets() at snapshot boundaries only. The store holds
+    // an item in one source (D6 as amended, #653): it owns the index from item
+    // id to source, and nothing changes the items but through it.
     SourceExclusiveItems m_items;
 
     size_t m_stashes_needed{0};
@@ -566,20 +550,18 @@ private:
     bool m_update_tab_contents;
 
     // One stop_source per update (network-redesign D2): every facade call in
-    // the update takes its token. The token is stopped when the update is
-    // over, however it ended: DeliverTerminal stops it for every update, and a
-    // first failure stops it sooner, at once (StopUpdateForFailure). Reset to
-    // a fresh source at the start of each Update(), so the next update's calls
-    // carry a distinct, unstopped token. This token IS the update's identity:
-    // the post-await check discards any fetch that resumes with its token
-    // stopped, which replaces the deleted generation guard (W-IDENTITY,
-    // verification §5).
+    // the update takes its token, which is the update's identity
+    // (ProcessIfLive). The token is stopped when the update is over, however it
+    // ended: DeliverTerminal stops it for every update, and a first failure
+    // stops it sooner, at once (StopUpdateForFailure). Reset to a fresh source
+    // at the start of each Update(), so the next update's calls carry a
+    // distinct, unstopped token.
     std::stop_source m_stop_source;
 
-    // Read-only sweep observation (verification §2); null in production.
+    // Read-only sweep observation; null in production.
     WorkerSweepObserver *m_sweep_observer{nullptr};
 
-    // Test-only one-shot fault injection (verification §3); null in production.
+    // Test-only one-shot fault injection; null in production.
     std::function<void()> m_fault_hook;
 
     // Test-only one-shot fault at the very end of the build of a content
@@ -593,12 +575,11 @@ private:
     // turn coalesce into a single SweepTasks() run.
     bool m_sweep_scheduled{false};
 
-    // Owned per-fetch coroutine handles (network-redesign D6/R4-3). Declared LAST so they
-    // destruct FIRST: at worker destruction a suspended frame is detached
-    // (S1-1), and it must be released before any member its frame could still
-    // observe. m_fetch_tasks holds every per-fetch handle until the deferred
-    // sweep reclaims the completed ones. The root orchestration (RunUpdate) is a
-    // synchronous method that never suspends, so it needs no owned handle here
-    // (rev. 10).
+    // Owned per-fetch coroutine handles (network-redesign D6), each held until
+    // the deferred sweep after it completes. Declared LAST so they destruct
+    // FIRST: at worker destruction a suspended frame is detached, and it must
+    // be released before any member its frame could still observe.
     std::vector<QCoro::Task<>> m_fetch_tasks;
 };
+
+using TabSelection = RefreshWorker::TabSelection;

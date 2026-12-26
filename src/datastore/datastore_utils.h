@@ -31,6 +31,9 @@ namespace ds {
     // "?, ?, ?" for building IN (...) clauses with positional binds.
     QString placeholders(qsizetype n);
 
+    // Closes a connection and removes it by name, once nothing uses it.
+    void removeConnection(QSqlDatabase &db);
+
     void logQueryError(const char *context, const QSqlQuery &q);
 
     // Logs the query's error, as logQueryError does, and returns it as the
