@@ -143,6 +143,40 @@ has the commands. It goes in as a pull request of its own. No
 workflow checks that it was done; the `legacy_dataset` test checks only that
 the dataset is what the script writes from the inputs in the tree.
 
+## Signing the macOS package
+
+The DMG of a `v*` tag is signed with the Developer ID Application certificate
+of Small Cat Labs LLC and notarized by Apple (`BUILD.md`, "Release
+Packaging"). What the workflow needs is in the `macos-signing` environment of
+the repository (Settings, Environments), which only `v*` tags may use:
+
+| Secret | What it is |
+|---|---|
+| `MACOS_CERTIFICATE_P12` | The certificate, its private key and Apple's Developer ID G2 intermediate as one PKCS#12 file, base64 |
+| `MACOS_CERTIFICATE_PASSWORD` | The password of that file |
+| `NOTARY_API_KEY_P8` | An App Store Connect team API key with the Developer role, the text of its `.p8` file |
+| `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID` | The identifiers App Store Connect shows for that key |
+
+The maintainer keeps the private key and the `.p8` file; neither can be
+downloaded from Apple again.
+
+- **The certificate expires on 25 January 2028.** A DMG signed before then
+  keeps opening afterwards, because its signature carries a timestamp; only a
+  new release needs a new certificate. To renew, the Account Holder of the
+  developer account requests a new Developer ID Application certificate
+  (developer.apple.com, Certificates) from a signing request for the same
+  private key or a new one, and the first two secrets are set again. Build
+  the PKCS#12 file with `-keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg
+  sha1`: `security import` on a Mac does not read what OpenSSL 3 writes by
+  default.
+- **The API key does not expire.** Revoke it in App Store Connect (Users and
+  Access, Integrations) and set the last three secrets again if it may have
+  leaked.
+- **To try signing on a branch,** add the branch to the environment's
+  deployment rules, start Build & Package (macOS) by hand on it with `sign`
+  on, and remove the rule afterwards. Each such run adds an entry to the
+  notarization history of the account.
+
 ## The smoke list
 
 Ten steps that take a person through the application: logging in, the cached
@@ -325,6 +359,14 @@ a test does, and it does not see what one run of ctest leaves out.
 - **A platform fails for a real reason** (a test, packaging): nothing was
   released. The fix goes into `master` with the next `-beta.N`, which is
   tagged.
+- **Apple does not notarize the DMG** ("Notarize the DMG" fails): the step
+  prints Apple's log, which names each file it refused and why. An expired or
+  revoked certificate, or a file `macdeployqt` did not sign, shows there. If
+  the certificate has expired, renew it ("Signing the macOS package") and
+  use **Re-run failed jobs**; a file that is not signed is a real failure,
+  fixed on `master`.
+- **Apple's notary service does not answer** (the same step times out after
+  30 minutes, or cannot connect): use **Re-run failed jobs**.
 - **GitHub cannot allocate a Mac** (the macOS job is cancelled after 15
   minutes, "not acquired by Runner of type hosted"): this happens only when
   the maintainer's runner was not up as the tag was pushed (step 2). Try
@@ -383,4 +425,6 @@ and all three builds (only macOS with `macos_runner: laptop`), and skips the
 release job. Note that the builds upload
 symbols to Sentry. Only a tag exercises the tag, signature and scanned-beta
 checks, the release job and the draft; a dry run on a tag skips the
-signature and scanned-beta checks.
+signature and scanned-beta checks. The DMG of a branch is not signed or
+notarized; that of a `v*` tag is, in a dry run too ("Signing the macOS
+package").

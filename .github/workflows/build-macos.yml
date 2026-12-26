@@ -1,7 +1,9 @@
 name: Build & Package (macOS)
 
 # Called by release.yml on a version tag (RELEASE.md), or run by hand. It
-# builds, tests and packages; it never creates a release.
+# builds, tests and packages; it never creates a release. With `sign` it also
+# signs the application and has Apple notarize the DMG (RELEASE.md, "Signing
+# the macOS package").
 on:
   workflow_call:
     inputs:
@@ -9,6 +11,10 @@ on:
         description: 'github or laptop, as for workflow_dispatch below.'
         type: string
         default: github
+      sign:
+        description: 'Sign and notarize, as for workflow_dispatch below.'
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       runner:
@@ -16,6 +22,10 @@ on:
         type: choice
         options: [github, laptop]
         default: github
+      sign:
+        description: 'Sign the application with the Developer ID certificate and have Apple notarize the DMG. Only a ref the macos-signing environment allows can: a v* tag.'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +43,11 @@ jobs:
     # CMAKE_OSX_DEPLOYMENT_TARGET in CMakeLists.txt, whichever Mac builds it
     # (BUILD.md, "Platform Notes").
     runs-on: ${{ inputs.runner == 'laptop' && fromJSON('["self-hosted","macOS","ARM64","smallcat-macos"]') || 'macos-26' }}
+    # The certificate and the notarization key are secrets of the
+    # macos-signing environment, and GitHub gives that environment only to the
+    # refs its rules name. A run that does not sign names no environment and
+    # can read none of them.
+    environment: ${{ inputs.sign && 'macos-signing' || '' }}
 
     steps:
     - name: Checkout code
@@ -89,6 +104,35 @@ jobs:
         project: acquisition
         auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
+    # A keychain for this job alone holds the Developer ID identity. It goes on
+    # the search list because macdeployqt gives codesign no keychain. The
+    # identity is named by its hash: codesign refuses a name as ambiguous on a
+    # Mac that holds two certificates of that name.
+    - name: Import the signing certificate
+      if: inputs.sign
+      env:
+        P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+        P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      run: |
+        [ -n "$P12" ] || { echo "::error::MACOS_CERTIFICATE_P12 is not set in the macos-signing environment."; exit 1; }
+        keychain="$RUNNER_TEMP/signing.keychain-db"
+        keychain_password=$(openssl rand -base64 24)
+        security create-keychain -p "$keychain_password" "$keychain"
+        security set-keychain-settings -lut 21600 "$keychain"
+        security unlock-keychain -p "$keychain_password" "$keychain"
+        trap 'rm -f "$RUNNER_TEMP/certificate.p12"' EXIT
+        base64 --decode <<<"$P12" > "$RUNNER_TEMP/certificate.p12"
+        security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign
+        security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" >/dev/null
+        security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+        identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ {print $2; exit}')
+        [ -n "$identity" ] || { echo "::error::The certificate holds no Developer ID Application identity."; exit 1; }
+        echo "SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+
+    # With an identity, macdeployqt signs every executable, framework and
+    # plugin it packages, with the hardened runtime and a timestamp. It exits 0
+    # when codesign fails: Apple then refuses the DMG in "Notarize the DMG",
+    # and its log names the files.
     - name: Package DMG
       run: |
         "$QT_ROOT_DIR/bin/macdeployqt" \
@@ -96,6 +140,7 @@ jobs:
           -verbose=2 \
           -always-overwrite \
           -appstore-compliant \
+          ${SIGN_IDENTITY:+"-sign-for-notarization=$SIGN_IDENTITY"} \
           -dmg
 
     # A signature carries the bundle identifier, and macOS keys what it
@@ -148,6 +193,48 @@ jobs:
         echo "::error::No Mach-O file found in build/acquisition.app."
         exit 1
 
+    # Apple scans the DMG and records it as notarized; the ticket is then
+    # stapled to it, so a Mac can check it offline. notarytool exits 0 for a
+    # DMG Apple refuses, so the status is read. Apple's log lists each file it
+    # refused and why.
+    - name: Notarize the DMG
+      if: inputs.sign
+      env:
+        NOTARY_API_KEY_P8: ${{ secrets.NOTARY_API_KEY_P8 }}
+        NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+        NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+      run: |
+        key="$RUNNER_TEMP/notary.p8"
+        trap 'rm -f "$key"' EXIT
+        printf '%s\n' "$NOTARY_API_KEY_P8" > "$key"
+        notary=(--key "$key" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID")
+        codesign --sign "$SIGN_IDENTITY" --timestamp build/acquisition.dmg
+        xcrun notarytool submit build/acquisition.dmg "${notary[@]}" \
+          --wait --timeout 30m --output-format json | tee "$RUNNER_TEMP/notary.json"
+        echo
+        id=$(jq -r .id "$RUNNER_TEMP/notary.json")
+        status=$(jq -r .status "$RUNNER_TEMP/notary.json")
+        xcrun notarytool log "$id" "${notary[@]}" || true
+        [ "$status" = Accepted ] || { echo "::error::Apple did not notarize the DMG: its status is $status."; exit 1; }
+        xcrun stapler staple build/acquisition.dmg
+
+    # Gatekeeper's verdict on the DMG and on the application in it, which is
+    # what a user's Mac reaches after a download.
+    - name: Check Gatekeeper accepts the DMG
+      if: inputs.sign
+      run: |
+        accepted() {
+          local out
+          out=$(spctl --assess -vv "$@" 2>&1) || { echo "$out"; echo "::error::Gatekeeper rejects ${*: -1}."; exit 1; }
+          echo "$out"
+          grep -q '^source=Notarized Developer ID$' <<<"$out" || { echo "::error::${*: -1} is not notarized."; exit 1; }
+        }
+        xcrun stapler validate build/acquisition.dmg
+        accepted --type open --context context:primary-signature build/acquisition.dmg
+        hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" build/acquisition.dmg >/dev/null
+        trap 'hdiutil detach "$RUNNER_TEMP/dmg" >/dev/null' EXIT
+        accepted --type execute "$RUNNER_TEMP/dmg/acquisition.app"
+
     - name: Rename DMG
       run: |
         mv build/acquisition.dmg \
@@ -159,3 +246,9 @@ jobs:
         name: Acquisition_${{ steps.version.outputs.version }}_arm64.dmg
         path: build/Acquisition_*.dmg
         retention-days: 30
+
+    # The laptop VM is thrown away after the job, a GitHub-hosted Mac too;
+    # this leaves neither holding the identity in the meantime.
+    - name: Remove the signing keychain
+      if: always() && inputs.sign
+      run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true

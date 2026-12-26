@@ -1263,6 +1263,28 @@ Visual C++ Redistributable, and Inno Setup via `installer.iss`.
 macOS release packaging uses `macdeployqt` to produce a DMG, and names the
 uploaded artifact as an arm64 DMG.
 
+A release's DMG is signed and notarized, so that Gatekeeper opens it after a
+download with no more than its "downloaded from the Internet" prompt. With
+its `sign` input on, which `release.yml` sets for a `v*` tag,
+`build-macos.yml`:
+
+- imports the Developer ID Application certificate into a keychain made for
+  the job, and has `macdeployqt` sign every executable, framework and plugin
+  with it (`-sign-for-notarization`: the hardened runtime and a timestamp);
+- signs the DMG, sends it to Apple with `notarytool`, and staples the ticket
+  Apple returns to it;
+- fails unless `spctl` reports both the DMG and the application in it as
+  `Notarized Developer ID`.
+
+The application needs no entitlement. `macdeployqt` exits 0 when `codesign`
+fails, and `notarytool` exits 0 for a DMG Apple refuses, so the job reads
+Apple's answer and Gatekeeper's and trusts neither exit code. Without `sign`
+the job packages as before, signed ad hoc, and reads no secret. The bundle
+identifier, `com.smallcatlabs.acquisition`, is set in `CMakeLists.txt` and
+checked in every packaged bundle, signed or not. Where the certificate and
+the notarization key are kept, and how they are renewed, is in `RELEASE.md`,
+"Signing the macOS package".
+
 GitHub often cannot allocate an arm64 Mac and cancels the job after 15
 minutes ("not acquired by Runner of type hosted"). A release avoids that when
 the maintainer's runner is up before the tag is pushed ("Where CI runs"). When
