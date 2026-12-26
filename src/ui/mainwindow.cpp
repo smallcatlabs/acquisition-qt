@@ -175,8 +175,8 @@ MainWindow::MainWindow(QSettings &settings,
     m_delta_resize_debounce.setSingleShot(true);
     connect(&m_delta_resize_debounce, &QTimer::timeout, this, &MainWindow::ResizeTreeColumns);
 
-    // The M3 buyout batch response (S2): one model update per outer batch
-    // boundary, delivered synchronously at the emitting mutation's end.
+    // One model update per outer buyout batch boundary, delivered synchronously
+    // at the emitting mutation's end (D1 rule 4).
     connect(&m_buyout_manager, &BuyoutManager::BuyoutsChanged, this, &MainWindow::OnBuyoutsChanged);
 
     LoadSettings();
@@ -291,11 +291,10 @@ void MainWindow::InitializeUi()
                              [this, mode] {
                                  CurrentSearch()->SetViewMode(mode);
                                  if (CurrentSearch()->itemsDirty()) {
-                                     // R1-7 fail-safe at a D6 boundary: a search left
-                                     // items-dirty (application was skipped) refilters NOW
-                                     // so the arriving mode never renders un-applied state.
-                                     // Unreachable in normal operation since S5 — the delta
-                                     // path applies immediately in both view modes.
+                                     // Fail-safe: a search left items-dirty (application was
+                                     // skipped) refilters NOW so the arriving mode never renders
+                                     // un-applied state. Not reached in normal operation: the
+                                     // delta path applies immediately in both view modes.
                                      CurrentSearch()->SetRefreshReason(RefreshReason::ItemsChanged);
                                      RefilterCurrentSearch();
                                  }
@@ -759,7 +758,7 @@ void MainWindow::ScheduleDeltaResizeTreeColumns()
 PriceTargets MainWindow::SelectedPriceTargets() const
 {
     // The selection, as targets: folders take no buyout and nothing
-    // cascades to their members (folder-tree D11, R7); the By-Item header row has no
+    // cascades to their members (folder-tree D11); the By-Item header row has no
     // location to price. They are in no order: the editor shows what all
     // of them have, and no row's price before another's (#638).
     PriceTargets targets;
@@ -870,14 +869,13 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
             }
         }
     }
-    // The batch response under residency (M3 D1 rule 4, R1-6/R3-2),
-    // column-gated at the batch boundary: affected Price/Date cells
-    // repaint under any sort column (rule 5); with Price or Date active,
-    // the affected items' entries in every resident key vector rebuild
-    // BEFORE the batch's one reorder, so a re-sort never runs on stale
+    // The batch response (D1 rule 4), column-gated at the batch boundary:
+    // affected Price/Date cells repaint under any sort column; with Price or
+    // Date active, the affected items' entries in every resident key vector
+    // rebuild BEFORE the batch's one reorder, so a re-sort never runs on stale
     // resident keys, and the per-bucket flags scope that reorder to the
-    // affected materialized buckets alone. The reorder is the tree's to
-    // do: it waits while a mouse press is open on the rows (#639).
+    // affected materialized buckets alone. The reorder is the tree's to do: it
+    // waits while a mouse press is open on the rows (#639).
     for (const auto &search : m_searches) {
         ItemsModel &model = search->model();
         const auto &columns = search->columns();
@@ -889,7 +887,7 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
         if (buyout_ordered) {
             // Rebuild resident entries and clear affected flags — for a
             // background search this touches flags only (its keys were
-            // evicted at deactivation, R2-4). The returned rows are the
+            // evicted at deactivation). The returned rows are the
             // affected materialized buckets: the exact reorder scope.
             resort_rows = search->InvalidateBuyoutOrder(changes, sort_column);
         }
@@ -1135,8 +1133,8 @@ void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items
     // where the game data has none (#429), before anything shows them.
     m_mod_names.AddOwnTextNames(items);
     m_search_form->modNamesChanged();
-    // Background searches keep M2 D9 rule 1 verbatim (R1-7): every delta
-    // marks them items-dirty, and their next activation refilters.
+    // Every delta marks the background searches items-dirty, and their next
+    // activation refilters (D3).
     for (const auto &search : m_searches) {
         if (search.get() != CurrentSearch()) {
             search->setItemsDirty(true);
@@ -1145,15 +1143,14 @@ void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items
     if (!CurrentSearch()) {
         return;
     }
-    // The active search applies the delta now: bucket-scoped row
-    // operations in By-Tab (D3), the flat sorted merge in By-Item (D4,
-    // S5 — the M2 D9 throttled fallback is gone).
+    // The active search applies the delta at once: bucket-scoped row operations
+    // in By-Tab (D3), the flat sorted merge in By-Item (D4).
     const auto result = m_tree->ApplyTabDelta(location, items, [this](bool model_changed) {
         OnDeltaApplied(model_changed);
     });
     if (!result.processed) {
-        // Fail-safe direction (R1-7): a skipped application leaves the
-        // flag dirty; the next activation or the final snapshot pays.
+        // Fail-safe direction: a skipped application leaves the flag dirty; the
+        // next activation or the final snapshot pays.
         CurrentSearch()->setItemsDirty(true);
     }
 }
@@ -1161,9 +1158,9 @@ void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items
 void MainWindow::OnChildrenReconciled(const ItemLocation &parent,
                                       const std::vector<FetchSourceKey> &expected)
 {
-    // Aggregate reconciliations are first-class delta inputs (R5-2/R6-2);
-    // background searches keep rule 1, and the active By-Tab search
-    // applies the erase as row removals scoped to the parent's bucket (D3).
+    // Aggregate reconciliations are deltas too (D3): background searches are
+    // marked items-dirty, and the active By-Tab search applies the erase as row
+    // removals scoped to the parent's bucket.
     for (const auto &search : m_searches) {
         if (search.get() != CurrentSearch()) {
             search->setItemsDirty(true);
@@ -1192,8 +1189,8 @@ void MainWindow::OnDeltaApplied(bool model_changed)
         }
     }
     if (model_changed) {
-        // Debounced, not immediate: per-delta width refresh is redundant
-        // for most replacements and was ~10 ms per reply (S7 record).
+        // Debounced, not immediate: per-delta width refresh is redundant for
+        // most replacements and costs ~10 ms.
         ScheduleDeltaResizeTreeColumns();
     }
 }
@@ -1206,15 +1203,12 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
     if (std::holds_alternative<FailedRefresh>(outcome)) {
         m_mod_names.CountItems(m_items_manager.items());
     }
-    // R2-1: every terminal outcome closes the intent window. On success
-    // the final snapshot's row reconciliation has already reselected or
-    // cleared (M3 R1-2); on failure —
-    // which emits no final snapshot — an item still lapsed is forgotten
-    // here, so a stale intent can never survive one refresh and reselect
-    // an item in a later one. The immediate delta path keeps the current
-    // search's indexes fresh (S5: no fallback can leave them stale), so
-    // an item the last delta did not make current again is not shown —
-    // the S4-era deferral machinery died with the seam.
+    // Every terminal outcome closes the intent window (D3). On success the
+    // final snapshot's row reconciliation has already reselected or cleared; on
+    // failure, which emits no final snapshot, an item still lapsed is forgotten
+    // here, so a stale intent can never survive one refresh and reselect an
+    // item in a later one. The delta path keeps the current search's indexes
+    // fresh, so an item the last delta did not make current again is not shown.
     m_tree->EndRefresh();
     // A price change made during the refresh waited for its end (#268). A
     // completed refresh's final snapshot has reconciled already; one that
@@ -1228,8 +1222,8 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
 
 void MainWindow::OnSearchFormChange()
 {
-    // ModelViewRefresh captures expansion and scroll itself now (R6-3): the
-    // view is showing this search's model on the form-change path.
+    // ModelViewRefresh captures expansion and scroll itself: the view is
+    // showing this search's model on the form-change path.
     CurrentSearch()->SetRefreshReason(RefreshReason::SearchFormChanged);
     ModelViewRefresh();
 }
@@ -1253,10 +1247,9 @@ void MainWindow::RefilterCurrentSearch()
     m_search_form->saveTo(*CurrentSearch());
     CurrentSearch()->FilterItems(m_items_manager.items());
     m_tree->ShowModel();
-    // The R3-1 eager carve-out (S5), with dirtiness already decided: a
-    // dirty search refiltered above and the indicator pass's sort
-    // supplied its keys; a clean By-Item activation hydrates the flat
-    // bucket's keys now, so no delta ever meets a keyless flat bucket
+    // Dirtiness is decided by here: a dirty search refiltered above and the
+    // indicator pass's sort supplied its keys; a clean By-Item search hydrates
+    // the flat bucket's keys here, so no delta ever meets a keyless flat bucket
     // (D4 rule 1). No-op in By-Tab mode and when keys are resident.
     CurrentSearch()->HydrateFlatBucketKeys();
 
@@ -1570,11 +1563,10 @@ void MainWindow::OnItemsRefreshed(bool initial_refresh)
     m_mod_names.AddOwnTextNames(m_items_manager.items());
     m_search_form->modNamesChanged();
     m_mod_names.CountItems(m_items_manager.items());
-    // Background searches keep rule 1 at the snapshot boundary too
-    // (R1-7): the snapshot mutates published state no delta expressed
-    // (deleted tabs, new listings, the location rebase), so every
-    // background search is flagged now and its own next activation
-    // refilters — never an eager background refilter here.
+    // The snapshot mutates published state no delta expressed (deleted tabs,
+    // new listings, the location rebase), so every background search is flagged
+    // here and its own next activation refilters (D3), never an eager
+    // background refilter here.
     for (const auto &search : m_searches) {
         if (search.get() != CurrentSearch()) {
             search->setItemsDirty(true);
@@ -1593,13 +1585,13 @@ void MainWindow::OnItemsRefreshed(bool initial_refresh)
         return;
     }
 
-    // M3 R1-2: the active search performs one authoritative row
-    // reconciliation against the post-snapshot published state — row
-    // operations only, never a reset (noModelResetDuringRefresh).
+    // The active search performs one authoritative row reconciliation against
+    // the post-snapshot published state (D3): row operations only, never a
+    // reset (noModelResetDuringRefresh).
     ReconcileWithPublishedItems();
-    // The success-boundary intent closure (R1-3): the intent pass above
-    // adopted an id that reappeared only in the final snapshot; one whose
-    // id is absent is cleared so it cannot reselect in a later refresh.
+    // The refresh succeeded, so its intent closes (D3): the intent pass above
+    // adopted an id that reappeared only in the final snapshot; one whose id is
+    // absent is cleared so it cannot reselect in a later refresh.
     m_tree->EndRefresh();
 }
 

@@ -12,8 +12,8 @@
 
 #include "applybuyout.h"
 // The whole types (PriceTargets and PriceEdit are in applybuyout.h), not
-// declarations: moc records the metatype of an argument of committed() only
-// for a type it sees complete (#299 split the moc unit that used to see it).
+// declarations: moc records the metatype of an argument of committed() only for
+// a type it sees complete.
 #include "buyout.h"
 #include "buyoutmanager.h"
 

@@ -221,10 +221,10 @@ void ItemDetailsPanel::updateCurrentItem()
     // in future should move everything tooltip-related there
     UpdateItemTooltip(*m_item, ui);
 
-    // The location line renders through the canonical inventory (S4
-    // review round 1): a metadata delta renames a tab without replacing
-    // the items fetched from it, so the embedded location can be stale.
-    // An item on a guardian or the Wickerman says so (#418).
+    // The location line renders through the canonical inventory: a metadata
+    // delta renames a tab without replacing the items fetched from it, so the
+    // embedded location can be stale. An item on a guardian or the Wickerman
+    // says so (#418).
     updateLocation(*m_item);
     ui->pobTooltipButton->setEnabled(m_item->Wearable());
 

@@ -80,7 +80,7 @@ void ConnectMainWindow(Application &application,
                      &main_window,
                      &MainWindow::OnChildrenReconciled);
     // The typed terminal event (M2 D4): closes the selection-intent
-    // window on every outcome, terminal failure included (R1-3/R2-1).
+    // window on every outcome, terminal failure included (M3 D3).
     QObject::connect(&items_manager,
                      &ItemsManager::RefreshFinished,
                      &main_window,

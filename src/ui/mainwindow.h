@@ -22,9 +22,8 @@
 
 #include <spdlog/spdlog.h>
 
-// The whole type, not a declaration: moc records OnBuyoutsChanged()'s
-// metatype only for a type it sees complete (#299 split the moc unit that
-// used to see it).
+// The whole type, not a declaration: moc records OnBuyoutsChanged()'s metatype
+// only for a type it sees complete.
 #include "buyoutmanager.h"
 #include "fetchsourcekey.h"
 #include "filters/filterspec.h"
@@ -127,17 +126,16 @@ signals:
     // The item details panel wants an image from the image cache.
     void GetImage(const QString &url);
 public slots:
-    // Streamed-delta consumers (items-pipeline M3, D3/D4): the active
-    // search applies each delta immediately and stays clean (R1-7) —
-    // bucket-scoped row operations in By-Tab, the flat sorted merge in
-    // By-Item (S5); background searches keep M2 D9 rule 1 verbatim.
-    // Aggregate reconciliations apply as row removals scoped to the
-    // parent's rows.
+    // Streamed-delta consumers (D3/D4): the active search applies each delta
+    // immediately and stays clean — bucket-scoped row operations in By-Tab, the
+    // flat sorted merge in By-Item; every other search is marked items-dirty
+    // and refilters when it is next shown. Aggregate reconciliations apply as
+    // row removals scoped to the parent's rows.
     void OnTabRefreshed(const ItemLocation &location, const Items &items);
     void OnChildrenReconciled(const ItemLocation &parent,
                               const std::vector<FetchSourceKey> &expected);
     // The typed terminal event (M2 D4): closes the selection-intent
-    // window on every outcome, terminal failure included (R1-3/R2-1).
+    // window on every outcome, terminal failure included (D3).
     void OnRefreshFinished(const RefreshOutcome &outcome);
 
     void OnSearchFormChange();
@@ -154,10 +152,10 @@ public slots:
     // Passes a fetched image on to the item details panel.
     void OnImageFetched(const QString &url);
     // The final snapshot (M2 D8 signal): background searches are flagged
-    // items-dirty and refilter on their own next activation (rule 1); the
-    // active search performs the M3 R1-2 authoritative row reconciliation —
-    // row operations only, never a reset. Initial population keeps its
-    // reset (D6: nothing to preserve).
+    // items-dirty and refilter on their own next activation; the active search
+    // performs the authoritative row reconciliation (D3), with row operations
+    // only, never a reset. Initial population is a reset (D6: nothing to
+    // preserve).
     void OnItemsRefreshed(bool initial_refresh = false);
     void OnStatusUpdate(ProgramState state, const QString &status);
     void OnNotifyUser(const QString &message);
@@ -165,16 +163,15 @@ public slots:
     // What the login's state means for the user (#500): a note in the status
     // bar whenever it is not Active, and a message when it has ended.
     void OnLoginStateChanged(OAuthManager::LoginState state);
-    // The M3 S2 buyout batch response: one per outer batch boundary
+    // The buyout batch response: one per outer batch boundary
     // (BuyoutManager::BuyoutsChanged).
     void OnBuyoutsChanged(const BuyoutChangeSet &changes);
     void ResizeTreeColumns();
     void ScheduleResizeTreeColumns();
-    // The delta-path arming (S7 review round 1): a non-resetting
-    // single-shot debounce, so a refresh burst pays one column resize
-    // per interval instead of one per applied delta. Any immediate
-    // resize supersedes a pending debounced one (ResizeTreeColumns
-    // stops the timer).
+    // For the delta path: a non-resetting single-shot debounce, so a refresh
+    // burst pays one column resize per interval instead of one per applied
+    // delta. Any immediate resize supersedes a pending debounced one
+    // (ResizeTreeColumns stops the timer).
     void ScheduleDeltaResizeTreeColumns();
     void OnExpandAll();
     void OnCollapseAll();
@@ -230,10 +227,10 @@ private:
     // Opens the backups folder in the system's file manager, making it
     // first if there is none yet (#292).
     void OpenBackupsFolder();
-    // The window's part of a delta's tail (S4): the caption renders the
-    // maintained count, and `model_changed` (any model operation, not just
-    // item rows — S6 review round 1) gates the column resize, so a
-    // metadata-only delta or a new empty bucket resizes too.
+    // The window's part of what follows a delta: the caption renders the
+    // maintained count, and `model_changed` (any model operation, not just item
+    // rows) gates the column resize, so a metadata-only delta or a new empty
+    // bucket resizes too.
     void OnDeltaApplied(bool model_changed);
 
     // The current search refilters and is shown (M3 D6), in a
@@ -246,7 +243,7 @@ private:
     // ModelViewRefresh's reset: refilter, show the model, its sort and mode.
     void RefilterCurrentSearch();
     // The active search re-decides every published item against its
-    // filters, as row operations (R1-2): at the final snapshot, and after a
+    // filters, as row operations (D3): at the final snapshot, and after a
     // price change with a price-dependent filter active (#268).
     void ReconcileWithPublishedItems();
     // After a price change marked the active search (#268), once the
