@@ -16,12 +16,15 @@ mod table:
   explicit Rituals have #% improved Favour Rewards\nRituals spawn Monsters #% faster\nRituals have #% more maximum monsters alive = 20
 tooltip:
   <center><font color='#fff'>Blood-filled Vessel</font><hr>
-  Monsters:\n<font color='#fff'>Warmonger</font><br>
+  Monsters:<br>
+  <font color='#fff'>Warmonger</font><br>
   <font color='#fff'>150</font> Other Monsters<br>
   Monster Level: <font color='#fff'>83</font><br>
   From: <font color='#fff'>Armoury</font><br>
   <hr>
-  <font color='#88f'>Rituals have 20% improved Favour Rewards\nRituals spawn Monsters 20% faster\nRituals have 20% more maximum monsters alive</font></center>
+  <font color='#88f'>Rituals have 20% improved Favour Rewards<br>
+  Rituals spawn Monsters 20% faster<br>
+  Rituals have 20% more maximum monsters alive</font></center>
 hash: 7abc64be54c5b53b80fe67c108d9e7e9
 
 === Warlord
@@ -38,7 +41,11 @@ tooltip:
   Corpse Level: <font color='#fff'>83</font><br>
   Monster Category: <font color='#fff'>Humanoid</font><br>
   <hr>
-  <font color='#88f'>Uses Leap Slam\r\nUses Sweep\r\nUses Enduring Cry\r\nUses Immortal call\r\nCasts Vitality</font></center>
+  <font color='#88f'>Uses Leap Slam<br>
+  Uses Sweep<br>
+  Uses Enduring Cry<br>
+  Uses Immortal call<br>
+  Casts Vitality</font></center>
 hash: c0ee631a3ca25792de37f320e73abe5c
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

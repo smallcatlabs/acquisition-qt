@@ -86,7 +86,10 @@ mod table:
   implicit #% increased Demolition speed = 5
 tooltip:
   <center><font color='#fff'>Fate Material Voltaxic Flashpowder</font><hr>
-  This item can be equipped by:\n<font color='#fff'>Huck, the Soldier\nTibbs, the Giant\nVinderi, the Dismantler</font><br>
+  This item can be equipped by:<br>
+  <font color='#fff'>Huck, the Soldier<br>
+  Tibbs, the Giant<br>
+  Vinderi, the Dismantler</font><br>
   <hr>
   Requires Level <font color='#fff'>2</font> in <font color='#fff'>Demolition</font><br>
   <hr>

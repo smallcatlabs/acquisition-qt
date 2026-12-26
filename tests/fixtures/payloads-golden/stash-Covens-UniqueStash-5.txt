@@ -86,7 +86,8 @@ tooltip:
   25% increased Critical Strike Chance<br>
   +339 to Accuracy Rating<br>
   20% chance to Poison on Hit<br>
-  Attacks with this Weapon deal 80 to 120 added Chaos Damage against\nEnemies affected by at least 5 Poisons</font></center>
+  Attacks with this Weapon deal 80 to 120 added Chaos Damage against<br>
+  Enemies affected by at least 5 Poisons</font></center>
 hash: 013d1514eaae48eef66f1c42bb31eb4d
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

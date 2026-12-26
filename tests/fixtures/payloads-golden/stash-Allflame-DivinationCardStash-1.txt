@@ -42,7 +42,8 @@ tooltip:
   <center><font color='#fff'>The Wilted Rose</font><hr>
   Stack Size: <font color='#fff'>2/7</font><br>
   <hr>
-  <font color='#88f'><gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}</font></center>
+  <font color='#88f'><gemitem>{Level 21 Aura Gem}<br>
+  <corrupted>{Corrupted}</font></center>
 hash: 4e63a7c661d7d961eacae80a471a9128
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

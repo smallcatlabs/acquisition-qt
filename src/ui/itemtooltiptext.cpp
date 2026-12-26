@@ -241,5 +241,8 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
     if (!fancy) {
         text = ColorPropertyValue(ItemPropertyValue{item.PrettyName(), 0}) + "<hr>" + text;
     }
+    // A break the game sent inside a text, of a mod line or of a property, is
+    // a new line here too: rich text shows a line break as a space (#858).
+    text.replace("\r\n", "<br>").replace('\n', "<br>");
     return "<center>" + text + "</center>";
 }

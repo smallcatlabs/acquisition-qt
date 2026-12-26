@@ -12,7 +12,8 @@ tooltip:
   <center><font color='#fff'>Turbulent Catalyst</font><hr>
   Stack Size: <font color='#fff'>17/20</font><br>
   <hr>
-  <font color='#88f'>Adds quality that enhances Elemental Damage modifiers on a ring, amulet or belt\r\nReplaces other quality types</font></center>
+  <font color='#88f'>Adds quality that enhances Elemental Damage modifiers on a ring, amulet or belt<br>
+  Replaces other quality types</font></center>
 hash: a74d3abee9816f7b24926d3e45913fbb
 
 === Sinistral Catalyst
@@ -27,7 +28,8 @@ tooltip:
   <center><font color='#fff'>Sinistral Catalyst</font><hr>
   Stack Size: <font color='#fff'>4/20</font><br>
   <hr>
-  <font color='#88f'>Adds quality that enhances Prefix modifiers on a ring, amulet or belt\r\nReplaces other quality types</font></center>
+  <font color='#88f'>Adds quality that enhances Prefix modifiers on a ring, amulet or belt<br>
+  Replaces other quality types</font></center>
 hash: fde165406033c83188d91f6a3f0645e0
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
