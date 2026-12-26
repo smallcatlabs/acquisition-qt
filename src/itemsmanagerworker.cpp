@@ -1348,7 +1348,7 @@ void ItemsManagerWorker::SendStatusUpdate()
     // an update does not end under a handler that has more to report.
     QString message;
     if ((m_stashes_needed > 0) && (m_characters_needed > 0)) {
-        message = QString("Receieved %1/%2 stash tabs and %3/%4 character locations")
+        message = QString("Received %1/%2 stash tabs and %3/%4 character locations")
                       .arg(QString::number(m_stashes_received),
                            QString::number(m_stashes_needed),
                            QString::number(m_characters_received),

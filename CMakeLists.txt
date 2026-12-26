@@ -26,7 +26,7 @@ include(GNUInstallDirs)
 # tagged and before that commit reports itself as that beta.
 set(app_version_suffix "-beta.2")
 
-# Variables used in version_defines.h and platforn-specific files and properties.
+# Variables used in version_defines.h and platform-specific files and properties.
 set(app_name            "${PROJECT_NAME}")
 set(app_version         "${PROJECT_VERSION}")
 set(app_version_string  "${PROJECT_VERSION}${app_version_suffix}")
@@ -822,7 +822,7 @@ target_link_libraries(acquisition_core PUBLIC
     Qt6::Network
     Qt6::NetworkAuth
     Qt6::Sql
-    # Extenal libraries
+    # External libraries
     glaze::glaze
     QCoro6::Core
     QCoro6::Network

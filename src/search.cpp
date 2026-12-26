@@ -422,7 +422,7 @@ void Search::FilterItems(const Items &items)
     // Try to minimize the number of times we have to loop over each item,
     // because some players have hundreds of thousands or millions of items.
     for (const auto &item : items) {
-        // Start by assuming there is a match and run through evey
+        // Start by assuming there is a match and run through every
         // filter until we find that one that will filter out the
         // current item.
         bool matches = true;

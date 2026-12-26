@@ -439,7 +439,7 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
                    && m_policy->status() >= RateLimit::Status::VIOLATION) {
             // The reply looked fine but the headers report a violation.
             spdlog::error("Reply did not have an error, but the rate limit policy shows a "
-                          "violation occured.");
+                          "violation occurred.");
             spdlog::error("Rate limit violation detected for policy '{}':\n{}",
                           m_policy->name(),
                           m_policy->GetBorderlineReport());

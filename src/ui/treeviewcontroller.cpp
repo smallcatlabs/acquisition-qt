@@ -277,9 +277,9 @@ void TreeViewController::CollapseAll()
     if (!m_search) {
         return; // no search is shown
     }
-    // There is no depth-based collapse method, so manuall looping
+    // There is no depth-based collapse method, so manually looping
     // over rows can be much faster than collapseAll() under some
-    // conditions, possibly beecause those funcitons check every
+    // conditions, possibly because those functions check every
     // element in the tree, which in our case will include all items.
     //
     // The collapsed() signals emitted during the loop coalesce into a

@@ -1,4 +1,4 @@
-; Acquistion installer script
+; Acquisition installer script
 
 ;-----------------------------------------------------------------------------------------
 ; Check command-line arguments.
@@ -36,7 +36,7 @@
 ;-----------------------------------------------------------------------------------------
 
 #pragma message "BUILD_DIR = " + BUILD_DIR
-#pragma message "DEPLY_DIR = " + DEPLOY_DIR
+#pragma message "DEPLOY_DIR = " + DEPLOY_DIR
 #pragma message "VERSION_H = " + VERSION_H
 
 #pragma message "APP_NAME           = " + APP_NAME
