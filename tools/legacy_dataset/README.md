@@ -36,8 +36,9 @@ each release and is not downloaded (ruled on #835).
   exports has them.
 - **The wiki is not a source.** Its licence is non-commercial share-alike,
   which a GPL release cannot carry. It may be read to cross-check, and
-  nothing is copied from it. Its data may come later as a separate download
-  from a repository of its own (#843).
+  nothing is copied from it. A separate download of its data was considered
+  and closed as not needed (#843): what it had that was missing here has a
+  source of its own.
 
 ## For each release
 
@@ -57,7 +58,7 @@ dataset and prints what it counted; a line it prints before that is
 something in Path of Building's files worth a look (see "Known oddities").
 Review both diffs: the dataset has one unique to a line, so its diff is the
 uniques that changed. Add to `curated.json` what the league's patch notes
-retire. Commit the copy, `curated.json` and the dataset together.
+retire, and take out what they bring back. Commit the copy, `curated.json` and the dataset together.
 
 `tst_golden` builds the items of the sample with the dataset, so a refresh
 can change which of them is a legacy item and why. It then fails with the
@@ -86,12 +87,12 @@ shape, with a test, instead of editing the copy.
 
 ## The format
 
-One JSON object. `format` is 5; the script and `LegacyReference` change
+One JSON object. `format` is 6; the script and `LegacyReference` change
 together, and the reader refuses a key it does not know.
 
 ```json
 {
-  "format": 5,
+  "format": 6,
   "sources": [{"name": "...", "url": "...", "revision": "<commit>", "date": "YYYY-MM-DD",
                "licence": "MIT", "notice": "<the licence's text>"}],
   "uniques": [
@@ -150,12 +151,24 @@ A unique:
   version say the change that retired the line reached the copies there
   were, so a copy that still shows it is the item of today (see
   "`curated.json`"). Only a line no form of today has can have it.
+- A line can have `retired_in`, a game version, where the patch notes say an
+  old line Path of Building does not list: no form has the line now, whatever
+  forms the unique has, and copies from before that version can. It names no
+  forms and has no `updated_in`.
 
 An item type says whether it can still be obtained (`drops`), since which
 version, and where that is said. `name`, `drops` and `source` are required.
 The name is the item's base type as the game sends it. Only types that can
 still be in a stash are listed: what a note converted or deleted (the old
 scarabs, the sextants, alternate quality gems, most league currency) is not.
+
+A divination card (or the gem Vaal Breach) that a note calls "temporarily
+disabled" is listed, since nothing gives it today, and has to leave the list
+when a later note says it "has been re-enabled". Cards do come back: three
+that 3.16.0 and 3.17.0 withdrew were listed here as gone until December 2026,
+though 3.26.0 had brought them back (The Mayor, Squandered Prosperity,
+Monochrome). So search the notes of each release for "re-enabled" and "once
+again" as well as for what they retire.
 
 With `enchantments`, the entry is of an item of the type that has one of
 those enchantment lines, and says nothing of any other: a Medium Cluster
@@ -199,6 +212,22 @@ entry behind unnoticed.
 
 A fourth list, `retired_mods`, is written as it goes into the dataset, one
 entry for each statement of a patch note: see "Retired modifiers".
+
+A fifth list, `retired_lines`, is for an old line of a unique that Path of
+Building does not list, though the patch notes give it and leave the copies
+there were as they are. An entry names the unique (`name`), the `section`
+(`implicit` or `explicit`), the line as Path of Building would write it
+(`text`), the version that ended it (`retired_in`) and the note (`source`).
+The script stops on an entry whose unique Path of Building does not have, or
+whose line it has by now, so a refresh cannot leave one behind unnoticed.
+
+A sixth list, `added_uniques`, is of uniques Path of Building has no text
+for, because it computes them. `item` is the unique's text as Path of
+Building would write it, one line of it to a string, and `sources` are the
+notes that give its old lines. Only what the notes say is needed: the lines
+of the Watcher's Eye that never changed are not there, since a line the
+dataset does not have says nothing. The script stops when Path of Building
+has a unique of that name.
 
 ## Retired modifiers
 
@@ -305,9 +334,13 @@ above.
 - **Uniques Path of Building computes.** `Special/Generated.lua`,
   `Special/WatchersEye.lua` and `Special/BoundByDestiny.lua` are programs and
   their tables, not lists of items. They need Path of Building to run, so
-  their uniques (Megalomaniac, Forbidden Shako, Watcher's Eye, Sublime
-  Vision, Skin of the Lords, Impossible Escape, The Balance of Terror, Bound
-  by Destiny and a few more) are not copied and not in the dataset.
+  their uniques (Megalomaniac, Forbidden Shako, Sublime Vision, Impossible
+  Escape, The Balance of Terror, Bound by Destiny and a few more) are not
+  copied. Three of them have old copies the notes describe and are in
+  `added_uniques`: the Watcher's Eye, Replica Dragonfang's Flight and Skin of
+  the Lords. One change of the Watcher's Eye is left out there: Damage over
+  Time Multiplier with Malevolence (3.8.0), since the note says it "affected
+  all versions of the item".
 - **Path of Exile 2.** Out of the legacy filters for now (#835); its game
   data has an empty dataset.
 - **Mods of rare and magic items** other than the retired modifiers above.
@@ -319,9 +352,13 @@ above.
   apart; their implicit does (#838).
 - **What no note retires.** Leagues that did not stay are often not in the
   patch notes at all. Bestiary nets and Bestiary Orbs, itemised corpses,
-  breachstones and the Delirium Orbs that exist only by conversion
-  (Kalguuran, Challenging) are not listed: no statement that they can no
-  longer be obtained was found for them as they are today.
+  breachstones and their splinters, currency shards, tattoos and the uniques
+  and gems of the Curse of the Allflame league are not listed: no statement
+  that they can no longer be obtained was found for them as they are today.
+  The Kalguuran and Challenging Delirium Orbs are, since the notes that made
+  them by a conversion say that it was their only source, and so are the
+  charts and the Message in a Bottle of Curse of the Allflame, which "will
+  not be going core" (the FAQ of 3.30).
 
 ## Known oddities
 

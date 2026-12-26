@@ -49,6 +49,12 @@ private slots:
     void catalystQualityTakesTheValuesOutOfTheJudgement();
     void anOldImplicitMakesAnOldVariant();
     void anImplicitACorruptionCanHaveGivenSaysNothing();
+    void anOldImplicitOfTheBaseMakesAnOldVariant();
+    void anImplicitThatIsTheUniquesOwnIsNotHeldAgainstTheBase();
+    void aLineOnlyThePatchNotesKnowMakesAnOldVariant_data();
+    void aLineOnlyThePatchNotesKnowMakesAnOldVariant();
+    void aUniquePathOfBuildingComputesIsJudgedByItsLines_data();
+    void aUniquePathOfBuildingComputesIsJudgedByItsLines();
     void aBaseTypeOnlyAnOldFormHasMakesAnOldVariant();
     void aNameOnSeveralBaseTypesIsJudgedAsTheOneItIsOn();
     void aFoilIsNotJudged();
@@ -59,15 +65,37 @@ private slots:
 
 namespace {
 
+    QByteArray readFile(const QString &path)
+    {
+        QFile file(path);
+        if (path.isEmpty() || !file.open(QIODevice::ReadOnly)) {
+            qFatal("cannot read %s", qPrintable(path));
+        }
+        return file.readAll();
+    }
+
+    QByteArray readRepoe(const char *name)
+    {
+        return readFile(QFINDTESTDATA(QString("fixtures/repoe/%1").arg(name)));
+    }
+
     const GameData &referenceData()
     {
-        static const std::shared_ptr<const GameData> data = [] {
-            QFile file(LegacyReference::BundledPath());
-            if (!file.open(QIODevice::ReadOnly)) {
-                qFatal("the legacy reference dataset is not in the resources");
-            }
-            return GameData::Build({.legacy_reference = file.readAll()});
-        }();
+        static const std::shared_ptr<const GameData> data = GameData::Build(
+            {.legacy_reference = readFile(LegacyReference::BundledPath())});
+        return *data;
+    }
+
+    // The dataset beside ten base items and the mods that are their
+    // implicits, as the game data of 3.30 has them.
+    const GameData &dataWithBases()
+    {
+        static const std::shared_ptr<const GameData> data = GameData::Build({
+            .item_classes = readRepoe("item_classes.min.json"),
+            .base_items = readRepoe("implicits_base_items.json"),
+            .mods = readRepoe("implicits_mods.json"),
+            .legacy_reference = readFile(LegacyReference::BundledPath()),
+        });
         return *data;
     }
 
@@ -124,9 +152,9 @@ namespace {
         return text + copy.more.toUtf8() + "}";
     }
 
-    Item looked(const QByteArray &item)
+    Item looked(const QByteArray &item, const GameData &data = referenceData())
     {
-        return makeTestItem(referenceData(), item.constData(), makeTestStashLocation());
+        return makeTestItem(data, item.constData(), makeTestStashLocation());
     }
 
     Item looked(const Copy &copy)
@@ -148,6 +176,12 @@ namespace {
     QString oldVariant(const Copy &copy)
     {
         return oldVariant(looked(copy));
+    }
+
+    // The same with the game data's base items beside the dataset.
+    QString oldVariantOnItsBase(const Copy &copy)
+    {
+        return oldVariant(looked(asJson(copy), dataWithBases()));
     }
 
     // Kaom's Heart had "+500 to maximum Life" and "(20-40)% increased Fire
@@ -515,6 +549,19 @@ void UniqueVariantTest::anOldImplicitMakesAnOldVariant()
                     .more = more};
     };
     QVERIFY(looked(horn("Adds 2 to 4 Fire Damage to Spells and Attacks")).legacy().empty());
+    // Hyrri's Bite moved from one Sharktooth Arrow Quiver to another in
+    // 3.17.0. Two base types have the name, so only the patch notes tell
+    // which implicit is the old one.
+    const auto quiver = [](const QString &implicit) {
+        return Copy{.name = "Hyrri's Bite",
+                    .base_type = "Sharktooth Arrow Quiver",
+                    .explicits = {"Gain 2 Life per Enemy Hit with Attacks"},
+                    .implicits = {implicit}};
+    };
+    QCOMPARE(oldVariant(quiver("Gain 4 Life per Enemy Hit with Attacks")),
+             QString("has the implicit \"Gain 4 Life per Enemy Hit with Attacks\", which the "
+                     "unique had before 3.17.0"));
+    QVERIFY(looked(quiver("Gain 7 Life per Enemy Hit with Attacks")).legacy().empty());
     QCOMPARE(oldVariant(horn("13% increased Spell Damage")),
              QString("has the implicit \"13% increased Spell Damage\", which the unique had "
                      "before 3.21.0"));
@@ -541,6 +588,208 @@ void UniqueVariantTest::anImplicitACorruptionCanHaveGivenSaysNothing()
     QCOMPARE(oldVariant(horn),
              QString("has the line \"25% increased Fire Damage\", which the unique had before "
                      "3.29.0"));
+}
+
+// 3.30.0 gave the Moonstone Ring Cast Speed in the place of maximum Energy
+// Shield, and "existing items are unaffected". Path of Building has the
+// Heartbound Loop of today alone, whose implicit is its base's: a copy with
+// another implicit has the base's old one, as a rare ring would. The lines
+// are those of a real copy.
+void UniqueVariantTest::anOldImplicitOfTheBaseMakesAnOldVariant()
+{
+    const auto loop = [](const QString &implicit, const QString &more = {}) {
+        return Copy{.name = "Heartbound Loop",
+                    .base_type = "Moonstone Ring",
+                    .explicits = {"Regenerate 11.7 Life per second",
+                                  "34% increased Mana Regeneration Rate",
+                                  "Minions have 15% increased maximum Life",
+                                  "Minions have 10% increased Area of Effect",
+                                  "350 Physical Damage taken on Minion Death"},
+                    .implicits = {implicit},
+                    .more = more};
+    };
+    QCOMPARE(oldVariantOnItsBase(loop("+15 to maximum Energy Shield")),
+             QString("has the implicit \"+15 to maximum Energy Shield\"; Moonstone Ring now has "
+                     "\"(7-10)% increased Cast Speed\""));
+    QCOMPARE(oldVariantOnItsBase(loop("9% increased Cast Speed")), QString());
+    // An implicit the item may have from a corruption or a synthesis.
+    QCOMPARE(oldVariantOnItsBase(loop("+15 to maximum Energy Shield", R"(,"corrupted": true)")),
+             QString());
+    QCOMPARE(oldVariantOnItsBase(loop("+15 to maximum Energy Shield", R"(,"synthesised": true)")),
+             QString());
+    // Without the game data's base items nothing is known of the base.
+    QCOMPARE(oldVariant(loop("+15 to maximum Energy Shield")), QString());
+
+    // The same line at a value the base no longer has.
+    const auto rapier = [](const QString &implicit) {
+        return Copy{.name = "Paradoxica",
+                    .base_type = "Vaal Rapier",
+                    .explicits = {"Attacks with this Weapon deal Double Damage"},
+                    .implicits = {implicit}};
+    };
+    QCOMPARE(oldVariantOnItsBase(rapier("+30% to Global Critical Strike Multiplier")),
+             QString("has the implicit \"+30% to Global Critical Strike Multiplier\"; Vaal Rapier "
+                     "now has \"+25% to Global Critical Strike Multiplier\""));
+    QCOMPARE(oldVariantOnItsBase(rapier("+25% to Global Critical Strike Multiplier")), QString());
+}
+
+// Path of Building gives the Timetwist of today maximum Energy Shield, which
+// its base no longer has: the base says nothing of such a unique.
+void UniqueVariantTest::anImplicitThatIsTheUniquesOwnIsNotHeldAgainstTheBase()
+{
+    for (const char *implicit : {"+18 to maximum Energy Shield", "+40 to maximum Energy Shield"}) {
+        QCOMPARE(oldVariantOnItsBase({.name = "Timetwist",
+                                      .base_type = "Moonstone Ring",
+                                      .explicits = {},
+                                      .implicits = {implicit}}),
+                 QString());
+    }
+}
+
+// Path of Building lists some uniques with their line of today and does not
+// say it was another. The patch notes do, and the dataset has the old line
+// from them (`retired_lines`). Each old copy here is a real one.
+void UniqueVariantTest::aLineOnlyThePatchNotesKnowMakesAnOldVariant_data()
+{
+    QTest::addColumn<Copy>("old");
+    QTest::addColumn<QString>("today");
+    QTest::addColumn<QString>("reason");
+
+    QTest::newRow("a value")
+        << Copy{.name = "Victario's Influence",
+                .base_type = "Lacquered Garb",
+                .explicits = {"Socketed Gems have 30% increased Reservation Efficiency",
+                              "Socketed Gems are Supported by Level 30 Generosity Support",
+                              "+1 to Level of Socketed Aura Gems",
+                              "125% increased Evasion and Energy Shield",
+                              "33% increased Area of Effect of Aura Skills",
+                              "15% increased effect of Non-Curse Auras from your Skills"}}
+        << "Socketed Gems have 45% increased Reservation Efficiency"
+        << "has \"Socketed Gems have 30% increased Reservation Efficiency\", a "
+           "value the unique had before 3.16.0";
+    QTest::newRow("another value")
+        << Copy{.name = "Prism Guardian",
+                .base_type = "Archon Kite Shield",
+                .explicits = {"Socketed Gems have 25% increased Reservation "
+                              "Efficiency",
+                              "+2 to Level of Socketed Aura Gems",
+                              "Socketed Gems Cost and Reserve Life instead of Mana",
+                              "+21 to Dexterity",
+                              "+25% to all Elemental Resistances"},
+                .implicits = {"+12% to all Elemental Resistances"}}
+        << "Socketed Gems have 30% increased Reservation Efficiency"
+        << "has \"Socketed Gems have 25% increased Reservation "
+           "Efficiency\", a value the unique had before 3.16.0";
+    QTest::newRow("a line that is gone")
+        << Copy{.name = "The Queen's Hunger",
+                .base_type = "Vaal Regalia",
+                .explicits = {"6% increased Cast Speed",
+                              "127% increased Energy Shield",
+                              "8% increased maximum Life"}}
+        << "Offering Skills Triggered this way also affect you"
+        << "has the line \"6% increased Cast Speed\", which the unique had before 3.26.0";
+}
+
+void UniqueVariantTest::aLineOnlyThePatchNotesKnowMakesAnOldVariant()
+{
+    QFETCH(Copy, old);
+    QFETCH(QString, today);
+    QFETCH(QString, reason);
+    QCOMPARE(oldVariant(old), reason);
+    old.explicits[0] = today;
+    QCOMPARE(oldVariant(old), QString());
+}
+
+// The uniques a program of Path of Building's writes, with lines of which a
+// copy has some: the dataset has those of their lines that changed
+// (`added_uniques`), and says nothing of the others.
+void UniqueVariantTest::aUniquePathOfBuildingComputesIsJudgedByItsLines_data()
+{
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QString>("base_type");
+    QTest::addColumn<QStringList>("lines");
+    QTest::addColumn<QString>("reason");
+
+    const auto eye = [](const char *row, const QString &line, const QString &reason) {
+        QTest::newRow(row) << "Watcher's Eye" << "Prismatic Jewel"
+                           << QStringList{"4% increased maximum Energy Shield",
+                                          "6% increased maximum Life",
+                                          "6% increased maximum Mana",
+                                          "Unaffected by Shocked Ground while affected by Purity "
+                                          "of Lightning",
+                                          line}
+                           << reason;
+    };
+    // A real copy, bought for this.
+    eye("a value from before 3.12.0",
+        "24% increased Mana Recovery Rate while affected by Clarity",
+        "has \"24% increased Mana Recovery Rate while affected by Clarity\", a value the unique "
+        "had "
+        "before 3.12.0");
+    eye("the same line today", "13% increased Mana Recovery Rate while affected by Clarity", "");
+    eye("a line from before 3.12.0",
+        "Regenerate 121 Life per Second while affected by Vitality",
+        "has the line \"Regenerate 121 Life per Second while affected by Vitality\", which the "
+        "unique had before 3.12.0");
+    eye("a line from before 3.25.0",
+        "9% of Physical Damage from Hits taken as Cold Damage while affected by Purity of Elements",
+        "has the line \"9% of Physical Damage from Hits taken as Cold Damage while affected by "
+        "Purity of Elements\", which the unique had before 3.25.0");
+    eye("a line from before 3.8.0",
+        "-7 to Total Mana Cost of Skills while affected by Clarity",
+        "has the line \"-7 to Total Mana Cost of Skills while affected by Clarity\", which the "
+        "unique had before 3.8.0");
+    eye("the line in its place",
+        "Non-Channelling Skills have -7 to Total Mana Cost while affected by Clarity",
+        "");
+    // 3.8.0 gave every copy this line in the place of two others.
+    eye("a line every copy was given",
+        "+40% to Damage over Time Multiplier while affected by Malevolence",
+        "");
+    eye("a line that is not in the dataset",
+        "Adds 59 to 102 Cold Damage while affected by Hatred",
+        "");
+
+    const auto flight = [](const char *row, int value, const QString &reason) {
+        QTest::newRow(row)
+            << "Replica Dragonfang's Flight" << "Onyx Amulet"
+            << QStringList{"+3 to Level of all Chain Hook Gems",
+                           QString("+%1% to all Elemental Resistances").arg(value),
+                           QString("%1% increased Reservation Efficiency of Skills").arg(value),
+                           QString("Items and Gems have %1% reduced Attribute Requirements")
+                               .arg(value)}
+            << reason;
+    };
+    flight("values from before 3.23.0",
+           12,
+           "has \"+12% to all Elemental Resistances\", a value the unique had before 3.23.0, and 2 "
+           "more such lines");
+    // Both ranges have 10.
+    flight("values both forms can have", 10, "");
+    flight("values of today", 6, "");
+
+    const auto robe = [](const char *row, int level, const QString &reason) {
+        QTest::newRow(row) << "Skin of the Lords" << "Simple Robe"
+                           << QStringList{"Sockets cannot be modified",
+                                          QString("+%1 to Level of Socketed Gems").arg(level),
+                                          "100% increased Global Defences",
+                                          "You can only Socket Corrupted Gems in this item",
+                                          "Supreme Ego"}
+                           << reason;
+    };
+    robe("the level from before 3.16.0",
+         1,
+         "has \"+1 to Level of Socketed Gems\", a value the unique had before 3.16.0");
+    robe("the level of today", 2, "");
+}
+
+void UniqueVariantTest::aUniquePathOfBuildingComputesIsJudgedByItsLines()
+{
+    QFETCH(QString, name);
+    QFETCH(QString, base_type);
+    QFETCH(QStringList, lines);
+    QFETCH(QString, reason);
+    QCOMPARE(oldVariant({.name = name, .base_type = base_type, .explicits = lines}), reason);
 }
 
 // Allelopathy was on Sorcerer Gloves before 3.19.0 and is on Satin Gloves

@@ -48,7 +48,9 @@ tooltip:
   Monsters deal 33% extra Physical Damage as Lightning<br>
   Monsters gain 53% of Maximum Life as Extra Maximum Energy Shield<br>
   Monsters Hinder on Hit with Spells<br>
-  30% increased Dead Man's Sulphur found in this Area</font></center>
+  30% increased Dead Man's Sulphur found in this Area</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.30.0 (Coral Forest Chart)</font></center>
 hash: 8b32b48b4d6984897de3ce49bae1c4e6
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

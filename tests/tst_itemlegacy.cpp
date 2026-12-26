@@ -655,8 +655,15 @@ void ItemLegacyTest::anItemOfATypeThatCanNoLongerBeObtainedIsDiscontinued_data()
                                               "Awakened Added Chaos Damage Support",
                                               "Awakened Added Chaos Damage Support")
                                      << gone.arg("3.28.0", "Awakened Added Chaos Damage Support");
+    // "Temporarily disabled": nothing gives the card today.
     QTest::newRow("a divination card")
-        << named(6, "", "", "Monochrome", "Monochrome") << gone.arg("3.17.0", "Monochrome");
+        << named(6, "", "", "The Puzzle", "The Puzzle") << gone.arg("3.28.0", "The Puzzle");
+    QTest::newRow("a Delirium Orb only a conversion gave")
+        << named(5, "", "", "Challenging Delirium Orb", "Challenging Delirium Orb")
+        << gone.arg("3.23.0", "Challenging Delirium Orb");
+    QTest::newRow("a map item of a league that ended")
+        << named(2, "Rare", "", "Coral Reef Chart", "Coral Reef Chart")
+        << gone.arg("3.30.0", "Coral Reef Chart");
     QTest::newRow("a rare wand") << named(2, "Rare", "Rune Song", "Carved Wand", "Carved Wand")
                                  << gone.arg("3.27.0", "Carved Wand");
     // The type line of a magic item has its affixes; the base type is looked up.
@@ -674,6 +681,9 @@ void ItemLegacyTest::anItemOfATypeThatCanNoLongerBeObtainedIsDiscontinued_data()
     // note of 3.28.0 leaves, a Talisman name the new base types kept, a
     // wand of today.
     QTest::newRow("Chaos Orb") << named(5, "", "", "Chaos Orb", "Chaos Orb") << QString();
+    // Withdrawn in 3.24.0, and back since 3.26.0.
+    QTest::newRow("a divination card that came back")
+        << named(6, "", "", "Monochrome", "Monochrome") << QString();
     QTest::newRow("Awakened Empower")
         << named(4, "", "", "Awakened Empower Support", "Awakened Empower Support") << QString();
     QTest::newRow("Black Maw Talisman")
@@ -714,7 +724,10 @@ void ItemLegacyTest::aUniqueThatCanNoLongerBeObtainedIsDiscontinued_data()
     QTest::newRow("a unique map") << unique("The Beachhead", "Harbour Map")
                                   << gone + " since 3.28.0";
     QTest::newRow("a Harbinger piece")
-        << unique("First Piece of Storms", "Legion Sword Piece") << gone + " since 3.28.0";
+        << unique("First Piece of Storms", "Callous Mask Piece") << gone + " since 3.28.0";
+    // The note calls it "First Piece of Arcane".
+    QTest::newRow("a Harbinger piece the note names otherwise")
+        << unique("First Piece of the Arcane", "Legion Sword Piece") << gone + " since 3.28.0";
     QTest::newRow("The Enmity Divine")
         << unique("The Enmity Divine", "Imperial Staff") << gone + " since 3.28.0";
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
-#include "itemlegacy/rules.h"
+#include "itemlegacy/baseimplicit.h"
 
 #include <QStringList>
 
@@ -13,6 +13,7 @@
 #include "gamedata.h"
 #include "item.h"
 #include "itemlegacy/catalyst.h"
+#include "itemlegacy/rules.h"
 #include "poe/types/item.h"
 
 // When the game changes the implicit of a base item, the items that exist
@@ -37,7 +38,8 @@
 // - A unique. Its implicit is its own design's and not always its base's
 //   (String of Servitude, Starforge), and a mod of it can change the
 //   implicit's value ("Implicit Modifier magnitudes are doubled"). The
-//   older forms of a unique are a kind of their own (#842).
+//   older forms of a unique are a kind of their own (#842), which asks here
+//   for the uniques whose implicit is their base's (uniquevariant.cpp).
 // - A line the game puts among the implicits of an item of any base
 //   (AddedToAnyBase).
 // - What is not gear, by the domain of its base item: a map's implicits
@@ -121,34 +123,48 @@ namespace {
 
 } // namespace
 
-std::optional<QString> BaseImplicitLegacy(const LegacySubject &subject)
+std::optional<BaseImplicits> BaseImplicitsToday(const LegacySubject &subject)
 {
     const auto section = subject.item.text_mods().find(QStringLiteral("implicitMods"));
     if ((section == subject.item.text_mods().end()) || section->second.empty()) {
         return std::nullopt;
     }
     const poe::Item &reply = subject.reply;
-    using poe::FrameType;
-    const bool plain = reply.frameType
-                       && ((*reply.frameType == FrameType::Normal)
-                           || (*reply.frameType == FrameType::Magic)
-                           || (*reply.frameType == FrameType::Rare));
-    if (!plain || subject.item.corrupted() || reply.synthesised.value_or(false)
+    if (subject.item.corrupted() || reply.synthesised.value_or(false)
         || reply.searing.value_or(false) || reply.tangled.value_or(false)) {
         return std::nullopt;
     }
-    const GameData::ItemClass item_class = subject.game_data.ClassOf(subject.item.baseType(),
-                                                                     reply.frameType,
-                                                                     reply.properties);
+    GameData::ItemClass item_class = subject.game_data.ClassOf(subject.item.baseType(),
+                                                               reply.frameType,
+                                                               reply.properties);
     if (item_class.domain != QStringLiteral("item")) {
         return std::nullopt;
     }
-    const auto implicits = subject.game_data.BaseImplicitsOf(item_class);
-    if (!implicits) {
+    auto texts = subject.game_data.BaseImplicitsOf(item_class);
+    if (!texts) {
         return std::nullopt;
     }
-    const std::vector<Shown> shown = ShownBy(*implicits);
-    const double quality = CatalystQuality(reply);
+    return BaseImplicits{std::move(item_class), std::move(*texts)};
+}
+
+bool IsImplicitOf(const BaseImplicits &base, const QString &line)
+{
+    // Path of Building does not always write a word's case as the game does.
+    const AffixTable::Reading reading = AffixTable::Read(line);
+    return std::ranges::any_of(ShownBy(base.texts), [&](const Shown &shown) {
+        return (shown.reading.key.compare(reading.key, Qt::CaseInsensitive) == 0)
+               && (shown.reading.values == reading.values);
+    });
+}
+
+std::optional<QString> OldBaseImplicit(const LegacySubject &subject, const BaseImplicits &base)
+{
+    const auto section = subject.item.text_mods().find(QStringLiteral("implicitMods"));
+    if (section == subject.item.text_mods().end()) {
+        return std::nullopt;
+    }
+    const std::vector<Shown> shown = ShownBy(base.texts);
+    const double quality = CatalystQuality(subject.reply);
 
     for (const QString &line : section->second) {
         if (AddedToAnyBase(line)) {
@@ -168,10 +184,26 @@ std::optional<QString> BaseImplicitLegacy(const LegacySubject &subject)
             continue;
         }
         const QString now = !same_line.isEmpty()   ? Quoted(same_line)
-                            : implicits->isEmpty() ? QStringLiteral("no implicit")
-                                                   : Quoted(*implicits);
+                            : base.texts.isEmpty() ? QStringLiteral("no implicit")
+                                                   : Quoted(base.texts);
         return QStringLiteral("has the implicit \"%1\"; %2 now has %3")
-            .arg(QString(line).replace(u'\n', QStringLiteral(" / ")), item_class.base_name, now);
+            .arg(QString(line).replace(u'\n', QStringLiteral(" / ")),
+                 base.item_class.base_name,
+                 now);
     }
     return std::nullopt;
+}
+
+std::optional<QString> BaseImplicitLegacy(const LegacySubject &subject)
+{
+    using poe::FrameType;
+    const auto frame = subject.reply.frameType;
+    const bool plain = frame
+                       && ((*frame == FrameType::Normal) || (*frame == FrameType::Magic)
+                           || (*frame == FrameType::Rare));
+    if (!plain) {
+        return std::nullopt;
+    }
+    const auto base = BaseImplicitsToday(subject);
+    return base ? OldBaseImplicit(subject, *base) : std::nullopt;
 }

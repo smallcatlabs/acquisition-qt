@@ -317,15 +317,19 @@ namespace {
             {"stash-legacy-bought-items.json",
              "Circle of Regret Topaz Ring",
              {R"(Fractured unique: is unique, and fractured)"}},
-            // Three uniques bought for values they had before a change: a Watcher's
-            // Eye, a Replica Dragonfang's Flight and a Skin of the Lords with "+1 to
-            // Level of Socketed Gems". No rule finds what was bought; the last happens
-            // to hold an incubator.
-            {"stash-legacy-bought-items.json", "Watcher's Eye Prismatic Jewel", {}},
-            {"stash-legacy-bought-items.json", "Replica Dragonfang's Flight Onyx Amulet", {}},
+            // Three uniques bought for values they had before a change. Path of
+            // Building computes all three, so what the dataset has of them is
+            // from curated.json. The last also happens to hold an incubator.
+            {"stash-legacy-bought-items.json",
+             "Watcher's Eye Prismatic Jewel",
+             {R"(Old variant: has "24% increased Mana Recovery Rate while affected by Clarity", a value the unique had before 3.12.0)"}},
+            {"stash-legacy-bought-items.json",
+             "Replica Dragonfang's Flight Onyx Amulet",
+             {R"(Old variant: has "+12% to all Elemental Resistances", a value the unique had before 3.23.0, and 2 more such lines)"}},
             {"stash-legacy-bought-items.json",
              "Skin of the Lords Simple Robe",
-             {R"(Incubated: is incubating "[Thread] Item")"}},
+             {R"(Incubated: is incubating "[Thread] Item")",
+              R"(Old variant: has "+1 to Level of Socketed Gems", a value the unique had before 3.16.0)"}},
             {"stash-legacy-bought-items.json",
              "Blight Knot Ruby Ring",
              {R"(Old modifier value: has "Gain 3 Mana per Enemy Killed", a value no modifier gives it today)"}},
