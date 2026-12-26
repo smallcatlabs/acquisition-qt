@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QColor>
 #include <QTest>
+
+#include <optional>
 
 #include "itemlocation.h"
 #include "poe/types/character.h"
@@ -27,6 +30,9 @@ private slots:
     void folderTestFollowsTabType();
     void rebaseCopiesFolderId();
     void folderIdDoesNotAffectIdentity();
+
+    void colourIsReadFromTheTabsHexDigits_data();
+    void colourIsReadFromTheTabsHexDigits();
 
     // #418, F63: a guardian's and the Wickerman's items.
     void containerIsWhereAnItemSitsNotWhichRow();
@@ -159,6 +165,33 @@ void ItemLocationTest::folderIdDoesNotAffectIdentity()
     QVERIFY(!(b < a));
     QCOMPARE(a.GetLegacyHash(), b.GetLegacyHash());
     QCOMPARE(a.GetHeader(), b.GetHeader());
+}
+
+// The game leaves out leading zeros of a tab's colour. One that cannot be
+// read is black, as for a tab without one.
+void ItemLocationTest::colourIsReadFromTheTabsHexDigits_data()
+{
+    QTest::addColumn<std::optional<QString>>("colour");
+    QTest::addColumn<QColor>("expected");
+    const auto row = [](const char *name, std::optional<QString> colour, const QColor &expected) {
+        QTest::newRow(name) << colour << expected;
+    };
+    row("six digits", "638000", QColor(0x63, 0x80, 0x00));
+    row("capitals", "7C5436", QColor(0x7c, 0x54, 0x36));
+    row("four digits", "8001", QColor(0x00, 0x80, 0x01));
+    row("two digits", "7f", QColor(0x00, 0x00, 0x7f));
+    row("eight digits", "ff638000", QColor(0, 0, 0));
+    row("empty", "", QColor(0, 0, 0));
+    row("none", std::nullopt, QColor(0, 0, 0));
+}
+
+void ItemLocationTest::colourIsReadFromTheTabsHexDigits()
+{
+    QFETCH(std::optional<QString>, colour);
+    poe::StashTab stash = makeStash("stash00001", "Test Tab");
+    stash.metadata.colour = colour;
+    const ItemLocation location(stash);
+    QTEST(QColor(location.getR(), location.getG(), location.getB()), "expected");
 }
 
 // #418: an item on a character's guardian or Wickerman shows under the

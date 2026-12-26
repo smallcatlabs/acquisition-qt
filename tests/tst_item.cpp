@@ -42,6 +42,8 @@ private slots:
     void numericPropertiesKeepDisplayStrings();
     void stackSizeCount();
     void matchModWritesOutputOnMismatch();
+    void md5OfATextNeverChanges_data();
+    void md5OfATextNeverChanges();
     void requirementNamesAreCanonical();
     void catalystQualityCountsAsQuality();
     void resonatorAndAbyssSocketsHaveNoColour();
@@ -526,6 +528,28 @@ void ItemTest::matchModWritesOutputOnMismatch()
     value = 42.0;
     QVERIFY(!Util::MatchMod("+# to maximum Life", "+80 to maximum Life and Mana", &value));
     QCOMPARE(value, 0.0);
+}
+
+// The hash names the files of the image cache and is stored for the shop last
+// posted, so for one text it is the same in every version.
+void ItemTest::md5OfATextNeverChanges_data()
+{
+    QTest::addColumn<QString>("text");
+    QTest::addColumn<QString>("hash");
+    QTest::newRow("null") << QString() << "d41d8cd98f00b204e9800998ecf8427e";
+    QTest::newRow("empty") << "" << "d41d8cd98f00b204e9800998ecf8427e";
+    QTest::newRow("ascii") << "|" << "b99834bc19bbad24580b3adfa04fb947";
+    QTest::newRow("two bytes") << "é" << "66ddcd97cfdeabb2f6fb8a999b4bc76f";
+    QTest::newRow("up to four bytes") << "Größe ñ 日本 😀" << "adf7ecdbe105b8a0a4df2fcd7b0128b6";
+    // Read up to the NUL: the hash of "a".
+    QTest::newRow("embedded NUL") << QString::fromUtf8("a\0b", 3)
+                                  << "0cc175b9c0f1b6a831c399e269772661";
+}
+
+void ItemTest::md5OfATextNeverChanges()
+{
+    QFETCH(QString, text);
+    QTEST(Util::Md5(text), "hash");
 }
 
 // #263: both spellings of a stat requirement land on the short key; the
