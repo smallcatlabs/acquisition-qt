@@ -536,6 +536,8 @@ set(ACQ_POE
     src/poe/types/cruciblenode.h
     src/poe/types/displaymode.h
     src/poe/types/frametype.h
+    src/poe/types/gempage.h
+    src/poe/types/gemtab.h
     src/poe/types/glaze_meta.h
     src/poe/types/item.h
     src/poe/types/itemjeweldata.h
