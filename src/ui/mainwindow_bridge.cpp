@@ -7,7 +7,7 @@
 #include "gamedata.h"
 #include "imagecache.h"
 #include "itemsmanager.h"
-#include "itemsmanagerworker.h"
+#include "refreshworker.h"
 #include "repoe/repoe.h"
 #include "shop.h"
 #include "ui/mainwindow.h"
@@ -19,7 +19,7 @@ void MainWindowDeleter::operator()(MainWindow *window) const
     delete window;
 }
 
-MainWindow *CreateMainWindow(QSettings &settings,
+MainWindow *CreateMainWindow(AppSettings &settings,
                              const SessionIdentity &identity,
                              NetworkManager &network_manager,
                              RateLimiter &rate_limiter,
@@ -51,7 +51,7 @@ MainWindow *CreateMainWindow(QSettings &settings,
 void ConnectMainWindow(Application &application,
                        MainWindow &main_window,
                        ItemsManager &items_manager,
-                       ItemsManagerWorker &items_worker,
+                       RefreshWorker &items_worker,
                        Shop &shop,
                        UpdateChecker &update_checker,
                        ImageCache &image_cache,
@@ -80,7 +80,7 @@ void ConnectMainWindow(Application &application,
                      &main_window,
                      &MainWindow::OnChildrenReconciled);
     // The typed terminal event (M2 D4): closes the selection-intent
-    // window on every outcome, terminal failure included (R1-3/R2-1).
+    // window on every outcome, terminal failure included (M3 D3).
     QObject::connect(&items_manager,
                      &ItemsManager::RefreshFinished,
                      &main_window,
@@ -90,7 +90,7 @@ void ConnectMainWindow(Application &application,
                      &main_window,
                      &MainWindow::OnStatusUpdate);
     QObject::connect(&items_worker,
-                     &ItemsManagerWorker::NotifyUser,
+                     &RefreshWorker::NotifyUser,
                      &main_window,
                      &MainWindow::OnNotifyUser);
 

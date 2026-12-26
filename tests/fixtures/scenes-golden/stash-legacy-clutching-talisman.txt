@@ -1,0 +1,90 @@
+1 item(s)
+
+=== Death Gorget Clutching Talisman
+id: b587d8fb7dbb872b3218bd2486b251834bdf30d910d34569272e62b43fdf9c1c
+location: #206, "Tab 3950 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="8" y="2" realm="pc"]
+frame type 2, category 'amulets', item level 82, 1x1, count 1
+flags: identified, corrupted, enchanted, path of building item
+requirements: Level 61
+mod table:
+  #% increased Armour = 20
+  #% increased Global Defences = 15
+  +# to maximum Life = 87
+  +# total maximum Life = 87
+  +#% to Cold Resistance = 40
+  +#% to Fire Resistance = 35
+  +#% to Lightning Resistance = 44
+  +#% total Elemental Resistance = 119
+  +#% total Resistance = 119
+  +#% total to Cold Resistance = 40
+  +#% total to Fire Resistance = 35
+  +#% total to Lightning Resistance = 44
+  Allocates Goliath = 0
+  enchant Allocates Goliath = 0
+  explicit #% increased Armour = 20
+  explicit +# to maximum Life = 87
+  explicit +#% to Cold Resistance = 40
+  explicit +#% to Fire Resistance = 35
+  explicit +#% to Lightning Resistance = 44
+  implicit #% increased Global Defences = 15
+path of building:
+  Item Class: Amulets
+  Rarity: Rare
+  Death Gorget
+  Clutching Talisman
+  --------
+  Requirements:
+  Level: 61
+  --------
+  Item Level: 82
+  --------
+  Allocates Goliath (enchant)
+  --------
+  { Implicit Modifier }
+  15% increased Global Defences
+  --------
+  { Explicit Modifier }
+  20% increased Armour
+  { Explicit Modifier }
+  +87 to maximum Life
+  { Explicit Modifier }
+  +35% to Fire Resistance
+  { Explicit Modifier }
+  +40% to Cold Resistance
+  { Explicit Modifier }
+  +44% to Lightning Resistance
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Death Gorget Clutching Talisman</font><hr>
+  Requires Level <font color='#fff'>61</font><br>
+  <hr>
+  <font color='#b4b4ff'>Allocates Goliath</font><br>
+  <hr>
+  <font color='#88f'>15% increased Global Defences</font><br>
+  <hr>
+  <font color='#88f'>20% increased Armour<br>
+  +87 to maximum Life<br>
+  +35% to Fire Resistance<br>
+  +40% to Cold Resistance<br>
+  +44% to Lightning Resistance</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.29.0 (Clutching Talisman)</font></center>
+hash: fdf7fc49c27b579d61dfe90dbba92577
+filters:
+  acquisition.tab = #206, "Tab 3950 (Remove-only)"
+  acquisition.name = Death Gorget Clutching Talisman
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 61
+  misc_filters.ilvl = 82
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="8" y="2" realm="pc"][/spoiler][/spoiler]

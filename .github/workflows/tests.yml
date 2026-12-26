@@ -5,15 +5,13 @@ name: Tests
 # release workflows, on a version tag, so a broken test on master was first
 # seen when a release was cut.
 #
-# One platform (Linux) keeps the check fast enough to be required; the three
-# release workflows still build and test each platform on a tag. Two more
-# jobs build and test and are not required: they report, and do not gate a
-# merge. One is on Windows (#379); the other is on Linux with GCC 14, the
-# AppImage's compiler (#631).
-#
-# The build uses the `release` preset from CMakePresets.json, the same one
-# documented for local use in BUILD.md, so this job and a developer's tree are
-# the same recipe.
+# One job gates a merge: Linux, with the AppImage's compiler (#631). It exists
+# to say soon whether a change builds and passes, so it builds the `check`
+# preset of CMakePresets.json: warnings are errors, and nothing is optimized.
+# The Windows job builds and tests an optimized build, and reports without
+# gating (#379). The clang-tidy job reads the sources and does not gate either.
+# The three release workflows build and test each platform on a tag. BUILD.md,
+# "Tests", has the same recipe for local use.
 
 on:
   push:
@@ -32,55 +30,25 @@ permissions:
   contents: read
 
 jobs:
-  # Picks where the Linux build runs (BUILD.md, "Where CI runs"): the
-  # project's own runner pool, or ubuntu-latest. The pool writes the time into
-  # the organization variable SMALLCAT_LINUX_POOL every minute while it is up,
-  # and `off` when it is stopped. A pull request from a fork or from
-  # Dependabot always builds on ubuntu-latest, and so does every run while that
-  # time is missing or more than five minutes old. This job must not fail: a
-  # required check whose `needs` failed is skipped, and a skipped check can
-  # pass. Anything unexpected picks ubuntu-latest.
-  route:
-    name: Pick Linux runner
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      runs-on: ${{ steps.pick.outputs.runs-on }}
-    steps:
-      - name: Pick runner
-        id: pick
-        env:
-          HEARTBEAT: ${{ vars.SMALLCAT_LINUX_POOL }}
-          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: |
-          hosted='"ubuntu-latest"'
-          pool='["self-hosted","smallcat-linux"]'
-          max_age=300
-          now=$(date +%s)
-          if [ "$FORK" = true ]; then
-            runs_on=$hosted why='a pull request from a fork'
-          elif [ "$PR_AUTHOR" = 'dependabot[bot]' ]; then
-            runs_on=$hosted why='a pull request from Dependabot'
-          elif ! [[ $HEARTBEAT =~ ^[1-9][0-9]{0,11}$ ]]; then
-            runs_on=$hosted why='the pool is off (SMALLCAT_LINUX_POOL is not a time)'
-          elif (( now - HEARTBEAT > max_age )); then
-            runs_on=$hosted why="the pool was last heard from $(( (now - HEARTBEAT) / 60 )) minutes ago"
-          else
-            runs_on=$pool why="the pool was heard from $(( now - HEARTBEAT )) seconds ago"
-          fi
-          echo "runs-on=$runs_on" >> "$GITHUB_OUTPUT"
-          where=$([ "$runs_on" = "$pool" ] && echo 'the smallcat runner pool' || echo 'ubuntu-latest')
-          echo "Linux build runs on $where: $why." | tee -a "$GITHUB_STEP_SUMMARY"
-
+  # The AppImage's image and compilers (build-linux.yml), the oldest any build
+  # uses (BUILD.md, "Compiler Requirements"), so that code they refuse fails
+  # here and not when a release is tagged (#631). Change both.
   ctest:
     name: Build + CTest (Linux)
-    needs: route
-    runs-on: ${{ fromJSON(needs.route.outputs.runs-on) }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      # Bound the saved cache; past this ccache evicts least-recently-used objects.
-      CCACHE_MAXSIZE: 1G
+      CC: gcc-14
+      CXX: g++-14
+      # For the libunwind sentry-native vendors.
+      ASM: gcc-14
+      # Bound the saved cache; past this ccache evicts least-recently-used
+      # objects. One build's are about 0.3 GB.
+      CCACHE_MAXSIZE: 500M
+      # GitHub rebuilds the image weekly. Compare the compiler's contents, not
+      # its size and modification time, so that only a new compiler empties
+      # the cache (as in the Windows job below).
+      CCACHE_COMPILERCHECK: content
       # The one place the Qt version is written. This job uses the line as it
       # stands. .github/actions/setup-qt, the one way a job installs Qt, reads
       # it with .github/scripts/qt-version.sh, and so do the jobs that compare
@@ -88,8 +56,7 @@ jobs:
       # configures, and refuses a Qt that is not this one, whatever installed
       # it (cmake/qt_pin.cmake). "Check Qt is pinned once and installed in one
       # place" fails a pull request that breaks this, as far as the text of
-      # the workflows shows it. The pool's runner image carries Qt too; "Check
-      # runner image" compares it. clang-format is pinned in pyproject.toml.
+      # the workflows shows it. clang-format is pinned in pyproject.toml.
       QT_VERSION: 6.11.3
 
     steps:
@@ -105,37 +72,6 @@ jobs:
             exit 1
           fi
           echo "CLANG_FORMAT_VERSION=$version" >> "$GITHUB_ENV"
-
-      # On the pool, Qt, the apt packages, the locale and clang-format are in
-      # the runner image, and the job has no sudo; the steps that install them
-      # run on GitHub-hosted runners only. This fails at once, naming both
-      # versions, when the image no longer matches the pins (QT_VERSION above,
-      # clang-format in pyproject.toml). For Qt, the configure step holds the
-      # same rule for every job, and reads the pin for itself
-      # (cmake/qt_pin.cmake); this fails sooner, and says that it is the image.
-      - name: Check runner image
-        if: runner.environment == 'self-hosted'
-        run: |
-          echo "Runner $RUNNER_NAME, image $(grep -m1 '^sealed_utc=' /etc/smallcat-runner-image | cut -d= -f2)" \
-            | tee -a "$GITHUB_STEP_SUMMARY"
-          fail=0
-          qt=$("$QT_ROOT_DIR/bin/qmake" -query QT_VERSION 2>/dev/null || echo none)
-          if [ "$qt" != "$QT_VERSION" ]; then
-            echo "::error::The runner image has Qt $qt; this workflow wants $QT_VERSION."
-            fail=1
-          fi
-          if ! clang-format --version | grep -qF "version ${CLANG_FORMAT_VERSION}"; then
-            echo "::error::The runner image has $(clang-format --version 2>&1 | head -n1); pyproject.toml pins ${CLANG_FORMAT_VERSION}."
-            fail=1
-          fi
-          if ! locale -a | grep -qiE '^de_DE\.utf-?8$'; then
-            echo "::error::The runner image has no de_DE.UTF-8 locale."
-            fail=1
-          fi
-          if [ "$fail" = 1 ]; then
-            echo "::error::Refresh the runner image, or stop the runner pool to build on ubuntu-latest."
-            exit 1
-          fi
 
       # Every first-party C++ file carries a licence line (BUILD.md,
       # "Formatting"); list the ones that do not.
@@ -214,17 +150,23 @@ jobs:
         if: steps.github-dir.outputs.changed != 'false'
         run: .github/scripts/test-check-one-qt-pin.sh
 
-      # Formatting depends on the clang-format version, so the version is
-      # pinned (BUILD.md, "Formatting"). Runs first so a formatting slip fails
-      # in seconds, before the build.
       - name: Setup uv
-        if: runner.environment == 'github-hosted'
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: false
 
+      # Gates, because a mistake in a release workflow otherwise shows only
+      # when a release is tagged (BUILD.md, "Workflows").
+      - name: Lint the workflows and their scripts
+        run: |
+          lint="uv run --frozen --only-group workflows"
+          $lint actionlint || { echo "::error::actionlint failed"; exit 1; }
+          $lint shellcheck .github/scripts/*.sh .githooks/* || { echo "::error::shellcheck failed"; exit 1; }
+
+      # Formatting depends on the clang-format version, so the version is
+      # pinned (BUILD.md, "Formatting"). Runs first so a formatting slip fails
+      # in seconds, before the build.
       - name: Install clang-format
-        if: runner.environment == 'github-hosted'
         run: |
           uv sync --frozen
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
@@ -235,21 +177,21 @@ jobs:
           git ls-files -z 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' \
             | xargs -0 clang-format --dry-run -Werror
 
+      # The suffix is the AppImage job's: the same image, so the same saved Qt.
       - name: Setup Qt
-        if: runner.environment == 'github-hosted'
         # Normally 30 to 75 seconds; see sanitizers.yml for why this is capped.
         timeout-minutes: 5
         uses: ./.github/actions/setup-qt
         with:
-          cache-key-suffix: 'linux-tests'
+          cache-key-suffix: 'linux'
 
       - name: Install dependencies
-        if: runner.environment == 'github-hosted'
         timeout-minutes: 10
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             ccache \
+            ninja-build \
             openssl \
             libcurl4-openssl-dev \
             libgl-dev \
@@ -264,39 +206,41 @@ jobs:
           # rather than skips, if this locale is missing.
           sudo locale-gen de_DE.UTF-8
 
-      # The compiler cache is what makes this job cheap after its first run:
-      # the fetched dependencies (sentry-native with crashpad, QXlsx, QCoro,
-      # spdlog) are most of a cold build and almost never change. The pool's
-      # runner image carries a warm cache at the same path, so a pool run
-      # skips this rather than move up to 1 GB each way.
+      # The compiler cache is what makes this job cheap: the fetched
+      # dependencies and every source a change does not reach come from it.
+      # Restored on every run and saved only from master (#635): a pull
+      # request's save could be restored by that pull request alone, and a copy
+      # from each push filled the repository's 10 GB and pushed master's out.
       - name: Restore compiler cache
-        if: runner.environment == 'github-hosted'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: ccache-restore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ccache
-          key: ccache-tests-${{ runner.os }}-${{ github.sha }}
+          key: ccache-check-${{ runner.os }}-${{ github.sha }}
           restore-keys: |
-            ccache-tests-${{ runner.os }}-
+            ccache-check-${{ runner.os }}-
 
-      # ACQ_WERROR makes a warning in first-party code fail the pull request.
-      # Release builds leave it off, so a newer compiler there only warns.
-      # On the pool, the runner image sets SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES
-      # to a CMake dependency provider that builds the FetchContent
-      # dependencies from copies in the image when it holds that exact
-      # repository and tag, and lets CMake download any other. Elsewhere the
-      # variable is unset and this adds nothing.
+      # The preset sets ACQ_WERROR, which makes a warning in first-party code
+      # fail the pull request. Release builds leave it off, so a newer
+      # compiler there only warns.
       - name: Configure
         run: >
-          cmake --preset release
-          -DACQ_WERROR=ON
+          cmake --preset check
           -DCMAKE_C_COMPILER_LAUNCHER=ccache
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          ${SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES:+"-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=$SMALLCAT_CMAKE_TOP_LEVEL_INCLUDES"}
 
-      # Three wide: the heavy C++23/Qt translation units use enough memory
-      # that the runner's four cores cannot all take one at a time safely.
+      # As wide as the runner has processors: an unoptimized translation unit
+      # needs little over 1 GB, and the runner has 16.
       - name: Build
-        run: cmake --build --preset release --parallel 3
+        run: cmake --build --preset check --parallel 4
+
+      # A rerun restores its own key exactly, and that key cannot be saved again.
+      - name: Save compiler cache
+        if: github.event_name == 'push' && steps.ccache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ccache
+          key: ccache-check-${{ runner.os }}-${{ github.sha }}
 
       - name: Compiler cache statistics
         run: ccache --show-stats
@@ -312,7 +256,7 @@ jobs:
         env:
           ACQ_REQUIRE_COMMA_LOCALE: '1'
           ACQ_TEST_SCREENSHOT_DIR: ${{ github.workspace }}/build/test-screenshots
-        run: ctest --preset release --parallel
+        run: ctest --preset check --parallel
 
       - name: Upload test screenshots
         if: failure()
@@ -323,28 +267,17 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # GCC 14 on every pull request, advisory (#631). The AppImage is built with
-  # GCC 14 on ubuntu-24.04 (build-linux.yml), the oldest compiler any build
-  # uses (BUILD.md, "Compiler Requirements"), and that job runs only when a
-  # release is tagged. The Linux job above builds with a newer GCC, so code
-  # that only the newer one accepts would pass it and first fail on a tag.
-  # This job builds and tests on the AppImage's image with the AppImage's
-  # compilers; a change to those in build-linux.yml changes them here too.
-  # The branch ruleset does not require this job, so a failure here shows red
-  # and blocks nothing.
-  ctest-gcc14:
-    name: Build + CTest (GCC 14, advisory)
+  # The checks of .clang-tidy over the whole tree, advisory: the ruleset does
+  # not require this job (BUILD.md, "Static analysis"). It is also the one job
+  # where Clang reads the code, so it shows what Clang refuses and GCC accepts.
+  # It builds no object file and needs no compiler cache.
+  clang-tidy:
+    name: Clang-tidy (advisory)
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     env:
-      # Bound the saved cache; past this ccache evicts least-recently-used objects.
-      CCACHE_MAXSIZE: 1G
-      # GitHub rebuilds the image weekly. Compare the compiler's contents, not
-      # its size and modification time, so that only a new compiler empties
-      # the cache (as in the Windows job below).
-      CCACHE_COMPILERCHECK: content
-      # The AppImage job's compilers (build-linux.yml, "Configure CMake");
-      # ASM is for the libunwind sentry-native vendors.
+      # The compile commands are GCC 14's, as in the job above, and Clang takes
+      # the same libstdc++.
       CC: gcc-14
       CXX: g++-14
       ASM: gcc-14
@@ -353,86 +286,51 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
-      # The suffix is the AppImage job's: the same image, so the same saved Qt.
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+
+      # clang-tidy, at the version pyproject.toml pins.
+      - name: Install clang-tidy
+        run: |
+          uv sync --frozen
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      # The same saved Qt as the job above.
       - name: Setup Qt
-        # Normally 30 to 75 seconds; see sanitizers.yml for why this is capped.
         timeout-minutes: 5
         uses: ./.github/actions/setup-qt
         with:
           cache-key-suffix: 'linux'
 
-      # The Linux job's packages. The image has GCC 14 beside its default
-      # GCC 13; the AppImage job installs no compiler either.
       - name: Install dependencies
         timeout-minutes: 10
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            ccache \
-            openssl \
+            ninja-build \
             libcurl4-openssl-dev \
-            libgl-dev \
-            libssl-dev \
-            libvulkan-dev \
-            libxcb-cursor0 \
-            libxcb-cursor-dev \
-            locales \
-            zlib1g-dev
-          # tst_item reads mod values under a decimal-comma LC_NUMERIC (#132).
-          sudo locale-gen de_DE.UTF-8
+            libssl-dev
 
-      # Restored on every run and saved only from master: the repository's
-      # cache is full, and a save from each pull request would push other
-      # caches out. A pull request starts from master's. No other job's cache
-      # is of use here, since ccache tells one compiler from another.
-      - name: Restore compiler cache
-        id: ccache-restore
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.cache/ccache
-          key: ccache-gcc14-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            ccache-gcc14-${{ runner.os }}-
+      # clang-tidy reads the generated moc and ui files, which the `autogen`
+      # target writes. Left to itself each of those steps first builds the
+      # libraries its target links, which is most of the application;
+      # CMAKE_AUTOGEN_ORIGIN_DEPENDS=OFF leaves that out.
+      - name: Generate the moc and ui files
+        run: |
+          cmake --preset check \
+            -DCMAKE_GLOBAL_AUTOGEN_TARGET=ON \
+            -DCMAKE_AUTOGEN_ORIGIN_DEPENDS=OFF
+          cmake --build --preset check --target autogen
 
-      # With the compilers in the job's env above. Unlike the AppImage job,
-      # this one builds with ACQ_WERROR, as the Linux job does, so that a
-      # warning GCC 14 gives and the newer GCC does not fails here too.
-      - name: Configure
-        run: >
-          cmake --preset release
-          -DACQ_WERROR=ON
-          -DCMAKE_C_COMPILER_LAUNCHER=ccache
-          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-
-      # Three wide, as in the Linux job.
-      - name: Build
-        run: cmake --build --preset release --parallel 3
-
-      # A rerun restores its own key exactly, and that key cannot be saved again.
-      - name: Save compiler cache
-        if: github.event_name == 'push' && steps.ccache-restore.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.cache/ccache
-          key: ccache-gcc14-${{ runner.os }}-${{ github.sha }}
-
-      - name: Compiler cache statistics
-        run: ccache --show-stats
-
-      - name: Test
-        env:
-          ACQ_REQUIRE_COMMA_LOCALE: '1'
-          ACQ_TEST_SCREENSHOT_DIR: ${{ github.workspace }}/build/test-screenshots
-        run: ctest --preset release --parallel
-
-      - name: Upload test screenshots
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-screenshots-gcc14
-          path: build/test-screenshots
-          if-no-files-found: ignore
-          retention-days: 14
+      # run-clang-tidy.py succeeds when its pattern matches no file, so the
+      # line that says how many it reads is checked too.
+      - name: Run clang-tidy
+        run: |
+          set -o pipefail
+          run-clang-tidy.py -p build/check -quiet "^$PWD/(src|tests)/" | tee clang-tidy.log
+          grep -E 'for [1-9][0-9]* files out of' clang-tidy.log
 
   # Windows on every pull request, advisory (#379): master's Windows build
   # was once broken from #327 until #352 with no check showing it. The
@@ -502,22 +400,22 @@ jobs:
           "CCACHE_EXE=$($exe -replace '\\', '/')" >> $env:GITHUB_ENV
           "CCACHE_DIR=$env:RUNNER_TEMP\ccache" >> $env:GITHUB_ENV
 
-      # Restored on every run and saved only from master, as in the GCC 14
+      # Restored on every run and saved only from master, as in the Linux
       # job (#635). A pull request's save could be restored by that pull
       # request alone, and at about 1 GB a copy they filled the repository's
       # cache and pushed other caches out. A pull request starts from
       # master's, so a later push to it recompiles what it changed again.
       - name: Restore compiler cache
         id: ccache-restore
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ccache-tests-${{ runner.os }}-${{ github.sha }}
           restore-keys: |
             ccache-tests-${{ runner.os }}-
 
-      # No ACQ_WERROR: first-party code has never been held to no warnings
-      # under MSVC, and this job is to show a broken build, not a new warning.
+      # ACQ_WERROR: a warning only MSVC gives in first-party code turns this job
+      # red; it still blocks no merge.
       # ACQ_MSVC_EMBEDDED_DEBUG_INFO: the cache cannot store a compile that
       # uses /Zi (CMakeLists.txt, "Platform-specific section").
       - name: Configure
@@ -528,6 +426,7 @@ jobs:
           -DCMAKE_C_COMPILER_LAUNCHER="${{ env.CCACHE_EXE }}"
           -DCMAKE_CXX_COMPILER_LAUNCHER="${{ env.CCACHE_EXE }}"
           -DACQ_MSVC_EMBEDDED_DEBUG_INFO=ON
+          -DACQ_WERROR=ON
 
       - name: Build
         run: cmake --build --preset release --parallel 4
@@ -535,7 +434,7 @@ jobs:
       # A rerun restores its own key exactly, and that key cannot be saved again.
       - name: Save compiler cache
         if: github.event_name == 'push' && steps.ccache-restore.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ccache-tests-${{ runner.os }}-${{ github.sha }}

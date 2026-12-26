@@ -1,0 +1,272 @@
+3 item(s)
+
+=== Pain Hoof Shagreen Boots
+id: b924bf04ec423411410f947f7f04f91f818fc98200a8b25a0bc9a2580f71ddad
+location: #198, "Tab 3942 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
+frame type 2, category 'boots', item level 70, 2x2, count 1
+flags: identified, enchanted, path of building item
+sockets: G (1 sockets, 1 linked; r0 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r0 g1 b0 w0
+properties:
+  Evasion Rating = 241 (number 241)
+requirements: Dex 97, Level 60
+mod table:
+  #% increased Movement Speed if you haven't been Hit Recently = 10
+  +# to Dexterity = 32
+  +# to Evasion Rating = 37
+  +# to maximum Life = 49
+  +# total maximum Life = 49
+  +# total to Dexterity = 32
+  +#% to Cold Resistance = 28
+  +#% to Fire Resistance = 39
+  +#% total Elemental Resistance = 67
+  +#% total Resistance = 67
+  +#% total to Cold Resistance = 28
+  +#% total to Fire Resistance = 39
+  enchant #% increased Movement Speed if you haven't been Hit Recently = 10
+  explicit +# to Dexterity = 32
+  explicit +# to Evasion Rating = 37
+  explicit +# to maximum Life = 49
+  explicit +#% to Cold Resistance = 28
+  explicit +#% to Fire Resistance = 39
+path of building:
+  Item Class: Boots
+  Rarity: Rare
+  Pain Hoof
+  Shagreen Boots
+  --------
+  Evasion Rating: 241 (augmented)
+  --------
+  Requirements:
+  Level: 60
+  Dex: 97
+  --------
+  Sockets: G 
+  --------
+  Item Level: 70
+  --------
+  10% increased Movement Speed if you haven't been Hit Recently (enchant)
+  --------
+  { Explicit Modifier }
+  +32 to Dexterity
+  { Explicit Modifier }
+  +37 to Evasion Rating
+  { Explicit Modifier }
+  +49 to maximum Life
+  { Explicit Modifier }
+  +39% to Fire Resistance
+  { Explicit Modifier }
+  +28% to Cold Resistance
+tooltip:
+  <center><font color='#fff'>Pain Hoof Shagreen Boots</font><hr>
+  Evasion Rating: <font color='#88f'>241</font><br>
+  <hr>
+  Requires Level <font color='#fff'>60</font>, Dex <font color='#fff'>97</font><br>
+  <hr>
+  <font color='#b4b4ff'>10% increased Movement Speed if you haven't been Hit Recently</font><br>
+  <hr>
+  <font color='#88f'>+32 to Dexterity<br>
+  +37 to Evasion Rating<br>
+  +49 to maximum Life<br>
+  +39% to Fire Resistance<br>
+  +28% to Cold Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "10% increased Movement Speed if you haven't been Hit Recently"</font></center>
+hash: 96cbc883793997b50dc8c0fc7748c086
+filters:
+  acquisition.tab = #198, "Tab 3942 (Remove-only)"
+  acquisition.name = Pain Hoof Shagreen Boots
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ev = 241
+  socket_filters.sockets: 1 (r0 g1 b0 w0)
+  socket_filters.links: 1 (r0 g1 b0 w0)
+  req_filters.lvl = 60
+  req_filters.dex = 97
+  misc_filters.ilvl = 70
+  acquisition.legacy: Any legacy; Labyrinth enchantment
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== Dire Ward Deicide Mask
+id: b2286f44cf6c94c117d2b8c72e343cf7ba0a1d4c064fcfa8ea8123c04c7d4215
+location: #198, "Tab 3942 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 2, category 'helmets', item level 83, 2x2, count 1
+flags: identified, enchanted, path of building item
+sockets: B-G G (3 sockets, 2 linked; r0 g2 b1 w0)
+socket groups: r0 g0 b0 w0; r0 g1 b1 w0; r0 g1 b0 w0
+properties:
+  Energy Shield = 48 (number 48)
+  Evasion Rating = 195 (number 195)
+requirements: Dex 73, Int 88, Level 67
+mod table:
+  +# to Accuracy Rating = 394
+  +# to maximum Life = 37
+  +# total maximum Life = 37
+  +#% chance to Suppress Spell Damage = 10
+  +#% to Lightning Resistance = 42
+  +#% total Elemental Resistance = 42
+  +#% total Resistance = 42
+  +#% total to Lightning Resistance = 42
+  Pestilent Strike has #% increased Area of Effect = 24
+  enchant Pestilent Strike has #% increased Area of Effect = 24
+  explicit +# to Accuracy Rating = 394
+  explicit +# to maximum Life = 37
+  explicit +#% chance to Suppress Spell Damage = 10
+  explicit +#% to Lightning Resistance = 42
+path of building:
+  Item Class: Helmets
+  Rarity: Rare
+  Dire Ward
+  Deicide Mask
+  --------
+  Evasion Rating: 195
+  Energy Shield: 48
+  --------
+  Requirements:
+  Level: 67
+  Dex: 73
+  Int: 88
+  --------
+  Sockets: B-G G 
+  --------
+  Item Level: 83
+  --------
+  Pestilent Strike has 24% increased Area of Effect (enchant)
+  --------
+  { Explicit Modifier }
+  +10% chance to Suppress Spell Damage
+  { Explicit Modifier }
+  +394 to Accuracy Rating
+  { Explicit Modifier }
+  +37 to maximum Life
+  { Explicit Modifier }
+  +42% to Lightning Resistance
+tooltip:
+  <center><font color='#fff'>Dire Ward Deicide Mask</font><hr>
+  Evasion Rating: <font color='#fff'>195</font><br>
+  Energy Shield: <font color='#fff'>48</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Dex <font color='#fff'>73</font>, Int <font color='#fff'>88</font><br>
+  <hr>
+  <font color='#b4b4ff'>Pestilent Strike has 24% increased Area of Effect</font><br>
+  <hr>
+  <font color='#88f'>+10% chance to Suppress Spell Damage<br>
+  +394 to Accuracy Rating<br>
+  +37 to maximum Life<br>
+  +42% to Lightning Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "Pestilent Strike has 24% increased Area of Effect"</font></center>
+hash: 3b199f044517faca2f349ba3e70856bb
+filters:
+  acquisition.tab = #198, "Tab 3942 (Remove-only)"
+  acquisition.name = Dire Ward Deicide Mask
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ev = 195
+  armour_filters.es = 48
+  socket_filters.sockets: 3 (r0 g2 b1 w0)
+  socket_filters.links: 2 (r0 g1 b1 w0)
+  req_filters.lvl = 67
+  req_filters.dex = 73
+  req_filters.int = 88
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Labyrinth enchantment
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== Frigid Carved Wand of Craft
+id: 70c556b437a8783ba99141a7ed42b04f43214263b79db1b950891c3026eb42bc
+location: #198, "Tab 3942 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
+frame type 1, category 'wands', item level 23, 1x3, count 1
+flags: identified, crafted, path of building item
+sockets: B-B-B (3 sockets, 3 linked; r0 g0 b3 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b3 w0
+properties:
+  Attacks per Second = 1.60 (number 1.6)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 9-16
+dps: 20 (physical 20, elemental 0, chaos 0)
+requirements: Int 47, Level 20
+mod table:
+  #% increased Cold Spell Damage = 12
+  #% increased Fire Spell Damage = 12
+  #% increased Lightning Spell Damage = 12
+  #% increased Spell Damage = 12
+  +#% to Cold Resistance = 16
+  +#% total Elemental Resistance = 16
+  +#% total Resistance = 16
+  +#% total to Cold Resistance = 16
+  Adds # to # Cold Damage to Spells = 18.5
+  crafted +#% to Cold Resistance = 16
+  explicit +#% to Cold Resistance = 16
+  explicit Adds # to # Cold Damage to Spells = 18.5
+  implicit #% increased Spell Damage = 12
+path of building:
+  Item Class: Wands
+  Rarity: Magic
+  Frigid Carved Wand of Craft
+  --------
+  Wand
+  Physical Damage: 9-16
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.60
+  --------
+  Requirements:
+  Level: 20
+  Int: 47
+  --------
+  Sockets: B-B-B 
+  --------
+  Item Level: 23
+  --------
+  { Implicit Modifier }
+  12% increased Spell Damage
+  --------
+  { Explicit Modifier }
+  Adds 12 to 25 Cold Damage to Spells
+  { Master Crafted Modifier }
+  +16% to Cold Resistance
+tooltip:
+  <center><font color='#fff'>Frigid Carved Wand of Craft</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>9-16</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.60</font><br>
+  <hr>
+  Requires Level <font color='#fff'>20</font>, Int <font color='#fff'>47</font><br>
+  <hr>
+  <font color='#88f'>12% increased Spell Damage</font><br>
+  <hr>
+  <font color='#88f'>Adds 12 to 25 Cold Damage to Spells</font><br>
+  <font color='#b4b4ff'>+16% to Cold Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Carved Wand)<br>
+  Legacy (Retired modifier): has "+16% to Cold Resistance", which can no longer be added to Wands (since 3.26.0)</font></center>
+hash: 533b48b344a164620724982cd184fd61
+filters:
+  acquisition.tab = #198, "Tab 3942 (Remove-only)"
+  acquisition.name = Frigid Carved Wand of Craft
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Magic; Any Non-Unique
+  weapon_filters.aps = 1.6
+  weapon_filters.crit = 8
+  weapon_filters.dps = 20
+  weapon_filters.pdps = 20
+  socket_filters.sockets: 3 (r0 g0 b3 w0)
+  socket_filters.links: 3 (r0 g0 b3 w0)
+  req_filters.lvl = 20
+  req_filters.int = 47
+  misc_filters.ilvl = 23
+  acquisition.legacy: Any legacy; Discontinued; Retired modifier
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"][/spoiler][/spoiler]

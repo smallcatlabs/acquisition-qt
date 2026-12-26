@@ -28,11 +28,11 @@ TreeViewController::TreeViewController(QTreeView &view, QObject *parent)
     , m_view(view)
     , m_viewport(view.viewport())
 {
-    // The D2 materialization hooks (M3 S3): expanding a bucket sorts it
-    // first if its flag is invalid (keys built then resident — D1);
-    // collapsing evicts its keys while order and flag persist. Programmatic
-    // expansion (RestoreViewExpansion, expandToDepth) emits the same
-    // signals, so restored expansions sort exactly the restored buckets.
+    // The D2 materialization hooks: expanding a bucket sorts it first if its
+    // flag is invalid (keys built then resident — D1); collapsing evicts its
+    // keys while order and flag persist. Programmatic expansion
+    // (RestoreViewExpansion, expandToDepth) emits the same signals, so restored
+    // expansions sort exactly the restored buckets.
     //
     // The same signals maintain the search's set of user-collapsed folders
     // (folder-tree D9): programmatic expansion follows the set, so only a
@@ -136,9 +136,9 @@ void TreeViewController::SortAfterPriceChange(const std::vector<int> &bucket_row
         model.SetSorted(false);
         return;
     }
-    // The layout operation matches the affected scope (S3 review round 1):
-    // one bucket, and the whole dance scopes to it; several, and one
-    // view-wide pass beats per-bucket signal storms.
+    // The layout operation matches the affected scope: one bucket, and the
+    // whole dance scopes to it; several, and one view-wide pass beats
+    // per-bucket signal storms.
     if (bucket_rows.size() == 1) {
         model.ResortBucket(bucket_rows.front());
     } else {
@@ -204,10 +204,9 @@ void TreeViewController::OnTreeExpansionChanged(const QModelIndex &index, bool e
 
 void TreeViewController::ExpandInsertedBuckets(const std::vector<int> &bucket_rows)
 {
-    // A folder inserted into any search expands unless its user collapsed
-    // it (folder-tree D9); a tab bucket inserted into a default-expanded
-    // search expands now (today's rule) — the expand signal materializes
-    // and sorts it (D2 rule 2).
+    // A folder inserted into any search expands unless its user collapsed it
+    // (folder-tree D9); a tab bucket inserted into a default-expanded search
+    // expands, and the expand signal materializes and sorts it (D2 rule 2).
     const ItemsModel &model = m_search->model();
     for (const int row : bucket_rows) {
         if (m_search->isFolderBucket(row)) {
@@ -277,9 +276,9 @@ void TreeViewController::CollapseAll()
     if (!m_search) {
         return; // no search is shown
     }
-    // There is no depth-based collapse method, so manuall looping
+    // There is no depth-based collapse method, so manually looping
     // over rows can be much faster than collapseAll() under some
-    // conditions, possibly beecause those funcitons check every
+    // conditions, possibly because those functions check every
     // element in the tree, which in our case will include all items.
     //
     // The collapsed() signals emitted during the loop coalesce into a
@@ -307,12 +306,11 @@ void TreeViewController::CollapseAll()
 void TreeViewController::SaveViewExpansion(Search &search)
 {
     ++ModelProbes::instance().expansion_captures;
-    // Expansion is keyed by the stable (type, id) display key (M2 R6-3):
-    // header text mutates when a delta renames a tab, which would orphan a
-    // header-keyed save exactly when a restore (D6 user refilter, mode
-    // switch) needs it.
-    // Folders are not saved here: their state is the search's
-    // user-collapsed set, maintained from the view's signals (folder-tree D9).
+    // Expansion is keyed by the stable (type, id) display key (D6): header text
+    // mutates when a delta renames a tab, which would orphan a header-keyed
+    // save exactly when a restore (D6 user refilter, mode switch) needs it.
+    // Folders are not saved here: their state is the search's user-collapsed
+    // set, maintained from the view's signals (folder-tree D9).
     //
     // A default-expanded view (a filter is active, or By Item) is not read:
     // the keys saved from the unfiltered By Tab view are kept through it, so
@@ -335,10 +333,10 @@ void TreeViewController::SaveViewExpansion(Search &search)
 void TreeViewController::RestoreViewExpansion(Search &search)
 {
     ++ModelProbes::instance().expansion_restores;
-    // Folders follow the user-collapsed set (folder-tree D9, R3); tab
-    // buckets keep today's rule (A3) — every one expanded in a
-    // default-expanded search, the saved keys otherwise. Bucket headers
-    // only: nothing stores expansion state for item rows.
+    // Folders follow the user-collapsed set (folder-tree D9); tab buckets are
+    // every one expanded in a default-expanded search, and by the saved keys
+    // otherwise. Bucket headers only: nothing stores expansion state for item
+    // rows.
     const bool default_expanded = search.defaultExpanded();
     const auto &keys = search.viewState().expanded_keys;
     const int bucket_count = static_cast<int>(search.buckets().size());
@@ -375,7 +373,7 @@ void TreeViewController::RestoreViewExpansion(Search &search)
             }
             continue;
         }
-        if (keys.count(key) > 0) {
+        if (keys.contains(key)) {
             m_view.expand(index);
         } else {
             m_view.collapse(index);
@@ -435,8 +433,7 @@ bool TreeViewController::RestoreViewScroll(Search &search)
                 }
             }
             // The anchored item was removed: fall through to the raw value —
-            // never scroll the anchor's bucket header to the top (R6-3
-            // post-freeze amendment).
+            // never scroll the anchor's bucket header to the top (D6).
             break;
         }
     }
@@ -574,7 +571,7 @@ void TreeViewController::RestoreSelection(const SelectionCapture &capture)
                 ++probes.selection_restore_steps;
             }
             const Item &item = *items[row];
-            if (capture.items.count({item.id(), LocationInventory::KeyFor(item.location())}) == 0) {
+            if (!capture.items.contains({item.id(), LocationInventory::KeyFor(item.location())})) {
                 continue;
             }
             const QModelIndex index = model.index(static_cast<int>(row), 0, parent);
@@ -643,10 +640,10 @@ void TreeViewController::SetCurrentRow(CurrentRow next, std::optional<CurrentRow
 
 void TreeViewController::LapseCurrentRow()
 {
-    // The intent belongs to a refresh (R1-3): while one is open, an item
-    // is remembered by its id, to be made current again where a delta
-    // shows it. Outside a refresh a row that leaves is forgotten at once,
-    // so nothing waits for the next refresh to select it (#529).
+    // The intent belongs to a refresh (D3): while one is open, an item is
+    // remembered by its id, to be made current again where a delta shows it.
+    // Outside a refresh a row that leaves is forgotten at once, so nothing
+    // waits for the next refresh to select it (#529).
     SetCurrentRow(m_refresh_open ? Lapse(Row()) : NothingCurrent{}, CurrentRowDraw::WhenSettled);
 }
 
@@ -678,29 +675,26 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
                 SelectWithoutExpanding(index,
                                        QItemSelectionModel::Select | QItemSelectionModel::Rows);
             }
-            // The details pane's location line renders canonical
-            // metadata (S4 review round 1): a metadata delta can rename
-            // the selected item's tab without replacing the item, and
-            // the reset-reselect cycle that used to refresh the pane is
-            // gone from the delta path.
+            // A metadata delta can rename the selected item's tab without
+            // replacing the item, so the details pane's location line, which
+            // renders canonical metadata, is refreshed here.
             emit currentRowChanged(Row(), CurrentRowDraw::LocationLine);
         } else {
-            // The selected row left. Mid-refresh the intent stays alive
-            // and the visual selection lapses (R1-3); outside a refresh
-            // nothing is current (#529). The view may have moved current
-            // to a neighbor when the row was removed — clear that under
-            // the guard so it cannot overwrite the intent. The other
-            // selected rows keep their selection (#282).
+            // The selected row left. Mid-refresh the intent stays alive and the
+            // visual selection lapses; outside a refresh nothing is current
+            // (#529). The view may have moved current to a neighbor when the
+            // row was removed — clear that under the guard so it cannot
+            // overwrite the intent. The other selected rows keep their
+            // selection (#282).
             ClearViewCurrentIndex();
             LapseCurrentRow();
         }
     }
     if (const auto *bucket = std::get_if<CurrentBucket>(&Row())) {
-        // A selected bucket header follows its stable key (S4 review
-        // round 1): a metadata delta renames/moves/recolors it in place,
-        // so the stored location and the details pane refresh here — the
-        // reset-reselect cycle used to do this implicitly. A bucket the
-        // filtered-empty convergence removed is no longer current.
+        // A selected bucket header follows its stable key: a metadata delta
+        // renames/moves/recolors it in place, so the stored location and the
+        // details pane refresh here. A bucket the filtered-empty convergence
+        // removed is no longer current.
         const auto key = LocationInventory::KeyFor(bucket->location);
         const int bucket_row = m_search->rowForKey(key);
         if (bucket_row >= 0) {
@@ -744,11 +738,11 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
 void TreeViewController::EndRefresh()
 {
     m_refresh_open = false;
-    // The intent's window is closed (R2-1), and a lapsed item is forgotten
-    // with it. While the window was open, every pass that could show the
-    // item again made it current, so one still lapsed is not shown; and
-    // whatever shows it after this is not this refresh's to select. The
-    // pane shows nothing for either state, so it is not drawn.
+    // The intent's window is closed, and a lapsed item is forgotten with it.
+    // While the window was open, every pass that could show the item again made
+    // it current, so one still lapsed is not shown; and whatever shows it after
+    // this is not this refresh's to select. The pane shows nothing for either
+    // state, so it is not drawn.
     if (m_search && std::holds_alternative<LapsedItem>(Row())) {
         SetCurrentRow(NothingCurrent{}, std::nullopt);
     }
@@ -766,12 +760,11 @@ void TreeViewController::ResetModel(LostScrollAnchor lost_anchor, const std::fun
         // shown to the price editor; it is shown the restored one (#298).
         const QScopedValueRollback moving(m_phase, TreePhase::MovingRows);
 
-        // Capture expansion and scroll immediately before every reset (M2
-        // R6-3) — including the refresh paths that used to restore without
-        // saving, which replayed stale state on every throttled tick.
-        // Capture only when the view is actually showing this search's
-        // model: during a tab switch it still shows the outgoing search,
-        // whose state LeaveSearch already saved.
+        // Capture expansion and scroll immediately before every reset, so that
+        // the restore never replays stale state (D6). Capture only when the
+        // view is actually showing this search's model: during a tab switch it
+        // still shows the outgoing search, whose state LeaveSearch already
+        // saved.
         if (ViewShowsSearch()) {
             SaveViewExpansion(*m_search);
             SaveViewScroll(*m_search);
@@ -811,19 +804,18 @@ void TreeViewController::ResetModel(LostScrollAnchor lost_anchor, const std::fun
             // across a view-mode switch, whose rows share no bucket — and the
             // scroll bar's old value has moved the row the user is on off
             // screen: it is brought back, without opening what holds it. A
-            // refilter keeps the raw value (M2 R6-3, M3 D6).
+            // refilter keeps the raw value (D6).
             const bool expandable = m_view.itemsExpandable();
             m_view.setItemsExpandable(false);
             m_view.scrollTo(m_view.selectionModel()->currentIndex());
             m_view.setItemsExpandable(expandable);
         }
 
-        // The intent pass runs on refilter paths too (S4 review round 1): an
-        // id that reappeared only in a refilter's fresh result re-adopts
-        // here — the contract covers the delta path and the refilter alike.
-        // A search shown again whose model was reset selects again the rows
-        // it kept that are still shown in their tab, as after a refresh
-        // (#298).
+        // The intent pass runs on refilter paths too: an id that reappeared
+        // only in a refilter's fresh result re-adopts here — the contract
+        // covers the delta path and the refilter alike. A search shown again
+        // whose model was reset selects again the rows it kept that are still
+        // shown in their tab, as after a refresh (#298).
         SettleSelection(m_switch ? &m_switch->kept : nullptr);
     }
     // The price editor is shown what is selected now, once.
@@ -845,11 +837,10 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
                                               const QModelIndex &previous)
 {
     Q_UNUSED(previous);
-    spdlog::trace("TreeViewController::OnCurrentItemChange() entered");
-    // Row operations make the view shuffle its current index (removing
-    // the current row moves current to a neighbor); those shifts are not
-    // selections and must not overwrite the intent (R1-3) — the
-    // application's own reconcile pass settles selection afterward.
+    // Row operations make the view shuffle its current index (removing the
+    // current row moves current to a neighbor); those shifts are not selections
+    // and must not overwrite the intent — the application's own reconcile pass
+    // settles selection afterward.
     if ((m_phase == TreePhase::MovingRows) || !m_search) {
         return;
     }
@@ -869,7 +860,7 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
             const Bucket &bucket = m_search->bucket(bucket_row);
             const int item_row = ref.item_row;
             if (bucket.has_item(item_row)) {
-                // A selection wins at any time (R1-3): the intent follows
+                // A selection wins at any time (D3): the intent follows
                 // the selected item's stable id. What was recorded of the
                 // selection stays until the next pass records it again.
                 SetCurrentRow(CurrentItem{bucket.item(item_row), RecordedSelection(Row())},
@@ -914,7 +905,6 @@ std::shared_ptr<Item> TreeViewController::OccurrenceInItsTab(const Item &item) c
 void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags flags)
 {
     ++ModelProbes::instance().reselects;
-    spdlog::trace("TreeViewController::ReselectCurrentItem() entered");
 
     // A bucket (stash tab header row) can be the current selection too (F43).
     if (const auto *bucket = std::get_if<CurrentBucket>(&Row())) {
@@ -929,16 +919,17 @@ void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags
         return;
     }
 
-    // Global stable-identity reselection (M2 R6-3): the refilter replaced
-    // this item's object if its tab streamed a delta, and may have filed it
-    // under another tab if it moved mid-refresh. Adopt the current object
-    // for the selection AND the details panel — the old pointer is exactly
-    // what a streamed replacement invalidates. Items without a server id
-    // fall back to pointer identity below.
+    // Global stable-identity reselection (D6): the refilter replaced this
+    // item's object if its tab streamed a delta, and may have filed it under
+    // another tab if it moved mid-refresh. Adopt the current object for the
+    // selection AND the details panel — the old pointer is exactly what a
+    // streamed replacement invalidates. Items without a server id fall back to
+    // pointer identity below.
     std::shared_ptr<Item> item = current->item;
-    // A search shown again after refiltering (#298): during a refresh two
-    // tabs can hold the same id (an item moved, its old tab not refreshed
-    // yet). The occurrence in the item's own tab is preferred, as the
+    // A search shown again after refiltering (#298): two tabs can hold the
+    // same id (M2 D6, "What is left": the item moved, and the tab it left
+    // was deleted in the game with no final snapshot since). The
+    // occurrence in the item's own tab is preferred, as the
     // selection restored after it is kept by (id, tab), so that the two
     // are one row; the id is looked up across tabs only if it has left.
     std::shared_ptr<Item> adopted = m_switch ? OccurrenceInItsTab(*item) : nullptr;
@@ -1026,15 +1017,14 @@ void TreeViewController::LeaveSearch()
         return; // no search is shown
     }
     SaveViewExpansion(*m_search);
-    // Scroll is captured here too (R6-3): this is the last moment the
-    // view still shows the outgoing search's model. When the dirty
-    // search is reactivated, ResetModel's capture gate correctly skips it
-    // (the view shows the other search), so THIS save is what its restore
-    // replays.
+    // Scroll is captured here too: this is the last moment the view still shows
+    // the outgoing search's model. When the dirty search is reactivated,
+    // ResetModel's capture gate correctly skips it (the view shows the other
+    // search), so THIS save is what its restore replays.
     SaveViewScroll(*m_search);
     // The search keeps its current row and its selection, in its own
     // selection model (#298). An intent belongs to the refresh window of
-    // the shown search (R1-3) and is not kept.
+    // the shown search and is not kept.
     if (std::holds_alternative<LapsedItem>(Row())) {
         Row() = NothingCurrent{};
     }
@@ -1042,9 +1032,9 @@ void TreeViewController::LeaveSearch()
     // editor.
     disconnect(m_current_item_conn);
     disconnect(m_selection_conn);
-    // R2-4: residency is scoped to the active search. Deactivation
-    // evicts every key vector; orders and flags persist, so a clean
-    // search reactivates without a refilter and rehydrates lazily.
+    // Residency is scoped to the active search (D1). Deactivation evicts every
+    // key vector; orders and flags persist, so a clean search reactivates
+    // without a refilter and rehydrates lazily.
     m_search->EvictResidentKeys();
 }
 
@@ -1062,7 +1052,7 @@ void TreeViewController::ShowSearch(Search &incoming, const std::function<void()
         current->selected = shown.kept.current_selected;
     }
     // A search that changed in the background refilters when it is shown
-    // (R1-7), which resets its model and empties its selection. Its model
+    // (D3), which resets its model and empties its selection. Its model
     // is as the user left it until then (a background search applies no
     // delta), so the selection is read just before the reset, and only
     // then.
@@ -1132,13 +1122,12 @@ Search::DeltaApplication TreeViewController::ApplyTabDelta(const ItemLocation &l
     if (!m_search) {
         return {}; // no search is shown
     }
-    // The first delta opens the selection-intent window (R1-3).
+    // The first delta opens the selection-intent window (D3).
     m_refresh_open = true;
     NoteCurrentRowSelection();
     const SelectionCapture capture = CaptureSelection(TouchedBucket(location));
-    // The active search applies the delta now: bucket-scoped row
-    // operations in By-Tab (D3), the flat sorted merge in By-Item (D4,
-    // S5 — the M2 D9 throttled fallback is gone).
+    // Bucket-scoped row operations in By-Tab (D3), the flat sorted merge in
+    // By-Item (D4).
     const auto result = [&] {
         const QScopedValueRollback moving(m_phase, TreePhase::MovingRows);
         return m_search->ApplyTabDelta(location, items);

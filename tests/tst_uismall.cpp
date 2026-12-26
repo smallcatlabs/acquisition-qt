@@ -355,7 +355,7 @@ static Item makeItemWithInfluences(const QString &influences)
 // one for a single influence, both halves of the combined icon for two.
 void UiSmallTest::infColumnDrawsInfluenceIcons()
 {
-    const InfluncedColumn column;
+    const InfluencedColumn column;
 
     const QIcon single = column.icon(makeItemWithInfluences(R"("shaper": true)")).value<QIcon>();
     QVERIFY(!single.pixmap(27, 27).isNull());

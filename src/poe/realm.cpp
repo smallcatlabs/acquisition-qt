@@ -26,9 +26,10 @@ namespace {
     //     the hardware to observe one. A console user's report can overturn
     //     the rule; until one does, each of their rows is pc's under another
     //     name (FollowsPc), so it cannot come to differ from pc's unnoticed.
-    // (b) Nobody has asked. The documentation says `poe2` has stashes,
-    //     which is no observation; when one is made and recorded, its cell
-    //     changes here, with the claim.
+    // (b) Nobody has asked. The documentation heads its stash endpoints
+    //     "(PoE1 only)" (read 2026-12-26) and does not cover the website's
+    //     stash index. Neither is an observation; when one is made and
+    //     recorded, its cell changes here, with the claim (#893).
     // (c) Asked, and not served (N57): the list answers `realm=poe2` with
     //     success and pc's leagues, every entry saying `pc`, so a login
     //     that asked would offer Path of Exile 1 leagues. The account

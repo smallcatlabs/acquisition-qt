@@ -27,8 +27,9 @@ void VisibleIndex::Insert(const std::shared_ptr<Item> &item)
     }
     const auto [it, inserted] = m_by_id.emplace(id, item);
     if (!inserted) {
-        // Mid-refresh divergence: one id visible twice. Track every
-        // occurrence so a removal restores the survivor exactly.
+        // One id visible twice: the published copy holds it in two
+        // sources (M2 D6, "What is left"). Track every occurrence so a
+        // removal restores the survivor exactly.
         auto &occurrences = m_duplicate_ids[id];
         if (occurrences.empty()) {
             occurrences.push_back(it->second);

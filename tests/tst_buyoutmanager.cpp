@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include <QSettings>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QTest>
@@ -11,6 +10,7 @@
 #include <sstream>
 
 #include "applybuyout.h"
+#include "appsettings.h"
 #include "itemsmanager.h"
 #include "shoprender.h"
 #include "testfixtures.h"
@@ -78,9 +78,8 @@ private slots:
     void failedDeleteKeepsEntryForRetry();
     void failedSaveLeavesEntryUnchanged();
 
-    // Items-pipeline M3 S2, review round 1: choke-point self-consistency
-    // for mutations outside any caller batch — one boundary per operation,
-    // emitted only after the mutation completes.
+    // A mutation outside any caller batch is one boundary of its own, emitted
+    // only after the mutation completes (M3 D1).
     void unbatchedTabListEmitsOnceAfterErase();
     void snapshotWithoutATabKeepsItsManualPrice();
 
@@ -116,12 +115,12 @@ namespace {
     struct PricingFixture
     {
         PricingFixture()
-            : settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat)
+            : settings(QDir(buyouts.tempDir.path()))
             , items(settings, *buyouts.manager)
         {}
 
         BuyoutManagerFixture buyouts;
-        QSettings settings;
+        AppSettings settings;
         ItemsManager items;
     };
 
@@ -667,9 +666,12 @@ void BuyoutManagerTest::tabEntryKeepsEachPriceAcrossChanges()
     QCOMPARE(manager.GetTab(named).value, 3.0);
 }
 
-// Mid-refresh the published items can hold two copies of one id: an item
-// moved from one tab to another, the new tab's delta in, the old tab's
-// not. A note travels with its copy and a manual price is the id's, so
+// The published items can hold two copies of one id: an item moved from
+// one tab to another, the new tab's delta in and none for the old tab. The
+// worker sends the old tab's first (#653), so this is the case M2 D6 leaves
+// ("What is left"): the old tab was deleted in the game, and no final
+// snapshot has followed. A note travels with its copy and a manual price is
+// the id's, so
 // the old copy shows the manual price while the game prices the new one.
 // A manual shop update can capture at that moment (nothing gates it on a
 // running refresh), so no copy of an id the game prices is postable.
@@ -695,10 +697,9 @@ void BuyoutManagerTest::movedItemIsNotPostableWhileANotePricesIt()
     QVERIFY(manager.PostablePrices(fixture.items.items()).empty());
 }
 
-// #653: an item moved in the game is published in both tabs until the tab it
-// left is refreshed. Which copy is old is not known here, and a link to the
-// old one names a place that is empty or holds another item, so neither is
-// postable until one is left.
+// The same case without a note. Which copy is old is not known here, and a
+// link to the old one names a place that is gone, so neither is postable
+// until one is left.
 void BuyoutManagerTest::itemInTwoTabsIsNotPostable()
 {
     PricingFixture fixture;
@@ -1057,7 +1058,7 @@ void BuyoutManagerTest::aPriceAMillionthFromTheStoredOneIsStored()
     QVERIFY(manager.Set(item, makeChaosBuyout(1.0000005)));
     QVERIFY(manager.SetTab(tab, makeChaosBuyout(1.0000005)));
     int changes = 0;
-    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, [&changes] { ++changes; });
+    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, &manager, [&changes] { ++changes; });
 
     QVERIFY(manager.Set(item, makeChaosBuyout(1.0)));
     QVERIFY2(manager.Get(item).value == 1.0, qPrintable(manager.Get(item).AmountAsText()));
@@ -1085,9 +1086,12 @@ void BuyoutManagerTest::aTabRenamedToAPriceAMillionthOffHasTheNewPrice()
     QVERIFY2(manager.EffectiveTab(nearly).buyout.value == 1.0000005,
              qPrintable(manager.EffectiveTab(nearly).buyout.AmountAsText()));
     std::set<QString> reported;
-    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, [&](const BuyoutChangeSet &c) {
-        reported.insert(c.tab_ids.begin(), c.tab_ids.end());
-    });
+    QObject::connect(&manager,
+                     &BuyoutManager::BuyoutsChanged,
+                     &manager,
+                     [&](const BuyoutChangeSet &c) {
+                         reported.insert(c.tab_ids.begin(), c.tab_ids.end());
+                     });
 
     manager.SetStashTabLocations({one});
     QVERIFY2(manager.EffectiveTab(one).buyout.value == 1.0,
@@ -1175,12 +1179,11 @@ void BuyoutManagerTest::clearingTabBuyoutRemovesRepoRow()
     QVERIFY(!fixture.repo->loadLocationBuyouts().value().contains(location.id()));
 }
 
-// Clearing a buyout the manager does not hold must not touch the repo (F52:
-// PropagateTabBuyouts clears nearly every item on every refresh, which used
-// to issue one no-op DELETE per item). Pinned by seeding a row behind the
-// manager's back: with the guard, the row survives the clear. This is the
-// accepted tradeoff — a desynced row lasts until the next Load() picks it
-// up — in exchange for not running ~item-count DELETEs per refresh.
+// Clearing a buyout the manager does not hold must not touch the repo (F52):
+// a pass that clears every item would otherwise issue one no-op DELETE for
+// each. Pinned by seeding a row behind the manager's back: with the guard, the
+// row survives the clear. This is the accepted tradeoff: a desynced row lasts
+// until the next Load() picks it up.
 void BuyoutManagerTest::clearingAbsentBuyoutSkipsRepo()
 {
     BuyoutManagerFixture fixture;
@@ -1254,6 +1257,7 @@ void BuyoutManagerTest::failedSaveLeavesEntryUnchanged()
     int changes = 0;
     QObject::connect(fixture.manager.get(),
                      &BuyoutManager::BuyoutsChanged,
+                     fixture.manager.get(),
                      [&changes](const BuyoutChangeSet &) { ++changes; });
     fixture.manager->Set(item, makeChaosBuyout(5.0));
     fixture.manager->SetTab(location, makeChaosBuyout(6.0));
@@ -1279,6 +1283,7 @@ void BuyoutManagerTest::unbatchedTabListEmitsOnceAfterErase()
     std::set<QString> reportedTabs;
     QObject::connect(fixture.manager.get(),
                      &BuyoutManager::BuyoutsChanged,
+                     fixture.manager.get(),
                      [&](const BuyoutChangeSet &changes) {
                          ++emissions;
                          reportedTabs = changes.tab_ids;
@@ -1309,9 +1314,12 @@ void BuyoutManagerTest::snapshotWithoutATabKeepsItsManualPrice()
     QVERIFY(manager.SetTab(unlisted, makeChaosBuyout(2.0)));
 
     std::set<QString> reportedTabs;
-    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, [&](const BuyoutChangeSet &c) {
-        reportedTabs.insert(c.tab_ids.begin(), c.tab_ids.end());
-    });
+    QObject::connect(&manager,
+                     &BuyoutManager::BuyoutsChanged,
+                     &manager,
+                     [&](const BuyoutChangeSet &c) {
+                         reportedTabs.insert(c.tab_ids.begin(), c.tab_ids.end());
+                     });
     fixture.items.OnItemsRefreshed({}, {listed}, false);
     fixture.items.OnItemsRefreshed({}, {}, true);
 
@@ -1450,6 +1458,7 @@ void BuyoutManagerTest::inheritedGameTabPriceIsNotRewritten()
     int changes = 0;
     QObject::connect(fixture.buyouts.manager.get(),
                      &BuyoutManager::BuyoutsChanged,
+                     fixture.buyouts.manager.get(),
                      [&changes](const BuyoutChangeSet &) { ++changes; });
     fixture.items.OnItemsRefreshed({item}, {tab}, false);
     fixture.items.OnTabRefreshed(tab, {item});
@@ -1684,6 +1693,7 @@ void BuyoutManagerTest::refreshLockChangesAreReportedWithTheBatch()
     std::vector<BuyoutChangeSet> batches;
     QObject::connect(&manager,
                      &BuyoutManager::BuyoutsChanged,
+                     &manager,
                      [&batches](const BuyoutChangeSet &changes) { batches.push_back(changes); });
 
     manager.AddRefreshLocks({"kept", "dropped"});

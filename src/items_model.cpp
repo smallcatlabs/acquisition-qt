@@ -11,13 +11,29 @@
 #include "modelprobes.h"
 #include "search.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
 
+#include <cmath>
 #include <map>
 #include <memory>
 #include <set>
 #include <unordered_map>
 #include <vector>
+
+namespace {
+
+    QColor recommendedForegroundTextColor(const QColor &backgroundColor)
+    {
+        const float R = (float) backgroundColor.red() / 255.0f;
+        const float G = (float) backgroundColor.green() / 255.0f;
+        const float B = (float) backgroundColor.blue() / 255.0f;
+
+        const float gamma = 2.2f;
+        const float L = 0.2126f * pow(R, gamma) + 0.7152f * pow(G, gamma) + 0.0722f * pow(B, gamma);
+
+        return (L > 0.5f) ? QColor(QColorConstants::Black) : QColor(QColorConstants::White);
+    }
+
+} // namespace
 
 ItemsModel::ItemsModel(BuyoutManager &bo_manager, Search &search)
     : m_bo_manager(bo_manager)
@@ -73,9 +89,9 @@ ItemsModel::RowRef ItemsModel::Locate(const QModelIndex &index) const
         // A top-level header.
         return RowRef{m_search.childBucketRow(-1, index.row()), -1};
     }
-    // The internalId is the parent bucket's stable serial (M3 S4), so the
-    // mapping survives structural operations; a serial that no longer
-    // resolves locates nothing (D5).
+    // The internalId is the parent bucket's stable serial, so the mapping
+    // survives structural operations; a serial that no longer resolves locates
+    // nothing (D5).
     const int owner = m_search.rowForSerial(index.internalId());
     if (owner < 0) {
         return RowRef{};
@@ -96,12 +112,12 @@ int ItemsModel::rowCount(const QModelIndex &parent) const
     if ((parent.model() != this) || (parent.column() != 0)) {
         return 0;
     }
-    // Bucket, contains elements. size() answers through the A′ replace
+    // Bucket, contains elements. size() answers through the replace
     // translation while a flat replacement's notifications are running.
     const RowRef ref = Locate(parent);
     if (ref.isBucket()) {
         // A folder holds bucket headers (D2); its own items — none, D12 —
-        // are never rendered (R8).
+        // are never rendered.
         if (m_search.isFolderBucket(ref.bucket_row)) {
             return m_search.childBucketCount(ref.bucket_row);
         }
@@ -167,9 +183,9 @@ QVariant ItemsModel::data(const QModelIndex &index, int role) const
                 return "All Items";
             }
             QString title(location.GetHeader());
-            // A folder header carries no buyout suffix (folder-tree D6/D11,
-            // R7): a tab buyout stored against a folder id by an earlier
-            // version stays in the store, unrendered.
+            // A folder header carries no buyout suffix (D11): a tab buyout
+            // stored against a folder id by an earlier version stays in the
+            // store, unrendered.
             if (!m_search.isFolderBucket(ref.bucket_row)) {
                 const Buyout bo = m_bo_manager.EffectiveTab(location).buyout;
                 if (bo.IsActive()) {
@@ -180,14 +196,10 @@ QVariant ItemsModel::data(const QModelIndex &index, int role) const
         }
         if (location.IsValid() && location.type() == ItemLocationType::STASH) {
             if (role == Qt::BackgroundRole) {
-                QColor backgroundColor(location.getR(), location.getG(), location.getB());
-                if (backgroundColor.isValid()) {
-                    return backgroundColor;
-                }
+                return location.color();
             }
             if (role == Qt::ForegroundRole) {
-                QColor backgroundColor(location.getR(), location.getG(), location.getB());
-                return Util::recommendedForegroundTextColor(backgroundColor);
+                return recommendedForegroundTextColor(location.color());
             }
         }
         return QVariant();
@@ -287,7 +299,7 @@ bool ItemsModel::setData(const QModelIndex &index, const QVariant &value, int ro
 
 QVariant ItemsModel::FolderCheckState(int folder_row) const
 {
-    // D10 / R5: derived from the members present in this search — all
+    // D10: derived from the members present in this search — all
     // refreshing, none, or mixed; a refresh-locked member counts as
     // refreshing (GetRefreshChecked includes the lock). No members, no
     // checkbox.
@@ -441,10 +453,10 @@ void ItemsModel::OnBucketExpanded(int row)
         return;
     }
     m_search.MarkBucketExpanded(row);
-    // M3 D2 rule 2: an invalid flag sorts the bucket first (building its
-    // keys, which stay resident — M3 D1); a valid flag does no sort work and
-    // builds no keys — the bucket stays sorted-but-keyless until a
-    // key-consuming event hydrates it (R3-1).
+    // M3 D2 rule 2: an invalid flag sorts the bucket first (building its keys,
+    // which stay resident); a valid flag does no sort work and builds no keys,
+    // and the bucket stays sorted-but-keyless until something that consumes
+    // keys hydrates it.
     if (!m_search.bucket(row).sorted()) {
         ApplySort(m_sort_column, m_sort_order, row);
     }
@@ -554,11 +566,11 @@ void ItemsModel::ApplySort(int column, Qt::SortOrder order, int only_bucket)
 
 void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
 {
-    // Batching rule 5 (M3 R1-6): Price/Date cells render buyout state
-    // unconditionally, so the affected visible rows repaint on any buyout
-    // batch regardless of which column sorts the view. The buyout-
-    // dependent columns are a contiguous span (Price, Date), so one
-    // dataChanged rectangle per affected bucket covers them.
+    // Price/Date cells render buyout state unconditionally, so the affected
+    // visible rows repaint on any buyout batch regardless of which column sorts
+    // the view (M3 D1). The buyout-dependent columns are a contiguous span
+    // (Price, Date), so one dataChanged rectangle per affected bucket covers
+    // them.
     const auto &columns = m_search.columns();
     int first_column = -1;
     int last_column = -1;
@@ -580,8 +592,8 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
     // bucket) (M2 hard constraint). The flat By-Item bucket holds the
     // whole visible result and is scanned once — the same O(n) shape as
     // M3 D4's stated merge exception. An affected id the index cannot fully
-    // represent — duplicated across buckets mid-refresh, or the empty id
-    // shared by id-less items — forces the same every-bucket scan, so
+    // represent — published in two sources (M2 D6, "What is left"), or the
+    // empty id shared by id-less items — forces the same every-bucket scan, so
     // every visible occurrence repaints; unique indexed ids (the steady
     // state) keep the bucket-scoped fast path.
     const bool by_item = (m_search.GetViewMode() == Search::ViewMode::ByItem);
@@ -608,16 +620,14 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
         const int item_count = static_cast<int>(items.size());
         const QModelIndex header = BucketIndex(bucket_row);
 
-        // Whole-bucket repaint is reserved for the shapes where it is the
-        // exact affected set: `everything`, and a tab-level change in
-        // By-Tab, where the bucket IS the tab — its header renders the
-        // tab buyout and every row can inherit it. The flat By-Item
-        // bucket aggregates every tab, so a tab-level change resolves to
-        // the affected tab's rows below (S5 review round 1 — never the
-        // whole flat bucket), and its header renders no buyout.
+        // Whole-bucket repaint is reserved for the shapes where it is the exact
+        // affected set: `everything`, and a tab-level change in By-Tab, where
+        // the bucket IS the tab — its header renders the tab buyout and every
+        // row can inherit it. The flat By-Item bucket aggregates every tab, so
+        // a tab-level change resolves to the affected tab's rows below (never
+        // the whole flat bucket), and its header renders no buyout.
         const bool whole_bucket = changes.everything
-                                  || (!by_item
-                                      && (changes.tab_ids.count(bucket.location().id()) > 0));
+                                  || (!by_item && changes.tab_ids.contains(bucket.location().id()));
         if (whole_bucket) {
             if (!by_item) {
                 emit dataChanged(header, header);
@@ -629,11 +639,10 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
             continue;
         }
 
-        // Row-level repaint: affected rows are emitted as MAXIMAL
-        // contiguous runs — O(affected runs) rectangles, never one
-        // first-to-last span (S5 review round 1: with scattered affected
-        // ids in the flat bucket, a spanning rectangle cost O(collection)
-        // view-side work per priced delta — ~43 s at 1m).
+        // Row-level repaint: affected rows are emitted as MAXIMAL contiguous
+        // runs — O(affected runs) rectangles, never one first-to-last span:
+        // with scattered affected ids in the flat bucket, a spanning rectangle
+        // cost O(collection) view-side work per priced delta (~43 s at 1m).
         const std::set<QString> *bucket_ids = nullptr;
         if (!scan_every_bucket) {
             const auto it = ids_by_bucket.find(LocationInventory::KeyFor(bucket.location()));
@@ -645,12 +654,12 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
         const auto affected = [&](int n) {
             const Item &item = *items[n];
             if (bucket_ids) {
-                return bucket_ids->count(item.id()) > 0;
+                return bucket_ids->contains(item.id());
             }
-            if (changes.item_ids.count(item.id()) > 0) {
+            if (changes.item_ids.contains(item.id())) {
                 return true;
             }
-            return by_item && (changes.tab_ids.count(item.location().id()) > 0);
+            return by_item && changes.tab_ids.contains(item.location().id());
         };
         int run_first = -1;
         for (int n = 0; n <= item_count; ++n) {
@@ -672,8 +681,8 @@ QModelIndex ItemsModel::parent(const QModelIndex &index) const
     if (!index.isValid() || index.model() != this || index.internalId() == 0) {
         return QModelIndex();
     }
-    // item: the internalId is the bucket's stable serial (M3 S4), so the
-    // parent mapping survives top-level insert/remove/move operations.
+    // item: the internalId is the bucket's stable serial, so the parent mapping
+    // survives top-level insert/remove/move operations.
     const int bucket_row = m_search.rowForSerial(index.internalId());
     if (bucket_row < 0) {
         return QModelIndex();
@@ -691,7 +700,7 @@ QModelIndex ItemsModel::index(int row, int column, const QModelIndex &parent) co
     if (parent.isValid()) {
         // item, or a nested header under a folder: carry the parent
         // bucket's stable serial (nonzero by construction) so a child index
-        // never encodes a display position (M3 S4, folder-tree D5).
+        // never encodes a display position (D5).
         const RowRef ref = Locate(parent);
         if (!ref.isBucket()) {
             return QModelIndex();

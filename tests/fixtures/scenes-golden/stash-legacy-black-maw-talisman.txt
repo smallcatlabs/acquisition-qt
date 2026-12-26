@@ -1,0 +1,83 @@
+1 item(s)
+
+=== Sol Choker Black Maw Talisman
+id: f3b727ea08b5279ea9aa4f765ec6019dc906d5d444b14ea8d9661dc7c272f79b
+location: #67, "Tab 3821 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="5" realm="pc"]
+frame type 2, category 'amulets', item level 55, 1x1, count 1
+flags: identified, corrupted, path of building item
+sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w0
+requirements: Level 42
+mod table:
+  +# to Strength = 29
+  +# total maximum Life = 14.5
+  +# total to Strength = 29
+  +#% Global Critical Strike Multiplier = 16
+  +#% to Global Critical Strike Multiplier = 16
+  +#% to Item Rarity = 20
+  Adds # to # Damage to Attacks = 1.5
+  Adds # to # Elemental Damage to Attacks = 1.5
+  Adds # to # Fire Damage to Attacks = 1.5
+  Has 1 Socket = 0
+  explicit +# to Strength = 29
+  explicit +#% to Global Critical Strike Multiplier = 16
+  explicit +#% to Item Rarity = 20
+  explicit Adds # to # Fire Damage to Attacks = 1.5
+  implicit Has 1 Socket = 0
+  pseudo #% increased Rarity of Items found = 20
+  pseudo Adds # to # Fire Damage to Attacks = 1.5
+path of building:
+  Item Class: Amulets
+  Rarity: Rare
+  Sol Choker
+  Black Maw Talisman
+  --------
+  Requirements:
+  Level: 42
+  --------
+  Sockets: R 
+  --------
+  Item Level: 55
+  --------
+  { Implicit Modifier }
+  Has 1 Socket
+  --------
+  { Explicit Modifier }
+  +29 to Strength
+  { Explicit Modifier }
+  Adds 1 to 2 Fire Damage to Attacks
+  { Explicit Modifier }
+  +16% to Global Critical Strike Multiplier
+  { Explicit Modifier }
+  +20% to Item Rarity
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Sol Choker Black Maw Talisman</font><hr>
+  Requires Level <font color='#fff'>42</font><br>
+  <hr>
+  <font color='#88f'>Has 1 Socket</font><br>
+  <hr>
+  <font color='#88f'>+29 to Strength<br>
+  Adds 1 to 2 Fire Damage to Attacks<br>
+  +16% to Global Critical Strike Multiplier<br>
+  +20% to Item Rarity</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: ea8dd56befb4200427ccf9fd038a58be
+filters:
+  acquisition.tab = #67, "Tab 3821 (Remove-only)"
+  acquisition.name = Sol Choker Black Maw Talisman
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Rare; Any Non-Unique
+  socket_filters.sockets: 1 (r1 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 42
+  misc_filters.ilvl = 55
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="5" realm="pc"][/spoiler][/spoiler]

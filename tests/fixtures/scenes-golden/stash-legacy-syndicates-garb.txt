@@ -1,0 +1,362 @@
+7 item(s)
+
+=== Sol Shell Syndicate's Garb
+id: 494742a55c3f0dae0fff32c090bc9158d1f147829c9cc0d3190fa179f252a2b3
+location: #240, "Tab 3982 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 2, category 'body armours', item level 86, 2x3, count 1
+flags: identified, crafted, path of building item
+influence: redeemer, redeemer
+sockets: R-R-B-G-G-R (6 sockets, 6 linked; r3 g2 b1 w0)
+socket groups: r0 g0 b0 w0; r3 g2 b1 w0
+properties:
+  Evasion Rating = 1919 (number 1919)
+  Quality = 20 (number 20)
+requirements: Dex 293, Int 70, Level 84, Str 79
+mod table:
+  #% chance to Avoid Elemental Ailments = 23
+  #% chance to Avoid being Stunned = 24
+  +# to Evasion Rating = 301
+  +# to maximum Life = 132
+  +# total maximum Life = 132
+  +#% chance to Suppress Spell Damage = 21
+  Item sells for much more to vendors = 0
+  Recover #% of Mana on Kill = 4
+  You take #% reduced Extra Damage from Critical Strikes per Endurance Charge = 10
+  crafted #% chance to Avoid Elemental Ailments = 23
+  crafted #% chance to Avoid being Stunned = 24
+  explicit #% chance to Avoid Elemental Ailments = 23
+  explicit #% chance to Avoid being Stunned = 24
+  explicit +# to Evasion Rating = 301
+  explicit +# to maximum Life = 132
+  explicit +#% chance to Suppress Spell Damage = 21
+  explicit Recover #% of Mana on Kill = 4
+  explicit You take #% reduced Extra Damage from Critical Strikes per Endurance Charge = 10
+  implicit Item sells for much more to vendors = 0
+path of building:
+  Item Class: Body Armours
+  Rarity: Rare
+  Sol Shell
+  Syndicate's Garb
+  --------
+  Quality: +20% (augmented)
+  Evasion Rating: 1919 (augmented)
+  --------
+  Requirements:
+  Level: 84
+  Str: 79
+  Dex: 293
+  Int: 70
+  --------
+  Sockets: R-R-B-G-G-R 
+  --------
+  Item Level: 86
+  --------
+  { Implicit Modifier }
+  Item sells for much more to vendors
+  --------
+  { Explicit Modifier }
+  +21% chance to Suppress Spell Damage
+  { Explicit Modifier }
+  You take 10% reduced Extra Damage from Critical Strikes per Endurance Charge
+  { Explicit Modifier }
+  +301 to Evasion Rating
+  { Explicit Modifier }
+  +132 to maximum Life
+  { Explicit Modifier }
+  Recover 4% of Mana on Kill
+  { Master Crafted Modifier }
+  23% chance to Avoid Elemental Ailments
+  { Master Crafted Modifier }
+  24% chance to Avoid being Stunned
+  --------
+  Redeemer Item
+tooltip:
+  <center><font color='#fff'>Sol Shell Syndicate's Garb</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Evasion Rating: <font color='#88f'>1919</font><br>
+  <hr>
+  Requires Level <font color='#fff'>84</font>, Str <font color='#fff'>79</font>, Dex <font color='#fff'>293</font>, Int <font color='#fff'>70</font><br>
+  <hr>
+  <font color='#88f'>Item sells for much more to vendors</font><br>
+  <hr>
+  <font color='#88f'>+21% chance to Suppress Spell Damage<br>
+  You take 10% reduced Extra Damage from Critical Strikes per Endurance Charge<br>
+  +301 to Evasion Rating<br>
+  +132 to maximum Life<br>
+  Recover 4% of Mana on Kill</font><br>
+  <font color='#b4b4ff'>23% chance to Avoid Elemental Ailments<br>
+  24% chance to Avoid being Stunned</font></center>
+hash: 545ef023e51d04f434fa0fb4f1ae8a4a
+filters:
+  acquisition.tab = #240, "Tab 3982 (Remove-only)"
+  acquisition.name = Sol Shell Syndicate's Garb
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ev = 1919
+  socket_filters.sockets: 6 (r3 g2 b1 w0)
+  socket_filters.links: 6 (r3 g2 b1 w0)
+  req_filters.lvl = 84
+  req_filters.str = 79
+  req_filters.dex = 293
+  req_filters.int = 70
+  misc_filters.quality = 20
+  misc_filters.ilvl = 86
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced
+
+=== Multistrike Support
+id: 20b29029a11003dd205d0edeac144f14bd50310f3fa3d9e4352af4f9067706e0
+location: #240, "Tab 3982 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 150% (number 150)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 48, Level 70, Str 70
+tooltip:
+  <center><font color='#fff'>Multistrike Support</font><hr>
+  Attack, Melee, Support<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>150%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>70</font>, Dex <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills Repeat 2 additional times<br>
+  Supported Skills have 44% more Melee Attack Speed<br>
+  Supported Skills deal 20% less Attack Damage<br>
+  Supported Skills deal 10% increased Melee Damage<br>
+  First Repeat of Supported Skills deals 22% more Damage<br>
+  Second Repeat of Supported Skills deals 44% more Damage</font></center>
+hash: e78d7b137cdfe8d0515b6ab455d1f79b
+filters:
+  acquisition.tab = #240, "Tab 3982 (Remove-only)"
+  acquisition.name = Multistrike Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.str = 70
+  req_filters.dex = 48
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.int, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Awakened Elemental Damage with Attacks Support
+id: a17895c2e4ad715030ec4f8b0e184ed87b6fa6664b077ea4faa056d00ffeb8ef
+location: #240, "Tab 3982 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 130% (number 130)
+  Level = 5 (number 5)
+  Quality = 20 (number 20)
+requirements: Int 55, Level 80, Str 79
+mod table:
+  #% increased Elemental Damage with Attack Skills = 10
+  explicit #% increased Elemental Damage with Attack Skills = 10
+  pseudo #% increased Cold Damage with Attack Skills = 10
+  pseudo #% increased Elemental Damage with Attack Skills = 10
+  pseudo #% increased Fire Damage with Attack Skills = 10
+  pseudo #% increased Lightning Damage with Attack Skills = 10
+tooltip:
+  <center><font color='#fff'>Awakened Elemental Damage with Attacks Support</font><hr>
+  Attack, Support<br>
+  Level: <font color='#fff'>5 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>80</font>, Str <font color='#fff'>79</font>, Int <font color='#fff'>55</font><br>
+  <hr>
+  <font color='#88f'>10% increased Elemental Damage with Attack Skills<br>
+  Supported Attack Skills deal 39% more Elemental Damage<br>
+  Elemental Damage from Supported Skills cannot be Reflected</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Elemental Damage with Attacks Support)</font></center>
+hash: 020cf966f6fab917b01062bb0a68916b
+filters:
+  acquisition.tab = #240, "Tab 3982 (Remove-only)"
+  acquisition.name = Awakened Elemental Damage with Attacks Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 80
+  req_filters.str = 79
+  req_filters.int = 55
+  misc_filters.quality = 20
+  misc_filters.gem_level = 5
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Trinity Support
+id: fc386668e68aa5bbcac4d83e29a1109653acaa3976874dbdc02f25e0aacf6693
+location: #240, "Tab 3982 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 140% (number 140)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 48, Int 70, Level 70
+tooltip:
+  <center><font color='#fff'>Trinity Support</font><hr>
+  Support<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>140%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>48</font>, Int <font color='#fff'>70</font><br>
+  <hr>
+  <font color='#88f'>Hits with Supported Skills for which the highest Damage Type is Elemental cause you to gain 25 Resonance of other Elements per second for 2 seconds<br>
+  Lose 5 Resonance per second of each Element you are not gaining<br>
+  Supported Skills deal 3% more Elemental Damage per 5 of lowest Resonance<br>
+  Supported Skills penetrate 16% Elemental Resistances while each Resonance is at least 25<br>
+  Supported Skills deal 10% increased Elemental Damage</font></center>
+hash: 777936e71a3ce31d19024dc11cf6a68c
+filters:
+  acquisition.tab = #240, "Tab 3982 (Remove-only)"
+  acquisition.name = Trinity Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.dex = 48
+  req_filters.int = 70
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Vaal Lightning Strike
+id: ad106849df7772f88dcc557b3e2011ff2e3fcb6d11bc9c071fcea0e569a0a4d8
+location: #240, "Tab 3982 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Attack Damage = 456% of base
+  Cost = 10 Mana
+  Effectiveness of Added Damage = 456% (number 456)
+  Level = 20 (number 20)
+  Quality = 23 (number 23)
+requirements: Dex 98, Int 68, Level 70
+mod table:
+  #% of Physical Damage Converted to Lightning Damage = 50
+  explicit #% of Physical Damage Converted to Lightning Damage = 50
+tooltip:
+  <center><font color='#fff'>Vaal Lightning Strike</font><hr>
+  Attack, Melee, Strike, Duration, Vaal, Lightning, Projectile<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>10 Mana</font><br>
+  Attack Damage: <font color='#fff'>456% of base</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>456%</font><br>
+  Quality: <font color='#88f'>+23%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>98</font>, Int <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>50% of Physical Damage Converted to Lightning Damage<br>
+  Fires 4 Projectiles<br>
+  Projectiles deal 50% less Damage with Hits and Ailments</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: b2c15dd140e868ad013a6dbd79d76560
+filters:
+  acquisition.tab = #240, "Tab 3982 (Remove-only)"
+  acquisition.name = Vaal Lightning Strike
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.dex = 98
+  req_filters.int = 68
+  misc_filters.quality = 23
+  misc_filters.gem_level = 20
+  0: req_filters.str, misc_filters.ilvl
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Nightblade Support
+id: 56ed6b421ce17a7cf63bc0e742d80582dcf257d8e494092e9aa0bd8dcd64d1c0
+location: #240, "Tab 3982 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 140% (number 140)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 70, Int 48, Level 70
+tooltip:
+  <center><font color='#fff'>Nightblade Support</font><hr>
+  Attack, Critical, Support<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>140%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>70</font>, Int <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 20% increased Critical Strike Chance<br>
+  Supported Skills grant Elusive on Critical Strike<br>
+  Supported Skills have +1% to Critical Strike Chance while Elusive<br>
+  38% increased Effect of Elusive from Supported Skills<br>
+  Elusive from Supported Skills also grants +138% to Critical Strike Multiplier for<br>
+  Skills Supported by Nightblade<br>
+  Supported Skills can only be used with Claws or Daggers</font></center>
+hash: 609590845d0bd37db766b5516085a0fc
+filters:
+  acquisition.tab = #240, "Tab 3982 (Remove-only)"
+  acquisition.name = Nightblade Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.dex = 70
+  req_filters.int = 48
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Inspiration Support
+id: 447fd7662d23549f2bc655be84e1273807c7f3e83625480291e7065dcd545bb3
+location: #240, "Tab 3982 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 120% (number 120)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Int 48, Level 70, Str 70
+tooltip:
+  <center><font color='#fff'>Inspiration Support</font><hr>
+  Critical, Support<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>120%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>70</font>, Int <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 39% less Mana Cost<br>
+  Gain an Inspiration Charge when you Spend Mana on Upfront<br>
+  Costs or Effects of Supported Skills<br>
+  Lose all Inspiration Charges after Spending a total of 800 Mana on Upfront Costs and Effects of Supported Skills<br>
+  Supported Skills deal 5% more Elemental Damage per Inspiration Charge<br>
+  Supported Skills have 8% increased Critical Strike Chance per Inspiration Charge</font></center>
+hash: 16c8982c4889089ac05a2a174b5c00a8
+filters:
+  acquisition.tab = #240, "Tab 3982 (Remove-only)"
+  acquisition.name = Inspiration Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.str = 70
+  req_filters.int = 48
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"][/spoiler][/spoiler]

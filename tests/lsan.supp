@@ -2,7 +2,7 @@
 #
 # Applied ONLY to the shutdown scenarios (i_shut_*, i_leak_bound), which
 # intentionally leave detached QCoro frames at process exit (network-redesign.md
-# "Shutdown and task ownership", S1-1/S1-2: a suspended frame is detached, not
+# "Shutdown and task ownership": a suspended frame is detached, not
 # destroyed, and leaks a few hundred bytes). sanitizers.yml runs the
 # non-shutdown scenarios (i_cancel_*, i_retention, fullChainStashListSucceeds)
 # in a SEPARATE step with no suppression file, so they must exit leak-CLEAN on
@@ -16,7 +16,7 @@
 # it is NOT a general "this allocation is fine" statement, which is exactly why
 # this file must never be applied to the leak-clean scenarios.
 #
-# Any leak whose stack falls OUTSIDE this closure — a RateLimitManager, the
+# Any leak whose stack falls OUTSIDE this closure — a PolicyPump, the
 # Gate, a QNetworkReply, an unrelated allocation — has a different stack, is NOT
 # matched here, and MUST fail the job. That failure IS the I-LEAK-BOUND
 # enforcement (docs/design/network-redesign-phase5-verification.md §6): never
@@ -25,14 +25,14 @@
 #
 # Each line is `leak:<substring matched against a frame in the leak stack>`.
 
-# Worker per-fetch coroutines (src/itemsmanagerworker.cpp).
-leak:ItemsManagerWorker::FetchStashList
-leak:ItemsManagerWorker::FetchCharacterList
-leak:ItemsManagerWorker::FetchStash
-leak:ItemsManagerWorker::FetchCharacter
+# Worker per-fetch coroutines (src/refreshworker.cpp).
+leak:RefreshWorker::FetchStashList
+leak:RefreshWorker::FetchCharacterList
+leak:RefreshWorker::FetchStash
+leak:RefreshWorker::FetchCharacter
 
-# Hub drain/setup coroutines (src/ratelimit/ratelimitmanager.cpp,
+# Hub drain/setup coroutines (src/ratelimit/policypump.cpp,
 # src/ratelimit/ratelimiter.cpp).
-leak:RateLimitManager::Drain
-leak:RateLimitManager::ProcessEntry
+leak:PolicyPump::Drain
+leak:PolicyPump::ProcessEntry
 leak:RateLimiter::ProbeEndpoint

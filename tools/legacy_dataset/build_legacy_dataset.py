@@ -41,14 +41,15 @@ OUTPUT = DATA / "legacy_reference.json"
 
 # Changing what the file means to a reader changes this, and the reader
 # (src/legacyreference.cpp) with it.
-FORMAT = 2
+FORMAT = 6
 
 POB_URL = "https://github.com/PathOfBuildingCommunity/PathOfBuilding"
 
 # Where a checkout keeps its unique items, and which of the files there are
 # lists of items written out. The others in Special/ are programs and their
 # tables (Generated.lua, WatchersEye.lua, BoundByDestiny.lua): they need
-# Path of Building to run, and their uniques are not in the dataset.
+# Path of Building to run, and the dataset has none of their uniques but the
+# few written by hand (`added_uniques` in curated.json).
 POB_UNIQUES = pathlib.PurePosixPath("src/Data/Uniques")
 POB_SPECIAL = ("Special/New.lua", "Special/race.lua")
 POB_NOT_READ = ("Special/BoundByDestiny.lua", "Special/Generated.lua", "Special/WatchersEye.lua")
@@ -250,6 +251,20 @@ def read_revision(path):
     return fields["commit"], fields["date"]
 
 
+# The sections of an item a retired modifier's line can be in, by the name of
+# the reply's member without its "Mods".
+SECTIONS = ("implicit", "explicit", "fractured", "crafted")
+
+KEY_RANGE = re.compile(r"[+-]?\(-?\d+(?:\.\d+)?-+-?\d+(?:\.\d+)?\)")
+KEY_NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?")
+
+
+def key_of(line):
+    """A line with its numbers taken out, as AffixTable::KeyOf writes it:
+    what a retired modifier's line is written as."""
+    return " ".join(KEY_NUMBER.sub("#", KEY_RANGE.sub("#", line)).split())
+
+
 def spread(path, entries, what, required, optional):
     """The entries of one list of the facts written by hand, one for each
     name: an entry says a thing of one `name`, or of each of its `names`."""
@@ -278,19 +293,67 @@ def spread(path, entries, what, required, optional):
     return sorted(rows, key=lambda row: row["name"])
 
 
+def read_retired_mods(path, retired_mods):
+    def strings(value):
+        return isinstance(value, list) and value and all(isinstance(one, str) for one in value)
+
+    for entry in retired_mods:
+        name = entry.get("name")
+        unknown = set(entry) - {
+            "name", "lines", "item_classes", "sections", "synthesised", "since", "source"
+        }  # fmt: skip
+        if unknown or not isinstance(name, str) or not name:
+            raise Unreadable(f"{path}: {entry!r} is not a retired modifier with a `name`")
+        for key in ("lines", "item_classes", "sections"):
+            if not strings(entry.get(key)):
+                raise Unreadable(f"{path}: {name} has no {key}")
+        for line in entry["lines"]:
+            if line != key_of(line):
+                raise Unreadable(f"{path}: {name}: \"{line}\" is not written with # for numbers")
+        if set(entry["sections"]) - set(SECTIONS):
+            raise Unreadable(f"{path}: {name} names a section that is none of {SECTIONS}")
+        if not isinstance(entry.get("synthesised", False), bool):
+            raise Unreadable(f"{path}: {name}: `synthesised` is true or false")
+        if entry.get("synthesised") and entry["sections"] != ["implicit"]:
+            raise Unreadable(f"{path}: {name} is for synthesised items and not for implicits alone")
+        if not entry.get("since") or not entry.get("source"):
+            raise Unreadable(f"{path}: {name} names no version or no source")
+    names = [entry["name"] for entry in retired_mods]
+    if len(set(names)) != len(names):
+        raise Unreadable(f"{path}: a retired modifier is listed twice")
+    return sorted(retired_mods, key=lambda entry: entry["name"])
+
+
 def read_curated(path):
-    """The facts written by hand: the item types that no longer drop, and
-    the uniques that can no longer be obtained or have a new name."""
+    """The facts written by hand: the item types that no longer drop, the
+    uniques that can no longer be obtained or have a new name, the lines of
+    uniques whose change reached the copies there were, the lines and the
+    uniques Path of Building's lists do not have, and the modifiers that can
+    no longer roll on a kind of item."""
     curated = json.loads(path.read_text(encoding="utf-8"))
-    if set(curated) - {"item_types", "uniques"}:
-        raise Unreadable(f"{path}: a list that is neither `item_types` nor `uniques`")
+    lists = (
+        "item_types", "uniques", "unique_lines", "retired_lines", "added_uniques", "retired_mods"
+    )  # fmt: skip
+    if set(curated) - set(lists):
+        raise Unreadable(f"{path}: a list that is none of {', '.join(f'`{name}`' for name in lists)}")
     item_types = spread(
         path,
         curated.get("item_types", []),
         "an item type",
         {"drops": bool},
-        {"since": str, "source": str},
+        {"since": str, "source": str, "enchantments": list},
     )
+    for item_type in item_types:
+        # Compared as a retired modifier's lines are. An empty list would
+        # say the whole type is gone, which leaving it out says.
+        lines = item_type.get("enchantments", ["#"])
+        if not lines or not all(isinstance(line, str) and line for line in lines):
+            raise Unreadable(f"{path}: {item_type['name']}: `enchantments` lists no lines")
+        for line in lines:
+            if line != key_of(line):
+                raise Unreadable(
+                    f"{path}: {item_type['name']}: \"{line}\" is not written with # for numbers"
+                )
     notes = spread(
         path,
         curated.get("uniques", []),
@@ -305,21 +368,129 @@ def read_curated(path):
             raise Unreadable(
                 f"{path}: {note['name']} is neither no longer obtainable nor renamed, or both"
             )
-    return item_types, notes
+    lines = curated.get("unique_lines", [])
+    for line in lines:
+        if (
+            not isinstance(line, dict)
+            or set(line) != {"name", "text", "updated_in", "source"}
+            or not all(isinstance(value, str) and value for value in line.values())
+        ):
+            raise Unreadable(f"{path}: {line!r} is not a line of a unique")
+        if lines.count(line) > 1 or sum(
+            (other["name"], other["text"]) == (line["name"], line["text"]) for other in lines
+        ) > 1:
+            raise Unreadable(f"{path}: {line['text']!r} of {line['name']} is listed twice")
+    retired_lines = curated.get("retired_lines", [])
+    for line in retired_lines:
+        if (
+            not isinstance(line, dict)
+            or set(line) != {"name", "section", "text", "retired_in", "source"}
+            or not all(isinstance(value, str) and value for value in line.values())
+            or line["section"] not in ("implicit", "explicit")
+            or not re.fullmatch(VERSION, line["retired_in"])
+        ):
+            raise Unreadable(f"{path}: {line!r} is not a retired line of a unique")
+    added = []
+    for entry in curated.get("added_uniques", []):
+        if (
+            not isinstance(entry, dict)
+            or set(entry) != {"item", "sources"}
+            or not all(
+                isinstance(value, list) and value and all(isinstance(one, str) for one in value)
+                for value in entry.values()
+            )
+        ):
+            raise Unreadable(f"{path}: {entry!r} is not a unique with its `item` and `sources`")
+        added.append(parse_item("\n".join(entry["item"]), f"{path}, `added_uniques`"))
+    return {
+        "item_types": item_types,
+        "unique_notes": notes,
+        "unique_lines": lines,
+        "retired_lines": retired_lines,
+        "added_uniques": added,
+        "retired_mods": read_retired_mods(path, curated.get("retired_mods", [])),
+    }
+
+
+def has_today(unique, line):
+    """Whether a form of today has the line: one that is neither retired nor
+    named by a version alone. A unique without forms has the one."""
+
+    def today(key):
+        forms = unique.get(key)
+        if not forms:
+            return True
+        return any(
+            "retired_in" not in forms[index] and "as_of" not in forms[index]
+            for index in line.get(key, range(len(forms)))
+        )
+
+    return today("variants") and today("versions")
+
+
+def mark_updated(path, uniques, lines):
+    """Says of each line the facts name that its change reached the copies
+    there were (`updated_in`). The line is one only retired forms have: what
+    a form of today has, every copy can have."""
+    for fact in lines:
+        named = [unique for unique in uniques if unique["name"] == fact["name"]]
+        if not named:
+            raise Unreadable(f"{path}: {fact['name']} is no unique of Path of Building's")
+        found = [
+            (unique, line)
+            for unique in named
+            for line in unique["implicits"] + unique["explicits"]
+            if line["text"] == fact["text"]
+        ]
+        if not found:
+            raise Unreadable(f"{path}: {fact['name']} has no line {fact['text']!r}")
+        for unique, line in found:
+            if has_today(unique, line):
+                raise Unreadable(f"{path}: {fact['text']!r} is a line {fact['name']} has today")
+            line["updated_in"] = fact["updated_in"]
+
+
+def add_retired(path, uniques, lines):
+    """Gives each unique the facts name a line it no longer has and Path of
+    Building does not list: one no form has, with the version that took it
+    (`retired_in`)."""
+    for fact in lines:
+        named = [unique for unique in uniques if unique["name"] == fact["name"]]
+        if not named:
+            raise Unreadable(f"{path}: {fact['name']} is no unique of Path of Building's")
+        for unique in named:
+            section = unique[fact["section"] + "s"]
+            if any(line["text"] == fact["text"] for line in section):
+                raise Unreadable(f"{path}: {fact['name']} has the line {fact['text']!r} already")
+            section.append({"text": fact["text"], "retired_in": fact["retired_in"]})
+
+
+def add_uniques(path, uniques, added):
+    """The uniques written by hand, which Path of Building's lists must not
+    have: once they do, theirs is the one to go by."""
+    names = {unique["name"] for unique in uniques}
+    for unique in added:
+        if unique["name"] in names:
+            raise Unreadable(f"{path}: Path of Building's lists have {unique['name']}, or it is twice")
+        names.add(unique["name"])
+        uniques.append(unique)
 
 
 def build(vendored=VENDORED, curated=CURATED):
     """The dataset, as the text of its file."""
     commit, date = read_revision(vendored / "REVISION")
-    item_types, unique_notes = read_curated(curated)
+    facts = read_curated(curated)
     uniques = []
     for path in vendored_files(vendored / "Uniques"):
         where = path.relative_to(vendored).as_posix()
         uniques += parse_file(path.read_text(encoding="utf-8"), where)
+    add_uniques(curated, uniques, facts["added_uniques"])
     # By name, then base type; Python's sort keeps the files' order within
     # those, and a name can be there more than once with one base type
     # (Precursor's Emblem).
     uniques.sort(key=lambda item: (item["name"], item["bases"][0]["name"]))
+    mark_updated(curated, uniques, facts["unique_lines"])
+    add_retired(curated, uniques, facts["retired_lines"])
     dataset = {
         "format": FORMAT,
         "sources": [
@@ -333,14 +504,16 @@ def build(vendored=VENDORED, curated=CURATED):
             }
         ],
         "uniques": uniques,
-        "item_types": item_types,
-        "unique_notes": unique_notes,
+        "item_types": facts["item_types"],
+        "unique_notes": facts["unique_notes"],
+        "retired_mods": facts["retired_mods"],
     }
     return render(dataset)
 
 
 def render(dataset):
-    """One unique, one item type and one note, to a line: a release's changes are then
+    """One unique, one item type, one note and one retired modifier, to a line: a release's
+    changes are then
     a diff of the lines of the items that changed."""
 
     def compact(value):
@@ -357,7 +530,8 @@ def render(dataset):
         f'  "sources": {rows(dataset["sources"])},\n'
         f'  "uniques": {rows(dataset["uniques"])},\n'
         f'  "item_types": {rows(dataset["item_types"])},\n'
-        f'  "unique_notes": {rows(dataset["unique_notes"])}\n'
+        f'  "unique_notes": {rows(dataset["unique_notes"])},\n'
+        f'  "retired_mods": {rows(dataset["retired_mods"])}\n'
         "}\n"
     )
 
@@ -373,11 +547,16 @@ def summary(text):
             if "retired_in" in entry
         ]
 
+    updated = sum(
+        "updated_in" in line for item in uniques for line in item["implicits"] + item["explicits"]
+    )
     return (
         f"{len(uniques)} uniques, {sum(1 for item in uniques if retired(item))} with a retired "
         f"form ({sum(len(retired(item)) for item in uniques)} such forms), "
         f"{sum(1 for item in uniques if not item['obtainable'])} no longer obtainable, "
-        f"{len(dataset['item_types'])} item types, {len(dataset['unique_notes'])} notes on uniques"
+        f"{len(dataset['item_types'])} item types, {len(dataset['unique_notes'])} notes on uniques, "
+        f"{updated} lines whose change reached the copies there were, "
+        f"{len(dataset['retired_mods'])} retired modifiers"
     )
 
 

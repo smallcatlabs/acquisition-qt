@@ -1,0 +1,92 @@
+{
+ "id": "0afd8d33a5",
+ "parent": "ebe62a5982",
+ "name": "Tab 824 (Remove-only)",
+ "type": "MapStash",
+ "metadata": {
+  "items": 72,
+  "map": {
+   "section": "tier10",
+   "name": "Map (Tier 10)",
+   "index": 0
+  }
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9Gb3JiaWRkZW5Xb29kcyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJtbiI6MTMsIm10IjowfV0/24a08cf8b9/ForbiddenWoods.png",
+   "league": "Standard",
+   "id": "932eec3778be587d718ec86b4d6e6117349b783febcd55ec84034d0be91de609",
+   "name": "Forsaken Haven",
+   "typeLine": "Map (Tier 10)",
+   "baseType": "Map (Tier 10)",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "properties": [
+    {
+     "name": "[AtlasDropScaling|Atlas Drops]",
+     "values": [
+      [
+       "+62%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 112
+    },
+    {
+     "name": "Item Rarity",
+     "values": [
+      [
+       "+37%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 3
+    },
+    {
+     "name": "Monster Pack Size",
+     "values": [
+      [
+       "+24%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 4
+    }
+   ],
+   "monsterLevel": 77,
+   "explicitMods": [
+    {
+     "description": "Monsters have 282% increased Critical Strike Chance"
+    },
+    {
+     "description": "+39% to Monster Critical Strike Multiplier"
+    },
+    {
+     "description": "Monsters gain a Power Charge on Hit"
+    },
+    {
+     "description": "Slaying Enemies close together can attract monsters from Beyond this realm"
+    },
+    {
+     "description": "Monsters [Blind] on Hit"
+    },
+    {
+     "description": "40% less effect of Curses on Monsters"
+    }
+   ],
+   "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 0,
+   "y": 1,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

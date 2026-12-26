@@ -50,13 +50,13 @@ public:
     explicit MenuChoiceButton(QWidget *parent = nullptr);
 
     // Adds an entry at the end: its text, and what the owner knows it by.
-    void addEntry(const QString &text, const QVariant &data);
+    void addEntry(const QString &text, const QVariant &value);
     int count() const;
     // The text and the data of an entry; empty and invalid for none (-1).
     QString entryText(int entry) const;
     QVariant entryData(int entry) const;
-    // The first entry that carries `data`, or -1.
-    int findData(const QVariant &data) const;
+    // The first entry that carries `value`, or -1.
+    int findData(const QVariant &value) const;
 
     // The texts the button may read that are no entry's (showEntry). It
     // asks for room for the widest of them and of its entries.

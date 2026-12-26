@@ -1,0 +1,130 @@
+{
+ "id": "1a4f77ce3c",
+ "name": "Tab 3824",
+ "type": "PremiumStash",
+ "index": 69,
+ "metadata": {
+  "public": true,
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvU3Bpa2VkR2xvdmVzIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/d98a3475e1/SpikedGloves.png",
+   "league": "Standard",
+   "id": "acdb161f60d18e1eae44834a5e3a31a6fda516d8da58ebf59d625be944153076",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    },
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Corpse Grip",
+   "typeLine": "Spiked Gloves",
+   "baseType": "Spiked Gloves",
+   "rarity": "Rare",
+   "ilvl": 81,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "348",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "70",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "95",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "18% increased Melee Damage"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+38 to Dexterity"
+    },
+    {
+     "description": "32% increased Armour"
+    },
+    {
+     "description": "+38% to Fire Resistance"
+    },
+    {
+     "description": "+41% to Lightning Resistance"
+    },
+    {
+     "description": "12% increased Stun and Block Recovery"
+    },
+    {
+     "description": "+67 to maximum Life",
+     "flags": {
+      "crafted": true
+     }
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 6,
+   "y": 7,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

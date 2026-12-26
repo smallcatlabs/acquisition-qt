@@ -44,7 +44,7 @@ void BuyoutManager::EndBatch()
         m_batch_depth = 0;
         return;
     }
-    // Only the outermost boundary emits (R3-3): an inner pass or command
+    // Only the outermost boundary emits (M3 D1): an inner pass or command
     // boundary leaves its accumulated scope for the enclosing batch.
     if (--m_batch_depth == 0) {
         EmitPendingChanges();
@@ -95,9 +95,7 @@ bool BuyoutManager::Set(const Item &item, const Buyout &buyout)
     }
 
     const auto it = m_buyouts.find(item.id());
-    // "Inherit" is no price of its own: the row goes, as a cleared one does
-    // (the pricing passes used to delete an item's inherit row; a tab's
-    // stayed, unread).
+    // "Inherit" is no price of its own: the row goes, as a cleared one does.
     if (buyout.IsNull() || (buyout.type == Buyout::BUYOUT_TYPE_INHERIT)) {
         // Only touch the database when the manager holds an entry to clear:
         // clearing the price of items that have none of their own would
@@ -228,11 +226,12 @@ EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location, bool by
 std::vector<std::pair<std::shared_ptr<Item>, Buyout>> BuyoutManager::PostablePrices(
     const Items &items, std::vector<ItemInTwoTabs> *held_back) const
 {
-    // By id: an item moved in the game has two published copies from the new
-    // tab's refresh to the old tab's. A link to the old one names a place
-    // that is empty, which the forum refuses, or that holds another item. So
-    // no copy is posted, whatever prices the other: a note, or a place where
-    // it cannot be listed (#418), among them.
+    // By id: one id can have two published copies, when the tab or
+    // character the item left was deleted in the game and no final snapshot
+    // has followed (D6, "What is left"; otherwise an item is published
+    // once, #653). A link to the old copy names a place that is gone, which
+    // the forum refuses. So no copy is posted, whatever prices the other: a
+    // note, or a place where it cannot be listed (#418), among them.
     std::vector<std::pair<std::shared_ptr<Item>, Buyout>> postable;
     std::unordered_map<QString, ItemInTwoTabs> copies;
     for (const auto &item : items) {
@@ -282,9 +281,7 @@ bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
 
     const auto it = m_tab_prices.find(location.id());
     const bool stored = (it != m_tab_prices.end()) && it->second.manual.has_value();
-    // "Inherit" is no price of its own: the row goes, as a cleared one does
-    // (the pricing passes used to delete an item's inherit row; a tab's
-    // stayed, unread).
+    // "Inherit" is no price of its own: the row goes, as a cleared one does.
     if (buyout.IsNull() || (buyout.type == Buyout::BUYOUT_TYPE_INHERIT)) {
         if (!stored) {
             return true;
@@ -395,7 +392,7 @@ bool BuyoutManager::GetRefreshChecked(const ItemLocation &loc) const
 
 bool BuyoutManager::GetRefreshLocked(const ItemLocation &loc) const
 {
-    return m_refresh_locked.count(loc.id());
+    return m_refresh_locked.contains(loc.id());
 }
 
 void BuyoutManager::SetRefreshLocks(std::set<QString> tab_ids)

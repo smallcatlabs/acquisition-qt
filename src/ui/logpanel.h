@@ -26,14 +26,12 @@ class LogPanel : public QObject
 public:
     LogPanel(MainWindow *window, Ui::MainWindow *ui);
     ~LogPanel() override;
-    virtual bool isValid() { return true; }
 
     // Must be called before the panel's widgets are destroyed; ~MainWindow
     // calls this in its body because QObject child cleanup would destroy the
     // output QTextEdit before ~LogPanel runs (F42).
     void DetachSinks();
 
-public slots:
     void TogglePanelVisibility();
 
 private:

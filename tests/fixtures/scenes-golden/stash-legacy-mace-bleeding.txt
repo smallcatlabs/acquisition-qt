@@ -1,0 +1,116 @@
+1 item(s)
+
+=== Rune Smasher Wyrm Mace
+id: 1544fc88ec9467317844cb95a83ac4b89403404e7a61a7dbab1860f9bc8a45a7
+location: #232, "Tab 3974 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="4" realm="pc"]
+frame type 2, category 'one hand maces', item level 74, 2x3, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: R-R-R (3 sockets, 3 linked; r3 g0 b0 w0)
+socket groups: r0 g0 b0 w0; r3 g0 b0 w0
+properties:
+  Attacks per Second = 1.73 (number 1.73)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 28-42
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+elemental damage: 1-6 (type 6)
+dps: 66.605 (physical 60.55, elemental 6.055, chaos 0)
+requirements: Level 48, Str 118
+mod table:
+  #% increased Attack Speed = 28
+  #% increased Damage with Bleeding = 33
+  +#% total Attack Speed = 28
+  Adds # to # Damage to Attacks = 3.5
+  Adds # to # Elemental Damage to Attacks = 3.5
+  Adds # to # Lightning Damage = 3.5
+  Attacks have #% chance to cause Bleeding = 25
+  Grants # Life per Enemy Hit = 3
+  explicit #% increased Attack Speed = 24
+  explicit #% increased Damage with Bleeding = 33
+  explicit Adds # to # Lightning Damage = 3.5
+  explicit Attacks have #% chance to cause Bleeding = 25
+  explicit Grants # Life per Enemy Hit = 3
+  fractured #% increased Damage with Bleeding = 33
+  fractured Attacks have #% chance to cause Bleeding = 25
+  implicit #% increased Attack Speed = 4
+  pseudo Adds # to # Lightning Damage to Attacks = 3.5
+path of building:
+  Item Class: One Hand Maces
+  Rarity: Rare
+  Rune Smasher
+  Wyrm Mace
+  --------
+  One Handed Mace
+  Physical Damage: 28-42
+  Elemental Damage: 1-6 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.73 (augmented)
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 48
+  Str: 118
+  --------
+  Sockets: R-R-R 
+  --------
+  Item Level: 74
+  --------
+  { Implicit Modifier }
+  4% increased Attack Speed
+  --------
+  { Fractured Suffix Modifier }
+  Attacks have 25% chance to cause Bleeding
+  { Fractured Suffix Modifier }
+  33% increased Damage with Bleeding
+  { Explicit Modifier }
+  Adds 1 to 6 Lightning Damage
+  { Explicit Modifier }
+  24% increased Attack Speed
+  { Explicit Modifier }
+  Grants 3 Life per Enemy Hit
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Rune Smasher Wyrm Mace</font><hr>
+  One Handed Mace<br>
+  Physical Damage: <font color='#fff'>28-42</font><br>
+  Elemental Damage: <font color='gold'>1-6</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.73</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>48</font>, Str <font color='#fff'>118</font><br>
+  <hr>
+  <font color='#88f'>4% increased Attack Speed</font><br>
+  <hr>
+  <font color='#a29162'>Attacks have 25% chance to cause Bleeding<br>
+  33% increased Damage with Bleeding</font><br>
+  <font color='#88f'>Adds 1 to 6 Lightning Damage<br>
+  24% increased Attack Speed<br>
+  Grants 3 Life per Enemy Hit</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 25% chance to cause Bleeding", which can no longer be added to One Hand Maces (since 3.25.0)</font></center>
+hash: a4708f2d1c8417beff2af14fd8df6062
+filters:
+  acquisition.tab = #232, "Tab 3974 (Remove-only)"
+  acquisition.name = Rune Smasher Wyrm Mace
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Mace; One Hand Maces
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.73
+  weapon_filters.crit = 5
+  weapon_filters.dps = 66.605
+  weapon_filters.pdps = 60.55
+  weapon_filters.edps = 6.055
+  socket_filters.sockets: 3 (r3 g0 b0 w0)
+  socket_filters.links: 3 (r3 g0 b0 w0)
+  req_filters.lvl = 48
+  req_filters.str = 118
+  misc_filters.ilvl = 74
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="4" realm="pc"][/spoiler][/spoiler]

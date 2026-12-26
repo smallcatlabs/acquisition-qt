@@ -1,0 +1,122 @@
+{
+ "id": "3503c5a8f9",
+ "folder": "fc672409b5",
+ "name": "Tab 3949 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 204,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0JsdWVKZXdlbDQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/5801f4441d/BlueJewel4.png",
+   "league": "Standard",
+   "id": "9a6f4d84f5459a21dbd234b08193e11b0a105c54909c041667cfde1b35d14a89",
+   "name": "Fortress Covenant",
+   "typeLine": "Cobalt Jewel",
+   "baseType": "Cobalt Jewel",
+   "rarity": "Unique",
+   "ilvl": 80,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Limited to",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 0
+    },
+    {
+     "name": "Radius",
+     "values": [
+      [
+       "Medium",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 24
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Minions deal 45% increased Damage"
+    },
+    {
+     "description": "Minions have +12% Chance to Block Attack Damage"
+    },
+    {
+     "description": "Minions have +12% Chance to Block Spell Damage"
+    },
+    {
+     "description": "Notable Passive Skills in Radius are Transformed to\ninstead grant: Minions take 20% increased Damage"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "Forsake what you might have had. Command power beyond your potential."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 4,
+   "y": 1,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1JlZEpld2VsNSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/5d09a69cbc/RedJewel5.png",
+   "league": "Standard",
+   "id": "e457d25682fddf4f0d60497456a6fb1de0d6648f77236d65b10a8e4914848f30",
+   "name": "Energised Armour",
+   "typeLine": "Crimson Jewel",
+   "baseType": "Crimson Jewel",
+   "rarity": "Unique",
+   "ilvl": 85,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Radius",
+     "values": [
+      [
+       "Large",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 24
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Corrupted Blood cannot be inflicted on you"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "18% increased Armour"
+    },
+    {
+     "description": "Increases and Reductions to Energy Shield in Radius are Transformed to apply to Armour at 200% of their value"
+    }
+   ],
+   "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "flavourText": [
+    "\"I've yet to see prayer stop an arrow.\""
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 3,
+   "y": 1,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

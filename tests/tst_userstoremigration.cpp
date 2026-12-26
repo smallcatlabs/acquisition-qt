@@ -18,7 +18,6 @@
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
 #include "datastore/leaguesettings.h"
-#include "datastore/sqlitedatastore.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "poe/types/character.h"
@@ -55,6 +54,13 @@ namespace {
     QString dbPath(const QTemporaryDir &dir)
     {
         return QDir(dir.path()).absoluteFilePath(QString("userstore-%1.db").arg(kAccount));
+    }
+
+    // The file an earlier version kept the settings of kScope's league in:
+    // the MD5 of "TESTER|Standard", and the account's discriminator.
+    QString oldFilePath(const QTemporaryDir &dir)
+    {
+        return dir.filePath("541ef101f05fab74343d8433b03cf1e3-1234");
     }
 
     // The schema exactly as version 1 shipped it: no json_version column.
@@ -1424,13 +1430,8 @@ void UserStoreMigrationTest::interruptedStepToSchema4StartsOver()
                           " inherited, last_update, source, type, value) VALUES ('tab-c', 'stash',"
                           " 'chaos', 0, '2026-07-01T12:00:00.000', 'game', 'b/o', 9.0)",
                           obstacle});
-    const QString old_file = QDir(dir.path())
-                                 .filePath(SqliteDataStore::MakeFilename(kAccount, kLeague));
-    {
-        TestDataStore old(old_file);
-        QVERIFY(old.Set("shop", "123;456"));
-        QVERIFY(old.Set("shop_template", "Mine: [items]"));
-    }
+    const QString old_file = oldFilePath(dir);
+    QVERIFY(writeOldLeagueFile(old_file, {{"shop", "123;456"}, {"shop_template", "Mine: [items]"}}));
     QFile file(old_file);
     QVERIFY(file.open(QIODevice::ReadOnly));
     const QByteArray old_bytes = file.readAll();
@@ -1500,8 +1501,7 @@ void UserStoreMigrationTest::refusedCopyLeavesTheStoreAtItsVersion()
                                            makeTestIdentity(kAccount, kRealm, "Hardcore"));
         QVERIFY2(other, other ? "" : qPrintable(other.error().message()));
     }
-    const QString old_file = QDir(dir.path())
-                                 .filePath(SqliteDataStore::MakeFilename(kAccount, kLeague));
+    const QString old_file = oldFilePath(dir);
     {
         QFile file(old_file);
         QVERIFY(file.open(QIODevice::WriteOnly));

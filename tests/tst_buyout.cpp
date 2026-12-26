@@ -3,8 +3,8 @@
 #include <QTest>
 
 #include "buyout.h"
+#include "column.h"
 #include "testsuite.h"
-#include "util/util.h"
 
 class BuyoutTest : public QObject
 {
@@ -149,7 +149,7 @@ void BuyoutTest::lastUpdateCountsWholeUnits()
     QFETCH(QString, text);
 
     const QDateTime now = QDateTime::fromSecsSinceEpoch(1'700'000'000);
-    QCOMPARE(Util::TimeAgoInWords(now.addSecs(-secondsAgo), now), text);
+    QCOMPARE(DateColumn::TimeAgoInWords(now.addSecs(-secondsAgo), now), text);
 }
 
 ACQ_TEST_GUILESS_MAIN(BuyoutTest)

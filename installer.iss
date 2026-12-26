@@ -1,4 +1,4 @@
-; Acquistion installer script
+; Acquisition installer script
 
 ;-----------------------------------------------------------------------------------------
 ; Check command-line arguments.
@@ -36,7 +36,7 @@
 ;-----------------------------------------------------------------------------------------
 
 #pragma message "BUILD_DIR = " + BUILD_DIR
-#pragma message "DEPLY_DIR = " + DEPLOY_DIR
+#pragma message "DEPLOY_DIR = " + DEPLOY_DIR
 #pragma message "VERSION_H = " + VERSION_H
 
 #pragma message "APP_NAME           = " + APP_NAME
@@ -113,6 +113,12 @@ Type: files; Name: "{app}\version_defines.h"
 Source: "{#DEPLOY_DIR}\*"; DestDir: "{app}"; Excludes: "vc_redist.x64.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#DEPLOY_DIR}\vc_redist.x64.exe"; Flags: dontcopy
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
+
+[Registry]
+; The application registers this module with Windows Error Reporting when it
+; starts (sentry does, in the user's registry). Setup writes nothing here; the
+; uninstaller removes the value.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\Windows Error Reporting\RuntimeExceptionHelperModules"; ValueType: none; ValueName: "{app}\crashpad_wer.dll"; Flags: dontcreatekey uninsdeletevalue
 
 [Icons]
 Name: "{autoprograms}\{#APP_NAME}"; Filename: "{app}\{#APP_NAME}.exe"

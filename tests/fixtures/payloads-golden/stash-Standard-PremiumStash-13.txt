@@ -56,7 +56,8 @@ tooltip:
   Threads: <font color='#88f'>22%</font><br>
   <hr>
   <font color='#88f'>Monsters inflict Petrification for 4 seconds on hit<br>
-  Monsters can only be Damaged while within 2 metres of a Player\nPlayers' modifiers to Light Radius also apply to this range<br>
+  Monsters can only be Damaged while within 2 metres of a Player<br>
+  Players' modifiers to Light Radius also apply to this range<br>
   Area contains The Feared<br>
   Players deal 10% less Damage per Equipped Item<br>
   Players' Minions deal 10% less Damage per Item Equipped by their Master<br>

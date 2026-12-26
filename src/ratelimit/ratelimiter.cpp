@@ -14,8 +14,8 @@
 
 #include "ratelimit/fetcherror.h"
 #include "ratelimit/networkcapture.h"
+#include "ratelimit/policypump.h"
 #include "ratelimit/ratelimit.h"
-#include "ratelimit/ratelimitmanager.h"
 #include "ratelimit/ratelimitpolicy.h"
 #include "util/networkmanager.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
@@ -30,7 +30,7 @@ constexpr int SETUP_RETRY_COOLDOWN_SECS = 60;
 
 // The HEAD-429 hold (D4): the D3 retry formula's degenerate case, applied
 // to the established pump's first send. Mirrors the constants in
-// ratelimitmanager.cpp.
+// policypump.cpp.
 constexpr int RETRY_BUCKET_PAD_SECS = 60;
 constexpr int RETRY_BUFFER_SECS = 1;
 
@@ -87,14 +87,13 @@ RateLimiter::RateLimiter(NetworkManager &network_manager, RateLimit::Scheduler *
     : m_network_manager(network_manager)
     , m_scheduler(scheduler ? *scheduler : m_own_scheduler)
 {
-    spdlog::trace("RateLimiter::RateLimiter() entered");
     m_update_timer.setObjectName("statusTimer");
     m_update_timer.setSingleShot(false);
     m_update_timer.setInterval(UPDATE_INTERVAL_MSEC);
     connect(&m_update_timer, &QTimer::timeout, this, &RateLimiter::SendStatusUpdate);
 }
 
-RateLimiter::~RateLimiter() {}
+RateLimiter::~RateLimiter() = default;
 
 void RateLimiter::EnableCapture(const QString &file_path)
 {
@@ -114,15 +113,15 @@ QFuture<RateLimit::FetchOutcome> RateLimiter::SubmitFuture(const QString &endpoi
         return RefuseSubmission(endpoint, network_request, broken_rule);
     }
 
-    // Established: the endpoint is handled by an existing policy manager.
-    auto it = m_manager_by_endpoint.find(endpoint);
-    if (it != m_manager_by_endpoint.end()) {
-        RateLimitManager &manager = *it->second;
+    // Established: the endpoint is handled by an existing policy pump.
+    auto it = m_pump_by_endpoint.find(endpoint);
+    if (it != m_pump_by_endpoint.end()) {
+        PolicyPump &pump = *it->second;
         spdlog::trace("Rate Limit policy {} is handling '{}': {}",
-                      manager.policyName(),
+                      pump.policyName(),
                       endpoint,
                       network_request.url().toString());
-        return manager.QueueRequest(endpoint, network_request, std::move(token));
+        return pump.QueueRequest(endpoint, network_request, std::move(token));
     }
 
     // Unknown under a cooldown: fail fast with the recorded failure — no
@@ -159,7 +158,8 @@ QFuture<RateLimit::FetchOutcome> RateLimiter::SubmitFuture(const QString &endpoi
     emit QueueUpdate(endpoint, static_cast<int>(m_probing[endpoint].size()));
 
     if (!already_probing) {
-        // Sweep completed probe handles; a live one is never destroyed (S1-1).
+        // Sweep completed probe handles. A live one is never destroyed: that
+        // would detach its frame, not stop it.
         m_probe_tasks.remove_if([](const QCoro::Task<> &task) { return task.isReady(); });
         m_probe_tasks.push_back(ProbeEndpoint(endpoint, network_request));
     }
@@ -228,7 +228,7 @@ void RateLimiter::PruneParkedEntry(const QString &endpoint, unsigned long id)
 
 QCoro::Task<> RateLimiter::ProbeEndpoint(QString endpoint, QNetworkRequest request)
 {
-    // No exception escapes a root coroutine (IR4): an escape is contained
+    // No exception escapes a root coroutine: an escape is contained
     // as a setup failure under the normal cooldown.
     try {
         // A HEAD takes the whole gate (D5): nothing else in flight while a
@@ -240,9 +240,8 @@ QCoro::Task<> RateLimiter::ProbeEndpoint(QString endpoint, QNetworkRequest reque
         spdlog::debug("Sending a HEAD for endpoint: {}", endpoint);
         permit.MarkDispatched();
         QNetworkReply *raw = m_network_manager.head(request);
-        // The dispatch-time RAII owner (R5-4): the probe frame owns the
-        // HEAD reply on every live-session path; parked entries only ever
-        // receive FetchError values, never this reply.
+        // The probe frame owns the HEAD reply on every live-session path;
+        // parked entries only ever receive FetchError values, never this reply.
         std::unique_ptr<QNetworkReply, void (*)(QNetworkReply *)> reply(raw, [](QNetworkReply *r) {
             r->deleteLater();
         });
@@ -405,10 +404,10 @@ void RateLimiter::EstablishEndpoint(const QString &endpoint,
                                     const QString &policy_name,
                                     std::optional<std::chrono::milliseconds> hold_until)
 {
-    RateLimitManager &manager = GetManager(endpoint, policy_name);
-    manager.Update(head_reply);
+    PolicyPump &pump = GetPump(endpoint, policy_name);
+    pump.Update(head_reply);
     if (hold_until) {
-        manager.HoldUntil(*hold_until);
+        pump.HoldUntil(*hold_until);
     }
 
     // Forward the parked entries in submission order. A probe that
@@ -420,7 +419,7 @@ void RateLimiter::EstablishEndpoint(const QString &endpoint,
         // Drop the prune first: once the pump owns the entry, the hub must
         // not reach for it again.
         slot.prune.reset();
-        manager.Enqueue(std::move(slot.entry));
+        pump.Enqueue(std::move(slot.entry));
     }
 }
 
@@ -489,35 +488,31 @@ void RateLimiter::LogSetupReply(const QNetworkRequest &request, const QNetworkRe
     NetworkManager::logReply(reply);
 }
 
-RateLimitManager &RateLimiter::GetManager(const QString &endpoint, const QString &policy_name)
+PolicyPump &RateLimiter::GetPump(const QString &endpoint, const QString &policy_name)
 {
-    spdlog::trace("RateLimiter::GetManager() entered");
-    spdlog::trace("RateLimiter::GetManager() endpoint = {}", endpoint);
-    spdlog::trace("RateLimiter::GetManager() policy_name = {}", policy_name);
+    spdlog::trace("RateLimiter::GetPump() endpoint = {}", endpoint);
+    spdlog::trace("RateLimiter::GetPump() policy_name = {}", policy_name);
 
-    auto it = m_manager_by_policy.find(policy_name);
-    if (it == m_manager_by_policy.end()) {
-        // Create a new policy manager.
+    auto it = m_pump_by_policy.find(policy_name);
+    if (it == m_pump_by_policy.end()) {
+        // Create a new policy pump.
         spdlog::debug("Creating rate limit policy {} for {}", policy_name, endpoint);
-        auto sender = std::bind_front(&RateLimiter::SendRequest, this);
-        auto mgr = std::make_unique<RateLimitManager>(sender, m_scheduler, m_gate, m_capture.get());
-        auto &manager = m_managers.emplace_back(std::move(mgr));
-        connect(manager.get(),
-                &RateLimitManager::PolicyUpdated,
-                this,
-                &RateLimiter::OnPolicyUpdated);
-        connect(manager.get(), &RateLimitManager::QueueUpdated, this, &RateLimiter::OnQueueUpdated);
-        connect(manager.get(), &RateLimitManager::Paused, this, &RateLimiter::OnManagerPaused);
-        connect(manager.get(), &RateLimitManager::Violation, this, &RateLimiter::OnViolation);
-        m_manager_by_policy[policy_name] = manager.get();
-        m_manager_by_endpoint[endpoint] = manager.get();
-        return *manager;
+        auto sender = [this](const QNetworkRequest &request) { return SendRequest(request); };
+        auto &pump = m_pumps.emplace_back(
+            std::make_unique<PolicyPump>(sender, m_scheduler, m_gate, m_capture.get()));
+        connect(pump.get(), &PolicyPump::PolicyUpdated, this, &RateLimiter::OnPolicyUpdated);
+        connect(pump.get(), &PolicyPump::QueueUpdated, this, &RateLimiter::OnQueueUpdated);
+        connect(pump.get(), &PolicyPump::Paused, this, &RateLimiter::OnPumpPaused);
+        connect(pump.get(), &PolicyPump::Violation, this, &RateLimiter::OnViolation);
+        m_pump_by_policy[policy_name] = pump.get();
+        m_pump_by_endpoint[endpoint] = pump.get();
+        return *pump;
     } else {
-        // Use an existing policy manager.
+        // Use an existing policy pump.
         spdlog::debug("Using an existing rate limit policy {} for {}", policy_name, endpoint);
-        RateLimitManager *manager = it->second;
-        m_manager_by_endpoint[endpoint] = manager;
-        return *manager;
+        PolicyPump *pump = it->second;
+        m_pump_by_endpoint[endpoint] = pump;
+        return *pump;
     }
 }
 
@@ -528,7 +523,6 @@ QNetworkReply *RateLimiter::SendRequest(const QNetworkRequest &request)
 
 void RateLimiter::OnPolicyUpdated(const RateLimitPolicy &policy)
 {
-    spdlog::trace("RateLimiter::OnPolicyUpdated() entered");
     emit PolicyUpdate(policy);
 }
 
@@ -537,7 +531,7 @@ void RateLimiter::OnQueueUpdated(const QString &policy_name, int queued_requests
     emit QueueUpdate(policy_name, queued_requests);
 }
 
-void RateLimiter::OnManagerPaused()
+void RateLimiter::OnPumpPaused()
 {
     if (!m_update_timer.isActive()) {
         m_update_timer.start();
@@ -559,12 +553,12 @@ void RateLimiter::SendStatusUpdate()
     // ends when its deadline passes or its caller gives up, and either way
     // it stops reporting one (#284). Sub-second waits are ordinary pacing,
     // not rate limiting, so they are not reported.
-    RateLimitManager *soonest = nullptr;
+    PolicyPump *soonest = nullptr;
     int soonest_msec = 0;
-    for (const auto &manager : m_managers) {
-        const int msec = manager->msecToNextSend();
+    for (const auto &pump : m_pumps) {
+        const int msec = pump->msecToNextSend();
         if ((msec >= MIN_REPORTED_PAUSE_MSEC) && (!soonest || (msec < soonest_msec))) {
-            soonest = manager.get();
+            soonest = pump.get();
             soonest_msec = msec;
         }
     }

@@ -43,7 +43,7 @@ public:
         return images;
     }
 
-    const QImage getSocketImage(const ItemSocket &socket) const
+    QImage getSocketImage(const ItemSocket &socket) const
     {
         switch (socket.kind) {
         case SocketKind::Red:
@@ -67,7 +67,7 @@ public:
         return {};
     }
 
-    const QImage getSymbol(Item::INFLUENCE_TYPES influence) const
+    QImage getSymbol(Item::INFLUENCE_TYPES influence) const
     {
         const auto found = symbols.find(influence);
         return found == symbols.end() ? QImage() : found->second;
@@ -238,12 +238,12 @@ void UpdateItemTooltip(const Item &item, Ui::ItemDetailsPanel *ui)
     if (singleline) {
         ui->itemNameFirstLine->hide();
         ui->itemNameSecondLine->setAlignment(Qt::AlignCenter);
-        ui->itemNameContainerWidget->setFixedSize(16777215, HEADER_SINGLELINE_HEIGHT);
+        ui->itemNameContainerWidget->setFixedHeight(HEADER_SINGLELINE_HEIGHT);
     } else {
         ui->itemNameFirstLine->show();
         ui->itemNameFirstLine->setAlignment(Qt::AlignBottom | Qt::AlignHCenter);
         ui->itemNameSecondLine->setAlignment(Qt::AlignTop | Qt::AlignHCenter);
-        ui->itemNameContainerWidget->setFixedSize(16777215, HEADER_DOUBLELINE_HEIGHT);
+        ui->itemNameContainerWidget->setFixedHeight(HEADER_DOUBLELINE_HEIGHT);
     }
     const QString &header_path_prefix = style.header_prefix;
 
@@ -289,7 +289,7 @@ QPixmap GenerateItemSockets(const int width,
     ItemSocket prev = {255, SocketKind::Unknown};
     int i = 0;
 
-    if (sockets.size() == 0) {
+    if (sockets.empty()) {
         // Do nothing
     } else if (sockets.size() == 1) {
         auto &socket = sockets.front();
@@ -372,7 +372,7 @@ QPixmap GenerateItemIcon(const Item &item, const QImage &image)
 
     layered_painter.drawImage(0, 0, image);
 
-    if (item.text_sockets().size() > 0) {
+    if (!item.text_sockets().empty()) {
         QPixmap sockets = GenerateItemSockets(width, height, item.text_sockets());
 
         layered_painter.drawPixmap((int) (0.5 * (image.width() - sockets.width())),

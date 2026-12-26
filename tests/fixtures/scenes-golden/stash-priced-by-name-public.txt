@@ -137,7 +137,9 @@ tooltip:
   <font color='#88f'>+11% to all Elemental Resistances<br>
   +19% to Lightning Resistance<br>
   0.4% of Physical Attack Damage Leeched as Mana<br>
-  You and your Minions take 33% reduced Reflected Elemental Damage</font></center>
+  You and your Minions take 33% reduced Reflected Elemental Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "9% increased Rarity of Items found"; Gold Ring now has "+(6-15)% to Item Rarity"</font></center>
 hash: 93067f87d292fba49e936af058f134eb
 filters:
   acquisition.tab = #23, "~price 20 chaos"
@@ -146,6 +148,7 @@ filters:
   type_filters.rarity: Rare; Any Non-Unique
   req_filters.lvl = 54
   misc_filters.ilvl = 73
+  acquisition.legacy: Any legacy; Base implicit
   0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.influenced
 

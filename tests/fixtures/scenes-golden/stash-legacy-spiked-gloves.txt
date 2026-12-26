@@ -1,0 +1,105 @@
+1 item(s)
+
+=== Corpse Grip Spiked Gloves
+id: acdb161f60d18e1eae44834a5e3a31a6fda516d8da58ebf59d625be944153076
+location: #70, "Tab 3824"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="7" realm="pc"]
+frame type 2, category 'gloves', item level 81, 2x2, count 1
+flags: identified, crafted, path of building item
+sockets: B-R-R-R (4 sockets, 4 linked; r3 g0 b1 w0)
+socket groups: r0 g0 b0 w0; r3 g0 b1 w0
+properties:
+  Armour = 348 (number 348)
+  Quality = 20 (number 20)
+requirements: Level 70, Str 95
+mod table:
+  #% increased Armour = 32
+  #% increased Melee Damage = 18
+  #% increased Stun and Block Recovery = 12
+  +# to Dexterity = 38
+  +# to maximum Life = 67
+  +# total maximum Life = 67
+  +# total to Dexterity = 38
+  +#% to Fire Resistance = 38
+  +#% to Lightning Resistance = 41
+  +#% total Elemental Resistance = 79
+  +#% total Resistance = 79
+  +#% total to Fire Resistance = 38
+  +#% total to Lightning Resistance = 41
+  crafted +# to maximum Life = 67
+  explicit #% increased Armour = 32
+  explicit #% increased Stun and Block Recovery = 12
+  explicit +# to Dexterity = 38
+  explicit +# to maximum Life = 67
+  explicit +#% to Fire Resistance = 38
+  explicit +#% to Lightning Resistance = 41
+  implicit #% increased Melee Damage = 18
+path of building:
+  Item Class: Gloves
+  Rarity: Rare
+  Corpse Grip
+  Spiked Gloves
+  --------
+  Quality: +20% (augmented)
+  Armour: 348 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Str: 95
+  --------
+  Sockets: B-R-R-R 
+  --------
+  Item Level: 81
+  --------
+  { Implicit Modifier }
+  18% increased Melee Damage
+  --------
+  { Explicit Modifier }
+  +38 to Dexterity
+  { Explicit Modifier }
+  32% increased Armour
+  { Explicit Modifier }
+  +38% to Fire Resistance
+  { Explicit Modifier }
+  +41% to Lightning Resistance
+  { Explicit Modifier }
+  12% increased Stun and Block Recovery
+  { Master Crafted Prefix Modifier }
+  +67 to maximum Life
+tooltip:
+  <center><font color='#fff'>Corpse Grip Spiked Gloves</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Armour: <font color='#88f'>348</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>95</font><br>
+  <hr>
+  <font color='#88f'>18% increased Melee Damage</font><br>
+  <hr>
+  <font color='#88f'>+38 to Dexterity<br>
+  32% increased Armour<br>
+  +38% to Fire Resistance<br>
+  +41% to Lightning Resistance<br>
+  12% increased Stun and Block Recovery</font><br>
+  <font color='#b4b4ff'>+67 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "18% increased Melee Damage"; Spiked Gloves now has "(24-30)% increased Melee Damage"</font></center>
+hash: c26ee5abf949e7377c8669351f0f0817
+filters:
+  acquisition.tab = #70, "Tab 3824"
+  acquisition.name = Corpse Grip Spiked Gloves
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 348
+  socket_filters.sockets: 4 (r3 g0 b1 w0)
+  socket_filters.links: 4 (r3 g0 b1 w0)
+  req_filters.lvl = 70
+  req_filters.str = 95
+  misc_filters.quality = 20
+  misc_filters.ilvl = 81
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="7" realm="pc"][/spoiler][/spoiler]

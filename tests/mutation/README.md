@@ -92,7 +92,7 @@ tests. It has to build with `-DACQ_WERROR=ON`, so a parameter left unused gets
 - **Other kinds of bug.** One author's idea of a plausible one-line bug: no
   missing feature, no bug in two places, no race, nothing slow, nothing in a
   header, a `.ui` file, CMake or a workflow. No mutant is in `gunzip`,
-  `networkcapture`, `stopsleep`, the timer scheduler, `sqlitedatastore`,
+  `networkcapture`, `stopsleep`, the timer scheduler, `globalstore`,
   `legacydatastore`, `logging`, `databackup`, `datadirlock`, `updatechecker`,
   `imagecache`, `currencymanager`, `modsfilterform`, `itemtooltip`,
   `shophistorydialog` or `main.cpp`, so their suites kill nothing here.

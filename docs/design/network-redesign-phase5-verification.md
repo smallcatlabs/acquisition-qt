@@ -78,7 +78,7 @@ destroy owners with suspended work.
 | `W-F56-CHILDREN` | Folder children join their list batch; Map/Unique reply-discovered children launch as one complete batch | 5C |
 | `W-F56-ORDER` | Deliberately non-sorted identities retain source traversal order within each policy lane; no global lane order is asserted | 5C |
 | `W-TOKEN` | Every list/content/child call in an update has the same non-default token; failure stops it; the next update uses a distinct unstopped token | 5B–5C |
-| `W-INIT` | Ready success/error during initial, content, and child launch cannot finalize early or corrupt counters/parent bookkeeping; the complete initialized stage is still invoked with the stopped token after an inline failure | 5B–5C |
+| `W-INIT` | Ready success/error during initial, content, and child launch cannot finalize early or corrupt counters/parent bookkeeping. The required lists are still both invoked, the second with the stopped token, after an inline failure of the first. A ready result of a content or child launch waits for the handler that launched it, so the complete stage is out, with the live token, before the result is handled | 5B–5C |
 | `W-ER1` | One of two in-flight worker fetches fails; the shared token stops; the fake sibling settles `Canceled`; it mutates no state and adds no failure | 5C |
 | `W-IDENTITY` | A stopped old update's successful straggler resumes while a subsequent update is active and mutates nothing belonging to the new update | 5D |
 | `W-THROW` | An exceptional future is caught by its per-fetch root; it routes through the direct terminal abort (not counted as received), first-failure stop occurs, and the update aborts instead of wedging | 5B |
@@ -271,6 +271,18 @@ Phase 5 is complete only when:
 
 ## Revision note
 
+- **December 14, 2026 — W-INIT, content and child launch (#693).** A reply is
+  handled alone (`network-redesign.md` D6, "A reply is handled alone"): the
+  ready result of a fetch that a reply's handler launched waits for that
+  handler to return, where it used to be handled inside the launch loop. The
+  `W-INIT` pins of a content and a child launch now check that the whole
+  stage is out before the first ready result is handled
+  (`readyContentBatchWaitsForTheHandlerThatLaunchedIt`,
+  `readyChildWaitsForItsParentsHandler`, and the two error cases), which is
+  stronger than a count that survives being read mid-launch. After a ready
+  failure the rest of such a stage goes out with the live token and is
+  stopped when the failure is handled. The pins of the required lists, which
+  no handler launches, are unchanged.
 - **July 21, 2026 — W-THROW failure counting.** Dropped the "completion is
   counted" clause from `W-THROW` (and the matching exception-policy bullet in
   §3). The implementation finalizes a failed update through a direct terminal

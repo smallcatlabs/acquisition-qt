@@ -1,0 +1,105 @@
+{
+ "id": "6f0c509a82",
+ "name": "Tab 3815 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 60,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9XYW5kMiIsInciOjEsImgiOjMsInNjYWxlIjoxfV0/896948eee2/Wand2.png",
+   "league": "Standard",
+   "id": "c4c1a9dd99e9594ca3f7c3858e285d98a02d903cff6164fa854f7c7812a1e812",
+   "influences": {
+    "shaper": true
+   },
+   "shaper": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 1,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "",
+   "typeLine": "Demon's Horn",
+   "baseType": "Demon's Horn",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": false,
+   "properties": [
+    {
+     "name": "Wand",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "31-57",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "8.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.40",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Intelligence",
+     "values": [
+      [
+       "179",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Adds 28 to 53 Fire Damage to Spells and Attacks"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 7,
+   "y": 4,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

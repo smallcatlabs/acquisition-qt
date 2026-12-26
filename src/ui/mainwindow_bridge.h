@@ -7,16 +7,16 @@
 
 class QObject;
 class QDir;
-class QSettings;
 class QString;
 
+class AppSettings;
 class Application;
 class BuyoutManager;
 class CharacterRepo;
 class CurrencyManager;
 class ImageCache;
 class ItemsManager;
-class ItemsManagerWorker;
+class RefreshWorker;
 class MainWindow;
 class NetworkManager;
 class OAuthManager;
@@ -28,7 +28,7 @@ class Shop;
 class StashRepo;
 class UpdateChecker;
 
-MainWindow *CreateMainWindow(QSettings &settings,
+MainWindow *CreateMainWindow(AppSettings &settings,
                              const SessionIdentity &identity,
                              NetworkManager &network_manager,
                              RateLimiter &rate_limiter,
@@ -45,7 +45,7 @@ MainWindow *CreateMainWindow(QSettings &settings,
 void ConnectMainWindow(Application &application,
                        MainWindow &main_window,
                        ItemsManager &items_manager,
-                       ItemsManagerWorker &items_worker,
+                       RefreshWorker &items_worker,
                        Shop &shop,
                        UpdateChecker &update_checker,
                        ImageCache &image_cache,

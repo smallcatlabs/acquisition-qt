@@ -1,0 +1,55 @@
+1 item(s)
+
+=== Forsaken Haven Map (Tier 10)
+id: 932eec3778be587d718ec86b4d6e6117349b783febcd55ec84034d0be91de609
+location: #1, "Tab 824 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="1" realm="pc"]
+frame type 2, category 'maps', item level 83, 1x1, count 1
+flags: identified
+properties:
+  Atlas Drops = +62% (number 62)
+  Item Rarity = +37% (number 37)
+  Monster Pack Size = +24% (number 24)
+number without a property: Map Tier = 10
+mod table:
+  #% less effect of Curses on Monsters = 40
+  +#% to Monster Critical Strike Multiplier = 39
+  Monsters Blind on Hit = 0
+  Monsters gain a Power Charge on Hit = 0
+  Monsters have #% increased Critical Strike Chance = 282
+  Slaying Enemies close together can attract monsters from Beyond this realm = 0
+  explicit #% less effect of Curses on Monsters = 40
+  explicit +#% to Monster Critical Strike Multiplier = 39
+  explicit Monsters Blind on Hit = 0
+  explicit Monsters gain a Power Charge on Hit = 0
+  explicit Monsters have #% increased Critical Strike Chance = 282
+  explicit Slaying Enemies close together can attract monsters from Beyond this realm = 0
+tooltip:
+  <center><font color='#fff'>Forsaken Haven Map (Tier 10)</font><hr>
+  Atlas Drops: <font color='#88f'>+62%</font><br>
+  Item Rarity: <font color='#88f'>+37%</font><br>
+  Monster Pack Size: <font color='#88f'>+24%</font><br>
+  <hr>
+  <font color='#88f'>Monsters have 282% increased Critical Strike Chance<br>
+  +39% to Monster Critical Strike Multiplier<br>
+  Monsters gain a Power Charge on Hit<br>
+  Slaying Enemies close together can attract monsters from Beyond this realm<br>
+  Monsters Blind on Hit<br>
+  40% less effect of Curses on Monsters</font></center>
+hash: 8b603f81a2679cf3786673443f18f00b
+filters:
+  acquisition.tab = #1, "Tab 824 (Remove-only)"
+  acquisition.name = Forsaken Haven Map (Tier 10)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 10
+  map_filters.map_packsize = 24
+  map_filters.map_iir = 37
+  map_filters.map_bonus = 62
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="1" realm="pc"][/spoiler][/spoiler]

@@ -84,7 +84,7 @@ namespace {
     }
 
     // A pump-shaped lane: acquire, "send", release, repeat. Used to pin the
-    // R7 alternation property (two contending pumps alternate; neither
+    // alternation property (two contending pumps alternate; neither
     // starves).
     QCoro::Task<> Lane(std::vector<int> &order, int id, RateLimit::Gate &gate, int rounds)
     {
@@ -172,13 +172,12 @@ void GateTest::spacingFloorIsExactAndResumeIsQueued()
 
 void GateTest::spacingIsMeasuredFromDispatchNotGrant()
 {
-    // The P1 review pin: a grant settles a promise, but the winner
-    // dispatches only after its queued resume, which a busy main thread
-    // can delay. The floor must space actual sends, so the next grant is
-    // decided 250 ms after the previous winner's RESUME (its dispatch
-    // stamp), not 250 ms after its grant. Here the fake clock advances
-    // 750 ms between A's grant and A's resume — the undelivered-resume
-    // window a blocked event loop would produce.
+    // A grant settles a promise, but the winner dispatches only after its
+    // queued resume, which a busy main thread can delay. The floor must space
+    // actual sends, so the next grant is decided 250 ms after the previous
+    // winner's RESUME (its dispatch stamp), not 250 ms after its grant. Here
+    // the fake clock advances 750 ms between A's grant and A's resume — the
+    // undelivered-resume window a blocked event loop would produce.
     FakeScheduler scheduler;
     RateLimit::Gate gate(scheduler);
 
@@ -259,10 +258,9 @@ void GateTest::ordinaryWaitersGrantInFifoOrder()
 
 void GateTest::contendingLanesAlternateWithoutStarvation()
 {
-    // R7's FIFO rationale, pinned end-to-end: two hot lanes that re-acquire
-    // the moment they release must alternate — without arrival-order
-    // grants, one lane could beat the other at every release (lane
-    // starvation in miniature).
+    // Why grants are FIFO (D5): two hot lanes that re-acquire the moment they
+    // release must alternate — without arrival-order grants, one lane could
+    // beat the other at every release (lane starvation in miniature).
     FakeScheduler scheduler;
     RateLimit::Gate gate(scheduler);
     std::vector<int> order;
@@ -387,7 +385,7 @@ void GateTest::stoppedWaiterYieldsNoPermitAndFreesTheQueue()
     drainEvents();
     QVERIFY(!c.done && !d.done);
 
-    // The queued resume contract (R4-2): request_stop() returns before the
+    // The queued resume contract: request_stop() returns before the
     // stopped waiter resumes.
     stop.request_stop();
     QVERIFY(!c.done);
@@ -462,9 +460,8 @@ void GateTest::destroyedPermitReleasesItsSlot()
     FakeScheduler scheduler;
     RateLimit::Gate gate(scheduler);
 
-    // The permit span rule (IR6/R4-1) makes the pump release at
-    // reply-finish; the destructor is the backstop that makes leaking a
-    // slot unconstructible.
+    // The pump releases its permit at reply-finish (D5); the destructor is the
+    // backstop that makes leaking a slot unconstructible.
     Taker b;
     {
         Taker a1;
@@ -480,9 +477,9 @@ void GateTest::destroyedPermitReleasesItsSlot()
         scheduler.AdvanceBy(10 * SPACING);
         drainEvents();
         QVERIFY(!b.done);
-        // a1 and a2 (and their permits) are destroyed here; tb's handle
-        // dies too, detaching the frame (S1-1), which still resumes when
-        // its grant is delivered.
+        // a1 and a2 (and their permits) are destroyed here; tb's handle dies
+        // too, detaching the frame, which still resumes when its grant is
+        // delivered.
     }
     drainEvents();
     QVERIFY(b.done && b.permit.valid());
@@ -500,8 +497,8 @@ void GateTest::releaseWithoutDispatchChargesNoSpacing()
     QVERIFY(a.done && a.permit.valid());
     a.permit.Release();
 
-    // B acquires but releases without ever dispatching (the phase-4
-    // stopped-after-acquire path). While B is granted-but-unstamped, no
+    // B acquires but releases without ever dispatching, as a pump does whose
+    // entry was stopped after it acquired. While B is granted-but-unstamped, no
     // further grant is decided — then its no-send release un-defers grants
     // without charging a spacing interval.
     scheduler.AdvanceBy(SPACING);

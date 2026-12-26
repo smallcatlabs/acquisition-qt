@@ -20,4 +20,4 @@ const std::map<QString, position> &POS_MAP()
                                                     {"Helm", {5, 0}},
                                                     {"Flask", {3.5, 6}}};
     return map;
-};
+}

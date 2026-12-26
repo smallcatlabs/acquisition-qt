@@ -9,7 +9,6 @@
 #include <QLocale>
 #include <QMessageBox>
 #include <QScopeGuard>
-#include <QSettings>
 #include <QSslSocket>
 #include <QStandardPaths>
 #include <QTimer>
@@ -23,9 +22,9 @@
 #include <sentry.h>
 
 #include "application.h"
+#include "appsettings.h"
 #include "shop.h"
 #include "ui/logindialog.h"
-#include "util/crashreporting.h"
 #include "util/datadirlock.h"
 #include "util/logging.h"
 #include "util/networkmanager.h"
@@ -139,7 +138,7 @@ int main(int argc, char *argv[])
     std::setlocale(LC_NUMERIC, "C");
 
     // Holds the date and time of the current build based on m___DATE_ and m___TIME_ macros.
-    // This needs to be done after creating QApplication, otherwise there can be unexecpted
+    // This needs to be done after creating QApplication, otherwise there can be unexpected
     // behavior, e.g. QStandardPaths::AppLocalDataLocation not being as expected.
     const QString build_timestamp = QString(BUILD_TIMESTAMP).simplified();
     const QDateTime build_date = QLocale("en_US").toDateTime(build_timestamp, "MMM d yyyy hh:mm:ss");
@@ -196,8 +195,8 @@ int main(int argc, char *argv[])
 
     // The settings are read before anything else starts, because the user's
     // crash-reporting choice decides whether sentry starts at all.
-    QSettings settings(appDataDir.filePath("settings.ini"), QSettings::IniFormat);
-    const bool report_crashes = CrashReportingEnabled(settings);
+    const AppSettings settings(appDataDir);
+    const bool report_crashes = settings.reportCrashes.get();
 
     // Make sure sentry closes when the program terminates. Only engaged when
     // sentry was started.
@@ -250,16 +249,16 @@ int main(int argc, char *argv[])
     // aboutToQuit hook is too early: it fires before Application is
     // destroyed, and a still-running load would then log through a destroyed
     // default logger and crash.)
-    auto loggingShutdown = qScopeGuard([] { spdlog::shutdown(); });
+    auto loggingShutdown = qScopeGuard([] { logging::shutdown(); });
 
     // Determine the logging level. The command-line argument takes first priority.
-    // If no command line argument is present, Acquistion will check for a logging
+    // If no command line argument is present, Acquisition will check for a logging
     // level in the settings file. Otherwise it will fallback to a default.
-    QString logging_option;
+    QString logging_option = to_qstring(DEFAULT_LOGGING_LEVEL);
     if (parser.isSet(option_log_level)) {
         logging_option = parser.value(option_log_level);
-    } else {
-        logging_option = settings.value("log_level", to_qstring(DEFAULT_LOGGING_LEVEL)).toString();
+    } else if (settings.logLevel.isStored()) {
+        logging_option = settings.logLevel.get();
     }
     const auto loglevel = logging::parseLevel(logging_option, DEFAULT_LOGGING_LEVEL);
 

@@ -1,0 +1,71 @@
+{
+ "id": "7a269f7eed",
+ "parent": "19fd7587cc",
+ "name": "Tab 2115 (Remove-only)",
+ "type": "MapStash",
+ "metadata": {
+  "items": 44,
+  "map": {
+   "section": "unique",
+   "name": "The Beachhead",
+   "index": 0
+  }
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9IYXJiaW5nZXJSZWQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjE0LCJtdCI6MH1d/1fd092a493/HarbingerRed.png",
+   "league": "Standard",
+   "id": "87196dad1d2ad0ce91718c38f328d5ae5a422440eeda162b9129847170d01145",
+   "name": "The Beachhead",
+   "typeLine": "Map (Tier 15)",
+   "baseType": "Map (Tier 15)",
+   "rarity": "Unique",
+   "ilvl": 83,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "[AtlasDropScaling|Atlas Drops]",
+     "values": [
+      [
+       "+45%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 112
+    },
+    {
+     "name": "Item Rarity",
+     "values": [
+      [
+       "+46%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 3
+    }
+   ],
+   "monsterLevel": 82,
+   "explicitMods": [
+    {
+     "description": "Area contains 6 additional Harbingers"
+    }
+   ],
+   "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+   "flavourText": [
+    "<<HBGAa>><<HBG01>><<HBGAf>><<HBG02>><<HBGAm>><<HBG03>><<HBGAo>>\r",
+    "<<HBG02>><<HBGAt>><<HBG03>><<HBGAy>>"
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 0,
+   "y": 0,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

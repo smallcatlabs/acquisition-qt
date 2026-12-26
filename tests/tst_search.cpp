@@ -47,17 +47,17 @@ private slots:
     // #269: the Inf column sorts by influence, through both the keyed sort
     // and the comparator, and still displays icons only.
     void influenceColumnSortsByInfluence();
-    // M3 S6 (R1-2/R1-7): the final reconciliation is authoritative at the
-    // row grain, which is what licenses clearing the fail-safe dirty flag
-    // a skipped delta left behind — the
-    // `appliedDeltasLeaveActiveSearchClean` clause the MainWindow fixture
-    // cannot reach (no reachable skip path exists there since S5).
+    // The final reconciliation is authoritative at the row grain (D3), which is
+    // what licenses clearing the fail-safe dirty flag a skipped delta left
+    // behind: the clause of `appliedDeltasLeaveActiveSearchClean` the
+    // MainWindow fixture cannot reach, because the window has no way to skip a
+    // delta.
     void reconciliationDischargesFailSafeDirtiness();
-    // S6 review round 1: the reconciliation's diff is per stable key, not
-    // global pointer membership. ApplyTabDelta can park an item under the
-    // delta anchor's bucket even when the item's own location keys
-    // elsewhere (insertions target the anchor); the reconciliation must
-    // move it home, never retain-and-duplicate.
+    // The reconciliation's diff is per stable key, not global pointer
+    // membership. ApplyTabDelta can park an item under the delta anchor's
+    // bucket even when the item's own location keys elsewhere (insertions
+    // target the anchor); the reconciliation must move it home, never
+    // retain-and-duplicate.
     void reconciliationRehomesWrongBucketRow();
     // #271: a mods row with no mod chosen leaves the search unfiltered.
     void blankModsRowLeavesSearchUnfiltered();
@@ -309,7 +309,7 @@ void SearchTest::tabChangeSkipsRefilterWhenStateIsUnchanged()
     // item list is ignored entirely.
     Items moreItems = items;
     moreItems.push_back(makeSearchItem("gamma-item", "Gamma Blade", "Vaal Axe", firstTab));
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(moreItems);
     QCOMPARE(search.items().size(), 2);
 }
@@ -336,7 +336,7 @@ void SearchTest::tabChangeRefiltersAfterStateChange()
     QCOMPARE(search.items().size(), 2);
 
     search.setFilterState(nameIndex, TextState{"alpha"});
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(items);
 
     QCOMPARE(search.GetCaption(), "Search [1]");
@@ -346,17 +346,14 @@ void SearchTest::tabChangeRefiltersAfterStateChange()
     // The refilter clears the dirty flag: the short-circuit is back in force.
     Items moreItems = items;
     moreItems.push_back(makeSearchItem("gamma-item", "Alpha Blade", "Vaal Axe", firstTab));
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(moreItems);
     QCOMPARE(search.items().size(), 1);
 }
 
-// The S0 probe surface (items-pipeline M3): the counters the M3 pins
-// read. This pins the sites that exist today — refilter, index rebuild,
-// model reset (with per-model attribution), bucket sort (with stable
-// (type, id) attribution), all three comparator implementations — that
-// probes count nothing while disabled, and that the later-stage fields
-// stay untouched until their machinery lands.
+// The probe surface: refilter, index rebuild, model reset (with per-model
+// attribution), bucket sort (with stable (type, id) attribution), and all three
+// comparator implementations. Probes count nothing while disabled.
 void SearchTest::probeCountersTrackRefilterAndSort()
 {
     BuyoutManagerFixture buyoutFixture;
@@ -373,9 +370,9 @@ void SearchTest::probeCountersTrackRefilterAndSort()
 
     auto &probes = ModelProbes::instance();
 
-    // Disabled (the production default): sites count nothing. The gauge is
-    // the exception (S3): it tracks live key ownership unconditionally, so
-    // this test asserts its deltas against the entry baseline.
+    // Disabled (the production default): sites count nothing. The gauge is the
+    // exception: it tracks live key ownership unconditionally, so this test
+    // asserts its deltas against the entry baseline.
     probes.reset();
     QVERIFY(!probes.enabled);
     const std::int64_t baseline_key_bytes = probes.live_key_bytes;
@@ -393,10 +390,10 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     QCOMPARE(probes.model_resets_by_model[&search.model()], 1);
     QCOMPARE(probes.bucket_sorts, 0); // FilterItems never sorts
 
-    // SetViewMode sorts the active buckets — here the By-Item flat
-    // bucket, which reports the null location's stable key. Since S1 the
-    // sort is keyed (D1): one key-vector build per bucket, tuple compares
-    // instead of comparator calls — sorting never calls Column::lt.
+    // SetViewMode sorts the active buckets — here the By-Item flat bucket,
+    // which reports the null location's stable key. The sort is keyed (D1): one
+    // key-vector build per bucket, tuple compares instead of comparator calls —
+    // sorting never calls Column::lt.
     search.SetViewMode(Search::ViewMode::ByItem);
     QCOMPARE(probes.bucket_sorts, 1);
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(ItemLocation())], 1);
@@ -417,19 +414,19 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     }
 
     // The TabChanged gate skips clean searches: no refilter, no reset.
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(items);
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.index_rebuilds, 1);
     QCOMPARE(probes.model_resets, 2);
 
-    // The batched-model-update site (S2) lives in MainWindow's batch
-    // response, which this direct harness never reaches.
+    // The batched-model-update site lives in MainWindow's batch response, which
+    // this direct harness never reaches.
     QCOMPARE(probes.model_updates, 0);
 
-    // Since S3 the SetViewMode sort left the flat bucket's keys resident
-    // (D1): the gauge rose above the baseline, and evicting returns it
-    // exactly — the store owns its share of the gauge.
+    // The SetViewMode sort left the flat bucket's keys resident (D1): the gauge
+    // rose above the baseline, and evicting returns it exactly — the store owns
+    // its share of the gauge.
     QVERIFY(probes.live_key_bytes > baseline_key_bytes);
     search.EvictResidentKeys();
     QCOMPARE(probes.live_key_bytes, baseline_key_bytes);
@@ -437,11 +434,11 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     probes.enabled = false;
 }
 
-// Mixed-path item maker for the S1 sort pins. An empty id yields an
-// id-less item (m_uid stays empty — the D5 hash tie-break's subject);
-// extraJson supplies the properties that steer Column::multivalue down
-// its double / dash-range / slash-range / string paths, and distinct
-// property values also give otherwise-identical items distinct hashes.
+// Mixed-path item maker for the sort pins. An empty id yields an id-less item
+// (m_uid stays empty — the D5 hash tie-break's subject); extraJson supplies the
+// properties that steer Column::multivalue down its double / dash-range /
+// slash-range / string paths, and distinct property values also give
+// otherwise-identical items distinct hashes.
 static std::shared_ptr<Item> makeKeyedItem(const QString &id,
                                            const QString &name,
                                            const QString &typeLine,
@@ -500,7 +497,7 @@ static void addCrossedPair(Items &items,
     items.push_back(makeKeyedItem(low_id, name, typeLine, tab, first_is_lower ? second : first));
 }
 
-// The mixed dataset the S1 pins sort: double path, dash range, slash
+// The mixed dataset the sort pins use: double path, dash range, slash
 // range, string path, heavy ties on both column values and names, and
 // id-less items. Every item is distinct in (uid, hash), so each
 // comparator induces a total order and the expected sequence is unique.
@@ -557,9 +554,8 @@ static QStringList itemOrderSignature(const Items &items)
     return result;
 }
 
-// S1 pin (items-pipeline-m3.md, sort-correctness): for every column, the
-// keyed Bucket::Sort of the mixed dataset is identical to a direct
-// Column::lt sort with the D5-fixed comparator, both directions.
+// For every column, the keyed Bucket::Sort of the mixed dataset is identical to
+// a direct Column::lt sort (D5), both directions.
 void SearchTest::keyedOrderMatchesComparatorOrder()
 {
     BuyoutManagerFixture buyoutFixture;
@@ -586,7 +582,7 @@ void SearchTest::keyedOrderMatchesComparatorOrder()
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Keyed", catalog);
     const auto &columns = search.columns();
-    QVERIFY(columns.size() > 0);
+    QVERIFY(!columns.empty());
 
     for (size_t column_index = 0; column_index < columns.size(); ++column_index) {
         const Column &column = *columns[column_index];
@@ -680,10 +676,8 @@ void SearchTest::influenceColumnSortsByInfluence()
     QCOMPARE(compared, expected);
 }
 
-// S1 pin (items-pipeline-m3.md, sort-correctness): id-less items tying on
-// PrettyName order deterministically by hash across repeated sorts
-// (F67 resolved — the comparator's third tie-break element is now the
-// right-hand item's hash, not dead code).
+// Id-less items tying on PrettyName order deterministically by hash across
+// repeated sorts (D5, F67).
 void SearchTest::intendedTieBreakRestored()
 {
     BuyoutManagerFixture buyoutFixture;
@@ -802,9 +796,9 @@ void SearchTest::reconciliationDischargesFailSafeDirtiness()
     search.FilterItems(initial);
     QVERIFY(!search.itemsDirty());
 
-    // A skipped delta (the R1-7 fail-safe direction): the flag goes
-    // dirty and the published state moves on without the model — tab A's
-    // content was replaced, tab B was deleted, tab C was discovered.
+    // A skipped delta (the fail-safe direction): the flag goes dirty and the
+    // published state moves on without the model — tab A's content was
+    // replaced, tab B was deleted, tab C was discovered.
     search.setItemsDirty(true);
     const ItemLocation tabC = makeTestStashLocation("stash-c", "Gamma Tab", 2);
     Items published;
@@ -830,7 +824,7 @@ void SearchTest::reconciliationDischargesFailSafeDirtiness()
     QCOMPARE(buckets[1].items().size(), 0);
 
     // Clean again: a tab change refilters nothing.
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(published);
     QCOMPARE(resets.count(), 0);
 }
@@ -939,7 +933,7 @@ void SearchTest::groupThatIsOffTakesNoPart()
     QCOMPARE(search.buckets().size(), 0);
 
     // Off, by the refilter a tab change makes only when something changed.
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.setGroupsOff({FilterGroup::Misc});
     search.FilterItems(items);
     QCOMPARE(search.GetCaption(), "Off [2]");

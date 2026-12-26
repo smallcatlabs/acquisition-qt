@@ -12,11 +12,11 @@
 
 #include "item.h"
 
-// A search's visible result by stable item id (M2 R6-3 reselection),
-// rebuilt by every refilter and maintained per delta (M3 S4): inserting
-// and removing one item is O(1), and the index answers as if freshly
-// refiltered (deltaUpdatesVisibleIndexesIncrementally). It also keeps the
-// visible item count the search caption shows.
+// A search's visible result by stable item id, for reselection (M3 D6), rebuilt
+// by every refilter and maintained per delta: inserting and removing one item
+// is O(1), and the index answers as if freshly refiltered
+// (deltaUpdatesVisibleIndexesIncrementally). It also keeps the visible item
+// count the search caption shows.
 class VisibleIndex
 {
 public:
@@ -33,12 +33,10 @@ public:
         return (it != m_by_id.end()) ? it->second : nullptr;
     }
 
-    // True when the id index cannot represent every visible occurrence of
-    // this id (M3 S2): a duplicated id (the index keeps the first
-    // occurrence only — R6-3 reselection wants exactly one item) or the
-    // empty id shared by id-less items. The buyout repaint falls back to
-    // scanning every bucket for such ids.
-    bool unindexed(const QString &id) const { return m_unindexed_ids.count(id) > 0; }
+    // True when the id index cannot represent every visible occurrence of this
+    // id: a duplicated id, of which the index keeps the first occurrence only,
+    // or the empty id shared by id-less items (Search::visibleIdUnindexed).
+    bool unindexed(const QString &id) const { return m_unindexed_ids.contains(id); }
 
     // The visible items' stack sizes, summed.
     std::size_t itemCount() const { return m_item_count; }
@@ -52,10 +50,12 @@ private:
     // empty id (see unindexed).
     std::set<QString> m_unindexed_ids;
 
-    // Every visible occurrence of a currently-duplicated non-empty id
-    // (mid-refresh divergence can show one id in two tabs). Kept so a
-    // delta removing one occurrence restores the survivor to the id index
-    // exactly. Empty except mid-refresh.
+    // Every visible occurrence of a currently-duplicated non-empty id.
+    // The worker holds an id in one source (M2 D6 as amended, #653); the
+    // published copy can hold it in two until the next final snapshot,
+    // when the tab or character the item left was deleted in the game
+    // (M2 D6, "What is left"). Kept so a delta removing one occurrence
+    // restores the survivor to the id index exactly. Empty otherwise.
     std::unordered_map<QString, Items> m_duplicate_ids;
     // Visible items sharing the empty id; the unindexed set carries the
     // empty id while this is nonzero.

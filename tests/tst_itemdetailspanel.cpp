@@ -4,7 +4,6 @@
 #include <QTest>
 
 #include <QLabel>
-#include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTabWidget>
@@ -12,6 +11,7 @@
 
 #include <memory>
 
+#include "appsettings.h"
 #include "cruciblerecords.h"
 #include "imagecache.h"
 #include "itemlocation.h"
@@ -62,14 +62,14 @@ namespace {
         explicit Panel(const ItemLocation &location)
         {
             inventory.ResetTo({location});
-            panel.initialize(settings, network, cache, inventory);
+            panel.initialize(settings.tooltipTab, network, cache, inventory);
             name = panel.findChild<QLabel *>("nameLabel");
             image = panel.findChild<QLabel *>("imageLabel");
             secondLine = panel.findChild<QLabel *>("itemNameSecondLine");
         }
 
         QTemporaryDir dir;
-        QSettings settings{dir.filePath("settings.ini"), QSettings::IniFormat};
+        AppSettings settings{QDir(dir.path())};
         NetworkManager network;
         ImageCache cache{network, dir.filePath("cache")};
         LocationInventory inventory;

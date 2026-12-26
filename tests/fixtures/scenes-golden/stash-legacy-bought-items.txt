@@ -1,0 +1,1375 @@
+17 item(s)
+
+=== Soul Catcher Quartz Flask
+id: a61128111c2e65c411713e83e5985681f3fa3c13b5d7176f5b4fac80b3458acd
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="10" realm="pc"]
+frame type 3, category 'utility flasks', item level 72, 1x2, count 1
+flags: identified, enchanted, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 30 (number 30)
+  Currently has {0} Charges = 0 (number 0)
+  Lasts {0} Seconds = 12 (number 12)
+requirements: Level 27
+mod table:
+  #% increased Critical Strike Chance with Vaal Skills during effect = 60
+  #% increased Damage with Vaal Skills during effect = 74
+  #% increased Duration. -1% to this value when used = 100
+  Cannot gain Mana during effect = 0
+  Vaal Skills used during effect have #% reduced Soul Gain Prevention Duration = 10
+  enchant #% increased Duration. -1% to this value when used = 100
+  explicit #% increased Critical Strike Chance with Vaal Skills during effect = 60
+  explicit #% increased Damage with Vaal Skills during effect = 74
+  explicit Cannot gain Mana during effect = 0
+  explicit Vaal Skills used during effect have #% reduced Soul Gain Prevention Duration = 10
+path of building:
+  Item Class: Utility Flasks
+  Rarity: Unique
+  Soul Catcher
+  Quartz Flask
+  --------
+  Lasts 12 (augmented) Seconds
+  Consumes 30 of 60 Charges on use
+  Currently has 0 Charges
+  +10% chance to Suppress Spell Damage
+  Phasing
+  --------
+  Requirements:
+  Level: 27
+  --------
+  Item Level: 72
+  --------
+  100% increased Duration. -1% to this value when used (enchant)
+  --------
+  { Unique Modifier }
+  Cannot gain Mana during effect
+  { Unique Modifier }
+  60% increased Critical Strike Chance with Vaal Skills during effect
+  { Unique Modifier }
+  74% increased Damage with Vaal Skills during effect
+  { Unique Modifier }
+  Vaal Skills used during effect have 10% reduced Soul Gain Prevention Duration
+tooltip:
+  <center><font color='#fff'>Soul Catcher Quartz Flask</font><hr>
+  Lasts <font color='#88f'>12</font> Seconds<br>
+  Consumes <font color='#fff'>30</font> of <font color='#fff'>60</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <font color='#88f'>+10% chance to Suppress Spell Damage<br>
+  Phasing</font><br>
+  <hr>
+  Requires Level <font color='#fff'>27</font><br>
+  <hr>
+  <font color='#b4b4ff'>100% increased Duration. -1% to this value when used</font><br>
+  <hr>
+  <font color='#88f'>Cannot gain Mana during effect<br>
+  60% increased Critical Strike Chance with Vaal Skills during effect<br>
+  74% increased Damage with Vaal Skills during effect<br>
+  Vaal Skills used during effect have 10% reduced Soul Gain Prevention Duration</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Harvest flask enchantment): has the Harvest enchantment "100% increased Duration. -1% to this value when used"</font></center>
+hash: a1b8672950319e324f11ae6b73c52db1
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Soul Catcher Quartz Flask
+  type_filters.category: Any Flask; Utility Flasks
+  type_filters.rarity: Unique
+  req_filters.lvl = 27
+  misc_filters.ilvl = 72
+  acquisition.legacy: Any legacy; Harvest flask enchantment
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== Victory Glance Lich's Circlet
+id: f16c19567e69b675ccfa820cdb1c151b94582507c844e230b238f599cfb585f0
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="4" realm="pc"]
+frame type 2, category 'helmets', item level 89, 2x2, count 1
+flags: identified, path of building item
+influence: searing exarch, eater of worlds
+sockets: R-B-B-B (4 sockets, 4 linked; r1 g0 b3 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b3 w0
+properties:
+  Energy Shield = 161 (number 161)
+  Quality = 20 (number 20)
+requirements: Int 224, Level 84
+mod table:
+  #% increased Stun and Block Recovery = 13
+  #% reduced Effect of Shock on you = 35
+  +# to Intelligence = 56
+  +# total maximum Mana = 28
+  +# total to Intelligence = 56
+  While a Pinnacle Atlas Boss is in your Presence, #% increased Damage per Power Charge = 7
+  Your Cold Damage can Ignite = 0
+  explicit #% increased Stun and Block Recovery = 13
+  explicit +# to Intelligence = 56
+  explicit Your Cold Damage can Ignite = 0
+  implicit #% reduced Effect of Shock on you = 35
+  implicit While a Pinnacle Atlas Boss is in your Presence, #% increased Damage per Power Charge = 7
+path of building:
+  Item Class: Helmets
+  Rarity: Rare
+  Victory Glance
+  Lich's Circlet
+  --------
+  Quality: +20% (augmented)
+  Energy Shield: 161 (augmented)
+  --------
+  Requirements:
+  Level: 84
+  Int: 224
+  --------
+  Sockets: R-B-B-B 
+  --------
+  Item Level: 89
+  --------
+  { Implicit Modifier }
+  35% reduced Effect of Shock on you
+  { Implicit Modifier }
+  While a Pinnacle Atlas Boss is in your Presence, 7% increased Damage per Power Charge
+  --------
+  { Explicit Modifier }
+  +56 to Intelligence
+  { Explicit Modifier }
+  13% increased Stun and Block Recovery
+  { Explicit Modifier }
+  Your Cold Damage can Ignite
+  Searing Exarch Item
+  Eater of Worlds Item
+tooltip:
+  <center><font color='#fff'>Victory Glance Lich's Circlet</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Energy Shield: <font color='#88f'>161</font><br>
+  <hr>
+  Requires Level <font color='#fff'>84</font>, Int <font color='#fff'>224</font><br>
+  <hr>
+  <font color='#88f'>35% reduced Effect of Shock on you<br>
+  While a Pinnacle Atlas Boss is in your Presence, 7% increased Damage per Power Charge</font><br>
+  <hr>
+  <font color='#88f'>+56 to Intelligence<br>
+  13% increased Stun and Block Recovery<br>
+  Your Cold Damage can Ignite</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Your Cold Damage can Ignite", which can no longer be added to Helmets (since 3.19.0)</font></center>
+hash: cd0d034a198b22d9d0c91b523348d384
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Victory Glance Lich's Circlet
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 161
+  socket_filters.sockets: 4 (r1 g0 b3 w0)
+  socket_filters.links: 4 (r1 g0 b3 w0)
+  req_filters.lvl = 84
+  req_filters.int = 224
+  misc_filters.quality = 20
+  misc_filters.ilvl = 89
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex
+  yes: misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified
+
+=== Watcher's Eye Prismatic Jewel
+id: 913fb21ba54f765f94078ee17cc6a359c6ee3939cb4d9ab6b4e0aeb5f6ff97b5
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="7" realm="pc"]
+frame type 3, category 'jewels', item level 86, 1x1, count 1
+flags: identified, path of building item
+properties:
+  Limited to = 1 (number 1)
+mod table:
+  #% increased Mana Recovery Rate while affected by Clarity = 24
+  #% increased maximum Energy Shield = 4
+  #% increased maximum Life = 6
+  #% increased maximum Mana = 6
+  #% total increased maximum Energy Shield = 4
+  Adds # to # Cold Damage while affected by Hatred = 80.5
+  Unaffected by Shocked Ground while affected by Purity of Lightning = 0
+  explicit #% increased Mana Recovery Rate while affected by Clarity = 24
+  explicit #% increased maximum Energy Shield = 4
+  explicit #% increased maximum Life = 6
+  explicit #% increased maximum Mana = 6
+  explicit Adds # to # Cold Damage while affected by Hatred = 80.5
+  explicit Unaffected by Shocked Ground while affected by Purity of Lightning = 0
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Watcher's Eye
+  Prismatic Jewel
+  --------
+  Limited to: 1
+  --------
+  Item Level: 86
+  --------
+  { Unique Modifier }
+  4% increased maximum Energy Shield
+  { Unique Modifier }
+  6% increased maximum Life
+  { Unique Modifier }
+  6% increased maximum Mana
+  { Unique Modifier }
+  24% increased Mana Recovery Rate while affected by Clarity
+  { Unique Modifier }
+  Adds 59 to 102 Cold Damage while affected by Hatred
+  { Unique Modifier }
+  Unaffected by Shocked Ground while affected by Purity of Lightning
+tooltip:
+  <center><font color='#fff'>Watcher's Eye Prismatic Jewel</font><hr>
+  Limited to: <font color='#fff'>1</font><br>
+  <hr>
+  <font color='#88f'>4% increased maximum Energy Shield<br>
+  6% increased maximum Life<br>
+  6% increased maximum Mana<br>
+  24% increased Mana Recovery Rate while affected by Clarity<br>
+  Adds 59 to 102 Cold Damage while affected by Hatred<br>
+  Unaffected by Shocked Ground while affected by Purity of Lightning</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): has "24% increased Mana Recovery Rate while affected by Clarity", a value the unique had before 3.12.0</font></center>
+hash: c066ee4b733ea775c8c62ce44685fecb
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Watcher's Eye Prismatic Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Old variant
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Anarchy Leaguestone
+id: a6a7e9327a7a81ad9e79fabae453f51c17cc2c7827414638e20f9b69db4abd53
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="4" realm="pc"]
+frame type 0, category 'leaguestones', item level 70, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Currently has {0} of {1} Charges = 5 (number 5)
+mod table:
+  Next Area will contain a Rogue Exile = 0
+  implicit Next Area will contain a Rogue Exile = 0
+tooltip:
+  <center><font color='#fff'>Anarchy Leaguestone</font><hr>
+  Currently has <font color='#fff'>5</font> of <font color='#fff'>5</font> Charges<br>
+  <hr>
+  <font color='#88f'>Next Area will contain a Rogue Exile</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.0.0 (Anarchy Leaguestone)</font></center>
+hash: 5f5fa9042188e8928fd272b1c37b1c64
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Anarchy Leaguestone
+  type_filters.category: Leaguestones
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.ilvl = 70
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Carrion Collar Turquoise Amulet
+id: 1bc4527590dd6232e01aa012962e70ca6f67bc52cbc4db29d77015306246a13f
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="7" realm="pc"]
+frame type 2, category 'amulets', item level 81, 1x1, count 1
+flags: identified, crafted, enchanted, path of building item
+influence: shaper, shaper
+requirements: Level 60
+mod table:
+  #% increased Quantity of Items found = 7
+  #% of Cold Damage Leeched as Life = 0.5
+  #% reduced Mana Cost of Skills = 4
+  +# to Dexterity and Intelligence = 19
+  +# to Intelligence = 29
+  +# to maximum Life = 17
+  +# to maximum Mana = 35
+  +# total maximum Life = 17
+  +# total maximum Mana = 59
+  +# total to Dexterity = 19
+  +# total to Intelligence = 48
+  +#% to Chaos Resistance = 22
+  +#% total Resistance = 22
+  +#% total to Chaos Resistance = 22
+  Allocates Freedom of Movement = 0
+  crafted #% reduced Mana Cost of Skills = 4
+  crafted +# to maximum Mana = 35
+  enchant Allocates Freedom of Movement = 0
+  explicit #% increased Quantity of Items found = 7
+  explicit #% of Cold Damage Leeched as Life = 0.5
+  explicit #% reduced Mana Cost of Skills = 4
+  explicit +# to Intelligence = 29
+  explicit +# to maximum Life = 17
+  explicit +# to maximum Mana = 35
+  explicit +#% to Chaos Resistance = 22
+  implicit +# to Dexterity and Intelligence = 19
+path of building:
+  Item Class: Amulets
+  Rarity: Rare
+  Carrion Collar
+  Turquoise Amulet
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 81
+  --------
+  Allocates Freedom of Movement (enchant)
+  --------
+  { Implicit Modifier }
+  +19 to Dexterity and Intelligence
+  --------
+  { Explicit Modifier }
+  +29 to Intelligence
+  { Explicit Modifier }
+  +17 to maximum Life
+  { Explicit Modifier }
+  7% increased Quantity of Items found
+  { Explicit Modifier }
+  +22% to Chaos Resistance
+  { Explicit Modifier }
+  0.5% of Cold Damage Leeched as Life
+  { Master Crafted Prefix Modifier }
+  +35 to maximum Mana
+  { Master Crafted Modifier }
+  4% reduced Mana Cost of Skills
+  --------
+  Shaper Item
+tooltip:
+  <center><font color='#fff'>Carrion Collar Turquoise Amulet</font><hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#b4b4ff'>Allocates Freedom of Movement</font><br>
+  <hr>
+  <font color='#88f'>+19 to Dexterity and Intelligence</font><br>
+  <hr>
+  <font color='#88f'>+29 to Intelligence<br>
+  +17 to maximum Life<br>
+  7% increased Quantity of Items found<br>
+  +22% to Chaos Resistance<br>
+  0.5% of Cold Damage Leeched as Life</font><br>
+  <font color='#b4b4ff'>+35 to maximum Mana<br>
+  4% reduced Mana Cost of Skills</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "7% increased Quantity of Items found", which can no longer be added to Amulets (since 3.25.0)</font></center>
+hash: 5ca87a169a5b2d1ae5ef9606bc1d7850
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Carrion Collar Turquoise Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 60
+  misc_filters.ilvl = 81
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced, acquisition.enchanted
+
+=== Replica Dragonfang's Flight Onyx Amulet
+id: 0464abbc0ccbbd2de74d954c909bc6ca284146731230a5c6f17ef30b0496ef49
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="7" realm="pc"]
+frame type 3, category 'amulets', item level 70, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 56
+mod table:
+  #% increased Reservation Efficiency of Skills = 11
+  +# to Level of all Chain Hook Gems = 3
+  +# to all Attributes = 11
+  +# total maximum Life = 5.5
+  +# total maximum Mana = 5.5
+  +# total to Dexterity = 11
+  +# total to Intelligence = 11
+  +# total to Strength = 11
+  +#% to all Elemental Resistances = 12
+  +#% total Elemental Resistance = 36
+  +#% total Resistance = 36
+  +#% total to Cold Resistance = 12
+  +#% total to Fire Resistance = 12
+  +#% total to Lightning Resistance = 12
+  Items and Gems have #% increased Attribute Requirements = -14
+  Items and Gems have #% reduced Attribute Requirements = 14
+  explicit #% increased Reservation Efficiency of Skills = 11
+  explicit +# to Level of all Chain Hook Gems = 3
+  explicit +#% to all Elemental Resistances = 12
+  explicit Items and Gems have #% increased Attribute Requirements = -14
+  explicit Items and Gems have #% reduced Attribute Requirements = 14
+  implicit +# to all Attributes = 11
+path of building:
+  Item Class: Amulets
+  Rarity: Unique
+  Replica Dragonfang's Flight
+  Onyx Amulet
+  --------
+  Requirements:
+  Level: 56
+  --------
+  Item Level: 70
+  --------
+  { Implicit Modifier }
+  +11 to all Attributes
+  --------
+  { Unique Modifier }
+  +3 to Level of all Chain Hook Gems
+  { Unique Modifier }
+  +12% to all Elemental Resistances
+  { Unique Modifier }
+  11% increased Reservation Efficiency of Skills
+  { Unique Modifier }
+  Items and Gems have 14% reduced Attribute Requirements
+tooltip:
+  <center><font color='#fff'>Replica Dragonfang's Flight Onyx Amulet</font><hr>
+  Requires Level <font color='#fff'>56</font><br>
+  <hr>
+  <font color='#88f'>+11 to all Attributes</font><br>
+  <hr>
+  <font color='#88f'>+3 to Level of all Chain Hook Gems<br>
+  +12% to all Elemental Resistances<br>
+  11% increased Reservation Efficiency of Skills<br>
+  Items and Gems have 14% reduced Attribute Requirements</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): has "+12% to all Elemental Resistances", a value the unique had before 3.23.0, and 2 more such lines</font></center>
+hash: ee4b6dd4adfd7617aa18d01d74e7ce27
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Replica Dragonfang's Flight Onyx Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Unique
+  req_filters.lvl = 56
+  misc_filters.ilvl = 70
+  acquisition.legacy: Any legacy; Old variant
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Iron Heart Crusader Plate
+id: 043648287dc7ce1543098939a1179d950f38358990b4491404ffdd8dea5fa9bf
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="8" realm="pc"]
+frame type 3, category 'body armours', item level 78, 2x3, count 1
+flags: identified, path of building item
+sockets: R-R-B (3 sockets, 3 linked; r2 g0 b1 w0)
+socket groups: r0 g0 b0 w0; r2 g0 b1 w0
+properties:
+  Armour = 1190 (number 1190)
+requirements: Level 59, Str 160
+mod table:
+  #% Chance to Block Attack Damage = 10
+  #% increased Armour = 98
+  #% increased Movement Speed = -10
+  #% reduced Movement Speed = 10
+  Cannot Block Spell Damage = 0
+  Strength's Damage Bonus instead grants 3% increased Melee\nPhysical Damage per 10 Strength = 0
+  explicit #% Chance to Block Attack Damage = 10
+  explicit #% increased Armour = 98
+  explicit #% increased Movement Speed = -10
+  explicit #% reduced Movement Speed = 10
+  explicit Cannot Block Spell Damage = 0
+  explicit Strength's Damage Bonus instead grants 3% increased Melee\nPhysical Damage per 10 Strength = 0
+path of building:
+  Item Class: Body Armours
+  Rarity: Unique
+  Iron Heart
+  Crusader Plate
+  --------
+  Armour: 1190 (augmented)
+  --------
+  Requirements:
+  Level: 59
+  Str: 160
+  --------
+  Sockets: R-R-B 
+  --------
+  Item Level: 78
+  --------
+  { Unique Modifier }
+  10% Chance to Block Attack Damage
+  { Unique Modifier }
+  98% increased Armour
+  { Unique Modifier }
+  10% reduced Movement Speed
+  { Unique Modifier }
+  Cannot Block Spell Damage
+  { Unique Modifier }
+  Strength's Damage Bonus instead grants 3% increased Melee
+  Physical Damage per 10 Strength
+tooltip:
+  <center><font color='#fff'>Iron Heart Crusader Plate</font><hr>
+  Armour: <font color='#88f'>1190</font><br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Str <font color='#fff'>160</font><br>
+  <hr>
+  <font color='#88f'>10% Chance to Block Attack Damage<br>
+  98% increased Armour<br>
+  10% reduced Movement Speed<br>
+  Cannot Block Spell Damage<br>
+  Strength's Damage Bonus instead grants 3% increased Melee<br>
+  Physical Damage per 10 Strength</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Renamed): has the name it had before 3.17.0; the unique is now The Iron Fortress</font></center>
+hash: 1b1086f8c31fc6a6dfdbd18499f207d6
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Iron Heart Crusader Plate
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Unique
+  armour_filters.ar = 1190
+  socket_filters.sockets: 3 (r2 g0 b1 w0)
+  socket_filters.links: 3 (r2 g0 b1 w0)
+  req_filters.lvl = 59
+  req_filters.str = 160
+  misc_filters.ilvl = 78
+  acquisition.legacy: Any legacy; Renamed
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Carved Wand
+id: 043fc71ecc4271c20e635321ea9d974543bf916db0806856c8406564cea4d4b2
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="11" y="9" realm="pc"]
+frame type 3, category 'wands', item level 83, 1x3, count 1
+flags: path of building item
+sockets: B B-B (3 sockets, 2 linked; r0 g0 b3 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b1 w0; r0 g0 b2 w0
+properties:
+  Attacks per Second = 1.60 (number 1.6)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 9-16
+dps: 20 (physical 20, elemental 0, chaos 0)
+requirements: Int 47
+mod table:
+  #% increased Cold Spell Damage = 13
+  #% increased Fire Spell Damage = 13
+  #% increased Lightning Spell Damage = 13
+  #% increased Spell Damage = 13
+  implicit #% increased Spell Damage = 13
+path of building:
+  Item Class: Wands
+  Rarity: Unique
+  Carved Wand
+  --------
+  Wand
+  Physical Damage: 9-16
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.60
+  --------
+  Requirements:
+  Intelligence: 47
+  --------
+  Sockets: B B-B 
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  13% increased Spell Damage
+  --------
+  Unidentified
+tooltip:
+  <center><font color='#fff'>Carved Wand</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>9-16</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.60</font><br>
+  <hr>
+  Requires Intelligence <font color='#fff'>47</font><br>
+  <hr>
+  <font color='#88f'>13% increased Spell Damage</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Carved Wand)</font></center>
+hash: 8af00ecbb738b31da9c78ecb5a85dcc3
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Carved Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.6
+  weapon_filters.crit = 8
+  weapon_filters.dps = 20
+  weapon_filters.pdps = 20
+  socket_filters.sockets: 3 (r0 g0 b3 w0)
+  socket_filters.links: 2 (r0 g0 b2 w0)
+  req_filters.int = 47
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.lvl, req_filters.str, req_filters.dex, misc_filters.quality
+
+=== Eagle Trail Dragonscale Boots
+id: 69d25d8364ceba384549c183b0d178ae9d6340671b2ee88f48cf5bc1b86e37c7
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="7" realm="pc"]
+frame type 2, category 'boots', item level 85, 2x2, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: G-B (2 sockets, 2 linked; r0 g1 b1 w0)
+socket groups: r0 g0 b0 w0; r0 g1 b1 w0
+properties:
+  Armour = 124 (number 124)
+  Evasion Rating = 124 (number 124)
+requirements: Dex 42, Level 65, Str 42
+mod table:
+  #% increased Attribute Requirements = -32
+  #% reduced Attribute Requirements = 32
+  Movement Speed cannot be modified to below Base Value = 0
+  explicit #% increased Attribute Requirements = -32
+  explicit #% reduced Attribute Requirements = 32
+  explicit Movement Speed cannot be modified to below Base Value = 0
+  fractured #% increased Attribute Requirements = -32
+  fractured #% reduced Attribute Requirements = 32
+  fractured Movement Speed cannot be modified to below Base Value = 0
+path of building:
+  Item Class: Boots
+  Rarity: Rare
+  Eagle Trail
+  Dragonscale Boots
+  --------
+  Armour: 124
+  Evasion Rating: 124
+  --------
+  Requirements:
+  Level: 65
+  Str: 42 (augmented)
+  Dex: 42 (augmented)
+  --------
+  Sockets: G-B 
+  --------
+  Item Level: 85
+  --------
+  { Fractured Suffix Modifier }
+  32% reduced Attribute Requirements
+  { Fractured Prefix Modifier }
+  Movement Speed cannot be modified to below Base Value
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Eagle Trail Dragonscale Boots</font><hr>
+  Armour: <font color='#fff'>124</font><br>
+  Evasion Rating: <font color='#fff'>124</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font>, Str <font color='#88f'>42</font>, Dex <font color='#88f'>42</font><br>
+  <hr>
+  <font color='#a29162'>32% reduced Attribute Requirements<br>
+  Movement Speed cannot be modified to below Base Value</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Movement Speed cannot be modified to below Base Value", which can no longer be added to Boots (since 3.25.0)</font></center>
+hash: 591e1e769dabb21f1d80678cc9245d78
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Eagle Trail Dragonscale Boots
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 124
+  armour_filters.ev = 124
+  socket_filters.sockets: 2 (r0 g1 b1 w0)
+  socket_filters.links: 2 (r0 g1 b1 w0)
+  req_filters.lvl = 65
+  req_filters.str = 42
+  req_filters.dex = 42
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== Chayula's Grasping Mail of Haunting
+id: 87f87c1c157592d5326a5f31da3c4be023f8314899b3386f581378729f77019b
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="4" realm="pc"]
+frame type 1, category 'body armours', item level 86, 2x3, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: R G (2 sockets, 1 linked; r1 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w0; r0 g1 b0 w0
+properties:
+  Armour = 220 (number 220)
+  Energy Shield = 45 (number 45)
+  Evasion Rating = 220 (number 220)
+requirements: Dex 60, Int 60, Level 70, Str 60
+mod table:
+  #% increased Global Defences = 50
+  +#% to All Resistances = 13
+  +#% total Elemental Resistance = 39
+  +#% total Resistance = 52
+  +#% total to Chaos Resistance = 13
+  +#% total to Cold Resistance = 13
+  +#% total to Fire Resistance = 13
+  +#% total to Lightning Resistance = 13
+  explicit #% increased Global Defences = 50
+  explicit +#% to All Resistances = 13
+  fractured #% increased Global Defences = 50
+  fractured +#% to All Resistances = 13
+path of building:
+  Item Class: Body Armours
+  Rarity: Magic
+  Chayula's Grasping Mail of Haunting
+  --------
+  Armour: 220
+  Evasion Rating: 220
+  Energy Shield: 45
+  --------
+  Requirements:
+  Level: 70
+  Str: 60
+  Dex: 60
+  Int: 60
+  --------
+  Sockets: R G 
+  --------
+  Item Level: 86
+  --------
+  { Fractured Prefix Modifier }
+  50% increased Global Defences
+  { Fractured Modifier }
+  +13% to All Resistances
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Chayula's Grasping Mail of Haunting</font><hr>
+  Armour: <font color='#fff'>220</font><br>
+  Evasion Rating: <font color='#fff'>220</font><br>
+  Energy Shield: <font color='#fff'>45</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>60</font>, Dex <font color='#fff'>60</font>, Int <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#a29162'>50% increased Global Defences<br>
+  +13% to All Resistances</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "+13% to All Resistances", which can no longer be added to Body Armours (since 3.25.0)</font></center>
+hash: 1e490a7ba3a96f967ca8445f0288b3f6
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Chayula's Grasping Mail of Haunting
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Magic; Any Non-Unique
+  armour_filters.ar = 220
+  armour_filters.ev = 220
+  armour_filters.es = 45
+  socket_filters.sockets: 2 (r1 g1 b0 w0)
+  socket_filters.links: 1 (r1 g1 b0 w0)
+  req_filters.lvl = 70
+  req_filters.str = 60
+  req_filters.dex = 60
+  req_filters.int = 60
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Retired modifier
+  0: misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== Eagle Wound Medium Cluster Jewel
+id: 3e28d2041c20eef094fc82f5a26f331122b681bbc2538577999290c6046314a9
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="9" realm="pc"]
+frame type 2, category 'jewels', item level 82, 1x1, count 1
+flags: identified, corrupted, enchanted, path of building item
+requirements: Level 40
+mod table:
+  1 Added Passive Skill is Replenishing Presence = 0
+  1 Added Passive Skill is Volatile Presence = 0
+  1 Added Passive Skill is a Jewel Socket = 0
+  Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
+  Added Small Passive Skills also grant: Regenerate #% of Life per Second = 0.1
+  Added Small Passive Skills grant: #% increased effect of Non-Curse Auras from your Skills = 3
+  Adds # Passive Skills = 4
+  Damage Penetrates #% Fire Resistance = 1
+  enchant 1 Added Passive Skill is a Jewel Socket = 0
+  enchant Added Small Passive Skills grant: #% increased effect of Non-Curse Auras from your Skills = 3
+  enchant Adds # Passive Skills = 4
+  explicit 1 Added Passive Skill is Replenishing Presence = 0
+  explicit 1 Added Passive Skill is Volatile Presence = 0
+  explicit Added Small Passive Skills also grant: +#% to all Elemental Resistances = 2
+  explicit Added Small Passive Skills also grant: Regenerate #% of Life per Second = 0.1
+  implicit Damage Penetrates #% Fire Resistance = 1
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Eagle Wound
+  Medium Cluster Jewel
+  --------
+  Requirements:
+  Level: 40
+  --------
+  Item Level: 82
+  --------
+  Adds 4 Passive Skills (enchant)
+  1 Added Passive Skill is a Jewel Socket (enchant)
+  Added Small Passive Skills grant: 3% increased effect of Non-Curse Auras from your Skills (enchant)
+  --------
+  { Implicit Modifier }
+  Damage Penetrates 1% Fire Resistance
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +2% to all Elemental Resistances
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second
+  { Explicit Modifier }
+  1 Added Passive Skill is Replenishing Presence
+  { Explicit Modifier }
+  1 Added Passive Skill is Volatile Presence
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Eagle Wound Medium Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>40</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 4 Passive Skills<br>
+  1 Added Passive Skill is a Jewel Socket<br>
+  Added Small Passive Skills grant: 3% increased effect of Non-Curse Auras from your Skills</font><br>
+  <hr>
+  <font color='#88f'>Damage Penetrates 1% Fire Resistance</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
+  Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second<br>
+  1 Added Passive Skill is Replenishing Presence<br>
+  1 Added Passive Skill is Volatile Presence</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.16.0 (Medium Cluster Jewel with "Added Small Passive Skills grant: 3% increased effect of Non-Curse Auras from your Skills")</font></center>
+hash: 1b9e10dbc3676a6730ac1e36cbaa3266
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Eagle Wound Medium Cluster Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 40
+  misc_filters.ilvl = 82
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted, acquisition.enchanted
+
+=== Skin of the Lords Simple Robe
+id: da76670cd9f94221571a1513c7c57afe899610c5511e9fd4938096584cd92c3b
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="8" realm="pc"]
+frame type 3, category 'body armours', item level 80, 2x3, count 1
+flags: identified, corrupted, path of building item
+sockets: R-B-B-R-G-R (6 sockets, 6 linked; r3 g1 b2 w0)
+socket groups: r0 g0 b0 w0; r3 g1 b2 w0
+properties:
+  Quality = 20 (number 20)
+mod table:
+  #% increased Global Defences = 100
+  +# to Level of Socketed Gems = 1
+  +# total to Level of Socketed Aura Gems = 1
+  +# total to Level of Socketed Bow Gems = 1
+  +# total to Level of Socketed Chaos Gems = 1
+  +# total to Level of Socketed Cold Gems = 1
+  +# total to Level of Socketed Curse Gems = 1
+  +# total to Level of Socketed Dexterity Gems = 1
+  +# total to Level of Socketed Elemental Gems = 1
+  +# total to Level of Socketed Fire Gems = 1
+  +# total to Level of Socketed Gems = 1
+  +# total to Level of Socketed Golem Gems = 1
+  +# total to Level of Socketed Intelligence Gems = 1
+  +# total to Level of Socketed Lightning Gems = 1
+  +# total to Level of Socketed Melee Gems = 1
+  +# total to Level of Socketed Minion Gems = 1
+  +# total to Level of Socketed Movement Gems = 1
+  +# total to Level of Socketed Projectile Gems = 1
+  +# total to Level of Socketed Skill Gems = 1
+  +# total to Level of Socketed Spell Gems = 1
+  +# total to Level of Socketed Strength Gems = 1
+  +# total to Level of Socketed Support Gems = 1
+  +# total to Level of Socketed Vaal Gems = 1
+  +# total to Level of Socketed Warcry Gems = 1
+  Sockets cannot be modified = 0
+  Supreme Ego = 0
+  You can only Socket Corrupted Gems in this item = 0
+  explicit #% increased Global Defences = 100
+  explicit +# to Level of Socketed Gems = 1
+  explicit Sockets cannot be modified = 0
+  explicit Supreme Ego = 0
+  explicit You can only Socket Corrupted Gems in this item = 0
+path of building:
+  Item Class: Body Armours
+  Rarity: Unique
+  Skin of the Lords
+  Simple Robe
+  --------
+  Quality: +20% (augmented)
+  --------
+  Sockets: R-B-B-R-G-R 
+  --------
+  Item Level: 80
+  --------
+  { Unique Modifier }
+  Sockets cannot be modified
+  { Unique Modifier }
+  +1 to Level of Socketed Gems
+  { Unique Modifier }
+  100% increased Global Defences
+  { Unique Modifier }
+  You can only Socket Corrupted Gems in this item
+  { Unique Modifier }
+  Supreme Ego
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Skin of the Lords Simple Robe</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  <font color='#88f'>Sockets cannot be modified<br>
+  +1 to Level of Socketed Gems<br>
+  100% increased Global Defences<br>
+  You can only Socket Corrupted Gems in this item<br>
+  Supreme Ego</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "[Thread] Item"<br>
+  Legacy (Old variant): has "+1 to Level of Socketed Gems", a value the unique had before 3.16.0</font></center>
+hash: 7cdaf00cd2c24eec4c9409a1ce17f9bd
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Skin of the Lords Simple Robe
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Unique
+  socket_filters.sockets: 6 (r3 g1 b2 w0)
+  socket_filters.links: 6 (r3 g1 b2 w0)
+  misc_filters.quality = 20
+  misc_filters.ilvl = 80
+  acquisition.legacy: Any legacy; Incubated; Old variant
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Superior Imbued Wand
+id: 98407eea059a1a3b8040483236f48c1245cc3f626dd9c340acde77fa64eb52fc
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
+frame type 10, category 'wands', item level 75, 1x3, count 1
+flags: path of building item
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b1 w0
+properties:
+  Attacks per Second = 1.60 (number 1.6)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 28-52
+  Quality = 5 (number 5)
+dps: 64 (physical 64, elemental 0, chaos 0)
+requirements: Int 188
+mod table:
+  #% increased Cold Spell Damage = 37
+  #% increased Fire Spell Damage = 37
+  #% increased Lightning Spell Damage = 37
+  #% increased Spell Damage = 37
+  implicit #% increased Spell Damage = 37
+path of building:
+  Item Class: Wands
+  Rarity: Unique
+  Superior Imbued Wand
+  --------
+  Wand
+  Quality: +5% (augmented)
+  Physical Damage: 28-52 (augmented)
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.60
+  --------
+  Requirements:
+  Intelligence: 188
+  --------
+  Sockets: B 
+  --------
+  Item Level: 75
+  --------
+  { Implicit Modifier }
+  37% increased Spell Damage
+  --------
+  Unidentified
+  --------
+  Foil Unique (Cobalt)
+tooltip:
+  <center><font color='#fff'>Superior Imbued Wand</font><hr>
+  Wand<br>
+  Quality: <font color='#88f'>+5%</font><br>
+  Physical Damage: <font color='#88f'>28-52</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.60</font><br>
+  <hr>
+  Requires Intelligence <font color='#fff'>188</font><br>
+  <hr>
+  <font color='#88f'>37% increased Spell Damage</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+hash: 740022e740f76e83742de559ae3722e6
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Superior Imbued Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Unique (Foil)
+  weapon_filters.aps = 1.6
+  weapon_filters.crit = 8
+  weapon_filters.dps = 64
+  weapon_filters.pdps = 64
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.int = 188
+  misc_filters.quality = 5
+  misc_filters.ilvl = 75
+  0: req_filters.lvl, req_filters.str, req_filters.dex
+
+=== Perepiteia Ezomyte Spiked Shield
+id: 2b51f375dfc0b66cd1e0fe05ead4047187e58791697f2984dfa58ce11a6f08fe
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="6" realm="pc"]
+frame type 3, category 'shields', item level 86, 2x2, count 1
+flags: identified, corrupted, fractured, path of building item
+influence: fractured, fractured
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b1 w0
+properties:
+  Chance to Block = 25% (number 25)
+  Energy Shield = 168 (number 168)
+  Evasion Rating = 820 (number 820)
+requirements: Dex 85, Int 85, Level 62
+mod table:
+  #% increased Attack Speed = 7
+  #% increased Cast Speed = 19
+  #% increased Evasion and Energy Shield = 353
+  #% increased Movement Speed = 4
+  +# to Level of Socketed Lightning Gems = 1
+  +# to maximum Mana = 47
+  +# total maximum Mana = 47
+  +# total to Level of Socketed Lightning Gems = 1
+  +#% to maximum Chance to Block Attack Damage = 1
+  +#% total Attack Speed = 7
+  +#% total Cast Speed = 19
+  Triggers Level # Lightning Aegis when Equipped = 20
+  explicit #% increased Attack Speed = 7
+  explicit #% increased Cast Speed = 19
+  explicit #% increased Evasion and Energy Shield = 353
+  explicit #% increased Movement Speed = 4
+  explicit +# to Level of Socketed Lightning Gems = 1
+  explicit +# to maximum Mana = 47
+  explicit Triggers Level # Lightning Aegis when Equipped = 20
+  fractured +# to Level of Socketed Lightning Gems = 1
+  implicit +#% to maximum Chance to Block Attack Damage = 1
+path of building:
+  Item Class: Shields
+  Rarity: Unique
+  Perepiteia
+  Ezomyte Spiked Shield
+  --------
+  Chance to Block: 25%
+  Evasion Rating: 820 (augmented)
+  Energy Shield: 168 (augmented)
+  --------
+  Requirements:
+  Level: 62
+  Dex: 85
+  Int: 85
+  --------
+  Sockets: B 
+  --------
+  Item Level: 86
+  --------
+  { Implicit Modifier }
+  +1% to maximum Chance to Block Attack Damage
+  --------
+  { Fractured Prefix Modifier }
+  +1 to Level of Socketed Lightning Gems
+  { Unique Modifier }
+  Triggers Level 20 Lightning Aegis when Equipped
+  { Unique Modifier }
+  7% increased Attack Speed
+  { Unique Modifier }
+  19% increased Cast Speed
+  { Unique Modifier }
+  353% increased Evasion and Energy Shield
+  { Unique Modifier }
+  +47 to maximum Mana
+  { Unique Modifier }
+  4% increased Movement Speed
+  --------
+  Corrupted
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Perepiteia Ezomyte Spiked Shield</font><hr>
+  Chance to Block: <font color='#fff'>25%</font><br>
+  Evasion Rating: <font color='#88f'>820</font><br>
+  Energy Shield: <font color='#88f'>168</font><br>
+  <hr>
+  Requires Level <font color='#fff'>62</font>, Dex <font color='#fff'>85</font>, Int <font color='#fff'>85</font><br>
+  <hr>
+  <font color='#88f'>+1% to maximum Chance to Block Attack Damage</font><br>
+  <hr>
+  <font color='#a29162'>+1 to Level of Socketed Lightning Gems</font><br>
+  <font color='#88f'>Triggers Level 20 Lightning Aegis when Equipped<br>
+  7% increased Attack Speed<br>
+  19% increased Cast Speed<br>
+  353% increased Evasion and Energy Shield<br>
+  +47 to maximum Mana<br>
+  4% increased Movement Speed</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Fractured unique): is unique, and fractured</font></center>
+hash: 68c88d6e5246f23e8daaa73923b990f8
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Perepiteia Ezomyte Spiked Shield
+  type_filters.category: Any Armour; Shields
+  type_filters.rarity: Unique
+  armour_filters.ev = 820
+  armour_filters.es = 168
+  armour_filters.block = 25
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.lvl = 62
+  req_filters.dex = 85
+  req_filters.int = 85
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Fractured unique
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.corrupted
+
+=== Circle of Regret Topaz Ring
+id: c113b064f7213df25dcf005e2c4126fba89d277346128f3db0948b02cd9ca37a
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="6" realm="pc"]
+frame type 3, category 'rings', item level 82, 1x1, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+requirements: Level 52
+mod table:
+  +# to Intelligence = 26
+  +# total maximum Mana = 13
+  +# total to Intelligence = 26
+  +#% to Lightning Resistance = 51
+  +#% to maximum Lightning Resistance while affected by Herald of Thunder = 1
+  +#% total Elemental Resistance = 51
+  +#% total Resistance = 51
+  +#% total to Lightning Resistance = 51
+  Adds # to # Damage to Attacks = 29.5
+  Adds # to # Elemental Damage to Attacks = 29.5
+  Adds # to # Lightning Damage = 29.5
+  When used in the Synthesiser, the new item will have an additional Herald Modifier = 0
+  explicit +# to Intelligence = 26
+  explicit +#% to Lightning Resistance = 27
+  explicit +#% to maximum Lightning Resistance while affected by Herald of Thunder = 1
+  explicit Adds # to # Lightning Damage = 29.5
+  explicit When used in the Synthesiser, the new item will have an additional Herald Modifier = 0
+  fractured +# to Intelligence = 26
+  implicit +#% to Lightning Resistance = 24
+  pseudo Adds # to # Lightning Damage to Attacks = 29.5
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Circle of Regret
+  Topaz Ring
+  --------
+  Requirements:
+  Level: 52
+  --------
+  Item Level: 82
+  --------
+  { Implicit Modifier }
+  +24% to Lightning Resistance
+  --------
+  { Fractured Suffix Modifier }
+  +26 to Intelligence
+  { Unique Modifier }
+  Adds 1 to 58 Lightning Damage
+  { Unique Modifier }
+  +27% to Lightning Resistance
+  { Unique Modifier }
+  +1% to maximum Lightning Resistance while affected by Herald of Thunder
+  { Unique Modifier }
+  When used in the Synthesiser, the new item will have an additional Herald Modifier
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Circle of Regret Topaz Ring</font><hr>
+  Requires Level <font color='#fff'>52</font><br>
+  <hr>
+  <font color='#88f'>+24% to Lightning Resistance</font><br>
+  <hr>
+  <font color='#a29162'>+26 to Intelligence</font><br>
+  <font color='#88f'>Adds 1 to 58 Lightning Damage<br>
+  +27% to Lightning Resistance<br>
+  +1% to maximum Lightning Resistance while affected by Herald of Thunder<br>
+  When used in the Synthesiser, the new item will have an additional Herald Modifier</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Fractured unique): is unique, and fractured</font></center>
+hash: b8d961dc5777c3b315c5bdc0f89dd085
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Circle of Regret Topaz Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  req_filters.lvl = 52
+  misc_filters.ilvl = 82
+  acquisition.legacy: Any legacy; Fractured unique
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== Blight Knot Ruby Ring
+id: 5cad0c352fca19d23260f367f762765e84bed4a9255d711ddd05a0727a689457
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="5" realm="pc"]
+frame type 2, category 'rings', item level 76, 1x1, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+requirements: Level 48
+mod table:
+  +# to maximum Life = 23
+  +# to maximum Mana = 26
+  +# total maximum Life = 23
+  +# total maximum Mana = 26
+  +#% to Cold Resistance = 37
+  +#% to Fire Resistance = 23
+  +#% total Elemental Resistance = 60
+  +#% total Resistance = 60
+  +#% total to Cold Resistance = 37
+  +#% total to Fire Resistance = 23
+  Adds # to # Damage to Attacks = 9.5
+  Adds # to # Physical Damage to Attacks = 9.5
+  Gain # Mana per Enemy Killed = 3
+  explicit +# to maximum Life = 23
+  explicit +# to maximum Mana = 26
+  explicit +#% to Cold Resistance = 37
+  explicit Adds # to # Physical Damage to Attacks = 9.5
+  explicit Gain # Mana per Enemy Killed = 3
+  fractured Gain # Mana per Enemy Killed = 3
+  implicit +#% to Fire Resistance = 23
+  pseudo Adds # to # Physical Damage to Attacks = 9.5
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Blight Knot
+  Ruby Ring
+  --------
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 76
+  --------
+  { Implicit Modifier }
+  +23% to Fire Resistance
+  --------
+  { Fractured Suffix Modifier }
+  Gain 3 Mana per Enemy Killed
+  { Explicit Modifier }
+  Adds 7 to 12 Physical Damage to Attacks
+  { Explicit Modifier }
+  +23 to maximum Life
+  { Explicit Modifier }
+  +26 to maximum Mana
+  { Explicit Modifier }
+  +37% to Cold Resistance
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Blight Knot Ruby Ring</font><hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>+23% to Fire Resistance</font><br>
+  <hr>
+  <font color='#a29162'>Gain 3 Mana per Enemy Killed</font><br>
+  <font color='#88f'>Adds 7 to 12 Physical Damage to Attacks<br>
+  +23 to maximum Life<br>
+  +26 to maximum Mana<br>
+  +37% to Cold Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old modifier value): has "Gain 3 Mana per Enemy Killed", a value no modifier gives it today</font></center>
+hash: f64e2944e65802d652c2e08cbe5b682f
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Blight Knot Ruby Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 48
+  misc_filters.ilvl = 76
+  acquisition.legacy: Any legacy; Old modifier value
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== Brood Glimmer Medium Cluster Jewel
+id: 565849aea27b3b3f3cfe1a59cce41bf8ee7394c1982c80bbf0a21af8d0ba5b03
+location: #1, "Tab 3707"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="8" realm="pc"]
+frame type 2, category 'jewels', item level 83, 1x1, count 1
+flags: identified, corrupted, enchanted, path of building item
+requirements: Level 40
+mod table:
+  1 Added Passive Skill is Evil Eye = 0
+  1 Added Passive Skill is Misery Everlasting = 0
+  1 Added Passive Skill is a Jewel Socket = 0
+  Added Small Passive Skills also grant: +#% to Fire Resistance = 3
+  Added Small Passive Skills also grant: +#% to Lightning Resistance = 2
+  Added Small Passive Skills grant: #% increased Effect of your Curses = 2
+  Adds # Passive Skills = 6
+  enchant 1 Added Passive Skill is a Jewel Socket = 0
+  enchant Added Small Passive Skills grant: #% increased Effect of your Curses = 2
+  enchant Adds # Passive Skills = 6
+  explicit 1 Added Passive Skill is Evil Eye = 0
+  explicit 1 Added Passive Skill is Misery Everlasting = 0
+  explicit Added Small Passive Skills also grant: +#% to Fire Resistance = 3
+  explicit Added Small Passive Skills also grant: +#% to Lightning Resistance = 2
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Brood Glimmer
+  Medium Cluster Jewel
+  --------
+  Requirements:
+  Level: 40
+  --------
+  Item Level: 83
+  --------
+  Adds 6 Passive Skills (enchant)
+  1 Added Passive Skill is a Jewel Socket (enchant)
+  Added Small Passive Skills grant: 2% increased Effect of your Curses (enchant)
+  --------
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +3% to Fire Resistance
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +2% to Lightning Resistance
+  { Explicit Modifier }
+  1 Added Passive Skill is Misery Everlasting
+  { Explicit Modifier }
+  1 Added Passive Skill is Evil Eye
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Brood Glimmer Medium Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>40</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 6 Passive Skills<br>
+  1 Added Passive Skill is a Jewel Socket<br>
+  Added Small Passive Skills grant: 2% increased Effect of your Curses</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: +3% to Fire Resistance<br>
+  Added Small Passive Skills also grant: +2% to Lightning Resistance<br>
+  1 Added Passive Skill is Misery Everlasting<br>
+  1 Added Passive Skill is Evil Eye</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.16.0 (Medium Cluster Jewel with "Added Small Passive Skills grant: 2% increased Effect of your Curses")</font></center>
+hash: 5fae103f268638c80374785018550011
+filters:
+  acquisition.tab = #1, "Tab 3707"
+  acquisition.name = Brood Glimmer Medium Cluster Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 40
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="5" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="8" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="11" y="9" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="6" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="9" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="8" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="6" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="4" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="4" y="8" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="10" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="7" realm="pc"][/spoiler][/spoiler]

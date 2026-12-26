@@ -4,11 +4,13 @@
 #pragma once
 
 #include <QByteArray>
+#include <QDateTime>
 #include <QObject>
 #include <QString>
 
 #include <expected>
 #include <optional>
+#include <unordered_map>
 #include <vector>
 
 #include "poe/types/character.h"
@@ -33,10 +35,15 @@ public:
     CharacterListRead getCharacterList(const QString &realm,
                                        const std::optional<QString> league = {});
 
+    // When each character's stored reply was fetched (json_fetched_at), by
+    // character id. A character is left out when its row does not say: never
+    // fetched, or a value that is not a time.
+    using FetchTimesRead = std::expected<std::unordered_map<QString, QDateTime>, QString>;
+    FetchTimesRead getFetchTimes(const QString &realm);
+
     bool resetRepo();
     bool ensureSchema();
 
-public slots:
     // `bytes` is the exact wire JSON of the reply's character sub-object
     // (F62): stored as-is in json_data, never a re-serialization of
     // `character` — see StashRepo::saveStash.

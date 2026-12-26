@@ -1,0 +1,153 @@
+{
+ "id": "027b71d185",
+ "name": "Tab 3808",
+ "type": "PremiumStash",
+ "index": 53,
+ "metadata": {
+  "public": true,
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9DbGF3cy9DbGF3OCIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/3cc3260177/Claw8.png",
+   "league": "Standard",
+   "id": "046a1be82393d19c075beaa859101d4fa62a1c1a69c86404add001d049ecbc0c",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    }
+   ],
+   "name": "Damnation Hunger",
+   "typeLine": "Eagle Claw",
+   "baseType": "Eagle Claw",
+   "rarity": "Rare",
+   "ilvl": 75,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Claw",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "17-69",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "7.50%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.50",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metres",
+     "values": [
+      [
+       "1.1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "55",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "94",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "94",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "2% of Physical Attack Damage Leeched as Life"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "+2 to Level of Socketed Melee Gems"
+    },
+    {
+     "description": "+20 to Dexterity"
+    },
+    {
+     "description": "72% increased Spell Damage"
+    },
+    {
+     "description": "+51 to maximum Mana"
+    },
+    {
+     "description": "20% increased Mana Regeneration Rate"
+    },
+    {
+     "description": "42% increased Damage with Poison"
+    },
+    {
+     "description": "30% chance to Poison on Hit"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 3,
+   "y": 1,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

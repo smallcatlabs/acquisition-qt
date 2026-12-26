@@ -1,0 +1,146 @@
+2 item(s)
+
+=== Foul Bane Synthesised Murderous Eye Jewel
+id: 69ab83603acfc9ef87ed4e8434029e49f38dba1fdaca1f8bfb0f4312cde54f16
+location: #313, "~price 40 chaos (F) (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="1" y="5" realm="pc"]
+frame type 2, category 'abyss jewels', item level 85, 1x1, count 1
+flags: identified, synthesized, path of building item
+influence: synthesised, synthesised
+requirements: Level 37
+mod table:
+  # to # Added Cold Damage with Axe Attacks = 11.5
+  # to # Added Lightning Damage with Axe Attacks = 13
+  #% increased Damage with Hits and Ailments against Abyssal Monsters = 35
+  +# to maximum Energy Shield = 4
+  +# total maximum Energy Shield = 4
+  explicit # to # Added Cold Damage with Axe Attacks = 11.5
+  explicit # to # Added Lightning Damage with Axe Attacks = 13
+  explicit #% increased Damage with Hits and Ailments against Abyssal Monsters = 35
+  implicit +# to maximum Energy Shield = 4
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Foul Bane
+  Synthesised Murderous Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 37
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +4 to maximum Energy Shield
+  --------
+  { Explicit Modifier }
+  9 to 14 Added Cold Damage with Axe Attacks
+  { Explicit Modifier }
+  2 to 24 Added Lightning Damage with Axe Attacks
+  { Explicit Modifier }
+  35% increased Damage with Hits and Ailments against Abyssal Monsters
+  --------
+  Synthesised Item
+tooltip:
+  <center><font color='#fff'>Foul Bane Synthesised Murderous Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>37</font><br>
+  <hr>
+  <font color='#88f'>+4 to maximum Energy Shield</font><br>
+  <hr>
+  <font color='#88f'>9 to 14 Added Cold Damage with Axe Attacks<br>
+  2 to 24 Added Lightning Damage with Axe Attacks<br>
+  35% increased Damage with Hits and Ailments against Abyssal Monsters</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique<br>
+  Legacy (Retired modifier): has "35% increased Damage with Hits and Ailments against Abyssal Monsters", which can no longer be added to Abyss Jewels (since 3.29.0)</font></center>
+hash: f8a8fabbdd848170d7ef2c1bdec92fb8
+filters:
+  acquisition.tab = #313, "~price 40 chaos (F) (Remove-only)"
+  acquisition.name = Foul Bane Synthesised Murderous Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 37
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Synthesised; Retired modifier
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.synthesised_item, misc_filters.identified
+
+=== Skull Gyre Iron Ring
+id: b2af3971158b0017ddcb0b5d1e386cd13f268c1381426c5fd94e4ff5eea81a6f
+location: #313, "~price 40 chaos (F) (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="1" y="18" realm="pc"]
+frame type 2, category 'rings', item level 83, 1x1, count 1
+flags: identified, path of building item
+influence: elder, elder
+requirements: Level 64
+mod table:
+  +# to Strength = 38
+  +# to maximum Mana = 61
+  +# total maximum Life = 19
+  +# total maximum Mana = 61
+  +# total to Strength = 38
+  Adds # to # Damage to Attacks = 2.5
+  Adds # to # Physical Damage to Attacks = 2.5
+  Gain # Life per Enemy Hit with Attacks = 2
+  Trigger Level # Warlord's Mark when you Hit a Rare or Unique Enemy and have no Mark = 12
+  explicit +# to Strength = 38
+  explicit +# to maximum Mana = 61
+  explicit Gain # Life per Enemy Hit with Attacks = 2
+  explicit Trigger Level # Warlord's Mark when you Hit a Rare or Unique Enemy and have no Mark = 12
+  implicit Adds # to # Physical Damage to Attacks = 2.5
+  pseudo Adds # to # Physical Damage to Attacks = 2.5
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Skull Gyre
+  Iron Ring
+  --------
+  Requirements:
+  Level: 64
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  Adds 1 to 4 Physical Damage to Attacks
+  --------
+  { Explicit Modifier }
+  Trigger Level 12 Warlord's Mark when you Hit a Rare or Unique Enemy and have no Mark
+  { Explicit Modifier }
+  +38 to Strength
+  { Explicit Modifier }
+  +61 to maximum Mana
+  { Explicit Modifier }
+  Gain 2 Life per Enemy Hit with Attacks
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Skull Gyre Iron Ring</font><hr>
+  Requires Level <font color='#fff'>64</font><br>
+  <hr>
+  <font color='#88f'>Adds 1 to 4 Physical Damage to Attacks</font><br>
+  <hr>
+  <font color='#88f'>Trigger Level 12 Warlord's Mark when you Hit a Rare or Unique Enemy and have no Mark<br>
+  +38 to Strength<br>
+  +61 to maximum Mana<br>
+  Gain 2 Life per Enemy Hit with Attacks</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Trigger Level 12 Warlord's Mark when you Hit a Rare or Unique Enemy and have no Mark", which can no longer be added to Rings (since 3.17.0)</font></center>
+hash: f3e659333b24b42ff4b790e40b177abd
+filters:
+  acquisition.tab = #313, "~price 40 chaos (F) (Remove-only)"
+  acquisition.name = Skull Gyre Iron Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 64
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="1" y="5" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="1" y="18" realm="pc"][/spoiler][/spoiler]

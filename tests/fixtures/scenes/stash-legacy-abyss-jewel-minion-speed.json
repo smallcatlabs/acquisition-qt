@@ -1,0 +1,76 @@
+{
+ "id": "bc97b118f8",
+ "name": "Tab 3806",
+ "type": "PremiumStash",
+ "index": 51,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ed72511412/GhastlyEye.png",
+   "league": "Standard",
+   "id": "895c26794467164d8fb449786576358c75d6012b341a3f6439e50a26a87caf48",
+   "abyssJewel": true,
+   "name": "Whispering Globe",
+   "typeLine": "Ghastly Eye Jewel",
+   "baseType": "Ghastly Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "corrupted": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "56",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Minions have 5% increased Attack Speed"
+    },
+    {
+     "description": "Minions have 6% increased Cast Speed"
+    },
+    {
+     "description": "Minions deal 5 to 8 additional Chaos Damage"
+    },
+    {
+     "description": "Minions deal 12 to 14 additional Cold Damage"
+    },
+    {
+     "description": "Minions deal 3 to 36 additional Lightning Damage"
+    },
+    {
+     "description": "Minions have +97 to Accuracy Rating"
+    },
+    {
+     "description": "Minions have 6% increased Attack and Cast Speed if you or your Minions have Killed Recently"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 6,
+   "y": 5,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

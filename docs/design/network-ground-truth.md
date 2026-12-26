@@ -198,13 +198,13 @@ website or other tools.
 Confirmed]
 Docs verbatim: "These limits are dynamic and can change at any time
 depending on our requirements." The client must tolerate mid-session
-policy changes, and does: `RateLimitManager::Update` adopts a changed
+policy changes, and does: `PolicyPump::Update` adopts a changed
 definition that arrives under the policy's own name. A change of
 limits within the same shape is logged (`RateLimitPolicy::Check`); a
 change of shape (`RateLimitPolicy::HasSameShape`) also clears the
 request history recorded against the old counters; a reply that names
 another policy changes nothing (network-redesign D8, F65;
-`tst_ratelimitmanager`'s `updateAdoptsChangedPolicyDefinition`,
+`tst_policypump`'s `updateAdoptsChangedPolicyDefinition`,
 `policyShapeChangeClearsHistory` and
 `nameMismatchLeavesPolicyUntouched`). Tempering observation (TOM, July
 2026): the policy definitions acquisition sees have not changed since
@@ -1519,7 +1519,7 @@ directory (20 MB cap, one rotated `.1` backup, flushed per record so a
 crash loses nothing). One JSON
 object per line, `v` = schema version (currently 1):
 
-- `kind: "reply"` — every exchange through a `RateLimitManager`,
+- `kind: "reply"` — every exchange through a `PolicyPump`,
   including network failures and 429s: policy, endpoint, request id,
   URL, `scheduled` (the computed next-safe-send, buffers included;
   updated to the intended retry time on a Retry-After retry), `sent`

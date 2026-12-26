@@ -1,0 +1,37 @@
+{
+ "id": "6e2bc509a0",
+ "parent": "421496994e",
+ "name": "Tab 1969 (Remove-only)",
+ "type": "MapStash",
+ "metadata": {
+  "items": 56,
+  "map": {
+   "section": "tier16",
+   "name": "Map (Tier 16)",
+   "index": 0
+  }
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9NYXBOdW1iZXJzMTYiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjI0LCJtdCI6MH1d/b4b8302406/MapNumbers16.png",
+   "league": "Standard",
+   "id": "632ed1905c7db498890a300ba7b465c45c2058a09a25967e38ebf0e78f9f22b1",
+   "name": "",
+   "typeLine": "Map (Tier 16)",
+   "baseType": "Map (Tier 16)",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": false,
+   "monsterLevel": 83,
+   "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 3,
+   "y": 4,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

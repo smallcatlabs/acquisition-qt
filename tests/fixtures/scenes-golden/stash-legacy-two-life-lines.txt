@@ -1,0 +1,292 @@
+5 item(s)
+
+=== Rift Visage Eternal Burgonet
+id: c41ba3025eeebad2ec7d005b34927f9aea2a2b8cadc641d73fbf92e3a8101c39
+location: #213, "Tab 3956 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+frame type 2, category 'helmets', item level 85, 2x2, count 1
+flags: identified, crafted, enchanted, path of building item
+influence: searing exarch, eater of worlds
+sockets: B-B-B-R (4 sockets, 4 linked; r1 g0 b3 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b3 w0
+properties:
+  Armour = 752 (number 752)
+  Quality = 20 (number 20)
+requirements: Int 155, Level 70, Str 155
+mod table:
+  #% increased Armour = 39
+  +# to Accuracy Rating = 559
+  +# to Armour = 44
+  +# to maximum Life = 94
+  +# total maximum Life = 94
+  +#% to Fire Resistance = 31
+  +#% to Item Rarity = 23
+  +#% to maximum Lightning Resistance = 1
+  +#% total Elemental Resistance = 31
+  +#% total Resistance = 31
+  +#% total to Fire Resistance = 31
+  Damage Penetrates #% Fire Resistance = 4
+  Explosive Arrow deals #% increased Damage = 40
+  crafted +# to maximum Life = 70
+  enchant Explosive Arrow deals #% increased Damage = 40
+  explicit #% increased Armour = 39
+  explicit +# to Accuracy Rating = 559
+  explicit +# to Armour = 44
+  explicit +# to maximum Life = 94
+  explicit +#% to Fire Resistance = 31
+  explicit +#% to Item Rarity = 23
+  implicit +#% to maximum Lightning Resistance = 1
+  implicit Damage Penetrates #% Fire Resistance = 4
+  pseudo #% increased Rarity of Items found = 23
+path of building:
+  Item Class: Helmets
+  Rarity: Rare
+  Rift Visage
+  Eternal Burgonet
+  --------
+  Quality: +20% (augmented)
+  Armour: 752 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Str: 155
+  Int: 155
+  --------
+  Sockets: B-B-B-R 
+  --------
+  Item Level: 85
+  --------
+  Explosive Arrow deals 40% increased Damage (enchant)
+  --------
+  { Implicit Modifier }
+  Damage Penetrates 4% Fire Resistance
+  { Implicit Modifier }
+  +1% to maximum Lightning Resistance
+  --------
+  { Explicit Modifier }
+  +559 to Accuracy Rating
+  { Explicit Modifier }
+  +44 to Armour
+  { Explicit Modifier }
+  39% increased Armour
+  { Explicit Modifier }
+  +24 to maximum Life
+  { Explicit Modifier }
+  +23% to Item Rarity
+  { Explicit Modifier }
+  +31% to Fire Resistance
+  { Master Crafted Prefix Modifier }
+  +70 to maximum Life
+  Searing Exarch Item
+  Eater of Worlds Item
+tooltip:
+  <center><font color='#fff'>Rift Visage Eternal Burgonet</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Armour: <font color='#88f'>752</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>155</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#b4b4ff'>Explosive Arrow deals 40% increased Damage</font><br>
+  <hr>
+  <font color='#88f'>Damage Penetrates 4% Fire Resistance<br>
+  +1% to maximum Lightning Resistance</font><br>
+  <hr>
+  <font color='#88f'>+559 to Accuracy Rating<br>
+  +44 to Armour<br>
+  39% increased Armour<br>
+  +24 to maximum Life<br>
+  +23% to Item Rarity<br>
+  +31% to Fire Resistance</font><br>
+  <font color='#b4b4ff'>+70 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "Explosive Arrow deals 40% increased Damage"</font></center>
+hash: 31e32a7463e727d60cc6167be0636417
+filters:
+  acquisition.tab = #213, "Tab 3956 (Remove-only)"
+  acquisition.name = Rift Visage Eternal Burgonet
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 752
+  socket_filters.sockets: 4 (r1 g0 b3 w0)
+  socket_filters.links: 4 (r1 g0 b3 w0)
+  req_filters.lvl = 70
+  req_filters.str = 155
+  req_filters.int = 155
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Labyrinth enchantment
+  0: req_filters.dex
+  yes: misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified, misc_filters.crafted, acquisition.enchanted
+
+=== Arcanist Brand
+id: feff90e8c096aaf3e9a764104347d952dcd422b540fcea96e3c8f2944ee897ad
+location: #213, "Tab 3956 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.80 sec
+  Cost = 32 Mana
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Int 155, Level 70
+tooltip:
+  <center><font color='#fff'>Arcanist Brand</font><hr>
+  Trigger, Spell, Duration, Brand<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>32 Mana</font><br>
+  Cast Time: <font color='#fff'>0.80 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Activates every second while Attached<br>
+  Increases and Reductions to Cast Speed also apply to this Skill's Activation frequency<br>
+  10% increased Activation frequency<br>
+  Can be Attached for a total Duration of 3.00 seconds<br>
+  Can be Detached for a total Duration of 5.00 seconds</font></center>
+hash: e2a2e057607c62fa8407fcdb2f31c6e2
+filters:
+  acquisition.tab = #213, "Tab 3956 (Remove-only)"
+  acquisition.name = Arcanist Brand
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.int = 155
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Flammability
+id: 2138b562c8ca8a7f61505b03086b2d3c1f6d6ea334771a43d7a4f5a5bc144c63
+location: #213, "Tab 3956 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.50 sec
+  Cost = 50 Mana
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Int 98, Level 70, Str 68
+tooltip:
+  <center><font color='#fff'>Flammability</font><hr>
+  Spell, AoE, Duration, Fire, Curse, Hex<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>50 Mana</font><br>
+  Cast Time: <font color='#fff'>0.50 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>68</font>, Int <font color='#fff'>98</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 11.80 seconds<br>
+  +1 metre to radius<br>
+  Cursed enemies have -36% to Fire Resistance<br>
+  Hits against Cursed Enemies have +25% chance to Ignite<br>
+  Ignite on Cursed enemies has 20% increased Duration</font></center>
+hash: 3ffd0b1b133260bc0f5362e3553964e2
+filters:
+  acquisition.tab = #213, "Tab 3956 (Remove-only)"
+  acquisition.name = Flammability
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.str = 68
+  req_filters.int = 98
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Flame Surge
+id: 5e74e7768a91687bd12198c86074b7046b34273e4864ffd67363e1d2e6215fc8
+location: #213, "Tab 3956 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.50 sec
+  Cost = 5 Mana
+  Critical Strike Chance = 5.00% (number 5)
+  Effectiveness of Added Damage = 270% (number 270)
+  Level = 1 (number 1)
+  Quality = 20 (number 20)
+requirements: Int 33, Level 12
+mod table:
+  Deals # to # Fire Damage = 34
+  explicit Deals # to # Fire Damage = 34
+tooltip:
+  <center><font color='#fff'>Flame Surge</font><hr>
+  Spell, AoE, Fire, Duration<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost: <font color='#fff'>5 Mana</font><br>
+  Cast Time: <font color='#fff'>0.50 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>270%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>12</font>, Int <font color='#fff'>33</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 4.00 seconds<br>
+  Deals 27 to 41 Fire Damage<br>
+  70% more Damage with Hits against Burning enemies<br>
+  Cannot Ignite<br>
+  Hits on Ignited Enemies create Burning Ground, no more than once every 2 seconds<br>
+  Burning Ground deals 30% of Fire Damage per second of Ignite affecting Enemy</font></center>
+hash: 84645c4d884b035a1f8ed8fa0e6cda34
+filters:
+  acquisition.tab = #213, "Tab 3956 (Remove-only)"
+  acquisition.name = Flame Surge
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 5
+  req_filters.lvl = 12
+  req_filters.int = 33
+  misc_filters.quality = 20
+  misc_filters.gem_level = 1
+  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Determination
+id: 77db197b2d93eafe64d03bcd429a622698db1bd2fbaf1d971a38836e29e67ee0
+location: #213, "Tab 3956 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 20 (number 20)
+  Reservation = 50% Mana
+requirements: Level 70, Str 155
+tooltip:
+  <center><font color='#fff'>Determination</font><hr>
+  Aura, Spell, AoE, Physical<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation: <font color='#fff'>50% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>+1.9 metres to radius<br>
+  You and nearby allies gain 1026 additional Armour<br>
+  You and nearby allies gain 49% more Armour</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 2377ab49aae4f1239e63dafc62af9165
+filters:
+  acquisition.tab = #213, "Tab 3956 (Remove-only)"
+  acquisition.name = Determination
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.str = 155
+  misc_filters.gem_level = 20
+  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"][/spoiler][/spoiler]

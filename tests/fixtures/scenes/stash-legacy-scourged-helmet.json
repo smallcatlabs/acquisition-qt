@@ -1,0 +1,194 @@
+{
+ "id": "1c8834bb7c",
+ "name": "Tab 3947 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 202,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldFN0cjExIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/d288bbe11b/HelmetStr11.png",
+   "league": "Standard",
+   "id": "fe3138e3202630a4291acc6c0298efaa04dff59d319e4ff2ce4b4f4817e8e457",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "S",
+     "sColour": "R"
+    }
+   ],
+   "name": "Gloom Ward",
+   "typeLine": "Eternal Burgonet",
+   "baseType": "Eternal Burgonet",
+   "rarity": "Rare",
+   "ilvl": 86,
+   "identified": true,
+   "note": "~price 50 exalted",
+   "properties": [
+    {
+     "name": "Armour",
+     "values": [
+      [
+       "501",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 16
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "69",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Str",
+     "values": [
+      [
+       "138",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 63
+    }
+   ],
+   "enchantMods": [
+    "30% increased Corrupting Fever Duration"
+   ],
+   "explicitMods": [
+    {
+     "description": "+3 to Level of Socketed Minion Gems"
+    },
+    {
+     "description": "+25 to Intelligence"
+    },
+    {
+     "description": "+117 to Armour"
+    },
+    {
+     "description": "+44% to Cold Resistance"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 2,
+   "y": 0,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  },
+  {
+   "verified": false,
+   "w": 2,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldEludDEwIiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInNjb3VyZ2VkIjowfV0/ba4a732e80/HelmetInt10.png",
+   "league": "Standard",
+   "id": "de1e17872cacf153c069f45a4be400939f01782295e02982422b0abb63ffcf19",
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 0,
+     "attr": "I",
+     "sColour": "B"
+    },
+    {
+     "group": 1,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Hypnotic Crown",
+   "typeLine": "Mind Cage",
+   "baseType": "Mind Cage",
+   "rarity": "Rare",
+   "ilvl": 70,
+   "identified": true,
+   "note": "~price 5 exalted",
+   "properties": [
+    {
+     "name": "Energy Shield",
+     "values": [
+      [
+       "79",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 18
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "65",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "138",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "enchantMods": [
+    "Divine Ire deals 25% increased Damage"
+   ],
+   "explicitMods": [
+    {
+     "description": "19% increased Global Accuracy Rating"
+    },
+    {
+     "description": "24% increased Energy Shield Recharge Rate"
+    },
+    {
+     "description": "+97 to maximum Life"
+    },
+    {
+     "description": "+6% to [PlayerItemRarity|Item Rarity]"
+    },
+    {
+     "description": "15% increased Light Radius"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 8,
+   "y": 6,
+   "inventoryId": "Stash1",
+   "socketedItems": [],
+   "scourged": {
+    "tier": 0,
+    "level": 60,
+    "progress": 11558,
+    "total": 24991
+   }
+  }
+ ]
+}

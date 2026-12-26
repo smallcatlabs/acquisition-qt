@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: 2026 Tom Holz
 // Decisions: folder-tree
 
-// Folder-tree S0 (docs/design/folder-tree.md): the Qt behaviour the folder
-// level depends on, pinned as permanent tests so a Qt upgrade that changes
-// it fails here first rather than inside the items model.
+// The Qt behaviour the folder level (docs/design/folder-tree.md) depends on,
+// pinned as permanent tests so a Qt upgrade that changes it fails here first
+// rather than inside the items model.
 //
 // (a) selects between D8's two cross-parent mechanisms: a beginMoveRows
 //     between parents of a row that has children, under QTreeView with
@@ -46,9 +46,9 @@
 namespace {
 
     // A two-level-plus-items tree encoded the way ItemsModel encodes its
-    // indexes (M3 S4, folder-tree D5): internalId is 0 for a top-level row
-    // and otherwise the stable serial of the parent node, so no index ever
-    // encodes a display position of its parent.
+    // indexes (D5): internalId is 0 for a top-level row and otherwise the
+    // stable serial of the parent node, so no index ever encodes a display
+    // position of its parent.
     class SerialTreeModel : public QAbstractItemModel
     {
     public:

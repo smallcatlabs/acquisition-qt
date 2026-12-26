@@ -392,7 +392,7 @@ int main(int argc, char *argv[])
 
     // Logging outlives the Application, as in src/main.cpp (F29).
     logging::init(dir.filePath("log.txt"));
-    auto loggingShutdown = qScopeGuard([] { spdlog::shutdown(); });
+    auto loggingShutdown = qScopeGuard([] { logging::shutdown(); });
     spdlog::set_level(spdlog::level::info);
     spdlog::flush_on(spdlog::level::info);
     spdlog::info("-------------------------------------------------------------------------------");

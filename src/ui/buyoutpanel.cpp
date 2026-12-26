@@ -14,6 +14,7 @@
 
 #include <cmath>
 #include <optional>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -22,8 +23,6 @@
 #include "ui/fieldvalidity.h"
 #include "ui/mainwindowhelpers.h"
 #include "ui/menuchoicebutton.h"
-#include "ui/widgetutil.h"
-#include "util/util.h"
 
 namespace {
 
@@ -45,6 +44,22 @@ namespace {
     {
         const CurrencyInfo *info = currency.Info();
         return info && info->IsOffered();
+    }
+
+    // The entries of the type menu, in order: the name an entry reads, and
+    // the type it is.
+    std::vector<std::pair<QString, Buyout::BuyoutType>> BuyoutTypeEntries()
+    {
+        // Select an entry by its type, never by its position. Current Offer is
+        // retired (#568) and has no entry: it cannot be chosen. The price
+        // editor shows a price stored with it by the type's name (BuyoutPanel).
+        return {
+            {"[Ignore]", Buyout::BUYOUT_TYPE_IGNORE},
+            {"Buyout", Buyout::BUYOUT_TYPE_BUYOUT},
+            {"Fixed price", Buyout::BUYOUT_TYPE_FIXED},
+            {"No price", Buyout::BUYOUT_TYPE_NO_PRICE},
+            {"[Inherit]", Buyout::BUYOUT_TYPE_INHERIT},
+        };
     }
 
     // The value box. It asks, at the least, for the room "(mixed)" needs:
@@ -92,6 +107,23 @@ namespace {
 
 } // namespace
 
+std::vector<std::pair<QString, QString>> BuyoutPanel::currencyEntries()
+{
+    // The currencies a price can be set in, in table order; select an
+    // entry by its tag, never by its position. A retired currency (#590)
+    // has no entry: it cannot be chosen. The price editor shows a price
+    // stored in one by the currency's name (BuyoutPanel). No currency has
+    // no entry either: it is nothing to choose (#638), and the editor shows
+    // it by a button that reads nothing.
+    std::vector<std::pair<QString, QString>> entries;
+    for (const CurrencyInfo &currency : CurrencyTable::Default().rows()) {
+        if (currency.IsOffered()) {
+            entries.emplace_back(currency.name, currency.tag);
+        }
+    }
+    return entries;
+}
+
 BuyoutPanel::BuyoutPanel(QWidget *parent)
     : QWidget(parent)
     , m_type(new MenuChoiceButton(this))
@@ -113,10 +145,10 @@ BuyoutPanel::BuyoutPanel(QWidget *parent)
     layout->addWidget(m_currency);
     layout->addWidget(m_value);
 
-    for (const auto &[name, type] : Util::BuyoutTypeEntries()) {
+    for (const auto &[name, type] : BuyoutTypeEntries()) {
         m_type->addEntry(name, static_cast<int>(type));
     }
-    for (const auto &[name, tag] : Util::BuyoutCurrencyEntries()) {
+    for (const auto &[name, tag] : currencyEntries()) {
         m_currency->addEntry(name, tag);
     }
     // What a button reads when it shows no entry (render): that the rows

@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QColor>
+#include <QDateTime>
 #include <QString>
 #include <QVariant>
 
@@ -27,7 +28,10 @@ public:
 
     virtual QString name() const = 0;
     virtual QVariant value(const Item &item) const = 0;
-    virtual QVariant icon(const Item &item) const = 0;
+    // The cell's icon. The default, a valid value that is no icon, draws
+    // nothing but makes the view reserve an icon's space, which an invalid
+    // QVariant would not: the texts would move left and the rows shrink.
+    virtual QVariant icon(const Item & /* item */) const { return QVariant(0); }
     virtual QColor color(const Item &item) const;
     // True for columns whose values and sort keys read BuyoutManager (M3
     // D1 rule 4): Price and Date. The buyout batch response gates
@@ -43,7 +47,7 @@ public:
     // tie-break is Item::tie_break, the one operator< compares; a key
     // ordering otherwise than lt is a defect the oracle test catches.
     virtual ItemSortKey key(const Item &item) const;
-    virtual ~Column() {}
+    virtual ~Column() = default;
 
 protected:
     // The value lt and key sort by. Defaults to the displayed value; a
@@ -58,7 +62,7 @@ protected:
     static ItemSortKey::Suffix suffix(const Item &item, const QString &pretty);
 
 private:
-    typedef std::tuple<double, QString, double, QString, const Item &> sort_tuple;
+    using sort_tuple = std::tuple<double, QString, double, QString, const Item &>;
     struct MultivalueParts
     {
         double d1 = 0.0;
@@ -76,11 +80,6 @@ public:
     QString name() const override;
     QVariant value(const Item &item) const override;
     QColor color(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 };
 
 class CorruptedColumn : public Column
@@ -88,11 +87,6 @@ class CorruptedColumn : public Column
 public:
     QString name() const override;
     QVariant value(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 };
 
 class CraftedColumn : public Column
@@ -100,11 +94,6 @@ class CraftedColumn : public Column
 public:
     QString name() const override;
     QVariant value(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 };
 
 class EnchantedColumn : public Column
@@ -112,14 +101,9 @@ class EnchantedColumn : public Column
 public:
     QString name() const override;
     QVariant value(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 };
 
-class InfluncedColumn : public Column
+class InfluencedColumn : public Column
 {
 public:
     QString name() const override;
@@ -138,11 +122,6 @@ public:
     PropertyColumn(const QString &name, const QString &property);
     QString name() const override;
     QVariant value(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 
 private:
     QString m_name;
@@ -154,11 +133,6 @@ class DPSColumn : public Column
 public:
     QString name() const override;
     QVariant value(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 };
 
 class pDPSColumn : public Column
@@ -166,11 +140,6 @@ class pDPSColumn : public Column
 public:
     QString name() const override;
     QVariant value(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 };
 
 class eDPSColumn : public Column
@@ -178,11 +147,6 @@ class eDPSColumn : public Column
 public:
     QString name() const override;
     QVariant value(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 };
 
 class ElementalDamageColumn : public Column
@@ -192,11 +156,6 @@ public:
     QString name() const override;
     QVariant value(const Item &item) const override;
     QColor color(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 
 private:
     size_t m_index;
@@ -208,11 +167,6 @@ public:
     QString name() const override;
     QVariant value(const Item &item) const override;
     QColor color(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 };
 
 class cDPSColumn : public Column
@@ -220,11 +174,6 @@ class cDPSColumn : public Column
 public:
     QString name() const override;
     QVariant value(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 };
 
 class PriceColumn : public Column
@@ -237,11 +186,6 @@ public:
     bool buyoutDependent() const override { return true; }
     bool lt(const Item *lhs, const Item *rhs) const override;
     ItemSortKey key(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 
 private:
     // The comparator's head tuple, shared by lt (via multivalue) and key
@@ -255,16 +199,17 @@ class DateColumn : public Column
 {
 public:
     explicit DateColumn(const BuyoutManager &bo_manager);
+
+    // How long before now a time was, in the largest unit of which at least
+    // one whole one has passed: "3 months ago", "1 day ago". Under five
+    // seconds, or still to come, it is "just now".
+    static QString TimeAgoInWords(const QDateTime &then, const QDateTime &now);
+
     QString name() const override;
     QVariant value(const Item &item) const override;
     bool buyoutDependent() const override { return true; }
     bool lt(const Item *lhs, const Item *rhs) const override;
     ItemSortKey key(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 
 private:
     // The comparator's head tuple, shared by lt and key so Date ordering
@@ -278,9 +223,4 @@ class ItemlevelColumn : public Column
 public:
     QString name() const override;
     QVariant value(const Item &item) const override;
-    QVariant icon(const Item &item) const override
-    {
-        Q_UNUSED(item);
-        return QVariant::fromValue(NULL);
-    }
 };

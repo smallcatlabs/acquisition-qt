@@ -1,0 +1,121 @@
+1 item(s)
+
+=== Viper Thirst Sundering Axe
+id: 510bf31515ca5af61a8c9826c2cee0969f9e7eb97a3c5944c43ad34a955a04fe
+location: #152, "~price 60 chaos (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="8" realm="pc"]
+frame type 2, category 'two hand axes', item level 84, 2x4, count 1
+flags: identified, enchanted, path of building item
+sockets: R-R-R-R-R (5 sockets, 5 linked; r5 g0 b0 w0)
+socket groups: r0 g0 b0 w0; r5 g0 b0 w0
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 105-220
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+elemental damage: 164-301 (type 4), 135-212 (type 5)
+dps: 739.05 (physical 211.25, elemental 527.8, chaos 0)
+requirements: Dex 76, Level 64, Str 149
+mod table:
+  #% increased Damage with Bleeding = 29
+  #% increased Physical Damage = 42
+  +#% to Damage over Time Multiplier for Bleeding = 20
+  +#% total increased Physical Damage = 42
+  Adds # to # Cold Damage = 173.5
+  Adds # to # Damage to Attacks = 406
+  Adds # to # Elemental Damage to Attacks = 406
+  Adds # to # Fire Damage = 232.5
+  Attacks have #% chance to cause Bleeding = 20
+  Can have # additional Crafted Modifier = 1
+  enchant Can have # additional Crafted Modifier = 1
+  explicit #% increased Damage with Bleeding = 29
+  explicit #% increased Physical Damage = 42
+  explicit Adds # to # Cold Damage = 173.5
+  explicit Adds # to # Fire Damage = 232.5
+  explicit Attacks have #% chance to cause Bleeding = 20
+  implicit +#% to Damage over Time Multiplier for Bleeding = 20
+  pseudo Adds # to # Cold Damage to Attacks = 173.5
+  pseudo Adds # to # Fire Damage to Attacks = 232.5
+path of building:
+  Item Class: Two Hand Axes
+  Rarity: Rare
+  Viper Thirst
+  Sundering Axe
+  --------
+  Two Handed Axe
+  Physical Damage: 105-220 (augmented)
+  Elemental Damage: 164-301 (augmented), 135-212 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.30
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 64
+  Str: 149
+  Dex: 76
+  --------
+  Sockets: R-R-R-R-R 
+  --------
+  Item Level: 84
+  --------
+  Can have 1 additional Crafted Modifier (enchant)
+  --------
+  { Implicit Modifier }
+  +20% to Damage over Time Multiplier for Bleeding
+  --------
+  { Explicit Modifier }
+  42% increased Physical Damage
+  { Explicit Modifier }
+  Adds 164 to 301 Fire Damage
+  { Explicit Modifier }
+  Adds 135 to 212 Cold Damage
+  { Explicit Modifier }
+  Attacks have 20% chance to cause Bleeding
+  { Explicit Modifier }
+  29% increased Damage with Bleeding
+tooltip:
+  <center><font color='#fff'>Viper Thirst Sundering Axe</font><hr>
+  Two Handed Axe<br>
+  Physical Damage: <font color='#88f'>105-220</font><br>
+  Elemental Damage: <font color='#960000'>164-301</font>, <font color='#366492'>135-212</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>64</font>, Str <font color='#fff'>149</font>, Dex <font color='#fff'>76</font><br>
+  <hr>
+  <font color='#b4b4ff'>Can have 1 additional Crafted Modifier</font><br>
+  <hr>
+  <font color='#88f'>+20% to Damage over Time Multiplier for Bleeding</font><br>
+  <hr>
+  <font color='#88f'>42% increased Physical Damage<br>
+  Adds 164 to 301 Fire Damage<br>
+  Adds 135 to 212 Cold Damage<br>
+  Attacks have 20% chance to cause Bleeding<br>
+  29% increased Damage with Bleeding</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 20% chance to cause Bleeding", which can no longer be added to Two Hand Axes (since 3.25.0)</font></center>
+hash: ed38cb92de619553dbbb195617739141
+filters:
+  acquisition.tab = #152, "~price 60 chaos (Remove-only)"
+  acquisition.name = Viper Thirst Sundering Axe
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Axes
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 5
+  weapon_filters.dps = 739.05
+  weapon_filters.pdps = 211.25
+  weapon_filters.edps = 527.8
+  socket_filters.sockets: 5 (r5 g0 b0 w0)
+  socket_filters.links: 5 (r5 g0 b0 w0)
+  req_filters.lvl = 64
+  req_filters.str = 149
+  req_filters.dex = 76
+  misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="4" y="8" realm="pc"][/spoiler][/spoiler]

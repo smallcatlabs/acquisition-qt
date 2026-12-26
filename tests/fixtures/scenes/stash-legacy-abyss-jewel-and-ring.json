@@ -1,0 +1,125 @@
+{
+ "id": "870ea079a6",
+ "name": "~price 40 chaos (F) (Remove-only)",
+ "type": "QuadStash",
+ "index": 312,
+ "metadata": {
+  "colour": "638000",
+  "layout": true
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL011cmRlcm91c0V5ZSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJzeW50aGVzaXNlZCI6dHJ1ZX1d/8e5f454b55/MurderousEye.png",
+   "league": "Standard",
+   "id": "69ab83603acfc9ef87ed4e8434029e49f38dba1fdaca1f8bfb0f4312cde54f16",
+   "abyssJewel": true,
+   "synthesised": true,
+   "name": "Foul Bane",
+   "typeLine": "Synthesised Murderous Eye Jewel",
+   "baseType": "Murderous Eye Jewel",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Abyss",
+     "values": [],
+     "displayMode": 0
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "37",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "+4 to maximum Energy Shield"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "9 to 14 Added Cold Damage with Axe Attacks"
+    },
+    {
+     "description": "2 to 24 Added Lightning Damage with Axe Attacks"
+    },
+    {
+     "description": "35% increased Damage with Hits and Ailments against Abyssal Monsters"
+    }
+   ],
+   "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 1,
+   "y": 5,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUmluZzEiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/bf29c9d45e/Ring1.png",
+   "league": "Standard",
+   "id": "b2af3971158b0017ddcb0b5d1e386cd13f268c1381426c5fd94e4ff5eea81a6f",
+   "influences": {
+    "elder": true
+   },
+   "elder": true,
+   "name": "Skull Gyre",
+   "typeLine": "Iron Ring",
+   "baseType": "Iron Ring",
+   "rarity": "Rare",
+   "ilvl": 83,
+   "identified": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "64",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "Adds 1 to 4 Physical Damage to Attacks"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Trigger Level 12 [WarlordsMarkTriggered::12|Warlord's Mark] when you Hit a Rare or Unique Enemy and have no Mark"
+    },
+    {
+     "description": "+38 to Strength"
+    },
+    {
+     "description": "+61 to maximum Mana"
+    },
+    {
+     "description": "Gain 2 Life per Enemy Hit with Attacks"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 1,
+   "y": 18,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

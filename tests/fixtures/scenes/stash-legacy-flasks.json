@@ -1,0 +1,1457 @@
+{
+ "id": "20dc115d73",
+ "name": "Tab 3889 (Remove-only)",
+ "type": "FlaskStash",
+ "index": 139,
+ "metadata": {
+  "colour": "638000",
+  "layout": {
+   "filters": [
+    "life",
+    "mana",
+    "hybrid",
+    "utility",
+    "unique"
+   ],
+   "sections": [
+    {
+     "min": 85,
+     "max": 100
+    },
+    {
+     "min": 81,
+     "max": 84
+    },
+    {
+     "min": 71,
+     "max": 80
+    },
+    {
+     "min": 61,
+     "max": 70
+    },
+    {
+     "min": 51,
+     "max": 60
+    },
+    {
+     "min": 41,
+     "max": 50
+    },
+    {
+     "min": 31,
+     "max": 40
+    },
+    {
+     "min": 21,
+     "max": 30
+    },
+    {
+     "min": 11,
+     "max": 20
+    },
+    {
+     "min": 1,
+     "max": 10
+    }
+   ],
+   "layout": {
+    "116,2": {
+     "filter": "unique",
+     "section": 2
+    },
+    "118,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "124,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "128,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "97,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "139,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "133,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "140,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "27,0": {
+     "filter": "mana",
+     "section": 3
+    },
+    "117,0": {
+     "filter": "utility",
+     "section": 3
+    },
+    "121,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "109,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "77,2": {
+     "filter": "mana",
+     "section": 1
+    },
+    "124,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "87,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "110,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "99,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "132,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "104,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "52,0": {
+     "filter": "unique",
+     "section": 2
+    },
+    "129,0": {
+     "filter": "unique",
+     "section": 1
+    },
+    "58,2": {
+     "filter": "utility",
+     "section": 3
+    },
+    "108,0": {
+     "filter": "unique",
+     "section": 1
+    },
+    "106,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "119,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "94,0": {
+     "filter": "unique",
+     "section": 0
+    },
+    "141,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "135,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "117,2": {
+     "filter": "utility",
+     "section": 3
+    },
+    "118,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "101,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "108,2": {
+     "filter": "unique",
+     "section": 0
+    },
+    "112,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "137,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "128,2": {
+     "filter": "unique",
+     "section": 0
+    },
+    "102,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "103,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "96,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "104,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "73,0": {
+     "filter": "unique",
+     "section": 2
+    },
+    "75,2": {
+     "filter": "unique",
+     "section": 3
+    },
+    "135,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "111,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "113,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "133,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "115,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "77,0": {
+     "filter": "life",
+     "section": 1
+    },
+    "120,2": {
+     "filter": "unique",
+     "section": 2
+    },
+    "112,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "119,2": {
+     "filter": "unique",
+     "section": 0
+    },
+    "113,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "127,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "120,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "109,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "131,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "125,0": {
+     "filter": "unique",
+     "section": 0
+    },
+    "125,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "103,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "127,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "136,0": {
+     "filter": "mana",
+     "section": 0
+    },
+    "138,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "136,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "116,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "106,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "123,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "131,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "107,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "130,2": {
+     "filter": "unique",
+     "section": 0
+    },
+    "78,0": {
+     "filter": "mana",
+     "section": 1
+    },
+    "114,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "111,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "110,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "134,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "107,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "122,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "114,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "137,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "134,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "140,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "30,2": {
+     "filter": "life",
+     "section": 3
+    },
+    "138,0": {
+     "filter": "unique",
+     "section": 0
+    },
+    "69,0": {
+     "filter": "unique",
+     "section": 1
+    },
+    "115,0": {
+     "filter": "unique",
+     "section": 1
+    },
+    "56,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "34,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "40,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "42,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "49,2": {
+     "filter": "unique",
+     "section": 1
+    },
+    "46,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "49,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "20,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "50,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "43,2": {
+     "filter": "life",
+     "section": 3
+    },
+    "39,0": {
+     "filter": "utility",
+     "section": 3
+    },
+    "55,0": {
+     "filter": "unique",
+     "section": 0
+    },
+    "71,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "62,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "14,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "53,2": {
+     "filter": "unique",
+     "section": 0
+    },
+    "44,0": {
+     "filter": "unique",
+     "section": 2
+    },
+    "58,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "46,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "36,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "75,0": {
+     "filter": "mana",
+     "section": 1
+    },
+    "47,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "23,2": {
+     "filter": "unique",
+     "section": 2
+    },
+    "43,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "45,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "6,2": {
+     "filter": "life",
+     "section": 3
+    },
+    "54,0": {
+     "filter": "unique",
+     "section": 2
+    },
+    "72,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "73,2": {
+     "filter": "life",
+     "section": 1
+    },
+    "15,0": {
+     "filter": "unique",
+     "section": 2
+    },
+    "47,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "74,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "44,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "78,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "41,2": {
+     "filter": "mana",
+     "section": 3
+    },
+    "57,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "51,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "45,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "54,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "42,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "76,0": {
+     "filter": "life",
+     "section": 1
+    },
+    "48,2": {
+     "filter": "unique",
+     "section": 1
+    },
+    "55,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "39,2": {
+     "filter": "life",
+     "section": 3
+    },
+    "12,2": {
+     "filter": "utility",
+     "section": 3
+    },
+    "7,2": {
+     "filter": "utility",
+     "section": 3
+    },
+    "81,2": {
+     "filter": "mana",
+     "section": 1
+    },
+    "28,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "24,2": {
+     "filter": "utility",
+     "section": 3
+    },
+    "5,2": {
+     "filter": "utility",
+     "section": 3
+    },
+    "9,0": {
+     "filter": "utility",
+     "section": 3
+    },
+    "63,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "96,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "79,2": {
+     "filter": "life",
+     "section": 1
+    },
+    "31,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "35,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "17,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "35,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "29,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "98,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "10,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "8,0": {
+     "filter": "utility",
+     "section": 3
+    },
+    "64,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "17,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "32,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "51,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "64,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "88,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "61,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "72,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "89,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "52,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "66,2": {
+     "filter": "mana",
+     "section": 1
+    },
+    "82,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "26,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "85,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "3,2": {
+     "filter": "mana",
+     "section": 3
+    },
+    "57,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "79,0": {
+     "filter": "life",
+     "section": 1
+    },
+    "10,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "60,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "31,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "37,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "95,0": {
+     "filter": "unique",
+     "section": 0
+    },
+    "22,2": {
+     "filter": "utility",
+     "section": 3
+    },
+    "30,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "11,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "105,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "13,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "92,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "69,2": {
+     "filter": "mana",
+     "section": 1
+    },
+    "16,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "67,0": {
+     "filter": "life",
+     "section": 1
+    },
+    "92,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "63,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "86,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "86,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "95,2": {
+     "filter": "unique",
+     "section": 0
+    },
+    "14,2": {
+     "filter": "utility",
+     "section": 3
+    },
+    "8,2": {
+     "filter": "life",
+     "section": 3
+    },
+    "66,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "15,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "65,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "28,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "3,0": {
+     "filter": "life",
+     "section": 3
+    },
+    "18,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "53,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "68,2": {
+     "filter": "hybrid",
+     "section": 1
+    },
+    "70,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "84,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "56,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "34,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "80,0": {
+     "filter": "hybrid",
+     "section": 1
+    },
+    "84,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "60,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "65,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "71,0": {
+     "filter": "mana",
+     "section": 1
+    },
+    "32,0": {
+     "filter": "utility",
+     "section": 3
+    },
+    "40,2": {
+     "filter": "life",
+     "section": 3
+    },
+    "59,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "90,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "18,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "21,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "33,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "94,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "100,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "21,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "23,0": {
+     "filter": "utility",
+     "section": 3
+    },
+    "99,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "81,0": {
+     "filter": "life",
+     "section": 1
+    },
+    "19,0": {
+     "filter": "utility",
+     "section": 2
+    },
+    "9,2": {
+     "filter": "mana",
+     "section": 3
+    },
+    "25,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "100,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "0,0": {
+     "filter": "unique",
+     "section": 8
+    },
+    "85,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "93,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "11,2": {
+     "filter": "utility",
+     "section": 3
+    },
+    "97,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "38,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "91,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "68,0": {
+     "filter": "life",
+     "section": 1
+    },
+    "26,0": {
+     "filter": "life",
+     "section": 3
+    },
+    "70,0": {
+     "filter": "mana",
+     "section": 1
+    },
+    "83,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "6,0": {
+     "filter": "utility",
+     "section": 3
+    },
+    "89,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "48,0": {
+     "filter": "utility",
+     "section": 3
+    },
+    "25,0": {
+     "filter": "utility",
+     "section": 3
+    },
+    "37,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "19,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "5,0": {
+     "filter": "utility",
+     "section": 3
+    },
+    "88,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "98,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "129,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "90,0": {
+     "filter": "unique",
+     "section": 1
+    },
+    "61,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "27,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "82,0": {
+     "filter": "mana",
+     "section": 1
+    },
+    "16,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "123,2": {
+     "filter": "utility",
+     "section": 0
+    },
+    "29,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "91,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "20,2": {
+     "filter": "utility",
+     "section": 2
+    },
+    "22,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "83,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "36,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "93,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "24,0": {
+     "filter": "utility",
+     "section": 1
+    },
+    "87,0": {
+     "filter": "utility",
+     "section": 0
+    },
+    "7,0": {
+     "filter": "life",
+     "section": 3
+    },
+    "80,2": {
+     "filter": "mana",
+     "section": 1
+    },
+    "13,0": {
+     "filter": "mana",
+     "section": 3
+    },
+    "67,2": {
+     "filter": "mana",
+     "section": 1
+    },
+    "62,0": {
+     "filter": "unique",
+     "section": 1
+    },
+    "74,2": {
+     "filter": "utility",
+     "section": 1
+    },
+    "126,0": {
+     "filter": "unique",
+     "section": 0
+    },
+    "126,2": {
+     "filter": "unique",
+     "section": 0
+    }
+   },
+   "scale": 0.6085192697768763
+  }
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvR29sZEZsYXNrIiwidyI6MSwiaCI6Miwic2NhbGUiOjEsImxldmVsIjoxLCJmcyI6dHJ1ZX1d/0de293b349/GoldFlask.png",
+   "league": "Standard",
+   "id": "af848a9613c4736c5e96470512358197251512e40e9268716fcb95362d5af1ca",
+   "name": "",
+   "typeLine": "Endless Gold Flask of the Lynx",
+   "baseType": "Gold Flask",
+   "rarity": "Magic",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Quality",
+     "values": [
+      [
+       "+20%",
+       1
+      ]
+     ],
+     "displayMode": 0,
+     "type": 6
+    },
+    {
+     "name": "Lasts {0} Seconds",
+     "values": [
+      [
+       "6",
+       1
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "60",
+       0
+      ],
+      [
+       "80",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "0",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "52",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "utilityMods": [
+    "+30% to [PlayerItemRarity|Item Rarity]"
+   ],
+   "enchantMods": [
+    "65% increased effect",
+    "Gains no Charges during Effect"
+   ],
+   "explicitMods": [
+    {
+     "description": "30% increased Charge Recovery"
+    },
+    {
+     "description": "10% increased Movement Speed during Effect"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 99,
+   "y": 2,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvVGFzdGVPZkhhdGUiLCJ3IjoxLCJoIjoyLCJzY2FsZSI6MSwibGV2ZWwiOjF9XQ/37ff43c7ff/TasteOfHate.png",
+   "league": "Standard",
+   "id": "6c81ef126add834ec84f9bd3476f40cffb1e7b8ad015bf92155e29af59481cce",
+   "name": "Taste of Hate",
+   "typeLine": "Sapphire Flask",
+   "baseType": "Sapphire Flask",
+   "rarity": "Unique",
+   "ilvl": 67,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Lasts {0} Seconds",
+     "values": [
+      [
+       "8",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "20",
+       0
+      ],
+      [
+       "50",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "0",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "18",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "utilityMods": [
+    "+5% to maximum Cold Resistance",
+    "+40% to Cold Resistance"
+   ],
+   "explicitMods": [
+    {
+     "description": "15% of Physical Damage from Hits taken as Cold Damage during Effect"
+    },
+    {
+     "description": "Gain 12% of Physical Damage as Extra Cold Damage during effect"
+    },
+    {
+     "description": "30% chance to Avoid being Chilled during Effect"
+    },
+    {
+     "description": "30% chance to Avoid being Frozen during Effect"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+   "flavourText": [
+    "A sip will freeze your lips,\r",
+    "A swig will chill your heart,\r",
+    "A glass will still your soul."
+   ],
+   "frameType": 3,
+   "frameTypeId": "Unique",
+   "x": 75,
+   "y": 2,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvdG9wYXoiLCJ3IjoxLCJoIjoyLCJzY2FsZSI6MSwibGV2ZWwiOjF9XQ/2a6d920bc1/topaz.png",
+   "league": "Standard",
+   "id": "03468b14a98638fd02187d70d8da01afb3f74c954182be241c3e33a27b856f35",
+   "name": "",
+   "typeLine": "Dabbler's Topaz Flask of the Dove",
+   "baseType": "Topaz Flask",
+   "rarity": "Magic",
+   "ilvl": 82,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Lasts {0} Seconds",
+     "values": [
+      [
+       "5.80",
+       1
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "20",
+       0
+      ],
+      [
+       "50",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "0",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "65",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "utilityMods": [
+    "+5% to maximum Lightning Resistance",
+    "+40% to Lightning Resistance"
+   ],
+   "explicitMods": [
+    {
+     "description": "28% reduced Duration"
+    },
+    {
+     "description": "25% increased effect"
+    },
+    {
+     "description": "17% increased Attack Speed during Effect"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 64,
+   "y": 2,
+   "inventoryId": "Stash1"
+  },
+  {
+   "verified": false,
+   "w": 1,
+   "h": 2,
+   "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvYmlzbXV0aCIsInciOjEsImgiOjIsInNjYWxlIjoxLCJsZXZlbCI6MX1d/fbda460273/bismuth.png",
+   "league": "Standard",
+   "id": "475e24a7a77b1aac5c6c52c7faf3a88b70cc66f502ef392e82e646a9f63a35a9",
+   "name": "",
+   "typeLine": "Bismuth Flask of the Hummingbird",
+   "baseType": "Bismuth Flask",
+   "rarity": "Magic",
+   "ilvl": 76,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Lasts {0} Seconds",
+     "values": [
+      [
+       "8.50",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Consumes {0} of {1} Charges on use",
+     "values": [
+      [
+       "15",
+       0
+      ],
+      [
+       "40",
+       0
+      ]
+     ],
+     "displayMode": 3
+    },
+    {
+     "name": "Currently has {0} Charges",
+     "values": [
+      [
+       "0",
+       0
+      ]
+     ],
+     "displayMode": 3
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "49",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "utilityMods": [
+    "+35% to all Elemental Resistances"
+   ],
+   "explicitMods": [
+    {
+     "description": "14% increased Cast Speed during Effect"
+    }
+   ],
+   "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+   "frameType": 1,
+   "frameTypeId": "Magic",
+   "x": 31,
+   "y": 0,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

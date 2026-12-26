@@ -1,0 +1,130 @@
+1 item(s)
+
+=== Smoking Footman Sword of Haemophilia
+id: 5643c452e8c501410850e5a29657dc63ebf10c54225e686ac3e8fb72ac629e73
+location: #191, "Tab 3935 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="0" realm="pc"]
+frame type 1, category 'two hand swords', item level 51, 2x4, count 1
+flags: identified, path of building item
+sockets: R R B (3 sockets, 1 linked; r2 g0 b1 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w0; r1 g0 b0 w0; r0 g0 b1 w0
+properties:
+  Attacks per Second = 1.09 (number 1.09)
+  Chaos Damage = 4-6
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 39-65
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+elemental damage: 29-49 (type 4)
+dps: 104.64 (physical 56.68, elemental 42.51, chaos 5.45)
+requirements: Dex 83, Level 40, Str 57
+mod table:
+  #% increased Attack Speed = -25
+  #% increased Damage with Bleeding = 36
+  #% increased Global Accuracy Rating = 60
+  #% increased total Recovery per second from Mana Leech = 60
+  #% of Attack Damage Leeched as Mana = 1
+  #% reduced Attack Speed = 25
+  +#% total Attack Speed = -25
+  Adds # to # Chaos Damage = 5
+  Adds # to # Damage to Attacks = 44
+  Adds # to # Elemental Damage to Attacks = 39
+  Adds # to # Fire Damage = 39
+  Attacks have #% chance to cause Bleeding = 25
+  Attacks with this Weapon have #% chance to deal Double Damage = 20
+  explicit #% increased Damage with Bleeding = 36
+  explicit Adds # to # Fire Damage = 39
+  explicit Attacks have #% chance to cause Bleeding = 25
+  implicit #% increased Global Accuracy Rating = 60
+  pseudo Adds # to # Chaos Damage to Attacks = 5
+  pseudo Adds # to # Fire Damage to Attacks = 39
+path of building:
+  Item Class: Two Hand Swords
+  Rarity: Magic
+  Smoking Footman Sword of Haemophilia
+  --------
+  Two Handed Sword
+  Physical Damage: 39-65
+  Elemental Damage: 29-49 (augmented)
+  Chaos Damage: 4-6 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.09 (augmented)
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 40
+  Str: 57
+  Dex: 83
+  --------
+  Sockets: R R B 
+  --------
+  Item Level: 51
+  --------
+  { Implicit Modifier }
+  60% increased Global Accuracy Rating
+  --------
+  { Explicit Modifier }
+  Adds 29 to 49 Fire Damage
+  { Explicit Modifier }
+  Attacks have 25% chance to cause Bleeding
+  { Explicit Modifier }
+  36% increased Damage with Bleeding
+  --------
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  Adds 4 to 6 Chaos Damage
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  25% reduced Attack Speed
+  Attacks with this Weapon have 20% chance to deal Double Damage
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  60% increased total Recovery per second from Mana Leech
+  1% of Attack Damage Leeched as Mana
+tooltip:
+  <center><font color='#fff'>Smoking Footman Sword of Haemophilia</font><hr>
+  Two Handed Sword<br>
+  Physical Damage: <font color='#fff'>39-65</font><br>
+  Elemental Damage: <font color='#960000'>29-49</font><br>
+  Chaos Damage: <font color='#d02090'>4-6</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.09</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>40</font>, Str <font color='#fff'>57</font>, Dex <font color='#fff'>83</font><br>
+  <hr>
+  <font color='#88f'>60% increased Global Accuracy Rating</font><br>
+  <hr>
+  <font color='#88f'>Adds 29 to 49 Fire Damage<br>
+  Attacks have 25% chance to cause Bleeding<br>
+  36% increased Damage with Bleeding</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 4 to 6 Chaos Damage<br>
+  25% reduced Attack Speed<br>
+  Attacks with this Weapon have 20% chance to deal Double Damage<br>
+  60% increased total Recovery per second from Mana Leech<br>
+  1% of Attack Damage Leeched as Mana</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Retired modifier): has "Attacks have 25% chance to cause Bleeding", which can no longer be added to Two Hand Swords (since 3.25.0)</font></center>
+hash: 1eed84b68a3e2bba81fe7c33771b7fab
+filters:
+  acquisition.tab = #191, "Tab 3935 (Remove-only)"
+  acquisition.name = Smoking Footman Sword of Haemophilia
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Swords
+  type_filters.rarity: Magic; Any Non-Unique
+  weapon_filters.aps = 1.09
+  weapon_filters.crit = 5
+  weapon_filters.dps = 104.64
+  weapon_filters.pdps = 56.68
+  weapon_filters.edps = 42.51
+  acquisition.cdps = 5.45
+  socket_filters.sockets: 3 (r2 g0 b1 w0)
+  socket_filters.links: 1 (r1 g0 b1 w0)
+  req_filters.lvl = 40
+  req_filters.str = 57
+  req_filters.dex = 83
+  misc_filters.ilvl = 51
+  acquisition.legacy: Any legacy; Crucible; Retired modifier
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="4" y="0" realm="pc"][/spoiler][/spoiler]

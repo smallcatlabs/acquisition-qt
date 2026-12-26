@@ -2,7 +2,8 @@
 # .github/workflows/ use, and the install action that .github/actions/setup-qt
 # uses, which Dependabot reads only when that directory is listed. It
 # proposes the new commit SHA and updates the tag in the trailing comment.
-# All updates arrive grouped in one pull request a week.
+# All updates arrive grouped in one pull request a week. A release is proposed
+# once it is a week old: a compromised one is often withdrawn within days.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -11,6 +12,8 @@ updates:
       - /.github/actions/setup-qt
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns:

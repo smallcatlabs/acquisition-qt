@@ -31,6 +31,7 @@
 #include <spdlog/spdlog.h>
 
 #include "applybuyout.h"
+#include "appsettings.h"
 #include "column.h"
 #include "datastore/userstore.h"
 #include "fakenetwork.h"
@@ -63,20 +64,21 @@ public:
         QStandardPaths::setTestModeEnabled(true);
         settings = std::make_unique<QSettings>(buyoutFixture.tempDir.filePath("settings.ini"),
                                                QSettings::IniFormat);
+        appSettings = std::make_unique<AppSettings>(QDir(buyoutFixture.tempDir.path()));
         // Offline: the success path goes on to fetch the forum edit-thread
         // page, which against a real NetworkManager would be a live GET to
         // pathofexile.com from a unit test.
         networkManager = std::make_unique<FakeNetworkManager>();
         rateLimiter = std::make_unique<FakeRateLimiter>(*networkManager);
         api = std::make_unique<PoeApiClient>(*rateLimiter);
-        itemsManager = std::make_unique<ItemsManager>(*settings, *buyoutFixture.manager);
+        itemsManager = std::make_unique<ItemsManager>(*appSettings, *buyoutFixture.manager);
         shop = makeShop();
     }
 
     // A fresh Shop over `league_settings`, by default the fixture's.
     std::unique_ptr<Shop> makeShop(LeagueSettings *league_settings = nullptr)
     {
-        return std::make_unique<Shop>(*settings,
+        return std::make_unique<Shop>(*appSettings,
                                       identity,
                                       *networkManager,
                                       *api,
@@ -89,6 +91,7 @@ public:
 
     BuyoutManagerFixture buyoutFixture;
     std::unique_ptr<QSettings> settings;
+    std::unique_ptr<AppSettings> appSettings;
     // The identity armForSubmission's settings describe.
     const SessionIdentity identity = makeTestIdentity("someone", "pc", "Standard");
     std::unique_ptr<FakeNetworkManager> networkManager;
@@ -126,20 +129,17 @@ private slots:
     // settings hold.
     void stashIndexUsesTheSessionIdentity();
 
-    // Items-pipeline M2, D8: the single-active-job foundation (stage 2
-    // front-load), plus the delta-dependent capture pins.
+    // One active job (D8), and what its capture holds.
     void activeJobUnaffectedByLocalEdits();
     void shopSubmissionUsesCapturedSnapshot();
     void manualSubmissionRendersCapturedPublishedState();
     void guardianItemsAreNotInTheShop();
 
-    // Items-pipeline M2, D8/R1-1 (stage 7): the automatic-submission gate
-    // on the typed terminal event.
+    // The automatic-submission gate on the typed terminal event (D8).
     void shopSubmitsOnlyOnCleanCompletion();
 
-    // Items-pipeline M2, D8 (stage 8): the latest-eligible multi-job
-    // machinery — one active job, one waiting automatic capture, and the
-    // drop/drain transitions.
+    // The latest-eligible multi-job machinery (D8) — one active job, one
+    // waiting automatic capture, and the drop/drain transitions.
     void newestCleanSnapshotSubmitsAfterActive();
     void automaticSubmissionCoalescesLatestEligible();
     void failedSubmissionDoesNotDrainPendingAutomatic();
@@ -382,24 +382,31 @@ namespace {
     constexpr const char *kEditPageTitleAttribute
         = "value=\"GERWARIC&#x27;s&#x20;Standard&#x20;Shop\"";
 
+    // The body of a forum POST as it is sent. QNetworkAccessManager::post(
+    // request, QByteArray) wraps it in a QBuffer parented to the reply.
+    QByteArray postedBody(const FakeNetworkManager::Sent &sent)
+    {
+        const auto *buffer = sent.reply ? sent.reply->findChild<QBuffer *>() : nullptr;
+        return buffer ? buffer->data() : QByteArray();
+    }
+
     // The form fields of a forum POST, decoded the way a server decodes
     // application/x-www-form-urlencoded (the WHATWG URL standard's form
     // parser): '+' is a space, then percent-decoding as UTF-8. Deliberately
     // not QUrlQuery, which keeps '+' as itself and so cannot see the encoder
-    // sending one. QNetworkAccessManager::post(request, QByteArray) wraps the
-    // body in a QBuffer parented to the reply.
+    // sending one.
     QMap<QString, QString> postedForm(const FakeNetworkManager::Sent &sent)
     {
         QMap<QString, QString> fields;
-        const auto *buffer = sent.reply ? sent.reply->findChild<QBuffer *>() : nullptr;
-        if (!buffer) {
+        const QByteArray body = postedBody(sent);
+        if (body.isEmpty()) {
             return fields;
         }
         const auto decode = [](QByteArray part) {
             part.replace('+', ' ');
             return QString::fromUtf8(QByteArray::fromPercentEncoding(part));
         };
-        for (const QByteArray &pair : buffer->data().split('&')) {
+        for (const QByteArray &pair : body.split('&')) {
             const qsizetype equals = pair.indexOf('=');
             if (equals < 0) {
                 fields.insert(decode(pair), QString());
@@ -456,8 +463,8 @@ namespace {
         StoreBackedShop(ShopFixture &fixture, const QDir &dir)
             : store(openTestUserStore(dir, "TESTER#1234"))
             , buyouts(*fixture.buyoutFixture.leagueSettings, store->buyouts())
-            , items(*fixture.settings, buyouts)
-            , shop(*fixture.settings,
+            , items(*fixture.appSettings, buyouts)
+            , shop(*fixture.appSettings,
                    fixture.identity,
                    *fixture.networkManager,
                    *fixture.api,
@@ -758,11 +765,10 @@ void ShopTest::shopPost403RejectsPoeSession()
 
 void ShopTest::continuationDoesNotRunAfterShopDestruction()
 {
-    // The continuation is context-bound to the Shop (R6-2). Destroying the
-    // Shop while its index request is in flight must drop the continuation
-    // rather than run a handler against freed memory — the lifetime
-    // property the design calls out explicitly. Completing the promise
-    // afterwards must be safe and must reach nothing.
+    // The continuation is context-bound to the Shop. Destroying the Shop while
+    // its index request is in flight must drop the continuation rather than run
+    // a handler against freed memory. Completing the promise afterwards must be
+    // safe and must reach nothing.
     ShopFixture fixture;
     armForSubmission(fixture);
 
@@ -784,11 +790,9 @@ void ShopTest::continuationDoesNotRunAfterShopDestruction()
     QVERIFY(fixture.rateLimiter->pendingFuture(0).promise == nullptr);
 }
 
-// M2 D8/R6-4 (stage 2 foundation): the active job's capture is immutable —
-// a buyout edit made while the job is in flight does not reach its rendered
-// output; the edit follows in a later submission. Today's continuation read
-// live buyout state after the index arrived, so the edit would have leaked
-// into the post.
+// D8: the active job's capture is immutable — a buyout edit made while the job
+// is in flight does not reach its rendered output; the edit follows in a later
+// submission.
 void ShopTest::activeJobUnaffectedByLocalEdits()
 {
     ShopFixture fixture;
@@ -813,12 +817,12 @@ void ShopTest::activeJobUnaffectedByLocalEdits()
     QVERIFY2(!posted.contains(" 2 chaos"), qPrintable(posted));
 }
 
-// M2 D8/R2-1 (stage 2): submission input is captured by value at request
-// time. Submission for update N is requested, the stash-index future is held,
-// N+1 streams a delta that empties the published state — and the generated
-// shop still reflects N's captured input. (Value capture also makes the
-// rebase hazard moot: no shared Item object is retained, so a later
-// FinishUpdate rebasing locations in place cannot reach the capture.)
+// D8: submission input is captured by value at request time. Submission for
+// update N is requested, the stash-index future is held, N+1 streams a delta
+// that empties the published state — and the generated shop still reflects N's
+// captured input. (Value capture also makes the rebase hazard moot: no shared
+// Item object is retained, so a later FinishUpdate rebasing locations in place
+// cannot reach the capture.)
 void ShopTest::shopSubmissionUsesCapturedSnapshot()
 {
     ShopFixture fixture;
@@ -844,10 +848,9 @@ void ShopTest::shopSubmissionUsesCapturedSnapshot()
     QVERIFY2(posted.contains("linkItem"), qPrintable(posted));
 }
 
-// M2 D8/R3-1 (stage 2): a forced manual request during an item refresh
-// renders its captured published state: deltas deliberately do not advance
-// any input revision (R4-2), so a shortcut through earlier rendered text
-// would have posted pre-delta text.
+// D8: a forced manual request during an item refresh renders its captured
+// published state. Deltas deliberately do not advance any input revision, so a
+// shortcut through earlier rendered text would post pre-delta text.
 void ShopTest::manualSubmissionRendersCapturedPublishedState()
 {
     ShopFixture fixture;
@@ -932,11 +935,11 @@ void ShopTest::guardianItemsAreNotInTheShop()
     }
 }
 
-// M2 D8/R1-1 (stage 7): automatic submission fires only on a CLEAN
-// completed refresh delivered through the typed terminal event. A failed
-// refresh, a completed-with-skips refresh, or auto-update disabled all
-// submit nothing; a clean completion with auto-update on starts the
-// submission (observable as the legacy stash-index fetch).
+// D8: automatic submission fires only on a CLEAN completed refresh delivered
+// through the typed terminal event. A failed refresh, a completed-with-skips
+// refresh, or auto-update disabled all submit nothing; a clean completion with
+// auto-update on starts the submission (observable as the legacy stash-index
+// fetch).
 void ShopTest::shopSubmitsOnlyOnCleanCompletion()
 {
     ShopFixture fixture;
@@ -977,9 +980,9 @@ void ShopTest::shopSubmitsOnlyOnCleanCompletion()
              QString("https://www.pathofexile.com/character-window/get-stash-items"));
 }
 
-// M2 D8/R3-1 (stage 8): a clean refresh completing while a job is active
-// becomes the waiting eligible capture; the active job's SUCCESS drains it,
-// and the drained submission posts the newer captured state.
+// D8: a clean refresh completing while a job is active becomes the waiting
+// eligible capture; the active job's SUCCESS drains it, and the drained
+// submission posts the newer captured state.
 void ShopTest::newestCleanSnapshotSubmitsAfterActive()
 {
     ShopFixture fixture;
@@ -1015,9 +1018,9 @@ void ShopTest::newestCleanSnapshotSubmitsAfterActive()
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(2)); // nothing else waits
 }
 
-// M2 D8/R3-1 (stage 8): intermediate clean snapshots coalesce — the newest
-// clean capture replaces the waiting one, and after the active job
-// completes, exactly ONE drained submission posts the newest state.
+// D8: intermediate clean snapshots coalesce — the newest clean capture replaces
+// the waiting one, and after the active job completes, exactly ONE drained
+// submission posts the newest state.
 void ShopTest::automaticSubmissionCoalescesLatestEligible()
 {
     ShopFixture fixture;
@@ -1052,9 +1055,9 @@ void ShopTest::automaticSubmissionCoalescesLatestEligible()
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(2));
 }
 
-// M2 D8/R4-3 (stage 8): a terminal submission failure drains nothing and
-// discards the waiting capture — automatic convergence halts until the
-// next clean refresh or a manual request, which recaptures fresh state.
+// D8: a terminal submission failure drains nothing and discards the waiting
+// capture — automatic convergence halts until the next clean refresh or a
+// manual request, which recaptures fresh state.
 void ShopTest::failedSubmissionDoesNotDrainPendingAutomatic()
 {
     ShopFixture fixture;
@@ -1085,9 +1088,9 @@ void ShopTest::failedSubmissionDoesNotDrainPendingAutomatic()
     QVERIFY2(posted.contains(" 2 chaos"), qPrintable(posted));
 }
 
-// M2 D8/R5-6 (stage 8): disabling shop auto-update drops the waiting
-// automatic capture; the active job finishes normally but no new automatic
-// job may start after the user turned automation off.
+// D8: disabling shop auto-update drops the waiting automatic capture; the
+// active job finishes normally but no new automatic job may start after the
+// user turned automation off.
 void ShopTest::disablingAutoUpdateDropsWaitingCapture()
 {
     ShopFixture fixture;
@@ -1108,9 +1111,9 @@ void ShopTest::disablingAutoUpdateDropsWaitingCapture()
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1)); // no drain
 }
 
-// M2 D8/R5-6 keep-and-drain (stage 8): a completed-with-skips or failed
-// refresh arriving before the waiting clean capture drains does not
-// invalidate it — the gate's invariant is cleanliness, not recency.
+// D8: a completed-with-skips or failed refresh arriving before the waiting
+// clean capture drains does not invalidate it — the gate's invariant is
+// cleanliness, not recency.
 void ShopTest::skippedRefreshDoesNotInvalidateWaitingCapture()
 {
     ShopFixture fixture;
@@ -1148,9 +1151,9 @@ void ShopTest::skippedRefreshDoesNotInvalidateWaitingCapture()
     QVERIFY2(posted.contains(" 2 chaos"), qPrintable(posted));
 }
 
-// M2 D8/R6-4 (stage 8): an output-affecting local edit (DropWaitingCapture)
-// drops the waiting automatic capture; the active job's immutable capture
-// is deliberately unaffected and posts as captured.
+// D8: an output-affecting local edit (DropWaitingCapture) drops the waiting
+// automatic capture; the active job's immutable capture is deliberately
+// unaffected and posts as captured.
 void ShopTest::expireDropsWaitingCapture()
 {
     ShopFixture fixture;
@@ -1402,7 +1405,7 @@ void ShopTest::formValuesArePercentEncoded()
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItem(fixture, "item-a", 1);
-    fixture.shop->SetShopTemplate("[items] +1 & 50% %41 é");
+    fixture.shop->SetShopTemplate("é [items] ñ [items] +1 & 50% %41 é");
 
     fixture.shop->SubmitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
@@ -1410,18 +1413,28 @@ void ShopTest::formValuesArePercentEncoded()
     QByteArray edit_page = editThreadPage();
     QVERIFY(edit_page.contains(kEditPageTitleAttribute));
     edit_page.replace(kEditPageTitleAttribute,
-                      "value=\"WTS&#x20;+1&#x20;gems&#x20;&amp;&#x20;50%&#x20;off\"");
+                      "value=\"WTS&#x20;é&#x20;+1&#x20;gems&#x20;&amp;&#x20;50%&#x20;off\"");
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, edit_page);
     fixture.scheduler.AdvanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
 
     const auto form = postedForm(fixture.networkManager->sent(1));
-    QVERIFY(form.value("content").startsWith("[spoiler][spoiler="));
+    QVERIFY(form.value("content").startsWith("é [spoiler][spoiler="));
+    QVERIFY(form.value("content").contains("[/spoiler][/spoiler] ñ [spoiler][spoiler="));
     QVERIFY(form.value("content").endsWith("[/spoiler][/spoiler] +1 & 50% %41 é"));
-    QCOMPARE(form.value("title"), QString("WTS +1 gems & 50% off"));
+    QCOMPARE(form.value("title"), QString("WTS é +1 gems & 50% off"));
     QCOMPARE(form.value("hash"), QString(kEditPageHash));
     QCOMPARE(form.value("notify_owner"), QString("0"));
     QCOMPARE(form.value("post_submit"), QString("Submit"));
+    // The bytes themselves: the order of the fields, and a space as %20.
+    const QByteArray body = postedBody(fixture.networkManager->sent(1));
+    QVERIFY2(body.startsWith("title=WTS%20%C3%A9%20%2B1%20gems%20%26%2050%25%20off"
+                             "&content=%C3%A9%20%5Bspoiler%5D%5Bspoiler%3D"),
+             body.constData());
+    QVERIFY2(body.endsWith("%5B%2Fspoiler%5D%5B%2Fspoiler%5D%20%2B1%20%26%2050%25%20%2541%20%C3%A9"
+                           "&notify_owner=0&hash="
+                           + QByteArray(kEditPageHash) + "&post_submit=Submit"),
+             body.constData());
     // #359: every field posted is a control the captured edit page names.
     // The button is `post_submit`; the form has no control called `submit`.
     for (const QString &name : form.keys()) {

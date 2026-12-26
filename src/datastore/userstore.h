@@ -4,7 +4,6 @@
 #pragma once
 
 #include <QDir>
-#include <QObject>
 #include <QSqlDatabase>
 #include <QString>
 
@@ -59,9 +58,8 @@ struct UserStoreError
 // loaded (copied, the first time, from the file an earlier version kept
 // them in) and is ready for reads and writes, or says why it could not
 // (#295, #536).
-class UserStore : public QObject
+class UserStore
 {
-    Q_OBJECT
 public:
     // Opens the store of `scope`'s account in `dir`, for its realm and
     // league.

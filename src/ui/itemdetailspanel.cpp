@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
 
 #include "ui/itemdetailspanel.h"
+#include "appsettings.h"
 #include "ui_itemdetailspanel.h"
 
 #include <QApplication>
@@ -10,7 +11,6 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPixmap>
-#include <QSettings>
 #include <QUrl>
 
 #include "imagecache.h"
@@ -67,17 +67,17 @@ ItemDetailsPanel::~ItemDetailsPanel()
     delete ui;
 }
 
-void ItemDetailsPanel::initialize(QSettings &settings,
+void ItemDetailsPanel::initialize(Setting<int> &tooltip_tab,
                                   NetworkManager &network_manager,
                                   ImageCache &image_cache,
                                   const LocationInventory &inventory)
 {
-    m_settings = &settings;
+    m_tooltip_tab = &tooltip_tab;
     m_network_manager = &network_manager;
     m_image_cache = &image_cache;
     m_inventory = &inventory;
 
-    connect(ui->itemInfoTypeTabs, &QTabWidget::currentChanged, this, [=, this](int idx) {
+    connect(ui->itemInfoTypeTabs, &QTabWidget::currentChanged, this, [this](int idx) {
         auto tabs = ui->itemInfoTypeTabs;
         for (int i = 0; i < tabs->count(); i++) {
             if (i != idx) {
@@ -88,7 +88,7 @@ void ItemDetailsPanel::initialize(QSettings &settings,
         widget->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
         widget->resize(tabs->widget(idx)->minimumSizeHint());
         widget->adjustSize();
-        m_settings->setValue("tooltip_tab", idx);
+        m_tooltip_tab->set(idx);
     });
 
     // Connect the Tooltip tab buttons
@@ -101,7 +101,7 @@ void ItemDetailsPanel::initialize(QSettings &settings,
 
 void ItemDetailsPanel::loadSettings()
 {
-    ui->itemInfoTypeTabs->setCurrentIndex(m_settings->value("tooltip_tab").toInt());
+    ui->itemInfoTypeTabs->setCurrentIndex(m_tooltip_tab->get());
 }
 
 void ItemDetailsPanel::showItem(std::shared_ptr<Item> item)
@@ -126,7 +126,6 @@ void ItemDetailsPanel::showItemLater(std::shared_ptr<Item> item)
 
 void ItemDetailsPanel::clear()
 {
-    spdlog::trace("ItemDetailsPanel::clear() entered");
     m_item = nullptr;
     // A pending details update belongs to an item that is no longer shown.
     m_delayed_update_current_item.stop();
@@ -144,7 +143,6 @@ void ItemDetailsPanel::clear()
 
 void ItemDetailsPanel::showBucket(const ItemLocation &location)
 {
-    spdlog::trace("ItemDetailsPanel::showBucket() entered");
     m_item = nullptr;
     // A pending item details update would overwrite the bucket's.
     m_delayed_update_current_item.stop();
@@ -203,7 +201,6 @@ static QString itemImageUrl(const Item &item)
 
 void ItemDetailsPanel::updateCurrentItem()
 {
-    spdlog::trace("ItemDetailsPanel::updateCurrentItem() entered");
     if (m_item == nullptr) {
         clear();
         return;
@@ -224,10 +221,10 @@ void ItemDetailsPanel::updateCurrentItem()
     // in future should move everything tooltip-related there
     UpdateItemTooltip(*m_item, ui);
 
-    // The location line renders through the canonical inventory (S4
-    // review round 1): a metadata delta renames a tab without replacing
-    // the items fetched from it, so the embedded location can be stale.
-    // An item on a guardian or the Wickerman says so (#418).
+    // The location line renders through the canonical inventory: a metadata
+    // delta renames a tab without replacing the items fetched from it, so the
+    // embedded location can be stale. An item on a guardian or the Wickerman
+    // says so (#418).
     updateLocation(*m_item);
     ui->pobTooltipButton->setEnabled(m_item->Wearable());
 
@@ -268,7 +265,7 @@ void ItemDetailsPanel::uploadToImgur()
     request.setTransferTimeout(kImgurUploadTimeout);
     QByteArray image_data = "image=" + QUrl::toPercentEncoding(bytes.toBase64());
     QNetworkReply *reply = m_network_manager->post(request, image_data);
-    connect(reply, &QNetworkReply::finished, this, &ItemDetailsPanel::onUploadFinished);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { onUploadFinished(reply); });
 }
 
 void CopyForPathOfBuilding(const Item &item)
@@ -290,12 +287,11 @@ void ItemDetailsPanel::copyForPathOfBuilding()
     }
 }
 
-void ItemDetailsPanel::onUploadFinished()
+void ItemDetailsPanel::onUploadFinished(QNetworkReply *reply)
 {
     ui->uploadTooltipButton->setDisabled(false);
     ui->uploadTooltipButton->setText("Upload to imgur");
 
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
     const QByteArray bytes = reply->readAll();
     reply->deleteLater();
 

@@ -1,0 +1,227 @@
+4 item(s)
+
+=== Blasting Elder Sword of Bloodletting
+id: 42b4592529e0112ef20bd2a9b077e46b554ce6a52f57bf7c5e5586e6d5453d36
+location: #169, "Tab 3913 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="4" realm="pc"]
+frame type 1, category 'one hand swords', item level 62, 2x3, count 1
+flags: identified, path of building item
+sockets: R-B-G (3 sockets, 3 linked; r1 g1 b1 w0)
+socket groups: r0 g0 b0 w0; r1 g1 b1 w0
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 43-79
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+elemental damage: 79-136 (type 4)
+dps: 219.05 (physical 79.3, elemental 139.75, chaos 0)
+requirements: Dex 106, Int 148, Level 68, Str 151
+mod table:
+  #% increased Damage with Bleeding = 23
+  +# to Accuracy Rating = 330
+  Adds # to # Damage to Attacks = 107.5
+  Adds # to # Elemental Damage to Attacks = 107.5
+  Adds # to # Fire Damage = 107.5
+  Attacks have #% chance to cause Bleeding = 20
+  explicit #% increased Damage with Bleeding = 23
+  explicit Adds # to # Fire Damage = 107.5
+  explicit Attacks have #% chance to cause Bleeding = 20
+  implicit +# to Accuracy Rating = 330
+  pseudo Adds # to # Fire Damage to Attacks = 107.5
+path of building:
+  Item Class: One Hand Swords
+  Rarity: Magic
+  Blasting Elder Sword of Bloodletting
+  --------
+  One Handed Sword
+  Quality: +20% (augmented)
+  Physical Damage: 43-79 (augmented)
+  Elemental Damage: 79-136 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.30
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 68
+  Str: 151
+  Dex: 106
+  Int: 148
+  --------
+  Sockets: R-B-G 
+  --------
+  Item Level: 62
+  --------
+  { Implicit Modifier }
+  +330 to Accuracy Rating
+  --------
+  { Explicit Modifier }
+  Adds 79 to 136 Fire Damage
+  { Explicit Modifier }
+  Attacks have 20% chance to cause Bleeding
+  { Explicit Modifier }
+  23% increased Damage with Bleeding
+tooltip:
+  <center><font color='#fff'>Blasting Elder Sword of Bloodletting</font><hr>
+  One Handed Sword<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>43-79</font><br>
+  Elemental Damage: <font color='#960000'>79-136</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>151</font>, Dex <font color='#fff'>106</font>, Int <font color='#fff'>148</font><br>
+  <hr>
+  <font color='#88f'>+330 to Accuracy Rating</font><br>
+  <hr>
+  <font color='#88f'>Adds 79 to 136 Fire Damage<br>
+  Attacks have 20% chance to cause Bleeding<br>
+  23% increased Damage with Bleeding</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 20% chance to cause Bleeding", which can no longer be added to One Hand Swords (since 3.25.0)</font></center>
+hash: bd3a7cd2a40eda468a14268e16858cd6
+filters:
+  acquisition.tab = #169, "Tab 3913 (Remove-only)"
+  acquisition.name = Blasting Elder Sword of Bloodletting
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; One Hand Swords
+  type_filters.rarity: Magic; Any Non-Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 5
+  weapon_filters.dps = 219.05
+  weapon_filters.pdps = 79.3
+  weapon_filters.edps = 139.75
+  socket_filters.sockets: 3 (r1 g1 b1 w0)
+  socket_filters.links: 3 (r1 g1 b1 w0)
+  req_filters.lvl = 68
+  req_filters.str = 151
+  req_filters.dex = 106
+  req_filters.int = 148
+  misc_filters.quality = 20
+  misc_filters.ilvl = 62
+  acquisition.legacy: Any legacy; Retired modifier
+  yes: misc_filters.identified
+
+=== Leap Slam
+id: 80d086a94606ff454d0be015de0669c7e6255fbefe2264c87d441653634abeb1
+location: #169, "Tab 3913 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="4" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Attack Damage = 301.7% of base
+  Cost = 10 Mana
+  Effectiveness of Added Damage = 301% (number 301)
+  Level = 19 (number 19)
+requirements: Level 68, Str 151
+mod table:
+  #% increased Stun Duration against Enemies that are on Full Life = 38
+  explicit #% increased Stun Duration against Enemies that are on Full Life = 38
+tooltip:
+  <center><font color='#fff'>Leap Slam</font><hr>
+  Attack, AoE, Melee, Movement, Travel, Slam<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>10 Mana</font><br>
+  Attack Damage: <font color='#fff'>301.7% of base</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>301%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>151</font><br>
+  <hr>
+  <font color='#88f'>38% increased Stun Duration against Enemies that are on Full Life<br>
+  +0.55 seconds to Attack Time<br>
+  Base radius is 1.5 metres<br>
+  Damaging Hits always Stun Enemies that are on Full Life</font></center>
+hash: 39321c07134eada2336c51713f2db439
+filters:
+  acquisition.tab = #169, "Tab 3913 (Remove-only)"
+  acquisition.name = Leap Slam
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 68
+  req_filters.str = 151
+  misc_filters.gem_level = 19
+  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Frostblink
+id: e4d10a64df81097b5f0a50311d3343209e6fbed146bf69e4c72e07fe7c225609
+location: #169, "Tab 3913 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="4" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 2.65 sec
+  Cost = 22 Mana
+  Critical Strike Chance = 7.50% (number 7.5)
+  Effectiveness of Added Damage = 250% (number 250)
+  Level = 19 (number 19)
+requirements: Int 148, Level 67
+mod table:
+  Deals # to # Cold Damage = 1197.5
+  explicit Deals # to # Cold Damage = 1197.5
+tooltip:
+  <center><font color='#fff'>Frostblink</font><hr>
+  Spell, Movement, Duration, Cold, Travel, Blink, AoE<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>22 Mana</font><br>
+  Cooldown Time: <font color='#fff'>2.65 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>250%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Int <font color='#fff'>148</font><br>
+  <hr>
+  <font color='#88f'>Deals 958 to 1437 Cold Damage<br>
+  Base duration is 3.00 seconds<br>
+  +0.3 metres to radius<br>
+  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area<br>
+  98% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
+  36% increased maximum travel distance</font></center>
+hash: 9fdbbbea98c59ab7a307db7ec4751237
+filters:
+  acquisition.tab = #169, "Tab 3913 (Remove-only)"
+  acquisition.name = Frostblink
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 7.5
+  req_filters.lvl = 67
+  req_filters.int = 148
+  misc_filters.gem_level = 19
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Faster Attacks Support
+id: ea05cda4d3db4a4852ac7f4ab28e48169e1dff37d3e2c088e6e751ff7f5797d7
+location: #169, "Tab 3913 (Remove-only)" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="4" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 110% (number 110)
+  Level = 19 (number 19)
+requirements: Dex 106, Level 67
+tooltip:
+  <center><font color='#fff'>Faster Attacks Support</font><hr>
+  Attack, Support<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>110%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Dex <font color='#fff'>106</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 43% increased Attack Speed</font></center>
+hash: 4a335c914f8ecc00132fdd3fbf92d8ab
+filters:
+  acquisition.tab = #169, "Tab 3913 (Remove-only)"
+  acquisition.name = Faster Attacks Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 67
+  req_filters.dex = 106
+  misc_filters.gem_level = 19
+  0: req_filters.str, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="4" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="4" realm="pc"][/spoiler][/spoiler]

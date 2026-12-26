@@ -17,19 +17,20 @@
 #include <variant>
 #include <vector>
 
+#include "appsettings.h"
 #include "cacheload.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "fakenetwork.h"
 #include "gamedata.h"
-#include "itemsmanagerworker.h"
 #include "poe/poe_utils.h"
 #include "poe/poeapiclient.h"
 #include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "refreshoutcome.h"
+#include "refreshworker.h"
 #include "replytimeout.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -164,10 +165,11 @@ namespace {
         explicit RefreshRig(const QString &realm)
             : identity(makeTestIdentity("realm-test", realm, kLeague))
             , settings(buyouts.tempDir.filePath("settings.ini"), QSettings::IniFormat)
-            , worker(settings, identity, *buyouts.manager, api)
+            , appSettings(QDir(buyouts.tempDir.path()))
+            , worker(appSettings, identity, *buyouts.manager, api)
         {
             QObject::connect(&worker,
-                             &ItemsManagerWorker::ItemsRefreshed,
+                             &RefreshWorker::ItemsRefreshed,
                              &worker,
                              [this](const Items &refreshed,
                                     const std::vector<ItemLocation> &listed,
@@ -176,13 +178,13 @@ namespace {
                                  tabs = listed;
                              });
             QObject::connect(&worker,
-                             &ItemsManagerWorker::TabRefreshed,
+                             &RefreshWorker::TabRefreshed,
                              &worker,
                              [this](const ItemLocation &location, const Items &) {
                                  deltas.push_back(location);
                              });
             QObject::connect(&worker,
-                             &ItemsManagerWorker::RefreshFinished,
+                             &RefreshWorker::RefreshFinished,
                              &worker,
                              [this](const RefreshOutcome &outcome) { outcomes.push_back(outcome); });
             // The children of a map tab are asked for only if the user says so.
@@ -246,10 +248,11 @@ namespace {
         BuyoutManagerFixture buyouts;
         const SessionIdentity identity;
         QSettings settings;
+        AppSettings appSettings;
         NetworkManager network;
         FakeRateLimiter limiter{network};
         PoeApiClient api{limiter};
-        ItemsManagerWorker worker;
+        RefreshWorker worker;
 
         Items items;
         std::vector<ItemLocation> tabs;
@@ -557,31 +560,31 @@ void RealmTest::requestsOfPathOfExile1AreAsTheyWere()
     QVERIFY(stash_list.has_value());
     QCOMPARE(stash_list->first, QString("List Stashes"));
     QCOMPARE(text(stash_list->second), api + "/stash" + segment + "/Standard");
-    QCOMPARE(stash_list->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(stash_list->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto stash = poe::MakeStashRequest(realm, "Standard", "0123456789");
     QVERIFY(stash.has_value());
     QCOMPARE(stash->first, QString("Get Stash"));
     QCOMPARE(text(stash->second), api + "/stash" + segment + "/Standard/0123456789");
-    QCOMPARE(stash->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(stash->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto child = poe::MakeStashRequest(realm, "Standard", "0123456789", "abcdef0123");
     QVERIFY(child.has_value());
     QCOMPARE(child->first, QString("Get Stash"));
     QCOMPARE(text(child->second), api + "/stash" + segment + "/Standard/0123456789/abcdef0123");
-    QCOMPARE(child->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(child->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto character_list = poe::MakeCharacterListRequest(realm);
     QVERIFY(character_list.has_value());
     QCOMPARE(character_list->first, QString("List Characters"));
     QCOMPARE(text(character_list->second), api + "/character" + segment);
-    QCOMPARE(character_list->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(character_list->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto character = poe::MakeCharacterRequest(realm, "Someone");
     QVERIFY(character.has_value());
     QCOMPARE(character->first, QString("Get Character"));
     QCOMPARE(text(character->second), api + "/character" + segment + "/Someone");
-    QCOMPARE(character->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(character->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const QString website = "https://www.pathofexile.com/character-window/get-stash-items";
     const auto index = poe::MakeLegacyStashIndexRequest("someone", realm, "Standard");
@@ -589,12 +592,12 @@ void RealmTest::requestsOfPathOfExile1AreAsTheyWere()
     QCOMPARE(index->first, website);
     QCOMPARE(text(index->second),
              website + "?accountName=someone&realm=" + realm + "&league=Standard&tabs=1&tabIndex=0");
-    QCOMPARE(index->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(index->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto leagues = poe::MakeLeagueListRequest(realm);
     QVERIFY(leagues.has_value());
     QCOMPARE(text(*leagues), api + "/leagues?type=main&compact=1&realm=" + realm);
-    QCOMPARE(leagues->transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(leagues->transferTimeoutAsDuration(), kPoeApiTimeout);
 }
 
 // The two character requests of `poe2` are built, to the routes N41 found
@@ -608,14 +611,14 @@ void RealmTest::characterRequestsOfPoe2CanBeBuilt()
     QCOMPARE(list->first, QString("List Characters (poe2)"));
     QCOMPARE(list->second.url().toString(QUrl::FullyEncoded),
              QString("https://api.pathofexile.com/character/poe2"));
-    QCOMPARE(list->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(list->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const auto character = poe::MakeCharacterRequest("poe2", "Someone");
     QVERIFY(character.has_value());
     QCOMPARE(character->first, QString("Get Character (poe2)"));
     QCOMPARE(character->second.url().toString(QUrl::FullyEncoded),
              QString("https://api.pathofexile.com/character/poe2/Someone"));
-    QCOMPARE(character->second.transferTimeout(), kPoeApiTimeout);
+    QCOMPARE(character->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     // A limiter handed both realms' requests keeps them apart.
     QVERIFY(list->first != poe::MakeCharacterListRequest("pc")->first);
@@ -628,8 +631,8 @@ void RealmTest::noRequestForWhatARealmDoesNotServe_data()
     QTest::addColumn<bool>("characters");
 
     // Nobody has seen a stash or the website's stash index answer for
-    // `poe2`. The documentation says some do; that is no observation. The
-    // league list was asked, and answered `poe2` with pc's leagues (N57).
+    // `poe2` (#893). The league list was asked, and answered `poe2` with
+    // pc's leagues (N57).
     QTest::newRow("poe2") << "poe2" << true;
     QTest::newRow("an unknown realm") << "poe3" << false;
     QTest::newRow("no realm") << "" << false;

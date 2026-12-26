@@ -14,6 +14,8 @@
 #include "util/json_writers.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
+// listed_at is when the character was last in a character list that was
+// stored. The application writes it and does not read it.
 constexpr const char *CREATE_CHARACTER_TABLE{R"(
 CREATE TABLE IF NOT EXISTS characters (
     id              TEXT PRIMARY KEY,
@@ -53,7 +55,8 @@ WHERE id = :id
 )"};
 
 CharacterRepo::CharacterRepo(QSqlDatabase &db)
-    : m_db(db) {};
+    : m_db(db)
+{}
 
 bool CharacterRepo::resetRepo()
 {
@@ -119,34 +122,23 @@ bool CharacterRepo::saveCharacterList(const std::vector<poe::Character> &charact
 
     const QDateTime listed_at = ds::timestamp();
 
-    std::vector<QVariantList> data{5, QVariantList()};
-    for (auto list : data) {
-        list.reserve(characters.size());
-    }
-
-    for (const auto &character : characters) {
-        data[0].push_back(character.id);
-        data[1].push_back(character.name);
-        data[2].push_back(character.realm);
-        data[3].push_back(ds::optionalAsNull(character.league));
-        data[4].push_back(listed_at);
-    }
-
     QSqlQuery q(m_db);
     if (!q.prepare(UPSERT_CHARACTER_ENTRY)) {
         spdlog::error("CharacterRepo: prepare() failed: {}", q.lastError().text());
         return false;
     }
 
-    q.bindValue(":id", data[0]);
-    q.bindValue(":name", data[1]);
-    q.bindValue(":realm", data[2]);
-    q.bindValue(":league", data[3]);
-    q.bindValue(":listed_at", data[4]);
+    for (const auto &character : characters) {
+        q.bindValue(":id", character.id);
+        q.bindValue(":name", character.name);
+        q.bindValue(":realm", character.realm);
+        q.bindValue(":league", ds::optionalAsNull(character.league));
+        q.bindValue(":listed_at", listed_at);
 
-    if (!q.execBatch(QSqlQuery::ValuesAsRows)) {
-        ds::logQueryError("CharacterRepo::saveCharacterList()", q);
-        return false;
+        if (!q.exec()) {
+            ds::logQueryError("CharacterRepo::saveCharacterList()", q);
+            return false;
+        }
     }
     return true;
 }
@@ -247,6 +239,38 @@ CharacterRepo::CharacterRead CharacterRepo::getCharacter(const QString &id)
         warnNotLoaded();
     }
     return character;
+}
+
+CharacterRepo::FetchTimesRead CharacterRepo::getFetchTimes(const QString &realm)
+{
+    spdlog::debug("CharacterRepo: getting fetch times for realm='{}'", realm);
+
+    QSqlQuery q(m_db);
+
+    if (!q.prepare("SELECT id, json_fetched_at"
+                   " FROM characters"
+                   " WHERE realm = :realm AND json_fetched_at IS NOT NULL")) {
+        return std::unexpected(ds::queryFailure("CharacterRepo::getFetchTimes()", q));
+    }
+
+    q.bindValue(":realm", realm);
+
+    if (!q.exec()) {
+        return std::unexpected(ds::queryFailure("CharacterRepo::getFetchTimes()", q));
+    }
+
+    std::unordered_map<QString, QDateTime> times;
+    while (q.next()) {
+        const QDateTime fetched_at = ds::readTimestamp(q.value(1));
+        if (fetched_at.isValid()) {
+            times.emplace(q.value(0).toString(), fetched_at);
+        }
+    }
+    // A row that fails to step ends the loop like the last row does.
+    if (q.lastError().isValid()) {
+        return std::unexpected(ds::queryFailure("CharacterRepo::getFetchTimes()", q));
+    }
+    return times;
 }
 
 CharacterRepo::CharacterListRead CharacterRepo::getCharacterList(const QString &realm,

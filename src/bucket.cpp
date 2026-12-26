@@ -16,7 +16,7 @@ namespace {
     // Estimated heap bytes behind one QString: the shared-data header plus
     // UTF-16 payload. An estimate is enough — the gauge exists so tests can
     // assert residency transitions (built / evicted / rebuilt), and the
-    // authoritative memory budgets are measured at process level (M1-M3).
+    // authoritative memory budgets are measured at process level.
     std::int64_t stringBytes(const QString &value)
     {
         if (value.isNull()) {
@@ -58,9 +58,9 @@ void ResidentKeyStore::Release()
     // must balance across probe enable/disable boundaries or a test
     // enabling probes mid-residency would drive it negative at eviction.
     ModelProbes::instance().live_key_bytes -= bytes;
-    // Swap-with-empty rather than clear()+shrink_to_fit(): shrink_to_fit
-    // is a non-binding request, and "background searches hold exactly 0"
-    // (R2-4) must not depend on the library honoring it.
+    // Swap-with-empty rather than clear()+shrink_to_fit(): shrink_to_fit is a
+    // non-binding request, and "background searches hold exactly 0" (D1) must
+    // not depend on the library honoring it.
     std::vector<ItemSortKey>().swap(keys);
     column = nullptr;
     bytes = 0;
@@ -83,9 +83,9 @@ void Bucket::AddItems(const Items &items)
     }
 }
 
-// The A′ replace translation (S5 remedy): while ReplaceSourceRows emits
-// its notification stream, the bucket's row queries answer through this
-// window instead of a physically spliced vector. Two phases:
+// While ReplaceSourceRows emits its notification stream, the bucket's row
+// queries answer through this window instead of a physically spliced vector.
+// Two phases:
 //
 // - Removal phase, runs notified back-to-front: with runs
 //   [low_removed, removal_count) logically removed, rows below the
@@ -200,7 +200,7 @@ const std::shared_ptr<Item> &Bucket::item(int row) const
 void Bucket::HydrateKeys(const Column &column)
 {
     if (m_keys.column == &column) {
-        return; // resident for this column: reuse (R2-3)
+        return; // resident for this column: reuse
     }
     // Keys resident for another column cannot order this sort; the eager
     // eviction on a column switch (D1 rule 2) normally precedes this, so
@@ -230,11 +230,9 @@ void Bucket::Sort(const Column &column, Qt::SortOrder order)
         ++probes.bucket_sorts_by_location[LocationInventory::KeyFor(m_location)];
     }
 
-    // The M3 keyed sort (M3 D1/D5): every operation that
-    // consumes keys hydrates missing ones first (R3-1), then a permutation
-    // of the (key, item) pairs is ordered by plain tuple comparison and
-    // both vectors adopt it — the keys stay resident, aligned with the new
-    // item order.
+    // The keyed sort (D1/D5): hydrate missing keys, then a permutation of the
+    // (key, item) pairs is ordered by plain tuple comparison and both vectors
+    // adopt it — the keys stay resident, aligned with the new item order.
     HydrateKeys(column);
     const auto &keys = m_keys.keys;
     std::vector<std::uint32_t> perm(m_items.size());
@@ -252,13 +250,12 @@ void Bucket::Sort(const Column &column, Qt::SortOrder order)
                   }
               });
 
-    // Apply the permutation in place, walking each cycle once and marking
-    // spent entries as self-loops (S3 review round 1): materializing
-    // sorted copies would transiently duplicate the key vector — ~144 B
-    // per item, ~144 MB extra at a one-million-item By-Item sort, right
-    // where the resident-key budget is tightest — and the gauge does not
-    // (and should not) count temporaries. The permutation itself is the
-    // only transient (4 B per item).
+    // Apply the permutation in place, walking each cycle once and marking spent
+    // entries as self-loops: materializing sorted copies would transiently
+    // duplicate the key vector — ~144 B per item, ~144 MB extra at a
+    // one-million-item By-Item sort, right where the resident-key budget is
+    // tightest — and the gauge does not (and should not) count temporaries. The
+    // permutation itself is the only transient (4 B per item).
     for (std::uint32_t start = 0; start < static_cast<std::uint32_t>(perm.size()); ++start) {
         if (perm[start] == start) {
             continue;
@@ -386,12 +383,12 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
 
     // 2. Compact the resident keys in place, dropping the removed
     //    entries — retained keys end up index-aligned with the retained
-    //    order, at no transient allocation (the S3 in-place discipline).
+    //    order, at no transient allocation.
     //    An append (arrivals with no merge column) cannot keep alignment
     //    and evicts instead.
     const bool merge = (column != nullptr) && !arrivals.empty();
     if (merge) {
-        HydrateKeys(*column); // R3-1: normally resident already (eager activation)
+        HydrateKeys(*column); // normally resident already (eager activation)
     }
     if (m_keys.resident()) {
         if (!arrivals.empty() && !merge) {
@@ -555,7 +552,7 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
     // 7. Commit. The final key vector is realized in place by a backward
     //    merge of the compacted retained keys with the arrival keys —
     //    replaying the recorded runs, no comparisons, and no second
-    //    collection-sized key buffer (the A′ memory gate); growth beyond
+    //    collection-sized key buffer (D1); growth beyond
     //    capacity is the one case that still reallocates.
     m_items = std::move(final_items);
     if (m_keys.resident() && merge) {
@@ -611,7 +608,7 @@ void Bucket::RebuildKeyEntries(const Column &column, const std::set<QString> &id
     }
     std::int64_t delta = 0;
     for (size_t n = 0; n < m_items.size(); ++n) {
-        if (everything || (ids.count(m_items[n]->id()) > 0)) {
+        if (everything || ids.contains(m_items[n]->id())) {
             delta -= keyBytes(m_keys.keys[n]);
             m_keys.keys[n] = column.key(*m_items[n]);
             delta += keyBytes(m_keys.keys[n]);

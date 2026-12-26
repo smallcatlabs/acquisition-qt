@@ -7,11 +7,11 @@
 #include <QDir>
 #include <QFile>
 #include <QSaveFile>
-#include <QSettings>
 #include <QTextStream>
 
 #include <cmath>
 
+#include "appsettings.h"
 #include "datastore/leaguesettings.h"
 #include "item.h"
 #include "itemsmanager.h"
@@ -35,7 +35,7 @@ struct ExaltedCurrency
     double exalt_ratio;
 };
 
-CurrencyManager::CurrencyManager(QSettings &settings,
+CurrencyManager::CurrencyManager(AppSettings &settings,
                                  LeagueSettings &league_settings,
                                  ItemsManager &items_manager)
     : QObject()
@@ -157,8 +157,8 @@ void CurrencyManager::FirstInitCurrency()
     if (!m_league_settings.setCurrencyLastValue(value)) {
         spdlog::warn("CurrencyManager: the first currency value could not be saved");
     }
-    m_settings.setValue("show_chaos", true);
-    m_settings.setValue("show_divine", true);
+    m_settings.showChaos.set(true);
+    m_settings.showDivine.set(true);
 }
 
 void CurrencyManager::MigrateCurrency(const QString &currency_base)
@@ -269,8 +269,8 @@ void CurrencyManager::ConvertExaltedRatios(const QString &currency_items)
     }
     SaveCurrencyItems();
     // The check box follows the one it replaces.
-    if (!m_settings.contains("show_divine") && m_settings.contains("show_exalt")) {
-        m_settings.setValue("show_divine", m_settings.value("show_exalt"));
+    if (!m_settings.showDivine.isStored() && m_settings.showExalt.isStored()) {
+        m_settings.showDivine.set(m_settings.showExalt.get());
     }
 }
 

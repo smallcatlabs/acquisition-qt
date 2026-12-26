@@ -23,7 +23,7 @@ class QNetworkReply;
 //
 // Each API response has a rate-limit policy that applies to it.
 // Those responses are present in the HTTP reply headers. Here's
-// how they are concieved, briefly:
+// how they are conceived, briefly:
 //
 //  Every endpoint only has one applicable policy.
 //  Different endpoints may share the same rate limit policy.
@@ -36,7 +36,7 @@ class QNetworkReply;
 //  Each rule has one or more items.
 //
 //  Each item has data that defines one set of limits.
-//  Each item has data on the state of those limts.
+//  Each item has data on the state of those limits.
 //
 // For any request against a rate-limited endpoint, only one policy applies, but
 // all of limitations for each item of every rule within that policy are checked.

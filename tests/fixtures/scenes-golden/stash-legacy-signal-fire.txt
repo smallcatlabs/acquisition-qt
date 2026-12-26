@@ -1,0 +1,85 @@
+1 item(s)
+
+=== The Signal Fire Fire Arrow Quiver
+id: 8b713279b258e91da511afafd770c95b714ff01173724fe75b50460c316c5a67
+location: #303, "Tab 4045 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'quivers', item level 78, 2x3, count 1
+flags: identified, corrupted, path of building item
+requirements: Level 24
+mod table:
+  # to # Added Fire Damage with Bow Attacks = 13.5
+  #% increased Attack Speed = 10
+  #% of Physical Damage Converted to Fire Damage = 50
+  +# to Evasion Rating = 100
+  +# to maximum Mana = 26
+  +# total maximum Mana = 26
+  +#% total Attack Speed = 10
+  Gain #% of Physical Attack Damage as Extra Fire Damage = 33
+  explicit # to # Added Fire Damage with Bow Attacks = 7.5
+  explicit #% increased Attack Speed = 10
+  explicit #% of Physical Damage Converted to Fire Damage = 50
+  explicit +# to Evasion Rating = 100
+  explicit +# to maximum Mana = 26
+  explicit Gain #% of Physical Attack Damage as Extra Fire Damage = 33
+  implicit # to # Added Fire Damage with Bow Attacks = 6
+path of building:
+  Item Class: Quivers
+  Rarity: Unique
+  The Signal Fire
+  Fire Arrow Quiver
+  --------
+  Requirements:
+  Level: 24
+  --------
+  Item Level: 78
+  --------
+  { Implicit Modifier }
+  4 to 8 Added Fire Damage with Bow Attacks
+  --------
+  { Unique Modifier }
+  10% increased Attack Speed
+  { Unique Modifier }
+  +100 to Evasion Rating
+  { Unique Modifier }
+  +26 to maximum Mana
+  { Unique Modifier }
+  50% of Physical Damage Converted to Fire Damage
+  { Unique Modifier }
+  5 to 10 Added Fire Damage with Bow Attacks
+  { Unique Modifier }
+  Gain 33% of Physical Attack Damage as Extra Fire Damage
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>The Signal Fire Fire Arrow Quiver</font><hr>
+  Requires Level <font color='#fff'>24</font><br>
+  <hr>
+  <font color='#88f'>4 to 8 Added Fire Damage with Bow Attacks</font><br>
+  <hr>
+  <font color='#88f'>10% increased Attack Speed<br>
+  +100 to Evasion Rating<br>
+  +26 to maximum Mana<br>
+  50% of Physical Damage Converted to Fire Damage<br>
+  5 to 10 Added Fire Damage with Bow Attacks<br>
+  Gain 33% of Physical Attack Damage as Extra Fire Damage</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained<br>
+  Legacy (Old variant): is on the base type Fire Arrow Quiver, which the unique had before 3.17.0</font></center>
+hash: 72a984c5ca8d0677e51604725e4c6ab1
+filters:
+  acquisition.tab = #303, "Tab 4045 (Remove-only)"
+  acquisition.name = The Signal Fire Fire Arrow Quiver
+  type_filters.category: Any Armour; Quivers
+  type_filters.rarity: Unique
+  req_filters.lvl = 24
+  misc_filters.ilvl = 78
+  acquisition.legacy: Any legacy; Discontinued; Old variant
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

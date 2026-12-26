@@ -30,9 +30,7 @@
 #include "poe/types/item.h"
 #include "poe/types/itemmod.h"
 #include "poe/types/itemproperty.h"
-#include "poe/types/ladderentry.h"
 #include "poe/types/league.h"
-#include "poe/types/leagueaccount.h"
 #include "poe/types/passivenode.h"
 #include "poe/types/stashtab.h"
 #include "strictread.h"
@@ -68,7 +66,6 @@ private slots:
     void passiveNodeVariantFieldsAreRead();
     void passiveNodeConnectionsAreRead();
     void characterWithNumericConnectionTargetIsRead();
-    void leagueAccountVariantsAreRead();
     void unreadFieldsDoNotRefuseATab_data();
     void unreadFieldsDoNotRefuseATab();
     void unreadFieldsDoNotRefuseACharacter_data();
@@ -78,8 +75,6 @@ private slots:
     void characterSpecialisationsAreRead();
     void itemPropertyIconIsRead();
     void leagueGoalIsRead();
-    void leagueAccountMercenaryIndexIsRead();
-    void ladderEntryProgressIsRead();
     void rawJsonIsWrittenAsItWasRead();
 
     // What the walk over a reply's items says in the log.
@@ -94,9 +89,7 @@ namespace {
     // than failing the parse. Used for types that have no production reader
     // and no item in them. This file does not have the JSON library make a
     // reader for the whole of poe::Item, which is the expensive one: an item
-    // is read by the production reader itself (readItem below), and a league
-    // account, which holds items, by the tests' one strict reader
-    // (readLeagueAccount).
+    // is read by the production reader itself (readItem below).
     template<typename T>
     std::optional<T> readTolerant(std::string_view json)
     {
@@ -151,19 +144,6 @@ namespace {
         return Item(emptyGameData(), *item, makeTestStashLocation());
     }
 
-    // The application reads no league account, so no reader of its is there
-    // to ask; the strict read (strictread.h) also refuses a key the type
-    // does not name.
-    std::optional<poe::LeagueAccount> readLeagueAccount(const char *json)
-    {
-        poe::LeagueAccount account{};
-        if (const auto refused = strictread::refusal(json, account)) {
-            qWarning("readLeagueAccount: %s", refused->message.c_str());
-            return std::nullopt;
-        }
-        return account;
-    }
-
     const std::vector<QString> &textMods(const Item &item, const QString &section)
     {
         return item.text_mods().at(section);
@@ -171,7 +151,7 @@ namespace {
 
     // The walk over the items of a stash's reply or a character's: how many
     // it built, and what it logged at warning and above. The refresh
-    // (ItemsManagerWorker) and the load of stored replies at start
+    // (RefreshWorker) and the load of stored replies at start
     // (LoadCachedItems) both build a reply's items with this call, so what
     // it logs here it logs in both.
     struct Walk
@@ -685,23 +665,6 @@ void WireTypesTest::characterWithNumericConnectionTargetIsRead()
     QVERIFY(!written.contains(R"("to":65537)"));
 }
 
-void WireTypesTest::leagueAccountVariantsAreRead()
-{
-    const auto account = readLeagueAccount(R"json({
-        "atlas_passive_trees": [{
-            "name": "Tree 1",
-            "hashes": [1, 2, 3],
-            "variants": {"12345": 67890}
-        }],
-        "mercenaries": []
-    })json");
-    QVERIFY(account);
-    QCOMPARE(account->atlas_passive_trees.size(), size_t(1));
-    const auto &variants = account->atlas_passive_trees.front().variants;
-    QCOMPARE(variants.size(), size_t(1));
-    QCOMPARE(variants.at("12345"), 67890);
-}
-
 // #422: a field nothing reads is not modeled, and its key is skipped
 // whatever its shape. The reference gives flavourTextNote and prophecyText as
 // strings, and no reply in the corpus carries either, so the shape the game
@@ -841,45 +804,6 @@ void WireTypesTest::leagueGoalIsRead()
     QVERIFY(leagues);
     QCOMPARE(leagues->size(), size_t(1));
     QCOMPARE(leagues->front().goal, std::optional<QString>("Reach level 100"));
-}
-
-void WireTypesTest::leagueAccountMercenaryIndexIsRead()
-{
-    const auto account = readLeagueAccount(R"json({
-        "atlas_passive_trees": [],
-        "mercenaries": [{
-            "index": 2,
-            "name": "Mercenary",
-            "level": 68,
-            "build": "Archer",
-            "build_hash": 12345,
-            "skills": [],
-            "items": []
-        }]
-    })json");
-    QVERIFY(account);
-    QCOMPARE(account->mercenaries.size(), size_t(1));
-    QCOMPARE(account->mercenaries.front().index, 2u);
-}
-
-void WireTypesTest::ladderEntryProgressIsRead()
-{
-    // "the values of this depend on the league objective": kept as the raw
-    // object, since the reference gives no shape for it.
-    const auto entry = readTolerant<poe::LadderEntry>(R"json({
-        "rank": 1,
-        "character": {
-            "id": "0000000000000000000000000000000000000000000000000000000000000005",
-            "name": "TestRanger",
-            "level": 100,
-            "class": "Ranger",
-            "progress": {"objective": 3}
-        }
-    })json");
-    QVERIFY(entry);
-    QVERIFY(entry->character.progress);
-    QCOMPARE(QString::fromStdString(entry->character.progress->str),
-             QString(R"json({"objective": 3})json"));
 }
 
 void WireTypesTest::rawJsonIsWrittenAsItWasRead()

@@ -15,6 +15,7 @@
 // elemental resistance. A mod by itself counts once.
 struct SummedMod
 {
+    // NOLINTNEXTLINE(google-explicit-constructor): the tables write a mod as its text
     SummedMod(const char *mod, double weight = 1.0)
         : mod(mod)
         , weight(weight)

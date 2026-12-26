@@ -5,6 +5,7 @@
 
 #include <algorithm>
 
+#include "affixtable.h"
 #include "gamedata.h"
 #include "item.h"
 #include "itemlegacy/names.h"
@@ -12,13 +13,20 @@
 #include "poe/types/frametype.h"
 #include "poe/types/item.h"
 
+namespace {
+
+    bool IsUnique(const LegacySubject &subject)
+    {
+        using enum poe::FrameType;
+        const auto frame = subject.reply.frameType;
+        return frame && ((*frame == Unique) || (*frame == Foil) || (*frame == SupporterFoil));
+    }
+
+} // namespace
+
 QString UniqueNameOf(const LegacySubject &subject)
 {
-    using enum poe::FrameType;
-    const auto frame = subject.reply.frameType;
-    const bool unique = frame
-                        && ((*frame == Unique) || (*frame == Foil) || (*frame == SupporterFoil));
-    return (unique && subject.reply.identified) ? subject.item.name() : QString();
+    return (IsUnique(subject) && subject.reply.identified) ? subject.item.name() : QString();
 }
 
 QString SinceVersion(const QString &version)
@@ -42,6 +50,31 @@ namespace {
             return base.variants.empty() || std::ranges::any_of(base.variants, [&](int variant) {
                        return unique.variants[size_t(variant)].retired_in.isEmpty();
                    });
+        });
+    }
+
+    // The item's first enchantment line that `type` names, or nothing.
+    std::optional<QString> EnchantmentOf(const LegacyReference::ItemType &type, const Item &item)
+    {
+        const auto lines = item.text_mods().find(QStringLiteral("enchantMods"));
+        if (lines == item.text_mods().end()) {
+            return std::nullopt;
+        }
+        for (const QString &line : lines->second) {
+            if (std::ranges::find(type.enchantments, AffixTable::KeyOf(line))
+                != type.enchantments.end()) {
+                return line.simplified();
+            }
+        }
+        return std::nullopt;
+    }
+
+    // Whether a unique nobody has identified may be one of today: any unique
+    // that can be obtained and is still on the base type.
+    bool AnyStillOn(const LegacyReference &reference, const QString &base_type)
+    {
+        return std::ranges::any_of(reference.uniques(), [&](const Unique &unique) {
+            return unique.obtainable && StillOn(unique, base_type);
         });
     }
 
@@ -90,6 +123,21 @@ std::optional<QString> DiscontinuedLegacy(const LegacySubject &subject)
                             [&](const Unique *unique) { return StillOn(*unique, base_type); })) {
         return std::nullopt;
     }
+    // An unidentified unique has no name to look up, and may be any the
+    // dataset has on the base type (#874).
+    if (IsUnique(subject) && !subject.reply.identified && AnyStillOn(reference, base_type)) {
+        return std::nullopt;
+    }
+    QString what = type->name;
+    if (!type->enchantments.empty()) {
+        // Some items of the type can still be obtained: the enchantment
+        // says which cannot (a Medium Cluster Jewel of the aura type).
+        const auto enchantment = EnchantmentOf(*type, subject.item);
+        if (!enchantment) {
+            return std::nullopt;
+        }
+        what += QStringLiteral(" with \"%1\"").arg(*enchantment);
+    }
     return QStringLiteral("is of a type that can no longer be obtained%1 (%2)")
-        .arg(SinceVersion(type->since), type->name);
+        .arg(SinceVersion(type->since), what);
 }

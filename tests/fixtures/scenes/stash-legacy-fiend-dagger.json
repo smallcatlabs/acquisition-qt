@@ -1,0 +1,155 @@
+{
+ "id": "debae5cc43",
+ "name": "~price 30 chaos (E) (Remove-only)",
+ "type": "PremiumStash",
+ "index": 311,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 3,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9EYWdnZXJzL0RhZ2dlcjgiLCJ3IjoxLCJoIjozLCJzY2FsZSI6MX1d/e0bade03f8/Dagger8.png",
+   "league": "Standard",
+   "id": "93b5a65b263158b8e8fc2cd25cb9e6455a19dc619c70928c729a1335ad043683",
+   "influences": {
+    "elder": true
+   },
+   "elder": true,
+   "sockets": [
+    {
+     "group": 0,
+     "attr": "D",
+     "sColour": "G"
+    },
+    {
+     "group": 1,
+     "attr": "I",
+     "sColour": "B"
+    }
+   ],
+   "name": "Chimeric Skewer",
+   "typeLine": "Fiend Dagger",
+   "baseType": "Fiend Dagger",
+   "rarity": "Rare",
+   "ilvl": 85,
+   "identified": true,
+   "properties": [
+    {
+     "name": "Rune Dagger",
+     "values": [],
+     "displayMode": 0
+    },
+    {
+     "name": "Physical Damage",
+     "values": [
+      [
+       "22-87",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 9
+    },
+    {
+     "name": "Critical Strike Chance",
+     "values": [
+      [
+       "9.00%",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 12
+    },
+    {
+     "name": "Attacks per Second",
+     "values": [
+      [
+       "1.20",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 13
+    },
+    {
+     "name": "Weapon Range: {0} metre",
+     "values": [
+      [
+       "1",
+       0
+      ]
+     ],
+     "displayMode": 3,
+     "type": 14
+    }
+   ],
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "64",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    },
+    {
+     "name": "Dex",
+     "values": [
+      [
+       "58",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 64
+    },
+    {
+     "name": "Int",
+     "values": [
+      [
+       "123",
+       0
+      ]
+     ],
+     "displayMode": 1,
+     "type": 65
+    }
+   ],
+   "implicitMods": [
+    {
+     "description": "40% increased Global Critical Strike Chance"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "Socketed Gems are Supported by Level 18 [SupportAncestralCall::18|Ancestral Call Support]"
+    },
+    {
+     "description": "+44% to Fire Resistance"
+    },
+    {
+     "description": "11% increased Area of Effect"
+    },
+    {
+     "description": "13% of Physical Damage Converted to Chaos Damage"
+    },
+    {
+     "description": "46% increased Elemental Damage with Attack Skills"
+    }
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 4,
+   "y": 3,
+   "inventoryId": "Stash1",
+   "socketedItems": []
+  }
+ ]
+}

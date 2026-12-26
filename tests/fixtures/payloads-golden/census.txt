@@ -33,9 +33,6 @@ mod lines that reach no mod name: 247, 177 of them different
   75% increased Stun Threshold reduction on enemies at Maximum charge distance
   8 to 12 Added Physical Damage per 15 Armour or Evasion Rating on Shield
   9% more Area of Effect per Valour consumed
-  <gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}
-  <uniqueitem>{Lightning Coil}
-  <uniqueitem>{Staff}
   Additional 1.00 seconds Base Duration per extra corpse Consumed
   Adds an incubated Map item to an equippable item\r\nItem drops after killing 3050 monsters
   Adds quality that enhances Elemental Damage modifiers on a ring, amulet or belt\r\nReplaces other quality types
@@ -98,6 +95,8 @@ mod lines that reach no mod name: 247, 177 of them different
   Identifies an item
   Kill Enemies that have 10% Life or lower when Hit by Supported Skills
   Less Cooldown Recovery
+  Level 21 Aura Gem\r\nCorrupted
+  Lightning Coil
   Maximum 1 Summoned Golem
   Maximum 14 Animated Weapons
   Maximum 4 Summoned Sentinels of Purity
@@ -132,6 +131,7 @@ mod lines that reach no mod name: 247, 177 of them different
   Spawned corpses' level matches the area level, up to a maximum of Level 20
   Spawned corpses' level matches the area level, up to a maximum of Level 80
   Spawns 5 corpses
+  Staff
   Stalking Ruin
   Strength's Damage bonus applies to all Spell Damage as well for Supported Skills
   Summon a Sentinel of Purity when you Kill an Enemy

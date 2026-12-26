@@ -7,14 +7,22 @@
 // its steps, and the scenarios that came after them, are files in
 // tests/scenarios now. What is left is what a file cannot say: a hook on the
 // thread that loads the items, a login no user can make, a store another
-// realm's session wrote, and the live_capture tool's own code.
+// realm's session wrote, and the live_capture tool's own code. And what was
+// written here since and is not a file yet: settings.ini read and written as
+// it is, and an item moved in the game (#653).
 
 #include <QTest>
 
+#include <QCheckBox>
+#include <QComboBox>
 #include <QDebug>
 #include <QDirIterator>
 #include <QSemaphore>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
 #include <QTabBar>
+#include <QTabWidget>
 
 #include <algorithm>
 #include <atomic>
@@ -25,11 +33,11 @@
 
 #include "appfixture.h"
 #include "datastore/characterrepo.h"
-#include "datastore/datastore.h"
+#include "datastore/globalstore.h"
 #include "datastore/searchrepo.h"
-#include "itemsmanagerworker.h"
 #include "liverecord.h"
 #include "poe2capture.h"
+#include "refreshworker.h"
 #include "testsuite.h"
 #include "util/programstate.h"
 
@@ -55,12 +63,21 @@ private slots:
     void aSessionStartedLoggedOutSaysSo();
     // The search tabs of the last session, and the store after this one.
     void searchTabsComeBackAtTheNextStart();
+    // Not smoke steps: settings.ini as a user has it, byte for byte.
+    void settingsFileIsReadAndWrittenAsItIs();
+    void firstStartUsesTheDefaultSettings();
     // Of the live_capture tool (#640): what a live run asks of the realm `poe2`, the
     // characters and nothing else, and what it leaves of the replies.
     void poe2CaptureAsksForTheCharactersAndNothingElse();
     void poe2CaptureAsksNothingAfterARefusal();
     void poe2CaptureAsksForNoCharacterOfAListThatLeavesOneUnnamed();
     void poe2CaptureIsNotCompleteWithoutEveryReplyOnRecord();
+    // Not smoke steps (#653): an item moved in the game is shown, and
+    // posted, once, where it went, when only that tab is refreshed, and it
+    // is shown once at the next start.
+    void movedItemIsShownOnceWhereItWent();
+    void movedItemIsPostedOnceWhereItWent();
+    void movedItemIsShownOnceAtTheNextStart();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -81,6 +98,47 @@ namespace {
             found << "dialog: " + dialog;
         }
         return found.join('\n');
+    }
+
+    // The item named `name` of a tab's reply, as the game sent it.
+    QJsonObject itemNamed(const AppFixture::Tab &tab, const QString &name)
+    {
+        const QJsonArray items = QJsonDocument::fromJson(tab.reply).object().value("items").toArray();
+        for (const QJsonValue &item : items) {
+            if (item.toObject().value("name").toString() == name) {
+                return item.toObject();
+            }
+        }
+        qFatal("itemNamed: tab %s has no item named %s", qPrintable(tab.name), qPrintable(name));
+    }
+
+    // The reply for a tab with the item named `name` taken out of it.
+    QByteArray without(const AppFixture::Tab &tab, const QString &name)
+    {
+        QJsonObject stash = QJsonDocument::fromJson(tab.reply).object();
+        QJsonArray kept;
+        for (const QJsonValue &item : stash.value("items").toArray()) {
+            if (item.toObject().value("name").toString() != name) {
+                kept.append(item);
+            }
+        }
+        if (kept.size() + 1 != stash.value("items").toArray().size()) {
+            qFatal("without: tab %s has no item named %s", qPrintable(tab.name), qPrintable(name));
+        }
+        stash.insert("items", kept);
+        return QJsonDocument(stash).toJson(QJsonDocument::Compact);
+    }
+
+    // The reply for a tab once `item` has been put into it, at x and y.
+    QByteArray with(const AppFixture::Tab &tab, QJsonObject item, int x, int y)
+    {
+        item.insert("x", x);
+        item.insert("y", y);
+        QJsonObject stash = QJsonDocument::fromJson(tab.reply).object();
+        QJsonArray items = stash.value("items").toArray();
+        items.append(item);
+        stash.insert("items", items);
+        return QJsonDocument(stash).toJson(QJsonDocument::Compact);
     }
 
 } // namespace
@@ -168,7 +226,7 @@ void AppSmokeTest::windowAnswersWhileTheCachedItemsLoad()
     // run inside the login would give no answers.
     connect(
         &fixture.access().itemsWorker(),
-        &ItemsManagerWorker::StatusUpdate,
+        &RefreshWorker::StatusUpdate,
         &on_main_thread,
         [&](ProgramState state, const QString &) {
             if (state != ProgramState::Initializing || held) {
@@ -296,6 +354,241 @@ void AppSmokeTest::searchTabsComeBackAtTheNextStart()
     QCOMPARE(surprises(fixture), QString());
 }
 
+namespace {
+
+    // Name and Price: the two columns the smoke list is about.
+    QStringList shown(const AppFixture &fixture)
+    {
+        return viewTranscript(fixture.tree(), 2);
+    }
+
+    // Not a real session id: the shape of one, 32 hexadecimal digits.
+    constexpr const char *kTestSessionId = "00112233445566778899aabbccddeeff";
+
+    // What a shop scenario must end without: a request the script did not
+    // answer, or a dialog other than the ones it expected.
+    QString surprisesBeyond(const AppFixture &fixture, qsizetype expected_dialogs)
+    {
+        QStringList found;
+        for (const QString &url : fixture.network->unanswered()) {
+            found << "unanswered request: " + url;
+        }
+        for (const QString &dialog : fixture.dialogs.mid(expected_dialogs)) {
+            found << "dialog: " + dialog;
+        }
+        return found.join('\n');
+    }
+
+    // Runs SQL on the user store before the application opens it.
+    void alterStore(const AppFixture &fixture, const QStringList &statements)
+    {
+        const QString connection = "appsmoke-alter";
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", connection);
+            db.setDatabaseName(QDir(fixture.dir.filePath("data"))
+                                   .filePath(QString("userstore-%1.db").arg(AppFixture::kAccount)));
+            if (!db.open()) {
+                qFatal("alterStore: cannot open the user store");
+            }
+            QSqlQuery query(db);
+            for (const QString &statement : statements) {
+                if (!query.exec(statement)) {
+                    qFatal("alterStore: %s failed: %s",
+                           qPrintable(statement),
+                           qPrintable(query.lastError().text()));
+                }
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(connection);
+    }
+
+    // The model's own account of what it was told: one line for each run of
+    // rows removed or inserted, under which header, and one for a reset.
+    class ModelRecord : public QObject
+    {
+    public:
+        explicit ModelRecord(const QAbstractItemModel &model)
+        {
+            connect(&model, &QAbstractItemModel::modelReset, this, [this] { lines << "reset"; });
+            connect(&model,
+                    &QAbstractItemModel::rowsRemoved,
+                    this,
+                    [this](const QModelIndex &parent, int first, int last) {
+                        lines << QString("%1 removed from %2")
+                                     .arg(last - first + 1)
+                                     .arg(parent.data().toString());
+                    });
+            connect(&model,
+                    &QAbstractItemModel::rowsInserted,
+                    this,
+                    [this](const QModelIndex &parent, int first, int last) {
+                        lines << QString("%1 inserted in %2")
+                                     .arg(last - first + 1)
+                                     .arg(parent.data().toString());
+                    });
+        }
+        QStringList lines;
+    };
+
+    // From now on the API serves the scene as it is once the jewel of the
+    // first tab has been moved to a free place in the second, at 0, 0.
+    void moveTheJewelToTheSecondTab(AppFixture &fixture)
+    {
+        const QJsonObject jewel = itemNamed(fixture.tabs[0], "Hollow Vision");
+        fixture.serveStash(fixture.tabs[0].id, without(fixture.tabs[0], "Hollow Vision"));
+        fixture.serveStash(fixture.tabs[1].id, with(fixture.tabs[1], jewel, 0, 0));
+    }
+
+} // namespace
+
+// #653, on the application. The jewel of the first tab has been moved in the
+// game to the second, and the second alone is refreshed. The tree shows it
+// once, under the second tab, whose name prices it. The first tab's rows are
+// replaced by row operations, before the second's, and the model is never
+// reset.
+void AppSmokeTest::movedItemIsShownOnceWhereItWent()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    fixture.tree().expandAll();
+    fixture.select("~price 2 chaos");
+    QCOMPARE(shown(fixture),
+             QStringList({
+                 "  [-] #16, \"KB/CF Champ\"",
+                 "        Viper Suit Loricated Ringmail",
+                 "        Iron Will Support",
+                 "        Hollow Vision Hypnotic Eye Jewel",
+                 "*>[-] #22, \"~price 2 chaos\" [price 2 chaos]",
+                 "        Sol Buckle Chain Belt | price 2 chaos",
+                 "        Hypnotic Finger Moonstone Ring | price 2 chaos",
+                 "        Grim Arbiter Searching Eye Jewel | price 2 chaos",
+                 "  [-] #24, \"Market\"",
+                 "        Dragon Crown Close Helmet | price 3 chaos",
+             }));
+
+    moveTheJewelToTheSecondTab(fixture);
+    ModelRecord told(*fixture.tree().model());
+    const auto outcome = fixture.refresh([&] { fixture.menuAction("Refresh Selected").trigger(); });
+    QVERIFY(AppFixture::isClean(outcome));
+    saveTestScreenshot(fixture.window(), "refreshed");
+    // The selected tab is the only one fetched.
+    QCOMPARE(fixture.apiGets().join(' '),
+             QString("/stash/Hardcore /stash/Hardcore/%1").arg(fixture.tabs[1].id));
+
+    // One line for the jewel, under the second tab.
+    QCOMPARE(shown(fixture),
+             QStringList({
+                 "  [-] #16, \"KB/CF Champ\"",
+                 "        Viper Suit Loricated Ringmail",
+                 "        Iron Will Support",
+                 "*>[-] #22, \"~price 2 chaos\" [price 2 chaos]",
+                 "        Sol Buckle Chain Belt | price 2 chaos",
+                 "        Hypnotic Finger Moonstone Ring | price 2 chaos",
+                 "        Hollow Vision Hypnotic Eye Jewel | price 2 chaos",
+                 "        Grim Arbiter Searching Eye Jewel | price 2 chaos",
+                 "  [-] #24, \"Market\"",
+                 "        Dragon Crown Close Helmet | price 3 chaos",
+             }));
+    // The tab it left was told first, by row operations: a source's rows
+    // leave and what it still holds comes back (M3 D3).
+    QCOMPARE(told.lines,
+             QStringList({
+                 "3 removed from #16, \"KB/CF Champ\"",
+                 "2 inserted in #16, \"KB/CF Champ\"",
+                 "3 removed from #22, \"~price 2 chaos\" [price 2 chaos]",
+                 "4 inserted in #22, \"~price 2 chaos\" [price 2 chaos]",
+             }));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// #653, at the next start. An earlier session refreshed the second tab alone
+// after the jewel had gone to it. The stored replies stay as the game sent
+// them (F62): the second tab's holds the jewel, and so does the first's,
+// fetched before it. The tree shows the jewel once, under the tab whose reply
+// was fetched later.
+void AppSmokeTest::movedItemIsShownOnceAtTheNextStart()
+{
+    AppFixture fixture([](AppFixture &f) {
+        const QByteArray reply = with(f.tabs[1], itemNamed(f.tabs[0], "Hollow Vision"), 0, 0);
+        {
+            const auto store = openTestUserStore(QDir(f.dir.filePath("data")), AppFixture::kAccount);
+            const auto stash = json::readStash(reply);
+            if (!stash
+                || !store->stashes().saveStash(*stash,
+                                               reply,
+                                               AppFixture::kRealm,
+                                               AppFixture::kLeague)) {
+                qFatal("movedItemIsShownOnceAtTheNextStart: cannot store the second tab's reply");
+            }
+        }
+        // When each reply was fetched, as the store writes a time.
+        const QString fetched = "UPDATE stashes SET json_fetched_at = '%1' WHERE id = '%2'";
+        alterStore(f,
+                   {fetched.arg("2026-12-12T09:00:00.000+01:00", f.tabs[0].id),
+                    fetched.arg("2026-12-12T21:30:00.250+01:00", f.tabs[1].id),
+                    fetched.arg("2026-12-12T09:00:00.000+01:00", f.tabs[2].id)});
+    });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    fixture.tree().expandAll();
+    QCOMPARE(shown(fixture),
+             QStringList({
+                 "  [-] #16, \"KB/CF Champ\"",
+                 "        Viper Suit Loricated Ringmail",
+                 "        Iron Will Support",
+                 "  [-] #22, \"~price 2 chaos\" [price 2 chaos]",
+                 "        Sol Buckle Chain Belt | price 2 chaos",
+                 "        Hypnotic Finger Moonstone Ring | price 2 chaos",
+                 "        Hollow Vision Hypnotic Eye Jewel | price 2 chaos",
+                 "        Grim Arbiter Searching Eye Jewel | price 2 chaos",
+                 "  [-] #24, \"Market\"",
+                 "        Dragon Crown Close Helmet | price 3 chaos",
+             }));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// #653, in the shop. The same move and the same refresh; then the user types
+// a price for the jewel, which is its price whatever the tab's name says, and
+// updates the shop. The post links it once, where it is, and has no link to
+// the place it left.
+void AppSmokeTest::movedItemIsPostedOnceWhereItWent()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    fixture.tree().expandAll();
+    fixture.serveForum();
+    QVERIFY(fixture.answerMenuDialog("Forum shop thread...", AppFixture::kForumThread));
+    QVERIFY(fixture.answerMenuDialog("Update shop POESESSID", kTestSessionId));
+
+    moveTheJewelToTheSecondTab(fixture);
+    fixture.select("~price 2 chaos");
+    const auto outcome = fixture.refresh([&] { fixture.menuAction("Refresh Selected").trigger(); });
+    QVERIFY(AppFixture::isClean(outcome));
+    QCOMPARE(fixture.apiGets().join(' '),
+             QString("/stash/Hardcore /stash/Hardcore/%1").arg(fixture.tabs[1].id));
+
+    fixture.select("Hollow Vision");
+    fixture.typePrice("7");
+    fixture.menuAction("Update forum shop(s)").trigger();
+    QVERIFY2(QTest::qWaitFor([&] { return fixture.statusText().contains("Shop threads updated"); },
+                             15000),
+             qPrintable(fixture.statusText() + '\n' + fixture.websiteRequests().join('\n')));
+    QCOMPARE(fixture.forumPosts().size(), 1);
+
+    // The website lists the second tab as number 21, and the first, which
+    // the jewel left at 4, 6, as number 15.
+    const QString content = AppFixture::formField(fixture.forumPosts().last(), "content");
+    const QStringList links = content.split("[linkItem ", Qt::SkipEmptyParts).mid(1);
+    QCOMPARE(links.size(), 1);
+    QCOMPARE(content,
+             QString(R"([spoiler][spoiler=" ~b/o 7 chaos"])"
+                     R"([linkItem location="Stash22" league="Hardcore" x="0" y="0" realm="pc"])"
+                     R"([/spoiler][/spoiler])"));
+    QCOMPARE(surprisesBeyond(fixture, 0), QString());
+}
 namespace {
 
     // The Path of Exile 2 character routes as a scenario serves them. No
@@ -648,6 +941,210 @@ void AppSmokeTest::poe2CaptureIsNotCompleteWithoutEveryReplyOnRecord()
     QVERIFY2(lines.at(3).startsWith("FAILED: poe2-exchanges.jsonl holds ")
                  && lines.at(3).endsWith(" of the 3 replies"),
              qPrintable(summary));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+namespace {
+
+    QString settingsFile(const AppFixture &fixture)
+    {
+        return fixture.dir.filePath("settings.ini");
+    }
+
+    // What settings.ini holds once every change is on disk: its one section,
+    // with the keys in alphabetical order. On Windows Qt keeps them in the order
+    // they were first written, and ends each line with "\r\n".
+    QString savedSettings(const AppFixture &fixture)
+    {
+        fixture.settings().sync();
+        QFile file(settingsFile(fixture));
+        if (!file.open(QIODevice::ReadOnly)) {
+            qFatal("savedSettings: cannot read settings.ini");
+        }
+        QStringList lines = QString::fromUtf8(file.readAll()).replace("\r\n", "\n").split('\n');
+        // The section's name stays first, and the end of the last line last.
+        if (lines.size() > 2) {
+            std::sort(lines.begin() + 1, lines.end() - 1);
+        }
+        return lines.join('\n');
+    }
+
+    // The named boxes of the login dialog and the named entries of the
+    // window's menus that are ticked, in the order asked for.
+    template<typename Checkable>
+    QStringList ticked(const QWidget &parent, const QStringList &names)
+    {
+        QStringList found;
+        for (const QString &name : names) {
+            const auto *checkable = parent.findChild<Checkable *>(name);
+            if (!checkable) {
+                qFatal("ticked: there is no %s", qPrintable(name));
+            }
+            if (checkable->isChecked()) {
+                found << name;
+            }
+        }
+        return found;
+    }
+
+    const QStringList kLoginBoxes{"advancedCheckBox",
+                                  "rememberMeCheckBox",
+                                  "reportCrashesCheckBox",
+                                  "proxyCheckBox"};
+    const QStringList kMenuTicks{"actionGetMapStashes",
+                                 "actionGetUniqueStashes",
+                                 "actionSetAutomaticTabRefresh",
+                                 "actionSetAutomaticallyShopUpdate",
+                                 "actionSetDarkTheme",
+                                 "actionSetLightTheme",
+                                 "actionSetDefaultTheme"};
+
+    // The boxes of the currency dialog, by their labels.
+    QCheckBox &currencyBox(const AppFixture &fixture, const QString &label)
+    {
+        for (QCheckBox *box : fixture.window().findChildren<QCheckBox *>()) {
+            if (box->text() == label) {
+                return *box;
+            }
+        }
+        qFatal("currencyBox: there is no box %s", qPrintable(label));
+    }
+
+} // namespace
+
+// A settings.ini an earlier start left is read to its values, not to the
+// defaults; and once the settings are changed from the window the file has
+// the same keys, written the same way. Not in it: `version` and
+// `show_exalt`, which only earlier versions wrote, and
+// `poe2_characters_not_before`, a time (tst_applogin). In it but not changed:
+// what the login dialog's options and the update notice write.
+void AppSmokeTest::settingsFileIsReadAndWrittenAsItIs()
+{
+    AppFixture fixture([](AppFixture &before) {
+        QFile file(settingsFile(before));
+        if (!file.open(QIODevice::WriteOnly)
+            || (file.write("[General]\n"
+                           "account=PreviousAccount#1111\n"
+                           "autoupdate=true\n"
+                           "autoupdate_interval=45\n"
+                           "get_map_stashes=true\n"
+                           "get_unique_stashes=true\n"
+                           "league=Hardcore\n"
+                           "league_poe2=Early Access\n"
+                           "log_level=warning\n"
+                           "login_tab=oauthTab\n"
+                           "network_capture_enabled=true\n"
+                           "realm=pc\n"
+                           "remember_user=false\n"
+                           "report_crashes=false\n"
+                           "session_id=0123456789abcdef0123456789abcdef\n"
+                           "shop_autoupdate=true\n"
+                           "show_advanced_login_options=true\n"
+                           "show_chaos=true\n"
+                           "show_divine=true\n"
+                           "skip_prerelease=98.0.0\n"
+                           "skip_release=98.0.0\n"
+                           "theme=dark\n"
+                           "tooltip_tab=1\n"
+                           "use_system_proxy=false\n")
+                < 0)) {
+            qFatal("cannot write settings.ini");
+        }
+    });
+    const QWidget &login = fixture.access().login();
+    QCOMPARE(ticked<QCheckBox>(login, kLoginBoxes), QStringList({"advancedCheckBox"}));
+    QCOMPARE(login.findChild<QComboBox *>("themeComboBox")->currentText(), QString("dark"));
+
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    MainWindow &window = fixture.window();
+    QCOMPARE(ticked<QAction>(window, kMenuTicks),
+             QStringList({"actionGetMapStashes",
+                          "actionGetUniqueStashes",
+                          "actionSetAutomaticTabRefresh",
+                          "actionSetAutomaticallyShopUpdate",
+                          "actionSetDarkTheme"}));
+    auto *tooltip_tabs = window.findChild<QTabWidget *>("itemInfoTypeTabs");
+    QVERIFY(tooltip_tabs);
+    QCOMPARE(tooltip_tabs->currentIndex(), 1);
+    QCOMPARE(QDir(fixture.dir.path()).entryList({"network-capture-*.jsonl"}).size(), 1);
+    fixture.menuAction("List currency...").trigger();
+    QVERIFY(currencyBox(fixture, "show chaos ratio").isChecked());
+    QVERIFY(currencyBox(fixture, "show divine ratio").isChecked());
+
+    for (const char *action : {"actionGetMapStashes",
+                               "actionGetUniqueStashes",
+                               "actionSetAutomaticTabRefresh",
+                               "actionSetAutomaticallyShopUpdate",
+                               "actionSetLightTheme"}) {
+        window.findChild<QAction *>(action)->trigger();
+    }
+    fixture.menuAction("ERROR").trigger();
+    tooltip_tabs->setCurrentIndex(2);
+    currencyBox(fixture, "show chaos ratio").setChecked(false);
+    currencyBox(fixture, "show divine ratio").setChecked(false);
+    fixture.access().itemsManager().SetAutoUpdateInterval(12);
+    emit window.SetSessionId("fedcba9876543210fedcba9876543210");
+
+    QCOMPARE(savedSettings(fixture),
+             QString("[General]\n"
+                     "account=ExampleAccount#0000\n"
+                     "autoupdate=false\n"
+                     "autoupdate_interval=12\n"
+                     "get_map_stashes=false\n"
+                     "get_unique_stashes=false\n"
+                     "league=Hardcore\n"
+                     "league_poe2=Early Access\n"
+                     "log_level=error\n"
+                     "login_tab=oauthTab\n"
+                     "network_capture_enabled=true\n"
+                     "realm=pc\n"
+                     "remember_user=false\n"
+                     "report_crashes=false\n"
+                     "session_id=fedcba9876543210fedcba9876543210\n"
+                     "shop_autoupdate=false\n"
+                     "show_advanced_login_options=true\n"
+                     "show_chaos=false\n"
+                     "show_divine=false\n"
+                     "skip_prerelease=98.0.0\n"
+                     "skip_release=98.0.0\n"
+                     "theme=light\n"
+                     "tooltip_tab=2\n"
+                     "use_system_proxy=false\n"));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// With no setting saved, each is at its default, and the file then holds
+// what a first start and a first login write.
+void AppSmokeTest::firstStartUsesTheDefaultSettings()
+{
+    AppFixture fixture([](AppFixture &before) { before.settings().clear(); });
+    const QWidget &login = fixture.access().login();
+    QCOMPARE(ticked<QCheckBox>(login, kLoginBoxes),
+             QStringList({"rememberMeCheckBox", "reportCrashesCheckBox"}));
+    QCOMPARE(login.findChild<QComboBox *>("themeComboBox")->currentText(), QString("default"));
+    QCOMPARE(login.findChild<QComboBox *>("realmComboBox")->currentText(), QString("pc"));
+    QCOMPARE(savedSettings(fixture),
+             QString("[General]\n"
+                     "login_tab=oauthTab\n"
+                     "realm=pc\n"
+                     "theme=default\n"));
+
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QCOMPARE(ticked<QAction>(fixture.window(), kMenuTicks), QStringList({"actionSetDefaultTheme"}));
+    QCOMPARE(fixture.window().findChild<QTabWidget *>("itemInfoTypeTabs")->currentIndex(), 0);
+    QVERIFY(QDir(fixture.dir.path()).entryList({"network-capture-*.jsonl"}).isEmpty());
+    QCOMPARE(savedSettings(fixture),
+             QString("[General]\n"
+                     "account=ExampleAccount#0000\n"
+                     "league=Hardcore\n"
+                     "log_level=info\n"
+                     "login_tab=oauthTab\n"
+                     "realm=pc\n"
+                     "show_chaos=true\n"
+                     "show_divine=true\n"
+                     "theme=default\n"));
     QCOMPARE(surprises(fixture), QString());
 }
 

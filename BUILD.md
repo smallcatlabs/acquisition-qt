@@ -75,8 +75,9 @@ stricter:
   failed on `std::expected`, and Clang 19.1.1 built the project and passed
   its tests (#632). With libc++, `std::jthread` and `std::stop_token` need
   libc++ 20, and no build has tried it: the official Qt kits for Linux are
-  built against libstdc++. No job builds with Clang, so nothing checks this
-  floor again.
+  built against libstdc++. No job builds with Clang 19, so nothing checks this
+  floor again; the clang-tidy job reads the code with a newer Clang ("Static
+  analysis").
 
 ## Third-Party Dependencies
 
@@ -102,6 +103,12 @@ dataset carries that licence's notice in itself.
 `legacy_dataset` test fails when the dataset is not what the script writes
 from the copy.
 
+`THIRD_PARTY_NOTICES.txt` carries the licence notices of all of this, of what
+the libraries bundle, and of the font in `assets/fonts`. It is kept by hand:
+when a library is added, or a new version brings other code or another licence,
+change it in the same pull request. Every package carries it beside `LICENSE`,
+and its workflow checks that it does (#902).
+
 QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
 the coroutine semantics acquisition relies on are verified at that release (see
 `docs/design/network-redesign.md`, "Dependency: QCoro"). Its examples and tests
@@ -113,8 +120,8 @@ glaze is the dependency most likely to raise a floor. It already sets the
 CMake minimum ("CMake"). It aims to support only the latest three releases
 of GCC and Clang, and v9.1.0 is tested with Clang 18 and newer and GCC 13 and
 newer. When glaze is bumped, compare the compilers its README names with
-"Compiler Requirements". No job builds with Clang (#632), so a newer glaze
-that leaves Clang 19 behind would go unnoticed.
+"Compiler Requirements". No job builds with Clang 19 (#632), so a newer glaze
+that leaves it behind would go unnoticed.
 
 QXlsx links against Qt's private Gui module (`GuiPrivate`), which a
 distribution's Qt usually does not ship. Only the legacy buyout importer
@@ -130,12 +137,13 @@ desktop kit, and build the `acquisition` target.
 
 ## Command Line Build
 
-`CMakePresets.json` defines three build trees, each under `build/<preset>`:
+`CMakePresets.json` defines four build trees, each under `build/<preset>`:
 
 | Preset | Build type | Use |
 |---|---|---|
 | `dev` | Debug | day-to-day development |
-| `release` | Release | what the pull-request test jobs build, the Linux one with `-DACQ_WERROR=ON` (see Tests) |
+| `release` | Release | an optimized build; what the Windows pull-request job builds |
+| `check` | Debug without optimization or debug information, Ninja, `ACQ_WERROR` | what the required pull-request job builds (see Tests) |
 | `asan` | RelWithDebInfo + AddressSanitizer + UndefinedBehaviorSanitizer | test suite only; see below |
 
 CMake has to be able to find Qt. Either export `CMAKE_PREFIX_PATH` or put it in
@@ -160,6 +168,10 @@ to the build tree. Run it with a temporary data directory while testing:
 ./build/dev/acquisition.app/Contents/MacOS/acquisition --data-dir /tmp/acq-data --log-level debug   # macOS
 ./build/dev/acquisition --data-dir /tmp/acq-data --log-level debug                                  # Linux
 ```
+
+With Ninja or Makefiles, configuring a preset also writes
+`build/<preset>/compile_commands.json`, the compile command of every source
+file, which clangd and clang-tidy read.
 
 ### Memory and parallel jobs
 
@@ -313,30 +325,28 @@ run.
 
 A struct that glaze reads or writes by reflection cannot be in an anonymous
 namespace: Clang and MSVC refuse it, and GCC does not, so the Linux check
-passes.
+passes and only the advisory jobs fail.
 Use a standard container or a wire type; if a struct of the suite's own is
 needed, put it in a namespace named after the suite.
 
-`.github/workflows/tests.yml` builds the `release` preset on Linux with
-`-DACQ_WERROR=ON` and runs the whole suite on every pull request and every
-push to `master`; that job is the one required check. `ACQ_WERROR` makes a
-warning in first-party code an error. The `dev` preset neither sets it nor
-optimizes, and some warnings appear only in an optimized build. Those are
-found in the application's sources, not in a suite's: with GCC and Clang the
-suites and the tools under `tests/` are compiled without optimization in
-every configuration, since the optimizer was most of what a suite cost to
-compile and a suite is run once (`tests/CMakeLists.txt` has the rule and its
-exceptions: the game data benchmark, and the Windows compiler, where it
-saved nothing).
-The application's libraries, and so the `acquisition` binary, are compiled
-as the configuration says. A second
-Linux job builds and tests the same way with GCC 14, the AppImage's compiler,
-and does not gate ("Protected Branch"). To build what the check builds:
+`.github/workflows/tests.yml` builds the `check` preset on Linux with GCC 14,
+the AppImage's compiler, and runs the whole suite on every pull request and
+every push to `master`; that job is the one required check. The preset sets
+`ACQ_WERROR`, which makes a warning in first-party code an error, and the
+Windows job does too; `dev` does not. It compiles without optimization, because that is quicker and the tests
+run about as fast, and it keeps assertions on. Some warnings appear only in an
+optimized build, and no check fails for those. The optimized build is tested by
+the Windows job, the nightly sanitizer run and the release builds. In an
+optimized configuration too, with GCC and Clang, the suites and the tools
+under `tests/` are compiled without optimization: the optimizer was most of
+what a suite cost to compile, and a suite is run once (`tests/CMakeLists.txt`
+has the rule and its exceptions: the game data benchmark, and the Windows
+compiler, where it saved nothing). To build what the check builds:
 
 ```sh
-cmake --preset release -DACQ_WERROR=ON
-cmake --build --preset release
-ctest --preset release --parallel
+cmake --preset check
+cmake --build --preset check
+ctest --preset check --parallel
 ```
 
 Run the suite locally before opening a pull request; a change to behaviour
@@ -633,7 +643,10 @@ QT_QPA_PLATFORM=offscreen ACQ_UPDATE_GOLDEN=1 ./build/dev/tests/acq_tests tst_go
 The suite runs on an excerpt of the game data,
 `tests/fixtures/payloads-repoe`; its `README.md` says what the excerpt
 holds, how `corpus_gamedata` cuts it, and when to run the suite on the whole
-game data instead.
+game data instead. With either it has the legacy reference dataset the
+application carries, read from the application's resources as the
+application reads it, so a refreshed dataset can change what an item of the
+sample is said to be.
 
 The suite does the same for the Path of Exile 2 characters in
 `tests/fixtures/scenes`, with that game's excerpt in
@@ -904,13 +917,13 @@ ssh acq-win '
   Set-Location C:\src\acquisition-qt
   git fetch origin; if ($LASTEXITCODE) { exit 1 }
   git checkout --detach origin/<branch>; if ($LASTEXITCODE) { exit 1 }
-  cmake --preset release -G Ninja "-DCMAKE_PREFIX_PATH=C:\Qt\6.11.3\msvc2022_64"; if ($LASTEXITCODE) { exit 1 }
+  cmake --preset release -G Ninja "-DCMAKE_PREFIX_PATH=C:\Qt\6.11.3\msvc2022_64" -DACQ_WERROR=ON; if ($LASTEXITCODE) { exit 1 }
   cmake --build --preset release --parallel 4; if ($LASTEXITCODE) { exit 1 }
   ctest --preset release --parallel
 '
 ```
 
-This is the `release` preset without `ACQ_WERROR`, as in the Windows
+This is the `release` preset with `ACQ_WERROR`, as in the Windows
 pull-request job. Give a long run `-o ServerAliveInterval=30`. To run one
 suite, add `-R '^tst_search$'` to `ctest`, or run the executable, which on
 Windows is `build\release\acq_tests.exe` and needs Qt on the path. Without a console
@@ -967,8 +980,7 @@ git ls-files -z 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' | xargs -0 uv ru
 ```
 
 To change the version, edit the pin in `pyproject.toml`, run `uv lock`, and
-reformat the tree in the same pull request. The runner pool's image carries
-its own clang-format, which then needs the same version ("Where CI runs").
+reformat the tree in the same pull request.
 
 `// clang-format off/on` blocks are left alone. Commits that only reformat are
 listed in `.git-blame-ignore-revs`; run
@@ -978,6 +990,45 @@ skips them.
 Each of those files, and `tests/CMakeLists.txt`, starts with an
 `SPDX-License-Identifier: GPL-3.0-or-later` comment line; the test workflow
 fails a pull request that adds one without it and names the file.
+
+## Static analysis
+
+`.clang-tidy` lists the clang-tidy checks the C++ files under `src/` and
+`tests/` are held to. The version is pinned in `pyproject.toml` beside
+clang-format's, and `uv sync` installs it. It reads the compile commands of a
+tree that has been built, as it needs the generated `moc` and `ui` files:
+
+```sh
+uv run run-clang-tidy.py -p build/dev -quiet -j 8 "^$PWD/(src|tests)/"
+```
+
+That is the whole tree, in about a minute at 8 jobs of up to 1 GB
+each. For a few files, name them in the pattern: `"^$PWD/src/search"`. A finding
+in a header is reported with a file that includes it. `-fix` makes the edits
+clang-tidy knows; format after it, and read them.
+
+On a pull request `Clang-tidy (advisory)` does the same with GCC 14's compile
+commands, and is red when there is a finding. It builds nothing, but it is the
+one job where Clang reads the code: it fails on what Clang refuses and GCC
+accepts.
+
+A finding is fixed. Where the code is meant, `// NOLINTNEXTLINE(<check>):` and
+the reason say so; a check that needs that in several places is dropped from
+the list instead.
+
+## Workflows
+
+The required Linux check runs [actionlint](https://github.com/rhysd/actionlint)
+over the workflows and shellcheck over the shell in them, in `.github/scripts/`
+and in `.githooks/`: a mistake in a release workflow otherwise shows only when a
+release is tagged. actionlint does not read the actions under
+`.github/actions/`. Both are pinned in `pyproject.toml`, in a group that
+`uv sync` leaves out:
+
+```sh
+uv run --group workflows actionlint
+uv run --group workflows shellcheck .github/scripts/*.sh .githooks/*
+```
 
 ## Sanitizer Builds (test/CI only)
 
@@ -1051,13 +1102,13 @@ When each check runs:
 | Workflow | Pull request | Push to `master` | Release tag (`v*`) | Other |
 |---|---|---|---|---|
 | Tests (`tests.yml`) | always | yes | no | on demand |
-| Sanitizers (`sanitizers.yml`) | only when the change touches the worker, the API client and its request builders, `src/ratelimit/`, the network manager, the login manager, the login dialog, the runner and its build, or `tests.yml`, where its Qt is pinned; not a required check | no | yes | on demand |
+| Sanitizers (`sanitizers.yml`) | only when the change touches the worker, the API client and its request builders, `src/ratelimit/`, the network manager, the login manager, the login dialog, the integration runner or the workflow itself; not a required check | no | yes | nightly on `master`, on demand |
 | CodeQL (`codeql.yml`) | no | no | yes | weekly on `master`, on demand |
 
 A pull request waits on the test suite and nothing else. CodeQL and the
 sanitizer run are slow (17 to 83 minutes from start to result in November
-2026) and rarely find anything, so they run when a release is tagged, not when
-a change merges.
+2026) and rarely find anything, so they run on a schedule and when a release
+is tagged, not when a change merges.
 
 A final release is always preceded by a beta or release-candidate tag
 (`v0.18.10-beta.1`). Tag the final release only after that tag's CodeQL and
@@ -1083,74 +1134,46 @@ the default branch are blocked.
 The same workflow (`.github/workflows/tests.yml`) builds and tests on Windows
 as `Build + CTest (Windows, advisory)`. The ruleset does not require that job:
 it shows a broken Windows build on the pull request that breaks it, and blocks
-nothing.
+nothing. Nor does it require `Clang-tidy (advisory)` ("Static analysis").
 
-`Build + CTest (GCC 14, advisory)` is not required either (#631). The AppImage
-is built with GCC 14 ("Platform Notes"), and the required check with a newer
-GCC, so code that only the newer one accepts would otherwise first fail when a
-release is tagged. This job builds as the required check does, with
-`-DACQ_WERROR=ON`, on the AppImage's image with its compilers, and runs the
-suite. To move the AppImage to another image or compiler, move this job with
-it; a comment beside each says so, and nothing else checks that they agree.
+The required check builds on the AppImage's image with its compilers
+("Platform Notes"), so code that only a newer GCC accepts fails there and not
+when a release is tagged (#631). To move the AppImage to another image or
+compiler, move this job with it; a comment beside each says so, and nothing
+else checks that they agree.
 
 ## Where CI runs
 
-`Build + CTest (Linux)` and the sanitizer job run either on the project's own
-runner pool or on GitHub's `ubuntu-latest`. A `Pick Linux runner` job in each
-workflow decides, by the same rule, and the first line of every run's summary
-says which and why. The pool is a set of
-throwaway virtual machines, each taking one job, running Ubuntu with Qt,
-the apt packages, the locale and clang-format already installed.
+Every pull-request job runs on GitHub's own runners: `Build + CTest (Linux)`
+and the clang-tidy job on `ubuntu-24.04`, the AppImage's image, and the
+sanitizer job on `ubuntu-latest`. From November to December 2026 the required
+and the sanitizer job ran on a pool of the
+project's own machines. It took two jobs at a time, and over three days the
+required check's median from queued to done was 19 minutes there and 6 on
+GitHub's runners.
 
-- A pull request from a fork, or from Dependabot, always builds on
-  `ubuntu-latest`.
-- Everything else builds on the pool while the pool is up. The pool writes
-  the time into the organization variable `SMALLCAT_LINUX_POOL` every minute,
-  and `off` when it is stopped. A missing value, `off`, or a time more than
-  five minutes old sends the build to `ubuntu-latest`.
-- To build on `ubuntu-latest` on purpose, stop the pool's service on its
-  host; stopping it sets `SMALLCAT_LINUX_POOL` to `off`. (Editing the variable
-  by hand lasts only until the running pool's next beat.) Then use "Re-run
-  all jobs": "Re-run failed jobs" keeps the earlier choice.
-- On the pool, `Configure` builds the FetchContent dependencies from copies
-  in the runner image instead of cloning them, when the image holds the
-  exact repository and commit `CMakeLists.txt` asks for; a bumped or new
-  dependency downloads as usual.
-- On the pool, the steps that install Qt and packages are skipped, and
-  `Check runner image` fails at once if the image's Qt or clang-format does not
-  match the pins. Qt's is the `QT_VERSION` line of `tests.yml`, which the
-  sanitizer job reads with `.github/scripts/qt-version.sh` ("Release
-  Packaging"); clang-format's is in `pyproject.toml`. Refresh the image, or
-  stop the pool.
-- Both jobs build through ccache. On the pool the runner image carries warm
-  caches, built from `master` when the image was last refreshed (weekly):
-  `~/.cache/ccache` for the `release` preset and `~/.cache/ccache-asan` for
-  the `asan` preset. On `ubuntu-latest` the caches are GitHub's, saved after
-  each run; a sanitizer run there restores only one saved on its own branch or
-  tag, so a pull request's first sanitizer run there is a cold build.
-
-`Build + CTest (GCC 14, advisory)` always runs on GitHub's `ubuntu-24.04`, the
-AppImage's image, and never on the pool. Its ccache has its own key, as
-another compiler can use none of the other caches, and is saved only from a
-push to `master`: a pull request restores master's and saves nothing, which
-keeps the repository's cache from filling with a copy per pull request.
+The clang-tidy job compiles nothing. The others build through ccache, each with a cache of its own, as another
+compiler or other flags can use none of the rest. The caches are saved only
+from `master`: by the push for the Linux and Windows jobs (#635), by the
+nightly run for the sanitizers. A pull request restores master's and saves
+nothing, which keeps the repository's 10 GB from filling with a copy per push.
+A later push to a pull request therefore compiles what it changed again.
 
 `Build + CTest (Windows, advisory)` always runs on GitHub's `windows-latest`.
-It builds through ccache too, saved only from a push to `master` as in the
-GCC 14 job (#635), and configures with `-DACQ_MSVC_EMBEDDED_DEBUG_INFO=ON`: MSVC's `/Zi` writes
+It configures with `-DACQ_MSVC_EMBEDDED_DEBUG_INFO=ON`: MSVC's `/Zi` writes
 all debug information into one shared file, which a compiler cache cannot
 store, so this job compiles with `/Z7` instead. Release builds keep `/Zi`.
 
 A release builds macOS on the maintainer's Mac when its runner is up, and on a
 GitHub-hosted Mac otherwise (#742). `Pick Mac runner` in `release.yml` decides
-by the pool's rule: while the runner, a VM that takes one job, is up and free,
+by this rule: while the runner, a VM that takes one job, is up and free,
 its host writes the time into the organization variable `SMALLCAT_MAC_POOL`
 every minute, and `off` when it stops. A missing value, `off`, or a time more
 than five minutes old sends the build to GitHub. So start the runner before
 pushing the tag. A dry run goes there only with `laptop` chosen by hand. The
 VM itself is described in "Platform Notes".
 
-Every other workflow runs on GitHub-hosted runners.
+Every other job runs on GitHub-hosted runners.
 
 On every one of these runners the build itself checks its Qt. When CMake
 configures under GitHub Actions (the runner sets `GITHUB_ACTIONS` to `true`),
@@ -1165,9 +1188,9 @@ configuring fails and says what it found and what it read.
 rule. The `qt_pin` test tries the rule on workflow files it writes, and on
 Linux and macOS gives the script the same files and compares what the two
 make of them. `.github/scripts/check-one-qt-pin.sh` is the early warning: it
-reads the text of the workflows, on the pull request. `Check runner image`
-and `Check the laptop VM's Qt` fail sooner than configuring, and say that the
-runner's own Qt is the wrong one. A build outside GitHub Actions takes the Qt
+reads the text of the workflows, on the pull request. `Check the
+laptop VM's Qt` fails sooner than configuring, and says that the runner's own
+Qt is the wrong one. A build outside GitHub Actions takes the Qt
 it is pointed at, and reads no workflow.
 
 ## Linux
@@ -1254,9 +1277,8 @@ of the Linux job of `.github/workflows/tests.yml`. One action,
 `.github/scripts/qt-version.sh` and hands the version to the install action.
 A job that installs Qt uses that action. It gives the action the end of its
 cache key and, on Windows, the build of Qt and the aqtinstall to use; the
-action takes no version. The steps that compare a Qt already installed with
-the pin (`Check runner image` in "Where CI runs", the macOS fallback in
-"Platform Notes") read the same line.
+action takes no version. The step that compares a Qt already installed with the
+pin (the macOS fallback in "Platform Notes") reads the same line.
 
 `Build + CTest (Linux)` looks for this in the text of the workflows and
 actions on every pull request (`.github/scripts/check-one-qt-pin.sh`), and
@@ -1279,9 +1301,7 @@ skipped otherwise ("See whether .github changed" in `tests.yml`); the test of
 the release check, `test-check-final-is-scanned-beta.sh`, runs on the same
 condition.
 
-To change the Qt the workflows install, change that line; the runner pool's
-image carries its own Qt, which then needs the same version ("Where CI
-runs").
+To change the Qt the workflows install, change that line.
 
 A Windows package built with 6.12.0 failed at start-up with "SSL support is
 missing" (#370). The Windows workflow runs the packaged binary with
@@ -1294,6 +1314,13 @@ reported "SSL support is missing" when installed over a folder that still held
 a Qt 6.5 `tls\qopensslbackend.dll` (#440). The workflow installs the finished
 installer over a folder seeded with such files, and fails if TLS does not work
 afterwards or if any of them remain.
+
+Crash reports need files beside the application that nothing links against:
+`crashpad_handler` on every platform and, on Windows, `crashpad_wer.dll`.
+Without the handler no crash is reported; without the DLL, a `__fastfail` is
+not, which is how Qt's `qFatal()` ends the process there (#903). Nothing tells
+the user when one is missing, so the Linux and Windows workflows check their
+packages for them.
 
 ## Platform Notes
 
@@ -1368,6 +1395,28 @@ Visual C++ Redistributable, and Inno Setup via `installer.iss`.
 macOS release packaging uses `macdeployqt` to produce a DMG, and names the
 uploaded artifact as an arm64 DMG.
 
+A release's DMG is signed and notarized, so that Gatekeeper opens it after a
+download with no more than its "downloaded from the Internet" prompt. With
+its `sign` input on, which `release.yml` sets for a `v*` tag,
+`build-macos.yml`:
+
+- imports the Developer ID Application certificate into a keychain made for
+  the job, and has `macdeployqt` sign every executable, framework and plugin
+  with it (`-sign-for-notarization`: the hardened runtime and a timestamp);
+- signs the DMG, sends it to Apple with `notarytool`, and staples the ticket
+  Apple returns to it;
+- fails unless `spctl` reports both the DMG and the application in it as
+  `Notarized Developer ID`.
+
+The application needs no entitlement. `macdeployqt` exits 0 when `codesign`
+fails, and `notarytool` exits 0 for a DMG Apple refuses, so the job reads
+Apple's answer and Gatekeeper's and trusts neither exit code. Without `sign`
+the job packages as before, signed ad hoc, and reads no secret. The bundle
+identifier, `com.smallcatlabs.acquisition`, is set in `CMakeLists.txt` and
+checked in every packaged bundle, signed or not. Where the certificate and
+the notarization key are kept, and how they are renewed, is in `RELEASE.md`,
+"Signing the macOS package".
+
 GitHub often cannot allocate an arm64 Mac and cancels the job after 15
 minutes ("not acquired by Runner of type hosted"). A release avoids that when
 the maintainer's runner is up before the tag is pushed ("Where CI runs"). When
@@ -1378,7 +1427,12 @@ start a one-job VM there. That run rebuilds only macOS and takes the Linux and
 Windows packages from the tag's own run. The job then
 needs the label `smallcat-macos`. That VM is a throwaway copy of a macOS 26
 image with Xcode 26.6 and Qt 6.11.3 at `QT_ROOT_DIR`, matching GitHub's
-`macos-26-arm64` image, and runs the job as a user without admin rights. Only
+`macos-26-arm64` image, and runs the job as a user without admin rights. Its
+System keychain holds Apple's Developer ID G2 intermediate
+(`DeveloperIDG2CA.cer`), as GitHub's image does. Without it a signing job
+fails there: started over SSH, `codesign` does not find an intermediate that
+is only in the job's own keychain, and every file ends in `unable to build
+chain to self-signed root` and `errSecInternalComponent`. Only
 the Release and macOS build workflows go there: a tag push or a hand-started
 Release that is no dry run when the runner is up, or either workflow started by
 hand with `laptop` chosen. No pull request does.

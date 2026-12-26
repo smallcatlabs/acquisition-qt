@@ -24,8 +24,15 @@ namespace ds {
 
     QDateTime timestamp();
 
+    // The time a column written from timestamp() holds, read back. Not
+    // valid for NULL and for text that is not such a time.
+    QDateTime readTimestamp(const QVariant &stored);
+
     // "?, ?, ?" for building IN (...) clauses with positional binds.
     QString placeholders(qsizetype n);
+
+    // Closes a connection and removes it by name, once nothing uses it.
+    void removeConnection(QSqlDatabase &db);
 
     void logQueryError(const char *context, const QSqlQuery &q);
 

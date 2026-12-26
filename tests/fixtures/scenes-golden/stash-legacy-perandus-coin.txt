@@ -1,0 +1,55 @@
+2 item(s)
+
+=== Perandus Coin
+id: 5c7d5e4b4e567cedb5ed29e99eb26ed7d91ea5d679a609f8c76b69b4cec511f0
+location: #3, "Tab 3709"
+forum code: [linkItem location="Stash1" league="Corpus" x="39" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 44144
+flags: identified
+properties:
+  Stack Size = 44144/5000
+tooltip:
+  <center><font color='#fff'>Perandus Coin</font><hr>
+  Stack Size: <font color='#fff'>44144/5000</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.16.0 (Perandus Coin)</font></center>
+hash: e3ae14b1f982b0320850174aec9efbb6
+filters:
+  acquisition.tab = #3, "Tab 3709"
+  acquisition.name = Perandus Coin
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 44144
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== Cartographer's Chisel
+id: 5dd143e03b86a0a58aaced86ff8a0c241fe4beaa5f6a991157e0cc8c83cc9140
+location: #3, "Tab 3709"
+forum code: [linkItem location="Stash1" league="Corpus" x="22" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 6673
+flags: identified
+properties:
+  Stack Size = 6673/20
+tooltip:
+  <center><font color='#fff'>Cartographer's Chisel</font><hr>
+  Stack Size: <font color='#fff'>6673/20</font><br>
+  <hr>
+  <font color='#88f'>Improves the quality of a map enhancing Item Quantity<br>
+  Replaces other quality types</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Cartographer's Chisel)</font></center>
+hash: 4b922be963dd860ccb9162145b2f85b2
+filters:
+  acquisition.tab = #3, "Tab 3709"
+  acquisition.name = Cartographer's Chisel
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 6673
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="22" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="39" y="0" realm="pc"][/spoiler][/spoiler]

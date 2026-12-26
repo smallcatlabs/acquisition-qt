@@ -9,19 +9,17 @@
 #include <QSslError>
 #include <QString>
 #include <QTimer>
-#include <QVersionNumber>
 
 #include <semver/semver.hpp>
 
-class QSettings;
-
+class AppSettings;
 class NetworkManager;
 
 class UpdateChecker : public QObject
 {
     Q_OBJECT
 public:
-    explicit UpdateChecker(QSettings &settings, NetworkManager &network_manager);
+    explicit UpdateChecker(AppSettings &settings, NetworkManager &network_manager);
 
     // What the user can answer when an update is offered (AskUserToUpdate,
     // ui/updateprompt.h, asks).
@@ -42,14 +40,14 @@ signals:
     // once the user declines it with "don't ask again", so nothing is left
     // to offer.
     void UpdateAvailable(bool available);
-public slots:
+
+public:
     void CheckForUpdates();
-private slots:
-    void OnUpdateReplyReceived();
-    void OnUpdateErrorOccurred(QNetworkReply::NetworkError code);
-    void OnUpdateSslErrors(const QList<QSslError> &errors);
 
 private:
+    void OnUpdateSslErrors(const QList<QSslError> &errors);
+    void OnUpdateReplyReceived(QNetworkReply *reply);
+
     struct ReleaseTag
     {
         semver::version version;
@@ -60,7 +58,7 @@ private:
     bool has_newer_release() const;
     bool has_newer_prerelease() const;
 
-    QSettings &m_settings;
+    AppSettings &m_settings;
     NetworkManager &m_nm;
 
     // Trigger periodic update checks.
@@ -73,6 +71,7 @@ private:
     semver::version m_latest_release;
     semver::version m_latest_prerelease;
 
-    semver::version m_previous_release;
-    semver::version m_previous_prerelease;
+    // What the user asked not to be offered again: nothing up to these is.
+    semver::version m_skipped_release;
+    semver::version m_skipped_prerelease;
 };

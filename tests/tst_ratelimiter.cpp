@@ -26,19 +26,12 @@
 #include "replytimeout.h"
 #include "testsuite.h"
 
-// Hub-level setup pins (network-redesign spec, D4 and "Testing plan"
-// item 3): Unknown -> Probing -> Established, the async HEAD behind the
-// gate's exclusive permit, parked-entry forwarding, and every setup-failure
-// flavor failing parked entries cleanly under the cooldown — where the old
-// hub blocked in a nested event loop and killed the app with FatalError.
-// The injected FakeScheduler drives all timing; nothing here sleeps.
-//
-// As of phase 4a the hub speaks QFuture<FetchOutcome>: setup failures carry
-// typed FetchError kinds, and a parked entry whose token stops is pruned and
-// completed Canceled while the probe carries on. Phase 4b deleted the legacy
-// Submit() wrapper, so that is now the only boundary here — every pin asserts
-// the FetchError kind directly instead of the Qt error code the wrapper used
-// to synthesize.
+// Hub-level setup pins (D4): Unknown -> Probing -> Established, the async HEAD
+// behind the gate's exclusive permit, parked-entry forwarding, and every
+// setup-failure flavor failing parked entries cleanly under the cooldown, each
+// with its typed FetchError kind. A parked entry whose token stops is pruned
+// and completed Canceled while the probe carries on. The injected FakeScheduler
+// drives all timing; nothing here sleeps.
 
 // moc-lexer note (see tst_workerupdate.cpp): declare the Q_OBJECT class
 // before any helpers containing string literals with '//' in them.
@@ -268,7 +261,7 @@ void RateLimiterTest::headEstablishesEndpointAndForwardsParkedFifo()
     // Two submissions before the endpoint is known: the first fires the
     // probe, the second parks behind it. Nothing blocks and no completion
     // is synchronous — though the HEAD itself may go out during Submit
-    // when the gate's fast path grants without suspending (S1-6).
+    // when the gate's fast path grants without suspending.
     FutureSubmission s1;
     FutureSubmission s2;
     s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
@@ -518,11 +511,10 @@ void RateLimiterTest::headFull429WithValidRetryAfterEstablishesWithHold()
 
 void RateLimiterTest::sharedPolicyJoin429HoldsEntriesWaitingAtGate()
 {
-    // The review-#2 join path (untested until now): a HEAD-429 probe that
-    // resolves to an EXISTING pump's policy (same-named policies share
-    // counters, N6) installs its hold on that pump — and an entry already
-    // suspended at the gate behind that very HEAD must honor it instead
-    // of dispatching the moment the probe releases.
+    // A HEAD-429 probe that resolves to an EXISTING pump's policy (same-named
+    // policies share counters, N6) installs its hold on that pump — and an
+    // entry already suspended at the gate behind that very HEAD must honor it
+    // instead of dispatching the moment the probe releases.
     Rig rig;
 
     // Establish ep-one under the shared policy and complete one request.
@@ -1057,7 +1049,9 @@ void RateLimiterTest::hubOffTheMainThreadRefusesItsOwnThread()
     std::thread other([&] {
         Rig rig;
         int updates = 0;
-        QObject::connect(&rig.limiter, &RateLimiter::QueueUpdate, [&updates] { ++updates; });
+        QObject::connect(&rig.limiter, &RateLimiter::QueueUpdate, &rig.limiter, [&updates] {
+            ++updates;
+        });
         future = rig.limiter.SubmitFuture("ep", request("one"));
         finished_at_once = future.isFinished();
         advanceAndSettle(rig.scheduler, 1s);

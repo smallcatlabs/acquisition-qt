@@ -10,23 +10,19 @@
 #include "fetchsourcekey.h"
 #include "item.h"
 
-// Source-keyed item storage (items-pipeline M2, D3). The M2-M2 measurement
-// fired the spec's storage conditional at both scales: four structurally
-// identical O(all-items) erase passes per reply were ~99% of the measured
-// path. Both sides of the presentation lane (worker and ItemsManager) hold
-// their items in this store instead of a flat vector — buckets keyed by
+// Source-keyed item storage (D3). Both sides of the presentation lane (worker
+// and ItemsManager) hold their items in this store: buckets keyed by
 // FetchSourceKey, plus a lazily rebuilt flat vector for whole-collection
-// consumers. Per-reply operations (ReplaceSource, EraseSourcesIf) touch
-// only the affected buckets or walk the bucket index, never all items;
-// Flat() rebuilds run on snapshot/tick paths only, never per reply.
+// consumers. Per-reply operations (ReplaceSource, EraseSourcesIf) touch only
+// the affected buckets or walk the bucket index, never all items: erase passes
+// over a flat vector were ~99% of the measured cost of a reply. Flat() rebuilds
+// run on snapshot/tick paths only, never per reply.
 //
 // Invariant: every bucket is non-empty and homogeneous — its items were all
 // parsed under one fetch source, so they share type(), fetch_id(), and the
-// stable id() (a child bucket's id() is its display parent's). An emptied
-// source erases its bucket outright, which keeps "set of items" semantics
-// identical to the flat representation this replaces. Predicates that used
-// to test every item's location therefore test one representative per
-// bucket.
+// stable id() (a child bucket's id() is its display parent's). A predicate on
+// an item's location therefore tests one representative per bucket. An emptied
+// source erases its bucket outright.
 class SourceKeyedItems
 {
 public:
@@ -62,8 +58,11 @@ public:
             }
             m_flat_dirty = true;
         } else if (!items.empty()) {
-            m_size += items.size();
+            // The insert can fail, and then nothing was added: the count
+            // follows it.
+            const size_t added = items.size();
             m_buckets.emplace(key, std::move(items));
+            m_size += added;
             m_flat_dirty = true;
         }
         return removed;

@@ -14,12 +14,12 @@
 
 #include <utility>
 
+#include "ratelimit/ratelimit.h"
 #include "ratelimit/ratelimiter.h"
 #include "ratelimit/ratelimitpolicy.h"
-#include "util/util.h"
 
 namespace {
-    // Flush interval for coalesced queue updates (M1-M2/D10): small enough
+    // Flush interval for coalesced queue updates (D10): small enough
     // that the displayed queue depth is never visibly stale — steady-state
     // arrivals are one per reply, seconds apart — while any single-loop-turn
     // burst collapses into one apply.
@@ -109,7 +109,7 @@ void RateLimitDialog::OnPolicyUpdate(const RateLimitPolicy &policy)
             rule_item->setText(2, QString("%1 / %2").arg(state.hits()).arg(limit.hits()));
             rule_item->setText(3, QString::number(limit.period()));
             rule_item->setText(4, QString::number(limit.restriction()));
-            rule_item->setText(5, Util::toString(item.status()));
+            rule_item->setText(5, RateLimit::StatusName(item.status()));
             rule_item->setExpanded(true);
         }
     }

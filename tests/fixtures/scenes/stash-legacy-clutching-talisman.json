@@ -1,0 +1,76 @@
+{
+ "id": "3351947d46",
+ "folder": "fc672409b5",
+ "name": "Tab 3950 (Remove-only)",
+ "type": "PremiumStash",
+ "index": 205,
+ "metadata": {
+  "colour": "638000"
+ },
+ "items": [
+  {
+   "verified": false,
+   "w": 1,
+   "h": 1,
+   "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9UYWxpc21hbkJsYWNrMyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/1cd5ee74f4/TalismanBlack3.png",
+   "league": "Standard",
+   "id": "b587d8fb7dbb872b3218bd2486b251834bdf30d910d34569272e62b43fdf9c1c",
+   "name": "Death Gorget",
+   "typeLine": "Clutching Talisman",
+   "baseType": "Clutching Talisman",
+   "rarity": "Rare",
+   "ilvl": 82,
+   "identified": true,
+   "corrupted": true,
+   "requirements": [
+    {
+     "name": "Level",
+     "values": [
+      [
+       "61",
+       0
+      ]
+     ],
+     "displayMode": 0,
+     "type": 62
+    }
+   ],
+   "enchantMods": [
+    "Allocates [stun_notable1602|Goliath]"
+   ],
+   "implicitMods": [
+    {
+     "description": "15% increased Global Defences"
+    }
+   ],
+   "explicitMods": [
+    {
+     "description": "20% increased Armour"
+    },
+    {
+     "description": "+87 to maximum Life"
+    },
+    {
+     "description": "+35% to Fire Resistance"
+    },
+    {
+     "description": "+40% to Cold Resistance"
+    },
+    {
+     "description": "+44% to Lightning Resistance"
+    }
+   ],
+   "flavourText": [
+    "\"The night refused to end, and the Winter Curse\r",
+    "howled. The people wailed, and Lysanda raged.\r",
+    "It was then that the sky tore open, unleashing\r",
+    "a saviour fury... at the behest of the Druids.\""
+   ],
+   "frameType": 2,
+   "frameTypeId": "Rare",
+   "x": 8,
+   "y": 2,
+   "inventoryId": "Stash1"
+  }
+ ]
+}

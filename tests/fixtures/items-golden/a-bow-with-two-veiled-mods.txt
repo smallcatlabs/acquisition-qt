@@ -62,7 +62,9 @@ tooltip:
   <hr>
   <font color='#88f'>+1 to Level of Socketed Bow Gems<br>
   Attacks have 20% chance to cause Bleeding<br>
-  27% increased Damage with Bleeding</font></center>
+  27% increased Damage with Bleeding</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 20% chance to cause Bleeding", which can no longer be added to Bows (since 3.25.0)</font></center>
 hash: 0c102a81ae96bf7c0e5061a65c3974a0
 filters:
   acquisition.tab = #1, "One item"
@@ -78,6 +80,7 @@ filters:
   req_filters.lvl = 64
   req_filters.dex = 212
   misc_filters.ilvl = 79
+  acquisition.legacy: Any legacy; Retired modifier
   0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, misc_filters.veiled
 

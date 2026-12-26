@@ -23,7 +23,7 @@ namespace {
     struct SleepState
     {
         QPromise<RateLimit::SleepResult> promise;
-        std::atomic_flag settled = ATOMIC_FLAG_INIT;
+        std::atomic_flag settled;
 
         void Settle(RateLimit::SleepResult result)
         {
@@ -56,9 +56,8 @@ namespace RateLimit {
 
         // Settling the promise here is safe on the request_stop() stack: the
         // only consumer is the QCoro QFuture awaiter below, which resumes
-        // through the event loop (QFutureWatcher, S1-5) — the queued-resume
-        // contract (R4-2) rides on that, so request_stop() returns before
-        // the waiter resumes.
+        // through the event loop (QFutureWatcher), so request_stop() returns
+        // before the waiter resumes (D2).
         std::stop_callback wake(token, [state] { state->Settle(SleepResult::Stopped); });
 
         co_return co_await future;
