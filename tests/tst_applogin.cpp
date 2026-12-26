@@ -135,6 +135,7 @@ private slots:
     void poe2ListRefusedForTheTokenIsAskedAgain();
     void poe2ListTooSoonWaitsAsToldBeforeAskingAgain();
     void poe2WaitOutlastsARestart();
+    void poe2WaitAsksToAuthenticateOnlyWhileNobodyIsSignedIn();
     void savedPoe2LeagueIsChosenOnlyWhileItIsListed();
     void leavingPoe2OnceSignedInGetsTheLeagueList();
     void poe2LoginShowsItsCharacters();
@@ -3555,6 +3556,9 @@ void AppLoginTest::poe2WaitOutlastsARestart()
     QVERIFY(!offered());
     QCOMPARE(error().right(9), at);
     QVERIFY(wait().remainingTimeAsDuration() > std::chrono::seconds(340));
+    // Somebody is signed in, so the box does not ask to authenticate (#870).
+    QCOMPARE(child<QComboBox>(fixture.access().login(), "leagueComboBox").placeholderText(),
+             QString());
     wait().start(0);
     QVERIFY(QTest::qWaitFor(offered, 10000));
     QCOMPARE(lists(), 1);
@@ -3571,6 +3575,40 @@ void AppLoginTest::poe2WaitOutlastsARestart()
         QVERIFY(!fixture.access().settings().contains(key));
     }
     QCOMPARE(surprises(fixture), QString());
+}
+
+// During a wait the League box asks to authenticate while nobody is signed in,
+// and only then: a login that comes or ends meanwhile changes it, and leaves
+// the wait as it is (#870).
+void AppLoginTest::poe2WaitAsksToAuthenticateOnlyWhileNobodyIsSignedIn()
+{
+    const QString ask = "Authenticate to see your leagues";
+    const QString until = QDateTime::currentDateTimeUtc().addSecs(600).toString(Qt::ISODateWithMs);
+    Poe2LoginScene scene(
+        {{"realm", "poe2"}, {"token", "refused"}, {"poe2_characters_not_before", until}});
+    QVERIFY(scene.waitForError(kRefusedLoginError));
+    QVERIFY(scene.wait().isActive());
+    QCOMPARE(scene.league.placeholderText(), ask);
+
+    const auto state = [&] { return scene.fixture.access().oauth().state(); };
+    scene.fixture.network->answer(kTokenUrl,
+                                  tokenAnswer(200, grantedToken(kFreshAccess, kFreshRefresh)));
+    scene.authenticate(m_browser);
+    QVERIFY(QTest::qWaitFor([&] { return state() == OAuthManager::LoginState::Active; }, 10000));
+    settleEvents();
+    QCOMPARE(scene.league.placeholderText(), QString());
+    QVERIFY(scene.withheld());
+
+    scene.fixture.network->answer(kTokenUrl, tokenAnswer(400, kInvalidGrant));
+    refreshNow(scene.fixture);
+    QVERIFY(QTest::qWaitFor([&] { return state() == OAuthManager::LoginState::Ended; }, 10000));
+    settleEvents();
+    QCOMPARE(scene.league.placeholderText(), ask);
+
+    QVERIFY(scene.error.text().contains("asks again at"));
+    QVERIFY(scene.wait().isActive());
+    QCOMPARE(scene.lists(), 0);
+    QCOMPARE(surprises(scene.fixture), QString());
 }
 
 // The league remembered for `poe2` is chosen again while a character is in
