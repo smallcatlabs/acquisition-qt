@@ -662,7 +662,7 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
                 const poe::ItemMod::Flags flags = mod.flags.value_or(poe::ItemMod::Flags{});
                 probe_flags(item, mod, flags, arrived_in);
                 const ModSection section = route_mod(arrived_in, flags);
-                const QString line = Util::WithoutMarkup(mod.description);
+                const QString line = Util::WithoutTags(Util::WithoutMarkup(mod.description));
                 const size_t place = add(section,
                                          line,
                                          side_asked(arrived_in, section, flags)

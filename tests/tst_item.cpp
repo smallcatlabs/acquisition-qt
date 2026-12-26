@@ -120,6 +120,7 @@ private slots:
     void markupInAModNameIsReadAsItsText();
     // #420: the bare [word] form.
     void bareBracketsAreReadAsTheirWord();
+    void aCardsRewardIsReadWithoutItsTag();
     // #429: lines that fit no mod name of the game data.
     void lineWithoutAModNameIsFiledUnderItsText();
     void describingLinesAreNotFiled();
@@ -1313,6 +1314,31 @@ void ItemTest::describingLinesAreNotFiled()
         "explicitMods": [{"description": "Creates a portal to town"}]
     )json");
     QVERIFY(other->mod_table().contains("Creates a portal to town"));
+}
+
+// #859: a divination card's reward has the game's colour tag around it. The
+// lines are those of The Tower and The Wilted Rose.
+void ItemTest::aCardsRewardIsReadWithoutItsTag()
+{
+    const auto data = realStatTranslations();
+
+    const auto tower = makeItemOfFrame(*data, "tower", poe::FrameType::DivinationCard, R"json(,
+        "explicitMods": [{"description": "<uniqueitem>{Staff}"}]
+    )json");
+    QCOMPARE(tower->text_mods().at("explicitMods"), ItemMods{"Staff"});
+
+    const auto rose = makeItemOfFrame(*data, "rose", poe::FrameType::DivinationCard, R"json(,
+        "explicitMods": [{"description": "<gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}"}]
+    )json");
+    QCOMPARE(rose->text_mods().at("explicitMods"), ItemMods{"Level 21 Aura Gem\r\nCorrupted"});
+
+    // Put together, not seen in a reply: a tag with a number, one in another,
+    // and text outside them.
+    QCOMPARE(Util::WithoutTags("<size:27>{<uniqueitem>{Staff}}"), QString("Staff"));
+    QCOMPARE(Util::WithoutTags("<default>{Item Level:} <normal>{100}"), QString("Item Level: 100"));
+    // Braces without a tag, and a tag without its end, stay as they are.
+    QCOMPARE(Util::WithoutTags("Level {0}"), QString("Level {0}"));
+    QCOMPARE(Util::WithoutTags("<uniqueitem>{Staff"), QString("<uniqueitem>{Staff"));
 }
 
 // #429: two essences in the payload corpus carry a mod line with no text.
