@@ -409,7 +409,9 @@ int main(int argc, char *argv[])
     for (int t = 0; t < dataset.tabCount(); ++t) {
         poe::StashTab reply = dataset.MakeStashReply(t);
         QByteArray bytes = json::writeStash(reply);
-        api.resolve(api.pendingStash(reply.id),
+        // Found before the reply, and its id with it, is moved from.
+        const size_t pending = api.pendingStash(reply.id);
+        api.resolve(pending,
                     poe::StashPayload{.stash = std::move(reply), .bytes = std::move(bytes)});
         if ((t % 64) == 0 && !drainUntilIdle()) {
             std::fprintf(stderr, "event loop never settled during populate\n");
@@ -441,6 +443,9 @@ int main(int argc, char *argv[])
     // Deterministic measured tabs: spread across the collection; the first
     // three are unmeasured warmup. Replacement shape: churn 0.3 (removals,
     // in-place modifications, arrivals). Removal shape: an emptied source.
+    // Each tab is fetched once in the update, so none is measured twice, and one
+    // more is left to end the update with.
+    reps = std::min(reps, dataset.tabCount() - removal_reps - 4);
     const int stride = std::max(1, dataset.tabCount() / (reps + removal_reps + 4));
     std::vector<int> measured_tabs;
     for (int k = 0; k < reps + removal_reps + 3; ++k) {
