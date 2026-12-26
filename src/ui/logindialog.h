@@ -22,7 +22,7 @@ class AppSettings;
 class NetworkManager;
 class OAuthManager;
 
-class DataStore;
+class GlobalStore;
 namespace Ui {
     class LoginDialog;
 }
@@ -34,7 +34,7 @@ public:
     explicit LoginDialog(AppSettings &settings,
                          NetworkManager &network_manager,
                          OAuthManager &oauth_manager,
-                         DataStore &data_store);
+                         GlobalStore &global_store);
     ~LoginDialog();
 
     // The answers to LoginRequested (#295). Accepted, the identity is saved
@@ -142,7 +142,7 @@ private:
     // The login is OAuthManager's (F77). The dialog keeps no copy of it:
     // what it shows and offers of the login is read from here each time.
     OAuthManager &m_oauth_manager;
-    DataStore &m_datastore;
+    GlobalStore &m_global_store;
 
     // Authenticate was pressed, and neither a grant nor a failed attempt
     // has answered since: the button reads "Authenticating...". This is

@@ -99,7 +99,7 @@ public:
     // of the status bar says so until then.
     void OnGameDataUpdateInstalled();
     // Shows `line`, which says how much space the backups use after this
-    // start made one (#292, OpenGlobalDataStore), at the right of the status
+    // start made one (#292, OpenGlobalStore), at the right of the status
     // bar, where what the status bar says meanwhile does not cover it. A
     // click opens the backups folder, and the line goes.
     void ShowBackupNotice(const QString &line);

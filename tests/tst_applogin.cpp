@@ -44,14 +44,13 @@
 #include <map>
 #include <mutex>
 #include <string>
-#include <thread>
 
 #include <spdlog/sinks/callback_sink.h>
 #include <spdlog/sinks/dist_sink.h>
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
-#include "datastore/sqlitedatastore.h"
+#include "datastore/globalstore.h"
 #include "oauthtestaccess.h"
 #include "replytimeout.h"
 #include "shop.h"
@@ -318,9 +317,10 @@ namespace {
             .toJson(QJsonDocument::Compact);
     }
 
-    QString globalStorePath(const AppFixture &fixture)
+    // The global store on disk, through a connection of its own.
+    GlobalStore globalStore(const AppFixture &fixture)
     {
-        return SqliteDataStore::path(QDir(fixture.dir.filePath("data")));
+        return GlobalStore(QDir(fixture.dir.filePath("data")));
     }
 
     // Stores a token the way OAuthManager stores the one it receives, as
@@ -329,21 +329,13 @@ namespace {
     {
         const QVariantMap fields
             = QJsonDocument::fromJson(grantedToken(access, refresh)).object().toVariantMap();
-        SqliteDataStore(globalStorePath(fixture))
-            .Set(DataStore::ReplaceOnly::OAuthToken,
-                 serializeTestToken(OAuthToken::fromTokens(fields)));
+        globalStore(fixture).setToken(serializeTestToken(OAuthToken::fromTokens(fields)));
     }
 
-    // The token in the global store on disk, if there is one. Read from a
-    // thread of its own: SqliteDataStore names its connection by file and
-    // thread, and the application's store holds that name on this thread.
+    // The token in the global store on disk, if there is one.
     std::optional<OAuthToken> storedToken(const AppFixture &fixture)
     {
-        QString stored;
-        std::thread([&] {
-            stored = SqliteDataStore(globalStorePath(fixture))
-                         .Get(DataStore::ReplaceOnly::OAuthToken);
-        }).join();
+        const QString stored = globalStore(fixture).token();
         if (stored.isEmpty()) {
             return std::nullopt;
         }
@@ -4783,15 +4775,10 @@ namespace {
         return f.dir.filePath("backups");
     }
 
-    // The version recorded in the global store on disk. Read from a thread
-    // of its own, as storedToken() reads.
+    // The version recorded in the global store on disk.
     QString storedVersion(const AppFixture &fixture)
     {
-        QString stored;
-        std::thread([&] {
-            stored = SqliteDataStore(globalStorePath(fixture)).Get(DataStore::ReplaceOnly::Version);
-        }).join();
-        return stored;
+        return globalStore(fixture).version();
     }
 
 } // namespace
@@ -4807,7 +4794,7 @@ void AppLoginTest::failedBackupRefusesTheLoginUntilItIsMade()
 {
     QByteArray store_bytes;
     AppFixture fixture = refusedStoreFixture([&store_bytes](AppFixture &f) {
-        SqliteDataStore(globalStorePath(f)).Set(DataStore::ReplaceOnly::Version, kEarlierVersion);
+        globalStore(f).setVersion(kEarlierVersion);
         // A store this version migrates at login.
         runOnUserStore(f, {"PRAGMA user_version = 2"});
         store_bytes = fileBytes(userStorePath(f));

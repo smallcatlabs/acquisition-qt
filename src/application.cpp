@@ -19,8 +19,8 @@
 #include "currencymanager.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
+#include "datastore/globalstore.h"
 #include "datastore/leaguesettings.h"
-#include "datastore/sqlitedatastore.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "imagecache.h"
@@ -228,10 +228,10 @@ namespace {
 
 } // namespace
 
-GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, Setting<QString> &version_setting)
+OpenedGlobalStore OpenGlobalStore(const QDir &dataDir, Setting<QString> &version_setting)
 {
     const QDir user_dir(dataDir.filePath("data"));
-    const QString global_data_file = SqliteDataStore::path(user_dir);
+    const QString global_data_file = GlobalStore::path(user_dir);
     // The version that last used the data is kept in the global store, with
     // the data it describes, so that losing settings.ini cannot make the data
     // look like it came from an unknown version (#446). v0.16 to v0.18 kept
@@ -244,7 +244,7 @@ GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, Setting<QString> &versi
     // database, and a first run would otherwise back up its own new file.
     QString previous_version = version_setting.get();
     if (previous_version.isEmpty() && QFile::exists(global_data_file)) {
-        previous_version = SqliteDataStore(global_data_file).Get(DataStore::ReplaceOnly::Version);
+        previous_version = GlobalStore(user_dir).version();
     }
     if (previous_version.isEmpty()) {
         previous_version = "UNKNOWN-VERSION";
@@ -276,7 +276,7 @@ GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, Setting<QString> &versi
         backup);
 
     spdlog::trace("Application: opening global data file: {}", global_data_file);
-    auto store = std::make_unique<SqliteDataStore>(global_data_file);
+    auto store = std::make_unique<GlobalStore>(user_dir);
     if (refusal) {
         spdlog::error("Application: version {} is not recorded, and no login is accepted, until "
                       "the data is backed up; the next start tries again",
@@ -290,9 +290,9 @@ GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, Setting<QString> &versi
         notice = "Backups use " + BackupsSizeText(BackupsSize(dataDir));
         spdlog::info("{} in '{}'", *notice, QDir::toNativeSeparators(BackupsFolder(dataDir)));
     }
-    if (store->Get(DataStore::ReplaceOnly::Version) != APP_VERSION_STRING) {
+    if (store->version() != APP_VERSION_STRING) {
         spdlog::debug("Application: recording version {} in the global store", APP_VERSION_STRING);
-        store->Set(DataStore::ReplaceOnly::Version, APP_VERSION_STRING);
+        store->setVersion(APP_VERSION_STRING);
     }
     version_setting.remove();
     return {std::move(store), std::nullopt, std::move(notice)};
@@ -315,10 +315,10 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
 
     settings = std::make_unique<AppSettings>(dir);
 
-    GlobalDataStore global = OpenGlobalDataStore(dir, settings->version);
-    global_data = std::move(global.store);
-    data_refusal = std::move(global.refusal);
-    backup_notice = std::move(global.backup_notice);
+    OpenedGlobalStore opened = OpenGlobalStore(dir, settings->version);
+    global_store = std::move(opened.store);
+    data_refusal = std::move(opened.refusal);
+    backup_notice = std::move(opened.backup_notice);
 
     const QString image_cache_dir = dir.absoluteFilePath("cache");
     image_cache = std::make_unique<ImageCache>(*network_manager, image_cache_dir);
@@ -327,10 +327,13 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
     update_checker = std::make_unique<UpdateChecker>(*settings, *network_manager);
 
     spdlog::trace("Application: creating OAuth manager");
-    oauth_manager = std::make_unique<OAuthManager>(*network_manager, *global_data);
+    oauth_manager = std::make_unique<OAuthManager>(*network_manager, *global_store);
 
     spdlog::trace("Application: creating login dialog");
-    login = std::make_unique<LoginDialog>(*settings, *network_manager, *oauth_manager, *global_data);
+    login = std::make_unique<LoginDialog>(*settings,
+                                          *network_manager,
+                                          *oauth_manager,
+                                          *global_store);
 }
 
 Application::UserSession::UserSession(const Application::CoreServices &core,

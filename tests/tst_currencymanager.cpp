@@ -21,7 +21,6 @@
 
 #include "appsettings.h"
 #include "currencymanager.h"
-#include "datastore/sqlitedatastore.h"
 #include "itemsmanager.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -60,8 +59,8 @@ private slots:
 
 namespace {
 
-    // An ItemsManager over the buyout fixture, whose DataStore is a fresh
-    // SqliteDataStore in a temporary directory: the first-run state.
+    // An ItemsManager over the buyout fixture, whose league has no setting
+    // stored: the first-run state.
     struct CurrencyFixture
     {
         CurrencyFixture()

@@ -522,7 +522,7 @@ acq_add_test(tst_itemlegacy GUILESS)
 acq_add_test(tst_legacybaseimplicit GUILESS)
 acq_add_test(tst_liveguards GUILESS)
 acq_add_test(tst_logcapture GUILESS)
-acq_add_test(tst_sqlitedatastore GUILESS)
+acq_add_test(tst_globalstore GUILESS)
 acq_add_test(tst_leaguesettings GUILESS)
 acq_add_test(tst_qtassumptions)
 # The legacy importer's suites need its library (#302), which a build with

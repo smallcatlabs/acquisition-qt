@@ -39,10 +39,9 @@
 
 #include "appfixture.h"
 #include "datastore/characterrepo.h"
-#include "datastore/datastore.h"
+#include "datastore/globalstore.h"
 #include "datastore/leaguesettings.h"
 #include "datastore/searchrepo.h"
-#include "datastore/sqlitedatastore.h"
 #include "itemsmanagerworker.h"
 #include "liverecord.h"
 #include "logcapture.h"
@@ -1443,8 +1442,7 @@ namespace {
     // before the application is built.
     void recordVersion(const AppFixture &fixture, const QString &version)
     {
-        SqliteDataStore(SqliteDataStore::path(QDir(fixture.dir.filePath("data"))))
-            .Set(DataStore::ReplaceOnly::Version, version);
+        GlobalStore(QDir(fixture.dir.filePath("data"))).setVersion(version);
     }
 
     QPushButton *backupNotice(const AppFixture &fixture)

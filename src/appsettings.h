@@ -94,6 +94,6 @@ public:
     Setting<QString> skipPrerelease{m_file, "skip_prerelease"};
 
     // Where v0.16 to v0.18 kept the version that last used the data
-    // (OpenGlobalDataStore).
+    // (OpenGlobalStore).
     Setting<QString> version{m_file, "version"};
 };

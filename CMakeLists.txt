@@ -439,16 +439,14 @@ set(ACQ_DATASTORE
     src/datastore/buyoutrepo.h
     src/datastore/characterrepo.cpp
     src/datastore/characterrepo.h
-    src/datastore/datastore.cpp
-    src/datastore/datastore.h
     src/datastore/datastore_utils.cpp
     src/datastore/datastore_utils.h
+    src/datastore/globalstore.cpp
+    src/datastore/globalstore.h
     src/datastore/leaguesettings.cpp
     src/datastore/leaguesettings.h
     src/datastore/searchrepo.cpp
     src/datastore/searchrepo.h
-    src/datastore/sqlitedatastore.cpp
-    src/datastore/sqlitedatastore.h
     src/datastore/stashrepo.cpp
     src/datastore/stashrepo.h
     src/datastore/userstore.cpp

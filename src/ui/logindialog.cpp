@@ -25,7 +25,7 @@
 #include <QTimer>
 #include <QUrl>
 
-#include "datastore/datastore.h"
+#include "datastore/globalstore.h"
 #include "poe/poe_utils.h"
 #include "poe/realm.h"
 #include "poe/types/character.h"
@@ -132,12 +132,12 @@ namespace {
 LoginDialog::LoginDialog(AppSettings &settings,
                          NetworkManager &network_manager,
                          OAuthManager &oauth_manager,
-                         DataStore &datastore)
+                         GlobalStore &global_store)
     : QDialog(nullptr)
     , m_settings(settings)
     , m_network_manager(network_manager)
     , m_oauth_manager(oauth_manager)
-    , m_datastore(datastore)
+    , m_global_store(global_store)
     , m_character_leagues_wait(new QTimer(this))
     , ui(new Ui::LoginDialog)
 {
@@ -259,7 +259,7 @@ LoginDialog::~LoginDialog()
         // proxy, log level, crash reporting, the recorded version, ...) stays.
         m_settings.sessionId.remove();
         m_settings.account.remove();
-        m_datastore.Set(DataStore::ReplaceOnly::OAuthToken, "");
+        m_global_store.setToken("");
     }
     delete ui;
 }

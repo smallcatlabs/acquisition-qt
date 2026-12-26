@@ -14,13 +14,13 @@
 
 #include <string>
 
-#include "datastore/sqlitedatastore.h"
+#include "datastore/globalstore.h"
 #include "logcapture.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/oauthtoken.h"
 
-class SqliteDataStoreTest : public QObject
+class GlobalStoreTest : public QObject
 {
     Q_OBJECT
 
@@ -36,15 +36,6 @@ private slots:
 };
 
 namespace {
-
-    // #458: no key of the global file is read or written by name, only the
-    // ReplaceOnly ones; the settings that are written back as they were read
-    // are LeagueSettings, which exist only read (#295).
-    template<typename Store>
-    concept ReachesKeysByName = requires(Store &store, const QString &key) { store.Set(key, key); }
-                                || requires(Store &store, const QString &key) { store.Get(key); };
-    static_assert(!ReachesKeysByName<DataStore>);
-    static_assert(!ReachesKeysByName<SqliteDataStore>);
 
     // PRAGMA freelist_count through a connection of the test's own.
     int freelistCount(const QString &filename)
@@ -71,23 +62,24 @@ namespace {
 // #292: opening a data file must not VACUUM it. A VACUUM rewrites the whole
 // file, on the main thread at login. Its one observable effect is an empty
 // freelist, so pages freed before the open must still be free after.
-void SqliteDataStoreTest::openingDoesNotRebuildTheFile()
+void GlobalStoreTest::openingDoesNotRebuildTheFile()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString filename = dir.filePath("data-file");
+    const QDir data_dir(dir.path());
+    const QString filename = GlobalStore::path(data_dir);
 
     {
-        SqliteDataStore store(filename);
-        store.Set(DataStore::ReplaceOnly::OAuthToken, QString(256 * 1024, QChar('x')));
-        store.Set(DataStore::ReplaceOnly::OAuthToken, "");
+        GlobalStore store(data_dir);
+        store.setToken(QString(256 * 1024, QChar('x')));
+        store.setToken("");
     }
     const int freed = freelistCount(filename);
     QVERIFY(freed > 0);
 
     {
-        SqliteDataStore reopened(filename);
-        QCOMPARE(reopened.Get(DataStore::ReplaceOnly::OAuthToken, "missing"), QString());
+        GlobalStore reopened(data_dir);
+        QCOMPARE(reopened.token(), QString());
     }
     QCOMPARE(freelistCount(filename), freed);
 }
@@ -96,11 +88,12 @@ void SqliteDataStoreTest::openingDoesNotRebuildTheFile()
 // OAuthManager stores it; sign-out sets it to "". A cleared value must not
 // survive in the file's free space, where anyone reading the file (or a
 // version-change backup of it) could recover it.
-void SqliteDataStoreTest::clearedTokenLeavesNoBytesInTheFile()
+void GlobalStoreTest::clearedTokenLeavesNoBytesInTheFile()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString filename = dir.filePath("data-file");
+    const QDir data_dir(dir.path());
+    const QString filename = GlobalStore::path(data_dir);
 
     OAuthToken token;
     token.access_token = Credential("access-7f3c9a1e5b2d40869e1a2b3c4d5e6f70");
@@ -113,9 +106,9 @@ void SqliteDataStoreTest::clearedTokenLeavesNoBytesInTheFile()
     const QString serialized = serializeTestToken(token);
 
     {
-        SqliteDataStore store(filename);
-        store.Set(DataStore::ReplaceOnly::OAuthToken, serialized);
-        store.Set(DataStore::ReplaceOnly::OAuthToken, "");
+        GlobalStore store(data_dir);
+        store.setToken(serialized);
+        store.setToken("");
     }
 
     QFile file(filename);
@@ -127,14 +120,15 @@ void SqliteDataStoreTest::clearedTokenLeavesNoBytesInTheFile()
 
 // What a new file is: its journal mode, version and tables. The unused
 // `currency` table and the absence of a user_version are part of it.
-void SqliteDataStoreTest::aNewFileHoldsTwoEmptyTables()
+void GlobalStoreTest::aNewFileHoldsTwoEmptyTables()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     // The folder is made too.
-    const QString filename = dir.filePath("data/data-file");
+    const QDir data_dir(dir.filePath("data"));
+    const QString filename = GlobalStore::path(data_dir);
     {
-        const SqliteDataStore store(filename);
+        const GlobalStore store(data_dir);
     }
     QCOMPARE(dumpSqliteContent(filename),
              (QStringList{
@@ -149,35 +143,37 @@ void SqliteDataStoreTest::aNewFileHoldsTwoEmptyTables()
 
 // The keys, and the storage class and bytes of the values: text in UTF-8,
 // and '' for a token that was cleared. Every version reads and writes these.
-void SqliteDataStoreTest::valuesAreStoredAsText()
+void GlobalStoreTest::valuesAreStoredAsText()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString filename = dir.filePath("data-file");
+    const QDir data_dir(dir.path());
+    const QString filename = GlobalStore::path(data_dir);
     const QString rows = "SELECT key, typeof(value), hex(value) FROM data ORDER BY key";
     const QString token = R"({"username":"Testeré#1234","refresh_token":"made-up"})";
 
-    SqliteDataStore store(filename);
-    store.Set(DataStore::ReplaceOnly::OAuthToken, token);
-    store.Set(DataStore::ReplaceOnly::Version, "0.18.12");
+    GlobalStore store(data_dir);
+    store.setToken(token);
+    store.setVersion("0.18.12");
     QCOMPARE(querySqliteFile(filename, rows),
              (QStringList{"oauth_token|text|" + token.toUtf8().toHex().toUpper(),
                           "version|text|302E31382E3132"}));
-    QCOMPARE(store.Get(DataStore::ReplaceOnly::OAuthToken), token);
+    QCOMPARE(store.token(), token);
 
-    store.Set(DataStore::ReplaceOnly::OAuthToken, "");
+    store.setToken("");
     QCOMPARE(querySqliteFile(filename, rows),
              (QStringList{"oauth_token|text|", "version|text|302E31382E3132"}));
-    QCOMPARE(store.Get(DataStore::ReplaceOnly::OAuthToken), QString());
+    QCOMPARE(store.token(), QString());
 }
 
 // The login and the version an earlier version left are read, whichever
 // storage class they have, and opening the file changes nothing in it.
-void SqliteDataStoreTest::aFileOfAnEarlierVersionIsRead()
+void GlobalStoreTest::aFileOfAnEarlierVersionIsRead()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString filename = dir.filePath("data-file");
+    const QDir data_dir(dir.path());
+    const QString filename = GlobalStore::path(data_dir);
     // v0.15.0, src/datastore/sqlitedatastore.cpp.
     QVERIFY(
         runOnSqliteFile(filename,
@@ -189,38 +185,38 @@ void SqliteDataStoreTest::aFileOfAnEarlierVersionIsRead()
                          "INSERT INTO data VALUES ('version', CAST('0.15.0' AS BLOB))"}));
     const QStringList content = dumpSqliteContent(filename);
     {
-        SqliteDataStore store(filename);
-        QCOMPARE(store.Get(DataStore::ReplaceOnly::OAuthToken),
-                 QString(R"({"refresh_token":"made-up"})"));
-        QCOMPARE(store.Get(DataStore::ReplaceOnly::Version), QString("0.15.0"));
+        GlobalStore store(data_dir);
+        QCOMPARE(store.token(), QString(R"({"refresh_token":"made-up"})"));
+        QCOMPARE(store.version(), QString("0.15.0"));
     }
     QCOMPARE(dumpSqliteContent(filename), content);
 }
 
 // A token that could not be stored is said in the log by its key, never by
 // its value; the one stored before stays.
-void SqliteDataStoreTest::aFailedWriteLogsNoToken()
+void GlobalStoreTest::aFailedWriteLogsNoToken()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString filename = dir.filePath("data-file");
-    SqliteDataStore store(filename);
-    store.Set(DataStore::ReplaceOnly::OAuthToken, "before");
+    const QDir data_dir(dir.path());
+    const QString filename = GlobalStore::path(data_dir);
+    GlobalStore store(data_dir);
+    store.setToken("before");
     QVERIFY(runOnSqliteFile(filename,
                             {"CREATE TRIGGER block BEFORE INSERT ON data "
                              "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
 
     const LogCapture log;
-    store.Set(DataStore::ReplaceOnly::OAuthToken, "made-up-secret");
+    store.setToken("made-up-secret");
     const QString logged = LogCapture::withLevels(log.lines()).join('\n');
     QVERIFY2(logged.contains("[error]"), qPrintable(logged));
     QVERIFY2(logged.contains("oauth_token"), qPrintable(logged));
     QVERIFY2(logged.contains("test: write blocked"), qPrintable(logged));
     QVERIFY2(!logged.contains("made-up-secret"), qPrintable(logged));
-    QCOMPARE(store.Get(DataStore::ReplaceOnly::OAuthToken), QString("before"));
+    QCOMPARE(store.token(), QString("before"));
 }
 
-void SqliteDataStoreTest::aFileThatCannotBeUsedReadsAsEmpty_data()
+void GlobalStoreTest::aFileThatCannotBeUsedReadsAsEmpty_data()
 {
     QTest::addColumn<bool>("opens");
     QTest::newRow("not a database") << true;
@@ -229,12 +225,13 @@ void SqliteDataStoreTest::aFileThatCannotBeUsedReadsAsEmpty_data()
 
 // The application starts without the file: nothing is read, nothing is
 // stored, and the log says so.
-void SqliteDataStoreTest::aFileThatCannotBeUsedReadsAsEmpty()
+void GlobalStoreTest::aFileThatCannotBeUsedReadsAsEmpty()
 {
     QFETCH(const bool, opens);
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString filename = dir.filePath("data-file");
+    const QDir data_dir(dir.path());
+    const QString filename = GlobalStore::path(data_dir);
     if (opens) {
         QFile file(filename);
         QVERIFY(file.open(QIODevice::WriteOnly));
@@ -244,15 +241,15 @@ void SqliteDataStoreTest::aFileThatCannotBeUsedReadsAsEmpty()
     }
 
     const LogCapture log(spdlog::level::err);
-    SqliteDataStore store(filename);
-    store.Set(DataStore::ReplaceOnly::OAuthToken, "made-up-secret");
-    QCOMPARE(store.Get(DataStore::ReplaceOnly::OAuthToken), QString());
-    QCOMPARE(store.Get(DataStore::ReplaceOnly::Version), QString());
+    GlobalStore store(data_dir);
+    store.setToken("made-up-secret");
+    QCOMPARE(store.token(), QString());
+    QCOMPARE(store.version(), QString());
     const QString logged = LogCapture::withLevels(log.lines()).join('\n');
     QVERIFY2(!logged.isEmpty(), "nothing was logged");
     QVERIFY2(!logged.contains("made-up-secret"), qPrintable(logged));
 }
 
-ACQ_TEST_GUILESS_MAIN(SqliteDataStoreTest)
+ACQ_TEST_GUILESS_MAIN(GlobalStoreTest)
 
-#include "tst_sqlitedatastore.moc"
+#include "tst_globalstore.moc"

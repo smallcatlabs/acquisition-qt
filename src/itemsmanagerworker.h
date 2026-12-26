@@ -33,7 +33,6 @@
 
 class AppSettings;
 class BuyoutManager;
-class DataStore;
 class GameData;
 class ItemLocation;
 class PoeApiClient;

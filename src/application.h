@@ -18,7 +18,7 @@ class QNetworkReply;
 class AppSettings;
 class BuyoutManager;
 class CurrencyManager;
-class DataStore;
+class GlobalStore;
 class ImageCache;
 class ItemsManager;
 class ItemsManagerWorker;
@@ -40,9 +40,9 @@ namespace RateLimit {
     class Scheduler;
 }
 
-struct GlobalDataStore
+struct OpenedGlobalStore
 {
-    std::unique_ptr<DataStore> store;
+    std::unique_ptr<GlobalStore> store;
     // Why no session may start on the data, as the login window says it;
     // none when one may. There is one when the data of an earlier version
     // could not be backed up.
@@ -52,12 +52,12 @@ struct GlobalDataStore
     std::optional<QString> backup_notice;
 };
 
-// Opens the global data store under <data dir>/data, first backing up that
+// Opens the global store under <data dir>/data, first backing up that
 // folder when the version that last used it is not this version. This
 // version is then recorded in the store, unless the backup failed: then the
 // next start tries again, and no session may start on the data. A backup
 // that was made is announced, in the log and in what is returned.
-GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, Setting<QString> &version_setting);
+OpenedGlobalStore OpenGlobalStore(const QDir &dataDir, Setting<QString> &version_setting);
 
 // Gives the application its name and version, whatever the executable is
 // called. Called by main() before anything asks for a standard path.
@@ -106,11 +106,11 @@ private:
         const QDir dir;
         std::unique_ptr<AppSettings> settings;
         std::unique_ptr<NetworkManager> network_manager;
-        std::unique_ptr<DataStore> global_data;
-        // Why every login is refused, if one is (OpenGlobalDataStore).
+        std::unique_ptr<GlobalStore> global_store;
+        // Why every login is refused, if one is (OpenGlobalStore).
         std::optional<QString> data_refusal;
         // What the session's window says of a backup this start made, if it
-        // made one (OpenGlobalDataStore).
+        // made one (OpenGlobalStore).
         std::optional<QString> backup_notice;
         std::unique_ptr<UpdateChecker> update_checker;
         std::unique_ptr<OAuthManager> oauth_manager;
@@ -155,7 +155,6 @@ private:
     inline NetworkManager &network_manager() const { return *core().network_manager; }
     inline UpdateChecker &update_checker() const { return *core().update_checker; }
     inline OAuthManager &oauth_manager() const { return *core().oauth_manager; }
-    inline DataStore &global_data() const { return *core().global_data; }
     inline RePoE &repoe() const { return *core().repoe; }
     inline ImageCache &image_cache() const { return *core().image_cache; }
     inline LoginDialog &login() const { return *core().login; }
