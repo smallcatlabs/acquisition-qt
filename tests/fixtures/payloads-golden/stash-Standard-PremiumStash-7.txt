@@ -60,11 +60,16 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>68</font>, Str <font color='#88f'>158</font><br>
   <hr>
+  <font color='#ff6e25'>17% reduced Attribute Requirements<br>
+  -27% to Fire Resistance</font><br>
+  <hr>
   <font color='#88f'>Has no Sockets<br>
   25% increased Fire Damage<br>
   +500 to maximum Life</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#ff6e25'>Scourged (Tier 3)</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 3)<br>
   Legacy (Old variant): has the line "25% increased Fire Damage", which the unique had before 3.25.0, and 1 more such line</font></center>

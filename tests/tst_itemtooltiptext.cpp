@@ -27,6 +27,7 @@ private slots:
     void valuesWithMarkup();
     void vestigialAndDesecratedModsAreShown();
     void allocatedCrucibleLinesAreShownInTheirColour();
+    void scourgeLinesAndTierAreShownWhereTheGameHasThem();
     void legacyKindsAreTheLastSection();
     void aBreakTheGameSentIsANewLine();
 };
@@ -580,6 +581,47 @@ void ItemTooltipTextTest::legacyKindsAreTheLastSection()
                                       makeTestStashLocation());
     QVERIFY(!GenerateItemInfo(current, "Normal", false).contains("Legacy"));
     QVERIFY(!GenerateItemInfo(current, "Normal", true).contains("Legacy"));
+}
+
+// The scourge lines are a section between the enchantments and the implicits,
+// and the scourge tier one after "Corrupted", in the game's orange. The lines
+// are those the game's own tooltip shows of a Shavronne's Wrappings; it has
+// the flavour text before the tier, which this text does not show.
+void ItemTooltipTextTest::scourgeLinesAndTierAreShownWhereTheGameHasThem()
+{
+    QJsonObject record = QJsonDocument::fromJson(R"json({
+        "verified": false, "w": 2, "h": 3, "icon": "", "name": "Shavronne's Wrappings",
+        "typeLine": "Occultist's Vestment", "baseType": "Occultist's Vestment",
+        "identified": true, "ilvl": 86, "frameType": 3, "frameTypeId": "Unique",
+        "league": "Standard",
+        "enchantMods": [{"description": "Grants +1 to Intelligence per 2% Quality"}],
+        "scourgeMods": ["+24 to maximum Energy Shield", "-30% to Lightning Resistance"],
+        "implicitMods": [{"description": "+2 to Level of Socketed Warcry Gems"}],
+        "explicitMods": [{"description": "+33% to Lightning Resistance"}],
+        "corrupted": true, "scourged": {"tier": 3}
+    })json")
+                             .object();
+    const auto shown = [&record] {
+        const Item item = makeTestItem(QJsonDocument(record).toJson().constData(),
+                                       makeTestStashLocation());
+        return GenerateItemInfo(item, "Unique", false);
+    };
+    const QString text = shown();
+    QVERIFY2(text.contains("Grants +1 to Intelligence per 2% Quality</font><br><hr>"
+                           "<font color='#ff6e25'>+24 to maximum Energy Shield<br>"
+                           "-30% to Lightning Resistance</font><br><hr>"
+                           "<font color='#88f'>+2 to Level of Socketed Warcry Gems</font>"),
+             qPrintable(text));
+    QVERIFY2(text.contains("<font color='#d20000'>Corrupted</font><br><hr>"
+                           "<font color='#ff6e25'>Scourged (Tier 3)</font><br><hr>"
+                           "<font color='#7f7f7f'>Legacy (Scourged)"),
+             qPrintable(text));
+
+    // A scourged map has the tier alone, and most items have neither.
+    record.remove("scourgeMods");
+    QCOMPARE(shown().count("#ff6e25"), 1);
+    record.remove("scourged");
+    QVERIFY(!shown().contains("#ff6e25"));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemTooltipTextTest)
