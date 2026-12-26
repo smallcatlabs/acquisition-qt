@@ -2302,8 +2302,7 @@ void AppSmokeTest::settingsFileIsReadAndWrittenAsItIs()
 // what a first start and a first login write.
 void AppSmokeTest::firstStartUsesTheDefaultSettings()
 {
-    AppFixture fixture(
-        [](AppFixture &before) { QSettings(settingsFile(before), QSettings::IniFormat).clear(); });
+    AppFixture fixture([](AppFixture &before) { before.settings().clear(); });
     const QWidget &login = fixture.access().login();
     QCOMPARE(ticked<QCheckBox>(login, kLoginBoxes),
              QStringList({"rememberMeCheckBox", "reportCrashesCheckBox"}));

@@ -63,9 +63,9 @@ public:
     // UTC, Qt::ISODateWithMs.
     Setting<QString> poe2CharactersNotBefore{m_file, "poe2_characters_not_before"};
 
-    // Read once, by main(): whether Sentry and its crashpad handler start,
-    // and the name of the log level (logging::parseLevel), whose default is
-    // the build's.
+    // main() follows these at the start: whether Sentry and its crashpad
+    // handler start, and the name of the log level (logging::parseLevel),
+    // whose default is the build's.
     Setting<bool> reportCrashes{m_file, "report_crashes", true};
     Setting<QString> logLevel{m_file, "log_level"};
 
