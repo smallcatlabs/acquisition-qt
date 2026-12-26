@@ -11,7 +11,6 @@
 #include "buyoutmanager.h"
 #include "item.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
 
 ItemsManager::ItemsManager(AppSettings &settings, BuyoutManager &buyout_manager)
     : m_settings(settings)

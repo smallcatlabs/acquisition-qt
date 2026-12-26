@@ -212,7 +212,7 @@ namespace {
         void switchTo(Search &next)
         {
             tree.LeaveSearch();
-            next.SetRefreshReason(RefreshReason::TabChanged);
+            next.SetRefreshReason(Search::RefreshReason::TabChanged);
             show(next);
         }
         // As the window refilters: the search is filtered and shown.

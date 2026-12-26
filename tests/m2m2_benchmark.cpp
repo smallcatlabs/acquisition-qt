@@ -534,7 +534,7 @@ int main(int argc, char *argv[])
         filtered.setFilterState(priced_index, BoolState{true});
         std::vector<qint64> refilters;
         for (int run = 0; run < 3; ++run) {
-            filtered.SetRefreshReason(RefreshReason::ItemsChanged);
+            filtered.SetRefreshReason(Search::RefreshReason::ItemsChanged);
             const qint64 t0 = g_clock.nsecsElapsed();
             filtered.FilterItems(manager.items());
             refilters.push_back(g_clock.nsecsElapsed() - t0);

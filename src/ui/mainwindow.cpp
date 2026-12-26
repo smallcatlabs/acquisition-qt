@@ -80,7 +80,6 @@
 #include "util/networkmanager.h"
 #include "util/spdlog_qt.h"
 #include "util/updatechecker.h"
-#include "util/util.h"
 #include "version_defines.h"
 
 // How long a "Price not saved" notice covers the status line (#257).
@@ -295,7 +294,8 @@ void MainWindow::InitializeUi()
                                      // skipped) refilters NOW so the arriving mode never renders
                                      // un-applied state. Not reached in normal operation: the
                                      // delta path applies immediately in both view modes.
-                                     CurrentSearch()->SetRefreshReason(RefreshReason::ItemsChanged);
+                                     CurrentSearch()->SetRefreshReason(
+                                         Search::RefreshReason::ItemsChanged);
                                      RefilterCurrentSearch();
                                  }
                              });
@@ -1224,7 +1224,7 @@ void MainWindow::OnSearchFormChange()
 {
     // ModelViewRefresh captures expansion and scroll itself: the view is
     // showing this search's model on the form-change path.
-    CurrentSearch()->SetRefreshReason(RefreshReason::SearchFormChanged);
+    CurrentSearch()->SetRefreshReason(Search::RefreshReason::SearchFormChanged);
     ModelViewRefresh();
 }
 
@@ -1418,7 +1418,7 @@ void MainWindow::OnTabChange(int index)
 void MainWindow::ActivateSearch(Search &search)
 {
     m_tree->ShowSearch(search, [this] {
-        CurrentSearch()->SetRefreshReason(RefreshReason::TabChanged);
+        CurrentSearch()->SetRefreshReason(Search::RefreshReason::TabChanged);
         m_search_form->loadFrom(*CurrentSearch());
         ModelViewRefresh();
     });
@@ -1460,7 +1460,7 @@ void MainWindow::NewSearch()
     // cleared once the reset has shown the price editor the empty
     // selection.
     m_tree->ShowSearch(shown, [this, &search] {
-        CurrentSearch()->SetRefreshReason(RefreshReason::TabCreated);
+        CurrentSearch()->SetRefreshReason(Search::RefreshReason::TabCreated);
 
         // this can't be done in ctor because it'll call OnSearchFormChange slot
         // and remove all previous search data
@@ -1579,7 +1579,7 @@ void MainWindow::OnItemsRefreshed(bool initial_refresh)
     if (initial_refresh) {
         // Initial population (D6): nothing to preserve — this is the one
         // refresh boundary where the reset path stays legitimate.
-        CurrentSearch()->SetRefreshReason(RefreshReason::ItemsChanged);
+        CurrentSearch()->SetRefreshReason(Search::RefreshReason::ItemsChanged);
         ModelViewRefresh();
         m_tree->EndRefresh();
         return;

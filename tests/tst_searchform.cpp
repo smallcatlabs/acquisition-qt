@@ -859,7 +859,7 @@ void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()
     // tab-change path never re-runs the filters on its own.
     harness.form.loadFrom(searchB);
     harness.form.loadFrom(searchA);
-    searchA.SetRefreshReason(RefreshReason::TabChanged);
+    searchA.SetRefreshReason(Search::RefreshReason::TabChanged);
     searchA.FilterItems(items);
 
     QCOMPARE(searchA.items().size(), 0);

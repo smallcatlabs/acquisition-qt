@@ -25,7 +25,6 @@
 #include "items_model.h"
 #include "locationinventory.h"
 #include "searchviewstate.h"
-#include "util/util.h"
 #include "visibleindex.h"
 
 class BuyoutManager;
@@ -39,6 +38,9 @@ class Search
 public:
     enum class ViewMode : int { ByTab = 0, ByItem = 1 };
     Q_ENUM(ViewMode)
+
+    enum class RefreshReason { Unknown, ItemsChanged, SearchFormChanged, TabCreated, TabChanged };
+    Q_ENUM(RefreshReason)
 
     // The inventory resolves bucket metadata to the freshest location seen
     // per stable display key (M2 D6); null (tests without a pipeline) keeps

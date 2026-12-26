@@ -3,18 +3,9 @@
 
 #pragma once
 
-#include <QObject>
 #include <QString>
 
 namespace Util {
-    Q_NAMESPACE
-
-    enum class RefreshReason { Unknown, ItemsChanged, SearchFormChanged, TabCreated, TabChanged };
-    Q_ENUM_NS(RefreshReason)
-
-    enum class TabSelection { All, Checked, Selected, TabsOnly };
-    Q_ENUM_NS(TabSelection)
-
     QString Md5(const QString &value);
 
     // A text of the game's with its markup read as the text: "Allocates
@@ -32,6 +23,3 @@ namespace Util {
     QString WithoutTags(const QString &line);
 
 } // namespace Util
-
-using RefreshReason = Util::RefreshReason;
-using TabSelection = Util::TabSelection;

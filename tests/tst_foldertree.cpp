@@ -2039,17 +2039,17 @@ void FolderTreeTest::refreshSelectedOnFolderSendsCheckedMembers()
     auto &buyouts = *h.fixture.buyoutFixture.manager;
     buyouts.SetRefreshChecked(h.world.tab("tab-b"), false);
 
-    std::vector<std::pair<Util::TabSelection, std::vector<ItemLocation>>> updates;
+    std::vector<std::pair<TabSelection, std::vector<ItemLocation>>> updates;
     QObject::connect(h.fixture.itemsManager.get(),
                      &ItemsManager::UpdateSignal,
                      h.fixture.itemsManager.get(),
-                     [&updates](Util::TabSelection type, const std::vector<ItemLocation> &tabs) {
+                     [&updates](TabSelection type, const std::vector<ItemLocation> &tabs) {
                          updates.emplace_back(type, tabs);
                      });
     selectRows(*h.tree, {headerFor(*h.model, "#1, \"Folder F\"")});
     h.fixture.window->OnRefreshSelected();
     QCOMPARE(updates.size(), size_t(1));
-    QVERIFY(updates.front().first == Util::TabSelection::Selected);
+    QVERIFY(updates.front().first == TabSelection::Selected);
     const auto &sent = updates.front().second;
     // India is a checked member only where it is present (unfiltered).
     QCOMPARE(locationIds(sent),

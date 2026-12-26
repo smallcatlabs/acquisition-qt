@@ -24,7 +24,6 @@
 #include "poe/types/stashtab.h"
 #include "util/json_readers.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
-#include "util/util.h"
 
 namespace {
 

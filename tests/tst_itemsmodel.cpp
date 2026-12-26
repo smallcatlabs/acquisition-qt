@@ -87,7 +87,7 @@ void ItemsModelTest::testerSurvivesRebuildModeSwitchAndSort()
 
     QSignalSpy aboutToReset(model, &QAbstractItemModel::modelAboutToBeReset);
     QSignalSpy reset(model, &QAbstractItemModel::modelReset);
-    search.SetRefreshReason(RefreshReason::SearchFormChanged);
+    search.SetRefreshReason(Search::RefreshReason::SearchFormChanged);
     search.FilterItems(items);
     QCOMPARE(aboutToReset.count(), 1);
     QCOMPARE(reset.count(), 1);

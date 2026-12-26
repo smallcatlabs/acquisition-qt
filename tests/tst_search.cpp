@@ -309,7 +309,7 @@ void SearchTest::tabChangeSkipsRefilterWhenStateIsUnchanged()
     // item list is ignored entirely.
     Items moreItems = items;
     moreItems.push_back(makeSearchItem("gamma-item", "Gamma Blade", "Vaal Axe", firstTab));
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(moreItems);
     QCOMPARE(search.items().size(), 2);
 }
@@ -336,7 +336,7 @@ void SearchTest::tabChangeRefiltersAfterStateChange()
     QCOMPARE(search.items().size(), 2);
 
     search.setFilterState(nameIndex, TextState{"alpha"});
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(items);
 
     QCOMPARE(search.GetCaption(), "Search [1]");
@@ -346,7 +346,7 @@ void SearchTest::tabChangeRefiltersAfterStateChange()
     // The refilter clears the dirty flag: the short-circuit is back in force.
     Items moreItems = items;
     moreItems.push_back(makeSearchItem("gamma-item", "Alpha Blade", "Vaal Axe", firstTab));
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(moreItems);
     QCOMPARE(search.items().size(), 1);
 }
@@ -414,7 +414,7 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     }
 
     // The TabChanged gate skips clean searches: no refilter, no reset.
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(items);
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.index_rebuilds, 1);
@@ -824,7 +824,7 @@ void SearchTest::reconciliationDischargesFailSafeDirtiness()
     QCOMPARE(buckets[1].items().size(), 0);
 
     // Clean again: a tab change refilters nothing.
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(published);
     QCOMPARE(resets.count(), 0);
 }
@@ -933,7 +933,7 @@ void SearchTest::groupThatIsOffTakesNoPart()
     QCOMPARE(search.buckets().size(), 0);
 
     // Off, by the refilter a tab change makes only when something changed.
-    search.SetRefreshReason(RefreshReason::TabChanged);
+    search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.setGroupsOff({FilterGroup::Misc});
     search.FilterItems(items);
     QCOMPARE(search.GetCaption(), "Off [2]");

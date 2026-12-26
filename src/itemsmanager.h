@@ -17,7 +17,6 @@
 #include "locationinventory.h"
 #include "sourcekeyeditems.h"
 #include "util/programstate.h"
-#include "util/util.h"
 
 class AppSettings;
 class BuyoutManager;
@@ -70,7 +69,7 @@ public:
 signals:
     // A refresh the user asked for; the worker may tell them it is refused
     // or queued.
-    void UpdateSignal(Util::TabSelection type, const std::vector<ItemLocation> &tab_names = {});
+    void UpdateSignal(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
     // A refresh the auto-refresh timer asked for; the worker runs it only
     // when idle and otherwise drops it without a word (#279).
     void AutoUpdateSignal();

@@ -29,7 +29,6 @@
 #include "sessionidentity.h"
 #include "sourceexclusiveitems.h"
 #include "util/programstate.h"
-#include "util/util.h"
 
 class AppSettings;
 class BuyoutManager;
@@ -77,6 +76,10 @@ class ItemsManagerWorker : public QObject
 {
     Q_OBJECT
 public:
+    // What an update reads; TabsOnly is the tab lists without their items.
+    enum class TabSelection { All, Checked, Selected, TabsOnly };
+    Q_ENUM(TabSelection)
+
     // `identity` is who the session runs as, decided at login (#299). The
     // settings are read only for the per-reply child-fetching choices.
     explicit ItemsManagerWorker(AppSettings &settings,
@@ -186,7 +189,7 @@ signals:
                                const QString &league);
 
 public:
-    void Update(Util::TabSelection type, const std::vector<ItemLocation> &tab_names = {});
+    void Update(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
     // The auto-refresh timer's entry: refresh the checked tabs if the worker
     // is idle; otherwise do nothing. It never queues and never notifies, so a
     // tick during an update or the cache load cannot open a dialog or replace
@@ -575,3 +578,5 @@ private:
     // be released before any member its frame could still observe.
     std::vector<QCoro::Task<>> m_fetch_tasks;
 };
+
+using TabSelection = ItemsManagerWorker::TabSelection;

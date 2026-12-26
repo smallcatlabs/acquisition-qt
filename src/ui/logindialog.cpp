@@ -37,7 +37,6 @@
 #include "util/oauthmanager.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 #include "util/updatechecker.h"
-#include "util/util.h"
 #include "version_defines.h"
 
 #include "mainwindow.h"
