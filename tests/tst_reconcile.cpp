@@ -519,9 +519,6 @@ void ReconcileTest::stashReadsThatFailSaySo()
     const auto list = f.stashes->getStashList(kRealm, kLeague);
     QVERIFY(!list.has_value());
     QVERIFY(!list.error().isEmpty());
-    const auto children = f.stashes->getStashChildren("tab-a", kRealm, kLeague);
-    QVERIFY(!children.has_value());
-    QVERIFY(!children.error().isEmpty());
 }
 
 void ReconcileTest::characterReadGivesTheCachedCharacter()

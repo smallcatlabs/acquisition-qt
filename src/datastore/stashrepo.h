@@ -33,13 +33,7 @@ public:
     using StashListRead = std::expected<std::vector<poe::StashTab>, QString>;
 
     StashRead getStash(const QString &id, const QString &realm, const QString &league);
-    StashListRead getStashList(const QString &realm,
-                               const QString &league,
-                               const std::optional<QString> type = {});
-
-    // The children whose contents are cached, under the same rules as
-    // getStash().
-    StashListRead getStashChildren(const QString &id, const QString &realm, const QString &league);
+    StashListRead getStashList(const QString &realm, const QString &league);
 
     // When each stash's stored reply was fetched (json_fetched_at), by stash
     // id. A stash is left out when its row does not say: never fetched, or a

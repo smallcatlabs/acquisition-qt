@@ -14,6 +14,8 @@
 #include "util/json_writers.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
+// listed_at is when the stash was last in a stash list that was stored. The
+// application writes it and does not read it.
 constexpr const char *CREATE_STASH_TABLE{R"(
 CREATE TABLE IF NOT EXISTS stashes (
     id              TEXT PRIMARY KEY,
@@ -417,27 +419,14 @@ StashRepo::StashRead StashRepo::getStash(const QString &id,
     return stash;
 }
 
-StashRepo::StashListRead StashRepo::getStashList(const QString &realm,
-                                                 const QString &league,
-                                                 const std::optional<QString> type)
+StashRepo::StashListRead StashRepo::getStashList(const QString &realm, const QString &league)
 {
-    if (type) {
-        spdlog::debug("StashRepo: getting stash list: realm='{}', league='{}', type='{}'",
-                      realm,
-                      league,
-                      *type);
-    } else {
-        spdlog::debug("StashRepo: getting stash list: realm='{}', league='{}'", realm, league);
-    }
+    spdlog::debug("StashRepo: getting stash list: realm='{}', league='{}'", realm, league);
 
     QString sql{"SELECT realm, league, id, parent, folder, name, type, stash_index, meta_public, "
                 "meta_folder, meta_colour"
                 " FROM stashes"
                 " WHERE realm = :realm AND league = :league"};
-
-    if (type) {
-        sql += " AND type = :type";
-    }
 
     QSqlQuery q(m_db);
 
@@ -447,9 +436,6 @@ StashRepo::StashListRead StashRepo::getStashList(const QString &realm,
 
     q.bindValue(":realm", realm);
     q.bindValue(":league", league);
-    if (type) {
-        q.bindValue(":type", *type);
-    }
 
     if (!q.exec()) {
         return std::unexpected(ds::queryFailure("StashRepo::getStashList()", q));
@@ -518,57 +504,4 @@ StashRepo::FetchTimesRead StashRepo::getFetchTimes(const QString &realm, const Q
         return std::unexpected(ds::queryFailure("StashRepo::getFetchTimes()", q));
     }
     return times;
-}
-
-StashRepo::StashListRead StashRepo::getStashChildren(const QString &id,
-                                                     const QString &realm,
-                                                     const QString &league)
-{
-    spdlog::debug("StashRepo: getting stash children: realm='{}', league='{}', id='{}'",
-                  realm,
-                  league,
-                  id);
-
-    QString sql{"SELECT id, json_data, json_version"
-                " FROM stashes"
-                " WHERE realm = :realm AND league = :league AND parent = :parent"};
-
-    QSqlQuery q(m_db);
-
-    if (!q.prepare(sql)) {
-        return std::unexpected(ds::queryFailure("StashRepo::getStashChildren()", q));
-    }
-
-    q.bindValue(":realm", realm);
-    q.bindValue(":league", league);
-    q.bindValue(":parent", id);
-
-    if (!q.exec()) {
-        return std::unexpected(ds::queryFailure("StashRepo::getStashChildren()", q));
-    }
-
-    std::vector<poe::StashTab> stashes;
-
-    while (q.next()) {
-        // Same rules as getStash(): a row whose blob was never fetched, was
-        // written by another payload version, or does not parse is skipped
-        // so the caller refetches it.
-        if (q.isNull(1) || q.isNull(2) || (q.value(2).toInt() != json::PAYLOAD_VERSION)) {
-            continue;
-        }
-        const auto result = json::readStash(q.value(1).toByteArray());
-        if (result) {
-            stashes.push_back(*result);
-        } else {
-            spdlog::error("StashRepo: the cached json of child stash id='{}' does not parse; it"
-                          " is treated as never fetched",
-                          q.value(0).toString());
-        }
-    }
-    if (q.lastError().isValid()) {
-        return std::unexpected(ds::queryFailure("StashRepo::getStashChildren()", q));
-    }
-
-    spdlog::debug("StashRepo::getStashChildren: returning {} stashes", stashes.size());
-    return stashes;
 }

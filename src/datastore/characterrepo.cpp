@@ -14,6 +14,8 @@
 #include "util/json_writers.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
+// listed_at is when the character was last in a character list that was
+// stored. The application writes it and does not read it.
 constexpr const char *CREATE_CHARACTER_TABLE{R"(
 CREATE TABLE IF NOT EXISTS characters (
     id              TEXT PRIMARY KEY,
