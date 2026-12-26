@@ -25,7 +25,6 @@
 
 class QSettings;
 
-class Application;
 class BuyoutManager;
 class ItemsManager;
 class LeagueSettings;

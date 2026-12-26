@@ -149,7 +149,7 @@ MainWindow::MainWindow(QSettings &settings,
     , m_rate_limit_dialog(nullptr)
     , m_quitting(false)
 {
-    connect(qApp, &QCoreApplication::aboutToQuit, this, [&]() { m_quitting = true; });
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [this]() { m_quitting = true; });
 
     InitializeUi();
     InitializeRateLimitDialog();
@@ -217,8 +217,6 @@ MainWindow::~MainWindow()
     }
     m_search_form.reset();
     delete ui;
-    m_rate_limit_dialog->close();
-    m_rate_limit_dialog->deleteLater();
 }
 
 void MainWindow::InitializeRateLimitDialog()
@@ -229,7 +227,7 @@ void MainWindow::InitializeRateLimitDialog()
     button->setText("Rate Limit Status");
     connect(button, &QPushButton::clicked, m_rate_limit_dialog, &RateLimitDialog::show);
     // The limiter reports 0 once when the last pause ends (#284).
-    connect(&m_rate_limiter, &RateLimiter::Paused, this, [=](int pause) {
+    connect(&m_rate_limiter, &RateLimiter::Paused, this, [button](int pause) {
         if (pause > 0) {
             button->setText("Rate limited for " + QString::number(pause) + " seconds");
             button->setStyleSheet("font-weight: bold; color: red");
@@ -281,7 +279,7 @@ void MainWindow::InitializeUi()
     });
 
     ui->viewComboBox->addItems({"By Tab", "By Item"});
-    connect(ui->viewComboBox, &QComboBox::activated, this, [&](int n) {
+    connect(ui->viewComboBox, &QComboBox::activated, this, [this](int n) {
         // activated() also fires when the user re-selects the current mode;
         // save/restore must not run then (restore would force-expand rows the
         // user collapsed under a filtered or By Item view).
@@ -399,7 +397,7 @@ void MainWindow::InitializeUi()
                                               &MainWindow::OnCopyForPathOfBuilding);
     m_copy_for_pob->setEnabled(false);
 
-    connect(ui->treeView, &QTreeView::customContextMenuRequested, this, [&](const QPoint &pos) {
+    connect(ui->treeView, &QTreeView::customContextMenuRequested, this, [this](const QPoint &pos) {
         m_context_menu.popup(ui->treeView->viewport()->mapToGlobal(pos));
     });
 
@@ -421,7 +419,7 @@ void MainWindow::InitializeUi()
     m_update_button.setFlat(true);
     m_update_button.hide();
     statusBar()->addPermanentWidget(&m_update_button);
-    connect(&m_update_button, &QPushButton::clicked, this, [=, this]() {
+    connect(&m_update_button, &QPushButton::clicked, this, [this]() {
         emit UpdateCheckRequested();
     });
 
@@ -1092,8 +1090,8 @@ bool MainWindow::eventFilter(QObject *o, QEvent *e)
                 return true;
             } else if (mouse_event->button() == Qt::RightButton) {
                 QMenu menu;
-                menu.addAction("Rename Tab", this, [=, this]() { OnRenameTabClicked(index); });
-                menu.addAction("Delete Tab", this, [=, this]() { OnDeleteTabClicked(index); });
+                menu.addAction("Rename Tab", this, [this, index]() { OnRenameTabClicked(index); });
+                menu.addAction("Delete Tab", this, [this, index]() { OnDeleteTabClicked(index); });
                 menu.exec(QCursor::pos());
             }
         }

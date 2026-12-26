@@ -9,7 +9,6 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
-#include <QMessageBox>
 #include <QNetworkCookieJar>
 #include <QSettings>
 
@@ -516,17 +515,13 @@ void Application::SetTheme(const QString &theme)
     spdlog::trace("Application::SetTheme() entered");
 
     QString stylesheet;
-    QColor text_color;
 
     if (0 == theme.compare("default", Qt::CaseInsensitive)) {
         stylesheet.clear();
-        text_color = Qt::black;
     } else if (0 == theme.compare("light", Qt::CaseInsensitive)) {
         stylesheet = ":qdarkstyle/light/lightstyle.qss";
-        text_color = Qt::black;
     } else if (0 == theme.compare("dark", Qt::CaseInsensitive)) {
         stylesheet = ":qdarkstyle/dark/darkstyle.qss";
-        text_color = Qt::white;
     } else {
         spdlog::error("Invalid theme: {}", theme);
         return;

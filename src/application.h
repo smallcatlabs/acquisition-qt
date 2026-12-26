@@ -3,10 +3,7 @@
 
 #pragma once
 
-#include <QApplication>
-#include <QDateTime>
 #include <QDir>
-#include <QMessageBox>
 #include <QObject>
 #include <QString>
 

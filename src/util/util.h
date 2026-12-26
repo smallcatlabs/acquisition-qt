@@ -30,7 +30,6 @@ namespace Util {
         WIDTH_MIN_MAX,
         WIDTH_LABEL,
         WIDTH_RGB,
-        WIDTH_GROUP // Unused?
     };
     Q_ENUM_NS(TextWidthId);
 

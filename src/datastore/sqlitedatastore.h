@@ -9,8 +9,6 @@
 
 #include "datastore/datastore.h"
 
-class Application;
-
 class SqliteDataStore : public DataStore
 {
 public:

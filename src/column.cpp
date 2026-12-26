@@ -19,8 +19,6 @@
 #include "util/util.h"
 
 const double EPS = 1e-6;
-const char *SORT_DOUBLE_MATCH = "^\\+?([\\d.]+)%?$";
-const char *SORT_TWO_VALUES = "^(\\d+)([-/])(\\d+)$";
 
 QColor Column::color(const Item & /* item */) const
 {
@@ -31,8 +29,8 @@ Column::MultivalueParts Column::parts(const Item *item, const QString &pretty) c
 {
     // Transform values into something optimal for sorting
     // Possibilities: 12, 12.12, 10%, 10.13%, +16%, 12-14, 10/20
-    static const QRegularExpression sort_double_match(SORT_DOUBLE_MATCH);
-    static const QRegularExpression sort_two_values(SORT_TWO_VALUES);
+    static const QRegularExpression sort_double_match("^\\+?([\\d.]+)%?$");
+    static const QRegularExpression sort_two_values("^(\\d+)([-/])(\\d+)$");
 
     MultivalueParts result;
 

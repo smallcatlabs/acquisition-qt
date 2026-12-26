@@ -77,7 +77,7 @@ void ItemDetailsPanel::initialize(QSettings &settings,
     m_image_cache = &image_cache;
     m_inventory = &inventory;
 
-    connect(ui->itemInfoTypeTabs, &QTabWidget::currentChanged, this, [=, this](int idx) {
+    connect(ui->itemInfoTypeTabs, &QTabWidget::currentChanged, this, [this](int idx) {
         auto tabs = ui->itemInfoTypeTabs;
         for (int i = 0; i < tabs->count(); i++) {
             if (i != idx) {
