@@ -396,7 +396,7 @@ void LegacyBuyoutImporterTest::createsEditablePlanWithRevisedMatchingDefaults()
     QCOMPARE(report.matched, 4);
     QCOMPARE(report.ambiguous, 2);
     QCOMPARE(report.orphaned, 1);
-    QCOMPARE(report.skipped, 1); // one malformed item, not the whole stash row (R1-6)
+    QCOMPARE(report.skipped, 1); // one malformed item, not the whole stash row
     QCOMPARE(report.rows, 7);
 
     const PlanRows rows = readPlanRows(plan_path);
@@ -483,7 +483,7 @@ void LegacyBuyoutImporterTest::characterMatchingIsLeagueScoped()
 
     // Robert holds Bob's old equipped item, but in another league — the
     // equipped-item match must not propose a character the active league
-    // never surfaces (R2-6).
+    // never surfaces.
     PlanningFixture destination;
     destination.seedCharacter("character-id-robert", "Robert", "item-character", "Hardcore");
 
@@ -511,7 +511,7 @@ void LegacyBuyoutImporterTest::formulaLikeLabelsStayText()
 
     // Rename the priced tab to a separator-style label; QXlsx's generic
     // write() would turn the leading '=' into a formula and the plan
-    // would show #NAME? instead of the label (R2-7).
+    // would show #NAME? instead of the label.
     {
         {
             TestSqliteFile file(source_path);
@@ -549,13 +549,12 @@ void LegacyBuyoutImporterTest::formulaLikeLabelsStayText()
 
 void LegacyBuyoutImporterTest::importsVersion5StampedFiles()
 {
-    // Earlier releases' MigrateBuyouts (removed in #290) stamped
-    // db_version 5 into upgraded legacy files while leaving the
-    // v4-generation hash keys intact (R1-1), so a 5-stamped file must
-    // match and import exactly like a 4-stamped one — this is the file
-    // shape most <=0.15 upgraders actually have. Asserting
+    // Earlier releases (until #290) stamped db_version 5 into upgraded legacy
+    // files while leaving the v4-generation hash keys intact, so a 5-stamped
+    // file must match and import exactly like a 4-stamped one — this is the
+    // file shape most <=0.15 upgraders actually have. Asserting
     // matched/orphaned counts (not just totals) keeps a regression in
-    // LegacyItem::hash() or the version gate visible (R2-8).
+    // LegacyItem::hash() or the version gate visible.
     QTemporaryDir source_dir;
     QVERIFY(source_dir.isValid());
     const QString source_path = source_dir.filePath("legacy-v5.db");
@@ -658,7 +657,7 @@ void LegacyBuyoutImporterTest::manualPricesSetAfterPlanningAreProtected()
 
     // A manual price written between plan and apply (a hand edit, or the
     // auto-refresh timer) must be protected at write time — the plan's
-    // prefill could not have known about it (R2-1).
+    // prefill could not have known about it.
     Buyout manual = makeChaosBuyout(99.0);
     manual.source = Buyout::BUYOUT_SOURCE_MANUAL;
     QVERIFY(destination.buyouts.manager->Set(makeTestItem("item-a"), manual));
@@ -882,7 +881,7 @@ void LegacyBuyoutImporterTest::skipRowEditsDoNotAbortTheImport()
     QVERIFY(importer.createPlan(source_path, plan_path).success);
 
     // Annotating the value cell of a row the user opted out of must not
-    // fail validation for the whole plan (R2-4).
+    // fail validation for the whole plan.
     editPlanRow(plan_path, "legacy_hash", "orphan-hash", {{"value", "n/a"}});
 
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
@@ -913,7 +912,7 @@ void LegacyBuyoutImporterTest::blankPlanRowsAreIgnored()
 
     // A row whose contents were cleared in a spreadsheet editor stays
     // inside the sheet dimension; it must be ignored, not treated as a
-    // hard error that aborts the plan (R2-5).
+    // hard error that aborts the plan.
     editPlanRow(plan_path,
                 "legacy_hash",
                 "orphan-hash",

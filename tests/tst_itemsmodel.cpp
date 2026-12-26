@@ -25,8 +25,8 @@ private slots:
     void testerSurvivesRebuildModeSwitchAndSort();
     void selectionSurvivesSort();
     void sortDirectionMatchesOrder();
-    // Folder-tree S2 (folder-tree D4): the two conversions every bucket-or-item
-    // decision goes through.
+    // Folder-tree D4: the two conversions every bucket-or-item decision goes
+    // through.
     void bucketRowConversionsRoundTrip();
     // #272: relocating rows by item costs one walk, not one per row.
     void sortRemapWalksEachBucketOnce();
@@ -151,9 +151,8 @@ void ItemsModelTest::selectionSurvivesSort()
     const QModelIndex bucket0 = model->index(0, 0);
     QCOMPARE(model->rowCount(bucket0), 5);
 
-    // Since S3, only materialized buckets sort (D2): mark the bucket
-    // expanded the way the view's expand signal would, so the view-wide
-    // sorts below reach it.
+    // Only materialized buckets sort (D2): mark the bucket expanded the way the
+    // view's expand signal would, so the view-wide sorts below reach it.
     model->OnBucketExpanded(0);
 
     // Sort one way first so the opposite re-sort below is guaranteed to
@@ -209,8 +208,8 @@ void ItemsModelTest::sortDirectionMatchesOrder()
     const QModelIndex bucket0 = model->index(0, 0);
     QCOMPARE(model->rowCount(bucket0), 3);
 
-    // Since S3, only materialized buckets sort (D2): materialize the
-    // bucket as the view's expand signal would.
+    // Only materialized buckets sort (D2): materialize the bucket as the view's
+    // expand signal would.
     model->OnBucketExpanded(0);
 
     const auto rowNames = [&]() {

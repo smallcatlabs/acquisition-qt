@@ -60,15 +60,16 @@ unset(identifier)
 #------------------------------------------------------
 
 # The coroutine code (QCoro and the ratelimit primitives) needs more than
-# CXX_STANDARD 23, which does not enforce a compiler version (network-redesign
-# spec, ER9). GCC below 13 miscompiles coroutines with captures in temporary
-# lambdas, and GCC 14 is the oldest any build uses (the AppImage's). Xcode 16's
-# libc++ keeps std::jthread and std::stop_token experimental, so AppleClang's
-# floor is Xcode 26.0's, which also calls itself 17.0.0: the build number
-# tells them apart. libstdc++ declares std::expected only to a compiler that
-# reports C++20 concepts in full (__cpp_concepts 202002L), which Clang does
-# from 19, so Clang 18 fails to compile. The MSVC minimum is the one QCoro
-# v0.13.0 documents. BUILD.md states the same floors.
+# CXX_STANDARD 23, which does not enforce a compiler version
+# (network-redesign.md, "Dependency: QCoro"). GCC below 13 miscompiles
+# coroutines with captures in temporary lambdas, and GCC 14 is the oldest any
+# build uses (the AppImage's). Xcode 16's libc++ keeps std::jthread and
+# std::stop_token experimental, so AppleClang's floor is Xcode 26.0's, which
+# also calls itself 17.0.0: the build number tells them apart. libstdc++
+# declares std::expected only to a compiler that reports C++20 concepts in
+# full (__cpp_concepts 202002L), which Clang does from 19, so Clang 18 fails
+# to compile. The MSVC minimum is the one QCoro v0.13.0 documents. BUILD.md
+# states the same floors.
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 14)
@@ -240,11 +241,11 @@ FetchContent_MakeAvailable(semver)
 # spike-verified at 0.13 exactly, and the FetchContent include-path fix
 # landed in that release.
 #
-# FetchContent hygiene (spike-verified S1-10): QCoro's examples default ON
-# and its tests follow BUILD_TESTING, which this project enables globally.
-# QCORO_BUILD_TESTING maps onto a directory-scoped BUILD_TESTING of QCoro's
-# own, so the parent flag — and acquisition's own test suite — stay
-# intact. Never force the global BUILD_TESTING off here.
+# FetchContent hygiene: QCoro's examples default ON and its tests follow
+# BUILD_TESTING, which this project enables globally. QCORO_BUILD_TESTING maps
+# onto a directory-scoped BUILD_TESTING of QCoro's own, so the parent flag — and
+# acquisition's own test suite — stay intact. Never force the global
+# BUILD_TESTING off here.
 set(QCORO_BUILD_EXAMPLES OFF)
 set(QCORO_BUILD_TESTING OFF)
 set(QCORO_WITH_QTDBUS OFF)

@@ -215,7 +215,7 @@ void ApplyBuyoutTest::countsWhatWasNotSaved()
     QVERIFY(f.buyouts.manager->Get(*item).IsInherited());
 }
 
-// One command is one model update (M3 R2-5), the propagation pass included.
+// One command is one model update (M3 D1), the propagation pass included.
 void ApplyBuyoutTest::isOneBatch()
 {
     Fixture f;

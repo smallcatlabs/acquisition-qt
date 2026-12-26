@@ -78,9 +78,8 @@ private slots:
     void failedDeleteKeepsEntryForRetry();
     void failedSaveLeavesEntryUnchanged();
 
-    // Items-pipeline M3 S2, review round 1: choke-point self-consistency
-    // for mutations outside any caller batch — one boundary per operation,
-    // emitted only after the mutation completes.
+    // A mutation outside any caller batch is one boundary of its own, emitted
+    // only after the mutation completes (M3 D1).
     void unbatchedTabListEmitsOnceAfterErase();
     void snapshotWithoutATabKeepsItsManualPrice();
 

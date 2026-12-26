@@ -53,7 +53,7 @@ private slots:
     void initTestCase();
     void cleanupTestCase();
 
-    // S3: the tree (D2, D3, D5, D7, D8) and the convergence scenarios.
+    // The tree (D2, D3, D5, D7, D8) and the convergence scenarios.
     void baseTreeNestsMembersUnderFolders_data();
     void baseTreeNestsMembersUnderFolders();
     void memberArrivesWhileFolderAbsent_data(); // scenario 1
@@ -85,7 +85,7 @@ private slots:
     void folderStormConverges_data();
     void folderStormConverges();
 
-    // S4: the view (D9).
+    // The view (D9).
     void foldersExpandByDefault_data();
     void foldersExpandByDefault();
     void collapsedFolderStaysCollapsed_data();
@@ -108,7 +108,7 @@ private slots:
     void collapsedRowsSurviveReselectionOnRefresh_data();
     void collapsedRowsSurviveReselectionOnRefresh();
 
-    // S5: checkboxes, Refresh Selected, buyouts (D10, D11, R5-R7, A1).
+    // Checkboxes, Refresh Selected, buyouts (D10, D11).
     void folderCheckStateDerivesFromVisibleMembers_data();
     void folderCheckStateDerivesFromVisibleMembers();
     void folderClickCascadesToVisibleMembers();
@@ -913,7 +913,7 @@ void FolderTreeTest::snapshotOnlyMetadataSettlesTree()
 }
 
 // A selected item in a nested bucket stays selected through scenario 4's
-// cross-parent move and scenario 5's folder move (D8 via S0's result).
+// cross-parent move and scenario 5's folder move (D8).
 void FolderTreeTest::nestedSelectionSurvivesMoves()
 {
     Harness h(baseWorld(), false);
@@ -1221,9 +1221,9 @@ void FolderTreeTest::foldersExpandByDefault_data()
     addFilteredColumn();
 }
 
-// D9 / R3 / A3: folders are expanded after a reset; tab buckets keep
-// today's rule — collapsed in an unfiltered search, expanded in a filtered
-// one — whether top-level or nested.
+// D9: folders are expanded after a reset; tab buckets are collapsed in an
+// unfiltered search and expanded in a filtered one, whether top-level or
+// nested.
 void FolderTreeTest::foldersExpandByDefault()
 {
     QFETCH(bool, filtered);
@@ -1364,7 +1364,7 @@ void FolderTreeTest::expandAllAndCollapseAllCoverNestedHeaders()
 }
 
 // D9: a refresh that replaces the selected item re-adopts the selection
-// (M3 R1-3) without expanding what the user collapsed around it. Making a
+// (M3 D3) without expanding what the user collapsed around it. Making a
 // row current has the view expand every collapsed ancestor of it, and a
 // folder expanded that way would leave the user-collapsed set for good.
 void FolderTreeTest::collapsedRowsSurviveReselectionOnRefresh_data()
@@ -1912,7 +1912,7 @@ void FolderTreeTest::folderClickCascadesToVisibleMembers()
     QVERIFY(repainted.contains(alpha));
     QVERIFY(repainted.contains(beta));
 
-    // Partially checked (the S0 click value is Checked; any non-unchecked
+    // Partially checked (the click value is Checked; any non-unchecked
     // value checks).
     QVERIFY(h.model->setData(folder, Qt::PartiallyChecked, Qt::CheckStateRole));
     QVERIFY(buyouts.GetRefreshChecked(h.world.tab("tab-a")));
@@ -2057,7 +2057,7 @@ void FolderTreeTest::refreshSelectedOnFolderSendsCheckedMembers()
                       : QStringList({"folder-f", "tab-a", "tab-i"}));
 }
 
-// D11 / R7: with a folder header current the buyout widgets are disabled,
+// D11: with a folder header current the buyout widgets are disabled,
 // whatever an earlier version stored against the folder id — which is
 // neither rendered nor removed.
 void FolderTreeTest::folderHeaderDisablesBuyoutWidgets()

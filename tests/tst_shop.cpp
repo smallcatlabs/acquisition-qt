@@ -126,20 +126,17 @@ private slots:
     // settings hold.
     void stashIndexUsesTheSessionIdentity();
 
-    // Items-pipeline M2, D8: the single-active-job foundation (stage 2
-    // front-load), plus the delta-dependent capture pins.
+    // One active job (D8), and what its capture holds.
     void activeJobUnaffectedByLocalEdits();
     void shopSubmissionUsesCapturedSnapshot();
     void manualSubmissionRendersCapturedPublishedState();
     void guardianItemsAreNotInTheShop();
 
-    // Items-pipeline M2, D8/R1-1 (stage 7): the automatic-submission gate
-    // on the typed terminal event.
+    // The automatic-submission gate on the typed terminal event (D8).
     void shopSubmitsOnlyOnCleanCompletion();
 
-    // Items-pipeline M2, D8 (stage 8): the latest-eligible multi-job
-    // machinery — one active job, one waiting automatic capture, and the
-    // drop/drain transitions.
+    // The latest-eligible multi-job machinery (D8) — one active job, one
+    // waiting automatic capture, and the drop/drain transitions.
     void newestCleanSnapshotSubmitsAfterActive();
     void automaticSubmissionCoalescesLatestEligible();
     void failedSubmissionDoesNotDrainPendingAutomatic();
@@ -758,11 +755,10 @@ void ShopTest::shopPost403RejectsPoeSession()
 
 void ShopTest::continuationDoesNotRunAfterShopDestruction()
 {
-    // The continuation is context-bound to the Shop (R6-2). Destroying the
-    // Shop while its index request is in flight must drop the continuation
-    // rather than run a handler against freed memory — the lifetime
-    // property the design calls out explicitly. Completing the promise
-    // afterwards must be safe and must reach nothing.
+    // The continuation is context-bound to the Shop. Destroying the Shop while
+    // its index request is in flight must drop the continuation rather than run
+    // a handler against freed memory. Completing the promise afterwards must be
+    // safe and must reach nothing.
     ShopFixture fixture;
     armForSubmission(fixture);
 
@@ -784,11 +780,9 @@ void ShopTest::continuationDoesNotRunAfterShopDestruction()
     QVERIFY(fixture.rateLimiter->pendingFuture(0).promise == nullptr);
 }
 
-// M2 D8/R6-4 (stage 2 foundation): the active job's capture is immutable —
-// a buyout edit made while the job is in flight does not reach its rendered
-// output; the edit follows in a later submission. Today's continuation read
-// live buyout state after the index arrived, so the edit would have leaked
-// into the post.
+// D8: the active job's capture is immutable — a buyout edit made while the job
+// is in flight does not reach its rendered output; the edit follows in a later
+// submission.
 void ShopTest::activeJobUnaffectedByLocalEdits()
 {
     ShopFixture fixture;
@@ -813,12 +807,12 @@ void ShopTest::activeJobUnaffectedByLocalEdits()
     QVERIFY2(!posted.contains(" 2 chaos"), qPrintable(posted));
 }
 
-// M2 D8/R2-1 (stage 2): submission input is captured by value at request
-// time. Submission for update N is requested, the stash-index future is held,
-// N+1 streams a delta that empties the published state — and the generated
-// shop still reflects N's captured input. (Value capture also makes the
-// rebase hazard moot: no shared Item object is retained, so a later
-// FinishUpdate rebasing locations in place cannot reach the capture.)
+// D8: submission input is captured by value at request time. Submission for
+// update N is requested, the stash-index future is held, N+1 streams a delta
+// that empties the published state — and the generated shop still reflects N's
+// captured input. (Value capture also makes the rebase hazard moot: no shared
+// Item object is retained, so a later FinishUpdate rebasing locations in place
+// cannot reach the capture.)
 void ShopTest::shopSubmissionUsesCapturedSnapshot()
 {
     ShopFixture fixture;
@@ -844,10 +838,9 @@ void ShopTest::shopSubmissionUsesCapturedSnapshot()
     QVERIFY2(posted.contains("linkItem"), qPrintable(posted));
 }
 
-// M2 D8/R3-1 (stage 2): a forced manual request during an item refresh
-// renders its captured published state: deltas deliberately do not advance
-// any input revision (R4-2), so a shortcut through earlier rendered text
-// would have posted pre-delta text.
+// D8: a forced manual request during an item refresh renders its captured
+// published state. Deltas deliberately do not advance any input revision, so a
+// shortcut through earlier rendered text would post pre-delta text.
 void ShopTest::manualSubmissionRendersCapturedPublishedState()
 {
     ShopFixture fixture;
@@ -932,11 +925,11 @@ void ShopTest::guardianItemsAreNotInTheShop()
     }
 }
 
-// M2 D8/R1-1 (stage 7): automatic submission fires only on a CLEAN
-// completed refresh delivered through the typed terminal event. A failed
-// refresh, a completed-with-skips refresh, or auto-update disabled all
-// submit nothing; a clean completion with auto-update on starts the
-// submission (observable as the legacy stash-index fetch).
+// D8: automatic submission fires only on a CLEAN completed refresh delivered
+// through the typed terminal event. A failed refresh, a completed-with-skips
+// refresh, or auto-update disabled all submit nothing; a clean completion with
+// auto-update on starts the submission (observable as the legacy stash-index
+// fetch).
 void ShopTest::shopSubmitsOnlyOnCleanCompletion()
 {
     ShopFixture fixture;
@@ -977,9 +970,9 @@ void ShopTest::shopSubmitsOnlyOnCleanCompletion()
              QString("https://www.pathofexile.com/character-window/get-stash-items"));
 }
 
-// M2 D8/R3-1 (stage 8): a clean refresh completing while a job is active
-// becomes the waiting eligible capture; the active job's SUCCESS drains it,
-// and the drained submission posts the newer captured state.
+// D8: a clean refresh completing while a job is active becomes the waiting
+// eligible capture; the active job's SUCCESS drains it, and the drained
+// submission posts the newer captured state.
 void ShopTest::newestCleanSnapshotSubmitsAfterActive()
 {
     ShopFixture fixture;
@@ -1015,9 +1008,9 @@ void ShopTest::newestCleanSnapshotSubmitsAfterActive()
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(2)); // nothing else waits
 }
 
-// M2 D8/R3-1 (stage 8): intermediate clean snapshots coalesce — the newest
-// clean capture replaces the waiting one, and after the active job
-// completes, exactly ONE drained submission posts the newest state.
+// D8: intermediate clean snapshots coalesce — the newest clean capture replaces
+// the waiting one, and after the active job completes, exactly ONE drained
+// submission posts the newest state.
 void ShopTest::automaticSubmissionCoalescesLatestEligible()
 {
     ShopFixture fixture;
@@ -1052,9 +1045,9 @@ void ShopTest::automaticSubmissionCoalescesLatestEligible()
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(2));
 }
 
-// M2 D8/R4-3 (stage 8): a terminal submission failure drains nothing and
-// discards the waiting capture — automatic convergence halts until the
-// next clean refresh or a manual request, which recaptures fresh state.
+// D8: a terminal submission failure drains nothing and discards the waiting
+// capture — automatic convergence halts until the next clean refresh or a
+// manual request, which recaptures fresh state.
 void ShopTest::failedSubmissionDoesNotDrainPendingAutomatic()
 {
     ShopFixture fixture;
@@ -1085,9 +1078,9 @@ void ShopTest::failedSubmissionDoesNotDrainPendingAutomatic()
     QVERIFY2(posted.contains(" 2 chaos"), qPrintable(posted));
 }
 
-// M2 D8/R5-6 (stage 8): disabling shop auto-update drops the waiting
-// automatic capture; the active job finishes normally but no new automatic
-// job may start after the user turned automation off.
+// D8: disabling shop auto-update drops the waiting automatic capture; the
+// active job finishes normally but no new automatic job may start after the
+// user turned automation off.
 void ShopTest::disablingAutoUpdateDropsWaitingCapture()
 {
     ShopFixture fixture;
@@ -1108,9 +1101,9 @@ void ShopTest::disablingAutoUpdateDropsWaitingCapture()
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1)); // no drain
 }
 
-// M2 D8/R5-6 keep-and-drain (stage 8): a completed-with-skips or failed
-// refresh arriving before the waiting clean capture drains does not
-// invalidate it — the gate's invariant is cleanliness, not recency.
+// D8: a completed-with-skips or failed refresh arriving before the waiting
+// clean capture drains does not invalidate it — the gate's invariant is
+// cleanliness, not recency.
 void ShopTest::skippedRefreshDoesNotInvalidateWaitingCapture()
 {
     ShopFixture fixture;
@@ -1148,9 +1141,9 @@ void ShopTest::skippedRefreshDoesNotInvalidateWaitingCapture()
     QVERIFY2(posted.contains(" 2 chaos"), qPrintable(posted));
 }
 
-// M2 D8/R6-4 (stage 8): an output-affecting local edit (DropWaitingCapture)
-// drops the waiting automatic capture; the active job's immutable capture
-// is deliberately unaffected and posts as captured.
+// D8: an output-affecting local edit (DropWaitingCapture) drops the waiting
+// automatic capture; the active job's immutable capture is deliberately
+// unaffected and posts as captured.
 void ShopTest::expireDropsWaitingCapture()
 {
     ShopFixture fixture;

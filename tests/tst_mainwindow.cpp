@@ -137,48 +137,23 @@ private slots:
     void contextMenuCopiesTheItemForPathOfBuilding();
     void itemDetailsTabIsASetting();
     void itemDetailsUploadToImgur();
-    // Renegotiated in M3 S6 from `itemsRefreshRefiltersBackgroundSearches`
-    // (the F33-era eager background refilter rode the final-snapshot reset
-    // seam): the snapshot now flags background searches items-dirty and
-    // their own activation refilters (rule 1), so F33's freshness guarantee
-    // holds exactly where the user can observe it.
+    // A snapshot flags background searches items-dirty and their own activation
+    // refilters (D3), so their items are fresh (F33) exactly where the user can
+    // observe it.
     void itemsRefreshDefersBackgroundSearchesToActivation();
     void pendingEditFollowsOutgoingSearch();
     void deleteTabDance();
     void currentViewStatePins();
 
-    // Items-pipeline M2, stage 3, post-S5: M2 D6 stable-identity bucketing
-    // and the surviving delta-consumer pins. Deltas apply immediately to
-    // the active search in both view modes (M3 D3/D4). The M2 D9 timer pins
-    // died with the timer in S5 per the supersession map:
-    // `throttleDoesNotRearm` (→ `staleOrderNeverSurvivesDelta`),
-    // `tabSwitchBeforeTickPreservesDirty` (→
-    // `appliedDeltasLeaveActiveSearchClean` +
-    // `backgroundDeltaLeavesModelUntouched`),
-    // `finalSnapshotCancelsPendingTick` and
-    // `pendingTickSurvivesTerminalFailure` (→ the S6 reconciliation pins,
-    // `metadataDeltaAppliesWithoutItemIntersection`,
-    // `selectionIntentClearsOnTerminalFailure`), and the no-successor
-    // pair `searchDeleteCancelsPendingTimer` /
-    // `successfulRefilterCancelsPendingTick` (hazard gone with the
-    // timer; residual interleavings go to `modelTesterPassesUnderDeltaStorm`).
-    // `emptyDeltaMetadataLandsAtNextRefilter` was deleted in S4: R1-4
-    // retired the M2 R7-2 exception it encoded — successor
-    // `metadataDeltaAppliesWithoutItemIntersection`.
+    // Stable-identity bucketing (M2 D6) and the delta consumers: deltas apply
+    // immediately to the active search in both view modes (D3/D4).
     void bucketsKeyOnStableIdDuringRefresh();
     void backgroundDeltaLeavesModelUntouched();
     void removalOnlyDeltaIntersects();
     void childReconciliationIntersectsVisibleGhosts();
 
-    // Items-pipeline M2, stage 5, post-S5: the R6-3 restore-fidelity
-    // contract. The rename and replacement pins assert the no-reset delta
-    // path; `scrollAndCaptureSurviveThrottledReset` died with the
-    // throttled reset in S5 and the capture/restore machinery is
-    // retargeted to D6's user-refilter reset as its named replacement
-    // (supersession map).
-    // `reselectionSurvivesCrossTabMove` was deleted in S4 — its named
-    // successor `selectionIntentSurvivesCrossTabMoveAcrossDeltas` lands
-    // in the same commit window (supersession map; never red).
+    // Expansion, selection and scroll across deltas, which reset nothing, and
+    // across a user's refilter, which does (D6).
     void expansionSurvivesRenameByStableKey();
     void selectionSurvivesReplacementByStableIdentity();
     void containerItemSaysWhereItIs_data();
@@ -187,13 +162,10 @@ private slots:
     void comboBoxesFitTheirEntries();
     void scrollAndCaptureSurviveUserRefilter();
 
-    // Items-pipeline M3, S0: the capture/restore half of the probe surface.
+    // The capture/restore half of the probe surface.
     void probeCountersTrackCaptureRestore();
 
-    // Items-pipeline M3, S2: the buyout choke point and the five batching
-    // rules (D1 rule 4, R1-6/R2-5/R3-3/R3-4). priceKeysFollowBuyoutEdits
-    // closed its behavioral half in S2 (reorder at batch end) and
-    // completed in S3 with its R3-2 resident-key assertions.
+    // The buyout choke point and the batching rules (D1 rule 4).
     void priceKeysFollowBuyoutEdits();
     void multiSelectionBuyoutEditReordersOnce();
     void pricingPassYieldsSingleModelUpdate();
@@ -217,11 +189,8 @@ private slots:
     void priceCellsRepaintUnderAnySortColumn();
     void buyoutRepaintCoversEveryVisibleOccurrence();
 
-    // Items-pipeline M3, S3: D2 deferred sorting (per-bucket flags, the
-    // full transition table) and D1 key residency (hydration, eviction,
-    // the invalidation contract). residentKeysScopedToActiveSearch
-    // completed in S5 with its clean-By-Item eager-hydration clause
-    // (R3-1 carve-out).
+    // Deferred sorting (D2: per-bucket flags, the full transition table) and
+    // key residency (D1: hydration, eviction, the invalidation contract).
     void collapsedBucketsDeferSorting();
     void restoredExpansionSortsRestoredBucketsOnly();
     void filteredSearchSortsAllVisibleBuckets();
@@ -232,9 +201,8 @@ private slots:
     void residentKeysScopedToActiveSearch();
     void buyoutReorderScopedToAffectedMaterializedBuckets();
 
-    // Items-pipeline M3, S4: D3's bucket-scoped delta operations, the
-    // R1-4 metadata half, R1-7's renegotiated dirty flag (By-Tab half),
-    // and the R1-3/R2-1 selection-intent contract.
+    // Bucket-scoped delta operations, the metadata half, the dirty flag, and
+    // the selection intent (D3).
     void unrelatedDeltaLeavesOtherBucketsUntouched();
     void deltaReplacesExactlyItsSourceRows();
     void childDeltaPreservesSiblingSourcesInParentBucket();
@@ -248,45 +216,29 @@ private slots:
     void selectionIntentClearsOnTerminalFailure();
     void appliedDeltasLeaveActiveSearchClean();
 
-    // Items-pipeline M3, S4 review round 1 (permanent).
-    // `selectionIntentCoversByItemFallback` and
-    // `modeSwitchConsumesFallbackDirtiness` were fallback-scoped and were
-    // renegotiated when the seam died in S5: intent-over-By-Item is
-    // covered by `byItemSelectionSurvivesMerge`, and the mode-switch
-    // coherence contract became `modeSwitchRendersAppliedDeltas`.
     void filteredSearchDropsEmptiedBucket();
     void metadataDeltaRefreshesSelectedPresentation();
 
-    // Items-pipeline M3, S5: D4's flat-bucket per-delta contract, the
-    // R3-1 eager activation carve-out, and the M2 D9 throttle's full
-    // retirement. appliedDeltasLeaveActiveSearchClean (above) closed its
-    // By-Item half here too.
+    // The flat bucket under deltas, and its eager activation (D4).
     void byItemMergeMatchesFullSort();
     void byItemTabPriceReordersItemsArrivedByDelta();
     void byItemRemovalOnlyDeltaErasesInPlace();
     void byItemSelectionSurvivesMerge();
     void byItemActivationDecidesDirtinessFirst();
     void modeSwitchRendersAppliedDeltas();
-    // S5 review round 1: rule-5 repaint scoped to affected runs.
+    // The buyout repaint is scoped to affected runs.
     void buyoutRepaintScopesToAffectedRuns();
-    // S5 remedy A′ gate: the flat replace under the Qt model tester.
+    // The flat replace under the Qt model tester.
     void byItemReplaceSatisfiesModelTester();
 
-    // Items-pipeline M3, S6: the R1-2 final row reconciliation and the
-    // deletion of the last reset seam. The revalidation clauses inside
-    // `selectionIntentSurvivesCrossTabMoveAcrossDeltas`,
-    // `byItemSelectionSurvivesMerge`, and
-    // `appliedDeltasLeaveActiveSearchClean` were re-proved
-    // fallback-insensitively here (probe: reset count zero,
-    // final_reconciliations entered) — merely staying green proved
-    // nothing while the final-reset fallback also passed them.
+    // The final row reconciliation (D3): the probes show that no reset ran and
+    // that the reconciliation was entered.
     void noModelResetDuringRefresh();
     void finalReconciliationRemovesDeletedTabs();
     void finalReconciliationInsertsNewlyListedEmptyTabs();
     void modelTesterPassesUnderDeltaStorm();
 
-    // Items-pipeline M3, S7 review round 1 (finding 2): the delta-path
-    // column resize is a non-resetting debounce.
+    // The delta-path column resize is a non-resetting debounce.
     void deltaResizeDebounceCoalescesBurst();
 
     // UI papercuts (November 2026).
@@ -557,8 +509,8 @@ static QModelIndex findItemRow(const QAbstractItemModel &model,
     return QModelIndex();
 }
 
-// Drives the view-mode combo the way a user would (S5: the By-Item pins
-// exercise the D4 flat-bucket path through the real mode-switch entry).
+// Drives the view-mode combo the way a user would, so that the By-Item pins
+// exercise the flat bucket (D4) through the real mode-switch entry.
 static void switchToByItemView(MainWindowFixture &fixture)
 {
     auto *viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
@@ -572,7 +524,7 @@ static void switchToByItemView(MainWindowFixture &fixture)
 // One price entered for whatever the tree's selection model holds, as a
 // user enters it (enterPrice): the fields the editor does not show already,
 // and Enter. For rows with no price, and for a type that asks no amount,
-// that is one buyout command (M3 R2-5).
+// that is one buyout command (D1).
 static void applyBuyoutCommand(MainWindowFixture &fixture,
                                Buyout::BuyoutType type,
                                Currency currency,
@@ -2789,9 +2741,8 @@ void MainWindowTest::itemsRefreshDefersBackgroundSearchesToActivation()
     changedItems.push_back(makeMainWindowItem("alpha-two", "Alpha Two", "Axe", alphaTab));
     fixture.itemsManager->OnItemsRefreshed(changedItems, {alphaTab, betaTab}, false);
 
-    // S6 (R1-2/R1-7): the snapshot no longer refilters background
-    // searches eagerly — Search 1 keeps its last-rendered caption while
-    // the active search reconciles.
+    // The snapshot does not refilter background searches (D3): Search 1 keeps
+    // its last-rendered caption while the active search reconciles.
     QCOMPARE(tabs->tabText(0), "Search 1 [1]");
     QCOMPARE(tabs->tabText(1), "Search 2 [3]");
 
@@ -3024,11 +2975,11 @@ void MainWindowTest::currentViewStatePins()
     }
 }
 
-// M2 D6/R5-1 (stage 3): bucket identity is the stable (type, id) and each
-// bucket renders the freshest metadata seen for that key. Mid-refresh deltas
-// for a moved tab, a renamed tab, and a tab whose fresh position collides
-// with an unrefreshed tab's stale position must produce exactly one bucket
-// per stable tab id — no split, no stale header, no merge.
+// M2 D6: bucket identity is the stable (type, id) and each bucket renders the
+// freshest metadata seen for that key. Mid-refresh deltas for a moved tab, a
+// renamed tab, and a tab whose fresh position collides with an unrefreshed
+// tab's stale position must produce exactly one bucket per stable tab id — no
+// split, no stale header, no merge.
 void MainWindowTest::bucketsKeyOnStableIdDuringRefresh()
 {
     MainWindowFixture fixture;
@@ -3082,11 +3033,10 @@ void MainWindowTest::bucketsKeyOnStableIdDuringRefresh()
              QStringList({"BetaItem Shield", "GammaItem Axe", "DeltaItem Wand", "AlphaItem Sword"}));
 }
 
-// M2 D9 rule 1, post-S4 (R1-7): a delta not intersecting the current
-// search performs no model operation; background searches are marked
-// items-dirty verbatim, while the current search — which processed the
-// delta by correctly adjudicating "no visible change" — stays clean, so
-// switching away and back triggers no spurious refilter.
+// A delta not intersecting the current search performs no model operation;
+// background searches are marked items-dirty, while the current search — which
+// processed the delta by correctly adjudicating "no visible change" — stays
+// clean, so switching away and back triggers no spurious refilter (D3).
 void MainWindowTest::backgroundDeltaLeavesModelUntouched()
 {
     MainWindowFixture fixture;
@@ -3126,20 +3076,18 @@ void MainWindowTest::backgroundDeltaLeavesModelUntouched()
     // refilters on activation...
     tabs->setCurrentIndex(1);
     QVERIFY(visibleItemNames(*tree).contains("BetaItem Two Shield"));
-    // ...but the current search processed the delta and stayed clean
-    // (R1-7): switching back skips the refilter — the M2 behavior (dirty
-    // → spurious full refilter) is explicitly renegotiated.
+    // ...but the current search processed the delta and stayed clean: switching
+    // back skips the refilter.
     QSignalSpy current_resets(current_model, &QAbstractItemModel::modelReset);
     tabs->setCurrentIndex(0);
     QCOMPARE(current_resets.count(), 0);
     QCOMPARE(visibleItemNames(*tree), QStringList({"AlphaItem Sword"}));
 }
 
-// M2 D9, post-S4: the removal half of the intersection test at the new
-// grain — an empty delta whose fetch source has visible rows removes
-// exactly those rows immediately, as row operations, never a reset. The
-// intersection contract's metadata half (R1-4) rides the same delta: the
-// location anchor renders even though the item half is empty.
+// An empty delta whose fetch source has visible rows removes exactly those rows
+// immediately, as row operations, never a reset (D3). The metadata half rides
+// the same delta: the location anchor renders even though the item half is
+// empty.
 void MainWindowTest::removalOnlyDeltaIntersects()
 {
     MainWindowFixture fixture;
@@ -3169,10 +3117,10 @@ void MainWindowTest::removalOnlyDeltaIntersects()
     QVERIFY(findBucket(*tree->model(), renamed.GetHeader()).isValid());
 }
 
-// M2 D9/R5-2/R6-2, post-S4 (D3): a ChildrenReconciled whose expected set
-// excludes visible ghost children applies immediately as row removals
-// scoped to the parent's bucket — no timer, no reset — and the applied
-// state persists through a terminal failure (no final snapshot).
+// A ChildrenReconciled whose expected set excludes visible ghost children
+// applies immediately as row removals scoped to the parent's bucket (D3) — no
+// timer, no reset — and the applied state persists through a terminal failure
+// (no final snapshot).
 void MainWindowTest::childReconciliationIntersectsVisibleGhosts()
 {
     MainWindowFixture fixture;
@@ -3209,10 +3157,10 @@ void MainWindowTest::childReconciliationIntersectsVisibleGhosts()
     QCOMPARE(visibleItemNames(*tree), QStringList({"ParentItem Sword"}));
 }
 
-// M2 R6-3, post-S4 (D3/R1-4): expansion is keyed by the stable (type,
-// id), and a rename delta now applies in place — dataChanged on the
-// bucket row, no reset, no restore machinery — so the expanded tab keeps
-// its expansion trivially and renders the new name immediately.
+// Expansion is keyed by the stable (type, id), and a rename delta applies in
+// place — dataChanged on the bucket row, no reset, no restore machinery — so
+// the expanded tab keeps its expansion and renders the new name immediately
+// (D3).
 void MainWindowTest::expansionSurvivesRenameByStableKey()
 {
     MainWindowFixture fixture;
@@ -3253,11 +3201,10 @@ void MainWindowTest::expansionSurvivesRenameByStableKey()
     QVERIFY(tree->isExpanded(renamedBucket));
 }
 
-// M2 R6-3, post-S4: a streamed replacement swaps the selected item's
-// object for a new one with the same stable id, now applied as row
-// operations. The selection follows the id through the intent machinery
-// (R1-3 — this pin is re-expressed over it), and the details panel adopts
-// the replacement object rather than rendering the dead one.
+// A streamed replacement swaps the selected item's object for a new one with
+// the same stable id, as row operations. The selection follows the id through
+// the intent machinery (D3), and the details panel adopts the replacement
+// object rather than rendering the dead one.
 void MainWindowTest::selectionSurvivesReplacementByStableIdentity()
 {
     MainWindowFixture fixture;
@@ -3531,12 +3478,10 @@ void MainWindowTest::comboBoxesFitTheirEntries()
     }
 }
 
-// M2 R6-3, retargeted in M3 S5 (supersession map): the throttled reset
-// died with the timer, and the capture/restore machinery now serves D6's
-// user-initiated refilter reset — capture immediately before the reset,
-// restore by top-row anchor; when the anchored row does not survive the
-// refilter, the raw scrollbar value is the fallback and the anchor's
-// bucket header is never scrolled to the top in its place.
+// A user's refilter resets the model (D6): capture immediately before the
+// reset, restore by top-row anchor; when the anchored row does not survive the
+// refilter, the raw scrollbar value is the fallback and the anchor's bucket
+// header is never scrolled to the top in its place.
 void MainWindowTest::scrollAndCaptureSurviveUserRefilter()
 {
     MainWindowFixture fixture;
@@ -3604,10 +3549,9 @@ void MainWindowTest::scrollAndCaptureSurviveUserRefilter()
     QVERIFY(topFallback.parent().isValid());
 }
 
-// The S0 probe surface, window half: one snapshot refresh on a single
-// search drives exactly one capture/restore cycle — the counters the M3
-// pins will read to prove the restore machinery does NOT run on the
-// delta path (`unrelatedDeltaLeavesOtherBucketsUntouched`).
+// One snapshot refresh on a single search drives exactly one capture/restore
+// cycle. Other tests read these counters to prove that the restore machinery
+// does NOT run on the delta path (`unrelatedDeltaLeavesOtherBucketsUntouched`).
 void MainWindowTest::probeCountersTrackCaptureRestore()
 {
     MainWindowFixture fixture;
@@ -3619,9 +3563,8 @@ void MainWindowTest::probeCountersTrackCaptureRestore()
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    // Initial population (D6) is the refresh boundary that still runs the
-    // capture/restore reset machinery — S6 removed it from the non-initial
-    // snapshot, which reconciles instead.
+    // Initial population (D6) is the refresh boundary that runs the
+    // capture/restore reset machinery; every other snapshot reconciles.
     fixture.itemsManager->OnItemsRefreshed(items, {tabA}, true);
 
     QCOMPARE(probes.expansion_captures, 1);
@@ -3632,8 +3575,8 @@ void MainWindowTest::probeCountersTrackCaptureRestore()
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.final_reconciliations, 0);
 
-    // The S6 site: a non-initial snapshot enters the row reconciliation
-    // and none of the reset-path machinery.
+    // A non-initial snapshot enters the row reconciliation and none of the
+    // reset-path machinery.
     fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
     QCOMPARE(probes.final_reconciliations, 1);
     QCOMPARE(probes.expansion_captures, 1);
@@ -3642,11 +3585,10 @@ void MainWindowTest::probeCountersTrackCaptureRestore()
     probes.enabled = false;
 }
 
-// M3 S2, behavioral half of `priceKeysFollowBuyoutEdits` (D1 rule 4): with
-// Price active, user buyout edits — item and tab level, set and clear —
-// reorder affected rows at command end, one model update per command
-// (R2-5/R3-3); Date is symmetric. The resident-key
-// assertions (R3-2: entries rebuild before the reorder) land in S3.
+// With Price active, user buyout edits — item and tab level, set and clear —
+// reorder affected rows at command end, one model update per command, on
+// resident keys whose entries were rebuilt before the reorder (D1 rule 4). Date
+// is symmetric.
 void MainWindowTest::priceKeysFollowBuyoutEdits()
 {
     {
@@ -3674,11 +3616,11 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
         probes.reset();
         probes.enabled = true;
 
-        // The expanded bucket's Price keys are resident (S3): the R3-2
-        // assertions below hold the whole command sequence to "entries
-        // rebuild, then one reorder on the resident vector" — zero full
-        // key builds, one bucket sort per command, never a re-sort on
-        // stale keys (the order assertions would catch one).
+        // The expanded bucket's Price keys are resident: the assertions below
+        // hold the whole command sequence to "entries rebuild, then one reorder
+        // on the resident vector" — zero full key builds, one bucket sort per
+        // command, never a re-sort on stale keys (the order assertions would
+        // catch one).
         QVERIFY(probes.live_key_bytes > 0);
 
         // Item-level set: the affected row moves at command end.
@@ -3695,7 +3637,7 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
 
         // Tab-level set: the propagated inherited prices (9c on Bravo and
         // Charlie) reorder against Alpha's manual 7c, one update for the
-        // whole command including the nested propagation pass (R3-3).
+        // whole command including the nested propagation pass.
         tree->selectionModel()->setCurrentIndex(findBucket(*model, tabA.GetHeader()),
                                                 QItemSelectionModel::ClearAndSelect
                                                     | QItemSelectionModel::Rows);
@@ -3746,10 +3688,9 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
     }
 }
 
-// M3 R2-5: with Price active in By-Item, one buyout command over a
-// many-row selection produces exactly one reorder / model update at
-// command end — the trailing PropagateTabBuyouts pass included (R3-3) —
-// never one per selected row.
+// With Price active in By-Item, one buyout command over a many-row selection
+// produces exactly one reorder / model update at command end — the trailing
+// PropagateTabBuyouts pass included — never one per selected row (D1 rule 4).
 void MainWindowTest::multiSelectionBuyoutEditReordersOnce()
 {
     MainWindowFixture fixture;
@@ -3801,9 +3742,9 @@ void MainWindowTest::multiSelectionBuyoutEditReordersOnce()
              QStringList({"Delta Sword", "Alpha Sword", "Bravo Sword", "Charlie Sword"}));
 }
 
-// M3 R1-6: a scoped (per-delta) or final pricing pass touching many items
-// produces at most one reorder / model update on the active search, never
-// one per Set.
+// A scoped (per-delta) or final pricing pass touching many items produces at
+// most one reorder / model update on the active search, never one per Set (D1
+// rule 4).
 void MainWindowTest::pricingPassYieldsSingleModelUpdate()
 {
     MainWindowFixture fixture;
@@ -3849,9 +3790,9 @@ void MainWindowTest::pricingPassYieldsSingleModelUpdate()
     probes.enabled = false;
 }
 
-// M3 R3-4: one snapshot's pricing produces at most one reorder / model
-// update on the active search, never one per step. Since #293 the game's
-// prices it reads (a tab name, a note) are never stored.
+// One snapshot's pricing produces at most one reorder / model update on the
+// active search, never one per step (D1 rule 4). The game's prices it reads (a
+// tab name, a note) are never stored (#293).
 void MainWindowTest::snapshotPricingSequenceEmitsOneModelBatch()
 {
     MainWindowFixture fixture;
@@ -3881,13 +3822,10 @@ void MainWindowTest::snapshotPricingSequenceEmitsOneModelBatch()
     QVERIFY(fixture.buyoutFixture.repo->loadLocationBuyouts().value().empty());
 }
 
-// M3 R1-6, rule 5: with Name active, a buyout batch emits dataChanged for
-// the affected visible Price/Date cells and performs no reordering — cell
-// repaint is independent of the active sort column.
-// A note's price is read from the item (#293), and a refresh delta
-// brings new items: the rows they replace are rebuilt, so a note added,
-// changed or removed shows and sorts at once, in either view, with no
-// separate notice that the price changed.
+// A note's price is read from the item (#293), and a refresh delta brings new
+// items: the rows they replace are rebuilt, so a note added, changed or removed
+// shows and sorts at once, in either view, with no separate notice that the
+// price changed.
 void MainWindowTest::notePriceFollowsTheDelta_data()
 {
     QTest::addColumn<bool>("by_item");
@@ -4521,6 +4459,9 @@ void MainWindowTest::priceCommitDuringARefreshWaitsForItsEnd()
     QCOMPARE(resets.count(), 0);
 }
 
+// With Name active, a buyout batch emits dataChanged for the affected visible
+// Price/Date cells and performs no reordering: cell repaint is independent of
+// the active sort column (D1 rule 4).
 void MainWindowTest::priceCellsRepaintUnderAnySortColumn()
 {
     MainWindowFixture fixture;
@@ -4574,12 +4515,11 @@ void MainWindowTest::priceCellsRepaintUnderAnySortColumn()
     QVERIFY(bottomRight.column() >= 2);
 }
 
-// M3 S2, review round 1: the rule-5 repaint must reach EVERY visible
-// occurrence of an affected id. The R6-3 id index keeps only the first
-// occurrence of a duplicated id (the published copy can hold one id in two
-// tabs: M2 D6, "What is left") and holds no entry for id-less items, so
-// affected ids the
-// index cannot fully represent fall back to an every-bucket scan.
+// The buyout repaint must reach EVERY visible occurrence of an affected id. The
+// id index keeps only the first occurrence of a duplicated id (the published
+// copy can hold one id in two tabs: M2 D6, "What is left") and holds no entry
+// for id-less items, so affected ids the index cannot fully represent fall back
+// to an every-bucket scan.
 void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
 {
     MainWindowFixture fixture;
@@ -4646,10 +4586,10 @@ void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
     QCOMPARE(bottomRight.row(), ghost.row());
 }
 
-// M3 D2 (S3): an unfiltered By-Tab refilter sorts no collapsed bucket and
-// builds no keys for one; expanding one bucket sorts exactly that bucket,
-// correctly. Unsorted is not unstable — a collapsed bucket keeps arrival
-// order until something changes its contents.
+// D2: an unfiltered By-Tab refilter sorts no collapsed bucket and builds no
+// keys for one; expanding one bucket sorts exactly that bucket, correctly.
+// Unsorted is not unstable — a collapsed bucket keeps arrival order until
+// something changes its contents.
 void MainWindowTest::collapsedBucketsDeferSorting()
 {
     MainWindowFixture fixture;
@@ -4698,9 +4638,9 @@ void MainWindowTest::collapsedBucketsDeferSorting()
              QStringList({"Charlie Sword", "Bravo Sword", "Alpha Sword"}));
 }
 
-// M3 D2 (S3): a user refilter with N saved expansions sorts exactly those
-// N buckets on restore — the restore's expand signals find the fresh
-// buckets' flags invalid and sort each, and nothing sorts the rest.
+// D2: a user refilter with N saved expansions sorts exactly those N buckets on
+// restore — the restore's expand signals find the fresh buckets' flags invalid
+// and sort each, and nothing sorts the rest.
 void MainWindowTest::restoredExpansionSortsRestoredBucketsOnly()
 {
     MainWindowFixture fixture;
@@ -4743,9 +4683,9 @@ void MainWindowTest::restoredExpansionSortsRestoredBucketsOnly()
              QStringList({"Delta Sword", "Charlie Sword"}));
 }
 
-// M3 D2 rule 5 (S3): a filtered search is default-expanded, so every
-// visible bucket of the result presents sorted — established eagerly in
-// the refilter's one view-wide pass, not per expand signal.
+// D2 rule 5: a filtered search is default-expanded, so every visible bucket of
+// the result presents sorted — established eagerly in the refilter's one
+// view-wide pass, not per expand signal.
 void MainWindowTest::filteredSearchSortsAllVisibleBuckets()
 {
     MainWindowFixture fixture;
@@ -4786,10 +4726,10 @@ void MainWindowTest::filteredSearchSortsAllVisibleBuckets()
     QCOMPARE(bucketItemNames(*model, bucketB), QStringList({"Echo Sword", "Delta Sword"}));
 }
 
-// M3 R1-5 (S3): expand (sort), collapse, re-expand with no intervening
-// invalidation — no key build and no sort runs the second time, and the
-// order is the sorted one. Arrival order is never reconstructed; collapse
-// is a view event, not a model event.
+// D2: expand (sort), collapse, re-expand with no intervening invalidation — no
+// key build and no sort runs the second time, and the order is the sorted one.
+// Arrival order is never reconstructed; collapse is a view event, not a model
+// event.
 void MainWindowTest::sortedOrderSurvivesCollapse()
 {
     MainWindowFixture fixture;
@@ -4823,9 +4763,9 @@ void MainWindowTest::sortedOrderSurvivesCollapse()
              QStringList({"Charlie Sword", "Bravo Sword", "Alpha Sword"}));
 }
 
-// M3 R2-3 (S3): an expanded bucket's keys persist across re-sorts and
-// direction flips (no key rebuild on a flip); collapsing evicts its keys
-// (live key bytes drop) while its order and flag persist.
+// D1: an expanded bucket's keys persist across re-sorts and direction flips (no
+// key rebuild on a flip); collapsing evicts its keys (live key bytes drop)
+// while its order and flag persist.
 void MainWindowTest::keyResidencyFollowsMaterialization()
 {
     MainWindowFixture fixture;
@@ -4872,10 +4812,10 @@ void MainWindowTest::keyResidencyFollowsMaterialization()
              QStringList({"Alpha Sword", "Bravo Sword", "Charlie Sword"}));
 }
 
-// M3 R3-1 (S3): expand (keys built), collapse (keys evicted), re-expand
-// (valid flag: no sort, no key build — sorted-but-keyless): a direction
-// flip then hydrates the bucket's keys exactly once and re-sorts
-// correctly; a second flip rebuilds nothing.
+// D1: expand (keys built), collapse (keys evicted), re-expand (valid flag: no
+// sort, no key build — sorted-but-keyless): a direction flip then hydrates the
+// bucket's keys exactly once and re-sorts correctly; a second flip rebuilds
+// nothing.
 void MainWindowTest::reexpandedBucketFlipHydratesOnce()
 {
     MainWindowFixture fixture;
@@ -4918,11 +4858,11 @@ void MainWindowTest::reexpandedBucketFlipHydratesOnce()
              QStringList({"Charlie Sword", "Bravo Sword", "Alpha Sword"}));
 }
 
-// M3 R1-5/R2-3 (S3): switching the active column discards resident keys,
-// clears every sorted flag, and re-sorts materialized buckets only (their
-// keys rebuild — the old column's keys cannot order the new one); a
-// direction flip after the switch re-sorts on the resident keys with no
-// rebuild; collapsed buckets sort at their next expansion.
+// D1/D2: switching the active column discards resident keys, clears every
+// sorted flag, and re-sorts materialized buckets only (their keys rebuild — the
+// old column's keys cannot order the new one); a direction flip after the
+// switch re-sorts on the resident keys with no rebuild; collapsed buckets sort
+// at their next expansion.
 void MainWindowTest::sortColumnSwitchResortsVisibleBucketsOnly()
 {
     MainWindowFixture fixture;
@@ -4971,12 +4911,10 @@ void MainWindowTest::sortColumnSwitchResortsVisibleBucketsOnly()
     probes.enabled = false;
 }
 
-// M3 R2-4 (S3, PARTIAL — fully closes in S5): with several searches,
-// aggregate resident key memory never exceeds one search's worth;
-// deactivating a search evicts its keys, and no refilter runs when the
-// search is not dirty. Reactivation rehydrates a clean By-Tab search
-// lazily, per bucket. The clean-By-Item eager-hydration clause (R3-1)
-// lands with D4's eager activation in S5.
+// D1: with several searches, aggregate resident key memory never exceeds one
+// search's worth; deactivating a search evicts its keys, and no refilter runs
+// when the search is not dirty. Reactivation rehydrates a clean By-Tab search
+// lazily, per bucket, and a clean By-Item one at once (D4).
 void MainWindowTest::residentKeysScopedToActiveSearch()
 {
     MainWindowFixture fixture;
@@ -5047,9 +4985,8 @@ void MainWindowTest::residentKeysScopedToActiveSearch()
     QCOMPARE(probes.key_builds_by_location[LocationInventory::KeyFor(tabA)], 1);
     QVERIFY(probes.live_key_bytes > none);
 
-    // The clean-By-Item eager-hydration clause (S5, R3-1 carve-out — the
-    // one deliberate exception to lazy): reactivating clean By-Item
-    // Search 2 hydrates its flat bucket's keys at activation, with no
+    // The one deliberate exception to lazy hydration (D4): reactivating clean
+    // By-Item Search 2 hydrates its flat bucket's keys at activation, with no
     // refilter — the aggregate returns to exactly one search's worth.
     probes.reset();
     tabs->setCurrentIndex(1);
@@ -5059,13 +4996,12 @@ void MainWindowTest::residentKeysScopedToActiveSearch()
     QCOMPARE(probes.live_key_bytes, one_by_item);
 }
 
-// M3 S3, review round 1: the buyout batch's layout operation matches its
-// affected MATERIALIZED scope. A Price-active batch touching only a
-// collapsed bucket performs no reorder and emits no layout signals — the
-// invalidation is flag-only, and the deferred sort pays at expansion with
-// the fresh buyout in the order. A batch touching one expanded bucket
-// scopes the whole layout dance to that bucket and leaves other expanded
-// buckets' sorts untouched.
+// The buyout batch's layout operation matches its affected MATERIALIZED scope.
+// A Price-active batch touching only a collapsed bucket performs no reorder and
+// emits no layout signals — the invalidation is flag-only, and the deferred
+// sort pays at expansion with the fresh buyout in the order. A batch touching
+// one expanded bucket scopes the whole layout dance to that bucket and leaves
+// other expanded buckets' sorts untouched.
 void MainWindowTest::buyoutReorderScopedToAffectedMaterializedBuckets()
 {
     MainWindowFixture fixture;
@@ -5115,7 +5051,7 @@ void MainWindowTest::buyoutReorderScopedToAffectedMaterializedBuckets()
 
     // Pricing an item in expanded A: the layout operation scopes to A —
     // one layoutChanged naming A's subtree, one sort, no key build (the
-    // resident entries rebuilt, R3-2), and B's sort count is untouched.
+    // resident entries rebuilt), and B's sort count is untouched.
     probes.reset();
     layouts.clear();
     fixture.buyoutFixture.manager->Set(*alpha, makeChaosBuyout(7));
@@ -5132,9 +5068,8 @@ void MainWindowTest::buyoutReorderScopedToAffectedMaterializedBuckets()
     QCOMPARE(bucketItemNames(*model, bucketA), QStringList({"Bravo Sword", "Alpha Sword"}));
 }
 
-// M3 S4, the milestone's success criterion as a test (D3): refresh one
-// tab; every other bucket's expansion, selection, and persistent indexes
-// are untouched, and no restore machinery runs at all.
+// D3: refresh one tab; every other bucket's expansion, selection, and
+// persistent indexes are untouched, and no restore machinery runs at all.
 void MainWindowTest::unrelatedDeltaLeavesOtherBucketsUntouched()
 {
     MainWindowFixture fixture;
@@ -5199,10 +5134,9 @@ void MainWindowTest::unrelatedDeltaLeavesOtherBucketsUntouched()
     QCOMPARE(selectedRows.front().data().toString(), "BravoOne Sword");
 }
 
-// M3 S4 (R1-1): a content delta's row operations touch exactly the rows
-// fetched from its FetchSourceKey within the affected bucket; row
-// accounting, filtered membership, and keyed order are correct after
-// application.
+// D3: a content delta's row operations touch exactly the rows fetched from its
+// FetchSourceKey within the affected bucket; row accounting, filtered
+// membership, and keyed order are correct after application.
 void MainWindowTest::deltaReplacesExactlyItsSourceRows()
 {
     MainWindowFixture fixture;
@@ -5227,7 +5161,7 @@ void MainWindowTest::deltaReplacesExactlyItsSourceRows()
     tree->header()->setSortIndicator(0, Qt::AscendingOrder);
 
     auto *model = tree->model();
-    // Expand A so the delta takes the visible-bucket merge path (R2-2).
+    // Expand A so the delta takes the visible-bucket merge path.
     tree->expand(findBucket(*model, tabA.GetHeader()));
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
     QSignalSpy removals(model, &QAbstractItemModel::rowsRemoved);
@@ -5255,12 +5189,11 @@ void MainWindowTest::deltaReplacesExactlyItsSourceRows()
     QCOMPARE(bucketItemNames(*model, bucketB), QStringList({"BetaItem Sword"}));
 }
 
-// M3 S4 (R1-1, R2-2): with an expanded parent bucket holding parent items
-// plus two children's items whose sort keys interleave, one child's delta
-// replaces only that child's rows AND the resulting bucket order is
-// globally sorted — the arrivals are merged into the retained rows, not
-// appended or sorted separately. Sibling and parent rows' persistent
-// indexes survive.
+// D3: with an expanded parent bucket holding parent items plus two children's
+// items whose sort keys interleave, one child's delta replaces only that
+// child's rows AND the resulting bucket order is globally sorted — the arrivals
+// are merged into the retained rows, not appended or sorted separately. Sibling
+// and parent rows' persistent indexes survive.
 void MainWindowTest::childDeltaPreservesSiblingSourcesInParentBucket()
 {
     MainWindowFixture fixture;
@@ -5328,9 +5261,9 @@ void MainWindowTest::childDeltaPreservesSiblingSourcesInParentBucket()
     QCOMPARE(golfRow.data().toString(), "Golf Sword");
 }
 
-// M3 S4: the M2 D6 boundary at the model layer — an empty replacement
-// leaves an empty bucket row in an unfiltered search, never a bucket
-// removal (deletion is a snapshot-boundary effect).
+// M2 D6 at the model layer: an empty replacement leaves an empty bucket row in
+// an unfiltered search, never a bucket removal (deletion is a snapshot-boundary
+// effect).
 void MainWindowTest::emptyDeltaEmptiesBucketWithoutRemovingIt()
 {
     MainWindowFixture fixture;
@@ -5358,11 +5291,11 @@ void MainWindowTest::emptyDeltaEmptiesBucketWithoutRemovingIt()
     QCOMPARE(visibleItemNames(*tree), QStringList({"BetaItem Sword"}));
 }
 
-// M3 S4: after a delta, the visible indexes answer as if freshly
-// refiltered with no whole-collection rebuild — observed through the
-// rebuild probe staying at zero while identity-dependent behavior
-// (replacement adoption, cross-tab re-adoption, second-removal
-// adjudication) works against the maintained indexes.
+// After a delta, the visible indexes answer as if freshly refiltered with no
+// whole-collection rebuild — observed through the rebuild probe staying at zero
+// while identity-dependent behavior (replacement adoption, cross-tab
+// re-adoption, second-removal adjudication) works against the maintained
+// indexes.
 void MainWindowTest::deltaUpdatesVisibleIndexesIncrementally()
 {
     MainWindowFixture fixture;
@@ -5426,10 +5359,8 @@ void MainWindowTest::deltaUpdatesVisibleIndexesIncrementally()
     probes.enabled = false;
 }
 
-// M3 S4 (D3): a metadata delta that changes display ordering repositions
-// the bucket via move operations; expansion and selection follow the
-// stable (type, id) key — M2 R6-3's pins extended from reset-restore to
-// move.
+// D3: a metadata delta that changes display ordering repositions the bucket via
+// move operations; expansion and selection follow the stable (type, id) key.
 void MainWindowTest::bucketRepositionsByMoveOnMetadataDelta()
 {
     MainWindowFixture fixture;
@@ -5484,13 +5415,11 @@ void MainWindowTest::bucketRepositionsByMoveOnMetadataDelta()
     QCOMPARE(selectedRows.front().parent(), movedBucket);
 }
 
-// M3 S4 (R1-4): empty deltas carrying a rename, a move, and a
-// new-empty-tab discovery each apply immediately — dataChanged / move /
-// bucket insertion in an unfiltered search — with no final snapshot and
-// no refilter, and the applied state persists after a terminal failure.
-// (A color change rides the identical dataChanged path as the rename.)
-// M2 R7-2's exception is retired: metadata-only deltas are inside the
-// freshness statement now.
+// D3: empty deltas carrying a rename, a move, and a new-empty-tab discovery
+// each apply immediately — dataChanged / move / bucket insertion in an
+// unfiltered search — with no final snapshot and no refilter, and the applied
+// state persists after a terminal failure. (A color change rides the identical
+// dataChanged path as the rename.)
 void MainWindowTest::metadataDeltaAppliesWithoutItemIntersection()
 {
     MainWindowFixture fixture;
@@ -5543,10 +5472,10 @@ void MainWindowTest::metadataDeltaAppliesWithoutItemIntersection()
     probes.enabled = false;
 }
 
-// M3 S4 (R1-5): expand (sort), collapse, replace the bucket's contents by
-// delta, re-expand — the bucket re-sorts exactly once, correctly. The
-// delta's application on the collapsed bucket is arrival-ordered and
-// sort-free; the deferred sort pays at expansion.
+// D2: expand (sort), collapse, replace the bucket's contents by delta,
+// re-expand — the bucket re-sorts exactly once, correctly. The delta's
+// application on the collapsed bucket is arrival-ordered and sort-free; the
+// deferred sort pays at expansion.
 void MainWindowTest::collapsedInvalidBucketResortsOnReexpand()
 {
     MainWindowFixture fixture;
@@ -5588,9 +5517,9 @@ void MainWindowTest::collapsedInvalidBucketResortsOnReexpand()
              QStringList({"Bravo Sword", "Yankee Sword", "Zulu Sword"}));
 }
 
-// M3 S4: a delta replacing a visible bucket's items yields fresh keyed
-// order as part of application; stale order never persists on a visible
-// bucket, and the order refresh is counted for that bucket alone.
+// D3: a delta replacing a visible bucket's items yields fresh keyed order as
+// part of application; stale order never persists on a visible bucket, and the
+// order refresh is counted for that bucket alone.
 void MainWindowTest::staleOrderNeverSurvivesDelta()
 {
     MainWindowFixture fixture;
@@ -5637,12 +5566,11 @@ void MainWindowTest::staleOrderNeverSurvivesDelta()
              QStringList({"BetaItem Sword"}));
 }
 
-// M3 S4 (R1-3): the successor of M2's reselectionSurvivesCrossTabMove
-// under no-reset machinery. With an item selected, one delta removes it;
-// several deltas later another inserts it in a different tab — the
-// selection re-adopts by stable id through the global index. If the
-// refresh ends without the id reappearing, the final boundary clears the
-// selection; a user selection made in between wins outright.
+// The selection intent (D3). With an item selected, one delta removes it;
+// several deltas later another inserts it in a different tab — the selection
+// re-adopts by stable id through the global index. If the refresh ends without
+// the id reappearing, the final boundary clears the selection; a user selection
+// made in between wins outright.
 void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
 {
     // Clause 1: removal → unrelated delta → insertion re-adopts.
@@ -5728,10 +5656,9 @@ void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
         fixture.itemsManager->OnTabRefreshed(tabA, {stayer});
         QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
 
-        // The refresh completes; the id never reappeared. Revalidated
-        // fallback-insensitively in S6: the clause also passed under the
-        // temporary final-reset seam, so the probes must show the row
-        // reconciliation — not a reset — performed the intent clearing.
+        // The refresh completes; the id never reappeared. The probes must show
+        // that the row reconciliation — not a reset — performed the intent
+        // clearing.
         QSignalSpy final_resets(model, &QAbstractItemModel::modelReset);
         auto &probes = ModelProbes::instance();
         probes.reset();
@@ -5792,9 +5719,9 @@ void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
     }
 }
 
-// M3 S4 (R2-1): deltas remove the selected item, then the refresh fails
-// terminally — no final snapshot. The intent is cleared at the terminal
-// event, and a later refresh reinserting the same id does not reselect it.
+// D3: deltas remove the selected item, then the refresh fails terminally — no
+// final snapshot. The intent is cleared at the terminal event, and a later
+// refresh reinserting the same id does not reselect it.
 void MainWindowTest::selectionIntentClearsOnTerminalFailure()
 {
     MainWindowFixture fixture;
@@ -5833,11 +5760,9 @@ void MainWindowTest::selectionIntentClearsOnTerminalFailure()
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
 }
 
-// M3 S4/S5 (R1-7), complete: after the active search applies (or
-// correctly adjudicates) a series of deltas — in EITHER view mode —
-// switching away and back triggers no refilter. The By-Item half closed
-// in S5 with the fallback's deletion: the flat merge applies
-// immediately, fallback-free, and the search stays clean.
+// D3: after the active search applies (or correctly adjudicates) a series of
+// deltas — in EITHER view mode — it stays clean, and switching away and back
+// triggers no refilter.
 void MainWindowTest::appliedDeltasLeaveActiveSearchClean()
 {
     MainWindowFixture fixture;
@@ -5876,10 +5801,9 @@ void MainWindowTest::appliedDeltasLeaveActiveSearchClean()
     QCOMPARE(first_resets.count(), 0);
     QCOMPARE(visibleItemNames(*tree), QStringList({"AlphaItem Two Sword"}));
 
-    // The By-Item half (S5): the flat merge applies the delta
-    // immediately — no reset, content fresh at once — and the search
-    // stays just as clean, so the switch-away round trip still triggers
-    // no refilter.
+    // By-Item: the flat merge applies the delta immediately — no reset, content
+    // fresh at once — and the search stays just as clean, so the switch-away
+    // round trip still triggers no refilter.
     switchToByItemView(fixture);
     const int resets_after_switch = first_resets.count();
     fixture.itemsManager
@@ -5891,9 +5815,9 @@ void MainWindowTest::appliedDeltasLeaveActiveSearchClean()
     QCOMPARE(first_resets.count(), resets_after_switch);
     QVERIFY(visibleItemNames(*tree).contains("AlphaItem Three Sword"));
 
-    // S6: the final reconciliation is the R1-7 clearing boundary and
-    // performs no reset itself, so the post-snapshot switch-away round
-    // trip still refilters nothing.
+    // The final reconciliation clears the dirty flag and performs no reset
+    // itself, so the post-snapshot switch-away round trip still refilters
+    // nothing.
     Items final_items;
     final_items.push_back(makeMainWindowItem("item-a3", "AlphaItem Three", "Sword", tabA));
     fixture.itemsManager->OnItemsRefreshed(final_items,
@@ -5907,11 +5831,10 @@ void MainWindowTest::appliedDeltasLeaveActiveSearchClean()
     QVERIFY(visibleItemNames(*tree).contains("AlphaItem Three Sword"));
 }
 
-// M3 S4 review round 1: a filtered search hides empty buckets, so a
-// bucket a delta empties leaves the view — the delta path converges to
-// the freshly-refiltered state — and reappears when a delta brings
-// matching items back. The unfiltered search keeps its empty row
-// (emptyDeltaEmptiesBucketWithoutRemovingIt, unchanged).
+// A filtered search hides empty buckets, so a bucket a delta empties leaves the
+// view — the delta path converges to the freshly-refiltered state — and
+// reappears when a delta brings matching items back. The unfiltered search
+// keeps its empty row (emptyDeltaEmptiesBucketWithoutRemovingIt).
 void MainWindowTest::filteredSearchDropsEmptiedBucket()
 {
     MainWindowFixture fixture;
@@ -5970,11 +5893,10 @@ void MainWindowTest::filteredSearchDropsEmptiedBucket()
     QCOMPARE(model->rowCount(), 1);
     QVERIFY(!findBucket(*model, tabB.GetHeader()).isValid());
 
-    // Round 2: "filtered" means ANY filter is active, not "something was
-    // rejected" — the old snapshot could be flipped by one delta, a
-    // whole-view change no bucket-scoped operation expresses. An active
-    // filter that happens to reject nothing still hides empty tabs, and
-    // a delta whose arrivals are rejected converges the same way.
+    // "Filtered" means ANY filter is active (D2 rule 5), not "something was
+    // rejected", which one delta could change. An active filter that happens to
+    // reject nothing still hides empty tabs, and a delta whose arrivals are
+    // rejected converges the same way.
     {
         MainWindowFixture fixture2;
         auto *tree2 = fixture2.window->findChild<QTreeView *>("treeView");
@@ -6005,11 +5927,10 @@ void MainWindowTest::filteredSearchDropsEmptiedBucket()
     }
 }
 
-// M3 S4 review round 1 (R1-4): a metadata delta refreshes the selected
-// presentation state the reset-reselect cycle used to refresh
-// implicitly — a selected bucket header re-renders its pane, and a
-// RETAINED item (a sibling source's rows untouched by the delta) renders
-// its tab's canonical header on the location line.
+// D3: a metadata delta refreshes the selected presentation state — a selected
+// bucket header re-renders its pane, and a RETAINED item (a sibling source's
+// rows untouched by the delta) renders its tab's canonical header on the
+// location line.
 void MainWindowTest::metadataDeltaRefreshesSelectedPresentation()
 {
     MainWindowFixture fixture;
@@ -6068,11 +5989,10 @@ void MainWindowTest::metadataDeltaRefreshesSelectedPresentation()
     QCOMPARE(selectedRows.front().data().toString(), "ParentItem Sword");
 }
 
-// M3 S5 (D4 rule 2): after any sequence of deltas — content
-// replacements, a cross-tab move, a new-tab discovery, and a
-// removal-only replacement — the flat bucket's order equals a
-// from-scratch keyed sort of the same filtered collection, and no delta
-// paid a reset.
+// D4 rule 2: after any sequence of deltas — content replacements, a cross-tab
+// move, a new-tab discovery, and a removal-only replacement — the flat bucket's
+// order equals a from-scratch keyed sort of the same filtered collection, and
+// no delta paid a reset.
 void MainWindowTest::byItemMergeMatchesFullSort()
 {
     MainWindowFixture fixture;
@@ -6132,10 +6052,10 @@ static Items readSceneStash(const QString &file, ItemLocation &location)
     return items;
 }
 
-// M3 D1 rule 4 / R3-2 in By-Item: a tab price set after a delta brought
-// new items into that tab reorders every item the tab prices, the
-// arrivals included. By-Item deltas leave the By-Tab buckets stale, so
-// the affected items must not be read from them.
+// D1 rule 4 in By-Item: a tab price set after a delta brought new items into
+// that tab reorders every item the tab prices, the arrivals included. By-Item
+// deltas leave the By-Tab buckets stale, so the affected items must not be read
+// from them.
 void MainWindowTest::byItemTabPriceReordersItemsArrivedByDelta()
 {
     MainWindowFixture fixture;
@@ -6181,9 +6101,9 @@ void MainWindowTest::byItemTabPriceReordersItemsArrivedByDelta()
     QCOMPARE(reordered, visibleItemNames(*tree));
 }
 
-// M3 S5 (D4 rule 2, removal half): an empty replacement removes exactly
-// the source's rows via contiguous row operations — no reset, no full
-// re-sort, no key build — and the retained rows keep their sorted order.
+// D4 rule 2, the removal half: an empty replacement removes exactly the
+// source's rows via contiguous row operations — no reset, no full re-sort, no
+// key build — and the retained rows keep their sorted order.
 void MainWindowTest::byItemRemovalOnlyDeltaErasesInPlace()
 {
     MainWindowFixture fixture;
@@ -6227,10 +6147,10 @@ void MainWindowTest::byItemRemovalOnlyDeltaErasesInPlace()
     QCOMPARE(visibleItemNames(*tree), QStringList({"Yankee One Shield", "Echo One Shield"}));
 }
 
-// M3 S5 (D4/R1-3): a selected item retains selection through a merge
-// that moves its row; mid-refresh absence retains the intent and a
-// cross-tab reinsertion re-adopts it; an id absent at the final
-// reconciliation clears it, so a later refresh cannot reselect.
+// D3/D4: a selected item retains selection through a merge that moves its row;
+// mid-refresh absence retains the intent and a cross-tab reinsertion re-adopts
+// it; an id absent at the final reconciliation clears it, so a later refresh
+// cannot reselect.
 void MainWindowTest::byItemSelectionSurvivesMerge()
 {
     MainWindowFixture fixture;
@@ -6279,10 +6199,8 @@ void MainWindowTest::byItemSelectionSurvivesMerge()
     QCOMPARE(selectedRows.front().data().toString(), "Mover Shield");
 
     // Absent at the final reconciliation: the intent clears, and a later
-    // refresh reinserting the id does not reselect. Revalidated
-    // fallback-insensitively in S6 (probe: reset count zero, the
-    // reconciliation entered) — the clause also passed under the
-    // temporary final-reset seam.
+    // refresh reinserting the id does not reselect. The probes show that the
+    // reconciliation ran and that nothing was reset.
     fixture.itemsManager->OnTabRefreshed(tabB,
                                          {makeMainWindowItem("item-b", "BetaItem", "Shield", tabB),
                                           makeMainWindowItem("item-z", "Zebra", "Shield", tabB)});
@@ -6306,11 +6224,10 @@ void MainWindowTest::byItemSelectionSurvivesMerge()
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
 }
 
-// M3 S5 (R3-1): reactivation decides dirtiness first. A clean By-Item
-// search hydrates its flat bucket's keys eagerly at activation with no
-// refilter, and the first delta then merges without any key build; a
-// dirty one refilters exactly once and that sort supplies the keys — no
-// separate hydration before or after.
+// D4: reactivation decides dirtiness first. A clean By-Item search hydrates its
+// flat bucket's keys eagerly at activation with no refilter, and the first
+// delta then merges without any key build; a dirty one refilters exactly once
+// and that sort supplies the keys — no separate hydration before or after.
 void MainWindowTest::byItemActivationDecidesDirtinessFirst()
 {
     MainWindowFixture fixture;
@@ -6364,12 +6281,10 @@ void MainWindowTest::byItemActivationDecidesDirtinessFirst()
     QCOMPARE(visibleItemNames(*tree), QStringList({"Delta One Sword", "Alpha One Sword"}));
 }
 
-// M3 S5 (renegotiated from S4's modeSwitchConsumesFallbackDirtiness —
-// the fallback dirtiness died with the seam): deltas applied while
-// By-Item is active render in By-Tab after a mode switch, content from
-// the rebuilt tab buckets and metadata from the canonical inventory,
-// with exactly the switch's own single reset — no refilter, even after
-// a terminal failure.
+// Deltas applied while By-Item is active render in By-Tab after a mode switch,
+// content from the rebuilt tab buckets and metadata from the canonical
+// inventory, with exactly the switch's own single reset — no refilter, even
+// after a terminal failure.
 void MainWindowTest::modeSwitchRendersAppliedDeltas()
 {
     // Clause 1: content applied by the flat merge survives the switch.
@@ -6432,13 +6347,11 @@ void MainWindowTest::modeSwitchRendersAppliedDeltas()
     }
 }
 
-// M3 S5 review round 1 (batching rule 5 refined): affected rows repaint
-// as MAXIMAL contiguous runs — never one first-to-last spanning
-// rectangle, which cost O(collection) view-side work per priced delta
-// once the flat bucket made the span the whole collection. In By-Item a
-// tab-level change resolves to the tab's rows by each item's location,
-// never the whole flat bucket; only `everything` repaints a full
-// bucket.
+// Affected rows repaint as MAXIMAL contiguous runs — never one first-to-last
+// spanning rectangle, which in the flat bucket can be the whole collection and
+// costs O(collection) view-side work per priced delta. In By-Item a tab-level
+// change resolves to the tab's rows by each item's location, never the whole
+// flat bucket; only `everything` repaints a full bucket.
 void MainWindowTest::buyoutRepaintScopesToAffectedRuns()
 {
     MainWindowFixture fixture;
@@ -6522,11 +6435,11 @@ void MainWindowTest::buyoutRepaintScopesToAffectedRuns()
     QCOMPARE(repaints.at(0).at(1).toModelIndex().row(), 4);
 }
 
-// M3 S5 remedy A′ gate: shrink, equal, grow, empty, and removal-only
-// replacements — every one with removal and insertion runs interleaved
-// through retained rows — run under QAbstractItemModelTester, with a
-// live selection and a persistent index surviving throughout, no reset,
-// and the end state equal to a from-scratch refilter.
+// Shrink, equal, grow, empty, and removal-only replacements — every one with
+// removal and insertion runs interleaved through retained rows — run under
+// QAbstractItemModelTester, with a live selection and a persistent index
+// surviving throughout, no reset, and the end state equal to a from-scratch
+// refilter.
 void MainWindowTest::byItemReplaceSatisfiesModelTester()
 {
     MainWindowFixture fixture;
@@ -6664,12 +6577,11 @@ void MainWindowTest::noModelResetDuringRefresh()
     fixture.itemsManager->OnItemsRefreshed(final_items, {tabA, tabB_renamed}, false);
     fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
 
-    // Zero resets on the current search's model — and none anywhere in
-    // the window (probes.model_resets counts every beginResetModel); the
-    // final snapshot performed only the row reconciliation, no refilter.
-    // Zero moves too: the tabs kept their positions, so the reconciled
-    // order pass must take its is_sorted fast path (S6 review round 1),
-    // never a repositioning move.
+    // Zero resets on the current search's model — and none anywhere in the
+    // window (probes.model_resets counts every beginResetModel); the final
+    // snapshot performed only the row reconciliation, no refilter. Zero moves
+    // too: the tabs kept their positions, so the reconciled order pass must
+    // take its is_sorted fast path, never a repositioning move.
     QCOMPARE(resets.count(), 0);
     QCOMPARE(moves.count(), 0);
     QCOMPARE(probes.model_resets, 0);
@@ -6893,9 +6805,9 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
             break;
         }
         case 4: {
-            // Metadata delta: a fresh anchor (rename or move) carried by
-            // a re-fetch of the tab's current content (R1-4's metadata
-            // half applies before the content half).
+            // Metadata delta: a fresh anchor (rename or move) carried by a
+            // re-fetch of the tab's current content (the metadata half applies
+            // before the content half).
             TabState &tab = world[static_cast<size_t>(pick(static_cast<int>(world.size())))];
             if (pick(2) == 0) {
                 tab.label += QStringLiteral("~");
@@ -6920,7 +6832,7 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
             break;
         }
         case 6: {
-            // New-tab discovery mid-refresh (R6-1): an empty delta whose
+            // New-tab discovery mid-refresh (M2 D6): an empty delta whose
             // anchor no search has seen.
             if (world.size() < 9) {
                 world.push_back(newTab());
@@ -6977,15 +6889,14 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
         }
     }
 
-    // Settle deterministically in By-Tab — bucket ownership is the
-    // structural claim — then check coherence: after a last snapshot,
-    // the maintained model matches a from-scratch refilter of the
-    // published collection STRUCTURALLY — top-level order, bucket
-    // headers (metadata), and per-bucket membership (S6 review round 1:
-    // a globally sorted name list could not see an item parked in the
-    // wrong bucket, a stale header, or a misordered tab). Within-bucket
-    // order for collapsed buckets is deliberately lazy (D2), so each
-    // bucket compares membership, not sequence.
+    // Settle deterministically in By-Tab — bucket ownership is the structural
+    // claim — then check coherence: after a last snapshot, the maintained model
+    // matches a from-scratch refilter of the published collection STRUCTURALLY
+    // — top-level order, bucket headers (metadata), and per-bucket membership.
+    // A globally sorted name list could not see an item parked in the wrong
+    // bucket, a stale header, or a misordered tab. Within-bucket order for
+    // collapsed buckets is deliberately lazy (D2), so each bucket compares
+    // membership, not sequence.
     viewCombo->setCurrentIndex(0);
     emit viewCombo->activated(0);
     fixture.itemsManager->OnItemsRefreshed(flatten(), tabList(), false);
@@ -7018,14 +6929,11 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
     QCOMPARE(structuralSignature(), applied);
 }
 
-// S7 review round 1 (finding 2): every applied delta used to arm the
-// 0 ms resize coalescer, so a refresh burst paid one ~10 ms
-// ResizeTreeColumns pass per reply (S7 record, M2-M2 addendum). The
-// delta-path arming is now a non-resetting single-shot debounce. Two
-// clauses: a burst of applied deltas within the interval yields
-// exactly ONE resize pass, and an immediate resize (user action or
-// final reconciliation) supersedes a pending debounced one instead of
-// being followed by a redundant second pass.
+// The delta path arms a non-resetting single-shot debounce, because one
+// ResizeTreeColumns pass costs ~10 ms. Two clauses: a burst of applied deltas
+// within the interval yields exactly ONE resize pass, and an immediate resize
+// (user action or final reconciliation) supersedes a pending debounced one
+// instead of being followed by a redundant second pass.
 void MainWindowTest::deltaResizeDebounceCoalescesBurst()
 {
     // About the wait itself, so with a real one, set before the window that
@@ -7965,10 +7873,9 @@ void MainWindowTest::finalSnapshotKeepingMultiSelectionLeavesTypedPricePending()
     QVERIFY(manager.Get(*r.c).IsNull());
 }
 
-// Click A, ctrl-click B and C, ctrl-click C again: C stays current but is
-// not selected. A refresh of the tab keeps C current and unselected (the
-// M3 R1-3 amendment, #282); the price typed for A and B goes to A and B,
-// never to C.
+// Click A, ctrl-click B and C, ctrl-click C again: C stays current but is not
+// selected. A refresh of the tab keeps C current and unselected (#282); the
+// price typed for A and B goes to A and B, never to C.
 void MainWindowTest::refreshReselectingDeselectedRowPricesTheTypedRows()
 {
     MainWindowFixture fixture;
@@ -9567,10 +9474,9 @@ void MainWindowTest::multiSelectionKeepsSelectedHeaders()
     QCOMPARE(selectedNames(*tree), selected);
 }
 
-// The M3 R1-3 amendment (#282): a selected item other than the current one
-// that leaves its tab — here it moves to another tab — loses its
-// selection, whichever of the two tabs' deltas arrives first. The current
-// item and its selection stay.
+// #282: a selected item other than the current one that leaves its tab — here
+// it moves to another tab — loses its selection, whichever of the two tabs'
+// deltas arrives first. The current item and its selection stay.
 void MainWindowTest::moverLosesSelectionWhicheverDeltaComesFirst_data()
 {
     QTest::addColumn<bool>("newTabFirst");
@@ -9625,10 +9531,9 @@ void MainWindowTest::moverLosesSelectionWhicheverDeltaComesFirst()
     QCOMPARE(tree->selectionModel()->currentIndex().data().toString(), "First Sword");
 }
 
-// M3 R1-3 with its amendment (#282): the current item that moves to
-// another tab is re-adopted as the current row and stays selected,
-// whichever tab's delta arrives first, and the re-adoption leaves the rest
-// of the selection as it was.
+// #282: the current item that moves to another tab is re-adopted as the current
+// row and stays selected, whichever tab's delta arrives first, and the
+// re-adoption leaves the rest of the selection as it was.
 void MainWindowTest::currentMoverFollowsWithoutCollapsingSelection_data()
 {
     QTest::addColumn<bool>("newTabFirst");
@@ -9684,9 +9589,8 @@ void MainWindowTest::currentMoverFollowsWithoutCollapsingSelection()
     QCOMPARE(current.parent(), findBucket(*model, tabC.GetHeader()));
 }
 
-// The M3 R1-3 amendment (#282): a click on empty space clears the
-// selection, and a later delta does not bring back a selected item that
-// moved tabs in between.
+// #282: a click on empty space clears the selection, and a later delta does not
+// bring back a selected item that moved tabs in between.
 void MainWindowTest::emptySpaceClickIsNotUndoneByALaterDelta()
 {
     MainWindowFixture fixture;
@@ -9732,14 +9636,13 @@ void MainWindowTest::emptySpaceClickIsNotUndoneByALaterDelta()
     QCOMPARE(selectedNames(*tree), QStringList());
 }
 
-// R1-3's "a user selection overwrites the intent at any time", for input
-// made while the current item is away (removed by one delta, not yet
-// shown again by another). Focus entering the tree makes its first row
-// current, which is a selection: the intent is dropped and the item is
-// not re-adopted. A click on empty space while the tree already has focus
-// changes neither the selection nor the current row, so it cannot be
-// told from no input at all: the intent survives and the item is
-// re-adopted (recorded, not a defect this change fixes).
+// A user selection overwrites the intent at any time (D3), here for input made
+// while the current item is away (removed by one delta, not yet shown again by
+// another). Focus entering the tree makes its first row current, which is a
+// selection: the intent is dropped and the item is not re-adopted. A click on
+// empty space while the tree already has focus changes neither the selection
+// nor the current row, so it cannot be told from no input at all: the intent
+// survives and the item is re-adopted (recorded, not a defect).
 void MainWindowTest::userInputWhileCurrentItemIsAway_data()
 {
     QTest::addColumn<QString>("input");
@@ -9803,10 +9706,10 @@ void MainWindowTest::userInputWhileCurrentItemIsAway()
     QCOMPARE(moverCurrent, readopted);
 }
 
-// The M3 R1-3 amendment (#282): a re-adopted current row is selected only
-// if it was selected when it last left. Refresh 1 re-adopts it unselected;
-// the user then selects it; in refresh 2 a filter removes it and brings it
-// back, and it must come back selected, as on master.
+// #282: a re-adopted current row is selected only if it was selected when it
+// last left. Refresh 1 re-adopts it unselected; the user then selects it; in
+// refresh 2 a filter removes it and brings it back, and it must come back
+// selected.
 void MainWindowTest::readoptionUsesSelectionAtTheLatestLapse()
 {
     MainWindowFixture fixture;
@@ -9859,10 +9762,9 @@ void MainWindowTest::readoptionUsesSelectionAtTheLatestLapse()
     QCOMPARE(selectedNames(*tree), QStringList({"First Sword"}));
 }
 
-// The M3 R1-3 amendment (#282), By-Item: a selected item that moves tabs
-// loses its selection even when the delta for its new tab arrives first and
-// both objects sit in the flat list for a moment. The restore matches by
-// stable id and tab, not by id alone.
+// #282, By-Item: a selected item that moves tabs loses its selection even when
+// the delta for its new tab arrives first and both objects sit in the flat list
+// for a moment. The restore matches by stable id and tab, not by id alone.
 void MainWindowTest::byItemMoverArrivingFirstLosesSelection()
 {
     MainWindowFixture fixture;
@@ -9892,8 +9794,8 @@ void MainWindowTest::byItemMoverArrivingFirstLosesSelection()
     QCOMPARE(selectedNames(*tree), QStringList({"First Sword"}));
 }
 
-// The M3 R1-3 amendment (#282): a delta to another tab does not select a
-// current row the user had deselected.
+// #282: a delta to another tab does not select a current row the user had
+// deselected.
 void MainWindowTest::deltaElsewhereLeavesUnselectedCurrentRowUnselected()
 {
     MainWindowFixture fixture;
@@ -10192,14 +10094,13 @@ namespace {
 
 } // namespace
 
-// #298 (ruled 2026-11-28, one selection model per search): a search-tab
-// switch and back restores what was selected and which row was current,
-// a current row the user deselected still deselected, and the details
-// pane and the price editor show it. Before, only the current row came
-// back, selected. A search made items-dirty in the background refilters
-// when it is shown again: the rows that were selected and are still shown
-// in the same tab are selected again, and the current row follows its
-// item, here its replacement (M3 R1-3).
+// #298 (one selection model per search): a search-tab switch and back restores
+// what was selected and which row was current, a current row the user
+// deselected still deselected, and the details pane and the price editor show
+// it. A search made items-dirty in the background refilters when it is shown
+// again: the rows that were selected and are still shown in the same tab are
+// selected again, and the current row follows its item, here its replacement
+// (D3).
 void MainWindowTest::searchSwitchKeepsTheSelection_data()
 {
     QTest::addColumn<bool>("dirty");
@@ -10490,7 +10391,7 @@ void MainWindowTest::viewModeSwitchCarriesOnlyTheCurrentRow()
 
 // #298: after a reset the tree's current row is the current item, so the
 // selection it has when a refresh then moves it to another tab is read from
-// it (M3 R1-3): the item is followed and comes back selected.
+// it (D3): the item is followed and comes back selected.
 void MainWindowTest::currentRowFollowsAMoveAfterAReset_data()
 {
     QTest::addColumn<QString>("reset");
@@ -10527,11 +10428,10 @@ void MainWindowTest::currentRowFollowsAMoveAfterAReset()
     QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Shield"}));
 }
 
-// M2 R6-3 and its post-freeze amendment, kept by M3 D6: when a refilter
-// hides the tab of the top row the scroll position was kept by, the scroll
-// bar's old value is restored, even when that leaves the current row, on
-// screen before, off screen; the view does not chase it (only a view-mode
-// switch does, viewModeSwitchKeepsTheCurrentItem). Unlike
+// D6: when a refilter hides the tab of the top row the scroll position was kept
+// by, the scroll bar's old value is restored, even when that leaves the current
+// row, on screen before, off screen; the view does not chase it (only a
+// view-mode switch does, viewModeSwitchKeepsTheCurrentItem). Unlike
 // scrollAndCaptureSurviveUserRefilter's fallback (the anchored item filtered
 // out of a tab that stays, no current row), the anchor's tab itself is gone
 // here, and a current row is on screen.

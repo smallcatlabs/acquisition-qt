@@ -115,14 +115,13 @@ function(acq_add_test name)
 endfunction()
 
 # Adds a suite and registers each of its test functions as its OWN CTest
-# invocation, ${name}.<function> (network-redesign phase 5, verification §6):
-# each shutdown proof intentionally leaves detached QCoro frames and forbids
-# any event-loop turn after owner destruction, so exactly one destructive
-# scenario may run per process. The suite registers with
-# ACQ_TEST_SCENARIO_MAIN, so the runner passes the single slot-name argument
-# to QTest::qExec (and rejects any other count), and
-# `acq_tests ${name} <scenario>` runs only that slot. GUILESS is as for
-# acq_add_test.
+# invocation, ${name}.<function> (network-redesign.md, "Shutdown and task
+# ownership"): each shutdown proof intentionally leaves detached QCoro frames
+# and forbids any event-loop turn after owner destruction, so exactly one
+# destructive scenario may run per process. The suite registers with
+# ACQ_TEST_SCENARIO_MAIN, so the runner passes the single slot-name argument to
+# QTest::qExec (and rejects any other count), and `acq_tests ${name} <scenario>`
+# runs only that slot. GUILESS is as for acq_add_test.
 #
 # The scenarios are the suite's own test functions, read from its source
 # (cmake/test_slots.cmake): a scenario is named in one place, so one cannot be
