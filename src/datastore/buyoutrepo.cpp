@@ -192,7 +192,8 @@ namespace {
 } // namespace
 
 BuyoutRepo::BuyoutRepo(QSqlDatabase &db)
-    : m_db(db) {};
+    : m_db(db)
+{}
 
 bool BuyoutRepo::ensureSchema()
 {

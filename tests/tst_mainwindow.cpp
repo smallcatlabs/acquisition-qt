@@ -292,6 +292,7 @@ private slots:
     // UI papercuts (November 2026).
     void refreshIntervalDialogEditsCurrentValue();
     void refreshIntervalDialogCancelChangesNothing();
+    void sessionIdDialogLeavesNothingBehind();
     void rateLimitButtonReturnsToItsLabelAfterAPause();
     void activeThemeStaysCheckedWhenClicked();
     void activeLoggingLevelStaysCheckedWhenClicked();
@@ -7164,6 +7165,42 @@ void MainWindowTest::refreshIntervalDialogCancelChangesNothing()
 
     QVERIFY(seen.seen);
     QCOMPARE(fixture.settings->value("autoupdate_interval").toInt(), 45);
+}
+
+// The session id is a credential: the dialog that shows it goes away with its
+// text once it is answered, whether it was accepted or cancelled.
+void MainWindowTest::sessionIdDialogLeavesNothingBehind()
+{
+    MainWindowFixture fixture;
+    auto *action = fixture.window->findChild<QAction *>("actionShowPOESESSID");
+    QVERIFY(action);
+    fixture.settings->setValue("session_id", "stored-session-id");
+    QSignalSpy changes(fixture.window.get(), &MainWindow::SetSessionId);
+
+    // Types `text` over what the dialog shows, and gives what it showed.
+    const auto answer = [action](const QString &text, bool accept) {
+        QString shown;
+        QTimer::singleShot(0, action, [&shown, text, accept] {
+            auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
+            if (!dialog) {
+                return;
+            }
+            shown = dialog->textValue();
+            dialog->setTextValue(text);
+            dialog->done(accept ? QDialog::Accepted : QDialog::Rejected);
+        });
+        action->trigger();
+        return shown;
+    };
+
+    QCOMPARE(answer("cancelled-session-id", false), QString("stored-session-id"));
+    QCOMPARE(changes.count(), 0);
+    QVERIFY(fixture.window->findChildren<QInputDialog *>().isEmpty());
+
+    QCOMPARE(answer("new-session-id", true), QString("stored-session-id"));
+    QCOMPARE(changes.count(), 1);
+    QCOMPARE(changes.first().first().toString(), QString("new-session-id"));
+    QVERIFY(fixture.window->findChildren<QInputDialog *>().isEmpty());
 }
 
 // #284: once a pause ends, the rate-limit button reads as it did before it.

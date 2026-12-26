@@ -121,7 +121,8 @@ public:
 
     Currency() = default;
     Currency(CurrencyType in_type)
-        : type(in_type) {};
+        : type(in_type)
+    {}
 
     CurrencyType type{CurrencyType::CURRENCY_NONE};
 

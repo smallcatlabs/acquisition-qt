@@ -3,7 +3,6 @@
 
 #include "util/util.h"
 
-#include <QByteArrayView>
 #include <QCryptographicHash>
 #include <QDirIterator>
 #include <QMetaEnum>
@@ -24,9 +23,10 @@
 
 QString Util::Md5(const QString &value)
 {
-    const QString hash = QString(
-        QCryptographicHash::hash(value.toStdString().c_str(), QCryptographicHash::Md5).toHex());
-    return hash.toUtf8().constData();
+    // Hashed up to an embedded NUL, if any: image files are named by this hash
+    // and the last shop posted is stored with it, so it stays as it always was.
+    return QString::fromLatin1(
+        QCryptographicHash::hash(value.toUtf8().constData(), QCryptographicHash::Md5).toHex());
 }
 
 double Util::AverageDamage(const QString &s)
@@ -67,100 +67,66 @@ QString Util::GetCsrfToken(const QByteArray &page)
 
 QString Util::FindTextBetween(const QString &page, const QString &left, const QString &right)
 {
-    const std::string s = page.toStdString();
-    const size_t first = s.find(left.toStdString());
-    const size_t last = s.find(right.toStdString(), first);
-    if ((first == std::string::npos) || (last == std::string::npos) || (first > last)) {
-        return "";
-    } else {
-        return QString::fromStdString(s.substr(first + left.size(), last - first - left.size()));
+    const qsizetype before = page.indexOf(left);
+    if (before < 0) {
+        return {};
     }
+    const qsizetype first = before + left.size();
+    const qsizetype last = page.indexOf(right, first);
+    return (last < 0) ? QString() : page.sliced(first, last - first);
 }
 
-void Util::GetTabColor(const poe::StashTab &stash, int &r, int &g, int &b)
+QColor Util::GetTabColor(const poe::StashTab &stash)
 {
-    r = 0;
-    g = 0;
-    b = 0;
-
-    if (stash.metadata.colour) {
-        // The colour field is supposed to be a 6-character string, but it some really old
-        // tabs it's only 4 characters or 2 characters, and GGG has confirmed that in these
-        // cases the leading values should be treated as zeros.
-        const std::string colour = stash.metadata.colour->toStdString();
-        switch (colour.length()) {
-        case 6:
-            r = std::stoul(colour.substr(0, 2), nullptr, 16);
-            g = std::stoul(colour.substr(2, 2), nullptr, 16);
-            b = std::stoul(colour.substr(4, 2), nullptr, 16);
-            break;
-        case 4:
-            g = std::stoul(colour.substr(0, 2), nullptr, 16);
-            b = std::stoul(colour.substr(2, 2), nullptr, 16);
-            break;
-        case 2:
-            b = std::stoul(colour.substr(0, 2), nullptr, 16);
-            break;
-        default:
-            spdlog::debug("Could not parse stash tab colour from {}: {} ({})",
-                          *stash.metadata.colour,
-                          stash.id,
-                          stash.name);
-            break;
-        }
-    } else {
+    if (!stash.metadata.colour) {
         spdlog::debug("StashTab metadata does not have a colour: {} ({})", stash.id, stash.name);
+        return QColorConstants::Black;
     }
+    // The colour field is supposed to be a 6-character string, but in some really old
+    // tabs it's only 4 characters or 2 characters, and GGG has confirmed that in these
+    // cases the leading values should be treated as zeros.
+    bool ok = false;
+    const uint rgb = stash.metadata.colour->toUInt(&ok, 16);
+    if (!ok || rgb > 0xffffff) {
+        spdlog::debug("Could not parse stash tab colour from {}: {} ({})",
+                      *stash.metadata.colour,
+                      stash.id,
+                      stash.name);
+        return QColorConstants::Black;
+    }
+    return QColor::fromRgb(rgb);
 }
 
-QString Util::StringReplace(const QString &haystack, const QString &needle, const QString &replace)
+std::optional<double> Util::MatchMod(QStringView match, QStringView mod)
 {
-    std::string out = haystack.toStdString();
-    for (size_t pos = 0;; pos += replace.length()) {
-        pos = out.find(needle.toStdString(), pos);
-        if (pos == std::string::npos) {
-            break;
+    double sum = 0.0;
+    int count = 0;
+    qsizetype pos = 0;
+    for (const QChar c : match) {
+        if (pos == mod.size()) {
+            return std::nullopt;
         }
-        out.erase(pos, needle.length());
-        out.insert(pos, replace.toStdString());
-    }
-    return QString::fromStdString(out);
-}
-
-bool Util::MatchMod(const char *const match, const char *const mod, double *output)
-{
-    double result = 0.0;
-    auto pmatch = match;
-    auto pmod = mod;
-    int cnt = 0;
-
-    // Callers read the output even when the match fails: a failed match
-    // reports 0.
-    *output = 0.0;
-
-    while (*pmatch && *pmod) {
-        if (*pmatch == '#') {
-            ++cnt;
-            auto prev = pmod;
-            while ((*pmod >= '0' && *pmod <= '9') || *pmod == '.')
-                ++pmod;
+        if (c == u'#') {
+            const qsizetype start = pos;
+            while (pos < mod.size()
+                   && ((mod[pos] >= u'0' && mod[pos] <= u'9') || mod[pos] == u'.')) {
+                ++pos;
+            }
             // Read in the C locale whatever the process locale is: the
             // game always writes a decimal point (#132).
-            result += QByteArrayView(prev, pmod - prev).toDouble();
-            ++pmatch;
-        } else if (*pmatch == *pmod) {
-            ++pmatch;
-            ++pmod;
+            sum += mod.sliced(start, pos - start).toDouble();
+            ++count;
+        } else if (c == mod[pos]) {
+            ++pos;
         } else {
-            return false;
+            return std::nullopt;
         }
     }
-    if (*pmatch || *pmod) {
-        return false;
+    if (pos != mod.size()) {
+        return std::nullopt;
     }
     // A mod with no number has no value to average (#265).
-    *output = cnt > 0 ? result / cnt : 0.0;
-    return true;
+    return count > 0 ? sum / count : 0.0;
 }
 
 QString Util::TimeAgoInWords(const QDateTime &then)

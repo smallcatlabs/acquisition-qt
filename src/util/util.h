@@ -9,7 +9,9 @@
 #include <QMetaEnum>
 #include <QObject>
 #include <QString>
+#include <QStringView>
 
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -28,7 +30,6 @@ namespace Util {
         WIDTH_MIN_MAX,
         WIDTH_LABEL,
         WIDTH_RGB,
-        WIDTH_GROUP // Unused?
     };
     Q_ENUM_NS(TextWidthId);
 
@@ -42,20 +43,19 @@ namespace Util {
     double AverageDamage(const QString &s);
     // The forum's CSRF token: the value of the form field named "hash".
     QString GetCsrfToken(const QByteArray &page);
+    // The text between the first `left` and the next `right` after it; empty
+    // when the page does not have both.
     QString FindTextBetween(const QString &page, const QString &left, const QString &right);
 
-    void GetTabColor(const poe::StashTab &stash, int &r, int &g, int &b);
+    // The colour of a tab; black when it has none or one that cannot be read.
+    QColor GetTabColor(const poe::StashTab &stash);
 
-    QString StringReplace(const QString &haystack, const QString &needle, const QString &replace);
     QColor recommendedForegroundTextColor(const QColor &backgroundColor);
 
-    /*
-        Example usage:
-            MatchMod("+# to Life", "+12.3 to Life", &result);
-        Will return true if matches and save average value to output; on no match
-        the output is 0.
-    */
-    bool MatchMod(const char *const match, const char *const mod, double *output);
+    // The value of a mod line that fits a template: the average of the numbers
+    // at its "#", or 0 when it has none. MatchMod("+# to Life", "+12.3 to Life")
+    // is 12.3. Nothing when the line does not fit.
+    std::optional<double> MatchMod(QStringView match, QStringView mod);
 
     // How long before now a time was, in the largest unit of which at least
     // one whole one has passed: "3 months ago", "1 day ago". Under five

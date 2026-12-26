@@ -77,11 +77,11 @@ class MainWindow : public QMainWindow
 {
     Q_OBJECT
 public:
-    explicit MainWindow(QSettings &m_settings,
+    explicit MainWindow(QSettings &settings,
                         const SessionIdentity &identity,
                         NetworkManager &network_manager,
                         RateLimiter &rate_limiter,
-                        ItemsManager &items_mangaer,
+                        ItemsManager &items_manager,
                         BuyoutManager &buyout_manager,
                         StashRepo &stash_repo,
                         CharacterRepo &character_repo,
@@ -280,9 +280,9 @@ private:
     // takes away what acts on stash tabs, prices or the forum shop, and says
     // so in the status bar.
     void HideWhatNeedsStashes();
-    bool eventFilter(QObject *o, QEvent *e);
+    bool eventFilter(QObject *o, QEvent *e) override;
     void UpdateShopMenu();
-    void closeEvent(QCloseEvent *event);
+    void closeEvent(QCloseEvent *event) override;
     void CheckSelected(bool value);
 #ifdef ACQ_LEGACY_IMPORT
     LegacyImportContext MakeLegacyImportContext();

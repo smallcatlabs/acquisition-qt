@@ -30,9 +30,7 @@
 #include "poe/types/item.h"
 #include "poe/types/itemmod.h"
 #include "poe/types/itemproperty.h"
-#include "poe/types/ladderentry.h"
 #include "poe/types/league.h"
-#include "poe/types/leagueaccount.h"
 #include "poe/types/passivenode.h"
 #include "poe/types/stashtab.h"
 #include "testfixtures.h"
@@ -67,7 +65,6 @@ private slots:
     void passiveNodeVariantFieldsAreRead();
     void passiveNodeConnectionsAreRead();
     void characterWithNumericConnectionTargetIsRead();
-    void leagueAccountVariantsAreRead();
     void unreadFieldsDoNotRefuseATab_data();
     void unreadFieldsDoNotRefuseATab();
     void unreadFieldsDoNotRefuseACharacter_data();
@@ -77,8 +74,6 @@ private slots:
     void characterSpecialisationsAreRead();
     void itemPropertyIconIsRead();
     void leagueGoalIsRead();
-    void leagueAccountMercenaryIndexIsRead();
-    void ladderEntryProgressIsRead();
     void rawJsonIsWrittenAsItWasRead();
 
     // What the walk over a reply's items says in the log.
@@ -660,23 +655,6 @@ void WireTypesTest::characterWithNumericConnectionTargetIsRead()
     QVERIFY(!written.contains(R"("to":65537)"));
 }
 
-void WireTypesTest::leagueAccountVariantsAreRead()
-{
-    const auto account = readTolerant<poe::LeagueAccount>(R"json({
-        "atlas_passive_trees": [{
-            "name": "Tree 1",
-            "hashes": [1, 2, 3],
-            "variants": {"12345": 67890}
-        }],
-        "mercenaries": []
-    })json");
-    QVERIFY(account);
-    QCOMPARE(account->atlas_passive_trees.size(), size_t(1));
-    const auto &variants = account->atlas_passive_trees.front().variants;
-    QCOMPARE(variants.size(), size_t(1));
-    QCOMPARE(variants.at("12345"), 67890);
-}
-
 // #422: a field nothing reads is not modeled, and its key is skipped
 // whatever its shape. The reference gives flavourTextNote and prophecyText as
 // strings, and no reply in the corpus carries either, so the shape the game
@@ -816,45 +794,6 @@ void WireTypesTest::leagueGoalIsRead()
     QVERIFY(leagues);
     QCOMPARE(leagues->size(), size_t(1));
     QCOMPARE(leagues->front().goal, std::optional<QString>("Reach level 100"));
-}
-
-void WireTypesTest::leagueAccountMercenaryIndexIsRead()
-{
-    const auto account = readTolerant<poe::LeagueAccount>(R"json({
-        "atlas_passive_trees": [],
-        "mercenaries": [{
-            "index": 2,
-            "name": "Mercenary",
-            "level": 68,
-            "build": "Archer",
-            "build_hash": 12345,
-            "skills": [],
-            "items": []
-        }]
-    })json");
-    QVERIFY(account);
-    QCOMPARE(account->mercenaries.size(), size_t(1));
-    QCOMPARE(account->mercenaries.front().index, 2u);
-}
-
-void WireTypesTest::ladderEntryProgressIsRead()
-{
-    // "the values of this depend on the league objective": kept as the raw
-    // object, since the reference gives no shape for it.
-    const auto entry = readTolerant<poe::LadderEntry>(R"json({
-        "rank": 1,
-        "character": {
-            "id": "0000000000000000000000000000000000000000000000000000000000000005",
-            "name": "TestRanger",
-            "level": 100,
-            "class": "Ranger",
-            "progress": {"objective": 3}
-        }
-    })json");
-    QVERIFY(entry);
-    QVERIFY(entry->character.progress);
-    QCOMPARE(QString::fromStdString(entry->character.progress->str),
-             QString(R"json({"objective": 3})json"));
 }
 
 void WireTypesTest::rawJsonIsWrittenAsItWasRead()

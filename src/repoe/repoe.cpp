@@ -81,9 +81,7 @@ namespace {
 
 RePoE::RePoE(NetworkManager &network_manager)
     : m_network_manager(network_manager)
-{
-    spdlog::trace("RePoE::RePoE() entered");
-}
+{}
 
 void RePoE::Init(const QString &data_dir, poe::Game game)
 {
@@ -109,7 +107,7 @@ void RePoE::Init(const QString &data_dir, poe::Game game)
     // We start be requesting the current version from Github to see if we need to update.
     spdlog::debug("RePoE: requesting version.txt");
     QNetworkReply *reply = m_network_manager.get(MakeRequest(url));
-    connect(reply, &QNetworkReply::finished, this, &RePoE::OnVersionReceived);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { OnVersionReceived(reply); });
 }
 
 QNetworkRequest RePoE::MakeRequest(const QString &url)
@@ -136,9 +134,8 @@ bool RePoE::ReplySucceeded(QNetworkReply *reply, const QString &what, QString &r
     return true;
 }
 
-void RePoE::OnVersionReceived()
+void RePoE::OnVersionReceived(QNetworkReply *reply)
 {
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
     reply->deleteLater();
 
     QString reason;
@@ -205,15 +202,14 @@ void RePoE::RequestNextFile()
         spdlog::debug("RePoE: requesting {}", filename);
         const QString url = m_source->url + "/" + filename;
         QNetworkReply *reply = m_network_manager.get(MakeRequest(url));
-        connect(reply, &QNetworkReply::finished, this, &RePoE::OnFileReceived);
+        connect(reply, &QNetworkReply::finished, this, [this, reply]() { OnFileReceived(reply); });
     }
 }
 
-void RePoE::OnFileReceived()
+void RePoE::OnFileReceived(QNetworkReply *reply)
 {
     const QString filename = m_needed_files.takeLast();
 
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
     reply->deleteLater();
 
     QString reason;

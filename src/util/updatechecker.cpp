@@ -5,9 +5,10 @@
 
 #include <QDesktopServices>
 #include <QNetworkRequest>
-#include <QRegularExpression>
 #include <QSettings>
 #include <QUrl>
+
+#include <chrono>
 
 #include <semver/semver.hpp>
 
@@ -28,26 +29,36 @@ struct GitHubReleaseTag
     bool prerelease;
 };
 
-// Check for updates every 24 hours.
-constexpr int UPDATE_INTERVAL = 24 * 60 * 60 * 1000;
+// How often to check for updates.
+constexpr std::chrono::hours UPDATE_INTERVAL{24};
+
+// The version stored under `key` when the user asked not to be offered it
+// again. One that does not parse skips nothing: Acquisition 0.11.0 stored
+// tags such as "v0.11.0" here.
+static semver::version SkippedVersion(const QSettings &settings, const char *key)
+{
+    const QString stored = settings.value(key).toString();
+    if (stored.isEmpty()) {
+        return semver::version();
+    }
+    try {
+        return semver::version::parse(stored.toStdString());
+    } catch (const semver::semver_exception &e) {
+        spdlog::warn("UpdateChecker: ignoring the setting {} '{}': {}", key, stored, e.what());
+        return semver::version();
+    }
+}
 
 UpdateChecker::UpdateChecker(QSettings &settings, NetworkManager &network_manager)
     : m_settings(settings)
     , m_nm(network_manager)
     , m_running_version(semver::version::parse(APP_VERSION_STRING))
+    , m_skipped_release(SkippedVersion(settings, "skip_release"))
+    , m_skipped_prerelease(SkippedVersion(settings, "skip_prerelease"))
 {
-    const QString skip_release = m_settings.value("skip_release").toString();
-    const QString skip_prerelease = m_settings.value("skip_prerelease").toString();
-    m_previous_release = skip_release.isEmpty()
-                             ? semver::version()
-                             : semver::version::parse(skip_release.toStdString());
-    m_previous_prerelease = skip_prerelease.isEmpty()
-                                ? semver::version()
-                                : semver::version::parse(skip_prerelease.toStdString());
-
     spdlog::debug("UpdateChecker: running version is {}", m_running_version.str());
-    spdlog::debug("UpdateChecker: skipped release is {}", m_previous_release.str());
-    spdlog::debug("UpdateChecker: skipped prerelease is {}", m_previous_prerelease.str());
+    spdlog::debug("UpdateChecker: skipped release is {}", m_skipped_release.str());
+    spdlog::debug("UpdateChecker: skipped prerelease is {}", m_skipped_prerelease.str());
 
     m_timer.setInterval(UPDATE_INTERVAL);
     m_timer.start();
@@ -60,17 +71,12 @@ void UpdateChecker::CheckForUpdates()
     spdlog::trace("UpdateChecker: requesting GitHub releases: {}", GITHUB_RELEASES_URL);
     QNetworkRequest request = QNetworkRequest(QUrl(GITHUB_RELEASES_URL));
     QNetworkReply *reply = m_nm.get(request);
-    connect(reply, &QNetworkReply::errorOccurred, this, &UpdateChecker::OnUpdateErrorOccurred);
+    // A failed reply finishes too, and OnUpdateReplyReceived logs its error.
+    // That error names only the first SSL error, so those are logged here.
     connect(reply, &QNetworkReply::sslErrors, this, &UpdateChecker::OnUpdateSslErrors);
-    connect(reply, &QNetworkReply::finished, this, &UpdateChecker::OnUpdateReplyReceived);
-}
-
-void UpdateChecker::OnUpdateErrorOccurred(QNetworkReply::NetworkError code)
-{
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
-    spdlog::error("Network error {} occurred while checking for an update: {}",
-                  code,
-                  reply->errorString());
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        OnUpdateReplyReceived(reply);
+    });
 }
 
 void UpdateChecker::OnUpdateSslErrors(const QList<QSslError> &errors)
@@ -82,18 +88,19 @@ void UpdateChecker::OnUpdateSslErrors(const QList<QSslError> &errors)
     }
 }
 
-void UpdateChecker::OnUpdateReplyReceived()
+void UpdateChecker::OnUpdateReplyReceived(QNetworkReply *reply)
 {
     // Process the releases received from GitHub.
     spdlog::trace("UpdateChecker: received an update reply from GitHub.");
 
     // Check for network errors.
-    QNetworkReply *reply = qobject_cast<QNetworkReply *>(QObject::sender());
     // The reply is ours to release on every path; it stays readable until
     // control returns to the event loop.
     reply->deleteLater();
     if (reply->error() != QNetworkReply::NoError) {
-        spdlog::error("The network reply came with an error: {}", reply->errorString());
+        spdlog::error("Network error {} occurred while checking for an update: {}",
+                      reply->error(),
+                      reply->errorString());
         return;
     }
 
@@ -185,7 +192,7 @@ std::vector<UpdateChecker::ReleaseTag> UpdateChecker::ParseReleaseTags(const QBy
 
 bool UpdateChecker::has_newer_release() const
 {
-    return (m_latest_release > m_previous_release) && (m_running_version < m_latest_release);
+    return (m_latest_release > m_skipped_release) && (m_running_version < m_latest_release);
 }
 
 bool UpdateChecker::has_newer_prerelease() const
@@ -193,7 +200,7 @@ bool UpdateChecker::has_newer_prerelease() const
     // A prerelease is offered only when it is newer than the latest release
     // too: one older than that release (its beta, say) is not worth asking
     // about, whether or not the release itself was declined.
-    return (m_latest_prerelease > m_previous_prerelease) && (m_latest_prerelease > m_latest_release)
+    return (m_latest_prerelease > m_skipped_prerelease) && (m_latest_prerelease > m_latest_release)
            && (m_running_version < m_latest_prerelease);
 }
 
@@ -226,14 +233,14 @@ void UpdateChecker::ApplyUpdateChoice(UpdateChoice choice)
     // The in-memory copies are updated too, so the choice holds for the
     // periodic checks of this run and not only from the next start.
     if (choice == UpdateChoice::DontAskAgain) {
-        m_previous_release = m_latest_release;
-        m_previous_prerelease = m_latest_prerelease;
+        m_skipped_release = m_latest_release;
+        m_skipped_prerelease = m_latest_prerelease;
         m_settings.setValue("skip_release", QString::fromStdString(m_latest_release.str()));
         m_settings.setValue("skip_prerelease", QString::fromStdString(m_latest_prerelease.str()));
         emit UpdateAvailable(false);
     } else {
-        m_previous_release = semver::version();
-        m_previous_prerelease = semver::version();
+        m_skipped_release = semver::version();
+        m_skipped_prerelease = semver::version();
         m_settings.setValue("skip_release", "");
         m_settings.setValue("skip_prerelease", "");
     }

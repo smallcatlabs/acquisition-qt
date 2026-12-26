@@ -526,48 +526,31 @@ set(ACQ_REPOE
 )
 
 set(ACQ_POE
-    src/poe/endpoints/accountcharacter.h
-    src/poe/endpoints/accountcharacters.h
-    src/poe/endpoints/accountleagues.h
-    src/poe/endpoints/accountprofile.h
-    src/poe/endpoints/accountstash.h
-    src/poe/endpoints/accountstashes.h
     src/poe/poe_utils.cpp
     src/poe/poe_utils.h
     src/poe/poeapiclient.cpp
     src/poe/poeapiclient.h
     src/poe/realm.cpp
     src/poe/realm.h
-    src/poe/types/account.h
     src/poe/types/character.h
     src/poe/types/cruciblenode.h
     src/poe/types/displaymode.h
-    src/poe/types/eventladderentry.h
     src/poe/types/frametype.h
     src/poe/types/gempage.h
     src/poe/types/gemtab.h
     src/poe/types/glaze_meta.h
-    src/poe/types/guild.h
     src/poe/types/item.h
-    src/poe/types/itemfilter.h
     src/poe/types/itemjeweldata.h
     src/poe/types/itemmod.h
     src/poe/types/itemproperty.h
     src/poe/types/itemsocket.h
-    src/poe/types/ladderentry.h
     src/poe/types/league.h
-    src/poe/types/leagueaccount.h
     src/poe/types/leaguerule.h
     src/poe/types/mercenaryskill.h
     src/poe/types/passivegroup.h
     src/poe/types/passivenode.h
-    src/poe/types/publicstashchange.h
-    src/poe/types/pvpladderteamentry.h
-    src/poe/types/pvpladderteammember.h
-    src/poe/types/pvpmatch.h
     src/poe/types/rawjson.h
     src/poe/types/stashtab.h
-    src/poe/types/website/webcharacter.h
     src/poe/types/website/webstashtab.h
 )
 
@@ -812,6 +795,7 @@ add_library(acq_warnings INTERFACE)
 target_compile_options(acq_warnings INTERFACE
     $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall>
     $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wextra>
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wsuggest-override>
     $<$<CXX_COMPILER_ID:MSVC>:/W4>
     $<$<AND:$<BOOL:${ACQ_WERROR}>,$<CXX_COMPILER_ID:GNU,Clang,AppleClang>>:-Werror>
     # A call to an API newer than CMAKE_OSX_DEPLOYMENT_TARGET, not guarded by

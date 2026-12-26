@@ -845,7 +845,6 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
                                               const QModelIndex &previous)
 {
     Q_UNUSED(previous);
-    spdlog::trace("TreeViewController::OnCurrentItemChange() entered");
     // Row operations make the view shuffle its current index (removing
     // the current row moves current to a neighbor); those shifts are not
     // selections and must not overwrite the intent (R1-3) — the
@@ -914,7 +913,6 @@ std::shared_ptr<Item> TreeViewController::OccurrenceInItsTab(const Item &item) c
 void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags flags)
 {
     ++ModelProbes::instance().reselects;
-    spdlog::trace("TreeViewController::ReselectCurrentItem() entered");
 
     // A bucket (stash tab header row) can be the current selection too (F43).
     if (const auto *bucket = std::get_if<CurrentBucket>(&Row())) {

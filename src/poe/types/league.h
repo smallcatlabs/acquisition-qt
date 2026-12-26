@@ -42,11 +42,4 @@ namespace poe {
         std::optional<bool> leagueEvent;   // ?bool; always true if present
     };
 
-    using LeagueList = std::vector<std::unique_ptr<poe::League>>;
-
-    struct LeagueListWrapper
-    {
-        std::unique_ptr<poe::LeagueList> leagues;
-    };
-
 } // namespace poe

@@ -48,7 +48,6 @@ CachedItems LoadCachedItems(const GameData &game_data,
                             std::stop_token stop,
                             const CacheLoadProgress &progress)
 {
-    spdlog::trace("LoadCachedItems() entered");
     const auto report = [&progress](const QString &status) {
         if (progress) {
             progress(status);

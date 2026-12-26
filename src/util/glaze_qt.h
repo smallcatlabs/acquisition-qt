@@ -15,10 +15,6 @@
 
 #include <glaze/glaze.hpp>
 
-[[maybe_unused]] inline constexpr glz::opts GLAZE_OPTIONS{.null_terminated = false,
-                                                          .error_on_unknown_keys = true,
-                                                          .error_on_missing_keys = true};
-
 // This file adds support to glaze for:
 //
 //  - QString
@@ -28,13 +24,6 @@
 //  - std::map<QByteArray, ...>
 //  - std::unordered_map<QString, ...>
 //  - std::unordered_map<QByteArray, ...>
-
-namespace {
-
-    template<typename K>
-    constexpr bool qt_key_v = std::is_same_v<K, QString> || std::is_same_v<K, QByteArray>;
-
-} // namespace
 
 namespace glz {
 

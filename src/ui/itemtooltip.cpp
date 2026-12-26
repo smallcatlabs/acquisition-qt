@@ -238,12 +238,12 @@ void UpdateItemTooltip(const Item &item, Ui::ItemDetailsPanel *ui)
     if (singleline) {
         ui->itemNameFirstLine->hide();
         ui->itemNameSecondLine->setAlignment(Qt::AlignCenter);
-        ui->itemNameContainerWidget->setFixedSize(16777215, HEADER_SINGLELINE_HEIGHT);
+        ui->itemNameContainerWidget->setFixedHeight(HEADER_SINGLELINE_HEIGHT);
     } else {
         ui->itemNameFirstLine->show();
         ui->itemNameFirstLine->setAlignment(Qt::AlignBottom | Qt::AlignHCenter);
         ui->itemNameSecondLine->setAlignment(Qt::AlignTop | Qt::AlignHCenter);
-        ui->itemNameContainerWidget->setFixedSize(16777215, HEADER_DOUBLELINE_HEIGHT);
+        ui->itemNameContainerWidget->setFixedHeight(HEADER_DOUBLELINE_HEIGHT);
     }
     const QString &header_path_prefix = style.header_prefix;
 

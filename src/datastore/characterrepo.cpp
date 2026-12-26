@@ -14,6 +14,8 @@
 #include "util/json_writers.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
+// listed_at is when the character was last in a character list that was
+// stored. The application writes it and does not read it.
 constexpr const char *CREATE_CHARACTER_TABLE{R"(
 CREATE TABLE IF NOT EXISTS characters (
     id              TEXT PRIMARY KEY,
@@ -53,7 +55,8 @@ WHERE id = :id
 )"};
 
 CharacterRepo::CharacterRepo(QSqlDatabase &db)
-    : m_db(db) {};
+    : m_db(db)
+{}
 
 bool CharacterRepo::resetRepo()
 {
@@ -119,34 +122,23 @@ bool CharacterRepo::saveCharacterList(const std::vector<poe::Character> &charact
 
     const QDateTime listed_at = ds::timestamp();
 
-    std::vector<QVariantList> data{5, QVariantList()};
-    for (auto list : data) {
-        list.reserve(characters.size());
-    }
-
-    for (const auto &character : characters) {
-        data[0].push_back(character.id);
-        data[1].push_back(character.name);
-        data[2].push_back(character.realm);
-        data[3].push_back(ds::optionalAsNull(character.league));
-        data[4].push_back(listed_at);
-    }
-
     QSqlQuery q(m_db);
     if (!q.prepare(UPSERT_CHARACTER_ENTRY)) {
         spdlog::error("CharacterRepo: prepare() failed: {}", q.lastError().text());
         return false;
     }
 
-    q.bindValue(":id", data[0]);
-    q.bindValue(":name", data[1]);
-    q.bindValue(":realm", data[2]);
-    q.bindValue(":league", data[3]);
-    q.bindValue(":listed_at", data[4]);
+    for (const auto &character : characters) {
+        q.bindValue(":id", character.id);
+        q.bindValue(":name", character.name);
+        q.bindValue(":realm", character.realm);
+        q.bindValue(":league", ds::optionalAsNull(character.league));
+        q.bindValue(":listed_at", listed_at);
 
-    if (!q.execBatch(QSqlQuery::ValuesAsRows)) {
-        ds::logQueryError("CharacterRepo::saveCharacterList()", q);
-        return false;
+        if (!q.exec()) {
+            ds::logQueryError("CharacterRepo::saveCharacterList()", q);
+            return false;
+        }
     }
     return true;
 }

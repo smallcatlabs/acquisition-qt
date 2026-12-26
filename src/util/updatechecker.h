@@ -9,7 +9,6 @@
 #include <QSslError>
 #include <QString>
 #include <QTimer>
-#include <QVersionNumber>
 
 #include <semver/semver.hpp>
 
@@ -45,11 +44,11 @@ signals:
 public slots:
     void CheckForUpdates();
 private slots:
-    void OnUpdateReplyReceived();
-    void OnUpdateErrorOccurred(QNetworkReply::NetworkError code);
     void OnUpdateSslErrors(const QList<QSslError> &errors);
 
 private:
+    void OnUpdateReplyReceived(QNetworkReply *reply);
+
     struct ReleaseTag
     {
         semver::version version;
@@ -73,6 +72,7 @@ private:
     semver::version m_latest_release;
     semver::version m_latest_prerelease;
 
-    semver::version m_previous_release;
-    semver::version m_previous_prerelease;
+    // What the user asked not to be offered again: nothing up to these is.
+    semver::version m_skipped_release;
+    semver::version m_skipped_prerelease;
 };

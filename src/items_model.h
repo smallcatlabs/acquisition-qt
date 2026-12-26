@@ -40,21 +40,23 @@ public:
     QModelIndex BucketIndex(int bucket_row, int column = 0) const;
     RowRef Locate(const QModelIndex &index) const;
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-    QModelIndex parent(const QModelIndex &index) const;
-    QModelIndex index(int row, int column = 0, const QModelIndex &parent = QModelIndex()) const;
-    QVariant headerData(int section, Qt::Orientation orientation, int role) const;
-    Qt::ItemFlags flags(const QModelIndex &index) const;
-    bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole);
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QModelIndex parent(const QModelIndex &index) const override;
+    QModelIndex index(int row,
+                      int column = 0,
+                      const QModelIndex &parent = QModelIndex()) const override;
+    QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
+    Qt::ItemFlags flags(const QModelIndex &index) const override;
+    bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
     // The view-wide sort entry (header clicks, the post-refilter
     // indicator pass). This is also where D1's invalidation rules 2-3
     // act: switching the column evicts every resident key vector, and any
     // (column, order) change clears every bucket's sorted flag — then the
     // materialized buckets re-establish order (Search::Sort) and collapsed
     // ones defer to expansion.
-    void sort(int column, Qt::SortOrder order);
+    void sort(int column, Qt::SortOrder order) override;
     // Re-sorts on the current sort indicator unconditionally (M3 S2): a
     // buyout batch changes Price/Date order without touching the
     // indicator, so sort()'s already-sorted skip must not apply. The

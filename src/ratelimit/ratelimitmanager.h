@@ -124,7 +124,7 @@ signals:
     void PolicyUpdated(const RateLimitPolicy &policy);
 
     // Emitted when a request has been added to the queue;
-    void QueueUpdated(const QString policy_name, int queued_requests);
+    void QueueUpdated(const QString &policy_name, int queued_requests);
 
     // Emitted when a network request has to wait to be sent.
     void Paused(const QString &policy_name, const QDateTime &until);

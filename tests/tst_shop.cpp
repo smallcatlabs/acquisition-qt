@@ -1402,7 +1402,7 @@ void ShopTest::formValuesArePercentEncoded()
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItem(fixture, "item-a", 1);
-    fixture.shop->SetShopTemplate("[items] +1 & 50% %41 é");
+    fixture.shop->SetShopTemplate("é [items] ñ [items] +1 & 50% %41 é");
 
     fixture.shop->SubmitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
@@ -1410,15 +1410,16 @@ void ShopTest::formValuesArePercentEncoded()
     QByteArray edit_page = editThreadPage();
     QVERIFY(edit_page.contains(kEditPageTitleAttribute));
     edit_page.replace(kEditPageTitleAttribute,
-                      "value=\"WTS&#x20;+1&#x20;gems&#x20;&amp;&#x20;50%&#x20;off\"");
+                      "value=\"WTS&#x20;é&#x20;+1&#x20;gems&#x20;&amp;&#x20;50%&#x20;off\"");
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, edit_page);
     fixture.scheduler.AdvanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
 
     const auto form = postedForm(fixture.networkManager->sent(1));
-    QVERIFY(form.value("content").startsWith("[spoiler][spoiler="));
+    QVERIFY(form.value("content").startsWith("é [spoiler][spoiler="));
+    QVERIFY(form.value("content").contains("[/spoiler][/spoiler] ñ [spoiler][spoiler="));
     QVERIFY(form.value("content").endsWith("[/spoiler][/spoiler] +1 & 50% %41 é"));
-    QCOMPARE(form.value("title"), QString("WTS +1 gems & 50% off"));
+    QCOMPARE(form.value("title"), QString("WTS é +1 gems & 50% off"));
     QCOMPARE(form.value("hash"), QString(kEditPageHash));
     QCOMPARE(form.value("notify_owner"), QString("0"));
     QCOMPARE(form.value("post_submit"), QString("Submit"));

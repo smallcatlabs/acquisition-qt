@@ -67,7 +67,7 @@ struct ItemSocket
 
 class GameData;
 
-typedef std::vector<QString> ItemMods;
+using ItemMods = std::vector<QString>;
 enum class UnnamedLine;               // modlist.h
 enum class AffixSide : unsigned char; // affixtable.h
 
@@ -378,4 +378,4 @@ private:
     Buyout m_note_price;
 };
 
-typedef std::vector<std::shared_ptr<Item>> Items;
+using Items = std::vector<std::shared_ptr<Item>>;

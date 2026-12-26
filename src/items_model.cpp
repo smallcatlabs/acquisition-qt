@@ -180,14 +180,10 @@ QVariant ItemsModel::data(const QModelIndex &index, int role) const
         }
         if (location.IsValid() && location.type() == ItemLocationType::STASH) {
             if (role == Qt::BackgroundRole) {
-                QColor backgroundColor(location.getR(), location.getG(), location.getB());
-                if (backgroundColor.isValid()) {
-                    return backgroundColor;
-                }
+                return location.color();
             }
             if (role == Qt::ForegroundRole) {
-                QColor backgroundColor(location.getR(), location.getG(), location.getB());
-                return Util::recommendedForegroundTextColor(backgroundColor);
+                return Util::recommendedForegroundTextColor(location.color());
             }
         }
         return QVariant();

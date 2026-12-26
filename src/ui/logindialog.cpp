@@ -557,7 +557,6 @@ QString LoginDialog::LeagueListError(const LeagueList &list)
 
 void LoginDialog::OnAuthenticateButtonClicked()
 {
-    spdlog::trace("LoginDialog::OnAuthenticateButtonClicked() entered");
     ClearError();
     // The button stays usable while the browser is out (#401): the browser
     // may never come back, and pressing the button again drops this attempt
@@ -572,7 +571,6 @@ void LoginDialog::OnAuthenticateButtonClicked()
 
 void LoginDialog::OnLoginButtonClicked()
 {
-    spdlog::trace("LoginDialog::OnLoginButtonClicked() entered");
     ClearError();
     // Until the login is decided; EndLoginAttempt gives the button back.
     ui->loginButton->setEnabled(false);
@@ -633,7 +631,6 @@ void LoginDialog::LoginWithOAuth()
 
 void LoginDialog::OnOAuthAccessGranted()
 {
-    spdlog::trace("LoginDialog::OnOAuthAccessGranted() entered");
     // Any token taken answers the press of Authenticate, a refresh's too:
     // the button offers again what the login now held allows.
     m_authenticating = false;
@@ -648,13 +645,11 @@ void LoginDialog::OnOAuthAccessGranted()
 
 void LoginDialog::OnOAuthLoginFailed(const QString &reason)
 {
-    spdlog::trace("LoginDialog::OnOAuthLoginFailed() entered");
     DisplayAuthenticationError(reason);
 }
 
 void LoginDialog::OnLoginTabChanged(int index)
 {
-    spdlog::trace("LoginDialog::OnLoginTabChanged() entered");
     const QWidget *tab = ui->loginTabs->widget(index);
     if (tab == nullptr) {
         spdlog::error("LoginDialog: current tab widget is null");
@@ -669,7 +664,7 @@ void LoginDialog::OnLoginTabChanged(int index)
     ui->loginButton->setHidden(hide_options);
     UpdateLoginButton();
     m_settings.setValue("login_tab", tab->objectName());
-};
+}
 
 // Another realm has its own leagues (#287).
 void LoginDialog::OnRealmChanged(const QString &realm)
@@ -690,7 +685,6 @@ void LoginDialog::OnRealmActivated(int index)
 
 void LoginDialog::OnLeagueChanged(const QString &league)
 {
-    spdlog::trace("LoginDialog::OnLeagueChanged() entered");
     m_settings.setValue(LeagueSetting(ui->realmComboBox->currentText()), league);
 }
 

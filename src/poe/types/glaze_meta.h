@@ -26,17 +26,12 @@
 
 #include "poe/types/character.h"
 #include "poe/types/item.h"
-#include "poe/types/itemfilter.h"
 #include "poe/types/itemjeweldata.h"
 #include "poe/types/itemmod.h"
-#include "poe/types/ladderentry.h"
 #include "poe/types/passivegroup.h"
 #include "poe/types/passivenode.h"
-#include "poe/types/publicstashchange.h"
-#include "poe/types/pvpladderteammember.h"
 #include "poe/types/rawjson.h"
 #include "poe/types/stashtab.h"
-#include "poe/types/website/webcharacter.h"
 #include "poe/types/website/webstashtab.h"
 #include "util/glaze_qt.h"
 
@@ -356,70 +351,4 @@ struct glz::meta<poe::StashTab::Metadata>
 {
     using T = poe::StashTab::Metadata;
     static constexpr auto modify = glz::object("public", &T::public_);
-};
-
-// ----- poe::ItemFilter -----
-
-template<>
-struct glz::meta<poe::ItemFilter>
-{
-    using T = poe::ItemFilter;
-    static constexpr auto modify = glz::object("public", &T::public_);
-};
-
-// ----- poe::LadderEntry -----
-
-template<>
-struct glz::meta<poe::LadderEntry::DelveInfo>
-{
-    using T = poe::LadderEntry::DelveInfo;
-    static constexpr auto modify = glz::object("default", &T::default_);
-};
-
-template<>
-struct glz::meta<poe::LadderEntry::Character>
-{
-    using T = poe::LadderEntry::Character;
-    static constexpr auto modify = glz::object("class", &T::class_);
-};
-
-template<>
-struct glz::meta<poe::LadderEntry>
-{
-    using T = poe::LadderEntry;
-    static constexpr auto modify = glz::object("public", &T::public_);
-};
-
-// ----- poe::PublicStashChange -----
-
-template<>
-struct glz::meta<poe::PublicStashChange>
-{
-    using T = poe::PublicStashChange;
-    static constexpr auto modify = glz::object("public", &T::public_);
-};
-
-// ----- poe::PvPLadderTeamMember -----
-
-template<>
-struct glz::meta<poe::PvPLadderTeamMember::Character>
-{
-    using T = poe::PvPLadderTeamMember::Character;
-    static constexpr auto modify = glz::object("class", &T::class_);
-};
-
-template<>
-struct glz::meta<poe::PvPLadderTeamMember>
-{
-    using T = poe::PvPLadderTeamMember;
-    static constexpr auto modify = glz::object("public", &T::public_);
-};
-
-// ----- poe::WebCharacter -----
-
-template<>
-struct glz::meta<poe::WebCharacter>
-{
-    using T = poe::WebCharacter;
-    static constexpr auto modify = glz::object("class", &T::class_);
 };

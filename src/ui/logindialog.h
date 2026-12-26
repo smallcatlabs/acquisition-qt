@@ -71,7 +71,7 @@ private slots:
     void OnOAuthLoginFailed(const QString &reason);
 
 protected:
-    bool event(QEvent *e);
+    bool event(QEvent *e) override;
 
 private:
     // A list of leagues, a state machine (logindialog.cpp has its

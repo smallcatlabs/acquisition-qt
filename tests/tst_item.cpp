@@ -11,6 +11,7 @@
 #include <cmath>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "cruciblerecords.h"
@@ -41,7 +42,9 @@ private slots:
     void theTotalOfItemRarityCountsBothOfItsTexts();
     void numericPropertiesKeepDisplayStrings();
     void stackSizeCount();
-    void matchModWritesOutputOnMismatch();
+    void matchModGivesNothingOnMismatch();
+    void md5OfATextNeverChanges_data();
+    void md5OfATextNeverChanges();
     void requirementNamesAreCanonical();
     void catalystQualityCountsAsQuality();
     void resonatorAndAbyssSocketsHaveNoColour();
@@ -513,19 +516,36 @@ void ItemTest::stackSizeCount()
     QCOMPARE(noSlash->count(), 7);
 }
 
-// #229: AddModToTable sums MatchMod's output into pseudo-mods whether or not
-// it matched, so MatchMod writes its output on every path.
-void ItemTest::matchModWritesOutputOnMismatch()
+// #229: a line that does not fit the template has no value, not a partial one.
+void ItemTest::matchModGivesNothingOnMismatch()
 {
-    double value = 42.0;
-    QVERIFY(!Util::MatchMod("+#% to Fire Resistance", "+12% to Cold Resistance", &value));
-    QCOMPARE(value, 0.0);
+    QCOMPARE(Util::MatchMod(u"+#% to Fire Resistance", u"+12% to Cold Resistance"), std::nullopt);
+    // It fits up to the template's end and then runs on.
+    QCOMPARE(Util::MatchMod(u"+# to maximum Life", u"+80 to maximum Life and Mana"), std::nullopt);
+    // It ends before the template does.
+    QCOMPARE(Util::MatchMod(u"+# to maximum Life", u"+80 to maximum"), std::nullopt);
+}
 
-    // A line that matches the template up to its end and then runs on also
-    // reports 0, not the partial value.
-    value = 42.0;
-    QVERIFY(!Util::MatchMod("+# to maximum Life", "+80 to maximum Life and Mana", &value));
-    QCOMPARE(value, 0.0);
+// The hash names the files of the image cache and is stored for the shop last
+// posted, so for one text it is the same in every version.
+void ItemTest::md5OfATextNeverChanges_data()
+{
+    QTest::addColumn<QString>("text");
+    QTest::addColumn<QString>("hash");
+    QTest::newRow("null") << QString() << "d41d8cd98f00b204e9800998ecf8427e";
+    QTest::newRow("empty") << "" << "d41d8cd98f00b204e9800998ecf8427e";
+    QTest::newRow("ascii") << "|" << "b99834bc19bbad24580b3adfa04fb947";
+    QTest::newRow("two bytes") << "é" << "66ddcd97cfdeabb2f6fb8a999b4bc76f";
+    QTest::newRow("up to four bytes") << "Größe ñ 日本 😀" << "adf7ecdbe105b8a0a4df2fcd7b0128b6";
+    // Read up to the NUL: the hash of "a".
+    QTest::newRow("embedded NUL") << QString::fromUtf8("a\0b", 3)
+                                  << "0cc175b9c0f1b6a831c399e269772661";
+}
+
+void ItemTest::md5OfATextNeverChanges()
+{
+    QFETCH(QString, text);
+    QTEST(Util::Md5(text), "hash");
 }
 
 // #263: both spellings of a stat requirement land on the short key; the
@@ -636,9 +656,7 @@ void ItemTest::valuelessModStoresZero()
     QVERIFY(!std::isnan(table.at("Cannot be Frozen")));
     QCOMPARE(table.at("Cannot be Frozen"), 0.0);
 
-    double value = 42.0;
-    QVERIFY(Util::MatchMod("Cannot be Frozen", "Cannot be Frozen", &value));
-    QCOMPARE(value, 0.0);
+    QCOMPARE(Util::MatchMod(u"Cannot be Frozen", u"Cannot be Frozen"), 0.0);
 }
 
 // #132: QCoreApplication adopts the system locale on Unix, so a process
@@ -674,11 +692,9 @@ void ItemTest::decimalModValueIgnoresProcessLocale()
 
     const auto data = realStatTranslations();
     // A line from a real ring.
-    double direct = 0.0;
-    QVERIFY(Util::MatchMod("#% of Physical Attack Damage Leeched as Life",
-                           "0.26% of Physical Attack Damage Leeched as Life",
-                           &direct));
-    QCOMPARE(direct, 0.26);
+    QCOMPARE(Util::MatchMod(u"#% of Physical Attack Damage Leeched as Life",
+                            u"0.26% of Physical Attack Damage Leeched as Life"),
+             0.26);
 
     const auto item = makeItem(*data, "leech", R"json(,
         "explicitMods": [{"description": "0.26% of Physical Attack Damage Leeched as Life"}]

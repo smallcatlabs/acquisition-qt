@@ -73,9 +73,7 @@ RateLimitManager::RateLimitManager(SendFcn sender,
     , m_gate(gate)
     , m_capture(capture)
     , m_policy(nullptr)
-{
-    spdlog::trace("RateLimitManager::RateLimitManager() entered");
-}
+{}
 
 RateLimitManager::~RateLimitManager() {}
 
@@ -107,8 +105,6 @@ int RateLimitManager::msecToNextSend() const
 
 RateLimitManager::Observation RateLimitManager::Update(QNetworkReply *reply)
 {
-    spdlog::trace("RateLimitManager::Update() entered");
-
     // Get the rate limit policy from this reply. The parse is total (D8):
     // a reply whose rate-limit headers fail the grammar updates nothing —
     // today's parser crashed on these inputs.
@@ -403,7 +399,7 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
             }
         }
 
-        entry.send_time = QDateTime::currentDateTime().toLocalTime();
+        entry.send_time = QDateTime::currentDateTime();
         permit.MarkDispatched();
         ReplyGuard reply(m_sender(entry.network_request));
         if (!reply) {
@@ -597,7 +593,7 @@ RateLimit::FetchError RateLimitManager::MakeError(const RateLimitedRequest &entr
 RateLimitManager::Observation RateLimitManager::RecordLandedReply(RateLimitedRequest &entry,
                                                                   QNetworkReply *reply)
 {
-    const QDateTime now = QDateTime::currentDateTime().toLocalTime();
+    const QDateTime now = QDateTime::currentDateTime();
 
     // Capture before any validation, so degraded replies are recorded too.
     if (m_capture) {
@@ -611,7 +607,7 @@ RateLimitManager::Observation RateLimitManager::RecordLandedReply(RateLimitedReq
     event.request_url = entry.network_request.url().toString();
     event.request_time = entry.send_time;
     event.received_time = now;
-    event.reply_time = RateLimit::ParseDate(reply).toLocalTime();
+    event.reply_time = RateLimit::ParseDate(reply);
     event.reply_status = RateLimit::ParseStatus(reply);
     m_history.push_front(event);
     if (m_history.size() > m_history_size) {

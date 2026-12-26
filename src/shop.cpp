@@ -498,7 +498,6 @@ void Shop::SetShopTemplate(const QString &shop_template)
 
 void Shop::OnRefreshFinished(const RefreshOutcome &outcome)
 {
-    spdlog::trace("Shop::OnRefreshFinished() entered");
     if (!m_auto_update) {
         return;
     }

@@ -22,7 +22,7 @@ namespace RateLimit {
     struct Gate::WaiterState
     {
         QPromise<bool> promise;
-        std::atomic_flag settled = ATOMIC_FLAG_INIT;
+        std::atomic_flag settled;
 
         bool TrySettle(bool granted)
         {

@@ -149,7 +149,7 @@ MainWindow::MainWindow(QSettings &settings,
     , m_rate_limit_dialog(nullptr)
     , m_quitting(false)
 {
-    connect(qApp, &QCoreApplication::aboutToQuit, this, [&]() { m_quitting = true; });
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [this]() { m_quitting = true; });
 
     InitializeUi();
     InitializeRateLimitDialog();
@@ -217,8 +217,6 @@ MainWindow::~MainWindow()
     }
     m_search_form.reset();
     delete ui;
-    m_rate_limit_dialog->close();
-    m_rate_limit_dialog->deleteLater();
 }
 
 void MainWindow::InitializeRateLimitDialog()
@@ -229,7 +227,7 @@ void MainWindow::InitializeRateLimitDialog()
     button->setText("Rate Limit Status");
     connect(button, &QPushButton::clicked, m_rate_limit_dialog, &RateLimitDialog::show);
     // The limiter reports 0 once when the last pause ends (#284).
-    connect(&m_rate_limiter, &RateLimiter::Paused, this, [=](int pause) {
+    connect(&m_rate_limiter, &RateLimiter::Paused, this, [button](int pause) {
         if (pause > 0) {
             button->setText("Rate limited for " + QString::number(pause) + " seconds");
             button->setStyleSheet("font-weight: bold; color: red");
@@ -281,7 +279,7 @@ void MainWindow::InitializeUi()
     });
 
     ui->viewComboBox->addItems({"By Tab", "By Item"});
-    connect(ui->viewComboBox, &QComboBox::activated, this, [&](int n) {
+    connect(ui->viewComboBox, &QComboBox::activated, this, [this](int n) {
         // activated() also fires when the user re-selects the current mode;
         // save/restore must not run then (restore would force-expand rows the
         // user collapsed under a filtered or By Item view).
@@ -399,7 +397,7 @@ void MainWindow::InitializeUi()
                                               &MainWindow::OnCopyForPathOfBuilding);
     m_copy_for_pob->setEnabled(false);
 
-    connect(ui->treeView, &QTreeView::customContextMenuRequested, this, [&](const QPoint &pos) {
+    connect(ui->treeView, &QTreeView::customContextMenuRequested, this, [this](const QPoint &pos) {
         m_context_menu.popup(ui->treeView->viewport()->mapToGlobal(pos));
     });
 
@@ -421,7 +419,7 @@ void MainWindow::InitializeUi()
     m_update_button.setFlat(true);
     m_update_button.hide();
     statusBar()->addPermanentWidget(&m_update_button);
-    connect(&m_update_button, &QPushButton::clicked, this, [=, this]() {
+    connect(&m_update_button, &QPushButton::clicked, this, [this]() {
         emit UpdateCheckRequested();
     });
 
@@ -626,7 +624,6 @@ void MainWindow::LoadSettings()
 
 void MainWindow::OnExpandAll()
 {
-    spdlog::trace("MainWindow::OnExpandAll() entered");
     // The expanded() signals emitted during this operation coalesce into a
     // single deferred column resize.
     setCursor(Qt::WaitCursor);
@@ -644,7 +641,6 @@ void MainWindow::OnCopyForPathOfBuilding()
 
 void MainWindow::OnCollapseAll()
 {
-    spdlog::trace("MainWindow::OnCollapseAll() entered");
     // The collapsed() signals emitted during the loop coalesce into a
     // single deferred column resize.
     setCursor(Qt::WaitCursor);
@@ -655,7 +651,6 @@ void MainWindow::OnCollapseAll()
 
 void MainWindow::OnCheckAll()
 {
-    spdlog::trace("MainWindow::OnCheckAll() entered");
     // Every bucket shown except folders: a folder id is never written
     // (folder-tree D10). The store refuses the By-Item view's header row and
     // refresh-locked tabs.
@@ -669,7 +664,6 @@ void MainWindow::OnCheckAll()
 
 void MainWindow::OnUncheckAll()
 {
-    spdlog::trace("MainWindow::OnUncheckAll() entered");
     for (auto const &bucket : CurrentSearch()->buckets()) {
         if (!bucket.location().IsFolder()) {
             m_buyout_manager.SetRefreshChecked(bucket.location(), false);
@@ -714,7 +708,6 @@ void MainWindow::OnRefreshSelected()
 
 void MainWindow::CheckSelected(bool value)
 {
-    spdlog::trace("MainWindow::CheckSelected() entered");
     ItemsModel &model = CurrentSearch()->model();
     const auto &selected_rows = ui->treeView->selectionModel()->selectedRows();
     for (auto const &index : selected_rows) {
@@ -733,7 +726,6 @@ void MainWindow::CheckSelected(bool value)
 
 void MainWindow::ResizeTreeColumns()
 {
-    spdlog::trace("MainWindow::ResizeTreeColumns() entered");
     // Any actual resize supersedes a pending debounced one — the widths
     // it would have refreshed are refreshed now.
     m_delta_resize_debounce.stop();
@@ -814,7 +806,6 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
                                                 const PriceEdit &edit,
                                                 const Currency &last_used)
 {
-    spdlog::trace("MainWindow::OnBuyoutCommitted() entered");
     // Only the rows the editor was showing when the value was typed, as
     // they are now; rows a refresh removed meanwhile are counted.
     const ResolvedTargets resolved = ResolvePriceTargets(targets,
@@ -854,7 +845,6 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
 
 void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
 {
-    spdlog::trace("MainWindow::OnBuyoutsChanged() entered");
     // A tab locked or unlocked for refresh (#148) repaints its checkbox and
     // its folder's derived one (folder-tree D10), and no other. Background searches
     // read the state when they are shown.
@@ -1092,8 +1082,8 @@ bool MainWindow::eventFilter(QObject *o, QEvent *e)
                 return true;
             } else if (mouse_event->button() == Qt::RightButton) {
                 QMenu menu;
-                menu.addAction("Rename Tab", this, [=, this]() { OnRenameTabClicked(index); });
-                menu.addAction("Delete Tab", this, [=, this]() { OnDeleteTabClicked(index); });
+                menu.addAction("Rename Tab", this, [this, index]() { OnRenameTabClicked(index); });
+                menu.addAction("Delete Tab", this, [this, index]() { OnDeleteTabClicked(index); });
                 menu.exec(QCursor::pos());
             }
         }
@@ -1238,7 +1228,6 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
 
 void MainWindow::OnSearchFormChange()
 {
-    spdlog::trace("MainWindow::OnSearchFormChange() entered");
     // ModelViewRefresh captures expansion and scroll itself now (R6-3): the
     // view is showing this search's model on the form-change path.
     CurrentSearch()->SetRefreshReason(RefreshReason::SearchFormChanged);
@@ -1247,7 +1236,6 @@ void MainWindow::OnSearchFormChange()
 
 void MainWindow::ModelViewRefresh()
 {
-    spdlog::trace("MainWindow::ModelViewRefresh() entered");
     ResetSearchModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue,
                      [this] { RefilterCurrentSearch(); });
 }
@@ -1458,8 +1446,6 @@ void MainWindow::InitializeSearchForm()
 
 void MainWindow::NewSearch()
 {
-    spdlog::trace("MainWindow::NewSearch() entered");
-
     // A search of an earlier session may have the next name.
     QString caption;
     do {
@@ -1554,7 +1540,6 @@ void MainWindow::OnImageFetched(const QString &url)
 
 void MainWindow::UpdateCurrentBuyout()
 {
-    spdlog::trace("MainWindow::UpdateCurrentBuyout() entered");
     // The editor is shown the selected rows, and reads their price itself.
     ui->buyoutPanel->showTargets(SelectedPriceTargets());
 }
@@ -1576,7 +1561,6 @@ void MainWindow::ReconcileWithPublishedItems()
 
 void MainWindow::OnItemsRefreshed(bool initial_refresh)
 {
-    spdlog::trace("MainWindow::OnItemsRefreshed() entered");
     // As a delta's (OnTabRefreshed), the snapshot's own-text names join the
     // Mods filter's list first. The manager's items are this snapshot's,
     // in the order it was given them. The list is then in the order of
@@ -1641,33 +1625,30 @@ void MainWindow::OnSetShopThreads()
 
 void MainWindow::OnShowPOESESSID()
 {
-    static QInputDialog *dialog = nullptr;
-
-    // Create and configure the input dialog.
-    if (!dialog) {
-        dialog = new QInputDialog(this);
-        dialog->setWindowTitle("Path of Exile - Session ID");
-        dialog->setLabelText("POESESSID:");
-        dialog->setInputMode(QInputDialog::TextInput);
-        auto lineEdit = dialog->findChild<QLineEdit *>();
-        if (lineEdit) {
-            // Use a fixed width font for the input, and set it to be exactly
-            // as wide as a POESESSID cookie.
-            const QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-            const QFontMetrics metric(font);
-            const int w = metric.horizontalAdvance("00000000000000000000000000000000");
-            lineEdit->setFont(font);
-            lineEdit->setMinimumWidth(w);
-        }
+    // The session id is a credential: a local dialog takes it, and whatever
+    // was typed, away with it.
+    QInputDialog dialog(this);
+    dialog.setWindowTitle("Path of Exile - Session ID");
+    dialog.setLabelText("POESESSID:");
+    dialog.setInputMode(QInputDialog::TextInput);
+    auto lineEdit = dialog.findChild<QLineEdit *>();
+    if (lineEdit) {
+        // Use a fixed width font for the input, and set it to be exactly
+        // as wide as a POESESSID cookie.
+        const QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        const QFontMetrics metric(font);
+        const int w = metric.horizontalAdvance("00000000000000000000000000000000");
+        lineEdit->setFont(font);
+        lineEdit->setMinimumWidth(w);
     }
 
     // Load the session_id if it exists.
-    dialog->setTextValue(m_settings.value("session_id").toString());
+    dialog.setTextValue(m_settings.value("session_id").toString());
 
     // Get the user input and set the session cookie.
-    int code = dialog->exec();
+    int code = dialog.exec();
     if (code == QDialog::DialogCode::Accepted) {
-        const QString poesessid = dialog->textValue();
+        const QString poesessid = dialog.textValue();
         emit SetSessionId(poesessid);
     }
 }
