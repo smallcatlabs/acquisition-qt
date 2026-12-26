@@ -586,8 +586,6 @@ set(ACQ_UI
     src/ui/updateprompt.h
     src/ui/verticalscrollarea.cpp
     src/ui/verticalscrollarea.h
-    src/ui/widgetutil.cpp
-    src/ui/widgetutil.h
     # Forms
     src/ui/itemdetailspanel.ui
     src/ui/logindialog.ui

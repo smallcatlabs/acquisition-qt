@@ -22,8 +22,6 @@
 #include "modnamelist.h"
 #include "ui/fieldvalidity.h"
 #include "ui/searchcombobox.h"
-#include "ui/widgetutil.h"
-#include "util/util.h"
 
 namespace {
 
@@ -43,7 +41,7 @@ namespace {
         box->setPlaceholderText(placeholder);
         MarkWhenNotANumber(*box);
         // A theme's boxes ask for more than the column has for three of them.
-        box->setMinimumWidth(Util::TextWidth(TextWidthId::WIDTH_RGB));
+        box->setMinimumWidth(TextWidth(TextWidthId::WIDTH_RGB));
         box->setText(FieldNumberText(value));
         return box;
     }
@@ -273,7 +271,7 @@ public:
         m_type->setCurrentIndex(static_cast<int>(state.type));
         // It gives way to the two beside it: with them, the longest name can
         // ask for more than the column has.
-        m_type->setMinimumWidth(Util::TextWidth(TextWidthId::WIDTH_LABEL));
+        m_type->setMinimumWidth(TextWidth(TextWidthId::WIDTH_LABEL));
         m_enabled->setObjectName("modsGroupEnabled");
         m_enabled->setToolTip("Use the filters of this group");
         m_delete = deleteButton("modsGroupDelete", "Remove this group");

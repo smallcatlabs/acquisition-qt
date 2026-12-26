@@ -8,6 +8,7 @@
 
 #include <functional>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "applybuyout.h"
@@ -69,6 +70,10 @@ public:
         = std::function<PricePlan(const PriceTargets &, const PriceEdit &, const Currency &)>;
 
     explicit BuyoutPanel(QWidget *parent = nullptr);
+
+    // The entries of the currency menu, in order: the name an entry reads,
+    // and the currency's tag.
+    static std::vector<std::pair<QString, QString>> currencyEntries();
 
     void setPriceLookup(PriceLookup lookup);
     // Without a planner every edit is sent, and dropped once sent.

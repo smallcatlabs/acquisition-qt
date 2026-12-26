@@ -9,13 +9,6 @@
 namespace Util {
     Q_NAMESPACE
 
-    enum class TextWidthId {
-        WIDTH_MIN_MAX,
-        WIDTH_LABEL,
-        WIDTH_RGB,
-    };
-    Q_ENUM_NS(TextWidthId);
-
     enum class RefreshReason { Unknown, ItemsChanged, SearchFormChanged, TabCreated, TabChanged };
     Q_ENUM_NS(RefreshReason)
 
@@ -40,6 +33,5 @@ namespace Util {
 
 } // namespace Util
 
-using TextWidthId = Util::TextWidthId;
 using RefreshReason = Util::RefreshReason;
 using TabSelection = Util::TabSelection;
