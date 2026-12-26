@@ -78,9 +78,9 @@ jobs:
         $deploy = "build\deploy"
         New-Item -ItemType Directory -Force -Path $deploy
 
-        # Copy executables (crashpad_handler is copied next to acquisition by CMake post-build)
+        # Copy executables (CMake puts the two crashpad files next to acquisition post-build)
         Copy-Item "build\acquisition.exe" $deploy
-        Copy-Item "build\crashpad_handler.exe" $deploy
+        Copy-Item "build\crashpad_handler.exe", "build\crashpad_wer.dll" $deploy
 
         # Deploy Qt runtime dependencies
         & "$env:QT_ROOT_DIR\bin\windeployqt.exe" `
@@ -224,6 +224,12 @@ jobs:
         foreach ($left in 'tls\qopensslbackend.dll', 'Qt6Stale.dll', 'bearer') {
           if (Test-Path "$stale\$left") {
             throw "Setup left $left behind"
+          }
+        }
+        # Without these two, crashes go unreported and nothing says so (#903).
+        foreach ($needed in 'crashpad_handler.exe', 'crashpad_wer.dll') {
+          if (-not (Test-Path "$stale\$needed")) {
+            throw "Setup did not install $needed"
           }
         }
         if (-not (Test-Path "$stale\not-ours.txt")) {

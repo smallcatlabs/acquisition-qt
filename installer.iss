@@ -114,6 +114,12 @@ Source: "{#DEPLOY_DIR}\*"; DestDir: "{app}"; Excludes: "vc_redist.x64.exe"; Flag
 Source: "{#DEPLOY_DIR}\vc_redist.x64.exe"; Flags: dontcopy
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
+[Registry]
+; The application registers this module with Windows Error Reporting when it
+; starts (sentry does, in the user's registry). Setup writes nothing here; the
+; uninstaller removes the value.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\Windows Error Reporting\RuntimeExceptionHelperModules"; ValueType: none; ValueName: "{app}\crashpad_wer.dll"; Flags: dontcreatekey uninsdeletevalue
+
 [Icons]
 Name: "{autoprograms}\{#APP_NAME}"; Filename: "{app}\{#APP_NAME}.exe"
 Name: "{autodesktop}\{#APP_NAME}"; Filename: "{app}\{#APP_NAME}.exe"; Tasks: desktopicon

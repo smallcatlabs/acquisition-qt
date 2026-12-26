@@ -1002,6 +1002,22 @@ add_custom_command(TARGET acquisition POST_BUILD
     VERBATIM
 )
 
+# On Windows, Crashpad's module for Windows Error Reporting goes beside the
+# handler, where sentry looks for it. Without it no report is sent of a
+# __fastfail, which is how qFatal() ends the process there (#903).
+if(WIN32)
+    add_dependencies(acquisition crashpad_wer)
+    add_custom_command(TARGET acquisition POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$<TARGET_FILE:crashpad_wer>" "$<TARGET_FILE_DIR:acquisition>"
+        VERBATIM
+    )
+    install(FILES "$<TARGET_FILE:crashpad_wer>"
+        DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        COMPONENT Runtime
+    )
+endif()
+
 # Install the application and the Crashpad handler it launches at runtime.
 install(TARGETS acquisition
     BUNDLE DESTINATION . COMPONENT Runtime

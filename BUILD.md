@@ -1235,6 +1235,13 @@ a Qt 6.5 `tls\qopensslbackend.dll` (#440). The workflow installs the finished
 installer over a folder seeded with such files, and fails if TLS does not work
 afterwards or if any of them remain.
 
+Crash reports need files beside the application that nothing links against:
+`crashpad_handler` on every platform and, on Windows, `crashpad_wer.dll`.
+Without the handler no crash is reported; without the DLL, a `__fastfail` is
+not, which is how Qt's `qFatal()` ends the process there (#903). Nothing tells
+the user when one is missing, so the Linux and Windows workflows check their
+packages for them.
+
 ## Platform Notes
 
 Each package is built on an image its workflow names, never on a `-latest`

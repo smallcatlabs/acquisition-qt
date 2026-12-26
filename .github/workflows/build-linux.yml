@@ -21,9 +21,9 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       # The glibc and libstdc++ of the image above (libstdc++ 14's), and so the
-      # newest the AppImage may ask for: "Check the AppImage's glibc floor"
-      # fails above either. A move to a newer image changes these lines as
-      # well, and with them the floor that BUILD.md and
+      # newest the AppImage may ask for: "Check the AppImage's glibc floor and
+      # crash handler" fails above either. A move to a newer image changes
+      # these lines as well, and with them the floor that BUILD.md and
       # docs/user/getting-started.md give.
       APPIMAGE_GLIBC_FLOOR: '2.39'
       APPIMAGE_GLIBCXX_FLOOR: '3.4.33'
@@ -110,6 +110,7 @@ jobs:
         ./linuxdeploy \
           --appdir AppDir \
           --executable build/acquisition \
+          --executable build/crashpad_handler \
           --desktop-file acquisition.desktop \
           --icon-file assets/icons/icon.svg \
           --icon-filename default \
@@ -120,7 +121,7 @@ jobs:
     # Notes"), so the newest glibc any file in it asks for is the oldest it
     # starts on. The tests above ran on this image before packaging, and
     # would pass on a newer one too.
-    - name: Check the AppImage's glibc floor
+    - name: Check the AppImage's glibc floor and crash handler
       run: |
         appimage=$(ls acquisition*.AppImage)
         (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract >/dev/null)
@@ -128,6 +129,11 @@ jobs:
         # unchecked.
         root="$RUNNER_TEMP/squashfs-root"
         symbols='' bad=0
+        # Without the handler no crash is reported, and nothing says so (#903).
+        if [ ! -x "$root/usr/bin/crashpad_handler" ]; then
+          echo "::error::$appimage has no usr/bin/crashpad_handler."
+          bad=1
+        fi
         while IFS= read -r -d '' f; do
           [ "$(head -c 4 "$f" | od -An -c | tr -d ' ')" = '177ELF' ] || continue
           if ! out=$(objdump -T "$f" 2>&1); then
