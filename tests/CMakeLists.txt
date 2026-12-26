@@ -508,6 +508,7 @@ add_test(NAME qt_pin
         -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/qt_pin"
         -P "${acquisition_SOURCE_DIR}/cmake/qt_pin_test.cmake")
 
+acq_add_test(tst_appsettings GUILESS)
 acq_add_test(tst_buyout GUILESS)
 acq_add_test(tst_buyoutmanager GUILESS)
 acq_add_test(tst_applybuyout GUILESS)

@@ -55,7 +55,6 @@
 #include "ui/mainwindow_bridge.h"
 #include "ui/updateprompt.h"
 #include "util/checkmsvc.h"
-#include "util/crashreporting.h"
 #include "util/databackup.h"
 #include "util/datadirlock.h"
 #include "util/fatalerror.h"
@@ -75,9 +74,6 @@ private slots:
     void initTestCase();
     void cleanupTestCase();
     void defaultDataDirIgnoresExecutableName();
-    void crashReportingDefaultsOn();
-    void crashReportingFollowsSetting_data();
-    void crashReportingFollowsSetting();
     void logLevelParsing_data();
     void logLevelParsing();
     void logFileOpensUnderNonAnsiDirectory();
@@ -198,37 +194,6 @@ void ShellTest::defaultDataDirIgnoresExecutableName()
     QCOMPARE(default_data_dir("Acquisition-0.18.11-x86_64.AppImage"), data_dir);
     QCOMPARE(default_data_dir("Acquisition"), data_dir);
     QCOMPARE(QCoreApplication::applicationVersion(), APP_VERSION_STRING);
-}
-
-void ShellTest::crashReportingDefaultsOn()
-{
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
-    QVERIFY(!settings.contains("report_crashes"));
-    QCOMPARE(CrashReportingEnabled(settings), true);
-}
-
-void ShellTest::crashReportingFollowsSetting_data()
-{
-    QTest::addColumn<bool>("stored");
-    QTest::newRow("false") << false;
-    QTest::newRow("true") << true;
-}
-
-void ShellTest::crashReportingFollowsSetting()
-{
-    QFETCH(bool, stored);
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
-    const QString path = dir.filePath("settings.ini");
-    {
-        QSettings writer(path, QSettings::IniFormat);
-        writer.setValue("report_crashes", stored);
-    }
-    // Read back through a fresh object, as main() does at startup.
-    const QSettings settings(path, QSettings::IniFormat);
-    QCOMPARE(CrashReportingEnabled(settings), stored);
 }
 
 // --log-level and the stored setting read a level's name. Every name the

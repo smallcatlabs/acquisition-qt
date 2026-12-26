@@ -340,6 +340,8 @@ set(ACQ_CORE
     src/fetchsourcekey.h
     src/affixtable.cpp
     src/affixtable.h
+    src/appsettings.cpp
+    src/appsettings.h
     src/gamedata.cpp
     src/gamedata.h
     src/imagecache.cpp
@@ -595,8 +597,6 @@ set(ACQ_UI
 )
 
 set(ACQ_UTIL
-    src/util/crashreporting.cpp
-    src/util/crashreporting.h
     src/util/credential.h
     src/util/databackup.cpp
     src/util/databackup.h
