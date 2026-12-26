@@ -18,12 +18,6 @@ class QNetworkReply;
 // Introduction to GGG's API Rate Limits
 //--------------------------------------------------------------------------
 //
-// As of August 2023, GGG has implemented "new" rate limit policies that are
-// incompatible with how acquisition used to throttle requests. There was no
-// obvious way to fix the network request code used by the ItemsManagerWorker.
-// Instead, what I've done instead is create a wrapper that accepts network
-// requests from the ItemsManagerWorker and hidden the implementation details.
-//
 // See https://www.pathofexile.com/developer/docs for more details on the rate
 // limit information that is included in the HTTP headers of the network reply
 // to every API request.
@@ -38,8 +32,8 @@ class QNetworkReply;
 // What this means for us is that we have to check the reply to every
 // network request for the details of rate-limitation policy that were applied.
 //
-// Each policy can have mulitple rules that apply to it. Each rule
-// can have multiple elments. Each element defines the specific number of
+// Each policy can have multiple rules that apply to it. Each rule
+// can have multiple elements. Each element defines the specific number of
 // API hits that are allowed, the period within which those hits are measured,
 // and the timeout restriction if that item is violated.
 //
