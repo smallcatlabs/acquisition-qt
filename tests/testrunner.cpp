@@ -69,8 +69,9 @@ int main(int argc, char *argv[])
 
     if (suite->one_scenario) {
         // Each destructive shutdown scenario must be isolated in its own
-        // process (network-redesign.md, "Shutdown and task ownership"): no slot name runs every
-        // slot, and several run several. CTest passes exactly one.
+        // process (network-redesign.md, "Shutdown and task ownership"): no slot
+        // name runs every slot, and several run several. CTest passes exactly
+        // one.
         int scenarios = 0;
         for (int i = 1; i < argc; ++i) {
             if (argv[i][0] != '-') {
