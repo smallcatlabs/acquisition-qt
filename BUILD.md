@@ -1263,6 +1263,28 @@ Visual C++ Redistributable, and Inno Setup via `installer.iss`.
 macOS release packaging uses `macdeployqt` to produce a DMG, and names the
 uploaded artifact as an arm64 DMG.
 
+A release's DMG is signed and notarized, so that Gatekeeper opens it after a
+download with no more than its "downloaded from the Internet" prompt. With
+its `sign` input on, which `release.yml` sets for a `v*` tag,
+`build-macos.yml`:
+
+- imports the Developer ID Application certificate into a keychain made for
+  the job, and has `macdeployqt` sign every executable, framework and plugin
+  with it (`-sign-for-notarization`: the hardened runtime and a timestamp);
+- signs the DMG, sends it to Apple with `notarytool`, and staples the ticket
+  Apple returns to it;
+- fails unless `spctl` reports both the DMG and the application in it as
+  `Notarized Developer ID`.
+
+The application needs no entitlement. `macdeployqt` exits 0 when `codesign`
+fails, and `notarytool` exits 0 for a DMG Apple refuses, so the job reads
+Apple's answer and Gatekeeper's and trusts neither exit code. Without `sign`
+the job packages as before, signed ad hoc, and reads no secret. The bundle
+identifier, `com.smallcatlabs.acquisition`, is set in `CMakeLists.txt` and
+checked in every packaged bundle, signed or not. Where the certificate and
+the notarization key are kept, and how they are renewed, is in `RELEASE.md`,
+"Signing the macOS package".
+
 GitHub often cannot allocate an arm64 Mac and cancels the job after 15
 minutes ("not acquired by Runner of type hosted"). A release avoids that when
 the maintainer's runner is up before the tag is pushed ("Where CI runs"). When
@@ -1273,7 +1295,12 @@ start a one-job VM there. That run rebuilds only macOS and takes the Linux and
 Windows packages from the tag's own run. The job then
 needs the label `smallcat-macos`. That VM is a throwaway copy of a macOS 26
 image with Xcode 26.6 and Qt 6.11.3 at `QT_ROOT_DIR`, matching GitHub's
-`macos-26-arm64` image, and runs the job as a user without admin rights. Only
+`macos-26-arm64` image, and runs the job as a user without admin rights. Its
+System keychain holds Apple's Developer ID G2 intermediate
+(`DeveloperIDG2CA.cer`), as GitHub's image does. Without it a signing job
+fails there: started over SSH, `codesign` does not find an intermediate that
+is only in the job's own keychain, and every file ends in `unable to build
+chain to self-signed root` and `errSecInternalComponent`. Only
 the Release and macOS build workflows go there: a tag push or a hand-started
 Release that is no dry run when the runner is up, or either workflow started by
 hand with `laptop` chosen. No pull request does.
