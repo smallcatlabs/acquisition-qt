@@ -1,0 +1,25 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "league": "Standard",
+ "id": "made-up-a-bow-with-a-fractured-line-and-no-craft",
+ "name": "Test Item",
+ "typeLine": "Spine Bow",
+ "baseType": "Spine Bow",
+ "rarity": "Rare",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "+25 to Strength", "flags": {"fractured": true}},
+  {"description": "+35% to Damage over Time Multiplier"},
+  {"description": "+36% to Lightning Resistance"}
+ ],
+ "fractured": true,
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "inventoryId": "Stash1",
+ "x": 0,
+ "y": 0
+}

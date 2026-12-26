@@ -18,6 +18,15 @@ tooltip:
   Area Level: <font color='#fff'>83</font><br>
   Requires <font color='#fff'>Counter-Thaumaturgy</font> (Level <font color='#fff'>4</font>)</center>
 hash: d9471b5122204c11a8b3c2c8dd832597
+filters:
+  acquisition.tab = #64, "Heist"
+  acquisition.name = Contract: Laboratory
+  type_filters.category: Any Heist Mission; Contracts
+  type_filters.rarity: Normal; Any Non-Unique
+  map_filters.area_level = 83
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

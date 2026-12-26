@@ -1,0 +1,40 @@
+# With a login held, the user starts to authenticate as someone else and then
+# presses Login without finishing in the browser (#408). The session is the
+# held account's, and starting it ends the browser login: nobody listens for
+# the browser any more, nothing is exchanged, and the stored login stays the
+# session's own.
+# From tst_applogin::loginEndsAWaitingBrowserLogin.
+stored token stored
+serve token fresh
+start
+click Re-authenticate (as someone else).
+check browser
+  | https://www.pathofexile.com/oauth/authorize  response_type=code  client_id=acquisition  redirect_uri=http://127.0.0.1:<port>/auth/path-of-exile  scope=account:leagues account:stashes account:characters  state=<state>  code_challenge=<challenge>  code_challenge_method=S256
+check listener
+  | open
+check login
+  | button: Authenticating...
+  | says: You are authenticated as "ExampleAccount#0000"
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: on
+
+choose Hardcore in league
+click Login
+check session
+  | account ExampleAccount#0000, realm pc, league Hardcore
+  | saved: account ExampleAccount#0000, realm pc, league Hardcore
+  | login window hidden, main window shown
+check listener
+  | closed
+check token posts
+  | grant_type=refresh_token  refresh_token=<stored refresh>  client_id=acquisition
+check stored token
+  | account ExampleAccount#0000
+  | access <fresh access>
+  | refresh <fresh refresh>
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [+] #24, "Market"

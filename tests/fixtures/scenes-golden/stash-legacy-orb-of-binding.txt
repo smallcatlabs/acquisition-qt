@@ -1,0 +1,30 @@
+1 item(s)
+
+=== Orb of Binding
+id: 459323df8b8e19639e284ba358e78333e182c9af54a4d17ac8ed2e9507a8c0a1
+location: #2, "Tab 3708 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="59" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 193
+flags: identified
+properties:
+  Stack Size = 193/20
+tooltip:
+  <center><font color='#fff'>Orb of Binding</font><hr>
+  Stack Size: <font color='#fff'>193/20</font><br>
+  <hr>
+  <font color='#88f'>Upgrades a normal item to a rare item with up to four linked sockets</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.30.0 (Orb of Binding)</font></center>
+hash: aef77804009b66b30e6d403b43f7f4e5
+filters:
+  acquisition.tab = #2, "Tab 3708 (Remove-only)"
+  acquisition.name = Orb of Binding
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 193
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="59" y="0" realm="pc"][/spoiler][/spoiler]

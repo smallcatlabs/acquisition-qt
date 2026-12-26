@@ -18,6 +18,13 @@ tooltip:
   Area Level: <font color='#fff'>81</font><br>
   Requires <font color='#fff'>Lockpicking</font> (Level <font color='#fff'>2</font>)</center>
 hash: 763a30f69aaa533b875f158586851816
+filters:
+  acquisition.tab = ExampleCharacter6
+  acquisition.name = Contract: Follow the Paper Trail
+  type_filters.category: Quest Items
+  map_filters.area_level = 81
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

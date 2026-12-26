@@ -1,0 +1,19 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-increased-effect-of-curses",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "20% increased Effect of Curses on you"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0
+}

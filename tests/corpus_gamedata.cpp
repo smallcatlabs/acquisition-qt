@@ -25,8 +25,11 @@
 // rare-only line): the prefixes and suffixes whose own text shows the line,
 // on an item of that domain. It also writes the mods that say where an
 // enchantment line of an item comes from (#837), and those whose values an
-// explicit line of a magic or rare item is held against (#845). Entries are
-// copied byte for byte.
+// explicit line of a magic or rare item is held against (#845), and the mods
+// that are the implicits of the base items it writes (#838): a base item
+// names its implicits by the ids of their mods, and without one of them the
+// application knows no implicit of that base. Entries are copied byte for
+// byte.
 //
 // It then loads <out-dir> in place of the whole game data, builds the items
 // again and compares what they become, line by line. It exits with 1 if the
@@ -352,8 +355,12 @@ namespace {
     // Cut the base items with a wanted name: every entry of that name, so a
     // name the game data gives several item classes keeps them all and the
     // excerpt resolves it as the whole does (#390, #562). Returns how many
-    // were kept.
-    size_t cutBaseItems(const QString &from, const QString &to, const std::set<QString> &wanted)
+    // were kept, and adds to `implicits` the ids of the mods that are their
+    // implicits.
+    size_t cutBaseItems(const QString &from,
+                        const QString &to,
+                        const std::set<QString> &wanted,
+                        std::set<QString> &implicits)
     {
         const std::string text = corpus::readFile(from).toStdString();
         std::map<std::string, glz::raw_json> entries;
@@ -367,6 +374,7 @@ namespace {
             if (glz::read<permissive>(base, entry.str) || !wanted.contains(base.name)) {
                 continue;
             }
+            implicits.insert(base.implicits.begin(), base.implicits.end());
             std::string quoted;
             (void) glz::write_json(key, quoted);
             out += (kept == 0 ? "\n" : ",\n") + QByteArray::fromStdString(quoted) + ":"
@@ -426,6 +434,10 @@ namespace {
     // kept when, loaded alone, it is among the affixes of one of the
     // corpus's keys (GameData::AffixesOf).
     //
+    // And every mod that `implicits` names, the implicits of the base items
+    // the excerpt has (#838), whatever its text: GameData knows a base
+    // item's implicits only when it has every one of their mods.
+    //
     // A mod gives a line a side only if it is filed under the line's key,
     // so the lines are indexed by key once, and an entry is loaded alone
     // only when one of the keys of its text (AffixTable::KeysOf, as the
@@ -436,6 +448,7 @@ namespace {
                               const std::vector<SidedLine> &lines,
                               const std::set<QString> &enchant_lines,
                               const std::map<QString, std::vector<GameData::ItemClass>> &valued_keys,
+                              const std::set<QString> &implicits,
                               const QByteArray &domains)
     {
         // What a line asks depends on its key and on the item's domain:
@@ -474,6 +487,15 @@ namespace {
                        qPrintable(from),
                        glz::format_error(error, entry.str).c_str());
             }
+            std::string quoted;
+            (void) glz::write_json(key, quoted);
+            const QByteArray written = QByteArray::fromStdString(quoted) + ":"
+                                       + QByteArray::fromStdString(entry.str);
+            if (implicits.contains(QString::fromStdString(key))) {
+                out += (kept.empty() ? "\n" : ",\n") + written;
+                kept.insert(QString::fromStdString(key));
+                continue;
+            }
             if (!mod.text) {
                 continue; // filed under no line
             }
@@ -503,10 +525,6 @@ namespace {
             if (asked.empty() && enchant_asked.empty() && valued_asked.empty()) {
                 continue;
             }
-            std::string quoted;
-            (void) glz::write_json(key, quoted);
-            const QByteArray written = QByteArray::fromStdString(quoted) + ":"
-                                       + QByteArray::fromStdString(entry.str);
             // No item classes and no stat translations: neither is read
             // for a side. A file the application could not read would give
             // no line a side, which must not pass for a mod that is not
@@ -636,9 +654,11 @@ int main(int argc, char *argv[])
         }
     }
 
+    std::set<QString> implicits;
     const size_t base_items = cutBaseItems(repoe.filePath("base_items.min.json"),
                                            out.filePath("base_items.min.json"),
-                                           base_names);
+                                           base_names,
+                                           implicits);
     std::vector<std::pair<QString, size_t>> translations;
     for (const QString &name : corpus::translationFiles(*game)) {
         translations
@@ -653,6 +673,7 @@ int main(int argc, char *argv[])
                                            whole.asked.sided_lines,
                                            whole.asked.enchant_lines,
                                            whole.asked.valued_keys,
+                                           implicits,
                                            domainsOf(repoe.filePath("base_items.min.json")));
 
     const auto excerpt_data = loadWhole(out, *game);

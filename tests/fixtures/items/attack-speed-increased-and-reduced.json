@@ -1,0 +1,22 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-attack-speed-increased-and-reduced",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "10% reduced Attack Speed"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "implicitMods": [
+  {"description": "15% increased Attack Speed"}
+ ],
+ "x": 0,
+ "y": 0
+}

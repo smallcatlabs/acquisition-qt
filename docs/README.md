@@ -38,6 +38,11 @@ its decision.
   hash-keyed buyouts through an editable XLSX plan; implemented August
   14, 2026. Its evidence: `design/legacy-buyout-import-investigation.md`
   and `design/legacy-buyout-hash-check.py`.
+- `design/scenario-harness.md` — prototype, not accepted: scenarios as
+  text files read by one interpreter (`tests/scenario.cpp`,
+  `tests/scenarios/`), and the same driver a line at a time for a person or
+  an agent (`tests/acq_drive.cpp`, with an MCP server), for the maintainer
+  to judge. Ends with a proposal for a live mode and the rulings it needs.
 - `design/network-redesign-phase5-verification.md` — home of the
   phase-5 evidence IDs (`M-*`, `W-*`, `P-*`, `I-*`) and the
   shutdown/retention harness; cited by F56, `BUILD.md` and
@@ -80,13 +85,19 @@ where it came from and how it changes.
   from the sample.
 - `tests/fixtures/poe2-repoe/README.md`, `tests/fixtures/poe2-golden/README.md`
   — the same two for the Path of Exile 2 scenes.
+- `tests/fixtures/scenes-repoe/README.md`, `tests/fixtures/scenes-golden/README.md`
+  — the same two for the Path of Exile 1 scenes.
+- `tests/fixtures/items/README.md`, `tests/fixtures/items-golden/README.md`
+  — single items as cases of "this item becomes this", how a fix adds one,
+  and what `tst_golden` writes from them.
 - `tests/fixtures/repoe/README.md` — the game-data excerpts tests read,
   and the game version they come from.
 - `tools/legacy_dataset/README.md` — the legacy reference dataset the
   application carries (`data/legacy/`): its sources and their licences, its
   format, and how it is refreshed for a release.
-- `tests/fixtures/cmake/mutex_definition/README.md` — the small CMake
-  project the `mutex_definition` tests configure, and what each case shows.
+- `tests/mutation/README.md` — the mutation check, a hand-run gauge of
+  whether the suite still notices a bug: how it is run and read, how a bug
+  is added, what it cannot show.
 
 ## Historical
 
@@ -99,7 +110,10 @@ Finished work. Not authority; read it to resolve a citation.
   cite their round IDs (ER, IR, `R6-5`, …) and gate results. `.ignore`
   keeps the directory out of default searches; name it to search it. A
   bare file name inside these documents, such as `items-pipeline-m2.md`,
-  means the file in `design/`.
+  means the file in `design/`. The harnesses the first three results were
+  measured with, and their dataset generator `tests/spikedataset.h`, are no
+  longer in the tree: `v0.20.0-beta.2` is the last release that has them,
+  and each result names its own.
 - `adr/0001-qml-ui-migration-strategy.md` — superseded: incremental QML
   migration proposal. Its plan was on the `prepare-qml` branch, which is
   gone: the plan is in no branch, tag or pull request of this repository.

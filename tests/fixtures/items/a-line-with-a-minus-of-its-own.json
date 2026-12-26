@@ -1,0 +1,19 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-a-line-with-a-minus-of-its-own",
+ "name": "Made Up",
+ "typeLine": "Viridian Jewel",
+ "baseType": "Viridian Jewel",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "-5 to Accuracy Rating per 10 Dexterity on Unallocated Passives in Radius"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0
+}

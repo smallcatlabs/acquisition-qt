@@ -1,0 +1,14 @@
+# data up before anyone logs in. The log says once how much space the backups
+# use, and the window the login opens says the same in its status bar. (What
+# a click on it does is in tst_shell: here it would open a file manager.)
+# From tst_appsmoke::backupOfAnEarlierVersionIsSaidInTheStatusBar.
+data of version 0.18.10
+start
+check backups
+  | data-backup-0.18.10
+  | the log said what they use: 1 time
+login
+check backups
+  | data-backup-0.18.10
+  | the status bar says what they use
+  | the log said what they use: 1 time

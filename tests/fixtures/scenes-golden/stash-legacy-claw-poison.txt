@@ -1,0 +1,122 @@
+1 item(s)
+
+=== Damnation Hunger Eagle Claw
+id: 046a1be82393d19c075beaa859101d4fa62a1c1a69c86404add001d049ecbc0c
+location: #54, "Tab 3808"
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="1" realm="pc"]
+frame type 2, category 'claws', item level 75, 2x2, count 1
+flags: identified, path of building item
+sockets: G (1 sockets, 1 linked; r0 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r0 g1 b0 w0
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 7.50% (number 7.5)
+  Physical Damage = 17-69
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 64.5 (physical 64.5, elemental 0, chaos 0)
+requirements: Dex 94, Int 94, Level 55
+mod table:
+  #% chance to Poison on Hit = 30
+  #% increased Cold Spell Damage = 72
+  #% increased Damage with Poison = 42
+  #% increased Fire Spell Damage = 72
+  #% increased Lightning Spell Damage = 72
+  #% increased Mana Regeneration Rate = 20
+  #% increased Spell Damage = 72
+  #% of Physical Attack Damage Leeched as Life = 2
+  +# to Dexterity = 20
+  +# to Level of Socketed Melee Gems = 2
+  +# to maximum Mana = 51
+  +# total maximum Mana = 51
+  +# total to Dexterity = 20
+  +# total to Level of Socketed Melee Gems = 2
+  explicit #% chance to Poison on Hit = 30
+  explicit #% increased Damage with Poison = 42
+  explicit #% increased Mana Regeneration Rate = 20
+  explicit #% increased Spell Damage = 72
+  explicit +# to Dexterity = 20
+  explicit +# to Level of Socketed Melee Gems = 2
+  explicit +# to maximum Mana = 51
+  implicit #% of Physical Attack Damage Leeched as Life = 2
+path of building:
+  Item Class: Claws
+  Rarity: Rare
+  Damnation Hunger
+  Eagle Claw
+  --------
+  Claw
+  Physical Damage: 17-69
+  Critical Strike Chance: 7.50%
+  Attacks per Second: 1.50
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 55
+  Dex: 94
+  Int: 94
+  --------
+  Sockets: G 
+  --------
+  Item Level: 75
+  --------
+  { Implicit Modifier }
+  2% of Physical Attack Damage Leeched as Life
+  --------
+  { Explicit Modifier }
+  +2 to Level of Socketed Melee Gems
+  { Explicit Modifier }
+  +20 to Dexterity
+  { Explicit Modifier }
+  72% increased Spell Damage
+  { Explicit Modifier }
+  +51 to maximum Mana
+  { Explicit Modifier }
+  20% increased Mana Regeneration Rate
+  { Explicit Modifier }
+  42% increased Damage with Poison
+  { Explicit Modifier }
+  30% chance to Poison on Hit
+tooltip:
+  <center><font color='#fff'>Damnation Hunger Eagle Claw</font><hr>
+  Claw<br>
+  Physical Damage: <font color='#fff'>17-69</font><br>
+  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>55</font>, Dex <font color='#fff'>94</font>, Int <font color='#fff'>94</font><br>
+  <hr>
+  <font color='#88f'>2% of Physical Attack Damage Leeched as Life</font><br>
+  <hr>
+  <font color='#88f'>+2 to Level of Socketed Melee Gems<br>
+  +20 to Dexterity<br>
+  72% increased Spell Damage<br>
+  +51 to maximum Mana<br>
+  20% increased Mana Regeneration Rate<br>
+  42% increased Damage with Poison<br>
+  30% chance to Poison on Hit</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "42% increased Damage with Poison", which can no longer be added to Claws (since 3.25.0)</font></center>
+hash: f4b89279019776e022ec857cb2d024db
+filters:
+  acquisition.tab = #54, "Tab 3808"
+  acquisition.name = Damnation Hunger Eagle Claw
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Claws
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 7.5
+  weapon_filters.dps = 64.5
+  weapon_filters.pdps = 64.5
+  socket_filters.sockets: 1 (r0 g1 b0 w0)
+  socket_filters.links: 1 (r0 g1 b0 w0)
+  req_filters.lvl = 55
+  req_filters.dex = 94
+  req_filters.int = 94
+  misc_filters.ilvl = 75
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="1" realm="pc"][/spoiler][/spoiler]

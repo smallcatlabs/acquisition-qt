@@ -1,0 +1,55 @@
+# #295: the account's data was written by a later version of Acquisition.
+# Login is refused with what to do and the file's name, no session starts
+# and nothing is saved; and the refusal ends nothing: a browser login the
+# user had started is still waiting.
+# From tst_applogin::refusedStoreLeavesTheBrowserLoginWaiting and
+# newerStoreInDeleteModeRefusesTheLogin.
+stored token stored
+setting account PreviousAccount#1111
+serve token fresh
+start
+write user store as a later version
+expect log UserStore: user_version 9999 is newer
+expect log UserStore: the store for
+expect log Application: not starting the session
+expect log LoginDialog: The data for this account was written by a newer version
+click Re-authenticate (as someone else).
+check browser
+  | https://www.pathofexile.com/oauth/authorize  response_type=code  client_id=acquisition  redirect_uri=http://127.0.0.1:<port>/auth/path-of-exile  scope=account:leagues account:stashes account:characters  state=<state>  code_challenge=<challenge>  code_challenge_method=S256
+choose Hardcore in league
+click Login
+check login
+  | button: Authenticating...
+  | says: You are authenticated as "ExampleAccount#0000"
+  | error: The data for this account was written by a newer version of Acquisition, which this version cannot use. Please run that version or a later one. The file is:\n<data directory>/data/userstore-ExampleAccount#0000.db
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: on
+check session
+  | (no session)
+  | saved: account PreviousAccount#1111, realm pc, league Hardcore
+  | login window shown, main window hidden
+check api
+
+# The browser login goes on: the browser comes back, as another account.
+# The refusal was of the first account's data and is not shown beside this
+# one, whose data opens.
+check listener
+  | open
+serve token other as OtherAccount#1111
+browser returns
+check token posts
+  | grant_type=refresh_token  refresh_token=<stored refresh>  client_id=acquisition
+  | grant_type=authorization_code  code=<code>  redirect_uri=<where the browser was told to come back>  client_id=acquisition  code_verifier=<the verifier of the challenge>
+check login
+  | button: Re-authenticate (as someone else).
+  | says: You are authenticated as "OtherAccount#1111"
+  | error:
+  | realm: pc of pc, sony, xbox, poe2
+  | league: Hardcore of Standard, Hardcore
+  | Login: on
+click Login
+check session
+  | account OtherAccount#1111, realm pc, league Hardcore
+  | saved: account OtherAccount#1111, realm pc, league Hardcore
+  | login window hidden, main window shown

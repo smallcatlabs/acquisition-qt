@@ -1,0 +1,187 @@
+2 item(s)
+
+=== Gloom Ward Eternal Burgonet
+id: fe3138e3202630a4291acc6c0298efaa04dff59d319e4ff2ce4b4f4817e8e457
+location: #203, "Tab 3947 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
+frame type 2, category 'helmets', item level 86, 2x2, count 1
+flags: identified, enchanted, path of building item
+note: ~price 50 exalted => price 50 exa
+sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b0 w0
+properties:
+  Armour = 501 (number 501)
+requirements: Level 69, Str 138
+mod table:
+  #% increased Corrupting Fever Duration = 30
+  +# to Armour = 117
+  +# to Intelligence = 25
+  +# to Level of Socketed Minion Gems = 3
+  +# total maximum Mana = 12.5
+  +# total to Intelligence = 25
+  +# total to Level of Socketed Minion Gems = 3
+  +#% to Cold Resistance = 44
+  +#% total Elemental Resistance = 44
+  +#% total Resistance = 44
+  +#% total to Cold Resistance = 44
+  enchant #% increased Corrupting Fever Duration = 30
+  explicit +# to Armour = 117
+  explicit +# to Intelligence = 25
+  explicit +# to Level of Socketed Minion Gems = 3
+  explicit +#% to Cold Resistance = 44
+path of building:
+  Item Class: Helmets
+  Rarity: Rare
+  Gloom Ward
+  Eternal Burgonet
+  --------
+  Armour: 501 (augmented)
+  --------
+  Requirements:
+  Level: 69
+  Str: 138
+  --------
+  Sockets: R 
+  --------
+  Item Level: 86
+  --------
+  30% increased Corrupting Fever Duration (enchant)
+  --------
+  { Explicit Modifier }
+  +3 to Level of Socketed Minion Gems
+  { Explicit Modifier }
+  +25 to Intelligence
+  { Explicit Modifier }
+  +117 to Armour
+  { Explicit Modifier }
+  +44% to Cold Resistance
+  --------
+  Note: ~price 50 exalted
+tooltip:
+  <center><font color='#fff'>Gloom Ward Eternal Burgonet</font><hr>
+  Armour: <font color='#88f'>501</font><br>
+  <hr>
+  Requires Level <font color='#fff'>69</font>, Str <font color='#fff'>138</font><br>
+  <hr>
+  <font color='#b4b4ff'>30% increased Corrupting Fever Duration</font><br>
+  <hr>
+  <font color='#88f'>+3 to Level of Socketed Minion Gems<br>
+  +25 to Intelligence<br>
+  +117 to Armour<br>
+  +44% to Cold Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "30% increased Corrupting Fever Duration"<br>
+  Legacy (Retired modifier): has "+3 to Level of Socketed Minion Gems", which can no longer be added to Helmets (since 3.19.0)</font></center>
+hash: 325c7ffaf97695e60657e25e5cd5f7fa
+filters:
+  acquisition.tab = #203, "Tab 3947 (Remove-only)"
+  acquisition.name = Gloom Ward Eternal Burgonet
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 501
+  socket_filters.sockets: 1 (r1 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 69
+  req_filters.str = 138
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Labyrinth enchantment; Retired modifier
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted, acquisition.priced
+
+=== Hypnotic Crown Mind Cage
+id: de1e17872cacf153c069f45a4be400939f01782295e02982422b0abb63ffcf19
+location: #203, "Tab 3947 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="8" y="6" realm="pc"]
+frame type 2, category 'helmets', item level 70, 2x2, count 1
+flags: identified, enchanted, path of building item
+note: ~price 5 exalted => price 5 exa
+sockets: B-B B (3 sockets, 2 linked; r0 g0 b3 w0)
+socket groups: r0 g0 b0 w0; r0 g0 b2 w0; r0 g0 b1 w0
+properties:
+  Energy Shield = 79 (number 79)
+requirements: Int 138, Level 65
+mod table:
+  #% increased Energy Shield Recharge Rate = 24
+  #% increased Global Accuracy Rating = 19
+  #% increased Light Radius = 15
+  +# to maximum Life = 97
+  +# total maximum Life = 97
+  +#% to Item Rarity = 6
+  Divine Ire deals #% increased Damage = 25
+  enchant Divine Ire deals #% increased Damage = 25
+  explicit #% increased Energy Shield Recharge Rate = 24
+  explicit #% increased Global Accuracy Rating = 19
+  explicit #% increased Light Radius = 15
+  explicit +# to maximum Life = 97
+  explicit +#% to Item Rarity = 6
+  pseudo #% increased Rarity of Items found = 6
+path of building:
+  Item Class: Helmets
+  Rarity: Rare
+  Hypnotic Crown
+  Mind Cage
+  --------
+  Energy Shield: 79
+  --------
+  Requirements:
+  Level: 65
+  Int: 138
+  --------
+  Sockets: B-B B 
+  --------
+  Item Level: 70
+  --------
+  Divine Ire deals 25% increased Damage (enchant)
+  --------
+  { Explicit Modifier }
+  19% increased Global Accuracy Rating
+  { Explicit Modifier }
+  24% increased Energy Shield Recharge Rate
+  { Explicit Modifier }
+  +97 to maximum Life
+  { Explicit Modifier }
+  +6% to Item Rarity
+  { Explicit Modifier }
+  15% increased Light Radius
+  --------
+  Scourged
+  --------
+  Note: ~price 5 exalted
+tooltip:
+  <center><font color='#fff'>Hypnotic Crown Mind Cage</font><hr>
+  Energy Shield: <font color='#fff'>79</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font>, Int <font color='#fff'>138</font><br>
+  <hr>
+  <font color='#b4b4ff'>Divine Ire deals 25% increased Damage</font><br>
+  <hr>
+  <font color='#88f'>19% increased Global Accuracy Rating<br>
+  24% increased Energy Shield Recharge Rate<br>
+  +97 to maximum Life<br>
+  +6% to Item Rarity<br>
+  15% increased Light Radius</font><br>
+  <hr>
+  <font color='#ff6e25'>Scourged (Tier 0)</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 0)<br>
+  Legacy (Labyrinth enchantment): has the Labyrinth enchantment "Divine Ire deals 25% increased Damage"</font></center>
+hash: b870d71aef2f2edba26272e25a7877e5
+filters:
+  acquisition.tab = #203, "Tab 3947 (Remove-only)"
+  acquisition.name = Hypnotic Crown Mind Cage
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 79
+  socket_filters.sockets: 3 (r0 g0 b3 w0)
+  socket_filters.links: 2 (r0 g0 b2 w0)
+  req_filters.lvl = 65
+  req_filters.int = 138
+  misc_filters.ilvl = 70
+  acquisition.legacy: Any legacy; Scourged; Labyrinth enchantment
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted, acquisition.priced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="8" y="6" realm="pc"][/spoiler][/spoiler]

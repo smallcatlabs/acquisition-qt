@@ -1,0 +1,25 @@
+1 item(s)
+
+=== Map (Tier 16)
+id: 632ed1905c7db498890a300ba7b465c45c2058a09a25967e38ebf0e78f9f22b1
+location: #1, "Tab 1969 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="3" y="4" realm="pc"]
+frame type 2, category 'maps', item level 85, 1x1, count 1
+flags: 
+number without a property: Map Tier = 16
+tooltip:
+  <center><font color='#fff'>Map (Tier 16)</font><hr>
+  <font color='#d20000'>Unidentified</font></center>
+hash: a66bae3d10c0459fbe25b85998cf8249
+filters:
+  acquisition.tab = #1, "Tab 1969 (Remove-only)"
+  acquisition.name = Map (Tier 16)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 16
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="3" y="4" realm="pc"][/spoiler][/spoiler]

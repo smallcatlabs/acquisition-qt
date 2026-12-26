@@ -1,0 +1,44 @@
+1 item(s)
+
+=== Made Up Rusted Sword
+id: made-up-a-weapon-of-two-elements
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'one hand swords', item level 84, 2x1, count 1
+flags: identified, path of building item
+properties:
+  Attacks per Second = 2.00 (number 2)
+elemental damage: 10-20 (type 5), 1-29 (type 6)
+dps: 60 (physical 0, elemental 60, chaos 0)
+path of building:
+  Item Class: One Hand Swords
+  Rarity: Rare
+  Made Up
+  Rusted Sword
+  --------
+  Cold Damage: 10-20 (augmented)
+  Lightning Damage: 1-29 (augmented)
+  Attacks per Second: 2.00
+  --------
+  Item Level: 84
+tooltip:
+  <center><font color='#fff'>Made Up Rusted Sword</font><hr>
+  Cold Damage: <font color='#366492'>10-20</font><br>
+  Lightning Damage: <font color='gold'>1-29</font><br>
+  Attacks per Second: <font color='#fff'>2.00</font></center>
+hash: 9d3ae450e2f976b64c4ba93d834ec662
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Rusted Sword
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; One Hand Swords
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 2
+  weapon_filters.dps = 60
+  weapon_filters.edps = 60
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

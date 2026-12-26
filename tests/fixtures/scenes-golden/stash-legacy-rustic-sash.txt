@@ -1,0 +1,79 @@
+1 item(s)
+
+=== Sorrow Clasp Rustic Sash
+id: 36744db7d2e1ac6f8b3af5cb75efd03d95619167e39bb7eb7827266d5fb9f1cc
+location: #253, "Tab 3995 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"]
+frame type 2, category 'belts', item level 74, 2x1, count 1
+flags: identified, path of building item
+requirements: Level 57
+mod table:
+  #% chance for Flasks you use to not consume Charges = 10
+  #% increased Global Physical Damage = 22
+  #% reduced Flask Charges used = 18
+  +# to Armour = 300
+  +# to maximum Life = 6
+  +# total maximum Life = 6
+  +#% to Fire Resistance = 45
+  +#% total Elemental Resistance = 45
+  +#% total Resistance = 45
+  +#% total increased Physical Damage = 22
+  +#% total to Fire Resistance = 45
+  explicit #% chance for Flasks you use to not consume Charges = 10
+  explicit #% reduced Flask Charges used = 18
+  explicit +# to Armour = 300
+  explicit +# to maximum Life = 6
+  explicit +#% to Fire Resistance = 45
+  implicit #% increased Global Physical Damage = 22
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Sorrow Clasp
+  Rustic Sash
+  --------
+  Requirements:
+  Level: 57
+  --------
+  Item Level: 74
+  --------
+  { Implicit Modifier }
+  22% increased Global Physical Damage
+  --------
+  { Explicit Modifier }
+  +300 to Armour
+  { Explicit Modifier }
+  +6 to maximum Life
+  { Explicit Modifier }
+  +45% to Fire Resistance
+  { Explicit Modifier }
+  18% reduced Flask Charges used
+  { Explicit Modifier }
+  10% chance for Flasks you use to not consume Charges
+tooltip:
+  <center><font color='#fff'>Sorrow Clasp Rustic Sash</font><hr>
+  Requires Level <font color='#fff'>57</font><br>
+  <hr>
+  <font color='#88f'>22% increased Global Physical Damage</font><br>
+  <hr>
+  <font color='#88f'>+300 to Armour<br>
+  +6 to maximum Life<br>
+  +45% to Fire Resistance<br>
+  18% reduced Flask Charges used<br>
+  10% chance for Flasks you use to not consume Charges</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "10% chance for Flasks you use to not consume Charges", which can no longer be added to Belts (since 3.21.0)</font></center>
+hash: adcee4d31c0ba160e54d4b36456505e2
+filters:
+  acquisition.tab = #253, "Tab 3995 (Remove-only)"
+  acquisition.name = Sorrow Clasp Rustic Sash
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 57
+  misc_filters.ilvl = 74
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"][/spoiler][/spoiler]

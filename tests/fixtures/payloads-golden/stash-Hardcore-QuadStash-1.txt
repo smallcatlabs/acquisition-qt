@@ -24,6 +24,13 @@ tooltip:
   Less Cooldown Recovery<br>
   Hindering Flasks</font></center>
 hash: dbc196d68ef5ed0375c0ed647e56363a
+filters:
+  acquisition.tab = #2, "Dump Tab"
+  acquisition.name = Inscribed Ultimatum
+  type_filters.category: Any Map; Misc Map Items
+  map_filters.area_level = 70
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

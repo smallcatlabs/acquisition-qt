@@ -1,0 +1,29 @@
+1 item(s)
+
+=== Made Up Map (Tier 16)
+id: made-up-markup-in-a-mod-name
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'maps', item level 84, 2x1, count 1
+flags: identified
+number without a property: Map Tier = 16
+mod table:
+  Rare Monsters have Elemental Thorns reflecting # Elemental Damage = 18
+  explicit Rare Monsters have Elemental Thorns reflecting # Elemental Damage = 18
+tooltip:
+  <center><font color='#fff'>Made Up Map (Tier 16)</font><hr>
+  <font color='#88f'>Rare Monsters have Elemental Thorns reflecting 18 Elemental Damage</font></center>
+hash: c6b95eff52b7e28fb201221cddeb15c5
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Map (Tier 16)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 16
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

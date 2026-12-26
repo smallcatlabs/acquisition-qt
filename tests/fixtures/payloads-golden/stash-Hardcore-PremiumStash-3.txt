@@ -49,6 +49,15 @@ tooltip:
   3 to 4 Added Physical Damage with Wand Attacks<br>
   4 to 34 Added Lightning Damage with Wand Attacks</font></center>
 hash: 198154cacfe03e5f4a445dae671c8f9c
+filters:
+  acquisition.tab = #22, "~price 2 chaos"
+  acquisition.name = Grim Arbiter Searching Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 48
+  misc_filters.ilvl = 70
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Sol Buckle Chain Belt
 id: 5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527
@@ -109,6 +118,15 @@ tooltip:
   19% increased Flask Charges gained<br>
   33% increased Projectile Attack Damage during any Flask Effect</font></center>
 hash: 67ddaf4445881ac41ab1d8d79e4b365c
+filters:
+  acquisition.tab = #22, "~price 2 chaos"
+  acquisition.name = Sol Buckle Chain Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 64
+  misc_filters.ilvl = 80
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

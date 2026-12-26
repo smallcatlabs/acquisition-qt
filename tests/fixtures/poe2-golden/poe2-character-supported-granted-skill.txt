@@ -31,6 +31,15 @@ tooltip:
   <font color='#88f'>+59 to maximum Life<br>
   +13% to Cold Resistance</font></center>
 hash: aee82834638baba5789aa4fc16f98d0d
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Stalwart Linen Belt of the Penguin
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 19
+  misc_filters.ilvl = 18
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Glittering Keth Raiment of the Salamander
 id: 64255dd3f1b3f360d740a6eb2cb4f6de049dc54b5d4dae091d29275842cffeae
@@ -59,6 +68,17 @@ tooltip:
   <font color='#88f'>+29 to maximum Energy Shield<br>
   +14% to Fire Resistance</font></center>
 hash: 10ce146b4e876d70f609b9246cd18cd0
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Glittering Keth Raiment of the Salamander
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Magic; Any Non-Unique
+  armour_filters.es = 103
+  req_filters.lvl = 28
+  req_filters.int = 47
+  misc_filters.ilvl = 29
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === Tempest Locket Jade Amulet
 id: 6faf38eae7f266c934f34b36139b63003c4cd3ff073451649ee00d1095ee5657
@@ -95,6 +115,15 @@ tooltip:
   +9% to Lightning Resistance<br>
   4.1 Life Regeneration per second</font></center>
 hash: 299d2713fc2e2bc712dc08c4b9a5260d
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Tempest Locket Jade Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 13
+  misc_filters.ilvl = 25
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Beryl Woven Focus of the Mage
 id: f3a65c696bc0d8292b99066a30220217f67524427e883d09cc4adab780de8bfc
@@ -130,6 +159,18 @@ tooltip:
   <font color='#88f'>+10 to maximum Mana<br>
   +1 to Level of all Spell Skills</font></center>
 hash: 997c66578f726e0eba1251b96c6d8ba5
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Beryl Woven Focus of the Mage
+  type_filters.category: Foci
+  type_filters.rarity: Magic; Any Non-Unique
+  armour_filters.es = 15
+  socket_filters.sockets: 1 (r0 g0 b0 w0)
+  req_filters.lvl = 15
+  req_filters.int = 11
+  misc_filters.ilvl = 9
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === Desert Rune
 id: f2c04e615e3078a1daab36d3dfd142acc33a7638da33bac6bcd8ddccaea3a459
@@ -150,6 +191,14 @@ tooltip:
   Wand or Staff: Gain 14% of Damage as Extra Fire Damage<br>
   Armour: +14% to Fire Resistance</font></center>
 hash: 1a326816603aa33ecc93ed331dbef3d1
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Desert Rune
+  type_filters.category: Augment
+  req_filters.lvl = 15
+  misc_filters.stack_size = 1
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Opaque Giant Mana Flask of the Practitioner
 id: 8cc89412fb7b2c1b444d5eab125a2adb99dfcadc42f7fff9e81db90d551235fb
@@ -180,6 +229,15 @@ tooltip:
   <font color='#88f'>44% increased Amount Recovered<br>
   18% reduced Charges per use</font></center>
 hash: 068c18e56e385a47731fdd1c146a02f3
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Opaque Giant Mana Flask of the Practitioner
+  type_filters.category: Any Flask; Mana Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 23
+  misc_filters.ilvl = 26
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Compact Colossal Life Flask of the Verdant
 id: cdd7261e97b9d362b55477cf15d55b45116b6e0052e17dc7a398ac61ffcdc2e8
@@ -208,6 +266,15 @@ tooltip:
   <font color='#88f'>Gains 0.20 Charges per Second<br>
   47% increased Amount Recovered</font></center>
 hash: d35ac00c12fb55bbab1e190ae5ba86cc
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Compact Colossal Life Flask of the Verdant
+  type_filters.category: Any Flask; Life Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 30
+  misc_filters.ilvl = 33
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Soaked Ruby Charm of the Constant
 id: 47156a6788fc40511544d856c7ff57e7c21614dc26f2143d119bed4f5adb9380
@@ -241,6 +308,15 @@ tooltip:
   <font color='#88f'>Recover 5 Mana when Used<br>
   30% increased Charges gained</font></center>
 hash: f167307906c08f96c7294b318180f9a9
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Soaked Ruby Charm of the Constant
+  type_filters.category: Charms
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 11
+  misc_filters.ilvl = 19
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Tempest Loop Sapphire Ring
 id: 0a87a0cd7c151f0a06df01581f9ab25ac54a131741428b5d4e345bc28fe88a03
@@ -278,6 +354,15 @@ tooltip:
   +6% to Fire Resistance<br>
   Gain 7 Life per enemy killed</font></center>
 hash: 0aefc0d70bf7ed3ef06cfbd510890102
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Tempest Loop Sapphire Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 12
+  misc_filters.ilvl = 14
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Sol Slippers Secured Leggings
 id: 29944e5af9ca4c1f759d6b1580d592c204f738fad1df6f0fc0789c257a9bbefd
@@ -314,6 +399,19 @@ tooltip:
   13% increased Rarity of Items found<br>
   +6% to Cold Resistance</font></center>
 hash: 8f8e9b66f9729a011766612b188ce7d9
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Sol Slippers Secured Leggings
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 48
+  armour_filters.es = 17
+  req_filters.lvl = 19
+  req_filters.str = 14
+  req_filters.int = 14
+  misc_filters.ilvl = 29
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === Stalwart Amethyst Ring of Success
 id: d5f6652391c9901fc8c8199129efa7165387ca1d31cc56ac43e867636e461600
@@ -342,6 +440,15 @@ tooltip:
   <font color='#88f'>+48 to maximum Life<br>
   Gain 5 Life per enemy killed</font></center>
 hash: f5d509b6de6800b1cfa3a50b524d291b
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Stalwart Amethyst Ring of Success
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 20
+  misc_filters.ilvl = 19
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Stout Stitched Gloves of the Thirsty
 id: 2270962554a5f87cec755da7e9fe0c06f248eecbee4fd19e7357357f020955a0
@@ -367,6 +474,17 @@ tooltip:
   <font color='#88f'>+62 to maximum Life<br>
   Leech 4.61% of Physical Attack Damage as Mana</font></center>
 hash: 58d60d1b62363dd049cb6ae4180f2572
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Stout Stitched Gloves of the Thirsty
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Magic; Any Non-Unique
+  armour_filters.es = 18
+  req_filters.lvl = 26
+  req_filters.int = 22
+  misc_filters.ilvl = 24
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === Blight Star Rattling Sceptre
 id: a42efe04e7ab65d333c729a12d2cd8fc00b4d4df5066c030c53ac4afe776882c
@@ -404,6 +522,14 @@ tooltip:
   +8 to Intelligence<br>
   16% increased Mana Regeneration Rate</font></center>
 hash: 5dc449d554d8daf8b06c3e425ce1e933
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Blight Star Rattling Sceptre
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Mace; Sceptres
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 10
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Skeletal Warrior
 id: 
@@ -422,6 +548,16 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>10</font>, Int <font color='#fff'>21</font></center>
 hash: 269e5e2ea55b54f9146028e78f2a9741
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Skeletal Warrior
+  type_filters.category: Any Gem; Skill Gems
+  socket_filters.sockets: 2 (r0 g0 b0 w0)
+  req_filters.lvl = 10
+  req_filters.int = 21
+  misc_filters.gem_level = 4
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Meat Shield I
 id: 
@@ -435,6 +571,12 @@ tooltip:
   Support, Minion<br>
   Category: <font color='#fff'>Meat Shield</font></center>
 hash: ed644f53010fbfbd29effca2be1250c3
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Meat Shield I
+  type_filters.category: Any Gem; Support Gems
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Viper Veil Cultist Crown
 id: ce37062d1ea389bdfc8ed1adbf5ab7698c41b26d88459f8833aaa0e2120c7739
@@ -478,6 +620,19 @@ tooltip:
   +15% to Lightning Resistance<br>
   10% increased Light Radius</font></center>
 hash: 189f73866f72a0e608ba3953186a65ee
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Viper Veil Cultist Crown
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 62
+  armour_filters.es = 22
+  req_filters.lvl = 19
+  req_filters.str = 15
+  req_filters.int = 15
+  misc_filters.ilvl = 20
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === Elemental Weakness
 id: 17f30a5d7d7ad73728b180ff68bc662006d1040787bc09f6ce598c7335b8bdec
@@ -498,6 +653,16 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>41</font></center>
 hash: d0b85295284b5b821266faa900cf7d0a
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Elemental Weakness
+  type_filters.category: Any Gem; Skill Gems
+  socket_filters.sockets: 2 (r0 g0 b0 w0)
+  req_filters.lvl = 22
+  req_filters.int = 41
+  misc_filters.gem_level = 7
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Flame Wall
 id: 160e98f4a86fa03f9a719864b71f55c44b4a78c273769c51a6c2de13d0ca23e6
@@ -520,6 +685,17 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>14</font>, Int <font color='#fff'>28</font></center>
 hash: ab6583b256d53599f70a7c519c0c3793
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Flame Wall
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 5
+  socket_filters.sockets: 2 (r0 g0 b0 w0)
+  req_filters.lvl = 14
+  req_filters.int = 28
+  misc_filters.gem_level = 5
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Fortress I
 id: b7b0fbc6665e689c87d5e1836cfea439d137068e0b6b38ad8f08528bdb3c61ef
@@ -533,6 +709,12 @@ tooltip:
   Support<br>
   Category: <font color='#fff'>Fortress</font></center>
 hash: f6a6b533e5eae06a05039cc62e695a11
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Fortress I
+  type_filters.category: Any Gem; Support Gems
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Rapid Casting I
 id: 7cfc98c1b193bdfbfe4a41d3d8be8c7141e5583199196fa53a14683e72deff53
@@ -546,6 +728,12 @@ tooltip:
   Support, Spell<br>
   Category: <font color='#fff'>Rapid Casting</font></center>
 hash: ad41f0540e7b0b30068b0412b0a08a0f
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Rapid Casting I
+  type_filters.category: Any Gem; Support Gems
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Vulnerability
 id: e70057b39780caad124db68ab2719ec277d869b01069842f85362a0495904d09
@@ -566,6 +754,16 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>41</font></center>
 hash: d7117d4c78ccf1f5dfd2b12476dfca48
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Vulnerability
+  type_filters.category: Any Gem; Skill Gems
+  socket_filters.sockets: 2 (r0 g0 b0 w0)
+  req_filters.lvl = 22
+  req_filters.int = 41
+  misc_filters.gem_level = 7
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Prolonged Duration I
 id: 0e4d0488af770db5bd93fa7fa9b0f9b8438739b95fcc65dda550eb9066c9ecbe
@@ -581,6 +779,12 @@ tooltip:
   Category: <font color='#fff'>Prolonged Duration</font><br>
   Cost Multiplier: <font color='#fff'>120%</font></center>
 hash: cfcdce7e098c329e50ad8f3a94138d7c
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Prolonged Duration I
+  type_filters.category: Any Gem; Support Gems
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Magnified Area I
 id: cd6acdf0ba2a54f31c20114f9052580ea7ebcb030fa0c2c06bec65f919b8e74e
@@ -596,6 +800,12 @@ tooltip:
   Category: <font color='#fff'>Increased Area of Effect</font><br>
   Cost Multiplier: <font color='#fff'>130%</font></center>
 hash: 315e311d52a69f233e502f7750cbce20
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Magnified Area I
+  type_filters.category: Any Gem; Support Gems
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Skeletal Arsonist
 id: 5270eedd8737f84ce31df2a21b0a72725988efd00d1cd48cc1592bfce8a385d1
@@ -614,6 +824,16 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>26</font>, Int <font color='#fff'>48</font></center>
 hash: 492cbc34048db9ce76b2913c040164fa
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Skeletal Arsonist
+  type_filters.category: Any Gem; Skill Gems
+  socket_filters.sockets: 2 (r0 g0 b0 w0)
+  req_filters.lvl = 26
+  req_filters.int = 48
+  misc_filters.gem_level = 8
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Multishot I
 id: 822ec3c879b21e548b472cddd41c71cd0d3281f844764bc67851583ee10f6ab4
@@ -627,6 +847,12 @@ tooltip:
   Support, Projectile<br>
   Category: <font color='#fff'>Additional Projectiles</font></center>
 hash: 20597ef68cecda03f4364519de2eaa2c
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Multishot I
+  type_filters.category: Any Gem; Support Gems
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Rapid Attacks I
 id: 855ee37e1782c4630067178dc1cebfa51bce4b29edb9378223a111950aac0e7e
@@ -640,6 +866,12 @@ tooltip:
   Support, Attack<br>
   Category: <font color='#fff'>Rapid Attacks</font></center>
 hash: 6019a4ac1a2b07612b66b38ec9105a33
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Rapid Attacks I
+  type_filters.category: Any Gem; Support Gems
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Pain Offering
 id: e7dca3c68fc7fe2c0b9de3a06f66fdfb3e517f5e8008341fcc6585926f99a48c
@@ -658,6 +890,16 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>26</font>, Int <font color='#fff'>48</font></center>
 hash: c523be39bdc1ef208ac2326bb906197f
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Pain Offering
+  type_filters.category: Any Gem; Skill Gems
+  socket_filters.sockets: 2 (r0 g0 b0 w0)
+  req_filters.lvl = 26
+  req_filters.int = 48
+  misc_filters.gem_level = 8
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Unearth
 id: 78fbe03ebb37738fa16e03827d0f543fe5a9ae0b736dba159f83cdb0d1444fb9
@@ -680,6 +922,17 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>18</font>, Int <font color='#fff'>35</font></center>
 hash: d6185941008316bc03e9c045866adb50
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Unearth
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 15
+  socket_filters.sockets: 2 (r0 g0 b0 w0)
+  req_filters.lvl = 18
+  req_filters.int = 35
+  misc_filters.gem_level = 6
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Brutality I
 id: ef5eaa12b2b60646c5dc2710069049a41526bae0d2ded32116e55eae2db1b5c2
@@ -695,6 +948,12 @@ tooltip:
   Category: <font color='#fff'>Brutality</font><br>
   Cost Multiplier: <font color='#fff'>120%</font></center>
 hash: 4d9ff700cf28af0775d45f4261110541
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Brutality I
+  type_filters.category: Any Gem; Support Gems
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Raging Spirits
 id: 6a50ab77cf2cb9cbcbdb0414c4b8c89e3ace5fd07be0d7cc77863cae9a268e05
@@ -713,6 +972,16 @@ tooltip:
   <hr>
   Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>41</font></center>
 hash: e466d8d452ab4ae26daf1c59623af282
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Raging Spirits
+  type_filters.category: Any Gem; Skill Gems
+  socket_filters.sockets: 2 (r0 g0 b0 w0)
+  req_filters.lvl = 22
+  req_filters.int = 41
+  misc_filters.gem_level = 7
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Fire Attunement
 id: 5d94ba6be80c689c0149400a68210977b928c92018f23082233ab2c19e63bbf4
@@ -726,6 +995,12 @@ tooltip:
   Support, Fire<br>
   Category: <font color='#fff'>Fire Attunement</font></center>
 hash: 522cc4b65e65bc2aa9d550e9b2239671
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Fire Attunement
+  type_filters.category: Any Gem; Support Gems
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Last Gasp
 id: ecdd3437abdad2c47986320137b0099334b89a04935be2b2b896750f02743cb2
@@ -739,3 +1014,9 @@ tooltip:
   Support, Minion, Persistent, Duration<br>
   Category: <font color='#fff'>Last Gasp</font></center>
 hash: 540d313760f709b4a0854dba7865c76a
+filters:
+  acquisition.tab = ExampleCharacter8
+  acquisition.name = Last Gasp
+  type_filters.category: Any Gem; Support Gems
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified

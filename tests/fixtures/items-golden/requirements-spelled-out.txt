@@ -1,0 +1,42 @@
+1 item(s)
+
+=== Made Up Studded Belt
+id: made-up-requirements-spelled-out
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'belts', item level 84, 2x1, count 1
+flags: identified, path of building item
+requirements: Dex 98, Int 242, Level 68, Str 111
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Made Up
+  Studded Belt
+  --------
+  Requirements:
+  Level: 68
+  Strength: 111
+  Dex: 98
+  Intelligence: 242
+  --------
+  Item Level: 84
+tooltip:
+  <center><font color='#fff'>Made Up Studded Belt</font><hr>
+  Requires Level <font color='#fff'>68</font>, Strength <font color='#fff'>111</font>, Dex <font color='#fff'>98</font>, Intelligence <font color='#fff'>242</font></center>
+hash: 2b9a8ad5e9bfc45443ef9ac41f131893
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Studded Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 68
+  req_filters.str = 111
+  req_filters.dex = 98
+  req_filters.int = 242
+  misc_filters.ilvl = 84
+  0: misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,59 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzIiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/0fcc51afcd/Bow2.png",
+ "league": "Standard",
+ "id": "made-up-a-searing-bow-with-a-crucible-tree",
+ "sockets": [
+  {"attr": "D", "group": 0, "sColour": "G"},
+  {"attr": "D", "group": 0, "sColour": "G"}
+ ],
+ "name": "Hypnotic Siege",
+ "typeLine": "Thicket Bow",
+ "baseType": "Thicket Bow",
+ "rarity": "Rare",
+ "ilvl": 56,
+ "identified": true,
+ "crucible": {
+  "layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6NDA3LCJhIjoyNzcsImwiOjMxNjUyLCJyIjoxNTgzNH1d/c01cce5c30/WeaponTree.png",
+  "nodes": {
+   "0": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/ByTheBlade.png", "in": [], "orbit": 0, "orbitIndex": 0, "out": ["1", "2"], "skill": 37668, "stats": ["Adds 7 to 16 Physical Damage"], "tier": 3},
+   "1": {"icon": "Art/2DArt/SkillIcons/passives/TrueStriker.png", "in": ["0"], "orbit": 1, "orbitIndex": 0, "out": [], "skill": 49170, "stats": ["+0.6% to Critical Strike Chance"], "tier": 2},
+   "2": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/strongarm.png", "in": ["0"], "orbit": 1, "orbitIndex": 1, "out": ["4"], "skill": 36830, "stats": ["+12% to Quality"], "tier": 2},
+   "4": {"allocated": true, "icon": "Art/2DArt/SkillIcons/passives/Ascendants/SkillPoint.png", "in": ["2"], "orbit": 2, "orbitIndex": 1, "out": ["7", "8"], "skill": 13152, "stats": ["30% reduced Attribute Requirements"], "tier": 2},
+   "7": {"icon": "Art/2DArt/SkillIcons/passives/blastradius.png", "in": ["4"], "orbit": 3, "orbitIndex": 1, "out": [], "skill": 54589, "stats": ["32% increased Area of Effect if Intelligence is below 100"], "tier": 2},
+   "8": {"allocated": true, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CrucibleSupportGemRed.png", "in": ["4"], "orbit": 3, "orbitIndex": 2, "out": [], "skill": 24540, "stats": [], "tier": 1}
+  }
+ },
+ "crucibleMods": [
+  "Socketed Gems are Supported by Level 10 [SupportIronGrip::10|Iron Grip Support]",
+  "30% reduced Attribute Requirements",
+  "Adds 7 to 16 Physical Damage",
+  "+12% to Quality"
+ ],
+ "explicitMods": [
+  {"description": "75% increased Physical Damage"},
+  {"description": "+8% to Fire Resistance"},
+  {"description": "Grants 5 Life per Enemy Hit"},
+  {"description": "53% increased Elemental Damage with Attack Skills"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "inventoryId": "Stash1",
+ "properties": [
+  {"displayMode": 0, "name": "Bow", "values": []},
+  {"displayMode": 0, "name": "Quality", "type": 6, "values": [["+12%", 1]]},
+  {"displayMode": 0, "name": "Physical Damage", "type": 9, "values": [["76-220", 1]]},
+  {"displayMode": 0, "name": "Critical Strike Chance", "type": 12, "values": [["5.00%", 0]]},
+  {"displayMode": 0, "name": "Attacks per Second", "type": 13, "values": [["1.50", 0]]}
+ ],
+ "requirements": [
+  {"displayMode": 0, "name": "Level", "type": 62, "values": [["56", 0]]},
+  {"displayMode": 1, "name": "Dex", "type": 64, "values": [["125", 1]]}
+ ],
+ "searing": true,
+ "socketedItems": [],
+ "x": 2,
+ "y": 17
+}

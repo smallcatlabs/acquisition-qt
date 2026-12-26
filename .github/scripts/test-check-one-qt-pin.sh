@@ -15,7 +15,8 @@
 # make another version from it.
 #
 # Prints a line for each case and fails if any case did. Runs on Linux, and
-# uses no network; the Linux job of tests.yml runs it on every pull request.
+# uses no network; the Linux job of tests.yml runs it on a pull request that
+# changes .github.
 #
 # Usage: test-check-one-qt-pin.sh
 

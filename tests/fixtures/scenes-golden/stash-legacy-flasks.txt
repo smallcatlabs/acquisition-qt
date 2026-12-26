@@ -1,0 +1,276 @@
+4 item(s)
+
+=== Endless Gold Flask of the Lynx
+id: af848a9613c4736c5e96470512358197251512e40e9268716fcb95362d5af1ca
+location: #140, "Tab 3889 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="99" y="2" realm="pc"]
+frame type 1, category 'utility flasks', item level 85, 1x2, count 1
+flags: identified, enchanted, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 60 (number 60)
+  Currently has {0} Charges = 0 (number 0)
+  Lasts {0} Seconds = 6 (number 6)
+  Quality = 20 (number 20)
+requirements: Level 52
+mod table:
+  #% increased Charge Recovery = 30
+  #% increased Movement Speed during Effect = 10
+  #% increased effect = 65
+  Gains no Charges during Effect = 0
+  enchant #% increased effect = 65
+  enchant Gains no Charges during Effect = 0
+  explicit #% increased Charge Recovery = 30
+  explicit #% increased Movement Speed during Effect = 10
+path of building:
+  Item Class: Utility Flasks
+  Rarity: Magic
+  Endless Gold Flask of the Lynx
+  --------
+  Quality: +20% (augmented)
+  Lasts 6 (augmented) Seconds
+  Consumes 60 of 80 Charges on use
+  Currently has 0 Charges
+  +30% to Item Rarity
+  --------
+  Requirements:
+  Level: 52
+  --------
+  Item Level: 85
+  --------
+  65% increased effect (enchant)
+  Gains no Charges during Effect (enchant)
+  --------
+  { Explicit Modifier }
+  30% increased Charge Recovery
+  { Explicit Modifier }
+  10% increased Movement Speed during Effect
+tooltip:
+  <center><font color='#fff'>Endless Gold Flask of the Lynx</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Lasts <font color='#88f'>6</font> Seconds<br>
+  Consumes <font color='#fff'>60</font> of <font color='#fff'>80</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <font color='#88f'>+30% to Item Rarity</font><br>
+  <hr>
+  Requires Level <font color='#fff'>52</font><br>
+  <hr>
+  <font color='#b4b4ff'>65% increased effect<br>
+  Gains no Charges during Effect</font><br>
+  <hr>
+  <font color='#88f'>30% increased Charge Recovery<br>
+  10% increased Movement Speed during Effect</font></center>
+hash: e7ae13d600ba726cad0b5322eadca409
+filters:
+  acquisition.tab = #140, "Tab 3889 (Remove-only)"
+  acquisition.name = Endless Gold Flask of the Lynx
+  type_filters.category: Any Flask; Utility Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 52
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== Taste of Hate Sapphire Flask
+id: 6c81ef126add834ec84f9bd3476f40cffb1e7b8ad015bf92155e29af59481cce
+location: #140, "Tab 3889 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="75" y="2" realm="pc"]
+frame type 3, category 'utility flasks', item level 67, 1x2, count 1
+flags: identified, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 20 (number 20)
+  Currently has {0} Charges = 0 (number 0)
+  Lasts {0} Seconds = 8 (number 8)
+requirements: Level 18
+mod table:
+  #% chance to Avoid being Chilled during Effect = 30
+  #% chance to Avoid being Frozen during Effect = 30
+  #% of Physical Damage from Hits taken as Cold Damage during Effect = 15
+  Gain #% of Physical Damage as Extra Cold Damage during effect = 12
+  explicit #% chance to Avoid being Chilled during Effect = 30
+  explicit #% chance to Avoid being Frozen during Effect = 30
+  explicit #% of Physical Damage from Hits taken as Cold Damage during Effect = 15
+  explicit Gain #% of Physical Damage as Extra Cold Damage during effect = 12
+path of building:
+  Item Class: Utility Flasks
+  Rarity: Unique
+  Taste of Hate
+  Sapphire Flask
+  --------
+  Lasts 8 Seconds
+  Consumes 20 of 50 Charges on use
+  Currently has 0 Charges
+  +5% to maximum Cold Resistance
+  +40% to Cold Resistance
+  --------
+  Requirements:
+  Level: 18
+  --------
+  Item Level: 67
+  --------
+  { Unique Modifier }
+  15% of Physical Damage from Hits taken as Cold Damage during Effect
+  { Unique Modifier }
+  Gain 12% of Physical Damage as Extra Cold Damage during effect
+  { Unique Modifier }
+  30% chance to Avoid being Chilled during Effect
+  { Unique Modifier }
+  30% chance to Avoid being Frozen during Effect
+tooltip:
+  <center><font color='#fff'>Taste of Hate Sapphire Flask</font><hr>
+  Lasts <font color='#fff'>8</font> Seconds<br>
+  Consumes <font color='#fff'>20</font> of <font color='#fff'>50</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <font color='#88f'>+5% to maximum Cold Resistance<br>
+  +40% to Cold Resistance</font><br>
+  <hr>
+  Requires Level <font color='#fff'>18</font><br>
+  <hr>
+  <font color='#88f'>15% of Physical Damage from Hits taken as Cold Damage during Effect<br>
+  Gain 12% of Physical Damage as Extra Cold Damage during effect<br>
+  30% chance to Avoid being Chilled during Effect<br>
+  30% chance to Avoid being Frozen during Effect</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): has the line "15% of Physical Damage from Hits taken as Cold Damage during Effect", which the unique had before 3.25.0</font></center>
+hash: 7f6e6963a96788bd4bba71f45f013e78
+filters:
+  acquisition.tab = #140, "Tab 3889 (Remove-only)"
+  acquisition.name = Taste of Hate Sapphire Flask
+  type_filters.category: Any Flask; Utility Flasks
+  type_filters.rarity: Unique
+  req_filters.lvl = 18
+  misc_filters.ilvl = 67
+  acquisition.legacy: Any legacy; Old variant
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Dabbler's Topaz Flask of the Dove
+id: 03468b14a98638fd02187d70d8da01afb3f74c954182be241c3e33a27b856f35
+location: #140, "Tab 3889 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="64" y="2" realm="pc"]
+frame type 1, category 'utility flasks', item level 82, 1x2, count 1
+flags: identified, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 20 (number 20)
+  Currently has {0} Charges = 0 (number 0)
+  Lasts {0} Seconds = 5.80 (number 5.8)
+requirements: Level 65
+mod table:
+  #% increased Attack Speed during Effect = 17
+  #% increased Duration = -28
+  #% increased effect = 25
+  #% reduced Duration = 28
+  explicit #% increased Attack Speed during Effect = 17
+  explicit #% increased Duration = -28
+  explicit #% increased effect = 25
+  explicit #% reduced Duration = 28
+path of building:
+  Item Class: Utility Flasks
+  Rarity: Magic
+  Dabbler's Topaz Flask of the Dove
+  --------
+  Lasts 5.80 (augmented) Seconds
+  Consumes 20 of 50 Charges on use
+  Currently has 0 Charges
+  +5% to maximum Lightning Resistance
+  +40% to Lightning Resistance
+  --------
+  Requirements:
+  Level: 65
+  --------
+  Item Level: 82
+  --------
+  { Explicit Modifier }
+  28% reduced Duration
+  { Explicit Modifier }
+  25% increased effect
+  { Explicit Modifier }
+  17% increased Attack Speed during Effect
+tooltip:
+  <center><font color='#fff'>Dabbler's Topaz Flask of the Dove</font><hr>
+  Lasts <font color='#88f'>5.80</font> Seconds<br>
+  Consumes <font color='#fff'>20</font> of <font color='#fff'>50</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <font color='#88f'>+5% to maximum Lightning Resistance<br>
+  +40% to Lightning Resistance</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>28% reduced Duration<br>
+  25% increased effect<br>
+  17% increased Attack Speed during Effect</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "17% increased Attack Speed during Effect", which can no longer be added to Utility Flasks (since 3.25.0)</font></center>
+hash: 4ec7db6567eb02fd27fdbebc8b2673d2
+filters:
+  acquisition.tab = #140, "Tab 3889 (Remove-only)"
+  acquisition.name = Dabbler's Topaz Flask of the Dove
+  type_filters.category: Any Flask; Utility Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 65
+  misc_filters.ilvl = 82
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Bismuth Flask of the Hummingbird
+id: 475e24a7a77b1aac5c6c52c7faf3a88b70cc66f502ef392e82e646a9f63a35a9
+location: #140, "Tab 3889 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="31" y="0" realm="pc"]
+frame type 1, category 'utility flasks', item level 76, 1x2, count 1
+flags: identified, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 15 (number 15)
+  Currently has {0} Charges = 0 (number 0)
+  Lasts {0} Seconds = 8.50 (number 8.5)
+requirements: Level 49
+mod table:
+  #% increased Cast Speed during Effect = 14
+  explicit #% increased Cast Speed during Effect = 14
+path of building:
+  Item Class: Utility Flasks
+  Rarity: Magic
+  Bismuth Flask of the Hummingbird
+  --------
+  Lasts 8.50 Seconds
+  Consumes 15 of 40 Charges on use
+  Currently has 0 Charges
+  +35% to all Elemental Resistances
+  --------
+  Requirements:
+  Level: 49
+  --------
+  Item Level: 76
+  --------
+  { Explicit Modifier }
+  14% increased Cast Speed during Effect
+tooltip:
+  <center><font color='#fff'>Bismuth Flask of the Hummingbird</font><hr>
+  Lasts <font color='#fff'>8.50</font> Seconds<br>
+  Consumes <font color='#fff'>15</font> of <font color='#fff'>40</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <font color='#88f'>+35% to all Elemental Resistances</font><br>
+  <hr>
+  Requires Level <font color='#fff'>49</font><br>
+  <hr>
+  <font color='#88f'>14% increased Cast Speed during Effect</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "14% increased Cast Speed during Effect", which can no longer be added to Utility Flasks (since 3.25.0)</font></center>
+hash: 30fdc51d942dd37a1ce2ede2ac1aa99c
+filters:
+  acquisition.tab = #140, "Tab 3889 (Remove-only)"
+  acquisition.name = Bismuth Flask of the Hummingbird
+  type_filters.category: Any Flask; Utility Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 49
+  misc_filters.ilvl = 76
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="31" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="64" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="99" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="75" y="2" realm="pc"][/spoiler][/spoiler]

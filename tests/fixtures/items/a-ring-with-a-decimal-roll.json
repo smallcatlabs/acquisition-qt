@@ -1,0 +1,22 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-a-ring-with-a-decimal-roll",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "+13% to Fire and Cold Resistances"},
+  {"description": "+48 to Strength"},
+  {"description": "+107 to maximum Life"},
+  {"description": "0.26% of Physical Attack Damage Leeched as Life"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0
+}

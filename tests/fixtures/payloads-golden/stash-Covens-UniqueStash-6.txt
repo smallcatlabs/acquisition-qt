@@ -88,6 +88,23 @@ tooltip:
   Gain 144 Life on Culling Strike<br>
   Gain 18 Mana on Culling Strike</font></center>
 hash: d620a2d1e9f076090bea74ee67fbb840
+filters:
+  acquisition.tab = #1, ""
+  acquisition.name = Goblinedge Ambusher
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any Dagger; Daggers
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 8.3
+  weapon_filters.dps = 227.25
+  weapon_filters.pdps = 227.25
+  socket_filters.sockets: 3 (r0 g0 b1 w2)
+  socket_filters.links: 2 (r0 g0 b1 w1)
+  req_filters.lvl = 60
+  req_filters.dex = 113
+  req_filters.int = 113
+  misc_filters.ilvl = 79
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -1,0 +1,19 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-markup-in-a-mod-name",
+ "name": "Made Up",
+ "typeLine": "Map (Tier 16)",
+ "baseType": "Map (Tier 16)",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "Rare Monsters have [ElementalThorns|Elemental Thorns] reflecting 18 Elemental Damage"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0
+}

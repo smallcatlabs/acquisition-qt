@@ -1,0 +1,128 @@
+1 item(s)
+
+=== Vengeance Wing Imperial Bow
+id: a2a93391a14f072371a40e1e46cfa4759bd20af08a9f62eba5b89ab4e74636c1
+location: #148, "Tab 3897 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="1" y="3" realm="pc"]
+frame type 2, category 'bows', item level 100, 2x4, count 1
+flags: identified, path of building item
+note: ~price 50 chaos => price 50 chaos
+sockets: G-R-G-G-G-G (6 sockets, 6 linked; r1 g5 b0 w0)
+socket groups: r0 g0 b0 w0; r1 g5 b0 w0
+properties:
+  Attacks per Second = 1.70 (number 1.7)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 35-140
+  Quality = 20 (number 20)
+elemental damage: 88-198 (type 4), 8-167 (type 6)
+dps: 540.6 (physical 148.75, elemental 391.85, chaos 0)
+requirements: Dex 173, Level 66
+mod table:
+  #% increased Attack Speed = 17
+  #% increased Attribute Requirements = -18
+  #% increased Damage with Bleeding = 22
+  #% increased Elemental Damage with Attack Skills = 23
+  #% reduced Attribute Requirements = 18
+  +#% total Attack Speed = 17
+  Adds # to # Damage to Attacks = 230.5
+  Adds # to # Elemental Damage to Attacks = 230.5
+  Adds # to # Fire Damage = 143
+  Adds # to # Lightning Damage = 87.5
+  Attacks have #% chance to cause Bleeding = 20
+  explicit #% increased Attack Speed = 17
+  explicit #% increased Attribute Requirements = -18
+  explicit #% increased Damage with Bleeding = 22
+  explicit #% reduced Attribute Requirements = 18
+  explicit Adds # to # Fire Damage = 143
+  explicit Adds # to # Lightning Damage = 87.5
+  explicit Attacks have #% chance to cause Bleeding = 20
+  implicit #% increased Elemental Damage with Attack Skills = 23
+  pseudo #% increased Cold Damage with Attack Skills = 23
+  pseudo #% increased Elemental Damage with Attack Skills = 23
+  pseudo #% increased Fire Damage with Attack Skills = 23
+  pseudo #% increased Lightning Damage with Attack Skills = 23
+  pseudo Adds # to # Fire Damage to Attacks = 143
+  pseudo Adds # to # Lightning Damage to Attacks = 87.5
+path of building:
+  Item Class: Bows
+  Rarity: Rare
+  Vengeance Wing
+  Imperial Bow
+  --------
+  Bow
+  Quality: +20% (augmented)
+  Physical Damage: 35-140 (augmented)
+  Elemental Damage: 88-198 (augmented), 8-167 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.70 (augmented)
+  --------
+  Requirements:
+  Level: 66
+  Dex: 173 (augmented)
+  --------
+  Sockets: G-R-G-G-G-G 
+  --------
+  Item Level: 100
+  --------
+  { Implicit Modifier }
+  23% increased Elemental Damage with Attack Skills
+  --------
+  { Explicit Modifier }
+  18% reduced Attribute Requirements
+  { Explicit Modifier }
+  Adds 88 to 198 Fire Damage
+  { Explicit Modifier }
+  Adds 8 to 167 Lightning Damage
+  { Explicit Modifier }
+  17% increased Attack Speed
+  { Explicit Modifier }
+  Attacks have 20% chance to cause Bleeding
+  { Explicit Modifier }
+  22% increased Damage with Bleeding
+  --------
+  Note: ~price 50 chaos
+tooltip:
+  <center><font color='#fff'>Vengeance Wing Imperial Bow</font><hr>
+  Bow<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>35-140</font><br>
+  Elemental Damage: <font color='#960000'>88-198</font>, <font color='gold'>8-167</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.70</font><br>
+  <hr>
+  Requires Level <font color='#fff'>66</font>, Dex <font color='#88f'>173</font><br>
+  <hr>
+  <font color='#88f'>23% increased Elemental Damage with Attack Skills</font><br>
+  <hr>
+  <font color='#88f'>18% reduced Attribute Requirements<br>
+  Adds 88 to 198 Fire Damage<br>
+  Adds 8 to 167 Lightning Damage<br>
+  17% increased Attack Speed<br>
+  Attacks have 20% chance to cause Bleeding<br>
+  22% increased Damage with Bleeding</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 20% chance to cause Bleeding", which can no longer be added to Bows (since 3.25.0)</font></center>
+hash: 8ccdcee9ca6b994352a85d92dcd100ba
+filters:
+  acquisition.tab = #148, "Tab 3897 (Remove-only)"
+  acquisition.name = Vengeance Wing Imperial Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.7
+  weapon_filters.crit = 5
+  weapon_filters.dps = 540.6
+  weapon_filters.pdps = 148.75
+  weapon_filters.edps = 391.85
+  socket_filters.sockets: 6 (r1 g5 b0 w0)
+  socket_filters.links: 6 (r1 g5 b0 w0)
+  req_filters.lvl = 66
+  req_filters.dex = 173
+  misc_filters.quality = 20
+  misc_filters.ilvl = 100
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.identified, acquisition.priced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="1" y="3" realm="pc"][/spoiler][/spoiler]

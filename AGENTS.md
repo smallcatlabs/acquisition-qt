@@ -52,6 +52,14 @@ cmake --preset dev && cmake --build --preset dev && ctest --preset dev -j
 `BUILD.md`, "Tests", has the detail. Use the smallest of these that can fail
 for the change in hand:
 
+- **A case, before a test function.** Much of what is tested is data that
+  one test reads, and adding to it compiles nothing. What an item becomes,
+  and what the search filters read from it, is a file in
+  `tests/fixtures/items` (its `README.md`). What must hold for every item is
+  a rule in `tests/corpusrules.h`. A rule of the login is a row in
+  `tests/tst_oauthmanager.cpp` or `tests/tst_logindialog.cpp`. What the whole
+  application does is a scenario file, below. Write a test function only for
+  what none of these can say.
 - **A suite.** `tests/tst_<name>.cpp`. All suites link into one executable:
   `acq_tests <suite> [function]` runs one, `ctest --preset dev -j` runs all.
   `BUILD.md`, "Adding a test", says what to include and where a shared
@@ -62,9 +70,11 @@ for the change in hand:
   `ACQ_TEST_SCREENSHOT_DIR=<dir>` saves PNGs.
 - **The whole application.** `tests/appfixture.h` builds the real
   `Application` over a temporary data directory, with the network answered
-  from files. `tests/tst_appsmoke.cpp` and `tests/tst_applogin.cpp` run the
-  release smoke list this way; the list, and what of it is still checked by
-  hand, is in `RELEASE.md`, "The smoke list".
+  from files. The scenario files of `tests/scenarios/regular` (text, a line
+  for each thing done or shown; `tests/scenarios/README.md`) and
+  `tests/tst_applogin.cpp` run the release smoke list this way; the list,
+  and what of it is still checked by hand, is in `RELEASE.md`, "The smoke
+  list".
 - **The live API.** `live_capture` (`BUILD.md`, "Live capture") refreshes once
   against the real API, and with `--out` leaves what the window then shows as
   text and as a picture. Run it only with a live directory and an account the
@@ -91,6 +101,15 @@ for the change in hand:
 - **A change in behaviour comes with a test that fails without it.** Run the
   test and see it fail before writing the fix. A test that passes at once has
   proved nothing.
+- **A rewritten expectation is read.** `ACQ_UPDATE_GOLDEN=1` and a
+  scenario's `--update` accept whatever the application does now, a wrong
+  line as readily as a right one. Read every line they change, and say in
+  the pull request which kinds of line changed and why.
+- **A test is removed only for something seen to fail in its place.** Name
+  the case, rule, row or scenario that fails for what the test caught, and
+  see it fail. A pull request that retires, merges or speeds up tests runs
+  the mutation check and compares with its baseline
+  (`tests/mutation/README.md`): what was caught before is caught after.
 - **Fixtures use what the game actually sends.** A test that needs a reply
   reads a scene: `readScene` gives one of the real replies in
   `tests/fixtures/scenes`, character and account names scrubbed.

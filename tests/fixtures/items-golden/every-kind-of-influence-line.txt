@@ -1,0 +1,52 @@
+1 item(s)
+
+=== Made Up Studded Belt
+id: made-up-every-kind-of-influence-line
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'belts', item level 84, 2x1, count 1
+flags: identified, corrupted, fractured, synthesized, path of building item
+influence: shaper, hunter
+mod table:
+  +# to maximum Life = 55
+  +# total maximum Life = 55
+  explicit +# to maximum Life = 55
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Made Up
+  Studded Belt
+  --------
+  Item Level: 84
+  --------
+  { Explicit Modifier }
+  +55 to maximum Life
+  --------
+  Corrupted
+  --------
+  Shaper Item
+  Hunter Item
+  --------
+  Synthesised Item
+  --------
+  Fractured Item
+  Searing Exarch Item
+  Eater of Worlds Item
+tooltip:
+  <center><font color='#fff'>Made Up Studded Belt</font><hr>
+  <font color='#88f'>+55 to maximum Life</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+hash: 5d8b998907d1704bd0e5a3d5c922c492
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Studded Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.synthesised_item, misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified, misc_filters.corrupted, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

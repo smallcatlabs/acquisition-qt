@@ -1,0 +1,19 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-a-foil-with-no-variation-and-a-note",
+ "name": "Made Up Relic",
+ "typeLine": "Studded Belt",
+ "baseType": "Studded Belt",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "-2 Physical Damage taken from Attack Hits"}
+ ],
+ "frameType": 9,
+ "note": "~price 1 divine",
+ "x": 0,
+ "y": 0
+}

@@ -1,0 +1,26 @@
+1 item(s)
+
+=== Chaos Orb
+id: made-up-a-stack-size-without-a-slash
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 84, 2x1, count 7
+flags: identified
+properties:
+  Stack Size = 7 (number 7)
+tooltip:
+  <center><font color='#fff'>Chaos Orb</font><hr>
+  Stack Size: <font color='#fff'>7</font></center>
+hash: 0af9c4fd324b3b149f4453ed2dc090c1
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Chaos Orb
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.ilvl = 84
+  misc_filters.stack_size = 7
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

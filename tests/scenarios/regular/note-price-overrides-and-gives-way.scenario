@@ -1,0 +1,30 @@
+# Steps 5 and 6 of the smoke list: a note that is a price, set on an item in
+# the game, is the price in force; when the note goes, the price the user
+# set is back. From tst_appsmoke::notePriceOverridesAndGivesWay.
+start
+login
+expand all
+select Viper Suit
+type 7 in price
+press enter
+check row Viper Suit
+  | Viper Suit Loricated Ringmail | b/o 7 chaos
+
+# The item is priced in the game, in a currency that is not one of the
+# original nineteen: the note's price is the one in force.
+serve stash 1 with note ~b/o 5 jewellers on Viper Suit
+refresh Refresh Selected
+check refresh
+  | clean
+check row Viper Suit
+  | Viper Suit Loricated Ringmail | b/o 5 jewellers
+
+# The note goes: the user's own price is back, and was never dropped.
+serve stash 1
+refresh Refresh Selected
+check refresh
+  | clean
+check row Viper Suit
+  | Viper Suit Loricated Ringmail | b/o 7 chaos
+check prices
+  | item Viper Suit: b/o 7 chaos

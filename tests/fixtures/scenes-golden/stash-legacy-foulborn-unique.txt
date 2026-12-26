@@ -1,0 +1,82 @@
+1 item(s)
+
+=== Foulborn Rime Gaze Mind Cage
+id: 6506609ee3e98ae5674897e945354a87d84f99a4d5d812d98fe6007bd891d3a9
+location: #25, "Tab 3782 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="4" realm="pc"]
+frame type 3, category 'helmets', item level 83, 2x2, count 1
+flags: identified, mutated, path of building item
+sockets: W-W-W-W (4 sockets, 4 linked; r0 g0 b0 w4)
+socket groups: r0 g0 b0 w0; r0 g0 b0 w4
+properties:
+  Energy Shield = 120 (number 120)
+requirements: Int 138, Level 65
+mod table:
+  #% increased Energy Shield = 50
+  #% increased Energy Shield Recharge Rate = -50
+  #% reduced Energy Shield Recharge Rate = 50
+  +# to maximum Mana = 69
+  +# total maximum Mana = 69
+  +#% to Cold Damage over Time Multiplier = 50
+  Socketed Gems are Supported by Level # Frigid Bond Support = 25
+  explicit #% increased Energy Shield = 50
+  explicit #% increased Energy Shield Recharge Rate = -50
+  explicit #% reduced Energy Shield Recharge Rate = 50
+  explicit +# to maximum Mana = 69
+  explicit +#% to Cold Damage over Time Multiplier = 50
+  explicit Socketed Gems are Supported by Level # Frigid Bond Support = 25
+path of building:
+  Item Class: Helmets
+  Rarity: Unique
+  Foulborn Rime Gaze
+  Mind Cage
+  --------
+  Energy Shield: 120 (augmented)
+  --------
+  Requirements:
+  Level: 65
+  Int: 138
+  --------
+  Sockets: W-W-W-W 
+  --------
+  Item Level: 83
+  --------
+  { Unique Modifier }
+  +50% to Cold Damage over Time Multiplier
+  { Unique Modifier }
+  50% increased Energy Shield
+  { Unique Modifier }
+  50% reduced Energy Shield Recharge Rate
+  { Unique Modifier }
+  +69 to maximum Mana
+  { Foulborn Unique Modifier }
+  Socketed Gems are Supported by Level 25 Frigid Bond Support
+tooltip:
+  <center><font color='#fff'>Foulborn Rime Gaze Mind Cage</font><hr>
+  Energy Shield: <font color='#88f'>120</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font>, Int <font color='#fff'>138</font><br>
+  <hr>
+  <font color='#88f'>+50% to Cold Damage over Time Multiplier<br>
+  50% increased Energy Shield<br>
+  50% reduced Energy Shield Recharge Rate<br>
+  +69 to maximum Mana</font><br>
+  <font color='#cd2285'>Socketed Gems are Supported by Level 25 Frigid Bond Support</font></center>
+hash: a91fa4a660b9f50138c3a06ab97aa5de
+filters:
+  acquisition.tab = #25, "Tab 3782 (Remove-only)"
+  acquisition.name = Foulborn Rime Gaze Mind Cage
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Unique
+  armour_filters.es = 120
+  socket_filters.sockets: 4 (r0 g0 b0 w4)
+  socket_filters.links: 4 (r0 g0 b0 w4)
+  req_filters.lvl = 65
+  req_filters.int = 138
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.mutated
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="4" realm="pc"][/spoiler][/spoiler]

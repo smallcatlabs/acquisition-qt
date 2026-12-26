@@ -262,16 +262,18 @@ without a `QApplication`: it is compiled against the core library alone, with
 no Qt Widgets header in reach. A suite that must run one test function per
 process registers with `ACQ_TEST_SCENARIO_MAIN` and `acq_add_scenario_test`,
 as `tst_workerintegration` does, or with `ACQ_TEST_GUI_SCENARIO_MAIN` when it
-needs a `QApplication`, as `tst_appsmoke`, `tst_applogin` and
-`tst_appexpansion` do. `acq_add_scenario_test` takes the suite's name and
-reads its test functions from the suite's source, so a scenario is named in
-one place: a slot declared under `private slots:` is a CTest entry at the
-next build, with nothing to add to `tests/CMakeLists.txt`. The slots are
-read as text (`cmake/test_slots.cmake`), each written `void <name>();` on a
-line of its own; the configure step refuses a line there that it cannot
-read, and a second `private slots:` section however its heading is written,
-and does not pass over either. The `test_slots_cases` test tries the reader
-on what it reads and on each thing it refuses.
+needs a `QApplication`, as `tst_appsmoke` and `tst_applogin` do.
+`acq_add_scenario_test` takes the suite's name and reads its test functions
+from the suite's source, so a scenario is named in one place: a slot declared
+under `private slots:` is a CTest entry at the next build, with nothing to
+add to `tests/CMakeLists.txt`. The slots are read as text
+(`cmake/test_slots.cmake`), each written `void <name>();` on a line of its
+own; the configure step refuses a line there that it cannot read, and a
+second `private slots:` section however its heading is written, and does not
+pass over either. The reader carries its control (`cmake/check_control.cmake`):
+when the configure step includes it, before it reads a suite, it reads suites
+it writes itself, one it must read whole and one for each thing it must
+refuse.
 
 What a suite includes is most of what it costs to compile (#476), so:
 
@@ -293,7 +295,11 @@ What a suite includes is most of what it costs to compile (#476), so:
   suite that only needs a value parsed or written uses a helper from
   `testfixtures.h` (`makeTestWireItem`, `serializeTestToken`) or
   `util/json_readers.h`, and leaves glaze to the suites that test the JSON
-  itself.
+  itself. A reader for the whole of an item is the most expensive thing to
+  ask of it, and the tests have one: `strictread.h` reads a reply, an item or
+  a league account and refuses a key no type names. Its header names nothing
+  of glaze, and `tst_payloads`, the audit and `makeTestWireItem` all read
+  through it.
 
 What a test on files waits for when it runs is the sync to disk, not the
 opening of a file: on the Windows runner's system disk a sync takes 7 ms and
@@ -330,8 +336,12 @@ every push to `master`; that job is the one required check. The preset sets
 Windows job does too; `dev` does not. It compiles without optimization, because that is quicker and the tests
 run about as fast, and it keeps assertions on. Some warnings appear only in an
 optimized build, and no check fails for those. The optimized build is tested by
-the Windows job, the nightly sanitizer run and the release builds. To build
-what the check builds:
+the Windows job, the nightly sanitizer run and the release builds. In an
+optimized configuration too, with GCC and Clang, the suites and the tools
+under `tests/` are compiled without optimization: the optimizer was most of
+what a suite cost to compile, and a suite is run once (`tests/CMakeLists.txt`
+has the rule and its exceptions: the game data benchmark, and the Windows
+compiler, where it saved nothing). To build what the check builds:
 
 ```sh
 cmake --preset check
@@ -349,18 +359,23 @@ with `cmake -P`: `filters_boundary` and `core_boundary`
 (`cmake/boundary_check.cmake`), `glaze_boundary`, `payloads_boundary`,
 `worker_network_boundary` and `decision_citations`. Such a test is green on a
 tree that keeps the rule whether or not the script still refuses anything. So
-each script has a second test, `<script>_cases`
-(`cmake/<script>_test.cmake`), which runs it on small trees it writes: one for
-each thing the script must refuse, and some it must accept. A rule added to a
-script comes with its case. `cmake/check_cases.cmake` is what the case tests
-share, and says how one is written.
+each script but the last carries a control (`cmake/check_control.cmake`):
+on every run it first writes a small tree into the build directory that
+breaks each of its rules once, and fails unless it refuses everything planted
+there; only then does it read the real tree. A script that has stopped seeing
+fails by itself. A rule added to a script comes with a line of the control
+that breaks it, and the pull request that changes a rule says how the
+violation was planted in the tree by hand and seen to fail: the control shows
+that a rule refuses, not what it accepts. `decision_citations` has a second
+test instead, `decision_citations_cases`, which runs it on small trees of
+each rule's cases.
 
 A script that walks a source's lines gets them from
 `cmake/source_lines.cmake`, not from `file(STRINGS)` as a list: a CMake list
 joins lines at an unmatched square bracket, so a check that walked one passed
 over the lines after such a bracket (#606). The reader is still
 `file(STRINGS)`; its lines come back one to an element, each as the file has
-it. The `source_lines` test tries it.
+it. Each control plants its violation after such a line.
 
 ### Window tests
 
@@ -396,27 +411,44 @@ ACQ_TEST_SCREENSHOT_DIR=$PWD/build/dev/screenshots ctest --preset dev -R tst_mai
 
 ### Application scenarios
 
-`tests/tst_appsmoke.cpp` runs the release smoke list (`RELEASE.md`, "The
-smoke list") on the real `Application` (`tests/appfixture.h`): everything
-`main()` builds, over a temporary data directory, with the network answered
-from files by `tests/scriptednetwork.h`. The scene is three stash tabs from
+The files of `tests/scenarios/regular` run the release smoke list
+(`RELEASE.md`, "The smoke list") on the real `Application`
+(`tests/appfixture.h`): everything `main()` builds, over a temporary data
+directory, with the network answered from files by
+`tests/scriptednetwork.h`. The scene is three stash tabs from
 `tests/fixtures/scenes`, in the user store before the application starts
-and served again to a refresh. Each scenario is its own process and its own
-CTest entry, `tst_appsmoke.<scenario>`; a new one is a slot in that file, and
-nothing more ("Adding a test").
-`tests/tst_applogin.cpp` runs the list's first step, logging in, the same
-way, with a URL handler in place of the browser.
+and served again to a refresh. The start is that of an installed, signed-in
+Acquisition: the data directory is one this version used last, so nothing
+is backed up, and a stored login is refreshed as the application starts. A scenario is a text file, a line for each
+thing a person does and for each thing then shown, read by one interpreter
+(`tests/scenario.cpp`); `tests/scenarios/README.md` has the words. Each file
+is its own process and its own CTest entry, `scenario.<file>`; a new one is
+a file in that directory, and nothing is compiled or registered for it.
+`tests/tst_appsmoke.cpp` and `tests/tst_applogin.cpp` hold the scenarios
+that are not files (of the login: a socket that never answers, bytes no URL
+class writes, a server that counts requests on the application's clock, and
+the user stores that cannot be used): each function of those two is its own
+process and CTest entry, `tst_appsmoke.<scenario>` ("Adding a test"). The rules of the login are not
+scenarios but two tables, a transition to a row: `tests/tst_oauthmanager.cpp`
+has those of the login's state machine and `tests/tst_logindialog.cpp` those
+of the login window's league lists, both on the manager and the window alone
+(`tests/loginbench.h`), with a network a row answers by hand. A rule of the
+login is a row there; what the rest of the application does with a login is
+a scenario file, with a URL handler in place of the browser and a request
+over the loopback for its coming back.
 
 ```sh
-ctest --preset dev -R tst_appsmoke
-QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests tst_appsmoke refreshCheckedKeepsTheView
+ctest --preset dev -R '^scenario\.'
+QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests scenario tests/scenarios/regular/refresh-checked-keeps-the-view.scenario --trace
 ```
 
 A scenario does not sit through the application's own waits. What a session
 waits on between requests, the rate limiter's pacing and the shop's pauses,
 runs on the clock the application is built with: real time in `main()`, and
 in a scenario a clock that is real time plus what the scenario has skipped
-(`tests/scenarioclock.h`). `AppFixture::waitFor` waits for a condition and,
+(`tests/scenarioclock.h`). A scenario file says nothing of time: every line
+of it finds the application settled. In a test function,
+`AppFixture::waitFor` waits for a condition and,
 whenever the event loop has nothing left to deliver, moves that clock to the
 next thing the application waits for; `refresh` waits that way. A scenario
 that expects nothing more to happen calls `settle()`, which runs the event
@@ -431,7 +463,8 @@ Which scenario covers which step of the list, and what of each step is left
 to check by hand before a release, is said in one place: the list itself, in
 `RELEASE.md`. A scenario written for a step is named there, under its step.
 The `smoke_list_names` test fails when the list names a test that CTest does
-not run, and prints the scenarios of these two suites that no step names.
+not run, and prints the scenario files and the scenarios of these two suites
+that no step names.
 
 The scripted network stands in for `NetworkManager::send`, after
 `createRequest` has added the User-Agent and the bearer token: they are
@@ -621,6 +654,32 @@ The suite does the same for the Path of Exile 2 characters in
 `tests/fixtures/poe2-golden` (#644). `corpus_gamedata` cuts that excerpt when
 it is given the realm `poe2` as a fourth argument.
 
+And for two more sources: the Path of Exile 1 scenes, with an excerpt of
+their own in `tests/fixtures/scenes-repoe` and the golden files in
+`tests/fixtures/scenes-golden`; and the single items in
+`tests/fixtures/items`, each a file of one item as the stash API sends one,
+read with `tests/fixtures/repoe`, with the golden files in
+`tests/fixtures/items-golden`. A fix for what the application makes of an
+item adds the item there, not a test function: nothing is compiled, and the
+golden file's changed lines are the proof (`tests/fixtures/items/README.md`).
+
+Under each item, `filters:` says what every search filter reads from it
+(`corpus::dumpFilters`): the number, the text, the choices of a list that
+find it, the flags it has, the most a socket filter can ask of it. A filter
+that comes to disagree with the real items about a name shows there.
+
+A golden file says that something changed, not that something is wrong: it
+holds a wrong line as faithfully as a right one. So every reply is also asked
+the rules of `tests/corpusrules.h`, which hold whatever the golden file says:
+every item has a category; no shown text holds an unfilled `{0}` or the
+game's markup; a note that begins `~` is a price, the game's "do not index",
+or said in the log to be neither; a reply written out and read again becomes
+the same text, and so does one read under a locale whose decimal point is a
+comma; and the others listed there. What breaks a rule today is listed in
+`tests/fixtures/golden-known-violations.txt`. A violation that is not listed
+fails the suite, and so does a line there that breaks no rule any more, so
+the list only gets shorter. `ACQ_UPDATE_GOLDEN` does not write it.
+
 ### The audit (hand-run, not a test)
 
 `corpus_audit` (`tests/corpus_audit.cpp`, `tests/corpusaudit.h`) runs the
@@ -714,8 +773,9 @@ notes as they are, wherever a logged line says one; such a report is not
 for an issue.
 
 How the strict read goes on: `tst_payloads` reads the sample and the scenes
-with glaze told to refuse a key the type does not name, and glaze stops at
-the first. The audit reads the same way, finds the key glaze stopped at in
+with glaze told to refuse a key the type does not name
+(`tests/strictread.h`), and glaze stops at
+the first. The audit reads with the same function, finds the key glaze stopped at in
 the text, writes spaces over it and its value wherever the reply has them at
 that path, and reads again, until glaze refuses nothing. glaze alone decides
 which key is not named; a reply is read once more for each such key path.
@@ -816,6 +876,16 @@ replace the names, as the scenes have them
 (`tests/fixtures/scenes/README.md`), before any of it becomes a scene or is
 quoted in an issue.
 
+### Mutation check (hand-run, not a test)
+
+`tests/mutation/mutate.py` puts bugs of one line into `src/`, one at a time,
+and runs the suite on each, to see which of them no test notices. `ctest` and
+the workflows never run it: all of them take 20 to 25 minutes. A pull request
+that retires, merges or speeds up tests runs it and compares with
+`tests/mutation/baseline.tsv`, to show that what was caught still is.
+`tests/mutation/README.md` says how to run it, how to read what it prints, how
+a bug is added, and what it cannot show.
+
 ### Windows from another machine
 
 The pull-request job shows whether Windows builds and passes. To work on a
@@ -880,10 +950,10 @@ pictures back:
 ssh acq-win '
   ...the Visual Studio lines and Set-Location from above...
   $env:QT_QPA_FONTDIR = "C:\Windows\Fonts"
-  $env:ACQ_TEST_SCREENSHOT_DIR = "C:\src\shots"
-  ctest --preset release -R tst_appsmoke
+  $env:ACQ_SCENARIO_TRACE = "C:\src\shots"
+  ctest --preset release -R "^scenario\."
 '
-scp "acq-win:C:/src/shots/*.png" <a directory outside the repository>/
+scp -r "acq-win:C:/src/shots" <a directory outside the repository>/
 ```
 
 Leave the clone as `git status` found it: change the code on the branch and
@@ -1225,7 +1295,11 @@ names the file and line of what breaks it:
 The step after it tries the check itself
 (`.github/scripts/test-check-one-qt-pin.sh`): it breaks each of these in a
 copy of `.github`, and fails unless the check refuses every one, naming the
-file and line, and passes the copy as it stands.
+file and line, and passes the copy as it stands. It reads nothing outside
+`.github`, so it runs when a pull request changes a file there, and is
+skipped otherwise ("See whether .github changed" in `tests.yml`); the test of
+the release check, `test-check-final-is-scanned-beta.sh`, runs on the same
+condition.
 
 To change the Qt the workflows install, change that line.
 

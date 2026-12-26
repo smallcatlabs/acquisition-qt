@@ -1,0 +1,58 @@
+1 item(s)
+
+=== Test Item Gold Ring
+id: made-up-a-ring-with-a-crafted-and-a-fractured-line
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 84, 1x1, count 1
+flags: identified, crafted, fractured, path of building item
+influence: fractured, fractured
+mod table:
+  +# to Intelligence = 21
+  +# to maximum Life = 38
+  +# total maximum Life = 38
+  +# total maximum Mana = 10.5
+  +# total to Intelligence = 21
+  +#% to Lightning Resistance = 20
+  +#% total Elemental Resistance = 20
+  +#% total Resistance = 20
+  +#% total to Lightning Resistance = 20
+  crafted +# to Intelligence = 21
+  explicit +# to Intelligence = 21
+  explicit +# to maximum Life = 38
+  explicit +#% to Lightning Resistance = 20
+  fractured +#% to Lightning Resistance = 20
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Test Item
+  Gold Ring
+  --------
+  Item Level: 84
+  --------
+  { Fractured Modifier }
+  +20% to Lightning Resistance
+  { Explicit Modifier }
+  +38 to maximum Life
+  { Master Crafted Suffix Modifier }
+  +21 to Intelligence
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Test Item Gold Ring</font><hr>
+  <font color='#a29162'>+20% to Lightning Resistance</font><br>
+  <font color='#88f'>+38 to maximum Life</font><br>
+  <font color='#b4b4ff'>+21 to Intelligence</font></center>
+hash: fe6b865d320fbf1aa2402b1e259b59ff
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Test Item Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

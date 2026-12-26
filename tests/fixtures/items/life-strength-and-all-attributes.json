@@ -1,0 +1,21 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-life-strength-and-all-attributes",
+ "name": "Made Up",
+ "typeLine": "Studded Belt",
+ "baseType": "Studded Belt",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "+80 to maximum Life"},
+  {"description": "+31 to Strength"},
+  {"description": "+10 to all Attributes"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0
+}

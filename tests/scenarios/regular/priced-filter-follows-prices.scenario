@@ -1,0 +1,48 @@
+# Step 7 of the smoke list: the Priced filter follows the prices.
+# From tst_appsmoke::pricedFilterFollowsPrices.
+start
+login
+expand all
+select Viper Suit
+type 7 in price
+press enter
+select Hollow Vision
+type 8 in price
+press enter
+
+# Only what has a price is shown.
+open group Miscellaneous
+choose Yes in Priced
+expand all
+collapse Market
+select Hollow Vision
+check tree
+  |   [-] #16, "KB/CF Champ"
+  |         Viper Suit Loricated Ringmail | b/o 7 chaos
+  | *>      Hollow Vision Hypnotic Eye Jewel | b/o 8 chaos
+  |   [-] #22, "~price 2 chaos" [price 2 chaos]
+  |         Sol Buckle Chain Belt | price 2 chaos
+  |         Hypnotic Finger Moonstone Ring | price 2 chaos
+  |         Grim Arbiter Searching Eye Jewel | price 2 chaos
+  |   [+] #24, "Market"
+
+# Its price cleared, the row leaves.
+choose [Inherit] in price type
+check row Hollow Vision
+  | (no such row)
+
+# The tab priced, its other items join; the header stays selected and the
+# collapsed tab stays collapsed.
+select KB/CF Champ
+type 3 in price
+press enter
+check tree
+  | *>[-] #16, "KB/CF Champ" [b/o 3 chaos]
+  |         Viper Suit Loricated Ringmail | b/o 7 chaos
+  |         Iron Will Support | b/o 3 chaos
+  |         Hollow Vision Hypnotic Eye Jewel | b/o 3 chaos
+  |   [-] #22, "~price 2 chaos" [price 2 chaos]
+  |         Sol Buckle Chain Belt | price 2 chaos
+  |         Hypnotic Finger Moonstone Ring | price 2 chaos
+  |         Grim Arbiter Searching Eye Jewel | price 2 chaos
+  |   [+] #24, "Market"

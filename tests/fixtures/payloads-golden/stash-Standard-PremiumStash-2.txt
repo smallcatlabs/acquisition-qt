@@ -59,6 +59,15 @@ tooltip:
   1 Added Passive Skill is Ancestral Guidance<br>
   1 Added Passive Skill is Sleepless Sentries</font></center>
 hash: 0a4a4377d50c86777b6ff692c3e1e95f
+filters:
+  acquisition.tab = #26, "~price 222 divine (Remove-only)"
+  acquisition.name = Oblivion Scar Medium Cluster Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 54
+  misc_filters.ilvl = 70
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -40,14 +40,10 @@ private slots:
     void aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade();
     void aFracturedUniqueIsFracturedUnique_data();
     void aFracturedUniqueIsFracturedUnique();
-    void anItemCanBeOfTwoKinds();
-    void aHelmetEnchantedInTheLabyrinthIsLabyrinthEnchanted();
     void anEnchantmentTheLabyrinthGaveIsOne_data();
     void anEnchantmentTheLabyrinthGaveIsOne();
-    void anEnchantmentOfAnotherSourceIsNotTheLabyrinths();
     void aLabyrinthEnchantmentIsOnAHelmetGlovesBootsOrABelt();
     void withoutGameDataNoEnchantmentIsKnown();
-    void anItemWithAnIncubatorIsIncubated();
     void aFlaskEnchantedInTheSacredGroveIsHarvestEnchanted_data();
     void aFlaskEnchantedInTheSacredGroveIsHarvestEnchanted();
     void aFlaskEnchantedByAnOrbIsNotHarvestEnchanted();
@@ -353,7 +349,6 @@ void ItemLegacyTest::aScourgedItemIsScourged()
     QVERIFY(!item.IsLegacy(LegacyKind::Crucible));
 }
 
-// In the order of LegacyKinds(), whatever the order of the item's members.
 // Since 3.29.0 an item that is not unique is synthesised only by corrupting
 // a Synthesis unique into a rare item.
 void ItemLegacyTest::aSynthesisedItemIsSynthesisedUnlessItCanStillBeMade_data()
@@ -438,28 +433,14 @@ void ItemLegacyTest::aFracturedUniqueIsFracturedUnique()
                     : std::vector<ItemLegacy>{});
 }
 
-void ItemLegacyTest::anItemCanBeOfTwoKinds()
-{
-    QJsonObject maul = QJsonDocument::fromJson(kCrucibleMaul).object();
-    maul.insert("scourged", QJsonObject{{"tier", 1}});
-    const Item item = build(QJsonDocument(maul).toJson());
-    QCOMPARE(kindsOf(item), (std::vector{LegacyKind::Crucible, LegacyKind::Scourged}));
-}
+// An item of two kinds, in the order of LegacyKinds() whatever the order of
+// its members, is an item case: a-scourged-maul-with-a-crucible-tree.json
+// (tests/fixtures/items).
 
-// #837. The Labyrinth's font has enchanted nothing since 3.23. The helmet is
-// a real one, in Hardcore (stash-priced-by-note.json).
-void ItemLegacyTest::aHelmetEnchantedInTheLabyrinthIsLabyrinthEnchanted()
-{
-    const SceneTab tab = readSceneTab("stash-priced-by-note.json", realGameData());
-    QCOMPARE(tab.items.size(), size_t(1));
-    const Item &helmet = *tab.items.front();
-    QCOMPARE(helmet.typeLine(), "Close Helmet");
-    QCOMPARE(helmet.legacy(),
-             (std::vector<ItemLegacy>{
-                 {LegacyKind::LabyrinthEnchantment,
-                  "has the Labyrinth enchantment \"24% increased Firestorm explosion Area of "
-                  "Effect\""}}));
-}
+// #837. The Labyrinth's font has enchanted nothing since 3.23. A real helmet
+// it enchanted, in Hardcore, is the scene stash-priced-by-note.json: its
+// golden file (tests/fixtures/scenes-golden) has the kind and what decided
+// it, in the tooltip's last line and under `acquisition.legacy`.
 
 void ItemLegacyTest::anEnchantmentTheLabyrinthGaveIsOne_data()
 {
@@ -505,22 +486,10 @@ void ItemLegacyTest::anEnchantmentTheLabyrinthGaveIsOne()
                   QString("has the Labyrinth enchantment \"%1\"").arg(named)}}));
 }
 
-// An anointed belt (stash-one-belt.json) and a flask an Instilling Orb
-// enchanted (character-guardian.json), both real and both in Standard: each
-// has an enchantment, and none of them is the Labyrinth's.
-void ItemLegacyTest::anEnchantmentOfAnotherSourceIsNotTheLabyrinths()
-{
-    const SceneTab tab = readSceneTab("stash-one-belt.json", realGameData());
-    QCOMPARE(tab.items.size(), size_t(1));
-    const Item &belt = *tab.items.front();
-    QCOMPARE(belt.category(), "belts");
-    QVERIFY(belt.enchanted());
-    QVERIFY(belt.legacy().empty());
-
-    const auto flask = readSceneItem("character-guardian.json", "Ruby Flask", realGameData());
-    QVERIFY(flask->enchanted());
-    QVERIFY(flask->legacy().empty());
-}
+// An anointed belt (stash-one-belt.json) and the flasks an Instilling Orb
+// enchanted (character-guardian.json), real and in Standard, have an
+// enchantment that is neither the Labyrinth's nor the bench's: their golden
+// files say `acquisition.enchanted` and name no kind.
 
 // The font enchanted those four and nothing else, so the same words on
 // another item are another source's.
@@ -544,17 +513,10 @@ void ItemLegacyTest::withoutGameDataNoEnchantmentIsKnown()
     QVERIFY(tab.items.front()->legacy().empty());
 }
 
-// #837. Incubators can no longer be obtained (3.29); the helmet is a real
-// one with an incubator on it (stash-one-helmet.json).
-void ItemLegacyTest::anItemWithAnIncubatorIsIncubated()
-{
-    const SceneTab tab = readSceneTab("stash-one-helmet.json", emptyGameData());
-    QCOMPARE(tab.items.size(), size_t(1));
-    QCOMPARE(tab.items.front()->legacy(),
-             (std::vector<ItemLegacy>{
-                 {LegacyKind::Incubated, "is incubating \"Soul Core or Gold\""}}));
-    QVERIFY(build(belt("Standard")).legacy().empty());
-}
+// #837. Incubators can no longer be obtained (3.29). A real helmet with an
+// incubator on it is the scene stash-one-helmet.json, and the payload sample
+// has three such items: their golden files have the kind and what the item
+// is incubating.
 
 // #837. The Horticrafting Bench no longer enchants flasks (3.28). The lines
 // are the four the game data has, at values a flask shows after some use:

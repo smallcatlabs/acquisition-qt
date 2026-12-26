@@ -1,0 +1,28 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9BcmNhZGUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjEwLCJtdCI6MCwibWIiOnRydWV9XQ/8437325448/Arcade.png",
+ "league": "Solo Self-Found",
+ "id": "made-up-a-blight-ravaged-map",
+ "name": "",
+ "typeLine": "Blight-ravaged Map (Tier 16)",
+ "baseType": "Blight-ravaged Map (Tier 16)",
+ "rarity": "Normal",
+ "ilvl": 72,
+ "identified": true,
+ "properties": [
+  {"name": "Map Area", "values": [["Arcade", 0]], "displayMode": 0, "type": 105}
+ ],
+ "monsterLevel": 68,
+ "implicitMods": [
+  {"description": "Area is infested with Fungal Growths\nCan be Anointed up to 3 times"},
+  {"description": "Natural inhabitants of this area have been removed"}
+ ],
+ "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 18,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

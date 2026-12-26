@@ -83,6 +83,16 @@ tooltip:
   +25% to Chaos Resistance</font><br>
   <font color='#b4b4ff'>+32% to Cold Resistance</font></center>
 hash: 2c8311e082be1f5285a5f737031d8656
+filters:
+  acquisition.tab = #36, "Special Gear (Remove-only)"
+  acquisition.name = Skull Bond Cord Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 45
+  misc_filters.quality = 20
+  misc_filters.ilvl = 78
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.split, misc_filters.crafted, acquisition.enchanted
 
 === Rune Knuckle Titan Gauntlets
 id: 744217fb440048a385a8082dd5642ee9e28c1edff2ac38faa8c200386a46cf22
@@ -178,6 +188,19 @@ tooltip:
   13% increased Stun and Block Recovery</font><br>
   <font color='#b4b4ff'>+65 to maximum Life</font></center>
 hash: b567b349422fcb4ed2c7fa3e105a7b9c
+filters:
+  acquisition.tab = #36, "Special Gear (Remove-only)"
+  acquisition.name = Rune Knuckle Titan Gauntlets
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 316
+  socket_filters.sockets: 4 (r1 g0 b3 w0)
+  socket_filters.links: 4 (r1 g0 b3 w0)
+  req_filters.lvl = 69
+  req_filters.str = 98
+  misc_filters.ilvl = 77
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified, misc_filters.crafted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

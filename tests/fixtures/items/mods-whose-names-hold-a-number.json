@@ -1,0 +1,20 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-mods-whose-names-hold-a-number",
+ "name": "Made Up",
+ "typeLine": "Rusted Sword",
+ "baseType": "Rusted Sword",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "25% chance to Trigger Level 20 Animate Weapon on Kill"},
+  {"description": "50% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0
+}

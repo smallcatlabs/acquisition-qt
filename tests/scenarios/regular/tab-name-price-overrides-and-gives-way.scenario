@@ -1,0 +1,39 @@
+# Step 5 of the smoke list: a tab's name that is a price is the price in
+# force for the tab and for its items that have none of their own; renamed
+# back, the price the user set on the tab returns.
+# From tst_appsmoke::tabNamePriceOverridesAndGivesWay.
+start
+login
+expand all
+
+# The user prices a tab; its items take that price.
+select KB/CF Champ
+type 3 in price
+press enter
+check row #16
+  | [-] #16, "KB/CF Champ" [b/o 3 chaos]
+check row Hollow Vision
+  | Hollow Vision Hypnotic Eye Jewel | b/o 3 chaos
+
+# The tab is renamed in the game to a name that is a price.
+serve stash 1 named ~price 9 chaos
+refresh Refresh checked tabs
+check refresh
+  | clean
+check row #16
+  | [-] #16, "~price 9 chaos" [price 9 chaos]
+check row Hollow Vision
+  | Hollow Vision Hypnotic Eye Jewel | price 9 chaos
+
+# Renamed back, the user's price for the tab returns; it was never dropped
+# from the store.
+serve stash 1 named KB/CF Champ
+refresh Refresh checked tabs
+check refresh
+  | clean
+check row #16
+  | [-] #16, "KB/CF Champ" [b/o 3 chaos]
+check row Hollow Vision
+  | Hollow Vision Hypnotic Eye Jewel | b/o 3 chaos
+check prices
+  | tab KB/CF Champ: b/o 3 chaos

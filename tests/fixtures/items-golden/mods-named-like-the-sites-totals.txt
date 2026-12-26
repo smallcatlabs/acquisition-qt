@@ -1,0 +1,81 @@
+1 item(s)
+
+=== Made Up Studded Belt
+id: made-up-mods-named-like-the-sites-totals
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'belts', item level 84, 2x1, count 1
+flags: identified, path of building item
+mod table:
+  #% increased Burning Damage = 1
+  #% increased Cold Spell Damage = 4
+  #% increased Elemental Damage = 4
+  #% increased Elemental Damage with Attack Skills = 16
+  #% increased Fire Damage = 2
+  #% increased Fire Damage with Attack Skills = 8
+  #% increased Fire Spell Damage = 6
+  #% increased Lightning Spell Damage = 4
+  Adds # to # Cold Damage = 15
+  Adds # to # Cold Damage to Attacks = 2
+  Adds # to # Damage to Attacks = 17
+  Adds # to # Elemental Damage to Attacks = 17
+  explicit #% increased Burning Damage = 1
+  explicit #% increased Elemental Damage = 4
+  explicit #% increased Elemental Damage with Attack Skills = 16
+  explicit #% increased Fire Damage = 2
+  explicit #% increased Fire Damage with Attack Skills = 8
+  explicit Adds # to # Cold Damage = 15
+  explicit Adds # to # Cold Damage to Attacks = 2
+  pseudo #% increased Burning Damage = 7
+  pseudo #% increased Cold Damage = 4
+  pseudo #% increased Cold Damage with Attack Skills = 20
+  pseudo #% increased Elemental Damage with Attack Skills = 20
+  pseudo #% increased Fire Damage = 6
+  pseudo #% increased Fire Damage with Attack Skills = 30
+  pseudo #% increased Lightning Damage = 4
+  pseudo #% increased Lightning Damage with Attack Skills = 20
+  pseudo Adds # to # Cold Damage to Attacks = 17
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Made Up
+  Studded Belt
+  --------
+  Item Level: 84
+  --------
+  { Explicit Modifier }
+  1% increased Burning Damage
+  { Explicit Modifier }
+  2% increased Fire Damage
+  { Explicit Modifier }
+  4% increased Elemental Damage
+  { Explicit Modifier }
+  8% increased Fire Damage with Attack Skills
+  { Explicit Modifier }
+  16% increased Elemental Damage with Attack Skills
+  { Explicit Modifier }
+  Adds 10 to 20 Cold Damage
+  { Explicit Modifier }
+  Adds 1 to 3 Cold Damage to Attacks
+tooltip:
+  <center><font color='#fff'>Made Up Studded Belt</font><hr>
+  <font color='#88f'>1% increased Burning Damage<br>
+  2% increased Fire Damage<br>
+  4% increased Elemental Damage<br>
+  8% increased Fire Damage with Attack Skills<br>
+  16% increased Elemental Damage with Attack Skills<br>
+  Adds 10 to 20 Cold Damage<br>
+  Adds 1 to 3 Cold Damage to Attacks</font></center>
+hash: df7bd72f77ba229b4fa8f76089c00269
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Studded Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,38 @@
+1 item(s)
+
+=== Test Item Iron Greaves
+id: made-up-boots-with-a-fractured-line-of-two-sides
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'boots', item level 84, 1x1, count 1
+flags: identified, path of building item
+mod table:
+  #% chance to Avoid being Frozen = 80
+  explicit #% chance to Avoid being Frozen = 80
+  fractured #% chance to Avoid being Frozen = 80
+path of building:
+  Item Class: Boots
+  Rarity: Rare
+  Test Item
+  Iron Greaves
+  --------
+  Item Level: 84
+  --------
+  { Fractured Modifier }
+  80% chance to Avoid being Frozen
+tooltip:
+  <center><font color='#fff'>Test Item Iron Greaves</font><hr>
+  <font color='#a29162'>80% chance to Avoid being Frozen</font></center>
+hash: b4d91f13ea6b811c48c018c08b18cba5
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Test Item Iron Greaves
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

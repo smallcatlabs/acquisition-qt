@@ -1,0 +1,22 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-sockets-with-a-colour-and-no-attribute",
+ "sockets": [
+  {"group": 0, "sColour": "R"},
+  {"group": 0, "sColour": "G"},
+  {"group": 0, "sColour": "B"},
+  {"group": 0, "sColour": "W"}
+ ],
+ "name": "Made Up",
+ "typeLine": "Studded Belt",
+ "baseType": "Studded Belt",
+ "ilvl": 84,
+ "identified": true,
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0
+}

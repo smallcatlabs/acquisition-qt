@@ -1,0 +1,131 @@
+# #387: the tabs the user opened are open again once a filter, or By Item,
+# has come and gone, however they were opened; and what is opened or closed
+# under a filter stays with the filter. From tst_appexpansion, whose four
+# scenarios these are, one after another on one session: each part ends as
+# it began, which is the rule.
+#
+# The scene's item levels, which the Item Level filter here goes by: tab #16
+# holds 69 and 72, tab #22 holds 70, 78 and 80, tab #24 holds 46.
+start
+login
+open group Miscellaneous
+
+# Two tabs opened by their headers; the one between them stays closed.
+expand KB/CF Champ
+expand Market
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Viper Suit Loricated Ringmail
+  |       Iron Will Support
+  |       Hollow Vision Hypnotic Eye Jewel
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+
+# Item level 75 and up: the filter shows the closed tab alone, and opens it.
+type 75 in Item Level min
+check rows changes
+  | - [-] #16, "KB/CF Champ"
+  | -       Viper Suit Loricated Ringmail
+  | -       Iron Will Support
+  | -       Hollow Vision Hypnotic Eye Jewel
+  | - [+] #22, "~price 2 chaos" [price 2 chaos]
+  | - [-] #24, "Market"
+  | -       Dragon Crown Close Helmet | price 3 chaos
+  | + [-] #22, "~price 2 chaos" [price 2 chaos]
+  | +       Sol Buckle Chain Belt | price 2 chaos
+  | +       Hypnotic Finger Moonstone Ring | price 2 chaos
+
+# The filter removed: the two tabs are open again, and the tab the filter
+# opened is closed as the user left it.
+clear Item Level min
+check rows changes
+
+# By Item is left the same way a filter is.
+choose By Item in view
+check rows changes
+  | - [-] #16, "KB/CF Champ"
+  | + [-] All Items
+  | +       Sol Buckle Chain Belt | price 2 chaos
+  | +       Hypnotic Finger Moonstone Ring | price 2 chaos
+  | - [+] #22, "~price 2 chaos" [price 2 chaos]
+  | - [-] #24, "Market"
+  | +       Grim Arbiter Searching Eye Jewel | price 2 chaos
+choose By Tab in view
+check rows changes
+
+# What is opened or closed while a filter is on stays with the filter.
+# Before it: #16 closed, #22 and #24 open.
+collapse KB/CF Champ
+expand ~price 2 chaos
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Sol Buckle Chain Belt | price 2 chaos
+  |       Hypnotic Finger Moonstone Ring | price 2 chaos
+  |       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+
+# Item level 71 and up: two tabs have a match, and the filter opens both.
+type 71 in Item Level min
+check rows changes
+  | - [+] #16, "KB/CF Champ"
+  | + [-] #16, "KB/CF Champ"
+  | +       Hollow Vision Hypnotic Eye Jewel
+  | -       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | - [-] #24, "Market"
+  | -       Dragon Crown Close Helmet | price 3 chaos
+
+# Under the filter the user closes the tab that was open before it, and
+# closes and opens again the one that was closed before it.
+collapse ~price 2 chaos
+collapse KB/CF Champ
+expand KB/CF Champ
+check rows changes
+  | - [+] #16, "KB/CF Champ"
+  | - [-] #22, "~price 2 chaos" [price 2 chaos]
+  | -       Sol Buckle Chain Belt | price 2 chaos
+  | -       Hypnotic Finger Moonstone Ring | price 2 chaos
+  | -       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | - [-] #24, "Market"
+  | -       Dragon Crown Close Helmet | price 3 chaos
+  | + [-] #16, "KB/CF Champ"
+  | +       Hollow Vision Hypnotic Eye Jewel
+  | + [+] #22, "~price 2 chaos" [price 2 chaos]
+
+# The filter removed: the view is as it was before the filter. Neither
+# change made under it came along.
+clear Item Level min
+check rows changes
+
+# Every tab closed, then opened with Expand All; and a filter that ends by
+# text that is not a number, so no filter: every tab is back, open as it was.
+collapse all
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [+] #24, "Market"
+menu Expand All
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Viper Suit Loricated Ringmail
+  |       Iron Will Support
+  |       Hollow Vision Hypnotic Eye Jewel
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Sol Buckle Chain Belt | price 2 chaos
+  |       Hypnotic Finger Moonstone Ring | price 2 chaos
+  |       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+type 75 in Item Level min
+check rows changes
+  | - [-] #16, "KB/CF Champ"
+  | -       Viper Suit Loricated Ringmail
+  | -       Iron Will Support
+  | -       Hollow Vision Hypnotic Eye Jewel
+  | -       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | - [-] #24, "Market"
+  | -       Dragon Crown Close Helmet | price 3 chaos
+type 5% in Item Level min
+check rows changes

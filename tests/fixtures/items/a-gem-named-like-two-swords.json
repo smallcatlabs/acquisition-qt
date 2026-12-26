@@ -1,0 +1,44 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9GcmVuenkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/6eaf6bf70d/Frenzy.png",
+ "league": "Standard",
+ "id": "made-up-a-gem-named-like-two-swords",
+ "name": "",
+ "typeLine": "Energy Blade",
+ "baseType": "Energy Blade",
+ "ilvl": 0,
+ "identified": true,
+ "support": false,
+ "properties": [
+  {"name": "Attack, Projectile, Bow", "values": [], "displayMode": 0},
+  {"name": "Level", "values": [["16", 0]], "displayMode": 0, "type": 5},
+  {"name": "Cost", "values": [["10 Mana", 0]], "displayMode": 0},
+  {"name": "Attack Damage", "values": [["130.8% of base", 0]], "displayMode": 0},
+  {"name": "Effectiveness of Added Damage", "values": [["131%", 0]], "displayMode": 0},
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["62", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["138", 0]], "displayMode": 1, "type": 64}
+ ],
+ "additionalProperties": [
+  {"name": "Experience", "values": [["15264208/15264208", 0]], "displayMode": 2, "progress": 1, "type": 20}
+ ],
+ "nextLevelRequirements": [
+  {"name": "Level", "values": [["64", 0]], "displayMode": 0},
+  {"name": "Dex", "values": [["142", 0]], "displayMode": 1}
+ ],
+ "secDescrText": "Performs an attack with a ranged weapon that gives the character a frenzy charge if it hits. Frenzy charges increase your attack speed.",
+ "explicitMods": [
+  {"description": "7% more Attack Damage per Frenzy Charge"},
+  {"description": "7% more Attack Speed per Frenzy Charge"}
+ ],
+ "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+ "frameType": 4,
+ "frameTypeId": "Gem",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

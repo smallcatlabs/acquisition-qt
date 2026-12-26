@@ -1,0 +1,47 @@
+1 item(s)
+
+=== Made Up Gold Ring
+id: made-up-a-negative-roll-of-lightning-resistance
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 84, 2x1, count 1
+flags: identified, path of building item
+mod table:
+  +#% to Fire and Cold Resistances = 13
+  +#% to Lightning Resistance = -22
+  +#% total Elemental Resistance = 4
+  +#% total Resistance = 4
+  +#% total to Cold Resistance = 13
+  +#% total to Fire Resistance = 13
+  +#% total to Lightning Resistance = -22
+  explicit +#% to Fire and Cold Resistances = 13
+  explicit +#% to Lightning Resistance = -22
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Made Up
+  Gold Ring
+  --------
+  Item Level: 84
+  --------
+  { Explicit Modifier }
+  +13% to Fire and Cold Resistances
+  { Explicit Modifier }
+  -22% to Lightning Resistance
+tooltip:
+  <center><font color='#fff'>Made Up Gold Ring</font><hr>
+  <font color='#88f'>+13% to Fire and Cold Resistances<br>
+  -22% to Lightning Resistance</font></center>
+hash: b4a3d1d29e11f6b1a7440f1eb46e3bb0
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

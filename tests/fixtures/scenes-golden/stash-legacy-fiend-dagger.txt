@@ -1,0 +1,119 @@
+1 item(s)
+
+=== Chimeric Skewer Fiend Dagger
+id: 93b5a65b263158b8e8fc2cd25cb9e6455a19dc619c70928c729a1335ad043683
+location: #312, "~price 30 chaos (E) (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="3" realm="pc"]
+frame type 2, category 'rune daggers', item level 85, 1x3, count 1
+flags: identified, path of building item
+influence: elder, elder
+sockets: G B (2 sockets, 1 linked; r0 g1 b1 w0)
+socket groups: r0 g0 b0 w0; r0 g1 b0 w0; r0 g0 b1 w0
+properties:
+  Attacks per Second = 1.20 (number 1.2)
+  Critical Strike Chance = 9.00% (number 9)
+  Physical Damage = 22-87
+  Weapon Range: {0} metre = 1 (number 1)
+dps: 65.4 (physical 65.4, elemental 0, chaos 0)
+requirements: Dex 58, Int 123, Level 64
+mod table:
+  #% increased Area of Effect = 11
+  #% increased Elemental Damage with Attack Skills = 46
+  #% increased Global Critical Strike Chance = 40
+  #% of Physical Damage Converted to Chaos Damage = 13
+  +#% Global Critical Strike Chance = 40
+  +#% to Fire Resistance = 44
+  +#% total Critical Strike Chance for Spells = 40
+  +#% total Elemental Resistance = 44
+  +#% total Resistance = 44
+  +#% total to Fire Resistance = 44
+  Socketed Gems are Supported by Level # Ancestral Call Support = 18
+  explicit #% increased Area of Effect = 11
+  explicit #% increased Elemental Damage with Attack Skills = 46
+  explicit #% of Physical Damage Converted to Chaos Damage = 13
+  explicit +#% to Fire Resistance = 44
+  explicit Socketed Gems are Supported by Level # Ancestral Call Support = 18
+  implicit #% increased Global Critical Strike Chance = 40
+  pseudo #% increased Cold Damage with Attack Skills = 46
+  pseudo #% increased Elemental Damage with Attack Skills = 46
+  pseudo #% increased Fire Damage with Attack Skills = 46
+  pseudo #% increased Lightning Damage with Attack Skills = 46
+path of building:
+  Item Class: Rune Daggers
+  Rarity: Rare
+  Chimeric Skewer
+  Fiend Dagger
+  --------
+  Rune Dagger
+  Physical Damage: 22-87
+  Critical Strike Chance: 9.00%
+  Attacks per Second: 1.20
+  Weapon Range: 1 metre
+  --------
+  Requirements:
+  Level: 64
+  Dex: 58
+  Int: 123
+  --------
+  Sockets: G B 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  40% increased Global Critical Strike Chance
+  --------
+  { Explicit Modifier }
+  Socketed Gems are Supported by Level 18 Ancestral Call Support
+  { Explicit Modifier }
+  +44% to Fire Resistance
+  { Explicit Modifier }
+  11% increased Area of Effect
+  { Explicit Modifier }
+  13% of Physical Damage Converted to Chaos Damage
+  { Explicit Modifier }
+  46% increased Elemental Damage with Attack Skills
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Chimeric Skewer Fiend Dagger</font><hr>
+  Rune Dagger<br>
+  Physical Damage: <font color='#fff'>22-87</font><br>
+  Critical Strike Chance: <font color='#fff'>9.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.20</font><br>
+  Weapon Range: <font color='#fff'>1</font> metre<br>
+  <hr>
+  Requires Level <font color='#fff'>64</font>, Dex <font color='#fff'>58</font>, Int <font color='#fff'>123</font><br>
+  <hr>
+  <font color='#88f'>40% increased Global Critical Strike Chance</font><br>
+  <hr>
+  <font color='#88f'>Socketed Gems are Supported by Level 18 Ancestral Call Support<br>
+  +44% to Fire Resistance<br>
+  11% increased Area of Effect<br>
+  13% of Physical Damage Converted to Chaos Damage<br>
+  46% increased Elemental Damage with Attack Skills</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "+44% to Fire Resistance", which can no longer be added to Rune Daggers (since 3.26.0)<br>
+  Legacy (Base implicit): has the implicit "40% increased Global Critical Strike Chance"; Fiend Dagger now has "(50-55)% increased Global Critical Strike Chance"</font></center>
+hash: 5289f7e84716ac2ad154f58cb7a23a22
+filters:
+  acquisition.tab = #312, "~price 30 chaos (E) (Remove-only)"
+  acquisition.name = Chimeric Skewer Fiend Dagger
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any Dagger; Rune Daggers
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.2
+  weapon_filters.crit = 9
+  weapon_filters.dps = 65.4
+  weapon_filters.pdps = 65.4
+  socket_filters.sockets: 2 (r0 g1 b1 w0)
+  socket_filters.links: 1 (r0 g1 b1 w0)
+  req_filters.lvl = 64
+  req_filters.dex = 58
+  req_filters.int = 123
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Retired modifier; Base implicit
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="4" y="3" realm="pc"][/spoiler][/spoiler]

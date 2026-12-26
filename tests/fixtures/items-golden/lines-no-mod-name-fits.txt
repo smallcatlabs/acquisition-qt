@@ -1,0 +1,60 @@
+1 item(s)
+
+=== Made Up Gold Ring
+id: made-up-lines-no-mod-name-fits
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 84, 2x1, count 1
+flags: identified, enchanted, path of building item
+mod table:
+  #% increased Rarity of Items found = 9
+  +#% to Item Rarity = 14
+  Added Small Passive Skills grant: #% increased Totem Damage = 12
+  Allocates Watchtowers = 0
+  Players have -#% to all maximum Resistances = 9
+  enchant Added Small Passive Skills grant: #% increased Totem Damage = 12
+  enchant Allocates Watchtowers = 0
+  explicit +#% to Item Rarity = 14
+  explicit Players have -#% to all maximum Resistances = 9
+  implicit #% increased Rarity of Items found = 9
+  pseudo #% increased Rarity of Items found = 23
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Made Up
+  Gold Ring
+  --------
+  Item Level: 84
+  --------
+  Allocates Watchtowers (enchant)
+  Added Small Passive Skills grant: 12% increased Totem Damage (enchant)
+  --------
+  { Implicit Modifier }
+  9% increased Rarity of Items found
+  --------
+  { Explicit Modifier }
+  Players have -9% to all maximum Resistances
+  { Explicit Modifier }
+  +14% to Item Rarity
+tooltip:
+  <center><font color='#fff'>Made Up Gold Ring</font><hr>
+  <font color='#b4b4ff'>Allocates Watchtowers<br>
+  Added Small Passive Skills grant: 12% increased Totem Damage</font><br>
+  <hr>
+  <font color='#88f'>9% increased Rarity of Items found</font><br>
+  <hr>
+  <font color='#88f'>Players have -9% to all maximum Resistances<br>
+  +14% to Item Rarity</font></center>
+hash: 4dd53f7975d6fda9b8f060f1680c732d
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

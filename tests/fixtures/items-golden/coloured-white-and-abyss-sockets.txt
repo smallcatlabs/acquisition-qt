@@ -1,0 +1,37 @@
+1 item(s)
+
+=== Made Up Studded Belt
+id: made-up-coloured-white-and-abyss-sockets
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'belts', item level 84, 2x1, count 1
+flags: identified, path of building item
+sockets: R-G B-W A (5 sockets, 2 linked; r1 g1 b1 w1)
+socket groups: r0 g0 b0 w0; r1 g1 b0 w0; r0 g0 b1 w1; r0 g0 b0 w0
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Made Up
+  Studded Belt
+  --------
+  Sockets: R-G B-W A 
+  --------
+  Item Level: 84
+tooltip:
+  <center><font color='#fff'>Made Up Studded Belt</font><hr>
+  </center>
+hash: 539c0de0ca1330f4d136ba96076da515
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Studded Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  socket_filters.sockets: 5 (r1 g1 b1 w1)
+  socket_filters.links: 2 (r1 g1 b1 w1)
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

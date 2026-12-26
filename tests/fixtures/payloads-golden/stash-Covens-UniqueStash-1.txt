@@ -81,6 +81,23 @@ tooltip:
   +133 to Accuracy Rating<br>
   +0.2 metres to Weapon Range</font></center>
 hash: 4f89501821ee4096536decdd061a51f0
+filters:
+  acquisition.tab = #1, ""
+  acquisition.name = Wideswing Poleaxe
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Axes
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 5
+  weapon_filters.dps = 107.9
+  weapon_filters.pdps = 107.9
+  socket_filters.sockets: 4 (r0 g2 b0 w2)
+  socket_filters.links: 4 (r0 g2 b0 w2)
+  req_filters.lvl = 18
+  req_filters.str = 44
+  req_filters.dex = 25
+  misc_filters.ilvl = 75
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Limbsplit Woodsplitter
 id: ecd26cc1730cfd8cd8d9648f8893ed85863d7909aa391fed241d354ef4178c91
@@ -166,6 +183,23 @@ tooltip:
   Adds 5 to 10 Physical Damage<br>
   Culling Strike</font></center>
 hash: 395e8f606874b851cee5d913973d2f5a
+filters:
+  acquisition.tab = #1, ""
+  acquisition.name = Limbsplit Woodsplitter
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Axes
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 5
+  weapon_filters.dps = 93.6
+  weapon_filters.pdps = 93.6
+  socket_filters.sockets: 1 (r0 g0 b0 w1)
+  socket_filters.links: 1 (r0 g0 b0 w1)
+  req_filters.lvl = 13
+  req_filters.str = 36
+  req_filters.dex = 17
+  misc_filters.ilvl = 83
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

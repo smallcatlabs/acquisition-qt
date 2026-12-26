@@ -1,0 +1,72 @@
+1 item(s)
+
+=== Forbidden Taste Quartz Flask
+id: b4f07a14131796a3789fd4b90ea827a327387f35327093bad2f1ae4a162071d1
+location: #20, "Tab 3775"
+forum code: [linkItem location="Stash1" league="Corpus" x="91" y="0" realm="pc"]
+frame type 3, category 'utility flasks', item level 74, 1x2, count 1
+flags: identified, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 30 (number 30)
+  Currently has {0} Charges = 0 (number 0)
+  Lasts {0} Seconds = 7.20 (number 7.2)
+  Quality = 20 (number 20)
+requirements: Level 27
+mod table:
+  #% of Maximum Life taken as Chaos Damage per second = 8
+  Recover #% of Life on use = 86
+  explicit #% of Maximum Life taken as Chaos Damage per second = 8
+  explicit Recover #% of Life on use = 86
+path of building:
+  Item Class: Utility Flasks
+  Rarity: Unique
+  Forbidden Taste
+  Quartz Flask
+  --------
+  Quality: +20% (augmented)
+  Lasts 7.20 (augmented) Seconds
+  Consumes 30 of 60 Charges on use
+  Currently has 0 Charges
+  +10% chance to Suppress Spell Damage
+  Phasing
+  --------
+  Requirements:
+  Level: 27
+  --------
+  Item Level: 74
+  --------
+  { Unique Modifier }
+  Recover 86% of Life on use
+  { Unique Modifier }
+  8% of Maximum Life taken as Chaos Damage per second
+tooltip:
+  <center><font color='#fff'>Forbidden Taste Quartz Flask</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Lasts <font color='#88f'>7.20</font> Seconds<br>
+  Consumes <font color='#fff'>30</font> of <font color='#fff'>60</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <font color='#88f'>+10% chance to Suppress Spell Damage<br>
+  Phasing</font><br>
+  <hr>
+  Requires Level <font color='#fff'>27</font><br>
+  <hr>
+  <font color='#88f'>Recover 86% of Life on use<br>
+  8% of Maximum Life taken as Chaos Damage per second</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): has "8% of Maximum Life taken as Chaos Damage per second", a value the unique had before 3.15.0</font></center>
+hash: 015aece59a65fab609c6e650ae99fb1d
+filters:
+  acquisition.tab = #20, "Tab 3775"
+  acquisition.name = Forbidden Taste Quartz Flask
+  type_filters.category: Any Flask; Utility Flasks
+  type_filters.rarity: Unique
+  req_filters.lvl = 27
+  misc_filters.quality = 20
+  misc_filters.ilvl = 74
+  acquisition.legacy: Any legacy; Old variant
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="91" y="0" realm="pc"][/spoiler][/spoiler]

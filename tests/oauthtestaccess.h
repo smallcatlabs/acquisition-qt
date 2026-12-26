@@ -6,6 +6,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QString>
+#include <QTest>
 #include <QVariantMap>
 
 #include <chrono>
@@ -27,6 +28,14 @@ public:
     // What the refresh timer does when it fires: a scenario decides the
     // moment instead of the token's expiry against the wall clock.
     void refreshNow() const { m.refreshNow(); }
+
+    // Makes the refresh timer fire now, armed or not: what follows is what
+    // the manager has connected to it. True once it has fired.
+    bool fireRefreshTimer() const
+    {
+        m.m_refresh_timer.start(0);
+        return QTest::qWaitFor([this] { return !m.m_refresh_timer.isActive(); }, 5000);
+    }
 
     // How long until the refresh timer fires, if it is armed.
     std::optional<std::chrono::milliseconds> refreshDue() const

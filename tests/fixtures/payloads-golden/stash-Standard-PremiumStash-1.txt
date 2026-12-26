@@ -62,6 +62,15 @@ tooltip:
   +35% to Fire Resistance<br>
   Minions have 18% increased maximum Life</font></center>
 hash: e32a893aeaacdcc13eaaf78ddd96e14f
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Fate Finger Bone Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 57
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
 
 === Glittering Cloth Belt of the Brute
 id: 686f31b0507cf25f864d327b3475cb1fafccef49afc00bcb07637d0eeb87b931
@@ -106,6 +115,15 @@ tooltip:
   <font color='#88f'>+8 to Strength<br>
   +12 to maximum Energy Shield</font></center>
 hash: 9479675da8afde826e8783051b8a177e
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Glittering Cloth Belt of the Brute
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 16
+  misc_filters.ilvl = 34
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Agnerod North Imperial Staff
 id: 4e909146cc9b8675dc61130e0db220e8a76d99cd73ba4d530794ed511e4505cc
@@ -197,6 +215,23 @@ tooltip:
   15% chance to Shock<br>
   Damage Penetrates 20% Lightning Resistance</font></center>
 hash: 247546fea5a389adcff64a241dd5e74e
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Agnerod North Imperial Staff
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Any Staff; Staves
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.15
+  weapon_filters.crit = 8.5
+  weapon_filters.dps = 131.1
+  weapon_filters.pdps = 131.1
+  socket_filters.sockets: 3 (r0 g0 b1 w2)
+  socket_filters.links: 2 (r0 g0 b1 w1)
+  req_filters.lvl = 66
+  req_filters.str = 158
+  req_filters.int = 113
+  misc_filters.ilvl = 77
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === Mercenary Warrant
 id: be0015536ceb2b71ec272194624fab931b094439421a94e669de77acb10bc0c7
@@ -215,6 +250,13 @@ tooltip:
   Build: <font color='#fff'>Withertouch</font><br>
   Mercenary Level: <font color='#fff'>83</font></center>
 hash: 896195ad9e8ad827af48a2bd7d455bba
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Mercenary Warrant
+  type_filters.category: Any Map; Map Fragments
+  type_filters.rarity: Normal; Any Non-Unique
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Replica Volkuur's Guidance Zealot Gloves
 id: 618dafba5453776a8779b3b57b73928c0a9703ae99d0245c1c404d7292724780
@@ -292,6 +334,21 @@ tooltip:
   Chaos Skills have 20% chance to Ignite<br>
   50% less Ignite Duration</font></center>
 hash: 2732ffeb7e7cec77ab473cb398031e5e
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Replica Volkuur's Guidance Zealot Gloves
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Unique
+  armour_filters.ar = 79
+  armour_filters.es = 16
+  socket_filters.sockets: 1 (r0 g0 b0 w1)
+  socket_filters.links: 1 (r0 g0 b0 w1)
+  req_filters.lvl = 43
+  req_filters.str = 34
+  req_filters.int = 34
+  misc_filters.ilvl = 85
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === The Shaper's Manifold Ring
 id: e9f98d5d6ce61ed1dbc9f7ebe09ab035176337b1606b746a23b07ac37ea24a74
@@ -346,6 +403,15 @@ tooltip:
   <hr>
   <font color='#88f'>4% increased Experience gain</font></center>
 hash: b7caa6e69e3a4591318d074cb1a95948
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = The Shaper's Manifold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 68
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
 
 === Replica Frostbreath Ornate Mace
 id: 3ba9bb93a211e579a8e9c656877c93c0727ba85c97642c23faffba34ee95e22a
@@ -434,6 +500,23 @@ tooltip:
   Your Chaos Damage can Chill<br>
   Attacks with this Weapon deal Double Damage to Chilled Enemies</font></center>
 hash: bac410c335b68a49f2cd6c32c3a80abb
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Replica Frostbreath Ornate Mace
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Mace; One Hand Maces
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 5
+  weapon_filters.dps = 159.9
+  weapon_filters.pdps = 78
+  acquisition.cdps = 81.9
+  socket_filters.sockets: 2 (r0 g0 b0 w2)
+  socket_filters.links: 2 (r0 g0 b0 w2)
+  req_filters.lvl = 50
+  req_filters.str = 161
+  misc_filters.ilvl = 86
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Foulborn Rime Gaze Mind Cage
 id: 6506609ee3e98ae5674897e945354a87d84f99a4d5d812d98fe6007bd891d3a9
@@ -498,6 +581,19 @@ tooltip:
   +69 to maximum Mana</font><br>
   <font color='#cd2285'>Socketed Gems are Supported by Level 25 Frigid Bond Support</font></center>
 hash: 6d76337a878cc1bff960099003fc6b3b
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Foulborn Rime Gaze Mind Cage
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Unique
+  armour_filters.es = 120
+  socket_filters.sockets: 4 (r0 g0 b0 w4)
+  socket_filters.links: 4 (r0 g0 b0 w4)
+  req_filters.lvl = 65
+  req_filters.int = 138
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.mutated
 
 === Kalandra's Touch Ring
 id: 4c1814b1bfe6e56a1378c880439a3c31c738d0484b9cef4e61036198d8af2ed9
@@ -524,6 +620,14 @@ tooltip:
   <center><font color='#fff'>Kalandra's Touch Ring</font><hr>
   <font color='#88f'>Reflects opposite Ring</font></center>
 hash: 40bb5d6fbcd50250c89b83bc86c3819b
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Kalandra's Touch Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 80
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.mirrored
 
 === The Grey Spire Judgement Staff
 id: afc63b6d020e39b204230bc007e880c85f8812980de84e070e9ef02b4407ca6d
@@ -602,6 +706,21 @@ tooltip:
   +4% to all maximum Resistances<br>
   Implicit Modifier magnitudes are doubled</font></center>
 hash: 3182bab600b47e31a621ceaa35463aff
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = The Grey Spire Judgement Staff
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Any Staff; Warstaves
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.6
+  weapon_filters.crit = 8
+  weapon_filters.dps = 167.2
+  weapon_filters.pdps = 167.2
+  req_filters.lvl = 68
+  req_filters.str = 113
+  req_filters.int = 113
+  misc_filters.ilvl = 73
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === Sanctum Vaults Research
 id: 4b72da3703f23765b8b03f846af6898129f7454026dd68279187504aa307f256
@@ -630,6 +749,15 @@ tooltip:
   <hr>
   <font color='#88f'>Gain 18 Resolve when you kill a Boss</font></center>
 hash: dd84f2b58a434290af6fbf77913f3be7
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Sanctum Vaults Research
+  type_filters.category: Sanctum Research
+  type_filters.rarity: Normal; Any Non-Unique
+  map_filters.area_level = 83
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Rapture Hunger Shadow Axe
 id: bb67b5e4fd9fcb19a59bd527c2ed84fad4e6174049ab22265b46ae610e83da1f
@@ -714,6 +842,23 @@ tooltip:
   +20 to Accuracy Rating</font><br>
   <font color='#b4b4ff'>58% increased Physical Damage</font></center>
 hash: b508f2d12dda2d43c4d621c92bc4b805
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Rapture Hunger Shadow Axe
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Axes
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.43
+  weapon_filters.crit = 5
+  weapon_filters.dps = 180.895
+  weapon_filters.pdps = 180.895
+  socket_filters.sockets: 4 (r0 g0 b0 w4)
+  socket_filters.links: 4 (r0 g0 b0 w4)
+  req_filters.lvl = 33
+  req_filters.str = 80
+  req_filters.dex = 37
+  misc_filters.ilvl = 38
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted
 
 === Rusted Spike
 id: e122e59d4dde3a67386bdb4042b2e6d8d949d88a25c7db768b5a1f96e5bdc37b
@@ -766,6 +911,21 @@ tooltip:
   <hr>
   <font color='#88f'>+25% to Global Critical Strike Multiplier</font></center>
 hash: cf00e4520913a16d18aa41607880c241
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Rusted Spike
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; Thrusting One Hand Swords
+  type_filters.rarity: Normal; Any Non-Unique
+  weapon_filters.aps = 1.55
+  weapon_filters.crit = 5.5
+  weapon_filters.dps = 12.4
+  weapon_filters.pdps = 12.4
+  socket_filters.sockets: 2 (r0 g0 b0 w2)
+  socket_filters.links: 2 (r0 g0 b0 w2)
+  req_filters.dex = 20
+  misc_filters.ilvl = 3
+  0: req_filters.lvl, req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Honour Mangler Behemoth Mace
 id: d74339b765b4182bb2e797da1ede6b62bf3a3f627557af96e8ed467accdfe5f2
@@ -860,6 +1020,22 @@ tooltip:
   27% increased Attack Speed<br>
   Gain 69 Life per Enemy Killed</font></center>
 hash: 2ee2037b27ac4c2d69964fac431fe88c
+filters:
+  acquisition.tab = #25, "Special Gear (Remove-only)"
+  acquisition.name = Honour Mangler Behemoth Mace
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Mace; One Hand Maces
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.8
+  weapon_filters.crit = 5
+  weapon_filters.dps = 391.5
+  weapon_filters.pdps = 391.5
+  socket_filters.sockets: 3 (r2 g0 b0 w1)
+  socket_filters.links: 3 (r2 g0 b0 w1)
+  req_filters.lvl = 70
+  req_filters.str = 220
+  misc_filters.ilvl = 85
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

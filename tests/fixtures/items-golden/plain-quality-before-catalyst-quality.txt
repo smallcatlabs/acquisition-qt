@@ -1,0 +1,39 @@
+1 item(s)
+
+=== Made Up Gold Ring
+id: made-up-plain-quality-before-catalyst-quality
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 84, 2x1, count 1
+flags: identified, path of building item
+properties:
+  Quality = 5 (number 5)
+  Quality (Attribute Modifiers) = +20% (number 20)
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Made Up
+  Gold Ring
+  --------
+  Quality: +5% (augmented)
+  Quality (Attribute Modifiers): +20% (augmented)
+  --------
+  Item Level: 84
+tooltip:
+  <center><font color='#fff'>Made Up Gold Ring</font><hr>
+  Quality: <font color='#88f'>+5%</font><br>
+  Quality (Attribute Modifiers): <font color='#88f'>+20%</font></center>
+hash: 06781ceb83871b16a554231d6d0d8a85
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.quality = 5
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

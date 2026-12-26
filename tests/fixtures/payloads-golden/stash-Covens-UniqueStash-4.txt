@@ -65,6 +65,20 @@ tooltip:
   Gain 10 Mana per Enemy Killed<br>
   +30 to Accuracy Rating</font></center>
 hash: eae81d38572a2bbfd9dfd8506737ab95
+filters:
+  acquisition.tab = #1, ""
+  acquisition.name = Silverbranch Crude Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.54
+  weapon_filters.crit = 5
+  weapon_filters.dps = 26.95
+  weapon_filters.pdps = 26.95
+  socket_filters.sockets: 1 (r0 g0 b0 w1)
+  socket_filters.links: 1 (r0 g0 b0 w1)
+  misc_filters.ilvl = 77
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

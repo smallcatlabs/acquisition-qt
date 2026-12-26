@@ -45,6 +45,18 @@ tooltip:
   Players have 52% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech<br>
   Players are assaulted by Bloodstained Sawblades</font></center>
 hash: ec35c0eb600844272fbe62236e4d9302
+filters:
+  acquisition.tab = #1, "1"
+  acquisition.name = Foul Incitement Map (Tier 3)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 3
+  map_filters.map_packsize = 21
+  map_filters.map_iir = 49
+  map_filters.map_bonus = 55
+  misc_filters.ilvl = 70
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === Savage Map of Frenzy (Tier 3)
 id: f06190786109209e5dc46bdfec3a364253d855e89dc936265275768a57571d77
@@ -80,6 +92,18 @@ tooltip:
   Monsters have +1 to Maximum Frenzy Charges<br>
   Monsters gain a Frenzy Charge on Hit</font></center>
 hash: e0d6ac6430bc9432d0f32e0b21367a56
+filters:
+  acquisition.tab = #1, "1"
+  acquisition.name = Savage Map of Frenzy (Tier 3)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Magic; Any Non-Unique
+  map_filters.map_tier = 3
+  map_filters.map_packsize = 12
+  map_filters.map_iir = 64
+  map_filters.map_bonus = 32
+  misc_filters.ilvl = 70
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

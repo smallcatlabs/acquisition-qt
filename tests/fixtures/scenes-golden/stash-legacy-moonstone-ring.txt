@@ -1,0 +1,277 @@
+3 item(s)
+
+=== Piscator's Vigil Imbued Wand
+id: 1a86b836a1f2193110dd84c13df6e2da04750204db6ac1485d1c2bd397d880a1
+location: #93, "Tab 3843 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="8" y="0" realm="pc"]
+frame type 3, category 'wands', item level 77, 1x3, count 1
+flags: identified, path of building item
+sockets: G (1 sockets, 1 linked; r0 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r0 g1 b0 w0
+properties:
+  Attacks per Second = 1.76 (number 1.76)
+  Critical Strike Chance = 10.00% (number 10)
+requirements: Int 188, Level 59
+mod table:
+  #% increased Attack Speed = 10
+  #% increased Cold Spell Damage = 37
+  #% increased Critical Strike Chance = 25
+  #% increased Fire Spell Damage = 37
+  #% increased Lightning Spell Damage = 37
+  #% increased Spell Damage = 37
+  +# to Accuracy Rating = 399
+  +#% total Attack Speed = 10
+  Attacks with this Weapon have #% increased Elemental Damage = 105
+  Damage with Weapons Penetrates #% Elemental Resistances = 5
+  No Physical Damage = 0
+  explicit #% increased Attack Speed = 10
+  explicit #% increased Critical Strike Chance = 25
+  explicit +# to Accuracy Rating = 399
+  explicit Attacks with this Weapon have #% increased Elemental Damage = 105
+  explicit Damage with Weapons Penetrates #% Elemental Resistances = 5
+  explicit No Physical Damage = 0
+  implicit #% increased Spell Damage = 37
+path of building:
+  Item Class: Wands
+  Rarity: Unique
+  Piscator's Vigil
+  Imbued Wand
+  --------
+  Wand
+  Critical Strike Chance: 10.00% (augmented)
+  Attacks per Second: 1.76 (augmented)
+  --------
+  Requirements:
+  Level: 59
+  Int: 188
+  --------
+  Sockets: G 
+  --------
+  Item Level: 77
+  --------
+  { Implicit Modifier }
+  37% increased Spell Damage
+  --------
+  { Unique Modifier }
+  No Physical Damage
+  { Unique Modifier }
+  10% increased Attack Speed
+  { Unique Modifier }
+  25% increased Critical Strike Chance
+  { Unique Modifier }
+  +399 to Accuracy Rating
+  { Unique Modifier }
+  Attacks with this Weapon have 105% increased Elemental Damage
+  { Unique Modifier }
+  Damage with Weapons Penetrates 5% Elemental Resistances
+tooltip:
+  <center><font color='#fff'>Piscator's Vigil Imbued Wand</font><hr>
+  Wand<br>
+  Critical Strike Chance: <font color='#88f'>10.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.76</font><br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Int <font color='#fff'>188</font><br>
+  <hr>
+  <font color='#88f'>37% increased Spell Damage</font><br>
+  <hr>
+  <font color='#88f'>No Physical Damage<br>
+  10% increased Attack Speed<br>
+  25% increased Critical Strike Chance<br>
+  +399 to Accuracy Rating<br>
+  Attacks with this Weapon have 105% increased Elemental Damage<br>
+  Damage with Weapons Penetrates 5% Elemental Resistances</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)<br>
+  Legacy (Old variant): has the implicit "37% increased Spell Damage", which the unique had before 3.27.0, and 1 more such line</font></center>
+hash: 3969598b16fdc079a43fb9e24542e4c2
+filters:
+  acquisition.tab = #93, "Tab 3843 (Remove-only)"
+  acquisition.name = Piscator's Vigil Imbued Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.76
+  weapon_filters.crit = 10
+  socket_filters.sockets: 1 (r0 g1 b0 w0)
+  socket_filters.links: 1 (r0 g1 b0 w0)
+  req_filters.lvl = 59
+  req_filters.int = 188
+  misc_filters.ilvl = 77
+  acquisition.legacy: Any legacy; Discontinued; Old variant
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Ralakesh's Impatience Riveted Boots
+id: c4e8b5d21398a2948ca68e4e757ba2aadd2122f48b0db16a86755888e4758bef
+location: #93, "Tab 3843 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="9" y="2" realm="pc"]
+frame type 3, category 'boots', item level 85, 2x2, count 1
+flags: identified, path of building item
+sockets: B-B-B-R (4 sockets, 4 linked; r1 g0 b3 w0)
+socket groups: r0 g0 b0 w0; r1 g0 b3 w0
+properties:
+  Armour = 68 (number 68)
+  Energy Shield = 15 (number 15)
+requirements: Int 35, Level 36, Str 35
+mod table:
+  #% increased Movement Speed = 15
+  +#% to Chaos Resistance = 15
+  +#% to Cold Resistance = 17
+  +#% total Elemental Resistance = 17
+  +#% total Resistance = 32
+  +#% total to Chaos Resistance = 15
+  +#% total to Cold Resistance = 17
+  Corrupted Blood cannot be inflicted on you = 0
+  Count as having maximum number of Frenzy Charges = 0
+  explicit #% increased Movement Speed = 15
+  explicit +#% to Chaos Resistance = 15
+  explicit +#% to Cold Resistance = 17
+  explicit Corrupted Blood cannot be inflicted on you = 0
+  explicit Count as having maximum number of Frenzy Charges = 0
+path of building:
+  Item Class: Boots
+  Rarity: Unique
+  Ralakesh's Impatience
+  Riveted Boots
+  --------
+  Armour: 68
+  Energy Shield: 15
+  --------
+  Requirements:
+  Level: 36
+  Str: 35
+  Int: 35
+  --------
+  Sockets: B-B-B-R 
+  --------
+  Item Level: 85
+  --------
+  { Unique Modifier }
+  +17% to Cold Resistance
+  { Unique Modifier }
+  +15% to Chaos Resistance
+  { Unique Modifier }
+  15% increased Movement Speed
+  { Unique Modifier }
+  Corrupted Blood cannot be inflicted on you
+  { Unique Modifier }
+  Count as having maximum number of Frenzy Charges
+tooltip:
+  <center><font color='#fff'>Ralakesh's Impatience Riveted Boots</font><hr>
+  Armour: <font color='#fff'>68</font><br>
+  Energy Shield: <font color='#fff'>15</font><br>
+  <hr>
+  Requires Level <font color='#fff'>36</font>, Str <font color='#fff'>35</font>, Int <font color='#fff'>35</font><br>
+  <hr>
+  <font color='#88f'>+17% to Cold Resistance<br>
+  +15% to Chaos Resistance<br>
+  15% increased Movement Speed<br>
+  Corrupted Blood cannot be inflicted on you<br>
+  Count as having maximum number of Frenzy Charges</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): lacks the line "-1 to Maximum Frenzy Charges", as the unique did before 3.30.0</font></center>
+hash: e03066aa054aafcb1bda13658ec9af30
+filters:
+  acquisition.tab = #93, "Tab 3843 (Remove-only)"
+  acquisition.name = Ralakesh's Impatience Riveted Boots
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Unique
+  armour_filters.ar = 68
+  armour_filters.es = 15
+  socket_filters.sockets: 4 (r1 g0 b3 w0)
+  socket_filters.links: 4 (r1 g0 b3 w0)
+  req_filters.lvl = 36
+  req_filters.str = 35
+  req_filters.int = 35
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Old variant
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Plague Grasp Moonstone Ring
+id: 8a25f9544cc16c3ae91a05e1a60016263da46cd5e82d20732c41fcda262f6e3f
+location: #93, "Tab 3843 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="11" y="2" realm="pc"]
+frame type 2, category 'rings', item level 85, 1x1, count 1
+flags: identified, crafted, path of building item
+requirements: Level 65
+mod table:
+  #% increased Elemental Damage with Attack Skills = 6
+  +# to Dexterity = 52
+  +# to maximum Energy Shield = 18
+  +# to maximum Life = 51
+  +# total maximum Energy Shield = 18
+  +# total maximum Life = 51
+  +# total to Dexterity = 52
+  +#% to Cold and Chaos Resistances = 20
+  +#% to all Elemental Resistances = 15
+  +#% total Elemental Resistance = 65
+  +#% total Resistance = 85
+  +#% total to Chaos Resistance = 20
+  +#% total to Cold Resistance = 35
+  +#% total to Fire Resistance = 15
+  +#% total to Lightning Resistance = 15
+  crafted +# to maximum Life = 51
+  explicit #% increased Elemental Damage with Attack Skills = 6
+  explicit +# to Dexterity = 52
+  explicit +# to maximum Life = 51
+  explicit +#% to Cold and Chaos Resistances = 20
+  explicit +#% to all Elemental Resistances = 15
+  implicit +# to maximum Energy Shield = 18
+  pseudo #% increased Cold Damage with Attack Skills = 6
+  pseudo #% increased Elemental Damage with Attack Skills = 6
+  pseudo #% increased Fire Damage with Attack Skills = 6
+  pseudo #% increased Lightning Damage with Attack Skills = 6
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Plague Grasp
+  Moonstone Ring
+  --------
+  Requirements:
+  Level: 65
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +18 to maximum Energy Shield
+  --------
+  { Explicit Modifier }
+  +52 to Dexterity
+  { Explicit Modifier }
+  +15% to all Elemental Resistances
+  { Explicit Modifier }
+  +20% to Cold and Chaos Resistances
+  { Explicit Modifier }
+  6% increased Elemental Damage with Attack Skills
+  { Master Crafted Prefix Modifier }
+  +51 to maximum Life
+tooltip:
+  <center><font color='#fff'>Plague Grasp Moonstone Ring</font><hr>
+  Requires Level <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>+18 to maximum Energy Shield</font><br>
+  <hr>
+  <font color='#88f'>+52 to Dexterity<br>
+  +15% to all Elemental Resistances<br>
+  +20% to Cold and Chaos Resistances<br>
+  6% increased Elemental Damage with Attack Skills</font><br>
+  <font color='#b4b4ff'>+51 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "+18 to maximum Energy Shield"; Moonstone Ring now has "(7-10)% increased Cast Speed"</font></center>
+hash: 12ab17dbb5ab866686477415f5fd419c
+filters:
+  acquisition.tab = #93, "Tab 3843 (Remove-only)"
+  acquisition.name = Plague Grasp Moonstone Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 65
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="8" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="11" y="2" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="9" y="2" realm="pc"][/spoiler][/spoiler]

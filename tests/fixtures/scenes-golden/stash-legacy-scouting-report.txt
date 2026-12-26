@@ -1,0 +1,30 @@
+1 item(s)
+
+=== Influenced Scouting Report
+id: 54962d7ce17ae5b74436a856846ea362908801d1d8ddfda4f3fb0ca247b9ad6a
+location: #4, "Tab 3710"
+forum code: [linkItem location="Stash1" league="Corpus" x="41" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 54
+flags: identified
+properties:
+  Stack Size = 54/20
+tooltip:
+  <center><font color='#fff'>Influenced Scouting Report</font><hr>
+  Stack Size: <font color='#fff'>54/20</font><br>
+  <hr>
+  <font color='#88f'>Formally used to reroll all of Kirac's Atlas Missions, including at least one Shaper Guardian, Elder Guardian, or Elderslayer Map</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Influenced Scouting Report)</font></center>
+hash: 255288e7394b62d85a9cd0b5d5039570
+filters:
+  acquisition.tab = #4, "Tab 3710"
+  acquisition.name = Influenced Scouting Report
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 54
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="41" y="0" realm="pc"][/spoiler][/spoiler]

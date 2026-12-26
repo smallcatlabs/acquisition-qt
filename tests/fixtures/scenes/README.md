@@ -30,6 +30,12 @@ them would break for no reason of its own. The rules, which the
   excerpt in `../payloads-repoe` and the golden files in
   `../payloads-golden`. Only `tst_golden` and the corpus tools name those
   directories; game data a test needs is in `../repoe`.
+- `tst_golden` writes out what every item of every scene becomes and
+  compares it with `../scenes-golden` (`../poe2-golden` for a Path of
+  Exile 2 character), as it does for the sample, and asks the rules of
+  `tests/corpusrules.h` of it. So a scene that is added or replaced has its
+  game-data excerpt cut again (`../scenes-repoe/README.md`,
+  `../poe2-repoe/README.md`) and its golden file written.
 
 Nothing writes these files. To add a scene, copy a file of the sample (its
 character and account names are already replaced) under a name that says

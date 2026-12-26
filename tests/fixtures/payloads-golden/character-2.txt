@@ -51,6 +51,22 @@ tooltip:
   <hr>
   <font color='#88f'>Adds 1 to 3 Fire Damage to Spells and Attacks</font></center>
 hash: aa96f7b2ba5790cc6c4a34b38b965624
+filters:
+  acquisition.tab = ExampleCharacter2
+  acquisition.name = Goat's Horn
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Normal; Any Non-Unique
+  weapon_filters.aps = 1.4
+  weapon_filters.crit = 8
+  weapon_filters.dps = 14
+  weapon_filters.pdps = 14
+  socket_filters.sockets: 3 (r0 g0 b3 w0)
+  socket_filters.links: 2 (r0 g0 b2 w0)
+  req_filters.lvl = 6
+  req_filters.int = 29
+  misc_filters.ilvl = 15
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

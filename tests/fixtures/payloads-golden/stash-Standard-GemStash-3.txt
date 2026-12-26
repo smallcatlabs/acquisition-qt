@@ -30,6 +30,16 @@ tooltip:
   Rotates +1 times if Dual Wielding<br>
   Base radius is 1.7 metres</font></center>
 hash: cf688ee12ab4f665ef89d89d80086fc0
+filters:
+  acquisition.tab = #182, "Gems 7 (Remove-only)"
+  acquisition.name = Blade Trap
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 27
+  req_filters.dex = 64
+  misc_filters.quality = 16
+  misc_filters.gem_level = 5
+  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === Blade Trap
 id: 6724b47d6b90275280eba8e3f32bb12f380fdccdfc731489a53111f46c71949c
@@ -61,6 +71,16 @@ tooltip:
   Rotates +1 times if Dual Wielding<br>
   Base radius is 2.2 metres</font></center>
 hash: ff6b5e4883d1cfa461de69881b8b708f
+filters:
+  acquisition.tab = #182, "Gems 7 (Remove-only)"
+  acquisition.name = Blade Trap
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.dex = 155
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

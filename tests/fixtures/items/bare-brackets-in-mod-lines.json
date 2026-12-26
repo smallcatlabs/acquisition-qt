@@ -1,0 +1,20 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-bare-brackets-in-mod-lines",
+ "name": "Made Up",
+ "typeLine": "Spine Bow",
+ "baseType": "Spine Bow",
+ "ilvl": 84,
+ "identified": true,
+ "explicitMods": [
+  {"description": "You gain [Onslaught] for 4 seconds on Kill"},
+  {"description": "20% reduced Effect of [Onslaught] on you"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0
+}

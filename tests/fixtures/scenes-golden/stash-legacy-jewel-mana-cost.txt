@@ -1,0 +1,175 @@
+2 item(s)
+
+=== Pandemonium Heart Crimson Jewel
+id: a67e98208a11c43b176b7a2711cf182548afbb8e79117a3d2098bf13e6774704
+location: #73, "~b/o 5000/2 chaos"
+forum code: [linkItem location="Stash1" league="Corpus" x="1" y="9" realm="pc"]
+frame type 2, category 'jewels', item level 84, 1x1, count 1
+flags: identified, path of building item
+mod table:
+  #% increased Attack Speed with Two Handed Melee Weapons = 4
+  #% increased Chaos Damage = 12
+  #% reduced Mana Cost of Skills = 3
+  +#% to Fire Damage over Time Multiplier = 3
+  explicit #% increased Attack Speed with Two Handed Melee Weapons = 4
+  explicit #% increased Chaos Damage = 12
+  explicit #% reduced Mana Cost of Skills = 3
+  explicit +#% to Fire Damage over Time Multiplier = 3
+path of building:
+  Item Class: Jewels
+  Rarity: Rare
+  Pandemonium Heart
+  Crimson Jewel
+  --------
+  Item Level: 84
+  --------
+  { Explicit Modifier }
+  +3% to Fire Damage over Time Multiplier
+  { Explicit Modifier }
+  12% increased Chaos Damage
+  { Explicit Modifier }
+  4% increased Attack Speed with Two Handed Melee Weapons
+  { Explicit Modifier }
+  3% reduced Mana Cost of Skills
+tooltip:
+  <center><font color='#fff'>Pandemonium Heart Crimson Jewel</font><hr>
+  <font color='#88f'>+3% to Fire Damage over Time Multiplier<br>
+  12% increased Chaos Damage<br>
+  4% increased Attack Speed with Two Handed Melee Weapons<br>
+  3% reduced Mana Cost of Skills</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "3% reduced Mana Cost of Skills", which can no longer be added to Jewels (since 3.24.0)<br>
+  Legacy (Old modifier value): has "+3% to Fire Damage over Time Multiplier", a value no modifier gives it today</font></center>
+hash: 1ed1dd3b7a3e53ec01bd642b3c0257db
+filters:
+  acquisition.tab = #73, "~b/o 5000/2 chaos"
+  acquisition.name = Pandemonium Heart Crimson Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Retired modifier; Old modifier value
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Havoc Butcher Siege Axe
+id: 214936a13e4afef6af759c923bf0ba526d559ad54f7fe3be03917b3d5ce303e5
+location: #73, "~b/o 5000/2 chaos"
+forum code: [linkItem location="Stash1" league="Corpus" x="4" y="7" realm="pc"]
+frame type 2, category 'one hand axes', item level 63, 2x3, count 1
+flags: identified, crafted, fractured, path of building item
+influence: fractured, fractured
+sockets: R-G-R (3 sockets, 3 linked; r2 g1 b0 w0)
+socket groups: r0 g0 b0 w0; r2 g1 b0 w0
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 68-126
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+elemental damage: 12-27 (type 4)
+dps: 174.75 (physical 145.5, elemental 29.25, chaos 0)
+requirements: Dex 82, Level 59, Str 119
+mod table:
+  #% increased Damage with Bleeding = 47
+  #% increased Physical Damage = 50
+  +#% to Physical Damage over Time Multiplier = 16
+  +#% total increased Physical Damage = 50
+  Adds # to # Damage to Attacks = 19.5
+  Adds # to # Elemental Damage to Attacks = 19.5
+  Adds # to # Fire Damage = 19.5
+  Attacks have #% chance to cause Bleeding = 30
+  Gain # Mana per Enemy Killed = 1
+  crafted +#% to Physical Damage over Time Multiplier = 16
+  explicit #% increased Damage with Bleeding = 47
+  explicit #% increased Physical Damage = 50
+  explicit +#% to Physical Damage over Time Multiplier = 16
+  explicit Adds # to # Fire Damage = 19.5
+  explicit Attacks have #% chance to cause Bleeding = 30
+  explicit Gain # Mana per Enemy Killed = 1
+  fractured #% increased Damage with Bleeding = 47
+  fractured Attacks have #% chance to cause Bleeding = 30
+  pseudo Adds # to # Fire Damage to Attacks = 19.5
+path of building:
+  Item Class: One Hand Axes
+  Rarity: Rare
+  Havoc Butcher
+  Siege Axe
+  --------
+  One Handed Axe
+  Quality: +20% (augmented)
+  Physical Damage: 68-126 (augmented)
+  Elemental Damage: 12-27 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.50
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 59
+  Str: 119
+  Dex: 82
+  --------
+  Sockets: R-G-R 
+  --------
+  Item Level: 63
+  --------
+  { Fractured Suffix Modifier }
+  Attacks have 30% chance to cause Bleeding
+  { Fractured Suffix Modifier }
+  47% increased Damage with Bleeding
+  { Explicit Modifier }
+  50% increased Physical Damage
+  { Explicit Modifier }
+  Adds 12 to 27 Fire Damage
+  { Explicit Modifier }
+  Gain 1 Mana per Enemy Killed
+  { Master Crafted Modifier }
+  +16% to Physical Damage over Time Multiplier
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Havoc Butcher Siege Axe</font><hr>
+  One Handed Axe<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>68-126</font><br>
+  Elemental Damage: <font color='#960000'>12-27</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Str <font color='#fff'>119</font>, Dex <font color='#fff'>82</font><br>
+  <hr>
+  <font color='#a29162'>Attacks have 30% chance to cause Bleeding<br>
+  47% increased Damage with Bleeding</font><br>
+  <font color='#88f'>50% increased Physical Damage<br>
+  Adds 12 to 27 Fire Damage<br>
+  Gain 1 Mana per Enemy Killed</font><br>
+  <font color='#b4b4ff'>+16% to Physical Damage over Time Multiplier</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 30% chance to cause Bleeding", which can no longer be added to One Hand Axes (since 3.25.0)<br>
+  Legacy (Old modifier value): has "Gain 1 Mana per Enemy Killed", a value no modifier gives it today</font></center>
+hash: 34b50ccdf2e32ac62fa3491fc9ce545b
+filters:
+  acquisition.tab = #73, "~b/o 5000/2 chaos"
+  acquisition.name = Havoc Butcher Siege Axe
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; One Hand Axes
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 5
+  weapon_filters.dps = 174.75
+  weapon_filters.pdps = 145.5
+  weapon_filters.edps = 29.25
+  socket_filters.sockets: 3 (r2 g1 b0 w0)
+  socket_filters.links: 3 (r2 g1 b0 w0)
+  req_filters.lvl = 59
+  req_filters.str = 119
+  req_filters.dex = 82
+  misc_filters.quality = 20
+  misc_filters.ilvl = 63
+  acquisition.legacy: Any legacy; Retired modifier; Old modifier value
+  0: req_filters.int
+  yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="4" y="7" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="1" y="9" realm="pc"][/spoiler][/spoiler]

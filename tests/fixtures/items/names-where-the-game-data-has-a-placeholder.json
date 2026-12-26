@@ -1,0 +1,24 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/image/test.png",
+ "id": "made-up-names-where-the-game-data-has-a-placeholder",
+ "name": "Made Up",
+ "typeLine": "Gold Ring",
+ "baseType": "Gold Ring",
+ "ilvl": 84,
+ "identified": true,
+ "enchantMods": [
+  "Allocates [additional_spectre278|Death Attunement]",
+  "Allocates [totem_ranged_notable2670|Watchtowers]"
+ ],
+ "explicitMods": [
+  {"description": "Allocates [AscendancyAscendant38|Elementalist] if you have the matching modifier on Forbidden Flesh"},
+  {"description": "Socketed Gems are Supported by Level 20 [SupportSpellTotem::20|Spell Totem Support]"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0
+}

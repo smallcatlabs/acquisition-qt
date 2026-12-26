@@ -1,0 +1,75 @@
+1 item(s)
+
+=== Carrion Gyre Amethyst Ring
+id: 07e3b3798982eb64c24e818605333003d2f986904f17389460d112ce20e05b46
+location: #196, "Tab 3940 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="4" realm="pc"]
+frame type 2, category 'rings', item level 87, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 55
+mod table:
+  +# to Dexterity = 22
+  +# to maximum Life = 24
+  +# to maximum Mana = 63
+  +# total maximum Life = 24
+  +# total maximum Mana = 63
+  +# total to Dexterity = 22
+  +#% to Chaos Resistance = 20
+  +#% to Item Rarity = 13
+  +#% total Resistance = 20
+  +#% total to Chaos Resistance = 20
+  explicit +# to Dexterity = 22
+  explicit +# to maximum Life = 24
+  explicit +# to maximum Mana = 63
+  explicit +#% to Item Rarity = 13
+  implicit +#% to Chaos Resistance = 20
+  pseudo #% increased Rarity of Items found = 13
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Carrion Gyre
+  Amethyst Ring
+  --------
+  Requirements:
+  Level: 55
+  --------
+  Item Level: 87
+  --------
+  { Implicit Modifier }
+  +20% to Chaos Resistance
+  --------
+  { Explicit Modifier }
+  +22 to Dexterity
+  { Explicit Modifier }
+  +24 to maximum Life
+  { Explicit Modifier }
+  +63 to maximum Mana
+  { Explicit Modifier }
+  +13% to Item Rarity
+tooltip:
+  <center><font color='#fff'>Carrion Gyre Amethyst Ring</font><hr>
+  Requires Level <font color='#fff'>55</font><br>
+  <hr>
+  <font color='#88f'>+20% to Chaos Resistance</font><br>
+  <hr>
+  <font color='#88f'>+22 to Dexterity<br>
+  +24 to maximum Life<br>
+  +63 to maximum Mana<br>
+  +13% to Item Rarity</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "+20% to Chaos Resistance"; Amethyst Ring now has "+(13-19)% to Chaos Resistance"</font></center>
+hash: fd33fd4d43865d1994b4ead774cdc2ea
+filters:
+  acquisition.tab = #196, "Tab 3940 (Remove-only)"
+  acquisition.name = Carrion Gyre Amethyst Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 55
+  misc_filters.ilvl = 87
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="4" realm="pc"][/spoiler][/spoiler]

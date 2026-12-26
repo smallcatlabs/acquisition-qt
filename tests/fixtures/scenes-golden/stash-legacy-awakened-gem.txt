@@ -1,0 +1,39 @@
+1 item(s)
+
+=== Awakened Controlled Destruction Support
+id: be0b3fc8b4ff4803ad0efd23ddfaab0b807a08b8187fdbb12a2ea272d598f9e6
+location: #182, "Tab 3926 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="216" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 140% (number 140)
+  Level = 1 (number 1)
+requirements: Int 114, Level 72
+tooltip:
+  <center><font color='#fff'>Awakened Controlled Destruction Support</font><hr>
+  Spell, Critical, Support<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>140%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>72</font>, Int <font color='#fff'>114</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 80% less Critical Strike Chance<br>
+  Supported Skills deal 40% more Spell Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Controlled Destruction Support)</font></center>
+hash: 5b9b62979f6bac7d197e4e1c04433987
+filters:
+  acquisition.tab = #182, "Tab 3926 (Remove-only)"
+  acquisition.name = Awakened Controlled Destruction Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 72
+  req_filters.int = 114
+  misc_filters.gem_level = 1
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="216" y="0" realm="pc"][/spoiler][/spoiler]

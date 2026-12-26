@@ -1,0 +1,75 @@
+1 item(s)
+
+=== Hollow Glare Hypnotic Eye Jewel
+id: 11292765055d31cdc447928d023eabe95baf61ff032173b36264ef268622a9e5
+location: #212, "Tab 3955"
+forum code: [linkItem location="Stash1" league="Corpus" x="7" y="7" realm="pc"]
+frame type 2, category 'abyss jewels', item level 78, 1x1, count 1
+flags: identified, corrupted, path of building item
+requirements: Level 60
+mod table:
+  #% increased Critical Strike Chance if you haven't dealt a Critical Strike Recently = 29
+  #% increased Effect of your Curses = 2
+  +# to all Attributes = 7
+  +# to maximum Life = 30
+  +# total maximum Life = 33.5
+  +# total maximum Mana = 3.5
+  +# total to Dexterity = 7
+  +# total to Intelligence = 7
+  +# total to Strength = 7
+  explicit #% increased Critical Strike Chance if you haven't dealt a Critical Strike Recently = 29
+  explicit #% increased Effect of your Curses = 2
+  explicit +# to all Attributes = 7
+  explicit +# to maximum Life = 30
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Hollow Glare
+  Hypnotic Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 78
+  --------
+  { Explicit Modifier }
+  +7 to all Attributes
+  { Explicit Modifier }
+  +30 to maximum Life
+  { Explicit Modifier }
+  2% increased Effect of your Curses
+  { Explicit Modifier }
+  29% increased Critical Strike Chance if you haven't dealt a Critical Strike Recently
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Hollow Glare Hypnotic Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>+7 to all Attributes<br>
+  +30 to maximum Life<br>
+  2% increased Effect of your Curses<br>
+  29% increased Critical Strike Chance if you haven't dealt a Critical Strike Recently</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "2% increased Effect of your Curses", which can no longer be added to Abyss Jewels (since 3.20.0)</font></center>
+hash: 31b36d8145d3c6a7a19b5b0864ca3ea0
+filters:
+  acquisition.tab = #212, "Tab 3955"
+  acquisition.name = Hollow Glare Hypnotic Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 60
+  misc_filters.ilvl = 78
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="7" y="7" realm="pc"][/spoiler][/spoiler]

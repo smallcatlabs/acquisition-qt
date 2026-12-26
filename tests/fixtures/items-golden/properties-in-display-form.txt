@@ -1,0 +1,58 @@
+1 item(s)
+
+=== Made Up Rusted Sword
+id: made-up-properties-in-display-form
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'one hand swords', item level 84, 2x1, count 1
+flags: identified, path of building item
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Chance to Block = 23% (number 23)
+  Critical Strike Chance = 8.00% (number 8)
+  Level = 20 (number 20)
+  Physical Damage = 35-120
+  Quality = 20 (number 20)
+dps: 116.25 (physical 116.25, elemental 0, chaos 0)
+path of building:
+  Item Class: One Hand Swords
+  Rarity: Rare
+  Made Up
+  Rusted Sword
+  --------
+  Quality: +20% (augmented)
+  Physical Damage: 35-120 (augmented)
+  Critical Strike Chance: 8.00% (augmented)
+  Attacks per Second: 1.50 (augmented)
+  Chance to Block: 23%
+  Level: 20 (Max)
+  --------
+  Item Level: 84
+tooltip:
+  <center><font color='#fff'>Made Up Rusted Sword</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>35-120</font><br>
+  Critical Strike Chance: <font color='#88f'>8.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.50</font><br>
+  Chance to Block: <font color='#fff'>23%</font><br>
+  Level: <font color='#fff'>20 (Max)</font></center>
+hash: 322011c8fcf0c7236a9e7a0468505226
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Rusted Sword
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; One Hand Swords
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 8
+  weapon_filters.dps = 116.25
+  weapon_filters.pdps = 116.25
+  armour_filters.block = 23
+  misc_filters.quality = 20
+  misc_filters.ilvl = 84
+  misc_filters.gem_level = 20
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

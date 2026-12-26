@@ -1,0 +1,42 @@
+1 item(s)
+
+=== The Beachhead Map (Tier 15)
+id: 87196dad1d2ad0ce91718c38f328d5ae5a422440eeda162b9129847170d01145
+location: #1, "Tab 2115 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'maps', item level 83, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Atlas Drops = +45% (number 45)
+  Item Rarity = +46% (number 46)
+number without a property: Map Tier = 15
+mod table:
+  Area contains # additional Harbingers = 6
+  explicit Area contains # additional Harbingers = 6
+tooltip:
+  <center><font color='#fff'>The Beachhead Map (Tier 15)</font><hr>
+  Atlas Drops: <font color='#88f'>+45%</font><br>
+  Item Rarity: <font color='#88f'>+46%</font><br>
+  <hr>
+  <font color='#88f'>Area contains 6 additional Harbingers</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained since 3.28.0</font></center>
+hash: 338b3099dea255547bcb0203359131d0
+filters:
+  acquisition.tab = #1, "Tab 2115 (Remove-only)"
+  acquisition.name = The Beachhead Map (Tier 15)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Unique
+  map_filters.map_tier = 15
+  map_filters.map_iir = 46
+  map_filters.map_bonus = 45
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

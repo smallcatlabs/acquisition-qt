@@ -1,0 +1,69 @@
+1 item(s)
+
+=== Made Up Gold Ring
+id: made-up-fire-resistance-from-every-source
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 84, 2x1, count 1
+flags: identified, crafted, enchanted, path of building item
+mod table:
+  +#% to Fire Resistance = 255
+  +#% total Elemental Resistance = 255
+  +#% total Resistance = 255
+  +#% total to Fire Resistance = 255
+  crafted +#% to Fire Resistance = 80
+  enchant +#% to Fire Resistance = 1
+  explicit +#% to Fire Resistance = 248
+  fractured +#% to Fire Resistance = 96
+  implicit +#% to Fire Resistance = 6
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Made Up
+  Gold Ring
+  --------
+  Item Level: 84
+  --------
+  +1% to Fire Resistance (enchant)
+  --------
+  { Implicit Modifier }
+  +2% to Fire Resistance
+  { Vestigial Implicit Modifier }
+  +4% to Fire Resistance
+  --------
+  { Fractured Modifier }
+  +32% to Fire Resistance
+  { Fractured Master Crafted Modifier }
+  +64% to Fire Resistance
+  { Explicit Modifier }
+  +8% to Fire Resistance
+  { Master Crafted Modifier }
+  +16% to Fire Resistance
+  { Foulborn Unique Modifier }
+  +128% to Fire Resistance
+tooltip:
+  <center><font color='#fff'>Made Up Gold Ring</font><hr>
+  <font color='#b4b4ff'>+1% to Fire Resistance</font><br>
+  <hr>
+  <font color='#88f'>+2% to Fire Resistance</font><br>
+  <hr>
+  <font color='#88f'>+4% to Fire Resistance</font><br>
+  <hr>
+  <font color='#a29162'>+32% to Fire Resistance<br>
+  +64% to Fire Resistance</font><br>
+  <font color='#88f'>+8% to Fire Resistance</font><br>
+  <font color='#b4b4ff'>+16% to Fire Resistance</font><br>
+  <font color='#cd2285'>+128% to Fire Resistance</font></center>
+hash: 501c2082ccf68b71ce1913b75b2357c8
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Made Up Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

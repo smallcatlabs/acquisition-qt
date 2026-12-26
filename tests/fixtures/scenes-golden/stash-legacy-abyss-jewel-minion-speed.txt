@@ -1,0 +1,86 @@
+1 item(s)
+
+=== Whispering Globe Ghastly Eye Jewel
+id: 895c26794467164d8fb449786576358c75d6012b341a3f6439e50a26a87caf48
+location: #52, "Tab 3806"
+forum code: [linkItem location="Stash1" league="Corpus" x="6" y="5" realm="pc"]
+frame type 2, category 'abyss jewels', item level 83, 1x1, count 1
+flags: identified, corrupted, path of building item
+requirements: Level 56
+mod table:
+  Minions deal # to # additional Chaos Damage = 6.5
+  Minions deal # to # additional Cold Damage = 13
+  Minions deal # to # additional Lightning Damage = 19.5
+  Minions have #% increased Attack Speed = 5
+  Minions have #% increased Attack and Cast Speed if you or your Minions have Killed Recently = 6
+  Minions have #% increased Cast Speed = 6
+  Minions have +# to Accuracy Rating = 97
+  explicit Minions deal # to # additional Chaos Damage = 6.5
+  explicit Minions deal # to # additional Cold Damage = 13
+  explicit Minions deal # to # additional Lightning Damage = 19.5
+  explicit Minions have #% increased Attack Speed = 5
+  explicit Minions have #% increased Attack and Cast Speed if you or your Minions have Killed Recently = 6
+  explicit Minions have #% increased Cast Speed = 6
+  explicit Minions have +# to Accuracy Rating = 97
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Whispering Globe
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 56
+  --------
+  Item Level: 83
+  --------
+  { Explicit Modifier }
+  Minions have 5% increased Attack Speed
+  { Explicit Modifier }
+  Minions have 6% increased Cast Speed
+  { Explicit Modifier }
+  Minions deal 5 to 8 additional Chaos Damage
+  { Explicit Modifier }
+  Minions deal 12 to 14 additional Cold Damage
+  { Explicit Modifier }
+  Minions deal 3 to 36 additional Lightning Damage
+  { Explicit Modifier }
+  Minions have +97 to Accuracy Rating
+  { Explicit Modifier }
+  Minions have 6% increased Attack and Cast Speed if you or your Minions have Killed Recently
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Whispering Globe Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>56</font><br>
+  <hr>
+  <font color='#88f'>Minions have 5% increased Attack Speed<br>
+  Minions have 6% increased Cast Speed<br>
+  Minions deal 5 to 8 additional Chaos Damage<br>
+  Minions deal 12 to 14 additional Cold Damage<br>
+  Minions deal 3 to 36 additional Lightning Damage<br>
+  Minions have +97 to Accuracy Rating<br>
+  Minions have 6% increased Attack and Cast Speed if you or your Minions have Killed Recently</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Minions have +97 to Accuracy Rating", which can no longer be added to Abyss Jewels (since 3.27.0)<br>
+  Legacy (Old modifier value): has "Minions deal 5 to 8 additional Chaos Damage", a value no modifier gives it today</font></center>
+hash: aadfd07942108d00763b61bcee368e6c
+filters:
+  acquisition.tab = #52, "Tab 3806"
+  acquisition.name = Whispering Globe Ghastly Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 56
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Retired modifier; Old modifier value
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="6" y="5" realm="pc"][/spoiler][/spoiler]

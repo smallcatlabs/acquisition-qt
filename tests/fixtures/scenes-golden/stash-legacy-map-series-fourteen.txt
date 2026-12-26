@@ -1,0 +1,49 @@
+1 item(s)
+
+=== Hate Trap Map (Tier 7)
+id: 969db587ebb0705c8e5f7c6c577865feb71cfacb42e76e27750b37008e23f09e
+location: #1, "Tab 825 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="1" realm="pc"]
+frame type 2, category 'maps', item level 74, 1x1, count 1
+flags: identified
+properties:
+  Atlas Drops = +49% (number 49)
+  Item Rarity = +30% (number 30)
+  Monster Pack Size = +19% (number 19)
+number without a property: Map Tier = 7
+mod table:
+  #% increased Magic Monsters = 25
+  +#% Monster Physical Damage Reduction = 30
+  Monsters have #% increased Area of Effect = 70
+  Players gain #% reduced Flask Charges = 40
+  explicit #% increased Magic Monsters = 25
+  explicit +#% Monster Physical Damage Reduction = 30
+  explicit Monsters have #% increased Area of Effect = 70
+  explicit Players gain #% reduced Flask Charges = 40
+tooltip:
+  <center><font color='#fff'>Hate Trap Map (Tier 7)</font><hr>
+  Atlas Drops: <font color='#88f'>+49%</font><br>
+  Item Rarity: <font color='#88f'>+30%</font><br>
+  Monster Pack Size: <font color='#88f'>+19%</font><br>
+  <hr>
+  <font color='#88f'>25% increased Magic Monsters<br>
+  Monsters have 70% increased Area of Effect<br>
+  +30% Monster Physical Damage Reduction<br>
+  Players gain 40% reduced Flask Charges</font></center>
+hash: 9bdf7d25717cc76dfcf3c2da71f7e633
+filters:
+  acquisition.tab = #1, "Tab 825 (Remove-only)"
+  acquisition.name = Hate Trap Map (Tier 7)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 7
+  map_filters.map_packsize = 19
+  map_filters.map_iir = 30
+  map_filters.map_bonus = 49
+  misc_filters.ilvl = 74
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="1" realm="pc"][/spoiler][/spoiler]

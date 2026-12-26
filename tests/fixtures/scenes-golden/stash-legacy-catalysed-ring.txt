@@ -1,0 +1,186 @@
+2 item(s)
+
+=== Rapture Wrap Vaal Regalia
+id: 7b3f16a4a98b01e87c0031018531c4ba54ed13b23fb04c2152398e7a6218cd39
+location: #302, "Tab 4044 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="3" realm="pc"]
+frame type 2, category 'body armours', item level 85, 2x3, count 1
+flags: identified, crafted, path of building item
+influence: crusader, hunter
+sockets: R-B-G-R-B-B (6 sockets, 6 linked; r2 g1 b3 w0)
+socket groups: r0 g0 b0 w0; r2 g1 b3 w0
+properties:
+  Energy Shield = 205 (number 205)
+  Quality = 20 (number 20)
+requirements: Int 194, Level 68
+mod table:
+  #% chance to gain a Power Charge on Critical Strike = 15
+  +# to Intelligence = 46
+  +# to maximum Life = 85
+  +# to maximum Mana = 26
+  +# total maximum Life = 85
+  +# total maximum Mana = 49
+  +# total to Intelligence = 46
+  Attacks have +#% to Critical Strike Chance = 1.32
+  Enemies you Kill Explode, dealing #% of their Life as Physical Damage = 3
+  crafted +# to maximum Life = 85
+  explicit #% chance to gain a Power Charge on Critical Strike = 15
+  explicit +# to Intelligence = 46
+  explicit +# to maximum Life = 85
+  explicit +# to maximum Mana = 26
+  explicit Attacks have +#% to Critical Strike Chance = 1.32
+  explicit Enemies you Kill Explode, dealing #% of their Life as Physical Damage = 3
+path of building:
+  Item Class: Body Armours
+  Rarity: Rare
+  Rapture Wrap
+  Vaal Regalia
+  --------
+  Quality: +20% (augmented)
+  Energy Shield: 205 (augmented)
+  --------
+  Requirements:
+  Level: 68
+  Int: 194
+  --------
+  Sockets: R-B-G-R-B-B 
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  +46 to Intelligence
+  { Explicit Modifier }
+  +26 to maximum Mana
+  { Explicit Modifier }
+  15% chance to gain a Power Charge on Critical Strike
+  { Explicit Modifier }
+  Attacks have +1.32% to Critical Strike Chance
+  { Explicit Modifier }
+  Enemies you Kill Explode, dealing 3% of their Life as Physical Damage
+  { Master Crafted Prefix Modifier }
+  +85 to maximum Life
+  --------
+  Crusader Item
+  Hunter Item
+tooltip:
+  <center><font color='#fff'>Rapture Wrap Vaal Regalia</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Energy Shield: <font color='#88f'>205</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Int <font color='#fff'>194</font><br>
+  <hr>
+  <font color='#88f'>+46 to Intelligence<br>
+  +26 to maximum Mana<br>
+  15% chance to gain a Power Charge on Critical Strike<br>
+  Attacks have +1.32% to Critical Strike Chance<br>
+  Enemies you Kill Explode, dealing 3% of their Life as Physical Damage</font><br>
+  <font color='#b4b4ff'>+85 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Enemies you Kill Explode, dealing 3% of their Life as Physical Damage", which can no longer be added to Body Armours (since 3.14.0)</font></center>
+hash: e91c26195f99d9e106cfd910c4ea132a
+filters:
+  acquisition.tab = #302, "Tab 4044 (Remove-only)"
+  acquisition.name = Rapture Wrap Vaal Regalia
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 205
+  socket_filters.sockets: 6 (r2 g1 b3 w0)
+  socket_filters.links: 6 (r2 g1 b3 w0)
+  req_filters.lvl = 68
+  req_filters.int = 194
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced
+
+=== Pain Turn Amethyst Ring
+id: edd9bc5907563e41e370be6afa5100e7cc26ae6b5624f6b8b274f315c82479ce
+location: #302, "Tab 4044 (Remove-only)"
+forum code: [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
+frame type 2, category 'rings', item level 84, 1x1, count 1
+flags: identified, crafted, path of building item
+properties:
+  Quality (Attribute Modifiers) = +20% (number 20)
+number without a property: Quality = 20
+requirements: Level 65
+mod table:
+  #% faster start of Energy Shield Recharge = 15
+  +# to Dexterity = 63
+  +# to Strength = 63
+  +# to maximum Energy Shield = 46
+  +# total maximum Energy Shield = 46
+  +# total maximum Life = 31.5
+  +# total to Dexterity = 63
+  +# total to Strength = 63
+  +#% to Chaos Resistance = 9
+  +#% to Item Rarity = 14
+  +#% total Resistance = 9
+  +#% total to Chaos Resistance = 9
+  crafted #% faster start of Energy Shield Recharge = 15
+  explicit #% faster start of Energy Shield Recharge = 15
+  explicit +# to Dexterity = 63
+  explicit +# to Strength = 63
+  explicit +# to maximum Energy Shield = 46
+  explicit +#% to Item Rarity = 14
+  implicit +#% to Chaos Resistance = 9
+  pseudo #% increased Rarity of Items found = 14
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Pain Turn
+  Amethyst Ring
+  --------
+  Quality (Attribute Modifiers): +20% (augmented)
+  --------
+  Requirements:
+  Level: 65
+  --------
+  Item Level: 84
+  --------
+  { Implicit Modifier }
+  +9% to Chaos Resistance
+  --------
+  { Explicit Modifier }
+  +63 to Strength
+  { Explicit Modifier }
+  +63 to Dexterity
+  { Explicit Modifier }
+  +46 to maximum Energy Shield
+  { Explicit Modifier }
+  +14% to Item Rarity
+  { Master Crafted Modifier }
+  15% faster start of Energy Shield Recharge
+tooltip:
+  <center><font color='#fff'>Pain Turn Amethyst Ring</font><hr>
+  Quality (Attribute Modifiers): <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>+9% to Chaos Resistance</font><br>
+  <hr>
+  <font color='#88f'>+63 to Strength<br>
+  +63 to Dexterity<br>
+  +46 to maximum Energy Shield<br>
+  +14% to Item Rarity</font><br>
+  <font color='#b4b4ff'>15% faster start of Energy Shield Recharge</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "15% faster start of Energy Shield Recharge", which can no longer be added to Rings (since 3.16.0)<br>
+  Legacy (Base implicit): has the implicit "+9% to Chaos Resistance"; Amethyst Ring now has "+(13-19)% to Chaos Resistance"</font></center>
+hash: 10082c4fff178c852b04931d559e53fd
+filters:
+  acquisition.tab = #302, "Tab 4044 (Remove-only)"
+  acquisition.name = Pain Turn Amethyst Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 65
+  misc_filters.quality = 20
+  misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Retired modifier; Base implicit
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="3" realm="pc"][/spoiler][/spoiler]

@@ -22,7 +22,7 @@
 #include "poe/types/character.h"
 #include "poe/types/item.h"
 #include "poe/types/stashtab.h"
-#include "util/json_glaze.h"
+#include "strictread.h"
 #include "util/json_readers.h"
 
 namespace {
@@ -309,14 +309,17 @@ namespace {
         }
     }
 
-    // The strict read of tst_payloads: glaze, told to refuse a key the type
-    // does not name. It stops at the first such key.
-    template<typename Wire>
-    glz::error_ctx strictRead(const std::string &text)
+    // What the strict read of tst_payloads reads a reply of this type as
+    // (strictread.h): the JSON library, told to refuse a key the type does
+    // not name. It stops at the first such key.
+    constexpr strictread::Reply strictReply(const poe::StashTab *)
     {
-        static constexpr glz::opts strict{.error_on_unknown_keys = true};
-        Wire value;
-        return glz::read<strict>(value, text);
+        return strictread::Reply::Stash;
+    }
+
+    constexpr strictread::Reply strictReply(const poe::Character *)
+    {
+        return strictread::Reply::Character;
     }
 
     // Every key of a reply that the strict read refuses: the path of each,
@@ -338,24 +341,25 @@ namespace {
         std::string text = json.toStdString();
         std::vector<Path> found;
         for (;;) {
-            const glz::error_ctx error = strictRead<Wire>(text);
+            const auto error = strictread::refusal(strictReply(static_cast<const Wire *>(nullptr)),
+                                                   text);
             if (!error) {
                 return found;
             }
-            if (error.ec != glz::error_code::unknown_key) {
+            if (!error->unknown_key) {
                 // The application's reader took this text, and only keys it
                 // skips were taken out since.
                 qFatal("the strict read of %s stops for another reason than a key (%s): a "
                        "defect of the audit",
                        qPrintable(file),
-                       glz::format_error(error).c_str());
+                       error->message.c_str());
             }
             // The key the read stopped at: the last one that begins at or
             // before the place glaze gives.
             std::optional<size_t> at;
             Path refused;
             KeyWalk(text, [&](const Path &path, size_t begin, size_t) {
-                if ((begin <= error.count) && (!at || (begin > *at))) {
+                if ((begin <= error->at) && (!at || (begin > *at))) {
                     at = begin;
                     refused = path;
                 }
@@ -367,7 +371,7 @@ namespace {
                 qFatal("the key the strict read of %s refuses at byte %zu is not found, or was "
                        "taken out before: a defect of the audit",
                        qPrintable(file),
-                       error.count);
+                       error->at);
             }
             found.push_back(refused);
             std::vector<std::pair<size_t, size_t>> places;

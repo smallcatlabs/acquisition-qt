@@ -19,10 +19,13 @@
 # under every compiler, so a configure on Linux fails for a mistake that
 # changes only what Windows compiles.
 #
-# The mutex_definition tests (tests/CMakeLists.txt) hold this file: they
-# configure tests/fixtures/cmake/mutex_definition, which spells the expression
-# out for itself, has a directory the check must refuse at each level, and
-# includes this file from a directory below the top-level one.
+# The test mutex_definition_refuses_a_dependency_added_before
+# (tests/CMakeLists.txt) holds this file: it configures
+# tests/fixtures/cmake/mutex_definition, which adds a directory ahead of this
+# file, as F78 was broken, and spells the expression out for itself. A change
+# to what this file refuses is proved by hand where it is made: a directory
+# that empties its definitions, at the top level and below it, and this file
+# included from a directory below the top-level one.
 
 # Only the top-level directory of the build may include this file. Included
 # from another, it would make the definition for that directory and check that
