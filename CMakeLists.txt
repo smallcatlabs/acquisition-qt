@@ -9,11 +9,6 @@ cmake_minimum_required(VERSION 3.31)
 # Other platforms ignore it.
 set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0" CACHE STRING "Oldest macOS to run on")
 
-# NOTE: For automatic update detection to work, the 'app_version' variable
-# defined below should match a tag in github. Historically, the github tags
-# have been identical to the 'app_version' as defined below, except the 
-# tags on github are prefixed with a 'v'.
-
 project(acquisition
     VERSION 0.20.0
     DESCRIPTION "Stash and forum shop management for Path of Exile (TM)"
@@ -32,10 +27,10 @@ include(GNUInstallDirs)
 set(app_version_suffix "-beta.2")
 
 # Variables used in version_defines.h and platforn-specific files and properties.
-set(app_name            "${CMAKE_PROJECT_NAME}")
-set(app_version         "${CMAKE_PROJECT_VERSION}")
-set(app_version_string  "${CMAKE_PROJECT_VERSION}${app_version_suffix}")
-set(app_url             "${CMAKE_PROJECT_HOMEPAGE_URL}")
+set(app_name            "${PROJECT_NAME}")
+set(app_version         "${PROJECT_VERSION}")
+set(app_version_string  "${PROJECT_VERSION}${app_version_suffix}")
+set(app_url             "${PROJECT_HOMEPAGE_URL}")
 set(app_publisher       "GERWARIC")
 set(app_publisher_email "gerwaric@gmail.com")
 set(app_copyright       "Copyright (C) 2014-2026 Ilya Zhuravlev and other Acquisition Contributors")
@@ -45,56 +40,20 @@ set(app_trademark       "Path of Exile is a trademark of Grinding Gear Games, Lt
 # Version Checks
 #------------------------------------------------------
 
-# Enforce semantic versioning 2.0 per https://semver.org/spec/v2.0.0.html
-
-if(acquisition_VERSION_MINOR STREQUAL "")
-    message(FATAL_ERROR "Minor version is missing: ${acquisition_VERSION}")
+# The version is a semantic one (https://semver.org/spec/v2.0.0.html): three
+# numbers, then a pre-release suffix or nothing.
+if(NOT PROJECT_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+    message(FATAL_ERROR "The project version is not MAJOR.MINOR.PATCH: '${PROJECT_VERSION}'")
 endif()
 
-if(acquisition_VERSION_PATCH STREQUAL "")
-    message(FATAL_ERROR "Patch version is missing: ${acquisition_VERSION}")
+# The suffix is a hyphen and identifiers with dots between them. One that is a
+# number has no leading zero.
+set(identifier "(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)")
+if(NOT app_version_suffix MATCHES "^(-${identifier}(\\.${identifier})*)?$")
+    message(FATAL_ERROR "app_version_suffix is neither empty nor a pre-release "
+        "suffix such as -beta.1: '${app_version_suffix}'")
 endif()
-
-if(NOT acquisition_VERSION_TWEAK STREQUAL "")
-    message(FATAL_ERROR "Tweak version cannot be present: ${acquisition_VERSION}")
-endif()
-
-# Do extra careful checking of the pre-release suffix when it's present.
-if(NOT app_version_suffix STREQUAL "")
-
-    # Check for the leading hyphen.
-    if(NOT app_version_suffix MATCHES "^-")
-        message(FATAL_ERROR "Pre-release suffix does not start with a hyphen: '${app_version_suffix}'")
-    endif()
-
-    # Split into groups after the hyphen into dot-separated parts.
-    string(SUBSTRING "${app_version_suffix}" 1 -1 _parts)
-    string(REPLACE "." ";" _parts "${_parts}")
-
-    # Check each part.
-    foreach(id IN LISTS _parts)
-
-        # Identifiers cannot be empty.
-        if(id STREQUAL "")
-            message(FATAL_ERROR "Pre-release suffix contains and empty identifier in '${app_version_suffix}'")
-        endif()
-
-        # Numeric identifiers cannot have leading zeros.
-        if(id MATCHES "^0[0-9]+$")
-            message(FATAL_ERROR "Numeric identifier has leading zero: '${id}' in '${app_version_suffix}'")
-        endif()
-
-        # Check the identifier against allowable characters.
-        if(NOT id MATCHES "^[0-9A-Za-z-]+$")
-            message(FATAL_ERROR "Invalid pre-release identifier '${id}' in '${app_version_suffix}'")
-        endif()
-
-    endforeach()
-
-    # Get rid of the temporary variable.
-    unset(_parts)
-
-endif()
+unset(identifier)
 
 #------------------------------------------------------
 # Compiler Floors
