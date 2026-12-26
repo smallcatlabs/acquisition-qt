@@ -95,7 +95,7 @@ public:
     void openWindow(const SessionIdentity &session, const std::shared_ptr<const GameData> &data)
     {
         window.reset();
-        window = std::make_unique<MainWindow>(*settings,
+        window = std::make_unique<MainWindow>(*appSettings,
                                               session,
                                               *networkManager,
                                               *rateLimiter,

@@ -836,7 +836,7 @@ void MainWindowTest::startupWarnsWhenBuyoutsNotLoaded()
     QVERIFY(fixture.window->findChildren<QMessageBox *>().isEmpty());
 
     unloadBuyouts(fixture);
-    MainWindow window(*fixture.settings,
+    MainWindow window(*fixture.appSettings,
                       fixture.identity,
                       *fixture.networkManager,
                       *fixture.rateLimiter,
@@ -1629,7 +1629,7 @@ void MainWindowTest::aTradeLinkThatIsRefusedOpensNothing()
 void MainWindowTest::aTradeLinkWaitsForTheGameData()
 {
     MainWindowFixture fixture;
-    MainWindow window(*fixture.settings,
+    MainWindow window(*fixture.appSettings,
                       fixture.identity,
                       *fixture.networkManager,
                       *fixture.rateLimiter,

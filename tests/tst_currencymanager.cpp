@@ -148,7 +148,7 @@ void CurrencyManagerTest::ratioEditIsSavedAtOnce()
     CurrencyFixture fixture;
     const auto currency_settings = fixture.buyouts.openSettings();
     CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
-    CurrencyDialog dialog(fixture.settings, currency);
+    CurrencyDialog dialog(fixture.appSettings, currency);
 
     // The ratio boxes are the editable spin boxes; the value boxes are
     // read-only.
@@ -187,7 +187,7 @@ void CurrencyManagerTest::dialogOwnsOneRowPerCurrency()
     CurrencyFixture fixture;
     const auto currency_settings = fixture.buyouts.openSettings();
     CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
-    CurrencyDialog dialog(fixture.settings, currency);
+    CurrencyDialog dialog(fixture.appSettings, currency);
 
     const auto rows = dialog.findChildren<CurrencyWidget *>();
     // The currencies the dialog has always covered: the 19 a price can be
@@ -246,7 +246,7 @@ void CurrencyManagerTest::hiddenColumnsAreOwnedByTheDialog()
     CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     fixture.settings.setValue("show_chaos", false);
     fixture.settings.setValue("show_divine", false);
-    CurrencyDialog dialog(fixture.settings, currency);
+    CurrencyDialog dialog(fixture.appSettings, currency);
 
     // Four spin boxes a row: the chaos and divine ratios and values.
     const qsizetype rows = qsizetype(currency.currencies().size());
@@ -267,7 +267,7 @@ void CurrencyManagerTest::typedRatioIsSavedWhenFinished()
     const auto currency_settings = fixture.buyouts.openSettings();
     CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
     fixture.settings.setValue("show_chaos", true);
-    CurrencyDialog dialog(fixture.settings, currency);
+    CurrencyDialog dialog(fixture.appSettings, currency);
 
     // The saved chaos ratio of the first row's currency, read from the
     // stored JSON array by its own key.
@@ -463,7 +463,7 @@ void CurrencyManagerTest::dialogIsAnchoredOnDivine()
     CurrencyFixture fixture;
     const auto currency_settings = fixture.buyouts.openSettings();
     CurrencyManager currency(fixture.appSettings, *currency_settings, fixture.items);
-    CurrencyDialog dialog(fixture.settings, currency);
+    CurrencyDialog dialog(fixture.appSettings, currency);
 
     QStringList labels;
     for (const QLabel *label : dialog.findChildren<QLabel *>()) {

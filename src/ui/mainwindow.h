@@ -37,9 +37,9 @@
 #include "util/oauthmanager.h"
 #include "util/programstate.h"
 
-class QSettings;
 class QVBoxLayout;
 
+class AppSettings;
 class BuyoutManager;
 class CharacterRepo;
 class CurrencyDialog;
@@ -76,7 +76,7 @@ class MainWindow : public QMainWindow
 {
     Q_OBJECT
 public:
-    explicit MainWindow(QSettings &settings,
+    explicit MainWindow(AppSettings &settings,
                         const SessionIdentity &identity,
                         NetworkManager &network_manager,
                         RateLimiter &rate_limiter,
@@ -286,7 +286,7 @@ private:
     LegacyImportContext MakeLegacyImportContext();
 #endif
 
-    QSettings &m_settings;
+    AppSettings &m_settings;
     // Who the session runs as, decided at login (#299).
     const SessionIdentity m_identity;
     NetworkManager &m_network_manager;

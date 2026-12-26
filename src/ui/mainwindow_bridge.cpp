@@ -19,7 +19,7 @@ void MainWindowDeleter::operator()(MainWindow *window) const
     delete window;
 }
 
-MainWindow *CreateMainWindow(QSettings &settings,
+MainWindow *CreateMainWindow(AppSettings &settings,
                              const SessionIdentity &identity,
                              NetworkManager &network_manager,
                              RateLimiter &rate_limiter,

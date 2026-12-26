@@ -3,6 +3,7 @@
 // Decisions: M3
 
 #include "ui/mainwindow.h"
+#include "appsettings.h"
 #include "ui_mainwindow.h"
 
 #include <QActionGroup>
@@ -26,7 +27,6 @@
 #include <QScopedValueRollback>
 #include <QScrollArea>
 #include <QScrollBar>
-#include <QSettings>
 #include <QStatusBar>
 #include <QString>
 #include <QStringList>
@@ -115,7 +115,7 @@ namespace {
 
 } // namespace
 
-MainWindow::MainWindow(QSettings &settings,
+MainWindow::MainWindow(AppSettings &settings,
                        const SessionIdentity &identity,
                        NetworkManager &network_manager,
                        RateLimiter &rate_limiter,
@@ -474,7 +474,7 @@ void MainWindow::InitializeUi()
             &MainWindow::ScheduleResizeTreeColumns);
 
     // The details panel draws what the window tells it is current.
-    ui->itemDetailsPanel->initialize(m_settings,
+    ui->itemDetailsPanel->initialize(m_settings.tooltipTab,
                                      m_network_manager,
                                      m_image_cache,
                                      m_items_manager.locationInventory());
@@ -497,10 +497,10 @@ void MainWindow::InitializeUi()
             &MainWindow::OnSetTabRefreshInterval);
 
     connect(ui->actionGetMapStashes, &QAction::triggered, this, [this](bool checked) {
-        m_settings.setValue("get_map_stashes", checked);
+        m_settings.getMapStashes.set(checked);
     });
     connect(ui->actionGetUniqueStashes, &QAction::triggered, this, [this](bool checked) {
-        m_settings.setValue("get_unique_stashes", checked);
+        m_settings.getUniqueStashes.set(checked);
     });
 
     // Connect the Shop menu.
@@ -609,13 +609,13 @@ void MainWindow::HideWhatNeedsStashes()
 void MainWindow::LoadSettings()
 {
     // Make sure the theme button is checked.
-    const QString theme = m_settings.value("theme", "default").toString().toLower();
+    const QString theme = m_settings.theme.get().toLower();
     ui->actionSetDarkTheme->setChecked(theme == "dark");
     ui->actionSetLightTheme->setChecked(theme == "light");
     ui->actionSetDefaultTheme->setChecked(theme == "default");
-    ui->actionGetMapStashes->setChecked(m_settings.value("get_map_stashes", false).toBool());
-    ui->actionGetUniqueStashes->setChecked(m_settings.value("get_unique_stashes", false).toBool());
-    ui->actionSetAutomaticTabRefresh->setChecked(m_settings.value("autoupdate").toBool());
+    ui->actionGetMapStashes->setChecked(m_settings.getMapStashes.get());
+    ui->actionGetUniqueStashes->setChecked(m_settings.getUniqueStashes.get());
+    ui->actionSetAutomaticTabRefresh->setChecked(m_settings.autoupdate.get());
     UpdateShopMenu();
 
     ui->itemDetailsPanel->loadSettings();
@@ -1635,7 +1635,7 @@ void MainWindow::OnShowPOESESSID()
     }
 
     // Load the session_id if it exists.
-    dialog.setTextValue(m_settings.value("session_id").toString());
+    dialog.setTextValue(m_settings.sessionId.get());
 
     // Get the user input and set the session cookie.
     int code = dialog.exec();
@@ -1669,11 +1669,10 @@ void MainWindow::OnCopyShopToClipboard()
 
 void MainWindow::OnSetTabRefreshInterval()
 {
-    // 30 is ItemsManager's default when the setting has never been written.
     // The maximum is a day, raised to the current value if that is larger so
     // that accepting the dialog unchanged never lowers it.
     constexpr int kMaximumMinutes = 24 * 60;
-    const int current = std::max(1, m_settings.value("autoupdate_interval", 30).toInt());
+    const int current = std::max(1, m_settings.autoupdateInterval.get());
     bool ok = false;
     const int interval = QInputDialog::getInt(this,
                                               "Auto refresh items",
@@ -1748,7 +1747,7 @@ void MainWindow::OnSetDarkTheme(bool toggle)
 {
     if (toggle) {
         emit SetTheme("dark");
-        m_settings.setValue("theme", "dark");
+        m_settings.theme.set("dark");
     }
 }
 
@@ -1756,7 +1755,7 @@ void MainWindow::OnSetLightTheme(bool toggle)
 {
     if (toggle) {
         emit SetTheme("light");
-        m_settings.setValue("theme", "light");
+        m_settings.theme.set("light");
     }
 }
 
@@ -1764,7 +1763,7 @@ void MainWindow::OnSetDefaultTheme(bool toggle)
 {
     if (toggle) {
         emit SetTheme("default");
-        m_settings.setValue("theme", "default");
+        m_settings.theme.set("default");
     }
 }
 
@@ -1778,7 +1777,7 @@ void MainWindow::OnSetLogging(spdlog::level::level_enum level)
     }
     const QString level_name = to_qstring(level);
     spdlog::info("Logging level set to {}", level_name);
-    m_settings.setValue("log_level", level_name);
+    m_settings.logLevel.set(level_name);
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)

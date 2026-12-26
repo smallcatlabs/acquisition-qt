@@ -264,7 +264,7 @@ int main(int argc, char *argv[])
               *bm.manager);
     ImageCache image_cache(network, bm.tempDir.filePath("cache"));
     const auto store = openTestUserStore(QDir(bm.tempDir.filePath("data")), kAccount);
-    MainWindow window(settings,
+    MainWindow window(appSettings,
                       identity,
                       network,
                       limiter,

@@ -625,9 +625,9 @@ void AppLoginTest::storedTokenIsRefreshedAndLogsIn()
     QCOMPARE(fixture.access().identity().realm(), QString(AppFixture::kRealm));
     QCOMPARE(fixture.access().identity().league(), QString(AppFixture::kLeague));
     // The accepted login is saved for the next launch.
-    QCOMPARE(fixture.access().settings().value("account").toString(), QString(AppFixture::kAccount));
-    QCOMPARE(fixture.access().settings().value("realm").toString(), QString(AppFixture::kRealm));
-    QCOMPARE(fixture.access().settings().value("league").toString(), QString(AppFixture::kLeague));
+    QCOMPARE(fixture.settings().value("account").toString(), QString(AppFixture::kAccount));
+    QCOMPARE(fixture.settings().value("realm").toString(), QString(AppFixture::kRealm));
+    QCOMPARE(fixture.settings().value("league").toString(), QString(AppFixture::kLeague));
     QVERIFY(!dialog.isVisible());
     QVERIFY(fixture.window().isVisible());
     // The leagues the dialog had are those a trade link can be for (#798).
@@ -2903,7 +2903,7 @@ void AppLoginTest::firstRunSavesTheLeagueOnlyOnceChosen()
         });
     });
     LoginDialog &dialog = fixture.access().login();
-    QSettings &settings = fixture.access().settings();
+    QSettings &settings = fixture.settings();
     auto &league = child<QComboBox>(dialog, "leagueComboBox");
     auto &login = child<QPushButton>(dialog, "loginButton");
 
@@ -3113,7 +3113,7 @@ void AppLoginTest::savedLeagueIsShownThoughNoListHasIt()
 {
     const QString saved = "Invented League (PL12345)";
     LeagueListScene scene(saved);
-    const QSettings &settings = scene.fixture.access().settings();
+    const QSettings &settings = scene.fixture.settings();
     QVERIFY(scene.waitUntilOffered());
     QCOMPARE(scene.league.currentText(), saved);
     QCOMPARE(scene.listed(), (QStringList{"Standard", "Hardcore"}));
@@ -3257,7 +3257,7 @@ void AppLoginTest::poe2AsksForItsLeaguesOnceSignedIn()
     QVERIFY2(scene.fixture.access().hasSession(), qPrintable(scene.error.text()));
     QCOMPARE(scene.fixture.access().identity().realm(), QString("poe2"));
     QCOMPARE(scene.fixture.access().identity().league(), kPoe2Leagues.last());
-    const QSettings &settings = scene.fixture.access().settings();
+    const QSettings &settings = scene.fixture.settings();
     QCOMPARE(settings.value("realm").toString(), QString("poe2"));
     QCOMPARE(settings.value("league_poe2").toString(), kPoe2Leagues.last());
     QCOMPARE(settings.value("league").toString(), QString(AppFixture::kLeague));
@@ -3562,7 +3562,7 @@ void AppLoginTest::poe2WaitOutlastsARestart()
     wait().start(0);
     QVERIFY(QTest::qWaitFor(offered, 10000));
     QCOMPARE(lists(), 1);
-    QVERIFY(!fixture.access().settings().contains(key));
+    QVERIFY(!fixture.settings().contains(key));
 
     const QDateTime now = QDateTime::currentDateTimeUtc();
     for (const QString &value : {now.addSecs(-1).toString(Qt::ISODate),
@@ -3572,7 +3572,7 @@ void AppLoginTest::poe2WaitOutlastsARestart()
         fixture.restart(script);
         QVERIFY2(QTest::qWaitFor(offered, 10000), qPrintable(value + ": " + error()));
         QCOMPARE(lists(), 1);
-        QVERIFY(!fixture.access().settings().contains(key));
+        QVERIFY(!fixture.settings().contains(key));
     }
     QCOMPARE(surprises(fixture), QString());
 }
@@ -3633,13 +3633,11 @@ void AppLoginTest::savedPoe2LeagueIsChosenOnlyWhileItIsListed()
     scene.login.click();
     QVERIFY(!scene.fixture.access().hasSession());
     QCOMPARE(scene.error.text(), QString("Please select a league before logging in."));
-    QCOMPARE(scene.fixture.access().settings().value("league_poe2").toString(), kPoe2Leagues.last());
+    QCOMPARE(scene.fixture.settings().value("league_poe2").toString(), kPoe2Leagues.last());
 
     scene.league.setCurrentIndex(0);
-    QCOMPARE(scene.fixture.access().settings().value("league_poe2").toString(),
-             QString("Invented League"));
-    QCOMPARE(scene.fixture.access().settings().value("league").toString(),
-             QString(AppFixture::kLeague));
+    QCOMPARE(scene.fixture.settings().value("league_poe2").toString(), QString("Invented League"));
+    QCOMPARE(scene.fixture.settings().value("league").toString(), QString(AppFixture::kLeague));
     QCOMPARE(surprises(scene.fixture), QString());
 }
 
@@ -4249,7 +4247,7 @@ void AppLoginTest::accountShownAndLoggedInIsTheOneHeld()
     login.click();
     QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
     QCOMPARE(fixture.access().identity().account(), kOtherAccount);
-    QCOMPARE(fixture.access().settings().value("account").toString(), kOtherAccount);
+    QCOMPARE(fixture.settings().value("account").toString(), kOtherAccount);
 
     const QList<QByteArray> posts = tokenPosts(fixture);
     QCOMPARE(posts.size(), 3);
@@ -4317,7 +4315,7 @@ namespace {
     // Every setting, as the application holds them.
     QVariantMap allSettings(const AppFixture &f)
     {
-        QSettings &settings = f.access().settings();
+        QSettings &settings = f.settings();
         QVariantMap all;
         for (const QString &key : settings.allKeys()) {
             all.insert(key, settings.value(key));
@@ -4379,8 +4377,7 @@ namespace {
         QCOMPARE(login.text(), QString("Login"));
         QVERIFY(login.isEnabled());
         QCOMPARE(allSettings(fixture), settings);
-        QCOMPARE(fixture.access().settings().value("account").toString(),
-                 QString("PreviousAccount#1111"));
+        QCOMPARE(fixture.settings().value("account").toString(), QString("PreviousAccount#1111"));
         // Nor does what the press left to the event loop start one: only a
         // session has a way to the API.
         settleEvents();
@@ -4543,7 +4540,7 @@ void AppLoginTest::refusedStoreLeavesTheBrowserLoginWaiting()
     login.click();
     QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
     QCOMPARE(fixture.access().identity().account(), kOtherAccount);
-    QCOMPARE(fixture.access().settings().value("account").toString(), kOtherAccount);
+    QCOMPARE(fixture.settings().value("account").toString(), kOtherAccount);
     QVERIFY(!dialog.isVisible());
 
     QCOMPARE(m_browser.opened.size(), 1);

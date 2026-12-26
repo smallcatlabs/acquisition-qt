@@ -1423,7 +1423,7 @@ void AppSmokeTest::shopUpdateHistoryListsTheSessionsUpdates()
     // An update while it is open is added at the top, and the rows already
     // listed are left as they are, the selection with them.
     const QTreeWidgetItem *newest = rows->topLevelItem(0);
-    fixture.access().settings().setValue("session_id", "");
+    fixture.settings().setValue("session_id", "");
     update.trigger();
     QVERIFY(waitForUpdates(fixture, 3));
     QTRY_COMPARE(rows->topLevelItemCount(), 4);
@@ -2145,8 +2145,7 @@ namespace {
     // ends of a Windows file taken for plain ones.
     QString savedSettings(const AppFixture &fixture)
     {
-        // Every QSettings on one file in a process shares its changes.
-        QSettings(settingsFile(fixture), QSettings::IniFormat).sync();
+        fixture.settings().sync();
         QFile file(settingsFile(fixture));
         if (!file.open(QIODevice::ReadOnly)) {
             qFatal("savedSettings: cannot read settings.ini");

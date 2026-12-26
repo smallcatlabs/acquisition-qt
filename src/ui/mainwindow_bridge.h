@@ -7,9 +7,9 @@
 
 class QObject;
 class QDir;
-class QSettings;
 class QString;
 
+class AppSettings;
 class Application;
 class BuyoutManager;
 class CharacterRepo;
@@ -28,7 +28,7 @@ class Shop;
 class StashRepo;
 class UpdateChecker;
 
-MainWindow *CreateMainWindow(QSettings &settings,
+MainWindow *CreateMainWindow(AppSettings &settings,
                              const SessionIdentity &identity,
                              NetworkManager &network_manager,
                              RateLimiter &rate_limiter,

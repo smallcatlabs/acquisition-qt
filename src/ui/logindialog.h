@@ -16,9 +16,9 @@
 
 class QNetworkReply;
 class QNetworkRequest;
-class QSettings;
 class QTimer;
 
+class AppSettings;
 class NetworkManager;
 class OAuthManager;
 
@@ -31,7 +31,7 @@ class LoginDialog : public QDialog
 {
     Q_OBJECT
 public:
-    explicit LoginDialog(QSettings &settings,
+    explicit LoginDialog(AppSettings &settings,
                          NetworkManager &network_manager,
                          OAuthManager &oauth_manager,
                          DataStore &data_store);
@@ -126,8 +126,6 @@ private:
     // The list the realm chosen uses.
     const LeagueList &ShownLeagueList() const;
     void ShowLeagueList();
-    // The setting the league of a realm is remembered in.
-    static QString LeagueSetting(const QString &realm);
     // Why there is no list; empty if there is one, or none was asked for.
     static QString LeagueListError(const LeagueList &list);
     void DisplayError(const QString &error);
@@ -139,7 +137,7 @@ private:
     void ShowErrors();
     void UpdateLoginButton();
 
-    QSettings &m_settings;
+    AppSettings &m_settings;
     NetworkManager &m_network_manager;
     // The login is OAuthManager's (F77). The dialog keeps no copy of it:
     // what it shows and offers of the login is read from here each time.

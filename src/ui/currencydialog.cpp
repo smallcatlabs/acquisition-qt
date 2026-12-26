@@ -8,12 +8,12 @@
 #include <QFrame>
 #include <QGridLayout>
 #include <QLabel>
-#include <QSettings>
 #include <QVBoxLayout>
 
 #include <cmath>
 #include <utility>
 
+#include "appsettings.h"
 #include "currencymanager.h"
 
 namespace {
@@ -103,7 +103,7 @@ void CurrencyWidget::Update()
     }
 }
 
-CurrencyDialog::CurrencyDialog(QSettings &settings, CurrencyManager &manager, QWidget *parent)
+CurrencyDialog::CurrencyDialog(AppSettings &settings, CurrencyManager &manager, QWidget *parent)
     : QDialog(parent)
     , m_settings(settings)
     , m_currency_manager(manager)
@@ -129,18 +129,18 @@ CurrencyDialog::CurrencyDialog(QSettings &settings, CurrencyManager &manager, QW
     m_separator->setFrameShape(QFrame::Shape::HLine);
     m_total_divine_value = new QLabel("", this);
     m_show_divine = new QCheckBox("show divine ratio", this);
-    m_show_divine->setChecked(m_settings.value("show_divine", false).toBool());
+    m_show_divine->setChecked(m_settings.showDivine.get());
     connect(m_show_divine, &QCheckBox::checkStateChanged, this, &CurrencyDialog::UpdateVisual);
     connect(m_show_divine, &QCheckBox::toggled, this, [this](bool checked) {
-        m_settings.setValue("show_divine", checked);
+        m_settings.showDivine.set(checked);
     });
 
     m_total_chaos_value = new QLabel("", this);
     m_show_chaos = new QCheckBox("show chaos ratio", this);
-    m_show_chaos->setChecked(m_settings.value("show_chaos", false).toBool());
+    m_show_chaos->setChecked(m_settings.showChaos.get());
     connect(m_show_chaos, &QCheckBox::checkStateChanged, this, &CurrencyDialog::UpdateVisual);
     connect(m_show_chaos, &QCheckBox::toggled, this, [this](bool checked) {
-        m_settings.setValue("show_chaos", checked);
+        m_settings.showChaos.set(checked);
     });
     m_total_wisdom_value = new QLabel("", this);
     m_layout = new QVBoxLayout;

@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2014 Ilya Zhuravlev
 
 #include "ui/itemdetailspanel.h"
+#include "appsettings.h"
 #include "ui_itemdetailspanel.h"
 
 #include <QApplication>
@@ -10,7 +11,6 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPixmap>
-#include <QSettings>
 #include <QUrl>
 
 #include "imagecache.h"
@@ -67,12 +67,12 @@ ItemDetailsPanel::~ItemDetailsPanel()
     delete ui;
 }
 
-void ItemDetailsPanel::initialize(QSettings &settings,
+void ItemDetailsPanel::initialize(Setting<int> &tooltip_tab,
                                   NetworkManager &network_manager,
                                   ImageCache &image_cache,
                                   const LocationInventory &inventory)
 {
-    m_settings = &settings;
+    m_tooltip_tab = &tooltip_tab;
     m_network_manager = &network_manager;
     m_image_cache = &image_cache;
     m_inventory = &inventory;
@@ -88,7 +88,7 @@ void ItemDetailsPanel::initialize(QSettings &settings,
         widget->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
         widget->resize(tabs->widget(idx)->minimumSizeHint());
         widget->adjustSize();
-        m_settings->setValue("tooltip_tab", idx);
+        m_tooltip_tab->set(idx);
     });
 
     // Connect the Tooltip tab buttons
@@ -101,7 +101,7 @@ void ItemDetailsPanel::initialize(QSettings &settings,
 
 void ItemDetailsPanel::loadSettings()
 {
-    ui->itemInfoTypeTabs->setCurrentIndex(m_settings->value("tooltip_tab").toInt());
+    ui->itemInfoTypeTabs->setCurrentIndex(m_tooltip_tab->get());
 }
 
 void ItemDetailsPanel::showItem(std::shared_ptr<Item> item)

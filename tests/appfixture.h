@@ -151,6 +151,7 @@ public:
             m_rows = int(tabs.size());
             seedUserStore();
         }
+        m_settings = std::make_unique<QSettings>(dir.filePath("settings.ini"), QSettings::IniFormat);
         seedSettings();
 
         // A modal dialog would block the test until CTest's timeout; close it
@@ -199,6 +200,10 @@ public:
         app.reset();
         start(before_start);
     }
+
+    // The settings file by its raw keys, sharing what the application's own
+    // AppSettings holds, as every QSettings on one file in a process does.
+    QSettings &settings() const { return *m_settings; }
 
     ApplicationTestAccess access() const { return ApplicationTestAccess(*app); }
 
@@ -788,10 +793,9 @@ private:
     // The last login was in `pc`, whatever realm the scene's session is of.
     void seedSettings()
     {
-        QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
-        settings.setValue("realm", kRealm);
-        settings.setValue("league", kLeague);
-        settings.setValue("account", kAccount);
+        m_settings->setValue("realm", kRealm);
+        m_settings->setValue("league", kLeague);
+        m_settings->setValue("account", kAccount);
     }
 
     // What the application asks for before anyone has logged in, the release
@@ -863,6 +867,7 @@ private:
     }
 
     Scene m_scene;
+    std::unique_ptr<QSettings> m_settings;
     int m_rows{0}; // of the tree, once the cached items are loaded
     QTimer m_dialog_watch;
     QStringList m_input_answers; // for the next dialogs that ask for a text

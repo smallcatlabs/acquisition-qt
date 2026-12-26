@@ -3,7 +3,6 @@
 // Decisions: M2
 
 #include "application.h"
-#include "appsettings.h"
 
 #include <QAction>
 #include <QApplication>
@@ -11,10 +10,10 @@
 #include <QDir>
 #include <QFile>
 #include <QNetworkCookieJar>
-#include <QSettings>
 
 #include <variant>
 
+#include "appsettings.h"
 #include "buyoutmanager.h"
 #include "cacheload.h"
 #include "currencymanager.h"
@@ -78,13 +77,13 @@ void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manag
     connect(&login(), &LoginDialog::ChangeTheme, this, &Application::SetTheme);
     connect(&login(), &LoginDialog::LoginRequested, this, &Application::OnLogin);
 
-    if (settings().value("realm").toString().isEmpty()) {
-        settings().setValue("realm", "pc");
+    if (settings().realm.get().isEmpty()) {
+        settings().realm.set("pc");
     }
-    spdlog::debug("Application: realm is {}", settings().value("realm"));
+    spdlog::debug("Application: realm is {}", settings().realm.get());
 
     spdlog::debug("Application: loading theme");
-    SetTheme(settings().value("theme", "default").toString());
+    SetTheme(settings().theme.get());
 
     // Start the initial check for updates.
     spdlog::debug("Application: checking for application updates");
@@ -229,7 +228,7 @@ namespace {
 
 } // namespace
 
-GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
+GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, Setting<QString> &version_setting)
 {
     const QDir user_dir(dataDir.filePath("data"));
     const QString global_data_file = user_dir.filePath(SqliteDataStore::MakeFilename("", ""));
@@ -243,7 +242,7 @@ GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
     //
     // Back up before the store is opened for use: opening creates the
     // database, and a first run would otherwise back up its own new file.
-    QString previous_version = settings.value("version").toString();
+    QString previous_version = version_setting.get();
     if (previous_version.isEmpty() && QFile::exists(global_data_file)) {
         previous_version = SqliteDataStore(global_data_file).Get(DataStore::ReplaceOnly::Version);
     }
@@ -295,7 +294,7 @@ GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings)
         spdlog::debug("Application: recording version {} in the global store", APP_VERSION_STRING);
         store->Set(DataStore::ReplaceOnly::Version, APP_VERSION_STRING);
     }
-    settings.remove("version");
+    version_setting.remove();
     return {std::move(store), std::nullopt, std::move(notice)};
 }
 
@@ -314,12 +313,9 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
     spdlog::trace("Application: creating RePoE");
     repoe = std::make_unique<RePoE>(*network_manager);
 
-    const QString settings_path = dir.filePath("settings.ini");
-    spdlog::trace("Application: creating the settings object: {}", settings_path);
-    settings = std::make_unique<QSettings>(settings_path, QSettings::IniFormat);
-    app_settings = std::make_unique<AppSettings>(dir);
+    settings = std::make_unique<AppSettings>(dir);
 
-    GlobalDataStore global = OpenGlobalDataStore(dir, *settings);
+    GlobalDataStore global = OpenGlobalDataStore(dir, settings->version);
     global_data = std::move(global.store);
     data_refusal = std::move(global.refusal);
     backup_notice = std::move(global.backup_notice);
@@ -347,7 +343,6 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
 {
     const auto &dir = core.dir;
     auto &settings = *core.settings;
-    auto &app_settings = *core.app_settings;
     auto &network_manager = *core.network_manager;
     auto &image_cache = *core.image_cache;
 
@@ -359,7 +354,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
 
     spdlog::trace("Application::UserSession::UserSession() creating rate limiter");
     rate_limiter = std::make_unique<RateLimiter>(network_manager, &clock);
-    if (settings.value("network_capture_enabled", false).toBool()) {
+    if (settings.networkCaptureEnabled.get()) {
         // One file per session, stamped at enable time: a fixed name would
         // either pile sessions into one file (append) or destroy retained
         // capture evidence on the next launch (truncate).
@@ -376,16 +371,13 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     buyout_manager = std::make_unique<BuyoutManager>(userstore->league(), userstore->buyouts());
 
     spdlog::trace("Application::UserSession::UserSession() creating items manager");
-    items_manager = std::make_unique<ItemsManager>(app_settings, *buyout_manager);
+    items_manager = std::make_unique<ItemsManager>(settings, *buyout_manager);
 
     spdlog::trace("Application::UserSession::UserSession() creating items worker");
-    items_worker = std::make_unique<ItemsManagerWorker>(app_settings,
-                                                        identity,
-                                                        *buyout_manager,
-                                                        *api);
+    items_worker = std::make_unique<ItemsManagerWorker>(settings, identity, *buyout_manager, *api);
 
     spdlog::trace("Application::UserSession::UserSession() creating shop");
-    shop = std::make_unique<Shop>(app_settings,
+    shop = std::make_unique<Shop>(settings,
                                   identity,
                                   network_manager,
                                   *api,
@@ -395,7 +387,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                   *buyout_manager);
 
     spdlog::trace("Application::UserSession::UserSession() creating currency manager");
-    currency_manager = std::make_unique<CurrencyManager>(app_settings,
+    currency_manager = std::make_unique<CurrencyManager>(settings,
                                                          userstore->league(),
                                                          *items_manager);
 
@@ -471,10 +463,9 @@ void Application::OnLogin(const SessionIdentity &identity)
     OfferTradeLeagues(main_window(), login().Leagues());
 
     // Look for an existing POESESSID.
-    if (settings().contains("session_id")) {
+    if (settings().sessionId.isStored()) {
         spdlog::debug("Application: loading an existing POESESSID cookie");
-        const auto session_id = settings().value("session_id").toString();
-        network_manager().setPoeSessionId(session_id);
+        network_manager().setPoeSessionId(settings().sessionId.get());
     }
 
     // The cached items are built into Items, which are built from the game
@@ -501,7 +492,7 @@ void Application::OnLogin(const SessionIdentity &identity)
 void Application::ClearSessionId()
 {
     network_manager().clearPoeSessionId();
-    settings().remove("session_id");
+    settings().sessionId.remove();
 }
 
 void Application::SetSessionId(const QString &poesessid)
@@ -510,7 +501,7 @@ void Application::SetSessionId(const QString &poesessid)
         ClearSessionId();
     } else {
         network_manager().setPoeSessionId(poesessid);
-        settings().setValue("session_id", poesessid);
+        settings().sessionId.set(poesessid);
     }
 }
 
@@ -530,7 +521,7 @@ void Application::SetTheme(const QString &theme)
     }
 
     spdlog::trace("Application::SetTheme() setting theme: {}", theme);
-    settings().setValue("theme", theme);
+    settings().theme.set(theme);
 
     QString style_data;
     if (!stylesheet.isEmpty()) {

@@ -14,9 +14,8 @@
 #include "sessionidentity.h"
 
 class QNetworkReply;
-class AppSettings;
-class QSettings;
 
+class AppSettings;
 class BuyoutManager;
 class CurrencyManager;
 class DataStore;
@@ -31,6 +30,8 @@ struct OAuthToken;
 class PoeApiClient;
 class RateLimiter;
 class RePoE;
+template<typename T>
+class Setting;
 class Shop;
 class UserStore;
 class UpdateChecker;
@@ -56,7 +57,7 @@ struct GlobalDataStore
 // version is then recorded in the store, unless the backup failed: then the
 // next start tries again, and no session may start on the data. A backup
 // that was made is announced, in the log and in what is returned.
-GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, QSettings &settings);
+GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, Setting<QString> &version_setting);
 
 // Gives the application its name and version, whatever the executable is
 // called. Called by main() before anything asks for a standard path.
@@ -103,8 +104,7 @@ private:
         CoreServices(const QDir &appDataDir, std::unique_ptr<NetworkManager> network);
 
         const QDir dir;
-        std::unique_ptr<QSettings> settings;
-        std::unique_ptr<AppSettings> app_settings;
+        std::unique_ptr<AppSettings> settings;
         std::unique_ptr<NetworkManager> network_manager;
         std::unique_ptr<DataStore> global_data;
         // Why every login is refused, if one is (OpenGlobalDataStore).
@@ -151,7 +151,7 @@ private:
 
     CoreServices &core() const;
 
-    inline QSettings &settings() const { return *core().settings; }
+    inline AppSettings &settings() const { return *core().settings; }
     inline NetworkManager &network_manager() const { return *core().network_manager; }
     inline UpdateChecker &update_checker() const { return *core().update_checker; }
     inline OAuthManager &oauth_manager() const { return *core().oauth_manager; }
