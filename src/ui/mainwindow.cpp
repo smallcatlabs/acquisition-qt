@@ -401,37 +401,39 @@ void MainWindow::InitializeUi()
     });
 
     // The session starts with its login Active, which needs no note.
-    m_login_label.setObjectName("loginStateLabel");
-    m_login_label.setStyleSheet("font-weight: bold;");
-    m_login_label.hide();
-    statusBar()->addPermanentWidget(&m_login_label);
+    m_login_label = new QLabel(this);
+    m_login_label->setObjectName("loginStateLabel");
+    m_login_label->setStyleSheet("font-weight: bold;");
+    m_login_label->hide();
+    statusBar()->addPermanentWidget(m_login_label);
 
-    m_game_data_label.setObjectName("gameDataLabel");
-    m_game_data_label.setText("New game data: restart to use it");
-    m_game_data_label.setToolTip("Newer game data was downloaded. After a restart, new items get "
-                                 "their category and mod names.");
-    m_game_data_label.hide();
-    statusBar()->addPermanentWidget(&m_game_data_label);
+    m_game_data_label = new QLabel(this);
+    m_game_data_label->setObjectName("gameDataLabel");
+    m_game_data_label->setText("New game data: restart to use it");
+    m_game_data_label->setToolTip("Newer game data was downloaded. After a restart, new items get "
+                                  "their category and mod names.");
+    m_game_data_label->hide();
+    statusBar()->addPermanentWidget(m_game_data_label);
 
-    m_update_button.setText("Update available");
-    m_update_button.setStyleSheet("color: blue; font-weight: bold;");
-    m_update_button.setFlat(true);
-    m_update_button.hide();
-    statusBar()->addPermanentWidget(&m_update_button);
-    connect(&m_update_button, &QPushButton::clicked, this, [this]() {
-        emit UpdateCheckRequested();
-    });
+    m_update_button = new QPushButton(this);
+    m_update_button->setText("Update available");
+    m_update_button->setStyleSheet("color: blue; font-weight: bold;");
+    m_update_button->setFlat(true);
+    m_update_button->hide();
+    statusBar()->addPermanentWidget(m_update_button);
+    connect(m_update_button, &QPushButton::clicked, this, [this]() { emit UpdateCheckRequested(); });
 
     // Shown only when a backup was made at this start (ShowBackupNotice).
-    m_backup_notice.setObjectName("backupNotice");
-    m_backup_notice.setFlat(true);
-    m_backup_notice.setToolTip(
+    m_backup_notice = new QPushButton(this);
+    m_backup_notice->setObjectName("backupNotice");
+    m_backup_notice->setFlat(true);
+    m_backup_notice->setToolTip(
         QString("A backup of your data was made at this start. Open the backups folder:\n%1")
             .arg(QDir::toNativeSeparators(BackupsFolder(m_app_data_dir))));
-    m_backup_notice.hide();
-    statusBar()->addPermanentWidget(&m_backup_notice);
-    connect(&m_backup_notice, &QPushButton::clicked, this, [this]() {
-        m_backup_notice.hide();
+    m_backup_notice->hide();
+    statusBar()->addPermanentWidget(m_backup_notice);
+    connect(m_backup_notice, &QPushButton::clicked, this, [this]() {
+        m_backup_notice->hide();
         OpenBackupsFolder();
     });
     // For the user who wants the folder after the notice has gone (#292).
@@ -965,8 +967,8 @@ void MainWindow::OnLoginStateChanged(OAuthManager::LoginState state)
         note = "Logged out: restart Acquisition to log in again";
         break;
     }
-    m_login_label.setText(note);
-    m_login_label.setVisible(!note.isEmpty());
+    m_login_label->setText(note);
+    m_login_label->setVisible(!note.isEmpty());
     // An ended login does not come back in this session, so this is said
     // once. Posted, so the box opens over the window rather than inside the
     // signal that ended the login.
@@ -1000,7 +1002,7 @@ void MainWindow::OnGameDataLoaded(std::shared_ptr<const GameData> game_data)
 
 void MainWindow::OnGameDataUpdateInstalled()
 {
-    m_game_data_label.show();
+    m_game_data_label->show();
 }
 
 void MainWindow::OnShopWarning(const QString &message)
@@ -1657,7 +1659,7 @@ void MainWindow::UpdateShopMenu()
 
 void MainWindow::OnUpdateAvailable(bool available)
 {
-    m_update_button.setVisible(available);
+    m_update_button->setVisible(available);
 }
 
 void MainWindow::OnCopyShopToClipboard()
@@ -1818,6 +1820,6 @@ void MainWindow::OpenBackupsFolder()
 
 void MainWindow::ShowBackupNotice(const QString &line)
 {
-    m_backup_notice.setText(line);
-    m_backup_notice.show();
+    m_backup_notice->setText(line);
+    m_backup_notice->show();
 }

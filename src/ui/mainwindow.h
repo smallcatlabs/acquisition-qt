@@ -339,10 +339,10 @@ private:
     QVBoxLayout *m_search_form_layout;
     QMenu m_context_menu;
     QAction *m_copy_for_pob{nullptr}; // in m_context_menu
-    QPushButton m_update_button;
-    QPushButton m_backup_notice;
-    QLabel m_login_label;
-    QLabel m_game_data_label;
+    QPushButton *m_update_button{nullptr};
+    QPushButton *m_backup_notice{nullptr};
+    QLabel *m_login_label{nullptr};
+    QLabel *m_game_data_label{nullptr};
     QTimer m_delayed_search_form_change;
     QTimer m_delayed_resize_columns;
     QTimer m_delta_resize_debounce;
