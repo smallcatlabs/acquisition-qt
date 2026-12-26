@@ -46,7 +46,8 @@ namespace Util {
     // when the page does not have both.
     QString FindTextBetween(const QString &page, const QString &left, const QString &right);
 
-    void GetTabColor(const poe::StashTab &stash, int &r, int &g, int &b);
+    // The colour of a tab; black when it has none or one that cannot be read.
+    QColor GetTabColor(const poe::StashTab &stash);
 
     QColor recommendedForegroundTextColor(const QColor &backgroundColor);
 

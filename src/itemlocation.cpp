@@ -25,7 +25,8 @@ ItemLocation::ItemLocation(const poe::Character &character, const QString &realm
 {}
 
 ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
-    : m_removeonly{stash.name.endsWith("(Remove-only)")}
+    : m_color{Util::GetTabColor(stash)}
+    , m_removeonly{stash.name.endsWith("(Remove-only)")}
     , m_type{ItemLocationType::STASH}
     , m_tab_id{int(stash.index.value_or(0))}
     , m_unique_id{stash.id}
@@ -35,9 +36,7 @@ ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
     , m_tab_label{stash.name}
     , m_folder_id{stash.folder.value_or(QString())}
     , m_is_folder{stash.type == "Folder"}
-{
-    Util::GetTabColor(stash, m_red, m_green, m_blue);
-}
+{}
 
 ItemLocation ItemLocation::getItemLocation(const poe::Item &item) const
 {
@@ -88,9 +87,7 @@ QString ItemLocation::GetItemHeader(const ItemLocation &row) const
 
 void ItemLocation::rebaseTabMetadata(const ItemLocation &fresh)
 {
-    m_red = fresh.m_red;
-    m_green = fresh.m_green;
-    m_blue = fresh.m_blue;
+    m_color = fresh.m_color;
     m_removeonly = fresh.m_removeonly;
     m_tab_id = fresh.m_tab_id;
     m_tab_type = fresh.m_tab_type;
@@ -221,6 +218,5 @@ bool ItemLocation::operator==(const ItemLocation &other) const
 
 bool ItemLocation::RendersSameAs(const ItemLocation &other) const
 {
-    return (GetHeader() == other.GetHeader()) && (m_red == other.m_red)
-           && (m_green == other.m_green) && (m_blue == other.m_blue);
+    return (GetHeader() == other.GetHeader()) && (m_color == other.m_color);
 }

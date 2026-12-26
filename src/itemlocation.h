@@ -75,9 +75,7 @@ public:
     bool socketed() const { return m_socketed; }
     bool removeonly() const { return m_removeonly; }
     int tab_index() const { return m_tab_id; }
-    int getR() const { return m_red; }
-    int getG() const { return m_green; }
-    int getB() const { return m_blue; }
+    QColor color() const { return m_color; }
     QString id() const { return m_unique_id; }
 
     // The realm this location was read under, spelled as a request spells
@@ -117,7 +115,7 @@ public:
 
 private:
     int m_x{0}, m_y{0}, m_w{0}, m_h{0};
-    int m_red{0}, m_green{0}, m_blue{0};
+    QColor m_color{QColorConstants::Black};
     bool m_socketed{false};
     Container m_container{Container::None};
     bool m_removeonly{false};

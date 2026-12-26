@@ -77,40 +77,25 @@ QString Util::FindTextBetween(const QString &page, const QString &left, const QS
     return (last < 0) ? QString() : page.sliced(first, last - first);
 }
 
-void Util::GetTabColor(const poe::StashTab &stash, int &r, int &g, int &b)
+QColor Util::GetTabColor(const poe::StashTab &stash)
 {
-    r = 0;
-    g = 0;
-    b = 0;
-
-    if (stash.metadata.colour) {
-        // The colour field is supposed to be a 6-character string, but it some really old
-        // tabs it's only 4 characters or 2 characters, and GGG has confirmed that in these
-        // cases the leading values should be treated as zeros.
-        const std::string colour = stash.metadata.colour->toStdString();
-        switch (colour.length()) {
-        case 6:
-            r = std::stoul(colour.substr(0, 2), nullptr, 16);
-            g = std::stoul(colour.substr(2, 2), nullptr, 16);
-            b = std::stoul(colour.substr(4, 2), nullptr, 16);
-            break;
-        case 4:
-            g = std::stoul(colour.substr(0, 2), nullptr, 16);
-            b = std::stoul(colour.substr(2, 2), nullptr, 16);
-            break;
-        case 2:
-            b = std::stoul(colour.substr(0, 2), nullptr, 16);
-            break;
-        default:
-            spdlog::debug("Could not parse stash tab colour from {}: {} ({})",
-                          *stash.metadata.colour,
-                          stash.id,
-                          stash.name);
-            break;
-        }
-    } else {
+    if (!stash.metadata.colour) {
         spdlog::debug("StashTab metadata does not have a colour: {} ({})", stash.id, stash.name);
+        return QColorConstants::Black;
     }
+    // The colour field is supposed to be a 6-character string, but in some really old
+    // tabs it's only 4 characters or 2 characters, and GGG has confirmed that in these
+    // cases the leading values should be treated as zeros.
+    bool ok = false;
+    const uint rgb = stash.metadata.colour->toUInt(&ok, 16);
+    if (!ok || rgb > 0xffffff) {
+        spdlog::debug("Could not parse stash tab colour from {}: {} ({})",
+                      *stash.metadata.colour,
+                      stash.id,
+                      stash.name);
+        return QColorConstants::Black;
+    }
+    return QColor::fromRgb(rgb);
 }
 
 bool Util::MatchMod(const char *const match, const char *const mod, double *output)
