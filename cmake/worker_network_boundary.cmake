@@ -28,8 +28,8 @@
 #   SOURCE_DIR  the repository root
 
 set(sources
-    src/itemsmanagerworker.h
-    src/itemsmanagerworker.cpp
+    src/refreshworker.h
+    src/refreshworker.cpp
     src/itemsmanager.h
     src/itemsmanager.cpp
     src/itemsfromwire.h

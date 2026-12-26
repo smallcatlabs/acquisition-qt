@@ -381,8 +381,6 @@ set(ACQ_CORE
     src/modelprobes.h
     src/itemsmanager.cpp
     src/itemsmanager.h
-    src/itemsmanagerworker.cpp
-    src/itemsmanagerworker.h
     src/itemsfromwire.cpp
     src/itemsfromwire.h
     src/legacyreference.cpp
@@ -398,6 +396,8 @@ set(ACQ_CORE
     src/pseudomods.cpp
     src/pseudomods.h
     src/refreshoutcome.h
+    src/refreshworker.cpp
+    src/refreshworker.h
     src/replytimeout.h
     src/search.cpp
     src/searchjson.cpp

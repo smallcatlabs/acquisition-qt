@@ -42,10 +42,10 @@
 #include "datastore/globalstore.h"
 #include "datastore/leaguesettings.h"
 #include "datastore/searchrepo.h"
-#include "itemsmanagerworker.h"
 #include "liverecord.h"
 #include "logcapture.h"
 #include "poe2capture.h"
+#include "refreshworker.h"
 #include "shop.h"
 #include "shopupdate.h"
 #include "testsuite.h"
@@ -324,7 +324,7 @@ void AppSmokeTest::startsWithCachedItems()
     // run inside the login would give no answers.
     connect(
         &fixture.access().itemsWorker(),
-        &ItemsManagerWorker::StatusUpdate,
+        &RefreshWorker::StatusUpdate,
         &on_main_thread,
         [&](ProgramState state, const QString &) {
             if (state != ProgramState::Initializing || held) {

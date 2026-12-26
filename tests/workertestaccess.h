@@ -6,9 +6,9 @@
 #include <functional>
 #include <utility>
 
-#include "itemsmanagerworker.h"
+#include "refreshworker.h"
 
-// The one test-only seam into ItemsManagerWorker: a friend accessor that
+// The one test-only seam into RefreshWorker: a friend accessor that
 // bundles every observation and injection the worker suite needs — the injected
 // read-only sweep observer and one-shot fault hook, and read-only snapshots of
 // the outstanding task handles, the progress counters and whether the worker is
@@ -31,7 +31,7 @@ public:
         size_t characters_needed;
     };
 
-    explicit WorkerTestAccess(ItemsManagerWorker &worker)
+    explicit WorkerTestAccess(RefreshWorker &worker)
         : m_worker(worker)
     {}
 
@@ -119,5 +119,5 @@ public:
     size_t indexBuckets() const { return m_worker.m_items.IndexBuckets(); }
 
 private:
-    ItemsManagerWorker &m_worker;
+    RefreshWorker &m_worker;
 };

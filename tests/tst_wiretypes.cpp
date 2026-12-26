@@ -141,7 +141,7 @@ namespace {
 
     // The walk over the items of a stash's reply or a character's: how many
     // it built, and what it logged at warning and above. The refresh
-    // (ItemsManagerWorker) and the load of stored replies at start
+    // (RefreshWorker) and the load of stored replies at start
     // (LoadCachedItems) both build a reply's items with this call, so what
     // it logs here it logs in both.
     struct Walk

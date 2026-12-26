@@ -16,7 +16,7 @@ class CharacterRepo;
 class CurrencyManager;
 class ImageCache;
 class ItemsManager;
-class ItemsManagerWorker;
+class RefreshWorker;
 class MainWindow;
 class NetworkManager;
 class OAuthManager;
@@ -45,7 +45,7 @@ MainWindow *CreateMainWindow(AppSettings &settings,
 void ConnectMainWindow(Application &application,
                        MainWindow &main_window,
                        ItemsManager &items_manager,
-                       ItemsManagerWorker &items_worker,
+                       RefreshWorker &items_worker,
                        Shop &shop,
                        UpdateChecker &update_checker,
                        ImageCache &image_cache,

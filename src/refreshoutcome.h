@@ -13,7 +13,7 @@
 // The typed terminal vocabulary (D4): a sum type so that invalid states, such
 // as an error on a completion or skips on a failure, cannot be represented.
 // Emitted exactly once per accepted Update() via
-// ItemsManagerWorker::RefreshFinished (forwarded by ItemsManager), after every
+// RefreshWorker::RefreshFinished (forwarded by ItemsManager), after every
 // delta of the update; nothing of that update follows it.
 struct SkippedSource
 {

@@ -7,7 +7,7 @@
 #include "gamedata.h"
 #include "imagecache.h"
 #include "itemsmanager.h"
-#include "itemsmanagerworker.h"
+#include "refreshworker.h"
 #include "repoe/repoe.h"
 #include "shop.h"
 #include "ui/mainwindow.h"
@@ -51,7 +51,7 @@ MainWindow *CreateMainWindow(AppSettings &settings,
 void ConnectMainWindow(Application &application,
                        MainWindow &main_window,
                        ItemsManager &items_manager,
-                       ItemsManagerWorker &items_worker,
+                       RefreshWorker &items_worker,
                        Shop &shop,
                        UpdateChecker &update_checker,
                        ImageCache &image_cache,
@@ -90,7 +90,7 @@ void ConnectMainWindow(Application &application,
                      &main_window,
                      &MainWindow::OnStatusUpdate);
     QObject::connect(&items_worker,
-                     &ItemsManagerWorker::NotifyUser,
+                     &RefreshWorker::NotifyUser,
                      &main_window,
                      &MainWindow::OnNotifyUser);
 

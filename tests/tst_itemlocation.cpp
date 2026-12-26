@@ -12,7 +12,7 @@
 #include "testsuite.h"
 
 // Pins the fetch-source id contract (items-pipeline M1): the fetch id keys
-// the per-reply atomic item replacement in ItemsManagerWorker, defaults to
+// the per-reply atomic item replacement in RefreshWorker, defaults to
 // the location's own id, can be redirected to a child stash, and must never
 // influence equality, ordering, or buyout hashing.
 class ItemLocationTest : public QObject

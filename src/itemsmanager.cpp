@@ -26,10 +26,10 @@ ItemsManager::ItemsManager(AppSettings &settings, BuyoutManager &buyout_manager)
 }
 
 void ConnectRefreshRequests(ItemsManager &manager,
-                            ItemsManagerWorker &worker,
+                            RefreshWorker &worker,
                             std::function<bool()> may_refresh_automatically)
 {
-    QObject::connect(&manager, &ItemsManager::UpdateSignal, &worker, &ItemsManagerWorker::Update);
+    QObject::connect(&manager, &ItemsManager::UpdateSignal, &worker, &RefreshWorker::Update);
     QObject::connect(&manager,
                      &ItemsManager::AutoUpdateSignal,
                      &worker,

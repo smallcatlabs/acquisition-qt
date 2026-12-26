@@ -34,17 +34,17 @@
 #include "fakescheduler.h"
 #include "gamedata.h"
 #include "itemsmanager.h"
-#include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/gate.h"
 #include "ratelimit/ratelimiter.h"
+#include "refreshworker.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
 #include "util/networkmanager.h"
 #include "workertestaccess.h"
 
-// Offline update-cycle tests for ItemsManagerWorker, driven through a fake
+// Offline update-cycle tests for RefreshWorker, driven through a fake
 // typed API facade. They pin what cannot be produced reliably by hand against
 // the live API: a failed update loses nothing, the next one starts clean, and a
 // straggler from a failed update touches nothing of the next (F28); and no
@@ -551,10 +551,10 @@ namespace {
         void start()
         {
             const SessionIdentity identity = makeTestIdentity(account_name, kRealm, kLeague);
-            worker = std::make_unique<ItemsManagerWorker>(appSettings, identity, *bm.manager, api);
+            worker = std::make_unique<RefreshWorker>(appSettings, identity, *bm.manager, api);
             access().setSweepObserver(&sweep);
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::ItemsRefreshed,
+                             &RefreshWorker::ItemsRefreshed,
                              worker.get(),
                              [this](const Items &items,
                                     const std::vector<ItemLocation> &tabs,
@@ -568,42 +568,42 @@ namespace {
             // emission, so a test can pin monotonic progress and the single
             // terminal Ready/failure transition.
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::StatusUpdate,
+                             &RefreshWorker::StatusUpdate,
                              worker.get(),
                              [this](ProgramState state, const QString &message) {
                                  status_updates.push_back(
                                      {state, message, access().progressCounters()});
                              });
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::NotifyUser,
+                             &RefreshWorker::NotifyUser,
                              worker.get(),
                              [this](const QString &message) { notify_messages.append(message); });
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::stashListReceived,
+                             &RefreshWorker::stashListReceived,
                              worker.get(),
                              [this](const std::vector<poe::StashTab> &,
                                     const QString &,
                                     const QString &) { ++stash_list_received; });
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::stashListReplaced,
+                             &RefreshWorker::stashListReplaced,
                              worker.get(),
                              [this](const std::vector<poe::StashTab> &,
                                     const QString &,
                                     const QString &) { ++stash_list_replaced; });
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::characterListReceived,
+                             &RefreshWorker::characterListReceived,
                              worker.get(),
                              [this](const std::vector<poe::Character> &, const QString &) {
                                  ++character_list_received;
                              });
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::characterListReplaced,
+                             &RefreshWorker::characterListReplaced,
                              worker.get(),
                              [this](const std::vector<poe::Character> &, const QString &) {
                                  ++character_list_replaced;
                              });
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::stashChildrenReplaced,
+                             &RefreshWorker::stashChildrenReplaced,
                              worker.get(),
                              [this](const QString &parent_id,
                                     const QStringList &,
@@ -617,7 +617,7 @@ namespace {
             // before the terminal emit" without racing the handler. A shared
             // sequence number orders the two signals against each other.
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::TabRefreshed,
+                             &RefreshWorker::TabRefreshed,
                              worker.get(),
                              [this](const ItemLocation &location, const Items &items) {
                                  deltas.push_back({location,
@@ -627,7 +627,7 @@ namespace {
                                                    signal_seq++});
                              });
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::ChildrenReconciled,
+                             &RefreshWorker::ChildrenReconciled,
                              worker.get(),
                              [this](const ItemLocation &parent,
                                     const std::vector<FetchSourceKey> &expected) {
@@ -636,7 +636,7 @@ namespace {
             // The typed terminal event (M2 D4), recorded in the same signal
             // sequence as the deltas so ordering pins are direct.
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::RefreshFinished,
+                             &RefreshWorker::RefreshFinished,
                              worker.get(),
                              [this](const RefreshOutcome &outcome) {
                                  terminals.push_back({outcome, refresh_count, signal_seq++});
@@ -656,16 +656,16 @@ namespace {
         {
             manager = std::make_unique<ItemsManager>(appSettings, *bm.manager);
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::ItemsRefreshed,
+                             &RefreshWorker::ItemsRefreshed,
                              manager.get(),
                              &ItemsManager::OnItemsRefreshed);
             if (connect_deltas) {
                 QObject::connect(worker.get(),
-                                 &ItemsManagerWorker::TabRefreshed,
+                                 &RefreshWorker::TabRefreshed,
                                  manager.get(),
                                  &ItemsManager::OnTabRefreshed);
                 QObject::connect(worker.get(),
-                                 &ItemsManagerWorker::ChildrenReconciled,
+                                 &RefreshWorker::ChildrenReconciled,
                                  manager.get(),
                                  &ItemsManager::OnChildrenReconciled);
             }
@@ -883,7 +883,7 @@ namespace {
         // Declared before `worker` so it outlives it: the worker holds a raw
         // pointer to it and writes sweep counts through it.
         WorkerSweepObserver sweep;
-        std::unique_ptr<ItemsManagerWorker> worker;
+        std::unique_ptr<RefreshWorker> worker;
         // The cache load that seeds `worker`; declared after it so it is
         // stopped and joined before the worker goes.
         std::jthread cache_load;
@@ -967,33 +967,33 @@ namespace {
 
     // Wire the worker's persistence signals to a store the way
     // Application does, including the F53 reconciliation connections.
-    void connectPersistence(ItemsManagerWorker *worker, UserStore &store)
+    void connectPersistence(RefreshWorker *worker, UserStore &store)
     {
         auto stashes = &store.stashes();
         auto characters = &store.characters();
         QObject::connect(worker,
-                         &ItemsManagerWorker::stashListReceived,
+                         &RefreshWorker::stashListReceived,
                          stashes,
                          &StashRepo::saveStashList);
-        QObject::connect(worker, &ItemsManagerWorker::stashReceived, stashes, &StashRepo::saveStash);
+        QObject::connect(worker, &RefreshWorker::stashReceived, stashes, &StashRepo::saveStash);
         QObject::connect(worker,
-                         &ItemsManagerWorker::characterListReceived,
+                         &RefreshWorker::characterListReceived,
                          characters,
                          &CharacterRepo::saveCharacterList);
         QObject::connect(worker,
-                         &ItemsManagerWorker::characterReceived,
+                         &RefreshWorker::characterReceived,
                          characters,
                          &CharacterRepo::saveCharacter);
         QObject::connect(worker,
-                         &ItemsManagerWorker::stashListReplaced,
+                         &RefreshWorker::stashListReplaced,
                          stashes,
                          &StashRepo::reconcileStashList);
         QObject::connect(worker,
-                         &ItemsManagerWorker::characterListReplaced,
+                         &RefreshWorker::characterListReplaced,
                          characters,
                          &CharacterRepo::reconcileCharacterList);
         QObject::connect(worker,
-                         &ItemsManagerWorker::stashChildrenReplaced,
+                         &RefreshWorker::stashChildrenReplaced,
                          stashes,
                          &StashRepo::reconcileStashChildren);
     }
@@ -2544,7 +2544,7 @@ void WorkerUpdateTest::readyContentBatchWaitsForTheHandlerThatLaunchedIt()
     // How many fetches the update had launched when each tab's delta went out.
     QList<size_t> calls_at_delta;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::TabRefreshed,
+                     &RefreshWorker::TabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &, const Items &) {
                          calls_at_delta.append(f.callCount());
@@ -2582,7 +2582,7 @@ void WorkerUpdateTest::readyContentErrorStillLaunchesTheRestOfTheBatch()
     // How many fetches the update had launched when its terminal event went out.
     size_t calls_at_terminal = 0;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::RefreshFinished,
+                     &RefreshWorker::RefreshFinished,
                      f.worker.get(),
                      [&](const RefreshOutcome &) { calls_at_terminal = f.callCount(); });
 
@@ -2646,7 +2646,7 @@ void WorkerUpdateTest::readyChildWaitsForItsParentsHandler()
     // went out.
     size_t calls_at_child_delta = 0;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::TabRefreshed,
+                     &RefreshWorker::TabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &location, const Items &) {
                          if (location.fetch_id() == "mc1") {
@@ -2731,7 +2731,7 @@ void WorkerUpdateTest::readyChildErrorStillLaunchesTheRestAndParentStaysRetryabl
     // How many fetches the update had launched when its terminal event went out.
     size_t calls_at_terminal = 0;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::RefreshFinished,
+                     &RefreshWorker::RefreshFinished,
                      f.worker.get(),
                      [&](const RefreshOutcome &) { calls_at_terminal = f.callCount(); });
     const size_t calls_before = f.callCount();
@@ -3097,7 +3097,7 @@ void WorkerUpdateTest::replyThatArrivesWhileAnotherIsBeingHandledWaitsForIt()
     // What is saved, by tab, in the order it is saved.
     QStringList saved;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::stashReceived,
+                     &RefreshWorker::stashReceived,
                      f.worker.get(),
                      [&](const poe::StashTab &stash,
                          const QByteArray &,
@@ -3116,7 +3116,7 @@ void WorkerUpdateTest::replyThatArrivesWhileAnotherIsBeingHandledWaitsForIt()
     // went out.
     size_t calls_at_belt_delta = 0;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::TabRefreshed,
+                     &RefreshWorker::TabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &location, const Items &) {
                          if (location.id() == belt.content.id) {
@@ -3137,7 +3137,7 @@ void WorkerUpdateTest::replyThatArrivesWhileAnotherIsBeingHandledWaitsForIt()
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &ItemsManagerWorker::TabRefreshed,
+                            &RefreshWorker::TabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3239,7 +3239,7 @@ void WorkerUpdateTest::replyThatWaitedCannotCompleteTheUpdateBeforeTheChildrenAr
     std::optional<WorkerTestAccess::ProgressForTest> counters_at_list;
     size_t calls_at_list = 0;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::characterListReceived,
+                     &RefreshWorker::characterListReceived,
                      f.worker.get(),
                      [&](const std::vector<poe::Character> &, const QString &) {
                          counters_at_list = f.access().progressCounters();
@@ -3255,7 +3255,7 @@ void WorkerUpdateTest::replyThatWaitedCannotCompleteTheUpdateBeforeTheChildrenAr
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &ItemsManagerWorker::ChildrenReconciled,
+                            &RefreshWorker::ChildrenReconciled,
                             f.worker.get(),
                             [&](const ItemLocation &, const std::vector<FetchSourceKey> &) {
                                 QObject::disconnect(once);
@@ -3341,7 +3341,7 @@ void WorkerUpdateTest::updateCompletesOnceAfterTheReplyThatWaited()
     size_t reconciles_at_list = 0;
     size_t terminals_at_list = 0;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::characterListReceived,
+                     &RefreshWorker::characterListReceived,
                      f.worker.get(),
                      [&](const std::vector<poe::Character> &, const QString &) {
                          counters_at_list = f.access().progressCounters();
@@ -3358,7 +3358,7 @@ void WorkerUpdateTest::updateCompletesOnceAfterTheReplyThatWaited()
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &ItemsManagerWorker::TabRefreshed,
+                            &RefreshWorker::TabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3417,13 +3417,13 @@ void WorkerUpdateTest::repliesThatWaitedAreHandledInTheOrderTheyArrived()
     // the first signal of its handler.
     QStringList handled;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::TabRefreshed,
+                     &RefreshWorker::TabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &location, const Items &) {
                          handled.append(location.id());
                      });
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::characterListReceived,
+                     &RefreshWorker::characterListReceived,
                      f.worker.get(),
                      [&](const std::vector<poe::Character> &, const QString &) {
                          handled.append("the character list");
@@ -3446,7 +3446,7 @@ void WorkerUpdateTest::repliesThatWaitedAreHandledInTheOrderTheyArrived()
     bool list_delivered = false;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &ItemsManagerWorker::TabRefreshed,
+                            &RefreshWorker::TabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3462,7 +3462,7 @@ void WorkerUpdateTest::repliesThatWaitedAreHandledInTheOrderTheyArrived()
                                 handled_behind_the_first = handled;
                             });
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::TabRefreshed,
+                     &RefreshWorker::TabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &location, const Items &) {
                          if ((location.id() != fourth.content.id) || list_delivered) {
@@ -3575,13 +3575,10 @@ void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn()
         in_slot.calls_made = f.callCount() - calls;
     };
     if (before_the_count) {
-        once = QObject::connect(f.worker.get(),
-                                &ItemsManagerWorker::TabRefreshed,
-                                f.worker.get(),
-                                slot);
+        once = QObject::connect(f.worker.get(), &RefreshWorker::TabRefreshed, f.worker.get(), slot);
     } else {
         once = QObject::connect(f.worker.get(),
-                                &ItemsManagerWorker::ChildrenReconciled,
+                                &RefreshWorker::ChildrenReconciled,
                                 f.worker.get(),
                                 slot);
     }
@@ -3667,7 +3664,7 @@ void WorkerUpdateTest::replyWhoseTurnComesAfterItsUpdateFailedIsDiscarded()
 
     QStringList saved;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::stashReceived,
+                     &RefreshWorker::stashReceived,
                      f.worker.get(),
                      [&](const poe::StashTab &stash,
                          const QByteArray &,
@@ -3691,7 +3688,7 @@ void WorkerUpdateTest::replyWhoseTurnComesAfterItsUpdateFailedIsDiscarded()
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &ItemsManagerWorker::TabRefreshed,
+                            &RefreshWorker::TabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3750,7 +3747,7 @@ void WorkerUpdateTest::replyOfAnUpdateThatIsOverDoesNotWait()
 
     QStringList saved;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::stashReceived,
+                     &RefreshWorker::stashReceived,
                      f.worker.get(),
                      [&](const poe::StashTab &stash,
                          const QByteArray &,
@@ -3786,7 +3783,7 @@ void WorkerUpdateTest::replyOfAnUpdateThatIsOverDoesNotWait()
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &ItemsManagerWorker::TabRefreshed,
+                            &RefreshWorker::TabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3847,7 +3844,7 @@ void WorkerUpdateTest::replyThatWaitedAndCannotBeBuiltEndsTheUpdateAndTheRestAre
 
     QStringList saved;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::stashReceived,
+                     &RefreshWorker::stashReceived,
                      f.worker.get(),
                      [&](const poe::StashTab &stash,
                          const QByteArray &,
@@ -3867,7 +3864,7 @@ void WorkerUpdateTest::replyThatWaitedAndCannotBeBuiltEndsTheUpdateAndTheRestAre
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &ItemsManagerWorker::TabRefreshed,
+                            &RefreshWorker::TabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3945,7 +3942,7 @@ void WorkerUpdateTest::updateAskedForWhileRepliesWaitIsRefused()
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &ItemsManagerWorker::TabRefreshed,
+                            &RefreshWorker::TabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -4480,7 +4477,7 @@ void WorkerUpdateTest::acceptedReplyIsPersistedBeforeItsDelta()
     // What the store holds of a source at the moment its delta arrives.
     QList<QStringList> stored_at_delta;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::TabRefreshed,
+                     &RefreshWorker::TabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &location, const Items &) {
                          stored_at_delta.append((location.type() == ItemLocationType::STASH)
@@ -5185,7 +5182,7 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     size_t calls_after_tick = 0;
     int notifies_after_tick = 0;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::RefreshFinished,
+                     &RefreshWorker::RefreshFinished,
                      f.worker.get(),
                      [&](const RefreshOutcome &) {
                          updating_inside = f.access().isUpdating();
@@ -5274,7 +5271,7 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
     size_t terminals_at_status = 0;
     bool updating_at_status = true;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::StatusUpdate,
+                     &RefreshWorker::StatusUpdate,
                      f.worker.get(),
                      [&](ProgramState, const QString &message) {
                          if (message.startsWith("Update failed")) {
@@ -5287,7 +5284,7 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
     QString last_status_at_terminal;
     bool updating_at_terminal = true;
     QObject::connect(f.worker.get(),
-                     &ItemsManagerWorker::RefreshFinished,
+                     &RefreshWorker::RefreshFinished,
                      f.worker.get(),
                      [&](const RefreshOutcome &) {
                          last_status_at_terminal = f.status_updates.back().message;
@@ -5972,18 +5969,18 @@ namespace {
         PoeApiClient api(limiter);
         const SessionIdentity identity = makeTestIdentity("status-text", kRealm, kLeague);
         AppSettings appSettings(QDir(bm.tempDir.path()));
-        ItemsManagerWorker worker(appSettings, identity, *bm.manager, api);
+        RefreshWorker worker(appSettings, identity, *bm.manager, api);
 
         int initial = 0;
         QStringList ready;
         QObject::connect(&worker,
-                         &ItemsManagerWorker::ItemsRefreshed,
+                         &RefreshWorker::ItemsRefreshed,
                          &worker,
                          [&](const Items &, const std::vector<ItemLocation> &, bool first) {
                              initial += first ? 1 : 0;
                          });
         QObject::connect(&worker,
-                         &ItemsManagerWorker::StatusUpdate,
+                         &RefreshWorker::StatusUpdate,
                          &worker,
                          [&](ProgramState state, const QString &message) {
                              if (state == ProgramState::Ready) {
@@ -6352,13 +6349,13 @@ namespace {
             , worker(appSettings, identity, *bm.manager, api)
         {
             QObject::connect(&worker,
-                             &ItemsManagerWorker::ItemsRefreshed,
+                             &RefreshWorker::ItemsRefreshed,
                              &worker,
                              [this](const Items &, const std::vector<ItemLocation> &, bool first) {
                                  initial_refreshes += first ? 1 : 0;
                              });
             QObject::connect(&worker,
-                             &ItemsManagerWorker::StatusUpdate,
+                             &RefreshWorker::StatusUpdate,
                              &worker,
                              [this](ProgramState state, const QString &message) {
                                  if (state == ProgramState::Ready) {
@@ -6376,7 +6373,7 @@ namespace {
         NetworkManager network;
         RateLimiter limiter;
         FakePoeApiClient api;
-        ItemsManagerWorker worker;
+        RefreshWorker worker;
         int initial_refreshes = 0;
         QStringList ready;
     };
@@ -6418,7 +6415,7 @@ void WorkerUpdateTest::stoppedLoadSeedsNothing()
     std::atomic<int> progress{0};
     QObject::connect(
         &b.worker,
-        &ItemsManagerWorker::StatusUpdate,
+        &RefreshWorker::StatusUpdate,
         &b.worker,
         [&](ProgramState state, const QString &) {
             if (state == ProgramState::Initializing) {
@@ -7459,7 +7456,7 @@ void WorkerUpdateTest::
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &ItemsManagerWorker::TabRefreshed,
+                            &RefreshWorker::TabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &location, const Items &) {
                                 QObject::disconnect(once);

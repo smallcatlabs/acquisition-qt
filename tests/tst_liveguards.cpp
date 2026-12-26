@@ -358,7 +358,7 @@ void LiveGuardsTest::theRealWorkflowNamesTheNetworkCode()
                                  // The table of what a realm is asked for (#642).
                                  "src/poe/realm.*",
                                  "src/poe/poe_utils.*",
-                                 "src/itemsmanagerworker.*",
+                                 "src/refreshworker.*",
                                  "src/sourceexclusiveitems.*",
                                  "src/util/networkmanager.*",
                                  "src/util/oauthmanager.*",

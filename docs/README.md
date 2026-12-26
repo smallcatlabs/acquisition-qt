@@ -106,6 +106,17 @@ Finished work. Not authority; read it to resolve a citation.
 - `adr/0002-defer-qml-migration.md` — accepted: defer the QML migration,
   do the interior design cleanup instead.
 
+## Names that changed
+
+Classes renamed since the specs were written. The bodies of the frozen
+specs, the findings ledger and `archive/` keep the old name; the code, and
+each spec's "Current rules", have the new one. A file, test suite or log
+prefix named after the class changed with it.
+
+| Old name | New name | File |
+|---|---|---|
+| `ItemsManagerWorker` | `RefreshWorker` | `src/refreshworker.*` |
+
 ## Citation rules
 
 - Work is tracked in GitHub issues, grouped by milestone. The findings

@@ -25,11 +25,11 @@
 #include "datastore/userstore.h"
 #include "imagecache.h"
 #include "itemsmanager.h"
-#include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
 #include "poe/realm.h"
 #include "ratelimit/ratelimiter.h"
 #include "ratelimit/scheduler.h"
+#include "refreshworker.h"
 #include "repoe/repoe.h"
 #include "shop.h"
 #include "ui/logindialog.h"
@@ -123,18 +123,18 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
     ConnectRefreshRequests(*item_mgr, *worker, [oauth = &oauth_manager()] {
         return oauth->state() == OAuthManager::LoginState::Active;
     });
-    connect(worker, &ItemsManagerWorker::StatusUpdate, item_mgr, &ItemsManager::OnStatusUpdate);
-    connect(worker, &ItemsManagerWorker::ItemsRefreshed, item_mgr, &ItemsManager::OnItemsRefreshed);
+    connect(worker, &RefreshWorker::StatusUpdate, item_mgr, &ItemsManager::OnStatusUpdate);
+    connect(worker, &RefreshWorker::ItemsRefreshed, item_mgr, &ItemsManager::OnItemsRefreshed);
     // Presentation-lane deltas (items-pipeline M2, D3): the manager streams
     // each one into its published copy and re-emits for the UI.
-    connect(worker, &ItemsManagerWorker::TabRefreshed, item_mgr, &ItemsManager::OnTabRefreshed);
+    connect(worker, &RefreshWorker::TabRefreshed, item_mgr, &ItemsManager::OnTabRefreshed);
     connect(worker,
-            &ItemsManagerWorker::ChildrenReconciled,
+            &RefreshWorker::ChildrenReconciled,
             item_mgr,
             &ItemsManager::OnChildrenReconciled);
     // The typed terminal event (M2 D4), forwarded signal-to-signal: the
     // manager adds nothing to it.
-    connect(worker, &ItemsManagerWorker::RefreshFinished, item_mgr, &ItemsManager::RefreshFinished);
+    connect(worker, &RefreshWorker::RefreshFinished, item_mgr, &ItemsManager::RefreshFinished);
     connect(item_mgr, &ItemsManager::ItemsRefreshed, this, &Application::OnItemsRefreshed);
     // Automatic forum submission rides the terminal event (D8): the shop's slot
     // gates on a clean CompletedRefresh.
@@ -145,25 +145,22 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
     auto stashes = &userstore().stashes();
 
     connect(worker,
-            &ItemsManagerWorker::characterListReceived,
+            &RefreshWorker::characterListReceived,
             characters,
             &CharacterRepo::saveCharacterList);
-    connect(worker,
-            &ItemsManagerWorker::characterReceived,
-            characters,
-            &CharacterRepo::saveCharacter);
-    connect(worker, &ItemsManagerWorker::stashListReceived, stashes, &StashRepo::saveStashList);
-    connect(worker, &ItemsManagerWorker::stashReceived, stashes, &StashRepo::saveStash);
+    connect(worker, &RefreshWorker::characterReceived, characters, &CharacterRepo::saveCharacter);
+    connect(worker, &RefreshWorker::stashListReceived, stashes, &StashRepo::saveStashList);
+    connect(worker, &RefreshWorker::stashReceived, stashes, &StashRepo::saveStash);
 
     // Authoritative-list reconciliation: rows the server no longer lists
     // are deleted so they cannot resurrect from the cache (F53).
     connect(worker,
-            &ItemsManagerWorker::characterListReplaced,
+            &RefreshWorker::characterListReplaced,
             characters,
             &CharacterRepo::reconcileCharacterList);
-    connect(worker, &ItemsManagerWorker::stashListReplaced, stashes, &StashRepo::reconcileStashList);
+    connect(worker, &RefreshWorker::stashListReplaced, stashes, &StashRepo::reconcileStashList);
     connect(worker,
-            &ItemsManagerWorker::stashChildrenReplaced,
+            &RefreshWorker::stashChildrenReplaced,
             stashes,
             &StashRepo::reconcileStashChildren);
 
@@ -377,7 +374,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     items_manager = std::make_unique<ItemsManager>(settings, *buyout_manager);
 
     spdlog::trace("Application::UserSession::UserSession() creating items worker");
-    items_worker = std::make_unique<ItemsManagerWorker>(settings, identity, *buyout_manager, *api);
+    items_worker = std::make_unique<RefreshWorker>(settings, identity, *buyout_manager, *api);
 
     spdlog::trace("Application::UserSession::UserSession() creating shop");
     shop = std::make_unique<Shop>(settings,

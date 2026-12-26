@@ -13,8 +13,8 @@
 #include "fetchsourcekey.h"
 #include "item.h"
 #include "itemlocation.h"
-#include "itemsmanagerworker.h"
 #include "locationinventory.h"
+#include "refreshworker.h"
 #include "sourcekeyeditems.h"
 #include "util/programstate.h"
 
@@ -49,7 +49,7 @@ public:
 
     void OnAutoRefreshTimer();
     void OnStatusUpdate(ProgramState state, const QString &status);
-    // A whole snapshot: the start-up cache seed (ItemsManagerWorker::Seed)
+    // A whole snapshot: the start-up cache seed (RefreshWorker::Seed)
     // when `initial_refresh`, otherwise the end of a refresh.
     void OnItemsRefreshed(const Items &items,
                           const std::vector<ItemLocation> &tabs,
@@ -105,5 +105,5 @@ private:
 // application, while the login is Active (#500). The one place these
 // connections are made, for Application and the tests alike.
 void ConnectRefreshRequests(ItemsManager &manager,
-                            ItemsManagerWorker &worker,
+                            RefreshWorker &worker,
                             std::function<bool()> may_refresh_automatically);

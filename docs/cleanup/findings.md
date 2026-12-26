@@ -93,7 +93,7 @@ The F-numbers refer to the ledger below.
   check, `ProcessIfLive`), it arrived as a value and not an error, and its
   items have been built. Only then are its bytes saved, verbatim, from the
   worker's emit, before the reply replaces its source:
-  `ItemsManagerWorker::ApplyAcceptedReply` is the one place that emits, and
+  `RefreshWorker::ApplyAcceptedReply` is the one place that emits, and
   it takes the built items as an argument. A stopped straggler, a failed
   parse and a reply whose items could not be built never reach the store.
   What the worker keeps of an accepted reply's items is another matter: a

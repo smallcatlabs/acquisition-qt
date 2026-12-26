@@ -47,10 +47,10 @@
 #include "filters/filterstate.h"
 #include "imagecache.h"
 #include "itemsmanager.h"
-#include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/ratelimiter.h"
 #include "ratelimit/scheduler.h"
+#include "refreshworker.h"
 #include "search.h"
 #include "shop.h"
 #include "sourceexclusiveitems.h"
@@ -284,7 +284,7 @@ int main(int argc, char *argv[])
     // production path. (M2's runs excluded the then-asynchronous tick via
     // SetDeltaThrottleInterval, deleted with the timer.)
 
-    ItemsManagerWorker worker(appSettings, identity, *bm.manager, api);
+    RefreshWorker worker(appSettings, identity, *bm.manager, api);
     WorkerTestAccess access(worker);
 
     Probes probes;
@@ -292,59 +292,53 @@ int main(int argc, char *argv[])
     int refresh_count = 0;
 
     // Persistence lane, with probes around the production repo slot.
-    QObject::connect(&worker, &ItemsManagerWorker::stashReceived, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::stashReceived, &worker, [&] {
         probes.persist_a = g_clock.nsecsElapsed();
     });
     QObject::connect(&worker,
-                     &ItemsManagerWorker::stashReceived,
+                     &RefreshWorker::stashReceived,
                      &store->stashes(),
                      &StashRepo::saveStash);
-    QObject::connect(&worker, &ItemsManagerWorker::stashReceived, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::stashReceived, &worker, [&] {
         probes.persist_b = g_clock.nsecsElapsed();
     });
     QObject::connect(&worker,
-                     &ItemsManagerWorker::stashListReceived,
+                     &RefreshWorker::stashListReceived,
                      &store->stashes(),
                      &StashRepo::saveStashList);
     QObject::connect(&worker,
-                     &ItemsManagerWorker::stashListReplaced,
+                     &RefreshWorker::stashListReplaced,
                      &store->stashes(),
                      &StashRepo::reconcileStashList);
     QObject::connect(&worker,
-                     &ItemsManagerWorker::stashChildrenReplaced,
+                     &RefreshWorker::stashChildrenReplaced,
                      &store->stashes(),
                      &StashRepo::reconcileStashChildren);
 
     // Presentation lane: worker -> manager, with probes bracketing the
     // manager's application (which nests the UI consumption below).
-    QObject::connect(&worker, &ItemsManagerWorker::TabRefreshed, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::TabRefreshed, &worker, [&] {
         probes.delta_a = g_clock.nsecsElapsed();
     });
-    QObject::connect(&worker,
-                     &ItemsManagerWorker::TabRefreshed,
-                     &manager,
-                     &ItemsManager::OnTabRefreshed);
-    QObject::connect(&worker, &ItemsManagerWorker::TabRefreshed, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::TabRefreshed, &manager, &ItemsManager::OnTabRefreshed);
+    QObject::connect(&worker, &RefreshWorker::TabRefreshed, &worker, [&] {
         probes.delta_b = g_clock.nsecsElapsed();
     });
-    QObject::connect(&worker, &ItemsManagerWorker::ChildrenReconciled, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::ChildrenReconciled, &worker, [&] {
         probes.reconcile_a = g_clock.nsecsElapsed();
     });
     QObject::connect(&worker,
-                     &ItemsManagerWorker::ChildrenReconciled,
+                     &RefreshWorker::ChildrenReconciled,
                      &manager,
                      &ItemsManager::OnChildrenReconciled);
-    QObject::connect(&worker, &ItemsManagerWorker::ChildrenReconciled, &worker, [&] {
+    QObject::connect(&worker, &RefreshWorker::ChildrenReconciled, &worker, [&] {
         probes.reconcile_b = g_clock.nsecsElapsed();
     });
     QObject::connect(&worker,
-                     &ItemsManagerWorker::ItemsRefreshed,
+                     &RefreshWorker::ItemsRefreshed,
                      &manager,
                      &ItemsManager::OnItemsRefreshed);
-    QObject::connect(&worker,
-                     &ItemsManagerWorker::StatusUpdate,
-                     &manager,
-                     &ItemsManager::OnStatusUpdate);
+    QObject::connect(&worker, &RefreshWorker::StatusUpdate, &manager, &ItemsManager::OnStatusUpdate);
 
     // UI lane: manager -> window, probes bracketing the intersection and
     // fan-out work.

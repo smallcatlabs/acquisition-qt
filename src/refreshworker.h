@@ -72,7 +72,10 @@ struct WorkerSweepObserver
     size_t live_after = 0; // per-fetch handles still held after the last sweep
 };
 
-class ItemsManagerWorker : public QObject
+// Runs the refreshes, one at a time: chooses what an update reads, fetches it
+// through the API facade, and publishes each tab and character as it arrives.
+// It runs on the main thread; its waits are coroutines, not a thread.
+class RefreshWorker : public QObject
 {
     Q_OBJECT
 public:
@@ -82,12 +85,12 @@ public:
 
     // `identity` is who the session runs as, decided at login (#299). The
     // settings are read only for the per-reply child-fetching choices.
-    explicit ItemsManagerWorker(AppSettings &settings,
-                                const SessionIdentity &identity,
-                                BuyoutManager &buyout_manager,
-                                PoeApiClient &api,
-                                QObject *parent = nullptr);
-    ~ItemsManagerWorker() override;
+    explicit RefreshWorker(AppSettings &settings,
+                           const SessionIdentity &identity,
+                           BuyoutManager &buyout_manager,
+                           PoeApiClient &api,
+                           QObject *parent = nullptr);
+    ~RefreshWorker() override;
 
     void UpdateRequest(TabSelection type, const std::vector<ItemLocation> &locations);
 
@@ -100,7 +103,7 @@ public:
     // Start from the cached tabs and items (#294): the worker leaves
     // Initializing, publishes them as the initial snapshot, and runs a
     // refresh the user asked for while it was loading. Called once, on the
-    // worker's thread (StartCacheLoad posts it there). Every item the worker
+    // main thread (StartCacheLoad posts it there). Every item the worker
     // builds from then on is built from `game_data` (#296).
     void Seed(std::shared_ptr<const GameData> game_data, CachedItems cached);
 
@@ -242,7 +245,7 @@ private:
     class ReplyTurn
     {
     public:
-        ReplyTurn(ItemsManagerWorker &worker, const std::stop_token &token)
+        ReplyTurn(RefreshWorker &worker, const std::stop_token &token)
             : m_worker(worker)
             , m_token(token)
         {}
@@ -260,7 +263,7 @@ private:
         ReplyTurn *behind() const { return m_behind; }
 
     private:
-        ItemsManagerWorker &m_worker;
+        RefreshWorker &m_worker;
         const std::stop_token &m_token;
         std::coroutine_handle<> m_fetch;
         ReplyTurn *m_behind{nullptr};
@@ -579,4 +582,4 @@ private:
     std::vector<QCoro::Task<>> m_fetch_tasks;
 };
 
-using TabSelection = ItemsManagerWorker::TabSelection;
+using TabSelection = RefreshWorker::TabSelection;

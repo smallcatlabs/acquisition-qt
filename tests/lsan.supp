@@ -25,11 +25,11 @@
 #
 # Each line is `leak:<substring matched against a frame in the leak stack>`.
 
-# Worker per-fetch coroutines (src/itemsmanagerworker.cpp).
-leak:ItemsManagerWorker::FetchStashList
-leak:ItemsManagerWorker::FetchCharacterList
-leak:ItemsManagerWorker::FetchStash
-leak:ItemsManagerWorker::FetchCharacter
+# Worker per-fetch coroutines (src/refreshworker.cpp).
+leak:RefreshWorker::FetchStashList
+leak:RefreshWorker::FetchCharacterList
+leak:RefreshWorker::FetchStash
+leak:RefreshWorker::FetchCharacter
 
 # Hub drain/setup coroutines (src/ratelimit/ratelimitmanager.cpp,
 # src/ratelimit/ratelimiter.cpp).

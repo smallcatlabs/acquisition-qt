@@ -25,10 +25,10 @@
 #include "fakescheduler.h"
 #include "fakesender.h" // InFlightReply
 #include "gamedata.h"
-#include "itemsmanagerworker.h"
 #include "poe/poeapiclient.h"
 #include "ratelimit/gate.h"
 #include "ratelimit/ratelimiter.h"
+#include "refreshworker.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "workertestaccess.h"
@@ -260,14 +260,14 @@ namespace {
             } else {
                 api = std::make_unique<PoeApiClient>(*limiter);
             }
-            worker = std::make_unique<ItemsManagerWorker>(appSettings,
-                                                          makeTestIdentity(account, kRealm, kLeague),
-                                                          *bm.manager,
-                                                          *api);
+            worker = std::make_unique<RefreshWorker>(appSettings,
+                                                     makeTestIdentity(account, kRealm, kLeague),
+                                                     *bm.manager,
+                                                     *api);
             WorkerTestAccess(*worker).setSweepObserver(&sweep);
 
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::ItemsRefreshed,
+                             &RefreshWorker::ItemsRefreshed,
                              worker.get(),
                              [this](const Items &items,
                                     const std::vector<ItemLocation> &,
@@ -280,7 +280,7 @@ namespace {
                                  last_item_count = items.size();
                              });
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::StatusUpdate,
+                             &RefreshWorker::StatusUpdate,
                              worker.get(),
                              [this](ProgramState state, const QString &message) {
                                  ++status_updates;
@@ -292,7 +292,7 @@ namespace {
             // A processed (not discarded) list emits this; a canceled straggler
             // must NOT, which is how the cancel scenarios prove discard.
             QObject::connect(worker.get(),
-                             &ItemsManagerWorker::stashListReceived,
+                             &RefreshWorker::stashListReceived,
                              worker.get(),
                              [this](const std::vector<poe::StashTab> &,
                                     const QString &,
@@ -389,7 +389,7 @@ namespace {
         // Non-owning alias to `api` when the recording tap is enabled (null
         // otherwise), so a scenario can read the outcomes the worker received.
         RecordingApiClient *recorder = nullptr;
-        std::unique_ptr<ItemsManagerWorker> worker;
+        std::unique_ptr<RefreshWorker> worker;
         // The cache load that seeds `worker`; declared after it so it is
         // stopped and joined before the worker goes.
         std::jthread cache_load;
@@ -797,7 +797,7 @@ void WorkerIntegrationTest::i_leak_bound()
 
     // Owners that must be destroyed at shutdown, not leaked. Both are QObjects,
     // so a QPointer nulls when the object is destroyed.
-    QPointer<ItemsManagerWorker> worker_obj = rig.worker.get();
+    QPointer<RefreshWorker> worker_obj = rig.worker.get();
     QPointer<RateLimiter> limiter_obj = rig.limiter.get();
 
     // Drive the list request into flight (one suspended per-fetch frame).

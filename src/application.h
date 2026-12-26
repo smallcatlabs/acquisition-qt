@@ -21,7 +21,7 @@ class CurrencyManager;
 class GlobalStore;
 class ImageCache;
 class ItemsManager;
-class ItemsManagerWorker;
+class RefreshWorker;
 class LoginDialog;
 class MainWindow;
 class NetworkManager;
@@ -138,7 +138,7 @@ private:
         std::unique_ptr<PoeApiClient> api;
         std::unique_ptr<BuyoutManager> buyout_manager;
         std::unique_ptr<ItemsManager> items_manager;
-        std::unique_ptr<ItemsManagerWorker> items_worker;
+        std::unique_ptr<RefreshWorker> items_worker;
         std::unique_ptr<Shop> shop;
         std::unique_ptr<CurrencyManager> currency_manager;
         std::unique_ptr<MainWindow, MainWindowDeleter> main_window;
@@ -165,7 +165,7 @@ private:
     inline RateLimiter &rate_limiter() const { return *session().rate_limiter; }
     inline BuyoutManager &buyout_manager() const { return *session().buyout_manager; }
     inline ItemsManager &items_manager() const { return *session().items_manager; }
-    inline ItemsManagerWorker &items_worker() const { return *session().items_worker; }
+    inline RefreshWorker &items_worker() const { return *session().items_worker; }
     inline Shop &shop() const { return *session().shop; }
     inline CurrencyManager &currency_manager() const { return *session().currency_manager; }
     inline MainWindow &main_window() const { return *session().main_window; }

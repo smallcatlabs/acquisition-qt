@@ -92,7 +92,7 @@ public:
     // while id() stays the parent's (the display tab). Folder children are
     // ordinary tabs: they arrive via the stash list and display under their
     // own id (see the F49 ledger entry). The fetch id keys the per-reply
-    // atomic item replacement in ItemsManagerWorker and is deliberately
+    // atomic item replacement in RefreshWorker and is deliberately
     // excluded from operator==, operator<, and GetLegacyHash, so buyout
     // keys and sort order do not depend on it.
     QString fetch_id() const { return m_fetch_id; }
