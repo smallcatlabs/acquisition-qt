@@ -126,7 +126,6 @@ void ItemDetailsPanel::showItemLater(std::shared_ptr<Item> item)
 
 void ItemDetailsPanel::clear()
 {
-    spdlog::trace("ItemDetailsPanel::clear() entered");
     m_item = nullptr;
     // A pending details update belongs to an item that is no longer shown.
     m_delayed_update_current_item.stop();
@@ -144,7 +143,6 @@ void ItemDetailsPanel::clear()
 
 void ItemDetailsPanel::showBucket(const ItemLocation &location)
 {
-    spdlog::trace("ItemDetailsPanel::showBucket() entered");
     m_item = nullptr;
     // A pending item details update would overwrite the bucket's.
     m_delayed_update_current_item.stop();
@@ -203,7 +201,6 @@ static QString itemImageUrl(const Item &item)
 
 void ItemDetailsPanel::updateCurrentItem()
 {
-    spdlog::trace("ItemDetailsPanel::updateCurrentItem() entered");
     if (m_item == nullptr) {
         clear();
         return;

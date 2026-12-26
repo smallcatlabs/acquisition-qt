@@ -87,7 +87,6 @@ ItemsManagerWorker::ItemsManagerWorker(QSettings &settings,
     , m_has_character_list(false)
     , m_update_tab_contents(true)
 {
-    spdlog::trace("ItemsManagerWorker::ItemsManagerWorker() entered");
     spdlog::trace("ItemsManagerWorker: league = {}", m_identity.league());
     spdlog::trace("ItemsManagerWorker: account = {}", m_identity.account());
 }
@@ -168,7 +167,6 @@ void ItemsManagerWorker::HandleRepliesThatWaited()
 
 void ItemsManagerWorker::UpdateRequest(TabSelection type, const std::vector<ItemLocation> &locations)
 {
-    spdlog::trace("ItemsManagerWorker::UpdateRequest() entered");
     m_updateRequest = true;
     m_type = type;
     m_locations = locations;
@@ -772,8 +770,6 @@ void ItemsManagerWorker::ProcessTab(const poe::StashTab &tab, std::vector<ItemsR
 
 void ItemsManagerWorker::OnStashListReceived(const Result<poe::StashListWrapper> &result)
 {
-    spdlog::trace("ItemsManagerWorker::OnStashListReceived() entered");
-
     if (!result) {
         spdlog::warn("Aborting update because there was an error fetching the stash list ({}): {}",
                      RateLimit::ToString(result.error().kind),
@@ -849,8 +845,6 @@ void ItemsManagerWorker::OnStashListReceived(const Result<poe::StashListWrapper>
 
 void ItemsManagerWorker::OnCharacterListReceived(const Result<poe::CharacterListWrapper> &result)
 {
-    spdlog::trace("ItemsManagerWorker::OnCharacterListReceived() entered");
-
     if (!result) {
         spdlog::warn("Aborting update because there was an error fetching the character list "
                      "({}): {}",
@@ -1028,8 +1022,6 @@ void ItemsManagerWorker::FireItemBuildFaultHook()
 void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result,
                                          const ItemLocation &location)
 {
-    spdlog::trace("ItemsManagerWorker::OnStashReceived() entered");
-
     // Every failure arrives as one typed FetchError — including a 200 whose
     // reply lacked its stash sub-object, which the facade classifies as
     // Parse (F62, M2 D5): a successful payload always holds a stash.
@@ -1206,8 +1198,6 @@ void ItemsManagerWorker::OnStashReceived(const Result<poe::StashPayload> &result
 void ItemsManagerWorker::OnCharacterReceived(const Result<poe::CharacterPayload> &result,
                                              const ItemLocation &location)
 {
-    spdlog::trace("ItemsManagerWorker::OnCharacterReceived() entered");
-
     // As with stashes, a reply without its character sub-object is a facade
     // Parse error (F62, M2 D5), so one typed check covers every failure.
     if (!result) {
@@ -1355,8 +1345,6 @@ void ItemsManagerWorker::SweepTasks()
 
 void ItemsManagerWorker::SendStatusUpdate()
 {
-    spdlog::trace("ItemsManagerWorker::SendStatusUpdate() entered");
-
     // Progress is an active update's: only a reply's handler reports it, and
     // an update does not end under a handler that has more to report.
     QString message;
@@ -1413,8 +1401,6 @@ void ItemsManagerWorker::CheckUpdateFinished()
 
 void ItemsManagerWorker::FinishUpdate()
 {
-    spdlog::trace("ItemsManagerWorker::FinishUpdate() entered");
-
     // It's possible that we receive character vs stash tabs out of order, or users
     // move items around in a tab and we get them in a different order. For
     // consistency we want to present the tab data in a deterministic way to the rest

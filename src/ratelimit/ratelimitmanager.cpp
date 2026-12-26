@@ -73,9 +73,7 @@ RateLimitManager::RateLimitManager(SendFcn sender,
     , m_gate(gate)
     , m_capture(capture)
     , m_policy(nullptr)
-{
-    spdlog::trace("RateLimitManager::RateLimitManager() entered");
-}
+{}
 
 RateLimitManager::~RateLimitManager() {}
 
@@ -107,8 +105,6 @@ int RateLimitManager::msecToNextSend() const
 
 RateLimitManager::Observation RateLimitManager::Update(QNetworkReply *reply)
 {
-    spdlog::trace("RateLimitManager::Update() entered");
-
     // Get the rate limit policy from this reply. The parse is total (D8):
     // a reply whose rate-limit headers fail the grammar updates nothing —
     // today's parser crashed on these inputs.

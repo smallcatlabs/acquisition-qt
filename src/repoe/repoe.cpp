@@ -81,9 +81,7 @@ namespace {
 
 RePoE::RePoE(NetworkManager &network_manager)
     : m_network_manager(network_manager)
-{
-    spdlog::trace("RePoE::RePoE() entered");
-}
+{}
 
 void RePoE::Init(const QString &data_dir, poe::Game game)
 {

@@ -87,7 +87,6 @@ RateLimiter::RateLimiter(NetworkManager &network_manager, RateLimit::Scheduler *
     : m_network_manager(network_manager)
     , m_scheduler(scheduler ? *scheduler : m_own_scheduler)
 {
-    spdlog::trace("RateLimiter::RateLimiter() entered");
     m_update_timer.setObjectName("statusTimer");
     m_update_timer.setSingleShot(false);
     m_update_timer.setInterval(UPDATE_INTERVAL_MSEC);
@@ -491,7 +490,6 @@ void RateLimiter::LogSetupReply(const QNetworkRequest &request, const QNetworkRe
 
 RateLimitManager &RateLimiter::GetManager(const QString &endpoint, const QString &policy_name)
 {
-    spdlog::trace("RateLimiter::GetManager() entered");
     spdlog::trace("RateLimiter::GetManager() endpoint = {}", endpoint);
     spdlog::trace("RateLimiter::GetManager() policy_name = {}", policy_name);
 
@@ -528,7 +526,6 @@ QNetworkReply *RateLimiter::SendRequest(const QNetworkRequest &request)
 
 void RateLimiter::OnPolicyUpdated(const RateLimitPolicy &policy)
 {
-    spdlog::trace("RateLimiter::OnPolicyUpdated() entered");
     emit PolicyUpdate(policy);
 }
 

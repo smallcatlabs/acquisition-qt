@@ -624,7 +624,6 @@ void MainWindow::LoadSettings()
 
 void MainWindow::OnExpandAll()
 {
-    spdlog::trace("MainWindow::OnExpandAll() entered");
     // The expanded() signals emitted during this operation coalesce into a
     // single deferred column resize.
     setCursor(Qt::WaitCursor);
@@ -642,7 +641,6 @@ void MainWindow::OnCopyForPathOfBuilding()
 
 void MainWindow::OnCollapseAll()
 {
-    spdlog::trace("MainWindow::OnCollapseAll() entered");
     // The collapsed() signals emitted during the loop coalesce into a
     // single deferred column resize.
     setCursor(Qt::WaitCursor);
@@ -653,7 +651,6 @@ void MainWindow::OnCollapseAll()
 
 void MainWindow::OnCheckAll()
 {
-    spdlog::trace("MainWindow::OnCheckAll() entered");
     // Every bucket shown except folders: a folder id is never written
     // (folder-tree D10). The store refuses the By-Item view's header row and
     // refresh-locked tabs.
@@ -667,7 +664,6 @@ void MainWindow::OnCheckAll()
 
 void MainWindow::OnUncheckAll()
 {
-    spdlog::trace("MainWindow::OnUncheckAll() entered");
     for (auto const &bucket : CurrentSearch()->buckets()) {
         if (!bucket.location().IsFolder()) {
             m_buyout_manager.SetRefreshChecked(bucket.location(), false);
@@ -712,7 +708,6 @@ void MainWindow::OnRefreshSelected()
 
 void MainWindow::CheckSelected(bool value)
 {
-    spdlog::trace("MainWindow::CheckSelected() entered");
     ItemsModel &model = CurrentSearch()->model();
     const auto &selected_rows = ui->treeView->selectionModel()->selectedRows();
     for (auto const &index : selected_rows) {
@@ -731,7 +726,6 @@ void MainWindow::CheckSelected(bool value)
 
 void MainWindow::ResizeTreeColumns()
 {
-    spdlog::trace("MainWindow::ResizeTreeColumns() entered");
     // Any actual resize supersedes a pending debounced one — the widths
     // it would have refreshed are refreshed now.
     m_delta_resize_debounce.stop();
@@ -812,7 +806,6 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
                                                 const PriceEdit &edit,
                                                 const Currency &last_used)
 {
-    spdlog::trace("MainWindow::OnBuyoutCommitted() entered");
     // Only the rows the editor was showing when the value was typed, as
     // they are now; rows a refresh removed meanwhile are counted.
     const ResolvedTargets resolved = ResolvePriceTargets(targets,
@@ -852,7 +845,6 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
 
 void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
 {
-    spdlog::trace("MainWindow::OnBuyoutsChanged() entered");
     // A tab locked or unlocked for refresh (#148) repaints its checkbox and
     // its folder's derived one (folder-tree D10), and no other. Background searches
     // read the state when they are shown.
@@ -1236,7 +1228,6 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
 
 void MainWindow::OnSearchFormChange()
 {
-    spdlog::trace("MainWindow::OnSearchFormChange() entered");
     // ModelViewRefresh captures expansion and scroll itself now (R6-3): the
     // view is showing this search's model on the form-change path.
     CurrentSearch()->SetRefreshReason(RefreshReason::SearchFormChanged);
@@ -1245,7 +1236,6 @@ void MainWindow::OnSearchFormChange()
 
 void MainWindow::ModelViewRefresh()
 {
-    spdlog::trace("MainWindow::ModelViewRefresh() entered");
     ResetSearchModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue,
                      [this] { RefilterCurrentSearch(); });
 }
@@ -1456,8 +1446,6 @@ void MainWindow::InitializeSearchForm()
 
 void MainWindow::NewSearch()
 {
-    spdlog::trace("MainWindow::NewSearch() entered");
-
     // A search of an earlier session may have the next name.
     QString caption;
     do {
@@ -1552,7 +1540,6 @@ void MainWindow::OnImageFetched(const QString &url)
 
 void MainWindow::UpdateCurrentBuyout()
 {
-    spdlog::trace("MainWindow::UpdateCurrentBuyout() entered");
     // The editor is shown the selected rows, and reads their price itself.
     ui->buyoutPanel->showTargets(SelectedPriceTargets());
 }
@@ -1574,7 +1561,6 @@ void MainWindow::ReconcileWithPublishedItems()
 
 void MainWindow::OnItemsRefreshed(bool initial_refresh)
 {
-    spdlog::trace("MainWindow::OnItemsRefreshed() entered");
     // As a delta's (OnTabRefreshed), the snapshot's own-text names join the
     // Mods filter's list first. The manager's items are this snapshot's,
     // in the order it was given them. The list is then in the order of

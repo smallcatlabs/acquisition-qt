@@ -343,8 +343,6 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     , data_dir(core.dir.filePath("data"))
     , userstore(std::move(store))
 {
-    spdlog::trace("Application::UserSession::UserSession() entered");
-
     const auto &dir = core.dir;
     auto &settings = *core.settings;
     auto &network_manager = *core.network_manager;
@@ -512,8 +510,6 @@ void Application::SetSessionId(const QString &poesessid)
 
 void Application::SetTheme(const QString &theme)
 {
-    spdlog::trace("Application::SetTheme() entered");
-
     QString stylesheet;
 
     if (0 == theme.compare("default", Qt::CaseInsensitive)) {
@@ -552,7 +548,6 @@ void Application::SetTheme(const QString &theme)
 
 void Application::OnItemsRefreshed(bool initial_refresh)
 {
-    spdlog::trace("Application::OnItemsRefreshed() entered");
     spdlog::trace("Application::OnItemsRefreshed() initial_refresh = {}", initial_refresh);
     Q_UNUSED(initial_refresh);
     currency_manager().Update();

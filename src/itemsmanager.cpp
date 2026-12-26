@@ -19,8 +19,6 @@ ItemsManager::ItemsManager(QSettings &settings, BuyoutManager &buyout_manager)
     , m_buyout_manager(buyout_manager)
     , m_auto_update_timer(std::make_unique<QTimer>())
 {
-    spdlog::trace("ItemsManager::ItemsManager() entered");
-
     const int interval = m_settings.value("autoupdate_interval", 30).toInt();
     m_auto_update_timer->setSingleShot(false);
     m_auto_update_timer->setInterval(interval * 60 * 1000);
@@ -59,7 +57,6 @@ void ItemsManager::OnStatusUpdate(ProgramState state, const QString &status)
 
 void ItemsManager::PropagateTabBuyouts()
 {
-    spdlog::trace("ItemsManager::PropagateTabBuyouts() entered");
     // A tab's price is no longer copied onto its items (#293): an item
     // without its own price shows its tab's when it is read
     // (BuyoutManager::Effective). What is left of this final pass is the
@@ -97,7 +94,6 @@ void ItemsManager::OnItemsRefreshed(const Items &items,
                                     const std::vector<ItemLocation> &tabs,
                                     bool initial_refresh)
 {
-    spdlog::trace("ItemsManager::OnItemsRefreshed() entered");
     m_items.ResetTo(items);
 
     spdlog::debug("There are {} items and {} tabs after the refresh.", m_items.size(), tabs.size());
@@ -143,8 +139,6 @@ void ItemsManager::OnItemsRefreshed(const Items &items,
 
 void ItemsManager::OnTabRefreshed(const ItemLocation &location, const Items &items)
 {
-    spdlog::trace("ItemsManager::OnTabRefreshed() entered");
-
     // The published copy stays the pre-update snapshot plus applied
     // replacements (D6): everything previously published for this fetch
     // source is dropped and the delta takes its place — one bucket swap in
@@ -165,8 +159,6 @@ void ItemsManager::OnTabRefreshed(const ItemLocation &location, const Items &ite
 void ItemsManager::OnChildrenReconciled(const ItemLocation &parent,
                                         const std::vector<FetchSourceKey> &expected)
 {
-    spdlog::trace("ItemsManager::OnChildrenReconciled() entered");
-
     // Run the worker's own reconcile predicate against OUR baseline
     // (R5-2/R6-2): the expected set is authoritative, so ghosts that only
     // the published copy still holds (divergence across a failed update)
@@ -204,13 +196,11 @@ void ItemsManager::ApplyScopedPricing(const Items &delta_items)
 
 void ItemsManager::Update(TabSelection type, const std::vector<ItemLocation> &locations)
 {
-    spdlog::trace("ItemsManager::Update() entered");
     emit UpdateSignal(type, locations);
 }
 
 void ItemsManager::SetAutoUpdate(bool update)
 {
-    spdlog::trace("ItemsManager::SetAutoUpdate() entered");
     m_settings.setValue("autoupdate", update);
     if (update) {
         spdlog::trace("ItemsManager::SetAutoUpdate() starting automatic updates");
@@ -223,7 +213,6 @@ void ItemsManager::SetAutoUpdate(bool update)
 
 void ItemsManager::SetAutoUpdateInterval(int minutes)
 {
-    spdlog::trace("ItemsManager::SetAutoUpdateInterval() entered");
     spdlog::trace("ItemsManager::SetAutoUpdateInterval() setting interval to {} minutes", minutes);
     m_settings.setValue("autoupdate_interval", minutes);
     m_auto_update_timer->setInterval(minutes * 60 * 1000);
@@ -231,6 +220,5 @@ void ItemsManager::SetAutoUpdateInterval(int minutes)
 
 void ItemsManager::OnAutoRefreshTimer()
 {
-    spdlog::trace("ItemsManager::OnAutoRefreshTimer() entered");
     emit AutoUpdateSignal();
 }
