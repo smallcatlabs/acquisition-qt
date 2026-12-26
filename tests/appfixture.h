@@ -476,8 +476,8 @@ public:
         return "(no field " + QString::fromUtf8(name) + ")";
     }
 
-    // Every request made to the website so far, as "GET /forum/edit-thread/1"
-    // (the stash list without its query), in order.
+    // Every request made to the website so far, as "GET /forum/edit-thread/1",
+    // in order, the login's posts to the token endpoint among them.
     QStringList websiteRequests() const
     {
         QStringList found;
@@ -488,7 +488,7 @@ public:
             const char *verb = (request.op == QNetworkAccessManager::HeadOperation)   ? "HEAD "
                                : (request.op == QNetworkAccessManager::PostOperation) ? "POST "
                                                                                       : "GET ";
-            found << verb + request.url.path();
+            found << verb + request.url.toString(QUrl::RemoveScheme | QUrl::RemoveAuthority);
         }
         return found;
     }

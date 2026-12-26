@@ -444,7 +444,7 @@ public:
              "how each refresh since the last look ended: clean; completed, 1 skipped; failed"},
             {"api", false, true, &Impl::showApi, "the API requests made since the last look"},
             {"website", false, true, &Impl::showWebsite,
-             "the requests to the website made since the last look"},
+             "the requests to the website made since the last look, without the token posts"},
             {"post <fields>", false, true, &Impl::showPost,
              "those fields of each form posted to the forum since the last look"},
             {"token posts", false, true, &Impl::showTokenPosts,
@@ -1735,16 +1735,12 @@ private:
 
     std::optional<QStringList> showApi(const QString &) { return since(m_fixture->apiRequests()); }
 
+    // The token endpoint is on the website's host, and `token posts` shows it.
     std::optional<QStringList> showWebsite(const QString &)
     {
-        QStringList found;
-        for (const ScriptedNetwork::Request &request : m_fixture->network->requests()) {
-            if (request.url.host() == "www.pathofexile.com") {
-                found << verbOf(request) + ' '
-                             + request.url.toString(QUrl::RemoveScheme | QUrl::RemoveAuthority);
-            }
-        }
-        return since(found);
+        QStringList asked = m_fixture->websiteRequests();
+        asked.removeAll("POST " + QUrl(kTokenUrl).path());
+        return since(asked);
     }
 
     // `post hash content`: those fields of each form posted to the forum.
