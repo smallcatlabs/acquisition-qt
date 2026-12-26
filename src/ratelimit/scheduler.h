@@ -13,12 +13,10 @@ class QObject;
 namespace RateLimit {
 
     // Injected monotonic clock and one-shot callback scheduler for the
-    // coroutine primitives (network-redesign spec, "Testing plan" item 4).
-    // The stop-interruptible sleep and the gate take a Scheduler so their
-    // timing is deterministic under test: the fake advances time manually
-    // and the tests never sleep. The phase-3 pump reuses the same interface
-    // for its pacing and retry deadlines, and the shop for its pauses
-    // between forum requests.
+    // coroutine primitives. The stop-interruptible sleep, the gate, the pump
+    // (its pacing and retry deadlines) and the shop (its pauses between forum
+    // requests) take a Scheduler so that their timing is deterministic under
+    // test: the fake advances time manually and the tests never sleep.
     //
     // Instants are milliseconds on a monotonic clock with an arbitrary
     // per-scheduler origin; they are not wall-clock times.

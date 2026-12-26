@@ -38,15 +38,14 @@ namespace RateLimit {
 
 // Manages a single rate limit policy, which may apply to multiple endpoints.
 //
-// The policy pump (network-redesign spec, D3): a plain deque of entries and
-// an on-demand drain coroutine — one linear loop (take, pace, gate, send,
-// maybe retry, deliver) instead of the old timer-and-signal state machine.
-// The 429 retry is a loop iteration: invisible to the caller, who sees
-// exactly one final completion (the F57 wedge is unconstructible).
+// The policy pump (D3): a plain deque of entries and an on-demand drain
+// coroutine, one linear loop (take, pace, gate, send, maybe retry, deliver).
+// The 429 retry is a loop iteration: invisible to the caller, who sees exactly
+// one final completion (F57).
 //
 // Completion is a QFuture<FetchOutcome> (D1): body bytes on success, a
-// FetchError value otherwise. Every entry's promise reaches a final state —
-// payload, error, or Canceled — so awaiting is unconditionally safe (D2/ER1).
+// FetchError value otherwise. Every entry's promise reaches a final state
+// (payload, error, or Canceled), so awaiting is always safe (D2).
 class RateLimitManager : public QObject
 {
     Q_OBJECT
@@ -73,7 +72,7 @@ public:
     void Enqueue(std::unique_ptr<RateLimitedRequest> entry);
 
     // What a landed reply's rate-limit headers told us. Separating
-    // observation from classification (R6-3/D8) is what lets the pump keep
+    // observation from classification (D8) is what lets the pump keep
     // pacing current from a 429 or a 500 while still failing a would-be-clean
     // 2xx that carries unusable headers.
     enum class Observation {
@@ -133,12 +132,12 @@ signals:
     void Violation(const QString &policy_name);
 
 private:
-    // The drain coroutine: processes entries until the deque is empty,
-    // then returns. Started by QueueRequest (or Update, for entries queued
-    // before the policy arrived) when none is running. Its whole body is
-    // wrapped in a catch-all — no exception ever escapes a root coroutine
-    // (IR4/R5-1): an escape completes nothing, fails the queue, and puts
-    // the pump in a terminal failed state, loudly.
+    // The drain coroutine: processes entries until the deque is empty, then
+    // returns. Started by QueueRequest (or Update, for entries queued before
+    // the policy arrived) when none is running. Its whole body is wrapped in a
+    // catch-all, because no exception may escape a root coroutine: one that is
+    // thrown fails the queue and puts the pump in a terminal failed state,
+    // loudly (network-redesign.md, "Exception policy").
     QCoro::Task<> Drain();
 
     // One entry, start to final outcome: up to MAX_ATTEMPTS rounds of
@@ -148,7 +147,7 @@ private:
 
     // Per-send bookkeeping, always first (D3): every landed reply records
     // its history event and capture record, then is parse-attempted for a
-    // policy update (observation precedes classification, R6-3/D8). Returns
+    // policy update (observation precedes classification, D8). Returns
     // what the headers said, which classification then consults.
     Observation RecordLandedReply(RateLimitedRequest &entry, QNetworkReply *reply);
 
@@ -210,9 +209,8 @@ private:
     QDateTime m_reported_at;
 
     // The drain task handle (owned member, never fire-and-forget). Only
-    // replaced while no drain is running — replacing it then destroys a
-    // completed frame, never detaches a live one (S1-1). Declared LAST so it
-    // destructs FIRST, before any member a detached frame could observe
-    // (shutdown step 1).
+    // replaced while no drain is running: destroying the handle of a live drain
+    // would detach its frame, not stop it. Declared LAST so it destructs FIRST,
+    // before any member a detached frame could observe.
     QCoro::Task<> m_drain_task;
 };

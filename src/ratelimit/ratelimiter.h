@@ -36,15 +36,13 @@ class RateLimitPolicy;
 // -Wsfinae-incomplete, issue #217).
 Q_MOC_INCLUDE("ratelimit/ratelimitpolicy.h")
 
-// The hub (network-redesign spec, D4/D5): endpoint-to-policy topology, HEAD
-// setup, the gate, and capture. Every endpoint the hub knows is in exactly
-// one state — Unknown -> Probing -> Established — with any setup failure
-// returning to Unknown under a cooldown. The first submission for an
-// unknown endpoint parks and fires the HEAD asynchronously (the old nested
-// event loop is gone — F5); submissions arriving mid-setup park behind it
-// in order. Setup failures complete the parked requests cleanly with
-// FetchError values instead of killing the application (the FatalError
-// paths are deleted).
+// The hub (D4): which policy each endpoint belongs to, endpoint setup by a HEAD
+// request, the gate, and capture. Every endpoint the hub knows is in exactly
+// one state, Unknown -> Probing -> Established, and any setup failure returns
+// it to Unknown under a cooldown. The first submission for an unknown endpoint
+// parks and sends the HEAD without blocking (F5); submissions that arrive
+// during setup park behind it in order. A setup failure completes the parked
+// requests with FetchError values; it never ends the application.
 class RateLimiter : public QObject
 {
     Q_OBJECT
@@ -146,7 +144,7 @@ private:
 
     // The setup coroutine for one endpoint: acquire the gate's exclusive
     // HEAD permit, probe, then establish or fail. Its body is catch-all
-    // wrapped (no exception escapes a root coroutine — IR4).
+    // wrapped (no exception escapes a root coroutine).
     QCoro::Task<> ProbeEndpoint(QString endpoint, QNetworkRequest request);
 
     // Classify a landed HEAD reply and transition the endpoint.
@@ -228,9 +226,9 @@ private:
 
     unsigned int m_violation_count{0};
 
-    // Probe task handles (owned, never fire-and-forget). Completed handles
-    // are swept when a new probe starts; a live handle is never destroyed
-    // mid-session (S1-1). Declared LAST so they destruct FIRST, before any
-    // member a detached frame could observe (shutdown step 1).
+    // Probe task handles (owned, never fire-and-forget). Completed handles are
+    // swept when a new probe starts; a live handle is never destroyed
+    // mid-session. Declared LAST so they destruct FIRST, before any member a
+    // detached frame could observe.
     std::list<QCoro::Task<>> m_probe_tasks;
 };

@@ -53,9 +53,9 @@ constexpr int MAXIMUM_EARLY_ARRIVAL_SEC = 30;
 
 namespace {
 
-    // The dispatch-time RAII reply owner (D3/R5-4): every attempt's reply is
-    // released exactly once — by this guard for retried or abandoned
-    // attempts, or by the caller after the final reply is handed over.
+    // Releases every attempt's reply exactly once (D3): this guard does it for
+    // retried or abandoned attempts, and the caller after the final reply is
+    // handed over.
     struct DeferredDelete
     {
         void operator()(QNetworkReply *reply) const { reply->deleteLater(); }
@@ -105,9 +105,8 @@ int RateLimitManager::msecToNextSend() const
 
 RateLimitManager::Observation RateLimitManager::Update(QNetworkReply *reply)
 {
-    // Get the rate limit policy from this reply. The parse is total (D8):
-    // a reply whose rate-limit headers fail the grammar updates nothing —
-    // today's parser crashed on these inputs.
+    // Get the rate limit policy from this reply. The parse is total (D8): a
+    // reply whose rate-limit headers fail the grammar updates nothing.
     auto parsed = RateLimitPolicy::Parse(reply);
     if (!parsed) {
         // A reply that already failed at the transport, or carries no
@@ -115,7 +114,7 @@ RateLimitManager::Observation RateLimitManager::Update(QNetworkReply *reply)
         // does not header every error response, and there is nothing to
         // diagnose. The loud error is reserved for the case that actually
         // indicates a protocol change — a would-be-clean 2xx, which
-        // classification then completes as Protocol (F50/IR1).
+        // classification then completes as Protocol (F50).
         const bool degraded = reply->error() != QNetworkReply::NoError
                               || !reply->hasRawHeader("X-Rate-Limit-Policy");
         const auto level = degraded ? spdlog::level::debug : spdlog::level::err;
@@ -229,7 +228,7 @@ void RateLimitManager::Enqueue(std::unique_ptr<RateLimitedRequest> entry)
 
 QCoro::Task<> RateLimitManager::Drain()
 {
-    // No exception ever escapes a root coroutine (IR4/R5-1): the catch-all
+    // No exception ever escapes a root coroutine: the catch-all
     // is what implements the terminal failed state.
     QString failure;
     try {
@@ -294,7 +293,7 @@ QCoro::Task<> RateLimitManager::Drain()
 
 QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
 {
-    // Stop checkpoint (D2/ER4): dequeue. Every checkpoint completes Canceled
+    // Stop checkpoint (D2): dequeue. Every checkpoint completes Canceled
     // and returns — Canceled is an outcome, not a failure.
     if (entry.token.stop_requested()) {
         CompleteRequest(entry,
@@ -410,8 +409,8 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
 
         co_await reply.get();
 
-        // The permit span ends at reply-finish (D5): a permit is never
-        // held across a retry sleep (R4-1).
+        // The permit span ends at reply-finish (D5): a permit is never held
+        // across a retry sleep.
         permit.Release();
 
         // Bookkeeping first, then observation, then classification (D3).
@@ -470,14 +469,13 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
                               attempt + 1,
                               MAX_ATTEMPTS,
                               *retry_after + RETRY_BUCKET_PAD_SECS + RETRY_BUFFER_SECS);
-                // The next attempt is paced, held and gated like every send
-                // (ER7).
+                // The next attempt is paced, held and gated like every send.
                 continue;
             }
             // Terminal 429: retries exhausted, or no acceptable Retry-After
             // (missing, non-numeric, negative, or above the cap). Complete
             // immediately — never sleep on an exhausted attempt (D3). One
-            // kind for every terminal 429 (R7); the fields say which case
+            // kind for every terminal 429; the fields say which case
             // this was.
             if (!retry_after) {
                 spdlog::error("Rate limit violation for policy {} is not retryable: no "
@@ -545,11 +543,10 @@ QCoro::Task<> RateLimitManager::ProcessEntry(RateLimitedRequest &entry)
         if (observation != Observation::Updated) {
             // A clean 2xx whose rate-limit headers are unusable: the pump
             // cannot pace on them, and a payload cannot be delivered
-            // alongside an anomaly flag, so this is a strict error (IR1).
+            // alongside an anomaly flag, so this is a strict error (D8).
             // The endpoint stays Established and self-heals.
             spdlog::error("Rate limit policy '{}': a clean 2xx reply for request {} carried "
-                          "{} rate-limit headers — completing the request as a protocol error "
-                          "(D8/IR1)",
+                          "{} rate-limit headers — completing the request as a protocol error",
                           m_policy->name(),
                           entry.id,
                           observation == Observation::NameMismatch ? "mismatched" : "unusable");
@@ -635,7 +632,7 @@ RateLimitManager::Observation RateLimitManager::RecordLandedReply(RateLimitedReq
                   event.reply_status);
 
     // Observation follows bookkeeping and precedes classification
-    // (R6-3/D8): the headers are parse-attempted on every landed reply,
+    // (D8): the headers are parse-attempted on every landed reply,
     // whatever its status — a 429, a 500, and a 2xx-plus-transport-error
     // all keep the policy current. Update() applies the Full-and-matching
     // gate and logs failures loudly.

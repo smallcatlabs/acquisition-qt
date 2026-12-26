@@ -158,7 +158,8 @@ QFuture<RateLimit::FetchOutcome> RateLimiter::SubmitFuture(const QString &endpoi
     emit QueueUpdate(endpoint, static_cast<int>(m_probing[endpoint].size()));
 
     if (!already_probing) {
-        // Sweep completed probe handles; a live one is never destroyed (S1-1).
+        // Sweep completed probe handles. A live one is never destroyed: that
+        // would detach its frame, not stop it.
         m_probe_tasks.remove_if([](const QCoro::Task<> &task) { return task.isReady(); });
         m_probe_tasks.push_back(ProbeEndpoint(endpoint, network_request));
     }
@@ -227,7 +228,7 @@ void RateLimiter::PruneParkedEntry(const QString &endpoint, unsigned long id)
 
 QCoro::Task<> RateLimiter::ProbeEndpoint(QString endpoint, QNetworkRequest request)
 {
-    // No exception escapes a root coroutine (IR4): an escape is contained
+    // No exception escapes a root coroutine: an escape is contained
     // as a setup failure under the normal cooldown.
     try {
         // A HEAD takes the whole gate (D5): nothing else in flight while a
@@ -239,9 +240,8 @@ QCoro::Task<> RateLimiter::ProbeEndpoint(QString endpoint, QNetworkRequest reque
         spdlog::debug("Sending a HEAD for endpoint: {}", endpoint);
         permit.MarkDispatched();
         QNetworkReply *raw = m_network_manager.head(request);
-        // The dispatch-time RAII owner (R5-4): the probe frame owns the
-        // HEAD reply on every live-session path; parked entries only ever
-        // receive FetchError values, never this reply.
+        // The probe frame owns the HEAD reply on every live-session path;
+        // parked entries only ever receive FetchError values, never this reply.
         std::unique_ptr<QNetworkReply, void (*)(QNetworkReply *)> reply(raw, [](QNetworkReply *r) {
             r->deleteLater();
         });

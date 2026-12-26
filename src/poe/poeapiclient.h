@@ -31,18 +31,17 @@ class RateLimiter;
 // the received bytes.
 //
 // Deliberately boring: not a QObject, no coroutines, and no state beyond a
-// reference to the limiter. Account, realm, and league are call parameters,
-// not remembered settings, which is what makes the class genuinely stateless
-// (R7).
+// reference to the limiter. Account, realm, and league are call parameters, not
+// remembered settings, which is what makes the class genuinely stateless.
 //
 // The methods are virtual for exactly one reason: the worker suite substitutes
-// a fake facade for them (testing-plan item 5), so worker tests can say "when
-// asked for stash X, return this tab" instead of crafting response bytes. That
-// is the whole intent of the vtable — this is not an extension point, and
-// production has and should have exactly one implementation. Request building
-// and endpoint labels are pinned against the real class in tst_poeapiclient.
+// a fake facade for them, so worker tests can say "when asked for stash X,
+// return this tab" instead of crafting response bytes. This is not an extension
+// point, and production has and should have exactly one implementation. Request
+// building and endpoint labels are pinned against the real class in
+// tst_poeapiclient.
 //
-// The facade owns the transfer-timeout invariant (R5-3): every request it
+// The facade owns the transfer-timeout invariant: every request it
 // builds carries the 10 s inactivity timeout the gate's liveness depends on
 // (D5). That is not a convention here — a request without it can hold a gate
 // slot indefinitely and stall the whole hub.

@@ -19,7 +19,7 @@
 #include "util/util.h"
 
 namespace {
-    // Flush interval for coalesced queue updates (M1-M2/D10): small enough
+    // Flush interval for coalesced queue updates (D10): small enough
     // that the displayed queue depth is never visibly stale — steady-state
     // arrivals are one per reply, seconds apart — while any single-loop-turn
     // burst collapses into one apply.
