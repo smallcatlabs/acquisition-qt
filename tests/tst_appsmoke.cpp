@@ -9,7 +9,9 @@
 #include <QTest>
 
 #include <QAction>
+#include <QCheckBox>
 #include <QClipboard>
+#include <QComboBox>
 #include <QDebug>
 #include <QDirIterator>
 #include <QNetworkCookie>
@@ -22,6 +24,7 @@
 #include <QSqlQuery>
 #include <QStatusBar>
 #include <QTabBar>
+#include <QTabWidget>
 #include <QTreeWidget>
 #include <QUrlQuery>
 
@@ -106,6 +109,9 @@ private slots:
     // backups use, and one that made no backup says nothing.
     void backupOfAnEarlierVersionIsSaidInTheStatusBar();
     void startWithoutABackupSaysNothingOfBackups();
+    // Not smoke steps: settings.ini as a user has it, byte for byte.
+    void settingsFileIsReadAndWrittenAsItIs();
+    void firstStartUsesTheDefaultSettings();
     // Not smoke steps (#643): what the window offers follows what the
     // session's realm serves.
     void aSessionWithStashesOffersTheShopAndPrices();
@@ -2125,6 +2131,206 @@ void AppSmokeTest::poe2CaptureIsNotCompleteWithoutEveryReplyOnRecord()
     QVERIFY2(lines.at(3).startsWith("FAILED: poe2-exchanges.jsonl holds ")
                  && lines.at(3).endsWith(" of the 3 replies"),
              qPrintable(summary));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+namespace {
+
+    QString settingsFile(const AppFixture &fixture)
+    {
+        return fixture.dir.filePath("settings.ini");
+    }
+
+    // What settings.ini holds once every change is on disk, with the line
+    // ends of a Windows file taken for plain ones.
+    QString savedSettings(const AppFixture &fixture)
+    {
+        // Every QSettings on one file in a process shares its changes.
+        QSettings(settingsFile(fixture), QSettings::IniFormat).sync();
+        QFile file(settingsFile(fixture));
+        if (!file.open(QIODevice::ReadOnly)) {
+            qFatal("savedSettings: cannot read settings.ini");
+        }
+        return QString::fromUtf8(file.readAll()).replace("\r\n", "\n");
+    }
+
+    // The named boxes of the login dialog and the named entries of the
+    // window's menus that are ticked, in the order asked for.
+    template<typename Checkable>
+    QStringList ticked(const QWidget &parent, const QStringList &names)
+    {
+        QStringList found;
+        for (const QString &name : names) {
+            const auto *checkable = parent.findChild<Checkable *>(name);
+            if (!checkable) {
+                qFatal("ticked: there is no %s", qPrintable(name));
+            }
+            if (checkable->isChecked()) {
+                found << name;
+            }
+        }
+        return found;
+    }
+
+    const QStringList kLoginBoxes{"advancedCheckBox",
+                                  "rememberMeCheckBox",
+                                  "reportCrashesCheckBox",
+                                  "proxyCheckBox"};
+    const QStringList kMenuTicks{"actionGetMapStashes",
+                                 "actionGetUniqueStashes",
+                                 "actionSetAutomaticTabRefresh",
+                                 "actionSetAutomaticallyShopUpdate",
+                                 "actionSetDarkTheme",
+                                 "actionSetLightTheme",
+                                 "actionSetDefaultTheme"};
+
+    // The boxes of the currency dialog, by their labels.
+    QCheckBox &currencyBox(const AppFixture &fixture, const QString &label)
+    {
+        for (QCheckBox *box : fixture.window().findChildren<QCheckBox *>()) {
+            if (box->text() == label) {
+                return *box;
+            }
+        }
+        qFatal("currencyBox: there is no box %s", qPrintable(label));
+    }
+
+} // namespace
+
+// A settings.ini an earlier start left is read to its values, not to the
+// defaults; and once the settings are changed from the window the file has
+// the same keys, written the same way. Not in it: `version` and
+// `show_exalt`, which only earlier versions wrote, and
+// `poe2_characters_not_before`, a time (tst_applogin). In it but not changed:
+// what the login dialog's options and the update notice write.
+void AppSmokeTest::settingsFileIsReadAndWrittenAsItIs()
+{
+    AppFixture fixture([](AppFixture &before) {
+        QFile file(settingsFile(before));
+        if (!file.open(QIODevice::WriteOnly)
+            || (file.write("[General]\n"
+                           "account=PreviousAccount#1111\n"
+                           "autoupdate=true\n"
+                           "autoupdate_interval=45\n"
+                           "get_map_stashes=true\n"
+                           "get_unique_stashes=true\n"
+                           "league=Hardcore\n"
+                           "league_poe2=Early Access\n"
+                           "log_level=warning\n"
+                           "login_tab=oauthTab\n"
+                           "network_capture_enabled=true\n"
+                           "realm=pc\n"
+                           "remember_user=false\n"
+                           "report_crashes=false\n"
+                           "session_id=0123456789abcdef0123456789abcdef\n"
+                           "shop_autoupdate=true\n"
+                           "show_advanced_login_options=true\n"
+                           "show_chaos=true\n"
+                           "show_divine=true\n"
+                           "skip_prerelease=98.0.0\n"
+                           "skip_release=98.0.0\n"
+                           "theme=dark\n"
+                           "tooltip_tab=1\n"
+                           "use_system_proxy=false\n")
+                < 0)) {
+            qFatal("cannot write settings.ini");
+        }
+    });
+    const QWidget &login = fixture.access().login();
+    QCOMPARE(ticked<QCheckBox>(login, kLoginBoxes), QStringList({"advancedCheckBox"}));
+    QCOMPARE(login.findChild<QComboBox *>("themeComboBox")->currentText(), QString("dark"));
+
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    MainWindow &window = fixture.window();
+    QCOMPARE(ticked<QAction>(window, kMenuTicks),
+             QStringList({"actionGetMapStashes",
+                          "actionGetUniqueStashes",
+                          "actionSetAutomaticTabRefresh",
+                          "actionSetAutomaticallyShopUpdate",
+                          "actionSetDarkTheme"}));
+    auto *tooltip_tabs = window.findChild<QTabWidget *>("itemInfoTypeTabs");
+    QVERIFY(tooltip_tabs);
+    QCOMPARE(tooltip_tabs->currentIndex(), 1);
+    QCOMPARE(QDir(fixture.dir.path()).entryList({"network-capture-*.jsonl"}).size(), 1);
+    fixture.menuAction("List currency...").trigger();
+    QVERIFY(currencyBox(fixture, "show chaos ratio").isChecked());
+    QVERIFY(currencyBox(fixture, "show divine ratio").isChecked());
+
+    for (const char *action : {"actionGetMapStashes",
+                               "actionGetUniqueStashes",
+                               "actionSetAutomaticTabRefresh",
+                               "actionSetAutomaticallyShopUpdate",
+                               "actionSetLightTheme"}) {
+        window.findChild<QAction *>(action)->trigger();
+    }
+    fixture.menuAction("ERROR").trigger();
+    tooltip_tabs->setCurrentIndex(2);
+    currencyBox(fixture, "show chaos ratio").setChecked(false);
+    currencyBox(fixture, "show divine ratio").setChecked(false);
+    fixture.access().itemsManager().SetAutoUpdateInterval(12);
+    emit window.SetSessionId("fedcba9876543210fedcba9876543210");
+
+    QCOMPARE(savedSettings(fixture),
+             QString("[General]\n"
+                     "account=ExampleAccount#0000\n"
+                     "autoupdate=false\n"
+                     "autoupdate_interval=12\n"
+                     "get_map_stashes=false\n"
+                     "get_unique_stashes=false\n"
+                     "league=Hardcore\n"
+                     "league_poe2=Early Access\n"
+                     "log_level=error\n"
+                     "login_tab=oauthTab\n"
+                     "network_capture_enabled=true\n"
+                     "realm=pc\n"
+                     "remember_user=false\n"
+                     "report_crashes=false\n"
+                     "session_id=fedcba9876543210fedcba9876543210\n"
+                     "shop_autoupdate=false\n"
+                     "show_advanced_login_options=true\n"
+                     "show_chaos=false\n"
+                     "show_divine=false\n"
+                     "skip_prerelease=98.0.0\n"
+                     "skip_release=98.0.0\n"
+                     "theme=light\n"
+                     "tooltip_tab=2\n"
+                     "use_system_proxy=false\n"));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// With no setting saved, each is at its default, and the file then holds
+// what a first start and a first login write.
+void AppSmokeTest::firstStartUsesTheDefaultSettings()
+{
+    AppFixture fixture(
+        [](AppFixture &before) { QSettings(settingsFile(before), QSettings::IniFormat).clear(); });
+    const QWidget &login = fixture.access().login();
+    QCOMPARE(ticked<QCheckBox>(login, kLoginBoxes),
+             QStringList({"rememberMeCheckBox", "reportCrashesCheckBox"}));
+    QCOMPARE(login.findChild<QComboBox *>("themeComboBox")->currentText(), QString("default"));
+    QCOMPARE(login.findChild<QComboBox *>("realmComboBox")->currentText(), QString("pc"));
+    QCOMPARE(savedSettings(fixture),
+             QString("[General]\n"
+                     "login_tab=oauthTab\n"
+                     "realm=pc\n"
+                     "theme=default\n"));
+
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    QCOMPARE(ticked<QAction>(fixture.window(), kMenuTicks), QStringList({"actionSetDefaultTheme"}));
+    QCOMPARE(fixture.window().findChild<QTabWidget *>("itemInfoTypeTabs")->currentIndex(), 0);
+    QVERIFY(QDir(fixture.dir.path()).entryList({"network-capture-*.jsonl"}).isEmpty());
+    QCOMPARE(savedSettings(fixture),
+             QString("[General]\n"
+                     "account=ExampleAccount#0000\n"
+                     "league=Hardcore\n"
+                     "log_level=info\n"
+                     "login_tab=oauthTab\n"
+                     "realm=pc\n"
+                     "show_chaos=true\n"
+                     "show_divine=true\n"
+                     "theme=default\n"));
     QCOMPARE(surprises(fixture), QString());
 }
 
