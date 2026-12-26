@@ -940,6 +940,20 @@ A finding is fixed. Where the code is meant, `// NOLINTNEXTLINE(<check>):` and
 the reason say so; a check that needs that in several places is dropped from
 the list instead.
 
+## Workflows
+
+The required Linux check runs [actionlint](https://github.com/rhysd/actionlint)
+over the workflows and shellcheck over the shell in them, in `.github/scripts/`
+and in `.githooks/`: a mistake in a release workflow otherwise shows only when a
+release is tagged. actionlint does not read the actions under
+`.github/actions/`. Both are pinned in `pyproject.toml`, in a group that
+`uv sync` leaves out:
+
+```sh
+uv run --group workflows actionlint
+uv run --group workflows shellcheck .github/scripts/*.sh .githooks/*
+```
+
 ## Sanitizer Builds (test/CI only)
 
 The `ACQ_SANITIZE` CMake option builds the checked-in test suite with a runtime

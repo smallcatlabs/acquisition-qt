@@ -111,14 +111,22 @@ jobs:
       - name: Test the Qt pin check
         run: .github/scripts/test-check-one-qt-pin.sh
 
-      # Formatting depends on the clang-format version, so the version is
-      # pinned (BUILD.md, "Formatting"). Runs first so a formatting slip fails
-      # in seconds, before the build.
       - name: Setup uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: false
 
+      # Gates, because a mistake in a release workflow otherwise shows only
+      # when a release is tagged (BUILD.md, "Workflows").
+      - name: Lint the workflows and their scripts
+        run: |
+          lint="uv run --frozen --only-group workflows"
+          $lint actionlint || { echo "::error::actionlint failed"; exit 1; }
+          $lint shellcheck .github/scripts/*.sh .githooks/* || { echo "::error::shellcheck failed"; exit 1; }
+
+      # Formatting depends on the clang-format version, so the version is
+      # pinned (BUILD.md, "Formatting"). Runs first so a formatting slip fails
+      # in seconds, before the build.
       - name: Install clang-format
         run: |
           uv sync --frozen

@@ -1,6 +1,10 @@
 version = 1
 revision = 5
 requires-python = ">=3.10"
+resolution-markers = [
+    "python_full_version >= '3.11'",
+    "python_full_version < '3.11'",
+]
 
 [[package]]
 name = "acquisition-dev-tools"
@@ -12,6 +16,13 @@ dev = [
     { name = "clang-format" },
     { name = "clang-tidy" },
 ]
+workflows = [
+    { name = "actionlint-py", marker = "python_full_version >= '3.11'" },
+    { name = "shellcheck-py", marker = "python_full_version >= '3.11'" },
+]
+
+[package.group-requires-python]
+workflows = ">=3.11"
 
 [package.metadata]
 
@@ -20,6 +31,16 @@ dev = [
     { name = "clang-format", specifier = "==23.1.5" },
     { name = "clang-tidy", specifier = "==23.1.8" },
 ]
+workflows = [
+    { name = "actionlint-py", marker = "python_full_version >= '3.11'", specifier = "==1.7.12.25" },
+    { name = "shellcheck-py", marker = "python_full_version >= '3.11'", specifier = "==0.12.0.1" },
+]
+
+[[package]]
+name = "actionlint-py"
+version = "1.7.12.25"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/75/36ee89db39bb3620d1e46fe1f6ec77d6000d30ff45345699e51b4c850e83/actionlint_py-1.7.12.25.tar.gz", hash = "sha256:83f83be4cd317c79b15cbb7022787513a6994f00bfb2dd8da02fa4e62b4f640d", size = 12438, upload-time = "2026-09-22T16:24:42.477Z" }
 
 [[package]]
 name = "clang-format"
@@ -63,4 +84,16 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/7c/ed/45aca43e7cb9ff130382e2bb9101d60923671c32920a95e45ec29b09394a/clang_tidy-23.1.8-py2.py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:3c7e6700872a0b74ac9a5f4ef3bc5eb010f78248c119a10dbe773522d6026a85", size = 48307413, upload-time = "2026-12-21T08:11:06.756Z" },
     { url = "https://files.pythonhosted.org/packages/2d/18/eba858f40a6b566d94a1ba970016292e24561510d36ba9864fde4c2459c5/clang_tidy-23.1.8-py2.py3-none-win32.whl", hash = "sha256:f4e0e7dcf135b3ef753f4e473d54e093a16b2ea9f841bc5c841a61a343ab6f32", size = 25222610, upload-time = "2026-12-21T08:11:10.727Z" },
     { url = "https://files.pythonhosted.org/packages/5d/23/1547aca28cd69b18ef503070f16e35ded67bfb0c30452f34332b7bbefd08/clang_tidy-23.1.8-py2.py3-none-win_amd64.whl", hash = "sha256:ff0670e43cca7ef4d8314442e9907ff494ea23916d90fff78c354d320c86fdd3", size = 28576891, upload-time = "2026-12-21T08:11:14.823Z" },
+]
+
+[[package]]
+name = "shellcheck-py"
+version = "0.12.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/19/97/b47795b3a4ad5bcc6edbfea376e721a262e8787dcf2063018617293a763b/shellcheck_py-0.12.0.1.tar.gz", hash = "sha256:e9bb2348dd4bfb4a5688554aa9e7952b5a49c00c94c176c25db2c7e5bf5cec81", size = 3162, upload-time = "2026-12-16T01:35:49.299Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b6/33/75943c04acf30992ac4625504c1b418298b10fbcf8db2a96ac8156b00403/shellcheck_py-0.12.0.1-py2.py3-none-macosx_10_13_x86_64.whl", hash = "sha256:ba81508debf530849fbfdf0abb97490ca42a5a88b4bb46372dd38f1079096be5", size = 1878291, upload-time = "2026-12-16T01:37:42.409Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/43/1005f286d35452e5dbfd31f36fb9584541f449955340b06872950cc47b21/shellcheck_py-0.12.0.1-py2.py3-none-macosx_11_0_arm64.whl", hash = "sha256:f0c890c1a63ac690b570c3e84c8e9f4d37cf82dd0e8166c81ffd99287f9486c7", size = 9462609, upload-time = "2026-12-16T01:37:44.003Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/8d/0c0c76099befb65cc242dd437d7cc35f6ce0de48b9503623b1472f96eb27/shellcheck_py-0.12.0.1-py2.py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:31ffd1104e3855bcb4801325d499bc132128830dd45d32cb867885123b9aa0ef", size = 2003159, upload-time = "2026-12-16T01:41:03.012Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/82/efee295dad79dbf6203fd9a19dcfb007ce49fdeed765830b03e61b7ead5c/shellcheck_py-0.12.0.1-py2.py3-none-win_amd64.whl", hash = "sha256:d704211f984dcf4a2af86fa170e93cb1dcdb175da9e2a4d14e4850a8be95b510", size = 2039811, upload-time = "2026-12-16T01:37:46.181Z" },
 ]

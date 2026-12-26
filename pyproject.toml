@@ -17,6 +17,17 @@ dev = [
     # analysis").
     "clang-tidy==23.1.8",
 ]
+# The linters of the workflows and their scripts (BUILD.md, "Workflows"). A
+# group of its own, which `uv sync` leaves out: actionlint-py downloads its
+# program from GitHub when it is installed.
+workflows = [
+    "actionlint-py==1.7.12.25",
+    # actionlint runs it on the shell in the workflows.
+    "shellcheck-py==0.12.0.1",
+]
 
 [tool.uv]
 package = false
+
+[tool.uv.dependency-groups]
+workflows = { requires-python = ">=3.11" }
