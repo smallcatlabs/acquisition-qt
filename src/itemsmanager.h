@@ -29,7 +29,6 @@ class ItemsManager : public QObject
     Q_OBJECT
 public:
     explicit ItemsManager(AppSettings &settings, BuyoutManager &buyout_manager);
-    ~ItemsManager();
     void Update(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
     // Minutes between automatic refreshes: the setting, or its default when
     // the file holds less than one, or no number.
@@ -93,7 +92,7 @@ private:
     AppSettings &m_settings;
     BuyoutManager &m_buyout_manager;
 
-    std::unique_ptr<QTimer> m_auto_update_timer;
+    QTimer m_auto_update_timer;
     // Source-keyed published copy (M2 D3): the per-delta replace and the child
     // reconciliation are bucket operations, never O(all-items) passes.
     SourceKeyedItems m_items;

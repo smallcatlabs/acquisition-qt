@@ -15,18 +15,15 @@
 ItemsManager::ItemsManager(AppSettings &settings, BuyoutManager &buyout_manager)
     : m_settings(settings)
     , m_buyout_manager(buyout_manager)
-    , m_auto_update_timer(std::make_unique<QTimer>())
 {
-    m_auto_update_timer->setSingleShot(false);
-    m_auto_update_timer->setInterval(AutoUpdateInterval() * 60 * 1000);
-    connect(m_auto_update_timer.get(), &QTimer::timeout, this, &ItemsManager::OnAutoRefreshTimer);
+    m_auto_update_timer.setSingleShot(false);
+    m_auto_update_timer.setInterval(AutoUpdateInterval() * 60 * 1000);
+    connect(&m_auto_update_timer, &QTimer::timeout, this, &ItemsManager::OnAutoRefreshTimer);
 
     if (m_settings.autoupdate.get()) {
-        m_auto_update_timer->start();
+        m_auto_update_timer.start();
     }
 }
-
-ItemsManager::~ItemsManager() = default;
 
 void ConnectRefreshRequests(ItemsManager &manager,
                             ItemsManagerWorker &worker,
@@ -198,10 +195,10 @@ void ItemsManager::SetAutoUpdate(bool update)
     m_settings.autoupdate.set(update);
     if (update) {
         spdlog::trace("ItemsManager::SetAutoUpdate() starting automatic updates");
-        m_auto_update_timer->start();
+        m_auto_update_timer.start();
     } else {
         spdlog::trace("ItemsManager::SetAutoUpdate() stopping automatic updates");
-        m_auto_update_timer->stop();
+        m_auto_update_timer.stop();
     }
 }
 
@@ -215,7 +212,7 @@ void ItemsManager::SetAutoUpdateInterval(int minutes)
 {
     spdlog::trace("ItemsManager::SetAutoUpdateInterval() setting interval to {} minutes", minutes);
     m_settings.autoupdateInterval.set(minutes);
-    m_auto_update_timer->setInterval(minutes * 60 * 1000);
+    m_auto_update_timer.setInterval(minutes * 60 * 1000);
 }
 
 void ItemsManager::OnAutoRefreshTimer()
