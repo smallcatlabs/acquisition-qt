@@ -29,8 +29,10 @@
 #include <QVersionNumber>
 
 #include <algorithm>
+#include <chrono>
 #include <functional>
 #include <memory>
+#include <optional>
 
 #include <semver/semver.hpp>
 #include <spdlog/logger.h>
@@ -46,6 +48,7 @@
 #include "imagecache.h"
 #include "logcapture.h"
 #include "mainwindowfixture.h"
+#include "scriptednetwork.h"
 #include "testsuite.h"
 #include "ui/logindialog.h"
 #include "ui/mainwindow_bridge.h"
@@ -108,6 +111,8 @@ private slots:
     void updateCheckerDeletesReplies_data();
     void updateCheckerDeletesReplies();
     void failedUpdateCheckIsLoggedOnce();
+    void unansweredRequestEndsAtTheDefaultTimeout_data();
+    void unansweredRequestEndsAtTheDefaultTimeout();
     void unreadableSkippedVersionSkipsNothing_data();
     void unreadableSkippedVersionSkipsNothing();
     void networkManagerHasNoDiskCache();
@@ -1289,6 +1294,49 @@ void ShellTest::failedUpdateCheckIsLoggedOnce()
     QVERIFY2(lines.size() == 1 && lines[0].contains("ServiceUnavailableError")
                  && lines[0].contains("fake network error"),
              qPrintable(lines.join('\n')));
+}
+
+// The two requests that set no transfer timeout of their own: a server that
+// takes one and never answers is given up on, once, and nothing asks again.
+void ShellTest::unansweredRequestEndsAtTheDefaultTimeout_data()
+{
+    QTest::addColumn<bool>("image");
+    QTest::newRow("item image") << true;
+    QTest::newRow("update check") << false;
+}
+
+void ShellTest::unansweredRequestEndsAtTheDefaultTimeout()
+{
+    QFETCH(bool, image);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    ScriptedNetwork network;
+    network.answer([](QNetworkAccessManager::Operation, const QUrl &) {
+        return std::optional(ScriptedNetwork::Answer{.silent = true});
+    });
+    network.silent_wait = std::chrono::milliseconds(100);
+    ImageCache cache(network, dir.filePath("cache"));
+    UpdateChecker checker(settings, network);
+    QSignalSpy ready(&cache, &ImageCache::imageReady);
+
+    const LogCapture log(spdlog::level::err);
+    if (image) {
+        cache.fetch("https://web.poecdn.com/image/Art/2DItems/Rings/Ring1.png");
+    } else {
+        checker.CheckForUpdates();
+    }
+    // The server never answers, so only the timeout can end the request; how
+    // long that takes on a busy machine does not matter.
+    QTRY_VERIFY_WITH_TIMEOUT(!log.lines().empty(), 10000);
+
+    const QStringList lines = LogCapture::withLevels(log.lines());
+    QVERIFY2(lines.size() == 1 && lines[0].contains("Operation timed out"),
+             qPrintable(lines.join('\n')));
+    QCOMPARE(ready.count(), image ? 1 : 0);
+    QCOMPARE(network.requests().size(), size_t(1));
+    // The wait above stands in for this one.
+    QCOMPARE(network.transferTimeoutAsDuration(), QNetworkRequest::DefaultTransferTimeout);
 }
 
 void ShellTest::unreadableSkippedVersionSkipsNothing_data()

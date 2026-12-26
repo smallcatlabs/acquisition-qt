@@ -86,6 +86,8 @@ The F-numbers refer to the ledger below.
   `tst_poeapiclient`'s `everyRequestCarriesTheTransferTimeout` checks each
   builder, and the hub refuses a request that carries none
   (`tst_ratelimiter`'s `requestWithoutTransferTimeoutIsRefused`).
+  `NetworkManager`'s default timeout, for requests outside the hub that set
+  none, does not count: Qt adds it only as it sends, after the hub's check.
 - **F62 — only accepted replies are persisted.** A stash or character reply
   is accepted when the update it belongs to is still live (the post-await
   check, `ProcessIfLive`), it arrived as a value and not an error, and its
