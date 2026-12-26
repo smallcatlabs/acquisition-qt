@@ -18,7 +18,6 @@
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
 #include "datastore/leaguesettings.h"
-#include "datastore/sqlitedatastore.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "poe/types/character.h"
@@ -1432,11 +1431,7 @@ void UserStoreMigrationTest::interruptedStepToSchema4StartsOver()
                           " 'chaos', 0, '2026-07-01T12:00:00.000', 'game', 'b/o', 9.0)",
                           obstacle});
     const QString old_file = oldFilePath(dir);
-    {
-        TestDataStore old(old_file);
-        QVERIFY(old.Set("shop", "123;456"));
-        QVERIFY(old.Set("shop_template", "Mine: [items]"));
-    }
+    QVERIFY(writeOldLeagueFile(old_file, {{"shop", "123;456"}, {"shop_template", "Mine: [items]"}}));
     QFile file(old_file);
     QVERIFY(file.open(QIODevice::ReadOnly));
     const QByteArray old_bytes = file.readAll();

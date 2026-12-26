@@ -19,7 +19,6 @@
 #include <system_error>
 
 #include "datastore/leaguesettings.h"
-#include "datastore/sqlitedatastore.h"
 #include "datastore/userstore.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -575,10 +574,7 @@ void LeagueSettingsTest::fileWithTheDiscriminatorComesFirst()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     QVERIFY(writeOldFile(oldPath(dir)));
-    {
-        TestDataStore older(olderPath(dir));
-        QVERIFY(older.Set("shop", "from before discriminators"));
-    }
+    QVERIFY(writeOldLeagueFile(olderPath(dir), {{"shop", "from before discriminators"}}));
     const QByteArray older = fileBytes(olderPath(dir));
 
     const auto store = openStore(dir);
@@ -906,11 +902,7 @@ void LeagueSettingsTest::writesAreStoredAsBefore()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    {
-        TestDataStore old(oldPath(dir));
-        QVERIFY(old.Set("shop_hash", "old-hash"));
-        QVERIFY(old.Set("currency_base", "0;5"));
-    }
+    QVERIFY(writeOldLeagueFile(oldPath(dir), {{"shop_hash", "old-hash"}, {"currency_base", "0;5"}}));
     const auto store = openStore(dir);
     QVERIFY(store);
     LeagueSettings &settings = store->league();
@@ -1026,10 +1018,7 @@ void LeagueSettingsTest::currencyFromTheOldListIsOneWrite()
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    {
-        TestDataStore old(oldPath(dir));
-        QVERIFY(old.Set("currency_base", "0;5"));
-    }
+    QVERIFY(writeOldLeagueFile(oldPath(dir), {{"currency_base", "0;5"}}));
     const auto store = openStore(dir);
     QVERIFY(store);
     LeagueSettings &settings = store->league();

@@ -4620,10 +4620,7 @@ void AppLoginTest::loginRefusedByTheStoreWorksOnceTheStoreOpens()
     }
 
     QVERIFY(QFile::remove(leagueSettingsPath(fixture)));
-    {
-        TestDataStore settings(leagueSettingsPath(fixture));
-        QVERIFY(settings.Set("shop", "123;456"));
-    }
+    QVERIFY(writeOldLeagueFile(leagueSettingsPath(fixture), {{"shop", "123;456"}}));
     LoginDialog &dialog = fixture.access().login();
     child<QPushButton>(dialog, "loginButton").click();
 
@@ -4695,8 +4692,8 @@ void AppLoginTest::refusedStoreLeavesTheLeagueSettingsAlone()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
         runOnUserStore(f, {"PRAGMA user_version = 6"});
-        TestDataStore settings(leagueSettingsPath(f));
-        if (!settings.Set("shop", "123;456") || !settings.Set("shop_template", "[items]")) {
+        if (!writeOldLeagueFile(leagueSettingsPath(f),
+                                {{"shop", "123;456"}, {"shop_template", "[items]"}})) {
             qFatal("refusedStoreLeavesTheLeagueSettingsAlone: cannot write the settings");
         }
     });
@@ -4715,9 +4712,10 @@ void AppLoginTest::earlierLeagueSettingsAreCopiedAtLogin()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
         leaveTheStoreAsVersion0_18_12(f);
-        TestDataStore settings(leagueSettingsPath(f));
-        if (!settings.Set("shop", "123;456") || !settings.Set("shop_template", "Mine: [items]")
-            || !settings.Set("buyouts", "{}")
+        if (!writeOldLeagueFile(leagueSettingsPath(f),
+                                {{"shop", "123;456"},
+                                 {"shop_template", "Mine: [items]"},
+                                 {"buyouts", "{}"}})
             || !runOnSqliteFile(leagueSettingsPath(f),
                                 {"INSERT INTO currency (timestamp, value) VALUES (10, '1;0')"})) {
             qFatal("earlierLeagueSettingsAreCopiedAtLogin: cannot write the settings");

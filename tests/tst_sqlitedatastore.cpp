@@ -39,14 +39,12 @@ namespace {
 
     // #458: no key of the global file is read or written by name, only the
     // ReplaceOnly ones; the settings that are written back as they were read
-    // are LeagueSettings, which exist only read (#295). The test store opens
-    // the names up, which shows the concept would see them.
+    // are LeagueSettings, which exist only read (#295).
     template<typename Store>
     concept ReachesKeysByName = requires(Store &store, const QString &key) { store.Set(key, key); }
                                 || requires(Store &store, const QString &key) { store.Get(key); };
     static_assert(!ReachesKeysByName<DataStore>);
     static_assert(!ReachesKeysByName<SqliteDataStore>);
-    static_assert(ReachesKeysByName<TestDataStore>);
 
     // PRAGMA freelist_count through a connection of the test's own.
     int freelistCount(const QString &filename)
@@ -80,16 +78,16 @@ void SqliteDataStoreTest::openingDoesNotRebuildTheFile()
     const QString filename = dir.filePath("data-file");
 
     {
-        TestDataStore store(filename);
-        store.Set("large", QString(256 * 1024, QChar('x')));
-        store.Set("large", QString());
+        SqliteDataStore store(filename);
+        store.Set(DataStore::ReplaceOnly::OAuthToken, QString(256 * 1024, QChar('x')));
+        store.Set(DataStore::ReplaceOnly::OAuthToken, "");
     }
     const int freed = freelistCount(filename);
     QVERIFY(freed > 0);
 
     {
-        TestDataStore reopened(filename);
-        QCOMPARE(reopened.Get("large", "missing"), QString());
+        SqliteDataStore reopened(filename);
+        QCOMPARE(reopened.Get(DataStore::ReplaceOnly::OAuthToken, "missing"), QString());
     }
     QCOMPARE(freelistCount(filename), freed);
 }
@@ -115,9 +113,9 @@ void SqliteDataStoreTest::clearedTokenLeavesNoBytesInTheFile()
     const QString serialized = serializeTestToken(token);
 
     {
-        TestDataStore store(filename);
-        store.Set("oauth_token", serialized);
-        store.Set("oauth_token", QString());
+        SqliteDataStore store(filename);
+        store.Set(DataStore::ReplaceOnly::OAuthToken, serialized);
+        store.Set(DataStore::ReplaceOnly::OAuthToken, "");
     }
 
     QFile file(filename);
