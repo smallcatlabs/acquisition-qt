@@ -103,6 +103,12 @@ dataset carries that licence's notice in itself.
 `legacy_dataset` test fails when the dataset is not what the script writes
 from the copy.
 
+`THIRD_PARTY_NOTICES.txt` carries the licence notices of all of this, of what
+the libraries bundle, and of the font in `assets/fonts`. It is kept by hand:
+when a library is added, or a new version brings other code or another licence,
+change it in the same pull request. Every package carries it beside `LICENSE`,
+and its workflow checks that it does (#902).
+
 QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
 the coroutine semantics acquisition relies on are verified at that release (see
 `docs/design/network-redesign.md`, "Dependency: QCoro"). Its examples and tests

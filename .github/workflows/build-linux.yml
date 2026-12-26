@@ -107,6 +107,7 @@ jobs:
         LINUXDEPLOY_OUTPUT_VERSION: ${{ steps.version.outputs.version }}
         LINUXDEPLOY_EXCLUDED_LIBRARIES: "libqsqlmysql.so;libqsqlmimer.so;libqsqlodbc.so;libqsqlpsql.so;libqsqloci.so;libsqloci.so;libqsqlibase.so"
       run: |
+        install -Dm644 -t AppDir/usr/share/doc/acquisition LICENSE THIRD_PARTY_NOTICES.txt
         ./linuxdeploy \
           --appdir AppDir \
           --executable build/acquisition \
@@ -134,6 +135,12 @@ jobs:
           echo "::error::$appimage has no usr/bin/crashpad_handler."
           bad=1
         fi
+        for notice in LICENSE THIRD_PARTY_NOTICES.txt; do
+          if [ ! -f "$root/usr/share/doc/acquisition/$notice" ]; then
+            echo "::error::$appimage has no $notice (#902)."
+            bad=1
+          fi
+        done
         while IFS= read -r -d '' f; do
           [ "$(head -c 4 "$f" | od -An -c | tr -d ' ')" = '177ELF' ] || continue
           if ! out=$(objdump -T "$f" 2>&1); then
