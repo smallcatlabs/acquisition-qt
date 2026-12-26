@@ -812,6 +812,7 @@ add_library(acq_warnings INTERFACE)
 target_compile_options(acq_warnings INTERFACE
     $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall>
     $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wextra>
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wsuggest-override>
     $<$<CXX_COMPILER_ID:MSVC>:/W4>
     $<$<AND:$<BOOL:${ACQ_WERROR}>,$<CXX_COMPILER_ID:GNU,Clang,AppleClang>>:-Werror>
     # A call to an API newer than CMAKE_OSX_DEPLOYMENT_TARGET, not guarded by

@@ -280,9 +280,9 @@ private:
     // takes away what acts on stash tabs, prices or the forum shop, and says
     // so in the status bar.
     void HideWhatNeedsStashes();
-    bool eventFilter(QObject *o, QEvent *e);
+    bool eventFilter(QObject *o, QEvent *e) override;
     void UpdateShopMenu();
-    void closeEvent(QCloseEvent *event);
+    void closeEvent(QCloseEvent *event) override;
     void CheckSelected(bool value);
 #ifdef ACQ_LEGACY_IMPORT
     LegacyImportContext MakeLegacyImportContext();
