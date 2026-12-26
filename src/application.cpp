@@ -231,7 +231,7 @@ namespace {
 GlobalDataStore OpenGlobalDataStore(const QDir &dataDir, Setting<QString> &version_setting)
 {
     const QDir user_dir(dataDir.filePath("data"));
-    const QString global_data_file = user_dir.filePath(SqliteDataStore::MakeFilename("", ""));
+    const QString global_data_file = SqliteDataStore::path(user_dir);
     // The version that last used the data is kept in the global store, with
     // the data it describes, so that losing settings.ini cannot make the data
     // look like it came from an unknown version (#446). v0.16 to v0.18 kept

@@ -320,7 +320,7 @@ namespace {
 
     QString globalStorePath(const AppFixture &fixture)
     {
-        return fixture.dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+        return SqliteDataStore::path(QDir(fixture.dir.filePath("data")));
     }
 
     // Stores a token the way OAuthManager stores the one it receives, as
@@ -4274,11 +4274,11 @@ namespace {
     }
 
     // The file a version before schema 4 kept the settings of the session's
-    // account and league in (#536).
+    // account and league in (#536): the MD5 of "ExampleAccount|Hardcore", and
+    // the account's discriminator.
     QString leagueSettingsPath(const AppFixture &f)
     {
-        return QDir(f.dir.filePath("data"))
-            .filePath(SqliteDataStore::MakeFilename(AppFixture::kAccount, AppFixture::kLeague));
+        return f.dir.filePath("data/c4af794bfc6ded46e0ece33573343b62-0000");
     }
 
     // Runs `statements` on the user store through a connection of the

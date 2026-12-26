@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QDir>
 #include <QMutex>
 #include <QSet>
 #include <QSqlDatabase>
@@ -14,7 +15,9 @@ class SqliteDataStore : public DataStore
 public:
     explicit SqliteDataStore(const QString &filename);
     ~SqliteDataStore();
-    static QString MakeFilename(const QString &name, const QString &league);
+    // The global file in the data folder. Every version has used this name
+    // (the MD5 of "|"): under another one the user's login is not found.
+    static QString path(const QDir &data_dir);
 
 protected:
     ReadResult Read(const QString &key) override;

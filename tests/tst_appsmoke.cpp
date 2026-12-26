@@ -1443,7 +1443,7 @@ namespace {
     // before the application is built.
     void recordVersion(const AppFixture &fixture, const QString &version)
     {
-        SqliteDataStore(fixture.dir.filePath("data/" + SqliteDataStore::MakeFilename("", "")))
+        SqliteDataStore(SqliteDataStore::path(QDir(fixture.dir.filePath("data"))))
             .Set(DataStore::ReplaceOnly::Version, version);
     }
 

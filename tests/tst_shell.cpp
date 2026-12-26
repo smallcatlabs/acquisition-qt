@@ -642,7 +642,7 @@ namespace {
         QVERIFY(app_dir.mkpath("data"));
         writeFile(app_dir.filePath("data/userstore-TestAccount.db"), "rows");
         writeFile(app_dir.filePath("data/userstore-TestAccount.db-wal"), "log");
-        writeFile(app_dir.filePath("data/" + SqliteDataStore::MakeFilename("", "")), "global");
+        writeFile(SqliteDataStore::path(QDir(app_dir.filePath("data"))), "global");
     }
 
     // A backup that holds every file of the data folder, byte for byte.
@@ -787,7 +787,7 @@ void ShellTest::backupSkipsAFolderInData()
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
     QCOMPARE(entriesOf(made->path),
-             QStringList({SqliteDataStore::MakeFilename("", ""),
+             QStringList({"b99834bc19bbad24580b3adfa04fb947",
                           "userstore-TestAccount.db",
                           "userstore-TestAccount.db-wal"}));
 }
@@ -1788,7 +1788,7 @@ void ShellTest::legacyStoreVersionNamesTheBackup()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
-    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    const QString global_file = SqliteDataStore::path(QDir(data_dir.filePath("data")));
     SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
     AppSettings settings(data_dir);
 
@@ -1862,7 +1862,7 @@ void ShellTest::settingsVersionMovesIntoTheStore()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
-    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    const QString global_file = SqliteDataStore::path(QDir(data_dir.filePath("data")));
     // Left in the store by a version older still; the setting is the later word.
     SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
     QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
@@ -1885,7 +1885,7 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
-    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    const QString global_file = SqliteDataStore::path(QDir(data_dir.filePath("data")));
     SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
     writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
     QSettings settings(data_dir.filePath("settings.ini"), QSettings::IniFormat);
@@ -1924,7 +1924,7 @@ void ShellTest::backupMadeAtStartIsAnnounced()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
-    const QString global_file = data_dir.filePath("data/" + SqliteDataStore::MakeFilename("", ""));
+    const QString global_file = SqliteDataStore::path(QDir(data_dir.filePath("data")));
     SqliteDataStore(global_file).Set(DataStore::ReplaceOnly::Version, "0.9.0");
     writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
     // An earlier upgrade's backup, beside 'data' as earlier versions left it.

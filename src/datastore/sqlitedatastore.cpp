@@ -3,7 +3,6 @@
 
 #include "datastore/sqlitedatastore.h"
 
-#include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
 #include <QSqlError>
@@ -125,26 +124,7 @@ bool SqliteDataStore::Write(const QString &key, const QString &value)
     return true;
 }
 
-QString SqliteDataStore::MakeFilename(const QString &username, const QString &league)
+QString SqliteDataStore::path(const QDir &data_dir)
 {
-    // We somehow have to manage the fact that usernames now have a numeric discriminator,
-    // e.g. GERWARIC#7694 instead of just GERWARIC.
-    if (username.contains("#")) {
-        // Build the filename as though the username did not have a discriminator,
-        // then append the discriminator. This approach makes it possible to recognise
-        // old data files more easily, because the discriminator is kept out of the hash.
-        const QStringList parts = username.split("#");
-        const QString base_username = parts[0];
-        const QString discriminator = parts[1];
-        const std::string key = base_username.toStdString() + "|" + league.toStdString();
-        const QString datafile
-            = QString(QCryptographicHash::hash(key.c_str(), QCryptographicHash::Md5).toHex()) + "-"
-              + discriminator;
-        return datafile;
-    } else {
-        const std::string key = username.toStdString() + "|" + league.toStdString();
-        const QString datafile = QString(
-            QCryptographicHash::hash(key.c_str(), QCryptographicHash::Md5).toHex());
-        return datafile;
-    }
+    return data_dir.filePath("b99834bc19bbad24580b3adfa04fb947");
 }
