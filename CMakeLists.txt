@@ -972,12 +972,13 @@ elseif(UNIX)
     endforeach()
     target_compile_options(acquisition PRIVATE $<$<NOT:$<CONFIG:Debug>>:-g>)
     if(CMAKE_OBJCOPY AND CMAKE_STRIP)
-        add_custom_command(TARGET acquisition
-            POST_BUILD
-            COMMAND ${CMAKE_OBJCOPY} --only-keep-debug acquisition acquisition.debug
-            COMMAND ${CMAKE_STRIP} --strip-debug --strip-unneeded acquisition
-            COMMAND ${CMAKE_OBJCOPY} --add-gnu-debuglink=acquisition.debug acquisition
-            COMMAND chmod -x acquisition.debug
+        set(binary "$<TARGET_FILE:acquisition>")
+        add_custom_command(TARGET acquisition POST_BUILD
+            COMMAND ${CMAKE_OBJCOPY} --only-keep-debug "${binary}" "${binary}.debug"
+            COMMAND ${CMAKE_STRIP} --strip-debug --strip-unneeded "${binary}"
+            COMMAND ${CMAKE_OBJCOPY} "--add-gnu-debuglink=${binary}.debug" "${binary}"
+            COMMAND chmod -x "${binary}.debug"
+            VERBATIM
         )
     else()
         message(NOTICE "Could not create acquisition.debug")
