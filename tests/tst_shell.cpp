@@ -31,6 +31,7 @@
 #include <algorithm>
 #include <chrono>
 #include <functional>
+#include <future>
 #include <memory>
 #include <optional>
 
@@ -81,6 +82,7 @@ private slots:
     void logLevelParsing();
     void logFileOpensUnderNonAnsiDirectory();
     void qtWarningsGoToTheLogFileOnly();
+    void qtWarningDoesNotWaitForTheLoggerRegistry();
     void forgettingUserKeepsOtherSettings();
     void theWindowOffersTheLogLevelsItReads();
     void tokenWithoutAccountNameDoesNotLogIn();
@@ -355,6 +357,29 @@ void ShellTest::qtWarningsGoToTheLogFileOnly()
                           "https://example.test/authorize",
                           "[error] Qt: default: an error message"}));
     QCOMPARE(panel, QStringList{"the application's own warning"});
+}
+
+// spdlog's periodic flush holds the registry's lock while it waits for the log
+// panel's. A Qt warning raised while the panel takes a line must not wait for
+// the registry in turn.
+void ShellTest::qtWarningDoesNotWaitForTheLoggerRegistry()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto restore = openLog(dir.filePath("log.txt"));
+
+    QTest::ignoreMessage(QtWarningMsg, "while the registry is locked");
+    std::future<void> warned;
+    bool finished = false;
+    spdlog::apply_all([&](const std::shared_ptr<spdlog::logger> &) {
+        if (!warned.valid()) {
+            warned = std::async(std::launch::async,
+                                [] { qWarning("while the registry is locked"); });
+            finished = warned.wait_for(std::chrono::seconds(5)) == std::future_status::ready;
+        }
+    });
+    warned.wait();
+    QVERIFY(finished);
 }
 
 // The services a LoginDialog needs, all offline and in a temporary directory.
