@@ -204,6 +204,7 @@ target_compile_definitions(live_capture PRIVATE ACQ_SOURCE_DIR="${acquisition_SO
 # stat translation files named on the command line. Not a test; build
 # explicitly with --target modmatch_census.
 qt_add_executable(modmatch_census EXCLUDE_FROM_ALL modmatch_census.cpp)
+acq_first_party(modmatch_census)
 target_include_directories(modmatch_census PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(modmatch_census PRIVATE acquisition_core)
 

@@ -146,7 +146,7 @@ std::vector<UpdateChecker::ReleaseTag> UpdateChecker::ParseReleaseTags(const QBy
     std::vector<GitHubReleaseTag> github_releases;
 
     constexpr const glz::opts permissive{.error_on_unknown_keys = false};
-    const std::string_view sv{bytes, size_t(bytes.size())};
+    const std::string_view sv{bytes.constData(), size_t(bytes.size())};
     const auto ec = glz::read<permissive>(github_releases, sv);
     if (ec) {
         const auto msg = glz::format_error(ec, sv);

@@ -805,6 +805,11 @@ target_compile_options(acq_warnings INTERFACE
     $<$<AND:$<BOOL:${ACQ_WERROR}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
 )
 
+# Qt's strict mode, at the oldest Qt this builds with (find_package above): no
+# implicit conversion from QByteArray, no connection without a context. A newer
+# Qt adds no rule until the number is raised; -Wall reports deprecated calls.
+target_compile_definitions(acq_warnings INTERFACE QT_ENABLE_STRICT_MODE_UP_TO=0x060B00)
+
 # The job pool the first-party sources compile in, sized from memory (#476).
 include(cmake/compile_pool.cmake)
 
