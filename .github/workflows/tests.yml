@@ -9,8 +9,9 @@ name: Tests
 # to say soon whether a change builds and passes, so it builds the `check`
 # preset of CMakePresets.json: warnings are errors, and nothing is optimized.
 # The Windows job builds and tests an optimized build, and reports without
-# gating (#379). The three release workflows build and test each platform on a
-# tag. BUILD.md, "Tests", has the same recipe for local use.
+# gating (#379). The clang-tidy job reads the sources and does not gate either.
+# The three release workflows build and test each platform on a tag. BUILD.md,
+# "Tests", has the same recipe for local use.
 
 on:
   push:
@@ -218,6 +219,71 @@ jobs:
           path: build/test-screenshots
           if-no-files-found: ignore
           retention-days: 14
+
+  # The checks of .clang-tidy over the whole tree, advisory: the ruleset does
+  # not require this job (BUILD.md, "Static analysis"). It is also the one job
+  # where Clang reads the code, so it shows what Clang refuses and GCC accepts.
+  # It builds no object file and needs no compiler cache.
+  clang-tidy:
+    name: Clang-tidy (advisory)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # The compile commands are GCC 14's, as in the job above, and Clang takes
+      # the same libstdc++.
+      CC: gcc-14
+      CXX: g++-14
+      ASM: gcc-14
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+
+      # clang-tidy, at the version pyproject.toml pins.
+      - name: Install clang-tidy
+        run: |
+          uv sync --frozen
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      # The same saved Qt as the job above.
+      - name: Setup Qt
+        timeout-minutes: 5
+        uses: ./.github/actions/setup-qt
+        with:
+          cache-key-suffix: 'linux'
+
+      - name: Install dependencies
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            ninja-build \
+            libcurl4-openssl-dev \
+            libssl-dev
+
+      # clang-tidy reads the generated moc and ui files, which the `autogen`
+      # target writes. Left to itself each of those steps first builds the
+      # libraries its target links, which is most of the application;
+      # CMAKE_AUTOGEN_ORIGIN_DEPENDS=OFF leaves that out.
+      - name: Generate the moc and ui files
+        run: |
+          cmake --preset check \
+            -DCMAKE_GLOBAL_AUTOGEN_TARGET=ON \
+            -DCMAKE_AUTOGEN_ORIGIN_DEPENDS=OFF
+          cmake --build --preset check --target autogen
+
+      # run-clang-tidy.py succeeds when its pattern matches no file, so the
+      # line that says how many it reads is checked too.
+      - name: Run clang-tidy
+        run: |
+          set -o pipefail
+          run-clang-tidy.py -p build/check -quiet "^$PWD/(src|tests)/" | tee clang-tidy.log
+          grep -E 'for [1-9][0-9]* files out of' clang-tidy.log
 
   # Windows on every pull request, advisory (#379): master's Windows build
   # was once broken from #327 until #352 with no check showing it. The

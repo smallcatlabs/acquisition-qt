@@ -105,9 +105,9 @@ for the change in hand:
   here.
 - **Pull requests** must pass the Linux Tests check, which builds the
   `check` preset with GCC 14 (`BUILD.md`, "Tests"); no other check gates a
-  merge. The Windows job beside it does not gate; a pull request says so if
-  it is red. A pull request that touches the refresh or network code also
-  gets a sanitizer run, which does not gate; master gets one every night;
+  merge. The Windows and clang-tidy jobs beside it do not gate; a pull request
+  says so if one is red. A pull request that touches the refresh or network
+  code also gets a sanitizer run, which does not gate; master gets one every night;
   what release tags run is in `RELEASE.md`. Split work into separate pull requests only where each can merge
   and be reverted without the others. Work that cannot be separated that way
   goes in one pull request, one commit per step, each commit building and
