@@ -3693,7 +3693,7 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
 
 // With Price active in By-Item, one buyout command over a many-row selection
 // produces exactly one reorder / model update at command end — the trailing
-// PropagateTabBuyouts pass included — never one per selected row (D1 rule 4).
+// RecomputeRefreshLocks pass included — never one per selected row (D1 rule 4).
 void MainWindowTest::multiSelectionBuyoutEditReordersOnce()
 {
     MainWindowFixture fixture;
@@ -3788,7 +3788,7 @@ void MainWindowTest::pricingPassYieldsSingleModelUpdate()
     fixture.buyoutFixture.manager->SetTab(tabA, makeChaosBuyout(2));
     QCOMPARE(probes.model_updates, 1);
     probes.reset();
-    fixture.itemsManager->PropagateTabBuyouts();
+    fixture.itemsManager->RecomputeRefreshLocks();
     QCOMPARE(probes.model_updates, 0);
     probes.enabled = false;
 }
@@ -8368,7 +8368,7 @@ void MainWindowTest::clickFromTabToItemShowsTheCommittedPrice()
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     const ThreeRows r = threeRows(fixture);
     QVERIFY(fixture.buyoutFixture.manager->SetTab(r.tab, makeChaosBuyout(1.0)));
-    fixture.itemsManager->PropagateTabBuyouts();
+    fixture.itemsManager->RecomputeRefreshLocks();
     const QModelIndex header = findBucket(*tree->model(), r.tab.GetHeader());
     clickRow(fixture, header);
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");

@@ -48,12 +48,11 @@ void ItemsManager::OnStatusUpdate(ProgramState state, const QString &status)
     emit StatusUpdate(state, status);
 }
 
-void ItemsManager::PropagateTabBuyouts()
+void ItemsManager::RecomputeRefreshLocks()
 {
     // An item without its own price shows its tab's when it is read
-    // (BuyoutManager::Effective, #293), so no price is written here. This pass
-    // recomputes the refresh locks from the prices in force and hands them over
-    // whole.
+    // (BuyoutManager::Effective, #293), so no price is written here. The locks
+    // are handed over whole.
     std::set<QString> locked;
     // A tab whose own price requires a refresh is locked from the tab list,
     // so a priced tab with no loaded items (empty, or not fetched yet) is
@@ -123,7 +122,7 @@ void ItemsManager::OnItemsRefreshed(const Items &items,
         // type's tabs as cached. A tab that is gone has no items, so its
         // price reaches nothing.
         m_buyout_manager.SetStashTabLocations(tabs);
-        PropagateTabBuyouts();
+        RecomputeRefreshLocks();
     }
 
     emit ItemsRefreshed(initial_refresh);

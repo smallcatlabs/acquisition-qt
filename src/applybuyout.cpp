@@ -376,7 +376,7 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
     // The refresh locks follow the prices in force: nothing written, and
     // they are as they were.
     if (result.applied > 0) {
-        items.PropagateTabBuyouts();
+        items.RecomputeRefreshLocks();
     }
     if (result.skipped > 0) {
         spdlog::warn("A price edit left {} row(s) as they were: each needs a type, a currency or "

@@ -108,15 +108,16 @@ Finished work. Not authority; read it to resolve a citation.
 
 ## Names that changed
 
-Classes renamed since the specs were written. The bodies of the frozen
-specs, the resolved ledger, other dated records and `archive/` keep the old
-name; the code, and each spec's "Current rules", have the new one. A file,
-test suite or log prefix named after the class changed with it.
+Classes and methods renamed since the specs were written. The bodies of the
+frozen specs, the resolved ledger, other dated records and `archive/` keep
+the old name; the code, and each spec's "Current rules", have the new one. A
+file, test suite or log prefix named after a class changed with it.
 
 | Old name | New name | File |
 |---|---|---|
 | `ItemsManagerWorker` | `RefreshWorker` | `src/refreshworker.*` |
 | `RateLimitManager` | `PolicyPump` | `src/ratelimit/policypump.*`, `tests/tst_policypump.cpp` |
+| `ItemsManager::PropagateTabBuyouts` | `ItemsManager::RecomputeRefreshLocks` | `src/itemsmanager.*` |
 
 ## Citation rules
 

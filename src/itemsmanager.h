@@ -43,9 +43,9 @@ public:
     // every delta's location anchor and reset by every snapshot. Search
     // buckets render through it.
     const LocationInventory &locationInventory() const { return m_location_inventory; }
-    // The final pass's refresh locks (the name is from when it also copied
-    // each tab's price onto its items).
-    void PropagateTabBuyouts();
+    // Work out from the prices in force which tabs must stay refreshed, and
+    // hand them to the buyout manager, which holds the locks.
+    void RecomputeRefreshLocks();
 
     void OnAutoRefreshTimer();
     void OnStatusUpdate(ProgramState state, const QString &status);

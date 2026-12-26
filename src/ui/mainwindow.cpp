@@ -1066,7 +1066,7 @@ void MainWindow::OnLegacyBuyoutsImported()
 {
     // The manager already holds the imported prices (#295); what is
     // derived from them is recomputed.
-    m_items_manager.PropagateTabBuyouts();
+    m_items_manager.RecomputeRefreshLocks();
     m_shop.DropWaitingCapture();
     ScheduleResizeTreeColumns();
 }

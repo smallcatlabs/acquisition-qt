@@ -1179,12 +1179,11 @@ void BuyoutManagerTest::clearingTabBuyoutRemovesRepoRow()
     QVERIFY(!fixture.repo->loadLocationBuyouts().value().contains(location.id()));
 }
 
-// Clearing a buyout the manager does not hold must not touch the repo (F52:
-// PropagateTabBuyouts clears nearly every item on every refresh, which used
-// to issue one no-op DELETE per item). Pinned by seeding a row behind the
-// manager's back: with the guard, the row survives the clear. This is the
-// accepted tradeoff — a desynced row lasts until the next Load() picks it
-// up — in exchange for not running ~item-count DELETEs per refresh.
+// Clearing a buyout the manager does not hold must not touch the repo (F52):
+// a pass that clears every item would otherwise issue one no-op DELETE for
+// each. Pinned by seeding a row behind the manager's back: with the guard, the
+// row survives the clear. This is the accepted tradeoff: a desynced row lasts
+// until the next Load() picks it up.
 void BuyoutManagerTest::clearingAbsentBuyoutSkipsRepo()
 {
     BuyoutManagerFixture fixture;
