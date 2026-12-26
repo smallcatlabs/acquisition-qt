@@ -1774,6 +1774,9 @@ void ShellTest::freshDataDirTakesNoBackup()
     QVERIFY(store);
     const QStringList backups = data_dir.entryList({"data-backup-*", "backups"}, QDir::AllEntries);
     QVERIFY2(backups.isEmpty(), qPrintable(backups.join(", ")));
+    // The file's name, which every version has used: another name would be a
+    // new file, without the user's login.
+    QCOMPARE(entriesOf(data_dir.filePath("data")), QStringList{"b99834bc19bbad24580b3adfa04fb947"});
     QCOMPARE(store->Get(DataStore::ReplaceOnly::Version), QString(APP_VERSION_STRING));
     // No backup, so nothing is said of backups (#292).
     QVERIFY(!opened.backup_notice);

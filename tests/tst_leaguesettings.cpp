@@ -86,17 +86,17 @@ namespace {
         return QDir(dir.path()).filePath(QString("userstore-%1.db").arg(kAccount));
     }
 
-    // The file an earlier version kept the settings of kScope's league in.
+    // The file an earlier version kept the settings of kScope's league in:
+    // the MD5 of "Someone|Standard", and the account's discriminator.
     QString oldPath(const QTemporaryDir &dir)
     {
-        return QDir(dir.path())
-            .filePath(SqliteDataStore::MakeFilename(kScope.account(), kScope.league()));
+        return dir.filePath("5a983e6b4e9b198b3c32fc2de2060e74-1234");
     }
 
     // Its name from before account discriminators.
     QString olderPath(const QTemporaryDir &dir)
     {
-        return QDir(dir.path()).filePath(SqliteDataStore::MakeFilename("Someone", kScope.league()));
+        return dir.filePath("5a983e6b4e9b198b3c32fc2de2060e74");
     }
 
     // Every setting, in one list, so a test compares them all at once.
