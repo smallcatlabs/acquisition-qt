@@ -1641,33 +1641,30 @@ void MainWindow::OnSetShopThreads()
 
 void MainWindow::OnShowPOESESSID()
 {
-    static QInputDialog *dialog = nullptr;
-
-    // Create and configure the input dialog.
-    if (!dialog) {
-        dialog = new QInputDialog(this);
-        dialog->setWindowTitle("Path of Exile - Session ID");
-        dialog->setLabelText("POESESSID:");
-        dialog->setInputMode(QInputDialog::TextInput);
-        auto lineEdit = dialog->findChild<QLineEdit *>();
-        if (lineEdit) {
-            // Use a fixed width font for the input, and set it to be exactly
-            // as wide as a POESESSID cookie.
-            const QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-            const QFontMetrics metric(font);
-            const int w = metric.horizontalAdvance("00000000000000000000000000000000");
-            lineEdit->setFont(font);
-            lineEdit->setMinimumWidth(w);
-        }
+    // The session id is a credential: a local dialog takes it, and whatever
+    // was typed, away with it.
+    QInputDialog dialog(this);
+    dialog.setWindowTitle("Path of Exile - Session ID");
+    dialog.setLabelText("POESESSID:");
+    dialog.setInputMode(QInputDialog::TextInput);
+    auto lineEdit = dialog.findChild<QLineEdit *>();
+    if (lineEdit) {
+        // Use a fixed width font for the input, and set it to be exactly
+        // as wide as a POESESSID cookie.
+        const QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        const QFontMetrics metric(font);
+        const int w = metric.horizontalAdvance("00000000000000000000000000000000");
+        lineEdit->setFont(font);
+        lineEdit->setMinimumWidth(w);
     }
 
     // Load the session_id if it exists.
-    dialog->setTextValue(m_settings.value("session_id").toString());
+    dialog.setTextValue(m_settings.value("session_id").toString());
 
     // Get the user input and set the session cookie.
-    int code = dialog->exec();
+    int code = dialog.exec();
     if (code == QDialog::DialogCode::Accepted) {
-        const QString poesessid = dialog->textValue();
+        const QString poesessid = dialog.textValue();
         emit SetSessionId(poesessid);
     }
 }
