@@ -287,6 +287,14 @@ option(ACQ_LEGACY_IMPORT
     "Build the legacy buyout importer, which needs QXlsx and Qt's private Gui module." ON)
 
 if(ACQ_LEGACY_IMPORT)
+    # QXlsx links the private Gui module but finds it in its own directory
+    # alone; without it here, Qt warns that an executable's dependency is not
+    # declared. Qt also warns that a private module ties the build to one Qt
+    # version, and every build here is made with, and ships, the Qt it was
+    # built with.
+    set(QT_NO_PRIVATE_MODULE_WARNING ON)
+    find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
+
     FetchContent_Declare(
         qxlsx
         GIT_REPOSITORY https://github.com/QtExcel/QXlsx.git
@@ -296,6 +304,10 @@ if(ACQ_LEGACY_IMPORT)
         SOURCE_SUBDIR  QXlsx
     )
     FetchContent_MakeAvailable(qxlsx)
+
+    # Its only option is /permissive on MSVC, which Qt's /permissive- overrides
+    # with a warning for each file.
+    set_property(TARGET QXlsx PROPERTY COMPILE_OPTIONS)
 endif()
 
 #------------------------------------------------------
@@ -724,6 +736,10 @@ target_compile_options(acq_warnings INTERFACE
     $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wextra>
     $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wsuggest-override>
     $<$<CXX_COMPILER_ID:MSVC>:/W4>
+    # "Not all control paths return a value". Qt does not tell MSVC that
+    # qFatal() never returns (qlogging.h), so MSVC reports every function that
+    # ends in one. GCC checks the same code with -Wreturn-type.
+    $<$<CXX_COMPILER_ID:MSVC>:/wd4715>
     $<$<AND:$<BOOL:${ACQ_WERROR}>,$<CXX_COMPILER_ID:GNU,Clang,AppleClang>>:-Werror>
     # A call to an API newer than CMAKE_OSX_DEPLOYMENT_TARGET, not guarded by
     # @available, is only a warning by default; the DMG's macOS floor needs it
@@ -736,6 +752,10 @@ target_compile_options(acq_warnings INTERFACE
 # implicit conversion from QByteArray, no connection without a context. A newer
 # Qt adds no rule until the number is raised; -Wall reports deprecated calls.
 target_compile_definitions(acq_warnings INTERFACE QT_ENABLE_STRICT_MODE_UP_TO=0x060B00)
+
+# MSVC would have standard C functions replaced by ones only it has.
+target_compile_definitions(acq_warnings INTERFACE
+    $<$<CXX_COMPILER_ID:MSVC>:_CRT_SECURE_NO_WARNINGS>)
 
 # The job pool the first-party sources compile in, sized from memory (#476).
 include(cmake/compile_pool.cmake)

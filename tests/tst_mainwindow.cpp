@@ -4357,7 +4357,6 @@ namespace {
                                                      QString("Tab %1").arg(n),
                                                      static_cast<unsigned>(n)));
             }
-            Items items;
             for (int n = 0; n < 3; ++n) {
                 items.push_back(makeMainWindowItem(QString("item-%1a").arg(n),
                                                    QString("Alpha%1").arg(n),
@@ -4372,7 +4371,6 @@ namespace {
             for (const auto &item : items) {
                 fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(5));
             }
-            this->items = items;
             pick(*pricedList(fixture), "Yes");
             model = tree->model();
         }
@@ -10074,11 +10072,10 @@ namespace {
             }
             fixture.window->resize(900, 500);
             fixture.window->show();
-            Items items = alphaItems(QString());
+            items = alphaItems(QString());
             const Items shields = betaItems();
             items.insert(items.end(), shields.begin(), shields.end());
             fixture.itemsManager->OnItemsRefreshed(items, {alpha, beta}, false);
-            this->items = items;
             auto &buyouts = *fixture.buyoutFixture.manager;
             if (!buyouts.Set(*item("item-34"), makeChaosBuyout(5))
                 || !buyouts.Set(*item("item-02"), makeChaosBuyout(2))) {
@@ -10092,25 +10089,25 @@ namespace {
         // when given, is item 34's new name.
         Items alphaItems(const QString &renamed34) const
         {
-            Items items;
+            Items made;
             for (int n = 0; n < 80; n += 2) {
                 const QString number = QString("%1").arg(n, 2, 10, QChar('0'));
-                const QString name = ((n == 34) && !renamed34.isEmpty()) ? renamed34
-                                                                         : "Item " + number;
-                items.push_back(makeMainWindowItem("item-" + number, name, "Sword", alpha));
+                const QString title = ((n == 34) && !renamed34.isEmpty()) ? renamed34
+                                                                          : "Item " + number;
+                made.push_back(makeMainWindowItem("item-" + number, title, "Sword", alpha));
             }
-            return items;
+            return made;
         }
         // Beta's items, as a refresh of the tab delivers them.
         Items betaItems() const
         {
-            Items items;
+            Items made;
             for (int n = 1; n < 80; n += 2) {
                 const QString number = QString("%1").arg(n, 2, 10, QChar('0'));
-                items.push_back(
+                made.push_back(
                     makeMainWindowItem("item-" + number, "Item " + number, "Shield", beta));
             }
-            return items;
+            return made;
         }
         QModelIndex header(const ItemLocation &tab) const
         {
