@@ -401,7 +401,7 @@ QDateTime RateLimitPolicy::GetNextSafeSend(const QDateTime &reported_at,
                                  .arg(tag, Timestamp(next_send), Timestamp(t)));
                 next_send = t;
             } else {
-                lines.append(QString("Next send is unchanged").arg(tag));
+                lines.append(QString("%1: next send is unchanged").arg(tag));
             }
         }
     }

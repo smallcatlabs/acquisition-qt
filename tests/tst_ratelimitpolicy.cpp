@@ -379,6 +379,8 @@ void RateLimitPolicyTest::unreportedRequestsCountAgainstTheLimits()
     auto policy = RateLimitPolicy::Parse(&reply);
     QVERIFY(policy.has_value());
 
+    // Qt warns when a line of the report has no place for its value.
+    QTest::failOnWarning();
     const QDateTime before = QDateTime::currentDateTime();
     const QDateTime next = policy->GetNextSafeSend(before.addSecs(-reported_secs_ago),
                                                    historyOf(before, ages),
