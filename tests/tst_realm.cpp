@@ -628,8 +628,8 @@ void RealmTest::noRequestForWhatARealmDoesNotServe_data()
     QTest::addColumn<bool>("characters");
 
     // Nobody has seen a stash or the website's stash index answer for
-    // `poe2`. The documentation says some do; that is no observation. The
-    // league list was asked, and answered `poe2` with pc's leagues (N57).
+    // `poe2` (#893). The league list was asked, and answered `poe2` with
+    // pc's leagues (N57).
     QTest::newRow("poe2") << "poe2" << true;
     QTest::newRow("an unknown realm") << "poe3" << false;
     QTest::newRow("no realm") << "" << false;
