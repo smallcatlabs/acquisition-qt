@@ -1178,6 +1178,8 @@ https://www.exljbris.com/fontin.html
 ================================================================================
 
 A font by Jos Buivenga (exljbris), https://www.exljbris.com. Copyright (c) Jos
-Buivenga, 2004. All rights reserved. It is embedded in the application under the
-font's free licence, https://www.exljbris.com/eula.html, which does not allow
-the font itself to be sold or distributed.
+Buivenga, 2004. All rights reserved. It is distributed with Acquisition's
+installers by permission of the author, given to the Acquisition maintainer in
+December 2026. That permission is for Acquisition only: any other use of the
+font is under its free licence, https://www.exljbris.com/eula.html, which does
+not allow the font itself to be sold or distributed.
