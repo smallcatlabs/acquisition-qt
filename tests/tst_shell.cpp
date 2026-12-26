@@ -106,6 +106,8 @@ private slots:
     void imageCacheDeletesReplies();
     void updateCheckerDeletesReplies_data();
     void updateCheckerDeletesReplies();
+    void unreadableSkippedVersionSkipsNothing_data();
+    void unreadableSkippedVersionSkipsNothing();
     void networkManagerHasNoDiskCache();
     void repeatedGetIsNotServedFromCache();
     void legacyNetworkCacheIsRemoved();
@@ -1209,6 +1211,54 @@ void ShellTest::updateCheckerDeletesReplies()
         reply->finish({}, 200, QNetworkReply::NoError, "[]");
     }
     QTRY_VERIFY_WITH_TIMEOUT(reply.isNull(), 500);
+}
+
+void ShellTest::unreadableSkippedVersionSkipsNothing_data()
+{
+    QTest::addColumn<QString>("key");
+    QTest::addColumn<QString>("other_key");
+    QTest::addColumn<QString>("stored");
+    QTest::addColumn<QString>("offered");
+
+    const QString release = "A newer release is available:\n   99.0.0";
+    const QString prerelease = "A newer prerelease is available:\n   100.0.0-beta.1";
+    // Acquisition 0.11.0 stored the tag as GitHub gives it.
+    QTest::newRow("release, a tag") << "skip_release" << "skip_prerelease" << "v99.0.0" << release;
+    QTest::newRow("release, garbage")
+        << "skip_release" << "skip_prerelease" << "garbage" << release;
+    QTest::newRow("prerelease, a tag")
+        << "skip_prerelease" << "skip_release" << "v100.0.0-beta.1" << prerelease;
+}
+
+// A stored version that does not parse used to throw out of the constructor
+// and end the application at every start. It now skips nothing, while the
+// other key still holds, and the setting stays as it was.
+void ShellTest::unreadableSkippedVersionSkipsNothing()
+{
+    QFETCH(QString, key);
+    QFETCH(QString, other_key);
+    QFETCH(QString, stored);
+    QFETCH(QString, offered);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
+    settings.setValue(key, stored);
+    settings.setValue(other_key, "100.0.0");
+    FakeNetworkManager network;
+
+    LogCapture log(spdlog::level::warn);
+    UpdateChecker checker(settings, network);
+    const auto lines = log.take();
+    QCOMPARE(lines.size(), size_t(1));
+    QVERIFY2(lines[0].text.contains(key) && lines[0].text.contains(stored),
+             qPrintable(lines[0].withLevel()));
+
+    checker.CheckForUpdates();
+    answerUpdateCheck(network,
+                      R"json([{"tag_name":"v99.0.0","draft":false,"prerelease":false},
+                              {"tag_name":"v100.0.0-beta.1","draft":false,"prerelease":true}])json");
+    QCOMPARE(checker.UpdateMessage(), offered);
+    QCOMPARE(settings.value(key).toString(), stored);
 }
 
 void ShellTest::networkManagerHasNoDiskCache()

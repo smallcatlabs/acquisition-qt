@@ -31,20 +31,30 @@ struct GitHubReleaseTag
 // Check for updates every 24 hours.
 constexpr int UPDATE_INTERVAL = 24 * 60 * 60 * 1000;
 
+// The version stored under `key` when the user asked not to be offered it
+// again. One that does not parse skips nothing: Acquisition 0.11.0 stored
+// tags such as "v0.11.0" here.
+static semver::version SkippedVersion(const QSettings &settings, const char *key)
+{
+    const QString stored = settings.value(key).toString();
+    if (stored.isEmpty()) {
+        return semver::version();
+    }
+    try {
+        return semver::version::parse(stored.toStdString());
+    } catch (const semver::semver_exception &e) {
+        spdlog::warn("UpdateChecker: ignoring the setting {} '{}': {}", key, stored, e.what());
+        return semver::version();
+    }
+}
+
 UpdateChecker::UpdateChecker(QSettings &settings, NetworkManager &network_manager)
     : m_settings(settings)
     , m_nm(network_manager)
     , m_running_version(semver::version::parse(APP_VERSION_STRING))
+    , m_previous_release(SkippedVersion(settings, "skip_release"))
+    , m_previous_prerelease(SkippedVersion(settings, "skip_prerelease"))
 {
-    const QString skip_release = m_settings.value("skip_release").toString();
-    const QString skip_prerelease = m_settings.value("skip_prerelease").toString();
-    m_previous_release = skip_release.isEmpty()
-                             ? semver::version()
-                             : semver::version::parse(skip_release.toStdString());
-    m_previous_prerelease = skip_prerelease.isEmpty()
-                                ? semver::version()
-                                : semver::version::parse(skip_prerelease.toStdString());
-
     spdlog::debug("UpdateChecker: running version is {}", m_running_version.str());
     spdlog::debug("UpdateChecker: skipped release is {}", m_previous_release.str());
     spdlog::debug("UpdateChecker: skipped prerelease is {}", m_previous_prerelease.str());
