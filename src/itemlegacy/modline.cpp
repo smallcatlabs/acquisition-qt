@@ -45,6 +45,11 @@ ModLine ModLine::Read(QStringView text)
     line.words += QStringView(whole).mid(from);
     line.words = line.words.simplified().toLower();
 
+    // The nth `#` is the nth number only when every `#` was written above.
+    // A line that held one of its own is left as it reads (#915).
+    if (line.words.count(u'#') != qsizetype(line.numbers.size())) {
+        return line;
+    }
     for (auto match = downward.match(line.words); match.hasMatch();
          match = downward.match(line.words)) {
         const auto index = size_t(line.words.left(match.capturedStart()).count(u'#'));

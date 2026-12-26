@@ -287,6 +287,18 @@ void UniqueVariantTest::aModLineIsItsWordsAndItsNumbers_data()
     row("+34 to Maximum Life", "+(30-40) to maximum Life", true, true);
     row("Has no Sockets", "Has no Sockets", true, true);
     row("Has no Sockets", "Has 1 Socket", false, false);
+    // A `#` that is in the line itself stands for no number (#915). Neither
+    // the game nor the dataset writes one; a line read from a store can
+    // hold anything.
+    row("#% reduced Mana Cost of Skills", "#% reduced Mana Cost of Skills", true, true);
+    row("#% reduced Mana Cost, 5% reduced Damage",
+        "#% reduced Mana Cost, 5% reduced Damage",
+        true,
+        true);
+    row("#% reduced Mana Cost, 6% reduced Damage",
+        "#% reduced Mana Cost, 5% reduced Damage",
+        true,
+        false);
 }
 
 void UniqueVariantTest::aModLineIsItsWordsAndItsNumbers()
