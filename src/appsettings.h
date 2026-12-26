@@ -52,7 +52,7 @@ public:
     // others that have one; any other realm has a league of its own.
     Setting<QString> account{m_file, "account"};
     Setting<QString> realm{m_file, "realm"};
-    Setting<QString> league(const QString &realm);
+    Setting<QString> league(const QString &of_realm);
 
     // The login dialog.
     Setting<QString> loginTab{m_file, "login_tab"}; // the tab's object name
