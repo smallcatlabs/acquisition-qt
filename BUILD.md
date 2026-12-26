@@ -162,6 +162,10 @@ to the build tree. Run it with a temporary data directory while testing:
 ./build/dev/acquisition --data-dir /tmp/acq-data --log-level debug                                  # Linux
 ```
 
+With Ninja or Makefiles, configuring a preset also writes
+`build/<preset>/compile_commands.json`, the compile command of every source
+file, which clangd and clang-tidy read.
+
 ### Memory and parallel jobs
 
 A translation unit of this project can need more than a gigabyte to compile
