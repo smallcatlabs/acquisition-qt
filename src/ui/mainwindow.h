@@ -125,7 +125,8 @@ signals:
     void SetTheme(const QString &theme);
     // The item details panel wants an image from the image cache.
     void GetImage(const QString &url);
-public slots:
+
+public:
     // Streamed-delta consumers (D3/D4): the active search applies each delta
     // immediately and stays clean — bucket-scoped row operations in By-Tab, the
     // flat sorted merge in By-Item; every other search is marked items-dirty

@@ -72,7 +72,7 @@ signals:
     // The image of the item shown is wanted from the image cache.
     void imageRequested(const QString &url);
 
-public slots:
+public:
     // The image cache has finished fetching `url`.
     void onImageFetched(const QString &url);
 

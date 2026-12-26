@@ -187,7 +187,7 @@ signals:
                                const QString &realm,
                                const QString &league);
 
-public slots:
+public:
     void Update(Util::TabSelection type, const std::vector<ItemLocation> &tab_names = {});
     // The auto-refresh timer's entry: refresh the checked tabs if the worker
     // is idle; otherwise do nothing. It never queues and never notifies, so a

@@ -25,11 +25,10 @@ struct CurrencyLabels;
 class CurrencyWidget : public QObject
 {
     Q_OBJECT
-public slots:
+public:
     void Update();
     void UpdateVisual(bool show_chaos, bool show_divine);
 
-public:
     CurrencyWidget(std::shared_ptr<CurrencyItem> currency, QWidget *parent);
 
     QLabel *name;
@@ -52,7 +51,6 @@ public:
     bool ShowChaos() const;
     bool ShowDivine() const;
 
-public slots:
     void Update();
     void UpdateVisual();
     void UpdateVisibility(bool show_chaos, bool show_divine);

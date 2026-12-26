@@ -16,17 +16,13 @@ class QString;
 
 class RateLimiter;
 class RateLimitPolicy;
-// The generated moc file registers signals/slots that take a RateLimitPolicy,
-// so it needs the full type, not the forward declaration (GCC 16
-// -Wsfinae-incomplete, issue #217).
-Q_MOC_INCLUDE("ratelimit/ratelimitpolicy.h")
 
 class RateLimitDialog : public QDialog
 {
     Q_OBJECT
 public:
     explicit RateLimitDialog(QWidget *parent, RateLimiter *limiter);
-public slots:
+
     void OnPause(int pause, const QString &policy_name);
     void OnPolicyUpdate(const RateLimitPolicy &policy);
 

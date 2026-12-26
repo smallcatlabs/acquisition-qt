@@ -85,7 +85,6 @@ public:
     Application(const Application &) = delete;
     Application &operator=(const Application &) = delete;
 
-public slots:
     void ClearSessionId();
     void SetSessionId(const QString &poesessid);
     void SetTheme(const QString &theme);

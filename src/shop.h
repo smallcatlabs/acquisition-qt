@@ -98,7 +98,6 @@ public:
         QString message;
     };
 
-public slots:
     // The automatic-submission gate (D8): auto update fires only on a CLEAN
     // completed refresh. A completed-with-skips outcome must never auto-post —
     // the skipped tabs' stale contents would reach the forum as if fresh — and

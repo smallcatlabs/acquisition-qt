@@ -41,12 +41,12 @@ signals:
     // once the user declines it with "don't ask again", so nothing is left
     // to offer.
     void UpdateAvailable(bool available);
-public slots:
+
+public:
     void CheckForUpdates();
-private slots:
-    void OnUpdateSslErrors(const QList<QSslError> &errors);
 
 private:
+    void OnUpdateSslErrors(const QList<QSslError> &errors);
     void OnUpdateReplyReceived(QNetworkReply *reply);
 
     struct ReleaseTag

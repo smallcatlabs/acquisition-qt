@@ -46,7 +46,7 @@ public:
     // The final pass's refresh locks (the name is from when it also copied
     // each tab's price onto its items).
     void PropagateTabBuyouts();
-public slots:
+
     void OnAutoRefreshTimer();
     void OnStatusUpdate(ProgramState state, const QString &status);
     // A whole snapshot: the start-up cache seed (ItemsManagerWorker::Seed)

@@ -80,7 +80,7 @@ public:
 signals:
     void Updated();
 
-public slots:
+public:
     void SaveCurrencyValue();
     // Saves the ratios, which the currency dialog edits in place (#285).
     void SaveCurrencyItems();
