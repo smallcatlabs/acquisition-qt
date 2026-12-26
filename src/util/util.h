@@ -9,7 +9,9 @@
 #include <QMetaEnum>
 #include <QObject>
 #include <QString>
+#include <QStringView>
 
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -51,13 +53,10 @@ namespace Util {
 
     QColor recommendedForegroundTextColor(const QColor &backgroundColor);
 
-    /*
-        Example usage:
-            MatchMod("+# to Life", "+12.3 to Life", &result);
-        Will return true if matches and save average value to output; on no match
-        the output is 0.
-    */
-    bool MatchMod(const char *const match, const char *const mod, double *output);
+    // The value of a mod line that fits a template: the average of the numbers
+    // at its "#", or 0 when it has none. MatchMod("+# to Life", "+12.3 to Life")
+    // is 12.3. Nothing when the line does not fit.
+    std::optional<double> MatchMod(QStringView match, QStringView mod);
 
     // How long before now a time was, in the largest unit of which at least
     // one whole one has passed: "3 months ago", "1 day ago". Under five
