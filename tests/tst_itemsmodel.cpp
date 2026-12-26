@@ -9,10 +9,12 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 #include "filters/filterspec.h"
 #include "items_model.h"
 #include "modelprobes.h"
+#include "poe/types/stashtab.h"
 #include "search.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -31,6 +33,7 @@ private slots:
     // #272: relocating rows by item costs one walk, not one per row.
     void sortRemapWalksEachBucketOnce();
     void indexLooksInTheItemsBucketOnly();
+    void tabHeaderTextIsReadableOnTheTabsColour();
 };
 
 static std::shared_ptr<Item> makeModelItem(const QString &id,
@@ -386,6 +389,38 @@ void ItemsModelTest::indexLooksInTheItemsBucketOnly()
     // The item's bucket holds one item.
     QVERIFY2(probes.index_lookup_steps <= 1, qPrintable(QString::number(probes.index_lookup_steps)));
     probes.reset();
+}
+
+// A tab's header is drawn on the tab's colour, in black on a light one and
+// in white on a dark one.
+void ItemsModelTest::tabHeaderTextIsReadableOnTheTabsColour()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const auto coloured = [](const QString &id, unsigned index, const QString &colour) {
+        poe::StashTab stash;
+        stash.id = id;
+        stash.name = id;
+        stash.type = "PremiumStash";
+        stash.index = index;
+        stash.metadata.colour = colour;
+        return ItemLocation(stash);
+    };
+    const ItemLocation light = coloured("light", 0, "ffd500");
+    const ItemLocation dark = coloured("dark", 1, "638000");
+    buyoutFixture.manager->SetStashTabLocations({light, dark});
+
+    FilterCatalog catalog({});
+    Search search(*buyoutFixture.manager, "Model", catalog);
+    search.FilterItems({makeModelItem("item-a", "Bite", "Vaal Axe", light),
+                        makeModelItem("item-b", "Bite", "Vaal Axe", dark)});
+
+    const auto colours = [&search](int row) {
+        const QModelIndex header = search.model().index(row, 0);
+        return std::pair{header.data(Qt::BackgroundRole).value<QColor>(),
+                         header.data(Qt::ForegroundRole).value<QColor>()};
+    };
+    QCOMPARE(colours(0), (std::pair{light.color(), QColor(Qt::black)}));
+    QCOMPARE(colours(1), (std::pair{dark.color(), QColor(Qt::white)}));
 }
 
 ACQ_TEST_MAIN(ItemsModelTest)

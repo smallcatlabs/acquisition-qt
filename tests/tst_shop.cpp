@@ -382,24 +382,31 @@ namespace {
     constexpr const char *kEditPageTitleAttribute
         = "value=\"GERWARIC&#x27;s&#x20;Standard&#x20;Shop\"";
 
+    // The body of a forum POST as it is sent. QNetworkAccessManager::post(
+    // request, QByteArray) wraps it in a QBuffer parented to the reply.
+    QByteArray postedBody(const FakeNetworkManager::Sent &sent)
+    {
+        const auto *buffer = sent.reply ? sent.reply->findChild<QBuffer *>() : nullptr;
+        return buffer ? buffer->data() : QByteArray();
+    }
+
     // The form fields of a forum POST, decoded the way a server decodes
     // application/x-www-form-urlencoded (the WHATWG URL standard's form
     // parser): '+' is a space, then percent-decoding as UTF-8. Deliberately
     // not QUrlQuery, which keeps '+' as itself and so cannot see the encoder
-    // sending one. QNetworkAccessManager::post(request, QByteArray) wraps the
-    // body in a QBuffer parented to the reply.
+    // sending one.
     QMap<QString, QString> postedForm(const FakeNetworkManager::Sent &sent)
     {
         QMap<QString, QString> fields;
-        const auto *buffer = sent.reply ? sent.reply->findChild<QBuffer *>() : nullptr;
-        if (!buffer) {
+        const QByteArray body = postedBody(sent);
+        if (body.isEmpty()) {
             return fields;
         }
         const auto decode = [](QByteArray part) {
             part.replace('+', ' ');
             return QString::fromUtf8(QByteArray::fromPercentEncoding(part));
         };
-        for (const QByteArray &pair : buffer->data().split('&')) {
+        for (const QByteArray &pair : body.split('&')) {
             const qsizetype equals = pair.indexOf('=');
             if (equals < 0) {
                 fields.insert(decode(pair), QString());
@@ -1419,6 +1426,15 @@ void ShopTest::formValuesArePercentEncoded()
     QCOMPARE(form.value("hash"), QString(kEditPageHash));
     QCOMPARE(form.value("notify_owner"), QString("0"));
     QCOMPARE(form.value("post_submit"), QString("Submit"));
+    // The bytes themselves: the order of the fields, and a space as %20.
+    const QByteArray body = postedBody(fixture.networkManager->sent(1));
+    QVERIFY2(body.startsWith("title=WTS%20%C3%A9%20%2B1%20gems%20%26%2050%25%20off"
+                             "&content=%C3%A9%20%5Bspoiler%5D%5Bspoiler%3D"),
+             body.constData());
+    QVERIFY2(body.endsWith("%5B%2Fspoiler%5D%5B%2Fspoiler%5D%20%2B1%20%26%2050%25%20%2541%20%C3%A9"
+                           "&notify_owner=0&hash="
+                           + QByteArray(kEditPageHash) + "&post_submit=Submit"),
+             body.constData());
     // #359: every field posted is a control the captured edit page names.
     // The button is `post_submit`; the form has no control called `submit`.
     for (const QString &name : form.keys()) {
