@@ -42,11 +42,12 @@ namespace Util {
     double AverageDamage(const QString &s);
     // The forum's CSRF token: the value of the form field named "hash".
     QString GetCsrfToken(const QByteArray &page);
+    // The text between the first `left` and the next `right` after it; empty
+    // when the page does not have both.
     QString FindTextBetween(const QString &page, const QString &left, const QString &right);
 
     void GetTabColor(const poe::StashTab &stash, int &r, int &g, int &b);
 
-    QString StringReplace(const QString &haystack, const QString &needle, const QString &replace);
     QColor recommendedForegroundTextColor(const QColor &backgroundColor);
 
     /*

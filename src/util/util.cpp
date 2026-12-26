@@ -24,9 +24,10 @@
 
 QString Util::Md5(const QString &value)
 {
-    const QString hash = QString(
-        QCryptographicHash::hash(value.toStdString().c_str(), QCryptographicHash::Md5).toHex());
-    return hash.toUtf8().constData();
+    // Hashed up to an embedded NUL, if any: image files are named by this hash
+    // and the last shop posted is stored with it, so it stays as it always was.
+    return QString::fromLatin1(
+        QCryptographicHash::hash(value.toUtf8().constData(), QCryptographicHash::Md5).toHex());
 }
 
 double Util::AverageDamage(const QString &s)
@@ -67,14 +68,13 @@ QString Util::GetCsrfToken(const QByteArray &page)
 
 QString Util::FindTextBetween(const QString &page, const QString &left, const QString &right)
 {
-    const std::string s = page.toStdString();
-    const size_t first = s.find(left.toStdString());
-    const size_t last = s.find(right.toStdString(), first);
-    if ((first == std::string::npos) || (last == std::string::npos) || (first > last)) {
-        return "";
-    } else {
-        return QString::fromStdString(s.substr(first + left.size(), last - first - left.size()));
+    const qsizetype before = page.indexOf(left);
+    if (before < 0) {
+        return {};
     }
+    const qsizetype first = before + left.size();
+    const qsizetype last = page.indexOf(right, first);
+    return (last < 0) ? QString() : page.sliced(first, last - first);
 }
 
 void Util::GetTabColor(const poe::StashTab &stash, int &r, int &g, int &b)
@@ -111,20 +111,6 @@ void Util::GetTabColor(const poe::StashTab &stash, int &r, int &g, int &b)
     } else {
         spdlog::debug("StashTab metadata does not have a colour: {} ({})", stash.id, stash.name);
     }
-}
-
-QString Util::StringReplace(const QString &haystack, const QString &needle, const QString &replace)
-{
-    std::string out = haystack.toStdString();
-    for (size_t pos = 0;; pos += replace.length()) {
-        pos = out.find(needle.toStdString(), pos);
-        if (pos == std::string::npos) {
-            break;
-        }
-        out.erase(pos, needle.length());
-        out.insert(pos, replace.toStdString());
-    }
-    return QString::fromStdString(out);
 }
 
 bool Util::MatchMod(const char *const match, const char *const mod, double *output)
