@@ -227,8 +227,7 @@ void RateLimitPolicyTest::malformedHeadersFailToParse_data()
         {"X-Rate-Limit-Ip", "30:sixty:120"},
         {"X-Rate-Limit-Ip-State", kState},
     };
-    // A zero-hit limit is meaningless as a lookback and was a live
-    // divide-by-zero in the now-deleted EstimateDuration (R7).
+    // A zero-hit limit is meaningless as a lookback, and a zero to divide by.
     QTest::newRow("zero-hit-limit") << QList<QNetworkReply::RawHeaderPair>{
         {"X-Rate-Limit-Policy", "p"},
         {"X-Rate-Limit-Rules", "Ip"},

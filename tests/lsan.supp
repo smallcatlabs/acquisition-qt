@@ -2,7 +2,7 @@
 #
 # Applied ONLY to the shutdown scenarios (i_shut_*, i_leak_bound), which
 # intentionally leave detached QCoro frames at process exit (network-redesign.md
-# "Shutdown and task ownership", S1-1/S1-2: a suspended frame is detached, not
+# "Shutdown and task ownership": a suspended frame is detached, not
 # destroyed, and leaks a few hundred bytes). sanitizers.yml runs the
 # non-shutdown scenarios (i_cancel_*, i_retention, fullChainStashListSucceeds)
 # in a SEPARATE step with no suppression file, so they must exit leak-CLEAN on

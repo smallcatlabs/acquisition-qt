@@ -17,13 +17,11 @@
 #include "ratelimit/ratelimitpolicy.h"
 #include "testsuite.h"
 
-// Pins for the M1-M2/D10 queue-update coalesce (D10 in
-// docs/design/items-pipeline-m2.md):
-// the batch submit emits QueueUpdate once per queued request in a single loop
-// turn, so the dialog parks the latest value per policy and applies it on a
-// short single-shot flush timer instead of touching the tree per emission.
-// The slot is a public slot, so the scenarios drive it directly — the wiring
-// from the hub's signal is production code exercised by the M1-M2 harness.
+// Pins for the queue-update coalesce (D10): the batch submit emits QueueUpdate
+// once per queued request in a single loop turn, so the dialog parks the latest
+// value per policy and applies it on a short single-shot flush timer instead of
+// touching the tree per emission. The slot is a public slot, so the scenarios
+// drive it directly.
 
 // moc-lexer note (see tst_workerupdate.cpp): declare the Q_OBJECT class
 // before any helpers containing string literals with '//' in them.

@@ -44,12 +44,11 @@
 #include "workertestaccess.h"
 
 // Offline update-cycle tests for ItemsManagerWorker, driven through a fake
-// typed API facade (items-pipeline M1; moved off the byte-crafting network
-// fake in network-redesign phase 4b). These pin F28 — a failed update loses
-// nothing, the next one starts clean, and a straggler from a failed update
-// touches nothing of the next (W-ER1, W-IDENTITY) — and the F48
-// no-duplicate-characters fix, none of which can be produced reliably by hand
-// against the live API.
+// typed API facade. They pin what cannot be produced reliably by hand against
+// the live API: a failed update loses nothing, the next one starts clean, and a
+// straggler from a failed update touches nothing of the next (F28); and no
+// character is fetched twice (F48). The labels beside the slots (W-*, P-*) are
+// the pins named in docs/design/network-redesign-phase5-verification.md.
 //
 // The worker's request building and endpoint labels are not pinned here;
 // they belong to the facade and are pinned in tst_poeapiclient. What these
@@ -82,17 +81,14 @@ private slots:
     void datastoreFollowsServerDeletions();
     void datastoreFollowsCharacterDeletions();
 
-    // Direct FakePoeApiClient harness pins: the stopped-straggler settlement and
-    // cross-update-overlap identity rules the fake enforces, pinned against the
-    // fake in isolation. The worker-level behavior that relies on them is pinned
-    // separately (W-ER1, W-IDENTITY); these keep the harness contract honest on
-    // its own.
+    // Direct FakePoeApiClient harness pins: the stopped-straggler settlement
+    // and cross-update-overlap identity rules the fake enforces, pinned against
+    // the fake in isolation. The worker-level behavior that relies on them is
+    // pinned separately; these keep the harness contract honest on its own.
     void fakeSettlesStoppedStragglersCanceledExactlyOnce();
     void fakeTreatsCrossUpdateIdentityOverlapAsLive();
 
-    // Phase 5B — task lifecycle, update identity, and the deferred sweep
-    // (verification §3, W-TOKEN/W-INIT/W-THROW/W-SWEEP). That the token alone
-    // discards a straggler is pinned by W-IDENTITY below.
+    // Task lifecycle, update identity, and the deferred sweep.
     void everyCallInAnUpdateSharesOneTokenAndTheNextUpdateGetsAFreshOne(); // W-TOKEN
     void readyFirstListRunsInlineWithoutCorruptingCounters();              // W-INIT (success)
     void readyFirstListErrorAbortsLeavingTheSecondListAStraggler();        // W-INIT (error)
@@ -101,10 +97,10 @@ private slots:
     void rootOrchestrationExceptionAbortsToIdle();                         // W-THROW (root)
     void completionsScheduleADeferredSweepThatReclaimsFinishedHandles();   // W-SWEEP
 
-    // Phase 5C — staged batching (verification §3). These prove F56 is resolved:
-    // both lists and each lane's whole content batch go out without worker-side
-    // serialization, folder and Map children batch correctly, source order is
-    // preserved per lane, and a stopped sibling resumes safely.
+    // Staged batching (F56): both lists and each lane's whole content batch go
+    // out without worker-side serialization, folder and Map children batch
+    // correctly, source order is preserved per lane, and a stopped sibling
+    // resumes safely.
     void stagedBatchesRunConcurrentlyPreservingLaneOrder();            // W-F56-*
     void stoppedSiblingResumesCanceledAndMutatesNothing();             // W-ER1
     void listFailureWithSiblingContentInFlightTerminatesCleanly();     // W-ER1 (list lane)
@@ -115,13 +111,11 @@ private slots:
     void failureKeepsProgressMonotonicWithOneTerminalTransition();     // P-STATUS / P-FAILURE
     void tabsOnlyRequestsBothListsButNoContent();                      // P-SELECTION (TabsOnly)
 
-    // Phase 5D — identity replacement proof (verification §5). The generation
-    // guard is gone, so the update token is the sole identity: a successful
-    // straggler from a failed update must not touch a subsequent active update's
-    // state. Bypassing the shared post-await token gate (ProcessIfLive) makes
-    // these fail (mutation proof recorded in the commit). Two lanes are pinned —
-    // stash content and character content — so the one gate every fetch coroutine
-    // routes through is regression-covered from both.
+    // The update token is the sole identity: a successful straggler from a
+    // failed update must not touch a subsequent active update's state. Two
+    // lanes are pinned — stash content and character content — so the one
+    // post-await gate every fetch coroutine routes through (ProcessIfLive) is
+    // regression-covered from both.
     void oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate();          // W-IDENTITY (stash)
     void oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentUpdate(); // W-IDENTITY (character)
     // #693: a reply is handled alone. One that arrives while another is being
@@ -137,10 +131,9 @@ private slots:
     void replyThatWaitedAndCannotBeBuiltEndsTheUpdateAndTheRestAreDiscarded();
     void updateAskedForWhileRepliesWaitIsRefused();
 
-    // Preservation pins carried from the 5C review (verification §4): the active
-    // update refuses a concurrent one, a failed/stopped list emits no
-    // authoritative-list signals, and reply-discovered children are accepted on
-    // Folder and Unique parents (the generic path accepts them on all three
+    // The active update refuses a concurrent one, a failed/stopped list emits
+    // no authoritative-list signals, and reply-discovered children are accepted
+    // on Folder and Unique parents (the generic path accepts them on all three
     // parent types, F49/F53).
     void updateDuringActiveUpdateRefusesWithoutDisturbingIt();   // P-REFUSE
     void failedOrStoppedListEmitsNoListSignals();                // P-LIST-SIGNALS (neg)
@@ -154,13 +147,13 @@ private slots:
     void acceptedReplyIsPersistedBeforeItsDelta();
     void folderReplyIsPersistedThoughItsItemsAreNotKept();
 
-    // Items-pipeline M2, D3 (stage 1): the presentation-lane delta contract,
-    // both halves — the worker's emits and the published-copy application.
+    // The presentation-lane delta contract (D3), both halves: the worker's
+    // emits and the published-copy application.
     void deltaMatchesAppliedReplacement();
     void parentReplyReconcilesChildrenAgainstExpectedSet();
 
-    // Items-pipeline M2, stage 2: the published-state contract (D6), scoped
-    // per-delta pricing (D7), and the documented D2 transient.
+    // The published-state contract (D6), scoped per-delta pricing (D7), and the
+    // documented D2 transient.
     void publishedStateIsSnapshotPlusAppliedDeltas();
     void emptyDeltaEmptiesFetchSourceOnly();
     void reconcileErasesGhostsAcrossFailedUpdates();
@@ -168,7 +161,7 @@ private slots:
     void scopedPricingIsFailSafeAcrossFailedUpdate();
     void parentBucketMayMixChildGenerationsMidRefresh();
 
-    // Items-pipeline M2, stage 6: the D4 typed terminal event.
+    // The typed terminal event (D4).
     void terminalEventExactlyOncePerUpdate();
     void deltasNeverFollowTerminalEvent();
     void terminalFanOutRefusesReentrantUpdate();
@@ -177,8 +170,8 @@ private slots:
     void throwOutOfCompletedDeliveryLeavesTheWorkerIdle();
     void throwOutOfFailedDeliveryLeavesTheWorkerIdle();
 
-    // Items-pipeline M2, stage 7: the D5 skip policy — Parse failures on
-    // content fetches skip and continue; everything else stays terminal.
+    // The skip policy (D5): Parse failures on content fetches skip and
+    // continue; everything else stays terminal.
     void parseFailureSkipsTabAndUpdateCompletes();
     void missingStashWrapperSkipsTab();
     void missingCharacterWrapperSkipsTab();
@@ -187,7 +180,7 @@ private slots:
     void folderItemsAreDiscardedWithWarning();
     void misfiledFolderChildWarns();
     void folderReplyChildDisplaysUnderItsOwnTab();
-    // Folder-tree A2 / R9: the checked selection's folder rule.
+    // Folder-tree D10: the checked selection's folder rule.
     void checkedSelectionIncludesFoldersOfCheckedMembers();
 
     // #260: the cache load and a live refresh build the same items.
@@ -521,11 +514,11 @@ namespace {
             settings.sync();
         }
 
-        // Verification §2: an ordinary worker fixture must leave no fake call
-        // pending and no worker resumption queued. Every update here runs to a
-        // terminal state — a refresh emit or a failure — so once the fixture
-        // goes out of scope, draining to quiescence must reach idle and leave
-        // nothing awaiting a result. Draining first is essential: a fake call is
+        // An ordinary worker fixture must leave no fake call pending and no
+        // worker resumption queued. Every update here runs to a terminal state
+        // — a refresh emit or a failure — so once the fixture goes out of
+        // scope, draining to quiescence must reach idle and leave nothing
+        // awaiting a result. Draining first is essential: a fake call is
         // settled before its consumer resumes, so a bare pendingCount() could
         // read zero with a resumption still queued. The check runs while `f` is
         // still a live local inside the test method, so a leak is attributed to
@@ -534,8 +527,8 @@ namespace {
         {
             QVERIFY(drainUntilIdle());
             QCOMPARE(api.pendingCount(), size_t(0));
-            // Once every fake call has settled and the deferred sweep has drained,
-            // no per-fetch handle remains (verification §2). A stopped straggler's
+            // Once every fake call has settled and the deferred sweep has
+            // drained, no per-fetch handle remains. A stopped straggler's
             // handle intentionally OUTLIVES its update — an aborted update goes
             // idle immediately, leaving the sibling suspended — but the test
             // settles it Canceled before teardown, at which point its consumer
@@ -546,7 +539,7 @@ namespace {
             }
         }
 
-        // The single test seam into the worker (verification §2): every
+        // The single test seam into the worker: every
         // observation/injection goes through one friend accessor, not standing
         // *ForTest / Set* methods on the worker's production API.
         WorkerTestAccess access() const { return WorkerTestAccess(*worker); }
@@ -571,7 +564,7 @@ namespace {
                              });
             // Capture every StatusUpdate with the counter snapshot live at its
             // emission, so a test can pin monotonic progress and the single
-            // terminal Ready/failure transition (P-STATUS/P-FAILURE).
+            // terminal Ready/failure transition.
             QObject::connect(worker.get(),
                              &ItemsManagerWorker::StatusUpdate,
                              worker.get(),
@@ -652,11 +645,11 @@ namespace {
                                         identity);
         }
 
-        // Attach an ItemsManager wired the way Application does (M2 stage 2):
-        // the final snapshot always, and — unless a test wants the
-        // final-pass-only baseline for comparison — the presentation-lane
-        // deltas too. Call right after start(), before the initial cached
-        // load emits, so the manager sees every emission of the run.
+        // Attach an ItemsManager wired the way Application does: the final
+        // snapshot always, and — unless a test wants the final-pass-only
+        // baseline for comparison — the presentation-lane deltas too. Call
+        // right after start(), before the initial cached load emits, so the
+        // manager sees every emission of the run.
         void attachManager(bool connect_deltas = true)
         {
             manager = std::make_unique<ItemsManager>(settings, *bm.manager);
@@ -754,16 +747,16 @@ namespace {
             QVERIFY(drainUntilIdle());
         }
 
-        // Settle every in-flight sibling a first-failure abort left behind, then
-        // drain (verification §2, W-ER1). Under batching a terminal failure
-        // returns the worker to idle immediately (network-redesign D6), leaving any concurrently
-        // launched request outstanding with the now-stopped shared token.
-        // Production settles those through the limiter's cancellation/transfer
-        // timeout; here the test settles them deterministically Canceled. Their
-        // consumers resume, see the stopped token, mutate nothing, and their
-        // handles are swept — so an ordinary fixture reaches zero pending at
-        // teardown. Returns how many stragglers were settled so a test can pin
-        // it. A clean single-fetch failure leaves none and this is a no-op.
+        // Settle every in-flight sibling a first-failure abort left behind,
+        // then drain. A terminal failure returns the worker to idle immediately
+        // (network-redesign D6), leaving any concurrently launched request
+        // outstanding with the stopped shared token. Production settles those
+        // through the limiter's cancellation/transfer timeout; here the test
+        // settles them deterministically Canceled. Their consumers resume, see
+        // the stopped token, mutate nothing, and their handles are swept, so an
+        // ordinary fixture reaches zero pending at teardown. Returns how many
+        // stragglers were settled so a test can pin it. A clean single-fetch
+        // failure leaves none and this is a no-op.
         size_t settleStragglers()
         {
             const size_t settled = api.settleStoppedStragglers();
@@ -773,12 +766,12 @@ namespace {
             return settled;
         }
 
-        // Resolve an old update's stopped straggler with SUCCESS — the W-IDENTITY
-        // case (verification §5): a successful old reply resumes while a
-        // subsequent update is active. The deliver* helpers address only
-        // deliverable calls and so exclude stragglers; this targets the stopped
-        // slot by identity, then drains so the consumer resumes and (under correct
-        // behavior) discards the reply on the stopped token.
+        // Resolve an old update's stopped straggler with SUCCESS: a successful
+        // old reply resumes while a subsequent update is active. The deliver*
+        // helpers address only deliverable calls and so exclude stragglers;
+        // this targets the stopped slot by identity, then drains so the
+        // consumer resumes and (under correct behavior) discards the reply on
+        // the stopped token.
         void resolveStragglerStash(const QString &stash_id, poe::StashTab stash)
         {
             api.resolveStash(api.stoppedStash(stash_id), std::move(stash));
@@ -824,7 +817,7 @@ namespace {
         }
 
         // Settle an outstanding fetch with an EXCEPTIONAL future: the worker's
-        // co_await rethrows, exercising the per-fetch catch-all (W-THROW).
+        // co_await rethrows, exercising the per-fetch catch-all.
         void throwStash(const QString &stash_id, const QString &substash_id = {})
         {
             api.throwAt(api.pendingStash(stash_id, substash_id));
@@ -885,7 +878,7 @@ namespace {
         RateLimiter unused_limiter;
         FakePoeApiClient api;
         // Declared before `worker` so it outlives it: the worker holds a raw
-        // pointer to it and writes sweep counts through it (W-SWEEP).
+        // pointer to it and writes sweep counts through it.
         WorkerSweepObserver sweep;
         std::unique_ptr<ItemsManagerWorker> worker;
         // The cache load that seeds `worker`; declared after it so it is
@@ -924,20 +917,20 @@ namespace {
         std::vector<TerminalRecord> terminals;
         int signal_seq{0};
 
-        // The optional published-copy consumer (M2 stage 2) and its light
-        // re-emit counts. Declared after `worker` so it is destroyed first.
+        // The optional published-copy consumer and its light re-emit counts.
+        // Declared after `worker` so it is destroyed first.
         std::unique_ptr<ItemsManager> manager;
         int manager_delta_reemits{0};
         int manager_reconcile_reemits{0};
 
         // Every NotifyUser message, in order — used to pin that a refused update
-        // notifies the user (P-REFUSE).
+        // notifies the user.
         QStringList notify_messages;
 
-        // Authoritative-list signal counts (P-LIST-SIGNALS): a failed or stopped
-        // list must emit neither the *-received signal nor the F53 *-replaced
-        // reconciliation. stash_children_replaced_parents records one parent id
-        // per stashChildrenReplaced emit (Map/Unique reply reconciliation, F53).
+        // Authoritative-list signal counts: a failed or stopped list must emit
+        // neither the *-received signal nor the F53 *-replaced reconciliation.
+        // stash_children_replaced_parents records one parent id per
+        // stashChildrenReplaced emit (Map/Unique reply reconciliation, F53).
         int stash_list_received{0};
         int stash_list_replaced{0};
         int character_list_received{0};
@@ -956,7 +949,7 @@ namespace {
         std::vector<StatusRecord> status_updates;
 
         // How many Ready transitions have been emitted since `from` — used to pin
-        // that an update produces exactly one terminal Ready (P-FAILURE).
+        // that an update produces exactly one terminal Ready.
         int readyTransitionsSince(size_t from) const
         {
             int n = 0;
@@ -1104,9 +1097,9 @@ void WorkerUpdateTest::failedUpdateKeepsItemsIntact()
 //
 // This single-tab scenario cannot produce a stale reply: each fetch settles
 // exactly once, and the update has no sibling in flight when it aborts. The
-// cross-update straggler — a stopped old request that resumes while a new
-// update is active — is pinned by W-ER1 and W-IDENTITY. See the F28 entry in
-// docs/cleanup/findings.md.
+// cross-update straggler is pinned by
+// stoppedSiblingResumesCanceledAndMutatesNothing and
+// oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate.
 void WorkerUpdateTest::failedUpdateDoesNotLeakIntoTheNext()
 {
     WorkerFixture f("worker-update-account-2");
@@ -1861,7 +1854,7 @@ void WorkerUpdateTest::datastoreFollowsCharacterDeletions()
 // exactly once, while live calls are untouched and remain deliverable. The
 // finders exclude stopped stragglers, so an active update never delivers to
 // one. Driven directly against the fake to pin these harness semantics in
-// isolation (the worker-level use is pinned by W-ER1/W-IDENTITY).
+// isolation.
 void WorkerUpdateTest::fakeSettlesStoppedStragglersCanceledExactlyOnce()
 {
     NetworkManager network;
@@ -1968,17 +1961,13 @@ void WorkerUpdateTest::fakeTreatsCrossUpdateIdentityOverlapAsLive()
     QCOMPARE(f_straggler.result().error().kind, RateLimit::FetchError::Kind::Canceled);
 }
 
-// W-TOKEN: every list/content call in one update carries the same non-default
+// Every list/content call in one update carries the same non-default
 // stop_token; the token is stopped when the update is over, by a terminal
 // failure and by a clean finish alike (#573); the next update carries a
-// distinct, unstopped one. This is what makes the token the update's identity
-// (the post-await check discards a straggler whose token was stopped);
-// W-IDENTITY pins that discard.
-// This pin covers the list + stash-content + failure-stops + fresh-token +
-// finish-stops lifecycle; character-content and reply-discovered child calls
-// sharing the same token are pinned in
-// stagedBatchesRunConcurrentlyPreservingLaneOrder, where all four call kinds
-// are concurrently in flight under one token.
+// distinct, unstopped one. This is what makes the token the update's identity.
+// Character-content and reply-discovered child calls sharing the same token are
+// pinned in stagedBatchesRunConcurrentlyPreservingLaneOrder, where all four
+// call kinds are concurrently in flight under one token.
 void WorkerUpdateTest::everyCallInAnUpdateSharesOneTokenAndTheNextUpdateGetsAFreshOne()
 {
     WorkerFixture f("wtoken");
@@ -2031,10 +2020,10 @@ void WorkerUpdateTest::everyCallInAnUpdateSharesOneTokenAndTheNextUpdateGetsAFre
     QVERIFY(token2.stop_requested());
 }
 
-// W-INIT (success): a first list whose future is already finished runs its
-// continuation INLINE during the launch loop (S1-6). It must not finalize early
-// or corrupt the counters that were initialized before the launch — the update
-// proceeds and completes normally.
+// A first list whose future is already finished runs its continuation INLINE
+// during the launch loop. It must not finalize early or corrupt the counters
+// that were initialized before the launch — the update proceeds and completes
+// normally.
 void WorkerUpdateTest::readyFirstListRunsInlineWithoutCorruptingCounters()
 {
     WorkerFixture f("winit-ok");
@@ -2064,11 +2053,11 @@ void WorkerUpdateTest::readyFirstListRunsInlineWithoutCorruptingCounters()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"r1"}));
 }
 
-// W-INIT (error): a first list whose future is already finished with a FAILURE
-// runs inline during launch and aborts the update cleanly — no early emit. The
-// character list is still issued (network-redesign D6: every required list is launched even when
-// an earlier ready failure has already stopped the token), so it comes back a
-// stopped straggler that settles Canceled and mutates nothing.
+// A first list whose future is already finished with a FAILURE runs inline
+// during launch and aborts the update cleanly — no early emit. The character
+// list is still issued (network-redesign D6: every required list is launched
+// even when an earlier ready failure has already stopped the token), so it
+// comes back a stopped straggler that settles Canceled and mutates nothing.
 void WorkerUpdateTest::readyFirstListErrorAbortsLeavingTheSecondListAStraggler()
 {
     WorkerFixture f("winit-err");
@@ -2103,12 +2092,10 @@ void WorkerUpdateTest::readyFirstListErrorAbortsLeavingTheSecondListAStraggler()
     QCOMPARE(f.refresh_count, 2);
 }
 
-// W-THROW: an exceptional facade future (an IR4 boundary violation) is caught by
-// the per-fetch task's root catch-all, which turns it into an ordinary failure:
-// the first-failure stop fires and the update aborts to idle through the direct
-// terminal path instead of wedging. The failed fetch is NOT counted as received
-// — success reconciles the counters, failure aborts directly and leaves them
-// untouched (P-STATUS) — so this pins the abort, not a counter move.
+// An exceptional facade future, which the facade's value-only boundary forbids,
+// is caught by the per-fetch task's root catch-all, which turns it into an
+// ordinary failure: the first-failure stop fires and the update aborts to idle
+// through the direct terminal path instead of wedging.
 void WorkerUpdateTest::exceptionalFetchIsCaughtAndAbortsTheUpdate()
 {
     WorkerFixture f("wthrow");
@@ -2133,8 +2120,8 @@ void WorkerUpdateTest::exceptionalFetchIsCaughtAndAbortsTheUpdate()
     QVERIFY(token.stop_requested());
 
     // The failed fetch is NOT counted as received: failure takes the direct
-    // terminal abort and leaves the counters untouched (P-STATUS). The one tab
-    // was needed but never received.
+    // terminal abort and leaves the counters untouched. The one tab was needed
+    // but never received.
     QCOMPARE(f.access().progressCounters().stashes_needed, size_t(1));
     QCOMPARE(f.access().progressCounters().stashes_received, size_t(0));
 
@@ -2146,20 +2133,18 @@ void WorkerUpdateTest::exceptionalFetchIsCaughtAndAbortsTheUpdate()
     QCOMPARE(f.refresh_count, 2);
 }
 
-// W-THROW (handler body, stopped-but-active): an exception from inside a fetch
-// continuation is contained by the per-fetch task's WHOLE-body catch-all, which
-// takes the direct terminal AbortUpdate() path. The fault fires from a failure
-// handler AFTER it has already stopped the update token but BEFORE it reaches its
-// own AbortUpdate() — so the catch-all must NOT gate on the token: it aborts
-// unconditionally. A token-guarded catch would misread this still-active update
-// as already cancelled, skip the abort, and wedge. Two things make the
-// unconditional abort safe: AbortUpdate() is idempotent and WorkerState-guarded,
-// and a genuinely stale straggler never reaches the handler at all (the
-// post-await token gate discards it before the try body runs), so the only throw
-// that can reach this catch belongs to the active update. This single pin proves
-// the catch contains the throw, a stopped-but-active update still aborts to Idle,
-// and recovery succeeds. Uses the injected fault hook — never Qt's undefined
-// slot-throwing behavior.
+// An exception from inside a fetch continuation is contained by the per-fetch
+// task's WHOLE-body catch-all, which takes the direct terminal AbortUpdate()
+// path. The fault fires from a failure handler AFTER it has already stopped the
+// update token but BEFORE it reaches its own AbortUpdate() — so the catch-all
+// must NOT gate on the token: a token-guarded catch would misread this
+// still-active update as already cancelled, skip the abort, and wedge. Two
+// things make the unconditional abort safe: AbortUpdate() is idempotent and
+// WorkerState-guarded, and a genuinely stale straggler never reaches the
+// handler at all (the post-await token gate discards it before the try body
+// runs), so the only throw that can reach this catch belongs to the active
+// update. Uses the injected fault hook — never Qt's undefined slot-throwing
+// behavior.
 void WorkerUpdateTest::handlerExceptionAbortsToIdleInsteadOfWedging()
 {
     WorkerFixture f("whandlerthrow");
@@ -2194,11 +2179,11 @@ void WorkerUpdateTest::handlerExceptionAbortsToIdleInsteadOfWedging()
     QCOMPARE(f.refresh_count, 2);
 }
 
-// W-THROW (root orchestration): the root orchestration's own body has a catch-all
-// distinct from the per-fetch tasks' (verification §3). A throw in orchestration
-// itself — before any list is launched — is contained there and drives the same
-// terminal AbortUpdate(), rather than escaping into the caller (ItemsManager /
-// the UI). Recovery proves the worker reached Idle.
+// The root orchestration's own body has a catch-all distinct from the per-fetch
+// tasks'. A throw in orchestration itself — before any list is launched — is
+// contained there and drives the same terminal AbortUpdate(), rather than
+// escaping into the caller (ItemsManager / the UI). Recovery proves the worker
+// reached Idle.
 void WorkerUpdateTest::rootOrchestrationExceptionAbortsToIdle()
 {
     WorkerFixture f("wrootthrow");
@@ -2227,10 +2212,10 @@ void WorkerUpdateTest::rootOrchestrationExceptionAbortsToIdle()
     QCOMPARE(f.refresh_count, 2);
 }
 
-// W-SWEEP: each per-fetch completion schedules a deferred sweep that runs on a
-// later event-loop turn (via a queued invocation — outside the completing
-// coroutine) and destroys only finished handles. Across a full update every
-// launched per-fetch handle is reclaimed and none is left live.
+// Each per-fetch completion schedules a deferred sweep that runs on a later
+// event-loop turn (via a queued invocation — outside the completing coroutine)
+// and destroys only finished handles. Across a full update every launched
+// per-fetch handle is reclaimed and none is left live.
 void WorkerUpdateTest::completionsScheduleADeferredSweepThatReclaimsFinishedHandles()
 {
     WorkerFixture f("wsweep");
@@ -2274,19 +2259,17 @@ void WorkerUpdateTest::completionsScheduleADeferredSweepThatReclaimsFinishedHand
     QCOMPARE(f.access().outstandingFetchTasks(), size_t(0));
 }
 
-// W-F56 headline (verification §3): the batch worker submits both lists and each
-// lane's complete content batch without one-at-a-time serialization. One scenario
-// covers W-F56-LISTS (both lists up front), W-F56-CONTENT (each list's whole
-// content batch; character work in flight while stash work is outstanding),
-// W-F56-CHILDREN (folder children join the list batch; reply-discovered Map
-// children launch as one batch), and W-F56-ORDER (deliberately non-sorted
-// identities keep source traversal order within every lane — stash, character,
-// AND the reply-discovered child lane — with no global lane order asserted). It
-// also carries W-TOKEN's content and child coverage: every list, content, and
-// child call in the update shares the one update token. It FAILS if
-// SubmitNextItemRequest-style serialization returns: a serial worker would leave
-// only one content fetch in flight at a time, so the simultaneous-pending and
-// lane-order assertions below could not all hold.
+// The worker submits both lists and each lane's complete content batch without
+// one-at-a-time serialization (F56). One scenario covers both lists up front;
+// each list's whole content batch, with character work in flight while stash
+// work is outstanding; folder children joining the list batch and
+// reply-discovered Map children launching as one batch; and source traversal
+// order within every lane — stash, character, AND the reply-discovered child
+// lane — shown by deliberately non-sorted identities, with no global lane order
+// asserted. It also pins that every list, content, and child call in the update
+// shares the one update token. A serial worker would leave only one content
+// fetch in flight at a time, so the simultaneous-pending and lane-order
+// assertions below could not all hold.
 void WorkerUpdateTest::stagedBatchesRunConcurrentlyPreservingLaneOrder()
 {
     WorkerFixture f("wf56");
@@ -2319,8 +2302,8 @@ void WorkerUpdateTest::stagedBatchesRunConcurrentlyPreservingLaneOrder()
     QVERIFY(f.hasPendingStashList());
     QVERIFY(f.hasPendingCharacterList());
 
-    // Capture the update token while both lists are pending; W-TOKEN below
-    // asserts every list, content, and child call in this update shares it.
+    // Capture the update token while both lists are pending; every list,
+    // content, and child call in this update must share it.
     const std::stop_token token = f.api.tokenForStashList(kRealm, kLeague);
     QVERIFY(token.stop_possible());
     QVERIFY(!token.stop_requested());
@@ -2338,15 +2321,15 @@ void WorkerUpdateTest::stagedBatchesRunConcurrentlyPreservingLaneOrder()
     QVERIFY(f.hasPendingStash("fchild2"));
     QVERIFY(f.hasPendingStash("map01"));
 
-    // W-F56-ORDER: within the stash lane the launch order is the list's source
-    // traversal order (folder children immediately after their folder), NOT the
-    // ids' sorted order — s_zzz1 sorts last but launched first. Addressed by the
+    // Within the stash lane the launch order is the list's source traversal
+    // order (folder children immediately after their folder), NOT the ids'
+    // sorted order — s_zzz1 sorts last but launched first. Addressed by the
     // lane's own submission order, never a global call index.
     QCOMPARE(f.api.stashFetchOrder(),
              QStringList({"s_zzz1", "s_aaa1", "fold01", "fchild1", "fchild2", "map01"}));
 
-    // W-TOKEN (stash content): every content fetch carries the same update token
-    // the lists did — same object identity, not merely an equal value.
+    // Every stash content fetch carries the same update token the lists did —
+    // same object identity, not merely an equal value.
     QVERIFY(f.api.tokenForStash("s_zzz1") == token);
     QVERIFY(f.api.tokenForStash("fchild1") == token);
 
@@ -2363,8 +2346,8 @@ void WorkerUpdateTest::stagedBatchesRunConcurrentlyPreservingLaneOrder()
     // first). No order is asserted BETWEEN the lanes.
     QCOMPARE(f.api.characterFetchOrder(), QStringList({"Zed", "Ann"}));
 
-    // W-TOKEN (character content): the character content batch carries the same
-    // update token, proving it is not just the stash lane that shares identity.
+    // The character content batch carries the same update token, proving it is
+    // not just the stash lane that shares identity.
     QVERIFY(f.api.tokenForCharacter("Zed") == token);
     QVERIFY(f.api.tokenForCharacter("Ann") == token);
 
@@ -2375,8 +2358,8 @@ void WorkerUpdateTest::stagedBatchesRunConcurrentlyPreservingLaneOrder()
     f.deliverStash("fchild2", stashOf(stashJson("fchild2", "Child Two", 1, QStringList{"fc2"})));
 
     // The Map parent's reply discovers two children in deliberately non-sorted
-    // source order (mc2 before mc1); they launch as one complete child batch
-    // (W-F56-CHILDREN), not one at a time.
+    // source order (mc2 before mc1); they launch as one complete child batch,
+    // not one at a time.
     f.deliverStash("map01",
                    stashOf(stashJson("map01",
                                      "Maps",
@@ -2390,13 +2373,13 @@ void WorkerUpdateTest::stagedBatchesRunConcurrentlyPreservingLaneOrder()
     QVERIFY(f.hasPendingStash("map01", "mc1"));
     QVERIFY(f.hasPendingStash("map01", "mc2"));
 
-    // W-F56-ORDER (child lane): the reply-discovered child batch keeps its source
-    // traversal order, addressed by parent/substash identity. Non-sorted on
-    // purpose — a sorted or serialized launch would flip it to {mc1, mc2} here.
+    // The reply-discovered child batch keeps its source traversal order,
+    // addressed by parent/substash identity. Non-sorted on purpose — a sorted
+    // or serialized launch would flip it to {mc1, mc2} here.
     QCOMPARE(f.api.substashFetchOrder("map01"), QStringList({"mc2", "mc1"}));
 
-    // W-TOKEN (child): the reply-discovered children share the one update token
-    // too, so every list, content, AND child call in this update has one identity.
+    // The reply-discovered children share the one update token too, so every
+    // list, content, AND child call in this update has one identity.
     QVERIFY(f.api.tokenForStash("map01", "mc1") == token);
     QVERIFY(f.api.tokenForStash("map01", "mc2") == token);
 
@@ -2418,12 +2401,12 @@ void WorkerUpdateTest::stagedBatchesRunConcurrentlyPreservingLaneOrder()
              QStringList({"a1", "ann1", "fc1", "fc2", "m1", "m2", "mp1", "z1", "zed1"}));
 }
 
-// W-ER1 (verification §3): two worker fetches are in flight under one shared
-// token; one fails terminally, which stops the token and returns the worker to
-// idle immediately, leaving the sibling as a straggler. When the sibling settles
-// Canceled its consumer resumes, sees the stopped token, and returns without
-// running the handler — it mutates no state, emits nothing, causes no second
-// terminal transition, and adds no failure that could corrupt the next update.
+// Two worker fetches are in flight under one shared token; one fails
+// terminally, which stops the token and returns the worker to idle immediately,
+// leaving the sibling as a straggler. When the sibling settles Canceled its
+// consumer resumes, sees the stopped token, and returns without running the
+// handler — it mutates no state, emits nothing, causes no second terminal
+// transition, and adds no failure that could corrupt the next update.
 void WorkerUpdateTest::stoppedSiblingResumesCanceledAndMutatesNothing()
 {
     WorkerFixture f("wer1");
@@ -2485,16 +2468,15 @@ void WorkerUpdateTest::stoppedSiblingResumesCanceledAndMutatesNothing()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1-new", "b1-new"}));
 }
 
-// W-ER1 (list lane): the character list succeeds and launches its content while
-// the stash list is still outstanding; then the stash list fails. First-failure
-// must terminate the update immediately (network-redesign D6): the list-failure branch takes the
-// direct terminal AbortUpdate() path, which returns the worker to Idle at once
-// regardless of the completion counters, abandoning the in-flight character
-// content as a stopped straggler. A design that instead waited for
-// CheckUpdateFinished's success-equality would hang here — the abandoned
-// character content is never received — which is exactly why the failure path is
-// counter-independent (P-STATUS/P-FAILURE). This pins that the worker is not
-// wedged: it accepts and completes a fresh update afterward.
+// The character list succeeds and launches its content while the stash list is
+// still outstanding; then the stash list fails. First-failure must terminate
+// the update immediately (network-redesign D6): the list-failure branch takes
+// the direct terminal AbortUpdate() path, which returns the worker to Idle at
+// once regardless of the completion counters, abandoning the in-flight
+// character content as a stopped straggler. Waiting for CheckUpdateFinished's
+// success-equality instead would hang here, because the abandoned character
+// content is never received. The worker is not wedged: it accepts and completes
+// a fresh update afterward.
 void WorkerUpdateTest::listFailureWithSiblingContentInFlightTerminatesCleanly()
 {
     WorkerFixture f("wer1-list");
@@ -2538,16 +2520,15 @@ void WorkerUpdateTest::listFailureWithSiblingContentInFlightTerminatesCleanly()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"c1-new"}));
 }
 
-// W-INIT (content batch): both content fetches of a stash batch come back
-// already-finished, while the stash list's handler is launching them. A reply
-// is handled alone (network-redesign D6, #693), so they wait for that handler:
-// the whole batch is out, and counted as needed, before the first of them is
-// handled, and the first cannot finalize the update on its own — only after
-// BOTH are handled does it finish, with both tabs' items. The character list
-// is delivered first so both lists are already done when the ready batch
-// launches, which is exactly the ordering under which a reply handled during
-// the launch, against a count still being tallied, would finalize early after
-// only one tab.
+// Both content fetches of a stash batch come back already-finished, while the
+// stash list's handler is launching them. A reply is handled alone
+// (network-redesign D6, #693), so they wait for that handler: the whole batch
+// is out, and counted as needed, before the first of them is handled, and the
+// first cannot finalize the update on its own — only after BOTH are handled
+// does it finish, with both tabs' items. The character list is delivered first
+// so both lists are already done when the ready batch launches, which is
+// exactly the ordering under which a reply handled during the launch, against a
+// count still being tallied, would finalize early after only one tab.
 void WorkerUpdateTest::readyContentBatchWaitsForTheHandlerThatLaunchedIt()
 {
     WorkerFixture f("winit-content");
@@ -2581,13 +2562,12 @@ void WorkerUpdateTest::readyContentBatchWaitsForTheHandlerThatLaunchedIt()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1", "b1"}));
 }
 
-// W-INIT (content batch, ready error): the first fetch of a stash batch comes
-// back already-failed, while the stash list's handler is launching the batch.
-// The failure waits for that handler like any reply (network-redesign D6,
-// #693), so the whole batch is launched, for an update that has not failed:
-// the second fetch goes out with a live token. Then the failure is handled: it
-// stops the token and returns the worker to idle, and the second fetch is a
-// straggler.
+// The first fetch of a stash batch comes back already-failed, while the stash
+// list's handler is launching the batch. The failure waits for that handler
+// like any reply (network-redesign D6, #693), so the whole batch is launched,
+// for an update that has not failed: the second fetch goes out with a live
+// token. Then the failure is handled: it stops the token and returns the worker
+// to idle, and the second fetch is a straggler.
 void WorkerUpdateTest::readyContentErrorStillLaunchesTheRestOfTheBatch()
 {
     WorkerFixture f("winit-content-err");
@@ -2631,12 +2611,12 @@ void WorkerUpdateTest::readyContentErrorStillLaunchesTheRestOfTheBatch()
     QCOMPARE(f.refresh_count, 2);
 }
 
-// W-INIT (child batch): a Map parent's reply discovers two children and one of
-// them comes back already-finished, while the parent's handler is launching
-// them. It waits for that handler (network-redesign D6, #693): both children
-// are out and tallied into the completion total before it is handled, so it
-// does not finalize the update early — the update finishes only after the
-// second child arrives, with both children's items.
+// A Map parent's reply discovers two children and one of them comes back
+// already-finished, while the parent's handler is launching them. It waits for
+// that handler (network-redesign D6, #693): both children are out and tallied
+// into the completion total before it is handled, so it does not finalize the
+// update early — the update finishes only after the second child arrives, with
+// both children's items.
 void WorkerUpdateTest::readyChildWaitsForItsParentsHandler()
 {
     WorkerFixture f("winit-child");
@@ -2706,13 +2686,12 @@ void WorkerUpdateTest::readyChildWaitsForItsParentsHandler()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1", "m1", "m2", "mp1"}));
 }
 
-// W-INIT (child batch, ready error): the FIRST Map child comes back
-// already-failed during the child batch launch. Like the content-batch error
-// case, the failure waits for the handler that is launching the batch, so the
-// whole child stage is launched — the second child goes out with a live
-// token, and is a straggler once the failure is handled — and the parent must
-// stay retryable (its child cycle never completed), with exactly one failure
-// transition.
+// The FIRST Map child comes back already-failed during the child batch launch.
+// Like the content-batch error case, the failure waits for the handler that is
+// launching the batch, so the whole child stage is launched — the second child
+// goes out with a live token, and is a straggler once the failure is handled —
+// and the parent must stay retryable (its child cycle never completed), with
+// exactly one failure transition.
 void WorkerUpdateTest::readyChildErrorStillLaunchesTheRestAndParentStaysRetryable()
 {
     WorkerFixture f("winit-child-err");
@@ -2774,8 +2753,8 @@ void WorkerUpdateTest::readyChildErrorStillLaunchesTheRestAndParentStaysRetryabl
     QCOMPARE(f.settleStragglers(), size_t(1));
 
     // The parent's child cycle failed. Refetch it by including it in the
-    // selection (a partial refresh reaches only its selection — new/incomplete
-    // tabs are no longer auto-fetched, F55 revised): both children now succeed.
+    // selection (a partial refresh reaches only its selection, F55): both
+    // children now succeed.
     const auto map_parent = json::readStash(stashJson("map01", "Maps", 1, {}, "MapStash"));
     QVERIFY(map_parent);
     f.worker->Update(TabSelection::Selected, {ItemLocation(*tab_a), ItemLocation(*map_parent)});
@@ -2796,10 +2775,10 @@ void WorkerUpdateTest::readyChildErrorStillLaunchesTheRestAndParentStaysRetryabl
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1", "m1", "m2", "mp1"}));
 }
 
-// P-STATUS / P-FAILURE: a mid-batch failure must not run progress backward. With
-// a three-tab content batch (needed=3) reporting 0/3 then 1/3, the first failure
-// takes the direct terminal path — it does NOT count the failed fetch as received
-// or snap `needed` down to fake CheckUpdateFinished's success equality — so the
+// A mid-batch failure must not run progress backward. With a three-tab content
+// batch (needed=3) reporting 0/3 then 1/3, the first failure takes the direct
+// terminal path — it does NOT count the failed fetch as received or snap
+// `needed` down to fake CheckUpdateFinished's success equality — so the
 // reported counters stay monotonic, and the failed update emits exactly one
 // terminal Ready transition.
 void WorkerUpdateTest::failureKeepsProgressMonotonicWithOneTerminalTransition()
@@ -2848,7 +2827,7 @@ void WorkerUpdateTest::failureKeepsProgressMonotonicWithOneTerminalTransition()
     }
     // The batch total was reported at least once and never shrank to fake equality.
     QVERIFY(prev_needed >= 3);
-    // Exactly one terminal Ready transition for the failed update (P-FAILURE).
+    // Exactly one terminal Ready transition for the failed update.
     QCOMPARE(f.readyTransitionsSince(mark), 1);
     QCOMPARE(f.refresh_count, 1);
 
@@ -2856,10 +2835,10 @@ void WorkerUpdateTest::failureKeepsProgressMonotonicWithOneTerminalTransition()
     QCOMPARE(f.settleStragglers(), size_t(1));
 }
 
-// P-SELECTION (TabsOnly): a TabsOnly update requests BOTH lists (like All) but
-// fetches no tab or character content — the lists refresh metadata only. Under
-// batching this means each list handler's content batch is empty, and the update
-// finishes on the two list receipts alone.
+// A TabsOnly update requests BOTH lists (like All) but fetches no tab or
+// character content — the lists refresh metadata only. Each list handler's
+// content batch is empty, and the update finishes on the two list receipts
+// alone.
 void WorkerUpdateTest::tabsOnlyRequestsBothListsButNoContent()
 {
     WorkerFixture f("tabsonly");
@@ -2904,24 +2883,19 @@ void WorkerUpdateTest::tabsOnlyRequestsBothListsButNoContent()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1", "c1"}));
 }
 
-// W-IDENTITY (verification §5): with the generation guard deleted, the update
-// token is the update's SOLE identity. A failed update stops its token and goes
-// idle immediately, leaving an in-flight sibling as a straggler that still owes
-// a settlement. If that straggler later settles SUCCESSFULLY while a SUBSEQUENT
-// update is active, its consumer must discard the reply on the stopped token and
-// touch nothing belonging to the new update.
+// The update token is the update's SOLE identity. A failed update stops its
+// token and goes idle immediately, leaving an in-flight sibling as a straggler
+// that still owes a settlement. If that straggler later settles SUCCESSFULLY
+// while a SUBSEQUENT update is active, its consumer must discard the reply on
+// the stopped token and touch nothing belonging to the new update.
 //
-// The observable is constructed (verification §5) so the old success WOULD
-// corrupt the new update if it were processed: the new update fetches the same
-// tab, needs exactly that one content fetch, and the straggler carries a
-// different item set. Under correct behavior the straggler resolves with no emit
-// and no counter movement; the new update then finishes with its OWN item, the
-// stale item nowhere in the result. Mutation proof: bypassing the post-await
-// `!token.stop_requested()` gate in the shared ProcessIfLive helper makes the
-// straggler finalize the new update early with the stale item, and this test
-// fails. Every fetch coroutine routes through that one helper, so this stash
-// variant and the character variant below regression-cover the single gate for
-// all four fetch kinds.
+// The observable is constructed so the old success WOULD corrupt the new update
+// if it were processed: the new update fetches the same tab, needs exactly that
+// one content fetch, and the straggler carries a different item set. Without
+// the post-await gate in ProcessIfLive the straggler would finalize the new
+// update early with the stale item. Every fetch coroutine routes through that
+// one helper, so this stash variant and the character variant below
+// regression-cover the single gate for all four fetch kinds.
 void WorkerUpdateTest::oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate()
 {
     WorkerFixture f("widentity");
@@ -2988,13 +2962,10 @@ void WorkerUpdateTest::oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a-new", "b-old"}));
 }
 
-// W-IDENTITY (character lane): the same proof as the stash variant above, but the
-// straggler is a character content fetch (FetchCharacter). Each fetch coroutine
-// routes its handler through the one shared post-await gate (ProcessIfLive), so
-// pinning a second lane confirms the character coroutine really does gate before
-// touching state — the single gate is regression-covered from both content lanes,
-// not just the stash one. The stoppedCharacter() fake finder settles the old
-// character straggler with SUCCESS by identity.
+// The same proof as the stash variant above, but the straggler is a character
+// content fetch (FetchCharacter), which confirms that the character coroutine
+// gates before touching state too. The stoppedCharacter() fake finder settles
+// the old character straggler with SUCCESS by identity.
 void WorkerUpdateTest::oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentUpdate()
 {
     WorkerFixture f("widentity-char");
@@ -4011,10 +3982,10 @@ void WorkerUpdateTest::updateAskedForWhileRepliesWaitIsRefused()
     QVERIFY(items.contains(helmet_item));
 }
 
-// P-REFUSE (verification §4): an Update() issued while an initialized update is
-// already active is refused — it notifies the user, submits nothing, and neither
-// stops, replaces, nor queues behind the running update. (Deferral while the
-// worker is still initializing is a separate branch, exercised elsewhere.)
+// An Update() issued while an initialized update is already active is refused —
+// it notifies the user, submits nothing, and neither stops, replaces, nor
+// queues behind the running update. (Deferral while the worker is still
+// initializing is a separate branch, exercised elsewhere.)
 void WorkerUpdateTest::updateDuringActiveUpdateRefusesWithoutDisturbingIt()
 {
     WorkerFixture f("prefuse");
@@ -4060,12 +4031,11 @@ void WorkerUpdateTest::updateDuringActiveUpdateRefusesWithoutDisturbingIt()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a-new"}));
 }
 
-// P-LIST-SIGNALS negative half (verification §4): the authoritative-list signals
-// (list-received and the F53 *-replaced reconciliation) fire only for a
-// successful fresh list processed while its update is active. A list that FAILS
-// emits neither; and a list left STOPPED by a first-failure abort emits neither
-// when its straggler resumes, because the post-await token gate discards it
-// before the handler runs.
+// The authoritative-list signals (list-received and the F53 *-replaced
+// reconciliation) fire only for a successful fresh list processed while its
+// update is active. A list that FAILS emits neither; and a list left STOPPED by
+// a first-failure abort emits neither when its straggler resumes, because the
+// post-await token gate discards it before the handler runs.
 void WorkerUpdateTest::failedOrStoppedListEmitsNoListSignals()
 {
     WorkerFixture f("plistsignals-neg");
@@ -4099,13 +4069,12 @@ void WorkerUpdateTest::failedOrStoppedListEmitsNoListSignals()
     QCOMPARE(f.refresh_count, 1); // a failed update emits no refresh
 }
 
-// Reply-discovered children on a FOLDER parent (verification §4). The generic
-// reply path accepts children on all three parent types; this pins the Folder
-// case. NOTE: a live Folder reply carries no children — folder children arrive
-// in the top-level list (F49) — so this exercises the worker's DEFENSIVE
-// reply-child path on a Folder parent, not a shape the live API produces. A
-// Folder reply drives no F53 child reconciliation (stashChildrenReplaced is
-// emitted only for Map/Unique parents; folder child rows follow the top list).
+// Reply-discovered children on a FOLDER parent. A live Folder reply carries no
+// children — folder children arrive in the top-level list (F49) — so this
+// exercises the worker's DEFENSIVE reply-child path, not a shape the live API
+// produces. A Folder reply drives no F53 child reconciliation
+// (stashChildrenReplaced is emitted only for Map/Unique parents; folder child
+// rows follow the top list).
 void WorkerUpdateTest::folderReplyChildrenAreFetchedButNotReconciled()
 {
     WorkerFixture f("folder-reply-children");
@@ -4148,10 +4117,10 @@ void WorkerUpdateTest::folderReplyChildrenAreFetchedButNotReconciled()
     QVERIFY(sortedItemIds(f.last_items).contains("fc1"));
 }
 
-// Reply-discovered children on a UNIQUE parent (verification §4). Like the Map
-// reply-child path, a Unique reply's children (with get_unique_stashes enabled)
-// launch as one complete batch, and the Unique reply IS authoritative for its
-// children, so it drives one F53 stashChildrenReplaced reconciliation.
+// Reply-discovered children on a UNIQUE parent. Like the Map reply-child path,
+// a Unique reply's children (with get_unique_stashes enabled) launch as one
+// complete batch, and the Unique reply IS authoritative for its children, so it
+// drives one F53 stashChildrenReplaced reconciliation.
 void WorkerUpdateTest::uniqueReplyChildrenAreFetchedAndReconciled()
 {
     WorkerFixture f("unique-reply-children");
@@ -4192,11 +4161,11 @@ void WorkerUpdateTest::uniqueReplyChildrenAreFetchedAndReconciled()
     QVERIFY(sortedItemIds(f.last_items).contains("uc1"));
 }
 
-// P-APPLIED (verification §4): a reply processed and atomically applied before a
-// later terminal failure remains applied in BOTH memory and datastore. The
-// earlier failedUpdateKeepsItemsIntact pin masks this: it refetches tab A in its
-// recovery update, so clearing A on abort would still pass, and it never connects
-// persistence. This pins the two halves the contract actually requires:
+// A reply processed and atomically applied before a later terminal failure
+// remains applied in BOTH memory and datastore. failedUpdateKeepsItemsIntact
+// cannot show this: it refetches tab A in its recovery update, so clearing A on
+// abort would still pass, and it never connects persistence. The two halves the
+// contract requires:
 //   * memory — after A is applied and B fails, a TabsOnly update publishes the
 //     in-memory items WITHOUT refetching A, and A's applied item is still there;
 //   * datastore — A's reply persisted through the connected stashReceived slot
@@ -4567,7 +4536,7 @@ void WorkerUpdateTest::folderReplyIsPersistedThoughItsItemsAreNotKept()
     QVERIFY(f.last_items.empty());
 }
 
-// M2 D3 (stage 1, worker half): every accepted content reply emits exactly one
+// D3, the worker's half: every accepted content reply emits exactly one
 // primary TabRefreshed whose key is the reply's FetchSourceKey and whose items
 // are exactly the applied replacement, sharing the worker's shared_ptrs —
 // after the atomic replace, before the counter increment, and before the
@@ -4638,7 +4607,7 @@ void WorkerUpdateTest::deltaMatchesAppliedReplacement()
         QVERIFY(reconcile.seq > f.deltas.back().seq); // primary delta first
     }
     QCOMPARE(f.stash_children_replaced_parents.size(), qsizetype(0));
-    // Published copy (stage 2): the snapshot with A's replacement applied.
+    // Published copy: the snapshot with A's replacement applied.
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"a1", "a2", "b-old", "c-old"}));
     QCOMPARE(f.manager_delta_reemits, 1);
     QCOMPARE(f.manager_reconcile_reemits, 1);
@@ -4680,13 +4649,13 @@ void WorkerUpdateTest::deltaMatchesAppliedReplacement()
     QCOMPARE(f.manager_reconcile_reemits, 2);
 }
 
-// M2 D3/R5-2/R6-2: a top-level parent reply that stops listing a child yields
-// one ChildrenReconciled whose expected set is the parent's own fetch source
-// plus its currently listed children — the same condition as the worker's own
+// A top-level parent reply that stops listing a child yields one
+// ChildrenReconciled whose expected set is the parent's own fetch source plus
+// its currently listed children (D3) — the same condition as the worker's own
 // ghost erase (fetch_id == id), not the narrower Map/Unique persistence
 // condition. Child replies (fetch_id != id) reconcile nothing. The published
 // parent bucket loses exactly the items whose keys fall outside the expected
-// set, in one erase pass (stage 2).
+// set, in one erase pass.
 void WorkerUpdateTest::parentReplyReconcilesChildrenAgainstExpectedSet()
 {
     WorkerFixture f("delta-reconcile");
@@ -4736,7 +4705,7 @@ void WorkerUpdateTest::parentReplyReconcilesChildrenAgainstExpectedSet()
         QVERIFY(reconcile.expected == expected);
         QVERIFY(reconcile.seq > f.deltas.back().seq);
     }
-    // Published copy (stage 2): the primary delta replaced p1, and the
+    // Published copy: the primary delta replaced p1, and the
     // reconciliation erased the vanished child's m1 — exactly the keys
     // outside the expected set, nothing else.
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"p1-new"}));
@@ -4760,7 +4729,7 @@ void WorkerUpdateTest::parentReplyReconcilesChildrenAgainstExpectedSet()
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"m2", "p1-new"}));
 }
 
-// M2 D6 (stage 2): at any point mid-update, ItemsManager::items() equals the
+// D6: at any point mid-update, ItemsManager::items() equals the
 // pre-update snapshot with applied replacements substituted, and after a
 // mid-update failure it stays there — the published-copy extension of
 // appliedReplySurvivesLaterFailureInMemoryAndDatastore.
@@ -4804,9 +4773,9 @@ void WorkerUpdateTest::publishedStateIsSnapshotPlusAppliedDeltas()
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"a-new", "b-old"}));
 }
 
-// M2 D3/D6 (stage 2): an empty replacement empties that fetch source in the
-// published copy and removes nothing else; no tab disappears from the
-// published tab list mid-refresh (tab deletion is snapshot-boundary).
+// D3/D6: an empty replacement empties that fetch source in the published copy
+// and removes nothing else; no tab disappears from the published tab list
+// mid-refresh (tab deletion is snapshot-boundary).
 void WorkerUpdateTest::emptyDeltaEmptiesFetchSourceOnly()
 {
     WorkerFixture f("empty-delta");
@@ -4844,12 +4813,12 @@ void WorkerUpdateTest::emptyDeltaEmptiesFetchSourceOnly()
     QCOMPARE(f.bm.manager->GetStashTabLocations().size(), size_t(2));
 }
 
-// M2 R6-2 (stage 2): the expected set reconciles the PUBLISHED baseline, not
-// worker memory. Update N's list deletes parent P (worker memory and
-// datastore drop P and its child's items at list arrival), then N fails, so
-// the published copy keeps both. When N+1 lists P again and P's reply no
-// longer lists the child, applying N+1's ChildrenReconciled erases the
-// child's published items even though the worker had nothing left to erase.
+// D3: the expected set reconciles the PUBLISHED baseline, not worker memory.
+// Update N's list deletes parent P (worker memory and datastore drop P and its
+// child's items at list arrival), then N fails, so the published copy keeps
+// both. When N+1 lists P again and P's reply no longer lists the child,
+// applying N+1's ChildrenReconciled erases the child's published items even
+// though the worker had nothing left to erase.
 void WorkerUpdateTest::reconcileErasesGhostsAcrossFailedUpdates()
 {
     WorkerFixture f("reconcile-ghosts");
@@ -4901,7 +4870,7 @@ void WorkerUpdateTest::reconcileErasesGhostsAcrossFailedUpdates()
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"b1", "p1-new"}));
 }
 
-// M2 D7 (stage 2): scoped per-delta pricing followed by the final pass yields
+// D7: scoped per-delta pricing followed by the final pass yields
 // BuyoutManager state identical to the final pass alone (modulo last_update,
 // which Buyout::operator== ignores). Two identical fixtures run the same
 // scripted update — one streaming with scoped pricing, one final-pass-only —
@@ -4975,11 +4944,11 @@ void WorkerUpdateTest::scopedPricingConvergesToFinalPass()
     }
 }
 
-// M2 D7/R1-4 (stage 2): after deltas followed by a terminal failure, every
-// published item whose buyout requires a refresh has its tab refresh-locked,
-// pre-existing locks survive (the scoped pass only adds locks, AddRefreshLocks),
-// and the tab-buyout table equals its pre-update state — the rename-to-price
-// label the update's list carried leaked nothing without a final pass.
+// D7: after deltas followed by a terminal failure, every published item whose
+// buyout requires a refresh has its tab refresh-locked, pre-existing locks
+// survive (the scoped pass only adds locks, AddRefreshLocks), and the
+// tab-buyout table equals its pre-update state — the rename-to-price label the
+// update's list carried leaked nothing without a final pass.
 void WorkerUpdateTest::scopedPricingIsFailSafeAcrossFailedUpdate()
 {
     WorkerFixture f("scoped-failsafe");
@@ -5020,8 +4989,8 @@ void WorkerUpdateTest::scopedPricingIsFailSafeAcrossFailedUpdate()
     f.failStash("stashbbbb1");
     QCOMPARE(f.refresh_count, 1);
 
-    // Every published item whose buyout requires a refresh has its tab
-    // locked (remove-only tabs excluded per D7 rule 3 / R5-7).
+    // Every published item whose buyout requires a refresh has its tab locked
+    // (D7).
     for (const auto &item : f.manager->items()) {
         if (f.bm.manager->Get(*item).RequiresRefresh() && !item->location().removeonly()) {
             QVERIFY(f.bm.manager->GetRefreshLocked(item->location()));
@@ -5037,9 +5006,9 @@ void WorkerUpdateTest::scopedPricingIsFailSafeAcrossFailedUpdate()
     QVERIFY(f.bm.manager->GetTab(loc_b) == pre_tab_b);
 }
 
-// M2 D2 (stage 2): documented-behavior pin, not a bug tripwire — a Map
-// parent's display tab may transiently mix child-data generations while its
-// children stream in; each fetch source stays internally consistent.
+// D2: documented-behavior pin, not a bug tripwire — a Map parent's display tab
+// may transiently mix child-data generations while its children stream in; each
+// fetch source stays internally consistent.
 void WorkerUpdateTest::parentBucketMayMixChildGenerationsMidRefresh()
 {
     WorkerFixture f("parent-mix");
@@ -5107,10 +5076,10 @@ void WorkerUpdateTest::parentBucketMayMixChildGenerationsMidRefresh()
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"m1-new", "m2-new", "p1-new"}));
 }
 
-// M2 D4 (stage 6): RefreshFinished fires exactly once per accepted Update()
-// — CompletedRefresh (empty skipped) after the final ItemsRefreshed on
-// success, FailedRefresh with the FIRST terminal error on failure; a refused
-// Update() emits nothing, and settling stragglers adds nothing.
+// D4: RefreshFinished fires exactly once per accepted Update() —
+// CompletedRefresh (empty skipped) after the final ItemsRefreshed on success,
+// FailedRefresh with the FIRST terminal error on failure; a refused Update()
+// emits nothing, and settling stragglers adds nothing.
 void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
 {
     WorkerFixture f("d4-once");
@@ -5153,11 +5122,10 @@ void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
     QCOMPARE(f.terminals.size(), size_t(2)); // stragglers add nothing
 }
 
-// M2 D4 (stage 6): the ordering guarantee IS the identity — every
-// TabRefreshed and ChildrenReconciled of an update precedes its
-// RefreshFinished, and nothing of that update follows it, even when a
-// stopped straggler later resolves with SUCCESS (extends W-IDENTITY to both
-// delta signals).
+// D4: the ordering guarantee IS the identity — every TabRefreshed and
+// ChildrenReconciled of an update precedes its RefreshFinished, and nothing of
+// that update follows it, even when a stopped straggler later resolves with
+// SUCCESS.
 void WorkerUpdateTest::deltasNeverFollowTerminalEvent()
 {
     WorkerFixture f("d4-order");
@@ -5196,10 +5164,10 @@ void WorkerUpdateTest::deltasNeverFollowTerminalEvent()
     QCOMPARE(f.terminals.size(), size_t(1));
 }
 
-// M2 D4/R4-4 (stage 6): the update is over during the terminal fan-out, but
-// an Update() arriving inside it is refused — otherwise a fail-fast N+1 could
-// nest its own signals inside N's fan-out — and the timer's AutoUpdate() is
-// dropped. A restart queued to the next event-loop turn is accepted normally.
+// D4: the update is over during the terminal fan-out, but an Update() arriving
+// inside it is refused — otherwise a fail-fast N+1 could nest its own signals
+// inside N's fan-out — and the timer's AutoUpdate() is dropped. A restart
+// queued to the next event-loop turn is accepted normally.
 void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
 {
     WorkerFixture f("d4-reentrant");
@@ -5479,11 +5447,11 @@ void WorkerUpdateTest::throwOutOfFailedDeliveryLeavesTheWorkerIdle()
     QVERIFY(std::holds_alternative<CompletedRefresh>(f.terminals[0].outcome));
 }
 
-// M2 D5 (stage 7): a Parse failure on a content fetch is deterministic —
-// skip and continue. The update completes, the terminal event reports
-// CompletedRefresh with the skipped source, the skipped tab's previous
-// items survive (no delta ran), the final status names the skip count, and
-// a Parse failure on a LIST fetch stays terminal.
+// D5: a Parse failure on a content fetch is deterministic — skip and continue.
+// The update completes, the terminal event reports CompletedRefresh with the
+// skipped source, the skipped tab's previous items survive (no delta ran), the
+// final status names the skip count, and a Parse failure on a LIST fetch stays
+// terminal.
 void WorkerUpdateTest::parseFailureSkipsTabAndUpdateCompletes()
 {
     WorkerFixture f("d5-skip");
@@ -5526,7 +5494,7 @@ void WorkerUpdateTest::parseFailureSkipsTabAndUpdateCompletes()
     QCOMPARE(f.deltas.size(), size_t(1));
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a-new", "b-old"}));
 
-    // Skips are user-visible in the final status (R1-1).
+    // Skips are user-visible in the final status (D5).
     QVERIFY(!f.status_updates.empty());
     QVERIFY(f.status_updates.back().message.contains("1 skipped"));
 
@@ -5541,10 +5509,9 @@ void WorkerUpdateTest::parseFailureSkipsTabAndUpdateCompletes()
     f.settleStragglers();
 }
 
-// M2 D5/R2-4 (stage 7): a 200 whose reply lacks its stash sub-object is
-// classified Parse AT THE FACADE (F62) and takes the skip path — the
-// worker's old untyped is-empty branches are gone, so from the worker's
-// side this is exactly a Parse-classified content failure.
+// D5: a 200 whose reply lacks its stash sub-object is classified Parse AT THE
+// FACADE (F62) and takes the skip path, so from the worker's side this is
+// exactly a Parse-classified content failure.
 void WorkerUpdateTest::missingStashWrapperSkipsTab()
 {
     WorkerFixture f("d5-wrapper-stash");
@@ -5565,7 +5532,7 @@ void WorkerUpdateTest::missingStashWrapperSkipsTab()
     QCOMPARE(f.deltas.size(), size_t(0)); // no delta for a skipped source
 }
 
-// M2 D5/R2-4 (stage 7): the character-lane twin of the pin above.
+// The character-lane twin of the pin above.
 void WorkerUpdateTest::missingCharacterWrapperSkipsTab()
 {
     WorkerFixture f("d5-wrapper-char");
@@ -5686,11 +5653,11 @@ void WorkerUpdateTest::misfiledFolderChildWarns()
     QCOMPARE(f.refresh_count, 2);
 }
 
-// Folder-tree amendment (S1): the defensive reply-child path on a Folder
-// parent (unobserved live — F49) files each child's items under the child's
-// own tab, the way a folder's listed children and the cached rows of the
-// same children already display. No item ever displays under a folder's
-// location, so a folder bucket holds no items (folder-tree D2).
+// The defensive reply-child path on a Folder parent (unobserved live — F49)
+// files each child's items under the child's own tab, the way a folder's listed
+// children and the cached rows of the same children already display. No item
+// ever displays under a folder's location, so a folder bucket holds no items
+// (folder-tree D2).
 void WorkerUpdateTest::folderReplyChildDisplaysUnderItsOwnTab()
 {
     WorkerFixture f("folder-reply-child-own-tab");
@@ -6097,7 +6064,7 @@ void WorkerUpdateTest::failedUpdateStatusNamesTheError()
     QStringList seen;
     for (const auto &failure : cases) {
         const QStringList ready = readyMessagesForFailure(failure);
-        // P-FAILURE: one terminal Ready transition per failed update.
+        // One terminal Ready transition per failed update.
         QVERIFY2(ready.size() == 1, failure.name);
         const QString &message = ready.front();
         QVERIFY2(message.startsWith("Update failed: "), qPrintable(message));
@@ -6472,7 +6439,7 @@ void WorkerUpdateTest::stoppedLoadSeedsNothing()
     QVERIFY(b.ready.isEmpty());
 }
 
-// #358 review: with no tab list at all (a first run, or a cache that did not
+// #358: with no tab list at all (a first run, or a cache that did not
 // load), a refresh of checked or selected tabs fetches nothing. The reason
 // shown is that no tabs are known yet, not that none is checked.
 void WorkerUpdateTest::refreshWithNoTabsKnownSaysToRefreshAll()
@@ -6497,7 +6464,7 @@ void WorkerUpdateTest::refreshWithNoTabsKnownSaysToRefreshAll()
     verifyRefusedWithStatus(f, statuses_before, "refresh all tabs");
 }
 
-// #358 review: a tab priced by its name is refreshed whether or not it is
+// #358: a tab priced by its name is refreshed whether or not it is
 // checked (its refresh lock counts as checked), so Refresh Checked with every
 // tab unchecked but one priced is accepted, not refused.
 void WorkerUpdateTest::uncheckedPricedTabIsStillRefreshed()
@@ -6532,10 +6499,10 @@ void WorkerUpdateTest::uncheckedPricedTabIsStillRefreshed()
     QCOMPARE(f.terminals.size(), size_t(1));
 }
 
-// #295 review: a cache seed that did not load publishes no tabs, and that is
-// not a snapshot of the account. A price set on a tab in Acquisition must
-// still be in force after the next refresh lists the tab again, on the tab
-// and on what the shop would post.
+// #295: a cache seed that did not load publishes no tabs, and that is not a
+// snapshot of the account. A price set on a tab in Acquisition must still be in
+// force after the next refresh lists the tab again, on the tab and on what the
+// shop would post.
 void WorkerUpdateTest::unloadedSeedKeepsManualTabPrices_data()
 {
     QTest::addColumn<QString>("statement");
@@ -6605,10 +6572,9 @@ void WorkerUpdateTest::unloadedSeedKeepsManualTabPrices()
     QVERIFY(postable.front().second.value == price.value);
 }
 
-// #295 review: a refresh that fetches only the character list ends in a
-// snapshot whose stash tabs are still what the cache held. A stash tab the
-// cache lacks keeps the price set on it, and has it when a later refresh
-// lists the tab again.
+// #295: a refresh that fetches only the character list ends in a snapshot whose
+// stash tabs are still what the cache held. A stash tab the cache lacks keeps
+// the price set on it, and has it when a later refresh lists the tab again.
 void WorkerUpdateTest::refreshOfOneListKeepsManualPricesOfTheOther()
 {
     const QString account = "one-list-tab-price";

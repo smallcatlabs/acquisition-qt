@@ -32,34 +32,27 @@
 #include "testsuite.h"
 #include "util/spdlog_qt.h"
 
-// Phase-3 harness for the network redesign (docs/design/network-redesign.md,
-// "Testing plan" item 2): the coroutine pump against the same fake sender as
-// the phase-1 harness, now with the injected FakeScheduler and the gate, so
-// every timing assertion is exact on the fake clock — no coarse-timer slack,
-// no real sleeping. Pacing deadlines are still derived from the wall clock
-// (GetNextSafeSend is policy arithmetic), so bounds that involve a
-// wall-to-fake conversion allow a small slop in the harmless direction.
+// The coroutine pump against a fake sender, with the injected FakeScheduler and
+// the gate, so every timing assertion is exact on the fake clock — no
+// coarse-timer slack, no real sleeping. Pacing deadlines are still derived from
+// the wall clock (GetNextSafeSend is policy arithmetic), so bounds that involve
+// a wall-to-fake conversion allow a small slop in the harmless direction.
 //
-// Deliberately flipped phase-1 pins, per the spec:
-//  - F57: a 429 retry no longer destroys the caller's reply; the caller sees
-//    exactly one final completion.
-//  - F58: the dead 1s spacing is deleted; the gate's MIN_SEND_SPACING floor
-//    is the deliberate replacement, pinned exactly below.
-//  - Name mismatch: a Full reply naming a different policy leaves the
-//    installed policy byte-for-byte un-updated AND completes the request
-//    FetchError{Protocol} (D8/IR1 — both halves, as of phase 4a).
-//  - Queue-before-install: Update() now starts the drain for held entries
-//    instead of leaving them stuck until the next QueueRequest.
-//  - F59: this boundary is QFuture<FetchOutcome>, so no reply object is
-//    handed out here at all — Qt's shared state is the single owner, and the
-//    pump releases every reply it creates, final ones included. Phase 4b
-//    resolved F59 outright by deleting the last thing that still handed
-//    callers an object: the hub's legacy Submit() adapter and its
-//    RateLimitedReply.
-//  - The terminal failed state completes its queued entries Internal instead
-//    of dropping them: no caller waits on a promise that never settles.
-// Kept pins: terminal 429s (missing or unacceptable Retry-After) and error
-// surfacing, both now as typed FetchError values.
+// What is pinned:
+//  - A 429 retry is invisible to the caller, who sees exactly one final
+//    completion (F57).
+//  - Sends are spaced by the gate's MIN_SEND_SPACING floor (F58).
+//  - A Full reply naming a different policy leaves the installed policy
+//    byte-for-byte un-updated (D8).
+//  - Update() starts the drain for entries held before a policy was
+//    installed.
+//  - This boundary is QFuture<FetchOutcome>, so no reply object is handed
+//    out: the pump releases every reply it creates, final ones included
+//    (F59).
+//  - The terminal failed state completes its queued entries Internal: no
+//    caller waits on a promise that never settles.
+//  - Terminal 429s (missing or unacceptable Retry-After) and other errors
+//    surface as typed FetchError values.
 
 // moc-lexer note (see tst_workerupdate.cpp): declare the Q_OBJECT class
 // before any helpers containing string literals with '//' in them.
@@ -170,14 +163,14 @@ namespace {
         manager.Update(&head);
     }
 
-    // A caller awaiting a QFuture<FetchOutcome> (D1), plus the observations
-    // the pins need: how many times the promise settled (exactly once, ever
-    // — the F57 wedge is unconstructible), what it settled to, and the
-    // caller's own stop_source so the cancellation pins can abort it.
+    // A caller awaiting a QFuture<FetchOutcome> (D1), plus the observations the
+    // pins need: how many times the promise settled (exactly once, ever), what
+    // it settled to, and the caller's own stop_source so the cancellation pins
+    // can abort it.
     //
     // The continuation carries no context object and runs on whatever stack
     // finishes the promise — synchronously for a future that is already
-    // finished (S1-6), which the fail-fast paths rely on.
+    // finished, which the fail-fast paths rely on.
     struct Caller
     {
         std::stop_source source;
@@ -353,12 +346,9 @@ void RateLimitManagerTest::policyShapeChangeClearsHistory()
 
 void RateLimitManagerTest::nameMismatchLeavesPolicyUntouched()
 {
-    // The flipped phase-1 pin (D8/IR1): a steady-state reply carrying a
-    // DIFFERENT policy name is refused loudly — the policy stays
-    // byte-for-byte un-updated and no PolicyUpdated fires. The request
-    // still completes normally in phase 3: this boundary can only express
-    // failure as an errored reply, and this reply is a clean 200 — phase 4
-    // turns the completion into FetchError{Protocol}.
+    // A steady-state reply carrying a DIFFERENT policy name is refused loudly
+    // (D8): the policy stays byte-for-byte un-updated and no PolicyUpdated
+    // fires.
     Rig rig;
     installPolicy(rig.manager, "10:60:60", "0:60:0");
 
@@ -385,10 +375,9 @@ void RateLimitManagerTest::nameMismatchLeavesPolicyUntouched()
 
 void RateLimitManagerTest::policyBeforeInstallIsNotFatal()
 {
-    // D4: FatalError leaves the hub. A pump asked for its policy before one
-    // is installed used to abort the process; the hub's callers (the
-    // submit trace and the status update) only need a label, so they ask
-    // for the name, which a pump always has.
+    // A pump may be asked for its policy before one is installed (D4). The
+    // hub's callers (the submit trace and the status update) only need a label,
+    // so they ask for the name, which a pump always has.
     Rig rig;
     QVERIFY(rig.manager.policy() == nullptr);
     QCOMPARE(rig.manager.policyName(), QString("<no policy>"));
@@ -400,10 +389,9 @@ void RateLimitManagerTest::policyBeforeInstallIsNotFatal()
 
 void RateLimitManagerTest::queueBeforePolicyInstallDrainsOnInstall()
 {
-    // Flipped phase-1 pin: entries queued before any policy is installed
-    // are held (the drain needs pacing state), but Update() now starts the
-    // drain for them — the old code left them stuck until the NEXT
-    // QueueRequest arrived.
+    // Entries queued before any policy is installed are held (the drain needs
+    // pacing state), and Update() starts the drain for them, without waiting
+    // for the next QueueRequest.
     Rig rig;
 
     Caller first;
@@ -478,10 +466,8 @@ void RateLimitManagerTest::okPolicySendsAfterNormalBuffer()
 
 void RateLimitManagerTest::queueDrainsFifoWithGateSpacing()
 {
-    // The F58 flip: consecutive sends are spaced by the gate's
-    // MIN_SEND_SPACING floor, measured from the previous dispatch stamp on
-    // the fake clock — deliberately, at the right scope, instead of the
-    // dead per-manager 1s interval the old code never applied.
+    // Consecutive sends are spaced by the gate's MIN_SEND_SPACING floor,
+    // measured from the previous dispatch stamp on the fake clock (F58).
     Rig rig;
     installPolicy(rig.manager, "10:60:60", "0:60:0");
 
@@ -785,9 +771,9 @@ void RateLimitManagerTest::violation429WithoutRetryAfterSurfacesReplyAndPauses()
 
 void RateLimitManagerTest::retry429CompletesCallerExactlyOnce()
 {
-    // The F57 flip: the retry is a drain-loop iteration, invisible to the
-    // caller — no destroyed reply, no dropped completion, exactly one final
-    // completion when the retried send succeeds. The wedge is gone.
+    // The retry is a drain-loop iteration, invisible to the caller (F57) — no
+    // destroyed reply, no dropped completion, exactly one final completion when
+    // the retried send succeeds.
     Rig rig;
     installPolicy(rig.manager, "2:80:60", "0:80:0");
 
@@ -1033,7 +1019,7 @@ void RateLimitManagerTest::violationNeverShortensAHold()
 
 void RateLimitManagerTest::unacceptableRetryAfterIsTerminal_data()
 {
-    // The R7 grammar/product-policy vectors: negative and non-numeric fail
+    // The Retry-After grammar/product-policy vectors: negative and non-numeric fail
     // the grammar; above-the-cap is declined as product policy. All are
     // terminal 429s — the violation is recorded, no retry is scheduled.
     QTest::addColumn<QByteArray>("retry_after");
@@ -1097,12 +1083,11 @@ void RateLimitManagerTest::drainRestartsAfterQueueEmpties()
 
 void RateLimitManagerTest::holdInstalledWhileWaitingAtGateIsHonored()
 {
-    // The review-#2 pin: a hold installed while an entry is already
-    // suspended in the gate wait (a HEAD-429 probe joining this pump —
-    // the shared-policy case, D4) must still be honored. The entry
-    // releases its permit undispatched, sleeps out the hold, and
-    // reacquires. The capture rides along to pin that the hold becomes
-    // the recorded scheduling decision.
+    // A hold installed while an entry is already suspended in the gate wait (a
+    // HEAD-429 probe joining this pump — the shared-policy case, D4) must still
+    // be honored. The entry releases its permit undispatched, sleeps out the
+    // hold, and reacquires. The capture rides along to pin that the hold
+    // becomes the recorded scheduling decision.
     QTemporaryDir capture_dir;
     QVERIFY(capture_dir.isValid());
     const QString capture_path = capture_dir.filePath("capture.jsonl");
@@ -1168,7 +1153,7 @@ void RateLimitManagerTest::holdInstalledWhileWaitingAtGateIsHonored()
 
 void RateLimitManagerTest::observationUpdatesPolicyOnErrorReplies()
 {
-    // Observation precedes classification (R6-3/D8): a 500 and a
+    // Observation precedes classification (D8): a 500 and a
     // 2xx-plus-transport-error carrying Full matching headers update the
     // policy while completing their status/network-driven outcomes.
     Rig rig;
@@ -1206,10 +1191,10 @@ void RateLimitManagerTest::observationUpdatesPolicyOnErrorReplies()
 
 void RateLimitManagerTest::retrySleepIsPermitFree()
 {
-    // R4-1: a permit is released at reply-finish and never held across a
-    // retry sleep. With the gate's cap at 2, two pumps parked in retry
-    // sleeps would otherwise hold both permits — the third pump's send
-    // proves the slots were freed.
+    // A permit is released at reply-finish and never held across a retry sleep.
+    // With the gate's cap at 2, two pumps parked in retry sleeps would
+    // otherwise hold both permits — the third pump's send proves the slots were
+    // freed.
     FakeScheduler scheduler;
     RateLimit::Gate gate{scheduler};
     FakeSender sender_a;
@@ -1251,10 +1236,10 @@ void RateLimitManagerTest::retrySleepIsPermitFree()
 
 void RateLimitManagerTest::senderExceptionFailsPumpTerminally()
 {
-    // The exception pins (IR4/R5-1): an exception escaping into the drain
-    // is contained — the pump fails terminally and loudly, every queued
-    // entry is completed Internal, and later submissions are refused the
-    // same way. No crash, no restart, and no caller left waiting forever.
+    // An exception escaping into the drain is contained — the pump fails
+    // terminally and loudly, every queued entry is completed Internal, and
+    // later submissions are refused the same way. No crash, no restart, and no
+    // caller left waiting forever.
     FakeScheduler scheduler;
     RateLimit::Gate gate{scheduler};
     RateLimitManager manager{[](QNetworkRequest &) -> QNetworkReply * {
@@ -1294,10 +1279,10 @@ void RateLimitManagerTest::senderExceptionFailsPumpTerminally()
 
 void RateLimitManagerTest::pumpFailureIsCaptured()
 {
-    // The exception policy (IR4/R5-1): a pump in the terminal failed state is
-    // logged loudly AND captured. The first real occurrence of a
-    // never-observed event is what the capture exists for ("contain the
-    // unexpected"), so the failure leaves one record in it.
+    // A pump in the terminal failed state is logged loudly AND captured. The
+    // first real occurrence of a never-observed event is what the capture
+    // exists for ("contain the unexpected"), so the failure leaves one record
+    // in it.
     QTemporaryDir capture_dir;
     QVERIFY(capture_dir.isValid());
     const QString capture_path = capture_dir.filePath("capture.jsonl");
@@ -1382,9 +1367,9 @@ void RateLimitManagerTest::protocolErrorOnUnparseableCleanReply()
 
 void RateLimitManagerTest::cancelBeforeDequeueCompletesCanceled()
 {
-    // Stop checkpoint 1 (D2/ER4): an entry stopped before the drain reaches
-    // it never sends. Canceled is an outcome, not a failure — but it is
-    // still a completion: the promise always settles (ER1).
+    // An entry stopped before the drain reaches it never sends (D2). Canceled
+    // is an outcome, not a failure — but it is still a completion: the promise
+    // always settles.
     Rig rig;
     installPolicy(rig.manager, "10:60:60", "0:60:0");
 
@@ -1597,11 +1582,11 @@ void RateLimitManagerTest::cancelInFlightLetsReplyLandAndRecordsViolation()
 
 namespace {
 
-    // A coroutine suspended on a fetch future — the ER1 shape. If a canceled
-    // outcome were delivered as a QFuture cancellation rather than as a
-    // value, QCoro's awaiter would resume and call result() on a resultless
-    // future: undefined behavior no guard written after co_await could
-    // prevent. Every promise reaching a final state is what makes this safe.
+    // A coroutine suspended on a fetch future. If a canceled outcome were
+    // delivered as a QFuture cancellation rather than as a value, QCoro's
+    // awaiter would resume and call result() on a resultless future: undefined
+    // behavior no guard written after co_await could prevent. Every promise
+    // reaching a final state is what makes this safe.
     QCoro::Task<> awaitOutcome(QFuture<RateLimit::FetchOutcome> future,
                                std::optional<RateLimit::FetchError::Kind> &kind,
                                bool &resumed)
@@ -1617,8 +1602,8 @@ namespace {
 
 void RateLimitManagerTest::awaitingCoroutineResumesSafelyOnCancel()
 {
-    // The ER1 regression pin: a coroutine suspended on its future when the
-    // update is aborted resumes normally and reads a Canceled value.
+    // A coroutine suspended on its future when the update is aborted resumes
+    // normally and reads a Canceled value.
     Rig rig;
     installPolicy(rig.manager, "2:60:60", "2:60:0");
 
@@ -1640,12 +1625,12 @@ void RateLimitManagerTest::awaitingCoroutineResumesSafelyOnCancel()
 
 void RateLimitManagerTest::siblingResumesCanceledWhenSharedSourceStops()
 {
-    // M-ER1, the manager-level guarantee the phase-5 worker leans on: a whole
-    // update runs several fetches off one shared std::stop_source, and a
-    // first-failure handler requests stop the instant any one of them fails.
-    // A sibling suspended awaiting its own future at that moment must resume
-    // from a *finished* Canceled value — never a QFuture cancellation, which
-    // would make QCoro call result() on a resultless future (the ER1 UB; see
+    // M-ER1, the manager-level guarantee the worker leans on: a whole update
+    // runs several fetches off one shared std::stop_source, and a first-failure
+    // handler requests stop the instant any one of them fails. A sibling
+    // suspended awaiting its own future at that moment must resume from a
+    // *finished* Canceled value — never a QFuture cancellation, which would
+    // make QCoro call result() on a resultless future (see
     // awaitingCoroutineResumesSafelyOnCancel for the single-fetch shape).
     Rig rig;
     installPolicy(rig.manager, "10:60:60", "0:60:0");

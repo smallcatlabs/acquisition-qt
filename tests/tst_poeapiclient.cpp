@@ -223,10 +223,9 @@ void PoeApiClientTest::characterPayloadCarriesTheWireBytes()
 void PoeApiClientTest::missingStashSubObjectIsAParseError()
 {
     // A 200 whose reply lacks its "stash" sub-object is classified at the
-    // facade as a Parse error (M2 D5/R2-4): it is deterministic per tab, and
-    // it must arrive as a typed FetchError — never as a success the worker
-    // has to second-guess. The old worker-side "stash is empty" branch held
-    // no FetchError and is deleted.
+    // facade as a Parse error (M2 D5): it is deterministic per tab, and it must
+    // arrive as a typed FetchError — never as a success the worker has to
+    // second-guess.
     Rig rig;
 
     Consumer<poe::StashPayload> consumer;
@@ -280,7 +279,7 @@ void PoeApiClientTest::garbageBodyBecomesParseError()
 {
     // A body that cannot be read is a Parse error VALUE, never an exception
     // and never an exceptional future — an exceptional future would rethrow
-    // out of the caller's co_await, crossing the value-only boundary (IR4).
+    // out of the caller's co_await, crossing the value-only boundary (D1).
     Rig rig;
 
     Consumer<poe::StashListWrapper> consumer;
