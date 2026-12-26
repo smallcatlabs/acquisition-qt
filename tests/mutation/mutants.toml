@@ -683,7 +683,7 @@ id = "ITEM28"
 area = "items"
 kind = "data"
 file = "src/item.cpp"
-what = "A blight-ravaged map has no map tier"
+what = "A blight-ravaged map has the tier of its monster level, not the one in its name"
 old = 'R"(^(?:Blighted |Blight-ravaged )?Map \(Tier ([1-9][0-9]?)\)$)"'
 new = 'R"(^(?:Blighted )?Map \(Tier ([1-9][0-9]?)\)$)"'
 

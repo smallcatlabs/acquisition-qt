@@ -244,8 +244,8 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     specs.push_back(requiredStat("req_filters.dex", "Dex", "Dexterity", FilterGroup::Requirements));
     specs.push_back(
         requiredStat("req_filters.int", "Int", "Intelligence", FilterGroup::Requirements));
-    // The tier may come from the base type rather than a property (#229),
-    // so presence is read from the numeric view.
+    // The tier may come from the base type (#229) or the monster level (#920)
+    // rather than a property, so presence is read from the numeric view.
     specs.push_back(minMax(
         "map_filters.map_tier",
         "Map Tier",

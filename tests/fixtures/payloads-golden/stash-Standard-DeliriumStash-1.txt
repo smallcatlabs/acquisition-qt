@@ -11,6 +11,7 @@ properties:
   Item Rarity = +136% (number 136)
   Monster Pack Size = +41% (number 41)
   More Maps = +100% (number 100)
+number without a property: Map Tier = 16
 mod table:
   #% increased Monster Damage = 23
   +#% to Monster Critical Strike Multiplier = 75
@@ -62,6 +63,7 @@ filters:
   acquisition.name = Blood Court Nightmare Map
   type_filters.category: Any Map; Maps
   type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 16
   map_filters.map_packsize = 41
   map_filters.map_iir = 136
   map_filters.map_bonus = 126
@@ -80,6 +82,7 @@ properties:
   Item Rarity = +183% (number 183)
   Monster Pack Size = +36% (number 36)
   More Threads = +50% (number 50)
+number without a property: Map Tier = 16
 mod table:
   #% increased Monster Damage = 39
   Buffs on Players expire #% faster = 100
@@ -122,6 +125,7 @@ filters:
   acquisition.name = Squandered Rubble Nightmare Map
   type_filters.category: Any Map; Maps
   type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 16
   map_filters.map_packsize = 36
   map_filters.map_iir = 183
   map_filters.map_bonus = 129

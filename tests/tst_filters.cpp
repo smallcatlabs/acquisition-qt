@@ -1230,35 +1230,49 @@ void FiltersTest::mapTierFromBaseType_data()
 {
     QTest::addColumn<QString>("baseType");
     QTest::addColumn<QString>("property");
+    // 0: the reply has no monster level.
+    QTest::addColumn<int>("monsterLevel");
     // 0: the item has no tier, and no bound on the tier finds it.
     QTest::addColumn<int>("tier");
 
-    QTest::newRow("a map") << "Map (Tier 16)" << "" << 16;
-    QTest::newRow("a quest item named like one") << "Shaper's Orb (Tier 3)" << "" << 0;
-    QTest::newRow("no map") << "Rusted Sword" << "" << 0;
+    QTest::newRow("a map") << "Map (Tier 16)" << "" << 0 << 16;
+    QTest::newRow("a quest item named like one") << "Shaper's Orb (Tier 3)" << "" << 0 << 0;
+    QTest::newRow("no map") << "Rusted Sword" << "" << 0 << 0;
     // A property, where an item has one, wins over the base type.
-    QTest::newRow("a map with the property") << "Map (Tier 3)" << "7" << 7;
+    QTest::newRow("a map with the property") << "Map (Tier 3)" << "7" << 0 << 7;
+    // So does the name over the monster level: every blight-ravaged map the
+    // trade site was seen to have is of level 85 (T49).
+    QTest::newRow("a blight-ravaged map") << "Blight-ravaged Map (Tier 14)" << "" << 85 << 14;
+    // The first tier is level 68, and there is none below it (#920).
+    QTest::newRow("the level of the first tier") << "Nightmare Map" << "" << 68 << 1;
+    QTest::newRow("a level below the first tier") << "Nightmare Map" << "" << 67 << 0;
     // An unexpected shape yields no tier rather than a wrong one.
-    QTest::newRow("no number") << "Map (Tier )" << "" << 0;
-    QTest::newRow("no closing bracket") << "Map (Tier 16" << "" << 0;
-    QTest::newRow("no digits") << "Map (Tier x)" << "" << 0;
-    QTest::newRow("text after the tier") << "Map (Tier 3) Extra" << "" << 0;
+    QTest::newRow("no number") << "Map (Tier )" << "" << 0 << 0;
+    QTest::newRow("no closing bracket") << "Map (Tier 16" << "" << 0 << 0;
+    QTest::newRow("no digits") << "Map (Tier x)" << "" << 0 << 0;
+    QTest::newRow("text after the tier") << "Map (Tier 3) Extra" << "" << 0 << 0;
 }
 
 void FiltersTest::mapTierFromBaseType()
 {
     QFETCH(QString, baseType);
     QFETCH(QString, property);
+    QFETCH(int, monsterLevel);
     QFETCH(int, tier);
 
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    const QString properties = property.isEmpty() ? QString()
-                                                  : QString(R"json(,
+    QString fields;
+    if (!property.isEmpty()) {
+        fields += QString(R"json(,
         "properties": [{"displayMode": 0, "name": "Map Tier", "values": [["%1", 0]]}]
     )json")
-                                                        .arg(property);
-    const auto item = makeFilterItem("map", properties, 0, "Normal", kIcon, baseType);
+                      .arg(property);
+    }
+    if (monsterLevel != 0) {
+        fields += QString(R"json(, "monsterLevel": %1)json").arg(monsterLevel);
+    }
+    const auto item = makeFilterItem("map", fields, 0, "Normal", kIcon, baseType);
     const FilterSpec &filter = catalog[catalog.indexOf("map_filters.map_tier")];
     const auto found = [&item, &filter](double min, double max) {
         return MatchesFilter(*item, filter, MinMaxState{.min = min, .max = max});

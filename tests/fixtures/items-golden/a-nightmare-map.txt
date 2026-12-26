@@ -1,0 +1,76 @@
+1 item(s)
+
+=== Blood Court Nightmare Map
+id: e9f8aaf012d5c98f3b19ced1265e7b3c6a125e6e3cf8a2fc92c20b0580ac0033
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="53" y="0" realm="pc"]
+frame type 2, category 'maps', item level 85, 1x1, count 1
+flags: identified, enchanted
+properties:
+  Atlas Drops = +126% (number 126)
+  Item Rarity = +136% (number 136)
+  Monster Pack Size = +41% (number 41)
+  More Maps = +100% (number 100)
+number without a property: Map Tier = 16
+mod table:
+  #% increased Monster Damage = 23
+  +#% to Monster Critical Strike Multiplier = 75
+  Delirium Reward Type: Currency = 0
+  Delirium Reward Type: Jewellery = 0
+  Monsters fire # additional Projectiles = 2
+  Monsters gain #% of Maximum Life as Extra Maximum Energy Shield = 74
+  Monsters gain a Power Charge on Hit = 0
+  Monsters have #% increased Area of Effect = 100
+  Monsters have #% increased Critical Strike Chance = 656
+  Monsters have +# to Maximum Power Charges = 1
+  Players have -#% to all maximum Resistances = 10
+  Players in Area are #% Delirious = 40
+  enchant Delirium Reward Type: Currency = 0
+  enchant Delirium Reward Type: Jewellery = 0
+  enchant Players in Area are #% Delirious = 40
+  explicit #% increased Monster Damage = 23
+  explicit +#% to Monster Critical Strike Multiplier = 75
+  explicit Monsters fire # additional Projectiles = 2
+  explicit Monsters gain #% of Maximum Life as Extra Maximum Energy Shield = 74
+  explicit Monsters gain a Power Charge on Hit = 0
+  explicit Monsters have #% increased Area of Effect = 100
+  explicit Monsters have #% increased Critical Strike Chance = 656
+  explicit Monsters have +# to Maximum Power Charges = 1
+  explicit Players have -#% to all maximum Resistances = 10
+tooltip:
+  <center><font color='#fff'>Blood Court Nightmare Map</font><hr>
+  Atlas Drops: <font color='#88f'>+126%</font><br>
+  Item Rarity: <font color='#88f'>+136%</font><br>
+  Monster Pack Size: <font color='#88f'>+41%</font><br>
+  More Maps: <font color='#88f'>+100%</font><br>
+  <hr>
+  <font color='#b4b4ff'>Delirium Reward Type: Jewellery<br>
+  Delirium Reward Type: Currency<br>
+  Players in Area are 40% Delirious</font><br>
+  <hr>
+  <font color='#88f'>Players have -10% to all maximum Resistances<br>
+  Monsters have 100% increased Area of Effect<br>
+  Monsters have 656% increased Critical Strike Chance<br>
+  +75% to Monster Critical Strike Multiplier<br>
+  23% increased Monster Damage<br>
+  Monsters fire 2 additional Projectiles<br>
+  Monsters have +1 to Maximum Power Charges<br>
+  Monsters gain a Power Charge on Hit<br>
+  Monsters gain 74% of Maximum Life as Extra Maximum Energy Shield</font></center>
+hash: bab86ce8c7fa7ee3f47b49a4cfc5bc75
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Blood Court Nightmare Map
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_tier = 16
+  map_filters.map_packsize = 41
+  map_filters.map_iir = 136
+  map_filters.map_bonus = 126
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="53" y="0" realm="pc"][/spoiler][/spoiler]
