@@ -1241,8 +1241,8 @@ private:
                     m_served[tab] = QJsonDocument(stash).toJson(QJsonDocument::Compact);
                 }
             }
-            for (const auto &[number, reply] : m_served) {
-                f.serveStash(f.tabs[number - 1].id, reply);
+            for (const auto &[number, answer] : m_served) {
+                f.serveStash(f.tabs[number - 1].id, answer);
             }
             return {};
         }
