@@ -1295,7 +1295,12 @@ start a one-job VM there. That run rebuilds only macOS and takes the Linux and
 Windows packages from the tag's own run. The job then
 needs the label `smallcat-macos`. That VM is a throwaway copy of a macOS 26
 image with Xcode 26.6 and Qt 6.11.3 at `QT_ROOT_DIR`, matching GitHub's
-`macos-26-arm64` image, and runs the job as a user without admin rights. Only
+`macos-26-arm64` image, and runs the job as a user without admin rights. Its
+System keychain holds Apple's Developer ID G2 intermediate
+(`DeveloperIDG2CA.cer`), as GitHub's image does. Without it a signing job
+fails there: started over SSH, `codesign` does not find an intermediate that
+is only in the job's own keychain, and every file ends in `unable to build
+chain to self-signed root` and `errSecInternalComponent`. Only
 the Release and macOS build workflows go there: a tag push or a hand-started
 Release that is no dry run when the runner is up, or either workflow started by
 hand with `laptop` chosen. No pull request does.
