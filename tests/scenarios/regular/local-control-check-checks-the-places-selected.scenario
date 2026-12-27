@@ -1,0 +1,117 @@
+# The local control's tool `check` (docs/user/local-control.md, #930) ticks
+# or clears the refresh check box of the stash tabs and characters its
+# argument `places` selects, as the window's Check Selected and Uncheck
+# Selected do for the rows selected: all call MainWindow::SetTabsChecked. It
+# answers what `tabs` then answers for the same places.
+setting local_control true
+start
+login
+check boxes
+  | ticked: #16, "KB/CF Champ"
+  | partly filled: #22, "~price 2 chaos" [price 2 chaos]
+  | partly filled: #24, "Market"
+
+# By name. The tree shows the box cleared.
+check control check {"places": {"names": ["KB/CF Champ", "Sale 9"]}, "checked": false}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {"names":["Sale 9"]},
+  |     "places": [
+  |         {"checked":false,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |     ]
+  | }
+check boxes
+  | empty: #16, "KB/CF Champ"
+  | partly filled: #22, "~price 2 chaos" [price 2 chaos]
+  | partly filled: #24, "Market"
+check control check {"places": {"names": ["KB/CF Champ"]}, "checked": true}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |     ]
+  | }
+check boxes
+  | ticked: #16, "KB/CF Champ"
+  | partly filled: #22, "~price 2 chaos" [price 2 chaos]
+  | partly filled: #24, "Market"
+
+# By type. The second and third tab are always refreshed, for their prices:
+# their boxes cannot be cleared, and the answer says each is still checked,
+# and locked.
+check control check {"places": {"types": ["PremiumStash"]}, "checked": false}
+  | {
+  |     "left_out": 0,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":false,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
+  |         {"checked":true,"id":"841d47b994","items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |     ]
+  | }
+check boxes
+  | empty: #16, "KB/CF Champ"
+  | partly filled: #22, "~price 2 chaos" [price 2 chaos]
+  | partly filled: #24, "Market"
+
+# The key `checked` of `places` says which places are meant, and the tool's
+# own `checked` what to write: the places that are not checked are checked.
+# `limit` is of the rows answered, not of the places written.
+check control check {"places": {"checked": false}, "checked": true, "limit": 0}
+  | {
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check boxes
+  | ticked: #16, "KB/CF Champ"
+  | partly filled: #22, "~price 2 chaos" [price 2 chaos]
+  | partly filled: #24, "Market"
+
+# An act is told what it acts on, and what to write: a call without `places`
+# or without `checked` is refused, and writes nothing.
+check control check {"checked": false}
+  | (the tool could not)
+  | check takes `places`, the stash tabs and characters to act on: {"places": {}} means every one
+check control check {"places": {}}
+  | (the tool could not)
+  | check takes `checked`, which is true to check the places and false to uncheck them
+check control check {"places": {}, "checked": null}
+  | (the tool could not)
+  | check takes `checked`, which is true to check the places and false to uncheck them
+check control check {"places": {}, "checked": "false"}
+  | (the tool could not)
+  | check takes `checked`, which is true to check the places and false to uncheck them
+check control check {"places": {"tabs": ["Market"]}, "checked": false}
+  | (the tool could not)
+  | places has no key `tabs`: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
+check boxes
+  | ticked: #16, "KB/CF Champ"
+  | partly filled: #22, "~price 2 chaos" [price 2 chaos]
+  | partly filled: #24, "Market"
+
+# Every place, said on purpose; and what a refresh of the checked tabs then
+# fetches is what the answer says is checked.
+check control check {"places": {}, "checked": false}
+  | {
+  |     "left_out": 0,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":false,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
+  |         {"checked":true,"id":"841d47b994","items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |     ]
+  | }
+refresh Refresh checked tabs
+check api
+  | HEAD /stash/Hardcore
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123

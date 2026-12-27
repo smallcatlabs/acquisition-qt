@@ -214,6 +214,7 @@ What a checkpoint can print:
 | `rows` | the same without the marks of the selection and the current row, for a scenario that selects nothing: which row is current at a start depends on when the tree got the focus |
 | `tree changes`, `rows changes` | the lines that differ from the last `check tree`, or `check rows` |
 | `row <name>` | one row |
+| `boxes` | the check box of every visible row that has one (a tab, a character, a folder), before the row's name: `ticked`, `empty`, or `partly filled`, which is a tab that is always refreshed or a folder whose tabs are not all alike |
 | `status`, `editor`, `menus`, `menu <title>`, `list <list>` | the status bar; the price editor, or that it is not shown; the menus of the menu bar; a menu's entries; a list's entry |
 | `shop history` | the update history window, once `menu Update history...` opened it: its rows without their time, the marked one after `>`, and what the window says of that one |
 | `backups` | the backups in the data directory; whether the status bar says what they use; how often the log said it |

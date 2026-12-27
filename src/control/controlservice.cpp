@@ -227,6 +227,10 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return tabs(arguments);
     case ControlToolId::Menu:
         return menu(arguments);
+    case ControlToolId::Refresh:
+        return refresh(arguments);
+    case ControlToolId::Check:
+        return check(arguments);
     case ControlToolId::Items:
         return items(arguments);
     case ControlToolId::Show:
@@ -262,22 +266,26 @@ std::expected<PlaceSelection, QString> ControlService::selectPlaces(const QJsonO
                         });
 }
 
-mcp::Called ControlService::tabs(const QJsonObject &arguments) const
+std::expected<PlaceSelection, QString> ControlService::selectPlacesToActOn(
+    const char *tool, const QJsonObject &arguments) const
 {
-    const auto selected = selectPlaces(arguments);
-    if (!selected) {
-        return mcp::Text(selected.error(), true);
+    const char *places = PlacesArgument().name;
+    if (!IsGiven(arguments.value(places))) {
+        return std::unexpected(
+            QString("%1 takes `%2`, the stash tabs and characters to act on: {\"%2\": {}} means "
+                    "every one")
+                .arg(tool, places));
     }
-    const auto limit = Limit(arguments, 100);
-    if (!limit) {
-        return mcp::Text(limit.error(), true);
-    }
+    return selectPlaces(arguments);
+}
 
+QJsonObject ControlService::placesAnswer(const PlaceSelection &selected, qsizetype limit) const
+{
     // An item is of the place it is shown under. The items are counted in
     // one pass over the published collection, as a snapshot's consumer may
     // (ItemsManager::items), and only where a row will say a count.
     std::map<LocationInventory::Key, int> held;
-    if (*limit > 0 && !selected->places.empty()) {
+    if (limit > 0 && !selected.places.empty()) {
         for (const auto &item : m_items_manager.items()) {
             ++held[LocationInventory::KeyFor(item->location())];
         }
@@ -285,8 +293,8 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
 
     const LocationInventory &inventory = m_items_manager.locationInventory();
     QJsonArray rows;
-    for (const ItemLocation &place : selected->places) {
-        if (rows.size() == *limit) {
+    for (const ItemLocation &place : selected.places) {
+        if (rows.size() == limit) {
             break;
         }
         QJsonObject row{{"id", place.id()},
@@ -300,10 +308,23 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
         }
         rows.append(row);
     }
-    return Json({{"matched", qint64(selected->places.size())},
-                 {"matched_nothing", selected->matched_nothing},
-                 {"left_out", qint64(selected->places.size()) - rows.size()},
-                 {"places", rows}});
+    return {{"matched", qint64(selected.places.size())},
+            {"matched_nothing", selected.matched_nothing},
+            {"left_out", qint64(selected.places.size()) - rows.size()},
+            {"places", rows}};
+}
+
+mcp::Called ControlService::tabs(const QJsonObject &arguments) const
+{
+    const auto selected = selectPlaces(arguments);
+    if (!selected) {
+        return mcp::Text(selected.error(), true);
+    }
+    const auto limit = Limit(arguments, 100);
+    if (!limit) {
+        return mcp::Text(limit.error(), true);
+    }
+    return Json(placesAnswer(*selected, *limit));
 }
 
 QAction *ControlService::servedAction(const QString &name) const
@@ -351,6 +372,77 @@ mcp::Called ControlService::menu(const QJsonObject &arguments)
     QMetaObject::invokeMethod(action, &QAction::trigger, Qt::QueuedConnection);
     return Json(
         {{"triggered", name}, {"text", action->text()}, {"then", "status says what follows"}});
+}
+
+mcp::Called ControlService::refresh(const QJsonObject &arguments)
+{
+    const auto selected = selectPlacesToActOn("refresh", arguments);
+    if (!selected) {
+        return mcp::Text(selected.error(), true);
+    }
+    const auto limit = Limit(arguments, 100);
+    if (!limit) {
+        return mcp::Text(limit.error(), true);
+    }
+    // The window refuses a refresh while one runs, as the user's own: in a
+    // message box that waits for the user (RefreshWorker::Update,
+    // MainWindow::OnNotifyUser), which this tool has no way to answer. So
+    // the tool asks first and refuses in its answer.
+    if (m_items_worker.isRefreshing()) {
+        return mcp::Text("a refresh is running, so none was started: `status` says whether one "
+                         "runs, and how the last one ended",
+                         true);
+    }
+    // The rows are the places as they are before anything is fetched.
+    QJsonObject answer = placesAnswer(*selected, *limit);
+    // Called here and not queued, as `menu` queues what it triggers: nothing
+    // is run between the question above and this call, so no other refresh
+    // has started, and the one box the call could open is ruled out. The
+    // worker's other box says that a refresh waits for the stored items to
+    // load, and no place is published before they have.
+    m_main_window.RefreshTabs(selected->places);
+    // Whether a refresh runs is read from the worker, not concluded from the
+    // places, and answered under the key `status` has for it: that is true
+    // in every case, where "started" would be wrong in the last one here.
+    // The window starts none for no places (RefreshTabs). The worker
+    // starts none for places of which its own list holds no tab, which the
+    // places published can hold after a refresh that failed (M2 D3): it
+    // says so on the status bar, and no RefreshFinished follows. And an
+    // update whose list request is answered inside the call, as that of an
+    // endpoint cooling down after a failed setup is (network-redesign D4),
+    // has failed and is over by now: `status` says `failed`.
+    const bool running = m_items_worker.isRefreshing();
+    answer.insert("refresh_running", running);
+    if (running) {
+        answer.insert("then", "status says what follows");
+    } else if (!selected->places.empty()) {
+        answer.insert("then", "no refresh runs: status says why");
+    }
+    return Json(answer);
+}
+
+mcp::Called ControlService::check(const QJsonObject &arguments)
+{
+    const auto selected = selectPlacesToActOn("check", arguments);
+    if (!selected) {
+        return mcp::Text(selected.error(), true);
+    }
+    const QJsonValue checked = arguments.value(kCheckedArgument);
+    if (!checked.isBool()) {
+        return mcp::Text(QString("check takes `%1`, which is true to check the places and false "
+                                 "to uncheck them")
+                             .arg(kCheckedArgument),
+                         true);
+    }
+    const auto limit = Limit(arguments, 100);
+    if (!limit) {
+        return mcp::Text(limit.error(), true);
+    }
+    // The window writes, and redraws its checkboxes. It opens nothing, so it
+    // is called here. What it does not write, the checkbox of a place that
+    // is always refreshed, is seen in the rows: they are read afterwards.
+    m_main_window.SetTabsChecked(selected->places, checked.toBool());
+    return Json(placesAnswer(*selected, *limit));
 }
 
 mcp::Called ControlService::items(const QJsonObject &arguments) const

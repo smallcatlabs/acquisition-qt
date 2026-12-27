@@ -36,7 +36,7 @@
 
 // Every tool. ControlService::call switches on it, so a tool that is listed
 // and not done does not compile.
-enum class ControlToolId { Status, Tabs, Menu, Items, Show };
+enum class ControlToolId { Status, Tabs, Menu, Refresh, Check, Items, Show };
 
 enum class ControlKind {
     Look, // reads, and changes nothing
@@ -85,6 +85,11 @@ const QStringList &ControlMenuActions();
 
 // The argument of `menu` that names the action to trigger.
 inline constexpr const char *kActionArgument = "action";
+
+// The argument of `check` that says what to write: true checks the places
+// selected, false unchecks them. The selector's key of the same name
+// (placeselector.h) says which places are meant.
+inline constexpr const char *kCheckedArgument = "checked";
 
 // The argument of `show` that names the item, by its id.
 inline constexpr const char *kIdArgument = "id";

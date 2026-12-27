@@ -1,0 +1,107 @@
+# The local control's tool `refresh` (docs/user/local-control.md, #930)
+# refreshes the stash tabs and characters its argument `places` selects, as
+# the window's Refresh Selected refreshes the rows selected: both call
+# MainWindow::RefreshTabs. It answers whether a refresh then runs, as `status`
+# does, and which places it is of; `status` says what follows.
+setting local_control true
+start
+login
+select KB/CF Champ
+check tree
+  | *>[+] #16, "KB/CF Champ"
+  |   [+] #22, "~price 2 chaos" [price 2 chaos]
+  |   [+] #24, "Market"
+
+# One tab, by name: the list of the stash tabs and that tab, and no other.
+check control refresh {"places": {"names": ["Market", "Sale 9"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {"names":["Sale 9"]},
+  |     "places": [
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |     ],
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | HEAD /stash/Hardcore
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/11ecbfa123
+  | GET /stash/Hardcore/11ecbfa123
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "last_refresh": "clean",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Received 1 stash tabs"
+  | }
+
+# Nothing selected: nothing is started, and the answer says none runs. It is
+# no failure, as a name that no place has is none.
+check control refresh {"places": {"names": ["Sale 9"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {"names":["Sale 9"]},
+  |     "places": [],
+  |     "refresh_running": false
+  | }
+check control refresh {"places": {"types": []}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "places": [],
+  |     "refresh_running": false
+  | }
+
+# An act is told what it acts on: without `places` it is refused, where a
+# tool that looks takes every place. So is a `places` that cannot be read.
+check control refresh
+  | (the tool could not)
+  | refresh takes `places`, the stash tabs and characters to act on: {"places": {}} means every one
+check control refresh {"places": null, "limit": 1}
+  | (the tool could not)
+  | refresh takes `places`, the stash tabs and characters to act on: {"places": {}} means every one
+check control refresh {"places": {"name": ["Market"]}}
+  | (the tool could not)
+  | places has no key `name`: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
+check control refresh {"places": {}, "limit": -1}
+  | (the tool could not)
+  | `limit` is not a whole number of 0 or more
+check api
+check refresh
+  | clean
+
+# Every place, said on purpose. `limit` is of the rows answered, not of the
+# places refreshed.
+check control refresh {"places": {}, "limit": 1}
+  | {
+  |     "left_out": 2,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |     ],
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | GET /stash/Hardcore
+  | GET /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check refresh
+  | clean
+
+# The tool took its places from its argument: the window's selection is as it
+# was, and nothing opened.
+check tree changes
+check dialogs
+check status
+  | Ready: Received 3 stash tabs
+  | Local control on (last call: refresh)

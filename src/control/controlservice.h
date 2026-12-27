@@ -44,6 +44,8 @@ private:
     mcp::Called status() const;
     mcp::Called tabs(const QJsonObject &arguments) const;
     mcp::Called menu(const QJsonObject &arguments);
+    mcp::Called refresh(const QJsonObject &arguments);
+    mcp::Called check(const QJsonObject &arguments);
     mcp::Called items(const QJsonObject &arguments) const;
     mcp::Called show(const QJsonObject &arguments) const;
 
@@ -54,6 +56,17 @@ private:
     // The places a tool's argument `places` means (placeselector.h), of
     // those published now. Every tool that takes places asks here.
     std::expected<PlaceSelection, QString> selectPlaces(const QJsonObject &arguments) const;
+
+    // The same for a tool that acts on the places, which is told what it
+    // acts on: a call of `tool` that does not give `places` is refused.
+    std::expected<PlaceSelection, QString> selectPlacesToActOn(const char *tool,
+                                                               const QJsonObject &arguments) const;
+
+    // What `tabs` answers for the places selected: how many there are, a row
+    // for each of the first `limit`, and what of the argument matched
+    // nothing. Every tool that answers places answers this, so a place has
+    // one row.
+    QJsonObject placesAnswer(const PlaceSelection &selected, qsizetype limit) const;
 
     const SessionIdentity &m_identity;
     const ItemsManager &m_items_manager;

@@ -121,8 +121,9 @@ const ControlArgument &PlacesArgument()
         description
             += " The values of one key are alternatives and the keys narrow each other: "
                "{\"types\": [\"QuadStash\", \"MapStash\"], \"checked\": true} means the quad and "
-               "map tabs that are checked. Without the argument, or with {}, every stash tab and "
-               "character is meant. A list that is empty means none.";
+               "map tabs that are checked. {} means every stash tab and character, and so does a "
+               "call without the argument, except to a tool that requires it. A list that is "
+               "empty means none.";
         return ControlArgument{"places",
                                {{"type", "object"},
                                 {"description", description},

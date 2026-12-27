@@ -28,7 +28,20 @@ namespace {
                  {"minimum", 0},
                  {"description",
                   "The most rows answered: 100 without it. `matched` counts every row there is "
-                  "to answer all the same, so 0 only counts."}}};
+                  "to answer all the same, so 0 answers the count alone. It limits the answer "
+                  "only: a tool that acts does so on every place selected, whatever the limit. "
+                  "`tabs` with the same `places` says what a selection means and changes "
+                  "nothing."}}};
+    }
+
+    // The places of a tool that acts on them (placeselector.h). An act is
+    // told what it acts on, so its `places` is required, and every place is
+    // said on purpose, as {}.
+    ControlArgument PlacesToActOn()
+    {
+        ControlArgument places = PlacesArgument();
+        places.required = true;
+        return places;
     }
 
 } // namespace
@@ -90,6 +103,48 @@ const std::vector<ControlTool> &ControlTools()
             {"description",
              "The entry to trigger, by its `name` in the list. Without it nothing is triggered "
              "and the entries are listed."}}}},
+         ControlKind::Act},
+        {ControlToolId::Refresh,
+         "refresh",
+         "Refresh stash tabs and characters",
+         "Refreshes the stash tabs and characters `places` selects: Acquisition fetches them "
+         "from the game again, as Refresh Selected in its window does for the rows selected "
+         "there. `places` is required: {} means every stash tab and character. The answer is "
+         "one JSON object and comes at once, before anything is fetched. `refresh_running` says "
+         "whether a refresh runs now, as the same key of `status` does: true where the tool "
+         "has started one. `matched`, `places`, `left_out` and `matched_nothing` say of which "
+         "places, as `tabs` answers them, each row as it was before the refresh. Call `status` "
+         "to follow the refresh and to see how it ended. Where `places` selects nothing, "
+         "nothing is started and `refresh_running` is false. Where places are selected and "
+         "`refresh_running` is false all the same, none will end: Acquisition started none, as "
+         "for a stash tab that the game no longer lists, or the refresh failed at once, and "
+         "`status` says which in its `status` and `last_refresh`. While a refresh is running "
+         "none is started and the call is refused. A refresh started here ends as one started in "
+         "the window does, "
+         "the automatic shop update included: where `status` says `automatic_shop_update` is "
+         "true, a refresh that ends clean posts the user's forum shop if it has changed.",
+         {PlacesToActOn(), LimitArgument()},
+         ControlKind::Act},
+        {ControlToolId::Check,
+         "check",
+         "Check or uncheck stash tabs and characters",
+         "Checks or unchecks the refresh checkbox of the stash tabs and characters `places` "
+         "selects, as Check Selected and Uncheck Selected in Acquisition's window do for the "
+         "rows selected there. A refresh of the checked tabs, which is the entry "
+         "`actionRefreshCheckedTabs` of `menu` and the window's automatic refresh, fetches the "
+         "places that are checked and no other. `places` and `checked` are both required: {} "
+         "for `places` means every stash tab and character. The answer is what `tabs` answers "
+         "for the same places once they are written. A place that is `locked` is always "
+         "refreshed, because it or an item in it has a price: it stays `checked` whatever is "
+         "asked, and its row says so. Nothing is fetched.",
+         {PlacesToActOn(),
+          {kCheckedArgument,
+           {{"type", "boolean"},
+            {"description",
+             "What to write: true checks the places selected, false unchecks them. The key "
+             "`checked` of `places` is another thing: it says which places are meant."}},
+           true},
+          LimitArgument()},
          ControlKind::Act},
         {ControlToolId::Items,
          "items",

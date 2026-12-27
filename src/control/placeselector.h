@@ -71,7 +71,8 @@ struct PlaceSelection
 
 // The places of `inventory` that `argument` means, which is a tool's
 // argument `places`. Where the call does not give it (IsGiven), every place
-// is meant, and a key of it that is not given says nothing. `checked` says
+// is meant, and a key of it that is not given says nothing; a tool that acts
+// refuses a call that does not give it, before it asks here. `checked` says
 // whether a place's refresh checkbox is checked
 // (BuyoutManager::GetRefreshChecked).
 // An argument that cannot be read, for a key that is not known or a value

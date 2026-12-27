@@ -108,6 +108,8 @@ another data directory than its own.
 | `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none`; and whether **Shop > Automatically update shop** is ticked (`automatic_shop_update`) |
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
 | `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
+| `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, and says whether a refresh then runs; refused while one is running already |
+| `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `tabs` does |
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, a row for each |
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
 
@@ -204,7 +206,8 @@ acquisition control menu '{"action": "actionRefreshCheckedTabs"}'
   opens in the window and waits for you to close it. The tool's answer is the
   same as ever, since the box opens after it. A script or an agent should
   call `status` first, and trigger no refresh while `refresh_running` is
-  `true`.
+  `true`. The tool `refresh`, below, opens no such box: it refuses in its
+  answer.
 - A refresh started here ends as one you start in the window does, the
   [automatic shop update](forum-shop.md) included: while **Shop >
   Automatically update shop** is ticked, a refresh that ends clean posts your
@@ -214,6 +217,94 @@ acquisition control menu '{"action": "actionRefreshCheckedTabs"}'
   forum shop, and `status` has no `automatic_shop_update` there.
 - A name that is not in the list is refused, and the answer names those that
   are. An entry that is not enabled is refused too.
+
+### `refresh`
+
+```
+acquisition control refresh '{"places": {"names": ["Sale 1"]}}'
+```
+
+```
+{
+    "left_out": 0,
+    "matched": 1,
+    "matched_nothing": {},
+    "places": [
+        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":false,"name":"Sale 1","type":"PremiumStash"}
+    ],
+    "refresh_running": true,
+    "then": "status says what follows"
+}
+```
+
+The tool refreshes the stash tabs and characters that `places` selects, as
+**Refresh Selected** does for the rows you have selected in the window. It
+does not touch your selection.
+
+- `places` must be given: a tool that acts is told what it acts on. To
+  refresh every tab and character, say so with `{"places": {}}`.
+- `refresh_running` says whether a refresh is running now, as the same key
+  of `status` does: it is `true` when the tool has started one. `matched`,
+  `places`, `left_out`, `matched_nothing` and `limit` are as in `tabs`, and
+  say which tabs and characters the refresh is of; a row is as it was before
+  the refresh. `limit` only limits the rows answered: every place selected is
+  refreshed.
+- The tool answers as soon as the refresh has started. It does not wait for
+  it to end, and does not say how it went: `status` says whether a refresh is
+  running, and how the last one ended.
+- If `places` selects nothing, nothing is started, and `refresh_running` is
+  `false`. That is not a failure.
+- `refresh_running` can be `false` although `places` selected something. No
+  refresh will end then: Acquisition started none, as for a stash tab that
+  the game no longer lists, or the refresh failed at once. The answer says
+  `"then": "no refresh runs: status says why"`, and `status` has the reason
+  in its `status` line, with `last_refresh` as `failed` where one failed.
+- While a refresh is running, no other is started: the tool is refused and
+  says that a refresh is running. No box opens in the window.
+- A refresh started here ends as one you start in the window does, the
+  [automatic shop update](forum-shop.md) included, as said for `menu` above:
+  while **Shop > Automatically update shop** is ticked, a refresh that ends
+  clean posts your forum shop if it has changed. `status` says whether the
+  entry is ticked, as `automatic_shop_update`.
+
+### `check`
+
+```
+acquisition control check '{"places": {"types": ["PremiumStash"]}, "checked": false}'
+```
+
+```
+{
+    "left_out": 0,
+    "matched": 2,
+    "matched_nothing": {},
+    "places": [
+        {"checked":false,"id":"0f9e8d7c6b","items":12,"locked":false,"name":"Dump","type":"PremiumStash"},
+        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":true,"name":"Sale 1","type":"PremiumStash"}
+    ]
+}
+```
+
+The tool ticks or clears the
+[refresh check box](searching.md#the-main-window) of the stash tabs and
+characters that `places` selects, as **Check Selected** and **Uncheck
+Selected** do for the rows you have selected in the window. You see the check
+boxes change. Nothing is fetched.
+
+- `places` and `checked` must both be given. `checked` is `true` to tick the
+  boxes and `false` to clear them. To mean every tab and character, say so
+  with `{"places": {}}`.
+- The argument `checked` is what to write. The key `checked` inside `places`
+  is another thing: it selects by what the boxes say now. So
+  `{"places": {"checked": false}, "checked": true}` ticks every box that is
+  not ticked.
+- The answer is what `tabs` answers for the same tabs and characters once the
+  boxes are written.
+- A tab that is `locked` is [always refreshed](pricing.md#prices-set-in-the-game),
+  because it or an item in it has a price. Its box cannot be cleared: its row
+  still says `"checked":true`, as for *Sale 1* above.
+- The check boxes are saved for the account in that league, as when you tick
+  or clear them in the window.
 
 ### `items`
 
@@ -318,9 +409,10 @@ The values of one key are alternatives, and the keys narrow each other:
 {"places": {"types": ["QuadStash", "MapStash"], "checked": true}}
 ```
 
-selects the quad tabs and map tabs that are checked. Without `places`, or
-with `{}`, every tab and character is selected. A list with nothing in it
-selects nothing. An argument or a key that is `null` counts as left out, for
+selects the quad tabs and map tabs that are checked. With `{}` every tab and
+character is selected, and so they are without `places` by a tool that looks.
+A tool that acts on them, `refresh` or `check`, is refused without `places`.
+A list with nothing in it selects nothing. An argument or a key that is `null` counts as left out, for
 `places` as for any other argument.
 
 A folder is never selected itself, since nothing is fetched from or stored for
