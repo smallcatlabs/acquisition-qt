@@ -53,6 +53,7 @@ acquisition control status
 {
     "account": "YourAccount#1234",
     "automatic_shop_update": false,
+    "items_loaded": true,
     "last_refresh": "clean",
     "league": "Standard",
     "realm": "pc",
@@ -64,6 +65,12 @@ acquisition control status
 `acquisition control` alone lists the tools, with what each does and takes.
 A tool's arguments, where it takes any, follow it as one JSON object. If
 Acquisition was started with `--data-dir`, give the command the same option.
+
+Right after a start Acquisition still reads the stash tabs, characters and
+items it stored, which takes some seconds on a large account. The tools
+answer from the login on, and until the load has ended `items_loaded` is
+`false`, `tabs` and `items` list nothing, and `refresh` starts nothing. A
+script that starts with Acquisition waits for `items_loaded` to be `true`.
 
 On Windows the program is `acquisition.exe` in the folder Acquisition was
 installed to. It has no console window of its own, so typed at a command
@@ -105,7 +112,7 @@ another data directory than its own.
 
 | Tool | Kind | What it answers |
 |---|---|---|
-| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none`; and whether **Shop > Automatically update shop** is ticked (`automatic_shop_update`) |
+| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none`; whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop > Automatically update shop** is ticked (`automatic_shop_update`) |
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
 | `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, and says whether a refresh then runs; refused while one is running already |

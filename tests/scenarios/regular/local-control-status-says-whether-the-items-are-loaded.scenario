@@ -1,0 +1,55 @@
+# The local control's tool `status` (docs/user/local-control.md, #930) says
+# whether Acquisition has loaded the items it stored. It answers from the
+# login on, and a start on a large account takes seconds: until the load has
+# ended no place and no item is known, so `tabs` and `items` list nothing,
+# and `items_loaded` is what tells that from an account that holds nothing.
+setting local_control true
+hold game data
+start
+login
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "items_loaded": false,
+  |     "last_refresh": "none",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Initializing: Waiting for the game data"
+  | }
+check control tabs {"limit": 0}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check control items {"limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+release game data
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "items_loaded": true,
+  |     "last_refresh": "none",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Parsed 7 items from 3 tabs"
+  | }
+check control items {"limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }

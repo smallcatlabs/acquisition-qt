@@ -248,6 +248,7 @@ mcp::Called ControlService::status() const
                        {"realm", m_identity.realm()},
                        {"league", m_identity.league()},
                        {"status", m_main_window.StatusLine()},
+                       {"items_loaded", m_items_worker.isInitialized()},
                        {"refresh_running", m_items_worker.isRefreshing()},
                        {"last_refresh", m_last_refresh}};
     // Whether a refresh that ends clean posts the forum shop
