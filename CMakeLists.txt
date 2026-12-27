@@ -610,6 +610,8 @@ set(ACQ_UTIL
     src/util/json_writers.h
     src/util/logging.cpp
     src/util/logging.h
+    src/util/mcpprotocol.cpp
+    src/util/mcpprotocol.h
     src/util/networkmanager.cpp
     src/util/networkmanager.h
     src/util/oauthmanager.cpp

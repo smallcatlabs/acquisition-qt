@@ -50,6 +50,7 @@
 #include <thread>
 
 #include "appdriver.h"
+#include "util/mcpprotocol.h"
 #include "version_defines.h"
 
 namespace {
@@ -441,39 +442,10 @@ namespace {
 
     // --- the MCP server (--mcp) ---
     //
-    // The Model Context Protocol, revision 2026-07-28, over standard input
-    // and output: one JSON-RPC message a line, and nothing else on standard
-    // output. Of the revision, what a server that offers tools and nothing
-    // else needs: server/discover, tools/list, tools/call, the protocol
-    // version and the client's capabilities read from every request's _meta,
-    // and the errors. The revision keeps no state for a connection, so a
-    // sandbox is named in every call that means one.
-    //
-    // A client that opens with `initialize` is of the revision before,
-    // 2025-11-25, and is answered as that one says for as long as the
-    // process lives: initialize, notifications/initialized, ping, and the
-    // same two tool methods without the _meta.
-    //
-    // Left out, of both: resources, prompts, completion, subscriptions and
-    // list-changed notifications (the list of tools never changes), progress,
-    // multi round-trip requests, tasks and the other extensions, structured
-    // content and output schemas, tool annotations and icons, pagination
-    // (five tools are one page), and the Streamable HTTP transport with its
-    // authorization. A cancellation is read and dropped: a request is
-    // answered before the next message is read.
-
-    constexpr const char *kModern = "2026-07-28";
-    constexpr const char *kLegacy = "2025-11-25";
-    constexpr const char *kVersionKey = "io.modelcontextprotocol/protocolVersion";
-    constexpr const char *kCapabilitiesKey = "io.modelcontextprotocol/clientCapabilities";
-    constexpr const char *kServerKey = "io.modelcontextprotocol/serverInfo";
-
-    // JSON-RPC's own codes, and the one of the revision's that is used.
-    constexpr int kParseError = -32700;
-    constexpr int kInvalidRequest = -32600;
-    constexpr int kMethodNotFound = -32601;
-    constexpr int kInvalidParams = -32602;
-    constexpr int kUnsupportedVersion = -32022;
+    // The Model Context Protocol over standard input and output
+    // (util/mcpprotocol.h has the protocol, and what of it is left out). The
+    // revision keeps no state for a connection, so a sandbox is named in
+    // every call that means one.
 
     // Each sandbox is a process with the whole application in it.
     constexpr int kSandboxes = 4;
@@ -501,139 +473,43 @@ namespace {
             : m_show(show)
         {}
 
-        // One message in: the message that answers it, if it is to be
-        // answered.
-        std::optional<QJsonObject> message(const QByteArray &line)
+        // The protocol over this server's tools.
+        mcp::Protocol protocol()
         {
-            QJsonParseError parsed;
-            const QJsonDocument document = QJsonDocument::fromJson(line, &parsed);
-            if (parsed.error != QJsonParseError::NoError) {
-                return error({}, kParseError, "Parse error: " + parsed.errorString());
-            }
-            if (!document.isObject()) {
-                return error({}, kInvalidRequest, "Invalid Request: a message is one JSON object");
-            }
-            const QJsonObject request = document.object();
-            const QJsonValue id = request.value("id");
-            if (!request.value("method").isString()) {
-                // A response is not a client's to send, and gets none.
-                if (request.contains("result") || request.contains("error")) {
-                    return std::nullopt;
+            std::vector<mcp::Tool> listed;
+            for (const Tool &tool : tools()) {
+                QJsonObject properties;
+                QJsonArray required;
+                for (const Argument &argument : tool.arguments) {
+                    properties.insert(argument.name,
+                                      QJsonObject{{"type", "string"},
+                                                  {"description", argument.meaning}});
+                    required << argument.name;
                 }
-                return error(id, kInvalidRequest, "Invalid Request: no method");
-            }
-            if (!request.contains("id")) {
-                // A notification: notifications/initialized, a cancellation
-                // of what is answered already. None is answered.
-                return std::nullopt;
-            }
-            if (!id.isString() && !id.isDouble()) {
-                return error({}, kInvalidRequest, "Invalid Request: the id is a string or a number");
-            }
-            if (request.value("jsonrpc").toString() != "2.0") {
-                return error(id, kInvalidRequest, "Invalid Request: jsonrpc is \"2.0\"");
-            }
-            const QJsonValue given = request.value("params");
-            if (!given.isUndefined() && !given.isObject()) {
-                return error(id, kInvalidParams, "Invalid params: params is an object");
-            }
-            const QJsonObject params = given.toObject();
-            const QString method = request.value("method").toString();
-
-            if (method == "initialize") {
-                return initialize(id, params);
-            }
-            // Which revision a request is of is its own to say; one that
-            // does not say is of the revision before, if this process was
-            // opened that way.
-            const QJsonObject meta = params.value("_meta").toObject();
-            const bool modern = meta.contains(kVersionKey);
-            if (modern) {
-                const QJsonValue version = meta.value(kVersionKey);
-                if (!version.isString()) {
-                    return error(id,
-                                 kInvalidParams,
-                                 "Invalid params: the protocol version is a string");
+                QJsonObject schema{{"type", "object"}, {"additionalProperties", false}};
+                if (!properties.isEmpty()) {
+                    schema.insert("properties", properties);
+                    schema.insert("required", required);
                 }
-                if (version.toString() != kModern) {
-                    return error(id,
-                                 kUnsupportedVersion,
-                                 "Unsupported protocol version",
-                                 QJsonObject{{"supported", QJsonArray{kModern, kLegacy}},
-                                             {"requested", version}});
-                }
-                if (!meta.value(kCapabilitiesKey).isObject()) {
-                    return error(id,
-                                 kInvalidParams,
-                                 QString("Invalid params: _meta carries no %1")
-                                     .arg(kCapabilitiesKey));
-                }
-            } else if (!m_initialized) {
-                return error(id,
-                             kInvalidParams,
-                             QString("Invalid params: _meta carries no %1. This server speaks %2, "
-                                     "and %3 after an initialize request")
-                                 .arg(kVersionKey, kModern, kLegacy));
+                listed.push_back({tool.name, tool.title, tool.description, schema});
             }
-
-            if (modern && (method == "server/discover")) {
-                return result(id,
-                              modern,
-                              {{"supportedVersions", QJsonArray{kModern, kLegacy}},
-                               {"capabilities", capabilities()},
-                               {"instructions", kInstructions},
-                               {"ttlMs", 0},
-                               {"cacheScope", "public"}});
-            }
-            if (!modern && (method == "ping")) {
-                return result(id, modern, {});
-            }
-            if (method == "tools/list") {
-                if (params.contains("cursor")) {
-                    return error(id, kInvalidParams, "Invalid params: no such cursor");
-                }
-                QJsonObject listed{{"tools", listTools()}};
-                if (modern) {
-                    // The list is this build's, and asking again costs
-                    // nothing here.
-                    listed.insert("ttlMs", 0);
-                    listed.insert("cacheScope", "public");
-                }
-                return result(id, modern, listed);
-            }
-            if (method == "tools/call") {
-                if (!params.value("name").isString()) {
-                    return error(id, kInvalidParams, "Invalid params: tools/call names no tool");
-                }
-                const QJsonValue arguments = params.value("arguments");
-                if (!arguments.isUndefined() && !arguments.isObject()) {
-                    return error(id, kInvalidParams, "Invalid params: arguments is an object");
-                }
-                const QString name = params.value("name").toString();
-                for (const Tool &tool : tools()) {
-                    if (name == tool.name) {
-                        const std::optional<Called> refused = unknownArgument(tool,
-                                                                              arguments.toObject());
-                        const Called called = refused ? *refused
-                                                      : (this->*tool.call)(arguments.toObject());
-                        return result(id,
-                                      modern,
-                                      {{"content", called.content}, {"isError", called.failed}});
-                    }
-                }
-                return error(id, kInvalidParams, "Unknown tool: " + name);
-            }
-            return error(id, kMethodNotFound, "Method not found: " + method);
+            return mcp::Protocol({"acq_drive",
+                                  "Acquisition sandbox driver",
+                                  APP_VERSION_STRING,
+                                  kInstructions},
+                                 std::move(listed),
+                                 [this](const mcp::Tool &called, const QJsonObject &arguments) {
+                                     for (const Tool &tool : tools()) {
+                                         if (called.name == tool.name) {
+                                             return (this->*tool.call)(arguments);
+                                         }
+                                     }
+                                     return text("no such tool", true);
+                                 });
         }
 
     private:
-        // What a tool answers. `failed`: the tool could not do what was
-        // asked, and the text says why, for the model to read and try again.
-        struct Called
-        {
-            QJsonArray content;
-            bool failed = false;
-        };
+        using Called = mcp::Called;
 
         struct Argument
         {
@@ -738,88 +614,9 @@ namespace {
             return table;
         }
 
-        static QJsonArray listTools()
-        {
-            QJsonArray listed;
-            for (const Tool &tool : tools()) {
-                QJsonObject properties;
-                QJsonArray required;
-                for (const Argument &argument : tool.arguments) {
-                    properties.insert(argument.name,
-                                      QJsonObject{{"type", "string"},
-                                                  {"description", argument.meaning}});
-                    required << argument.name;
-                }
-                QJsonObject schema{{"type", "object"}, {"additionalProperties", false}};
-                if (!properties.isEmpty()) {
-                    schema.insert("properties", properties);
-                    schema.insert("required", required);
-                }
-                listed << QJsonObject{{"name", tool.name},
-                                      {"title", tool.title},
-                                      {"description", tool.description},
-                                      {"inputSchema", schema}};
-            }
-            return listed;
-        }
-
-        static QJsonObject capabilities() { return {{"tools", QJsonObject()}}; }
-
-        static QJsonObject serverInfo()
-        {
-            return {{"name", "acq_drive"},
-                    {"title", "Acquisition sandbox driver"},
-                    {"version", APP_VERSION_STRING}};
-        }
-
-        // The handshake of the revision before. This server has one such
-        // revision, so that is the one it answers with, whichever was asked
-        // for: the client leaves if it cannot speak it.
-        QJsonObject initialize(const QJsonValue &id, const QJsonObject &params)
-        {
-            if (!params.value("protocolVersion").isString()) {
-                return error(id,
-                             kInvalidParams,
-                             "Invalid params: initialize names no protocolVersion");
-            }
-            m_initialized = true;
-            return result(id,
-                          false,
-                          {{"protocolVersion", kLegacy},
-                           {"capabilities", capabilities()},
-                           {"serverInfo", serverInfo()},
-                           {"instructions", kInstructions}});
-        }
-
-        static QJsonObject result(const QJsonValue &id, bool modern, QJsonObject body)
-        {
-            if (modern) {
-                body.insert("resultType", "complete");
-                body.insert("_meta", QJsonObject{{kServerKey, serverInfo()}});
-            }
-            return {{"jsonrpc", "2.0"}, {"id", id}, {"result", body}};
-        }
-
-        // `id` undefined: the request's id could not be read.
-        static QJsonObject error(const QJsonValue &id,
-                                 int code,
-                                 const QString &text,
-                                 const QJsonValue &data = QJsonValue::Undefined)
-        {
-            QJsonObject error{{"code", code}, {"message", text}};
-            if (!data.isUndefined()) {
-                error.insert("data", data);
-            }
-            QJsonObject answer{{"jsonrpc", "2.0"}, {"error", error}};
-            if (id.isString() || id.isDouble()) {
-                answer.insert("id", id);
-            }
-            return answer;
-        }
-
         static Called text(const QString &text, bool failed = false)
         {
-            return {{QJsonObject{{"type", "text"}, {"text", text}}}, failed};
+            return mcp::Text(text, failed);
         }
 
         // An argument that must be there: a text of one line, not empty.
@@ -831,26 +628,6 @@ namespace {
                 return std::nullopt;
             }
             return text;
-        }
-
-        // The schema lets no argument through that the tool does not have:
-        // a call with one does nothing, and says which.
-        static std::optional<Called> unknownArgument(const Tool &tool, const QJsonObject &arguments)
-        {
-            QStringList known;
-            for (const Argument &argument : tool.arguments) {
-                known << argument.name;
-            }
-            for (const QString &given : arguments.keys()) {
-                if (!known.contains(given)) {
-                    return text(QString("%1 has no argument `%2`: it takes %3")
-                                    .arg(tool.name,
-                                         given,
-                                         known.isEmpty() ? "none" : "`" + known.join("`, `") + "`"),
-                                true);
-                }
-            }
-            return std::nullopt;
         }
 
         static Called missing(const char *name)
@@ -1018,33 +795,15 @@ namespace {
         }
 
         const bool m_show;
-        bool m_initialized = false; // opened with `initialize`: the revision before
         QTemporaryDir m_pictures;
         std::map<QString, std::unique_ptr<Box>> m_boxes;
     };
 
-    int mcp(bool show)
+    int serveMcp(bool show)
     {
         McpServer server(show);
-        std::string line;
-        while (std::getline(std::cin, line)) {
-            if (!line.empty() && (line.back() == '\r')) {
-                line.pop_back();
-            }
-            if (line.empty()) {
-                continue;
-            }
-            const std::optional<QJsonObject> answer = server.message(
-                QByteArray::fromStdString(line));
-            if (answer) {
-                // Compact: a message is one line.
-                const QByteArray bytes = QJsonDocument(*answer).toJson(QJsonDocument::Compact)
-                                         + '\n';
-                std::fwrite(bytes.constData(), 1, size_t(bytes.size()), stdout);
-                std::fflush(stdout);
-            }
-        }
-        return 0;
+        mcp::Protocol protocol = server.protocol();
+        return mcp::ServeStandardIo(protocol);
     }
 
 } // namespace
@@ -1097,7 +856,7 @@ int main(int argc, char *argv[])
             std::fprintf(stderr, "acq_drive: --mcp records nothing; ask it for `transcript`\n");
             return 2;
         }
-        return mcp(show);
+        return serveMcp(show);
     }
     return session(record, show);
 }

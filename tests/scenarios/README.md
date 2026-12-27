@@ -121,7 +121,7 @@ do. The repository holds no client configuration: installing it is yours to
 do.
 
 The server speaks revision 2026-07-28 of the protocol, and 2025-11-25 to a
-client that opens with `initialize`. `tests/acq_drive.cpp` says what of the
+client that opens with `initialize`. `src/util/mcpprotocol.h` says what of the
 protocol is left out; `tests/test_drive_mcp.py` (the `drive_mcp` test) speaks
 both to it.
 

@@ -212,9 +212,9 @@ processes too, up to four, each under a name the agent chooses.
 hand on Qt's JSON classes: `server/discover`, `tools/list`, `tools/call`. That
 revision keeps no state for a connection, so every call names its sandbox. A
 client that opens with `initialize` is answered as revision 2025-11-25 says.
-`tests/acq_drive.cpp` lists what is left out, and `tests/scenarios/README.md`
-has the tools and the configuration a client needs. No client configuration
-is in the repository.
+`src/util/mcpprotocol.h` has the protocol and lists what is left out, and
+`tests/scenarios/README.md` has the tools and the configuration a client
+needs. No client configuration is in the repository.
 
 **Everything here is test code.** The three front ends link the test support
 library, which holds the scripted network, the fixture and the door into
