@@ -211,9 +211,12 @@ std::expected<PlaceSelection, QString> SelectPlaces(
     });
 
     for (size_t k = 0; k < kTextKeys.size(); ++k) {
+        // In the order asked, each once.
         QJsonArray nothing;
+        QSet<QString> seen = matched[k];
         for (const QString &text : wanted[k].value_or(QStringList())) {
-            if (!matched[k].contains(text) && !nothing.contains(text)) {
+            if (!seen.contains(text)) {
+                seen.insert(text);
                 nothing.append(text);
             }
         }
