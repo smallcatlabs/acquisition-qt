@@ -358,7 +358,7 @@ namespace corpus {
             out << "  " + line;
         }
 
-        out << "hash: " + item.hash_v4();
+        out << "hash: " + item.content_fingerprint();
         return out;
     }
 

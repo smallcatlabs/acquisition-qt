@@ -489,8 +489,8 @@ static void addCrossedPair(Items &items,
 {
     const QString first = propertyJson("Energy Shield", "40");
     const QString second = propertyJson("Energy Shield", "55");
-    const QString first_hash = makeKeyedItem("", name, typeLine, tab, first)->hash_v4();
-    const QString second_hash = makeKeyedItem("", name, typeLine, tab, second)->hash_v4();
+    const QString first_hash = makeKeyedItem("", name, typeLine, tab, first)->content_fingerprint();
+    const QString second_hash = makeKeyedItem("", name, typeLine, tab, second)->content_fingerprint();
     QVERIFY(first_hash != second_hash);
     const bool first_is_lower = first_hash < second_hash;
     items.push_back(makeKeyedItem(high_id, name, typeLine, tab, first_is_lower ? first : second));
@@ -549,7 +549,7 @@ static QStringList itemOrderSignature(const Items &items)
     QStringList result;
     result.reserve(static_cast<qsizetype>(items.size()));
     for (const auto &item : items) {
-        result.push_back(item->id() + "/" + item->hash_v4());
+        result.push_back(item->id() + "/" + item->content_fingerprint());
     }
     return result;
 }
@@ -706,7 +706,7 @@ void SearchTest::intendedTieBreakRestored()
     // The intended order is by hash.
     Items expected = ties;
     std::sort(expected.begin(), expected.end(), [](const auto &lhs, const auto &rhs) {
-        return lhs->hash_v4() < rhs->hash_v4();
+        return lhs->content_fingerprint() < rhs->content_fingerprint();
     });
     const QStringList ascending = itemOrderSignature(expected);
     QStringList descending = ascending;

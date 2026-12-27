@@ -378,7 +378,7 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         LoadSockets(*item.sockets);
     }
 
-    CalculateHash(item);
+    CalculateContentFingerprint(item);
 
     m_ilvl = item.ilvl;
 
@@ -984,7 +984,7 @@ double Item::cDPS() const
     return attacks * AverageDamage(hit);
 }
 
-void Item::CalculateHash(const poe::Item &json)
+void Item::CalculateContentFingerprint(const poe::Item &json)
 {
     QString unique_new = m_name + "~" + m_typeLine + "~";
 
@@ -1015,11 +1015,11 @@ void Item::CalculateHash(const poe::Item &json)
         }
     }
 
-    unique_common += "~" + m_location.GetLegacyHash();
+    unique_common += "~" + m_location.GetFingerprintPlace();
 
     unique_new += unique_common;
 
-    m_hash = Util::Md5(unique_new);
+    m_content_fingerprint = Util::Md5(unique_new);
 }
 
 bool Item::operator<(const Item &rhs) const

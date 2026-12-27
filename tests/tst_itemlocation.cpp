@@ -95,7 +95,7 @@ void ItemLocationTest::fetchIdDoesNotAffectIdentity()
     QVERIFY(a == b);
     QVERIFY(!(a < b));
     QVERIFY(!(b < a));
-    QCOMPARE(a.GetLegacyHash(), b.GetLegacyHash());
+    QCOMPARE(a.GetFingerprintPlace(), b.GetFingerprintPlace());
 }
 
 void ItemLocationTest::folderIdComesFromStash()
@@ -163,7 +163,7 @@ void ItemLocationTest::folderIdDoesNotAffectIdentity()
     QVERIFY(a == b);
     QVERIFY(!(a < b));
     QVERIFY(!(b < a));
-    QCOMPARE(a.GetLegacyHash(), b.GetLegacyHash());
+    QCOMPARE(a.GetFingerprintPlace(), b.GetFingerprintPlace());
     QCOMPARE(a.GetHeader(), b.GetHeader());
 }
 
@@ -216,7 +216,7 @@ void ItemLocationTest::containerIsWhereAnItemSitsNotWhichRow()
     QCOMPARE(guardian.id(), self.id());
     QCOMPARE(guardian.fetch_id(), self.fetch_id());
     QCOMPARE(guardian.GetHeader(), QString("Builder"));
-    QCOMPARE(guardian.GetLegacyHash(), self.GetLegacyHash());
+    QCOMPARE(guardian.GetFingerprintPlace(), self.GetFingerprintPlace());
 
     QVERIFY(self.CanBeListed());
     QVERIFY(!guardian.CanBeListed());
@@ -318,13 +318,13 @@ void ItemLocationTest::realmDoesNotAffectIdentity()
         QVERIFY(none == other);
         QVERIFY(!(none < other));
         QVERIFY(!(other < none));
-        QCOMPARE(other.GetLegacyHash(), none.GetLegacyHash());
+        QCOMPARE(other.GetFingerprintPlace(), none.GetFingerprintPlace());
         QCOMPARE(other.GetHeader(), none.GetHeader());
         QVERIFY(other.RendersSameAs(none));
         QCOMPARE(other.id(), none.id());
         QCOMPARE(other.fetch_id(), none.fetch_id());
     }
-    QCOMPARE(none.GetLegacyHash(), QString("stash:Test Tab"));
+    QCOMPARE(none.GetFingerprintPlace(), QString("stash:Test Tab"));
 
     poe::Character character;
     character.id = "abcdef0123456789";
@@ -333,8 +333,8 @@ void ItemLocationTest::realmDoesNotAffectIdentity()
     const ItemLocation self_of_xbox(character, "xbox");
     QVERIFY(self == self_of_xbox);
     QVERIFY(!(self < self_of_xbox) && !(self_of_xbox < self));
-    QCOMPARE(self_of_xbox.GetLegacyHash(), self.GetLegacyHash());
-    QCOMPARE(self.GetLegacyHash(), QString("character:Builder"));
+    QCOMPARE(self_of_xbox.GetFingerprintPlace(), self.GetFingerprintPlace());
+    QCOMPARE(self.GetFingerprintPlace(), QString("character:Builder"));
 }
 
 // The forum's link to an item names the realm its caller hands it, the
