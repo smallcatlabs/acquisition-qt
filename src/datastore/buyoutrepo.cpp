@@ -40,40 +40,12 @@ CREATE TABLE IF NOT EXISTS location_buyouts (
 )
 )"};
 
-constexpr const char *UPSERT_ITEM_BUYOUT{R"(
-INSERT INTO item_buyouts (
-    item_id, location_id, location_type, currency, inherited, last_update, source, type, value
-) VALUES (
-    :item_id, :location_id, :location_type, :currency, :inherited, :last_update, :source, :type, :value
-)
-ON CONFLICT(item_id) DO UPDATE SET
-    location_id     = excluded.location_id,
-    location_type   = excluded.location_type,
-    currency        = excluded.currency,
-    inherited       = excluded.inherited,
-    last_update     = excluded.last_update,
-    source          = excluded.source,
-    type            = excluded.type,
-    value           = excluded.value
-)"};
-
-constexpr const char *UPSERT_LOCATION_BUYOUT{R"(
-INSERT INTO location_buyouts (
-    location_id, location_type, currency, inherited, last_update, source, type, value
-) VALUES (
-    :location_id, :location_type, :currency, :inherited, :last_update, :source, :type, :value
-)
-ON CONFLICT(location_id) DO UPDATE SET
-    location_type   = excluded.location_type,
-    currency        = excluded.currency,
-    inherited       = excluded.inherited,
-    last_update     = excluded.last_update,
-    source          = excluded.source,
-    type            = excluded.type,
-    value           = excluded.value
-)"};
-
-constexpr const char *IMPORT_ITEM_BUYOUT{R"(
+// Each table has one statement that writes a price, for a save and for an
+// import. It replaces the row of the id, except one that holds the same
+// values in every column already (the last WHERE), so that an import can say
+// which prices were there before it. 0 rows affected is therefore success:
+// the price is in the table.
+constexpr const char *WRITE_ITEM_BUYOUT{R"(
 INSERT INTO item_buyouts (
     item_id, location_id, location_type, currency, inherited, last_update, source, type, value
 ) VALUES (
@@ -98,7 +70,7 @@ WHERE item_buyouts.location_id IS NOT excluded.location_id
    OR item_buyouts.value IS NOT excluded.value
 )"};
 
-constexpr const char *IMPORT_LOCATION_BUYOUT{R"(
+constexpr const char *WRITE_LOCATION_BUYOUT{R"(
 INSERT INTO location_buyouts (
     location_id, location_type, currency, inherited, last_update, source, type, value
 ) VALUES (
@@ -119,24 +91,6 @@ WHERE location_buyouts.location_type IS NOT excluded.location_type
    OR location_buyouts.source IS NOT excluded.source
    OR location_buyouts.type IS NOT excluded.type
    OR location_buyouts.value IS NOT excluded.value
-)"};
-
-constexpr const char *INSERT_ITEM_BUYOUT{R"(
-INSERT INTO item_buyouts (
-    item_id, location_id, location_type, currency, inherited, last_update, source, type, value
-) VALUES (
-    :item_id, :location_id, :location_type, :currency, :inherited, :last_update, :source, :type, :value
-)
-ON CONFLICT(item_id) DO NOTHING
-)"};
-
-constexpr const char *INSERT_LOCATION_BUYOUT{R"(
-INSERT INTO location_buyouts (
-    location_id, location_type, currency, inherited, last_update, source, type, value
-) VALUES (
-    :location_id, :location_type, :currency, :inherited, :last_update, :source, :type, :value
-)
-ON CONFLICT(location_id) DO NOTHING
 )"};
 
 namespace {
@@ -299,29 +253,27 @@ bool BuyoutRepo::saveItemBuyout(const Buyout &buyout, const Item &item)
                   buyout.AsText());
 
     const ItemLocation &location = item.location();
-    return saveItemBuyout(buyout, item.id(), location.id(), location.type(), true)
-           == BuyoutSaveResult::Saved;
+    return saveItemBuyout(buyout, item.id(), location.id(), location.type());
 }
 
-BuyoutSaveResult BuyoutRepo::saveItemBuyout(const Buyout &buyout,
-                                            const QString &item_id,
-                                            const QString &location_id,
-                                            ItemLocationType location_type,
-                                            bool overwrite_existing)
+bool BuyoutRepo::saveItemBuyout(const Buyout &buyout,
+                                const QString &item_id,
+                                const QString &location_id,
+                                ItemLocationType location_type)
 {
     if (refusesGamePrice(buyout, "saveItemBuyout", item_id)) {
-        return BuyoutSaveResult::Error;
+        return false;
     }
     const QString location_type_tag = locationTypeTag(location_type);
     if (location_type_tag.isEmpty()) {
         spdlog::error("BuyoutRepo::saveItemBuyout: invalid item location type: {}", location_type);
-        return BuyoutSaveResult::Error;
+        return false;
     }
 
     QSqlQuery q(m_db);
-    if (!q.prepare(overwrite_existing ? UPSERT_ITEM_BUYOUT : INSERT_ITEM_BUYOUT)) {
+    if (!q.prepare(WRITE_ITEM_BUYOUT)) {
         spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
-        return BuyoutSaveResult::Error;
+        return false;
     }
 
     q.bindValue(":item_id", item_id);
@@ -336,9 +288,9 @@ BuyoutSaveResult BuyoutRepo::saveItemBuyout(const Buyout &buyout,
 
     if (!q.exec()) {
         ds::logQueryError("BuyoutRepo::saveItemBuyout()", q);
-        return BuyoutSaveResult::Error;
+        return false;
     }
-    return q.numRowsAffected() == 0 ? BuyoutSaveResult::Existing : BuyoutSaveResult::Saved;
+    return true;
 }
 
 bool BuyoutRepo::saveLocationBuyout(const Buyout &buyout, const ItemLocation &location)
@@ -348,29 +300,27 @@ bool BuyoutRepo::saveLocationBuyout(const Buyout &buyout, const ItemLocation &lo
                   location.id(),
                   buyout.AsText());
 
-    return saveLocationBuyout(buyout, location.id(), location.type(), true)
-           == BuyoutSaveResult::Saved;
+    return saveLocationBuyout(buyout, location.id(), location.type());
 }
 
-BuyoutSaveResult BuyoutRepo::saveLocationBuyout(const Buyout &buyout,
-                                                const QString &location_id,
-                                                ItemLocationType location_type,
-                                                bool overwrite_existing)
+bool BuyoutRepo::saveLocationBuyout(const Buyout &buyout,
+                                    const QString &location_id,
+                                    ItemLocationType location_type)
 {
     if (refusesGamePrice(buyout, "saveLocationBuyout", location_id)) {
-        return BuyoutSaveResult::Error;
+        return false;
     }
     const QString location_type_tag = locationTypeTag(location_type);
     if (location_type_tag.isEmpty()) {
         spdlog::error("BuyoutRepo::saveLocationBuyout: invalid item location type: {}",
                       location_type);
-        return BuyoutSaveResult::Error;
+        return false;
     }
 
     QSqlQuery q(m_db);
-    if (!q.prepare(overwrite_existing ? UPSERT_LOCATION_BUYOUT : INSERT_LOCATION_BUYOUT)) {
+    if (!q.prepare(WRITE_LOCATION_BUYOUT)) {
         spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
-        return BuyoutSaveResult::Error;
+        return false;
     }
 
     q.bindValue(":location_id", location_id);
@@ -384,9 +334,9 @@ BuyoutSaveResult BuyoutRepo::saveLocationBuyout(const Buyout &buyout,
 
     if (!q.exec()) {
         ds::logQueryError("BuyoutRepo::saveLocationBuyout()", q);
-        return BuyoutSaveResult::Error;
+        return false;
     }
-    return q.numRowsAffected() == 0 ? BuyoutSaveResult::Existing : BuyoutSaveResult::Saved;
+    return true;
 }
 
 BuyoutBatchSaveResult BuyoutRepo::saveImportBatch(const std::vector<ItemBuyoutWrite> &items,
@@ -437,7 +387,7 @@ BuyoutBatchSaveResult BuyoutRepo::saveImportBatch(const std::vector<ItemBuyoutWr
                                "     AND type = :type AND value = :value) AS identical"
                                " FROM item_buyouts",
                                "item_id = :item_id"))
-            || !item_query.prepare(IMPORT_ITEM_BUYOUT))) {
+            || !item_query.prepare(WRITE_ITEM_BUYOUT))) {
         rollback(
             QString("Could not prepare item buyout import: %1").arg(item_query.lastError().text()));
         return result;
@@ -487,7 +437,7 @@ BuyoutBatchSaveResult BuyoutRepo::saveImportBatch(const std::vector<ItemBuyoutWr
                                " AS identical"
                                " FROM location_buyouts",
                                "location_id = :location_id"))
-            || !location_query.prepare(IMPORT_LOCATION_BUYOUT))) {
+            || !location_query.prepare(WRITE_LOCATION_BUYOUT))) {
         rollback(QString("Could not prepare location buyout import: %1")
                      .arg(location_query.lastError().text()));
         return result;

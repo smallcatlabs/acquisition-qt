@@ -559,12 +559,8 @@ void BuyoutManagerTest::inheritedRowIsIgnoredOnLoad()
     const Item item = makeTestItem("inherited-row");
     Buyout copy = makeChaosBuyout(3.0);
     copy.inherited = true;
-    QCOMPARE(fixture.repo->saveItemBuyout(copy,
-                                          item.id(),
-                                          item.location().id(),
-                                          item.location().type(),
-                                          true),
-             BuyoutSaveResult::Saved);
+    QVERIFY(
+        fixture.repo->saveItemBuyout(copy, item.id(), item.location().id(), item.location().type()));
     fixture.manager->ReloadBuyouts();
     QVERIFY(fixture.manager->BuyoutsLoaded());
 
@@ -843,9 +839,8 @@ void BuyoutManagerTest::repositoryStoresNoGamePrice()
     game.last_update = QDateTime::currentDateTime();
     QVERIFY(game.IsGameSet());
 
-    QCOMPARE(repo.saveItemBuyout(game, item->id(), tab.id(), tab.type(), true),
-             BuyoutSaveResult::Error);
-    QCOMPARE(repo.saveLocationBuyout(game, tab.id(), tab.type(), true), BuyoutSaveResult::Error);
+    QVERIFY(!repo.saveItemBuyout(game, item->id(), tab.id(), tab.type()));
+    QVERIFY(!repo.saveLocationBuyout(game, tab.id(), tab.type()));
     QVERIFY(!fixture.buyouts.manager->Set(*item, game));
     QVERIFY(!fixture.buyouts.manager->SetTab(tab, game));
     const ItemBuyoutWrite item_write{.buyout = game,
@@ -940,9 +935,8 @@ void BuyoutManagerTest::aPriceIsStoredInItsOwnColumns()
                                                       .location_type = type}})
                 .success;
         }
-        return (repo.saveItemBuyout(buyout, item_id, item_location_id, type, true)
-                == BuyoutSaveResult::Saved)
-               && (repo.saveLocationBuyout(buyout, tab_id, type, true) == BuyoutSaveResult::Saved);
+        return repo.saveItemBuyout(buyout, item_id, item_location_id, type)
+               && repo.saveLocationBuyout(buyout, tab_id, type);
     };
 
     Buyout first(2.5,
@@ -1691,13 +1685,8 @@ void BuyoutManagerTest::failedItemReadKeepsManualRowThroughRefresh()
     const auto item = makeNotedItem("item-257", tab);
 
     const Buyout manual = makeChaosBuyout(9.0);
-    QCOMPARE(fixture.buyouts.repo->saveItemBuyout(manual, item->id(), tab.id(), tab.type(), true),
-             BuyoutSaveResult::Saved);
-    QCOMPARE(fixture.buyouts.repo->saveLocationBuyout(makeChaosBuyout(4.0),
-                                                      tab.id(),
-                                                      tab.type(),
-                                                      true),
-             BuyoutSaveResult::Saved);
+    QVERIFY(fixture.buyouts.repo->saveItemBuyout(manual, item->id(), tab.id(), tab.type()));
+    QVERIFY(fixture.buyouts.repo->saveLocationBuyout(makeChaosBuyout(4.0), tab.id(), tab.type()));
 
     QSqlQuery q(*fixture.buyouts.db);
     QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));

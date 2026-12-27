@@ -372,14 +372,16 @@ void LegacyBuyoutImporterTest::createsEditablePlanWithRevisedMatchingDefaults()
 
     Buyout manual = makeChaosBuyout(99.0);
     manual.source = Buyout::BUYOUT_SOURCE_MANUAL;
-    QCOMPARE(destination.buyouts.repo
-                 ->saveItemBuyout(manual, "item-a", "0123456789", ItemLocationType::STASH, false),
-             BuyoutSaveResult::Saved);
+    QVERIFY(destination.buyouts.repo->saveItemBuyout(manual,
+                                                     "item-a",
+                                                     "0123456789",
+                                                     ItemLocationType::STASH));
     Buyout automatic = makeChaosBuyout(98.0);
     automatic.source = Buyout::BUYOUT_SOURCE_AUTO;
-    QCOMPARE(destination.buyouts.repo
-                 ->saveItemBuyout(automatic, "item-b", "0123456789", ItemLocationType::STASH, false),
-             BuyoutSaveResult::Saved);
+    QVERIFY(destination.buyouts.repo->saveItemBuyout(automatic,
+                                                     "item-b",
+                                                     "0123456789",
+                                                     ItemLocationType::STASH));
     // The session starts with these prices stored.
     destination.buyouts.manager->ReloadBuyouts();
     QVERIFY(destination.buyouts.manager->BuyoutsLoaded());
@@ -711,9 +713,10 @@ void LegacyBuyoutImporterTest::inheritedCopyDoesNotBlockTheImport()
     Buyout copy = makeChaosBuyout(42.0);
     copy.source = Buyout::BUYOUT_SOURCE_MANUAL;
     copy.inherited = true;
-    QCOMPARE(destination.buyouts.repo
-                 ->saveItemBuyout(copy, "item-a", "0123456789", ItemLocationType::STASH, true),
-             BuyoutSaveResult::Saved);
+    QVERIFY(destination.buyouts.repo->saveItemBuyout(copy,
+                                                     "item-a",
+                                                     "0123456789",
+                                                     ItemLocationType::STASH));
     destination.buyouts.manager->ReloadBuyouts();
     QVERIFY(destination.buyouts.manager->BuyoutsLoaded());
 
@@ -763,9 +766,10 @@ void LegacyBuyoutImporterTest::gamePricesAreNotImported()
     destination.seedCharacter("character-id-bob", "Bob");
     Buyout manual = makeChaosBuyout(99.0);
     manual.source = Buyout::BUYOUT_SOURCE_MANUAL;
-    QCOMPARE(destination.buyouts.repo
-                 ->saveItemBuyout(manual, "item-b", "0123456789", ItemLocationType::STASH, false),
-             BuyoutSaveResult::Saved);
+    QVERIFY(destination.buyouts.repo->saveItemBuyout(manual,
+                                                     "item-b",
+                                                     "0123456789",
+                                                     ItemLocationType::STASH));
     destination.buyouts.manager->ReloadBuyouts();
     QVERIFY(destination.buyouts.manager->BuyoutsLoaded());
 
