@@ -176,6 +176,8 @@ offered.
 ### Lines the game data has no name for
 
 The names the Stat Filters offer come from the game data Acquisition downloads.
+Until the first download is finished, the status bar says *Waiting for the
+game data* and no items are shown.
 Acquisition looks for newer game data after each login and uses it from the
 next start on. When it has downloaded some, the right of the status bar says
 *New game data: restart to use it*, and the log says so too. Until then, items

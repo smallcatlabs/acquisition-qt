@@ -17,7 +17,6 @@ class QNetworkRequest;
 
 class GameData;
 class NetworkManager;
-enum class ProgramState;
 
 class RePoE : public QObject
 {
@@ -38,7 +37,6 @@ public:
     std::shared_ptr<const GameData> game_data() const { return m_game_data; }
     bool IsInitialized() const { return m_game_data != nullptr; }
 signals:
-    void StatusUpdate(ProgramState state, const QString &status);
     // Emitted exactly once per Init, whether or not the update succeeded.
     void finished();
     // A newer export was installed while the session runs on the saved one:

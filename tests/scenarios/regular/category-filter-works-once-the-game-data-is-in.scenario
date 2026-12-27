@@ -1,8 +1,15 @@
-# #386: the window is shown before the game data has arrived; once it is in,
-# the Type list offers every item class and a choice from it filters.
+# #386: the window is shown before the game data has arrived, and says what it
+# waits for (#910); once it is in, the Type list offers every item class and a
+# choice from it filters.
 # From tst_appsmoke::categoryFilterWorksOnceTheGameDataIsIn.
+hold game data
 start
 login
+check status
+  | Initializing: Waiting for the game data
+release game data
+check status
+  | Ready: Parsed 7 items from 3 tabs
 check list Type
   | <any> of 111 entries
 choose Abyss Jewels in Type
