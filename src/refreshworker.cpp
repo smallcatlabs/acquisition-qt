@@ -385,6 +385,11 @@ void RefreshWorker::Update(TabSelection type, const std::vector<ItemLocation> &l
     // the first fetch is launched: a future that is ready at once can run its
     // continuation during the launch (D6), so nothing it touches may still be
     // uninitialized. Launch last.
+    //
+    // Said before the launch for the same reason: an update that fails in
+    // the launch delivers its terminal event there, and RefreshStarted comes
+    // before RefreshFinished.
+    emit RefreshStarted();
     RunUpdate();
 }
 

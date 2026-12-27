@@ -5079,16 +5079,25 @@ void WorkerUpdateTest::parentBucketMayMixChildGenerationsMidRefresh()
 // D4: RefreshFinished fires exactly once per accepted Update() —
 // CompletedRefresh (empty skipped) after the final ItemsRefreshed on success,
 // FailedRefresh with the FIRST terminal error on failure; a refused Update()
-// emits nothing, and settling stragglers adds nothing.
+// emits nothing, and settling stragglers adds nothing. RefreshStarted comes
+// once before it, for the same updates.
 void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
 {
     WorkerFixture f("d4-once");
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
     QCOMPARE(f.terminals.size(), size_t(0)); // the cached load is not an update
+    // RefreshStarted is the terminal event's pair: once for each accepted
+    // update, before its terminal event, and never for a refused one.
+    int started = 0;
+    QObject::connect(f.worker.get(), &RefreshWorker::RefreshStarted, f.worker.get(), [&started] {
+        ++started;
+    });
 
     // Update 1 succeeds.
     f.worker->Update(TabSelection::All);
+    QCOMPARE(started, 1);
+    QCOMPARE(f.terminals.size(), size_t(0));
     f.deliverStashList(stashList({stashJson("stashaaaa1", "Tab A", 0)}));
     f.deliverCharacterList({});
     f.deliverStash("stashaaaa1", stashOf(stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"})));
@@ -5099,17 +5108,20 @@ void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
     QVERIFY(std::get<CompletedRefresh>(completed.outcome).skipped.empty());
     // Pinned ordering: final ItemsRefreshed precedes the terminal event.
     QCOMPARE(completed.refresh_count_at_emit, 2);
+    QCOMPARE(started, 1);
 
     // Update 2 fails on its stash list; the sibling character list becomes a
     // stopped straggler whose settlement must not emit a second terminal.
     f.worker->Update(TabSelection::All);
     const size_t calls_during = f.callCount();
+    QCOMPARE(started, 2);
 
     // A refused Update() (already updating) emits nothing.
     f.worker->Update(TabSelection::All);
     QVERIFY(WorkerFixture::drainUntilIdle());
     QCOMPARE(f.callCount(), calls_during);
     QCOMPARE(f.terminals.size(), size_t(1));
+    QCOMPARE(started, 2);
 
     f.failStashList(RateLimit::FetchError::Kind::Http);
     QCOMPARE(f.terminals.size(), size_t(2));
@@ -5120,6 +5132,7 @@ void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
 
     QCOMPARE(f.settleStragglers(), size_t(1));
     QCOMPARE(f.terminals.size(), size_t(2)); // stragglers add nothing
+    QCOMPARE(started, 2);
 }
 
 // D4: the ordering guarantee IS the identity — every TabRefreshed and

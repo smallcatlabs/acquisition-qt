@@ -188,7 +188,7 @@ After `start`:
 | `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`; replaces what the box holds |
 | `press enter` | in the box typed in last |
 | `open group <heading>` | a group of the search form |
-| `menu <item>` | a menu item by its text, the tree's context menu included |
+| `menu <item>` | a menu item by its text, the tree's context menu included; an item that is off is refused |
 | `answer <text>` | for the dialog the next `menu` or `click` line opens to ask for a text: `answer <a trade link>`, then `click Import Trade Link` |
 | `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |
 | `serve stash <n> without <item>`, `serve stash <n> with note <note> on <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on: an item gone, an item priced in the game by a note, any text, the tab's own reply again |
@@ -215,7 +215,7 @@ What a checkpoint can print:
 | `tree changes`, `rows changes` | the lines that differ from the last `check tree`, or `check rows` |
 | `row <name>` | one row |
 | `boxes` | the check box of every visible row that has one (a tab, a character, a folder), before the row's name: `ticked`, `empty`, or `partly filled`, which is a tab that is always refreshed or a folder whose tabs are not all alike |
-| `status`, `editor`, `menus`, `menu <title>`, `list <list>` | the status bar; the price editor, or that it is not shown; the menus of the menu bar; a menu's entries; a list's entry |
+| `status`, `editor`, `menus`, `menu <title>`, `list <list>` | the status bar; the price editor, or that it is not shown; the menus of the menu bar; a menu's entries, one that is off marked `(off)`, and `menu item list` for the menu a right-click on the item list opens; a list's entry |
 | `search tabs` | the search tabs above the item list, as each is labelled, the one shown after `>` |
 | `shop history` | the update history window, once `menu Update history...` opened it: its rows without their time, the marked one after `>`, and what the window says of that one |
 | `backups` | the backups in the data directory; whether the status bar says what they use; how often the log said it |

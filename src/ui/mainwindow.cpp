@@ -386,7 +386,10 @@ void MainWindow::InitializeUi()
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     ui->treeView->setSortingEnabled(true);
 
-    m_context_menu.addAction("Refresh Selected", this, &MainWindow::OnRefreshSelected);
+    m_context_menu.setObjectName("itemListMenu");
+    m_refresh_selected = m_context_menu.addAction("Refresh Selected",
+                                                  this,
+                                                  &MainWindow::OnRefreshSelected);
     m_context_menu.addAction("Check Selected", this, &MainWindow::OnCheckSelected);
     m_context_menu.addAction("Uncheck Selected", this, &MainWindow::OnUncheckSelected);
     m_context_menu.addSeparator();
@@ -1249,8 +1252,26 @@ void MainWindow::OnDeltaApplied(bool model_changed)
     }
 }
 
+void MainWindow::SetRefreshEntriesEnabled(bool enabled)
+{
+    for (QAction *entry : {ui->actionFetchTabsList,
+                           ui->actionRefreshCheckedTabs,
+                           ui->actionRefreshAllTabs,
+                           m_refresh_selected}) {
+        entry->setEnabled(enabled);
+    }
+}
+
+void MainWindow::OnRefreshStarted()
+{
+    SetRefreshEntriesEnabled(false);
+}
+
 void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
 {
+    // The worker takes the next update once this event has gone out, which
+    // is before anybody can choose an entry.
+    SetRefreshEntriesEnabled(true);
     // The Mods filter's list is in the order of the loaded items (#541). A
     // completed refresh's final snapshot has counted them; one that failed
     // emits none, so the published items its deltas left are counted here.

@@ -202,13 +202,10 @@ acquisition control menu '{"action": "actionRefreshCheckedTabs"}'
 - The tool answers as soon as it has triggered the entry. It does not wait
   for a refresh to end, and does not say how it went: `status` says whether a
   refresh is running, and how the last one ended.
-- A refresh triggered while another is running is refused by the window, as
-  one you ask for is: a box that says **An update is already in progress.**
-  opens in the window and waits for you to close it. The tool's answer is the
-  same as ever, since the box opens after it. A script or an agent should
-  call `status` first, and trigger no refresh while `refresh_running` is
-  `true`. The tool `refresh`, below, opens no such box: it refuses in its
-  answer.
+- While a refresh is running the three entries are not `enabled`, in the
+  window as here: Acquisition runs one refresh at a time. The tool refuses an
+  entry that is not enabled, and says so. `status` says whether a refresh is
+  running.
 - A refresh started here ends as one you start in the window does, the
   [automatic shop update](forum-shop.md) included: while **Shop >
   Automatically update shop** is ticked, a refresh that ends clean posts your
@@ -261,7 +258,7 @@ does not touch your selection.
   `"then": "no refresh runs: status says why"`, and `status` has the reason
   in its `status` line, with `last_refresh` as `failed` where one failed.
 - While a refresh is running, no other is started: the tool is refused and
-  says that a refresh is running. No box opens in the window.
+  says that a refresh is running.
 - A refresh started here ends as one you start in the window does, the
   [automatic shop update](forum-shop.md) included, as said for `menu` above:
   while **Shop > Automatically update shop** is ticked, a refresh that ends

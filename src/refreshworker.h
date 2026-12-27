@@ -153,6 +153,13 @@ signals:
     // memory after a failed update (D3).
     void ChildrenReconciled(const ItemLocation &parent, const std::vector<FetchSourceKey> &expected);
 
+    // An update was accepted: once for each, before anything of it is
+    // fetched, and so before its RefreshFinished, which is its pair. A
+    // refused Update() emits neither. The worker is Updating, so an Update()
+    // made from a slot of it is refused. The window turns off what starts a
+    // refresh between the two.
+    void RefreshStarted();
+
     // The typed terminal event (M2 D4): exactly once per accepted Update(),
     // from a worker that is no longer updating — FinishUpdate sends
     // CompletedRefresh after the final ItemsRefreshed; the first AbortUpdate

@@ -1,0 +1,91 @@
+# While a refresh runs the window offers no other (#930): the entries of the
+# Tabs menu that start one, and Refresh Selected in the menu of the item
+# list, are off from the moment it starts until it has ended, however it
+# ends. Before, they stayed on, and the second refresh was refused in a box.
+start
+login
+check menu Tabs
+  | Fetch tabs list
+  | Refresh checked tabs
+  | Refresh all tabs
+  | Auto refresh checked tabs
+  | Auto refresh interval...
+  | Get map stashes
+  | Get unique stashes
+check menu item list
+  | Refresh Selected
+  | Check Selected
+  | Uncheck Selected
+  | Check All
+  | Uncheck All
+  | Expand All
+  | Collapse All
+  | Copy for PoB (off)
+
+# The third tab's reply is kept back, so the refresh runs.
+hold stash 3
+menu Refresh checked tabs
+check menu Tabs
+  | Fetch tabs list (off)
+  | Refresh checked tabs (off)
+  | Refresh all tabs (off)
+  | Auto refresh checked tabs
+  | Auto refresh interval...
+  | Get map stashes
+  | Get unique stashes
+check menu item list
+  | Refresh Selected (off)
+  | Check Selected
+  | Uncheck Selected
+  | Check All
+  | Uncheck All
+  | Expand All
+  | Collapse All
+  | Copy for PoB (off)
+
+# It ends, and they are on again.
+release
+check refresh
+  | clean
+check menu Tabs
+  | Fetch tabs list
+  | Refresh checked tabs
+  | Refresh all tabs
+  | Auto refresh checked tabs
+  | Auto refresh interval...
+  | Get map stashes
+  | Get unique stashes
+check menu item list
+  | Refresh Selected
+  | Check Selected
+  | Uncheck Selected
+  | Check All
+  | Uncheck All
+  | Expand All
+  | Collapse All
+  | Copy for PoB (off)
+check dialogs
+
+# A refresh that fails has ended as well.
+reject stash list once
+expect log reply status was 401
+refresh Refresh checked tabs
+check refresh
+  | failed
+check menu Tabs
+  | Fetch tabs list
+  | Refresh checked tabs
+  | Refresh all tabs
+  | Auto refresh checked tabs
+  | Auto refresh interval...
+  | Get map stashes
+  | Get unique stashes
+check menu item list
+  | Refresh Selected
+  | Check Selected
+  | Uncheck Selected
+  | Check All
+  | Uncheck All
+  | Expand All
+  | Collapse All
+  | Copy for PoB (off)

@@ -151,8 +151,8 @@ const std::vector<ControlTool> &ControlTools()
              "has done anything: call `status` to follow what it does. An entry that is not "
              "enabled is refused. The user sees what the entry does, and where it asks or says "
              "something, its dialog opens in front of the user: the tool cannot see or answer "
-             "it. So call `status` first, and trigger no refresh while `refresh_running` is "
-             "true: the window refuses a second one in a message box that waits for the user. A "
+             "it. While a refresh runs the entries that start one are not enabled: `status` "
+             "says whether one runs. A "
              "refresh started here ends as one started in the window does, the automatic shop "
              "update included: where `status` says `automatic_shop_update` is true, a refresh "
              "that ends clean posts the user's forum shop if it has changed.")

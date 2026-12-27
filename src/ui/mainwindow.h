@@ -176,6 +176,12 @@ public:
     // The typed terminal event (M2 D4): closes the selection-intent
     // window on every outcome, terminal failure included (D3).
     void OnRefreshFinished(const RefreshOutcome &outcome);
+    // An update was accepted (RefreshWorker::RefreshStarted). From here to
+    // OnRefreshFinished the entries that start a refresh are off: the three
+    // of the Tabs menu and Refresh Selected (#930). One refresh runs at a
+    // time, and an entry that is off says so before it is chosen, where the
+    // worker's refusal said it after, in a box.
+    void OnRefreshStarted();
 
     void OnSearchFormChange();
     void OnDelayedSearchFormChange();
@@ -281,6 +287,9 @@ private:
     // bucket resizes too.
     void OnDeltaApplied(bool model_changed);
 
+    // The entries that start a refresh: OnRefreshStarted, OnRefreshFinished.
+    void SetRefreshEntriesEnabled(bool enabled);
+
     // The current search refilters and is shown (M3 D6), in a
     // ResetSearchModel.
     void ModelViewRefresh();
@@ -385,7 +394,8 @@ private:
     QLabel *m_status_bar_label;
     QVBoxLayout *m_search_form_layout;
     QMenu m_context_menu;
-    QAction *m_copy_for_pob{nullptr}; // in m_context_menu
+    QAction *m_copy_for_pob{nullptr};     // in m_context_menu
+    QAction *m_refresh_selected{nullptr}; // in m_context_menu
     QPushButton *m_update_button{nullptr};
     QPushButton *m_backup_notice{nullptr};
     QLabel *m_login_label{nullptr};
