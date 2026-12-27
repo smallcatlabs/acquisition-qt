@@ -1015,8 +1015,8 @@ area = "ui"
 kind = "logic"
 file = "src/ui/mainwindow.cpp"
 what = "Uncheck All checks every tab"
-old = 'm_buyout_manager.SetRefreshChecked(bucket.location(), false);'
-new = 'm_buyout_manager.SetRefreshChecked(bucket.location(), true);'
+old = 'SetTabsChecked(locations, false);'
+new = 'SetTabsChecked(locations, true);'
 
 [[mutant]]
 id = "UI04"

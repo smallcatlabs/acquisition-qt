@@ -655,22 +655,24 @@ void MainWindow::OnCheckAll()
     // Every bucket shown except folders: a folder id is never written
     // (folder-tree D10). The store refuses the By-Item view's header row and
     // refresh-locked tabs.
+    std::vector<ItemLocation> locations;
     for (auto const &bucket : CurrentSearch()->buckets()) {
         if (!bucket.location().IsFolder()) {
-            m_buyout_manager.SetRefreshChecked(bucket.location(), true);
+            locations.push_back(bucket.location());
         }
     }
-    static_cast<ItemsModel *>(ui->treeView->model())->refreshCheckStates();
+    SetTabsChecked(locations, true);
 }
 
 void MainWindow::OnUncheckAll()
 {
+    std::vector<ItemLocation> locations;
     for (auto const &bucket : CurrentSearch()->buckets()) {
         if (!bucket.location().IsFolder()) {
-            m_buyout_manager.SetRefreshChecked(bucket.location(), false);
+            locations.push_back(bucket.location());
         }
     }
-    static_cast<ItemsModel *>(ui->treeView->model())->refreshCheckStates();
+    SetTabsChecked(locations, false);
 }
 
 void MainWindow::OnRefreshSelected()
@@ -699,6 +701,11 @@ void MainWindow::OnRefreshSelected()
             }
         }
     }
+    RefreshTabs(locations);
+}
+
+void MainWindow::RefreshTabs(const std::vector<ItemLocation> &locations)
+{
     // Nothing to fetch: an update would only run to a clean completed
     // refresh, which an automatic shop submission waits for.
     if (locations.empty()) {
@@ -710,9 +717,11 @@ void MainWindow::OnRefreshSelected()
 void MainWindow::CheckSelected(bool value)
 {
     ItemsModel &model = CurrentSearch()->model();
+    std::vector<ItemLocation> locations;
     const auto &selected_rows = ui->treeView->selectionModel()->selectedRows();
     for (auto const &index : selected_rows) {
-        // A folder row behaves as a click on its checkbox (folder-tree D10).
+        // A folder row behaves as a click on its checkbox (folder-tree D10):
+        // the model writes its members, so it names no place here.
         const ItemsModel::RowRef ref = model.Locate(index);
         if (ref.isBucket() && CurrentSearch()->isFolderBucket(ref.bucket_row)) {
             model.setData(model.BucketIndex(ref.bucket_row),
@@ -720,7 +729,17 @@ void MainWindow::CheckSelected(bool value)
                           Qt::CheckStateRole);
             continue;
         }
-        m_buyout_manager.SetRefreshChecked(CurrentSearch()->GetTabLocation(index), value);
+        locations.push_back(CurrentSearch()->GetTabLocation(index));
+    }
+    SetTabsChecked(locations, value);
+}
+
+void MainWindow::SetTabsChecked(const std::vector<ItemLocation> &locations, bool value)
+{
+    // The store refuses a location that names no tab and a refresh-locked
+    // tab.
+    for (const ItemLocation &location : locations) {
+        m_buyout_manager.SetRefreshChecked(location, value);
     }
     static_cast<ItemsModel *>(ui->treeView->model())->refreshCheckStates();
 }
