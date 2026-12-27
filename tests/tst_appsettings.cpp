@@ -108,6 +108,7 @@ void AppSettingsTest::bools_data()
     row("get_unique_stashes", &AppSettings::getUniqueStashes, false);
     row("network_capture_enabled", &AppSettings::networkCaptureEnabled, false);
     row("shop_autoupdate", &AppSettings::shopAutoupdate, false);
+    row("local_control", &AppSettings::localControl, false);
     row("show_chaos", &AppSettings::showChaos, false);
     row("show_divine", &AppSettings::showDivine, false);
     row("show_exalt", &AppSettings::showExalt, false);

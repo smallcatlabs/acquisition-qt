@@ -524,6 +524,7 @@ if(ACQ_LEGACY_IMPORT)
 endif()
 acq_add_test(tst_itemdetailspanel)
 acq_add_test(tst_itemtooltiptext GUILESS)
+acq_add_test(tst_control)
 acq_add_test(tst_uismall)
 acq_add_test(tst_itemsmodel)
 acq_add_test(tst_mainwindow)
@@ -626,6 +627,21 @@ if(NOT ACQ_SANITIZE)
             TIMEOUT 300)
         _acq_test_dll_path(drive_mcp)
     endif()
+endif()
+
+# `acquisition control` and `acquisition mcp` (control_modes.cmake), run
+# through pipes with no Acquisition to answer them. Not in a sanitized tree,
+# which builds acq_tests alone.
+if(NOT ACQ_SANITIZE)
+    add_test(NAME control_modes
+        COMMAND ${CMAKE_COMMAND}
+            -D "ACQUISITION=$<TARGET_FILE:acquisition>"
+            -D "OUT=${CMAKE_CURRENT_BINARY_DIR}/control_modes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/control_modes.cmake")
+    _acq_test_environment(test_environment)
+    set_tests_properties(control_modes PROPERTIES
+        ENVIRONMENT "${test_environment}")
+    _acq_test_dll_path(control_modes)
 endif()
 
 # Logging in on the real Application and a scripted network (#380), one

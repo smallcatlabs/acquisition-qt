@@ -16,6 +16,8 @@
 #include "appsettings.h"
 #include "buyoutmanager.h"
 #include "cacheload.h"
+#include "control/controlserver.h"
+#include "control/controlservice.h"
 #include "currencymanager.h"
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
@@ -415,6 +417,19 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     if (core.backup_notice) {
         ShowBackupNotice(*main_window, *core.backup_notice);
     }
+
+    spdlog::trace("Application::UserSession::UserSession() creating the local control");
+    control_service = std::make_unique<ControlService>(identity,
+                                                       *items_manager,
+                                                       *items_worker,
+                                                       *main_window);
+    control_server = std::make_unique<ControlServer>(
+        settings,
+        dir,
+        [service = control_service.get()](const mcp::Tool &tool, const QJsonObject &arguments) {
+            return service->call(tool, arguments);
+        });
+    ConnectControl(*main_window, *control_server);
 }
 
 void Application::OnLogin(const SessionIdentity &identity)

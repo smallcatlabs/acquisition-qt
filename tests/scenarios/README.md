@@ -121,7 +121,7 @@ do. The repository holds no client configuration: installing it is yours to
 do.
 
 The server speaks revision 2026-07-28 of the protocol, and 2025-11-25 to a
-client that opens with `initialize`. `tests/acq_drive.cpp` says what of the
+client that opens with `initialize`. `src/util/mcpprotocol.h` says what of the
 protocol is left out; `tests/test_drive_mcp.py` (the `drive_mcp` test) speaks
 both to it.
 
@@ -225,6 +225,7 @@ What a checkpoint can print:
 | `listener` | whether the login listens for the browser to come back: `open` or `closed` |
 | `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window, with `(off)` after a button that cannot be pressed and `(not shown)` after an error that is hidden; who is logged in; the stored login; the POESESSID; the clipboard |
 | `theme`, `icon` | the theme whose style sheet is in force; whether the picture of the selected item is shown, or what stands in its place |
+| `control <tool> [arguments]` | what a tool of the local control (`src/control`, `docs/user/local-control.md`) answers, called over the socket of the data directory as `acquisition control <tool> [arguments]` calls it: its text, after `(the tool could not)` where it failed; the sentence that nothing answers, where the control is off or nobody is logged in. A tool is tested by a file with this line |
 | `log` | the lines logged at info and above since the last look. For reading with `acq_drive`, where the transcript holds it as comments; a file cannot expect it, since a line may hold a path or a time |
 
 ## What every scenario is held to

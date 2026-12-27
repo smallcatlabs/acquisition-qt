@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# The two modes of the `acquisition` executable that talk to an Acquisition
+# that is running (src/control/controlclient.h, #930), run as an agent runs
+# them: through pipes, with no Acquisition running on the data directory.
+#
+#   cmake -D ACQUISITION=<acquisition> -D OUT=<a directory to write in>
+#         -P control_modes.cmake
+#
+# What they print must arrive through the pipes on every platform, also on
+# Windows, where the executable has no console. With an application that
+# answers, the tools are the scenarios' (`check control <tool>`).
+
+foreach(name ACQUISITION OUT)
+    if(NOT DEFINED ${name})
+        message(FATAL_ERROR "control_modes.cmake: ${name} is not set")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${OUT}")
+file(MAKE_DIRECTORY "${OUT}")
+# No data directory of anybody's: one that is not there.
+set(data "${OUT}/no-acquisition-runs-here")
+
+function(run expected_code)
+    execute_process(COMMAND "${ACQUISITION}" ${ARGN}
+        OUTPUT_VARIABLE printed
+        ERROR_VARIABLE said
+        RESULT_VARIABLE code
+        TIMEOUT 60)
+    if(NOT code EQUAL expected_code)
+        message(FATAL_ERROR
+            "acquisition ${ARGN} ended with ${code}, not ${expected_code}.\n"
+            "Standard output:\n${printed}\nStandard error:\n${said}")
+    endif()
+    set(printed "${printed}" PARENT_SCOPE)
+    set(said "${said}" PARENT_SCOPE)
+endfunction()
+
+function(expect text pattern what)
+    if(NOT text MATCHES "${pattern}")
+        message(FATAL_ERROR "${what} does not hold `${pattern}`:\n${text}")
+    endif()
+endfunction()
+
+# A tool, with nothing that answers: said in one sentence on standard error,
+# with an exit status of its own.
+run(3 control status --data-dir "${data}")
+expect("${said}" "^Nothing answers for the data directory [^\n]*no-acquisition-runs-here: [^\n]*\n$"
+    "Standard error of `control status`")
+if(NOT printed STREQUAL "")
+    message(FATAL_ERROR "`control status` printed where nothing answered:\n${printed}")
+endif()
+
+# No tool: the help, from the table of the tools.
+run(0 control)
+expect("${printed}" "\n  status \\(looks\\): " "The help")
+expect("${printed}" "\n  3  nothing answers for the data directory\n" "The help")
+
+# What is not a tool, and what is not an argument.
+run(2 control nonesuch --data-dir "${data}")
+expect("${said}" "there is no tool `nonesuch`" "Standard error of `control nonesuch`")
+run(2 control status "not json" --data-dir "${data}")
+expect("${said}" "the arguments are not a JSON object" "Standard error of `control status`")
+
+# The MCP server lists its tools without an application, and a call says in
+# its answer that nothing answers.
+set(meta "\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}")
+file(WRITE "${OUT}/requests.jsonl"
+    "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{${meta}}}\n"
+    "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"status\",${meta}}}\n")
+execute_process(COMMAND "${ACQUISITION}" mcp --data-dir "${data}"
+    INPUT_FILE "${OUT}/requests.jsonl"
+    OUTPUT_VARIABLE printed
+    ERROR_VARIABLE said
+    RESULT_VARIABLE code
+    TIMEOUT 60)
+if(NOT code EQUAL 0)
+    message(FATAL_ERROR "acquisition mcp ended with ${code}:\n${printed}\n${said}")
+endif()
+string(REPLACE "\r" "" printed "${printed}")
+expect("${printed}" "^{[^\n]*\"id\":1,[^\n]*\"name\":\"status\"[^\n]*}\n{[^\n]*\"id\":2,[^\n]*}\n$"
+    "What `mcp` printed")
+expect("${printed}" "\"isError\":true[^\n]*\"id\":2|\"id\":2[^\n]*\"isError\":true" "The call's answer")
+expect("${printed}" "Nothing answers for the data directory" "The call's answer")
+
+if(EXISTS "${data}")
+    message(FATAL_ERROR "A mode made the data directory ${data}: it is the application's to make")
+endif()

@@ -84,6 +84,7 @@
 // How long a "Price not saved" notice covers the status line (#257).
 constexpr int PRICE_NOT_SAVED_TIMEOUT_MS = 10000;
 constexpr int TRADE_LINK_COPIED_TIMEOUT_MS = 10000;
+constexpr int LOCAL_CONTROL_PROBLEM_TIMEOUT_MS = 30000;
 
 namespace {
 
@@ -405,6 +406,17 @@ void MainWindow::InitializeUi()
     m_login_label->setStyleSheet("font-weight: bold;");
     m_login_label->hide();
     statusBar()->addPermanentWidget(m_login_label);
+
+    // Shown while the local control listens (ShowLocalControl).
+    m_local_control_label = new QLabel(this);
+    m_local_control_label->setObjectName("localControlLabel");
+    m_local_control_label->setToolTip(
+        "A command line or an agent's client on this computer can look at and drive this "
+        "window. Settings > Allow local control switches it off.");
+    m_local_control_label->hide();
+    statusBar()->addPermanentWidget(m_local_control_label);
+    // The entry is checked again by whoever listens (ShowLocalControl).
+    connect(ui->actionAllowLocalControl, &QAction::triggered, this, &MainWindow::SetLocalControl);
 
     m_game_data_label = new QLabel(this);
     m_game_data_label->setObjectName("gameDataLabel");
@@ -960,6 +972,24 @@ void MainWindow::OnStatusUpdate(ProgramState state, const QString &message)
     }
     m_status_bar_label->setText(status);
     m_status_bar_label->update();
+}
+
+QString MainWindow::StatusLine() const
+{
+    return m_status_bar_label->text();
+}
+
+void MainWindow::ShowLocalControl(bool listening, const QString &last_tool, const QString &problem)
+{
+    ui->actionAllowLocalControl->setChecked(listening);
+    if (!problem.isEmpty()) {
+        statusBar()->showMessage("Local control could not be started: " + problem,
+                                 LOCAL_CONTROL_PROBLEM_TIMEOUT_MS);
+    }
+    m_local_control_label->setText(
+        last_tool.isEmpty() ? QString("Local control on")
+                            : QString("Local control on (last call: %1)").arg(last_tool));
+    m_local_control_label->setVisible(listening);
 }
 
 void MainWindow::OnNotifyUser(const QString &message)

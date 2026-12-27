@@ -63,6 +63,9 @@ a refresh is paused.
 - **Logging** — OFF, FATAL, ERROR, WARN, INFO, DEBUG, or TRACE. The default is
   INFO.
 - **POESESSID** — Show or edit the session cookie used for forum posting.
+- **Allow local control** — Lets a command line or an AI agent's client on
+  this computer look at and drive the window while it runs. Off until you
+  tick it (see [Local control](local-control.md)).
 - **Open backups folder** — Opens the folder that holds the backups of your
   data in your file manager (see [Backups](#backups)).
 

@@ -17,6 +17,7 @@ Acquisition is neither affiliated with nor endorsed by Grinding Gear Games.
 | [Pricing](pricing.md) | Buyout types, tab-level prices and inheritance, in-game prices, legacy buyout import |
 | [Forum shop](forum-shop.md) | Shop threads, the shop template, POESESSID, automatic shop updates |
 | [Currency](currency.md) | The currency overview dialog and CSV export |
+| [Local control](local-control.md) | Letting a command line or an AI agent's client look at and drive the running window: `acquisition control`, `acquisition mcp` |
 | [Settings and troubleshooting](settings-and-troubleshooting.md) | Refresh modes, rate limiting, themes, logging, updates, crash reports, data files |
 
 ## Sixty-second overview

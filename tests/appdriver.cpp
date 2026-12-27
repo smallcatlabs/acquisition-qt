@@ -10,6 +10,9 @@
 #include <QClipboard>
 #include <QCryptographicHash>
 #include <QDesktopServices>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLocalSocket>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
 #include <QPlainTextEdit>
@@ -35,10 +38,12 @@
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
+#include "control/controlclient.h"
 #include "datastore/globalstore.h"
 #include "oauthtestaccess.h"
 #include "ui/uidelays.h"
 #include "util/databackup.h"
+#include "util/mcpprotocol.h"
 #include "util/oauthtoken.h"
 #include "viewtranscript.h"
 
@@ -460,6 +465,9 @@ public:
             {"cookie", false, false, &Impl::showCookie, "the POESESSID the website would be sent"},
             {"clipboard", false, false, &Impl::showClipboard, "the clipboard"},
             {"theme", false, false, &Impl::showTheme, "the theme whose style sheet is in force"},
+            {"control <tool> [arguments]", false, false, &Impl::showControl,
+             "what a tool of the local control answers, called over its socket as `acquisition "
+             "control <tool> [arguments]` calls it"},
             {"icon", true, false, &Impl::showIcon,
              "whether the picture of the selected item is shown"},
             {"log", false, false, &Impl::showLog,
@@ -1935,6 +1943,45 @@ private:
             }
         }
         return QStringList{"(no POESESSID cookie)"};
+    }
+
+    // A tool of the control (src/control, #930), called as `acquisition
+    // control` calls it: over the socket of the application's data directory.
+    // The application answers on this thread's event loop, so the socket is
+    // waited for there and never blocked on.
+    std::optional<QStringList> showControl(const QString &rest)
+    {
+        QJsonObject arguments;
+        if (const QString given = rest.section(' ', 1).trimmed(); !given.isEmpty()) {
+            const QJsonDocument document = QJsonDocument::fromJson(given.toUtf8());
+            if (!document.isObject()) {
+                return QStringList{"(the arguments are not a JSON object)"};
+            }
+            arguments = document.object();
+        }
+        const QDir dir(m_fixture->dir.path());
+        QLocalSocket socket;
+        socket.connectToServer(ControlSocketName(dir));
+        waitFor([&] { return socket.state() != QLocalSocket::ConnectingState; });
+        if (socket.state() != QLocalSocket::ConnectedState) {
+            return QStringList{ControlNotListening(dir)};
+        }
+        socket.write(mcp::Line(mcp::CallRequest(rest.section(' ', 0, 0), arguments)));
+        waitFor([&] {
+            return socket.canReadLine() || (socket.state() != QLocalSocket::ConnectedState);
+        });
+        if (!socket.canReadLine()) {
+            return QStringList{"(no answer)"};
+        }
+        const auto answer = mcp::ReadCallAnswer(socket.readLine());
+        if (!answer) {
+            return QStringList{"(refused: " + answer.error() + ")"};
+        }
+        QStringList lines = ControlText(*answer).split('\n');
+        if (answer->failed) {
+            lines.prepend("(the tool could not)");
+        }
+        return lines;
     }
 
     std::optional<QStringList> showClipboard(const QString &)

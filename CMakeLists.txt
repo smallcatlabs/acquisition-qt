@@ -469,6 +469,15 @@ set(ACQ_LEGACY
     src/legacy/json_glaze.h
 )
 
+# The control (#930). What both ends know is here, in the core library; the
+# application's end, which needs the window, is ACQ_CONTROL_GUI.
+set(ACQ_CONTROL
+    src/control/controlclient.cpp
+    src/control/controlclient.h
+    src/control/controltools.cpp
+    src/control/controltools.h
+)
+
 set(ACQ_RATELIMIT
     src/ratelimit/fetcherror.h
     src/ratelimit/gate.cpp
@@ -542,6 +551,13 @@ set(ACQ_SHELL
     src/util/checkmsvc.h
 )
 
+set(ACQ_CONTROL_GUI
+    src/control/controlserver.cpp
+    src/control/controlserver.h
+    src/control/controlservice.cpp
+    src/control/controlservice.h
+)
+
 set(ACQ_UI
     src/ui/buyoutpanel.cpp
     src/ui/buyoutpanel.h
@@ -610,6 +626,8 @@ set(ACQ_UTIL
     src/util/json_writers.h
     src/util/logging.cpp
     src/util/logging.h
+    src/util/mcpprotocol.cpp
+    src/util/mcpprotocol.h
     src/util/networkmanager.cpp
     src/util/networkmanager.h
     src/util/oauthmanager.cpp
@@ -800,6 +818,7 @@ target_link_libraries(acquisition_filters
 # this directory.
 qt_add_library(acquisition_core STATIC
     ${ACQ_CORE}
+    ${ACQ_CONTROL}
     ${ACQ_DATASTORE}
     ${ACQ_RATELIMIT}
     ${ACQ_REPOE}
@@ -853,6 +872,7 @@ target_link_libraries(acquisition_core PUBLIC
 
 # The GUI library: the widgets and the application shell that builds them.
 qt_add_library(acquisition_gui STATIC
+    ${ACQ_CONTROL_GUI}
     ${ACQ_SHELL}
     ${ACQ_UI}
 )

@@ -83,6 +83,9 @@ public:
 
     Setting<bool> shopAutoupdate{m_file, "shop_autoupdate"};
 
+    // Whether a session listens for the local control (src/control, #930).
+    Setting<bool> localControl{m_file, "local_control"};
+
     // The currency dialog. `show_exalt` is what versions from before #38
     // wrote in place of `show_divine`.
     Setting<bool> showChaos{m_file, "show_chaos"};

@@ -13,6 +13,7 @@ class AppSettings;
 class Application;
 class BuyoutManager;
 class CharacterRepo;
+class ControlServer;
 class CurrencyManager;
 class ImageCache;
 class ItemsManager;
@@ -61,5 +62,9 @@ void ShowBackupNotice(MainWindow &main_window, const QString &line);
 // Hands the window the leagues the login offered
 // (MainWindow::OfferTradeLeagues).
 void OfferTradeLeagues(MainWindow &main_window, const QStringList &leagues);
+
+// The window's menu entry allows the local control, and its status bar says
+// what the control does (MainWindow::ShowLocalControl).
+void ConnectControl(MainWindow &main_window, ControlServer &control);
 
 void ShowMainWindow(MainWindow &window);
