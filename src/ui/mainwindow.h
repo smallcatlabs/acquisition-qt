@@ -109,6 +109,12 @@ public:
     // What the status bar says of the program: its state, and after a colon
     // what it is doing ("Busy: ..."). For the local control's `status`.
     QString StatusLine() const;
+    // A search on the window's filters and its tabs' names, over no items
+    // yet. It is no search tab of the window: nothing shows it, keeps it up
+    // to date or stores it unless the window adds it to its own (NewSearch,
+    // RestoreSearches). The local control builds one for a call and drops
+    // it, so what it reads is what a search tab would show.
+    std::unique_ptr<Search> MakeSearch(const QString &caption = {}) const;
     // The local control (src/control, #930) listens now, or does not, or a
     // tool of it was called: the menu entry is checked while it listens, and
     // a note at the right of the status bar says so and names the tool
