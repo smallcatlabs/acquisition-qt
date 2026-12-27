@@ -11,38 +11,68 @@ Acquisition is neither affiliated with nor endorsed by Grinding Gear Games.
 
 | Page | What it covers |
 |---|---|
-| [Getting started](getting-started.md) | Installing, logging in with OAuth, choosing a realm and league, what works with Path of Exile 2, where your data lives |
-| [Searching](searching.md) | Search tabs, the By Tab / By Item views, every filter, and the item table columns |
-| [Mods and pseudomods](mods-and-pseudomods.md) | The Stat Filters and the summed "total" pseudomods |
-| [Pricing](pricing.md) | Buyout types, tab-level prices and inheritance, in-game prices, legacy buyout import |
-| [Forum shop](forum-shop.md) | Shop threads, the shop template, POESESSID, automatic shop updates |
+| [Getting started](getting-started.md) | Installing, logging in with OAuth, choosing a realm and league, what works with Path of Exile 2, where your data lives, the command line |
+| [Refreshing](refreshing.md) | Fetching your stash tabs and characters, by hand or on a timer; what the status bar says; rate limiting |
+| [Searching](searching.md) | The window, search tabs, the search form and every filter, the item list and its columns, the item panel, **Copy for Path of Building** |
+| [Stat filters and pseudomods](mods-and-pseudomods.md) | The Stat Filters: rows, groups, finding a stat, sources; and the summed "total" pseudomods |
+| [Trade site links](trade-links.md) | Opening a search of the trade site over your own items, and copying a search of yours as a trade site link |
+| [Legacy items](legacy-items.md) | The *Legacy* filter: the kinds of item the game no longer makes, and how each is recognised |
+| [Pricing](pricing.md) | Setting a price, buyout types, tab prices, currencies, prices set in the game, recovering prices from old versions |
+| [Forum shop](forum-shop.md) | Shop threads, POESESSID, publishing and automatic updates, what each update did, the template |
 | [Currency](currency.md) | The currency overview dialog and CSV export |
 | [Local control](local-control.md) | Letting a command line or an AI agent's client look at and drive the running window: `acquisition control`, `acquisition mcp` |
-| [Settings and troubleshooting](settings-and-troubleshooting.md) | Refresh modes, rate limiting, themes, logging, updates, crash reports, data files |
+| [Your data](your-data.md) | What is in the data directory, backups, going back to an earlier version, data from older versions |
+| [Settings and troubleshooting](settings-and-troubleshooting.md) | The Settings menu, the status bar, logging, updates, crash reports, login problems, common problems |
 
 ## Sixty-second overview
 
 1. Launch Acquisition and click **Authenticate**. A browser window opens for the
    Path of Exile OAuth grant. Pick a realm and league, then click **Login**.
-2. Acquisition loads whatever it already has cached, then upon your request,
-   fetches your stash tab list and downloads the checked tabs and characters.
-3. Use the search form at the top of the window to filter items. Each search
+2. Acquisition shows what it stored in the last session. Choose
+   **Tabs → Refresh all tabs** to download your stash tabs and characters;
+   after a first login the window is empty until you do.
+3. Use the search form at the left of the window to filter items. Each search
    lives in its own tab; click **+** to open another.
 4. Select an item or a tab and set a price with the buyout controls under the
    item list.
 5. To advertise those prices, set a forum shop thread and a POESESSID under the
    **Shop** menu, then choose **Update forum shop(s)**.
 
+## New in 0.20
+
+This guide describes version 0.20, its betas included, and marks what it adds
+over 0.19 as *New in 0.20*:
+
+- A search form laid out like the trade site's, with groups that open, close
+  and switch off, and [Stat Filters](mods-and-pseudomods.md) with And, Not,
+  If, Count and Weighted Sum v2 groups: [Searching](searching.md).
+- [Trade site links](trade-links.md): **Import Trade Link** and **Export Trade
+  Link**.
+- The [*Legacy* filter](legacy-items.md), and the tooltip's lines that say
+  why an item is a legacy item.
+- Search tabs that are
+  [there again after a restart](searching.md#your-searches-after-a-restart).
+- [Local control](local-control.md): `acquisition control` and
+  `acquisition mcp`, from 0.20.0-beta.3 on.
+
+Before you move to 0.20, a beta included, on the data you use, read
+[Going back to an earlier version](your-data.md#going-back-to-an-earlier-version):
+0.19 cannot open an account's data once 0.20 has.
+
 ## Getting help
 
-- Issues: <https://github.com/smallcatlabs/acquisition-qt/issues>
+- If Acquisition does something wrong,
+  [report a bug](https://github.com/smallcatlabs/acquisition-qt/issues/new/choose):
+  the form asks for your version, your system and your `log.txt`.
+  [Common problems](settings-and-troubleshooting.md#common-problems) may
+  already have the answer.
+- Ideas and questions are welcome in
+  [Discussions](https://github.com/smallcatlabs/acquisition-qt/discussions).
 - Discord: `gerwaric`
 
 ## A note on this guide
 
-This guide first shipped with Acquisition 0.18.5 and is new; earlier versions
-had no user documentation, so expect gaps.
-
-Menu and dialog names are quoted exactly as they appear in the
-application. If something here disagrees with the program, the program wins —
-please open an issue so the page can be corrected.
+Menu and dialog names are quoted exactly as they appear in the application,
+with **→** between a menu and its entry. If something here disagrees with the
+program, the program wins — please open an issue so the page can be
+corrected.

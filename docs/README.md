@@ -7,8 +7,11 @@ this map and a header disagree, the header wins.
 ## User-facing
 
 - `user/README.md` — index of the end-user guide (`user/*.md`): login,
-  searching, mods and pseudomods, pricing, forum shop, currency, settings.
-  Linked from the top-level README and the application's Help menu.
+  refreshing, searching, stat filters and pseudomods, trade site links,
+  legacy items, pricing, forum shop, currency, local control (the command
+  line and the MCP server), the data directory and backups, settings and
+  troubleshooting. Linked from the top-level README, the application's Help
+  menu and the bug report form.
 
 ## Active
 

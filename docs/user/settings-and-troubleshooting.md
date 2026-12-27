@@ -1,199 +1,250 @@
 # Settings and troubleshooting
 
-## Refreshing items
-
-The **Tabs** menu:
-
-| Item | What it does |
-|---|---|
-| Fetch tabs list | Downloads the list of stash tabs and characters only, without their contents |
-| Refresh checked tabs | Downloads the tabs and characters whose check box in the item list is ticked |
-| Refresh all tabs | Downloads everything |
-| Auto refresh checked tabs | Checkable; repeats *Refresh checked tabs* on a timer, silently skipping a turn while a refresh is running or items are still loading |
-| Auto refresh interval... | Sets that timer in minutes, from 1 to 1440 (a day); opens on the current value |
-| Get map stashes / Get unique stashes | Checkable; also download the sub-tabs of Map and Unique stash tabs |
-
-Right-click one or more tabs in the item list and choose **Refresh Selected** to
-update just those. Refresh Selected on a folder updates the ticked tabs shown
-under it in the current search. Tabs whose price is set in the game are always
-refreshed. Acquisition also requests the folders themselves, during **Refresh
-checked tabs** whenever at least one of a folder's tabs is ticked.
-
-Acquisition runs one refresh at a time. While one is running, **Fetch tabs
-list**, **Refresh checked tabs**, **Refresh all tabs** and **Refresh Selected**
-are greyed out, until it has ended or failed.
-
-A refresh that would download nothing does not start: **Refresh checked tabs**
-or the timer with no tab ticked, or **Refresh Selected** on tabs that are no
-longer listed (refresh all tabs or fetch the tabs list to update the list), or
-either of them before any tab is known. The status bar says why, and an
-automatic shop update does not run.
-
-With **Get map stashes** or **Get unique stashes** off, refreshing a Map or
-Unique stash tab keeps the sub-tabs of it that Acquisition had saved, as they
-were when last downloaded. To update their items, turn the option on before you
-refresh; that takes one request for each sub-tab, which can take hours for a
-large tab. A sub-tab that is gone from the game is removed either way.
-
-Items already on disk are shown immediately at startup; the refresh replaces
-them tab by tab as downloads finish.
-
-If a refresh fails, the status bar reads *Update failed:* followed by the reason,
-for example a network error, an HTTP status, or rate limiting. The tabs that
-arrived before the failure keep their new contents.
-
-## Rate limiting
-
-The Path of Exile API limits how fast Acquisition may fetch. Acquisition reads the
-limits the API sends back and paces itself, so a large account simply takes a
-while. The status bar button reads **Rate Limit Status** normally, or
-*Rate limited for N seconds* while a wait of a second or more is under way, and
-returns to **Rate Limit Status** when the wait ends or the refresh is stopped. Clicking it opens the
-**Rate Limit Status Window**, which lists each policy and rule with its current
-hits, limit, period, and timeout. Other tools on the same account share these
-limits. When the API reports a full limit, whoever filled it, Acquisition waits
-one full period from that report before it sends another request. A request that
-gets no answer counts as used, because the server may have counted it. So after a
-lost connection the next request can have to wait, for the list of characters up
-to almost 5 minutes. Nothing here needs configuring; it exists so you can see why
-a refresh is paused.
+The settings are few, and most of this page is for when something does not
+work: what the status bar and the login window say, and what to do about it.
+Refreshing and rate limits have a page of their own, [Refreshing](refreshing.md),
+and so have your files and backups, [Your data](your-data.md).
 
 ## Settings menu
 
-- **Theme** — Dark, Light, or Default. Applied immediately. Under Dark and
-  Light, the view drop-down opens as a plain list wide enough for its
-  entries; once opened that way it stays a plain list if you switch back to
-  Default, until Acquisition is restarted.
-- **Logging** — OFF, FATAL, ERROR, WARN, INFO, DEBUG, or TRACE. The default is
-  INFO.
-- **POESESSID** — Show or edit the session cookie used for forum posting.
-- **Allow local control** — Lets a command line or an AI agent's client on
-  this computer look at and drive the window while it runs. Off until you
-  tick it (see [Local control](local-control.md)).
+- **Theme** — Dark, Light, or Default (the platform theme). Applied
+  immediately.
+- **Logging** — OFF, FATAL, ERROR, WARN, INFO, DEBUG, or TRACE (see
+  [Logging](#logging)).
+- **POESESSID → Show or edit the session cookie** — the cookie the
+  [forum shop](forum-shop.md) posts and copies with. **Shop → Update shop
+  POESESSID** opens the same dialog.
+- **Allow local control** — *New in 0.20.* Lets a command line or an AI
+  agent's client on this computer look at and drive the window while it runs.
+  Off until you tick it (see [Local control](local-control.md)).
 - **Open backups folder** — Opens the folder that holds the backups of your
-  data in your file manager (see [Backups](#backups)).
+  data in your file manager (see [Backups](your-data.md#backups)).
+
+The login window has a few more under **Show Advanced Options**: see
+[Advanced options](getting-started.md#advanced-options). Its **Theme** and
+**Logging Level** are the same two settings as here.
+
+What the other menus hold is on the page of its subject: **Tabs** in
+[Refreshing](refreshing.md), **Shop** in [Forum shop](forum-shop.md),
+**Currency** in [Currency](currency.md), and **Buyouts** in
+[Recovering prices from old versions](pricing.md#recovering-prices-from-old-versions).
+
+## The status bar
+
+At the left the status bar says what Acquisition is doing, beginning with
+*Initializing*, *Busy* or *Ready* (see
+[What the status bar says](refreshing.md#what-the-status-bar-says)). At the
+right it holds, each only while it has something to say:
+
+| What | Meaning |
+|---|---|
+| A note about the login, in bold | The login is being renewed or has ended: see [While you are logged in](#while-you-are-logged-in) |
+| **Local control on** | [Local control](local-control.md) is switched on; it also names the tool that was called last |
+| *New game data: restart to use it* | See [Game data](#game-data) |
+| **Update available** | A newer version exists: see [Updates](#updates) |
+| *Backups use 512.3 MB* | A backup was made at this start; click it to open the folder (see [Backups](your-data.md#backups)) |
+| *Path of Exile 2: characters only, without stash tabs, prices or a forum shop* | You are logged in to the realm *poe2* (see [Path of Exile 2](getting-started.md#path-of-exile-2)) |
+| **Rate Limit Status** | Always there. It reads *Rate limited for N seconds*, in bold red, during a wait; click it for the detail (see [Rate limiting](refreshing.md#rate-limiting)) |
+| **Event Log** | Always there. It reads *N error(s)* or *N warning(s)* when the log has some; click it to show or hide them (see [Logging](#logging)) |
 
 ## Logging
 
-Log output goes to `log.txt` in the data directory, at the level chosen; the
-**Event Log** panel at the bottom of the window shows its warnings and
-errors. Lines that start with `Qt:` come from the Qt library Acquisition is
-built on; they are only in the file. When reporting a problem, set the level
-to DEBUG, reproduce it, and attach `log.txt`. You can also start with
-`acquisition --log-level DEBUG`, which sets the level for that start only.
+Log output goes to `log.txt` in the
+[data directory](getting-started.md#where-your-data-lives), at the level
+chosen under **Settings → Logging**, which is INFO until you change it. The
+login window's **Logging Level** is the same setting.
+
+The **Event Log** button in the status bar opens a panel above it, closed
+until you click, that shows
+the warnings and errors of the log, the last two hundred lines of them. The
+button counts those that came since you last opened the panel.
+
+Lines that start with `Qt:` come from the Qt library Acquisition is built on;
+they are only in the file.
+
+When reporting a problem, set the level to DEBUG, reproduce it, and attach
+`log.txt`. You can also start with `acquisition --log-level DEBUG`, which sets
+the level for that start only. A log that has grown to 10 MB is set aside
+under a numbered name beside `log.txt`, so a long session's start can be in
+one of those.
+
 What the forum shop's updates write at each level is in
 [Forum shop](forum-shop.md#what-each-update-did).
+
+## Game data
+
+The names of mods, the item categories and much of what the
+[legacy filter](legacy-items.md) knows come from game data that Acquisition
+downloads, apart for Path of Exile 1 and 2.
+
+Until the first download is finished, the status bar says *Initializing:
+Waiting for the game data* and no items are shown. For that time the *Type*
+list holds `<any>` alone, the Stat Filters mark nothing red, and a [trade site
+link](trade-links.md) is answered *The game data has not loaded yet. Try again
+in a moment.* At later logins the data is there at once; it is downloaded
+again only if the saved files are incomplete.
+
+Acquisition looks for newer game data after each login and uses it from the
+next start on. When it has downloaded some, the right of the status bar says
+*New game data: restart to use it*, and the log says so too. Until then, items
+a new league brings can lack their category, and their mods a name.
 
 ## Updates
 
 Acquisition checks the GitHub releases at startup and once a day after that.
-When a newer version exists, an **Update available** button appears in the
-status bar. Clicking it names the new version and offers **Go to Github** (the
-download page), **Ignore**, or **Ignore, and don't ask again**. Pre-releases are
-offered separately from stable releases, and only when newer than the latest
-stable release. A version you choose not to be asked
-about again is not offered again, and the button goes away.
+
+- A newer version found at startup, while the login window is open, is
+  asked about at once, in a window titled *Acquisition Update Checker*.
+- One found later puts an **Update available** button in the status bar;
+  clicking it asks the same.
+
+The question names the new version and offers **Go to Github** (the download
+page), **Ignore**, or **Ignore, and don't ask again**. The last one stops the
+question for the newest release and the newest pre-release there are now, and
+the button goes away; a still newer version is asked about again.
+
+Pre-releases are offered separately from stable releases, and only when newer
+than the latest stable release.
 
 ## Crash reports
 
-With **Report crashes** enabled on the login window, native crashes are sent to
-the developer through Sentry. Reports contain a stack trace and the Acquisition
-version; they do not include your item data.
+With **Report crashes** ticked, which it is until you clear it, native crashes
+are sent to the developer through Sentry. Reports contain a stack trace and
+the Acquisition version; they do not include your item data. The box is on the
+login window, under **Show Advanced Options**.
 
 Sentry is also told that Acquisition ran, for how long, and whether it ended
 in a crash, together with its version. This shows how often a version crashes.
 
 The choice is read when Acquisition starts, so changing it takes effect at the
 next launch. With it turned off, the crash reporter is not started at all.
-A crash reporter that has started cannot be stopped, so clearing the box asks
-whether to exit now: **Yes, exit now** closes Acquisition, and **No, keep crash
+Ticking the box asks first: **Enable crash reports** or **Cancel**. A crash
+reporter that has started cannot be stopped, so clearing the box asks whether
+to exit now: **Yes, exit now** closes Acquisition, and **No, keep crash
 reporting on** leaves the box ticked.
 
-## Files and where to find them
+## While you are logged in
 
-See [Getting started](getting-started.md#where-your-data-lives) for the data
-directory. Deleting `data/` forces a full re-download and loses your buyouts,
-your stored login, your search tabs and each league's settings (the forum
-shop, the tabs **Refresh checked tabs** fetches, and the currency); deleting
-`cache/` only loses cached item images; `settings.ini` holds the options from the login
-window and the menus. A leftover `network_cache/` from
-an earlier version is safe to delete. `settings.ini`, `data/`, the
-`backups/` folder below and any `data-backup-*` folder still beside `data/`
-also hold your sign-in unencrypted; see
-[Where your data lives](getting-started.md#where-your-data-lives) before
-sharing any of them.
+Acquisition renews the login by itself before it expires, and at once if
+Path of Exile turns it away (for example after the computer has slept). While
+the login is not in force, the status bar says so, in bold, and the automatic
+refresh is skipped; refreshes you start yourself still go out:
 
-### Backups
+| Status bar | Meaning |
+|---|---|
+| *Renewing the login...* | A renewal is on its way; this normally lasts a moment |
+| *Cannot reach Path of Exile to renew the login; trying again* | The network or the server failed; the renewal is tried again after a short wait |
+| *Logged out: restart Acquisition to log in again* | Path of Exile refused the login. A message says so once; restart Acquisition and click **Authenticate** |
 
-A version of Acquisition other than the one that last used the data directory
-first copies the files in `data/` into `backups/data-backup-<that version>/`
-(adding `-1`, `-2` and so on if that folder exists). Earlier versions made
-these folders beside `data/`; the first start that makes a backup moves them
-into `backups/`, and leaves one there, with a line in the log, if a folder of
-its name is already in `backups/`. That start also says how much space the
-backups use, in the log and at the right of the status bar; click it to open
-the folder. **Settings → Open backups folder** opens it at any time.
+## Login problems
 
-Acquisition never deletes a backup. Each one is a full copy of `data/`, so
-they add up over many versions: delete the ones you no longer want from
-`backups/` yourself. To go back to a backup, quit Acquisition and rename
-`data/`, for example to `data-old/`. Then copy the backup's folder to where
-`data/` was, name the copy `data`, and start the version that made the data in
-it. Do not copy the backup's files over those in `data/`: a file the newer
-version left there, such as one ending in `-wal`, can damage the database you
-put back. Delete `data-old/` once everything is there; it holds your sign-in
-too.
+The login window says what is wrong in a red message above **Login**.
 
-The files are copied into a folder whose name ends in `.partial`, which
-takes the backup's name once every file is copied, so a folder under a
-backup's name is a complete copy. A `.partial` folder left when Acquisition
-was stopped while copying is not complete; Acquisition leaves it alone, and
-you can delete it. So can you a `data-backup.unfinished/` folder an earlier
-version left beside `data/`. Backups made by older versions of Acquisition
-were not checked: look inside one before relying on it. When all twenty names are
-taken, no copy is made, the log says so, and Acquisition goes on.
+### The browser login
 
-When the copy cannot be made, for example because the disk is full or
-Acquisition may not read `data/` or write to the data directory, what was
-copied is removed, the log says what failed, and the login window refuses every
-**Login** with a message that names the data directory: no account is
-opened, so no account's data is read, changed or brought up to date, until
-the backup is made. The file in `data/` that holds your stored login is
-opened as at every start, and a renewed login is saved there. Free some
-space or fix the permissions, then quit Acquisition and start it again; it
-tries the backup again at every start until it is made.
+If the browser login fails, the button offers **Authenticate** again (or
+*Re-authenticate (as someone else).*, where an earlier login is still held):
+
+| Message | Meaning |
+|---|---|
+| *Authentication failed: access_denied (...)*, or another error code | Path of Exile refused, for example because you declined the request in the browser; the code and the text in brackets are the server's |
+| *Authentication failed: the reply from the browser did not match this login attempt.* | The browser answered for another attempt, or something else answered in its place |
+| *Authentication failed: no token was received from Path of Exile.* | The browser answered, but Path of Exile did not complete the login, or could not be reached |
+| *Cannot start authentication: Acquisition could not listen for the browser's reply on 127.0.0.1.* | The browser was not opened: Acquisition could not wait for its answer on this computer, which security software can forbid |
+
+If the button reads *Authenticating...* and nothing happens, the browser has
+not answered: click the button again to start over.
+
+### The stored login
+
+On a later launch the stored login is refreshed at startup, and **Login** is
+enabled once that has worked. It is also disabled, for a moment, whenever the
+login is being renewed while the window is open. If the refresh fails,
+**Login** stays disabled and the message says which of two things happened:
+
+| Message | Meaning |
+|---|---|
+| *The stored login was refused by Path of Exile. Please authenticate again.* | Path of Exile no longer accepts the stored token (it can expire or be withdrawn on their side). Acquisition has removed it, and the label reads *You must be authenticated to login.* again; click **Authenticate** |
+| *Could not refresh the stored login: the Path of Exile server could not be reached. Trying again.* | The network or the server failed. The stored token is kept and refreshed again after a short wait (30 seconds, doubling up to 2 minutes); **Login** is enabled once that works. You can also click **Re-authenticate (as someone else).** to log in afresh |
+
+### The realm and the league
+
+| Message | Meaning |
+|---|---|
+| *Error requesting leagues* | The Path of Exile API is unreachable; check your connection or proxy, and choose the realm again to retry |
+| *Please select a league before logging in.* | The league box is empty |
+| *The OAuth token does not name an account; please authenticate again.* | Click **Authenticate** again |
+| The messages of the realm *poe2* | See [Path of Exile 2](getting-started.md#path-of-exile-2) |
+
+A refused login does not save the realm.
+
+### The account's data
+
+Login is refused when the account's data in the data directory
+(`data/userstore-<account>.db`, see [Your data](your-data.md)) cannot be
+used. The login window stays open, and you can log in as another account or
+close the window to quit. Nothing is saved, the data in the file stays as it
+was, and a browser login you had started goes on. The message puts the file's
+path on lines of its own; you can select it to copy it.
+
+| Message begins | Meaning |
+|---|---|
+| *The data for this account was written by a newer version of Acquisition* | A newer version last used this account, and this one cannot read or write what it left. Run that version or a later one, or see [Going back to an earlier version](your-data.md#going-back-to-an-earlier-version). Acquisition changes nothing in the file |
+| *The data for this account could not be opened or read* | The file is damaged, is not an Acquisition database, or could not be opened; the log says why |
+| *The data for this account could not be updated for this version of Acquisition* | The file is from an older version and bringing it up to date failed; its data was not changed, and the log says why |
+| *The data for this account cannot be changed* | Acquisition may not write the file, or the folder it is in (`data/`). Give your user permission to change both, then log in again |
+| *The settings of this account for this league ... could not be opened or read* | The file a version before 0.19 kept this league's settings in is damaged: see [When the old file cannot be read](your-data.md#when-the-old-file-cannot-be-read) |
+| *The data of an earlier version of Acquisition could not be backed up* | The copy of `data/` made for a new version failed, and no account is opened until it is made; the log says what failed. Free disk space, let Acquisition read `data/` and write to the folder the message names, or move away a file named `backups` in the data directory, then quit and start Acquisition again (see [Backups](your-data.md#backups)) |
 
 ## Common problems
 
+**At start-up**
+
 | Symptom | Likely cause |
 |---|---|
-| *Error requesting leagues* on the login window | The API is unreachable; check your connection or proxy |
-| *This account has no Path of Exile 2 character in a league*, or *Path of Exile allows no more requests for this account's characters for now*, on the login window | See [Path of Exile 2](getting-started.md#path-of-exile-2) |
-| No stash tabs, prices, **Shop** or **Currency** menu | You logged in to the realm *poe2*, which has characters only (see [Path of Exile 2](getting-started.md#path-of-exile-2)) |
-| *Acquisition is already running with this data directory* | Another Acquisition, on this or another computer, uses that directory: use it, or start with `--data-dir`. If none is running, delete the lock file the message names |
-| *SSL support is missing* at start-up | Acquisition found no working TLS backend; the log lists the backends it found, and `acquisition --check-tls` prints the same. Report it with that output |
-| Login button stays disabled | You have not authenticated, the login is being renewed (wait a moment) or its renewal failed (a red message says why; see [Logging in](getting-started.md#logging-in)), or the league list has not loaded (*Error requesting leagues*: choose the realm again to retry; for *poe2*, the login window says when it asks again by itself) |
-| *The data of an earlier version of Acquisition could not be backed up* on the login window | The copy of `data/` made for a new version failed; the log says what failed. Free disk space, let Acquisition read `data/` and write to the folder the message names, or move away a file named `backups` in the data directory, then quit and start Acquisition again (see [Backups](#backups)) |
-| *The data for this account was written by a newer version of Acquisition* on the login window | A newer version last used this account; run that version or a later one (see [Logging in](getting-started.md#logging-in)) |
-| *The data for this account could not be opened or read*, or *could not be updated*, on the login window | The account's database in `data/` is damaged or could not be brought up to date; the log says why, and the message names the file |
-| *The data for this account cannot be changed* on the login window | Acquisition may not write the account's database in `data/`, or the folder; give your user permission to change both |
-| *The settings of this account for this league ... could not be opened or read* on the login window | The file in `data/` that a version before 0.19 kept this league's settings in, which the message names, is damaged; the log says why (see [Logging in](getting-started.md#logging-in)) |
-| A league shows the forum shop threads of another realm | Each of the realms `pc`, `sony` and `xbox` copies a league's settings from the file a version before 0.19 left, at your first login to that league in that realm (see [Logging in](getting-started.md#logging-in)). Change the threads in **Shop → Forum shop thread…** |
-| The button reads *Authenticating...* and nothing happens | The browser has not answered; click the button again to start over |
-| *The stored login was refused by Path of Exile* at start-up | The stored token is no longer accepted and has been removed; click **Authenticate** |
-| *Could not refresh the stored login* at start-up | The network or the Path of Exile server failed; the token is kept and Acquisition tries again by itself. Wait, or click **Authenticate** |
-| *Authentication failed: ...* on the login window | The browser login did not complete; see [Logging in](getting-started.md#logging-in), then click **Authenticate** again |
-| *Update failed: Path of Exile rejected the login (HTTP 401)* | The login had expired or was revoked; Acquisition renews it by itself. If the status bar then says *Logged out*, restart Acquisition and log in again |
-| Automatic refresh does not run | The login is being renewed or has ended; the status bar says which (see [While you are logged in](getting-started.md#while-you-are-logged-in)) |
-| Refresh seems stuck | Open the Rate Limit Status Window; the API is probably throttling |
-| *No forum threads have been set* | Set a thread under **Shop → Forum shop thread…** |
-| *POESESSID has not been set* / rejected | Enter a fresh cookie under **Shop → Update shop POESESSID** |
-| A tab or character is empty after an update of Acquisition, and the log says its cached items *cannot be read by this version* | The game changed how it sends some items; refresh that tab or character, or refresh all tabs |
-| Cannot change a price | The price comes from the game (tab name or item note); change it there |
+| *Acquisition is already running with this data directory* | Another Acquisition, on this or another computer, uses that directory: use it, or start with `--data-dir`. If none is running, delete the lock file the message names (see [One Acquisition for a data directory](your-data.md#one-acquisition-for-a-data-directory)) |
+| *SSL support is missing* | Acquisition found no working TLS backend; the log lists the backends it found, and `acquisition --check-tls` prints the same. Report it with that output |
+| Windows: *The application directory contains one or more MSVC runtime dlls* | Copies of the Visual C++ runtime lie beside `acquisition.exe` and can cause crashes. **Open folder and quit**, delete the files the message lists, and start again |
 | Windows: crash at startup in `MSVCP140.dll` | An outdated Visual C++ runtime; re-run the installer (it updates the runtime) and reboot if asked |
+| Login button stays disabled, or a red message on the login window | See [Login problems](#login-problems) |
+
+**In the window**
+
+| Symptom | Likely cause |
+|---|---|
+| The window is empty after a first login | Nothing is fetched until you ask: **Tabs → Refresh all tabs** (see [After login](getting-started.md#after-login)) |
+| No stash tabs, prices, **Shop**, **Buyouts** or **Currency** menu | You logged in to the realm *poe2*, which has characters only (see [Path of Exile 2](getting-started.md#path-of-exile-2)) |
+| *Update failed:* and a reason | See [What the status bar says](refreshing.md#what-the-status-bar-says). After *Path of Exile rejected the login (HTTP 401)* Acquisition renews the login by itself; if the status bar then says *Logged out*, restart Acquisition and log in again |
+| *Nothing refreshed:* and a reason | The refresh had nothing to download; the same section says why |
+| Refresh seems stuck | Open the Rate Limit Status Window; the API is probably throttling (see [Rate limiting](refreshing.md#rate-limiting)) |
+| Automatic refresh does not run | The login is being renewed or has ended; the status bar says which (see [While you are logged in](#while-you-are-logged-in)) |
+| A tab or character is empty after an update of Acquisition, and the log says its cached items *cannot be read by this version* | The game changed how it sends some items; refresh that tab or character, or refresh all tabs |
+| The *Type* list holds only `<any>`, or a stat's name is not offered | The game data has not loaded yet, or is older than the league (see [Game data](#game-data)) |
+
+**Prices and the shop**
+
+| Symptom | Likely cause |
+|---|---|
+| Cannot change a price | The price comes from the game (tab name or item note); change it there (see [Prices set in the game](pricing.md#prices-set-in-the-game)) |
+| *Price not saved* | See [When prices cannot be saved](pricing.md#when-prices-cannot-be-saved) |
+| *No forum threads have been set* | Set a thread under **Shop → Forum shop thread...** |
+| *POESESSID has not been set* / rejected | Enter a fresh cookie under **Shop → Update shop POESESSID**, and tick **Shop → Automatically update shop** again if it was on |
+| *Forum shop not updated*, or *not confirmed* | See [When a post is stopped or limited](forum-shop.md#when-a-post-is-stopped-or-limited) |
+| A league shows the forum shop threads of another realm | Each of the realms `pc`, `sony` and `xbox` copies a league's settings from the file a version before 0.19 left, at your first login to that league in that realm (see [League settings from before 0.19](your-data.md#league-settings-from-before-019)). Change the threads in **Shop → Forum shop thread...** |
+
+**Local control**
+
+| Symptom | Likely cause |
+|---|---|
+| *Local control could not be started:* and a reason, in the status bar | The entry stays unticked. The reason names the folder Acquisition could not make or keep to yourself, or says that the data directory's path is too long (see [Allowing it](local-control.md#allowing-it)) |
+| *Nothing answers for the data directory ...* from `acquisition control` or an agent | Acquisition is not running on that directory, nobody is logged in, or **Settings → Allow local control** is not ticked. If Acquisition was started with `--data-dir`, give the command the same option |
+| `acquisition control ...` opens a second Acquisition, or says it is already running | That Acquisition is older than 0.20 and has no local control |
 
 ## Getting help
 
-The best place to look or ask is [GitHub Issues](https://github.com/smallcatlabs/acquisition-qt/issues).
-**Help → Report an issue (online)** opens it, and **Help → User guide
-(online)** opens this guide.
+If Acquisition does something wrong,
+[report a bug](https://github.com/smallcatlabs/acquisition-qt/issues/new/choose):
+the form asks for your version, your system and your `log.txt`.
+**Help → Report an issue (online)** opens the list of issues, and **Help →
+User guide (online)** opens this guide. Ideas and questions are welcome in
+[Discussions](https://github.com/smallcatlabs/acquisition-qt/discussions).
