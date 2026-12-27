@@ -16,7 +16,6 @@ tooltip:
   Stack Size: <font color='#fff'>82/100</font><br>
   <hr>
   <font color='#88f'>Threads an Expedition Encounter into an Area</font></center>
-hash: 2862daf7b76443f3a349c7cd0c7908ab
 filters:
   acquisition.tab = #11, "Fragments"
   acquisition.name = Expedition Thread
@@ -42,7 +41,6 @@ tooltip:
   Stack Size: <font color='#fff'>37/100</font><br>
   <hr>
   <font color='#88f'>Threads Breaches into an Area</font></center>
-hash: 1784ee23948200d6b93b44c8bbf70a1c
 filters:
   acquisition.tab = #11, "Fragments"
   acquisition.name = Breach Thread

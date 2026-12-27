@@ -58,7 +58,6 @@ tooltip:
   +13% to Item Rarity</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "+20% to Chaos Resistance"; Amethyst Ring now has "+(13-19)% to Chaos Resistance"</font></center>
-hash: fd33fd4d43865d1994b4ead774cdc2ea
 filters:
   acquisition.tab = #196, "Tab 3940 (Remove-only)"
   acquisition.name = Carrion Gyre Amethyst Ring

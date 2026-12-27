@@ -83,7 +83,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)<br>
   Legacy (Old variant): has the implicit "37% increased Spell Damage", which the unique had before 3.27.0, and 1 more such line</font></center>
-hash: 3969598b16fdc079a43fb9e24542e4c2
 filters:
   acquisition.tab = #93, "Tab 3843 (Remove-only)"
   acquisition.name = Piscator's Vigil Imbued Wand
@@ -169,7 +168,6 @@ tooltip:
   Count as having maximum number of Frenzy Charges</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Old variant): lacks the line "-1 to Maximum Frenzy Charges", as the unique did before 3.30.0</font></center>
-hash: e03066aa054aafcb1bda13658ec9af30
 filters:
   acquisition.tab = #93, "Tab 3843 (Remove-only)"
   acquisition.name = Ralakesh's Impatience Riveted Boots
@@ -258,7 +256,6 @@ tooltip:
   <font color='#b4b4ff'>+51 to maximum Life</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "+18 to maximum Energy Shield"; Moonstone Ring now has "(7-10)% increased Cast Speed"</font></center>
-hash: 12ab17dbb5ab866686477415f5fd419c
 filters:
   acquisition.tab = #93, "Tab 3843 (Remove-only)"
   acquisition.name = Plague Grasp Moonstone Ring

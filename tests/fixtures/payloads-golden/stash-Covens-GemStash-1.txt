@@ -36,7 +36,6 @@ tooltip:
   Base duration is 1.60 seconds<br>
   Orbs jump every 0.4 seconds<br>
   Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration</font></center>
-hash: 99cec5c03d00e9a08118cb596a1062b6
 filters:
   acquisition.tab = #10, "Gems"
   acquisition.name = Storm Burst
@@ -86,7 +85,6 @@ tooltip:
   Base duration is 1.60 seconds<br>
   Orbs jump every 0.4 seconds<br>
   Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration</font></center>
-hash: 99cec5c03d00e9a08118cb596a1062b6
 filters:
   acquisition.tab = #10, "Gems"
   acquisition.name = Storm Burst
@@ -137,7 +135,6 @@ tooltip:
   +0.4 metres to radius per Stage</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: f7e95b9c0317b33d170ceea7b0b7fcca
 filters:
   acquisition.tab = #10, "Gems"
   acquisition.name = Vaal Flameblast
@@ -174,7 +171,6 @@ tooltip:
   <hr>
   <font color='#88f'>+0.4 metres to radius<br>
   You and nearby Allies Regenerate 10.4 Mana per second</font></center>
-hash: 1dd8ef904d003095b48685aa880e7e6f
 filters:
   acquisition.tab = #10, "Gems"
   acquisition.name = Clarity

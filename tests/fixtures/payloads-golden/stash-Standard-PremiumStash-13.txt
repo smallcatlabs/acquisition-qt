@@ -64,7 +64,6 @@ tooltip:
   Players' Minions deal 10% less Damage per Item Equipped by their Master<br>
   Players who Die in area are sent to the Void<br>
   Maximum number of Players in Area is one</font></center>
-hash: 1ae7b9691e96d37a319469259a6d7cfa
 filters:
   acquisition.tab = #152, "~price 60 chaos (Remove-only)"
   acquisition.name = Ancient Refuge Valdo Map

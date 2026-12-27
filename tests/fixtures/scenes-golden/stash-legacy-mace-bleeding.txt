@@ -91,7 +91,6 @@ tooltip:
   Grants 3 Life per Enemy Hit</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 25% chance to cause Bleeding", which can no longer be added to One Hand Maces (since 3.25.0)</font></center>
-hash: a4708f2d1c8417beff2af14fd8df6062
 filters:
   acquisition.tab = #232, "Tab 3974 (Remove-only)"
   acquisition.name = Rune Smasher Wyrm Mace

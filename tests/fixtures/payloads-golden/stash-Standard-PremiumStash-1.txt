@@ -61,7 +61,6 @@ tooltip:
   <font color='#88f'>Adds 2 to 43 Lightning Damage to Attacks<br>
   +35% to Fire Resistance<br>
   Minions have 18% increased maximum Life</font></center>
-hash: e32a893aeaacdcc13eaaf78ddd96e14f
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Fate Finger Bone Ring
@@ -114,7 +113,6 @@ tooltip:
   <hr>
   <font color='#88f'>+8 to Strength<br>
   +12 to maximum Energy Shield</font></center>
-hash: 9479675da8afde826e8783051b8a177e
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Glittering Cloth Belt of the Brute
@@ -214,7 +212,6 @@ tooltip:
   +2 to Level of all Lightning Spell Skill Gems<br>
   15% chance to Shock<br>
   Damage Penetrates 20% Lightning Resistance</font></center>
-hash: 247546fea5a389adcff64a241dd5e74e
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Agnerod North Imperial Staff
@@ -249,7 +246,6 @@ tooltip:
   <br>
   Build: <font color='#fff'>Withertouch</font><br>
   Mercenary Level: <font color='#fff'>83</font></center>
-hash: 896195ad9e8ad827af48a2bd7d455bba
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Mercenary Warrant
@@ -333,7 +329,6 @@ tooltip:
   Your Chaos Damage can Ignite<br>
   Chaos Skills have 20% chance to Ignite<br>
   50% less Ignite Duration</font></center>
-hash: 2732ffeb7e7cec77ab473cb398031e5e
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Replica Volkuur's Guidance Zealot Gloves
@@ -402,7 +397,6 @@ tooltip:
   50% increased Prefix Modifier magnitudes</font><br>
   <hr>
   <font color='#88f'>4% increased Experience gain</font></center>
-hash: b7caa6e69e3a4591318d074cb1a95948
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = The Shaper's Manifold Ring
@@ -499,7 +493,6 @@ tooltip:
   +26% to Chaos Resistance<br>
   Your Chaos Damage can Chill<br>
   Attacks with this Weapon deal Double Damage to Chilled Enemies</font></center>
-hash: bac410c335b68a49f2cd6c32c3a80abb
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Replica Frostbreath Ornate Mace
@@ -580,7 +573,6 @@ tooltip:
   50% reduced Energy Shield Recharge Rate<br>
   +69 to maximum Mana</font><br>
   <font color='#cd2285'>Socketed Gems are Supported by Level 25 Frigid Bond Support</font></center>
-hash: 6d76337a878cc1bff960099003fc6b3b
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Foulborn Rime Gaze Mind Cage
@@ -619,7 +611,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Kalandra's Touch Ring</font><hr>
   <font color='#88f'>Reflects opposite Ring</font></center>
-hash: 40bb5d6fbcd50250c89b83bc86c3819b
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Kalandra's Touch Ring
@@ -705,7 +696,6 @@ tooltip:
   23% increased Attack Speed<br>
   +4% to all maximum Resistances<br>
   Implicit Modifier magnitudes are doubled</font></center>
-hash: 3182bab600b47e31a621ceaa35463aff
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = The Grey Spire Judgement Staff
@@ -748,7 +738,6 @@ tooltip:
   Minor Afflictions: <font color='#fff'>Unquenched Thirst</font>, <font color='#fff'>Concealed Anomaly</font>, <font color='#fff'>Rusted Coin</font><br>
   <hr>
   <font color='#88f'>Gain 18 Resolve when you kill a Boss</font></center>
-hash: dd84f2b58a434290af6fbf77913f3be7
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Sanctum Vaults Research
@@ -841,7 +830,6 @@ tooltip:
   14% increased Attack Speed<br>
   +20 to Accuracy Rating</font><br>
   <font color='#b4b4ff'>58% increased Physical Damage</font></center>
-hash: b508f2d12dda2d43c4d621c92bc4b805
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Rapture Hunger Shadow Axe
@@ -910,7 +898,6 @@ tooltip:
   Requires Dexterity <font color='#fff'>20</font><br>
   <hr>
   <font color='#88f'>+25% to Global Critical Strike Multiplier</font></center>
-hash: cf00e4520913a16d18aa41607880c241
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Rusted Spike
@@ -1019,7 +1006,6 @@ tooltip:
   Adds 20 to 39 Physical Damage<br>
   27% increased Attack Speed<br>
   Gain 69 Life per Enemy Killed</font></center>
-hash: 2ee2037b27ac4c2d69964fac431fe88c
 filters:
   acquisition.tab = #25, "Special Gear (Remove-only)"
   acquisition.name = Honour Mangler Behemoth Mace

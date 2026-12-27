@@ -82,7 +82,6 @@ tooltip:
   +152 to maximum Life<br>
   +25% to Chaos Resistance</font><br>
   <font color='#b4b4ff'>+32% to Cold Resistance</font></center>
-hash: 2c8311e082be1f5285a5f737031d8656
 filters:
   acquisition.tab = #26, "Special Gear (Remove-only)"
   acquisition.name = Skull Bond Cord Belt

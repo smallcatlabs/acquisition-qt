@@ -65,7 +65,6 @@ tooltip:
   27% increased Damage with Bleeding</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 20% chance to cause Bleeding", which can no longer be added to Bows (since 3.25.0)</font></center>
-hash: 0c102a81ae96bf7c0e5061a65c3974a0
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Storm Thunder Spine Bow

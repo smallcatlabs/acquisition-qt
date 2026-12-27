@@ -15,7 +15,6 @@ tooltip:
   Recovers <font color='#fff'>50</font> Mana over <font color='#fff'>2</font> Seconds<br>
   Consumes <font color='#fff'>10</font> of <font color='#fff'>60</font> Charges on use<br>
   Currently has <font color='#fff'>60</font> Charges</center>
-hash: 62b4dd260086c85a5aae07844110d318
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Lesser Mana Flask
@@ -40,7 +39,6 @@ tooltip:
   Armour: <font color='#fff'>18</font><br>
   <hr>
   Grants Skill: <font color='#fff'>Level 1 Raise Shield</font></center>
-hash: 7653ded45d3ac6097553f6f13ebfc44d
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Splintered Tower Shield
@@ -71,7 +69,6 @@ tooltip:
   Attack Time: <font color='#fff'>0.55s</font><br>
   Critical Hit Chance: <font color='#fff'>5.00%</font><br>
   Attack Damage: <font color='#fff'>80%</font></center>
-hash: 96a945e5679ec6cbe972ed9cda4c7aae
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Raise Shield
@@ -92,7 +89,6 @@ tooltip:
   <center><font color='#fff'>Rough Greaves</font><hr>
   Boots<br>
   Armour: <font color='#fff'>22</font></center>
-hash: d6116578831ae3913b611babbcabb67d
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Rough Greaves
@@ -123,7 +119,6 @@ tooltip:
   Currently has <font color='#fff'>76</font> Charges<br>
   <hr>
   <font color='#88f'>27% increased maximum Charges</font></center>
-hash: 02aec1cc3c7403bdcd5053c7ba286afe
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Lesser Life Flask of the Wide
@@ -149,7 +144,6 @@ tooltip:
   Charm Slots: <font color='#fff'>1</font><br>
   <hr>
   <font color='#88f'>23% increased Mana Recovery from Flasks</font></center>
-hash: f807fffc5262c5809e1060f900330864
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Linen Belt
@@ -170,7 +164,6 @@ tooltip:
   <center><font color='#fff'>Stocky Mitts</font><hr>
   Gloves<br>
   Armour: <font color='#fff'>15</font></center>
-hash: d3dbb5aef2c38d34c765ac5cec1f7ca4
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Stocky Mitts
@@ -192,7 +185,6 @@ tooltip:
   <center><font color='#fff'>Rusted Greathelm</font><hr>
   Helmet<br>
   Armour: <font color='#fff'>29</font></center>
-hash: e3524ee83efd47533c39e5d67a55a279
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Rusted Greathelm
@@ -225,7 +217,6 @@ tooltip:
   <hr>
   <font color='#88f'>+19 to Armour<br>
   +8% to Lightning Resistance</font></center>
-hash: d9564a1006765ce51c667089b90a2e78
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Lacquered Rusted Cuirass of the Cloud
@@ -270,7 +261,6 @@ tooltip:
   <hr>
   <font color='#88f'>Adds 3 to 5 Fire Damage<br>
   +7 to Strength</font></center>
-hash: 3e35c32f7353ce90ef4d241644f7609a
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Heated Smithing Hammer of the Brute
@@ -306,7 +296,6 @@ tooltip:
   Attack Damage: <font color='#fff'>110%</font><br>
   <hr>
   Requires Level <font color='#fff'>3</font>, Str <font color='#fff'>9</font></center>
-hash: b50ed31b6fcefb882f5a0a65b023baa3
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Boneshatter
@@ -333,7 +322,6 @@ tooltip:
   Level: <font color='#fff'>1</font><br>
   Cost: <font color='#fff'>14 Mana</font><br>
   Added Attack Time: <font color='#fff'>+1.00s</font></center>
-hash: 9d7e1d0d1184b85d9434f1910e476260
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Rolling Slam

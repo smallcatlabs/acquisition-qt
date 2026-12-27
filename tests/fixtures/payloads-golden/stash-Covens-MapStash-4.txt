@@ -44,7 +44,6 @@ tooltip:
   Monsters' Movement Speed cannot be modified to below Base Value<br>
   Players have 52% reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech<br>
   Players are assaulted by Bloodstained Sawblades</font></center>
-hash: ec35c0eb600844272fbe62236e4d9302
 filters:
   acquisition.tab = #1, "1"
   acquisition.name = Foul Incitement Map (Tier 3)
@@ -91,7 +90,6 @@ tooltip:
   <font color='#88f'>32% increased Monster Damage<br>
   Monsters have +1 to Maximum Frenzy Charges<br>
   Monsters gain a Frenzy Charge on Hit</font></center>
-hash: e0d6ac6430bc9432d0f32e0b21367a56
 filters:
   acquisition.tab = #1, "1"
   acquisition.name = Savage Map of Frenzy (Tier 3)

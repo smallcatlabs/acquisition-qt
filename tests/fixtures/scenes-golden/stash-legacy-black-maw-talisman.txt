@@ -65,7 +65,6 @@ tooltip:
   +20% to Item Rarity</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: ea8dd56befb4200427ccf9fd038a58be
 filters:
   acquisition.tab = #67, "Tab 3821 (Remove-only)"
   acquisition.name = Sol Choker Black Maw Talisman

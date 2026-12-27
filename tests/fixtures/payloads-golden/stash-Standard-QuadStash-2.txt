@@ -70,7 +70,6 @@ tooltip:
   +12% to all Elemental Resistances<br>
   +33% to Fire Resistance<br>
   +33% to Lightning Resistance</font></center>
-hash: 45d0ecc643e349729ec033f0e912bbdd
 filters:
   acquisition.tab = #1, "Dump Tab"
   acquisition.name = Viper Heart Amber Amulet
@@ -121,7 +120,6 @@ tooltip:
   <hr>
   <font color='#88f'>23% increased number of Rare Monsters<br>
   No Travel Cost</font></center>
-hash: 25174757d3ff09a9c25bbb463d20dbdb
 filters:
   acquisition.tab = #1, "Dump Tab"
   acquisition.name = Antagonist's Blueprint: Smuggler's Den of Proximity

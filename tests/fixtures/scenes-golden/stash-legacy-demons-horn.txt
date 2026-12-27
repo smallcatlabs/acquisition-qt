@@ -58,7 +58,6 @@ tooltip:
   <font color='#d20000'>Unidentified</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "Adds 28 to 53 Fire Damage to Spells and Attacks"; Demon's Horn now has "(30-34)% increased Spell Damage"</font></center>
-hash: 3318b1405e7396787309fe633d590dd3
 filters:
   acquisition.tab = #61, "Tab 3815 (Remove-only)"
   acquisition.name = Demon's Horn

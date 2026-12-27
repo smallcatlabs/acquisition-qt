@@ -23,7 +23,6 @@ tooltip:
   <hr>
   <font color='#88f'>Tiger Prey<br>
   Spectral Swipe</font></center>
-hash: 489f5ffac66bbecd358e02cb78e0b9ea
 filters:
   acquisition.tab = #263, "Beasts, Red (Remove-only)"
   acquisition.name = Agonykiller the Limb Tearer Farric Lynx Alpha

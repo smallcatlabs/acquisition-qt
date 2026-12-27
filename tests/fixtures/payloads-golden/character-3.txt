@@ -46,7 +46,6 @@ tooltip:
   <font color='#88f'>Grants Immunity to Poison for 4 seconds if used while Poisoned</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Grants Immunity to Poison for 4 seconds if used while Poisoned", which can no longer be added to Utility Flasks (since 3.16.0)</font></center>
-hash: 7a89d304de368d6aecd93e05459fe27c
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Quicksilver Flask of Curing
@@ -135,7 +134,6 @@ tooltip:
   +12% to Fire Resistance<br>
   35% increased Movement Speed</font><br>
   <font color='#b4b4ff'>+66 to maximum Life</font></center>
-hash: 615032fc7de4f8e4ba47c7d2541de29c
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Soul Hoof Dragonscale Boots
@@ -177,7 +175,6 @@ tooltip:
   Trigger a Supported Spell every 0.36 seconds while Channelling Supported Skills<br>
   Supported Channelling Skills deal 10% increased Damage<br>
   Supported Triggered Spells deal 10% increased Damage</font></center>
-hash: 754676c971499fad8a2be2853e260839
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Cast while Channelling Support
@@ -212,7 +209,6 @@ tooltip:
   <hr>
   <font color='#88f'>Supported Skills deal 26% more Damage<br>
   While Channelling a Supported Skill, take 14% less Damage from Hits</font></center>
-hash: 008e4ca81df35e09f761324358e7912f
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Infused Channelling Support
@@ -257,7 +253,6 @@ tooltip:
   Spawns 5 corpses<br>
   Spawned corpses' level matches the area level, up to a maximum of Level 80<br>
   Maximum of 10 corpses allowed</font></center>
-hash: da735af0d15724993043bd01ecbd3656
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Desecrate
@@ -301,7 +296,6 @@ tooltip:
   <hr>
   <font color='#88f'>20% increased Area of Effect per 0.1 metre additional Melee Strike Range<br>
   20% less Movement Speed</font></center>
-hash: 79c7e4185384a5cf973886c4e9348224
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Cyclone
@@ -339,7 +333,6 @@ tooltip:
   <font color='#88f'>+1.8 metres to radius<br>
   You and nearby allies gain 930 additional Armour<br>
   You and nearby allies gain 49% more Armour</font></center>
-hash: b3fe93f123d8878ac02b8c8816a99282
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Determination
@@ -363,7 +356,6 @@ tooltip:
   Stack Size: <font color='#fff'>7/40</font><br>
   <hr>
   <font color='#88f'>Creates a portal to town</font></center>
-hash: 964f10a7c848ed551df4438fac5b9727
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Portal Scroll
@@ -429,7 +421,6 @@ tooltip:
   Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second<br>
   1 Added Passive Skill is Haunting Shout<br>
   1 Added Passive Skill is Mob Mentality</font></center>
-hash: 316154793baf1b88dc8a2ad55ff77030
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Brood Ornament Medium Cluster Jewel
@@ -492,7 +483,6 @@ tooltip:
   <font color='#88f'>Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
   1 Added Passive Skill is Rattling Bellow<br>
   1 Added Passive Skill is Warning Call</font></center>
-hash: 1aee1ae64f8b4551b4c46b2828e106e7
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Foe Shard Medium Cluster Jewel
@@ -525,7 +515,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Kitava's Teachings Small Cluster Jewel</font><hr>
   <font color='#88f'>Adds Disciple of Kitava</font></center>
-hash: 41b50ec5691cea531046fa27703a2276
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Kitava's Teachings Small Cluster Jewel
@@ -584,7 +573,6 @@ tooltip:
   5% increased maximum Mana<br>
   58% increased Attack Damage while affected by Precision<br>
   25% chance to Impale Enemies on Hit with Attacks while using Pride</font></center>
-hash: 68b49198c41be24507a2257d65f91b8b
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Watcher's Eye Prismatic Jewel
@@ -636,7 +624,6 @@ tooltip:
   6% increased Attack Speed with Swords<br>
   +10% to all Elemental Resistances<br>
   +12% to Cold and Lightning Resistances</font></center>
-hash: 82ee17219ef48bceb7e19c91323a6d0c
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Oblivion Slicer Viridian Jewel
@@ -698,7 +685,6 @@ tooltip:
   <font color='#88f'>1 Added Passive Skill is Battle-Hardened<br>
   1 Added Passive Skill is Furious Assault<br>
   1 Added Passive Skill is Iron Breaker</font></center>
-hash: 5e21ed69c04bd697a61946836fe58f53
 filters:
   acquisition.tab = ExampleCharacter3
   acquisition.name = Damnation Bliss Large Cluster Jewel

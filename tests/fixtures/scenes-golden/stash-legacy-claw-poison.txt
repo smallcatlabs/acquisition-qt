@@ -97,7 +97,6 @@ tooltip:
   30% chance to Poison on Hit</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "42% increased Damage with Poison", which can no longer be added to Claws (since 3.25.0)</font></center>
-hash: f4b89279019776e022ec857cb2d024db
 filters:
   acquisition.tab = #54, "Tab 3808"
   acquisition.name = Damnation Hunger Eagle Claw

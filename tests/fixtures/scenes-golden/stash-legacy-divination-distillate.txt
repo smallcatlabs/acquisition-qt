@@ -60,7 +60,6 @@ tooltip:
   +50% to Elemental Resistances during Effect</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Old variant): has the line "12% increased Quantity of Items found during Effect", which the unique had before 3.25.0, and 2 more such lines</font></center>
-hash: aa56bc368896512845980843fe2603d7
 filters:
   acquisition.tab = #141, "Tab 3890 (Remove-only)"
   acquisition.name = Divination Distillate Large Hybrid Flask

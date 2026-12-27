@@ -15,7 +15,6 @@ tooltip:
   <font color='#88f'>Formally used to reroll all of Kirac's Atlas Missions, including at least one Shaper Guardian, Elder Guardian, or Elderslayer Map</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Influenced Scouting Report)</font></center>
-hash: 255288e7394b62d85a9cd0b5d5039570
 filters:
   acquisition.tab = #4, "Tab 3710"
   acquisition.name = Influenced Scouting Report

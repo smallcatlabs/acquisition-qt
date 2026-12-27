@@ -45,7 +45,6 @@ tooltip:
   <hr>
   <font color='#88f'>Players have -9% to all maximum Resistances<br>
   +14% to Item Rarity</font></center>
-hash: 4dd53f7975d6fda9b8f060f1680c732d
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring

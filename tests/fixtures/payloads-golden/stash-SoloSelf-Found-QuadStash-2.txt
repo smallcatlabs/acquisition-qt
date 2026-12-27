@@ -77,7 +77,6 @@ tooltip:
   +38% to Lightning Resistance</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique</font></center>
-hash: 4027e4175c073cbf051cbd50824038fe
 filters:
   acquisition.tab = #54, "Boots, Helms"
   acquisition.name = Viper Cowl Synthesised Solaris Circlet

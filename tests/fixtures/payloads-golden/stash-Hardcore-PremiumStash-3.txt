@@ -48,7 +48,6 @@ tooltip:
   +112 to Accuracy Rating<br>
   3 to 4 Added Physical Damage with Wand Attacks<br>
   4 to 34 Added Lightning Damage with Wand Attacks</font></center>
-hash: 198154cacfe03e5f4a445dae671c8f9c
 filters:
   acquisition.tab = #22, "~price 2 chaos"
   acquisition.name = Grim Arbiter Searching Eye Jewel
@@ -117,7 +116,6 @@ tooltip:
   +33% to Lightning Resistance<br>
   19% increased Flask Charges gained<br>
   33% increased Projectile Attack Damage during any Flask Effect</font></center>
-hash: 67ddaf4445881ac41ab1d8d79e4b365c
 filters:
   acquisition.tab = #22, "~price 2 chaos"
   acquisition.name = Sol Buckle Chain Belt

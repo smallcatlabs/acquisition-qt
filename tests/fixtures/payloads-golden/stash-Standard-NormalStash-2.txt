@@ -32,7 +32,6 @@ tooltip:
   Heist Chests have a 10% chance to Duplicate contained Legion Splinters<br>
   8% increased Job Experience gain<br>
   14% increased Rogue's Marker value of primary Heist Target</font></center>
-hash: 8fbab1b3a88a28e49856597fc2449f77
 filters:
   acquisition.tab = #290, "Heist (Remove-only)"
   acquisition.name = Armageddon Collar Enamel Brooch
@@ -72,7 +71,6 @@ tooltip:
   <font color='#88f'>32% increased Projectile Attack Damage<br>
   The Ring's Cut reduced by 8%<br>
   9% reduced Hiring Fee</font></center>
-hash: cbeaef0fb7767c2ace0194728e5e4beb
 filters:
   acquisition.tab = #290, "Heist (Remove-only)"
   acquisition.name = Dusk Material Fragmenting Arrowhead
@@ -114,7 +112,6 @@ tooltip:
   <font color='#88f'>7% increased time before Lockdown<br>
   9% reduced Hiring Fee<br>
   11% increased Job speed</font></center>
-hash: 6b10c7afb5fc26cb0563af56a48bf6fe
 filters:
   acquisition.tab = #290, "Heist (Remove-only)"
   acquisition.name = Fate Material Voltaxic Flashpowder

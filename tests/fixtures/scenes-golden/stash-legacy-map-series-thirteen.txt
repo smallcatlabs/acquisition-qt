@@ -36,7 +36,6 @@ tooltip:
   Slaying Enemies close together can attract monsters from Beyond this realm<br>
   Monsters Blind on Hit<br>
   40% less effect of Curses on Monsters</font></center>
-hash: 8b603f81a2679cf3786673443f18f00b
 filters:
   acquisition.tab = #1, "Tab 824 (Remove-only)"
   acquisition.name = Forsaken Haven Map (Tier 10)

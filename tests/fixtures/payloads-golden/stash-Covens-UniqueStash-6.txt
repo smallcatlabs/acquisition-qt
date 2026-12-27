@@ -87,7 +87,6 @@ tooltip:
   +3 seconds to Duration of Frenzy and Power Charges on Culling Strike<br>
   Gain 144 Life on Culling Strike<br>
   Gain 18 Mana on Culling Strike</font></center>
-hash: d620a2d1e9f076090bea74ee67fbb840
 filters:
   acquisition.tab = #1, ""
   acquisition.name = Goblinedge Ambusher

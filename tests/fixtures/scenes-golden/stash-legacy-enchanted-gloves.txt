@@ -77,7 +77,6 @@ tooltip:
   <font color='#d20000'>Corrupted</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Incubated): is incubating "valuable Currency Shards or Harbinger Item"</font></center>
-hash: fa2dadbdc1fae31cc339fc6d655bc4ab
 filters:
   acquisition.tab = #207, "Tab 3951 (Remove-only)"
   acquisition.name = Call of the Brotherhood Two-Stone Ring
@@ -148,7 +147,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained<br>
   Legacy (Old variant): has the line "+20 to Dexterity", which the unique had before 3.16.0, and 1 more such line</font></center>
-hash: 441acbe2864a05bf8e2699de7dd92b5f
 filters:
   acquisition.tab = #207, "Tab 3951 (Remove-only)"
   acquisition.name = Survival Instincts Viridian Jewel
@@ -234,7 +232,6 @@ tooltip:
   Your Critical Strike Multiplier is 300%</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "Trigger Word of Blades on Hit"</font></center>
-hash: f6486491d39754c0532412cc07597042
 filters:
   acquisition.tab = #207, "Tab 3951 (Remove-only)"
   acquisition.name = Maligaro's Virtuosity Deerskin Gloves
@@ -283,7 +280,6 @@ tooltip:
   40% increased Area of Effect<br>
   You and nearby allies gain 58% increased Critical Strike Chance<br>
   You and nearby allies gain +701 to Accuracy Rating</font></center>
-hash: f726e69a61f0482f766ebdfc6bfd7e8d
 filters:
   acquisition.tab = #207, "Tab 3951 (Remove-only)"
   acquisition.name = Precision
@@ -328,7 +324,6 @@ tooltip:
   You and nearby allies gain 29% more Evasion rating</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 895adcdeb2573e2c8888cb8b8a8b406f
 filters:
   acquisition.tab = #207, "Tab 3951 (Remove-only)"
   acquisition.name = Vaal Grace
@@ -368,7 +363,6 @@ tooltip:
   You and nearby allies gain 24% increased Attack Speed</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 3bead8959482595199a4dd3aa3f64fdb
 filters:
   acquisition.tab = #207, "Tab 3951 (Remove-only)"
   acquisition.name = Vaal Haste
@@ -405,7 +399,6 @@ tooltip:
   You and nearby Allies Regenerate 193.2 Life per second</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 6aa50888251cb1240581b1d85c3987fb
 filters:
   acquisition.tab = #207, "Tab 3951 (Remove-only)"
   acquisition.name = Vitality

@@ -45,7 +45,6 @@ tooltip:
   <font color='#88f'>-11 Physical Damage taken from Attack Hits<br>
   1000% of Melee Physical Damage taken reflected to Attacker</font><br>
   <font color='#cd2285'>+766 to Armour</font></center>
-hash: 944f1447c3538e59fda3841a463c4722
 filters:
   acquisition.tab = #1, ""
   acquisition.name = Foulborn Bramblejack Plate Vest

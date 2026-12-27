@@ -100,7 +100,6 @@ tooltip:
   <font color='#b4b4ff'>+70 to maximum Life</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "Explosive Arrow deals 40% increased Damage"</font></center>
-hash: 31e32a7463e727d60cc6167be0636417
 filters:
   acquisition.tab = #213, "Tab 3956 (Remove-only)"
   acquisition.name = Rift Visage Eternal Burgonet
@@ -145,7 +144,6 @@ tooltip:
   10% increased Activation frequency<br>
   Can be Attached for a total Duration of 3.00 seconds<br>
   Can be Detached for a total Duration of 5.00 seconds</font></center>
-hash: e2a2e057607c62fa8407fcdb2f31c6e2
 filters:
   acquisition.tab = #213, "Tab 3956 (Remove-only)"
   acquisition.name = Arcanist Brand
@@ -184,7 +182,6 @@ tooltip:
   Cursed enemies have -36% to Fire Resistance<br>
   Hits against Cursed Enemies have +25% chance to Ignite<br>
   Ignite on Cursed enemies has 20% increased Duration</font></center>
-hash: 3ffd0b1b133260bc0f5362e3553964e2
 filters:
   acquisition.tab = #213, "Tab 3956 (Remove-only)"
   acquisition.name = Flammability
@@ -232,7 +229,6 @@ tooltip:
   Cannot Ignite<br>
   Hits on Ignited Enemies create Burning Ground, no more than once every 2 seconds<br>
   Burning Ground deals 30% of Fire Damage per second of Ignite affecting Enemy</font></center>
-hash: 84645c4d884b035a1f8ed8fa0e6cda34
 filters:
   acquisition.tab = #213, "Tab 3956 (Remove-only)"
   acquisition.name = Flame Surge
@@ -272,7 +268,6 @@ tooltip:
   You and nearby allies gain 49% more Armour</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 2377ab49aae4f1239e63dafc62af9165
 filters:
   acquisition.tab = #213, "Tab 3956 (Remove-only)"
   acquisition.name = Determination

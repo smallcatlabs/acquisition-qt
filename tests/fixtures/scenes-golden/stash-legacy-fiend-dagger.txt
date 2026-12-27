@@ -94,7 +94,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "+44% to Fire Resistance", which can no longer be added to Rune Daggers (since 3.26.0)<br>
   Legacy (Base implicit): has the implicit "40% increased Global Critical Strike Chance"; Fiend Dagger now has "(50-55)% increased Global Critical Strike Chance"</font></center>
-hash: 5289f7e84716ac2ad154f58cb7a23a22
 filters:
   acquisition.tab = #312, "~price 30 chaos (E) (Remove-only)"
   acquisition.name = Chimeric Skewer Fiend Dagger

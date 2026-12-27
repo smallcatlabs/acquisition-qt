@@ -43,7 +43,6 @@ tooltip:
   +48 to Strength<br>
   +107 to maximum Life<br>
   0.26% of Physical Attack Damage Leeched as Life</font></center>
-hash: c9152b06a4d993c1a5cf2ed157ce30ba
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring

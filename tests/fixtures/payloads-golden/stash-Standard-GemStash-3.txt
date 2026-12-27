@@ -29,7 +29,6 @@ tooltip:
   25% increased rotation speed if Dual Wielding<br>
   Rotates +1 times if Dual Wielding<br>
   Base radius is 1.7 metres</font></center>
-hash: cf688ee12ab4f665ef89d89d80086fc0
 filters:
   acquisition.tab = #182, "Gems 7 (Remove-only)"
   acquisition.name = Blade Trap
@@ -70,7 +69,6 @@ tooltip:
   25% increased rotation speed if Dual Wielding<br>
   Rotates +1 times if Dual Wielding<br>
   Base radius is 2.2 metres</font></center>
-hash: ff6b5e4883d1cfa461de69881b8b708f
 filters:
   acquisition.tab = #182, "Gems 7 (Remove-only)"
   acquisition.name = Blade Trap

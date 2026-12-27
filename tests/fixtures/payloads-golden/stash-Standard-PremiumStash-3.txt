@@ -82,7 +82,6 @@ tooltip:
   +152 to maximum Life<br>
   +25% to Chaos Resistance</font><br>
   <font color='#b4b4ff'>+32% to Cold Resistance</font></center>
-hash: 2c8311e082be1f5285a5f737031d8656
 filters:
   acquisition.tab = #36, "Special Gear (Remove-only)"
   acquisition.name = Skull Bond Cord Belt
@@ -187,7 +186,6 @@ tooltip:
   +20% to Chaos Resistance<br>
   13% increased Stun and Block Recovery</font><br>
   <font color='#b4b4ff'>+65 to maximum Life</font></center>
-hash: b567b349422fcb4ed2c7fa3e105a7b9c
 filters:
   acquisition.tab = #36, "Special Gear (Remove-only)"
   acquisition.name = Rune Knuckle Titan Gauntlets

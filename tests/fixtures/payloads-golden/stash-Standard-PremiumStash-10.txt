@@ -25,7 +25,6 @@ tooltip:
   <font color='#88f'>Rituals have 20% improved Favour Rewards<br>
   Rituals spawn Monsters 20% faster<br>
   Rituals have 20% more maximum monsters alive</font></center>
-hash: 7abc64be54c5b53b80fe67c108d9e7e9
 filters:
   acquisition.tab = #99, "X (Remove-only)"
   acquisition.name = Blood-filled Vessel
@@ -53,7 +52,6 @@ tooltip:
   Uses Enduring Cry<br>
   Uses Immortal call<br>
   Casts Vitality</font></center>
-hash: c0ee631a3ca25792de37f320e73abe5c
 filters:
   acquisition.tab = #99, "X (Remove-only)"
   acquisition.name = Warlord

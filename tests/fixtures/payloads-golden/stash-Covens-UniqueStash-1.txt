@@ -80,7 +80,6 @@ tooltip:
   Gain 10 Mana per Enemy Killed<br>
   +133 to Accuracy Rating<br>
   +0.2 metres to Weapon Range</font></center>
-hash: 4f89501821ee4096536decdd061a51f0
 filters:
   acquisition.tab = #1, ""
   acquisition.name = Wideswing Poleaxe
@@ -182,7 +181,6 @@ tooltip:
   97% increased Physical Damage<br>
   Adds 5 to 10 Physical Damage<br>
   Culling Strike</font></center>
-hash: 395e8f606874b851cee5d913973d2f5a
 filters:
   acquisition.tab = #1, ""
   acquisition.name = Limbsplit Woodsplitter

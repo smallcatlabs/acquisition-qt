@@ -15,7 +15,6 @@ tooltip:
   Recovers <font color='#fff'>50</font> Life over <font color='#fff'>3</font> Seconds<br>
   Consumes <font color='#fff'>10</font> of <font color='#fff'>60</font> Charges on use<br>
   Currently has <font color='#fff'>60</font> Charges</center>
-hash: 3166814464991fcac7fcfbde852cfea6
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Lesser Life Flask
@@ -40,7 +39,6 @@ tooltip:
   Recovers <font color='#fff'>50</font> Mana over <font color='#fff'>2</font> Seconds<br>
   Consumes <font color='#fff'>10</font> of <font color='#fff'>60</font> Charges on use<br>
   Currently has <font color='#fff'>60</font> Charges</center>
-hash: 7b17fb5b5744396ad40ca7520a317492
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Lesser Mana Flask

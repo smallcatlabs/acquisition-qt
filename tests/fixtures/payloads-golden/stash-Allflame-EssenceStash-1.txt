@@ -18,7 +18,6 @@ tooltip:
   Two Handed Weapon: Damage Penetrates (11-12)% Fire Resistance<br>
   <br>
   Other Item: (33-37) to Strength</font></center>
-hash: 7ce84952a9b469de57ace7b03587d6d7
 filters:
   acquisition.tab = #8, "Essence"
   acquisition.name = Screaming Essence of Rage
@@ -54,7 +53,6 @@ tooltip:
   Amulet: (9-12)% increased Cast Speed<br>
   Ring: (9-12)% increased Cast Speed<br>
   Belt: (11-13)% increased Trap and Mine Throwing Speed</font></center>
-hash: 7e30c007630957a5d3c149825bc5a4af
 filters:
   acquisition.tab = #8, "Essence"
   acquisition.name = Screaming Essence of Zeal

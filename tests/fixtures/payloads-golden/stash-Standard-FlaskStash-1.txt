@@ -51,7 +51,6 @@ tooltip:
   Grants Immunity to Shock for 14 seconds if used while Shocked</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 372b7a3ca073bae5b24ac8ddbecd53c6
 filters:
   acquisition.tab = #135, "Flasks 1 (Remove-only)"
   acquisition.name = Thickened Sanctified Life Flask of Insulation

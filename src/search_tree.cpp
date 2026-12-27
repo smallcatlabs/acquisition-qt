@@ -711,9 +711,11 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
         for (const auto &item : accepted) {
             arrivals.emplace_back(col->key(*item), item);
         }
-        std::sort(arrivals.begin(), arrivals.end(), [&less](const auto &lhs, const auto &rhs) {
-            return less(lhs.first, rhs.first);
-        });
+        std::stable_sort(arrivals.begin(),
+                         arrivals.end(),
+                         [&less](const auto &lhs, const auto &rhs) {
+                             return less(lhs.first, rhs.first);
+                         });
 
         // Insertion positions against the retained order, computed before
         // any insertion mutates the key vector; nondecreasing because the

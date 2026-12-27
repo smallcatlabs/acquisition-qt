@@ -21,7 +21,6 @@ tooltip:
   <font color='#88f'>Area is infested with Fungal Growths<br>
   Can be Anointed up to 3 times<br>
   Natural inhabitants of this area have been removed</font></center>
-hash: 45eaa78fb5d7d66d1bca906461a31de6
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Blight-ravaged Map (Tier 16)

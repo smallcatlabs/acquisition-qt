@@ -26,7 +26,6 @@ tooltip:
   <hr>
   <font color='#88f'>7% more Attack Damage per Frenzy Charge<br>
   7% more Attack Speed per Frenzy Charge</font></center>
-hash: ff02f5fdae28c11af8473e8c1f99f744
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Blade Trap of Greatswords

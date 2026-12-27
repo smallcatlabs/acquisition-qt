@@ -54,7 +54,6 @@ tooltip:
   Removes 10% of Life Recovered from Mana when used<br>
   Grants Immunity to Chill for 15 seconds if used while Chilled<br>
   Grants Immunity to Freeze for 15 seconds if used while Frozen</font></center>
-hash: 787ae0f50512beae2d057939f5e3bd2f
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Impairing Eternal Life Flask of Thawing
@@ -162,7 +161,6 @@ tooltip:
   Minions have 20% increased Cast Speed</font><br>
   <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown<br>
   Spells Triggered this way have 150% more Cost</font></center>
-hash: ecb98c33a071a2832705acc45fdfa208
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Morbid Call Convoking Wand
@@ -207,7 +205,6 @@ tooltip:
   Spawns 5 corpses<br>
   Spawned corpses' level matches the area level, up to a maximum of Level 20<br>
   Maximum of 10 corpses allowed</font></center>
-hash: 952500d26ed728bc9b5c61009d243adc
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Desecrate
@@ -247,7 +244,6 @@ tooltip:
   Grants Minions +34% Chance to Block Spell Damage<br>
   10% increased Effect of Offering<br>
   Grants Minions 4% of Life Regenerated per Second if they have Blocked recently</font></center>
-hash: 21e7edd8413462fa46a6becc7fadeb73
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Bone Offering
@@ -290,7 +286,6 @@ tooltip:
   Minions have 50% less Maximum Life<br>
   Golems grant 15% of Melee Damage is taken from your Stone Golems' Life before you<br>
   20% increased Buff Effect</font></center>
-hash: 7e2f537637829949f5789d89af4a7b5a
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Summon Stone Golem of Safeguarding
@@ -369,7 +364,6 @@ tooltip:
   +18% to Cold Resistance<br>
   Minions deal 27% increased Damage<br>
   Minions have 14% increased Attack and Cast Speed</font></center>
-hash: 41969382d78d032f1a6fe3efb2fab9d6
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Empyrean Nail Bone Ring
@@ -422,7 +416,6 @@ tooltip:
   Requires Level <font color='#fff'>18</font><br>
   <hr>
   <font color='#b4b4ff'>Used when Charges reach full</font></center>
-hash: 9aa03ae4c2faff6c787ba2c68271ad3d
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Ruby Flask
@@ -496,7 +489,6 @@ tooltip:
   0.32% of Physical Attack Damage Leeched as Life<br>
   Minions deal 39% increased Damage<br>
   Minions have 15% increased Attack and Cast Speed</font></center>
-hash: 44b76c175b1500f249726c1f658070d1
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Blood Spiral Bone Ring
@@ -553,7 +545,6 @@ tooltip:
   <hr>
   <font color='#88f'>+30 to Maximum Charges<br>
   6% increased Movement Speed during Effect</font></center>
-hash: 8a91a143894898041af7bf96ed736cec
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Abundant Quicksilver Flask of the Hare
@@ -607,7 +598,6 @@ tooltip:
   <hr>
   <font color='#88f'>Has 1 Abyssal Socket<br>
   99% increased Effect of Socketed Abyss Jewels</font></center>
-hash: ddea1b87ec2a24211244991f82f49e69
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Darkness Enthroned Stygian Vise
@@ -671,7 +661,6 @@ tooltip:
   Minions Regenerate 0.7% of Life per second<br>
   Minions have 13% chance to Poison Enemies on Hit<br>
   Minions deal 26 to 39 additional Chaos Damage</font></center>
-hash: 9eadfcc3efb153f276bf4cc04c4bce83
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Ancient Orb Ghastly Eye Jewel
@@ -739,7 +728,6 @@ tooltip:
   Minions have 6% increased Attack Speed<br>
   Minions have 5% increased Cast Speed<br>
   Minions have 13% chance to Poison Enemies on Hit</font></center>
-hash: 869068eb6f6bd9b5c97854ab61bd951e
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Foul Arbiter Ghastly Eye Jewel
@@ -797,7 +785,6 @@ tooltip:
   Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>155</font><br>
   <hr>
   <font color='#88f'>Cannot roll Caster Modifiers</font></center>
-hash: 83625625c84b58b1345b9cec3d7cf6b5
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Somatic Wand
@@ -843,7 +830,6 @@ tooltip:
   55% more Minion Movement Speed<br>
   Minion Movement Speed is Capped<br>
   Raised Spectres are Level 70</font></center>
-hash: 6b845a05af74a72aa15da3653f6b4a0d
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Raise Spectre
@@ -873,7 +859,6 @@ tooltip:
   Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>111</font><br>
   <hr>
   <font color='#88f'>Supported Skills have 39% increased Cast Speed</font></center>
-hash: 1e9169072652597af0e066007dc5c193
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Faster Casting Support
@@ -903,7 +888,6 @@ tooltip:
   Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>111</font><br>
   <hr>
   <font color='#88f'>Supported Skills have 49% more Minion maximum Life</font></center>
-hash: 8efc22da30c8662bdb15bb18259e0bd7
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Minion Life Support
@@ -962,7 +946,6 @@ tooltip:
   Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>98</font>, Int <font color='#fff'>111</font><br>
   <hr>
   <font color='#88f'>Cannot roll Caster Modifiers</font></center>
-hash: 475b6217406605e95893473f17c6c810
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Somatic Wand
@@ -1022,7 +1005,6 @@ tooltip:
   This Spell and Minions Convert 50% of Physical Damage to Lightning Damage</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 836caed32d64bccedc29cb9294fdb9aa
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Vaal Absolution
@@ -1056,7 +1038,6 @@ tooltip:
   <hr>
   <font color='#88f'>Supported Skills have 80% less Critical Strike Chance<br>
   Supported Skills deal 39% more Spell Damage</font></center>
-hash: 32cd123363c7696f352d4e616e896478
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Controlled Destruction Support
@@ -1086,7 +1067,6 @@ tooltip:
   Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>111</font><br>
   <hr>
   <font color='#88f'>Supported Skills have 19 to 358 added Lightning Damage</font></center>
-hash: 73d050c373ce260c5fdc0af5fdfc37cc
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Added Lightning Damage Support
@@ -1139,7 +1119,6 @@ tooltip:
   Requires Level <font color='#fff'>18</font><br>
   <hr>
   <font color='#b4b4ff'>Used when Charges reach full</font></center>
-hash: 8d2880066c05108cc6635e5f516d6461
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Topaz Flask
@@ -1206,7 +1185,6 @@ tooltip:
   <font color='#88f'>6% increased Experience Gain of Gems<br>
   +1 to Level of all Skill Gems<br>
   +25% to Quality of all Skill Gems</font></center>
-hash: 8a105e33ce3323a24c69b99ff9e759ad
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Ashes of the Stars Onyx Amulet
@@ -1282,7 +1260,6 @@ tooltip:
   247% increased Energy Shield<br>
   10% increased maximum Life<br>
   Skills gain a Base Life Cost equal to 100% of Base Mana Cost</font></center>
-hash: c55ede0c7643a30f002308c7e7640263
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = The Covenant Spidersilk Robe
@@ -1323,7 +1300,6 @@ tooltip:
   Supported Spells gain a Seal every 0.71 seconds, to a maximum of 3 Seals<br>
   Supported Spells are Unsealed when cast, and their effects Reoccur for each Seal lost<br>
   Supported Skills deal 26% less Damage when Reoccurring</font></center>
-hash: fdccf3c722eac17f6e547fb130a1b354
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Unleash Support
@@ -1360,7 +1336,6 @@ tooltip:
   Minions from Supported Skills have 25% less Maximum Life</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: f90575d9a4fa4a9c0092e81cea1e3379
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Minion Damage Support
@@ -1392,7 +1367,6 @@ tooltip:
   <hr>
   <font color='#88f'>Minions from Supported Skills deal 38% more Damage<br>
   Minions from Supported Skills have 25% less Maximum Life</font></center>
-hash: b14c453f97e36c7cb5386fc56a69fa43
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Minion Damage Support
@@ -1438,7 +1412,6 @@ tooltip:
   Minions have 38% more Attack Speed</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: f3f939fb619c4bc15bfead4f3069cbeb
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Animate Weapon of Ranged Arms
@@ -1476,7 +1449,6 @@ tooltip:
   Supported Skills deal 19% more Projectile Damage</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 388cb4256fbd959102a21866e9616cb2
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Pierce Support
@@ -1513,7 +1485,6 @@ tooltip:
   Supported Skills deal no Elemental Damage</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 09f8ac4dec8f9556900c585ab1398d91
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Void Manipulation Support
@@ -1568,7 +1539,6 @@ tooltip:
   Requires Level <font color='#fff'>18</font><br>
   <hr>
   <font color='#b4b4ff'>Used when Charges reach full</font></center>
-hash: fdc5d6a351f1451f49a377ffa1e54bb8
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Sapphire Flask
@@ -1661,7 +1631,6 @@ tooltip:
   +122 to maximum Life<br>
   +1 to Level of all Minion Skill Gems</font><br>
   <font color='#b4b4ff'>+15% to Lightning and Chaos Resistances</font></center>
-hash: d64fa81e2dda8312bd8e47944e7ade4c
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Honour Mark Fossilised Spirit Shield
@@ -1706,7 +1675,6 @@ tooltip:
   Phantasms last 15 seconds</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 21193faca973932daad0a41800e410e9
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Summon Phantasm Support
@@ -1747,7 +1715,6 @@ tooltip:
   Minions have 40% more Maximum Life</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 9005c420fdd2b2c263adf424c2e58604
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Raise Zombie
@@ -1788,7 +1755,6 @@ tooltip:
   Minions from Supported Skills are Aggressive</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: f13ef006fd94a32a796f4e60a16ab62e
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Feeding Frenzy Support
@@ -1899,7 +1865,6 @@ tooltip:
   +35% to Chaos Resistance<br>
   30% increased Movement Speed</font><br>
   <font color='#b4b4ff'>+70 to maximum Life</font></center>
-hash: bf4e402d9d4bf3364df32ea8f2e2bd1c
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Vengeance Goad Assassin's Boots
@@ -1944,7 +1909,6 @@ tooltip:
   70% of Damage from Hits is taken from the Buff before Life or Energy Shield<br>
   Buff can take 2209 Damage<br>
   Buff grants Immunity to Bleeding</font></center>
-hash: f250064d6f48f2e2020918ac5f4d95b3
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Steelskin
@@ -1978,7 +1942,6 @@ tooltip:
   Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>68</font>, Int <font color='#fff'>98</font><br>
   <hr>
   <font color='#88f'>Each Supported Spell will Trigger when its Cooldown is over</font></center>
-hash: 3f51b340c6ae32c37586a1d8641aaa7e
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Automation
@@ -2027,7 +1990,6 @@ tooltip:
   20% increased Skill Effect Duration<br>
   Regenerate 2% of Life per second<br>
   20% increased Cooldown Recovery Rate</font></center>
-hash: 01b9673849cbb79761bff10229171004
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Convocation
@@ -2075,7 +2037,6 @@ tooltip:
   Base Blade radius is 1 metre<br>
   5 Blades fall per Volley, which will then Linger in the ground<br>
   Maximum 40 Lingering Blades can be left in the ground at a time</font></center>
-hash: fd8ca5634921c4539f428dbf5a21e2f5
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Bladefall of Trarthus
@@ -2192,7 +2153,6 @@ tooltip:
   +32% to Fire Resistance<br>
   11% increased Stun and Block Recovery</font><br>
   <font color='#b4b4ff'>+15% to Lightning and Chaos Resistances</font></center>
-hash: 4bfa932a3a05182a4f7ae07b991d4e5a
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Rune Guardian Deicide Mask
@@ -2236,7 +2196,6 @@ tooltip:
   +1 metre to radius<br>
   10% increased Effect of Curse<br>
   Cursed enemies have -30% to Chaos Resistance</font></center>
-hash: 4e0e45c3694676495d22fb643e3909c5
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Despair
@@ -2279,7 +2238,6 @@ tooltip:
   Raised Spectres are Level 72</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: c31be08afca8ed2e33677359f84dccc1
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Raise Spectre
@@ -2318,7 +2276,6 @@ tooltip:
   Minion deals 40% more Damage</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 944937b494fc9b8e4bc30d0dfc6465cc
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Animate Guardian
@@ -2354,7 +2311,6 @@ tooltip:
   Supported Skills have 49% more Minion maximum Life</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: dd3baeb532a3c3f57d56ce30d91d576b
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Minion Life Support
@@ -2468,7 +2424,6 @@ tooltip:
   +78 to maximum Life<br>
   +31% to Chaos Resistance</font><br>
   <font color='#b4b4ff'>Minions deal 20% increased Damage</font></center>
-hash: 5bf3a7e593a8b713623c80b099056364
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Apocalypse Grasp Murder Mitts
@@ -2518,7 +2473,6 @@ tooltip:
   75% increased Stun Threshold reduction on enemies at Maximum charge distance<br>
   100% more Damage with Hits at Maximum Charge Distance<br>
   109% increased Movement Speed</font></center>
-hash: 7f50be6bc5fa852a3e27516e0c5257f6
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Shield Charge
@@ -2551,7 +2505,6 @@ tooltip:
   Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>111</font><br>
   <hr>
   <font color='#88f'>Supported Skills have 50% increased Attack Speed</font></center>
-hash: ba370f12a8352fb4251d5ac34b6cf945
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Faster Attacks Support
@@ -2592,7 +2545,6 @@ tooltip:
   You and nearby allies are Immune to all Elemental Ailments</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 93ba5d7bf7e397d34064b0c31a67f434
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Purity of Elements
@@ -2630,7 +2582,6 @@ tooltip:
   Your Non-Blessing Skills which Reserve Mana are Disabled while you have an Aura from a Supported Skill on you</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 877c8141a145fdab11cbbc92a30ed84b
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Eternal Blessing Support
@@ -2669,7 +2620,6 @@ tooltip:
   <font color='#88f'>Area contains many Totems<br>
   Monsters have 50% increased Accuracy Rating<br>
   Players have -20% to amount of Suppressed Spell Damage Prevented</font></center>
-hash: 0c9347c7c67d326115539717e08b9629
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Ceremonial Map of Miring (Tier 16)
@@ -2722,7 +2672,6 @@ tooltip:
   Monsters fire 2 additional Projectiles<br>
   Unique Bosses are Possessed<br>
   Players cannot Regenerate Life, Mana or Energy Shield</font></center>
-hash: d8f57b9c912ce1c258a5878efe41e27f
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Foul Solitude Map (Tier 16)
@@ -2767,7 +2716,6 @@ tooltip:
   <font color='#88f'>Monsters Poison on Hit<br>
   All Damage from Monsters' Hits can Poison<br>
   Monsters have 100% increased Poison Duration</font></center>
-hash: eaa5a33c863232e26981d670ba6755fe
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Map of Venom (Tier 16)
@@ -2792,7 +2740,6 @@ properties:
 tooltip:
   <center><font color='#fff'>Enshrouded Boots</font><hr>
   Original Unique: <font color='#fff'>Victario's Flight</font></center>
-hash: 86735423f598ffc478b5b3c882ae886e
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Enshrouded Boots
@@ -2854,7 +2801,6 @@ tooltip:
   Minions have 5% increased Cast Speed<br>
   Minions have 14% chance to Poison Enemies on Hit<br>
   Regenerate 19 Energy Shield per second</font></center>
-hash: a8c5fe0d48cb7e84fd650abc067059fb
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Ancient Oculus Ghastly Eye Jewel
@@ -2922,7 +2868,6 @@ tooltip:
   Added Small Passive Skills also grant: +3% to all Elemental Resistances<br>
   1 Added Passive Skill is Bodyguards<br>
   1 Added Passive Skill is Life from Death</font></center>
-hash: 58c19f6c9b6b9f66223b96b29757352e
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Chimeric Solace Medium Cluster Jewel
@@ -2992,7 +2937,6 @@ tooltip:
   Added Small Passive Skills also grant: +5% to all Elemental Resistances<br>
   Added Small Passive Skills also grant: +9 to Maximum Mana<br>
   1 Added Passive Skill is Enduring Composure</font></center>
-hash: 6a3cdfb50ceab5d4a49042e73b9a493c
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Pandemonium Hope Small Cluster Jewel
@@ -3059,7 +3003,6 @@ tooltip:
   Minions Regenerate 33 Life per second</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 3696be2baa0655b9634190a42dab2d38
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Whispering Globe Ghastly Eye Jewel
@@ -3117,7 +3060,6 @@ tooltip:
   Minions have 6% chance to Taunt on Hit with Attacks<br>
   Minions deal 18 to 24 additional Chaos Damage<br>
   Minions deal 2 to 36 additional Lightning Damage</font></center>
-hash: cba3597a15694cee0fafd745bb0a7290
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Enthralling Gaze Ghastly Eye Jewel
@@ -3172,7 +3114,6 @@ tooltip:
   <font color='#88f'>+10 to all Attributes<br>
   Minions have +6% to Damage over Time Multiplier per<br>
   Ghastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
-hash: 6d9e15f22f09b03b1c6f3bfcab398c5b
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Amanamu's Gaze Ghastly Eye Jewel
@@ -3221,7 +3162,6 @@ tooltip:
   <font color='#88f'>Gain 9% of Cold Damage as Extra Chaos Damage<br>
   Passives granting Cold Resistance or all Elemental Resistances in Radius<br>
   also grant Chance to Suppress Spell Damage at 70% of its value</font></center>
-hash: 29b5991915439a80cdc2a4fbb6164af2
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = The Green Nightmare Viridian Jewel
@@ -3299,7 +3239,6 @@ tooltip:
   You can apply an additional Curse<br>
   Your Hexes can affect Hexproof Enemies<br>
   Always Poison on Hit against Cursed Enemies</font></center>
-hash: 7216e9f603e7e0ae31df5568257493c5
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Cospri's Will Assassin's Garb
@@ -3378,7 +3317,6 @@ tooltip:
   20% increased Movement Speed<br>
   You can apply an additional Curse<br>
   50% increased Area of Effect of Hex Skills</font></center>
-hash: e6d80ba927fd4844db6c4db740a211cb
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Windscream Reinforced Greaves
@@ -3483,7 +3421,6 @@ tooltip:
   3% of their Life as Physical Damage</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 547bdfeb6218fb6dc0adceb2c22459b8
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Asenath's Gentle Touch Silk Gloves
@@ -3593,7 +3530,6 @@ tooltip:
   18% increased effect of Non-Curse Auras from your Skills</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 9792cf25be32229ef2fa6d2b4d5d177b
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Dying Breath Iron Staff
@@ -3680,7 +3616,6 @@ tooltip:
   +70 to maximum Life<br>
   +85 to maximum Mana<br>
   You and Allies within 7.5 metres gain 50% increased Damage</font></center>
-hash: 67d0868383bebce0eeabe384777f44e8
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Leer Cast Festival Mask

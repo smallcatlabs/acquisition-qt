@@ -61,7 +61,6 @@ tooltip:
   Regenerate 73.4 Life per second<br>
   +10% to Cold Resistance<br>
   6% additional Physical Damage Reduction</font></center>
-hash: c6bbada1ffab105d4fd7788e2f1a2beb
 filters:
   acquisition.tab = #19, "Influenced Items"
   acquisition.name = Brood Guardian Legion Plate
@@ -142,7 +141,6 @@ tooltip:
   10% increased maximum Life<br>
   Regenerate 60 Life per second<br>
   +18 to maximum Mana</font></center>
-hash: 27d35d78e9a33f5c665e58f5e58d3eee
 filters:
   acquisition.tab = #19, "Influenced Items"
   acquisition.name = Apocalypse Sanctuary Nightweave Robe

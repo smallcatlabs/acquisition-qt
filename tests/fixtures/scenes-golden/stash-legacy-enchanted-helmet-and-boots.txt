@@ -73,7 +73,6 @@ tooltip:
   +28% to Cold Resistance</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "10% increased Movement Speed if you haven't been Hit Recently"</font></center>
-hash: 96cbc883793997b50dc8c0fc7748c086
 filters:
   acquisition.tab = #198, "Tab 3942 (Remove-only)"
   acquisition.name = Pain Hoof Shagreen Boots
@@ -159,7 +158,6 @@ tooltip:
   +42% to Lightning Resistance</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "Pestilent Strike has 24% increased Area of Effect"</font></center>
-hash: 3b199f044517faca2f349ba3e70856bb
 filters:
   acquisition.tab = #198, "Tab 3942 (Remove-only)"
   acquisition.name = Dire Ward Deicide Mask
@@ -246,7 +244,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Carved Wand)<br>
   Legacy (Retired modifier): has "+16% to Cold Resistance", which can no longer be added to Wands (since 3.26.0)</font></center>
-hash: 533b48b344a164620724982cd184fd61
 filters:
   acquisition.tab = #198, "Tab 3942 (Remove-only)"
   acquisition.name = Frigid Carved Wand of Craft

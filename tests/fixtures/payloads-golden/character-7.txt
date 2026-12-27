@@ -52,7 +52,6 @@ tooltip:
   Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>95</font>, Dex <font color='#fff'>95</font>, Int <font color='#fff'>66</font><br>
   <hr>
   <font color='#88f'>40% increased Global Accuracy Rating</font></center>
-hash: 1e492f451393006a5b28af55e5caf3da
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Sabre
@@ -104,7 +103,6 @@ tooltip:
   Base duration is 1.00 second<br>
   Modifiers to Spell Damage apply to this Skill's Damage Over Time effect<br>
   Fires tendrils at up to 9 Targets</font></center>
-hash: fe996eedfe3f4a979408f5812c2f305a
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Exsanguinate
@@ -149,7 +147,6 @@ tooltip:
   Base duration is 1.00 second<br>
   Modifiers to Spell Damage apply to this Skill's Damage Over Time effect<br>
   Fires tendrils at up to 9 Targets</font></center>
-hash: fe996eedfe3f4a979408f5812c2f305a
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Exsanguinate
@@ -197,7 +194,6 @@ tooltip:
   Modifiers to Trap Throwing Speed also apply to wave release Frequency<br>
   Releases waves every 0.9 seconds<br>
   Releases 5 waves</font></center>
-hash: c59243f0d4ea84dbaeaaa80d19bb01ac
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Seismic Trap
@@ -262,7 +258,6 @@ tooltip:
   Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>95</font>, Dex <font color='#fff'>95</font>, Int <font color='#fff'>66</font><br>
   <hr>
   <font color='#88f'>10% reduced Enemy Stun Threshold</font></center>
-hash: e9b53cb439d816339065d2f9ec5f6c86
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Driftwood Club
@@ -314,7 +309,6 @@ tooltip:
   Base duration is 1.00 second<br>
   Modifiers to Spell Damage apply to this Skill's Damage Over Time effect<br>
   Fires tendrils at up to 9 Targets</font></center>
-hash: fe996eedfe3f4a979408f5812c2f305a
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Exsanguinate
@@ -362,7 +356,6 @@ tooltip:
   Modifiers to Trap Throwing Speed also apply to wave release Frequency<br>
   Releases waves every 0.9 seconds<br>
   Releases 5 waves</font></center>
-hash: c59243f0d4ea84dbaeaaa80d19bb01ac
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Seismic Trap
@@ -410,7 +403,6 @@ tooltip:
   Modifiers to Trap Throwing Speed also apply to wave release Frequency<br>
   Releases waves every 0.9 seconds<br>
   Releases 5 waves</font></center>
-hash: c59243f0d4ea84dbaeaaa80d19bb01ac
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Seismic Trap
@@ -436,7 +428,6 @@ tooltip:
   Stack Size: <font color='#fff'>39/40</font><br>
   <hr>
   <font color='#88f'>Creates a portal to town</font></center>
-hash: 969567c06c06af2c659cf153872a4494
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Portal Scroll
@@ -458,7 +449,6 @@ tooltip:
   Stack Size: <font color='#fff'>40/40</font><br>
   <hr>
   <font color='#88f'>Identifies an item</font></center>
-hash: 21af68dda9ee40322269d276d05e550d
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Scroll of Wisdom
@@ -486,7 +476,6 @@ tooltip:
   Area Level: <font color='#fff'>68</font><br>
   Requires <font color='#fff'>Trap Disarmament</font> (Level <font color='#fff'>1</font>)<br>
   Requires <font color='#fff'>Isla, the Engineer</font></center>
-hash: c8e846d07ed06acecc5a5a1fb450245b
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Contract: Isla's Designs
@@ -533,7 +522,6 @@ tooltip:
   +8% to Physical Damage over Time Multiplier<br>
   9% increased Chaos Damage<br>
   Gain 2 Mana per Enemy Hit with Attacks</font></center>
-hash: e62eff13e9da277dbfc3f935518d884c
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Apocalypse Glisten Viridian Jewel
@@ -578,7 +566,6 @@ tooltip:
   Passive Skills in Radius also grant: Traps and Mines deal 2 to 6 added Physical Damage</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained</font></center>
-hash: 3a89d0026d6bea29603dc70a4337abe5
 filters:
   acquisition.tab = ExampleCharacter7
   acquisition.name = Coated Shrapnel Crimson Jewel

@@ -36,7 +36,6 @@ tooltip:
   Attacks per Second: <font color='#88f'>1.50</font><br>
   Chance to Block: <font color='#fff'>23%</font><br>
   Level: <font color='#fff'>20 (Max)</font></center>
-hash: 322011c8fcf0c7236a9e7a0468505226
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Rusted Sword

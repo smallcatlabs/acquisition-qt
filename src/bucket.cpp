@@ -36,7 +36,6 @@ namespace {
         const QString &pretty = std::get<0>(key.suffix);
         bytes += stringBytes(pretty);
         bytes += stringBytes(std::get<1>(key.suffix));
-        bytes += stringBytes(std::get<2>(key.suffix));
         if (const auto *base = std::get_if<ItemSortKey::BaseHead>(&key.head)) {
             const QString &s1 = std::get<1>(*base);
             const QString &s2 = std::get<3>(*base);
@@ -237,25 +236,28 @@ void Bucket::Sort(const Column &column, Qt::SortOrder order)
     const auto &keys = m_keys.keys;
     std::vector<std::uint32_t> perm(m_items.size());
     std::iota(perm.begin(), perm.end(), 0);
-    std::sort(perm.begin(),
-              perm.end(),
-              [&probes, &keys, order](const std::uint32_t lhs, const std::uint32_t rhs) {
-                  if (probes.enabled) {
-                      ++probes.keyed_compares;
-                  }
-                  if (order == Qt::AscendingOrder) {
-                      return keys[lhs] < keys[rhs];
-                  } else {
-                      return keys[rhs] < keys[lhs];
-                  }
-              });
+    // Stable, as every sort of items is: rows that tie keep the order they had
+    // (tiesKeepTheirOrder).
+    std::stable_sort(perm.begin(),
+                     perm.end(),
+                     [&probes, &keys, order](const std::uint32_t lhs, const std::uint32_t rhs) {
+                         if (probes.enabled) {
+                             ++probes.keyed_compares;
+                         }
+                         if (order == Qt::AscendingOrder) {
+                             return keys[lhs] < keys[rhs];
+                         } else {
+                             return keys[rhs] < keys[lhs];
+                         }
+                     });
 
     // Apply the permutation in place, walking each cycle once and marking spent
     // entries as self-loops: materializing sorted copies would transiently
-    // duplicate the key vector — ~144 B per item, ~144 MB extra at a
+    // duplicate the key vector — ~120 B per item, ~120 MB extra at a
     // one-million-item By-Item sort, right where the resident-key budget is
     // tightest — and the gauge does not (and should not) count temporaries. The
-    // permutation itself is the only transient (4 B per item).
+    // permutation and the stable sort's buffer are the only transients (at
+    // most 8 B per item).
     for (std::uint32_t start = 0; start < static_cast<std::uint32_t>(perm.size()); ++start) {
         if (perm[start] == start) {
             continue;
@@ -440,9 +442,11 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
         for (const auto &item : arrivals) {
             sorted_arrivals.emplace_back(col.key(*item), item);
         }
-        std::sort(sorted_arrivals.begin(),
-                  sorted_arrivals.end(),
-                  [&less](const auto &lhs, const auto &rhs) { return less(lhs.first, rhs.first); });
+        std::stable_sort(sorted_arrivals.begin(),
+                         sorted_arrivals.end(),
+                         [&less](const auto &lhs, const auto &rhs) {
+                             return less(lhs.first, rhs.first);
+                         });
 
         const auto &retained_keys = m_keys.keys;
         int inserted_so_far = 0;

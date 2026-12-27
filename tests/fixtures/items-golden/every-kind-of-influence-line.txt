@@ -37,7 +37,6 @@ tooltip:
   <font color='#88f'>+55 to maximum Life</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 5d8b998907d1704bd0e5a3d5c922c492
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

@@ -28,7 +28,6 @@ tooltip:
   <font color='#b4b4ff'>Bonded: +20% to Fire Resistance</font><br>
   <hr>
   <font color='#88f'>+5% to Fire Resistance</font></center>
-hash: a3f9d1922fd64fce8ca7cdfdef528178
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

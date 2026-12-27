@@ -22,7 +22,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Made Up Studded Belt</font><hr>
   <font color='#88f'>Projectiles have 30% chance to Return to you</font></center>
-hash: 16074a812acece679cd3fe81ef03e359
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

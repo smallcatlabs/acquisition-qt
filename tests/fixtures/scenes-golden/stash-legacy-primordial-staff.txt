@@ -84,7 +84,6 @@ tooltip:
   Damage Penetrates 15% Cold Resistance</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "+18% Chance to Block Attack Damage"; Primordial Staff now has "+25% Chance to Block Spell Damage"</font></center>
-hash: b2e7288219c9709dc2e3aa8785907709
 filters:
   acquisition.tab = #150, "~price 10 chaos (Remove-only)"
   acquisition.name = Wrath Goad Primordial Staff

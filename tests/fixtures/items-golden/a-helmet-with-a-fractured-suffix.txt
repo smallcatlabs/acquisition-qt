@@ -25,7 +25,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Test Item Iron Hat</font><hr>
   <font color='#a29162'>+21 to Intelligence</font></center>
-hash: 13e223ef28e64f1c5b4b6e34b44ec945
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Test Item Iron Hat

@@ -68,7 +68,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained<br>
   Legacy (Old variant): is on the base type Fire Arrow Quiver, which the unique had before 3.17.0</font></center>
-hash: 72a984c5ca8d0677e51604725e4c6ab1
 filters:
   acquisition.tab = #303, "Tab 4045 (Remove-only)"
   acquisition.name = The Signal Fire Fire Arrow Quiver

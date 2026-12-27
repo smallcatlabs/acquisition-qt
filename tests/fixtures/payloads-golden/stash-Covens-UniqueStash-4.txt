@@ -64,7 +64,6 @@ tooltip:
   10% increased Attack Speed<br>
   Gain 10 Mana per Enemy Killed<br>
   +30 to Accuracy Rating</font></center>
-hash: eae81d38572a2bbfd9dfd8506737ab95
 filters:
   acquisition.tab = #1, ""
   acquisition.name = Silverbranch Crude Bow

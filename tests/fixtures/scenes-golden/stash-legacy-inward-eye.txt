@@ -74,7 +74,6 @@ tooltip:
   Transfiguration of Mind</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "+1 to Maximum number of Bladestorms at a time"</font></center>
-hash: da5bc750e8652a61b75707df0735014c
 filters:
   acquisition.tab = #195, "Tab 3939 (Remove-only)"
   acquisition.name = Crown of the Inward Eye Prophet Crown
@@ -109,7 +108,6 @@ tooltip:
   Item drops after killing 4477 monsters</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.29.0 (Diviner's Incubator)</font></center>
-hash: afa6e47e8267636d7fc00638b93de35c
 filters:
   acquisition.tab = #195, "Tab 3939 (Remove-only)"
   acquisition.name = Diviner's Incubator
@@ -218,7 +216,6 @@ tooltip:
   <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique<br>
   Legacy (Retired modifier): has "+30% to Fire Resistance", which can no longer be added to Bows (since 3.26.0)<br>
   Legacy (Old modifier value): has "Gain 4 Life per Enemy Killed", a value no modifier gives it today</font></center>
-hash: edc5d819eaf6f817d62191e796ed2a42
 filters:
   acquisition.tab = #195, "Tab 3939 (Remove-only)"
   acquisition.name = Viper Breeze Synthesised Assassin Bow

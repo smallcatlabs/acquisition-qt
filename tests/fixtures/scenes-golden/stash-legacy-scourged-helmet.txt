@@ -72,7 +72,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "30% increased Corrupting Fever Duration"<br>
   Legacy (Retired modifier): has "+3 to Level of Socketed Minion Gems", which can no longer be added to Helmets (since 3.19.0)</font></center>
-hash: 325c7ffaf97695e60657e25e5cd5f7fa
 filters:
   acquisition.tab = #203, "Tab 3947 (Remove-only)"
   acquisition.name = Gloom Ward Eternal Burgonet
@@ -165,7 +164,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 0)<br>
   Legacy (Labyrinth enchantment): has the Labyrinth enchantment "Divine Ire deals 25% increased Damage"</font></center>
-hash: b870d71aef2f2edba26272e25a7877e5
 filters:
   acquisition.tab = #203, "Tab 3947 (Remove-only)"
   acquisition.name = Hypnotic Crown Mind Cage

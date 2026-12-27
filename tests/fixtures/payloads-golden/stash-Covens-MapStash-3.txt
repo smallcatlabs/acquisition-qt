@@ -21,7 +21,6 @@ tooltip:
   Monster Pack Size: <font color='#88f'>+6%</font><br>
   <hr>
   <font color='#88f'>Monsters' Attacks have 60% chance to Impale on Hit</font></center>
-hash: 2731a3517786f979e26fff61995f85e8
 filters:
   acquisition.tab = #1, "1"
   acquisition.name = Impaling Map (Tier 14)
@@ -67,7 +66,6 @@ tooltip:
   Area contains a buried Pandemonium Sentinel</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: d00aa98e4b77a7d2b82978f01b085ec1
 filters:
   acquisition.tab = #1, "1"
   acquisition.name = Vortex Choice Map (Tier 14)
@@ -121,7 +119,6 @@ tooltip:
   39% increased Monster Cast Speed<br>
   Auras from Player Skills which affect Allies also affect Enemies<br>
   Area contains a buried Apex Sentinel</font></center>
-hash: a93e136edcb061c2d4f254ffb95f0a7e
 filters:
   acquisition.tab = #1, "1"
   acquisition.name = Enthralling Hustle Map (Tier 14)

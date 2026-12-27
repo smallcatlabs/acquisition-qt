@@ -54,7 +54,6 @@ tooltip:
   Removes 10% of Life Recovered from Mana when used<br>
   Grants Immunity to Chill for 15 seconds if used while Chilled<br>
   Grants Immunity to Freeze for 15 seconds if used while Frozen</font></center>
-hash: 839ff41bb2e017e78345d3325b5938bc
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Impairing Eternal Life Flask of Thawing
@@ -162,7 +161,6 @@ tooltip:
   Minions have 20% increased Cast Speed</font><br>
   <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown<br>
   Spells Triggered this way have 150% more Cost</font></center>
-hash: f6359c91e47a086009435234cc778bbd
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Morbid Call Convoking Wand
@@ -207,7 +205,6 @@ tooltip:
   Spawns 5 corpses<br>
   Spawned corpses' level matches the area level, up to a maximum of Level 20<br>
   Maximum of 10 corpses allowed</font></center>
-hash: 6e5b1abc43de3ca327bed64f0edcabeb
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Desecrate
@@ -247,7 +244,6 @@ tooltip:
   Grants Minions +34% Chance to Block Spell Damage<br>
   10% increased Effect of Offering<br>
   Grants Minions 4% of Life Regenerated per Second if they have Blocked recently</font></center>
-hash: e789af52f2b622f3fabac71e274e6145
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Bone Offering
@@ -290,7 +286,6 @@ tooltip:
   Minions have 50% less Maximum Life<br>
   Golems grant 15% of Melee Damage is taken from your Stone Golems' Life before you<br>
   20% increased Buff Effect</font></center>
-hash: 81c28ecc2b8fa4a88c590f3b7fd073e4
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Summon Stone Golem of Safeguarding
@@ -330,7 +325,6 @@ tooltip:
   <font color='#88f'>Area contains many Totems<br>
   Monsters have 50% increased Accuracy Rating<br>
   Players have -20% to amount of Suppressed Spell Damage Prevented</font></center>
-hash: 71934df798f06de026aaa4d76fb767b4
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Ceremonial Map of Miring (Tier 16)
@@ -383,7 +377,6 @@ tooltip:
   Monsters fire 2 additional Projectiles<br>
   Unique Bosses are Possessed<br>
   Players cannot Regenerate Life, Mana or Energy Shield</font></center>
-hash: 590e8e10de31c7a150cb621d24828208
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Foul Solitude Map (Tier 16)
@@ -408,7 +401,6 @@ properties:
 tooltip:
   <center><font color='#fff'>Enshrouded Boots</font><hr>
   Original Unique: <font color='#fff'>Victario's Flight</font></center>
-hash: 44c1a8df02ceb2aa61951a9d374e863b
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Enshrouded Boots
@@ -470,7 +462,6 @@ tooltip:
   Minions have 5% increased Cast Speed<br>
   Minions have 14% chance to Poison Enemies on Hit<br>
   Regenerate 19 Energy Shield per second</font></center>
-hash: f689bf7644d5769e5eb7cd0a5d01ec2c
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Ancient Oculus Ghastly Eye Jewel
@@ -538,7 +529,6 @@ tooltip:
   Added Small Passive Skills also grant: +3% to all Elemental Resistances<br>
   1 Added Passive Skill is Bodyguards<br>
   1 Added Passive Skill is Life from Death</font></center>
-hash: f398f915d26f94413c5ee899b7153c28
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Chimeric Solace Medium Cluster Jewel
@@ -608,7 +598,6 @@ tooltip:
   Added Small Passive Skills also grant: +5% to all Elemental Resistances<br>
   Added Small Passive Skills also grant: +9 to Maximum Mana<br>
   1 Added Passive Skill is Enduring Composure</font></center>
-hash: f7f497f49d6bf7e4118b71708c2c39c2
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Pandemonium Hope Small Cluster Jewel
@@ -675,7 +664,6 @@ tooltip:
   Minions Regenerate 33 Life per second</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: e10ab7b756b011c56bb44b220541a839
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Whispering Globe Ghastly Eye Jewel
@@ -733,7 +721,6 @@ tooltip:
   Minions have 6% chance to Taunt on Hit with Attacks<br>
   Minions deal 18 to 24 additional Chaos Damage<br>
   Minions deal 2 to 36 additional Lightning Damage</font></center>
-hash: 5631e1e418bc957af61217c784dc4f98
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Enthralling Gaze Ghastly Eye Jewel
@@ -788,7 +775,6 @@ tooltip:
   <font color='#88f'>+10 to all Attributes<br>
   Minions have +6% to Damage over Time Multiplier per<br>
   Ghastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
-hash: a5c498e4e35f9a28da1784cf3fe51e00
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Amanamu's Gaze Ghastly Eye Jewel
@@ -837,7 +823,6 @@ tooltip:
   <font color='#88f'>Gain 9% of Cold Damage as Extra Chaos Damage<br>
   Passives granting Cold Resistance or all Elemental Resistances in Radius<br>
   also grant Chance to Suppress Spell Damage at 70% of its value</font></center>
-hash: 45e2fbde54a8e126f6624db6cf5810cb
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = The Green Nightmare Viridian Jewel
@@ -915,7 +900,6 @@ tooltip:
   You can apply an additional Curse<br>
   Your Hexes can affect Hexproof Enemies<br>
   Always Poison on Hit against Cursed Enemies</font></center>
-hash: 8bad41f17227a6bcc0842c95ac0b386d
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Cospri's Will Assassin's Garb
@@ -994,7 +978,6 @@ tooltip:
   20% increased Movement Speed<br>
   You can apply an additional Curse<br>
   50% increased Area of Effect of Hex Skills</font></center>
-hash: 7f994207e4e3d3662b67fba75d09d304
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Windscream Reinforced Greaves

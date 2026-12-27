@@ -9,7 +9,6 @@ flags: identified
 tooltip:
   <center><font color='#fff'>Esh's Breachstone</font><hr>
   </center>
-hash: dfa48a027b99319a8f900fb63e8de14e
 filters:
   acquisition.tab = #30, "Tab 3786"
   acquisition.name = Esh's Breachstone
@@ -31,7 +30,6 @@ tooltip:
   Stack Size: <font color='#fff'>511/10</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.30.0 (Sacrifice at Midnight)</font></center>
-hash: 0c47d840125df1fcfc7bce1fbdd3bab4
 filters:
   acquisition.tab = #30, "Tab 3786"
   acquisition.name = Sacrifice at Midnight

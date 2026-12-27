@@ -24,7 +24,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Made Up Studded Belt</font><hr>
   <font color='#88f'>+31 to Strength</font></center>
-hash: cbd5048d4d540293ca1d80753f61b316
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

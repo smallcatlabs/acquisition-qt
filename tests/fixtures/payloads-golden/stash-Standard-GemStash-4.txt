@@ -27,7 +27,6 @@ tooltip:
   <font color='#88f'>Trap lasts 4 seconds<br>
   Base duration is 3.50 seconds<br>
   Base radius is 2.2 metres</font></center>
-hash: f744f2395d863fea6fb06a0c903a03ce
 filters:
   acquisition.tab = #183, "Gems 8 (Remove-only)"
   acquisition.name = Blade Trap of Greatswords
@@ -74,7 +73,6 @@ tooltip:
   Fires 12 Shard Projectiles in a Spiral while flying, then ends<br>
   50% more Projectile Speed<br>
   Projectiles continuously gain Damage, up to 4% more Damage by the time they dissipate</font></center>
-hash: 6c3d33051469349a7057eed059feb2fd
 filters:
   acquisition.tab = #183, "Gems 8 (Remove-only)"
   acquisition.name = Eye of Winter of Transience

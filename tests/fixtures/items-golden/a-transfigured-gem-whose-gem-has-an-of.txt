@@ -26,7 +26,6 @@ tooltip:
   <hr>
   <font color='#88f'>7% more Attack Damage per Frenzy Charge<br>
   7% more Attack Speed per Frenzy Charge</font></center>
-hash: 71b112e4161907a818aa5a8724e43b3e
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Eye of Winter of Transience

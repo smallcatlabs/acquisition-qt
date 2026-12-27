@@ -59,7 +59,6 @@ tooltip:
   <hr>
   <font color='#88f'>30% increased Charge Recovery<br>
   10% increased Movement Speed during Effect</font></center>
-hash: e7ae13d600ba726cad0b5322eadca409
 filters:
   acquisition.tab = #140, "Tab 3889 (Remove-only)"
   acquisition.name = Endless Gold Flask of the Lynx
@@ -132,7 +131,6 @@ tooltip:
   30% chance to Avoid being Frozen during Effect</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Old variant): has the line "15% of Physical Damage from Hits taken as Cold Damage during Effect", which the unique had before 3.25.0</font></center>
-hash: 7f6e6963a96788bd4bba71f45f013e78
 filters:
   acquisition.tab = #140, "Tab 3889 (Remove-only)"
   acquisition.name = Taste of Hate Sapphire Flask
@@ -201,7 +199,6 @@ tooltip:
   17% increased Attack Speed during Effect</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "17% increased Attack Speed during Effect", which can no longer be added to Utility Flasks (since 3.25.0)</font></center>
-hash: 4ec7db6567eb02fd27fdbebc8b2673d2
 filters:
   acquisition.tab = #140, "Tab 3889 (Remove-only)"
   acquisition.name = Dabbler's Topaz Flask of the Dove
@@ -256,7 +253,6 @@ tooltip:
   <font color='#88f'>14% increased Cast Speed during Effect</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "14% increased Cast Speed during Effect", which can no longer be added to Utility Flasks (since 3.25.0)</font></center>
-hash: 30fdc51d942dd37a1ce2ede2ac1aa99c
 filters:
   acquisition.tab = #140, "Tab 3889 (Remove-only)"
   acquisition.name = Bismuth Flask of the Hummingbird

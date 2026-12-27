@@ -83,7 +83,6 @@ tooltip:
   <font color='#ff6e25'>Scourged (Tier 1)</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 1)</font></center>
-hash: 7e0c2bca5d8e0176cef45da694dbfd93
 filters:
   acquisition.tab = #68, "Gear #2 (3.16)"
   acquisition.name = Cherrubim's Maleficence Triumphant Lamellar

@@ -102,7 +102,6 @@ tooltip:
   22% increased Damage with Bleeding</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 20% chance to cause Bleeding", which can no longer be added to Bows (since 3.25.0)</font></center>
-hash: 8ccdcee9ca6b994352a85d92dcd100ba
 filters:
   acquisition.tab = #148, "Tab 3897 (Remove-only)"
   acquisition.name = Vengeance Wing Imperial Bow

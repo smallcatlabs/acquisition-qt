@@ -93,7 +93,6 @@ tooltip:
   59% increased Mana Regeneration Rate<br>
   Minions deal 48% increased Damage<br>
   Each Summoned Phantasm grants you Phantasmal Might</font></center>
-hash: 0e09abdb9ee1f0cb32259949c32db3dc
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = The Black Cane Royal Sceptre
@@ -144,7 +143,6 @@ tooltip:
   20% chance to Summon a Sentinel of Purity when you Hit a Rare or Unique Enemy<br>
   Buff grants 12% more Physical Damage<br>
   Minions deal 90% more Physical Damage</font></center>
-hash: df4b10cf673298c8e75da62bc29fde17
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Herald of Purity
@@ -191,7 +189,6 @@ tooltip:
   19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area<br>
   98% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
   36% increased maximum travel distance</font></center>
-hash: 0c2f76c0ac6de1c09787775992fdc4cb
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Frostblink
@@ -272,7 +269,6 @@ tooltip:
   <font color='#88f'>22% increased Elemental Damage</font><br>
   <hr>
   <font color='#88f'>Adds 2 to 52 Lightning Damage to Spells</font></center>
-hash: bd64746c94acc3b7adb7ad932700e67f
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Crackling Lead Sceptre
@@ -310,7 +306,6 @@ tooltip:
   Requires Level <font color='#fff'>66</font>, Int <font color='#fff'>105</font><br>
   <hr>
   <font color='#88f'>Supported Skills Penetrate 32% Lightning Resistance</font></center>
-hash: 7a25952f48df29794a7c0178b88c6d92
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Lightning Penetration Support
@@ -355,7 +350,6 @@ tooltip:
   +0.6 metres to radius<br>
   25% chance to Summon a Sentinel of Absolution on Hitting a Rare or Unique Enemy<br>
   This Spell and Minions Convert 50% of Physical Damage to Lightning Damage</font></center>
-hash: a441b93670035d873449b70990a54096
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Absolution
@@ -411,7 +405,6 @@ tooltip:
   Weapon Range: <font color='#fff'>1.1</font> metres<br>
   <hr>
   Requires Level <font color='#fff'>11</font>, Str <font color='#fff'>28</font>, Dex <font color='#fff'>19</font></center>
-hash: d4f9c580bf4917963160c32198e10815
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Boarding Axe
@@ -461,7 +454,6 @@ tooltip:
   Currently has <font color='#fff'>45</font> Charges<br>
   <hr>
   Requires Level <font color='#fff'>65</font></center>
-hash: e14444d1bf49c85195df24d09ae18a7d
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Eternal Life Flask
@@ -503,7 +495,6 @@ tooltip:
   Currently has <font color='#fff'>45</font> Charges<br>
   <hr>
   Requires Level <font color='#fff'>60</font></center>
-hash: ed9bd7d2550f5331e8a2da91aafc3f13
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Divine Life Flask
@@ -545,7 +536,6 @@ tooltip:
   Currently has <font color='#fff'>42</font> Charges<br>
   <hr>
   Requires Level <font color='#fff'>65</font></center>
-hash: e46a620b7a85b8d2245869bcdf9c6537
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Eternal Mana Flask
@@ -602,7 +592,6 @@ tooltip:
   <hr>
   <font color='#88f'>15% chance to gain a Flask Charge when you deal a Critical Strike<br>
   8% increased Movement Speed during Effect</font></center>
-hash: a5ee862e5a68f08b9c3869f19f6ab2b4
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Medic's Quicksilver Flask of the Hare
@@ -646,7 +635,6 @@ tooltip:
   <font color='#88f'>40% increased Movement Speed</font><br>
   <hr>
   Requires Level <font color='#fff'>4</font></center>
-hash: 682d022042f0152b873141b08e964084
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Quicksilver Flask
@@ -732,7 +720,6 @@ tooltip:
   28% increased Energy Shield Recharge Rate<br>
   +21% to Chaos Resistance</font><br>
   <font color='#b4b4ff'>+61 to maximum Life</font></center>
-hash: f847e322e03a00f16a8214c47d8e9784
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Demon Crown Moonlit Circlet
@@ -774,7 +761,6 @@ tooltip:
   <font color='#88f'>+1.7 metres to radius<br>
   You and nearby allies deal 13 to 215 additional Lightning Damage with Attacks<br>
   You and nearby allies deal 20% more Spell Lightning Damage</font></center>
-hash: 34cdaadb94c4fe66dc23ba8c37444148
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Wrath
@@ -806,7 +792,6 @@ tooltip:
   Supported Skills also count as Blessing Skills<br>
   You can only have one Aura on you from your Blessing Skills<br>
   Your Non-Blessing Skills which Reserve Mana are Disabled while you have an Aura from a Supported Skill on you</font></center>
-hash: 4cc72236c3ea00c4969564f44fff174f
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Eternal Blessing Support
@@ -840,7 +825,6 @@ tooltip:
   <font color='#88f'>Base duration is 11.40 seconds<br>
   +0.9 metres to radius<br>
   Cursed enemies have -28% to Elemental Resistances</font></center>
-hash: 68fc07f73eede0841c474510dc7263df
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Elemental Weakness
@@ -909,7 +893,6 @@ tooltip:
   39% increased Mana Regeneration Rate<br>
   60% reduced Effect of Curses on you<br>
   Regenerate 3 Life per second per Level</font></center>
-hash: e4a90b560cda67f753306d9cb12329f6
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Kikazaru Topaz Ring
@@ -1016,7 +999,6 @@ tooltip:
   Adds 83 to 162 Fire Damage<br>
   50% increased Light Radius<br>
   Battlemage</font></center>
-hash: ca2885ae9be55e7dd6afacbfe92f4c42
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Nycta's Lantern Crystal Sceptre
@@ -1063,7 +1045,6 @@ tooltip:
   Buff can take Damage equal to Mana Spent by this Skill's effect<br>
   Buff grants Added Lightning Damage equal to 10% of Mana Spent by this Skill's effect<br>
   This Skill's Cooldown does not recover during its effect</font></center>
-hash: f6cc515fb7ed128c5fe4a18347c93ab1
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Arcane Cloak
@@ -1093,7 +1074,6 @@ tooltip:
   Requires Level <font color='#fff'>56</font>, Str <font color='#fff'>90</font><br>
   <hr>
   <font color='#88f'>Supported Skills have 36% more Skill Effect Duration</font></center>
-hash: 94678b917ca980f9fef59bd2f6487b33
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = More Duration Support
@@ -1125,7 +1105,6 @@ tooltip:
   Requires Level <font color='#fff'>66</font>, Dex <font color='#fff'>64</font>, Int <font color='#fff'>92</font><br>
   <hr>
   <font color='#88f'>Each Supported Spell will Trigger when its Cooldown is over</font></center>
-hash: a836f925d4dc1588cb5bd67942e2431d
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Automation
@@ -1203,7 +1182,6 @@ tooltip:
   114% increased Energy Shield<br>
   22% increased Totem Life<br>
   Inflicts a random Hex on you when your Totems die</font></center>
-hash: e9af420d17c973ff8a58d04c7c5e070a
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Soul Mantle Spidersilk Robe
@@ -1256,7 +1234,6 @@ tooltip:
   Beam deals 105% more Damage with Ailments per Stage after the first</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 5c03752630782be9a87ffef2eeee1a5b
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Divine Ire
@@ -1288,7 +1265,6 @@ tooltip:
   Requires Level <font color='#fff'>68</font>, Int <font color='#fff'>108</font><br>
   <hr>
   <font color='#88f'>Supported Skills have 38% increased Cast Speed</font></center>
-hash: 8f96316ff99ab3e8a393d8d4812e5fe9
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Faster Casting Support
@@ -1320,7 +1296,6 @@ tooltip:
   <font color='#88f'>Supported Skills have +2 to maximum number of Summoned Totems<br>
   Supported Skills Summon two Totems instead of one<br>
   Supported Skills deal 23% less Damage</font></center>
-hash: 394de81609579becb32dfb8ecbb79598
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Multiple Totems Support
@@ -1356,7 +1331,6 @@ tooltip:
   20% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions<br>
   from Supported Skills, Hit a Rare or Unique Enemy<br>
   Phantasms last 15 seconds</font></center>
-hash: 4e64d5cbdd04a194e9b9b4f056542f5f
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Summon Phantasm Support
@@ -1431,7 +1405,6 @@ tooltip:
   +40% to Fire Resistance<br>
   +45% to Cold Resistance</font><br>
   <font color='#b4b4ff'>+41 to maximum Mana</font></center>
-hash: 821336a0c470af1e91b703cda5b29d95
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Phoenix Twine Chain Belt
@@ -1517,7 +1490,6 @@ tooltip:
   +20% to Item Rarity<br>
   +44% to Fire Resistance</font><br>
   <font color='#b4b4ff'>+55 to maximum Life</font></center>
-hash: 882e72d0903309baaca233a901786064
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Demon Beads Onyx Amulet
@@ -1594,7 +1566,6 @@ tooltip:
   +49% to Cold Resistance<br>
   +39% to Lightning Resistance<br>
   2% increased Mana Reservation Efficiency of Skills</font></center>
-hash: a7b5b68e6d48e9b6ecfb170f34a839c0
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Ventor's Gamble Gold Ring
@@ -1675,7 +1646,6 @@ tooltip:
   +42% to Lightning Resistance<br>
   30% increased Movement Speed</font><br>
   <font color='#b4b4ff'>+62 to maximum Life</font></center>
-hash: d62b632cbc3ce0ca0688d7ea4c3a6b8a
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Rapture Spark Sorcerer Boots
@@ -1721,7 +1691,6 @@ tooltip:
   +0.55 seconds to Attack Time<br>
   Base radius is 1.5 metres<br>
   Damaging Hits always Stun Enemies that are on Full Life</font></center>
-hash: 2e0c944c619d184d2bfd7ab4242110e7
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Leap Slam
@@ -1751,7 +1720,6 @@ tooltip:
   Requires Level <font color='#fff'>49</font>, Dex <font color='#fff'>79</font><br>
   <hr>
   <font color='#88f'>Supported Skills have 35% increased Attack Speed</font></center>
-hash: 94c20f654699edbd85a0ddfd36c57ecf
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Faster Attacks Support
@@ -1797,7 +1765,6 @@ tooltip:
   Lightning strikes 1 target within 5 metres<br>
   Aura grants 10 to 195 added Lightning Damage<br>
   Aura grants 19% chance to Shock</font></center>
-hash: 09df5e3360fa31b90d7d4ed3b7801d07
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Smite
@@ -1884,7 +1851,6 @@ tooltip:
   +21% to Chaos Resistance<br>
   12% increased Stun and Block Recovery</font><br>
   <font color='#b4b4ff'>+18 to maximum Energy Shield</font></center>
-hash: d710d09e98b50d771754bfdc4cea1ffc
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Spirit Caress Conjurer Gloves
@@ -1924,7 +1890,6 @@ tooltip:
   Requires Level <font color='#fff'>1</font><br>
   <hr>
   <font color='#88f'>This Gem gains 30% increased Experience</font></center>
-hash: 95dde1604bd5b8e7dd05f9f18b66d2fc
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Enhance Support
@@ -1948,7 +1913,6 @@ tooltip:
   Stack Size: <font color='#fff'>21/40</font><br>
   <hr>
   <font color='#88f'>Identifies an item</font></center>
-hash: 176d4b90fb2609d4e6d4d9ac9c80c6d2
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Scroll of Wisdom
@@ -1970,7 +1934,6 @@ tooltip:
   Stack Size: <font color='#fff'>9/40</font><br>
   <hr>
   <font color='#88f'>Creates a portal to town</font></center>
-hash: 69f151c940c0090e1e68e54049c254db
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Portal Scroll
@@ -2014,7 +1977,6 @@ tooltip:
   Monsters cannot be Stunned<br>
   Players have 30% less Cooldown Recovery Rate<br>
   Area contains the Viridian Wildwood</font></center>
-hash: 95ff28313f1d0ae74a5ffef9af93dbc9
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Pain Abyss Map (Tier 6)
@@ -2037,7 +1999,6 @@ flags: identified
 tooltip:
   <center><font color='#fff'>Polaric Invitation</font><hr>
   </center>
-hash: 0a62335e15b9692f1c8e96195d3677b4
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Polaric Invitation
@@ -2102,7 +2063,6 @@ tooltip:
   Added Small Passive Skills also grant: 5% increased Mana Regeneration Rate<br>
   Added Small Passive Skills also grant: +8 to Maximum Mana<br>
   1 Added Passive Skill is Sleepless Sentries</font></center>
-hash: cfdbbd108075715a6ffdd68bef14fd65
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Honour Glimmer Medium Cluster Jewel
@@ -2165,7 +2125,6 @@ tooltip:
   <font color='#88f'>Added Small Passive Skills also grant: 3% increased Damage<br>
   Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
   1 Added Passive Skill is Prismatic Heart</font></center>
-hash: d012b40a4a96fc6cc90b312e3c7d34c8
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Viper Wound Large Cluster Jewel
@@ -2213,7 +2172,6 @@ tooltip:
   An additional Curse can be applied to you</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 9d66355509942bb99116bc8675e5eb4b
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Self-Flagellation Viridian Jewel
@@ -2237,7 +2195,6 @@ tooltip:
   Torso<br>
   <hr>
   <font color='#88f'>18% chance to inflict Fire Exposure on Hit</font></center>
-hash: 02ec72283fe3da58903dd4c510130fb6
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Flaming Furnace
@@ -2260,7 +2217,6 @@ tooltip:
   Head<br>
   <hr>
   <font color='#88f'>50% reduced Effect of Curses on you</font></center>
-hash: b00482c6848643be466b1cb9af4e523b
 filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Terrifying Maw

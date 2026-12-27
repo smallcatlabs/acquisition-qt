@@ -22,7 +22,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Made Up Large Cluster Jewel</font><hr>
   <font color='#88f'>1 Added Passive Skill is Bodyguards</font></center>
-hash: 71623fb182a277a842d06bb278d74f10
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Large Cluster Jewel

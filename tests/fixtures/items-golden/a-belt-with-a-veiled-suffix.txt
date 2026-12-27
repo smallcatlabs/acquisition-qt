@@ -60,7 +60,6 @@ tooltip:
   +68 to maximum Mana<br>
   31% increased Flask Charges gained<br>
   20% increased Flask Life Recovery rate</font></center>
-hash: 7eb44b9cbaa63eaaad4a8c82f688c8a8
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Wrath Bind Studded Belt

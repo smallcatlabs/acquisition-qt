@@ -62,7 +62,6 @@ tooltip:
   10% chance for Flasks you use to not consume Charges</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "10% chance for Flasks you use to not consume Charges", which can no longer be added to Belts (since 3.21.0)</font></center>
-hash: adcee4d31c0ba160e54d4b36456505e2
 filters:
   acquisition.tab = #253, "Tab 3995 (Remove-only)"
   acquisition.name = Sorrow Clasp Rustic Sash

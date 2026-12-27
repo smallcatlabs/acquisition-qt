@@ -67,7 +67,6 @@ tooltip:
   Vaal Skills used during effect have 10% reduced Soul Gain Prevention Duration</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Harvest flask enchantment): has the Harvest enchantment "100% increased Duration. -1% to this value when used"</font></center>
-hash: a1b8672950319e324f11ae6b73c52db1
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Soul Catcher Quartz Flask
@@ -150,7 +149,6 @@ tooltip:
   Your Cold Damage can Ignite</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Your Cold Damage can Ignite", which can no longer be added to Helmets (since 3.19.0)</font></center>
-hash: cd0d034a198b22d9d0c91b523348d384
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Victory Glance Lich's Circlet
@@ -223,7 +221,6 @@ tooltip:
   Unaffected by Shocked Ground while affected by Purity of Lightning</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Old variant): has "24% increased Mana Recovery Rate while affected by Clarity", a value the unique had before 3.12.0</font></center>
-hash: c066ee4b733ea775c8c62ce44685fecb
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Watcher's Eye Prismatic Jewel
@@ -254,7 +251,6 @@ tooltip:
   <font color='#d20000'>Corrupted</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.0.0 (Anarchy Leaguestone)</font></center>
-hash: 5f5fa9042188e8928fd272b1c37b1c64
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Anarchy Leaguestone
@@ -349,7 +345,6 @@ tooltip:
   4% reduced Mana Cost of Skills</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "7% increased Quantity of Items found", which can no longer be added to Amulets (since 3.25.0)</font></center>
-hash: 5ca87a169a5b2d1ae5ef9606bc1d7850
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Carrion Collar Turquoise Amulet
@@ -425,7 +420,6 @@ tooltip:
   Items and Gems have 14% reduced Attribute Requirements</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Old variant): has "+12% to all Elemental Resistances", a value the unique had before 3.23.0, and 2 more such lines</font></center>
-hash: ee4b6dd4adfd7617aa18d01d74e7ce27
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Replica Dragonfang's Flight Onyx Amulet
@@ -502,7 +496,6 @@ tooltip:
   Physical Damage per 10 Strength</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Renamed): has the name it had before 3.17.0; the unique is now The Iron Fortress</font></center>
-hash: 1b1086f8c31fc6a6dfdbd18499f207d6
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Iron Heart Crusader Plate
@@ -573,7 +566,6 @@ tooltip:
   <font color='#d20000'>Unidentified</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Carved Wand)</font></center>
-hash: 8af00ecbb738b31da9c78ecb5a85dcc3
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Carved Wand
@@ -648,7 +640,6 @@ tooltip:
   Movement Speed cannot be modified to below Base Value</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Movement Speed cannot be modified to below Base Value", which can no longer be added to Boots (since 3.25.0)</font></center>
-hash: 591e1e769dabb21f1d80678cc9245d78
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Eagle Trail Dragonscale Boots
@@ -730,7 +721,6 @@ tooltip:
   +13% to All Resistances</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "+13% to All Resistances", which can no longer be added to Body Armours (since 3.25.0)</font></center>
-hash: 1e490a7ba3a96f967ca8445f0288b3f6
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Chayula's Grasping Mail of Haunting
@@ -820,7 +810,6 @@ tooltip:
   <font color='#d20000'>Corrupted</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.16.0 (Medium Cluster Jewel with "Added Small Passive Skills grant: 3% increased effect of Non-Curse Auras from your Skills")</font></center>
-hash: 1b9e10dbc3676a6730ac1e36cbaa3266
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Eagle Wound Medium Cluster Jewel
@@ -913,7 +902,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Incubated): is incubating "[Thread] Item"<br>
   Legacy (Old variant): has "+1 to Level of Socketed Gems", a value the unique had before 3.16.0</font></center>
-hash: 7cdaf00cd2c24eec4c9409a1ce17f9bd
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Skin of the Lords Simple Robe
@@ -985,7 +973,6 @@ tooltip:
   <font color='#88f'>37% increased Spell Damage</font><br>
   <hr>
   <font color='#d20000'>Unidentified</font></center>
-hash: 740022e740f76e83742de559ae3722e6
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Superior Imbued Wand
@@ -1099,7 +1086,6 @@ tooltip:
   <font color='#d20000'>Corrupted</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Fractured unique): is unique, and fractured</font></center>
-hash: 68c88d6e5246f23e8daaa73923b990f8
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Perepiteia Ezomyte Spiked Shield
@@ -1186,7 +1172,6 @@ tooltip:
   When used in the Synthesiser, the new item will have an additional Herald Modifier</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Fractured unique): is unique, and fractured</font></center>
-hash: b8d961dc5777c3b315c5bdc0f89dd085
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Circle of Regret Topaz Ring
@@ -1267,7 +1252,6 @@ tooltip:
   +37% to Cold Resistance</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Old modifier value): has "Gain 3 Mana per Enemy Killed", a value no modifier gives it today</font></center>
-hash: f64e2944e65802d652c2e08cbe5b682f
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Blight Knot Ruby Ring
@@ -1342,7 +1326,6 @@ tooltip:
   <font color='#d20000'>Corrupted</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.16.0 (Medium Cluster Jewel with "Added Small Passive Skills grant: 2% increased Effect of your Curses")</font></center>
-hash: 5fae103f268638c80374785018550011
 filters:
   acquisition.tab = #1, "Tab 3707"
   acquisition.name = Brood Glimmer Medium Cluster Jewel

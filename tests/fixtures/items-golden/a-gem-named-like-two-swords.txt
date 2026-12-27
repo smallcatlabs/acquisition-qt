@@ -26,7 +26,6 @@ tooltip:
   <hr>
   <font color='#88f'>7% more Attack Damage per Frenzy Charge<br>
   7% more Attack Speed per Frenzy Charge</font></center>
-hash: a827636604ee8987f257dccf0ec503c6
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Energy Blade

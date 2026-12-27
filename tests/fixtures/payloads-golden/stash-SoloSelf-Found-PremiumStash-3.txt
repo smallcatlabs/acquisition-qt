@@ -58,7 +58,6 @@ tooltip:
   48% increased Ward<br>
   Regenerate 40.1 Life per second<br>
   +11% to Item Rarity</font></center>
-hash: 7fca5a4ac074396cfbd655fff2573624
 filters:
   acquisition.tab = #80, " (Remove-only)"
   acquisition.name = Demon Keep Runic Crown

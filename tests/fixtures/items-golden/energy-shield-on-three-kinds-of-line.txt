@@ -40,7 +40,6 @@ tooltip:
   <font color='#88f'>+34 to maximum Energy Shield<br>
   +48 to Intelligence</font><br>
   <font color='#b4b4ff'>+21 to maximum Energy Shield</font></center>
-hash: 1bc06a9bdbbb5b7213c4d07851f89697
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring

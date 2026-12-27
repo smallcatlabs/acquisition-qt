@@ -94,7 +94,6 @@ tooltip:
   21% increased Stun Duration on Enemies</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "35% increased Damage with Poison", which can no longer be added to Bows (since 3.25.0)</font></center>
-hash: 153e08dd75f4bab2f4a3d4db95dbc335
 filters:
   acquisition.tab = #224, "Tab 3966 (Remove-only)"
   acquisition.name = Vortex Reach Maraketh Bow

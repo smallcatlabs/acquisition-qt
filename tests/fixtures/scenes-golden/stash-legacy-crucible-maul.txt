@@ -64,7 +64,6 @@ tooltip:
   <font color='#ff7339'>Adds 1 to 29 Lightning Damage</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
-hash: f7c236dc25ea96aadb9a0848457ab12e
 filters:
   acquisition.tab = #167, "Tab 3911 (Remove-only)"
   acquisition.name = Spiny Maul

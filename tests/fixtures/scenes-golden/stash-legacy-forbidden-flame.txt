@@ -37,7 +37,6 @@ tooltip:
   <font color='#88f'>Allocates Unholy Authority if you have the matching modifier on Forbidden Flesh</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: bd402eab43c690f97664381ad49e6d64
 filters:
   acquisition.tab = #210, "Tab 3953 (Remove-only)"
   acquisition.name = Forbidden Flame Crimson Jewel

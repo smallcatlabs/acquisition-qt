@@ -19,7 +19,6 @@ tooltip:
   Area Level: <font color='#fff'>80</font><br>
   Requires <font color='#fff'>Engineering</font> (Level <font color='#fff'>3</font>)<br>
   Requires <font color='#fff'>Isla, the Engineer</font></center>
-hash: 5eba827fd3686c19d22848aa5f5f8635
 filters:
   acquisition.tab = #323, "Contracts / Gear (Remove-only)"
   acquisition.name = Contract: Breaking the Unbreakable Preventative Contract

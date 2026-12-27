@@ -7,6 +7,7 @@
 #include <QTreeView>
 
 #include <algorithm>
+#include <iterator>
 #include <memory>
 #include <variant>
 
@@ -18,6 +19,7 @@
 #include "locationinventory.h"
 #include "modelprobes.h"
 #include "search.h"
+#include "sourcekeyeditems.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
@@ -40,10 +42,12 @@ private slots:
     void tabChangeRefiltersAfterStateChange();
     void probeCountersTrackRefilterAndSort();
     void keyedOrderMatchesComparatorOrder();
-    void intendedTieBreakRestored();
-    // #577: the tie-break orders by name, then id, then hash, in the
-    // worker's sort and in a keyed sort alike.
-    void tieBreakOrdersByNameThenIdThenHash();
+    // #577: the tie-break orders by name, then id, in the worker's sort and
+    // in a keyed sort alike.
+    void tieBreakOrdersByNameThenId();
+    // Items equal in the sorted column, name and id keep the order they had,
+    // in each of the four sorts of items.
+    void tiesKeepTheirOrder();
     // #269: the Inf column sorts by influence, through both the keyed sort
     // and the comparator, and still displays icons only.
     void influenceColumnSortsByInfluence();
@@ -435,10 +439,8 @@ void SearchTest::probeCountersTrackRefilterAndSort()
 }
 
 // Mixed-path item maker for the sort pins. An empty id yields an id-less item
-// (m_uid stays empty — the D5 hash tie-break's subject); extraJson supplies the
-// properties that steer Column::multivalue down its double / dash-range /
-// slash-range / string paths, and distinct property values also give
-// otherwise-identical items distinct hashes.
+// (m_uid stays empty); extraJson supplies the properties that steer
+// Column::multivalue down its double / dash-range / slash-range / string paths.
 static std::shared_ptr<Item> makeKeyedItem(const QString &id,
                                            const QString &name,
                                            const QString &typeLine,
@@ -476,31 +478,9 @@ static QString propertyJson(const QString &name, const QString &value)
         .arg(name, value);
 }
 
-// Two items of one name whose ids order against their hashes: the item
-// with the smaller hash takes high_id. Only a tie-break that compares the
-// id before the hash orders them by id. The hash folds the properties and
-// not the id, so it is read from the items built without one.
-static void addCrossedPair(Items &items,
-                           const QString &low_id,
-                           const QString &high_id,
-                           const QString &name,
-                           const QString &typeLine,
-                           const ItemLocation &tab)
-{
-    const QString first = propertyJson("Energy Shield", "40");
-    const QString second = propertyJson("Energy Shield", "55");
-    const QString first_hash = makeKeyedItem("", name, typeLine, tab, first)->content_fingerprint();
-    const QString second_hash = makeKeyedItem("", name, typeLine, tab, second)->content_fingerprint();
-    QVERIFY(first_hash != second_hash);
-    const bool first_is_lower = first_hash < second_hash;
-    items.push_back(makeKeyedItem(high_id, name, typeLine, tab, first_is_lower ? first : second));
-    items.push_back(makeKeyedItem(low_id, name, typeLine, tab, first_is_lower ? second : first));
-}
-
 // The mixed dataset the sort pins use: double path, dash range, slash
 // range, string path, heavy ties on both column values and names, and
-// id-less items. Every item is distinct in (uid, hash), so each
-// comparator induces a total order and the expected sequence is unique.
+// id-less items, two of which tie on their name too.
 static Items makeMixedSortItems(const ItemLocation &tab)
 {
     Items items;
@@ -532,26 +512,19 @@ static Items makeMixedSortItems(const ItemLocation &tab)
     items.push_back(makeKeyedItem("twin-a", "Twin Ward", "Dagger", tab));
     items.push_back(makeKeyedItem("twin-b", "Twin Ward", "Dagger", tab));
     items.push_back(makeKeyedItem("twin-c", "Twin Ward", "Dagger", tab));
-    // Id-less items tying on PrettyName: only the hash separates them.
+    // Id-less items tying on PrettyName: nothing in the tie-break separates
+    // them, so they keep this order in every column that shows them alike.
     items.push_back(
         makeKeyedItem("", "Nameless Twin", "Claw", tab, propertyJson("Evasion Rating", "31")));
     items.push_back(
         makeKeyedItem("", "Nameless Twin", "Claw", tab, propertyJson("Evasion Rating", "77")));
-    // Name ties whose id order and hash order disagree, so the tie-break's
-    // order of id and hash decides: two ids, and an id against none.
-    addCrossedPair(items, "cross-a", "cross-b", "Mirror Ward", "Dagger", tab);
-    addCrossedPair(items, "", "twin-z", "Twin Ward", "Dagger", tab);
+    // Name ties that arrive against the order of their ids: two ids, and an
+    // id against none.
+    items.push_back(makeKeyedItem("cross-b", "Mirror Ward", "Dagger", tab));
+    items.push_back(makeKeyedItem("cross-a", "Mirror Ward", "Dagger", tab));
+    items.push_back(makeKeyedItem("twin-z", "Twin Ward", "Dagger", tab));
+    items.push_back(makeKeyedItem("", "Twin Ward", "Dagger", tab));
     return items;
-}
-
-static QStringList itemOrderSignature(const Items &items)
-{
-    QStringList result;
-    result.reserve(static_cast<qsizetype>(items.size()));
-    for (const auto &item : items) {
-        result.push_back(item->id() + "/" + item->content_fingerprint());
-    }
-    return result;
 }
 
 // For every column, the keyed Bucket::Sort of the mixed dataset is identical to
@@ -592,25 +565,24 @@ void SearchTest::keyedOrderMatchesComparatorOrder()
             bucket.Sort(column, order);
 
             Items expected = items;
-            std::sort(expected.begin(),
-                      expected.end(),
-                      [&column, order](const auto &lhs, const auto &rhs) {
-                          if (order == Qt::AscendingOrder) {
-                              return column.lt(lhs.get(), rhs.get());
-                          } else {
-                              return column.lt(rhs.get(), lhs.get());
-                          }
-                      });
+            std::stable_sort(expected.begin(),
+                             expected.end(),
+                             [&column, order](const auto &lhs, const auto &rhs) {
+                                 if (order == Qt::AscendingOrder) {
+                                     return column.lt(lhs.get(), rhs.get());
+                                 } else {
+                                     return column.lt(rhs.get(), lhs.get());
+                                 }
+                             });
 
-            const QStringList keyed = itemOrderSignature(bucket.items());
-            const QStringList comparator = itemOrderSignature(expected);
-            if (keyed != comparator) {
+            const bool same_order = bucket.items() == expected;
+            if (!same_order) {
                 qWarning("column %zu (%s), order %d",
                          column_index,
                          qPrintable(column.name()),
                          static_cast<int>(order));
             }
-            QCOMPARE(keyed, comparator);
+            QVERIFY(same_order);
         }
     }
 }
@@ -676,72 +648,11 @@ void SearchTest::influenceColumnSortsByInfluence()
     QCOMPARE(compared, expected);
 }
 
-// Id-less items tying on PrettyName order deterministically by hash across
-// repeated sorts (D5, F67).
-void SearchTest::intendedTieBreakRestored()
-{
-    BuyoutManagerFixture buyoutFixture;
-    const ItemLocation tab = makeTestStashLocation("stash-ties", "Tie Tab", 0);
-    buyoutFixture.manager->SetStashTabLocations({tab});
-
-    // Same PrettyName, no uid; distinct property values give distinct
-    // hashes, which are all that can separate these items.
-    Items ties;
-    ties.push_back(makeKeyedItem("", "Echo Twin", "Ring", tab, propertyJson("Armour", "10")));
-    ties.push_back(makeKeyedItem("", "Echo Twin", "Ring", tab, propertyJson("Armour", "20")));
-    ties.push_back(makeKeyedItem("", "Echo Twin", "Ring", tab, propertyJson("Armour", "30")));
-    for (const auto &item : ties) {
-        QCOMPARE(item->id(), QString());
-        QCOMPARE(item->PrettyName(), "Echo Twin Ring");
-    }
-
-    // The comparator is decisive on every tying pair: exactly one of
-    // (a < b), (b < a) holds (before the F67 fix, neither did).
-    for (size_t a = 0; a < ties.size(); ++a) {
-        for (size_t b = a + 1; b < ties.size(); ++b) {
-            QVERIFY((*ties[a] < *ties[b]) != (*ties[b] < *ties[a]));
-        }
-    }
-
-    // The intended order is by hash.
-    Items expected = ties;
-    std::sort(expected.begin(), expected.end(), [](const auto &lhs, const auto &rhs) {
-        return lhs->content_fingerprint() < rhs->content_fingerprint();
-    });
-    const QStringList ascending = itemOrderSignature(expected);
-    QStringList descending = ascending;
-    std::reverse(descending.begin(), descending.end());
-
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
-    Search search(*buyoutFixture.manager, "Ties", catalog);
-    const Column &name_column = *search.columns()[0];
-
-    // Every insertion order sorts to the same hash order, and repeated
-    // sorts of the same bucket never reshuffle the ties.
-    for (size_t rotation = 0; rotation < ties.size(); ++rotation) {
-        Items arrival = ties;
-        std::rotate(arrival.begin(),
-                    arrival.begin() + static_cast<std::ptrdiff_t>(rotation),
-                    arrival.end());
-
-        Bucket bucket(tab);
-        bucket.AddItems(arrival);
-        bucket.Sort(name_column, Qt::AscendingOrder);
-        QCOMPARE(itemOrderSignature(bucket.items()), ascending);
-        bucket.Sort(name_column, Qt::AscendingOrder);
-        QCOMPARE(itemOrderSignature(bucket.items()), ascending);
-        bucket.Sort(name_column, Qt::DescendingOrder);
-        QCOMPARE(itemOrderSignature(bucket.items()), descending);
-    }
-}
-
-// The tie-break's order (M3 D5): name, then id, then hash. Each pair
-// below ties on what comes before the element that decides it and
-// orders the other way on what follows, so any other order of the three
-// fails. Item::operator< (the worker's sort) and a keyed sort on a column
-// every item ties on (Price, nothing priced) both give it. The hash alone
-// deciding is intendedTieBreakRestored's.
-void SearchTest::tieBreakOrdersByNameThenIdThenHash()
+// The tie-break's order (M3 D5): name, then id. The items arrive in the
+// opposite order, and the first two order the other way by id. Item::operator<
+// (the worker's sort) and a keyed sort on a column every item ties on (Price,
+// nothing priced) both give it.
+void SearchTest::tieBreakOrdersByNameThenId()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-order", "Order Tab", 0);
@@ -750,8 +661,10 @@ void SearchTest::tieBreakOrdersByNameThenIdThenHash()
     Items items;
     items.push_back(makeKeyedItem("z-last", "Alpha Ward", "Belt", tab));
     items.push_back(makeKeyedItem("a-first", "Beta Ward", "Belt", tab));
-    addCrossedPair(items, "cross-a", "cross-b", "Mirror Ward", "Dagger", tab);
-    addCrossedPair(items, "", "twin-z", "Twin Ward", "Dagger", tab);
+    items.push_back(makeKeyedItem("cross-a", "Mirror Ward", "Dagger", tab));
+    items.push_back(makeKeyedItem("cross-b", "Mirror Ward", "Dagger", tab));
+    items.push_back(makeKeyedItem("", "Twin Ward", "Dagger", tab));
+    items.push_back(makeKeyedItem("twin-z", "Twin Ward", "Dagger", tab));
     std::reverse(items.begin(), items.end());
     const QStringList expected{"z-last", "a-first", "cross-a", "cross-b", "", "twin-z"};
     const auto ids = [](const Items &sorted) {
@@ -776,6 +689,74 @@ void SearchTest::tieBreakOrdersByNameThenIdThenHash()
     bucket.AddItems(items);
     bucket.Sort(price_column, Qt::AscendingOrder);
     QCOMPARE(ids(bucket.items()), expected);
+}
+
+// Items equal in the sorted column, name and id: skills that weapons grant
+// have no id (N44), so two of one name tie. They keep the order they had
+// wherever items are sorted: in a bucket, among the arrivals of a delta in
+// either view, and in the worker's snapshot.
+void SearchTest::tiesKeepTheirOrder()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation tab = makeTestStashLocation("stash-ties", "Tie Tab", 0);
+    buyoutFixture.manager->SetStashTabLocations({tab});
+    LocationInventory inventory;
+    inventory.ResetTo({tab});
+
+    // Three names, interleaved, of twenty alike each. An unstable sort of a
+    // few rows leaves ties alone by chance; this many it moves.
+    const QStringList names{"Alpha Skill", "Bravo Skill", "Charlie Skill"};
+    Items items;
+    for (int n = 0; n < 60; ++n) {
+        items.push_back(makeKeyedItem("", names[(n * 7) % 3], "Gem", tab));
+    }
+    const auto grouped = [&items](const QStringList &order) {
+        Items result;
+        for (const QString &name : order) {
+            std::ranges::copy_if(items, std::back_inserter(result), [&name](const auto &item) {
+                return item->name() == name;
+            });
+        }
+        return result;
+    };
+    const Items ascending = grouped(names);
+    const Items descending = grouped({names[2], names[1], names[0]});
+    QCOMPARE(ascending.size(), items.size());
+
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+
+    // A bucket, sorted again and in the other direction.
+    Search by_tab(*buyoutFixture.manager, "By tab", catalog, &inventory);
+    const Column &name_column = *by_tab.columns()[0];
+    Bucket bucket(tab);
+    bucket.AddItems(items);
+    for (int round = 0; round < 3; ++round) {
+        bucket.Sort(name_column, Qt::AscendingOrder);
+        QVERIFY(bucket.items() == ascending);
+        bucket.Sort(name_column, Qt::AscendingOrder);
+        QVERIFY(bucket.items() == ascending);
+        bucket.Sort(name_column, Qt::DescendingOrder);
+        QVERIFY(bucket.items() == descending);
+    }
+
+    // A delta into an expanded tab, and into the By-Item list. A search
+    // starts sorted by name, descending.
+    by_tab.FilterItems({});
+    by_tab.model().OnBucketExpanded(0);
+    QVERIFY(by_tab.ApplyTabDelta(tab, items).processed);
+    QVERIFY(by_tab.buckets().front().items() == descending);
+
+    Search by_item(*buyoutFixture.manager, "By item", catalog, &inventory);
+    by_item.FilterItems({});
+    by_item.SetViewMode(Search::ViewMode::ByItem);
+    QVERIFY(by_item.ApplyTabDelta(tab, items).processed);
+    QVERIFY(by_item.buckets().front().items() == descending);
+
+    // The snapshot.
+    SourceKeyedItems published;
+    published.ResetTo(items);
+    published.SortFlat([](const auto &a, const auto &b) { return *a < *b; });
+    QVERIFY(published.Flat() == ascending);
 }
 
 void SearchTest::reconciliationDischargesFailSafeDirtiness()

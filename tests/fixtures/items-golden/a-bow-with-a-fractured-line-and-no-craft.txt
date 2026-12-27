@@ -43,7 +43,6 @@ tooltip:
   +36% to Lightning Resistance</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "+36% to Lightning Resistance", which can no longer be added to Bows (since 3.26.0)</font></center>
-hash: 1b89d6768f458a6941c63d2a4ea7e440
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Test Item Spine Bow

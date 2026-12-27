@@ -50,7 +50,6 @@ tooltip:
   Requires Level <font color='#fff'>6</font>, Int <font color='#fff'>29</font><br>
   <hr>
   <font color='#88f'>Adds 1 to 3 Fire Damage to Spells and Attacks</font></center>
-hash: aa96f7b2ba5790cc6c4a34b38b965624
 filters:
   acquisition.tab = ExampleCharacter2
   acquisition.name = Goat's Horn

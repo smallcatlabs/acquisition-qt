@@ -22,7 +22,6 @@ tooltip:
   Supported Skills deal 40% more Spell Damage</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Controlled Destruction Support)</font></center>
-hash: 5b9b62979f6bac7d197e4e1c04433987
 filters:
   acquisition.tab = #182, "Tab 3926 (Remove-only)"
   acquisition.name = Awakened Controlled Destruction Support

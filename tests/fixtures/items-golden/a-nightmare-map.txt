@@ -57,7 +57,6 @@ tooltip:
   Monsters have +1 to Maximum Power Charges<br>
   Monsters gain a Power Charge on Hit<br>
   Monsters gain 74% of Maximum Life as Extra Maximum Energy Shield</font></center>
-hash: bab86ce8c7fa7ee3f47b49a4cfc5bc75
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Blood Court Nightmare Map

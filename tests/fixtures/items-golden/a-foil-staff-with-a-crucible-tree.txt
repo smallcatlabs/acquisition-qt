@@ -101,7 +101,6 @@ tooltip:
   <font color='#ff7339'>Socketed Gems are Supported by Level 30 Unleash Support</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
-hash: 32aa4e56ba5c45233fdd6d566d6d9fdb
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = The Geomantic Gyre Highborn Staff

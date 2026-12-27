@@ -13,7 +13,6 @@ tooltip:
   Stack Size: <font color='#fff'>1/10</font><br>
   <hr>
   <font color='#88f'>Modifies a Map item adding layers of Delirium with the Trinkets reward type</font></center>
-hash: 53c0f163226cf72229e1a7e050420864
 filters:
   acquisition.tab = #5, "Delirium"
   acquisition.name = Jeweller's Delirium Orb
@@ -35,7 +34,6 @@ tooltip:
   Stack Size: <font color='#fff'>3/10</font><br>
   <hr>
   <font color='#88f'>Modifies a Map item adding layers of Delirium with the Armour reward type</font></center>
-hash: 7902364caa65b8d8bcc260a30d812a01
 filters:
   acquisition.tab = #5, "Delirium"
   acquisition.name = Armoursmith's Delirium Orb

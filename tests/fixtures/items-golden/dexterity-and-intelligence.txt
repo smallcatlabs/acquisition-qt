@@ -25,7 +25,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Made Up Studded Belt</font><hr>
   <font color='#88f'>+25 to Dexterity and Intelligence</font></center>
-hash: c76417deccd99f2f694dbdf29bfe0e91
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

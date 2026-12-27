@@ -57,8 +57,7 @@ protected:
     // The key's tie-break, Item::tie_break copied into owned strings (M3
     // D5), shared by every key implementation. Takes the already-computed
     // PrettyName so the caller can share its buffer with the head (M3 D1's
-    // s2/suffix sharing); uid and fingerprint are CoW copies of the Item's own
-    // members.
+    // s2/suffix sharing); uid is a CoW copy of the Item's own member.
     static ItemSortKey::Suffix suffix(const Item &item, const QString &pretty);
 
 private:

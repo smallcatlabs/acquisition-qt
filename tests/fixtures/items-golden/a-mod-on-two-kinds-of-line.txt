@@ -41,7 +41,6 @@ tooltip:
   <hr>
   <font color='#88f'>+80 to maximum Life<br>
   +20% to Fire Resistance</font></center>
-hash: 89f5eac6b0a8e8747ec942620c584a56
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

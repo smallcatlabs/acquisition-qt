@@ -15,7 +15,6 @@ tooltip:
   <font color='#88f'>Upgrades a normal item to a rare item with up to four linked sockets</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.30.0 (Orb of Binding)</font></center>
-hash: aef77804009b66b30e6d403b43f7f4e5
 filters:
   acquisition.tab = #2, "Tab 3708 (Remove-only)"
   acquisition.name = Orb of Binding

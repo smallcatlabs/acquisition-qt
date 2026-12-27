@@ -23,7 +23,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Test Item Iron Greaves</font><hr>
   <font color='#b4b4ff'>80% chance to Avoid being Frozen</font></center>
-hash: b4d91f13ea6b811c48c018c08b18cba5
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Test Item Iron Greaves

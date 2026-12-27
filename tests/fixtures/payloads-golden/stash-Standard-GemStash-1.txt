@@ -23,7 +23,6 @@ tooltip:
   Requires Level <font color='#fff'>34</font>, Str <font color='#fff'>50</font>, Int <font color='#fff'>35</font><br>
   <hr>
   <font color='#88f'>Consumes one Cooldown Use per Statue Summoned</font></center>
-hash: ffce87a5b5b65cc49b52d43805df9cda
 filters:
   acquisition.tab = #176, "Gems 1 (Remove-only)"
   acquisition.name = Frozen Legion
@@ -60,7 +59,6 @@ tooltip:
   Supported Skills have 189 to 284 added Chaos Damage</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Added Chaos Damage Support)</font></center>
-hash: a487623e82c33bdd25d7403583b62d6e
 filters:
   acquisition.tab = #176, "Gems 1 (Remove-only)"
   acquisition.name = Awakened Added Chaos Damage Support
