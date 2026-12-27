@@ -1,0 +1,42 @@
+# Local control that was left on is on at the next login, and `status` says
+# whether a refresh is running and how the last one ended.
+setting local_control true
+empty store
+start
+login
+check menu Settings
+  | Theme
+  | Logging
+  | POESESSID
+  | [x] Allow local control
+  | Open backups folder
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "last_refresh": "none",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Parsed 0 items from 0 tabs"
+  | }
+hold stash 3
+menu Refresh all tabs
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "last_refresh": "none",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": true,
+  |     "status": "Busy: Received 2/3 stash tabs"
+  | }
+release
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "last_refresh": "clean",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Received 3 stash tabs"
+  | }

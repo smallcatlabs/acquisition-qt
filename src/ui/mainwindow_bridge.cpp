@@ -4,6 +4,7 @@
 #include "ui/mainwindow_bridge.h"
 
 #include "application.h"
+#include "control/controlserver.h"
 #include "gamedata.h"
 #include "imagecache.h"
 #include "itemsmanager.h"
@@ -157,6 +158,19 @@ void ShowBackupNotice(MainWindow &main_window, const QString &line)
 void OfferTradeLeagues(MainWindow &main_window, const QStringList &leagues)
 {
     main_window.OfferTradeLeagues(leagues);
+}
+
+void ConnectControl(MainWindow &main_window, ControlServer &control)
+{
+    QObject::connect(&main_window,
+                     &MainWindow::SetLocalControl,
+                     &control,
+                     &ControlServer::setAllowed);
+    const auto show = [&main_window, &control] {
+        main_window.ShowLocalControl(control.isListening(), control.lastTool());
+    };
+    QObject::connect(&control, &ControlServer::changed, &main_window, show);
+    show();
 }
 
 void ShowMainWindow(MainWindow &window)

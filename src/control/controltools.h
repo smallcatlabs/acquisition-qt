@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+#pragma once
+
+#include <QJsonObject>
+#include <QString>
+
+#include <vector>
+
+#include "util/mcpprotocol.h"
+
+// The control (#930): tools by which a command line or an agent's client
+// looks at and drives the Acquisition that is running, over a local socket
+// the application listens on while the user allows it. This file is the
+// tools, as both ends know them: the running application, which does them
+// (ControlService), and `acquisition control` and `acquisition mcp`
+// (controlclient.h), which list them without it.
+//
+// Two rules stand for every tool (ruled in #930):
+//
+// 1. An action does what the window's own handler does. Without arguments it
+//    is a named QAction of the window, triggered by name. With arguments it is
+//    a public function of MainWindow that takes them and that the window's
+//    own handler calls too, so what the handler refuses or adds is written
+//    once. No tool calls a manager to act.
+// 2. Places are selected in one way. Every tool that takes tabs or characters
+//    takes the same argument, read by one function: a new way to select is
+//    one key there, and every tool has it.
+//
+// A tool that looks never disturbs the window: not its search, its selection
+// or its current tab. No answer holds a token, a session id or a line of the
+// log.
+
+// Every tool. ControlService::call switches on it, so a tool that is listed
+// and not done does not compile.
+enum class ControlToolId { Status };
+
+enum class ControlKind {
+    Look, // reads, and changes nothing
+    Act,  // does something a user could do in the window
+};
+
+struct ControlArgument
+{
+    const char *name;
+    // The JSON Schema of the argument: its type, and what it means.
+    QJsonObject schema;
+};
+
+// One tool: `tools/list`, the command line's help and the refusals are
+// printed from this.
+struct ControlTool
+{
+    ControlToolId id;
+    const char *name;
+    const char *title;
+    QString description;
+    std::vector<ControlArgument> arguments; // none is required
+    ControlKind kind;
+};
+
+// The table.
+const std::vector<ControlTool> &ControlTools();
+
+// The tool of that name; null where there is none.
+const ControlTool *FindControlTool(const QString &name);
+
+// The table as the protocol lists it, and what the server says of itself.
+std::vector<mcp::Tool> ControlToolList();
+mcp::Server ControlServerInfo();

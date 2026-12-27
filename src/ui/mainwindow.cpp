@@ -406,6 +406,22 @@ void MainWindow::InitializeUi()
     m_login_label->hide();
     statusBar()->addPermanentWidget(m_login_label);
 
+    // Shown while the local control listens (ShowLocalControl).
+    m_local_control_label = new QLabel(this);
+    m_local_control_label->setObjectName("localControlLabel");
+    m_local_control_label->setToolTip(
+        "A command line or an agent's client on this computer can look at and drive this "
+        "window. Settings > Allow local control switches it off.");
+    m_local_control_label->hide();
+    statusBar()->addPermanentWidget(m_local_control_label);
+    connect(ui->actionAllowLocalControl, &QAction::triggered, this, [this](bool checked) {
+        emit SetLocalControl(checked);
+        // The entry is checked again by whoever listens (ShowLocalControl).
+        if (checked && !ui->actionAllowLocalControl->isChecked()) {
+            statusBar()->showMessage("Local control could not be started; the log says why.");
+        }
+    });
+
     m_game_data_label = new QLabel(this);
     m_game_data_label->setObjectName("gameDataLabel");
     m_game_data_label->setText("New game data: restart to use it");
@@ -941,6 +957,20 @@ void MainWindow::OnStatusUpdate(ProgramState state, const QString &message)
     }
     m_status_bar_label->setText(status);
     m_status_bar_label->update();
+}
+
+QString MainWindow::StatusLine() const
+{
+    return m_status_bar_label->text();
+}
+
+void MainWindow::ShowLocalControl(bool listening, const QString &last_tool)
+{
+    ui->actionAllowLocalControl->setChecked(listening);
+    m_local_control_label->setText(
+        last_tool.isEmpty() ? QString("Local control on")
+                            : QString("Local control on (last call: %1)").arg(last_tool));
+    m_local_control_label->setVisible(listening);
 }
 
 void MainWindow::OnNotifyUser(const QString &message)

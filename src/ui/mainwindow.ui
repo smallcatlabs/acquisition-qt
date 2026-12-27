@@ -154,6 +154,7 @@
     <addaction name="menuTheme"/>
     <addaction name="menuLogging"/>
     <addaction name="menuSessionID"/>
+    <addaction name="actionAllowLocalControl"/>
     <addaction name="separator"/>
     <addaction name="actionOpenBackupsFolder"/>
    </widget>
@@ -291,6 +292,17 @@
    </property>
    <property name="text">
     <string>Default</string>
+   </property>
+  </action>
+  <action name="actionAllowLocalControl">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Allow local control</string>
+   </property>
+   <property name="toolTip">
+    <string>Lets a command line or an agent's client on this computer, run as you, look at and drive this window (acquisition control, acquisition mcp).</string>
    </property>
   </action>
   <action name="actionOpenBackupsFolder">

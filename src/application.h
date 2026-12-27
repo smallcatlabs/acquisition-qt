@@ -17,6 +17,8 @@ class QNetworkReply;
 
 class AppSettings;
 class BuyoutManager;
+class ControlServer;
+class ControlService;
 class CurrencyManager;
 class GlobalStore;
 class ImageCache;
@@ -142,6 +144,13 @@ private:
         std::unique_ptr<Shop> shop;
         std::unique_ptr<CurrencyManager> currency_manager;
         std::unique_ptr<MainWindow, MainWindowDeleter> main_window;
+        // The local control (src/control, #930): what its tools do in this
+        // session, and the socket they are called on while the user allows
+        // it. After the window, which the tools read and act through, so
+        // they are destroyed before it; the server first, which calls the
+        // service.
+        std::unique_ptr<ControlService> control_service;
+        std::unique_ptr<ControlServer> control_server;
         // The start-up cache load (#294). Declared last so it is destroyed
         // first: destruction stops and joins the load before the worker it
         // seeds goes, and Application is destroyed before logging is torn

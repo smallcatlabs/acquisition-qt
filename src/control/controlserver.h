@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+#pragma once
+
+#include <QLocalServer>
+#include <QObject>
+#include <QString>
+
+#include "util/mcpprotocol.h"
+
+class QDir;
+class QLocalSocket;
+
+class AppSettings;
+
+// The application's end of the control (controltools.h, #930): the local
+// socket a session listens on while the user allows it, on which a client
+// calls the tools, a message a line (util/mcpprotocol.h).
+//
+// It listens or it does not, and the setting says which: on at the start if
+// the setting was left on, and switched by setAllowed(), which the window's
+// menu entry calls. Only the user who runs Acquisition may connect. One
+// process holds a data directory (LockDataDirectory), so a socket found
+// there when listening starts was left by a process that is gone, and is
+// removed. A socket that cannot be made is logged, and the control stays
+// off for this run.
+class ControlServer : public QObject
+{
+    Q_OBJECT
+public:
+    // `call` does a tool (ControlService::call).
+    ControlServer(AppSettings &settings,
+                  const QDir &data_dir,
+                  mcp::Protocol::Call call,
+                  QObject *parent = nullptr);
+    ~ControlServer() override;
+
+    // Whether the user allows the control, which is kept in the settings.
+    void setAllowed(bool allowed);
+
+    bool isListening() const { return m_server.isListening(); }
+    // The tool called last; empty before any call.
+    const QString &lastTool() const { return m_last_tool; }
+
+signals:
+    // It listens now, or no longer does, or a tool was called.
+    void changed();
+
+private:
+    void listen();
+    void accept();
+    void read(QLocalSocket &socket);
+
+    AppSettings &m_settings;
+    const QString m_name;
+    mcp::Protocol m_protocol;
+    QLocalServer m_server;
+    QString m_last_tool;
+};

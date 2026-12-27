@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+#include "control/controlserver.h"
+
+#include <QDir>
+#include <QLocalSocket>
+
+#include <spdlog/spdlog.h>
+
+#include "appsettings.h"
+#include "control/controlclient.h"
+#include "control/controltools.h"
+#include "util/spdlog_qt.h" // IWYU pragma: keep
+
+namespace {
+
+    // No message of a client is as long as this; one that is, is not read.
+    constexpr qint64 kLongestLine = 1024 * 1024;
+
+} // namespace
+
+ControlServer::ControlServer(AppSettings &settings,
+                             const QDir &data_dir,
+                             mcp::Protocol::Call call,
+                             QObject *parent)
+    : QObject(parent)
+    , m_settings(settings)
+    , m_name(ControlSocketName(data_dir))
+    , m_protocol(ControlServerInfo(),
+                 ControlToolList(),
+                 [this, call = std::move(call)](const mcp::Tool &tool,
+                                                const QJsonObject &arguments) {
+                     m_last_tool = tool.name;
+                     emit changed();
+                     return call(tool, arguments);
+                 })
+{
+    m_server.setSocketOptions(QLocalServer::UserAccessOption);
+    connect(&m_server, &QLocalServer::newConnection, this, &ControlServer::accept);
+    if (m_settings.localControl.get()) {
+        listen();
+    }
+}
+
+ControlServer::~ControlServer() = default;
+
+void ControlServer::setAllowed(bool allowed)
+{
+    m_settings.localControl.set(allowed);
+    if (allowed == m_server.isListening()) {
+        return;
+    }
+    if (allowed) {
+        listen();
+    } else {
+        // Whoever is connected is answered no more.
+        for (QLocalSocket *socket : findChildren<QLocalSocket *>()) {
+            socket->abort();
+        }
+        m_server.close();
+        spdlog::info("Control: no longer listening");
+    }
+    emit changed();
+}
+
+void ControlServer::listen()
+{
+    QLocalServer::removeServer(m_name);
+    if (m_server.listen(m_name)) {
+        spdlog::info("Control: listening on {}", m_name);
+    } else {
+        spdlog::error("Control: cannot listen on {}: {}", m_name, m_server.errorString());
+    }
+}
+
+void ControlServer::accept()
+{
+    while (QLocalSocket *socket = m_server.nextPendingConnection()) {
+        socket->setParent(this);
+        connect(socket, &QLocalSocket::readyRead, this, [this, socket] { read(*socket); });
+        connect(socket, &QLocalSocket::disconnected, socket, &QObject::deleteLater);
+    }
+}
+
+void ControlServer::read(QLocalSocket &socket)
+{
+    while (socket.canReadLine()) {
+        const QByteArray line = socket.readLine().trimmed();
+        if (line.isEmpty()) {
+            continue;
+        }
+        if (const auto answer = m_protocol.message(line)) {
+            socket.write(mcp::Line(*answer));
+        }
+    }
+    if (socket.bytesAvailable() > kLongestLine) {
+        spdlog::warn("Control: a client sent a line that does not end; it is disconnected");
+        socket.abort();
+    }
+}

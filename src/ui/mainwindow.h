@@ -106,6 +106,14 @@ public:
     // The leagues a trade site link can be made for, besides the session's,
     // which is the one chosen (#798).
     void OfferTradeLeagues(const QStringList &leagues);
+    // What the status bar says of the program: its state, and after a colon
+    // what it is doing ("Busy: ..."). For the local control's `status`.
+    QString StatusLine() const;
+    // The local control (src/control, #930) listens now, or does not, or a
+    // tool of it was called: the menu entry is checked while it listens, and
+    // a note at the right of the status bar says so and names the tool
+    // called last.
+    void ShowLocalControl(bool listening, const QString &last_tool);
 
     // Applies an edit the price editor sent to the rows it was entered
     // for, says in the status line what was not applied, and returns what
@@ -123,6 +131,8 @@ signals:
     void UpdateCheckRequested();
     void SetSessionId(const QString &poesessid);
     void SetTheme(const QString &theme);
+    // The user allows the local control, or no longer does.
+    void SetLocalControl(bool allowed);
     // The item details panel wants an image from the image cache.
     void GetImage(const QString &url);
 
@@ -342,6 +352,7 @@ private:
     QPushButton *m_update_button{nullptr};
     QPushButton *m_backup_notice{nullptr};
     QLabel *m_login_label{nullptr};
+    QLabel *m_local_control_label{nullptr};
     QLabel *m_game_data_label{nullptr};
     QTimer m_delayed_search_form_change;
     QTimer m_delayed_resize_columns;
