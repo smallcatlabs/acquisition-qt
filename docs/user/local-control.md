@@ -243,16 +243,22 @@ does not touch your selection.
 
 - `places` must be given: a tool that acts is told what it acts on. To
   refresh every tab and character, say so with `{"places": {}}`.
-- `started` says whether a refresh was started. `matched`, `places`,
-  `left_out`, `matched_nothing` and `limit` are as in `tabs`, and say which
-  tabs and characters the refresh is of; a row is as it was before the
-  refresh. `limit` only limits the rows answered: every place selected is
-  refreshed.
+- `started` says whether a refresh is running now, which the tool has
+  started. `matched`, `places`, `left_out`, `matched_nothing` and `limit` are
+  as in `tabs`, and say which tabs and characters the refresh is of; a row is
+  as it was before the refresh. `limit` only limits the rows answered: every
+  place selected is refreshed.
 - The tool answers as soon as the refresh has started. It does not wait for
   it to end, and does not say how it went: `status` says whether a refresh is
   running, and how the last one ended.
 - If `places` selects nothing, nothing is started, and `started` is `false`.
   That is not a failure.
+- `started` can be `false` although `places` selected something. No refresh
+  is running then, and none will end: Acquisition started none, as for a
+  stash tab that the game no longer lists, or the refresh failed at once. The
+  answer says `"then": "no refresh runs: status says why"`, and `status` has
+  the reason in its `status` line, with `last_refresh` as `failed` where one
+  failed.
 - While a refresh is running, no other is started: the tool is refused and
   says that a refresh is running. No box opens in the window.
 - A refresh started here ends as one you start in the window does, the

@@ -88,6 +88,7 @@ private slots:
     // that is disabled, or ticked, is said to be.
     void theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked();
     void theControlsRefreshRunsWhenItAnswers();
+    void theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses();
     // Of the local control's tool `show` (#930), what a scenario file cannot
     // say: an item that is held in two places is answered in both.
     void theControlShowsAnItemHeldInTwoPlacesInBoth();
@@ -1249,6 +1250,60 @@ void AppSmokeTest::theControlsRefreshRunsWhenItAnswers()
     QVERIFY(answered);
     QVERIFY(running);
     QVERIFY(AppFixture::isClean(outcome));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// The local control's tool `refresh` (src/control, #930), where no scenario
+// file reaches: places are selected, and no refresh is started. The worker
+// refuses a selection of which its own list holds no tab, on the status bar
+// and with no end of a refresh to wait for. Its list and the places
+// published differ after a refresh that took a tab deleted in the game out
+// of the worker's list and then failed: the place stays published until the
+// next snapshot (M2 D3). No word of a scenario fails a refresh once its list
+// has arrived, so a place the worker does not list is handed to the items
+// manager here, as the reply of a tab of another id, without items.
+void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto refresh = std::ranges::find(tools, QString("refresh"), &mcp::Tool::name);
+    QVERIFY(refresh != tools.end());
+
+    const QString unlisted_id = "0000000000";
+    const SceneTab unlisted = readSceneTab("stash-priced-by-name.json",
+                                           emptyGameData(),
+                                           unlisted_id,
+                                           "Deleted in the game");
+    fixture.access().itemsManager().OnTabRefreshed(unlisted.location, {});
+    fixture.settle();
+
+    const QSignalSpy finished(&fixture.access().itemsManager(), &ItemsManager::RefreshFinished);
+    const mcp::Called called = control.call(*refresh,
+                                            {{"places",
+                                              QJsonObject{{"ids", QJsonArray{unlisted_id}}}}});
+    QVERIFY2(!called.failed, qPrintable(ControlText(called)));
+    QVERIFY(!fixture.access().itemsWorker().isRefreshing());
+    QCOMPARE(
+        ControlText(called).split('\n'),
+        QStringList({
+            R"({)",
+            R"(    "left_out": 0,)",
+            R"(    "matched": 1,)",
+            R"(    "matched_nothing": {},)",
+            R"(    "places": [)",
+            R"(        {"checked":true,"id":"0000000000","items":0,"locked":false,"name":"Deleted in the game","type":"PremiumStash"})",
+            R"(    ],)",
+            R"(    "started": false,)",
+            R"(    "then": "no refresh runs: status says why")",
+            R"(})",
+        }));
+    fixture.settle();
+    QCOMPARE(finished.count(), 0);
+    QCOMPARE(fixture.window().StatusLine(),
+             QString("Ready: Nothing refreshed: the selected tabs are no longer listed"));
     QCOMPARE(surprises(fixture), QString());
 }
 

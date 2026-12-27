@@ -395,18 +395,27 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     }
     // The rows are the places as they are before anything is fetched.
     QJsonObject answer = placesAnswer(*selected, *limit);
-    // The window starts nothing for no places (MainWindow::RefreshTabs).
-    const bool started = !selected->places.empty();
-    answer.insert("started", started);
-    if (started) {
-        answer.insert("then", "status says what follows");
-    }
     // Called here and not queued, as `menu` queues what it triggers: nothing
     // is run between the question above and this call, so no other refresh
     // has started, and the one box the call could open is ruled out. The
     // worker's other box says that a refresh waits for the stored items to
     // load, and no place is published before they have.
     m_main_window.RefreshTabs(selected->places);
+    // Whether a refresh runs is read from the worker, not concluded from the
+    // places. The window starts none for no places (RefreshTabs). The worker
+    // starts none for places of which its own list holds no tab, which the
+    // places published can hold after a refresh that failed (M2 D3): it
+    // says so on the status bar, and no RefreshFinished follows. And an
+    // update whose list request is answered inside the call, as that of an
+    // endpoint cooling down after a failed setup is (network-redesign D4),
+    // has failed and is over by now: `status` says `failed`.
+    const bool started = m_items_worker.isRefreshing();
+    answer.insert("started", started);
+    if (started) {
+        answer.insert("then", "status says what follows");
+    } else if (!selected->places.empty()) {
+        answer.insert("then", "no refresh runs: status says why");
+    }
     return Json(answer);
 }
 
