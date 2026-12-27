@@ -62,7 +62,7 @@ Search::Search(BuyoutManager &bo_manager,
     m_columns = std::vector<move_only>(std::make_move_iterator(std::begin(init)),
                                        std::make_move_iterator(std::end(init)));
 
-    m_filter_states.reserve(static_cast<size_t>(m_filter_catalog.size()));
+    m_filter_states.reserve(m_filter_catalog.size());
     for (qsizetype index = 0; index < m_filter_catalog.size(); ++index) {
         const auto &spec = m_filter_catalog[index];
         FilterState state = MakeDefaultState(spec);
@@ -94,12 +94,12 @@ Search::~Search() = default;
 
 const FilterState &Search::filterStateAt(qsizetype index) const
 {
-    return m_filter_states.at(static_cast<size_t>(index));
+    return m_filter_states.at(index);
 }
 
 void Search::setFilterState(qsizetype index, FilterState state)
 {
-    auto &current = m_filter_states.at(static_cast<size_t>(index));
+    auto &current = m_filter_states.at(index);
     Q_ASSERT(current.index() == state.index());
     if (current == state) {
         return;
@@ -163,7 +163,7 @@ QModelIndex Search::index(const std::shared_ptr<Item> &item) const
     const int row = bucketRowFor(*item);
     if (row >= 0) {
         const QModelIndex parent = m_model.BucketIndex(row);
-        const auto &items = buckets()[static_cast<size_t>(row)].items();
+        const auto &items = buckets()[row].items();
         auto &probes = ModelProbes::instance();
         for (size_t n = 0; n < items.size(); ++n) {
             if (probes.enabled) {
@@ -221,14 +221,14 @@ void Search::SortBucket(int row, int column, Qt::SortOrder order)
         || (row >= static_cast<int>(bucket_list.size()))) {
         return;
     }
-    bucket_list[static_cast<size_t>(row)].Sort(*m_columns[column], order);
+    bucket_list[row].Sort(*m_columns[column], order);
 }
 
 void Search::MarkBucketExpanded(int row)
 {
     auto &bucket_list = active_buckets();
     if ((row >= 0) && (row < static_cast<int>(bucket_list.size()))) {
-        bucket_list[static_cast<size_t>(row)].SetExpanded(true);
+        bucket_list[row].SetExpanded(true);
     }
 }
 
@@ -236,7 +236,7 @@ void Search::MarkBucketCollapsed(int row)
 {
     auto &bucket_list = active_buckets();
     if ((row >= 0) && (row < static_cast<int>(bucket_list.size()))) {
-        Bucket &bucket = bucket_list[static_cast<size_t>(row)];
+        Bucket &bucket = bucket_list[row];
         bucket.SetExpanded(false);
         // Collapse is a view event, not a model event (D2 rule 3): the
         // keys evict, the sorted order and flag persist.
@@ -425,7 +425,7 @@ void Search::FilterItems(const Items &items)
         // current item.
         bool matches = true;
         for (const qsizetype index : active_filters) {
-            const auto &state = m_filter_states.at(static_cast<size_t>(index));
+            const auto &state = m_filter_states.at(index);
             if (!MatchesFilter(*item, m_filter_catalog[index], state)) {
                 // Now that we know this item will be filtered out,
                 // we don't need to check any more filters.
@@ -502,7 +502,7 @@ bool Search::RemoveBucketRows(int bucket_row, Predicate &&predicate)
 {
     // The By-Tab display bucket the delta resolved. By-Item removals never
     // come here: they go through Bucket::ReplaceSourceRows.
-    Bucket &bucket = active_buckets()[static_cast<size_t>(bucket_row)];
+    Bucket &bucket = active_buckets()[bucket_row];
     const auto &bucket_items = bucket.items();
     // Contiguous runs, removed back-to-front so earlier runs' rows stay
     // valid — O(runs) model operations (D3).
@@ -513,7 +513,7 @@ bool Search::RemoveBucketRows(int bucket_row, Predicate &&predicate)
     };
     std::vector<Run> runs;
     for (int row = 0; row < static_cast<int>(bucket_items.size()); ++row) {
-        if (predicate(*bucket_items[static_cast<size_t>(row)])) {
+        if (predicate(*bucket_items[row])) {
             if (!runs.empty() && (runs.back().last == row - 1)) {
                 runs.back().last = row;
             } else {
@@ -524,7 +524,7 @@ bool Search::RemoveBucketRows(int bucket_row, Predicate &&predicate)
     for (auto run = runs.rbegin(); run != runs.rend(); ++run) {
         m_model.BeginRemoveItemRows(bucket_row, run->first, run->last);
         for (int row = run->first; row <= run->last; ++row) {
-            m_visible.Remove(bucket_items[static_cast<size_t>(row)]);
+            m_visible.Remove(bucket_items[row]);
         }
         bucket.RemoveRows(run->first, run->last - run->first + 1);
         m_model.EndRemoveItemRows();
@@ -567,8 +567,7 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
 
     int bucket_row = FindBucketRow(delta_key);
     if ((bucket_row >= 0)
-        && (m_bucket_by_tab[static_cast<size_t>(bucket_row)].location().IsFolder()
-            != canonical.IsFolder())) {
+        && (m_bucket_by_tab[bucket_row].location().IsFolder() != canonical.IsFolder())) {
         // A kind change (folder <-> tab, unobserved) is a different row
         // kind (folder-tree D5): the old bucket leaves and the delta inserts
         // it anew.
@@ -635,7 +634,7 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
     // delta (staleOrderNeverSurvivesDelta). The merge path preserved
     // sortedness; the append path only runs on collapsed buckets — this
     // covers the expanded-but-invalid corner.
-    Bucket &bucket = m_bucket_by_tab[static_cast<size_t>(bucket_row)];
+    Bucket &bucket = m_bucket_by_tab[bucket_row];
     if (result.content_changed && bucket.expanded() && !bucket.sorted()) {
         m_model.ResortBucket(bucket_row);
     }
@@ -744,8 +743,7 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
     int bucket_row = FindBucketRow(parent_key);
     const ItemLocation &canonical = canonicalLocation(parent);
     if ((bucket_row >= 0)
-        && (m_bucket_by_tab[static_cast<size_t>(bucket_row)].location().IsFolder()
-            != canonical.IsFolder())) {
+        && (m_bucket_by_tab[bucket_row].location().IsFolder() != canonical.IsFolder())) {
         // A kind change (folder <-> tab) is a different row kind
         // (folder-tree D5): the bucket leaves; a later delta or the snapshot
         // inserts it anew.
@@ -903,7 +901,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     // subtree goes with the row), indexes unwound per item. Deleted folders
     // wait until membership has settled (folder-tree D7).
     for (int row = static_cast<int>(m_bucket_by_tab.size()) - 1; row >= 0; --row) {
-        const Bucket &bucket = m_bucket_by_tab[static_cast<size_t>(row)];
+        const Bucket &bucket = m_bucket_by_tab[row];
         if (survives(bucket) || bucket.location().IsFolder()) {
             continue;
         }
@@ -988,7 +986,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         if (isFolderBucket(row)) {
             continue; // a folder holds no item rows (folder-tree D2)
         }
-        const ItemLocation &bucket_location = m_bucket_by_tab[static_cast<size_t>(row)].location();
+        const ItemLocation &bucket_location = m_bucket_by_tab[row].location();
         bool bucket_changed = RemoveBucketRows(row, [&state, &bucket_location](const Item &item) {
             if (!state.contains(&item)) {
                 return true;
@@ -997,10 +995,9 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
             return (location.type() != bucket_location.type())
                    || (location.id() != bucket_location.id());
         });
-        const auto it = target.find(
-            LocationInventory::KeyFor(m_bucket_by_tab[static_cast<size_t>(row)].location()));
+        const auto it = target.find(LocationInventory::KeyFor(m_bucket_by_tab[row].location()));
         if (it != target.end()) {
-            const Bucket &bucket = m_bucket_by_tab[static_cast<size_t>(row)];
+            const Bucket &bucket = m_bucket_by_tab[row];
             for (const auto &item : bucket.items()) {
                 const auto entry = state.find(item.get());
                 if (entry != state.end()) {
@@ -1023,7 +1020,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
             result.model_changed = true;
             // Defensive, like the delta path: a visible bucket never keeps
             // stale order past the reconciliation.
-            const Bucket &bucket = m_bucket_by_tab[static_cast<size_t>(row)];
+            const Bucket &bucket = m_bucket_by_tab[row];
             if (bucket.expanded() && !bucket.sorted()) {
                 m_model.ResortBucket(row);
             }

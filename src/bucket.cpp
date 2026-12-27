@@ -136,36 +136,36 @@ struct Bucket::ReplaceWindow
     {
         if (!inserting) {
             const int total = removed_before[removals.size()];
-            return old_count - (total - removed_before[static_cast<size_t>(low_removed)]);
+            return old_count - (total - removed_before[low_removed]);
         }
-        return retained_count + inserted_before[static_cast<size_t>(inserted_upto)];
+        return retained_count + inserted_before[inserted_upto];
     }
 
     const std::shared_ptr<Item> &at(int row) const
     {
         if (!inserting) {
             const int k = static_cast<int>(removals.size());
-            if ((low_removed == k) || (row < removals[static_cast<size_t>(low_removed)].first)) {
-                return (*old_items)[static_cast<size_t>(row)];
+            if ((low_removed == k) || (row < removals[low_removed].first)) {
+                return (*old_items)[row];
             }
-            const int t = row - removed_before[static_cast<size_t>(low_removed)];
+            const int t = row - removed_before[low_removed];
             // Largest run j (>= low_removed) with retained_at[j] <= t.
             const auto begin = retained_at.begin() + low_removed;
             const auto it = std::upper_bound(begin, retained_at.end(), t);
             const auto j = static_cast<size_t>(std::distance(retained_at.begin(), it)) - 1;
-            return (*old_items)[static_cast<size_t>(t + removed_before[j + 1])];
+            return (*old_items)[t + removed_before[j + 1]];
         }
         const int l = static_cast<int>(insertions.size());
-        if ((inserted_upto == l) || (row < insertions[static_cast<size_t>(inserted_upto)].first)) {
-            return (*final_items)[static_cast<size_t>(row)];
+        if ((inserted_upto == l) || (row < insertions[inserted_upto].first)) {
+            return (*final_items)[row];
         }
-        const int t = row - inserted_before[static_cast<size_t>(inserted_upto)];
+        const int t = row - inserted_before[inserted_upto];
         // Largest pending run m (>= inserted_upto) with
         // retained_insert_at[m] <= t.
         const auto begin = retained_insert_at.begin() + inserted_upto;
         const auto it = std::upper_bound(begin, retained_insert_at.end(), t);
         const auto m = static_cast<size_t>(std::distance(retained_insert_at.begin(), it)) - 1;
-        return (*final_items)[static_cast<size_t>(t + inserted_before[m + 1])];
+        return (*final_items)[t + inserted_before[m + 1]];
     }
 };
 
@@ -291,7 +291,7 @@ void Bucket::RemoveRows(int first, int count)
     if (m_keys.resident()) {
         std::int64_t delta = 0;
         for (int n = first; n < first + count; ++n) {
-            delta -= keyBytes(m_keys.keys[static_cast<size_t>(n)]);
+            delta -= keyBytes(m_keys.keys[n]);
         }
         m_keys.keys.erase(m_keys.keys.begin() + first, m_keys.keys.begin() + first + count);
         m_keys.bytes += delta;
@@ -342,8 +342,8 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
     // 1. One scan finds the removal runs and the removed items.
     Items removed;
     for (int n = 0; n < old_count; ++n) {
-        if (predicate(*m_items[static_cast<size_t>(n)])) {
-            removed.push_back(m_items[static_cast<size_t>(n)]);
+        if (predicate(*m_items[n])) {
+            removed.push_back(m_items[n]);
             if (!win.removals.empty()
                 && (win.removals.back().first + win.removals.back().len == n)) {
                 ++win.removals.back().len;
@@ -400,19 +400,18 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
             for (int n = 0; n < old_count; ++n) {
                 if ((run < win.removals.size()) && (n >= win.removals[run].first)
                     && (n < win.removals[run].first + win.removals[run].len)) {
-                    delta -= keyBytes(m_keys.keys[static_cast<size_t>(n)]);
+                    delta -= keyBytes(m_keys.keys[n]);
                     if (n == win.removals[run].first + win.removals[run].len - 1) {
                         ++run;
                     }
                     continue;
                 }
                 if (dest != n) {
-                    m_keys.keys[static_cast<size_t>(dest)] = std::move(
-                        m_keys.keys[static_cast<size_t>(n)]);
+                    m_keys.keys[dest] = std::move(m_keys.keys[n]);
                 }
                 ++dest;
             }
-            m_keys.keys.resize(static_cast<size_t>(retained_count));
+            m_keys.keys.resize(retained_count);
             m_keys.bytes += delta;
             ModelProbes::instance().live_key_bytes += delta;
         }
@@ -489,7 +488,7 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
     win.inserting = false;
     win.low_removed = static_cast<int>(win.removals.size());
     for (int j = static_cast<int>(win.removals.size()) - 1; j >= 0; --j) {
-        const auto &run = win.removals[static_cast<size_t>(j)];
+        const auto &run = win.removals[j];
         begin_remove(run.first, run.first + run.len - 1);
         win.low_removed = j;
         end_remove();
@@ -506,10 +505,10 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
         for (int t = 0; t < retained_count; ++t, ++dest) {
             const int src = retained_to_old(t);
             if (src != dest) {
-                m_items[static_cast<size_t>(dest)] = std::move(m_items[static_cast<size_t>(src)]);
+                m_items[dest] = std::move(m_items[src]);
             }
         }
-        m_items.resize(static_cast<size_t>(retained_count));
+        m_items.resize(retained_count);
         m_replace_window = nullptr;
         return removed;
     }
@@ -529,7 +528,7 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
                 }
                 ++next_run;
             } else {
-                final_items.push_back(std::move(m_items[static_cast<size_t>(retained_to_old(t))]));
+                final_items.push_back(std::move(m_items[retained_to_old(t)]));
                 ++t;
             }
         }
@@ -566,19 +565,15 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
         int run = static_cast<int>(win.insertions.size()) - 1;
         size_t arrival_src = sorted_arrivals.size();
         while (dest >= 0) {
-            if ((run >= 0)
-                && (dest < win.insertions[static_cast<size_t>(run)].first
-                               + win.insertions[static_cast<size_t>(run)].len)
-                && (dest >= win.insertions[static_cast<size_t>(run)].first)) {
-                m_keys.keys[static_cast<size_t>(dest)] = std::move(
-                    sorted_arrivals[--arrival_src].first);
-                if (dest == win.insertions[static_cast<size_t>(run)].first) {
+            if ((run >= 0) && (dest < win.insertions[run].first + win.insertions[run].len)
+                && (dest >= win.insertions[run].first)) {
+                m_keys.keys[dest] = std::move(sorted_arrivals[--arrival_src].first);
+                if (dest == win.insertions[run].first) {
                     --run;
                 }
             } else {
                 if (dest != retained_src) {
-                    m_keys.keys[static_cast<size_t>(dest)] = std::move(
-                        m_keys.keys[static_cast<size_t>(retained_src)]);
+                    m_keys.keys[dest] = std::move(m_keys.keys[retained_src]);
                 }
                 --retained_src;
             }
