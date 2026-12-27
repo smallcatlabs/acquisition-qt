@@ -105,3 +105,77 @@ another data directory than its own.
 | Tool | Kind | What it answers |
 |---|---|---|
 | `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` |
+| `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
+
+### `tabs`
+
+```
+acquisition control tabs '{"places": {"names": ["Sale 1"]}}'
+```
+
+```
+{
+    "left_out": 0,
+    "matched": 1,
+    "matched_nothing": {
+    },
+    "places": [
+        {
+            "checked": true,
+            "folder": "Shop",
+            "items": 31,
+            "locked": false,
+            "name": "Sale 1",
+            "type": "PremiumStash"
+        }
+    ]
+}
+```
+
+- `matched` is how many stash tabs and characters were selected, and `places`
+  has a row for each, in the order of the window's tree.
+- A row has the `name` of the tab or character; its `type`, which for a stash
+  tab is the game's own word (`PremiumStash`, `QuadStash`, `MapStash`,
+  `CurrencyStash` and so on) and for a character is `Character`; the `folder`
+  the tab is in, if it is in one; and how many `items` of it Acquisition
+  holds.
+- `checked` says whether **Refresh checked tabs** fetches it. `locked` says
+  that it is [always refreshed](pricing.md#prices-set-in-the-game), whatever
+  its check box says, because it or an item in it has a price; such a tab is
+  `checked` too.
+- At most 100 rows are answered, or as many as the argument `limit` says:
+  `{"limit": 500}`. `left_out` says how many rows that kept back. `matched`
+  counts them all the same, so `{"limit": 0}` only counts.
+- `matched_nothing` holds the names and types you asked for that no tab or
+  character has: `{"names": ["Sale 9"]}`. That is not a failure.
+
+Acquisition knows the tabs and characters of the lists it fetched last
+(**Tabs > Fetch tabs list**, or any refresh). The tool does not say when a tab
+was last fetched.
+
+## Naming stash tabs and characters: `places`
+
+Every tool that takes stash tabs or characters takes them in one argument,
+`places`, which is a JSON object with any of these keys:
+
+| Key | Value | Selects |
+|---|---|---|
+| `names` | a list of names | the tabs and characters with one of these names. A name is exact, capitals included. Tabs that share a name are all selected |
+| `types` | a list of types | the tabs of one of these types, as the game names them and `tabs` lists them; `Character` selects the characters |
+| `checked` | `true` or `false` | with `true`, what **Refresh checked tabs** fetches; with `false`, the rest |
+
+The values of one key are alternatives, and the keys narrow each other:
+
+```
+{"places": {"types": ["QuadStash", "MapStash"], "checked": true}}
+```
+
+selects the quad tabs and map tabs that are checked. Without `places`, or
+with `{}`, every tab and character is selected. A list with nothing in it
+selects nothing.
+
+A folder is never selected itself, since nothing is fetched from or stored for
+a folder. Its name, or the type `Folder`, selects the tabs in it.
+
+A key that is not one of these, or a value of the wrong kind, is refused, and
+the answer names the keys there are.
