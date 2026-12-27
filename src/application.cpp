@@ -234,8 +234,9 @@ OpenedGlobalStore OpenGlobalStore(const QDir &dataDir, Setting<QString> &version
     // look like it came from an unknown version (#446). v0.16 to v0.18 kept
     // it in settings.ini instead: where that setting exists it is the later
     // word (a store row beside it dates from before v0.16), and it is removed
-    // once this version is recorded, so the store is the only record from
-    // then on.
+    // once the store has this version. A store that does not take it, such as
+    // a damaged file, leaves the version in the setting, or every start would
+    // back the data up again (#909).
     //
     // Back up before the store is opened for use: opening creates the
     // database, and a first run would otherwise back up its own new file.
@@ -291,7 +292,11 @@ OpenedGlobalStore OpenGlobalStore(const QDir &dataDir, Setting<QString> &version
         spdlog::debug("Application: recording version {} in the global store", APP_VERSION_STRING);
         store->setVersion(APP_VERSION_STRING);
     }
-    version_setting.remove();
+    if (store->version() == APP_VERSION_STRING) {
+        version_setting.remove();
+    } else {
+        version_setting.set(APP_VERSION_STRING);
+    }
     return {std::move(store), std::nullopt, std::move(notice)};
 }
 

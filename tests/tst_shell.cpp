@@ -127,6 +127,7 @@ private slots:
     void fatalErrorReportsWithLoggingOff();
     void freshDataDirTakesNoBackup();
     void brokenGlobalStoreRefusesNothing();
+    void brokenGlobalStoreIsBackedUpOnce();
     void legacyStoreVersionNamesTheBackup();
     void fullBackupSeriesStillRecordsVersion();
     void clearedSettingsTakeNoBackup();
@@ -1795,6 +1796,30 @@ void ShellTest::brokenGlobalStoreRefusesNothing()
     QVERIFY(opened.store);
     QVERIFY(!opened.refusal);
     QCOMPARE(opened.store->token(), QString());
+}
+
+// #909: a global store that cannot take the version does not lose it, nor
+// back the data up again at every start.
+void ShellTest::brokenGlobalStoreIsBackedUpOnce()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir data_dir(dir.path());
+    writeData(data_dir);
+    AppSettings settings(data_dir);
+    settings.version.set("0.18.0");
+
+    for (int start = 1; start <= 3; ++start) {
+        OpenGlobalStore(data_dir, settings.version);
+        QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.18.0"});
+    }
+
+    // Once the file can be used again, the version moves into it.
+    QVERIFY(QFile::remove(GlobalStore::path(QDir(data_dir.filePath("data")))));
+    const auto store = OpenGlobalStore(data_dir, settings.version).store;
+    QCOMPARE(store->version(), QString(APP_VERSION_STRING));
+    QVERIFY(!settings.version.isStored());
+    QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.18.0"});
 }
 
 void ShellTest::legacyStoreVersionNamesTheBackup()
