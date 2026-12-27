@@ -150,10 +150,14 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
         return mcp::Text(limit.error(), true);
     }
 
-    // An item is of the place it is shown under.
+    // An item is of the place it is shown under. The items are counted in
+    // one pass over the published collection, as a snapshot's consumer may
+    // (ItemsManager::items), and only where a row will say a count.
     std::map<LocationInventory::Key, int> held;
-    for (const auto &item : m_items_manager.items()) {
-        ++held[LocationInventory::KeyFor(item->location())];
+    if (*limit > 0 && !selected->places.empty()) {
+        for (const auto &item : m_items_manager.items()) {
+            ++held[LocationInventory::KeyFor(item->location())];
+        }
     }
 
     const LocationInventory &inventory = m_items_manager.locationInventory();
