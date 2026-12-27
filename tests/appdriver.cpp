@@ -439,7 +439,8 @@ public:
             {"field <field>", true, false, &Impl::showField,
              "what a box holds (price, <filter> min, <filter> max), and what it says of it "
              "where it marks it as wrong"},
-            {"menu <title>", true, false, &Impl::showMenu, "a menu's entries"},
+            {"menu <title>", true, false, &Impl::showMenu,
+             "a menu's entries, one that is off marked (off); `item list` is the item list's own menu"},
             {"menus", true, false, &Impl::showMenus, "the menus of the menu bar"},
             {"search tabs", true, false, &Impl::showSearchTabs,
              "the search tabs above the item list as they are labelled, the one shown after `>`"},
@@ -1192,10 +1193,20 @@ private:
         return {};
     }
 
-    QString menu(const QString &item)
+    // Why the item cannot be chosen, or nothing. Triggering an item that is
+    // off does nothing and says nothing, so the line is refused instead.
+    QString menuItemProblem(const QString &item) const
     {
         if (!hasMenuItem(item)) {
             return "no menu has such an item";
+        }
+        return m_fixture->menuAction(item).isEnabled() ? QString() : "the menu item is off";
+    }
+
+    QString menu(const QString &item)
+    {
+        if (const QString problem = menuItemProblem(item); !problem.isEmpty()) {
+            return problem;
         }
         if (m_answer) {
             const QString answer = *std::exchange(m_answer, std::nullopt);
@@ -1213,8 +1224,8 @@ private:
     // come.
     QString refresh(const QString &item)
     {
-        if (!hasMenuItem(item)) {
-            return "no menu has such an item";
+        if (const QString problem = menuItemProblem(item); !problem.isEmpty()) {
+            return problem;
         }
         const qsizetype before = m_refreshes.size();
         m_did = true;
@@ -1739,20 +1750,34 @@ private:
         return QStringList{box->text() + (marked ? "  ! " + box->toolTip() : QString())};
     }
 
+    // `item list` is the menu a right-click on the item list opens, which
+    // has no title.
     std::optional<QStringList> showMenu(const QString &title)
     {
-        for (const QAction *menu : m_fixture->window().menuBar()->actions()) {
-            if (menu->isVisible() && (menu->text() == title)) {
-                QStringList shown;
-                for (const QAction *action : menu->menu()->actions()) {
-                    if (action->isVisible() && !action->isSeparator()) {
-                        shown << (action->isChecked() ? "[x] " : "") + action->text();
-                    }
+        const QMenu *found = nullptr;
+        if (title == "item list") {
+            for (const QWidget *widget : QApplication::allWidgets()) {
+                if (widget->objectName() == "itemListMenu") {
+                    found = qobject_cast<const QMenu *>(widget);
                 }
-                return shown;
             }
         }
-        return QStringList{"(no such menu)"};
+        for (const QAction *menu : m_fixture->window().menuBar()->actions()) {
+            if (!found && menu->isVisible() && (menu->text() == title)) {
+                found = menu->menu();
+            }
+        }
+        if (!found) {
+            return QStringList{"(no such menu)"};
+        }
+        QStringList shown;
+        for (const QAction *action : found->actions()) {
+            if (action->isVisible() && !action->isSeparator()) {
+                shown << (action->isChecked() ? "[x] " : "") + action->text()
+                             + (action->isEnabled() ? "" : " (off)");
+            }
+        }
+        return shown;
     }
 
     std::optional<QStringList> showList(const QString &name)
