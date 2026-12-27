@@ -40,8 +40,10 @@ ControlServer::ControlServer(AppSettings &settings,
 {
     m_server.setSocketOptions(QLocalServer::UserAccessOption);
     connect(&m_server, &QLocalServer::newConnection, this, &ControlServer::accept);
+    // Left on: switched on as the menu entry switches it on, so the setting
+    // is written in one place.
     if (m_settings.localControl.get()) {
-        listen();
+        setAllowed(true);
     }
 }
 
@@ -62,9 +64,10 @@ void ControlServer::setAllowed(bool allowed)
             spdlog::info("Control: no longer listening");
         }
     }
-    // The setting is what took effect: a control that could not be switched
-    // on is off at the next login too, where it would otherwise listen
-    // without the user ever having seen it on.
+    // The setting is what took effect, at the start as at the menu entry: a
+    // control that does not listen is off in the settings, so the entry and
+    // the setting never disagree, and no later login listens where the user
+    // has not seen the control on.
     m_settings.localControl.set(m_server.isListening());
     emit changed();
 }

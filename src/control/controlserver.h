@@ -25,7 +25,8 @@ class AppSettings;
 // there when listening starts was left by a process that is gone, and is
 // removed. Where it cannot listen (its directory cannot be made or kept to
 // its owner, or the path is too long for a socket's address) it logs why,
-// problem() says why, and it stays off.
+// problem() says why, and it is off in the settings too, at the start as at
+// the menu entry: the setting is never on where the control does not listen.
 class ControlServer : public QObject
 {
     Q_OBJECT

@@ -27,7 +27,8 @@ because on some systems, macOS among them, a socket file's own permissions
 keep nobody out.
 
 If it cannot be switched on, the entry stays unticked and the status bar
-says why. A data directory whose path is very long, about a hundred
+says why. The same holds at a login where it was left on and cannot start:
+it is then off until you tick the entry again. A data directory whose path is very long, about a hundred
 characters, cannot be listened on: the system limits how long a socket's
 path may be.
 

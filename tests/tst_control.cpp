@@ -103,9 +103,10 @@ void ControlTest::theSocketLiesInADirectoryOfItsOwnersAlone()
 #endif
 }
 
-// Switching the control on where it cannot listen leaves it off, in the
-// settings too: the next login does not listen where the user never saw it
-// on.
+// Where the control does not listen, the setting is off, whether it was
+// left on for this start or is switched on now: the menu entry and the
+// setting never disagree, and no login listens where the user did not see
+// the control on.
 void ControlTest::theSettingIsWhatTookEffect()
 {
 #ifndef Q_OS_UNIX
@@ -119,11 +120,13 @@ void ControlTest::theSettingIsWhatTookEffect()
     in_the_way.close();
 
     AppSettings settings(dir);
+    settings.localControl.set(true);
     ControlServer server(settings, dir, [](const mcp::Tool &, const QJsonObject &) {
         return mcp::Text("called");
     });
     QVERIFY(!server.isListening());
-    QVERIFY(server.problem().isEmpty());
+    QVERIFY(!server.problem().isEmpty());
+    QVERIFY(!settings.localControl.get());
 
     server.setAllowed(true);
     QVERIFY(!server.isListening());
