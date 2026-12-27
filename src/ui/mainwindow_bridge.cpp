@@ -86,6 +86,11 @@ void ConnectMainWindow(Application &application,
                      &ItemsManager::RefreshFinished,
                      &main_window,
                      &MainWindow::OnRefreshFinished);
+    // Its pair: what starts a refresh is off from the one to the other.
+    QObject::connect(&items_worker,
+                     &RefreshWorker::RefreshStarted,
+                     &main_window,
+                     &MainWindow::OnRefreshStarted);
     QObject::connect(&items_manager,
                      &ItemsManager::StatusUpdate,
                      &main_window,

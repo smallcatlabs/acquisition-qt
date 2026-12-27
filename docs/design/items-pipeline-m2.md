@@ -91,6 +91,10 @@ wins.
 - `RefreshFinished` fires exactly once per accepted `Update()`: from
   `FinishUpdate` after the final `ItemsRefreshed`, or from the first
   `AbortUpdate`. (D4)
+- `RefreshStarted` fires once per accepted `Update()`, before anything
+  of it is fetched and so before its `RefreshFinished`. A refused
+  `Update()` emits neither. The window turns off what starts a refresh
+  from the one to the other. (#930)
 - Every delta of an update precedes its `RefreshFinished` and nothing
   of it follows. The ordering is the identity, so signals carry no
   update id. (D4)

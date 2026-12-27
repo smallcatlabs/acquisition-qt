@@ -55,17 +55,21 @@ check control status
   |     "status": "Busy: Received 2/3 stash tabs"
   | }
 
-# A refresh triggered while one runs is triggered all the same: the window
-# refuses it as it refuses the user's, in a message box that waits for the
-# user. The tool does not see it; `status` said a refresh was running.
-check control menu {"action": "actionRefreshAllTabs"}
+# While a refresh runs the window's refresh entries are off, for the tool as
+# for the user, and an entry that is off is refused: nothing is triggered
+# and no box opens.
+check control menu
   | {
-  |     "text": "Refresh all tabs",
-  |     "then": "status says what follows",
-  |     "triggered": "actionRefreshAllTabs"
+  |     "actions": [
+  |         {"enabled":false,"name":"actionFetchTabsList","text":"Fetch tabs list"},
+  |         {"enabled":false,"name":"actionRefreshCheckedTabs","text":"Refresh checked tabs"},
+  |         {"enabled":false,"name":"actionRefreshAllTabs","text":"Refresh all tabs"}
+  |     ]
   | }
+check control menu {"action": "actionRefreshAllTabs"}
+  | (the tool could not)
+  | `actionRefreshAllTabs` (Refresh all tabs) is not enabled in the window now, so it was not triggered
 check dialogs
-  | An update is already in progress.
 
 release
 check api

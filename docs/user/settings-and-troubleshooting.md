@@ -19,6 +19,10 @@ under it in the current search. Tabs whose price is set in the game are always
 refreshed. Acquisition also requests the folders themselves, during **Refresh
 checked tabs** whenever at least one of a folder's tabs is ticked.
 
+Acquisition runs one refresh at a time. While one is running, **Fetch tabs
+list**, **Refresh checked tabs**, **Refresh all tabs** and **Refresh Selected**
+are greyed out, until it has ended or failed.
+
 A refresh that would download nothing does not start: **Refresh checked tabs**
 or the timer with no tab ticked, or **Refresh Selected** on tabs that are no
 longer listed (refresh all tabs or fetch the tabs list to update the list), or
