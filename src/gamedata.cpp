@@ -331,7 +331,7 @@ namespace {
     std::set<QString> PseudoModNames()
     {
         std::set<QString> names;
-        for (const auto &[pseudo_mod, real_mods] : PseudoModManager::SUMMING_MODS) {
+        for (const auto &[pseudo_mod, real_mods] : PseudoMods()) {
             names.insert(pseudo_mod);
         }
         return names;
@@ -555,7 +555,7 @@ GameData::TradeStat GameData::TradeStatOf(const QString &id) const
 {
     // The pseudo-mods first: the game data gives some of the site's totals the
     // mod of the same text, which is not what the site counts.
-    for (const auto &[name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
+    for (const auto &[name, pseudo_mod] : PseudoMods()) {
         if (pseudo_mod.trade_id == id) {
             return {.text = name, .mod_name = name};
         }
@@ -581,7 +581,7 @@ QStringList GameData::TradeIdsOf(const QString &name) const
     }
     const ModNameEqual same;
     QStringList ids;
-    for (const auto &[pseudo_name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
+    for (const auto &[pseudo_name, pseudo_mod] : PseudoMods()) {
         if (same(pseudo_name, name)) {
             ids.append(pseudo_mod.trade_id);
         }

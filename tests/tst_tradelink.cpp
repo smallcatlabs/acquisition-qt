@@ -991,7 +991,7 @@ void TradeLinkTest::everyPseudoModHasTheSitesIdForIt()
 {
     const QByteArrayList site = fixture("trade-links/pseudo-ids.txt").split('\n');
     QSet<QString> ids;
-    for (const auto &[name, pseudo_mod] : PseudoModManager::SUMMING_MODS) {
+    for (const auto &[name, pseudo_mod] : PseudoMods()) {
         const QString &id = pseudo_mod.trade_id;
         QVERIFY2(!id.isEmpty(), qPrintable(name));
         QVERIFY2(site.contains(id.toLatin1()), qPrintable(id));

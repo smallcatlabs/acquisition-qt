@@ -638,7 +638,7 @@ int main(int argc, char *argv[])
     const Corpus whole = readCorpus(*whole_data, payloads, *game);
 
     std::set<QString> pseudo;
-    for (const auto &[name, sources] : PseudoModManager::SUMMING_MODS) {
+    for (const auto &[name, sources] : PseudoMods()) {
         pseudo.insert(name);
     }
 

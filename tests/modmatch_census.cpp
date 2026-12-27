@@ -105,7 +105,7 @@ int main(int argc, char *argv[])
     const auto game_data = GameData::Build(files);
 
     std::set<QString> pseudo;
-    for (const auto &[name, sources] : PseudoModManager::SUMMING_MODS) {
+    for (const auto &[name, sources] : PseudoMods()) {
         pseudo.insert(name);
     }
     std::set<QString> offered;

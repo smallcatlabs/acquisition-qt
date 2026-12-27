@@ -61,8 +61,9 @@ void AddModToTable(const GameData &game_data,
     // still feeds them under its rewritten text, as it always has. They sum
     // every line and have no source.
     const QString &summed = match ? match->name : generic_mod;
-    const auto it = PseudoModManager::SUMMING_MODS_LOOKUP.find(summed);
-    if (it == PseudoModManager::SUMMING_MODS_LOOKUP.end()) {
+    const PseudoModLookup &lookup = PseudoModsBySummedMod();
+    const auto it = lookup.find(summed);
+    if (it == lookup.end()) {
         return;
     }
     const std::optional<double> value = match ? match->value

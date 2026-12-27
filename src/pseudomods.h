@@ -44,12 +44,5 @@ using PseudoModLookup = std::unordered_map<QString, std::vector<std::pair<QStrin
 // of stat a pseudo-mod is, as a source is of a mod (SourcedName).
 QString WithPseudo(const QString &name);
 
-class PseudoModManager
-{
-public:
-    static const PseudoModMap SUMMING_MODS;
-    static const PseudoModLookup SUMMING_MODS_LOOKUP;
-
-private:
-    static PseudoModLookup reverseMap(const PseudoModMap &map);
-};
+const PseudoModMap &PseudoMods();
+const PseudoModLookup &PseudoModsBySummedMod();

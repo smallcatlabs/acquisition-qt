@@ -614,7 +614,7 @@ void ItemTest::pseudoModsAreFoundByTheirKind()
     QVERIFY(!names.contains("pseudo " + total));
 
     const QStringList all = names.Matches("pseudo", names.size());
-    for (const auto &[name, pseudo] : PseudoModManager::SUMMING_MODS) {
+    for (const auto &[name, pseudo] : PseudoMods()) {
         QVERIFY2(all.contains(name), qPrintable(name));
     }
     // A name that has the word has it once.

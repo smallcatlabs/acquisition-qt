@@ -147,8 +147,7 @@ namespace {
     // pseudo-mod here, only the plain stat `mod_name` of the same text.
     bool IsTotalReadAsPlain(const QString &id, const QString &mod_name)
     {
-        return id.startsWith("pseudo.pseudo_adds_")
-               && !PseudoModManager::SUMMING_MODS.contains(mod_name);
+        return id.startsWith("pseudo.pseudo_adds_") && !PseudoMods().contains(mod_name);
     }
 
     // Fills the search it is given from one query.
