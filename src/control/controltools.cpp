@@ -31,6 +31,16 @@ namespace {
                   "to answer all the same, so 0 only counts."}}};
     }
 
+    // The places of a tool that acts on them (placeselector.h). An act is
+    // told what it acts on, so its `places` is required, and every place is
+    // said on purpose, as {}.
+    ControlArgument PlacesToActOn()
+    {
+        ControlArgument places = PlacesArgument();
+        places.required = true;
+        return places;
+    }
+
 } // namespace
 
 const std::vector<ControlTool> &ControlTools()
@@ -90,6 +100,23 @@ const std::vector<ControlTool> &ControlTools()
             {"description",
              "The entry to trigger, by its `name` in the list. Without it nothing is triggered "
              "and the entries are listed."}}}},
+         ControlKind::Act},
+        {ControlToolId::Refresh,
+         "refresh",
+         "Refresh stash tabs and characters",
+         "Refreshes the stash tabs and characters `places` selects: Acquisition fetches them "
+         "from the game again, as Refresh Selected in its window does for the rows selected "
+         "there. `places` is required: {} means every stash tab and character. The answer is "
+         "one JSON object and comes at once, before anything is fetched. `started` says whether "
+         "a refresh was started; `matched`, `places`, `left_out` and `matched_nothing` say of "
+         "which places, as `tabs` answers them, each row as it was before the refresh. Call "
+         "`status` to follow the refresh and to see how it ended. Where `places` selects "
+         "nothing, nothing is started and `started` is false. While a refresh is running none "
+         "is started and the call is refused: `status` says whether one runs "
+         "(`refresh_running`). A refresh started here ends as one started in the window does, "
+         "the automatic shop update included: where `status` says `automatic_shop_update` is "
+         "true, a refresh that ends clean posts the user's forum shop if it has changed.",
+         {PlacesToActOn(), LimitArgument()},
          ControlKind::Act},
         {ControlToolId::Items,
          "items",

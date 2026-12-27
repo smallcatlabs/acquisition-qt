@@ -107,9 +107,10 @@ public:
     // builds from then on is built from `game_data` (#296).
     void Seed(std::shared_ptr<const GameData> game_data, CachedItems cached);
 
-    // An update is under way, its last signals (RefreshFinished) included.
-    // For whoever says so (the local control's `status`); nothing decides by
-    // it.
+    // An update is under way, its last signals (RefreshFinished) included,
+    // so Update() would refuse another. For the local control (#930): its
+    // `status` says so, and its `refresh` asks before it calls the window.
+    // Nothing of the refresh decides by it.
     bool isRefreshing() const { return isUpdating() || isDeliveringTerminal(); }
 
 signals:

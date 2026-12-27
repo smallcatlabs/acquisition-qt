@@ -1,0 +1,68 @@
+# The local control's tool `refresh` (docs/user/local-control.md, #930)
+# starts no refresh while one runs. The window refuses a second refresh in a
+# message box that waits for the user (RefreshWorker::Update), so the tool
+# asks first and refuses in its answer: no box opens.
+setting local_control true
+start
+login
+
+# The third tab's reply is kept back, so the refresh runs.
+hold stash 3
+check control refresh {"places": {"names": ["Market"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |     ],
+  |     "started": true,
+  |     "then": "status says what follows"
+  | }
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "last_refresh": "none",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": true,
+  |     "status": "Busy: Received 0/1 stash tabs"
+  | }
+
+check control refresh {"places": {"names": ["KB/CF Champ"]}}
+  | (the tool could not)
+  | a refresh is running, so none was started: `status` says whether one runs, and how the last one ended
+check control refresh {"places": {"names": ["Sale 9"]}}
+  | (the tool could not)
+  | a refresh is running, so none was started: `status` says whether one runs, and how the last one ended
+check dialogs
+
+# The refresh that ran is the one that was started, and it ends as it would.
+release
+check api
+  | HEAD /stash/Hardcore
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/11ecbfa123
+  | GET /stash/Hardcore/11ecbfa123
+check refresh
+  | clean
+
+# Once it has ended, the next is started.
+check control refresh {"places": {"names": ["KB/CF Champ"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |     ],
+  |     "started": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | GET /stash/Hardcore
+  | GET /stash/Hardcore/334e2297b2
+check refresh
+  | clean
+check dialogs

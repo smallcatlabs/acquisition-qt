@@ -87,6 +87,7 @@ private slots:
     // say: the answer comes before the entry does anything, and an entry
     // that is disabled, or ticked, is said to be.
     void theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked();
+    void theControlsRefreshRunsWhenItAnswers();
     // Of the local control's tool `show` (#930), what a scenario file cannot
     // say: an item that is held in two places is answered in both.
     void theControlShowsAnItemHeldInTwoPlacesInBoth();
@@ -1220,6 +1221,34 @@ void AppSmokeTest::theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked()
             R"(    ])",
             R"(})",
         }));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// The local control's tool `refresh` (src/control, #930), where no scenario
+// file reaches. A file looks at a settled application, so it cannot tell a
+// refresh the tool has started from one it has left to be started. The tool
+// asks whether a refresh runs and calls the window in one turn, where `menu`
+// queues what it triggers: nothing can start another refresh in between,
+// which the window would refuse in a box in front of the user.
+void AppSmokeTest::theControlsRefreshRunsWhenItAnswers()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto refresh = std::ranges::find(tools, QString("refresh"), &mcp::Tool::name);
+    QVERIFY(refresh != tools.end());
+
+    bool answered = false;
+    bool running = false;
+    const auto outcome = fixture.refresh([&] {
+        answered = !control.call(*refresh, {{"places", QJsonObject{}}}).failed;
+        running = fixture.access().itemsWorker().isRefreshing();
+    });
+    QVERIFY(answered);
+    QVERIFY(running);
+    QVERIFY(AppFixture::isClean(outcome));
     QCOMPARE(surprises(fixture), QString());
 }
 
