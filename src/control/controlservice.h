@@ -55,6 +55,12 @@ private:
     // those published now. Every tool that takes places asks here.
     std::expected<PlaceSelection, QString> selectPlaces(const QJsonObject &arguments) const;
 
+    // What `tabs` answers for the places selected: how many there are, a row
+    // for each of the first `limit`, and what of the argument matched
+    // nothing. Every tool that answers places answers this, so a place has
+    // one row.
+    QJsonObject placesAnswer(const PlaceSelection &selected, qsizetype limit) const;
+
     const SessionIdentity &m_identity;
     const ItemsManager &m_items_manager;
     const BuyoutManager &m_buyout_manager;

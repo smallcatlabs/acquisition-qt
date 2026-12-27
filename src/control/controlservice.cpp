@@ -262,22 +262,13 @@ std::expected<PlaceSelection, QString> ControlService::selectPlaces(const QJsonO
                         });
 }
 
-mcp::Called ControlService::tabs(const QJsonObject &arguments) const
+QJsonObject ControlService::placesAnswer(const PlaceSelection &selected, qsizetype limit) const
 {
-    const auto selected = selectPlaces(arguments);
-    if (!selected) {
-        return mcp::Text(selected.error(), true);
-    }
-    const auto limit = Limit(arguments, 100);
-    if (!limit) {
-        return mcp::Text(limit.error(), true);
-    }
-
     // An item is of the place it is shown under. The items are counted in
     // one pass over the published collection, as a snapshot's consumer may
     // (ItemsManager::items), and only where a row will say a count.
     std::map<LocationInventory::Key, int> held;
-    if (*limit > 0 && !selected->places.empty()) {
+    if (limit > 0 && !selected.places.empty()) {
         for (const auto &item : m_items_manager.items()) {
             ++held[LocationInventory::KeyFor(item->location())];
         }
@@ -285,8 +276,8 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
 
     const LocationInventory &inventory = m_items_manager.locationInventory();
     QJsonArray rows;
-    for (const ItemLocation &place : selected->places) {
-        if (rows.size() == *limit) {
+    for (const ItemLocation &place : selected.places) {
+        if (rows.size() == limit) {
             break;
         }
         QJsonObject row{{"id", place.id()},
@@ -300,10 +291,23 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
         }
         rows.append(row);
     }
-    return Json({{"matched", qint64(selected->places.size())},
-                 {"matched_nothing", selected->matched_nothing},
-                 {"left_out", qint64(selected->places.size()) - rows.size()},
-                 {"places", rows}});
+    return {{"matched", qint64(selected.places.size())},
+            {"matched_nothing", selected.matched_nothing},
+            {"left_out", qint64(selected.places.size()) - rows.size()},
+            {"places", rows}};
+}
+
+mcp::Called ControlService::tabs(const QJsonObject &arguments) const
+{
+    const auto selected = selectPlaces(arguments);
+    if (!selected) {
+        return mcp::Text(selected.error(), true);
+    }
+    const auto limit = Limit(arguments, 100);
+    if (!limit) {
+        return mcp::Text(limit.error(), true);
+    }
+    return Json(placesAnswer(*selected, *limit));
 }
 
 QAction *ControlService::servedAction(const QString &name) const
