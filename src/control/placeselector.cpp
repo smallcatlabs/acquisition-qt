@@ -37,6 +37,11 @@ namespace {
                 "types: a stash tab's as the game names it (`PremiumStash`, `QuadStash`, "
                 "`MapStash`, ...; `Folder` means the tabs in folders), or `Character` for the "
                 "characters"},
+        TextKey{"ids",
+                [](const ItemLocation &place) { return place.id(); },
+                "ids of stash tabs or characters, as the game gives them and a row of `tabs` "
+                "says them; an id means one place, where a name can mean several, and a folder's "
+                "id means the tabs in it"},
     };
 
     constexpr const char *kCheckedDescription

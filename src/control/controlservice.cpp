@@ -162,7 +162,8 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
         if (rows.size() == *limit) {
             break;
         }
-        QJsonObject row{{"name", PlaceName(place)},
+        QJsonObject row{{"id", place.id()},
+                        {"name", PlaceName(place)},
                         {"type", PlaceType(place)},
                         {"checked", m_buyout_manager.GetRefreshChecked(place)},
                         {"locked", m_buyout_manager.GetRefreshLocked(place)},

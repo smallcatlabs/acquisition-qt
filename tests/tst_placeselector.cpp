@@ -14,9 +14,9 @@
 
 // The places the control's tools select (src/control/placeselector.h, #930),
 // for what the scenario files of `check control tabs` cannot say: the scenes
-// a scenario is served hold no folder, and no account with both stash tabs
-// and characters. Every other rule of the selector is a line of
-// tests/scenarios/regular/local-control-*.scenario.
+// a scenario is served hold no folder, no account with both stash tabs and
+// characters, and no two places of one name. Every other rule of the
+// selector is a line of tests/scenarios/regular/local-control-*.scenario.
 class PlaceSelectorTest : public QObject
 {
     Q_OBJECT
@@ -124,6 +124,14 @@ void PlaceSelectorTest::aFolderMeansItsTabsAndIsNeverAPlace_data()
         << R"({"types": ["Folder", "Character"]})"
         << "Sale 1 (PremiumStash), Sale 2 (QuadStash), Maps (Character), Zed (Character)"
         << R"({})";
+    QTest::newRow("of two places of one name, an id means one")
+        << R"({"names": ["Maps"], "ids": ["a000000003"]})"
+        << "Maps (MapStash)"
+        << R"({})";
+    QTest::newRow("a folder's id means the tabs in it, as its name does")
+        << R"({"ids": ["f000000001", "zed", "b000000000"]})"
+        << "Sale 1 (PremiumStash), Sale 2 (QuadStash), Zed (Character)"
+        << R"({"ids": ["b000000000"]})";
     // clang-format on
 }
 

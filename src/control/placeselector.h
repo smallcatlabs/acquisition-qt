@@ -27,10 +27,13 @@ class LocationInventory;
 //
 //   {"names": ["Sale 1", "Sale 2"], "types": ["QuadStash"], "checked": true}
 //
+// A place's id is the game's own, of a stash tab as of a character
+// (ItemLocation::id). It means one place where a name can mean several.
+//
 // A folder holds tabs and is never a place: nothing is done to a folder, and
 // its id is never written or refreshed (folder-tree D10). A tab in a folder
-// answers to its folder's name and type as to its own, so a folder that is
-// named, or the type `Folder`, means the tabs in it.
+// answers to its folder's name, type and id as to its own, so a folder that
+// is named, or the type `Folder`, means the tabs in it.
 
 // The word for a character in `types`, and as the type of its row. A tab's
 // type is the game's own name for it (ItemLocation::tab_type), none of

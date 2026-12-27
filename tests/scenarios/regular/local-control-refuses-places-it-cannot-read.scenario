@@ -7,19 +7,19 @@ start
 login
 check control tabs {"places": {"tab": "Market"}}
   | (the tool could not)
-  | places has no key `tab`: places takes `names` (a list of texts), `types` (a list of texts), `checked` (true or false)
+  | places has no key `tab`: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
 check control tabs {"places": {"names": "Market"}}
   | (the tool could not)
-  | `names` is not a list of texts: places takes `names` (a list of texts), `types` (a list of texts), `checked` (true or false)
+  | `names` is not a list of texts: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
 check control tabs {"places": {"types": ["PremiumStash", 3]}}
   | (the tool could not)
-  | `types` is not a list of texts: places takes `names` (a list of texts), `types` (a list of texts), `checked` (true or false)
+  | `types` is not a list of texts: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
 check control tabs {"places": {"checked": "yes"}}
   | (the tool could not)
-  | `checked` is neither true nor false: places takes `names` (a list of texts), `types` (a list of texts), `checked` (true or false)
+  | `checked` is neither true nor false: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
 check control tabs {"places": "Market"}
   | (the tool could not)
-  | places is not a JSON object: places takes `names` (a list of texts), `types` (a list of texts), `checked` (true or false)
+  | places is not a JSON object: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
 
 # The tool's own arguments, likewise.
 check control tabs {"limit": -1}

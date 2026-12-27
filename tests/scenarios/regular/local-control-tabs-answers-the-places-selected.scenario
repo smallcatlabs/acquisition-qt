@@ -13,9 +13,9 @@ check control tabs
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
-  |         {"checked":true,"items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
-  |         {"checked":true,"items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
+  |         {"checked":true,"id":"841d47b994","items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 
@@ -26,9 +26,9 @@ check control tabs {"places": null, "limit": null}
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
-  |         {"checked":true,"items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
-  |         {"checked":true,"items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
+  |         {"checked":true,"id":"841d47b994","items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 check control tabs {"places": {"names": null, "types": ["PremiumStash"], "checked": null}, "limit": 0}
@@ -47,7 +47,19 @@ check control tabs {"places": {"names": ["Market", "market", "Sale 9"]}}
   |     "matched": 1,
   |     "matched_nothing": {"names":["market","Sale 9"]},
   |     "places": [
-  |         {"checked":true,"items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |     ]
+  | }
+
+# By id, which a row says: of tabs that share a name it means one. An id that
+# no place has is said as a name is.
+check control tabs {"places": {"ids": ["11ecbfa123", "0000000000"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {"ids":["0000000000"]},
+  |     "places": [
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 
@@ -59,7 +71,7 @@ check control tabs {"places": {"types": ["PremiumStash", "QuadStash"]}, "limit":
   |     "matched": 3,
   |     "matched_nothing": {"types":["QuadStash"]},
   |     "places": [
-  |         {"checked":true,"items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ]
   | }
 
@@ -76,7 +88,7 @@ check control tabs {"places": {"checked": false}}
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":false,"items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":false,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ]
   | }
 
@@ -88,7 +100,7 @@ check control tabs {"places": {"names": ["KB/CF Champ", "Market"], "checked": tr
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 
