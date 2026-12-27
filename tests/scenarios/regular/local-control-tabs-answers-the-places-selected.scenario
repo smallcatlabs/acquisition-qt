@@ -11,30 +11,11 @@ check control tabs
   | {
   |     "left_out": 0,
   |     "matched": 3,
-  |     "matched_nothing": {
-  |     },
+  |     "matched_nothing": {},
   |     "places": [
-  |         {
-  |             "checked": true,
-  |             "items": 3,
-  |             "locked": false,
-  |             "name": "KB/CF Champ",
-  |             "type": "PremiumStash"
-  |         },
-  |         {
-  |             "checked": true,
-  |             "items": 3,
-  |             "locked": true,
-  |             "name": "~price 2 chaos",
-  |             "type": "PremiumStash"
-  |         },
-  |         {
-  |             "checked": true,
-  |             "items": 1,
-  |             "locked": true,
-  |             "name": "Market",
-  |             "type": "PremiumStash"
-  |         }
+  |         {"checked":true,"items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
+  |         {"checked":true,"items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"items":1,"locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 
@@ -44,20 +25,9 @@ check control tabs {"places": {"names": ["Market", "market", "Sale 9"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {
-  |         "names": [
-  |             "market",
-  |             "Sale 9"
-  |         ]
-  |     },
+  |     "matched_nothing": {"names":["market","Sale 9"]},
   |     "places": [
-  |         {
-  |             "checked": true,
-  |             "items": 1,
-  |             "locked": true,
-  |             "name": "Market",
-  |             "type": "PremiumStash"
-  |         }
+  |         {"checked":true,"items":1,"locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 
@@ -67,19 +37,9 @@ check control tabs {"places": {"types": ["PremiumStash", "QuadStash"]}, "limit":
   | {
   |     "left_out": 2,
   |     "matched": 3,
-  |     "matched_nothing": {
-  |         "types": [
-  |             "QuadStash"
-  |         ]
-  |     },
+  |     "matched_nothing": {"types":["QuadStash"]},
   |     "places": [
-  |         {
-  |             "checked": true,
-  |             "items": 3,
-  |             "locked": false,
-  |             "name": "KB/CF Champ",
-  |             "type": "PremiumStash"
-  |         }
+  |         {"checked":true,"items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ]
   | }
 
@@ -94,16 +54,9 @@ check control tabs {"places": {"checked": false}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {
-  |     },
+  |     "matched_nothing": {},
   |     "places": [
-  |         {
-  |             "checked": false,
-  |             "items": 3,
-  |             "locked": false,
-  |             "name": "KB/CF Champ",
-  |             "type": "PremiumStash"
-  |         }
+  |         {"checked":false,"items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ]
   | }
 
@@ -113,16 +66,9 @@ check control tabs {"places": {"names": ["KB/CF Champ", "Market"], "checked": tr
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {
-  |     },
+  |     "matched_nothing": {},
   |     "places": [
-  |         {
-  |             "checked": true,
-  |             "items": 1,
-  |             "locked": true,
-  |             "name": "Market",
-  |             "type": "PremiumStash"
-  |         }
+  |         {"checked":true,"items":1,"locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 
@@ -132,10 +78,8 @@ check control tabs {"places": {"names": []}}
   | {
   |     "left_out": 0,
   |     "matched": 0,
-  |     "matched_nothing": {
-  |     },
-  |     "places": [
-  |     ]
+  |     "matched_nothing": {},
+  |     "places": []
   | }
 
 # The tool looked: the window is as it was.

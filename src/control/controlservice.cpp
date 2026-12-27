@@ -6,10 +6,12 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QStringList>
 
 #include <algorithm>
 #include <cmath>
 #include <expected>
+#include <iterator>
 #include <map>
 #include <variant>
 
@@ -24,11 +26,35 @@
 
 namespace {
 
-    // An answer that is one JSON object, a key a line.
+    // A value as JSON without a space or a line break.
+    QString Compact(const QJsonValue &value)
+    {
+        const QByteArray listed = QJsonDocument(QJsonArray{value}).toJson(QJsonDocument::Compact);
+        return QString::fromUtf8(listed.sliced(1, listed.size() - 2));
+    }
+
+    // An answer that is one JSON object, as every tool writes it: a key a
+    // line, and where a key holds a list, a line for each thing listed, so
+    // that a row of an answer with rows is one line.
     mcp::Called Json(const QJsonObject &object)
     {
-        return mcp::Text(
-            QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Indented)).trimmed());
+        QStringList lines{"{"};
+        for (auto key = object.begin(); key != object.end(); ++key) {
+            const QString end = (std::next(key) == object.end()) ? "" : ",";
+            const QString name = QString("    %1: ").arg(Compact(key.key()));
+            const QJsonArray listed = key.value().toArray();
+            if (listed.isEmpty()) {
+                lines << name + Compact(key.value()) + end;
+                continue;
+            }
+            lines << name + "[";
+            for (qsizetype i = 0; i < listed.size(); ++i) {
+                lines << "        " + Compact(listed.at(i)) + ((i + 1 < listed.size()) ? "," : "");
+            }
+            lines << "    ]" + end;
+        }
+        lines << "}";
+        return mcp::Text(lines.join('\n'));
     }
 
     QString Ended(const RefreshOutcome &outcome)

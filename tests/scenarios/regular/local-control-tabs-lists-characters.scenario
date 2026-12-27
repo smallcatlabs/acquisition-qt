@@ -11,34 +11,16 @@ check control tabs {"places": {"types": ["Character"]}, "limit": 2}
   | {
   |     "left_out": 4,
   |     "matched": 6,
-  |     "matched_nothing": {
-  |     },
+  |     "matched_nothing": {},
   |     "places": [
-  |         {
-  |             "checked": true,
-  |             "items": 2,
-  |             "locked": false,
-  |             "name": "ExampleCharacter1",
-  |             "type": "Character"
-  |         },
-  |         {
-  |             "checked": true,
-  |             "items": 0,
-  |             "locked": false,
-  |             "name": "ExampleCharacter2",
-  |             "type": "Character"
-  |         }
+  |         {"checked":true,"items":2,"locked":false,"name":"ExampleCharacter1","type":"Character"},
+  |         {"checked":true,"items":0,"locked":false,"name":"ExampleCharacter2","type":"Character"}
   |     ]
   | }
 check control tabs {"places": {"names": ["ExampleCharacter7"], "types": ["PremiumStash"]}}
   | {
   |     "left_out": 0,
   |     "matched": 0,
-  |     "matched_nothing": {
-  |         "types": [
-  |             "PremiumStash"
-  |         ]
-  |     },
-  |     "places": [
-  |     ]
+  |     "matched_nothing": {"types":["PremiumStash"]},
+  |     "places": []
   | }
