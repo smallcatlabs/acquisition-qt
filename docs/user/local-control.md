@@ -33,8 +33,8 @@ characters, cannot be listened on: the system limits how long a socket's
 path may be.
 
 What a tool answers is read by whoever called it. If that is an AI agent, the
-answer, which holds your account name, goes to the agent's model and so to
-its provider. No tool answers with your login token, your POESESSID or a line
+answer, which holds your account name, or your items and their prices, goes
+to the agent's model and so to its provider. No tool answers with your login token, your POESESSID or a line
 of the log.
 
 Tools are of two kinds. One that *looks* changes nothing in the window: not
@@ -108,6 +108,8 @@ another data directory than its own.
 | `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none`; and whether **Shop > Automatically update shop** is ticked (`automatic_shop_update`) |
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
 | `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
+| `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, a row for each |
+| `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
 
 ### `tabs`
 
@@ -212,6 +214,84 @@ acquisition control menu '{"action": "actionRefreshCheckedTabs"}'
   forum shop, and `status` has no `automatic_shop_update` there.
 - A name that is not in the list is refused, and the answer names those that
   are. An entry that is not enabled is refused too.
+
+### `items`
+
+```
+acquisition control items '{"places": {"names": ["Sale 1"]}, "limit": 2}'
+```
+
+```
+{
+    "items": [
+        {"Ar":"244","Ench":"En","Last Update":"2 days ago","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"place":"Sale 1","place_id":"a1b2c3d4e5"},
+        {"Lvl":"19","Name":"Iron Will Support","id":"49c607d9…","place":"Sale 1","place_id":"a1b2c3d4e5"}
+    ],
+    "left_out": 29,
+    "matched": 31,
+    "matched_nothing": {}
+}
+```
+
+The ids are cut short here: an item's id is 64 characters long.
+
+- `matched` is how many items the stash tabs and characters selected hold,
+  and `items` has a row for each: place after place in the order `tabs` lists
+  them. Without `places` these are all your items in the league.
+- A row has the item's `id`, which is the one the game gives it and what
+  `show` takes; the `place` it is in, by the name of the tab or character;
+  and `place_id`, which means that tab or character alone in `places`.
+- The rest of a row is what the window's item list shows for the item, each
+  column under its own heading: `Name`, `Price`, `Last Update`, `Q`, `ilvl`
+  and the others of the [item table](searching.md#item-table-columns). A
+  column that shows nothing for the item is not in its row. Up to three
+  elemental damages are in the one `ED`. *Inf* shows only symbols, so no row
+  has it: `show` says an item's influences.
+- `Price` is the [price in force](pricing.md), written as the window writes
+  it: `b/o 5 chaos`, `price 3 chaos`.
+- `limit`, `left_out` and `matched_nothing` are as in `tabs`.
+
+The items are those Acquisition fetched last. The tool fetches nothing: an
+item you moved in the game is where it was until that tab is refreshed.
+
+### `show`
+
+```
+acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"}'
+```
+
+```
+{
+    "items": [
+        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"price 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"place":"Market","place_id":"11ecbfa123","price_from":"note","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
+    ]
+}
+```
+
+The answer is the row `items` gives for the item, and with it:
+
+- `price_from`, which says where the price in force
+  [comes from](pricing.md#prices-set-in-the-game): `note` (the item's note in
+  the game), `item` (a price you set on the item in Acquisition), `tab name`
+  (the name of its stash tab in the game), `tab` (a price you set on its tab
+  or character in Acquisition), `unlistable` (the item lies where
+  [nothing can be listed for sale](pricing.md#items-that-cannot-be-priced)),
+  or `none`.
+- `legacy`, for a [legacy item](searching.md#legacy-items): a line for each
+  reason it can no longer be made in the game.
+- `text`, the whole item as lines of text, with a line of dashes between its
+  sections. For an item that **Copy for PoB** is offered for (equipment,
+  flasks and jewels) it is the text that entry copies, which is how the game
+  itself copies an item: with its sockets, its item level, its influences and
+  the kind of each modifier. For any other item, a gem or a map for one, it is
+  what the window's tooltip says. In the answer the lines are parted by `\n`,
+  as JSON writes a line break.
+
+An id that no item has is refused. So is a call without `id`.
+
+`items` has two rows in one case: Acquisition can hold an item in two places
+until the next refresh has completed, when the tab it left was deleted in the
+game. Each row then has the price in force where that copy lies.
 
 ## Naming stash tabs and characters: `places`
 
