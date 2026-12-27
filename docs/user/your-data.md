@@ -199,11 +199,14 @@ damaged.
 
 ## Directories of older versions
 
-- **Linux, before 0.18.12.** The AppImage named its data directory after the
-  AppImage file, for example
-  `~/.local/share/acquisition-0.18.11-x86_64.AppImage`, so each release
-  started empty. To keep your data from such a version, close Acquisition and
-  copy that directory's contents into `~/.local/share/acquisition`.
+- **Linux, before 0.18.12.** The data directory was named after the AppImage
+  file, as that file was called on your disk:
+  `~/.local/share/acquisition-0.18.11-x86_64.AppImage` for the file of
+  0.18.11 as it was downloaded, and `~/.local/share/acquisition.appimage` for
+  one you had renamed to `acquisition.appimage`. So each release started
+  empty. `ls -d ~/.local/share/acquisition*` lists the directories there are.
+  To keep your data from such a version, close Acquisition and copy that
+  directory's contents into `~/.local/share/acquisition`.
 - **macOS, before 0.18.12.** The directory was
   `~/Library/Application Support/Acquisition`. On a standard
   (case-insensitive) volume that is the same folder and nothing changes. On a
