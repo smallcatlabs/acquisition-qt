@@ -997,7 +997,9 @@ namespace {
                                  "actionSetAutomaticallyShopUpdate",
                                  "actionSetDarkTheme",
                                  "actionSetLightTheme",
-                                 "actionSetDefaultTheme"};
+                                 "actionSetDefaultTheme",
+                                 "actionLoggingWARN",
+                                 "actionLoggingINFO"};
 
     // The boxes of the currency dialog, by their labels.
     QCheckBox &currencyBox(const AppFixture &fixture, const QString &label)
@@ -1063,7 +1065,11 @@ void AppSmokeTest::settingsFileIsReadAndWrittenAsItIs()
                           "actionGetUniqueStashes",
                           "actionSetAutomaticTabRefresh",
                           "actionSetAutomaticallyShopUpdate",
-                          "actionSetDarkTheme"}));
+                          "actionSetDarkTheme",
+                          "actionLoggingINFO"}));
+    // The level in force is not the stored one, as after --log-level: the menu
+    // shows the one in force, and the stored one stays (#908).
+    QVERIFY(savedSettings(fixture).contains("\nlog_level=warning\n"));
     auto *tooltip_tabs = window.findChild<QTabWidget *>("itemInfoTypeTabs");
     QVERIFY(tooltip_tabs);
     QCOMPARE(tooltip_tabs->currentIndex(), 1);
@@ -1132,14 +1138,14 @@ void AppSmokeTest::firstStartUsesTheDefaultSettings()
 
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
-    QCOMPARE(ticked<QAction>(fixture.window(), kMenuTicks), QStringList({"actionSetDefaultTheme"}));
+    QCOMPARE(ticked<QAction>(fixture.window(), kMenuTicks),
+             QStringList({"actionSetDefaultTheme", "actionLoggingINFO"}));
     QCOMPARE(fixture.window().findChild<QTabWidget *>("itemInfoTypeTabs")->currentIndex(), 0);
     QVERIFY(QDir(fixture.dir.path()).entryList({"network-capture-*.jsonl"}).isEmpty());
     QCOMPARE(savedSettings(fixture),
              QString("[General]\n"
                      "account=ExampleAccount#0000\n"
                      "league=Hardcore\n"
-                     "log_level=info\n"
                      "login_tab=oauthTab\n"
                      "realm=pc\n"
                      "show_chaos=true\n"

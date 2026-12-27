@@ -73,7 +73,7 @@ Log output goes to `log.txt` in the data directory, at the level chosen; the
 errors. Lines that start with `Qt:` come from the Qt library Acquisition is
 built on; they are only in the file. When reporting a problem, set the level
 to DEBUG, reproduce it, and attach `log.txt`. You can also start with
-`acquisition --log-level DEBUG`.
+`acquisition --log-level DEBUG`, which sets the level for that start only.
 What the forum shop's updates write at each level is in
 [Forum shop](forum-shop.md#what-each-update-did).
 
