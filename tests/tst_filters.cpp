@@ -46,6 +46,7 @@ private slots:
     void itemWithoutColouredSockets();
     void booleanFilter();
     void alternateArtIsToldByAPartOfTheIconsAddress();
+    void noRarityFindsAnItemOfAFrameWithoutOne();
     // #836: one list for the kinds of legacy item.
     void legacyFilter();
     void modsFilter();
@@ -704,6 +705,32 @@ void FiltersTest::alternateArtIsToldByAPartOfTheIconsAddress()
         QVERIFY2(MatchesFilter(*item, filter, BoolState{true}), qPrintable(part));
     }
     QVERIFY(!MatchesFilter(*makeFilterItem("plain", ""), filter, BoolState{true}));
+}
+
+// What each rarity finds is in the golden files. No reply there has a frame
+// the application does not know, or none at all.
+void FiltersTest::noRarityFindsAnItemOfAFrameWithoutOne()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const auto *rarity = findComboFilterSpec(catalog, "Rarity");
+    QVERIFY(rarity);
+
+    poe::Item wire = makeTestWireItemWithId("frame");
+    const auto found = [&](std::optional<poe::FrameType> frame) {
+        wire.frameType = frame;
+        const Item item(emptyGameData(), wire, makeTestStashLocation());
+        QStringList choices;
+        for (const QString &choice : RarityChoices().sliced(1)) {
+            if (MatchesFilter(item, *rarity, ComboState{choice})) {
+                choices << choice;
+            }
+        }
+        return choices;
+    };
+    QCOMPARE(found(poe::FrameType::Normal), (QStringList{"Normal", "Any Non-Unique"}));
+    QCOMPARE(found(static_cast<poe::FrameType>(99)), QStringList());
+    QCOMPARE(found(std::nullopt), QStringList());
 }
 
 void FiltersTest::legacyFilter()

@@ -4202,9 +4202,10 @@ void MainWindowTest::pricedFilterFollowsTheGameAndAReload()
     QCOMPARE(names(), QStringList({"Alpha Sword"}));
     QCOMPARE(resets.count(), 0);
 
-    QCOMPARE(fixture.buyoutFixture.repo
-                 ->saveItemBuyout(makeChaosBuyout(8), "item-b", tab.id(), tab.type(), true),
-             BuyoutSaveResult::Saved);
+    QVERIFY(fixture.buyoutFixture.repo->saveItemBuyout(makeChaosBuyout(8),
+                                                       "item-b",
+                                                       tab.id(),
+                                                       tab.type()));
     fixture.buyoutFixture.manager->ReloadBuyouts();
     QCoreApplication::processEvents();
     QCOMPARE(names(), QStringList({"Alpha Sword", "Bravo Sword"}));

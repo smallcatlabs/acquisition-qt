@@ -1,12 +1,14 @@
-items, with those socketed in others: 80
+items, with those socketed in others: 81
 items without a category: 0
-mod lines read into mod tables: 266
+mod lines read into mod tables: 268
 mod lines that reach no mod name: 8, 2 of them different
   7% more Attack Damage per Frenzy Charge
   7% more Attack Speed per Frenzy Charge
-mod lines filed under their own text: 116, 70 of them different
+mod lines filed under their own text: 118, 72 of them different
   +18% Chance to Block Attack Damage
   +35% to Damage over Time Multiplier
+  +5% chance to Block Spell Damage while holding a Shield
+  +7% Chance to Block Spell Damage while holding a Shield
   +75% to Monster Critical Strike Multiplier
   -2 Physical Damage taken from Attack Hits
   -633 to Accuracy Rating

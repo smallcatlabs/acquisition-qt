@@ -74,8 +74,8 @@ namespace {
         if (subject.reply.crucible) {
             return false;
         }
-        return std::ranges::none_of(subject.item.text_mods(), [](const auto &section) {
-            return std::ranges::any_of(section.second, [](const QString &line) {
+        return std::ranges::none_of(subject.item.text_mods(), [](const ItemMods &lines) {
+            return std::ranges::any_of(lines, [](const QString &line) {
                 return line.contains(QStringLiteral("modifier magnitudes"), Qt::CaseInsensitive);
             });
         });
@@ -147,15 +147,9 @@ std::optional<QString> OldValueLegacy(const LegacySubject &subject)
     }
     const double quality = CatalystQuality(reply);
 
-    static const std::array<QString, 3> sections{QStringLiteral("fracturedMods"),
-                                                 QStringLiteral("explicitMods"),
-                                                 QStringLiteral("craftedMods")};
-    for (const QString &section : sections) {
-        const auto lines = subject.item.text_mods().find(section);
-        if (lines == subject.item.text_mods().end()) {
-            continue;
-        }
-        for (const QString &line : lines->second) {
+    for (const ModSection section :
+         {ModSection::Fractured, ModSection::Explicit, ModSection::Crafted}) {
+        for (const QString &line : subject.item.text_mods(section)) {
             const AffixTable::Reading reading = AffixTable::Read(line);
             const Affixes affixes = subject.game_data.AffixesOf(item_class, reading.key);
             if (reading.values.empty() || affixes.empty()) {

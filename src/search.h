@@ -57,6 +57,13 @@ public:
     // tree order.
     Items items() const;
     const std::vector<std::unique_ptr<Column>> &columns() const { return m_columns; }
+    // Null when there is no such column: Qt asks for -1 to mean "no column".
+    const Column *columnAt(int column) const
+    {
+        return ((column >= 0) && (column < static_cast<int>(m_columns.size())))
+                   ? m_columns[column].get()
+                   : nullptr;
+    }
     ItemsModel &model() { return m_model; }
     // How the tree showing this search was left (#297): read and written
     // only by the tree's controller, never here.
@@ -282,6 +289,7 @@ private:
     const ItemLocation &canonicalLocation(const ItemLocation &embedded) const;
 
     void RebuildRowLookups();
+    void RebuildKeyLookup();
     int FindBucketRow(const LocationInventory::Key &key) const;
 
     // Folder-tree structure (folder-tree D2, D3, D7, D8), By-Tab only. The By-Tab

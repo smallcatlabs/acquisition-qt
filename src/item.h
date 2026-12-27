@@ -20,6 +20,7 @@
 #include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
 #include "modtable.h"
+#include "poe/types/displaymode.h"
 #include "poe/types/item.h"
 #include "poe/types/itemproperty.h"
 #include "poe/types/itemsocket.h"
@@ -32,7 +33,10 @@ namespace poe {
 
 struct ItemSocketGroup
 {
-    int r, g, b, w;
+    int r{0};
+    int g{0};
+    int b{0};
+    int w{0};
 };
 
 struct ItemPropertyValue
@@ -45,7 +49,7 @@ struct ItemProperty
 {
     QString name;
     std::vector<ItemPropertyValue> values;
-    int display_mode;
+    poe::DisplayMode display_mode;
 };
 
 // A requirement has the shape of a property, in the API too, and at least
@@ -68,6 +72,25 @@ struct ItemSocket
 class GameData;
 
 using ItemMods = std::vector<QString>;
+
+// The sections an item's mod lines are shown and searched in. They are
+// declared in the order the mod table takes them (Item::LoadModifiers): of
+// lines whose names differ only in case the first spells the name, and a sum
+// of fractions depends on the order in its last digit. What shows an item has
+// its own order.
+enum class ModSection {
+    Crafted,
+    Crucible,
+    Enchant,
+    Explicit,
+    Fractured,
+    Implicit,
+    Mutated,
+    Rune,
+    Vestigial
+};
+inline constexpr size_t kModSectionCount = static_cast<size_t>(ModSection::Vestigial) + 1;
+
 enum class UnnamedLine;               // modlist.h
 enum class AffixSide : unsigned char; // affixtable.h
 
@@ -123,9 +146,9 @@ public:
         ReportEveryOccurrence &operator=(const ReportEveryOccurrence &) = delete;
     };
 
-    QString id() const { return m_uid; }
-    QString name() const { return m_name; }
-    QString typeLine() const { return m_typeLine; }
+    const QString &id() const { return m_uid; }
+    const QString &name() const { return m_name; }
+    const QString &typeLine() const { return m_typeLine; }
     // The base type the item's class was found by (GameData::ClassOf).
     const QString &baseType() const { return m_baseType; }
     QString PrettyName() const;
@@ -144,8 +167,7 @@ public:
     bool mutated() const { return m_mutated; }
     bool hasInfluence(INFLUENCE_TYPES type) const
     {
-        return std::find(m_influenceList.begin(), m_influenceList.end(), type)
-               != m_influenceList.end();
+        return std::ranges::contains(m_influenceList, type);
     }
     INFLUENCE_TYPES influenceLeft() const
     {
@@ -165,11 +187,13 @@ public:
     const std::vector<ItemLegacy> &legacy() const { return m_legacy; }
     bool IsLegacy(LegacyKind kind) const
     {
-        return std::ranges::find(m_legacy, kind, &ItemLegacy::kind) != m_legacy.end();
+        return std::ranges::contains(m_legacy, kind, &ItemLegacy::kind);
     }
     int w() const { return m_w; }
     int h() const { return m_h; }
-    int frameType() const { return m_frameType; }
+    // None when the reply named no frame; a number the enum has no name for is
+    // kept.
+    std::optional<poe::FrameType> frameType() const { return m_frameType; }
     // What becomes of a mod line that fits no mod name of the game data
     // (#429). On a gem, a currency item and a divination card the lines
     // are the game's description of the item, so they are dropped; on
@@ -206,21 +230,26 @@ public:
     const std::vector<QString> &scourge_mods() const { return m_scourge_mods; }
     std::optional<unsigned> scourge_tier() const { return m_scourge_tier; }
     // The item's mod lines by section, as the game shows them, its markup
-    // read as text: "enchantMods", "runeMods", "implicitMods",
-    // "fracturedMods", "explicitMods", "craftedMods", "mutatedMods",
-    // "vestigialMods" and "crucibleMods". Every item has every section, most
-    // of them without a line. The crucible section holds the lines of the
-    // allocated nodes of the item's crucible tree, that of a node that gives
-    // a support gem among them, and nothing of a node that is not allocated
-    // (#675). The mod table is made of the lines of all the sections, and of
-    // the item's scourge mods, which are in none of them (#797).
-    const std::map<QString, ItemMods> &text_mods() const { return m_text_mods; }
-    const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
-    const QString &hash_v4() const { return m_hash; }
-    const std::vector<std::pair<QString, int>> &elemental_damage() const
+    // read as text; most sections of an item have no line. The crucible
+    // section holds the lines of the allocated nodes of the item's crucible
+    // tree, that of a node that gives a support gem among them, and nothing
+    // of a node that is not allocated (#675). The mod table is made of the
+    // lines of all the sections, and of the item's scourge mods, which are in
+    // none of them (#797).
+    const ItemMods &text_mods(ModSection section) const
     {
-        return m_elemental_damage;
+        return m_text_mods[static_cast<size_t>(section)];
     }
+    // All of them, in the order of ModSection.
+    const std::array<ItemMods, kModSectionCount> &text_mods() const { return m_text_mods; }
+    const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
+    // A digest of the item's content and place: its name, mods, properties and
+    // sockets, and the tab label or character name it was built with. Nothing
+    // stores it: it is only the last tie-break of a sort (tie_break, M3 D5).
+    const QString &content_fingerprint() const { return m_content_fingerprint; }
+    // The damage of each element a weapon has, a range ("10-20"). Its type is
+    // the element: an ElementalDamageType (itemconstants.h).
+    const std::vector<ItemPropertyValue> &elemental_damage() const { return m_elemental_damage; }
     // Requirement values by name, with "Strength", "Dexterity" and
     // "Intelligence" stored under "Str", "Dex" and "Int". A requirement
     // whose name is a pattern ("Level {0} in {1}", a level in a heist job)
@@ -237,10 +266,9 @@ public:
     const std::vector<ItemSocketGroup> &socket_groups() const { return m_socket_groups; }
     const ItemLocation &location() const { return m_location; }
     // Rebase the embedded location onto fresh tab metadata after a tab-list
-    // reconciliation. hash_v4() is deliberately not recomputed: it folds the
-    // tab label, and its only use is the last sort tie-break between items
-    // with no id (tie_break), which needs a stable value per item, not a
-    // current one.
+    // reconciliation. content_fingerprint() is deliberately not recomputed,
+    // though it folds the tab label: a tie-break needs a stable value per
+    // item, not a current one.
     void RebaseLocation(const ItemLocation &fresh_tab) { m_location.rebaseTabMetadata(fresh_tab); }
     const QString &note() const { return m_note; }
     // The price the note sets, or [Ignore] for "Do not index" (#663), parsed
@@ -261,13 +289,16 @@ public:
     const ModTable &mod_table() const { return m_mod_table; }
     int ilvl() const { return m_ilvl; }
     // The tie-break every order of items ends on, as references: name,
-    // then id, then hash (M3 D5). It is the tie-break's one definition:
-    // operator< compares two of these, and Column::suffix copies one into
-    // the sort key. pretty_name is this item's PrettyName(), which the
+    // then id, then content fingerprint (M3 D5). It is the tie-break's one
+    // definition: operator< compares two of these, and Column::suffix copies
+    // one into the sort key. pretty_name is this item's PrettyName(), which the
     // caller computes once and keeps alive while the tuple is used; a
     // temporary is refused.
     using TieBreak = std::tuple<const QString &, const QString &, const QString &>;
-    TieBreak tie_break(const QString &pretty_name) const { return {pretty_name, m_uid, m_hash}; }
+    TieBreak tie_break(const QString &pretty_name) const
+    {
+        return {pretty_name, m_uid, m_content_fingerprint};
+    }
     TieBreak tie_break(const QString &&pretty_name) const = delete;
     bool operator<(const Item &other) const;
     // Whether Path of Building imports this item: decided by its item class
@@ -292,7 +323,7 @@ private:
     void LoadProperties(const std::vector<poe::ItemProperty> &properties);
     void LoadRequirements(const std::vector<poe::ItemProperty> &requirements);
     void LoadSockets(const std::vector<poe::ItemSocket> &sockets);
-    void CalculateHash(const poe::Item &json);
+    void CalculateContentFingerprint(const poe::Item &json);
 
     QString m_name;
     ItemLocation m_location;
@@ -323,17 +354,16 @@ private:
     unsigned char m_veiled_suffixes{0};
     int m_w{0};
     int m_h{0};
-    int m_frameType{-1};
+    std::optional<poe::FrameType> m_frameType;
     int m_foil_variation{0}; // the API's foilVariation; 0 when it sends none
     QString m_icon;
     std::map<QString, QString> m_properties;
     std::map<QString, double> m_numeric_properties;
-    QString m_hash;
-    // vector of pairs [damage, type]
-    std::vector<std::pair<QString, int>> m_elemental_damage;
+    QString m_content_fingerprint;
+    std::vector<ItemPropertyValue> m_elemental_damage;
     int m_sockets_cnt{0};
     int m_links_cnt{0};
-    ItemSocketGroup m_sockets{0, 0, 0, 0};
+    ItemSocketGroup m_sockets;
     std::vector<ItemSocketGroup> m_socket_groups;
     std::map<QString, int> m_requirements;
     int m_count{1};
@@ -341,14 +371,14 @@ private:
     std::vector<ItemProperty> m_text_properties;
     std::vector<ItemRequirement> m_text_requirements;
     std::vector<ItemProperty> m_granted_skills;
-    std::map<QString, ItemMods> m_text_mods;
+    std::array<ItemMods, kModSectionCount> m_text_mods;
     // The affix side of each line of a section of m_text_mods, in the
     // lines' order, for the header GameText writes. A side is looked up
     // only for a line whose header names one (LoadModifiers), and a section
     // none of whose lines has a side has no entry here: most items have
     // none.
-    std::map<QString, std::vector<AffixSide>> m_affix_sides;
-    // The places, among the lines of m_text_mods' "fracturedMods", of those
+    std::map<ModSection, std::vector<AffixSide>> m_affix_sides;
+    // The places, among the lines of the fractured section, of those
     // the game flags crafted as well. GameText names both kinds in such a
     // line's header (#668), and the item is crafted by it (crafted(), #680);
     // everything else reads the line as a fractured one. Most items have
@@ -359,7 +389,7 @@ private:
     std::vector<QString> m_scourge_mods;
     // The allocated nodes of the item's crucible tree, in the order of their
     // numbers in the tree, which is the order the game's copy writes them in
-    // (#666). Their lines are m_text_mods' "crucibleMods", each node's
+    // (#666). Their lines are the crucible section's, each node's
     // together and in that order, where the item's other readers find them
     // (#675); here is what GameText writes over each node's lines, and only
     // GameText reads it. The API's `crucibleMods` is one list of lines, in

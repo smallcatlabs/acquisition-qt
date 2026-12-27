@@ -22,7 +22,7 @@ std::optional<QString> LabyrinthEnchantmentLegacy(const LegacySubject &subject)
     if (!categories.contains(subject.item.category())) {
         return std::nullopt;
     }
-    for (const QString &line : subject.item.text_mods().at("enchantMods")) {
+    for (const QString &line : subject.item.text_mods(ModSection::Enchant)) {
         if (subject.game_data.EnchantmentSourceOf(line) == EnchantmentSource::Labyrinth) {
             return QStringLiteral("has the Labyrinth enchantment \"%1\"").arg(line.simplified());
         }

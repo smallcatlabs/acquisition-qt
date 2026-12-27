@@ -12,11 +12,11 @@
 
 // The M3 sort key (M3 D1): the comparator's own tuple,
 // materialized once per item by Column::key. The head is the column
-// family's comparator tuple; the suffix is the (PrettyName, uid, hash)
-// tie-break in D5's intended order. Keys order by plain tuple comparison,
-// so a keyed sort reproduces the comparator's order without paying the
-// regex/QVariant work per comparison (keyedOrderMatchesComparatorOrder is
-// the equivalence pin).
+// family's comparator tuple; the suffix is the (PrettyName, uid,
+// content fingerprint) tie-break in D5's intended order. Keys order by
+// plain tuple comparison, so a keyed sort reproduces the comparator's order
+// without paying the regex/QVariant work per comparison
+// (keyedOrderMatchesComparatorOrder is the equivalence pin).
 struct ItemSortKey
 {
     // One alternative per comparator family. Every key in a single sort is

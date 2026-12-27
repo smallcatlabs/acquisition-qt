@@ -6,26 +6,74 @@
 
 #include <QRegularExpression>
 
-const QString Buyout::m_buyout_type_error;
+#include <algorithm>
+#include <array>
+#include <map>
 
-const Buyout::BuyoutTypeMap Buyout::m_buyout_type_as_tag = {{BUYOUT_TYPE_IGNORE, "[ignore]"},
-                                                            {BUYOUT_TYPE_BUYOUT, "b/o"},
-                                                            {BUYOUT_TYPE_FIXED, "price"},
-                                                            {BUYOUT_TYPE_NO_PRICE, "no price"},
-                                                            {BUYOUT_TYPE_CURRENT_OFFER, "c/o"},
-                                                            {BUYOUT_TYPE_INHERIT, ""}};
+using namespace Qt::StringLiterals;
 
-const Buyout::BuyoutTypeMap Buyout::m_buyout_type_as_prefix = {{BUYOUT_TYPE_IGNORE, ""},
-                                                               {BUYOUT_TYPE_BUYOUT, " ~b/o "},
-                                                               {BUYOUT_TYPE_FIXED, " ~price "},
-                                                               {BUYOUT_TYPE_CURRENT_OFFER, " ~c/o "},
-                                                               {BUYOUT_TYPE_NO_PRICE, ""},
-                                                               {BUYOUT_TYPE_INHERIT, ""}};
+namespace {
 
-const Buyout::BuyoutSourceMap Buyout::m_buyout_source_as_tag = {{BUYOUT_SOURCE_NONE, ""},
-                                                                {BUYOUT_SOURCE_MANUAL, "manual"},
-                                                                {BUYOUT_SOURCE_GAME, "game"},
-                                                                {BUYOUT_SOURCE_AUTO, "auto"}};
+    // One buyout type, in one place.
+    struct TypeInfo
+    {
+        BuyoutType type;
+        // The persistence key in both price tables and in the legacy
+        // importer, and the word a price is shown with. Never changed.
+        QLatin1StringView tag;
+        // What a price's title in the forum shop starts with. Changing one
+        // posts every thread that holds such a price again.
+        QLatin1StringView prefix;
+    };
+
+    struct SourceInfo
+    {
+        BuyoutSource source;
+        // The persistence key, as a type's tag is.
+        QLatin1StringView tag;
+    };
+
+    // An empty text is written "", never left out: a view of nothing gives a
+    // null string, which the NOT NULL columns of the price tables refuse.
+    constexpr std::array kTypes{
+        TypeInfo{Buyout::BUYOUT_TYPE_IGNORE, "[ignore]"_L1, ""_L1},
+        TypeInfo{Buyout::BUYOUT_TYPE_BUYOUT, "b/o"_L1, " ~b/o "_L1},
+        TypeInfo{Buyout::BUYOUT_TYPE_FIXED, "price"_L1, " ~price "_L1},
+        TypeInfo{Buyout::BUYOUT_TYPE_CURRENT_OFFER, "c/o"_L1, " ~c/o "_L1},
+        TypeInfo{Buyout::BUYOUT_TYPE_NO_PRICE, "no price"_L1, ""_L1},
+        TypeInfo{Buyout::BUYOUT_TYPE_INHERIT, ""_L1, ""_L1},
+    };
+
+    constexpr std::array kSources{
+        SourceInfo{Buyout::BUYOUT_SOURCE_NONE, ""_L1},
+        SourceInfo{Buyout::BUYOUT_SOURCE_MANUAL, "manual"_L1},
+        SourceInfo{Buyout::BUYOUT_SOURCE_GAME, "game"_L1},
+        SourceInfo{Buyout::BUYOUT_SOURCE_AUTO, "auto"_L1},
+    };
+
+    // The row of a type. Every type has one (the typesKeepTheirTagsAndPrefixes
+    // test); without one its texts are null, which no price table stores.
+    TypeInfo InfoOf(BuyoutType type)
+    {
+        const auto row = std::ranges::find(kTypes, type, &TypeInfo::type);
+        if (row == kTypes.end()) {
+            spdlog::warn("No text for buyout type {}. Please report this.", type);
+            return {};
+        }
+        return *row;
+    }
+
+    SourceInfo InfoOf(BuyoutSource source)
+    {
+        const auto row = std::ranges::find(kSources, source, &SourceInfo::source);
+        if (row == kSources.end()) {
+            spdlog::warn("No text for buyout source {}. Please report this.", source);
+            return {};
+        }
+        return *row;
+    }
+
+} // namespace
 
 bool Buyout::IsValid() const
 {
@@ -73,22 +121,16 @@ bool Buyout::RequiresRefresh() const
     return !(type == BUYOUT_TYPE_IGNORE || type == BUYOUT_TYPE_INHERIT);
 }
 
-BuyoutSource Buyout::TagAsBuyoutSource(QString tag)
+BuyoutSource Buyout::TagAsBuyoutSource(const QString &tag)
 {
-    auto &m = m_buyout_source_as_tag;
-    auto const &it = std::find_if(m.begin(), m.end(), [&](BuyoutSourceMap::value_type const &x) {
-        return x.second == tag;
-    });
-    return (it != m.end()) ? it->first : BUYOUT_SOURCE_NONE;
+    const auto row = std::ranges::find(kSources, tag, &SourceInfo::tag);
+    return (row != kSources.end()) ? row->source : BUYOUT_SOURCE_NONE;
 }
 
-BuyoutType Buyout::TagAsBuyoutType(QString tag)
+BuyoutType Buyout::TagAsBuyoutType(const QString &tag)
 {
-    auto &m = m_buyout_type_as_tag;
-    auto const &it = std::find_if(m.begin(), m.end(), [&](BuyoutTypeMap::value_type const &x) {
-        return x.second == tag;
-    });
-    return (it != m.end()) ? it->first : BUYOUT_TYPE_INHERIT;
+    const auto row = std::ranges::find(kTypes, tag, &TypeInfo::tag);
+    return (row != kTypes.end()) ? row->type : BUYOUT_TYPE_INHERIT;
 }
 
 QString Buyout::AsText() const
@@ -113,43 +155,19 @@ double Buyout::UnitValue() const
     return m_lot ? value / *m_lot : value;
 }
 
-const QString &Buyout::BuyoutTypeAsTag() const
+QString Buyout::BuyoutTypeAsTag() const
 {
-    auto const &it = m_buyout_type_as_tag.find(type);
-    if (it != m_buyout_type_as_tag.end()) {
-        return it->second;
-    } else {
-        spdlog::warn(
-            "No mapping from buyout type: {} to tag. This should never happen - please report.",
-            type);
-        return m_buyout_type_error;
-    }
+    return InfoOf(type).tag;
 }
 
-const QString &Buyout::BuyoutTypeAsPrefix() const
+QString Buyout::BuyoutTypeAsPrefix() const
 {
-    auto const &it = m_buyout_type_as_prefix.find(type);
-    if (it != m_buyout_type_as_prefix.end()) {
-        return it->second;
-    } else {
-        spdlog::warn(
-            "No mapping from buyout type: {} to prefix. This should never happen - please report.",
-            type);
-        return m_buyout_type_error;
-    }
+    return InfoOf(type).prefix;
 }
 
-const QString &Buyout::BuyoutSourceAsTag() const
+QString Buyout::BuyoutSourceAsTag() const
 {
-    auto const &it = m_buyout_source_as_tag.find(source);
-    if (it != m_buyout_source_as_tag.end()) {
-        return it->second;
-    } else {
-        spdlog::warn(
-            "No mapping from buyout source: {} to tag. This should never happen - please report.",
-            source);
-        return m_buyout_type_error;
-    }
+    return InfoOf(source).tag;
 }
 
 const QString &Buyout::CurrencyAsTag() const
@@ -166,11 +184,6 @@ bool Buyout::operator==(const Buyout &o) const
 {
     return o.Amount() == Amount() && o.type == type && o.currency == currency
            && o.inherited == inherited && o.source == source;
-}
-
-bool Buyout::operator!=(const Buyout &o) const
-{
-    return !(o == *this);
 }
 
 Buyout ParseGamePrice(const QString &text)

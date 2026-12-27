@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QMetaEnum>
 #include <QTest>
 
 #include "buyout.h"
 #include "column.h"
 #include "testsuite.h"
+
+#include <array>
 
 class BuyoutTest : public QObject
 {
@@ -15,6 +18,8 @@ private slots:
     void statePredicates();
     void pricesLessThanAMillionthApartAreNotEqual();
     void aPriceIsWrittenWithItsCurrencysWord();
+    void typesKeepTheirTagsAndPrefixes();
+    void sourcesKeepTheirTags();
     void lastUpdateCountsWholeUnits_data();
     void lastUpdateCountsWholeUnits();
 };
@@ -115,6 +120,68 @@ void BuyoutTest::aPriceIsWrittenWithItsCurrencysWord()
 
     const Buyout chaos(5, Buyout::BUYOUT_TYPE_FIXED, Currency::CURRENCY_CHAOS_ORB, when);
     QCOMPARE(chaos.AsText(), QString("price 5 chaos"));
+}
+
+// The tags are stored in both price tables, and the prefixes are in every
+// forum shop post: neither may ever change. An empty tag is not a null one,
+// which SQLite would refuse in a NOT NULL column. A tag this build does not
+// know reads as a price inherited.
+void BuyoutTest::typesKeepTheirTagsAndPrefixes()
+{
+    struct Row
+    {
+        BuyoutType type;
+        const char *tag;
+        const char *prefix;
+    };
+    constexpr std::array rows{
+        Row{Buyout::BUYOUT_TYPE_IGNORE, "[ignore]", ""},
+        Row{Buyout::BUYOUT_TYPE_BUYOUT, "b/o", " ~b/o "},
+        Row{Buyout::BUYOUT_TYPE_FIXED, "price", " ~price "},
+        Row{Buyout::BUYOUT_TYPE_CURRENT_OFFER, "c/o", " ~c/o "},
+        Row{Buyout::BUYOUT_TYPE_NO_PRICE, "no price", ""},
+        Row{Buyout::BUYOUT_TYPE_INHERIT, "", ""},
+    };
+    QCOMPARE(int(rows.size()), QMetaEnum::fromType<BuyoutType>().keyCount());
+    for (const Row &row : rows) {
+        Buyout buyout;
+        buyout.type = row.type;
+        QCOMPARE(buyout.BuyoutTypeAsTag(), QString(row.tag));
+        QVERIFY(!buyout.BuyoutTypeAsTag().isNull());
+        QCOMPARE(buyout.BuyoutTypeAsPrefix(), QString(row.prefix));
+        QCOMPARE(Buyout::TagAsBuyoutType(row.tag), row.type);
+    }
+    QCOMPARE(Buyout::TagAsBuyoutType("bid"), Buyout::BUYOUT_TYPE_INHERIT);
+    QCOMPARE(Buyout::TagAsBuyoutType("B/O"), Buyout::BUYOUT_TYPE_INHERIT);
+    QCOMPARE(Buyout::TagAsBuyoutType(QString()), Buyout::BUYOUT_TYPE_INHERIT);
+}
+
+// The sources' tags are stored beside the types' and keep the same rules; one
+// this build does not know reads as no source.
+void BuyoutTest::sourcesKeepTheirTags()
+{
+    struct Row
+    {
+        BuyoutSource source;
+        const char *tag;
+    };
+    constexpr std::array rows{
+        Row{Buyout::BUYOUT_SOURCE_NONE, ""},
+        Row{Buyout::BUYOUT_SOURCE_MANUAL, "manual"},
+        Row{Buyout::BUYOUT_SOURCE_GAME, "game"},
+        Row{Buyout::BUYOUT_SOURCE_AUTO, "auto"},
+    };
+    QCOMPARE(int(rows.size()), QMetaEnum::fromType<BuyoutSource>().keyCount());
+    for (const Row &row : rows) {
+        Buyout buyout;
+        buyout.source = row.source;
+        QCOMPARE(buyout.BuyoutSourceAsTag(), QString(row.tag));
+        QVERIFY(!buyout.BuyoutSourceAsTag().isNull());
+        QCOMPARE(Buyout::TagAsBuyoutSource(row.tag), row.source);
+    }
+    QCOMPARE(Buyout::TagAsBuyoutSource("import"), Buyout::BUYOUT_SOURCE_NONE);
+    QCOMPARE(Buyout::TagAsBuyoutSource("Manual"), Buyout::BUYOUT_SOURCE_NONE);
+    QCOMPARE(Buyout::TagAsBuyoutSource(QString()), Buyout::BUYOUT_SOURCE_NONE);
 }
 
 // The Last Update column's text: the largest unit of which at least one

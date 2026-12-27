@@ -18,7 +18,7 @@ std::optional<QString> HarvestFlaskEnchantmentLegacy(const LegacySubject &subjec
     if (!subject.item.category().endsWith(QLatin1StringView{"flasks"})) {
         return std::nullopt;
     }
-    for (const QString &line : subject.item.text_mods().at("enchantMods")) {
+    for (const QString &line : subject.item.text_mods(ModSection::Enchant)) {
         if (subject.game_data.EnchantmentSourceOf(line) == EnchantmentSource::HarvestFlask) {
             return QStringLiteral("has the Harvest enchantment \"%1\"").arg(line.simplified());
         }

@@ -321,7 +321,7 @@ void ItemLegacyTest::aTreeWithNoNodeAllocatedIsEnough()
     maul.remove("crucibleMods");
 
     const Item item = build(QJsonDocument(maul).toJson());
-    QVERIFY(item.text_mods().at("crucibleMods").empty());
+    QVERIFY(item.text_mods(ModSection::Crucible).empty());
     QCOMPARE(kindsOf(item), std::vector{LegacyKind::Crucible});
 }
 
@@ -551,7 +551,7 @@ void ItemLegacyTest::aFlaskEnchantedInTheSacredGroveIsHarvestEnchanted()
 void ItemLegacyTest::aFlaskEnchantedByAnOrbIsNotHarvestEnchanted()
 {
     const auto flask = readSceneItem("character-guardian.json", "Ruby Flask", realGameData());
-    QCOMPARE(flask->text_mods().at("enchantMods"), (ItemMods{"Used when Charges reach full"}));
+    QCOMPARE(flask->text_mods(ModSection::Enchant), (ItemMods{"Used when Charges reach full"}));
     QVERIFY(!flask->IsLegacy(LegacyKind::HarvestFlaskEnchantment));
 
     const Item life = buildReal(enchanted("Small Life Flask", {"Used when Charges reach full"}));

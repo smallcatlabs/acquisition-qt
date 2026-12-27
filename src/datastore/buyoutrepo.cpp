@@ -13,6 +13,8 @@
 #include "itemlocation.h"
 #include "util/spdlog_qt.h"
 
+using namespace Qt::StringLiterals;
+
 constexpr const char *CREATE_ITEM_BUYOUT_TABLE{R"(
 CREATE TABLE IF NOT EXISTS item_buyouts (
     item_id         TEXT PRIMARY KEY,
@@ -40,40 +42,12 @@ CREATE TABLE IF NOT EXISTS location_buyouts (
 )
 )"};
 
-constexpr const char *UPSERT_ITEM_BUYOUT{R"(
-INSERT INTO item_buyouts (
-    item_id, location_id, location_type, currency, inherited, last_update, source, type, value
-) VALUES (
-    :item_id, :location_id, :location_type, :currency, :inherited, :last_update, :source, :type, :value
-)
-ON CONFLICT(item_id) DO UPDATE SET
-    location_id     = excluded.location_id,
-    location_type   = excluded.location_type,
-    currency        = excluded.currency,
-    inherited       = excluded.inherited,
-    last_update     = excluded.last_update,
-    source          = excluded.source,
-    type            = excluded.type,
-    value           = excluded.value
-)"};
-
-constexpr const char *UPSERT_LOCATION_BUYOUT{R"(
-INSERT INTO location_buyouts (
-    location_id, location_type, currency, inherited, last_update, source, type, value
-) VALUES (
-    :location_id, :location_type, :currency, :inherited, :last_update, :source, :type, :value
-)
-ON CONFLICT(location_id) DO UPDATE SET
-    location_type   = excluded.location_type,
-    currency        = excluded.currency,
-    inherited       = excluded.inherited,
-    last_update     = excluded.last_update,
-    source          = excluded.source,
-    type            = excluded.type,
-    value           = excluded.value
-)"};
-
-constexpr const char *IMPORT_ITEM_BUYOUT{R"(
+// Each table has one statement that writes a price, for a save and for an
+// import. It replaces the row of the id, except one that holds the same
+// values in every column already (the last WHERE), so that an import can say
+// which prices were there before it. 0 rows affected is therefore success:
+// the price is in the table.
+constexpr const char *WRITE_ITEM_BUYOUT{R"(
 INSERT INTO item_buyouts (
     item_id, location_id, location_type, currency, inherited, last_update, source, type, value
 ) VALUES (
@@ -98,7 +72,7 @@ WHERE item_buyouts.location_id IS NOT excluded.location_id
    OR item_buyouts.value IS NOT excluded.value
 )"};
 
-constexpr const char *IMPORT_LOCATION_BUYOUT{R"(
+constexpr const char *WRITE_LOCATION_BUYOUT{R"(
 INSERT INTO location_buyouts (
     location_id, location_type, currency, inherited, last_update, source, type, value
 ) VALUES (
@@ -121,36 +95,55 @@ WHERE location_buyouts.location_type IS NOT excluded.location_type
    OR location_buyouts.value IS NOT excluded.value
 )"};
 
-constexpr const char *INSERT_ITEM_BUYOUT{R"(
-INSERT INTO item_buyouts (
-    item_id, location_id, location_type, currency, inherited, last_update, source, type, value
-) VALUES (
-    :item_id, :location_id, :location_type, :currency, :inherited, :last_update, :source, :type, :value
-)
-ON CONFLICT(item_id) DO NOTHING
-)"};
-
-constexpr const char *INSERT_LOCATION_BUYOUT{R"(
-INSERT INTO location_buyouts (
-    location_id, location_type, currency, inherited, last_update, source, type, value
-) VALUES (
-    :location_id, :location_type, :currency, :inherited, :last_update, :source, :type, :value
-)
-ON CONFLICT(location_id) DO NOTHING
-)"};
-
 namespace {
 
-    // No save path stores a price the game set (#293): it is read again
-    // from the game at every refresh, and a stored copy is never read back.
-    bool refusesGamePrice(const Buyout &buyout, const char *where, const QString &id)
+    // The two tables of prices: the items' and the locations', a location
+    // being a tab or a character. They have the same columns, but an item's
+    // row also names the location the item is in. What is done with a price
+    // is written once, below, for both.
+    struct PriceTable
     {
-        if (!buyout.IsGameSet()) {
-            return false;
-        }
-        spdlog::error("BuyoutRepo::{}: refusing to store a price set in the game for {}", where, id);
-        return true;
-    }
+        // What a row prices, in the errors the user sees and in the log.
+        QLatin1StringView name;
+        // Reads the id and the price (readPrice), for selectAuthored.
+        const char *load;
+        // Reads the source of the row of one id, and whether the row holds
+        // the values bound; for selectAuthored, with `of_id`.
+        const char *compare;
+        const char *of_id;
+        const char *write;
+        const char *remove;
+    };
+
+    constexpr PriceTable kItems{
+        .name = "item"_L1,
+        .load = "SELECT item_id, currency, inherited, last_update, source, type, value"
+                " FROM item_buyouts",
+        .compare = "SELECT source,"
+                   "    (location_id = :location_id AND location_type = :location_type"
+                   "     AND currency = :currency AND inherited = :inherited"
+                   "     AND last_update = :last_update AND source = :source"
+                   "     AND type = :type AND value = :value) AS identical"
+                   " FROM item_buyouts",
+        .of_id = "item_id = :item_id",
+        .write = WRITE_ITEM_BUYOUT,
+        .remove = "DELETE FROM item_buyouts WHERE item_id = ?",
+    };
+
+    constexpr PriceTable kLocations{
+        .name = "location"_L1,
+        .load = "SELECT location_id, currency, inherited, last_update, source, type, value"
+                " FROM location_buyouts",
+        .compare = "SELECT source,"
+                   "    (location_type = :location_type AND currency = :currency"
+                   "     AND inherited = :inherited AND last_update = :last_update"
+                   "     AND source = :source AND type = :type AND value = :value)"
+                   " AS identical"
+                   " FROM location_buyouts",
+        .of_id = "location_id = :location_id",
+        .write = WRITE_LOCATION_BUYOUT,
+        .remove = "DELETE FROM location_buyouts WHERE location_id = ?",
+    };
 
     // The rows a user authored (#293): not a copy of a tab's price that an
     // older build stored on each item, marked inherited, and not a price
@@ -176,10 +169,11 @@ namespace {
         case ItemLocationType::CHARACTER:
             return "character";
         }
+        // Null, which the tables refuse.
         return {};
     }
 
-    void bindBuyout(QSqlQuery &query, const Buyout &buyout)
+    void bindPrice(QSqlQuery &query, const Buyout &buyout)
     {
         query.bindValue(":currency", buyout.CurrencyAsTag());
         query.bindValue(":inherited", buyout.inherited);
@@ -187,6 +181,179 @@ namespace {
         query.bindValue(":source", buyout.BuyoutSourceAsTag());
         query.bindValue(":type", buyout.BuyoutTypeAsTag());
         query.bindValue(":value", buyout.value);
+    }
+
+    // Every column of a row, for `write` and `compare` of its table.
+    void bindRow(QSqlQuery &query, const ItemBuyoutWrite &row)
+    {
+        query.bindValue(":item_id", row.item_id);
+        query.bindValue(":location_id", row.location_id);
+        query.bindValue(":location_type", locationTypeTag(row.location_type));
+        bindPrice(query, row.buyout);
+    }
+
+    void bindRow(QSqlQuery &query, const LocationBuyoutWrite &row)
+    {
+        query.bindValue(":location_id", row.location_id);
+        query.bindValue(":location_type", locationTypeTag(row.location_type));
+        bindPrice(query, row.buyout);
+    }
+
+    const QString &idOf(const ItemBuyoutWrite &row)
+    {
+        return row.item_id;
+    }
+
+    const QString &idOf(const LocationBuyoutWrite &row)
+    {
+        return row.location_id;
+    }
+
+    // The price in a row that `load` of its table read.
+    Buyout readPrice(const QSqlQuery &query)
+    {
+        Buyout buyout;
+        buyout.currency = Currency::FromTag(query.value(1).toString());
+        buyout.inherited = query.value(2).toBool();
+        buyout.last_update = query.value(3).toDateTime();
+        buyout.source = Buyout::TagAsBuyoutSource(query.value(4).toString());
+        buyout.type = Buyout::TagAsBuyoutType(query.value(5).toString());
+        buyout.value = query.value(6).toDouble();
+        return buyout;
+    }
+
+    std::optional<std::unordered_map<QString, Buyout>> loadPrices(QSqlDatabase &db,
+                                                                  const PriceTable &table)
+    {
+        spdlog::debug("BuyoutRepo: loading the {} prices", QString(table.name));
+
+        QSqlQuery q(db);
+        if (!q.prepare(selectAuthored(table.load))) {
+            spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
+            return std::nullopt;
+        }
+        if (!q.exec()) {
+            ds::logQueryError("BuyoutRepo::loadPrices()", q);
+            return std::nullopt;
+        }
+        std::unordered_map<QString, Buyout> buyouts;
+        while (q.next()) {
+            buyouts[q.value(0).toString()] = readPrice(q);
+        }
+        if (q.lastError().isValid()) {
+            ds::logQueryError("BuyoutRepo::loadPrices()", q);
+            return std::nullopt;
+        }
+        return buyouts;
+    }
+
+    bool removePrice(QSqlDatabase &db, const PriceTable &table, const QString &id)
+    {
+        QSqlQuery q(db);
+        if (!q.prepare(table.remove)) {
+            spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
+            return false;
+        }
+        q.addBindValue(id);
+        if (!q.exec()) {
+            ds::logQueryError("BuyoutRepo::removePrice()", q);
+            return false;
+        }
+        return true;
+    }
+
+    // No save path stores a price the game set (#293): it is read again
+    // from the game at every refresh, and a stored copy is never read back.
+    template<typename Row>
+    bool refusesGamePrice(const PriceTable &table, const Row &row)
+    {
+        if (!row.buyout.IsGameSet()) {
+            return false;
+        }
+        spdlog::error("BuyoutRepo: refusing to store a price set in the game for {} {}",
+                      QString(table.name),
+                      idOf(row));
+        return true;
+    }
+
+    template<typename Row>
+    bool savePrice(QSqlDatabase &db, const PriceTable &table, const Row &row)
+    {
+        if (refusesGamePrice(table, row)) {
+            return false;
+        }
+        QSqlQuery q(db);
+        if (!q.prepare(table.write)) {
+            spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
+            return false;
+        }
+        bindRow(q, row);
+        if (!q.exec()) {
+            ds::logQueryError("BuyoutRepo::savePrice()", q);
+            return false;
+        }
+        return true;
+    }
+
+    // Writes the rows of an import into one table and adds what became of
+    // each to `results`. Stops at the first that fails and returns why; the
+    // caller has the transaction, and takes back what was written.
+    template<typename Row>
+    std::optional<QString> importPrices(QSqlDatabase &db,
+                                        const PriceTable &table,
+                                        const std::vector<Row> &rows,
+                                        std::vector<BuyoutSaveResult> &results)
+    {
+        if (rows.empty()) {
+            return std::nullopt;
+        }
+        QSqlQuery compare(db);
+        QSqlQuery write(db);
+        const auto notPrepared = [&table](const QSqlQuery &query) {
+            return QString("Could not prepare %1 buyout import: %2")
+                .arg(table.name, query.lastError().text());
+        };
+        if (!compare.prepare(selectAuthored(table.compare, table.of_id))) {
+            return notPrepared(compare);
+        }
+        if (!write.prepare(table.write)) {
+            return notPrepared(write);
+        }
+        results.reserve(rows.size());
+        for (const Row &row : rows) {
+            // The manual guard reads the target row inside the same
+            // transaction, so a manual price written between plan and apply
+            // (a later hand edit, or the auto-refresh timer) is seen and
+            // protected here rather than trusted to the plan-time prefill. A
+            // manual row identical to the incoming write is this plan's own
+            // earlier import, so a re-run still reports it already-present
+            // instead of protected.
+            if (!row.allow_manual_overwrite) {
+                bindRow(compare, row);
+                if (!compare.exec()) {
+                    ds::logQueryError("BuyoutRepo::importPrices(compare)", compare);
+                    return QString("Could not check %1 '%2': %3")
+                        .arg(table.name, idOf(row), compare.lastError().text());
+                }
+                if (compare.next()
+                    && (Buyout::TagAsBuyoutSource(compare.value(0).toString())
+                        == Buyout::BUYOUT_SOURCE_MANUAL)) {
+                    results.push_back(compare.value(1).toBool()
+                                          ? BuyoutSaveResult::Existing
+                                          : BuyoutSaveResult::ProtectedManual);
+                    continue;
+                }
+            }
+            bindRow(write, row);
+            if (!write.exec()) {
+                ds::logQueryError("BuyoutRepo::importPrices(write)", write);
+                return QString("Could not save %1 '%2': %3")
+                    .arg(table.name, idOf(row), write.lastError().text());
+            }
+            results.push_back(write.numRowsAffected() == 0 ? BuyoutSaveResult::Existing
+                                                           : BuyoutSaveResult::Saved);
+        }
+        return std::nullopt;
     }
 
 } // namespace
@@ -217,78 +384,12 @@ bool BuyoutRepo::ensureSchema()
 
 std::optional<std::unordered_map<QString, Buyout>> BuyoutRepo::loadItemBuyouts()
 {
-    spdlog::debug("BuyoutRepo: getting item buyouts");
-
-    QSqlQuery q(m_db);
-    if (!q.prepare(selectAuthored("SELECT"
-                                  "    item_id, location_id, location_type,"
-                                  "    currency, inherited, last_update, source, type, value"
-                                  " FROM item_buyouts"))) {
-        spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
-        return std::nullopt;
-    }
-
-    if (!q.exec()) {
-        ds::logQueryError("BuyoutRepo::loadItemBuyouts()", q);
-        return std::nullopt;
-    }
-
-    std::unordered_map<QString, Buyout> buyouts;
-
-    while (q.next()) {
-        const QString item_id = q.value(0).toString();
-        Buyout buyout;
-        buyout.currency = Currency::FromTag(q.value(3).toString());
-        buyout.inherited = q.value(4).toBool();
-        buyout.last_update = q.value(5).toDateTime();
-        buyout.source = Buyout::TagAsBuyoutSource(q.value(6).toString());
-        buyout.type = Buyout::TagAsBuyoutType(q.value(7).toString());
-        buyout.value = q.value(8).toDouble();
-        buyouts[item_id] = buyout;
-    }
-    if (q.lastError().isValid()) {
-        ds::logQueryError("BuyoutRepo::loadItemBuyouts()", q);
-        return std::nullopt;
-    }
-    return buyouts;
+    return loadPrices(m_db, kItems);
 }
 
 std::optional<std::unordered_map<QString, Buyout>> BuyoutRepo::loadLocationBuyouts()
 {
-    spdlog::debug("BuyoutRepo: getting location buyouts");
-
-    QSqlQuery q(m_db);
-    if (!q.prepare(selectAuthored("SELECT"
-                                  "    location_id, location_type,"
-                                  "    currency, inherited, last_update, source, type, value"
-                                  " FROM location_buyouts"))) {
-        spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
-        return std::nullopt;
-    }
-
-    if (!q.exec()) {
-        ds::logQueryError("BuyoutRepo::loadLocationBuyouts()", q);
-        return std::nullopt;
-    }
-
-    std::unordered_map<QString, Buyout> buyouts;
-
-    while (q.next()) {
-        const QString location_id = q.value(0).toString();
-        Buyout buyout;
-        buyout.currency = Currency::FromTag(q.value(2).toString());
-        buyout.inherited = q.value(3).toBool();
-        buyout.last_update = q.value(4).toDateTime();
-        buyout.source = Buyout::TagAsBuyoutSource(q.value(5).toString());
-        buyout.type = Buyout::TagAsBuyoutType(q.value(6).toString());
-        buyout.value = q.value(7).toDouble();
-        buyouts[location_id] = buyout;
-    }
-    if (q.lastError().isValid()) {
-        ds::logQueryError("BuyoutRepo::loadLocationBuyouts()", q);
-        return std::nullopt;
-    }
-    return buyouts;
+    return loadPrices(m_db, kLocations);
 }
 
 bool BuyoutRepo::saveItemBuyout(const Buyout &buyout, const Item &item)
@@ -299,46 +400,20 @@ bool BuyoutRepo::saveItemBuyout(const Buyout &buyout, const Item &item)
                   buyout.AsText());
 
     const ItemLocation &location = item.location();
-    return saveItemBuyout(buyout, item.id(), location.id(), location.type(), true)
-           == BuyoutSaveResult::Saved;
+    return saveItemBuyout(buyout, item.id(), location.id(), location.type());
 }
 
-BuyoutSaveResult BuyoutRepo::saveItemBuyout(const Buyout &buyout,
-                                            const QString &item_id,
-                                            const QString &location_id,
-                                            ItemLocationType location_type,
-                                            bool overwrite_existing)
+bool BuyoutRepo::saveItemBuyout(const Buyout &buyout,
+                                const QString &item_id,
+                                const QString &location_id,
+                                ItemLocationType location_type)
 {
-    if (refusesGamePrice(buyout, "saveItemBuyout", item_id)) {
-        return BuyoutSaveResult::Error;
-    }
-    const QString location_type_tag = locationTypeTag(location_type);
-    if (location_type_tag.isEmpty()) {
-        spdlog::error("BuyoutRepo::saveItemBuyout: invalid item location type: {}", location_type);
-        return BuyoutSaveResult::Error;
-    }
-
-    QSqlQuery q(m_db);
-    if (!q.prepare(overwrite_existing ? UPSERT_ITEM_BUYOUT : INSERT_ITEM_BUYOUT)) {
-        spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
-        return BuyoutSaveResult::Error;
-    }
-
-    q.bindValue(":item_id", item_id);
-    q.bindValue(":location_id", location_id);
-    q.bindValue(":location_type", location_type_tag);
-    q.bindValue(":currency", buyout.CurrencyAsTag());
-    q.bindValue(":inherited", buyout.inherited);
-    q.bindValue(":last_update", buyout.last_update);
-    q.bindValue(":source", buyout.BuyoutSourceAsTag());
-    q.bindValue(":type", buyout.BuyoutTypeAsTag());
-    q.bindValue(":value", buyout.value);
-
-    if (!q.exec()) {
-        ds::logQueryError("BuyoutRepo::saveItemBuyout()", q);
-        return BuyoutSaveResult::Error;
-    }
-    return q.numRowsAffected() == 0 ? BuyoutSaveResult::Existing : BuyoutSaveResult::Saved;
+    return savePrice(m_db,
+                     kItems,
+                     ItemBuyoutWrite{.buyout = buyout,
+                                     .item_id = item_id,
+                                     .location_id = location_id,
+                                     .location_type = location_type});
 }
 
 bool BuyoutRepo::saveLocationBuyout(const Buyout &buyout, const ItemLocation &location)
@@ -348,64 +423,36 @@ bool BuyoutRepo::saveLocationBuyout(const Buyout &buyout, const ItemLocation &lo
                   location.id(),
                   buyout.AsText());
 
-    return saveLocationBuyout(buyout, location.id(), location.type(), true)
-           == BuyoutSaveResult::Saved;
+    return saveLocationBuyout(buyout, location.id(), location.type());
 }
 
-BuyoutSaveResult BuyoutRepo::saveLocationBuyout(const Buyout &buyout,
-                                                const QString &location_id,
-                                                ItemLocationType location_type,
-                                                bool overwrite_existing)
+bool BuyoutRepo::saveLocationBuyout(const Buyout &buyout,
+                                    const QString &location_id,
+                                    ItemLocationType location_type)
 {
-    if (refusesGamePrice(buyout, "saveLocationBuyout", location_id)) {
-        return BuyoutSaveResult::Error;
-    }
-    const QString location_type_tag = locationTypeTag(location_type);
-    if (location_type_tag.isEmpty()) {
-        spdlog::error("BuyoutRepo::saveLocationBuyout: invalid item location type: {}",
-                      location_type);
-        return BuyoutSaveResult::Error;
-    }
-
-    QSqlQuery q(m_db);
-    if (!q.prepare(overwrite_existing ? UPSERT_LOCATION_BUYOUT : INSERT_LOCATION_BUYOUT)) {
-        spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
-        return BuyoutSaveResult::Error;
-    }
-
-    q.bindValue(":location_id", location_id);
-    q.bindValue(":location_type", location_type_tag);
-    q.bindValue(":currency", buyout.CurrencyAsTag());
-    q.bindValue(":inherited", buyout.inherited);
-    q.bindValue(":last_update", buyout.last_update);
-    q.bindValue(":source", buyout.BuyoutSourceAsTag());
-    q.bindValue(":type", buyout.BuyoutTypeAsTag());
-    q.bindValue(":value", buyout.value);
-
-    if (!q.exec()) {
-        ds::logQueryError("BuyoutRepo::saveLocationBuyout()", q);
-        return BuyoutSaveResult::Error;
-    }
-    return q.numRowsAffected() == 0 ? BuyoutSaveResult::Existing : BuyoutSaveResult::Saved;
+    return savePrice(m_db,
+                     kLocations,
+                     LocationBuyoutWrite{.buyout = buyout,
+                                         .location_id = location_id,
+                                         .location_type = location_type});
 }
 
 BuyoutBatchSaveResult BuyoutRepo::saveImportBatch(const std::vector<ItemBuyoutWrite> &items,
                                                   const std::vector<LocationBuyoutWrite> &locations)
 {
     BuyoutBatchSaveResult result;
-    for (const ItemBuyoutWrite &item : items) {
-        if (refusesGamePrice(item.buyout, "saveImportBatch", item.item_id)) {
-            result.error = QString("A price set in the game is not stored (item '%1').")
-                               .arg(item.item_id);
-            return result;
+    const auto refuses = [&result](const PriceTable &table, const auto &rows) {
+        for (const auto &row : rows) {
+            if (refusesGamePrice(table, row)) {
+                result.error = QString("A price set in the game is not stored (%1 '%2').")
+                                   .arg(table.name, idOf(row));
+                return true;
+            }
         }
-    }
-    for (const LocationBuyoutWrite &location : locations) {
-        if (refusesGamePrice(location.buyout, "saveImportBatch", location.location_id)) {
-            result.error = QString("A price set in the game is not stored (location '%1').")
-                               .arg(location.location_id);
-            return result;
-        }
+        return false;
+    };
+    if (refuses(kItems, items) || refuses(kLocations, locations)) {
+        return result;
     }
     if (!m_db.transaction()) {
         result.error = QString("Could not start buyout import transaction: %1")
@@ -413,124 +460,19 @@ BuyoutBatchSaveResult BuyoutRepo::saveImportBatch(const std::vector<ItemBuyoutWr
         return result;
     }
 
-    const auto rollback = [this, &result](const QString &error) {
-        result.error = error;
+    std::optional<QString> error = importPrices(m_db, kItems, items, result.item_results);
+    if (!error) {
+        error = importPrices(m_db, kLocations, locations, result.location_results);
+    }
+    if (!error && !m_db.commit()) {
+        error = QString("Could not commit buyout import transaction: %1")
+                    .arg(m_db.lastError().text());
+    }
+    if (error) {
+        result.error = *error;
         if (!m_db.rollback()) {
             result.error += QString("; rollback also failed: %1").arg(m_db.lastError().text());
         }
-    };
-
-    // The manual guard reads the target row inside the same transaction,
-    // so a manual price written between plan and apply (a later hand
-    // edit, or the auto-refresh timer) is seen and protected here rather
-    // than trusted to the plan-time prefill. A manual row identical to
-    // the incoming write is this plan's own earlier import, so a re-run
-    // still reports it already-present instead of protected.
-    QSqlQuery item_source_query(m_db);
-    QSqlQuery item_query(m_db);
-    if (!items.empty()
-        && (!item_source_query.prepare(
-                selectAuthored("SELECT source,"
-                               "    (location_id = :location_id AND location_type = :location_type"
-                               "     AND currency = :currency AND inherited = :inherited"
-                               "     AND last_update = :last_update AND source = :source"
-                               "     AND type = :type AND value = :value) AS identical"
-                               " FROM item_buyouts",
-                               "item_id = :item_id"))
-            || !item_query.prepare(IMPORT_ITEM_BUYOUT))) {
-        rollback(
-            QString("Could not prepare item buyout import: %1").arg(item_query.lastError().text()));
-        return result;
-    }
-    result.item_results.reserve(items.size());
-    for (const ItemBuyoutWrite &item : items) {
-        if (!item.allow_manual_overwrite) {
-            item_source_query.bindValue(":item_id", item.item_id);
-            item_source_query.bindValue(":location_id", item.location_id);
-            item_source_query.bindValue(":location_type", locationTypeTag(item.location_type));
-            bindBuyout(item_source_query, item.buyout);
-            if (!item_source_query.exec()) {
-                ds::logQueryError("BuyoutRepo::saveImportBatch(item source)", item_source_query);
-                rollback(QString("Could not check item '%1': %2")
-                             .arg(item.item_id, item_source_query.lastError().text()));
-                return result;
-            }
-            if (item_source_query.next() && item_source_query.value(0).toString() == "manual") {
-                result.item_results.push_back(item_source_query.value(1).toBool()
-                                                  ? BuyoutSaveResult::Existing
-                                                  : BuyoutSaveResult::ProtectedManual);
-                continue;
-            }
-        }
-        item_query.bindValue(":item_id", item.item_id);
-        item_query.bindValue(":location_id", item.location_id);
-        item_query.bindValue(":location_type", locationTypeTag(item.location_type));
-        bindBuyout(item_query, item.buyout);
-        if (!item_query.exec()) {
-            ds::logQueryError("BuyoutRepo::saveImportBatch(item)", item_query);
-            rollback(QString("Could not save item '%1': %2")
-                         .arg(item.item_id, item_query.lastError().text()));
-            return result;
-        }
-        result.item_results.push_back(item_query.numRowsAffected() == 0 ? BuyoutSaveResult::Existing
-                                                                        : BuyoutSaveResult::Saved);
-    }
-
-    QSqlQuery location_source_query(m_db);
-    QSqlQuery location_query(m_db);
-    if (!locations.empty()
-        && (!location_source_query.prepare(
-                selectAuthored("SELECT source,"
-                               "    (location_type = :location_type AND currency = :currency"
-                               "     AND inherited = :inherited AND last_update = :last_update"
-                               "     AND source = :source AND type = :type AND value = :value)"
-                               " AS identical"
-                               " FROM location_buyouts",
-                               "location_id = :location_id"))
-            || !location_query.prepare(IMPORT_LOCATION_BUYOUT))) {
-        rollback(QString("Could not prepare location buyout import: %1")
-                     .arg(location_query.lastError().text()));
-        return result;
-    }
-    result.location_results.reserve(locations.size());
-    for (const LocationBuyoutWrite &location : locations) {
-        if (!location.allow_manual_overwrite) {
-            location_source_query.bindValue(":location_id", location.location_id);
-            location_source_query.bindValue(":location_type",
-                                            locationTypeTag(location.location_type));
-            bindBuyout(location_source_query, location.buyout);
-            if (!location_source_query.exec()) {
-                ds::logQueryError("BuyoutRepo::saveImportBatch(location source)",
-                                  location_source_query);
-                rollback(QString("Could not check location '%1': %2")
-                             .arg(location.location_id, location_source_query.lastError().text()));
-                return result;
-            }
-            if (location_source_query.next()
-                && location_source_query.value(0).toString() == "manual") {
-                result.location_results.push_back(location_source_query.value(1).toBool()
-                                                      ? BuyoutSaveResult::Existing
-                                                      : BuyoutSaveResult::ProtectedManual);
-                continue;
-            }
-        }
-        location_query.bindValue(":location_id", location.location_id);
-        location_query.bindValue(":location_type", locationTypeTag(location.location_type));
-        bindBuyout(location_query, location.buyout);
-        if (!location_query.exec()) {
-            ds::logQueryError("BuyoutRepo::saveImportBatch(location)", location_query);
-            rollback(QString("Could not save location '%1': %2")
-                         .arg(location.location_id, location_query.lastError().text()));
-            return result;
-        }
-        result.location_results.push_back(location_query.numRowsAffected() == 0
-                                              ? BuyoutSaveResult::Existing
-                                              : BuyoutSaveResult::Saved);
-    }
-
-    if (!m_db.commit()) {
-        rollback(
-            QString("Could not commit buyout import transaction: %1").arg(m_db.lastError().text()));
         return result;
     }
 
@@ -543,20 +485,7 @@ bool BuyoutRepo::removeItemBuyout(const Item &item)
     spdlog::debug("BuyoutRepo: removing item buyout: PrettyName='{}' ({})",
                   item.PrettyName(),
                   item.id());
-
-    QSqlQuery q(m_db);
-    if (!q.prepare("DELETE FROM item_buyouts WHERE item_id = :item_id")) {
-        spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
-        return false;
-    }
-
-    q.bindValue(":item_id", item.id());
-
-    if (!q.exec()) {
-        ds::logQueryError("BuyoutRepo::removeItemBuyout()", q);
-        return false;
-    }
-    return true;
+    return removePrice(m_db, kItems, item.id());
 }
 
 bool BuyoutRepo::removeLocationBuyout(const ItemLocation &location)
@@ -564,18 +493,5 @@ bool BuyoutRepo::removeLocationBuyout(const ItemLocation &location)
     spdlog::debug("BuyoutRepo: removing location buyout: '{}' ({})",
                   location.GetHeader(),
                   location.id());
-
-    QSqlQuery q(m_db);
-    if (!q.prepare("DELETE FROM location_buyouts WHERE location_id = :location_id")) {
-        spdlog::error("BuyoutRepo: prepare() failed: {}", q.lastError().text());
-        return false;
-    }
-
-    q.bindValue(":location_id", location.id());
-
-    if (!q.exec()) {
-        ds::logQueryError("BuyoutRepo::removeLocationBuyout()", q);
-        return false;
-    }
-    return true;
+    return removePrice(m_db, kLocations, location.id());
 }

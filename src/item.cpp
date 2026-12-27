@@ -49,8 +49,7 @@ static ItemProperty display_property(const poe::ItemProperty &prop)
 {
     ItemProperty property;
     property.name = Util::WithoutMarkup(prop.name);
-    property.display_mode = static_cast<int>(
-        prop.displayMode.value_or(poe::DisplayMode::InsertedValues));
+    property.display_mode = prop.displayMode.value_or(poe::DisplayMode::InsertedValues);
     for (const auto &[str, type] : prop.values) {
         property.values.emplace_back(Util::WithoutMarkup(str), type);
     }
@@ -303,9 +302,7 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
 
     m_w = item.w;
     m_h = item.h;
-    if (item.frameType) {
-        m_frameType = static_cast<int>(*item.frameType);
-    }
+    m_frameType = item.frameType;
     m_icon = item.icon;
 
     // Other code assumes icon is proper size so force quad=1 to quad=0 here as it's clunky
@@ -381,7 +378,7 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         LoadSockets(*item.sockets);
     }
 
-    CalculateHash(item);
+    CalculateContentFingerprint(item);
 
     m_ilvl = item.ilvl;
 
@@ -437,57 +434,6 @@ void Item::LoadInfluences(const poe::Item &item)
 }
 
 namespace {
-
-    // The sections an item's mod lines are shown and searched in. The
-    // crucible section holds the lines of the allocated nodes of a crucible
-    // tree (#675). They arrive apart from the arrays of mods
-    // (allocated_crucible_nodes), and no line of those arrays is sent there.
-    enum class ModSection {
-        Enchant,
-        Rune,
-        Implicit,
-        Fractured,
-        Explicit,
-        Crafted,
-        Mutated,
-        Vestigial,
-        Crucible
-    };
-
-    constexpr std::array kModSections = {ModSection::Enchant,
-                                         ModSection::Rune,
-                                         ModSection::Implicit,
-                                         ModSection::Fractured,
-                                         ModSection::Explicit,
-                                         ModSection::Crafted,
-                                         ModSection::Mutated,
-                                         ModSection::Vestigial,
-                                         ModSection::Crucible};
-
-    QString section_key(ModSection section)
-    {
-        switch (section) {
-        case ModSection::Enchant:
-            return QStringLiteral("enchantMods");
-        case ModSection::Rune:
-            return QStringLiteral("runeMods");
-        case ModSection::Implicit:
-            return QStringLiteral("implicitMods");
-        case ModSection::Fractured:
-            return QStringLiteral("fracturedMods");
-        case ModSection::Explicit:
-            return QStringLiteral("explicitMods");
-        case ModSection::Crafted:
-            return QStringLiteral("craftedMods");
-        case ModSection::Mutated:
-            return QStringLiteral("mutatedMods");
-        case ModSection::Vestigial:
-            return QStringLiteral("vestigialMods");
-        case ModSection::Crucible:
-            return QStringLiteral("crucibleMods");
-        }
-        return {};
-    }
 
     // The section a mod line goes to. Fractured, mutated, crafted and
     // vestigial mods have sections of their own; every other mod, flagged or
@@ -628,21 +574,20 @@ namespace {
 
 void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of)
 {
-    std::array<ItemMods, kModSections.size()> sections;
-    // The side of each line, beside it.
-    std::array<std::vector<AffixSide>, kModSections.size()> sides;
-    // And its sources, by the section's key as in m_text_mods.
-    std::map<QString, std::vector<QStringList>> sources;
+    // The side and the sources of each line of m_text_mods, in its place.
+    std::array<std::vector<AffixSide>, kModSectionCount> sides;
+    std::array<std::vector<QStringList>, kModSectionCount> sources;
     // Gives the place the line took among its section's. The lines of a rune
     // and of a crucible node have none of the sources searched for here.
-    const auto add = [&sections, &sides, &sources](ModSection section,
-                                                   const QString &line,
-                                                   AffixSide side,
-                                                   const QStringList &line_sources = {}) {
-        sections[static_cast<size_t>(section)].push_back(line);
-        sides[static_cast<size_t>(section)].push_back(side);
-        sources[section_key(section)].push_back(line_sources);
-        return sections[static_cast<size_t>(section)].size() - 1;
+    const auto add = [this, &sides, &sources](ModSection section,
+                                              const QString &line,
+                                              AffixSide side,
+                                              const QStringList &line_sources = {}) {
+        const auto index = static_cast<size_t>(section);
+        m_text_mods[index].push_back(line);
+        sides[index].push_back(side);
+        sources[index].push_back(line_sources);
+        return m_text_mods[index].size() - 1;
     };
 
     if (item.enchantMods) {
@@ -688,9 +633,10 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     addArray(item.implicitMods, ModSection::Implicit);
     addArray(item.explicitMods, ModSection::Explicit);
 
-    // The lines of the allocated nodes of the crucible tree: each node's
-    // together, the nodes in the order of their numbers. Of a node itself
-    // only what GameText writes over its lines is kept (#666).
+    // The lines of the allocated nodes of the crucible tree, which arrive
+    // apart from the arrays of mods (#675): each node's together, the nodes
+    // in the order of their numbers. Of a node itself only what GameText
+    // writes over its lines is kept (#666).
     if (item.crucible) {
         for (const AllocatedCrucibleNode &node :
              allocated_crucible_nodes(*item.crucible, item.crucibleMods)) {
@@ -705,26 +651,21 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     // A crafted line makes the item crafted, also one that is fractured as
     // well and so filed among the fractured lines (route_mod): the game
     // still calls it Master Crafted (#680).
-    m_crafted = !sections[static_cast<size_t>(ModSection::Crafted)].empty()
-                || !m_fractured_crafted.empty();
-
-    for (const ModSection section : kModSections) {
-        const auto index = static_cast<size_t>(section);
-        m_text_mods[section_key(section)] = std::move(sections[index]);
-        if (std::ranges::any_of(sides[index],
-                                [](AffixSide side) { return side != AffixSide::Undecided; })) {
-            m_affix_sides[section_key(section)] = std::move(sides[index]);
-        }
-    }
+    m_crafted = !text_mods(ModSection::Crafted).empty() || !m_fractured_crafted.empty();
 
     // Every section is counted, the vestigial one too: the trade site
     // counts a vestigial line as an implicit stat and in its pseudo totals
     // (#360; trade-ground-truth T35). So is the crucible one: an allocated
     // node's line is part of what the item does, so it adds to the same mod
     // of another section and feeds the pseudo-mods as any line does (#675).
-    for (const auto &[name, mods] : m_text_mods) {
+    for (size_t index = 0; index < kModSectionCount; ++index) {
+        const ItemMods &mods = m_text_mods[index];
         for (size_t i = 0; i < mods.size(); ++i) {
-            AddModToTable(game_data, mods[i], m_mod_table, unnamed_lines(), sources[name][i]);
+            AddModToTable(game_data, mods[i], m_mod_table, unnamed_lines(), sources[index][i]);
+        }
+        if (std::ranges::any_of(sides[index],
+                                [](AffixSide side) { return side != AffixSide::Undecided; })) {
+            m_affix_sides[static_cast<ModSection>(index)] = std::move(sides[index]);
         }
     }
     // The scourge lines are no section of m_text_mods, but the trade site
@@ -744,7 +685,10 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
 
 UnnamedLine Item::unnamed_lines() const
 {
-    switch (static_cast<poe::FrameType>(m_frameType)) {
+    if (!m_frameType) {
+        return UnnamedLine::FiledUnderItsText;
+    }
+    switch (*m_frameType) {
     case poe::FrameType::Gem:
     case poe::FrameType::Currency:
     case poe::FrameType::DivinationCard:
@@ -783,9 +727,8 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
         const auto &values = prop.values;
 
         if (is_elemental_damage(name)) {
-            for (const auto &value : values) {
-                // We use std::get to explicitly convert from std::tuple to std::pair.
-                m_elemental_damage.emplace_back(std::get<0>(value), std::get<1>(value));
+            for (const auto &[damage, type] : values) {
+                m_elemental_damage.emplace_back(damage, type);
             }
         } else if (!values.empty()) {
             const auto &firstValue = values[0];
@@ -878,8 +821,7 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
         // is shown as one with mode 0 is, the name and then the value.
         ItemRequirement requirement;
         requirement.name = name;
-        requirement.display_mode = static_cast<int>(
-            req.displayMode.value_or(poe::DisplayMode::NameFirst));
+        requirement.display_mode = req.displayMode.value_or(poe::DisplayMode::NameFirst);
         for (const auto &[value, value_type] : values) {
             requirement.values.emplace_back(Util::WithoutMarkup(value), value_type);
         }
@@ -930,7 +872,7 @@ static std::optional<SocketKind> socket_kind(const poe::ItemSocket &socket)
 
 void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
 {
-    ItemSocketGroup current_group = {0, 0, 0, 0};
+    ItemSocketGroup current_group;
     m_sockets_cnt = static_cast<int>(sockets.size());
     int counter = 0;
     int prev_group = -1;
@@ -945,7 +887,7 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
         if (prev_group != current_socket.group) {
             counter = 0;
             m_socket_groups.push_back(current_group);
-            current_group = {0, 0, 0, 0};
+            current_group = {};
         }
         prev_group = current_socket.group;
         ++counter;
@@ -1018,8 +960,8 @@ double Item::eDPS() const
         return 0;
     }
     double damage = 0;
-    for (auto &x : m_elemental_damage) {
-        damage += AverageDamage(x.first);
+    for (const ItemPropertyValue &element : m_elemental_damage) {
+        damage += AverageDamage(element.str);
     }
     const double attacks = aps->second.toDouble();
     return attacks * damage;
@@ -1042,7 +984,7 @@ double Item::cDPS() const
     return attacks * AverageDamage(hit);
 }
 
-void Item::CalculateHash(const poe::Item &json)
+void Item::CalculateContentFingerprint(const poe::Item &json)
 {
     QString unique_new = m_name + "~" + m_typeLine + "~";
 
@@ -1073,11 +1015,11 @@ void Item::CalculateHash(const poe::Item &json)
         }
     }
 
-    unique_common += "~" + m_location.GetLegacyHash();
+    unique_common += "~" + m_location.GetFingerprintPlace();
 
     unique_new += unique_common;
 
-    m_hash = Util::Md5(unique_new);
+    m_content_fingerprint = Util::Md5(unique_new);
 }
 
 bool Item::operator<(const Item &rhs) const
@@ -1096,23 +1038,21 @@ QString Item::GameText() const
     if (!m_item_class.isEmpty()) {
         plate << "Item Class: " + m_item_class;
     }
-    // clang-format off
-    switch (m_frameType) {
-    case  0: plate << "Rarity: Normal"; break;
-    case  1: plate << "Rarity: Magic"; break;
-    case  2: plate << "Rarity: Rare"; break;
-    case  3: plate << "Rarity: Unique"; break;
-    case  4: // gem
-    case  5: // currency
-    case  6: // divination card
-    case  7: // quest
-    case  8: spdlog::error("Cannot build the game's text: unsupported frameType: {}", m_frameType); break; // prophecy (legacy)
-    case  9: plate << "Rarity: Unique"; break; // foil
-    case 10: plate << "Rarity: Unique"; break; // supporter foil
-    case 11: spdlog::error("Cannot build the game's text: unsupported frameType: {}", m_frameType); break; // necropolis
-    default: spdlog::error("Cannot build the game's text: unrecognized frameType: {}", m_frameType); break;
+    const bool is_foil = (m_frameType == poe::FrameType::Foil)
+                         || (m_frameType == poe::FrameType::SupporterFoil);
+    const bool unique = is_foil || (m_frameType == poe::FrameType::Unique);
+    if (unique) {
+        plate << "Rarity: Unique";
+    } else if (m_frameType == poe::FrameType::Rare) {
+        plate << "Rarity: Rare";
+    } else if (m_frameType == poe::FrameType::Magic) {
+        plate << "Rarity: Magic";
+    } else if (m_frameType == poe::FrameType::Normal) {
+        plate << "Rarity: Normal";
+    } else {
+        spdlog::error("Cannot build the game's text: unsupported frameType: {}",
+                      m_frameType ? static_cast<int>(*m_frameType) : -1);
     }
-    // clang-format on
     if (!m_name.isEmpty()) {
         plate << m_name;
     }
@@ -1131,7 +1071,7 @@ QString Item::GameText() const
             const bool augmented = v.type == 1 || (v.type >= 4 && v.type <= 7);
             return augmented ? v.str + " (augmented)" : v.str;
         };
-        if (property.display_mode == 3) {
+        if (property.display_mode == poe::DisplayMode::InsertedValues) {
             // "Lasts {0} Seconds": the values go in their places.
             QString line = property.name;
             for (size_t i = 0; i < property.values.size(); ++i) {
@@ -1246,12 +1186,12 @@ QString Item::GameText() const
     // crafted as well. The game names both kinds of such a line, the
     // section's and then "Master Crafted", before the side or without one
     // (#668): "{ Fractured Master Crafted Suffix Modifier }".
-    const auto modLines = [this](const char *section,
+    const auto modLines = [this](ModSection section,
                                  const QString &header,
                                  const QString &sided = {},
                                  const std::vector<size_t> &master_crafted = {}) {
         QStringList lines;
-        const auto &mods = m_text_mods.at(section);
+        const auto &mods = text_mods(section);
         const auto sides = m_affix_sides.find(section);
         for (size_t i = 0; i < mods.size(); ++i) {
             const AffixSide side = (sides != m_affix_sides.end()) ? sides->second.at(i)
@@ -1275,7 +1215,7 @@ QString Item::GameText() const
     };
 
     QStringList enchants;
-    for (const auto &mod : m_text_mods.at("enchantMods")) {
+    for (const auto &mod : text_mods(ModSection::Enchant)) {
         enchants << mod + " (enchant)";
     }
     if (!enchants.isEmpty()) {
@@ -1284,21 +1224,25 @@ QString Item::GameText() const
 
     // A vestigial line is written with the implicits, where the game
     // documents the flag (#360).
-    const QStringList implicits = modLines("implicitMods", "{ Implicit Modifier }")
-                                  + modLines("vestigialMods", "{ Vestigial Implicit Modifier }");
+    const QStringList implicits = modLines(ModSection::Implicit, "{ Implicit Modifier }")
+                                  + modLines(ModSection::Vestigial,
+                                             "{ Vestigial Implicit Modifier }");
     if (!implicits.isEmpty()) {
         sections.push_back(implicits);
     }
 
-    const bool unique = (m_frameType == 3 || m_frameType == 9 || m_frameType == 10);
     // Of the explicit section's lines only a rare-only one has a side.
-    QStringList explicits
-        = modLines("fracturedMods", "{ Fractured Modifier }", "{ Fractured", m_fractured_crafted)
-          + modLines("explicitMods",
-                     unique ? "{ Unique Modifier }" : "{ Explicit Modifier }",
-                     "{ Rare-only")
-          + modLines("craftedMods", "{ Master Crafted Modifier }", "{ Master Crafted")
-          + modLines("mutatedMods", "{ Foulborn Unique Modifier }");
+    QStringList explicits = modLines(ModSection::Fractured,
+                                     "{ Fractured Modifier }",
+                                     "{ Fractured",
+                                     m_fractured_crafted)
+                            + modLines(ModSection::Explicit,
+                                       unique ? "{ Unique Modifier }" : "{ Explicit Modifier }",
+                                       "{ Rare-only")
+                            + modLines(ModSection::Crafted,
+                                       "{ Master Crafted Modifier }",
+                                       "{ Master Crafted")
+                            + modLines(ModSection::Mutated, "{ Foulborn Unique Modifier }");
     // A veiled mod has one name on each side, which the game writes and
     // Awakened PoE Trade reads the mod by.
     for (int i = 0; i < m_veiled_prefixes; ++i) {
@@ -1379,7 +1323,7 @@ QString Item::GameText() const
     // A foil names its variation, foilVariation 1 to 12 as Path of
     // Building's account import names them; a foil the API names none for
     // is "Foil Unique" alone, the line Awakened PoE Trade reads.
-    if (m_frameType == 9 || m_frameType == 10) {
+    if (is_foil) {
         static const std::array<const char *, 12> kFoils = {"Amethyst",
                                                             "Verdant",
                                                             "Ruby",
@@ -1411,7 +1355,7 @@ QString Item::GameText() const
     // note after it. It is pushed after the eldritch lines are appended, so
     // they are never appended to it.
     QStringList crucible;
-    const ItemMods &crucible_lines = m_text_mods.at("crucibleMods");
+    const ItemMods &crucible_lines = text_mods(ModSection::Crucible);
     size_t next_line = 0;
     for (const ItemCrucibleNode &node : m_crucible_nodes) {
         crucible << (node.tier

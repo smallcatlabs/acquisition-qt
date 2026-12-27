@@ -37,9 +37,8 @@ void ModNameList::Add(const QString &name)
     const auto [entry, added] = m_names.try_emplace(folded);
     if (added || (name < entry->second.spelling)) {
         entry->second.spelling = name;
-        entry->second.matched = PseudoModManager::SUMMING_MODS.contains(name)
-                                    ? WithPseudo(name).toCaseFolded()
-                                    : folded;
+        entry->second.matched = PseudoMods().contains(name) ? WithPseudo(name).toCaseFolded()
+                                                            : folded;
     }
 }
 
@@ -79,7 +78,7 @@ bool ModNameList::contains(const QString &name) const
     }
     const auto plain = m_names.find(WithoutSource(folded));
     return plain != m_names.end() && WithoutSource(plain->second.spelling).isEmpty()
-           && !PseudoModManager::SUMMING_MODS.contains(plain->second.spelling);
+           && !PseudoMods().contains(plain->second.spelling);
 }
 
 void ModNameList::CountItems(const std::vector<std::shared_ptr<Item>> &items)

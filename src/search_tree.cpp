@@ -81,23 +81,28 @@ void Search::RebuildRowLookups()
     // are the contiguous run right after it. O(tabs), like the maps above.
     const int bucket_count = static_cast<int>(bucket_list.size());
     m_top_level_rows.clear();
-    m_parent_rows.assign(static_cast<size_t>(bucket_count), -1);
-    m_rows_in_parent.assign(static_cast<size_t>(bucket_count), 0);
-    m_child_counts.assign(static_cast<size_t>(bucket_count), 0);
+    m_parent_rows.assign(bucket_count, -1);
+    m_rows_in_parent.assign(bucket_count, 0);
+    m_child_counts.assign(bucket_count, 0);
     for (int row = 0; row < bucket_count; ++row) {
-        const std::uint64_t parent_serial = bucket_list[static_cast<size_t>(row)].parentSerial();
+        const std::uint64_t parent_serial = bucket_list[row].parentSerial();
         const int parent = (parent_serial != 0) ? rowForSerial(parent_serial) : -1;
         if (parent < 0) {
             Q_ASSERT(parent_serial == 0);
-            m_rows_in_parent[static_cast<size_t>(row)] = static_cast<int>(m_top_level_rows.size());
+            m_rows_in_parent[row] = static_cast<int>(m_top_level_rows.size());
             m_top_level_rows.push_back(row);
         } else {
-            int &children = m_child_counts[static_cast<size_t>(parent)];
+            int &children = m_child_counts[parent];
             Q_ASSERT(parent + 1 + children == row);
-            m_parent_rows[static_cast<size_t>(row)] = parent;
-            m_rows_in_parent[static_cast<size_t>(row)] = children++;
+            m_parent_rows[row] = parent;
+            m_rows_in_parent[row] = children++;
         }
     }
+    RebuildKeyLookup();
+}
+
+void Search::RebuildKeyLookup()
+{
     m_row_by_key.clear();
     for (size_t row = 0; row < m_bucket_by_tab.size(); ++row) {
         m_row_by_key[LocationInventory::KeyFor(m_bucket_by_tab[row].location())] = static_cast<int>(
@@ -111,7 +116,7 @@ int Search::childBucketRow(int parent_bucket_row, int row) const
         return -1;
     }
     if (parent_bucket_row < 0) {
-        return m_top_level_rows[static_cast<size_t>(row)];
+        return m_top_level_rows[row];
     }
     return parent_bucket_row + 1 + row;
 }
@@ -124,14 +129,13 @@ int Search::childBucketCount(int parent_bucket_row) const
     if (parent_bucket_row >= static_cast<int>(m_child_counts.size())) {
         return 0;
     }
-    return m_child_counts[static_cast<size_t>(parent_bucket_row)];
+    return m_child_counts[parent_bucket_row];
 }
 
 bool Search::isFolderBucket(int bucket_row) const
 {
-    return (m_current_mode == ViewMode::ByTab) && (bucket_row >= 0)
-           && (bucket_row < static_cast<int>(m_bucket_by_tab.size()))
-           && m_bucket_by_tab[static_cast<size_t>(bucket_row)].location().IsFolder();
+    return (m_current_mode == ViewMode::ByTab) && has_bucket(bucket_row)
+           && m_bucket_by_tab[bucket_row].location().IsFolder();
 }
 
 int Search::parentBucketRow(int bucket_row) const
@@ -139,7 +143,7 @@ int Search::parentBucketRow(int bucket_row) const
     if ((bucket_row < 0) || (bucket_row >= static_cast<int>(m_parent_rows.size()))) {
         return -1;
     }
-    return m_parent_rows[static_cast<size_t>(bucket_row)];
+    return m_parent_rows[bucket_row];
 }
 
 int Search::rowInParent(int bucket_row) const
@@ -147,7 +151,7 @@ int Search::rowInParent(int bucket_row) const
     if ((bucket_row < 0) || (bucket_row >= static_cast<int>(m_rows_in_parent.size()))) {
         return -1;
     }
-    return m_rows_in_parent[static_cast<size_t>(bucket_row)];
+    return m_rows_in_parent[bucket_row];
 }
 
 int Search::FindBucketRow(const LocationInventory::Key &key) const
@@ -166,7 +170,7 @@ int Search::NestingParentRow(const ItemLocation &location) const
         return -1;
     }
     const int row = FindBucketRow({ItemLocationType::STASH, location.folder_id()});
-    if ((row < 0) || !m_bucket_by_tab[static_cast<size_t>(row)].location().IsFolder()) {
+    if ((row < 0) || !m_bucket_by_tab[row].location().IsFolder()) {
         return -1;
     }
     return row;
@@ -268,11 +272,7 @@ void Search::ArrangeTabTree()
 {
     // NestingParentRow reads the key map, so build it over the fresh,
     // still unordered vector first.
-    m_row_by_key.clear();
-    for (size_t row = 0; row < m_bucket_by_tab.size(); ++row) {
-        m_row_by_key[LocationInventory::KeyFor(m_bucket_by_tab[row].location())] = static_cast<int>(
-            row);
-    }
+    RebuildKeyLookup();
     std::vector<int> top_level;
     std::unordered_map<std::uint64_t, std::vector<int>> nested;
     for (size_t row = 0; row < m_bucket_by_tab.size(); ++row) {
@@ -280,19 +280,17 @@ void Search::ArrangeTabTree()
         if (parent < 0) {
             top_level.push_back(static_cast<int>(row));
         } else {
-            nested[m_bucket_by_tab[static_cast<size_t>(parent)].serial()].push_back(
-                static_cast<int>(row));
+            nested[m_bucket_by_tab[parent].serial()].push_back(static_cast<int>(row));
         }
     }
     const auto less = [this](int lhs, int rhs) {
-        return bucketDisplayLess(m_bucket_by_tab[static_cast<size_t>(lhs)],
-                                 m_bucket_by_tab[static_cast<size_t>(rhs)]);
+        return bucketDisplayLess(m_bucket_by_tab[lhs], m_bucket_by_tab[rhs]);
     };
     std::sort(top_level.begin(), top_level.end(), less);
     std::vector<Bucket> arranged;
     arranged.reserve(m_bucket_by_tab.size());
     for (const int row : top_level) {
-        Bucket &bucket = m_bucket_by_tab[static_cast<size_t>(row)];
+        Bucket &bucket = m_bucket_by_tab[row];
         const std::uint64_t serial = bucket.serial();
         bucket.SetParentSerial(0);
         arranged.push_back(std::move(bucket));
@@ -302,7 +300,7 @@ void Search::ArrangeTabTree()
         }
         std::sort(it->second.begin(), it->second.end(), less);
         for (const int child : it->second) {
-            Bucket &member = m_bucket_by_tab[static_cast<size_t>(child)];
+            Bucket &member = m_bucket_by_tab[child];
             member.SetParentSerial(serial);
             arranged.push_back(std::move(member));
         }
@@ -316,8 +314,7 @@ int Search::SiblingPosition(int parent_row, const Bucket &bucket, int skip_row) 
     const int count = childBucketCount(parent_row);
     for (int n = 0; n < count; ++n) {
         const int sibling = childBucketRow(parent_row, n);
-        if ((sibling != skip_row)
-            && bucketDisplayLess(m_bucket_by_tab[static_cast<size_t>(sibling)], bucket)) {
+        if ((sibling != skip_row) && bucketDisplayLess(m_bucket_by_tab[sibling], bucket)) {
             ++position;
         }
     }
@@ -330,13 +327,12 @@ int Search::InsertBucketUnder(Bucket bucket, int parent_row)
     int vector_row = 0;
     if (parent_row < 0) {
         vector_row = (position < static_cast<int>(m_top_level_rows.size()))
-                         ? m_top_level_rows[static_cast<size_t>(position)]
+                         ? m_top_level_rows[position]
                          : static_cast<int>(m_bucket_by_tab.size());
     } else {
         vector_row = parent_row + 1 + position;
     }
-    bucket.SetParentSerial(
-        (parent_row >= 0) ? m_bucket_by_tab[static_cast<size_t>(parent_row)].serial() : 0);
+    bucket.SetParentSerial((parent_row >= 0) ? m_bucket_by_tab[parent_row].serial() : 0);
     ++m_structural_ops;
     m_model.BeginInsertBucketRow(parent_row, position);
     m_bucket_by_tab.insert(m_bucket_by_tab.begin() + vector_row, std::move(bucket));
@@ -387,15 +383,15 @@ int Search::MoveBucketTo(int bucket_row, int parent_row, int position)
         target_row = (parent_row < 0) ? static_cast<int>(m_bucket_by_tab.size())
                                       : (parent_row + 1 + childBucketCount(parent_row));
     }
-    const std::uint64_t parent_serial
-        = (parent_row >= 0) ? m_bucket_by_tab[static_cast<size_t>(parent_row)].serial() : 0;
+    const std::uint64_t parent_serial = (parent_row >= 0) ? m_bucket_by_tab[parent_row].serial()
+                                                          : 0;
 
     if (!m_model.BeginMoveBucketRow(from_parent, from, parent_row, position)) {
         return bucket_row;
     }
     ++m_structural_ops;
     std::vector<Bucket> moving;
-    moving.reserve(static_cast<size_t>(run));
+    moving.reserve(run);
     const auto first = m_bucket_by_tab.begin() + bucket_row;
     std::move(first, first + run, std::back_inserter(moving));
     m_bucket_by_tab.erase(first, first + run);
@@ -415,22 +411,19 @@ int Search::MoveBucketUnder(int bucket_row, int parent_row)
 {
     return MoveBucketTo(bucket_row,
                         parent_row,
-                        SiblingPosition(parent_row,
-                                        m_bucket_by_tab[static_cast<size_t>(bucket_row)],
-                                        bucket_row));
+                        SiblingPosition(parent_row, m_bucket_by_tab[bucket_row], bucket_row));
 }
 
 void Search::AdoptMembers(int folder_row)
 {
-    const std::uint64_t folder_serial = m_bucket_by_tab[static_cast<size_t>(folder_row)].serial();
+    const std::uint64_t folder_serial = m_bucket_by_tab[folder_row].serial();
     std::vector<std::uint64_t> members;
     const int count = childBucketCount(-1);
     for (int n = 0; n < count; ++n) {
         const int row = childBucketRow(-1, n);
         if ((row != folder_row)
-            && (NestingParentRow(m_bucket_by_tab[static_cast<size_t>(row)].location())
-                == folder_row)) {
-            members.push_back(m_bucket_by_tab[static_cast<size_t>(row)].serial());
+            && (NestingParentRow(m_bucket_by_tab[row].location()) == folder_row)) {
+            members.push_back(m_bucket_by_tab[row].serial());
         }
     }
     for (const std::uint64_t serial : members) {
@@ -445,7 +438,7 @@ int Search::EnsureFolderPresent(const QString &folder_id, std::vector<std::uint6
     }
     const int row = FindBucketRow({ItemLocationType::STASH, folder_id});
     if (row >= 0) {
-        return m_bucket_by_tab[static_cast<size_t>(row)].location().IsFolder() ? row : -1;
+        return m_bucket_by_tab[row].location().IsFolder() ? row : -1;
     }
     const auto location = KnownFolderLocation(folder_id);
     if (!location) {
@@ -491,13 +484,12 @@ std::vector<std::uint64_t> Search::InsertTabBucket(const ItemLocation &canonical
 
 bool Search::RemoveTabBucket(int bucket_row, bool cascade)
 {
-    const std::uint64_t serial = m_bucket_by_tab[static_cast<size_t>(bucket_row)].serial();
+    const std::uint64_t serial = m_bucket_by_tab[bucket_row].serial();
     // A folder never leaves with members under it (D7): they move to the
     // top level first.
     std::vector<std::uint64_t> members;
     for (int n = 0; n < childBucketCount(bucket_row); ++n) {
-        members.push_back(
-            m_bucket_by_tab[static_cast<size_t>(childBucketRow(bucket_row, n))].serial());
+        members.push_back(m_bucket_by_tab[childBucketRow(bucket_row, n)].serial());
     }
     for (const std::uint64_t member : members) {
         MoveBucketUnder(rowForSerial(member), -1);
@@ -505,9 +497,9 @@ bool Search::RemoveTabBucket(int bucket_row, bool cascade)
     bucket_row = rowForSerial(serial);
 
     const int parent_row = parentBucketRow(bucket_row);
-    const std::uint64_t parent_serial
-        = (parent_row >= 0) ? m_bucket_by_tab[static_cast<size_t>(parent_row)].serial() : 0;
-    const Bucket &bucket = m_bucket_by_tab[static_cast<size_t>(bucket_row)];
+    const std::uint64_t parent_serial = (parent_row >= 0) ? m_bucket_by_tab[parent_row].serial()
+                                                          : 0;
+    const Bucket &bucket = m_bucket_by_tab[bucket_row];
     const bool had_items = !bucket.items().empty();
     for (const auto &item : bucket.items()) {
         m_visible.Remove(item);
@@ -530,7 +522,7 @@ bool Search::IsEmptyForFilter(int bucket_row) const
     if (isFolderBucket(bucket_row)) {
         return childBucketCount(bucket_row) == 0;
     }
-    return m_bucket_by_tab[static_cast<size_t>(bucket_row)].items().empty();
+    return m_bucket_by_tab[bucket_row].items().empty();
 }
 
 bool Search::HasPresentMembers(const QString &folder_id) const
@@ -546,7 +538,7 @@ bool Search::HasPresentMembers(const QString &folder_id) const
 
 bool Search::BucketInPlace(int bucket_row) const
 {
-    const Bucket &bucket = m_bucket_by_tab[static_cast<size_t>(bucket_row)];
+    const Bucket &bucket = m_bucket_by_tab[bucket_row];
     const int parent_row = parentBucketRow(bucket_row);
     if (parent_row != NestingParentRow(bucket.location())) {
         return false;
@@ -554,9 +546,8 @@ bool Search::BucketInPlace(int bucket_row) const
     const int position = rowInParent(bucket_row);
     const int previous = childBucketRow(parent_row, position - 1);
     const int next = childBucketRow(parent_row, position + 1);
-    return ((previous < 0)
-            || !bucketDisplayLess(bucket, m_bucket_by_tab[static_cast<size_t>(previous)]))
-           && ((next < 0) || !bucketDisplayLess(m_bucket_by_tab[static_cast<size_t>(next)], bucket));
+    return ((previous < 0) || !bucketDisplayLess(bucket, m_bucket_by_tab[previous]))
+           && ((next < 0) || !bucketDisplayLess(m_bucket_by_tab[next], bucket));
 }
 
 bool Search::TabTreeInOrder() const
@@ -578,9 +569,8 @@ void Search::SortSiblings(int parent_row)
     for (int position = 0; position < count; ++position) {
         int best = position;
         for (int n = position + 1; n < count; ++n) {
-            if (bucketDisplayLess(
-                    m_bucket_by_tab[static_cast<size_t>(childBucketRow(parent_row, n))],
-                    m_bucket_by_tab[static_cast<size_t>(childBucketRow(parent_row, best))])) {
+            if (bucketDisplayLess(m_bucket_by_tab[childBucketRow(parent_row, n)],
+                                  m_bucket_by_tab[childBucketRow(parent_row, best)])) {
                 best = n;
             }
         }
@@ -603,7 +593,7 @@ void Search::SettleTabTree()
     }
     for (const std::uint64_t serial : misplaced) {
         const int row = rowForSerial(serial);
-        MoveBucketUnder(row, NestingParentRow(m_bucket_by_tab[static_cast<size_t>(row)].location()));
+        MoveBucketUnder(row, NestingParentRow(m_bucket_by_tab[row].location()));
     }
     SortSiblings(-1);
     std::vector<std::uint64_t> folders;
@@ -635,7 +625,7 @@ int Search::ApplyBucketMetadata(int bucket_row,
                                 bool *model_changed,
                                 std::vector<std::uint64_t> *inserted)
 {
-    Bucket &bucket = m_bucket_by_tab[static_cast<size_t>(bucket_row)];
+    Bucket &bucket = m_bucket_by_tab[bucket_row];
     const ItemLocation old_location = bucket.location();
     const bool rendered_changed = !old_location.RendersSameAs(canonical);
     const std::uint64_t serial = bucket.serial();
@@ -658,8 +648,8 @@ int Search::ApplyBucketMetadata(int bucket_row,
     // move pays the sibling walk and the O(tabs) lookup rebuild.
     bucket_row = rowForSerial(serial);
     const int old_parent = parentBucketRow(bucket_row);
-    const std::uint64_t old_parent_serial
-        = (old_parent >= 0) ? m_bucket_by_tab[static_cast<size_t>(old_parent)].serial() : 0;
+    const std::uint64_t old_parent_serial = (old_parent >= 0) ? m_bucket_by_tab[old_parent].serial()
+                                                              : 0;
     if (!BucketInPlace(bucket_row)) {
         bucket_row = MoveBucketUnder(bucket_row, NestingParentRow(canonical));
     }
@@ -689,20 +679,18 @@ int Search::ApplyBucketMetadata(int bucket_row,
 
 void Search::InsertArrivals(int bucket_row, const Items &accepted)
 {
-    Bucket &bucket = active_buckets()[static_cast<size_t>(bucket_row)];
-    const int column = m_model.GetSortColumn();
-    const bool sortable = (column >= 0) && (column < static_cast<int>(m_columns.size()));
+    Bucket &bucket = active_buckets()[bucket_row];
+    const Column *col = columnAt(m_model.GetSortColumn());
     // Materialized: an expanded By-Tab bucket, or the By-Item flat bucket
     // by definition (M3 D1/D2 rule 6).
     const bool materialized = (m_current_mode == ViewMode::ByItem) || bucket.expanded();
 
-    if (materialized && bucket.sorted() && sortable) {
+    if (materialized && bucket.sorted() && col) {
         // The visible-bucket sorted merge (M3 D3). Sorting the arrivals alone
         // cannot establish the bucket's global order when sibling sources' rows
         // interleave under the sort; merging them into the retained rows' order
         // does.
-        const Column &col = *m_columns[column];
-        bucket.EnsureResidentKeys(col); // key-consuming op hydrates first
+        bucket.EnsureResidentKeys(*col); // key-consuming op hydrates first
         const Qt::SortOrder order = m_model.GetSortOrder();
         auto &probes = ModelProbes::instance();
         const auto less = [&probes, order](const ItemSortKey &lhs, const ItemSortKey &rhs) {
@@ -721,7 +709,7 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
         std::vector<std::pair<ItemSortKey, std::shared_ptr<Item>>> arrivals;
         arrivals.reserve(accepted.size());
         for (const auto &item : accepted) {
-            arrivals.emplace_back(col.key(*item), item);
+            arrivals.emplace_back(col->key(*item), item);
         }
         std::sort(arrivals.begin(), arrivals.end(), [&less](const auto &lhs, const auto &rhs) {
             return less(lhs.first, rhs.first);

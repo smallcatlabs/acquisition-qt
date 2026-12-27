@@ -284,7 +284,7 @@ namespace {
                 for (const auto &[mod, value] : item->mod_table()) {
                     result.mod_names.insert(mod);
                 }
-                for (const auto &[section, lines] : item->text_mods()) {
+                for (const ItemMods &lines : item->text_mods()) {
                     for (const QString &line : lines) {
                         result.mod_line_skeletons.insert(skeleton(line));
                     }
@@ -638,7 +638,7 @@ int main(int argc, char *argv[])
     const Corpus whole = readCorpus(*whole_data, payloads, *game);
 
     std::set<QString> pseudo;
-    for (const auto &[name, sources] : PseudoModManager::SUMMING_MODS) {
+    for (const auto &[name, sources] : PseudoMods()) {
         pseudo.insert(name);
     }
 

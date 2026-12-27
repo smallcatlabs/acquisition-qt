@@ -25,7 +25,9 @@ QString WithPseudo(const QString &name)
 }
 
 // clang-format off
-const PseudoModMap PseudoModManager::SUMMING_MODS = {
+const PseudoModMap &PseudoMods()
+{
+    static const PseudoModMap pseudo_mods = {
     {
         "+#% total to Cold Resistance",
         {"pseudo.pseudo_total_cold_resistance", {
@@ -531,19 +533,21 @@ const PseudoModMap PseudoModManager::SUMMING_MODS = {
             "+# to Level of Socketed Gems"
         }}
     }
-};
+    };
+    return pseudo_mods;
+}
 // clang-format on
 
-PseudoModLookup PseudoModManager::reverseMap(const PseudoModMap &map)
+const PseudoModLookup &PseudoModsBySummedMod()
 {
-    PseudoModLookup reverse_map;
-    for (const auto &[name, pseudo_mod] : map) {
-        for (const auto &summed : pseudo_mod.sums) {
-            reverse_map[summed.mod].emplace_back(name, summed.weight);
+    static const PseudoModLookup lookup = [] {
+        PseudoModLookup by_mod;
+        for (const auto &[name, pseudo_mod] : PseudoMods()) {
+            for (const auto &summed : pseudo_mod.sums) {
+                by_mod[summed.mod].emplace_back(name, summed.weight);
+            }
         }
-    }
-    return reverse_map;
+        return by_mod;
+    }();
+    return lookup;
 }
-
-const PseudoModLookup PseudoModManager::SUMMING_MODS_LOOKUP = PseudoModManager::reverseMap(
-    PseudoModManager::SUMMING_MODS);

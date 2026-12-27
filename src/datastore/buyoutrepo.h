@@ -17,7 +17,8 @@ class QSqlDatabase;
 class Item;
 class ItemLocation;
 
-enum class BuyoutSaveResult { Saved, Existing, ProtectedManual, Error };
+// What became of one price of an import.
+enum class BuyoutSaveResult { Saved, Existing, ProtectedManual };
 
 struct ItemBuyoutWrite
 {
@@ -62,19 +63,19 @@ public:
     bool removeItemBuyout(const Item &item);
     bool removeLocationBuyout(const ItemLocation &location);
 
-    BuyoutSaveResult saveItemBuyout(const Buyout &buyout,
-                                    const QString &item_id,
-                                    const QString &location_id,
-                                    ItemLocationType location_type,
-                                    bool overwrite_existing);
-    BuyoutSaveResult saveLocationBuyout(const Buyout &buyout,
-                                        const QString &location_id,
-                                        ItemLocationType location_type,
-                                        bool overwrite_existing);
+    // Each writes over the price stored for the id. True when the price is
+    // stored, also where it was already.
+    bool saveItemBuyout(const Buyout &buyout,
+                        const QString &item_id,
+                        const QString &location_id,
+                        ItemLocationType location_type);
+    bool saveLocationBuyout(const Buyout &buyout,
+                            const QString &location_id,
+                            ItemLocationType location_type);
     BuyoutBatchSaveResult saveImportBatch(const std::vector<ItemBuyoutWrite> &items,
                                           const std::vector<LocationBuyoutWrite> &locations);
 
-    // Overwriting saves keyed by the item's or location's own id.
+    // The same, keyed by the item's or location's own id.
     bool saveItemBuyout(const Buyout &buyout, const Item &item);
     bool saveLocationBuyout(const Buyout &buyout, const ItemLocation &location);
 

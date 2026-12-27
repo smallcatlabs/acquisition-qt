@@ -212,6 +212,14 @@ namespace corpus {
         return item.location().GetForumCode(item.location().realm(), kLeague, 0);
     }
 
+    // The number of the item's frame as the API sent it, or -1 when it sent
+    // none.
+    inline int frameNumber(const Item &item)
+    {
+        const auto frame = item.frameType();
+        return frame ? static_cast<int>(*frame) : -1;
+    }
+
     // One item, as the application built it.
     inline QStringList dumpItem(const Item &item)
     {
@@ -224,7 +232,7 @@ namespace corpus {
             out << "forum code: " + forumCode(item);
         }
         out << QString("frame type %1, category '%2', item level %3, %4x%5, count %6")
-                   .arg(item.frameType())
+                   .arg(frameNumber(item))
                    .arg(item.category())
                    .arg(item.ilvl())
                    .arg(item.w())
@@ -350,7 +358,7 @@ namespace corpus {
             out << "  " + line;
         }
 
-        out << "hash: " + item.hash_v4();
+        out << "hash: " + item.content_fingerprint();
         return out;
     }
 
@@ -671,7 +679,7 @@ namespace corpus {
                     ++m_uncategorised_items;
                     listed(Listed::NoCategory, at, item->typeLine());
                 }
-                for (const auto &[section, lines] : item->text_mods()) {
+                for (const ItemMods &lines : item->text_mods()) {
                     for (const QString &line : lines) {
                         ++m_mod_lines;
                         ModTable named;

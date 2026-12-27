@@ -98,7 +98,7 @@ public:
     }();
 };
 
-ItemFrameStyle ItemFrameStyleFor(int frame_type, bool singleline)
+ItemFrameStyle ItemFrameStyleFor(std::optional<poe::FrameType> frame, bool singleline)
 {
     // Header and separator art exists for White, Magic, Rare, Unique, Gem
     // and Currency (headers for Rare and Unique also in a single-line form).
@@ -111,46 +111,49 @@ ItemFrameStyle ItemFrameStyleFor(int frame_type, bool singleline)
     };
     static constexpr Style normal{"White", "White", "#c8c8c8"};
     Style style = normal;
-    switch (frame_type) {
-    case FrameType::FRAME_TYPE_NORMAL:
+    // An item without a frame is drawn as a normal one. Every frame is listed
+    // and there is no default, so that the compiler names a new one here.
+    switch (frame.value_or(poe::FrameType::Normal)) {
+    case poe::FrameType::Normal:
         break;
-    case FrameType::FRAME_TYPE_MAGIC:
+    case poe::FrameType::Magic:
         style = {"Magic", "Magic", "#88f"};
         break;
-    case FrameType::FRAME_TYPE_RARE:
+    case poe::FrameType::Rare:
         style = {"Rare", "Rare", "#ff7"};
         break;
-    case FrameType::FRAME_TYPE_UNIQUE:
+    case poe::FrameType::Unique:
         style = {"Unique", "Unique", "#af6025"};
         break;
-    case FrameType::FRAME_TYPE_GEM:
+    case poe::FrameType::Gem:
         style = {"Gem", "Gem", "#1ba29b"};
         break;
-    case FrameType::FRAME_TYPE_CURRENCY:
+    case poe::FrameType::Currency:
         style = {"Currency", "Currency", "#aa9e82"};
         break;
-    case FrameType::FRAME_TYPE_DIVINATION_CARD:
+    case poe::FrameType::DivinationCard:
         // No divination card header art: borrow Currency's.
         style = {"Currency", "Currency", "#0ebaff"};
         break;
-    case FrameType::FRAME_TYPE_QUEST_ITEM:
+    case poe::FrameType::Quest:
         // No quest art in the resources: borrow Gem's. (assets/separators
         // has SeparatorQuest.png, but it is not compiled in.)
         style = {"Gem", "Gem", "#4ae63a"};
         break;
-    case FrameType::FRAME_TYPE_PROPHECY:
+    case poe::FrameType::Prophecy:
         // No prophecy header or separator art: borrow Magic's.
         style = {"Magic", "Magic", "#b54bff"};
         break;
-    case FrameType::FRAME_TYPE_FOIL:
-    case FrameType::FRAME_TYPE_SUPPORTER_FOIL:
+    case poe::FrameType::Foil:
+    case poe::FrameType::SupporterFoil:
         // Foil (relic) uniques: the Unique art in the relic colour.
         style = {"Unique", "Unique", "#82ad6a"};
         break;
-    case FrameType::FRAME_TYPE_NECROPOLIS:
-    case FrameType::FRAME_TYPE_GOLD:
-    case FrameType::FRAME_TYPE_BREACH_SKILL:
-    default:
+    case poe::FrameType::Necropolis:
+    case poe::FrameType::Gold:
+    case poe::FrameType::BreachSkill:
+    case poe::FrameType::CocoonedItem:
+    case poe::FrameType::Viscera:
         // Art and colour not known here: drawn as a normal item.
         break;
     }

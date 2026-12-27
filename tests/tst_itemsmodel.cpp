@@ -11,6 +11,7 @@
 #include <memory>
 #include <utility>
 
+#include "buyoutmanager.h"
 #include "filters/filterspec.h"
 #include "items_model.h"
 #include "modelprobes.h"
@@ -30,6 +31,7 @@ private slots:
     // Folder-tree D4: the two conversions every bucket-or-item decision goes
     // through.
     void bucketRowConversionsRoundTrip();
+    void rowsAndColumnsPastTheEdgesAnswerNothing();
     // #272: relocating rows by item costs one walk, not one per row.
     void sortRemapWalksEachBucketOnce();
     void indexLooksInTheItemsBucketOnly();
@@ -300,6 +302,63 @@ void ItemsModelTest::bucketRowConversionsRoundTrip()
     Search other(*buyoutFixture.manager, "Other", other_catalog);
     other.FilterItems(items);
     QCOMPARE(model.Locate(other.model().index(0, 0)).bucket_row, -1);
+}
+
+// One before the first and one after the last, for columns and for bucket rows:
+// each is refused without a fault, and the last one is still there.
+void ItemsModelTest::rowsAndColumnsPastTheEdgesAnswerNothing()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
+    buyoutFixture.manager->SetStashTabLocations({tab});
+
+    FilterCatalog catalog({});
+    Search search(*buyoutFixture.manager, "Model", catalog);
+    search.FilterItems({makeModelItem("alpha-1", "Alpha Bite", "Copper Sword", tab)});
+    auto &model = search.model();
+    model.sort(0, Qt::AscendingOrder);
+    search.MarkBucketExpanded(0);
+    BuyoutChangeSet everything;
+    everything.everything = true;
+
+    const int columns = model.columnCount();
+    QVERIFY(model.headerData(columns - 1, Qt::Horizontal, Qt::DisplayRole).isValid());
+    QVERIFY(model.BucketIndex(0, columns - 1).isValid());
+    QSignalSpy layoutChanged(&model, &QAbstractItemModel::layoutChanged);
+    for (const int column : {-1, columns}) {
+        QVERIFY(!model.headerData(column, Qt::Horizontal, Qt::DisplayRole).isValid());
+        QVERIFY(!model.BucketIndex(0, column).isValid());
+        model.sort(column, Qt::DescendingOrder);
+        QCOMPARE(model.GetSortColumn(), 0);
+        QCOMPARE(model.GetSortOrder(), Qt::AscendingOrder);
+        search.InvalidateAllOrder();
+        search.Sort(column, Qt::AscendingOrder);
+        search.SortBucket(0, column, Qt::AscendingOrder);
+        QVERIFY(!search.bucket(0).sorted());
+        QVERIFY(search.InvalidateBuyoutOrder(everything, column).empty());
+    }
+    QCOMPARE(layoutChanged.count(), 0);
+
+    const int rows = static_cast<int>(search.buckets().size());
+    QCOMPARE(rows, 1);
+    QCOMPARE(search.parentBucketRow(0), -1);
+    QCOMPARE(search.rowInParent(0), 0);
+    QCOMPARE(search.childBucketRow(-1, 0), 0);
+    for (const int row : {-1, rows}) {
+        QVERIFY(!search.has_bucket(row));
+        QVERIFY(!search.isFolderBucket(row));
+        QCOMPARE(search.parentBucketRow(row), -1);
+        QCOMPARE(search.rowInParent(row), -1);
+        QCOMPARE(search.childBucketRow(-1, row), -1);
+        search.SortBucket(row, 0, Qt::AscendingOrder);
+        search.MarkBucketCollapsed(row);
+        search.MarkBucketExpanded(row);
+    }
+    // A parent of -1 is the top level.
+    QCOMPARE(search.childBucketCount(-1), rows);
+    QCOMPARE(search.childBucketCount(rows), 0);
+    QVERIFY(search.bucket(0).expanded());
+    QVERIFY(!search.bucket(0).sorted());
 }
 
 // #272: restoring the selection after a sort walks the sorted bucket once,

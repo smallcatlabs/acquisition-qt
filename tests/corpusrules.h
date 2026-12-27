@@ -28,7 +28,6 @@
 
 #include "corpusdump.h"
 #include "item.h"
-#include "itemconstants.h"
 
 namespace corpus {
 
@@ -149,7 +148,7 @@ namespace corpus {
 
             if (item.category().isEmpty()) {
                 violates("category",
-                         QString("%1 (frame type %2)").arg(item.typeLine()).arg(item.frameType()));
+                         QString("%1 (frame type %2)").arg(item.typeLine()).arg(frameNumber(item)));
             }
 
             const QStringList shown = shownText(reply.item_dumps[at]);
@@ -197,13 +196,13 @@ namespace corpus {
                 violates("map-tier", item.typeLine());
             }
 
-            const bool gem_frame = (item.frameType() == FrameType::FRAME_TYPE_GEM);
+            const bool gem_frame = (item.frameType() == poe::FrameType::Gem);
             const bool gem = item.category().endsWith(" gems");
             if (gem_frame != gem) {
                 violates("gem",
                          QString("%1: frame type %2, category '%3'")
                              .arg(item.typeLine())
-                             .arg(item.frameType())
+                             .arg(frameNumber(item))
                              .arg(item.category()));
             }
 

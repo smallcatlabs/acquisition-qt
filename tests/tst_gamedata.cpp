@@ -191,7 +191,7 @@ namespace {
 
     QString aPseudoMod()
     {
-        return PseudoModManager::SUMMING_MODS.begin()->first;
+        return PseudoMods().begin()->first;
     }
 
 } // namespace
@@ -268,7 +268,7 @@ void GameDataTest::noFilesGiveOnlyThePseudoMods()
     QCOMPARE(data->errors().size(), 3);
     QCOMPARE(data->item_categories(), QStringList({"Captured Beasts"}));
     QCOMPARE(data->ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(), QString());
-    QCOMPARE(data->mod_names().size(), qsizetype(PseudoModManager::SUMMING_MODS.size()));
+    QCOMPARE(data->mod_names().size(), qsizetype(PseudoMods().size()));
     QVERIFY(data->IsModName(aPseudoMod()));
 }
 
@@ -281,7 +281,7 @@ void GameDataTest::aDefaultValueHoldsOnlyThePseudoMods()
     const GameData data;
     QVERIFY(data.errors().isEmpty());
     QCOMPARE(data.item_categories(), QStringList({"Captured Beasts"}));
-    QCOMPARE(data.mod_names().size(), qsizetype(PseudoModManager::SUMMING_MODS.size()));
+    QCOMPARE(data.mod_names().size(), qsizetype(PseudoMods().size()));
     QVERIFY(data.IsModName(aPseudoMod()));
     QCOMPARE(data.ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(), QString());
     QVERIFY(!data.ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).path_of_building);

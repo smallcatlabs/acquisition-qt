@@ -1,0 +1,41 @@
+1 item(s)
+
+=== Test Item Gold Ring
+id: made-up-a-crafted-line-and-its-case-twin
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 84, 1x1, count 1
+flags: identified, crafted, path of building item
+mod table:
+  +#% Chance to Block Spell Damage while holding a Shield = 12
+  crafted +#% Chance to Block Spell Damage while holding a Shield = 7
+  explicit +#% Chance to Block Spell Damage while holding a Shield = 12
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Test Item
+  Gold Ring
+  --------
+  Item Level: 84
+  --------
+  { Explicit Modifier }
+  +5% chance to Block Spell Damage while holding a Shield
+  { Master Crafted Modifier }
+  +7% Chance to Block Spell Damage while holding a Shield
+tooltip:
+  <center><font color='#fff'>Test Item Gold Ring</font><hr>
+  <font color='#88f'>+5% chance to Block Spell Damage while holding a Shield</font><br>
+  <font color='#b4b4ff'>+7% Chance to Block Spell Damage while holding a Shield</font></center>
+hash: 72cccd914eabc981aef02573360dc1e0
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Test Item Gold Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

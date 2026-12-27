@@ -47,6 +47,7 @@ private slots:
     // #551: the affix side of a rare-only mod, and no side without the mods.
     void copiedTextNamesTheSideOfARareOnlyMod();
     void copiedTextNamesNoSideWithoutTheMods();
+    void copiedTextHasNoRarityForAFrameWithoutOne();
     // #675: the lines of a crucible tree's allocated nodes.
     void scourgeLinesFeedThePseudoMods();
     void theModsFilterOffersTheNameOfACrucibleLine();
@@ -213,12 +214,11 @@ void ItemTest::vestigialAndDesecratedModsAreKept()
     )json");
 
     // Vestigial lines are shown in a section of their own and counted.
-    const auto &text = item->text_mods();
-    QCOMPARE(text.at("implicitMods"), (std::vector<QString>{"+12 to maximum Life"}));
-    QCOMPARE(text.at("explicitMods"),
+    QCOMPARE(item->text_mods(ModSection::Implicit), (std::vector<QString>{"+12 to maximum Life"}));
+    QCOMPARE(item->text_mods(ModSection::Explicit),
              (std::vector<QString>{"+80 to maximum Life",
                                    "0.26% of Physical Attack Damage Leeched as Life"}));
-    QCOMPARE(text.at("vestigialMods"),
+    QCOMPARE(item->text_mods(ModSection::Vestigial),
              (std::vector<QString>{"+30 to maximum Life", "+5 to maximum Life"}));
     QCOMPARE(item->mod_table().at("+# to maximum Life"), 127.0);
 
@@ -354,12 +354,12 @@ void ItemTest::aCardsRewardIsReadWithoutItsTag()
     const auto tower = makeItemOfFrame(*data, "tower", poe::FrameType::DivinationCard, R"json(,
         "explicitMods": [{"description": "<uniqueitem>{Staff}"}]
     )json");
-    QCOMPARE(tower->text_mods().at("explicitMods"), ItemMods{"Staff"});
+    QCOMPARE(tower->text_mods(ModSection::Explicit), ItemMods{"Staff"});
 
     const auto rose = makeItemOfFrame(*data, "rose", poe::FrameType::DivinationCard, R"json(,
         "explicitMods": [{"description": "<gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}"}]
     )json");
-    QCOMPARE(rose->text_mods().at("explicitMods"), ItemMods{"Level 21 Aura Gem\r\nCorrupted"});
+    QCOMPARE(rose->text_mods(ModSection::Explicit), ItemMods{"Level 21 Aura Gem\r\nCorrupted"});
 
     // Put together, not seen in a reply: a tag with a number, one in another,
     // and text outside them.
@@ -614,7 +614,7 @@ void ItemTest::pseudoModsAreFoundByTheirKind()
     QVERIFY(!names.contains("pseudo " + total));
 
     const QStringList all = names.Matches("pseudo", names.size());
-    for (const auto &[name, pseudo] : PseudoModManager::SUMMING_MODS) {
+    for (const auto &[name, pseudo] : PseudoMods()) {
         QVERIFY2(all.contains(name), qPrintable(name));
     }
     // A name that has the word has it once.
@@ -1415,6 +1415,35 @@ void ItemTest::aLineCraftedAndFracturedIsReportedOnlyWithMore()
     QCOMPARE(modifierReports(log),
              QString("[warning] Modifier on Test Item is implicit fractured+crafted: "
                      "+30 to maximum Life"));
+}
+
+// A frame the application does not know, and none at all: the text goes
+// without its rarity line, and the log says why.
+void ItemTest::copiedTextHasNoRarityForAFrameWithoutOne()
+{
+    LogCapture log(spdlog::level::err);
+    poe::Item wire = makeTestWireItemWithId("frame");
+    const auto copied = [&wire] {
+        return Item(emptyGameData(), wire, makeTestStashLocation()).GameText();
+    };
+
+    wire.frameType = poe::FrameType::Normal;
+    const QString with_rarity = copied();
+    QVERIFY2(with_rarity.startsWith("Rarity: Normal\n"), qPrintable(with_rarity));
+    QVERIFY(log.take().empty());
+    const QString without = with_rarity.sliced(QString("Rarity: Normal\n").size());
+
+    wire.frameType = static_cast<poe::FrameType>(99);
+    QCOMPARE(copied(), without);
+    QStringList logged = LogCapture::withLevels(log.take());
+    QCOMPARE(logged.size(), 1);
+    QVERIFY2(logged.front().endsWith("frameType: 99"), qPrintable(logged.front()));
+
+    wire.frameType.reset();
+    QCOMPARE(copied(), without);
+    logged = LogCapture::withLevels(log.take());
+    QCOMPARE(logged.size(), 1);
+    QVERIFY2(logged.front().endsWith("frameType: -1"), qPrintable(logged.front()));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemTest)

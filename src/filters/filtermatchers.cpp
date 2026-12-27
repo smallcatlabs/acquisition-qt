@@ -14,8 +14,8 @@
 
 #include "filters/itemcategories.h"
 #include "item.h"
-#include "itemconstants.h"
 #include "itemlegacy/itemlegacy.h"
+#include "poe/types/frametype.h"
 
 bool MatchesAltart(const Item &item)
 {
@@ -195,17 +195,21 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
     case ComboMatchKind::Rarity: {
         const QString &query = state.value;
         const QStringList &choices = RarityChoices();
-        switch (item.frameType()) {
-        case FrameType::FRAME_TYPE_NORMAL:
+        const auto frame = item.frameType();
+        if (!frame) {
+            return false;
+        }
+        switch (*frame) {
+        case poe::FrameType::Normal:
             return (query == choices[1]) || (query == choices[6]);
-        case FrameType::FRAME_TYPE_MAGIC:
+        case poe::FrameType::Magic:
             return (query == choices[2]) || (query == choices[6]);
-        case FrameType::FRAME_TYPE_RARE:
+        case poe::FrameType::Rare:
             return (query == choices[3]) || (query == choices[6]);
-        case FrameType::FRAME_TYPE_UNIQUE:
+        case poe::FrameType::Unique:
             return query == choices[4];
-        case FrameType::FRAME_TYPE_FOIL:
-        case FrameType::FRAME_TYPE_SUPPORTER_FOIL:
+        case poe::FrameType::Foil:
+        case poe::FrameType::SupporterFoil:
             return query == choices[5];
         default:
             return false;

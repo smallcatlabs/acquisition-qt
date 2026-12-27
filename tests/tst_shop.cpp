@@ -1748,7 +1748,8 @@ void ShopTest::renderGroupsMixedBuyouts()
          {makeShopItem("divine", tab, 3),
           makeBuyout(1.5, Buyout::BUYOUT_TYPE_BUYOUT, CurrencyType::CURRENCY_DIVINE_ORB)},
          {makeShopItem("no-price", tab, 4), makeBuyout(0, Buyout::BUYOUT_TYPE_NO_PRICE)},
-         {makeShopItem("one-chaos-too", tab, 5), makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT)}},
+         {makeShopItem("one-chaos-too", tab, 5), makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT)},
+         {makeShopItem("offer", tab, 6), makeBuyout(1, Buyout::BUYOUT_TYPE_CURRENT_OFFER)}},
         {tab});
     QCOMPARE(pages,
              QStringList{"[spoiler]"
@@ -1763,6 +1764,9 @@ void ShopTest::renderGroupsMixedBuyouts()
                          + "[/spoiler]"
                            R"([spoiler=" ~price 1 chaos"])"
                          + stashLink(1, 2)
+                         + "[/spoiler]"
+                           R"([spoiler=" ~c/o 1 chaos"])"
+                         + stashLink(1, 6)
                          + "[/spoiler]"
                            R"([spoiler=""])"
                          + stashLink(1, 4) + "[/spoiler][/spoiler]"});
