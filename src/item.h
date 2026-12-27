@@ -33,7 +33,10 @@ namespace poe {
 
 struct ItemSocketGroup
 {
-    int r, g, b, w;
+    int r{0};
+    int g{0};
+    int b{0};
+    int w{0};
 };
 
 struct ItemPropertyValue
@@ -143,9 +146,9 @@ public:
         ReportEveryOccurrence &operator=(const ReportEveryOccurrence &) = delete;
     };
 
-    QString id() const { return m_uid; }
-    QString name() const { return m_name; }
-    QString typeLine() const { return m_typeLine; }
+    const QString &id() const { return m_uid; }
+    const QString &name() const { return m_name; }
+    const QString &typeLine() const { return m_typeLine; }
     // The base type the item's class was found by (GameData::ClassOf).
     const QString &baseType() const { return m_baseType; }
     QString PrettyName() const;
@@ -164,8 +167,7 @@ public:
     bool mutated() const { return m_mutated; }
     bool hasInfluence(INFLUENCE_TYPES type) const
     {
-        return std::find(m_influenceList.begin(), m_influenceList.end(), type)
-               != m_influenceList.end();
+        return std::ranges::contains(m_influenceList, type);
     }
     INFLUENCE_TYPES influenceLeft() const
     {
@@ -185,7 +187,7 @@ public:
     const std::vector<ItemLegacy> &legacy() const { return m_legacy; }
     bool IsLegacy(LegacyKind kind) const
     {
-        return std::ranges::find(m_legacy, kind, &ItemLegacy::kind) != m_legacy.end();
+        return std::ranges::contains(m_legacy, kind, &ItemLegacy::kind);
     }
     int w() const { return m_w; }
     int h() const { return m_h; }
@@ -242,10 +244,9 @@ public:
     const std::array<ItemMods, kModSectionCount> &text_mods() const { return m_text_mods; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
     const QString &hash_v4() const { return m_hash; }
-    const std::vector<std::pair<QString, int>> &elemental_damage() const
-    {
-        return m_elemental_damage;
-    }
+    // The damage of each element a weapon has, a range ("10-20"). Its type is
+    // the element: an ElementalDamageType (itemconstants.h).
+    const std::vector<ItemPropertyValue> &elemental_damage() const { return m_elemental_damage; }
     // Requirement values by name, with "Strength", "Dexterity" and
     // "Intelligence" stored under "Str", "Dex" and "Int". A requirement
     // whose name is a pattern ("Level {0} in {1}", a level in a heist job)
@@ -354,11 +355,10 @@ private:
     std::map<QString, QString> m_properties;
     std::map<QString, double> m_numeric_properties;
     QString m_hash;
-    // vector of pairs [damage, type]
-    std::vector<std::pair<QString, int>> m_elemental_damage;
+    std::vector<ItemPropertyValue> m_elemental_damage;
     int m_sockets_cnt{0};
     int m_links_cnt{0};
-    ItemSocketGroup m_sockets{0, 0, 0, 0};
+    ItemSocketGroup m_sockets;
     std::vector<ItemSocketGroup> m_socket_groups;
     std::map<QString, int> m_requirements;
     int m_count{1};

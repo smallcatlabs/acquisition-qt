@@ -311,8 +311,7 @@ QString ElementalDamageColumn::name() const
 QVariant ElementalDamageColumn::value(const Item &item) const
 {
     if (item.elemental_damage().size() > m_index) {
-        auto &ed = item.elemental_damage().at(m_index);
-        return ed.first;
+        return item.elemental_damage().at(m_index).str;
     }
     return QVariant();
 }
@@ -320,8 +319,7 @@ QVariant ElementalDamageColumn::value(const Item &item) const
 QColor ElementalDamageColumn::color(const Item &item) const
 {
     if (item.elemental_damage().size() > m_index) {
-        auto &ed = item.elemental_damage().at(m_index);
-        switch (ed.second) {
+        switch (item.elemental_damage().at(m_index).type) {
         case ElementalDamageType::ED_FIRE:
             return QColor(0xc5, 0x13, 0x13);
         case ElementalDamageType::ED_COLD:

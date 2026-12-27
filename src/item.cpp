@@ -727,9 +727,8 @@ void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
         const auto &values = prop.values;
 
         if (is_elemental_damage(name)) {
-            for (const auto &value : values) {
-                // We use std::get to explicitly convert from std::tuple to std::pair.
-                m_elemental_damage.emplace_back(std::get<0>(value), std::get<1>(value));
+            for (const auto &[damage, type] : values) {
+                m_elemental_damage.emplace_back(damage, type);
             }
         } else if (!values.empty()) {
             const auto &firstValue = values[0];
@@ -873,7 +872,7 @@ static std::optional<SocketKind> socket_kind(const poe::ItemSocket &socket)
 
 void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
 {
-    ItemSocketGroup current_group = {0, 0, 0, 0};
+    ItemSocketGroup current_group;
     m_sockets_cnt = static_cast<int>(sockets.size());
     int counter = 0;
     int prev_group = -1;
@@ -888,7 +887,7 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
         if (prev_group != current_socket.group) {
             counter = 0;
             m_socket_groups.push_back(current_group);
-            current_group = {0, 0, 0, 0};
+            current_group = {};
         }
         prev_group = current_socket.group;
         ++counter;
@@ -961,8 +960,8 @@ double Item::eDPS() const
         return 0;
     }
     double damage = 0;
-    for (auto &x : m_elemental_damage) {
-        damage += AverageDamage(x.first);
+    for (const ItemPropertyValue &element : m_elemental_damage) {
+        damage += AverageDamage(element.str);
     }
     const double attacks = aps->second.toDouble();
     return attacks * damage;
