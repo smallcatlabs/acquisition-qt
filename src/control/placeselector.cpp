@@ -102,33 +102,41 @@ const ItemLocation *PlaceFolder(const ItemLocation &place, const LocationInvento
 const ControlArgument &PlacesArgument()
 {
     static const ControlArgument argument = [] {
-        QString description
+        // In full, for `help`; the list of the tools has the keys and the
+        // rule, and four tools take the argument.
+        QString detail
             = "Which stash tabs and characters are meant, as one JSON object with any of these "
               "keys.";
+        QStringList lists;
         QJsonObject properties;
         for (const TextKey &key : kTextKeys) {
-            description += QString(" `%1`: a list of %2.").arg(key.name, key.description);
+            detail += QString(" `%1`: a list of %2.").arg(key.name, key.description);
+            lists << QString("`%1`").arg(key.name);
             properties.insert(key.name,
                               QJsonObject{{"type", "array"},
-                                          {"items", QJsonObject{{"type", "string"}}},
-                                          {"description",
-                                           QString("A list of %1.").arg(key.description)}});
+                                          {"items", QJsonObject{{"type", "string"}}}});
         }
-        description += QString(" `%1`: %2.").arg(kChecked, kCheckedDescription);
-        properties.insert(kChecked,
-                          QJsonObject{{"type", "boolean"},
-                                      {"description", QString("%1.").arg(kCheckedDescription)}});
-        description
-            += " The values of one key are alternatives and the keys narrow each other: "
-               "{\"types\": [\"QuadStash\", \"MapStash\"], \"checked\": true} means the quad and "
-               "map tabs that are checked. {} means every stash tab and character, and so does a "
-               "call without the argument, except to a tool that requires it. A list that is "
-               "empty means none.";
-        return ControlArgument{"places",
-                               {{"type", "object"},
-                                {"description", description},
-                                {"properties", properties},
-                                {"additionalProperties", false}}};
+        detail += QString(" `%1`: %2.").arg(kChecked, kCheckedDescription);
+        properties.insert(kChecked, QJsonObject{{"type", "boolean"}});
+        detail += " The values of one key are alternatives and the keys narrow each other: "
+                  "{\"types\": [\"QuadStash\", \"MapStash\"], \"checked\": true} means the quad "
+                  "and map tabs that are checked. {} means every stash tab and character, and so "
+                  "does a call without the argument, except to a tool that requires it. A list "
+                  "that is empty means none.";
+        return ControlArgument{
+            "places",
+            {{"type", "object"},
+             {"description",
+              QString("Which stash tabs and characters are meant: one JSON object with any of "
+                      "the keys %1 (each a list of texts, any of which may match; a type is "
+                      "`QuadStash`, `Character`, ...) and `%2` (true or false). The keys narrow "
+                      "each other, and {} means every place. `help` with the topic `places` "
+                      "says more.")
+                  .arg(lists.join(", "), kChecked)},
+             {"properties", properties},
+             {"additionalProperties", false}},
+            false,
+            detail};
     }();
     return argument;
 }

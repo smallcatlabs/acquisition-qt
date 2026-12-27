@@ -1,0 +1,18 @@
+# The local control's tool `help` (docs/user/local-control.md, #930). The
+# list of the tools says each tool and argument shortly; `help` says one of
+# them in full. `acquisition control` and `acquisition mcp` answer it
+# themselves, without Acquisition (the `control_modes` test); a client of the
+# socket is answered by the application, in the same words.
+setting local_control true
+start
+login
+check control help
+  | `help` says a tool or an argument in full, named by `topic`: the topics are `status`, `tabs`, `menu`, `refresh`, `check`, `items`, `show`, `searches`, `help`, `places`, `limit`, `action`, `checked`, `search`, `id`, `topic`.
+check control help {"topic": "limit"}
+  | limit (integer): The most rows answered: 100 without it. `matched` counts every row there is to answer all the same, so 0 answers the count alone. It limits the answer only: a tool that acts does so on every place selected, whatever the limit. `tabs` with the same `places` says what a selection means and changes nothing.
+check control help {"topic": "nonesuch"}
+  | (the tool could not)
+  | there is no topic `nonesuch`: the topics are `status`, `tabs`, `menu`, `refresh`, `check`, `items`, `show`, `searches`, `help`, `places`, `limit`, `action`, `checked`, `search`, `id`, `topic`
+check control help {"topic": 5}
+  | (the tool could not)
+  | `topic` is not a text: the topics are `status`, `tabs`, `menu`, `refresh`, `check`, `items`, `show`, `searches`, `help`, `places`, `limit`, `action`, `checked`, `search`, `id`, `topic`

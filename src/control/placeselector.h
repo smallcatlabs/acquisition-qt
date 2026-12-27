@@ -49,8 +49,9 @@ QString PlaceType(const ItemLocation &place);
 // `inventory` does not know.
 const ItemLocation *PlaceFolder(const ItemLocation &place, const LocationInventory &inventory);
 
-// The argument as a tool lists it: its name, `places`, and its JSON Schema
-// with the description of every key.
+// The argument as a tool lists it: its name, `places`, its JSON Schema with
+// the keys and the rule in a few sentences, and for `help` the description
+// of every key.
 const ControlArgument &PlacesArgument();
 
 struct PlaceSelection

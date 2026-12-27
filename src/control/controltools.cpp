@@ -29,11 +29,14 @@ namespace {
                 {{"type", "integer"},
                  {"minimum", 0},
                  {"description",
-                  "The most rows answered: 100 without it. `matched` counts every row there is "
-                  "to answer all the same, so 0 answers the count alone. It limits the answer "
-                  "only: a tool that acts does so on every place selected, whatever the limit. "
-                  "`tabs` with the same `places` says what a selection means and changes "
-                  "nothing."}}};
+                  "The most rows answered: 100 without it, and 0 answers the counts alone. It "
+                  "limits the answer, never what a tool acts on."}},
+                false,
+                "The most rows answered: 100 without it. `matched` counts every row there is "
+                "to answer all the same, so 0 answers the count alone. It limits the answer "
+                "only: a tool that acts does so on every place selected, whatever the limit. "
+                "`tabs` with the same `places` says what a selection means and changes "
+                "nothing."};
     }
 
     // The places of a tool that acts on them (placeselector.h). An act is
@@ -76,23 +79,28 @@ namespace {
     // The argument of `items` that says what the items must match.
     ControlArgument SearchArgument()
     {
-        QString description = "What the items must match, as one JSON object with one of these "
-                              "keys.";
+        QString detail = "What the items must match, as one JSON object with one of these keys.";
+        QStringList keys;
         QJsonObject properties;
         for (const SearchKey &key : kSearchKeys) {
-            description += QString(" `%1`: %2.").arg(key.name, key.description);
-            properties.insert(key.name,
-                              QJsonObject{{"type", "string"},
-                                          {"description", QString("%1.").arg(key.description)}});
+            detail += QString(" `%1`: %2.").arg(key.name, key.description);
+            keys << QString("`%1`, %2").arg(key.name, key.takes);
+            properties.insert(key.name, QJsonObject{{"type", "string"}});
         }
-        description += " The search is run for this call alone, on the filters of Acquisition's "
-                       "search form: no search tab of the window is added, changed or shown. "
-                       "Without the argument, or with {}, every item matches.";
+        detail += " The search is run for this call alone, on the filters of Acquisition's "
+                  "search form: no search tab of the window is added, changed or shown. "
+                  "Without the argument, or with {}, every item matches.";
         return {kSearchArgument,
                 {{"type", "object"},
-                 {"description", description},
+                 {"description",
+                  QString("What the items must match, as one JSON object with one key: %1. The "
+                          "search is run for this call alone, and no search tab of the window "
+                          "changes. `help` with the topic `search` says more.")
+                      .arg(keys.join("; or "))},
                  {"properties", properties},
-                 {"additionalProperties", false}}};
+                 {"additionalProperties", false}},
+                false,
+                detail};
     }
 
 } // namespace
@@ -112,6 +120,10 @@ const std::vector<ControlTool> &ControlTools()
         {ControlToolId::Status,
          "status",
          "Acquisition's status",
+         "Says who is logged in (account, realm, league), what the status bar says, whether "
+         "the stored items are loaded (`items_loaded`), whether a refresh runs and how the last "
+         "one ended, and whether a clean refresh posts the user's forum shop "
+         "(`automatic_shop_update`). Call it first, and again to follow a refresh.",
          "Says who is logged in to the running Acquisition (account, realm, league), what its "
          "status bar says, whether a refresh of the stash tabs and characters is running, and how "
          "the last one of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` "
@@ -129,6 +141,10 @@ const std::vector<ControlTool> &ControlTools()
          "tabs",
          "Stash tabs and characters",
          "Lists the stash tabs and characters of the league that Acquisition knows, or those "
+         "`places` selects, a row for each: its `id`, `name`, `type` and `folder`, whether a "
+         "refresh of the checked tabs fetches it (`checked`, `locked`), and how many `items` "
+         "of it are held. It fetches nothing.",
+         "Lists the stash tabs and characters of the league that Acquisition knows, or those "
          "`places` selects. The answer is one JSON object. `matched` counts the places selected. "
          "`places` has a row for each, the tabs by their position in the stash and then the "
          "characters by name. A row has its `id`, which means this place alone in the argument "
@@ -144,6 +160,13 @@ const std::vector<ControlTool> &ControlTools()
         {ControlToolId::Menu,
          "menu",
          "Entries of the window's menus",
+         QString("Triggers an entry of the menus of Acquisition's window, as a click on it "
+                 "does: `%1`. Without `action` it lists them, with whether each is enabled. It "
+                 "answers at once, and `status` says what follows. The user sees what the entry "
+                 "does, and a dialog it opens is the user's to answer. A refresh that ends clean "
+                 "posts the user's forum shop if it has changed, where `status` says "
+                 "`automatic_shop_update` is true.")
+             .arg(ControlMenuActions().join("`, `")),
          QString(
              "Triggers an entry of the menus of Acquisition's window, as a click on it does, or "
              "lists the entries it serves, which are `%1` and no other. Without `action` the "
@@ -170,6 +193,11 @@ const std::vector<ControlTool> &ControlTools()
         {ControlToolId::Refresh,
          "refresh",
          "Refresh stash tabs and characters",
+         "Fetches the stash tabs and characters `places` selects from the game again. "
+         "`places` is required, and {} means every one. It answers at once with "
+         "`refresh_running` and the rows of the places, and `status` says how the refresh "
+         "ends. It is refused while a refresh runs. A refresh that ends clean posts the user's "
+         "forum shop if it has changed, where `status` says `automatic_shop_update` is true.",
          "Refreshes the stash tabs and characters `places` selects: Acquisition fetches them "
          "from the game again, as Refresh Selected in its window does for the rows selected "
          "there. `places` is required: {} means every stash tab and character. The answer is "
@@ -192,6 +220,10 @@ const std::vector<ControlTool> &ControlTools()
          "check",
          "Check or uncheck stash tabs and characters",
          "Checks or unchecks the refresh checkbox of the stash tabs and characters `places` "
+         "selects, and answers their rows as `tabs` does. `places` and `checked` are required. "
+         "A refresh of the checked tabs fetches the places that are checked. It fetches "
+         "nothing itself.",
+         "Checks or unchecks the refresh checkbox of the stash tabs and characters `places` "
          "selects, as Check Selected and Uncheck Selected in Acquisition's window do for the "
          "rows selected there. A refresh of the checked tabs, which is the entry "
          "`actionRefreshCheckedTabs` of `menu` and the window's automatic refresh, fetches the "
@@ -212,6 +244,14 @@ const std::vector<ControlTool> &ControlTools()
         {ControlToolId::Items,
          "items",
          "Items of stash tabs and characters",
+         "Lists the items Acquisition holds in the league: all of them, those in the places "
+         "`places` selects, those that match `search`, or with both those that match in the "
+         "places. `matched` counts them, and `items` has a row for each, up to `limit`: the "
+         "item's `id`, which `show` takes; its `place` and `place_id`; what each column of "
+         "the window's item list says of it, under the column's heading (`Name`, `Price`, "
+         "`ilvl`, ...); and where its price comes from (`price_from`). A price is a text such "
+         "as `b/o 5 chaos`, and nothing converts or orders prices. The items are those of the "
+         "last refresh: it fetches nothing.",
          "Lists the items Acquisition holds in the league: all of them, or those in the stash "
          "tabs and characters `places` selects, or those that match what `search` asks, or "
          "with both those that match in the places selected. The answer is one JSON object. "
@@ -243,6 +283,9 @@ const std::vector<ControlTool> &ControlTools()
         {ControlToolId::Show,
          "show",
          "One item",
+         "Answers one item in full, named by its `id` as a row of `items` says it: that row, "
+         "where its price comes from (`price_from`), why it is `legacy`, its `influences`, and "
+         "the whole item as `text`.",
          "Answers one item in full, named by its `id` as a row of `items` says it: where it "
          "lies, where its price comes from, and the item as text. The answer is one JSON object "
          "whose `items` has one row: the row `items` "
@@ -270,6 +313,9 @@ const std::vector<ControlTool> &ControlTools()
         {ControlToolId::Searches,
          "searches",
          "Search tabs of the window",
+         "Lists the search tabs of Acquisition's window: the `name` of each, which `search` of "
+         "`items` takes as `tab`; how many `items` match it now; whether the window shows it "
+         "(`current`); and its search as a `trade_link`. No tab is shown or changed.",
          "Lists the search tabs of Acquisition's window, in their order there. The answer is "
          "one JSON object whose `searches` has a row for each tab: its `name`, which is what "
          "`search` of `items` takes as `tab`; how many `items` match its filters now, which "
@@ -281,6 +327,26 @@ const std::vector<ControlTool> &ControlTools()
          "reads differently. A session of Path of Exile 2 has no `trade_link`, and neither "
          "has any session until the game data has loaded. No tab is shown or changed.",
          {},
+         ControlKind::Look},
+        {ControlToolId::Help,
+         "help",
+         "A tool or an argument in full",
+         "Says a tool or an argument in full: every key of a tool's answer and every case, or "
+         "all that an argument takes. `topic` is the name of a tool or of an argument "
+         "(`places`, `search`). Without it the topics are listed. It needs no Acquisition "
+         "running.",
+         "Says in full what the list of the tools says shortly. With `topic` the name of a "
+         "tool, the answer is what the tool does, every key of what it answers, the cases in "
+         "which it refuses or answers differently, and each of its arguments in full. With "
+         "`topic` the name of an argument, it is that argument in full. Without `topic` it "
+         "lists the topics. The answer is a text, not JSON. `acquisition control` and "
+         "`acquisition mcp` answer it themselves, so it is answered where nothing else is: "
+         "while Acquisition is not running, nobody is logged in, or Settings > Allow local "
+         "control is switched off.",
+         {{kTopicArgument,
+           {{"type", "string"},
+            {"description",
+             "The name of a tool or of an argument. Without it the topics are listed."}}}},
          ControlKind::Look},
     };
     return table;
@@ -316,9 +382,75 @@ std::vector<mcp::Tool> ControlToolList()
             schema.insert("required", required);
         }
         listed.push_back(
-            {tool.name, tool.title, tool.description, schema, tool.kind == ControlKind::Look});
+            {tool.name, tool.title, tool.summary, schema, tool.kind == ControlKind::Look});
     }
     return listed;
+}
+
+namespace {
+
+    // An argument in full, as `help` and a tool's help print it.
+    QString ArgumentHelp(const ControlArgument &argument, bool required)
+    {
+        return QString("%1 (%2%3): %4")
+            .arg(argument.name,
+                 argument.schema.value("type").toString(),
+                 required ? ", required" : "",
+                 argument.detail.isEmpty() ? argument.schema.value("description").toString()
+                                           : argument.detail);
+    }
+
+    // The topics: the tools, then their arguments, each name once.
+    QStringList HelpTopics()
+    {
+        QStringList topics;
+        for (const ControlTool &tool : ControlTools()) {
+            topics << tool.name;
+        }
+        for (const ControlTool &tool : ControlTools()) {
+            for (const ControlArgument &argument : tool.arguments) {
+                if (!topics.contains(argument.name)) {
+                    topics << argument.name;
+                }
+            }
+        }
+        return topics;
+    }
+
+} // namespace
+
+mcp::Called ControlHelpAnswer(const QJsonObject &arguments)
+{
+    const QString topics = QString("the topics are `%1`").arg(HelpTopics().join("`, `"));
+    const QJsonValue given = arguments.value(kTopicArgument);
+    if (!IsGiven(given)) {
+        return mcp::Text(QString("`help` says a tool or an argument in full, named by `%1`: %2.")
+                             .arg(kTopicArgument, topics));
+    }
+    if (!given.isString()) {
+        return mcp::Text(QString("`%1` is not a text: %2").arg(kTopicArgument, topics), true);
+    }
+    const QString topic = given.toString();
+    if (const ControlTool *tool = FindControlTool(topic)) {
+        QStringList lines{QString("%1 (%2): %3")
+                              .arg(tool->name,
+                                   (tool->kind == ControlKind::Look) ? "looks" : "acts",
+                                   tool->description)};
+        for (const ControlArgument &argument : tool->arguments) {
+            lines << "  " + ArgumentHelp(argument, argument.required);
+        }
+        return mcp::Text(lines.join('\n'));
+    }
+    // An argument means the same in every tool that takes it. Whether a
+    // call must give it is the tool's, and the tool's help says so.
+    for (const ControlTool &tool : ControlTools()) {
+        for (const ControlArgument &argument : tool.arguments) {
+            if (topic == argument.name) {
+                return mcp::Text(ArgumentHelp(argument, false));
+            }
+        }
+    }
+    return mcp::Text(QString("there is no topic `%1`: %2").arg(topic, topics), true);
 }
 
 mcp::Server ControlServerInfo()
@@ -331,5 +463,6 @@ mcp::Server ControlServerInfo()
             "tools answer only while Acquisition is running, somebody is logged in to it, and "
             "its menu entry Settings > Allow local control is switched on; otherwise each call "
             "says so. A tool that looks changes nothing in the window. A tool that acts does "
-            "what the window's own menu does, and the user sees it happen. Begin with status."};
+            "what the window's own menu does, and the user sees it happen. Begin with status. "
+            "The tools are described shortly: `help` says one of them, or an argument, in full."};
 }
