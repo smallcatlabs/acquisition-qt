@@ -108,7 +108,7 @@ another data directory than its own.
 | `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none`; and whether **Shop > Automatically update shop** is ticked (`automatic_shop_update`) |
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
 | `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
-| `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, and says that it started; refused while a refresh is running |
+| `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, and says whether a refresh then runs; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `tabs` does |
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, a row for each |
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
@@ -232,7 +232,7 @@ acquisition control refresh '{"places": {"names": ["Sale 1"]}}'
     "places": [
         {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":false,"name":"Sale 1","type":"PremiumStash"}
     ],
-    "started": true,
+    "refresh_running": true,
     "then": "status says what follows"
 }
 ```
@@ -243,22 +243,22 @@ does not touch your selection.
 
 - `places` must be given: a tool that acts is told what it acts on. To
   refresh every tab and character, say so with `{"places": {}}`.
-- `started` says whether a refresh is running now, which the tool has
-  started. `matched`, `places`, `left_out`, `matched_nothing` and `limit` are
-  as in `tabs`, and say which tabs and characters the refresh is of; a row is
-  as it was before the refresh. `limit` only limits the rows answered: every
-  place selected is refreshed.
+- `refresh_running` says whether a refresh is running now, as the same key
+  of `status` does: it is `true` when the tool has started one. `matched`,
+  `places`, `left_out`, `matched_nothing` and `limit` are as in `tabs`, and
+  say which tabs and characters the refresh is of; a row is as it was before
+  the refresh. `limit` only limits the rows answered: every place selected is
+  refreshed.
 - The tool answers as soon as the refresh has started. It does not wait for
   it to end, and does not say how it went: `status` says whether a refresh is
   running, and how the last one ended.
-- If `places` selects nothing, nothing is started, and `started` is `false`.
-  That is not a failure.
-- `started` can be `false` although `places` selected something. No refresh
-  is running then, and none will end: Acquisition started none, as for a
-  stash tab that the game no longer lists, or the refresh failed at once. The
-  answer says `"then": "no refresh runs: status says why"`, and `status` has
-  the reason in its `status` line, with `last_refresh` as `failed` where one
-  failed.
+- If `places` selects nothing, nothing is started, and `refresh_running` is
+  `false`. That is not a failure.
+- `refresh_running` can be `false` although `places` selected something. No
+  refresh will end then: Acquisition started none, as for a stash tab that
+  the game no longer lists, or the refresh failed at once. The answer says
+  `"then": "no refresh runs: status says why"`, and `status` has the reason
+  in its `status` line, with `last_refresh` as `failed` where one failed.
 - While a refresh is running, no other is started: the tool is refused and
   says that a refresh is running. No box opens in the window.
 - A refresh started here ends as one you start in the window does, the

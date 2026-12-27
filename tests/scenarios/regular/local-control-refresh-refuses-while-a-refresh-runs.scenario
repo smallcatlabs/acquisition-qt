@@ -16,7 +16,7 @@ check control refresh {"places": {"names": ["Market"]}}
   |     "places": [
   |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
   |     ],
-  |     "started": true,
+  |     "refresh_running": true,
   |     "then": "status says what follows"
   | }
 check control status
@@ -57,7 +57,7 @@ check control refresh {"places": {"names": ["KB/CF Champ"]}}
   |     "places": [
   |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ],
-  |     "started": true,
+  |     "refresh_running": true,
   |     "then": "status says what follows"
   | }
 check api

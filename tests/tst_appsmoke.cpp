@@ -1241,13 +1241,19 @@ void AppSmokeTest::theControlsRefreshRunsWhenItAnswers()
     const auto refresh = std::ranges::find(tools, QString("refresh"), &mcp::Tool::name);
     QVERIFY(refresh != tools.end());
 
-    bool answered = false;
+    // What the answer says of the refresh is what the worker says then.
+    bool answered_running = false;
     bool running = false;
     const auto outcome = fixture.refresh([&] {
-        answered = !control.call(*refresh, {{"places", QJsonObject{}}}).failed;
+        const mcp::Called called = control.call(*refresh, {{"places", QJsonObject{}}});
+        answered_running = !called.failed
+                           && QJsonDocument::fromJson(ControlText(called).toUtf8())
+                                  .object()
+                                  .value("refresh_running")
+                                  .toBool();
         running = fixture.access().itemsWorker().isRefreshing();
     });
-    QVERIFY(answered);
+    QVERIFY(answered_running);
     QVERIFY(running);
     QVERIFY(AppFixture::isClean(outcome));
     QCOMPARE(surprises(fixture), QString());
@@ -1296,7 +1302,7 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
             R"(    "places": [)",
             R"(        {"checked":true,"id":"0000000000","items":0,"locked":false,"name":"Deleted in the game","type":"PremiumStash"})",
             R"(    ],)",
-            R"(    "started": false,)",
+            R"(    "refresh_running": false,)",
             R"(    "then": "no refresh runs: status says why")",
             R"(})",
         }));
