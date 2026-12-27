@@ -3,7 +3,9 @@
 Acquisition shows what it fetched last. A *refresh* asks Path of Exile for
 your stash tabs and characters again. Nothing is fetched until you ask: after
 a login the window shows the items stored from the last session, and after a
-first login it is empty until you refresh.
+first login it is empty until you refresh. The one exception is **Auto refresh
+checked tabs**: if you left it ticked, its timer starts again with each login
+and refreshes without being asked.
 
 ## Refreshing items
 

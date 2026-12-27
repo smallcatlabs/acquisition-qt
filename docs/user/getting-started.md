@@ -84,13 +84,13 @@ The main window's title reads `Acquisition [version] - <League> League [<account
 
 Acquisition first loads the items it stored in the last session, so a large
 account is searchable within seconds of logging in. Nothing is fetched until
-you ask for it:
+you ask for it, unless you left **Auto refresh checked tabs** ticked:
 
 - **Tabs → Refresh all tabs** downloads every stash tab and character. After
   a first login the window is empty until you do this.
 - **Tabs → Refresh checked tabs** downloads the tabs and characters you have
   ticked in the list, and **Auto refresh checked tabs** repeats that on a
-  timer.
+  timer, which starts again with each login while the entry is ticked.
 
 [Refreshing](refreshing.md) has the rest, and [Searching](searching.md) the
 layout of the window.

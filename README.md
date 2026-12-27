@@ -79,7 +79,7 @@ acquisition mcp [--data-dir <path>]
 ```
 
 - `--data-dir <path>`: the directory Acquisition keeps its data in. The default is `%localappdata%\acquisition` on Windows, `~/Library/Application Support/acquisition` on macOS and `~/.local/share/acquisition` on Linux.
-- `--log-level <level>`: how much the log holds, for this start only. The levels are `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL` and `OFF`, in capitals or not. Without the option the level is the one chosen under **Settings → Logging**, which is `INFO` until you change it.
+- `--log-level <level>`: how much the log holds, for this start only. The levels are `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL` and `OFF`, in capitals or not. Without the option the level is the one chosen under **Settings → Logging**, which is `INFO` until you change it (`DEBUG` in a debug build).
 - `--check-tls`: print the TLS backends Acquisition finds and exit without starting. The exit status is 1 when none of them supports SSL.
 - `control`, `mcp`: call the Acquisition that is running; see [Local control](#local-control-a-command-line-and-an-mcp-server). `acquisition control` alone prints the tools.
 - `--help`, `--version`: show the options, or the version, and exit.

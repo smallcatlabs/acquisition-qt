@@ -51,7 +51,8 @@ right it holds, each only while it has something to say:
 
 Log output goes to `log.txt` in the
 [data directory](getting-started.md#where-your-data-lives), at the level
-chosen under **Settings → Logging**, which is INFO until you change it. The
+chosen under **Settings → Logging**, which is INFO until you change it
+(DEBUG in a debug build you made yourself). The
 login window's **Logging Level** is the same setting.
 
 The **Event Log** button in the status bar opens a panel above it, closed
