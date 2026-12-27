@@ -82,6 +82,9 @@ endforeach()
 # and gets no window, lock or login of its own.
 foreach(mistake "--data-dir;${data};control;status" "--data-dir;${data};mcp" "contrl;status;--data-dir;${data}")
     run(2 ${mistake})
+    # Qt writes this text, to a standard error that is in text mode: on
+    # Windows its lines end in a carriage return and a line feed.
+    string(REPLACE "\r" "" said "${said}")
     expect("${said}" "^acquisition: `(control|mcp|contrl)` is not understood here[^\n]*\n" "Standard error of `${mistake}`")
     expect("${said}" "\nUsage: acquisition control \\[<tool> \\[<arguments>\\]\\] \\[--data-dir <directory>\\]\n$"
         "Standard error of `${mistake}`")
