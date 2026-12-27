@@ -52,6 +52,7 @@ acquisition control status
 ```
 {
     "account": "YourAccount#1234",
+    "automatic_shop_update": false,
     "last_refresh": "clean",
     "league": "Standard",
     "realm": "pc",
@@ -104,7 +105,7 @@ another data directory than its own.
 
 | Tool | Kind | What it answers |
 |---|---|---|
-| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` |
+| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none`; and whether **Shop > Automatically update shop** is ticked (`automatic_shop_update`) |
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
 | `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
 
@@ -202,6 +203,13 @@ acquisition control menu '{"action": "actionRefreshCheckedTabs"}'
   same as ever, since the box opens after it. A script or an agent should
   call `status` first, and trigger no refresh while `refresh_running` is
   `true`.
+- A refresh started here ends as one you start in the window does, the
+  [automatic shop update](forum-shop.md) included: while **Shop >
+  Automatically update shop** is ticked, a refresh that ends clean posts your
+  forum shop if it has changed, whoever started the refresh. `status` says
+  whether the entry is ticked, as `automatic_shop_update`, so a script or an
+  agent can know before it refreshes. A session of Path of Exile 2 has no
+  forum shop, and `status` has no `automatic_shop_update` there.
 - A name that is not in the list is refused, and the answer names those that
   are. An entry that is not enabled is refused too.
 
