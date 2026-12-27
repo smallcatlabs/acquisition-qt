@@ -960,6 +960,57 @@ Leave the clone as `git status` found it: change the code on the branch and
 push, not on the Windows machine. There is no live directory on it, so
 `live_capture` is not run there.
 
+### Linux from another machine
+
+The pull-request job shows whether Linux builds and passes. To build and test
+there from another machine, before a push or without one, use
+[davit](https://github.com/jayleaton/davit). It copies the working tree, with
+its uncommitted changes, into a virtual machine (a box) on a Linux host of
+yours, and runs a command in it. `davit connect <user>@<host>` sets up the
+connection once. The host's address and user are local settings: they stay
+out of the repository, issues, pull requests and commits.
+
+Build the image that boxes start from, once:
+
+```sh
+davit box image build --cpus 8 --memory 14GiB --disk 40GiB
+```
+
+`.davit/setup.sh` prepares it: the compiler and packages of the pull-request
+job, the pinned Qt, the oldest CMake the tree configures under, and the
+`check` preset, built. When the Qt pin, the packages or the fetched
+dependencies change, `davit box image update` runs it again.
+
+Then, from any checkout or worktree, build and test what the pull-request job
+does:
+
+```sh
+davit box run --cpus 8 --memory 14GiB -- \
+  sh -c 'cmake --preset check && cmake --build --preset check --parallel && ctest --preset check --parallel'
+```
+
+That is the job's build and tests. Its formatting, licence and workflow checks
+are not in it ("Formatting", "Workflows").
+
+Each branch has a box of its own, which keeps its build and its size between
+runs and stops when it is not used. After a build, run one suite, or copy a
+scenario's pictures back:
+
+```sh
+davit box run -- ctest --preset check -R '^tst_search$'
+davit box run -e ACQ_SCENARIO_TRACE=/tmp/shots -- ctest --preset check -R '^scenario\.'
+davit box sync --pull /tmp/shots <a directory outside the repository>
+```
+
+A file deleted or renamed here stays in the box. `davit box rm --yes` removes
+the box, and the next run makes a new one from the image. There is no
+live directory in it, so `live_capture` is not run there.
+
+The commands of "Sanitizer Builds" run in a box too, but build with
+`cmake --build --preset asan --parallel 3`: with no number, the build ran a
+box of 14 GiB out of memory, which davit reports as a lost connection
+(`guest agent: ... EOF`).
+
 ## Formatting
 
 The C++ files under `src/` and `tests/` follow `.clang-format`, and the test
@@ -1209,6 +1260,11 @@ sudo apt-get install -y \
   libxcb-cursor-dev \
   zlib1g-dev
 ```
+
+Outside GitHub's image, which has it already, install `libxkbcommon-dev` too:
+the private Qt Gui module needs it, and without it configuring stops at
+`Failed to find required Qt component "GuiPrivate"`, with an official Qt kit
+as well.
 
 Other distributions may need equivalent packages. If Qt cannot find OpenSSL, set
 `OPENSSL_ROOT_DIR` or adjust your library path for your local installation.

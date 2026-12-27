@@ -86,6 +86,9 @@ for the change in hand:
   that only happens on Windows, `BUILD.md`, "Windows from another machine":
   build and test over SSH on the user's host alias, if they have set one up.
   Its address, user and key are local settings too.
+- **Linux.** Where the user has a davit host (`davit box ls` answers), a box
+  builds and tests the working tree as the required check does, without a push:
+  `BUILD.md`, "Linux from another machine".
 
 ## Working Rules
 
