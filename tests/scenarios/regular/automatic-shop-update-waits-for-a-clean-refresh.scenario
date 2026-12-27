@@ -25,7 +25,6 @@ check menu Shop
   | Update history...
   | [x] Automatically update shop
 check website
-  | POST /oauth/token
 
 # A refresh in which one tab's reply could not be read completes with that
 # tab skipped, and the shop is not posted: the website is asked for nothing.

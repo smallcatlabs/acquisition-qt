@@ -219,7 +219,7 @@ What a checkpoint can print:
 | `backups` | the backups in the data directory; whether the status bar says what they use; how often the log said it |
 | `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`), and after `!` what it says of it where it marks it as wrong |
 | `prices` | the prices in the user store on disk |
-| `api`, `website`, `game data`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind. The token endpoint is the website's, so the first `website` of a scenario lists the refresh of the stored login, `POST /oauth/token`. Of a code exchange, the verifier is printed as whether the challenge in the browser's address was made from it, and the redirect address as whether it is the one the browser was given |
+| `api`, `website`, `game data`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind. `website` leaves out the posts to the token endpoint, which is on the same host: `token posts` prints those. Of a code exchange, the verifier is printed as whether the challenge in the browser's address was made from it, and the redirect address as whether it is the one the browser was given |
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |
 | `dialogs`, `browser` | what opened since. A message box is printed as what it says, without its title, which it has not on macOS. The address of a login is printed in parts, with `<state>`, `<challenge>` and `<port>` for what is another at every run |
 | `listener` | whether the login listens for the browser to come back: `open` or `closed` |

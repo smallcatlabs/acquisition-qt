@@ -44,7 +44,6 @@ menu Update forum shop(s)
 check dialogs
   | Cannot update forum shop threads because POESESSID has not been set.\n\nUse the Shop --> 'Update Shop POESESSID' menu item.\n\nThis is required even if you have logged in with OAuth, because the forums do not support OAuth.
 check website
-  | POST /oauth/token
 check cookie
   | (no POESESSID cookie)
 answer <session id>

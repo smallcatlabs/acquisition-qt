@@ -79,8 +79,9 @@ check rows
 select Splintered Tower Shield
 check editor
   | (not shown)
+
+# The website was asked for nothing.
 check website
-  | POST /oauth/token
 check refresh
   | clean
   | clean
