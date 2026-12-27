@@ -7,6 +7,7 @@
 #include <spdlog/sinks/ostream_sink.h>
 #include <spdlog/spdlog.h>
 
+#include <functional>
 #include <sstream>
 
 #include "applybuyout.h"
@@ -982,6 +983,32 @@ void BuyoutManagerTest::aPriceIsStoredInItsOwnColumns()
         QCOMPARE(loaded, second);
         QCOMPARE(loaded.last_update, second.last_update);
     }
+
+    // A write that changes one column only is no repeat of the row stored.
+    // The source is never manual here: an import would leave such a row.
+    Buyout price = first;
+    ItemLocationType type = ItemLocationType::STASH;
+    QVERIFY(repo.removeItemBuyout(makeTestItem("item-1")));
+    QVERIFY(repo.removeLocationBuyout(makeTestStashLocation("tab-1")));
+    QVERIFY(write(price, "item-1", "holder-3", "tab-1", type));
+    const std::vector<std::pair<const char *, std::function<void()>>> changes{
+        {"location_type", [&] { type = ItemLocationType::CHARACTER; }},
+        {"currency", [&] { price.currency = Currency::CURRENCY_CHAOS_ORB; }},
+        {"inherited", [&] { price.inherited = false; }},
+        {"last_update", [&] { price.last_update = price.last_update.addMSecs(1); }},
+        {"source", [&] { price.source = Buyout::BUYOUT_SOURCE_NONE; }},
+        {"type", [&] { price.type = Buyout::BUYOUT_TYPE_BUYOUT; }},
+        {"value", [&] { price.value = 2.500001; }},
+    };
+    for (const auto &[column, change] : changes) {
+        const QStringList were = storedPriceRows(*fixture.db);
+        change();
+        QVERIFY(write(price, "item-1", "holder-3", "tab-1", type));
+        const QStringList are = storedPriceRows(*fixture.db);
+        QVERIFY2((are[0] != were[0]) && (are[2] != were[2]), column);
+    }
+    QVERIFY(write(price, "item-1", "holder-4", "tab-1", type));
+    QVERIFY(storedPriceRows(*fixture.db)[0].startsWith("'item-1' 'holder-4' "));
 
     QVERIFY(repo.removeItemBuyout(makeTestItem("item-1")));
     QVERIFY(repo.removeLocationBuyout(makeTestStashLocation("tab-1")));
