@@ -30,7 +30,6 @@ tooltip:
   <font color='#88f'>24% increased Rarity of Items found</font><br>
   <hr>
   <font color='#88f'>+10% to Item Rarity</font></center>
-hash: ff697d5174ee03b25720281250c7f285
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring

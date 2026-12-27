@@ -117,7 +117,6 @@ tooltip:
   +0.2 metres to Weapon Range</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
-hash: 4cac68ae2299f369865d312c618fff44
 filters:
   acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
   acquisition.name = Damnation Etcher Despot Axe
@@ -170,7 +169,6 @@ tooltip:
   40% increased Area of Effect<br>
   You and nearby allies gain 54% increased Critical Strike Chance<br>
   You and nearby allies gain +653 to Accuracy Rating</font></center>
-hash: 9d1d1f002c2ca58f8cd8e4782c78bf72
 filters:
   acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
   acquisition.name = Precision
@@ -204,7 +202,6 @@ tooltip:
   <hr>
   <font color='#88f'>Supported Skills have 23% increased Aura effect<br>
   Supported Skills Reserve Life instead of Mana</font></center>
-hash: 686e8baa3dece741b6087be8ab769c66
 filters:
   acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
   acquisition.name = Arrogance Support
@@ -241,7 +238,6 @@ tooltip:
   Cursed enemies have a 100% chance to grant an Endurance Charge when slain<br>
   Hits against Cursed Enemies have 48% chance to double Stun Duration<br>
   Cursed Enemies grant 10 Rage when Stunned</font></center>
-hash: 75a066dcbe2e3d04ad2b6b0823380ca1
 filters:
   acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
   acquisition.name = Warlord's Mark
@@ -279,7 +275,6 @@ tooltip:
   <font color='#88f'>This Gem can only Support Skill Gems requiring Level 48 or lower<br>
   Supported Skills deal 55% less Damage<br>
   Trigger Supported Spells when you take 897 total Damage from Hits</font></center>
-hash: 7815d874ccf0214b4a944be40a8548b2
 filters:
   acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
   acquisition.name = Cast when Damage Taken Support
@@ -322,7 +317,6 @@ tooltip:
   10% more Aura effect per Valour consumed<br>
   Banner grants 8% increased Accuracy Rating to You and Allies<br>
   Banner grants 4% more Physical Damage with Melee Skills to You and Allies</font></center>
-hash: 5bfd1a39b3cdaa076cf63f90d23224eb
 filters:
   acquisition.tab = #193, "3.21 Boneshatter Jug (Remove-only)"
   acquisition.name = War Banner

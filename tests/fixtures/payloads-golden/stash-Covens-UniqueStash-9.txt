@@ -102,7 +102,6 @@ tooltip:
   10% increased Fire Damage taken<br>
   Culling Strike against Burning Enemies<br>
   Gain a Frenzy Charge if an Attack Ignites an Enemy</font></center>
-hash: 521e6e38f0dae0371ac8fc10a9a69f2b
 filters:
   acquisition.tab = #1, ""
   acquisition.name = Oro's Sacrifice Infernal Sword

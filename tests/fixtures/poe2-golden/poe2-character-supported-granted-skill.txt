@@ -30,7 +30,6 @@ tooltip:
   <hr>
   <font color='#88f'>+59 to maximum Life<br>
   +13% to Cold Resistance</font></center>
-hash: aee82834638baba5789aa4fc16f98d0d
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Stalwart Linen Belt of the Penguin
@@ -67,7 +66,6 @@ tooltip:
   <hr>
   <font color='#88f'>+29 to maximum Energy Shield<br>
   +14% to Fire Resistance</font></center>
-hash: 10ce146b4e876d70f609b9246cd18cd0
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Glittering Keth Raiment of the Salamander
@@ -114,7 +112,6 @@ tooltip:
   +1 to Level of all Spell Skills<br>
   +9% to Lightning Resistance<br>
   4.1 Life Regeneration per second</font></center>
-hash: 299d2713fc2e2bc712dc08c4b9a5260d
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Tempest Locket Jade Amulet
@@ -158,7 +155,6 @@ tooltip:
   <hr>
   <font color='#88f'>+10 to maximum Mana<br>
   +1 to Level of all Spell Skills</font></center>
-hash: 997c66578f726e0eba1251b96c6d8ba5
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Beryl Woven Focus of the Mage
@@ -190,7 +186,6 @@ tooltip:
   <font color='#88f'>Martial Weapon: Adds 7 to 11 Fire Damage<br>
   Wand or Staff: Gain 14% of Damage as Extra Fire Damage<br>
   Armour: +14% to Fire Resistance</font></center>
-hash: 1a326816603aa33ecc93ed331dbef3d1
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Desert Rune
@@ -228,7 +223,6 @@ tooltip:
   <hr>
   <font color='#88f'>44% increased Amount Recovered<br>
   18% reduced Charges per use</font></center>
-hash: 068c18e56e385a47731fdd1c146a02f3
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Opaque Giant Mana Flask of the Practitioner
@@ -265,7 +259,6 @@ tooltip:
   <hr>
   <font color='#88f'>Gains 0.20 Charges per Second<br>
   47% increased Amount Recovered</font></center>
-hash: d35ac00c12fb55bbab1e190ae5ba86cc
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Compact Colossal Life Flask of the Verdant
@@ -307,7 +300,6 @@ tooltip:
   <hr>
   <font color='#88f'>Recover 5 Mana when Used<br>
   30% increased Charges gained</font></center>
-hash: f167307906c08f96c7294b318180f9a9
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Soaked Ruby Charm of the Constant
@@ -353,7 +345,6 @@ tooltip:
   10% increased Cast Speed<br>
   +6% to Fire Resistance<br>
   Gain 7 Life per enemy killed</font></center>
-hash: 0aefc0d70bf7ed3ef06cfbd510890102
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Tempest Loop Sapphire Ring
@@ -398,7 +389,6 @@ tooltip:
   16% increased Armour and Energy Shield<br>
   13% increased Rarity of Items found<br>
   +6% to Cold Resistance</font></center>
-hash: 8f8e9b66f9729a011766612b188ce7d9
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Sol Slippers Secured Leggings
@@ -439,7 +429,6 @@ tooltip:
   <hr>
   <font color='#88f'>+48 to maximum Life<br>
   Gain 5 Life per enemy killed</font></center>
-hash: f5d509b6de6800b1cfa3a50b524d291b
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Stalwart Amethyst Ring of Success
@@ -473,7 +462,6 @@ tooltip:
   <hr>
   <font color='#88f'>+62 to maximum Life<br>
   Leech 4.61% of Physical Attack Damage as Mana</font></center>
-hash: 58d60d1b62363dd049cb6ae4180f2572
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Stout Stitched Gloves of the Thirsty
@@ -521,7 +509,6 @@ tooltip:
   +1 to Level of all Minion Skills<br>
   +8 to Intelligence<br>
   16% increased Mana Regeneration Rate</font></center>
-hash: 5dc449d554d8daf8b06c3e425ce1e933
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Blight Star Rattling Sceptre
@@ -547,7 +534,6 @@ tooltip:
   Reservation: <font color='#fff'>27 Spirit</font><br>
   <hr>
   Requires Level <font color='#fff'>10</font>, Int <font color='#fff'>21</font></center>
-hash: 269e5e2ea55b54f9146028e78f2a9741
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Skeletal Warrior
@@ -570,7 +556,6 @@ tooltip:
   <center><font color='#fff'>Meat Shield I</font><hr>
   Support, Minion<br>
   Category: <font color='#fff'>Meat Shield</font></center>
-hash: ed644f53010fbfbd29effca2be1250c3
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Meat Shield I
@@ -619,7 +604,6 @@ tooltip:
   +15 to maximum Mana<br>
   +15% to Lightning Resistance<br>
   10% increased Light Radius</font></center>
-hash: 189f73866f72a0e608ba3953186a65ee
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Viper Veil Cultist Crown
@@ -652,7 +636,6 @@ tooltip:
   Cast Time: <font color='#fff'>0.70s</font><br>
   <hr>
   Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>41</font></center>
-hash: d0b85295284b5b821266faa900cf7d0a
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Elemental Weakness
@@ -684,7 +667,6 @@ tooltip:
   Critical Hit Chance: <font color='#fff'>5.00%</font><br>
   <hr>
   Requires Level <font color='#fff'>14</font>, Int <font color='#fff'>28</font></center>
-hash: ab6583b256d53599f70a7c519c0c3793
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Flame Wall
@@ -708,7 +690,6 @@ tooltip:
   <center><font color='#fff'>Fortress I</font><hr>
   Support<br>
   Category: <font color='#fff'>Fortress</font></center>
-hash: f6a6b533e5eae06a05039cc62e695a11
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Fortress I
@@ -727,7 +708,6 @@ tooltip:
   <center><font color='#fff'>Rapid Casting I</font><hr>
   Support, Spell<br>
   Category: <font color='#fff'>Rapid Casting</font></center>
-hash: ad41f0540e7b0b30068b0412b0a08a0f
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Rapid Casting I
@@ -753,7 +733,6 @@ tooltip:
   Cast Time: <font color='#fff'>0.70s</font><br>
   <hr>
   Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>41</font></center>
-hash: d7117d4c78ccf1f5dfd2b12476dfca48
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Vulnerability
@@ -778,7 +757,6 @@ tooltip:
   Support, Duration<br>
   Category: <font color='#fff'>Prolonged Duration</font><br>
   Cost Multiplier: <font color='#fff'>120%</font></center>
-hash: cfcdce7e098c329e50ad8f3a94138d7c
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Prolonged Duration I
@@ -799,7 +777,6 @@ tooltip:
   Support, AoE<br>
   Category: <font color='#fff'>Increased Area of Effect</font><br>
   Cost Multiplier: <font color='#fff'>130%</font></center>
-hash: 315e311d52a69f233e502f7750cbce20
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Magnified Area I
@@ -823,7 +800,6 @@ tooltip:
   Reservation: <font color='#fff'>44 Spirit</font><br>
   <hr>
   Requires Level <font color='#fff'>26</font>, Int <font color='#fff'>48</font></center>
-hash: 492cbc34048db9ce76b2913c040164fa
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Skeletal Arsonist
@@ -846,7 +822,6 @@ tooltip:
   <center><font color='#fff'>Multishot I</font><hr>
   Support, Projectile<br>
   Category: <font color='#fff'>Additional Projectiles</font></center>
-hash: 20597ef68cecda03f4364519de2eaa2c
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Multishot I
@@ -865,7 +840,6 @@ tooltip:
   <center><font color='#fff'>Rapid Attacks I</font><hr>
   Support, Attack<br>
   Category: <font color='#fff'>Rapid Attacks</font></center>
-hash: 6019a4ac1a2b07612b66b38ec9105a33
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Rapid Attacks I
@@ -889,7 +863,6 @@ tooltip:
   Cost: <font color='#fff'>51 Mana</font><br>
   <hr>
   Requires Level <font color='#fff'>26</font>, Int <font color='#fff'>48</font></center>
-hash: c523be39bdc1ef208ac2326bb906197f
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Pain Offering
@@ -921,7 +894,6 @@ tooltip:
   Critical Hit Chance: <font color='#fff'>15.00%</font><br>
   <hr>
   Requires Level <font color='#fff'>18</font>, Int <font color='#fff'>35</font></center>
-hash: d6185941008316bc03e9c045866adb50
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Unearth
@@ -947,7 +919,6 @@ tooltip:
   Support, Physical<br>
   Category: <font color='#fff'>Brutality</font><br>
   Cost Multiplier: <font color='#fff'>120%</font></center>
-hash: 4d9ff700cf28af0775d45f4261110541
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Brutality I
@@ -971,7 +942,6 @@ tooltip:
   Reservation: <font color='#fff'>30 Spirit</font><br>
   <hr>
   Requires Level <font color='#fff'>22</font>, Int <font color='#fff'>41</font></center>
-hash: e466d8d452ab4ae26daf1c59623af282
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Raging Spirits
@@ -994,7 +964,6 @@ tooltip:
   <center><font color='#fff'>Fire Attunement</font><hr>
   Support, Fire<br>
   Category: <font color='#fff'>Fire Attunement</font></center>
-hash: 522cc4b65e65bc2aa9d550e9b2239671
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Fire Attunement
@@ -1013,7 +982,6 @@ tooltip:
   <center><font color='#fff'>Last Gasp</font><hr>
   Support, Minion, Persistent, Duration<br>
   Category: <font color='#fff'>Last Gasp</font></center>
-hash: 540d313760f709b4a0854dba7865c76a
 filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Last Gasp

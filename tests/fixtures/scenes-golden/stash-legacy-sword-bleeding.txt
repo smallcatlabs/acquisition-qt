@@ -80,7 +80,6 @@ tooltip:
   23% increased Damage with Bleeding</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 20% chance to cause Bleeding", which can no longer be added to One Hand Swords (since 3.25.0)</font></center>
-hash: bd3a7cd2a40eda468a14268e16858cd6
 filters:
   acquisition.tab = #169, "Tab 3913 (Remove-only)"
   acquisition.name = Blasting Elder Sword of Bloodletting
@@ -131,7 +130,6 @@ tooltip:
   +0.55 seconds to Attack Time<br>
   Base radius is 1.5 metres<br>
   Damaging Hits always Stun Enemies that are on Full Life</font></center>
-hash: 39321c07134eada2336c51713f2db439
 filters:
   acquisition.tab = #169, "Tab 3913 (Remove-only)"
   acquisition.name = Leap Slam
@@ -177,7 +175,6 @@ tooltip:
   19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area<br>
   98% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
   36% increased maximum travel distance</font></center>
-hash: 9fdbbbea98c59ab7a307db7ec4751237
 filters:
   acquisition.tab = #169, "Tab 3913 (Remove-only)"
   acquisition.name = Frostblink
@@ -208,7 +205,6 @@ tooltip:
   Requires Level <font color='#fff'>67</font>, Dex <font color='#fff'>106</font><br>
   <hr>
   <font color='#88f'>Supported Skills have 43% increased Attack Speed</font></center>
-hash: 4a335c914f8ecc00132fdd3fbf92d8ab
 filters:
   acquisition.tab = #169, "Tab 3913 (Remove-only)"
   acquisition.name = Faster Attacks Support

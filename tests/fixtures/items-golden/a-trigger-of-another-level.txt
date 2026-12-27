@@ -22,7 +22,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Made Up Rusted Sword</font><hr>
   <font color='#88f'>25% chance to Trigger Level 19 Animate Weapon on Kill</font></center>
-hash: 2fbfb107ec352f977d0c2cbd4b0c529a
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Rusted Sword

@@ -77,7 +77,6 @@ tooltip:
   <font color='#b4b4ff'>+85 to maximum Life</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Enemies you Kill Explode, dealing 3% of their Life as Physical Damage", which can no longer be added to Body Armours (since 3.14.0)</font></center>
-hash: e91c26195f99d9e106cfd910c4ea132a
 filters:
   acquisition.tab = #302, "Tab 4044 (Remove-only)"
   acquisition.name = Rapture Wrap Vaal Regalia
@@ -167,7 +166,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "15% faster start of Energy Shield Recharge", which can no longer be added to Rings (since 3.16.0)<br>
   Legacy (Base implicit): has the implicit "+9% to Chaos Resistance"; Amethyst Ring now has "+(13-19)% to Chaos Resistance"</font></center>
-hash: 10082c4fff178c852b04931d559e53fd
 filters:
   acquisition.tab = #302, "Tab 4044 (Remove-only)"
   acquisition.name = Pain Turn Amethyst Ring

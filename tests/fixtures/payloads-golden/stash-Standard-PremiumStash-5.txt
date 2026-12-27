@@ -66,7 +66,6 @@ tooltip:
   Blind Chilled Enemies on Hit<br>
   Damage Penetrates 24% Cold Resistance against Chilled Enemies</font><br>
   <font color='#cd2285'>15% of Physical Damage from Hits taken as Cold Damage</font></center>
-hash: ec5dbad0dde2d295e745e0fc4d0078a7
 filters:
   acquisition.tab = #55, "Winter Orb (Remove-only)"
   acquisition.name = Foulborn The Pandemonius Jade Amulet
@@ -149,7 +148,6 @@ tooltip:
   Gain a Power Charge on Non-Critical Strike<br>
   Lose all Power Charges on Critical Strike</font><br>
   <font color='#cd2285'>+1 to Maximum Power Charges</font></center>
-hash: 295152da8387a8852b7bfa185ee3655a
 filters:
   acquisition.tab = #55, "Winter Orb (Remove-only)"
   acquisition.name = Foulborn Romira's Banquet Diamond Ring
@@ -231,7 +229,6 @@ tooltip:
   +26% to Item Rarity<br>
   +25% to all Elemental Resistances</font><br>
   <font color='#cd2285'>33% increased Global Defences</font></center>
-hash: e46139e8b42bd08b7262e2e49d2de6a6
 filters:
   acquisition.tab = #55, "Winter Orb (Remove-only)"
   acquisition.name = Foulborn Le Heup of All Iron Ring

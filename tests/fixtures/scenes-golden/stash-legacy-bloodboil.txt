@@ -63,7 +63,6 @@ tooltip:
   10% increased Movement Speed while Ignited</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Renamed): has the name it had before 3.17.0; the unique is now Winterweave</font></center>
-hash: b613d399cdda3ce57bec03793f348d2a
 filters:
   acquisition.tab = #86, "Tab 3836"
   acquisition.name = Bloodboil Coral Ring

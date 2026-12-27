@@ -30,7 +30,6 @@ tooltip:
   Monsters have 70% increased Area of Effect<br>
   +30% Monster Physical Damage Reduction<br>
   Players gain 40% reduced Flask Charges</font></center>
-hash: 9bdf7d25717cc76dfcf3c2da71f7e633
 filters:
   acquisition.tab = #1, "Tab 825 (Remove-only)"
   acquisition.name = Hate Trap Map (Tier 7)

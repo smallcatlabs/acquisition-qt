@@ -61,7 +61,6 @@ tooltip:
   Curse Enemies with Flammability on Hit</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Old modifier value): has "Gain 4 Life per Enemy Killed", a value no modifier gives it today</font></center>
-hash: 097508370fd370312f8e6649c144ce24
 filters:
   acquisition.tab = #51, "Endgame Bases"
   acquisition.name = Doom Grip Two-Stone Ring

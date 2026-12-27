@@ -59,7 +59,6 @@ tooltip:
   +39 to maximum Energy Shield<br>
   +63 to maximum Mana<br>
   +24% to Cold Resistance</font></center>
-hash: 210775e66aa5574a91b838d482c6dd9f
 filters:
   acquisition.tab = #26, ""
   acquisition.name = Entropy Tether Leather Belt

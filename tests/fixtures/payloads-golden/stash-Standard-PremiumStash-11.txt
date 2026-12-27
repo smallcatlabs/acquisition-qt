@@ -90,7 +90,6 @@ tooltip:
   Light Radius is based on Energy Shield instead of Life</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 21701a995c55f7f858724f3df16a217b
 filters:
   acquisition.tab = #107, "Lightning Conduit (Remove-only)"
   acquisition.name = Incandescent Heart Saintly Chainmail
@@ -146,7 +145,6 @@ tooltip:
   24% more Damage with Hits per 5% Shock Effect on Enemy</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 49f4b91987964dad2d379ef953e8968b
 filters:
   acquisition.tab = #107, "Lightning Conduit (Remove-only)"
   acquisition.name = Lightning Conduit
@@ -187,7 +185,6 @@ tooltip:
   Supported Skills deal 10% increased Lightning Damage</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Added Lightning Damage Support)</font></center>
-hash: d14ce392ec279c38e031ae8f4c760bdc
 filters:
   acquisition.tab = #107, "Lightning Conduit (Remove-only)"
   acquisition.name = Awakened Added Lightning Damage Support
@@ -225,7 +222,6 @@ tooltip:
   Supported Skills deal 10% increased Lightning Damage</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Lightning Penetration Support)</font></center>
-hash: baa4026f812d75872fb78bd204385554
 filters:
   acquisition.tab = #107, "Lightning Conduit (Remove-only)"
   acquisition.name = Awakened Lightning Penetration Support
@@ -262,7 +258,6 @@ tooltip:
   Arcane Surge grants 30% increased Mana Regeneration rate<br>
   Arcane Surge lasts 4 seconds<br>
   Supported Skills deal 31% more Spell Damage while you have Arcane Surge</font></center>
-hash: 8d8f5e9b97b36d0292883f861cb43748
 filters:
   acquisition.tab = #107, "Lightning Conduit (Remove-only)"
   acquisition.name = Arcane Surge Support
@@ -292,7 +287,6 @@ tooltip:
   Requires Level <font color='#fff'>62</font>, Int <font color='#fff'>99</font><br>
   <hr>
   <font color='#88f'>Supported Skills have +130% to Critical Strike Multiplier</font></center>
-hash: d5e8259a08c5ccbe02b95fa37383fd40
 filters:
   acquisition.tab = #107, "Lightning Conduit (Remove-only)"
   acquisition.name = Increased Critical Damage Support
@@ -332,7 +326,6 @@ tooltip:
   +1 to Level of Supported Elemental Skill Gems</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Elemental Focus Support)</font></center>
-hash: a8b3edade1a4ee04278c1ee679fa154f
 filters:
   acquisition.tab = #107, "Lightning Conduit (Remove-only)"
   acquisition.name = Awakened Elemental Focus Support

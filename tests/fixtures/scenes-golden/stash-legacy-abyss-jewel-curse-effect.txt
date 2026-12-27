@@ -58,7 +58,6 @@ tooltip:
   <font color='#d20000'>Corrupted</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "2% increased Effect of your Curses", which can no longer be added to Abyss Jewels (since 3.20.0)</font></center>
-hash: 31b36d8145d3c6a7a19b5b0864ca3ea0
 filters:
   acquisition.tab = #212, "Tab 3955"
   acquisition.name = Hollow Glare Hypnotic Eye Jewel

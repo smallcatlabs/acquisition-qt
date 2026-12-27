@@ -43,7 +43,6 @@ tooltip:
   <font color='#a29162'>+20% to Lightning Resistance</font><br>
   <font color='#88f'>+38 to maximum Life</font><br>
   <font color='#b4b4ff'>+21 to Intelligence</font></center>
-hash: fe6b865d320fbf1aa2402b1e259b59ff
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Test Item Gold Ring

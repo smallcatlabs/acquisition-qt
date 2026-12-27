@@ -85,7 +85,6 @@ tooltip:
   <font color='#b4b4ff'>71% increased Armour</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Incubated): is incubating "Fragment Item"</font></center>
-hash: cc198b7734dc8378beba7fa335f78e6e
 filters:
   acquisition.tab = #18, "Weapons & Armour"
   acquisition.name = Rapture Aegis Crested Tower Shield

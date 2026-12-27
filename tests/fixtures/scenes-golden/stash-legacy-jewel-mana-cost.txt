@@ -40,7 +40,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "3% reduced Mana Cost of Skills", which can no longer be added to Jewels (since 3.24.0)<br>
   Legacy (Old modifier value): has "+3% to Fire Damage over Time Multiplier", a value no modifier gives it today</font></center>
-hash: 1ed1dd3b7a3e53ec01bd642b3c0257db
 filters:
   acquisition.tab = #73, "~b/o 5000/2 chaos"
   acquisition.name = Pandemonium Heart Crimson Jewel
@@ -147,7 +146,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 30% chance to cause Bleeding", which can no longer be added to One Hand Axes (since 3.25.0)<br>
   Legacy (Old modifier value): has "Gain 1 Mana per Enemy Killed", a value no modifier gives it today</font></center>
-hash: 34b50ccdf2e32ac62fa3491fc9ce545b
 filters:
   acquisition.tab = #73, "~b/o 5000/2 chaos"
   acquisition.name = Havoc Butcher Siege Axe

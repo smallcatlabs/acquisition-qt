@@ -83,7 +83,6 @@ tooltip:
   <font color='#b4b4ff'>+65 to maximum Life</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "+11% to Cold and Lightning Resistances"; Two-Toned Boots now has "+(16-20)% to Cold and Lightning Resistances"</font></center>
-hash: ff02d50d3060c00b64ef9adeb28a2da1
 filters:
   acquisition.tab = #297, "Tab 4039"
   acquisition.name = Sol Stride Two-Toned Boots

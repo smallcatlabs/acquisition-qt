@@ -22,7 +22,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Made Up Studded Belt</font><hr>
   <font color='#88f'>Cannot be Frozen</font></center>
-hash: c2299019f11442a40c3c9c6ef78fddf0
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

@@ -66,7 +66,6 @@ tooltip:
   16% increased Elemental Damage with Attack Skills<br>
   Adds 10 to 20 Cold Damage<br>
   Adds 1 to 3 Cold Damage to Attacks</font></center>
-hash: df7bd72f77ba229b4fa8f76089c00269
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

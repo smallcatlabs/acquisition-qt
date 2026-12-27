@@ -56,7 +56,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique<br>
   Legacy (Retired modifier): has "35% increased Damage with Hits and Ailments against Abyssal Monsters", which can no longer be added to Abyss Jewels (since 3.29.0)</font></center>
-hash: f8a8fabbdd848170d7ef2c1bdec92fb8
 filters:
   acquisition.tab = #313, "~price 40 chaos (F) (Remove-only)"
   acquisition.name = Foul Bane Synthesised Murderous Eye Jewel
@@ -128,7 +127,6 @@ tooltip:
   Gain 2 Life per Enemy Hit with Attacks</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Trigger Level 12 Warlord's Mark when you Hit a Rare or Unique Enemy and have no Mark", which can no longer be added to Rings (since 3.17.0)</font></center>
-hash: f3e659333b24b42ff4b790e40b177abd
 filters:
   acquisition.tab = #313, "~price 40 chaos (F) (Remove-only)"
   acquisition.name = Skull Gyre Iron Ring

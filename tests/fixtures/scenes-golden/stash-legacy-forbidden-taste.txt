@@ -54,7 +54,6 @@ tooltip:
   8% of Maximum Life taken as Chaos Damage per second</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Old variant): has "8% of Maximum Life taken as Chaos Damage per second", a value the unique had before 3.15.0</font></center>
-hash: 015aece59a65fab609c6e650ae99fb1d
 filters:
   acquisition.tab = #20, "Tab 3775"
   acquisition.name = Forbidden Taste Quartz Flask

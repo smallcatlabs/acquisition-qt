@@ -85,7 +85,6 @@ tooltip:
   +107 to maximum Life<br>
   Gain 21 Mana per Enemy Killed</font><br>
   <font color='#b4b4ff'>Minions deal 19% increased Damage</font></center>
-hash: af5b5f99c012475b81aea1b301a7f99e
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Brimstone Knuckle Hydrascale Gauntlets
@@ -132,7 +131,6 @@ tooltip:
   50% increased Cooldown Recovery Rate<br>
   While in Blood Stance, Aura makes Enemies take up to 20% more Physical Damage from Hits<br>
   While in Sand Stance, Buff makes you take up to 19% less Damage from Enemies in Aura</font></center>
-hash: c31393e97be121d271e4c758221662ed
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Flesh and Stone
@@ -179,7 +177,6 @@ tooltip:
   19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area<br>
   99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
   38% increased maximum travel distance</font></center>
-hash: 91433abb70ed84b98d768e7ae239a29d
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Frostblink
@@ -224,7 +221,6 @@ tooltip:
   Projectiles Pierce all Targets<br>
   Spawned corpses are Level 70<br>
   Maximum of 10 corpses allowed</font></center>
-hash: b59d9de9ccff9e9a343cad545da37ee7
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Unearth
@@ -286,7 +282,6 @@ tooltip:
   Minions deal 11 to 17 additional Cold Damage</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Old modifier value): has "Minions have 6% increased Movement Speed", a value no modifier gives it today</font></center>
-hash: 3d0863a35444a001afe06afb56806dd8
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Hollow Leer Ghastly Eye Jewel
@@ -433,7 +428,6 @@ tooltip:
   Hits can't be Evaded</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique</font></center>
-hash: 92fe76b6ceceb239c839adfdafbf82e8
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Spirit Impaler Synthesised Serrated Foil
@@ -486,7 +480,6 @@ tooltip:
   Spawns 5 corpses<br>
   Spawned corpses' level matches the area level, up to a maximum of Level 80<br>
   Maximum of 10 corpses allowed</font></center>
-hash: 454ddf2719441271cd83188ba74b65a9
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Desecrate
@@ -527,7 +520,6 @@ tooltip:
   Grants Minions +34% Chance to Block Spell Damage<br>
   10% increased Effect of Offering<br>
   Grants Minions 4% of Life Regenerated per Second if they have Blocked recently</font></center>
-hash: b7bb3312c1723ced8c05b0c711f67251
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Bone Offering
@@ -565,7 +557,6 @@ tooltip:
   +1 metre to radius<br>
   10% increased Effect of Curse<br>
   Cursed enemies have -30% to Chaos Resistance</font></center>
-hash: a6026be362fb60025bb30c7f5ef2d124
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Despair
@@ -591,7 +582,6 @@ tooltip:
   Stack Size: <font color='#fff'>23/40</font><br>
   <hr>
   <font color='#88f'>Creates a portal to town</font></center>
-hash: 14155a70855f58876dbb955cf8f1c514
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Portal Scroll
@@ -620,7 +610,6 @@ tooltip:
   <hr>
   <font color='#88f'>Kill Enemies that have 10% Life or lower when Hit by Supported Skills<br>
   Supported Skills deal 38% increased Damage</font></center>
-hash: 2e2049660816a2c8e8292ea134facf49
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Culling Strike Support
@@ -673,7 +662,6 @@ tooltip:
   <font color='#88f'>Minions have 15% chance to Poison Enemies on Hit<br>
   Minions deal 6 to 12 additional Physical Damage<br>
   Minions Regenerate 52 Life per second</font></center>
-hash: aa17dd80a59d3e066d3583a9c28deb07
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Foul Leer Ghastly Eye Jewel
@@ -733,7 +721,6 @@ tooltip:
   +36 to maximum Mana<br>
   Minions have 15% chance to Poison Enemies on Hit<br>
   49% chance to Avoid Bleeding</font></center>
-hash: a8a244e0a55078774c7d08b71318bdfa
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Foul Iridescence Ghastly Eye Jewel
@@ -774,7 +761,6 @@ tooltip:
   <center><font color='#fff'>Stormshroud Viridian Jewel</font><hr>
   <font color='#88f'>+15% to Lightning Resistance<br>
   Modifiers to Chance to Avoid being Shocked apply to all Elemental Ailments</font></center>
-hash: f4edfa870d3c65a71505eb17824fba67
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Stormshroud Viridian Jewel
@@ -833,7 +819,6 @@ tooltip:
   Regenerate 9 Energy Shield per second</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "4% additional Physical Damage Reduction against Abyssal Monsters", which can no longer be added to Abyss Jewels (since 3.29.0)</font></center>
-hash: 98e4ed9daf94372690f58c0c9a4003ce
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Morbid Stare Ghastly Eye Jewel
@@ -889,7 +874,6 @@ tooltip:
   <font color='#88f'>+6 to all Attributes<br>
   Minions have +6% to Damage over Time Multiplier per<br>
   Ghastly Eye Jewel affecting you, up to a maximum of +30%</font></center>
-hash: c2f65122187800ce9ed780e7da4b419b
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Amanamu's Gaze Ghastly Eye Jewel
@@ -952,7 +936,6 @@ tooltip:
   <font color='#88f'>Added Small Passive Skills also grant: Minions have 2% increased Attack and Cast Speed<br>
   Added Small Passive Skills also grant: Regenerate 0.1% of Life per Second<br>
   Added Small Passive Skills have 25% increased Effect</font></center>
-hash: 86bca06aa7291709e36ddcd474705906
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Bramble Essence Large Cluster Jewel
@@ -1001,7 +984,6 @@ tooltip:
   <font color='#88f'>Commissioned 6960 coins to commemorate Caspiro<br>
   Passives in radius are Conquered by the Eternal Empire<br>
   Historic</font></center>
-hash: 281e868de1cc84ab78b1395aeea2a82e
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Elegant Hubris Timeless Jewel
@@ -1061,7 +1043,6 @@ tooltip:
   Minions have 10% chance to Poison Enemies on Hit<br>
   Minions deal 18 to 27 additional Chaos Damage<br>
   Minions deal 6 to 9 additional Cold Damage</font></center>
-hash: 5df6634d0cff01ad970067fe8d2b7a83
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Enthralling Leer Ghastly Eye Jewel
@@ -1124,7 +1105,6 @@ tooltip:
   <font color='#88f'>Added Small Passive Skills also grant: Minions have 3% increased Attack and Cast Speed<br>
   Added Small Passive Skills also grant: +5 to Strength<br>
   1 Added Passive Skill is Renewal</font></center>
-hash: 420fa4d4c394947b3ae410dc06c175ae
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Maelström Ruin Large Cluster Jewel
@@ -1182,7 +1162,6 @@ tooltip:
   Minions have 15% chance to Poison Enemies on Hit<br>
   Minions deal 24 to 35 additional Chaos Damage<br>
   Minions deal 16 to 24 additional Cold Damage</font></center>
-hash: 4cf341088dd93f86c45e4dc9c85a59cb
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Enthralling Vision Ghastly Eye Jewel
@@ -1236,7 +1215,6 @@ tooltip:
   <font color='#88f'>+28 to maximum Life<br>
   Minions have 15% chance to Poison Enemies on Hit<br>
   Minions deal 16 to 22 additional Fire Damage</font></center>
-hash: 3bc7bb37ff6a03abb7eda2c0fc61800e
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Grim Portent Ghastly Eye Jewel
@@ -1336,7 +1314,6 @@ tooltip:
   Insufficient Mana doesn't prevent your Melee Attacks<br>
   Allies within 3 metres have +50% to Critical Strike Multiplier<br>
   Allies within 3 metres have +10 Fortification</font></center>
-hash: 5bc78657021f6fe44bfbc00aa9a50646
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Kingmaker Despot Axe
@@ -1419,7 +1396,6 @@ tooltip:
   20% increased Movement Speed<br>
   You can apply an additional Curse<br>
   50% increased Area of Effect of Hex Skills</font></center>
-hash: 64600ba0f6cb4b725f87c2625780c2e4
 filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Windscream Reinforced Greaves

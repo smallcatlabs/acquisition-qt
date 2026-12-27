@@ -32,7 +32,6 @@ tooltip:
   <center><font color='#fff'>Made Up Gold Ring</font><hr>
   <font color='#88f'>+13% to Fire and Cold Resistances<br>
   -22% to Lightning Resistance</font></center>
-hash: b4a3d1d29e11f6b1a7440f1eb46e3bb0
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring

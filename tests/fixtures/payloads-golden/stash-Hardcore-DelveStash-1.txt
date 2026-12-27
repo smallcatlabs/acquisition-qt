@@ -19,7 +19,6 @@ tooltip:
   <font color='#88f'>Upgrades a normal item to a rare item</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.16.0 (Powerful Alchemical Resonator)</font></center>
-hash: 764c325d362bf6306bcd3cd9f7f85a33
 filters:
   acquisition.tab = #5, "Delve"
   acquisition.name = Powerful Alchemical Resonator
@@ -45,7 +44,6 @@ tooltip:
   <hr>
   <font color='#88f'>More Attack modifiers<br>
   Fewer Caster modifiers</font></center>
-hash: bcf16b2d95eb95f1e5e5c3ace0621ec1
 filters:
   acquisition.tab = #5, "Delve"
   acquisition.name = Serrated Fossil
@@ -71,7 +69,6 @@ tooltip:
   Requires <font color='#d20000'>2</font> Socketed Fossils<br>
   <hr>
   <font color='#88f'>Reforges a rare item with new random modifiers</font></center>
-hash: e9551f44b2aef14408d39b014fd81338
 filters:
   acquisition.tab = #5, "Delve"
   acquisition.name = Potent Chaotic Resonator

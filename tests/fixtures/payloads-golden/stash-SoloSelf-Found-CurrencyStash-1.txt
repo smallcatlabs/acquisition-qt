@@ -16,7 +16,6 @@ tooltip:
   Item drops after killing 3050 monsters</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.29.0 (Cartographer's Incubator)</font></center>
-hash: f32fc65166adcb85121520227148f2fd
 filters:
   acquisition.tab = #2, "Currency"
   acquisition.name = Cartographer's Incubator

@@ -64,7 +64,6 @@ tooltip:
   15% increased Stun and Block Recovery<br>
   6% of Physical Damage from Hits taken as Lightning Damage<br>
   +3 to maximum Fortification</font></center>
-hash: 9f67e1eed7d4752e34e80cbf77666ea6
 filters:
   acquisition.tab = #23, "~price 20 chaos"
   acquisition.name = Dire Peak Eternal Burgonet
@@ -138,7 +137,6 @@ tooltip:
   +19% to Lightning Resistance<br>
   0.4% of Physical Attack Damage Leeched as Mana<br>
   You and your Minions take 33% reduced Reflected Elemental Damage</font></center>
-hash: 0fefc90febfe0d6448889630e1965b02
 filters:
   acquisition.tab = #23, "~price 20 chaos"
   acquisition.name = Grim Knot Gold Ring
@@ -238,7 +236,6 @@ tooltip:
   Hits ignore Enemy Monster Fire Resistance while you are Ignited</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained</font></center>
-hash: ccaa532da99b7749fb48cf79dab68766
 filters:
   acquisition.tab = #23, "~price 20 chaos"
   acquisition.name = Dreadsurge Cleaver

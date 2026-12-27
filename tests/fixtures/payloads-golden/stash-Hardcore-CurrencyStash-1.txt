@@ -14,7 +14,6 @@ tooltip:
   <hr>
   <font color='#88f'>Creates a portal to the Rogue Harbour from a Town or Hideout<br>
   Used as Currency for services in the Rogue Harbour</font></center>
-hash: e09cd8b0d5d25cd8f72e84478fc1ade5
 filters:
   acquisition.tab = #1, "Currency"
   acquisition.name = Rogue's Marker

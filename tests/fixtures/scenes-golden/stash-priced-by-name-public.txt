@@ -64,7 +64,6 @@ tooltip:
   15% increased Stun and Block Recovery<br>
   6% of Physical Damage from Hits taken as Lightning Damage<br>
   +3 to maximum Fortification</font></center>
-hash: 9f67e1eed7d4752e34e80cbf77666ea6
 filters:
   acquisition.tab = #23, "~price 20 chaos"
   acquisition.name = Dire Peak Eternal Burgonet
@@ -140,7 +139,6 @@ tooltip:
   You and your Minions take 33% reduced Reflected Elemental Damage</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "9% increased Rarity of Items found"; Gold Ring now has "+(6-15)% to Item Rarity"</font></center>
-hash: 93067f87d292fba49e936af058f134eb
 filters:
   acquisition.tab = #23, "~price 20 chaos"
   acquisition.name = Grim Knot Gold Ring
@@ -207,7 +205,6 @@ tooltip:
   20% increased Flask Mana Recovery rate<br>
   Reflects 1 Physical Damage to Melee Attackers<br>
   22% increased Melee Damage during any Flask Effect</font></center>
-hash: 3bc12ebc75bea1ded463d3803422edb3
 filters:
   acquisition.tab = #23, "~price 20 chaos"
   acquisition.name = Ambush Cord Rustic Sash

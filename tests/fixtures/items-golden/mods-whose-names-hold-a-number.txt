@@ -27,7 +27,6 @@ tooltip:
   <center><font color='#fff'>Made Up Rusted Sword</font><hr>
   <font color='#88f'>25% chance to Trigger Level 20 Animate Weapon on Kill<br>
   50% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown</font></center>
-hash: 11a15a78e8061eddca8f60016ae166c1
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Rusted Sword

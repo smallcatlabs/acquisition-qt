@@ -27,7 +27,6 @@ tooltip:
   <center><font color='#fff'>Made Up Spine Bow</font><hr>
   <font color='#88f'>You gain Onslaught for 4 seconds on Kill<br>
   20% reduced Effect of Onslaught on you</font></center>
-hash: f369329c5a6f938261cf55add1426c48
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Spine Bow

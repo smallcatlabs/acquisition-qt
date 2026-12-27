@@ -72,7 +72,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.29.0 (Spinefuse Talisman)<br>
   Legacy (Retired modifier): has "6% increased Quantity of Items found", which can no longer be added to Amulets (since 3.25.0)</font></center>
-hash: e651f0fb3bbd06412523a877a44facda
 filters:
   acquisition.tab = #311, "~price 30 chaos (D) (Remove-only)"
   acquisition.name = Grim Heart Spinefuse Talisman

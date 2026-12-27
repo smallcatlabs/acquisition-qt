@@ -73,7 +73,6 @@ tooltip:
   <font color='#d20000'>Corrupted</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.29.0 (Clutching Talisman)</font></center>
-hash: fdf7fc49c27b579d61dfe90dbba92577
 filters:
   acquisition.tab = #206, "Tab 3950 (Remove-only)"
   acquisition.name = Death Gorget Clutching Talisman

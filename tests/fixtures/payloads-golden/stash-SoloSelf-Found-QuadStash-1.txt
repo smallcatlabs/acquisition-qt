@@ -79,7 +79,6 @@ tooltip:
   +64 to Armour<br>
   +81 to Evasion Rating<br>
   +30% to Cold Resistance</font></center>
-hash: aa80ce29e29f919ea75e9470ed863211
 filters:
   acquisition.tab = #6, ">> Dump"
   acquisition.name = Ghoul Mitts Hydrascale Gauntlets

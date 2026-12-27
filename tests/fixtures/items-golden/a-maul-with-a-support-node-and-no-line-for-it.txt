@@ -76,7 +76,6 @@ tooltip:
   20% chance to gain an Endurance Charge when you Stun an Enemy with a Melee Hit</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
-hash: 759e76eeba682a37982dea05395b6e4f
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Spiny Maul

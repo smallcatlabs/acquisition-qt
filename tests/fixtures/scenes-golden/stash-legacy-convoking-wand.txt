@@ -76,7 +76,6 @@ tooltip:
   Spells Triggered this way have 150% more Cost</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "Can roll Minion Modifiers"; Convoking Wand now has "Minions deal (26-30)% increased Damage"</font></center>
-hash: c3587de4a6059f2939f1c62684b75342
 filters:
   acquisition.tab = #208, "Tab 3952 (Remove-only)"
   acquisition.name = Beast Cry Convoking Wand

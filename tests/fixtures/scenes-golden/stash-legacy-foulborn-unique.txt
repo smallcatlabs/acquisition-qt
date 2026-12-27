@@ -62,7 +62,6 @@ tooltip:
   50% reduced Energy Shield Recharge Rate<br>
   +69 to maximum Mana</font><br>
   <font color='#cd2285'>Socketed Gems are Supported by Level 25 Frigid Bond Support</font></center>
-hash: a91fa4a660b9f50138c3a06ab97aa5de
 filters:
   acquisition.tab = #25, "Tab 3782 (Remove-only)"
   acquisition.name = Foulborn Rime Gaze Mind Cage

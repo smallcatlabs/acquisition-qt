@@ -86,7 +86,6 @@ tooltip:
   9% increased Cast Speed<br>
   30% less Animate Weapon Duration<br>
   Weapons you Animate create an additional copy</font></center>
-hash: 8f065224caeaa8711e126b3ecde2aad8
 filters:
   acquisition.tab = #1, ""
   acquisition.name = Jorrhast's Blacksteel Steelhead
@@ -195,7 +194,6 @@ tooltip:
   Recover 1% of Life on Kill<br>
   Recover 1% of Mana on Kill<br>
   10% increased Scorching Ray beam length</font></center>
-hash: 9b0715c7108aea1e6e219363ba9678ba
 filters:
   acquisition.tab = #1, ""
   acquisition.name = Balefire Opal Sceptre

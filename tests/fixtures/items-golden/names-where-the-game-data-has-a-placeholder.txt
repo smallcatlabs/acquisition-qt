@@ -37,7 +37,6 @@ tooltip:
   <hr>
   <font color='#88f'>Allocates Elementalist if you have the matching modifier on Forbidden Flesh<br>
   Socketed Gems are Supported by Level 20 Spell Totem Support</font></center>
-hash: 98d85e5e499aabdfce7c6a05df1399b4
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring

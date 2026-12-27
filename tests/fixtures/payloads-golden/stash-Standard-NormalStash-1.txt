@@ -83,7 +83,6 @@ tooltip:
   20% of Lightning Damage taken as Fire Damage<br>
   15% of Physical Damage taken as Fire Damage<br>
   Scorch Enemies in Close Range when you Block</font></center>
-hash: 4e8b823de6cd1e503759e7e185249cf7
 filters:
   acquisition.tab = #93, "Mercenary Items (Remove-only)"
   acquisition.name = Dawnbreaker Colossal Tower Shield
@@ -161,7 +160,6 @@ tooltip:
   +75% to Cold Resistance<br>
   Cannot be Chilled<br>
   Regenerate 10% of Life per second while Frozen</font></center>
-hash: a7dc59cdf886f761f99aab638da8bb82
 filters:
   acquisition.tab = #93, "Mercenary Items (Remove-only)"
   acquisition.name = Winterheart Gold Amulet
@@ -255,7 +253,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.27.0 (Imbued Wand)<br>
   Legacy (Old variant): has the implicit "37% increased Spell Damage", which the unique had before 3.27.0, and 1 more such line</font></center>
-hash: 04964cff2ebc7143af6870b118780619
 filters:
   acquisition.tab = #93, "Mercenary Items (Remove-only)"
   acquisition.name = Piscator's Vigil Imbued Wand

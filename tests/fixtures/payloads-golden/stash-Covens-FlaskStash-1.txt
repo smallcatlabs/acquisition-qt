@@ -61,7 +61,6 @@ tooltip:
   Removes 18% of Life when Used<br>
   4% chance for a damaging Retaliation skill to<br>
   become usable for every 100 life removed this way</font></center>
-hash: 733c3cd5974920e80764f71997f16f86
 filters:
   acquisition.tab = #9, "Flasks"
   acquisition.name = Dreadmaidens' Sacrament Basalt Flask
@@ -121,7 +120,6 @@ tooltip:
   <hr>
   <font color='#88f'>61% reduced Duration<br>
   Immunity to Freeze, Chill, Curses and Stuns during Effect</font></center>
-hash: 22d3cd9f1ed3e4eb29ea4da3eaeb783d
 filters:
   acquisition.tab = #9, "Flasks"
   acquisition.name = Kiara's Determination Silver Flask
@@ -171,7 +169,6 @@ tooltip:
   Requires Level <font color='#fff'>65</font><br>
   <hr>
   <font color='#88f'>50% increased Recovery rate</font></center>
-hash: 1363464a3e9fed9798c7208229e552e1
 filters:
   acquisition.tab = #9, "Flasks"
   acquisition.name = Thickened Eternal Life Flask
@@ -232,7 +229,6 @@ tooltip:
   <font color='#88f'>50% increased Amount Recovered<br>
   100% increased Recovery rate<br>
   Skills Cost no Mana during Effect</font></center>
-hash: 89bc2bbf136bdf26a7a7d9f6674bf6ce
 filters:
   acquisition.tab = #9, "Flasks"
   acquisition.name = Lavianga's Spirit Sanctified Mana Flask

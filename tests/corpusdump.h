@@ -358,7 +358,6 @@ namespace corpus {
             out << "  " + line;
         }
 
-        out << "hash: " + item.content_fingerprint();
         return out;
     }
 

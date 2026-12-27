@@ -26,7 +26,6 @@ tooltip:
   Cold Damage: <font color='#366492'>10-20</font><br>
   Lightning Damage: <font color='gold'>1-29</font><br>
   Attacks per Second: <font color='#fff'>2.00</font></center>
-hash: 9d3ae450e2f976b64c4ba93d834ec662
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Rusted Sword

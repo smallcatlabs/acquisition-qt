@@ -44,7 +44,6 @@ tooltip:
   <hr>
   <font color='#88f'>+62 to maximum Mana<br>
   23% increased Stun and Block Recovery</font></center>
-hash: 71bae6703eba3ef00422dfea31c83d99
 filters:
   acquisition.tab = #1, "Tab 42"
   acquisition.name = Mazarine Mind Cage of Adamantite Skin
@@ -109,7 +108,6 @@ tooltip:
   <font color='#88f'>+26 to Intelligence<br>
   Adds 1 to 2 Physical Damage to Attacks<br>
   Gain 25 Life per Enemy Killed</font></center>
-hash: 815706157f058497ceee9ee1dcd226ec
 filters:
   acquisition.tab = #1, "Tab 42"
   acquisition.name = Cataclysm Spiral Iron Ring
@@ -203,7 +201,6 @@ tooltip:
   You take 20% of Damage from Blocked Hits</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: c2b6c3683603b3d1b79f62b3520dc4f5
 filters:
   acquisition.tab = #1, "Tab 42"
   acquisition.name = The Oppressor Elegant Round Shield
@@ -287,7 +284,6 @@ tooltip:
   <font color='#88f'>45% increased Global Critical Strike Chance</font><br>
   <hr>
   <font color='#88f'>Adds 55 to 123 Cold Damage</font></center>
-hash: 57e71dcc82163d6f59d08c31c9eb020a
 filters:
   acquisition.tab = #1, "Tab 42"
   acquisition.name = Polar Slaughter Knife
@@ -349,7 +345,6 @@ tooltip:
   <hr>
   <font color='#88f'>Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
   1 Added Passive Skill is Heart of Iron</font></center>
-hash: c179a058edb1bf460a410500a90cca17
 filters:
   acquisition.tab = #1, "Tab 42"
   acquisition.name = Notable Small Cluster Jewel of the Crystal
@@ -390,7 +385,6 @@ tooltip:
   <font color='#88f'>+10 to all Attributes</font><br>
   <hr>
   <font color='#d20000'>Unidentified</font></center>
-hash: 35e8e5f1c21f1722242fd7a0d8312d05
 filters:
   acquisition.tab = #1, "Tab 42"
   acquisition.name = Onyx Amulet
@@ -454,7 +448,6 @@ tooltip:
   +8% to all Elemental Resistances</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 9df4adbba366b6364b14eaa57149286a
 filters:
   acquisition.tab = #1, "Tab 42"
   acquisition.name = Plague Ichor Viridian Jewel
@@ -492,7 +485,6 @@ tooltip:
   <font color='#b4b4ff'>Adds 5 Passive Skills<br>
   1 Added Passive Skill is a Jewel Socket<br>
   Added Small Passive Skills grant: Channelling Skills deal 12% increased Damage</font></center>
-hash: 5895dbaafe40b903d7eeedff50f06ffe
 filters:
   acquisition.tab = #1, "Tab 42"
   acquisition.name = Medium Cluster Jewel

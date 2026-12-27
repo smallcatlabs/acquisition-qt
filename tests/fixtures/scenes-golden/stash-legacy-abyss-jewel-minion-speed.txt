@@ -69,7 +69,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Minions have +97 to Accuracy Rating", which can no longer be added to Abyss Jewels (since 3.27.0)<br>
   Legacy (Old modifier value): has "Minions deal 5 to 8 additional Chaos Damage", a value no modifier gives it today</font></center>
-hash: aadfd07942108d00763b61bcee368e6c
 filters:
   acquisition.tab = #52, "Tab 3806"
   acquisition.name = Whispering Globe Ghastly Eye Jewel

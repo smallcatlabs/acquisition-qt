@@ -20,7 +20,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Made Up Studded Belt</font><hr>
   </center>
-hash: 539c0de0ca1330f4d136ba96076da515
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

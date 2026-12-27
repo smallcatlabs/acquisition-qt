@@ -95,7 +95,6 @@ tooltip:
   29% increased Damage with Bleeding</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 20% chance to cause Bleeding", which can no longer be added to Two Hand Axes (since 3.25.0)</font></center>
-hash: ed38cb92de619553dbbb195617739141
 filters:
   acquisition.tab = #152, "~price 60 chaos (Remove-only)"
   acquisition.name = Viper Thirst Sundering Axe

@@ -13,7 +13,6 @@ tooltip:
   Stack Size: <font color='#fff'>44144/5000</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.16.0 (Perandus Coin)</font></center>
-hash: e3ae14b1f982b0320850174aec9efbb6
 filters:
   acquisition.tab = #3, "Tab 3709"
   acquisition.name = Perandus Coin
@@ -39,7 +38,6 @@ tooltip:
   Replaces other quality types</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Cartographer's Chisel)</font></center>
-hash: 4b922be963dd860ccb9162145b2f85b2
 filters:
   acquisition.tab = #3, "Tab 3709"
   acquisition.name = Cartographer's Chisel

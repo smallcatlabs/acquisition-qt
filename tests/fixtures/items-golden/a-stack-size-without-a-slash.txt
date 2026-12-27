@@ -11,7 +11,6 @@ properties:
 tooltip:
   <center><font color='#fff'>Chaos Orb</font><hr>
   Stack Size: <font color='#fff'>7</font></center>
-hash: 0af9c4fd324b3b149f4453ed2dc090c1
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Chaos Orb

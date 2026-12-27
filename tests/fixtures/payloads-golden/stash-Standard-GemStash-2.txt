@@ -33,7 +33,6 @@ tooltip:
   20% less Movement Speed</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: c55ccad685132be56561fce210067568
 filters:
   acquisition.tab = #29, "Gems (Remove-only)"
   acquisition.name = Cyclone

@@ -23,7 +23,6 @@ path of building:
 tooltip:
   <center><font color='#fff'>Made Up Studded Belt</font><hr>
   Requires Level <font color='#fff'>68</font>, Strength <font color='#fff'>111</font>, Dex <font color='#fff'>98</font>, Intelligence <font color='#fff'>242</font></center>
-hash: 2b9a8ad5e9bfc45443ef9ac41f131893
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

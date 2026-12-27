@@ -17,7 +17,6 @@ tooltip:
   Heist Target: <font color='#fff'>Slaver's Records</font><br>
   Area Level: <font color='#fff'>81</font><br>
   Requires <font color='#fff'>Lockpicking</font> (Level <font color='#fff'>2</font>)</center>
-hash: 763a30f69aaa533b875f158586851816
 filters:
   acquisition.tab = ExampleCharacter6
   acquisition.name = Contract: Follow the Paper Trail

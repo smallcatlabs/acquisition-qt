@@ -100,7 +100,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
   Legacy (Old variant): has the implicit "+18% Chance to Block Attack Damage", which the unique had before 3.25.0</font></center>
-hash: d24dead10785c5b71b81ebb781990d17
 filters:
   acquisition.tab = #191, "Crucible - Duds (Remove-only)"
   acquisition.name = The Geomantic Gyre Highborn Staff
@@ -218,7 +217,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
   Legacy (Retired modifier): has "+8% to Fire Resistance", which can no longer be added to Bows (since 3.26.0)</font></center>
-hash: f8beec34c8fd1979838b11031335b995
 filters:
   acquisition.tab = #191, "Crucible - Duds (Remove-only)"
   acquisition.name = Hypnotic Siege Thicket Bow

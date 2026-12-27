@@ -93,7 +93,6 @@ tooltip:
   59% increased Mana Regeneration Rate<br>
   Minions deal 48% increased Damage<br>
   Each Summoned Phantasm grants you Phantasmal Might</font></center>
-hash: 59764def2c8d882fc54378498c60eed5
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = The Black Cane Royal Sceptre
@@ -144,7 +143,6 @@ tooltip:
   20% chance to Summon a Sentinel of Purity when you Hit a Rare or Unique Enemy<br>
   Buff grants 12% more Physical Damage<br>
   Minions deal 95% more Physical Damage</font></center>
-hash: b54302574cdef58581ba4f395e153193
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Herald of Purity
@@ -191,7 +189,6 @@ tooltip:
   19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area<br>
   99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
   38% increased maximum travel distance</font></center>
-hash: 30adff53414185325821fd04d764c0d9
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Frostblink
@@ -247,7 +244,6 @@ tooltip:
   Weapon Range: <font color='#fff'>1.1</font> metres<br>
   <hr>
   Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>28</font>, Dex <font color='#fff'>94</font>, Int <font color='#fff'>65</font></center>
-hash: 8ccd035b6b469e942312b9eaae71ad0f
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Boarding Axe
@@ -297,7 +293,6 @@ tooltip:
   Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage<br>
   Minions deal 36% more Damage<br>
   Minions have 36% more Attack Speed</font></center>
-hash: 87cbe690d7aecb2bcf27f41239b70194
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Animate Weapon
@@ -339,7 +334,6 @@ tooltip:
   Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage<br>
   Minions deal 36% more Damage<br>
   Minions have 36% more Attack Speed</font></center>
-hash: 87cbe690d7aecb2bcf27f41239b70194
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Animate Weapon
@@ -381,7 +375,6 @@ tooltip:
   Animated Lingering Blades deal 15 to 71 Added Attack Physical Damage<br>
   Minions deal 36% more Damage<br>
   Minions have 36% more Attack Speed</font></center>
-hash: 87cbe690d7aecb2bcf27f41239b70194
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Animate Weapon
@@ -406,7 +399,6 @@ tooltip:
   Stack Size: <font color='#fff'>39/40</font><br>
   <hr>
   <font color='#88f'>Identifies an item</font></center>
-hash: 9be16664640f74d59c2add7019c600f1
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Scroll of Wisdom
@@ -428,7 +420,6 @@ tooltip:
   Stack Size: <font color='#fff'>34/40</font><br>
   <hr>
   <font color='#88f'>Creates a portal to town</font></center>
-hash: 4ef81c794bcbf93571aaf9de4a38f144
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Portal Scroll
@@ -483,7 +474,6 @@ tooltip:
   <hr>
   <font color='#88f'>Added Small Passive Skills also grant: +4% to Chaos Resistance<br>
   1 Added Passive Skill is Ancestral Echo</font></center>
-hash: df877c8970184e8d151da2a67112e2d9
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Notable Medium Cluster Jewel of Banishment
@@ -551,7 +541,6 @@ tooltip:
   Added Small Passive Skills also grant: 5% increased Mana Regeneration Rate<br>
   Added Small Passive Skills also grant: +8 to Maximum Mana<br>
   1 Added Passive Skill is Sleepless Sentries</font></center>
-hash: c84738df3edd4fd01513cb0f4de81496
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Honour Glimmer Medium Cluster Jewel
@@ -614,7 +603,6 @@ tooltip:
   <font color='#88f'>Added Small Passive Skills also grant: 3% increased Damage<br>
   Added Small Passive Skills also grant: +2% to all Elemental Resistances<br>
   1 Added Passive Skill is Prismatic Heart</font></center>
-hash: 068036f76dde0f67da12039608a12843
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Viper Wound Large Cluster Jewel
@@ -662,7 +650,6 @@ tooltip:
   An additional Curse can be applied to you</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: a2a027c47bcbeaf8d5b0a7ba7a562f2c
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Self-Flagellation Viridian Jewel
@@ -686,7 +673,6 @@ tooltip:
   Torso<br>
   <hr>
   <font color='#88f'>18% chance to inflict Fire Exposure on Hit</font></center>
-hash: ddecb06120590a7585d3c60725017214
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Flaming Furnace
@@ -709,7 +695,6 @@ tooltip:
   Head<br>
   <hr>
   <font color='#88f'>50% reduced Effect of Curses on you</font></center>
-hash: fc34a60ddbe6f4adb6acd3e33c5c3ce3
 filters:
   acquisition.tab = ExampleCharacter4
   acquisition.name = Terrifying Maw

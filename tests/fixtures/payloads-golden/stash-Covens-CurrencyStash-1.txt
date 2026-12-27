@@ -13,7 +13,6 @@ tooltip:
   Stack Size: <font color='#fff'>2/10</font><br>
   <hr>
   <font color='#88f'>Randomises the numeric values of base defences on an armour</font></center>
-hash: 13d48858f6d9fda2d3928c0a99625f3f
 filters:
   acquisition.tab = #2, "Currency 1"
   acquisition.name = Sacred Orb
@@ -35,7 +34,6 @@ tooltip:
   Stack Size: <font color='#fff'>80/40</font><br>
   <hr>
   <font color='#88f'>Grants an atlas passive skill refund point</font></center>
-hash: 443d8466d3d152aeba8d3ffb2a8b1c2f
 filters:
   acquisition.tab = #2, "Currency 1"
   acquisition.name = Orb of Unmaking

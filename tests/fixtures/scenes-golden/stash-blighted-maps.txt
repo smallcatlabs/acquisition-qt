@@ -21,7 +21,6 @@ tooltip:
   <font color='#88f'>Area is infested with Fungal Growths<br>
   Can be Anointed up to 3 times<br>
   Natural inhabitants of this area have been removed</font></center>
-hash: 61eb4e4565fc03551ed2ec9de7a047d0
 filters:
   acquisition.tab = #7, "Blight"
   acquisition.name = Blighted Map (Tier 1)
@@ -58,7 +57,6 @@ tooltip:
   <font color='#88f'>Area is infested with Fungal Growths<br>
   Can be Anointed up to 3 times<br>
   Natural inhabitants of this area have been removed</font></center>
-hash: 695125688c13a3136e5e44cf59576093
 filters:
   acquisition.tab = #7, "Blight"
   acquisition.name = Blighted Map (Tier 11)

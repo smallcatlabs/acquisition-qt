@@ -23,7 +23,6 @@ tooltip:
   <center><font color='#fff'>Made Up Gold Ring</font><hr>
   Quality: <font color='#88f'>+5%</font><br>
   Quality (Attribute Modifiers): <font color='#88f'>+20%</font></center>
-hash: 06781ceb83871b16a554231d6d0d8a85
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring

@@ -12,7 +12,6 @@ number without a property: Map Tier = 16
 tooltip:
   <center><font color='#fff'>Made Up Map (Tier 16)</font><hr>
   Atlas Drops: <font color='#88f'>+52%</font></center>
-hash: 1f7692cd0b53ca247874bd59aba6ed7e
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Map (Tier 16)

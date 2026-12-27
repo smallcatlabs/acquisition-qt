@@ -50,7 +50,6 @@ tooltip:
   instead grant: Minions take 20% increased Damage</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Old variant): is not corrupted, as the unique was not before 3.20.0</font></center>
-hash: e482777e285cdf31556160fcd950d75c
 filters:
   acquisition.tab = #205, "Tab 3949 (Remove-only)"
   acquisition.name = Fortress Covenant Cobalt Jewel
@@ -105,7 +104,6 @@ tooltip:
   Increases and Reductions to Energy Shield in Radius are Transformed to apply to Armour at 200% of their value</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 778b67d6d487174709f9cefae943e8d5
 filters:
   acquisition.tab = #205, "Tab 3949 (Remove-only)"
   acquisition.name = Energised Armour Crimson Jewel

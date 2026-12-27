@@ -85,7 +85,6 @@ tooltip:
   <font color='#b4b4ff'>+62 to maximum Life</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "+4% Chance to Block", which can no longer be added to Shields (since 3.25.0)</font></center>
-hash: f90d6cdcab42a0a175d886741a3833d6
 filters:
   acquisition.tab = #308, "Tab 4050 (Remove-only)"
   acquisition.name = Empyrean Sanctuary War Buckler

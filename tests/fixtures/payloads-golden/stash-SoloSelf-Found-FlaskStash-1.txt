@@ -40,7 +40,6 @@ tooltip:
   Requires Level <font color='#fff'>65</font><br>
   <hr>
   <font color='#d20000'>Corrupted</font></center>
-hash: 8fe1a87a3fc4545f7a13ac6af957f751
 filters:
   acquisition.tab = #12, "Flasks"
   acquisition.name = Superior Eternal Life Flask
@@ -83,7 +82,6 @@ tooltip:
   <hr>
   <font color='#88f'>Melee Weapon Hits Inflict 2 Withered Debuffs for 2 seconds<br>
   29% chance to inflict a Grasping Vine on Melee Weapon Hit</font></center>
-hash: f301d385b33a80162e284857400da15c
 filters:
   acquisition.tab = #12, "Flasks"
   acquisition.name = Grasping Nightshade Sporebloom Tincture

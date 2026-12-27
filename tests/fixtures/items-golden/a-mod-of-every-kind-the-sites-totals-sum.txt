@@ -121,7 +121,6 @@ tooltip:
   Adds 3 to 5 Chaos Damage to Attacks<br>
   Adds 6 to 10 Cold Damage to Spells and Attacks<br>
   Adds 1000 to 2000 Fire Damage to Spells</font></center>
-hash: 66f59c9bb87e6e3baa3c82deebde27c6
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt

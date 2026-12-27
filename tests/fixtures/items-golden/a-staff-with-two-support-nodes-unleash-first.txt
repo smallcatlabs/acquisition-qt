@@ -104,7 +104,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
   Legacy (Old variant): has the implicit "+18% Chance to Block Attack Damage", which the unique had before 3.25.0</font></center>
-hash: 32aa4e56ba5c45233fdd6d566d6d9fdb
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = The Geomantic Gyre Highborn Staff

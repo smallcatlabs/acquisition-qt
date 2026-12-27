@@ -83,7 +83,6 @@ tooltip:
   <font color='#b4b4ff'>+67 to maximum Life</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "18% increased Melee Damage"; Spiked Gloves now has "(24-30)% increased Melee Damage"</font></center>
-hash: c26ee5abf949e7377c8669351f0f0817
 filters:
   acquisition.tab = #70, "Tab 3824"
   acquisition.name = Corpse Grip Spiked Gloves

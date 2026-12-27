@@ -54,7 +54,6 @@ tooltip:
   <hr>
   <font color='#7f7f7f'>Legacy (Retired modifier): has "2% additional Physical Damage Reduction if you weren't Damaged by a Hit Recently", which can no longer be added to Abyss Jewels (since 3.29.0)<br>
   Legacy (Old modifier value): has "Minions deal 3 to 16 additional Lightning Damage", a value no modifier gives it today</font></center>
-hash: 82de13438f78d78fcf75d760563b60b2
 filters:
   acquisition.tab = #79, "Tab 3830"
   acquisition.name = Morbid Orb Ghastly Eye Jewel

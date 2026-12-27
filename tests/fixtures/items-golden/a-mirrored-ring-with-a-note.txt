@@ -46,7 +46,6 @@ tooltip:
   -633 to Accuracy Rating<br>
   +60 to maximum Energy Shield<br>
   +64% to Cold Resistance</font></center>
-hash: 963d244ef3156adadbb06a3aa6944090
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring

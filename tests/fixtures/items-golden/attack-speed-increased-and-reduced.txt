@@ -31,7 +31,6 @@ tooltip:
   <font color='#88f'>15% increased Attack Speed</font><br>
   <hr>
   <font color='#88f'>10% reduced Attack Speed</font></center>
-hash: 528d3359a1d2b13f21d42428216d3a19
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring

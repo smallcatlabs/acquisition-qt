@@ -84,7 +84,6 @@ tooltip:
   +33% to Fire Resistance</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "15% increased Spell Damage"; Fossilised Spirit Shield now has "Minions deal (5-10)% increased Damage"</font></center>
-hash: 7160e43eb0d46a431943b9501bf1a824
 filters:
   acquisition.tab = #260, "Tab 4002 (Remove-only)"
   acquisition.name = Empyrean Call Fossilised Spirit Shield

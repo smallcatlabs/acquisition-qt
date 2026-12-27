@@ -54,7 +54,6 @@ tooltip:
   <font color='#88f'>+8% to Fire Resistance</font><br>
   <font color='#b4b4ff'>+16% to Fire Resistance</font><br>
   <font color='#cd2285'>+128% to Fire Resistance</font></center>
-hash: 501c2082ccf68b71ce1913b75b2357c8
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring

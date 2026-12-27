@@ -23,7 +23,6 @@ tooltip:
   <font color='#d20000'>Corrupted</font><br>
   <hr>
   <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained since 3.28.0</font></center>
-hash: 338b3099dea255547bcb0203359131d0
 filters:
   acquisition.tab = #1, "Tab 2115 (Remove-only)"
   acquisition.name = The Beachhead Map (Tier 15)
