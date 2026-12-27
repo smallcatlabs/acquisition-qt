@@ -4,8 +4,10 @@
 #pragma once
 
 #include <QString>
+#include <QStringList>
 
 #include <chrono>
+#include <optional>
 
 #include "util/mcpprotocol.h"
 
@@ -13,7 +15,8 @@ class QDir;
 class QJsonObject;
 
 // The client's end of the control (controltools.h, #930): where the running
-// application listens, and how a tool of it is called.
+// application listens, how a tool of it is called, and the two modes of the
+// `acquisition` executable that do so, `control` and `mcp`.
 
 // The name of the local socket of the Acquisition that holds `data_dir`.
 // One process holds a data directory (LockDataDirectory), so the directory
@@ -45,3 +48,30 @@ ControlAnswer CallControl(const QDir &data_dir,
                           const QString &tool,
                           const QJsonObject &arguments,
                           std::chrono::milliseconds timeout = std::chrono::seconds(30));
+
+// The modes: the first argument of the command line says which.
+//
+//   acquisition control [<tool> [<arguments>]] [--data-dir <directory>]
+//   acquisition mcp [--data-dir <directory>]
+//
+// `control` calls one tool and prints what it answers; with no tool it prints
+// the help, from the table of the tools. `mcp` is a Model Context Protocol
+// server on standard input and output: it lists the tools itself, since a
+// client lists them once, when it starts the server, and Acquisition may be
+// started later; only a call goes to the running application, each on a
+// connection of its own.
+enum class ControlMode { Control, Mcp };
+std::optional<ControlMode> ControlModeOf(int argc, char *argv[]);
+
+// The help of `control`.
+QString ControlHelp();
+
+// What `control` exits with.
+constexpr int kControlAnswered = 0;     // the tool answered
+constexpr int kControlToolFailed = 1;   // the tool answered that it could not
+constexpr int kControlUsage = 2;        // the command line names no such tool, or is not understood
+constexpr int kControlNotListening = 3; // nothing listens for the data directory
+
+// Runs a mode and returns the exit status. `arguments` are the command
+// line's after the mode; `default_data_dir` is the application's own.
+int RunControlMode(ControlMode mode, const QStringList &arguments, const QString &default_data_dir);

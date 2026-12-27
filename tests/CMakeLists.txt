@@ -629,6 +629,21 @@ if(NOT ACQ_SANITIZE)
     endif()
 endif()
 
+# `acquisition control` and `acquisition mcp` (control_modes.cmake), run
+# through pipes with no Acquisition to answer them. Not in a sanitized tree,
+# which builds acq_tests alone.
+if(NOT ACQ_SANITIZE)
+    add_test(NAME control_modes
+        COMMAND ${CMAKE_COMMAND}
+            -D "ACQUISITION=$<TARGET_FILE:acquisition>"
+            -D "OUT=${CMAKE_CURRENT_BINARY_DIR}/control_modes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/control_modes.cmake")
+    _acq_test_environment(test_environment)
+    set_tests_properties(control_modes PROPERTIES
+        ENVIRONMENT "${test_environment}")
+    _acq_test_dll_path(control_modes)
+endif()
+
 # Logging in on the real Application and a scripted network (#380), one
 # scenario per process (appfixture.h says why).
 acq_add_scenario_test(tst_applogin)

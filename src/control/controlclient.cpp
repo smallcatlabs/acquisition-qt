@@ -3,11 +3,18 @@
 
 #include "control/controlclient.h"
 
+#include <QCommandLineOption>
+#include <QCommandLineParser>
 #include <QCryptographicHash>
 #include <QDeadlineTimer>
 #include <QDir>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalSocket>
+
+#include <cstdio>
+
+#include "control/controltools.h"
 
 QString ControlSocketName(const QDir &data_dir)
 {
@@ -74,4 +81,138 @@ ControlAnswer CallControl(const QDir &data_dir,
         return {mcp::Text("Acquisition refused the call: " + answer.error(), true), true};
     }
     return {*answer, true};
+}
+
+std::optional<ControlMode> ControlModeOf(int argc, char *argv[])
+{
+    if (argc < 2) {
+        return std::nullopt;
+    }
+    const QByteArray first(argv[1]);
+    if (first == "control") {
+        return ControlMode::Control;
+    }
+    if (first == "mcp") {
+        return ControlMode::Mcp;
+    }
+    return std::nullopt;
+}
+
+QString ControlHelp()
+{
+    QStringList lines{
+        "Usage: acquisition control [<tool> [<arguments>]] [--data-dir <directory>]",
+        "       acquisition mcp [--data-dir <directory>]",
+        "",
+        "control: calls one tool of the Acquisition that is running and prints what it answers.",
+        "<arguments> is one JSON object, {\"name\": value}; a tool that takes none needs none.",
+        "mcp: the same tools for an agent's client, as a Model Context Protocol server on",
+        "standard input and output.",
+        "",
+        "Both work only while Acquisition is running on the data directory (--data-dir, as",
+        "Acquisition itself takes it; its own by default), somebody is logged in to it, and its",
+        "menu entry Settings > Allow local control is switched on.",
+        "",
+        "Tools:",
+    };
+    for (const ControlTool &tool : ControlTools()) {
+        lines << QString("  %1 (%2): %3")
+                     .arg(tool.name,
+                          (tool.kind == ControlKind::Look) ? "looks" : "acts",
+                          tool.description);
+        for (const ControlArgument &argument : tool.arguments) {
+            lines << QString("      %1 (%2): %3")
+                         .arg(argument.name,
+                              argument.schema.value("type").toString(),
+                              argument.schema.value("description").toString());
+        }
+    }
+    lines << ""
+          << "Exit status of control:" << QString("  %1  the tool answered").arg(kControlAnswered)
+          << QString("  %1  the tool answered that it could not do what was asked")
+                 .arg(kControlToolFailed)
+          << QString("  %1  the command line is not understood, or names no such tool")
+                 .arg(kControlUsage)
+          << QString("  %1  nothing answers for the data directory").arg(kControlNotListening);
+    return lines.join('\n') + '\n';
+}
+
+namespace {
+
+    void Print(std::FILE *to, const QString &text)
+    {
+        const QByteArray bytes = text.toUtf8() + (text.endsWith('\n') ? "" : "\n");
+        std::fwrite(bytes.constData(), 1, size_t(bytes.size()), to);
+        std::fflush(to);
+    }
+
+    int Usage(const QString &why)
+    {
+        Print(stderr, "acquisition: " + why + "\n\n" + ControlHelp());
+        return kControlUsage;
+    }
+
+    int Control(const QStringList &given, const QDir &data_dir)
+    {
+        if (given.isEmpty()) {
+            Print(stdout, ControlHelp());
+            return kControlAnswered;
+        }
+        const ControlTool *tool = FindControlTool(given.first());
+        if (!tool) {
+            return Usage(QString("there is no tool `%1`").arg(given.first()));
+        }
+        if (given.size() > 2) {
+            return Usage("the arguments are one JSON object, quoted as one word");
+        }
+        QJsonObject arguments;
+        if (given.size() == 2) {
+            const QJsonDocument document = QJsonDocument::fromJson(given.at(1).toUtf8());
+            if (!document.isObject()) {
+                return Usage("the arguments are not a JSON object: " + given.at(1));
+            }
+            arguments = document.object();
+        }
+        const ControlAnswer answer = CallControl(data_dir, tool->name, arguments);
+        if (!answer.reached) {
+            Print(stderr, ControlText(answer.called));
+            return kControlNotListening;
+        }
+        Print(stdout, ControlText(answer.called));
+        return answer.called.failed ? kControlToolFailed : kControlAnswered;
+    }
+
+} // namespace
+
+int RunControlMode(ControlMode mode, const QStringList &arguments, const QString &default_data_dir)
+{
+    // parse() and not process(): what is wrong with the command line is
+    // said on standard error, never in a message box.
+    QCommandLineParser parser;
+    QCommandLineOption option_data_dir("data-dir", "Acquisition's data directory.", "directory");
+    option_data_dir.setDefaultValue(default_data_dir);
+    QCommandLineOption option_help({"h", "help"}, "Prints the help.");
+    parser.addOption(option_data_dir);
+    parser.addOption(option_help);
+    if (!parser.parse(QStringList{"acquisition"} + arguments)) {
+        return Usage(parser.errorText());
+    }
+    if (parser.isSet(option_help)) {
+        Print(stdout, ControlHelp());
+        return kControlAnswered;
+    }
+    const QDir data_dir(parser.value(option_data_dir));
+
+    if (mode == ControlMode::Control) {
+        return Control(parser.positionalArguments(), data_dir);
+    }
+    if (!parser.positionalArguments().isEmpty()) {
+        return Usage("mcp takes no argument but --data-dir");
+    }
+    mcp::Protocol protocol(ControlServerInfo(),
+                           ControlToolList(),
+                           [&data_dir](const mcp::Tool &tool, const QJsonObject &called_with) {
+                               return CallControl(data_dir, tool.name, called_with).called;
+                           });
+    return mcp::ServeStandardIo(protocol);
 }

@@ -23,6 +23,7 @@
 
 #include "application.h"
 #include "appsettings.h"
+#include "control/controlclient.h"
 #include "shop.h"
 #include "ui/logindialog.h"
 #include "util/datadirlock.h"
@@ -127,6 +128,20 @@ int main(int argc, char *argv[])
     Q_INIT_RESOURCE(lightstyle);
 
     QLocale::setDefault(QLocale::C);
+
+    // `acquisition control` and `acquisition mcp` (#930) talk to an
+    // Acquisition that is running, and are none themselves: no window, no
+    // lock on the data directory, no settings, no log. Standard output is
+    // the answer's alone.
+    if (const std::optional<ControlMode> mode = ControlModeOf(argc, argv)) {
+        const QCoreApplication client(argc, argv);
+        SetApplicationIdentity();
+        spdlog::set_level(spdlog::level::off);
+        return RunControlMode(*mode,
+                              QCoreApplication::arguments().mid(2),
+                              QStandardPaths::writableLocation(
+                                  QStandardPaths::AppLocalDataLocation));
+    }
 
     QApplication a(argc, argv);
 
