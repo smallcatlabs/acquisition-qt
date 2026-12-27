@@ -1029,6 +1029,35 @@ bool Item::operator<(const Item &rhs) const
     return tie_break(name) < rhs.tie_break(rhs_name);
 }
 
+QString Item::InfluenceLine(INFLUENCE_TYPES influence)
+{
+    switch (influence) {
+    case SHAPER:
+        return QStringLiteral("Shaper Item");
+    case ELDER:
+        return QStringLiteral("Elder Item");
+    case CRUSADER:
+        return QStringLiteral("Crusader Item");
+    case REDEEMER:
+        return QStringLiteral("Redeemer Item");
+    case HUNTER:
+        return QStringLiteral("Hunter Item");
+    case WARLORD:
+        return QStringLiteral("Warlord Item");
+    case SYNTHESISED:
+        return QStringLiteral("Synthesised Item");
+    case FRACTURED:
+        return QStringLiteral("Fractured Item");
+    case SEARING_EXARCH:
+        return QStringLiteral("Searing Exarch Item");
+    case EATER_OF_WORLDS:
+        return QStringLiteral("Eater of Worlds Item");
+    case NONE:
+        break;
+    }
+    return {};
+}
+
 QString Item::GameText() const
 {
     // The game's text is sections of lines, a line of dashes between them.
@@ -1280,28 +1309,16 @@ QString Item::GameText() const
     for (const INFLUENCE_TYPES influence : m_influenceList) {
         switch (influence) {
         case SHAPER:
-            influences << "Shaper Item";
-            break;
         case ELDER:
-            influences << "Elder Item";
-            break;
         case CRUSADER:
-            influences << "Crusader Item";
-            break;
         case REDEEMER:
-            influences << "Redeemer Item";
-            break;
         case HUNTER:
-            influences << "Hunter Item";
-            break;
         case WARLORD:
-            influences << "Warlord Item";
+            influences << InfluenceLine(influence);
             break;
         case SEARING_EXARCH:
-            eldritch << "Searing Exarch Item";
-            break;
         case EATER_OF_WORLDS:
-            eldritch << "Eater of Worlds Item";
+            eldritch << InfluenceLine(influence);
             break;
         case NONE:
         case SYNTHESISED: // m_synthesized
@@ -1313,10 +1330,10 @@ QString Item::GameText() const
         sections.push_back(influences);
     }
     if (m_synthesized) {
-        sections.push_back({QStringLiteral("Synthesised Item")});
+        sections.push_back({InfluenceLine(SYNTHESISED)});
     }
     if (m_fractured) {
-        sections.push_back({QStringLiteral("Fractured Item")});
+        sections.push_back({InfluenceLine(FRACTURED)});
     }
     sections.back() << eldritch;
 

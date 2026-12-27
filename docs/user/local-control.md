@@ -247,8 +247,8 @@ The ids are cut short here: an item's id is 64 characters long.
   column under its own heading: `Name`, `Price`, `Q`, `ilvl` and the others
   of the [item table](searching.md#item-table-columns). A column that shows
   nothing for the item is not in its row. Up to three elemental damages are
-  in the one `ED`. *Inf* shows only symbols, so no row has it: `show` says an
-  item's influences. *Last Update* is in no row either: it says how long ago
+  in the one `ED`. *Inf* shows only symbols, so no row has it: `show` says them
+  in words, as `influences`. *Last Update* is in no row either: it says how long ago
   a price was set, which is another answer at every call.
 - `Price` is the [price in force](pricing.md), written as the window writes
   it: `b/o 5 chaos`, `price 3 chaos`.
@@ -282,13 +282,17 @@ The answer is the row `items` gives for the item, and with it:
   or `none`.
 - `legacy`, for a [legacy item](searching.md#legacy-items): a line for each
   reason it can no longer be made in the game.
+- `influences`, for an item that has an influence or is synthesised or
+  fractured: each in the game's words, such as `Shaper Item` or
+  `Fractured Item`. It is what the *Inf* column shows as symbols.
 - `text`, the whole item as lines of text, with a line of dashes between its
   sections. For an item that **Copy for PoB** is offered for (equipment,
-  flasks and jewels) it is the text that entry copies, which is how the game
-  itself copies an item: with its sockets, its item level, its influences and
-  the kind of each modifier. For any other item, a gem or a map for one, it is
-  what the window's tooltip says. In the answer the lines are parted by `\n`,
-  as JSON writes a line break.
+  flasks and jewels of Path of Exile 1) it is the text that entry copies,
+  which is how the game itself copies an item: with its sockets, its item
+  level and the kind of each modifier. For any other item, a gem, a map or
+  any item of Path of Exile 2 for one, it is what the window's tooltip says,
+  and that does not mark which lines are implicit, crafted or fractured. In
+  the answer the lines are parted by `\n`, as JSON writes a line break.
 
 An id that no item has is refused. So is a call without `id`.
 

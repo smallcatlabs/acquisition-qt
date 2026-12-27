@@ -423,6 +423,16 @@ mcp::Called ControlService::show(const QJsonObject &arguments) const
         if (!legacy.isEmpty()) {
             row.insert("legacy", legacy);
         }
+        // What the Inf column draws as symbols, in the game's words. A key
+        // of its own, as `legacy` is: the game text says these and the
+        // tooltip's text does not.
+        QJsonArray influences;
+        for (const Item::INFLUENCE_TYPES influence : item->influences()) {
+            influences.append(Item::InfluenceLine(influence));
+        }
+        if (!influences.isEmpty()) {
+            row.insert("influences", influences);
+        }
         row.insert("text", ItemText(*item));
         rows.append(row);
     }
