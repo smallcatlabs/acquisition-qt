@@ -1,0 +1,90 @@
+# The local control's tool `menu` (docs/user/local-control.md, #930) serves
+# the entries of the window's menus that are on its one list
+# (ControlMenuActions, src/control/controltools.h), by the names the window
+# gives them. Without an argument it lists them. Any other name is refused
+# with a sentence that names those served, and nothing is done: not for an
+# entry of the shop, and not for the POESESSID.
+setting local_control true
+start
+login
+expand ~price 2 chaos
+select Hypnotic Finger
+check tree
+  |   [+] #16, "KB/CF Champ"
+  |   [-] #22, "~price 2 chaos" [price 2 chaos]
+  |         Sol Buckle Chain Belt | price 2 chaos
+  | *>      Hypnotic Finger Moonstone Ring | price 2 chaos
+  |         Grim Arbiter Searching Eye Jewel | price 2 chaos
+  |   [+] #24, "Market"
+
+# The list, in the order of the menu, each with its text there.
+check control menu
+  | {
+  |     "actions": [
+  |         {"enabled":true,"name":"actionFetchTabsList","text":"Fetch tabs list"},
+  |         {"enabled":true,"name":"actionRefreshCheckedTabs","text":"Refresh checked tabs"},
+  |         {"enabled":true,"name":"actionRefreshAllTabs","text":"Refresh all tabs"}
+  |     ]
+  | }
+
+# A client that writes `null` for an argument it leaves out has left it out.
+check control menu {"action": null}
+  | {
+  |     "actions": [
+  |         {"enabled":true,"name":"actionFetchTabsList","text":"Fetch tabs list"},
+  |         {"enabled":true,"name":"actionRefreshCheckedTabs","text":"Refresh checked tabs"},
+  |         {"enabled":true,"name":"actionRefreshAllTabs","text":"Refresh all tabs"}
+  |     ]
+  | }
+
+# Entries of the window that are not on the list, by their real names: the
+# shop's, and the two of the POESESSID.
+check control menu {"action": "actionUpdateShops"}
+  | (the tool could not)
+  | menu serves no action `actionUpdateShops`: it serves `actionFetchTabsList`, `actionRefreshCheckedTabs`, `actionRefreshAllTabs`
+check control menu {"action": "actionCopyShopToClipboard"}
+  | (the tool could not)
+  | menu serves no action `actionCopyShopToClipboard`: it serves `actionFetchTabsList`, `actionRefreshCheckedTabs`, `actionRefreshAllTabs`
+check control menu {"action": "actionSetAutomaticallyShopUpdate"}
+  | (the tool could not)
+  | menu serves no action `actionSetAutomaticallyShopUpdate`: it serves `actionFetchTabsList`, `actionRefreshCheckedTabs`, `actionRefreshAllTabs`
+check control menu {"action": "actionShowPOESESSID"}
+  | (the tool could not)
+  | menu serves no action `actionShowPOESESSID`: it serves `actionFetchTabsList`, `actionRefreshCheckedTabs`, `actionRefreshAllTabs`
+check control menu {"action": "actionUpdateShopPOESESSID"}
+  | (the tool could not)
+  | menu serves no action `actionUpdateShopPOESESSID`: it serves `actionFetchTabsList`, `actionRefreshCheckedTabs`, `actionRefreshAllTabs`
+
+# The name is the action's, exactly: not the text of the entry, not the name
+# in other capitals, not what is no text.
+check control menu {"action": "Refresh all tabs"}
+  | (the tool could not)
+  | menu serves no action `Refresh all tabs`: it serves `actionFetchTabsList`, `actionRefreshCheckedTabs`, `actionRefreshAllTabs`
+check control menu {"action": "actionrefreshalltabs"}
+  | (the tool could not)
+  | menu serves no action `actionrefreshalltabs`: it serves `actionFetchTabsList`, `actionRefreshCheckedTabs`, `actionRefreshAllTabs`
+check control menu {"action": ["actionRefreshAllTabs"]}
+  | (the tool could not)
+  | menu serves no action `["actionRefreshAllTabs"]`: it serves `actionFetchTabsList`, `actionRefreshCheckedTabs`, `actionRefreshAllTabs`
+check control menu {"name": "actionRefreshAllTabs"}
+  | (the tool could not)
+  | menu has no argument `name`: it takes `action`
+
+# Nothing was done: no request, no dialog, no refresh, and the window is as
+# it was. The clipboard is the shop's to write.
+check api
+check website
+check dialogs
+check refresh
+check clipboard
+  |
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "last_refresh": "none",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Parsed 7 items from 3 tabs"
+  | }
+check tree changes

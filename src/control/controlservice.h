@@ -12,6 +12,8 @@
 #include "refreshoutcome.h"
 #include "util/mcpprotocol.h"
 
+class QAction;
+
 class BuyoutManager;
 class ItemsManager;
 class MainWindow;
@@ -30,7 +32,7 @@ public:
                    const ItemsManager &items_manager,
                    const BuyoutManager &buyout_manager,
                    const RefreshWorker &items_worker,
-                   const MainWindow &main_window,
+                   MainWindow &main_window,
                    QObject *parent = nullptr);
 
     // Does the tool, which is one of ControlTools().
@@ -39,6 +41,11 @@ public:
 private:
     mcp::Called status() const;
     mcp::Called tabs(const QJsonObject &arguments) const;
+    mcp::Called menu(const QJsonObject &arguments);
+
+    // The window's action of that name, where `menu` serves it
+    // (ControlMenuActions); null for any other name.
+    QAction *servedAction(const QString &name) const;
 
     // The places a tool's argument `places` means (placeselector.h), of
     // those published now. Every tool that takes places asks here.
@@ -48,7 +55,8 @@ private:
     const ItemsManager &m_items_manager;
     const BuyoutManager &m_buyout_manager;
     const RefreshWorker &m_items_worker;
-    const MainWindow &m_main_window;
+    // Not const: an act is the window's to do (rule 1).
+    MainWindow &m_main_window;
     // How the last refresh of this run ended: `none` before any did.
     QString m_last_refresh{"none"};
 };

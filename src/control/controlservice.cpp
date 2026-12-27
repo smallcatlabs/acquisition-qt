@@ -3,6 +3,7 @@
 
 #include "control/controlservice.h"
 
+#include <QAction>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -89,7 +90,7 @@ ControlService::ControlService(const SessionIdentity &identity,
                                const ItemsManager &items_manager,
                                const BuyoutManager &buyout_manager,
                                const RefreshWorker &items_worker,
-                               const MainWindow &main_window,
+                               MainWindow &main_window,
                                QObject *parent)
     : QObject(parent)
     , m_identity(identity)
@@ -116,6 +117,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return status();
     case ControlToolId::Tabs:
         return tabs(arguments);
+    case ControlToolId::Menu:
+        return menu(arguments);
     }
     return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
 }
@@ -181,4 +184,51 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
                  {"matched_nothing", selected->matched_nothing},
                  {"left_out", qint64(selected->places.size()) - rows.size()},
                  {"places", rows}});
+}
+
+QAction *ControlService::servedAction(const QString &name) const
+{
+    return ControlMenuActions().contains(name) ? m_main_window.findChild<QAction *>(name) : nullptr;
+}
+
+mcp::Called ControlService::menu(const QJsonObject &arguments)
+{
+    const QJsonValue given = arguments.value(kActionArgument);
+    if (!IsGiven(given)) {
+        QJsonArray rows;
+        for (const QString &name : ControlMenuActions()) {
+            if (const QAction *action = servedAction(name)) {
+                QJsonObject row{{"name", name},
+                                {"text", action->text()},
+                                {"enabled", action->isEnabled()}};
+                if (action->isCheckable()) {
+                    row.insert("checked", action->isChecked());
+                }
+                rows.append(row);
+            }
+        }
+        return Json({{"actions", rows}});
+    }
+
+    // What is no text is no name, and is said as it was written.
+    const QString name = given.isString() ? given.toString() : Compact(given);
+    QAction *action = servedAction(name);
+    if (!action) {
+        return mcp::Text(QString("menu serves no action `%1`: it serves `%2`")
+                             .arg(name, ControlMenuActions().join("`, `")),
+                         true);
+    }
+    if (!action->isEnabled()) {
+        return mcp::Text(QString("`%1` (%2) is not enabled in the window now, so it was not "
+                                 "triggered")
+                             .arg(name, action->text()),
+                         true);
+    }
+    // Queued, so that the answer goes out before anything the action opens:
+    // an action that asks or says something opens its dialog in front of the
+    // user and returns when the user has answered, and this tool has no way
+    // to answer it.
+    QMetaObject::invokeMethod(action, &QAction::trigger, Qt::QueuedConnection);
+    return Json(
+        {{"triggered", name}, {"text", action->text()}, {"then", "status says what follows"}});
 }

@@ -467,7 +467,7 @@ public:
             {"theme", false, false, &Impl::showTheme, "the theme whose style sheet is in force"},
             {"control <tool> [arguments]", false, false, &Impl::showControl,
              "what a tool of the local control answers, called over its socket as `acquisition "
-             "control <tool> [arguments]` calls it"},
+             "control <tool> [arguments]` calls it; a tool that acts is called too, and acts"},
             {"icon", true, false, &Impl::showIcon,
              "whether the picture of the selected item is shown"},
             {"log", false, false, &Impl::showLog,
