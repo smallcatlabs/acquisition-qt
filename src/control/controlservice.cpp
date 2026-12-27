@@ -96,6 +96,21 @@ namespace {
         return qsizetype(std::min(limit, 1e9));
     }
 
+    // A column's value as a row holds it. A text or a whole number is the
+    // value itself. A number with a fraction (the DPS columns) is held to
+    // six significant digits, which is how the window's item list shows it:
+    // the list has Qt's default delegate, and that writes a number so
+    // (QStyledItemDelegate::displayText). A list given a delegate of its own
+    // would show another number than a row says, and this is the line to
+    // change with it.
+    QJsonValue Shown(const QVariant &said)
+    {
+        if (said.typeId() != QMetaType::Double) {
+            return QJsonValue::fromVariant(said);
+        }
+        return QString::number(said.toDouble(), 'g', 6).toDouble();
+    }
+
     // An item as a row of an answer: its id, the place it is shown under,
     // and what each column of the window's item list says of it, under the
     // column's heading. What says nothing is left out, the id too: the game
@@ -130,7 +145,7 @@ namespace {
             const auto before = row.constFind(heading);
             row.insert(heading,
                        (before == row.constEnd())
-                           ? QJsonValue::fromVariant(said)
+                           ? Shown(said)
                            : QJsonValue(before->toString() + ", " + said.toString()));
         }
         return row;

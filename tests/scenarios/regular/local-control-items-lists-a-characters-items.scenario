@@ -40,7 +40,7 @@ check control items {"places": {"names": ["ExampleCharacter7"]}}
   | {
   |     "items": [
   |         {"Lvl":"2","Name":"Boneshatter (Skill)","id":"d6e2566ebb4dcdc8b6e1539366eec405cd6c8c0a83d5f5db94680a83a81956ef","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
-  |         {"APS":"1.40","Crit":"5.00%","DPS":25.199999999999996,"ED":"8-14","Name":"Heated Smithing Hammer of the Brute","PD":"5-9","eDPS":15.399999999999999,"id":"ad4590ddce466561cd5852fd90b64050111bbc6a0f2a28a569be7cbf60344e77","ilvl":2,"pDPS":9.799999999999999,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
+  |         {"APS":"1.40","Crit":"5.00%","DPS":25.2,"ED":"8-14","Name":"Heated Smithing Hammer of the Brute","PD":"5-9","eDPS":15.4,"id":"ad4590ddce466561cd5852fd90b64050111bbc6a0f2a28a569be7cbf60344e77","ilvl":2,"pDPS":9.8,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
   |         {"Ar":"64","Name":"Lacquered Rusted Cuirass of the Cloud","id":"71763a1335d381edfa5f942395345fb5b7b052c40566503b27fc69856ef015bf","ilvl":3,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
   |         {"Name":"Lesser Life Flask of the Wide","id":"d48ff4f03db2db51b0af3121d3a86ff05eefdd99efb56540852e5a5b14e13f2a","ilvl":3,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
   |         {"Name":"Lesser Mana Flask","id":"975a63efddaeb4284e8829e8a954a6d039a923f4d5c708b12a497682de39f7fa","ilvl":1,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
