@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
+#include <QFile>
+#include <QFileInfo>
 #include <QJsonObject>
 #include <QTemporaryDir>
 #include <QTest>
@@ -25,6 +27,7 @@ class ControlTest : public QObject
 
 private slots:
     void aCallFromOutsideIsAnsweredWhileItIsAllowed();
+    void theSocketLiesInADirectoryOfItsOwnersAlone();
 };
 
 void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
@@ -70,6 +73,33 @@ void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
     QVERIFY(!answer->reached);
     QVERIFY(answer->called.failed);
     QCOMPARE(ControlText(answer->called), ControlNotListening(dir));
+}
+
+// Where a local socket is a file, its own permissions keep nobody out on
+// every system (macOS does not honour them), so the directory it lies in
+// does.
+void ControlTest::theSocketLiesInADirectoryOfItsOwnersAlone()
+{
+#ifndef Q_OS_UNIX
+    QSKIP("A local socket is a file on Unix only.");
+#else
+    const QTemporaryDir temporary;
+    const QDir dir(temporary.path());
+    AppSettings settings(dir);
+    settings.localControl.set(true);
+    const ControlServer server(settings, dir, [](const mcp::Tool &, const QJsonObject &) {
+        return mcp::Text("called");
+    });
+    QVERIFY(server.isListening());
+
+    const QFileInfo directory(dir.filePath("control"));
+    QVERIFY(directory.isDir());
+    QCOMPARE(QFileInfo(ControlSocketName(dir)).absolutePath(), directory.absoluteFilePath());
+    const QFile::Permissions others = QFile::ReadGroup | QFile::WriteGroup | QFile::ExeGroup
+                                      | QFile::ReadOther | QFile::WriteOther | QFile::ExeOther;
+    QCOMPARE(directory.permissions() & others, QFile::Permissions());
+    QVERIFY(directory.permission(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+#endif
 }
 
 ACQ_TEST_MAIN(ControlTest)

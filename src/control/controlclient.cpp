@@ -29,7 +29,7 @@ QString ControlSocketName(const QDir &data_dir)
                                                      QCryptographicHash::Sha256);
     return "acquisition-control-" + QString::fromLatin1(hash.toHex().left(32));
 #else
-    return path + "/control.sock";
+    return path + "/control/socket";
 #endif
 }
 

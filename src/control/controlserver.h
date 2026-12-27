@@ -23,8 +23,9 @@ class AppSettings;
 // menu entry calls. Only the user who runs Acquisition may connect. One
 // process holds a data directory (LockDataDirectory), so a socket found
 // there when listening starts was left by a process that is gone, and is
-// removed. A socket that cannot be made is logged, and the control stays
-// off for this run.
+// removed. Where it cannot listen (its directory cannot be made or kept to
+// its owner, or the path is too long for a socket's address) it logs why,
+// problem() says why, and it stays off.
 class ControlServer : public QObject
 {
     Q_OBJECT
@@ -42,6 +43,8 @@ public:
     bool isListening() const { return m_server.isListening(); }
     // The tool called last; empty before any call.
     const QString &lastTool() const { return m_last_tool; }
+    // Why it does not listen though the user allows it; empty otherwise.
+    const QString &problem() const { return m_problem; }
 
 signals:
     // It listens now, or no longer does, or a tool was called.
@@ -57,4 +60,5 @@ private:
     mcp::Protocol m_protocol;
     QLocalServer m_server;
     QString m_last_tool;
+    QString m_problem;
 };

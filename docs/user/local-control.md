@@ -18,10 +18,13 @@ left it for the next start. While it is on, the right of the status bar says
 **Local control on**, and names the tool that was called last.
 
 Only programs that run as you, on this computer, can reach it. Acquisition
-opens no network port for it. While it is on, Acquisition keeps a file
-`control.sock` in the [data directory](getting-started.md#where-your-data-lives)
-(on Windows a named pipe, and no file), which is how the other program finds
-the window that uses that directory.
+opens no network port for it. While it is on, Acquisition keeps a folder
+`control` in the [data directory](getting-started.md#where-your-data-lives)
+with one file, `socket`, in it (on Windows a named pipe, and neither), which
+is how the other program finds the window that uses that directory.
+Acquisition makes the folder itself and lets only your own user into it,
+because on some systems, macOS among them, a socket file's own permissions
+keep nobody out.
 
 What a tool answers is read by whoever called it. If that is an AI agent, the
 answer, which holds your account name, goes to the agent's model and so to

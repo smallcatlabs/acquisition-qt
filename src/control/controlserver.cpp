@@ -4,6 +4,8 @@
 #include "control/controlserver.h"
 
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QLocalSocket>
 
 #include <spdlog/spdlog.h>
@@ -66,11 +68,28 @@ void ControlServer::setAllowed(bool allowed)
 
 void ControlServer::listen()
 {
-    QLocalServer::removeServer(m_name);
-    if (m_server.listen(m_name)) {
+    m_problem.clear();
+#ifndef Q_OS_WIN
+    // The socket's directory is the control's own, and its owner's alone
+    // (ControlSocketName has the rule and its reason).
+    const QString directory = QFileInfo(m_name).absolutePath();
+    if (!QDir().mkpath(directory)) {
+        m_problem = QString("cannot make the directory %1").arg(directory);
+    } else if (!QFile::setPermissions(directory,
+                                      QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner)) {
+        m_problem = QString("cannot keep the directory %1 to its owner").arg(directory);
+    }
+#endif
+    if (m_problem.isEmpty()) {
+        QLocalServer::removeServer(m_name);
+        if (!m_server.listen(m_name)) {
+            m_problem = m_server.errorString();
+        }
+    }
+    if (m_problem.isEmpty()) {
         spdlog::info("Control: listening on {}", m_name);
     } else {
-        spdlog::error("Control: cannot listen on {}: {}", m_name, m_server.errorString());
+        spdlog::error("Control: cannot listen on {}: {}", m_name, m_problem);
     }
 }
 

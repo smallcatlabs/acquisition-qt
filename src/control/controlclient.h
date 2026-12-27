@@ -20,10 +20,21 @@ class QJsonObject;
 
 // The name of the local socket of the Acquisition that holds `data_dir`.
 // One process holds a data directory (LockDataDirectory), so the directory
-// names the application. Where a local socket is a file it lies in the
-// directory itself, which both ends know whatever their environment says of
-// temporary files; on Windows, where it is a pipe, the name is made from the
-// directory's path.
+// names the application, and both ends know it whatever their environment
+// says of temporary files.
+//
+// Where a local socket is a file (Unix) it is `control/socket` in the data
+// directory. The rule: the socket lies in a directory the control makes
+// itself and lets nobody but its owner into (ControlServer does both before
+// it listens, or does not listen). A socket file's own permissions keep
+// nobody out on every system: Qt says of QLocalServer::SocketOption that
+// macOS and others "do not honor file permissions for Unix domain sockets",
+// and a directory's permissions hold on all of them. The directory holds
+// nothing but the socket, so a socket left there by a process that is gone
+// can be removed without touching anything of somebody's.
+//
+// On Windows, where it is a pipe, the name is made from the directory's
+// path, and the pipe's own access option keeps other users out.
 QString ControlSocketName(const QDir &data_dir);
 
 // What a caller is told when nothing listens for `data_dir`, in one sentence.
