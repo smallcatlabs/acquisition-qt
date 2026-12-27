@@ -132,7 +132,8 @@ const std::vector<ControlTool> &ControlTools()
          "places, which it can until the next refresh once the tab the item left was deleted "
          "in the game.",
          {{kIdArgument,
-           {{"type", "string"}, {"description", "The item's `id`, as a row of `items` says it."}}}},
+           {{"type", "string"}, {"description", "The item's `id`, as a row of `items` says it."}},
+           true}},
          ControlKind::Look},
     };
     return table;
@@ -154,11 +155,18 @@ std::vector<mcp::Tool> ControlToolList()
     for (const ControlTool &tool : ControlTools()) {
         QJsonObject schema{{"type", "object"}, {"additionalProperties", false}};
         QJsonObject properties;
+        QJsonArray required;
         for (const ControlArgument &argument : tool.arguments) {
             properties.insert(argument.name, argument.schema);
+            if (argument.required) {
+                required.append(argument.name);
+            }
         }
         if (!properties.isEmpty()) {
             schema.insert("properties", properties);
+        }
+        if (!required.isEmpty()) {
+            schema.insert("required", required);
         }
         listed.push_back(
             {tool.name, tool.title, tool.description, schema, tool.kind == ControlKind::Look});
