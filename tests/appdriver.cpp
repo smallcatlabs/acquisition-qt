@@ -430,6 +430,8 @@ public:
             {"rows changes", true, false, &Impl::showRowsChanges,
              "the lines that differ from the last check rows"},
             {"row <name>", true, false, &Impl::showRow, "one row"},
+            {"boxes", true, false, &Impl::showBoxes,
+             "the check box of every visible row that has one: ticked, empty, or partly filled"},
             {"status", true, false, &Impl::showStatus, "the status bar"},
             {"editor", true, false, &Impl::showEditor, "the price editor"},
             {"field <field>", true, false, &Impl::showField,
@@ -1595,6 +1597,28 @@ private:
             }
         }
         return QStringList{"(no such row)"};
+    }
+
+    // The check box of every visible row that has one, which is a tab, a
+    // character or a folder, as the tree draws it: ticked, empty, or partly
+    // filled, which is a tab that is always refreshed, or a folder whose
+    // tabs are not all alike (docs/user/searching.md).
+    std::optional<QStringList> showBoxes(const QString &)
+    {
+        const QTreeView &tree = m_fixture->tree();
+        QStringList lines;
+        for (QModelIndex row = tree.model()->index(0, 0, tree.rootIndex()); row.isValid();
+             row = tree.indexBelow(row)) {
+            const QVariant box = row.data(Qt::CheckStateRole);
+            if (!box.isValid()) {
+                continue;
+            }
+            const QString drawn = (box.toInt() == Qt::Checked)     ? "ticked"
+                                  : (box.toInt() == Qt::Unchecked) ? "empty"
+                                                                   : "partly filled";
+            lines << drawn + ": " + row.data().toString();
+        }
+        return lines;
     }
 
     // The status bar's message, and its labels that are shown.
