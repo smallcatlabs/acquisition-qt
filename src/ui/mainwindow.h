@@ -204,6 +204,15 @@ public:
     void OnDeleteTabClicked(int index);
     void OnRefreshSelected();
     void OnUpdateAvailable(bool available);
+    // Refreshes the places given, as one update of the selected kind; none
+    // given, nothing is started. The window's handler (OnRefreshSelected)
+    // and the control of #930 both call it.
+    void RefreshTabs(const std::vector<ItemLocation> &locations);
+    // Writes the refresh checkbox of each place given, where the store
+    // takes it, and redraws the checkboxes. The window's handlers
+    // (OnCheckAll, OnUncheckAll, CheckSelected) and the control of #930
+    // all call it.
+    void SetTabsChecked(const std::vector<ItemLocation> &locations, bool value);
 
 private slots:
     // Tabs menu actions
