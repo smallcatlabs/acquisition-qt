@@ -181,19 +181,18 @@ QModelIndex Search::index(const std::shared_ptr<Item> &item) const
 
 void Search::Sort(int column, Qt::SortOrder order)
 {
-    const int column_count = static_cast<int>(m_columns.size());
-    if ((column < 0) || (column >= column_count)) {
+    const Column *col = columnAt(column);
+    if (!col) {
         return;
     }
     // D2: only visible order is paid for. The flat By-Item bucket is
     // always materialized (rule 6); a By-Tab bucket is materialized while
     // expanded. A materialized bucket whose flag is valid skips entirely;
     // collapsed buckets are left as the invalidation events flagged them.
-    auto &col = *m_columns[column];
     const bool by_item = (m_current_mode == ViewMode::ByItem);
     for (auto &bucket : active_buckets()) {
         if ((by_item || bucket.expanded()) && !bucket.sorted()) {
-            bucket.Sort(col, order);
+            bucket.Sort(*col, order);
         }
     }
 }
@@ -215,28 +214,23 @@ std::vector<int> Search::InvalidMaterializedRows() const
 
 void Search::SortBucket(int row, int column, Qt::SortOrder order)
 {
-    const int column_count = static_cast<int>(m_columns.size());
-    auto &bucket_list = active_buckets();
-    if ((column < 0) || (column >= column_count) || (row < 0)
-        || (row >= static_cast<int>(bucket_list.size()))) {
-        return;
+    const Column *col = columnAt(column);
+    if (col && has_bucket(row)) {
+        active_buckets()[row].Sort(*col, order);
     }
-    bucket_list[row].Sort(*m_columns[column], order);
 }
 
 void Search::MarkBucketExpanded(int row)
 {
-    auto &bucket_list = active_buckets();
-    if ((row >= 0) && (row < static_cast<int>(bucket_list.size()))) {
-        bucket_list[row].SetExpanded(true);
+    if (has_bucket(row)) {
+        active_buckets()[row].SetExpanded(true);
     }
 }
 
 void Search::MarkBucketCollapsed(int row)
 {
-    auto &bucket_list = active_buckets();
-    if ((row >= 0) && (row < static_cast<int>(bucket_list.size()))) {
-        Bucket &bucket = bucket_list[row];
+    if (has_bucket(row)) {
+        Bucket &bucket = active_buckets()[row];
         bucket.SetExpanded(false);
         // Collapse is a view event, not a model event (D2 rule 3): the
         // keys evict, the sorted order and flag persist.
@@ -259,11 +253,9 @@ void Search::HydrateFlatBucketKeys()
     if ((m_current_mode != ViewMode::ByItem) || m_bucket_by_item.empty()) {
         return;
     }
-    const int column = m_model.GetSortColumn();
-    if ((column < 0) || (column >= static_cast<int>(m_columns.size()))) {
-        return;
+    if (const Column *col = columnAt(m_model.GetSortColumn())) {
+        m_bucket_by_item.front().EnsureResidentKeys(*col);
     }
-    m_bucket_by_item.front().EnsureResidentKeys(*m_columns[column]);
 }
 
 void Search::InvalidateAllOrder()
@@ -279,11 +271,10 @@ void Search::InvalidateAllOrder()
 std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, int column)
 {
     std::vector<int> resort_rows;
-    const int column_count = static_cast<int>(m_columns.size());
-    if ((column < 0) || (column >= column_count)) {
+    const Column *col = columnAt(column);
+    if (!col) {
         return resort_rows;
     }
-    const Column &col = *m_columns[column];
 
     // Resolve the affected buckets through the visible-id index so the
     // scoped pricing pass stays O(delta + affected bucket); an id the
@@ -345,7 +336,7 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
                               || affected_tabs.contains(
                                   LocationInventory::KeyFor(bucket.location()));
         if (affected) {
-            bucket.RebuildKeyEntries(col, ids, every_bucket);
+            bucket.RebuildKeyEntries(*col, ids, every_bucket);
             bucket.InvalidateOrder();
             if (!by_item && bucket.expanded()) {
                 resort_rows.push_back(static_cast<int>(row));
@@ -355,7 +346,7 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
     const bool flat_affected = every_bucket || !affected_tabs.empty();
     for (auto &bucket : m_bucket_by_item) {
         if (flat_affected) {
-            bucket.RebuildKeyEntries(col, ids, every_bucket);
+            bucket.RebuildKeyEntries(*col, ids, every_bucket);
             bucket.InvalidateOrder();
             if (by_item) {
                 resort_rows.push_back(0);
@@ -654,9 +645,7 @@ Search::DeltaApplication Search::ApplyFlatDelta(const FetchSourceKey &source, co
     // batches — never a per-run vector splice against the collection-sized item
     // and key vectors.
     Bucket &flat = m_bucket_by_item.front();
-    const int column = m_model.GetSortColumn();
-    const bool sortable = (column >= 0) && (column < static_cast<int>(m_columns.size()));
-    const Column *merge_column = (sortable && flat.sorted()) ? m_columns[column].get() : nullptr;
+    const Column *merge_column = flat.sorted() ? columnAt(m_model.GetSortColumn()) : nullptr;
     const Items removed_items = flat.ReplaceSourceRows(
         [&source](const Item &item) {
             return FetchSourceKey::ForLocation(item.location()) == source;
@@ -845,10 +834,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
                 missing.push_back(item);
             }
         }
-        const int column = m_model.GetSortColumn();
-        const bool sortable = (column >= 0) && (column < static_cast<int>(m_columns.size()));
-        const Column *merge_column = (sortable && flat.sorted()) ? m_columns[column].get()
-                                                                 : nullptr;
+        const Column *merge_column = flat.sorted() ? columnAt(m_model.GetSortColumn()) : nullptr;
         const auto gone = [&state](const Item &item) { return !state.contains(&item); };
         const Items removed_items = flat.ReplaceSourceRows(
             gone,
@@ -1137,10 +1123,9 @@ void Search::SetViewMode(ViewMode mode)
             // The flat bucket is always materialized (D2 rule 6):
             // establish its order now if invalid — the reset leaves
             // nothing else to sort it before it paints.
-            const int column = m_model.GetSortColumn();
-            if (!m_bucket_by_item.empty() && !m_bucket_by_item.front().sorted() && (column >= 0)
-                && (column < static_cast<int>(m_columns.size()))) {
-                m_bucket_by_item.front().Sort(*m_columns[column], m_model.GetSortOrder());
+            const Column *col = columnAt(m_model.GetSortColumn());
+            if (col && !m_bucket_by_item.empty() && !m_bucket_by_item.front().sorted()) {
+                m_bucket_by_item.front().Sort(*col, m_model.GetSortOrder());
             }
             // Keys are resident whenever the search is active (D4 rule 1). The
             // sort above hydrated; a valid flag skipped it, leaving

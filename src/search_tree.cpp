@@ -129,8 +129,7 @@ int Search::childBucketCount(int parent_bucket_row) const
 
 bool Search::isFolderBucket(int bucket_row) const
 {
-    return (m_current_mode == ViewMode::ByTab) && (bucket_row >= 0)
-           && (bucket_row < static_cast<int>(m_bucket_by_tab.size()))
+    return (m_current_mode == ViewMode::ByTab) && has_bucket(bucket_row)
            && m_bucket_by_tab[bucket_row].location().IsFolder();
 }
 
@@ -680,19 +679,17 @@ int Search::ApplyBucketMetadata(int bucket_row,
 void Search::InsertArrivals(int bucket_row, const Items &accepted)
 {
     Bucket &bucket = active_buckets()[bucket_row];
-    const int column = m_model.GetSortColumn();
-    const bool sortable = (column >= 0) && (column < static_cast<int>(m_columns.size()));
+    const Column *col = columnAt(m_model.GetSortColumn());
     // Materialized: an expanded By-Tab bucket, or the By-Item flat bucket
     // by definition (M3 D1/D2 rule 6).
     const bool materialized = (m_current_mode == ViewMode::ByItem) || bucket.expanded();
 
-    if (materialized && bucket.sorted() && sortable) {
+    if (materialized && bucket.sorted() && col) {
         // The visible-bucket sorted merge (M3 D3). Sorting the arrivals alone
         // cannot establish the bucket's global order when sibling sources' rows
         // interleave under the sort; merging them into the retained rows' order
         // does.
-        const Column &col = *m_columns[column];
-        bucket.EnsureResidentKeys(col); // key-consuming op hydrates first
+        bucket.EnsureResidentKeys(*col); // key-consuming op hydrates first
         const Qt::SortOrder order = m_model.GetSortOrder();
         auto &probes = ModelProbes::instance();
         const auto less = [&probes, order](const ItemSortKey &lhs, const ItemSortKey &rhs) {
@@ -711,7 +708,7 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
         std::vector<std::pair<ItemSortKey, std::shared_ptr<Item>>> arrivals;
         arrivals.reserve(accepted.size());
         for (const auto &item : accepted) {
-            arrivals.emplace_back(col.key(*item), item);
+            arrivals.emplace_back(col->key(*item), item);
         }
         std::sort(arrivals.begin(), arrivals.end(), [&less](const auto &lhs, const auto &rhs) {
             return less(lhs.first, rhs.first);

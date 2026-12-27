@@ -57,6 +57,13 @@ public:
     // tree order.
     Items items() const;
     const std::vector<std::unique_ptr<Column>> &columns() const { return m_columns; }
+    // Null when there is no such column: Qt asks for -1 to mean "no column".
+    const Column *columnAt(int column) const
+    {
+        return ((column >= 0) && (column < static_cast<int>(m_columns.size())))
+                   ? m_columns[column].get()
+                   : nullptr;
+    }
     ItemsModel &model() { return m_model; }
     // How the tree showing this search was left (#297): read and written
     // only by the tree's controller, never here.

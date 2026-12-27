@@ -880,11 +880,9 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
     // waits while a mouse press is open on the rows (#639).
     for (const auto &search : m_searches) {
         ItemsModel &model = search->model();
-        const auto &columns = search->columns();
         const int sort_column = model.GetSortColumn();
-        const bool buyout_ordered = (sort_column >= 0)
-                                    && (sort_column < static_cast<int>(columns.size()))
-                                    && columns[sort_column]->buyoutDependent();
+        const Column *sorted_by = search->columnAt(sort_column);
+        const bool buyout_ordered = sorted_by && sorted_by->buyoutDependent();
         std::vector<int> resort_rows;
         if (buyout_ordered) {
             // Rebuild resident entries and clear affected flags — for a

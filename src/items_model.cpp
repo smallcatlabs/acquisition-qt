@@ -67,8 +67,7 @@ ItemsModel::ItemsModel(BuyoutManager &bo_manager, Search &search)
 
 QModelIndex ItemsModel::BucketIndex(int bucket_row, int column) const
 {
-    if (!m_search.has_bucket(bucket_row) || (column < 0)
-        || (column >= static_cast<int>(m_search.columns().size()))) {
+    if (!m_search.has_bucket(bucket_row) || !m_search.columnAt(column)) {
         return QModelIndex();
     }
     // D5: a top-level header carries 0, a nested header its parent's
@@ -141,9 +140,10 @@ int ItemsModel::columnCount(const QModelIndex &parent) const
 
 QVariant ItemsModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if (orientation == Qt::Horizontal && role == Qt::DisplayRole && section >= 0
-        && section < static_cast<int>(m_search.columns().size())) {
-        return QString(m_search.columns()[section]->name());
+    if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
+        if (const Column *column = m_search.columnAt(section)) {
+            return column->name();
+        }
     }
     return QVariant();
 }
@@ -154,8 +154,8 @@ QVariant ItemsModel::data(const QModelIndex &index, int role) const
     if (!index.isValid()) {
         return QVariant();
     }
-    if ((index.model() != this) || (index.column() < 0)
-        || (index.column() >= static_cast<int>(m_search.columns().size()))) {
+    const Column *column = m_search.columnAt(index.column());
+    if ((index.model() != this) || !column) {
         return QVariant();
     }
 
@@ -204,7 +204,6 @@ QVariant ItemsModel::data(const QModelIndex &index, int role) const
         }
         return QVariant();
     }
-    auto &column = m_search.columns()[index.column()];
     const int bucket_row = ref.bucket_row;
     if (ref.isItem()) {
         const Bucket &bucket = m_search.bucket(bucket_row);
@@ -234,8 +233,7 @@ Qt::ItemFlags ItemsModel::flags(const QModelIndex &index) const
     if (!index.isValid()) {
         return Qt::ItemFlags();
     }
-    if ((index.model() != this) || (index.column() < 0)
-        || (index.column() >= static_cast<int>(m_search.columns().size()))) {
+    if ((index.model() != this) || !m_search.columnAt(index.column())) {
         return Qt::ItemFlags();
     }
     const RowRef ref = Locate(index);
@@ -387,7 +385,7 @@ void ItemsModel::RepaintCheckStates(const std::set<QString> &tab_ids)
 
 void ItemsModel::sort(int column, Qt::SortOrder order)
 {
-    if ((column < 0) || (column >= columnCount())) {
+    if (!m_search.columnAt(column)) {
         return;
     }
 
@@ -417,7 +415,7 @@ void ItemsModel::sort(int column, Qt::SortOrder order)
 
 void ItemsModel::Resort()
 {
-    if ((m_sort_column < 0) || (m_sort_column >= columnCount())) {
+    if (!m_search.columnAt(m_sort_column)) {
         return;
     }
     ApplySort(m_sort_column, m_sort_order);
@@ -425,7 +423,7 @@ void ItemsModel::Resort()
 
 void ItemsModel::ResortBucket(int row)
 {
-    if ((m_sort_column < 0) || (m_sort_column >= columnCount()) || !m_search.has_bucket(row)) {
+    if (!m_search.columnAt(m_sort_column) || !m_search.has_bucket(row)) {
         return;
     }
     ApplySort(m_sort_column, m_sort_order, row);
@@ -433,7 +431,7 @@ void ItemsModel::ResortBucket(int row)
 
 void ItemsModel::SortInvalidBuckets()
 {
-    if ((m_sort_column < 0) || (m_sort_column >= columnCount())) {
+    if (!m_search.columnAt(m_sort_column)) {
         return;
     }
     const std::vector<int> rows = m_search.InvalidMaterializedRows();
