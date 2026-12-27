@@ -7,6 +7,7 @@
 #include <QTreeView>
 
 #include <algorithm>
+#include <iterator>
 #include <memory>
 #include <variant>
 
@@ -18,6 +19,7 @@
 #include "locationinventory.h"
 #include "modelprobes.h"
 #include "search.h"
+#include "sourcekeyeditems.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "util/json_readers.h"
@@ -44,6 +46,9 @@ private slots:
     // #577: the tie-break orders by name, then id, then hash, in the
     // worker's sort and in a keyed sort alike.
     void tieBreakOrdersByNameThenIdThenHash();
+    // Items equal in the sorted column, name and id keep the order they had,
+    // in each of the four sorts of items.
+    void tiesKeepTheirOrder();
     // #269: the Inf column sorts by influence, through both the keyed sort
     // and the comparator, and still displays icons only.
     void influenceColumnSortsByInfluence();
@@ -776,6 +781,74 @@ void SearchTest::tieBreakOrdersByNameThenIdThenHash()
     bucket.AddItems(items);
     bucket.Sort(price_column, Qt::AscendingOrder);
     QCOMPARE(ids(bucket.items()), expected);
+}
+
+// Items equal in the sorted column, name and id: skills that weapons grant
+// have no id (N44), so two of one name tie. They keep the order they had
+// wherever items are sorted: in a bucket, among the arrivals of a delta in
+// either view, and in the worker's snapshot.
+void SearchTest::tiesKeepTheirOrder()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation tab = makeTestStashLocation("stash-ties", "Tie Tab", 0);
+    buyoutFixture.manager->SetStashTabLocations({tab});
+    LocationInventory inventory;
+    inventory.ResetTo({tab});
+
+    // Three names, interleaved, of twenty alike each. An unstable sort of a
+    // few rows leaves ties alone by chance; this many it moves.
+    const QStringList names{"Alpha Skill", "Bravo Skill", "Charlie Skill"};
+    Items items;
+    for (int n = 0; n < 60; ++n) {
+        items.push_back(makeKeyedItem("", names[(n * 7) % 3], "Gem", tab));
+    }
+    const auto grouped = [&items](const QStringList &order) {
+        Items result;
+        for (const QString &name : order) {
+            std::ranges::copy_if(items, std::back_inserter(result), [&name](const auto &item) {
+                return item->name() == name;
+            });
+        }
+        return result;
+    };
+    const Items ascending = grouped(names);
+    const Items descending = grouped({names[2], names[1], names[0]});
+    QCOMPARE(ascending.size(), items.size());
+
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+
+    // A bucket, sorted again and in the other direction.
+    Search by_tab(*buyoutFixture.manager, "By tab", catalog, &inventory);
+    const Column &name_column = *by_tab.columns()[0];
+    Bucket bucket(tab);
+    bucket.AddItems(items);
+    for (int round = 0; round < 3; ++round) {
+        bucket.Sort(name_column, Qt::AscendingOrder);
+        QVERIFY(bucket.items() == ascending);
+        bucket.Sort(name_column, Qt::AscendingOrder);
+        QVERIFY(bucket.items() == ascending);
+        bucket.Sort(name_column, Qt::DescendingOrder);
+        QVERIFY(bucket.items() == descending);
+    }
+
+    // A delta into an expanded tab, and into the By-Item list. A search
+    // starts sorted by name, descending.
+    by_tab.FilterItems({});
+    by_tab.model().OnBucketExpanded(0);
+    QVERIFY(by_tab.ApplyTabDelta(tab, items).processed);
+    QVERIFY(by_tab.buckets().front().items() == descending);
+
+    Search by_item(*buyoutFixture.manager, "By item", catalog, &inventory);
+    by_item.FilterItems({});
+    by_item.SetViewMode(Search::ViewMode::ByItem);
+    QVERIFY(by_item.ApplyTabDelta(tab, items).processed);
+    QVERIFY(by_item.buckets().front().items() == descending);
+
+    // The snapshot.
+    SourceKeyedItems published;
+    published.ResetTo(items);
+    published.SortFlat([](const auto &a, const auto &b) { return *a < *b; });
+    QVERIFY(published.Flat() == ascending);
 }
 
 void SearchTest::reconciliationDischargesFailSafeDirtiness()

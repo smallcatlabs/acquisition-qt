@@ -109,13 +109,14 @@ public:
     }
 
     // In-place sort of the flat view (FinishUpdate's deterministic
-    // presentation order). The cache stays valid: sorting permutes the same
-    // set of items the buckets hold.
+    // presentation order). Stable, so items that tie keep the order they had
+    // in Flat(). The cache stays valid: sorting permutes the same set of
+    // items the buckets hold.
     template<typename Comp>
     void SortFlat(Comp comp)
     {
         Flat();
-        std::sort(m_flat.begin(), m_flat.end(), comp);
+        std::stable_sort(m_flat.begin(), m_flat.end(), comp);
     }
 
     // Bucket iteration for whole-collection maintenance (location rebasing
