@@ -320,7 +320,7 @@ acquisition control items '{"places": {"names": ["Sale 1"]}, "limit": 2}'
 ```
 {
     "items": [
-        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"place":"Sale 1","place_id":"a1b2c3d4e5"},
+        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"place":"Sale 1","place_id":"a1b2c3d4e5","price_from":"item"},
         {"Lvl":"19","Name":"Iron Will Support","id":"49c607d9…","place":"Sale 1","place_id":"a1b2c3d4e5"}
     ],
     "left_out": 29,
@@ -351,7 +351,13 @@ The ids are cut short here: an item's id is 64 characters long.
   in words, as `influences`. *Last Update* is in no row either: it says how long ago
   a price was set, which is another answer at every call.
 - `Price` is the [price in force](pricing.md), written as the window writes
-  it: `b/o 5 chaos`, `price 3 chaos`.
+  it, with its [type](pricing.md#buyout-types) first: `b/o 5 chaos`,
+  `price 3 chaos`, `no price`, `[ignore]`. It is a text, in the currency the
+  price names. Acquisition fetches no market rates, so no tool converts
+  prices or puts items in the order of their worth.
+- `price_from` says where that price comes from, as [`show`](#show) lists
+  the sources. A row has it where the item has a price in force, or lies
+  where nothing can be listed for sale (`unlistable`).
 - `limit`, `left_out` and `matched_nothing` are as in `tabs`.
 
 The items are those Acquisition fetched last. The tool fetches nothing: an
@@ -373,7 +379,7 @@ acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753
 
 The answer is the row `items` gives for the item, and with it:
 
-- `price_from`, which says where the price in force
+- `price_from` in every case, which says where the price in force
   [comes from](pricing.md#prices-set-in-the-game): `note` (the item's note in
   the game), `item` (a price you set on the item in Acquisition), `tab name`
   (the name of its stash tab in the game), `tab` (a price you set on its tab
