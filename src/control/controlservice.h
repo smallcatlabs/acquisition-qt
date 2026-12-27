@@ -6,9 +6,13 @@
 #include <QObject>
 #include <QString>
 
+#include <expected>
+
+#include "control/placeselector.h"
 #include "refreshoutcome.h"
 #include "util/mcpprotocol.h"
 
+class BuyoutManager;
 class ItemsManager;
 class MainWindow;
 class RefreshWorker;
@@ -24,6 +28,7 @@ class ControlService : public QObject
 public:
     ControlService(const SessionIdentity &identity,
                    const ItemsManager &items_manager,
+                   const BuyoutManager &buyout_manager,
                    const RefreshWorker &items_worker,
                    const MainWindow &main_window,
                    QObject *parent = nullptr);
@@ -33,8 +38,15 @@ public:
 
 private:
     mcp::Called status() const;
+    mcp::Called tabs(const QJsonObject &arguments) const;
+
+    // The places a tool's argument `places` means (placeselector.h), of
+    // those published now. Every tool that takes places asks here.
+    std::expected<PlaceSelection, QString> selectPlaces(const QJsonObject &arguments) const;
 
     const SessionIdentity &m_identity;
+    const ItemsManager &m_items_manager;
+    const BuyoutManager &m_buyout_manager;
     const RefreshWorker &m_items_worker;
     const MainWindow &m_main_window;
     // How the last refresh of this run ended: `none` before any did.

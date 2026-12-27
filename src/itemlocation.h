@@ -70,6 +70,9 @@ public:
 
     ItemLocationType type() const { return m_type; }
     QString tab_label() const { return m_tab_label; }
+    // The game's own name for the kind of tab a stash is (`PremiumStash`,
+    // `MapStash`, `Folder`); empty for a character.
+    QString tab_type() const { return m_tab_type; }
     QString character() const { return m_character; }
     bool socketed() const { return m_socketed; }
     bool removeonly() const { return m_removeonly; }

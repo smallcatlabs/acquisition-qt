@@ -3,6 +3,7 @@
 
 #include "control/controltools.h"
 
+#include "control/placeselector.h"
 #include "version_defines.h"
 
 const std::vector<ControlTool> &ControlTools()
@@ -17,6 +18,28 @@ const std::vector<ControlTool> &ControlTools()
          "when there was none. The answer is one JSON object. Call it first, and again to follow "
          "a refresh.",
          {},
+         ControlKind::Look},
+        {ControlToolId::Tabs,
+         "tabs",
+         "Stash tabs and characters",
+         "Lists the stash tabs and characters of the league that Acquisition knows, or those "
+         "`places` selects. The answer is one JSON object. `matched` counts the places selected. "
+         "`places` has a row for each, the tabs by their position in the stash and then the "
+         "characters by name. A row has its `id`, which means this place alone in the argument "
+         "`places` of any tool; its `name`; its `type`, "
+         "a stash tab's as the game names it or `Character`; the `folder` it is in, if any; "
+         "whether a refresh of the checked tabs fetches it (`checked`); whether it is `locked`, "
+         "which is always refreshed, whatever its checkbox says, because it or an item in it has "
+         "a price; and how many `items` of it Acquisition holds. `left_out` says how many rows "
+         "`limit` kept back. `matched_nothing` holds the names, types and ids asked for that no "
+         "place has.",
+         {PlacesArgument(),
+          {kLimitArgument,
+           {{"type", "integer"},
+            {"minimum", 0},
+            {"description",
+             "The most rows answered: 100 without it. `matched` counts every place selected "
+             "all the same."}}}},
          ControlKind::Look},
     };
     return table;

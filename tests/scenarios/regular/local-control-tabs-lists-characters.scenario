@@ -1,0 +1,26 @@
+# A character is a place as a stash tab is (docs/user/local-control.md, #930):
+# the local control's `tabs` lists it with the type `Character`, which is
+# also the word that selects characters.
+scene poe2
+setting local_control true
+start
+login
+select ExampleCharacter1
+refresh Refresh Selected
+check control tabs {"places": {"types": ["Character"]}, "limit": 2}
+  | {
+  |     "left_out": 4,
+  |     "matched": 6,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"locked":false,"name":"ExampleCharacter1","type":"Character"},
+  |         {"checked":true,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"locked":false,"name":"ExampleCharacter2","type":"Character"}
+  |     ]
+  | }
+check control tabs {"places": {"names": ["ExampleCharacter7"], "types": ["PremiumStash"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {"types":["PremiumStash"]},
+  |     "places": []
+  | }

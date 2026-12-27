@@ -476,6 +476,8 @@ set(ACQ_CONTROL
     src/control/controlclient.h
     src/control/controltools.cpp
     src/control/controltools.h
+    src/control/placeselector.cpp
+    src/control/placeselector.h
 )
 
 set(ACQ_RATELIMIT
