@@ -95,7 +95,9 @@ void ControlTest::theSocketLiesInADirectoryOfItsOwnersAlone()
 
     const QFileInfo directory(dir.filePath("control"));
     QVERIFY(directory.isDir());
-    QCOMPARE(QFileInfo(ControlSocketName(dir)).absolutePath(), directory.absoluteFilePath());
+    // The socket's name is made from the canonical path, and a temporary
+    // directory is under a link on macOS (/var).
+    QCOMPARE(QFileInfo(ControlSocketName(dir)).absolutePath(), directory.canonicalFilePath());
     const QFile::Permissions others = QFile::ReadGroup | QFile::WriteGroup | QFile::ExeGroup
                                       | QFile::ReadOther | QFile::WriteOther | QFile::ExeOther;
     QCOMPARE(directory.permissions() & others, QFile::Permissions());
