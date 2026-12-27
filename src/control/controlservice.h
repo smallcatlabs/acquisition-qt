@@ -48,6 +48,7 @@ private:
     mcp::Called check(const QJsonObject &arguments);
     mcp::Called items(const QJsonObject &arguments) const;
     mcp::Called show(const QJsonObject &arguments) const;
+    mcp::Called searches() const;
 
     // The window's action of that name, where `menu` serves it
     // (ControlMenuActions); null for any other name.

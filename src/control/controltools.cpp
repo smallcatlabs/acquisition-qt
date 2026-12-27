@@ -196,6 +196,20 @@ const std::vector<ControlTool> &ControlTools()
            {{"type", "string"}, {"description", "The item's `id`, as a row of `items` says it."}},
            true}},
          ControlKind::Look},
+        {ControlToolId::Searches,
+         "searches",
+         "Search tabs of the window",
+         "Lists the search tabs of Acquisition's window, in their order there. The answer is "
+         "one JSON object whose `searches` has a row for each tab: its `name`; how many `items` "
+         "match its filters now; and whether it is the one the window shows "
+         "(`current`). `trade_link` is the tab's search as a link of the Path of Exile 1 "
+         "trade site, as the window's Export Trade Link copies it, for the league chosen "
+         "beside that button. `trade_link_notes`, "
+         "where the row has it, lists what of the search the link leaves out or the site "
+         "reads differently. A session of Path of Exile 2 has no `trade_link`, and neither "
+         "has any session until the game data has loaded. No tab is shown or changed.",
+         {},
+         ControlKind::Look},
     };
     return table;
 }

@@ -118,6 +118,11 @@ public:
     // RestoreSearches). The local control builds one for a call and drops
     // it, so what it reads is what a search tab would show.
     std::unique_ptr<Search> MakeSearch(const QString &caption = {}) const;
+    // The window's search tabs, in their order in the tab bar, and the one
+    // of them the window shows. For reading: the local control lists them,
+    // and copies the filters of one to a search of its own.
+    std::vector<const Search *> SearchTabs() const;
+    const Search *ShownSearchTab() const { return CurrentSearch(); }
     // What a search link of the trade site asks (ReadTradeLink, tradelink.h),
     // read with the window's filters and the game data. The error is one
     // sentence that says why there is no search, also while the game data

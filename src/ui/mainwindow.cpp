@@ -1509,6 +1509,15 @@ std::unique_ptr<Search> MainWindow::MakeSearch(const QString &caption) const
                                     &m_items_manager.locationInventory());
 }
 
+std::vector<const Search *> MainWindow::SearchTabs() const
+{
+    std::vector<const Search *> tabs;
+    for (const auto &search : m_searches) {
+        tabs.push_back(search.get());
+    }
+    return tabs;
+}
+
 void MainWindow::NewSearch()
 {
     // A search of an earlier session may have the next name.

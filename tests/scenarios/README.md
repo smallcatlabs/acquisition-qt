@@ -189,7 +189,7 @@ After `start`:
 | `press enter` | in the box typed in last |
 | `open group <heading>` | a group of the search form |
 | `menu <item>` | a menu item by its text, the tree's context menu included |
-| `answer <text>` | for the dialog the next `menu` line opens to ask for a text |
+| `answer <text>` | for the dialog the next `menu` or `click` line opens to ask for a text: `answer <a trade link>`, then `click Import Trade Link` |
 | `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |
 | `serve stash <n> without <item>`, `serve stash <n> with note <note> on <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on: an item gone, an item priced in the game by a note, any text, the tab's own reply again |
 | `serve stash <n> named <name>` | the tab renamed in the game: in the list and in its own reply, until it is named again |
@@ -216,6 +216,7 @@ What a checkpoint can print:
 | `row <name>` | one row |
 | `boxes` | the check box of every visible row that has one (a tab, a character, a folder), before the row's name: `ticked`, `empty`, or `partly filled`, which is a tab that is always refreshed or a folder whose tabs are not all alike |
 | `status`, `editor`, `menus`, `menu <title>`, `list <list>` | the status bar; the price editor, or that it is not shown; the menus of the menu bar; a menu's entries; a list's entry |
+| `search tabs` | the search tabs above the item list, as each is labelled, the one shown after `>` |
 | `shop history` | the update history window, once `menu Update history...` opened it: its rows without their time, the marked one after `>`, and what the window says of that one |
 | `backups` | the backups in the data directory; whether the status bar says what they use; how often the log said it |
 | `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`), and after `!` what it says of it where it marks it as wrong |
@@ -226,7 +227,7 @@ What a checkpoint can print:
 | `listener` | whether the login listens for the browser to come back: `open` or `closed` |
 | `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window, with `(off)` after a button that cannot be pressed and `(not shown)` after an error that is hidden; who is logged in; the stored login; the POESESSID; the clipboard |
 | `theme`, `icon` | the theme whose style sheet is in force; whether the picture of the selected item is shown, or what stands in its place |
-| `control <tool> [arguments]` | what a tool of the local control (`src/control`, `docs/user/local-control.md`) answers, called over the socket of the data directory as `acquisition control <tool> [arguments]` calls it: its text, after `(the tool could not)` where it failed; the sentence that nothing answers, where the control is off or nobody is logged in. A tool that acts is called by this line too: it prints the tool's answer, and what the tool set off has happened before the next line, as after any line. A tool is tested by a file with this line |
+| `control <tool> [arguments]` | what a tool of the local control (`src/control`, `docs/user/local-control.md`) answers, called over the socket of the data directory as `acquisition control <tool> [arguments]` calls it: its text, after `(the tool could not)` where it failed; the sentence that nothing answers, where the control is off or nobody is logged in. A tool that acts is called by this line too: it prints the tool's answer, and what the tool set off has happened before the next line, as after any line. A trade link in an answer is printed with the search it holds, between `<` and `>`, in place of the id at its end: the id is that search gzipped (T36), and its bytes differ with the zlib Qt was built on. A tool is tested by a file with this line |
 | `log` | the lines logged at info and above since the last look. For reading with `acq_drive`, where the transcript holds it as comments; a file cannot expect it, since a line may hold a path or a time |
 
 ## What every scenario is held to

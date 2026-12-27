@@ -34,6 +34,7 @@
 #include "search.h"
 #include "sessionidentity.h"
 #include "shop.h"
+#include "tradelink.h"
 #include "ui/itemtooltiptext.h"
 #include "ui/mainwindow.h"
 
@@ -235,6 +236,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return items(arguments);
     case ControlToolId::Show:
         return show(arguments);
+    case ControlToolId::Searches:
+        return searches();
     }
     return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
 }
@@ -484,6 +487,32 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
                  {"matched_nothing", selected->matched_nothing},
                  {"left_out", matched - rows.size()},
                  {"items", rows}});
+}
+
+mcp::Called ControlService::searches() const
+{
+    const Items &held = m_items_manager.items();
+    QJsonArray rows;
+    for (const Search *tab : m_main_window.SearchTabs()) {
+        // Counted here, from the tab's filters as they are and the published
+        // items. The count in the tab's own label is of when the window last
+        // filtered it, and a tab not shown since the start has none.
+        const auto matching = std::ranges::count_if(held, [tab](const auto &item) {
+            return tab->MatchesActiveFilters(*item);
+        });
+        QJsonObject row{{"name", tab->caption()},
+                        {"items", qint64(matching)},
+                        {"current", tab == m_main_window.ShownSearchTab()}};
+        // As Export Trade Link writes it for the tab the window shows.
+        if (const auto written = m_main_window.TradeLinkTo(*tab)) {
+            row.insert("trade_link", written->link);
+            if (!written->notes.isEmpty()) {
+                row.insert("trade_link_notes", QJsonArray::fromStringList(written->notes));
+            }
+        }
+        rows.append(row);
+    }
+    return Json({{"searches", rows}});
 }
 
 mcp::Called ControlService::show(const QJsonObject &arguments) const
