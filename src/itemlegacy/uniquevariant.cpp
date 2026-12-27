@@ -333,7 +333,7 @@ namespace {
         // by is not described by any one form; and a mutated line stands in
         // the place of one of the unique's own.
         if (findings.empty() && !explicits.isEmpty() && judged.whole && !judged.updated
-            && subject.item.text_mods(ModSection::Mutated).empty()) {
+            && PartsOf(subject, ModSection::Mutated).isEmpty()) {
             if (auto missing = MissingLine(judged, known_explicits, forms)) {
                 findings.push_back(std::move(*missing));
             }
