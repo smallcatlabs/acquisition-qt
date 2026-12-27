@@ -1486,6 +1486,14 @@ void MainWindow::InitializeSearchForm()
                                                  callbacks);
 }
 
+std::unique_ptr<Search> MainWindow::MakeSearch(const QString &caption) const
+{
+    return std::make_unique<Search>(m_buyout_manager,
+                                    caption,
+                                    m_filter_catalog,
+                                    &m_items_manager.locationInventory());
+}
+
 void MainWindow::NewSearch()
 {
     // A search of an earlier session may have the next name.
@@ -1500,10 +1508,7 @@ void MainWindow::NewSearch()
     AddSearchTab(caption);
 
     spdlog::trace("MainWindow::NewSearch() setting current search: {}", caption);
-    auto search = std::make_unique<Search>(m_buyout_manager,
-                                           caption,
-                                           m_filter_catalog,
-                                           &m_items_manager.locationInventory());
+    auto search = MakeSearch(caption);
     Search &shown = *search;
     // Nothing is current in a new search: the outgoing search's item is
     // cleared once the reset has shown the price editor the empty
@@ -1533,10 +1538,7 @@ void MainWindow::RestoreSearches()
     if (const auto stored = m_search_repo.load(m_identity.realm())) {
         m_unread_searches.emplace();
         for (const QString &json : *stored) {
-            auto search = std::make_unique<Search>(m_buyout_manager,
-                                                   QString(),
-                                                   m_filter_catalog,
-                                                   &m_items_manager.locationInventory());
+            auto search = MakeSearch();
             // It is filtered when it is first shown.
             search->setItemsDirty(true);
             if (const auto read = ReadSearch(json, *search); !read) {

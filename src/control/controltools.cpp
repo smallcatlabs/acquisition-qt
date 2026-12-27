@@ -18,6 +18,21 @@ const QStringList &ControlMenuActions()
     return served;
 }
 
+namespace {
+
+    // The argument of a tool that answers rows, which says how many at most.
+    ControlArgument LimitArgument()
+    {
+        return {kLimitArgument,
+                {{"type", "integer"},
+                 {"minimum", 0},
+                 {"description",
+                  "The most rows answered: 100 without it. `matched` counts every row there is "
+                  "to answer all the same, so 0 only counts."}}};
+    }
+
+} // namespace
+
 const std::vector<ControlTool> &ControlTools()
 {
     static const std::vector<ControlTool> table{
@@ -48,13 +63,7 @@ const std::vector<ControlTool> &ControlTools()
          "a price; and how many `items` of it Acquisition holds. `left_out` says how many rows "
          "`limit` kept back. `matched_nothing` holds the names, types and ids asked for that no "
          "place has.",
-         {PlacesArgument(),
-          {kLimitArgument,
-           {{"type", "integer"},
-            {"minimum", 0},
-            {"description",
-             "The most rows answered: 100 without it. `matched` counts every place selected "
-             "all the same."}}}},
+         {PlacesArgument(), LimitArgument()},
          ControlKind::Look},
         {ControlToolId::Menu,
          "menu",
@@ -82,6 +91,56 @@ const std::vector<ControlTool> &ControlTools()
              "The entry to trigger, by its `name` in the list. Without it nothing is triggered "
              "and the entries are listed."}}}},
          ControlKind::Act},
+        {ControlToolId::Items,
+         "items",
+         "Items of stash tabs and characters",
+         "Lists the items Acquisition holds in the league, or those in the stash tabs and "
+         "characters `places` selects. The answer is one JSON object. `matched` counts the "
+         "items. `items` has a row for each, place after place in the order `tabs` lists the "
+         "places. A row has the item's `id`, which is what `show` takes; the game gives some "
+         "items none (a skill that an item grants, in Path of Exile 2), and such a row has no "
+         "`id` and `show` cannot show the item. A row also has the `place` the item "
+         "is in, by its name, and `place_id`, which means that place alone in `places`; and "
+         "what each column of the item list in Acquisition's window says of the item, under "
+         "the column's heading there: `Name`, `Price` (the price in force, as in `b/o 5 "
+         "chaos`), `Q` (quality), `Stack`, "
+         "`Corr` (corrupted), `Mast` (crafted), `Ench` (enchanted), `PD`, `ED` and `CD` "
+         "(physical, elemental and chaos damage), `APS`, `DPS`, `pDPS`, `eDPS`, `cDPS`, `Crit`, "
+         "`Ar`, `Ev`, `ES`, `B` (block), `Lvl` (a gem's level) and `ilvl`. A column that says "
+         "nothing of the item is not in its row, and neither is the window's `Last Update`, "
+         "which says how long ago a price was set and so is another at every call. `left_out` "
+         "says how many rows `limit` kept back. `matched_nothing` holds the names, types and "
+         "ids asked for that no place has. The items are those of the last refresh: this "
+         "fetches nothing.",
+         {PlacesArgument(), LimitArgument()},
+         ControlKind::Look},
+        {ControlToolId::Show,
+         "show",
+         "One item",
+         "Answers one item in full, named by its `id` as a row of `items` says it: where it "
+         "lies, where its price comes from, and the item as text. The answer is one JSON object "
+         "whose `items` has one row: the row `items` "
+         "answers for the item, and with it `price_from`, `legacy`, `influences` and `text`. "
+         "`price_from` "
+         "says where the price in force comes from: `note` (the item's note, written in the "
+         "game), `item` (set on the item in Acquisition), `tab name` (the name of its stash "
+         "tab, written in the game), `tab` (set on its tab or character in Acquisition), "
+         "`unlistable` (it lies where nothing can be listed for sale, so it has no price), or "
+         "`none`. `legacy` is there for an item that can no longer be made in the game, and "
+         "lists why. `influences` is there for an item that has an influence or is synthesised "
+         "or fractured, and lists them in the game's words: `Shaper Item`, `Fractured Item`. "
+         "`text` is the whole item, its lines parted by line breaks: for equipment, "
+         "flasks and jewels of Path of Exile 1 as the game copies an item to the clipboard, "
+         "which Path of Building reads, and for anything else as Acquisition's window describes "
+         "it, which does not mark the lines that are implicit, crafted or fractured. "
+         "An id that no item has is refused. An item whose row of `items` has no `id` "
+         "cannot be shown. `items` has two rows where Acquisition holds the item in two "
+         "places, which it can until the next refresh once the tab the item left was deleted "
+         "in the game.",
+         {{kIdArgument,
+           {{"type", "string"}, {"description", "The item's `id`, as a row of `items` says it."}},
+           true}},
+         ControlKind::Look},
     };
     return table;
 }
@@ -102,11 +161,18 @@ std::vector<mcp::Tool> ControlToolList()
     for (const ControlTool &tool : ControlTools()) {
         QJsonObject schema{{"type", "object"}, {"additionalProperties", false}};
         QJsonObject properties;
+        QJsonArray required;
         for (const ControlArgument &argument : tool.arguments) {
             properties.insert(argument.name, argument.schema);
+            if (argument.required) {
+                required.append(argument.name);
+            }
         }
         if (!properties.isEmpty()) {
             schema.insert("properties", properties);
+        }
+        if (!required.isEmpty()) {
+            schema.insert("required", required);
         }
         listed.push_back(
             {tool.name, tool.title, tool.description, schema, tool.kind == ControlKind::Look});

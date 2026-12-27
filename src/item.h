@@ -180,6 +180,15 @@ public:
                                              : m_influenceList[1];
     }
     bool hasInfluence() const { return !m_influenceList.empty(); }
+    // Every influence of the item, and whether it is synthesised or
+    // fractured, which the Inf column draws with them: in the order they
+    // were read.
+    const std::vector<INFLUENCE_TYPES> &influences() const { return m_influenceList; }
+    // The line the game writes on an item for an influence, or for being
+    // synthesised or fractured: "Shaper Item", "Fractured Item". Empty for
+    // NONE. It is the one list of these words: the game's copy of an item
+    // (GameText) writes them, and the local control's `show` says them.
+    static QString InfluenceLine(INFLUENCE_TYPES influence);
     // The kinds of legacy item this one is, each with what decided it, in
     // the order of LegacyKinds(); none for most items, and none for an item
     // outside a permanent league of Path of Exile 1 (LegacyGate). They are

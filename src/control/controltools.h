@@ -36,7 +36,7 @@
 
 // Every tool. ControlService::call switches on it, so a tool that is listed
 // and not done does not compile.
-enum class ControlToolId { Status, Tabs, Menu };
+enum class ControlToolId { Status, Tabs, Menu, Items, Show };
 
 enum class ControlKind {
     Look, // reads, and changes nothing
@@ -48,6 +48,10 @@ struct ControlArgument
     const char *name;
     // The JSON Schema of the argument: its type, and what it means.
     QJsonObject schema;
+    // A call without it is refused. The tool's schema lists it as required
+    // and the command line's help says so, so that a client knows before it
+    // calls; the tool refuses all the same, in its own sentence.
+    bool required = false;
 };
 
 // One tool: `tools/list`, the command line's help and the refusals are
@@ -58,7 +62,7 @@ struct ControlTool
     const char *name;
     const char *title;
     QString description;
-    std::vector<ControlArgument> arguments; // none is required
+    std::vector<ControlArgument> arguments;
     ControlKind kind;
 };
 
@@ -81,6 +85,9 @@ const QStringList &ControlMenuActions();
 
 // The argument of `menu` that names the action to trigger.
 inline constexpr const char *kActionArgument = "action";
+
+// The argument of `show` that names the item, by its id.
+inline constexpr const char *kIdArgument = "id";
 
 // The table.
 const std::vector<ControlTool> &ControlTools();

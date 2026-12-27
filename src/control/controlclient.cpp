@@ -121,9 +121,10 @@ QString ControlHelp()
                           (tool.kind == ControlKind::Look) ? "looks" : "acts",
                           tool.description);
         for (const ControlArgument &argument : tool.arguments) {
-            lines << QString("      %1 (%2): %3")
+            lines << QString("      %1 (%2%3): %4")
                          .arg(argument.name,
                               argument.schema.value("type").toString(),
+                              argument.required ? ", required" : "",
                               argument.schema.value("description").toString());
         }
     }

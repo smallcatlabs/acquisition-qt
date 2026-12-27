@@ -7,24 +7,34 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QStringList>
+#include <QTextDocumentFragment>
+#include <QVariant>
 
 #include <algorithm>
 #include <cmath>
 #include <expected>
 #include <iterator>
 #include <map>
+#include <memory>
 #include <variant>
 
+#include "bucket.h"
 #include "buyoutmanager.h"
+#include "column.h"
 #include "control/controltools.h"
 #include "control/placeselector.h"
+#include "item.h"
+#include "itemlegacy/itemlegacy.h"
 #include "itemsmanager.h"
 #include "locationinventory.h"
 #include "poe/realm.h"
 #include "refreshworker.h"
+#include "search.h"
 #include "sessionidentity.h"
 #include "shop.h"
+#include "ui/itemtooltiptext.h"
 #include "ui/mainwindow.h"
 
 namespace {
@@ -86,6 +96,100 @@ namespace {
         return qsizetype(std::min(limit, 1e9));
     }
 
+    // A column's value as a row holds it. A text or a whole number is the
+    // value itself. A number with a fraction (the DPS columns) is held to
+    // six significant digits, which is how the window's item list shows it:
+    // the list has Qt's default delegate, and that writes a number so
+    // (QStyledItemDelegate::displayText). A list given a delegate of its own
+    // would show another number than a row says, and this is the line to
+    // change with it.
+    QJsonValue Shown(const QVariant &said)
+    {
+        if (said.typeId() != QMetaType::Double) {
+            return QJsonValue::fromVariant(said);
+        }
+        return QString::number(said.toDouble(), 'g', 6).toDouble();
+    }
+
+    // An item as a row of an answer: its id, the place it is shown under,
+    // and what each column of the window's item list says of it, under the
+    // column's heading. What says nothing is left out, the id too: the game
+    // sends some items without one (in Path of Exile 2 a skill an item
+    // grants, and its supports), and such a row has no `id`. The columns are the search's, which are the window's
+    // (Search::columns), so a column added there is a key here and nothing
+    // describes an item a second time. A column that says nothing of the
+    // item is left out. So is a column whose value is measured from the time
+    // of the call (Column::relativeToNow, the date's "3 months ago"): a row
+    // says what the item is, not how long ago something was, and no answer
+    // holds a value that is another at the next call for nothing changed.
+    QJsonObject ItemRow(const Search &search, const Item &item, const ItemLocation &place)
+    {
+        QJsonObject row{{"place", PlaceName(place)}, {"place_id", place.id()}};
+        if (!item.id().isEmpty()) {
+            row.insert("id", item.id());
+        }
+        QString heading;
+        for (const auto &column : search.columns()) {
+            // A column without a heading goes on from the one before it:
+            // the second and third of an item's elemental damages.
+            if (const QString name = column->name(); !name.isEmpty()) {
+                heading = name;
+            }
+            if (column->relativeToNow()) {
+                continue;
+            }
+            const QVariant said = column->value(item);
+            if (said.toString().isEmpty()) {
+                continue;
+            }
+            const auto before = row.constFind(heading);
+            row.insert(heading,
+                       (before == row.constEnd())
+                           ? Shown(said)
+                           : QJsonValue(before->toString() + ", " + said.toString()));
+        }
+        return row;
+    }
+
+    // Where a price in force comes from, as `show` says it.
+    QString PriceFrom(PriceSource source)
+    {
+        switch (source) {
+        case PriceSource::None:
+            break;
+        case PriceSource::Note:
+            return "note";
+        case PriceSource::ManualItem:
+            return "item";
+        case PriceSource::TabName:
+            return "tab name";
+        case PriceSource::ManualTab:
+            return "tab";
+        case PriceSource::Unlistable:
+            return "unlistable";
+        }
+        return "none";
+    }
+
+    // The item as text, in a rendering the window has: sections of lines,
+    // a line of dashes between them. Where the window offers "Copy for PoB"
+    // (Item::Wearable) it is what that copies, the game's own text of an
+    // item, which names the kind of each line and says the sockets, the item
+    // level and the influences. That text is written for no other item, so
+    // any other is said as the window's tooltip says it, without the
+    // tooltip's colours and with the game text's dashes where the tooltip
+    // rules a line.
+    QString ItemText(const Item &item)
+    {
+        if (item.Wearable()) {
+            return item.GameText();
+        }
+        static const QRegularExpression ruled("\n{2,}");
+        return QTextDocumentFragment::fromHtml(GenerateItemInfo(item, QString(), false))
+            .toPlainText()
+            .replace(ruled, "\n--------\n");
+    }
+
 } // namespace
 
 ControlService::ControlService(const SessionIdentity &identity,
@@ -123,6 +227,10 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return tabs(arguments);
     case ControlToolId::Menu:
         return menu(arguments);
+    case ControlToolId::Items:
+        return items(arguments);
+    case ControlToolId::Show:
+        return show(arguments);
     }
     return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
 }
@@ -243,4 +351,95 @@ mcp::Called ControlService::menu(const QJsonObject &arguments)
     QMetaObject::invokeMethod(action, &QAction::trigger, Qt::QueuedConnection);
     return Json(
         {{"triggered", name}, {"text", action->text()}, {"then", "status says what follows"}});
+}
+
+mcp::Called ControlService::items(const QJsonObject &arguments) const
+{
+    const auto selected = selectPlaces(arguments);
+    if (!selected) {
+        return mcp::Text(selected.error(), true);
+    }
+    const auto limit = Limit(arguments, 100);
+    if (!limit) {
+        return mcp::Text(limit.error(), true);
+    }
+
+    // A search of the control's own over the published items, built for
+    // this call and dropped after it: it is no search tab of the window,
+    // which neither shows nor stores it (MainWindow::MakeSearch), and no
+    // refresh reaches it. No filter of it is set, so every place has its
+    // bucket, with the items the window shows under that place.
+    const std::unique_ptr<Search> search = m_main_window.MakeSearch();
+    search->FilterItems(m_items_manager.items());
+
+    qint64 matched = 0;
+    QJsonArray rows;
+    for (const ItemLocation &place : selected->places) {
+        const int bucket = search->rowForKey(LocationInventory::KeyFor(place));
+        if (bucket < 0) {
+            continue;
+        }
+        const Items &held = search->bucket(bucket).items();
+        matched += qint64(held.size());
+        for (const auto &item : held) {
+            if (rows.size() == *limit) {
+                break;
+            }
+            rows.append(ItemRow(*search, *item, place));
+        }
+    }
+    return Json({{"matched", matched},
+                 {"matched_nothing", selected->matched_nothing},
+                 {"left_out", matched - rows.size()},
+                 {"items", rows}});
+}
+
+mcp::Called ControlService::show(const QJsonObject &arguments) const
+{
+    const QString id = arguments.value(kIdArgument).toString();
+    if (id.isEmpty()) {
+        return mcp::Text(QString("show takes `%1`, the id of an item as a row of `items` says it")
+                             .arg(kIdArgument),
+                         true);
+    }
+
+    // The columns are a search's (ItemRow); this one is given no items. An
+    // id can name an item in two places (PriceTarget, applybuyout.h), each
+    // with a price in force of its own, so every copy is answered.
+    const std::unique_ptr<Search> search = m_main_window.MakeSearch();
+    QJsonArray rows;
+    for (const auto &item : m_items_manager.items()) {
+        if (item->id() != id) {
+            continue;
+        }
+        QJsonObject row = ItemRow(*search,
+                                  *item,
+                                  m_items_manager.locationInventory().Canonical(item->location()));
+        row.insert("price_from", PriceFrom(m_buyout_manager.Effective(*item).source));
+        QJsonArray legacy;
+        for (const ItemLegacy &kind : item->legacy()) {
+            legacy.append(QString("%1: %2").arg(LegacyKindName(kind.kind), kind.reason));
+        }
+        if (!legacy.isEmpty()) {
+            row.insert("legacy", legacy);
+        }
+        // What the Inf column draws as symbols, in the game's words. A key
+        // of its own, as `legacy` is: the game text says these and the
+        // tooltip's text does not.
+        QJsonArray influences;
+        for (const Item::INFLUENCE_TYPES influence : item->influences()) {
+            influences.append(Item::InfluenceLine(influence));
+        }
+        if (!influences.isEmpty()) {
+            row.insert("influences", influences);
+        }
+        row.insert("text", ItemText(*item));
+        rows.append(row);
+    }
+    if (rows.isEmpty()) {
+        return mcp::Text(QString("no item has the id `%1`: `items` lists the items with their ids")
+                             .arg(id),
+                         true);
+    }
+    return Json({{"items", rows}});
 }
