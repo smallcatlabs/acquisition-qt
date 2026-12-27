@@ -6,6 +6,7 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QString>
+#include <QStringList>
 
 #include <vector>
 
@@ -35,7 +36,7 @@
 
 // Every tool. ControlService::call switches on it, so a tool that is listed
 // and not done does not compile.
-enum class ControlToolId { Status, Tabs };
+enum class ControlToolId { Status, Tabs, Menu };
 
 enum class ControlKind {
     Look, // reads, and changes nothing
@@ -70,6 +71,16 @@ inline bool IsGiven(const QJsonValue &argument)
 
 // The argument of a tool that answers rows, which says how many at most.
 inline constexpr const char *kLimitArgument = "limit";
+
+// The actions of the window that the tool `menu` serves (rule 1), by their
+// object names (src/ui/mainwindow.ui), in the order of the menu. This is the
+// one list: the tool lists these and triggers these and no other, so serving
+// another entry of the window's menus is adding its name here. An entry of
+// the shop or of the POESESSID is added only by a ruling (#930).
+const QStringList &ControlMenuActions();
+
+// The argument of `menu` that names the action to trigger.
+inline constexpr const char *kActionArgument = "action";
 
 // The table.
 const std::vector<ControlTool> &ControlTools();

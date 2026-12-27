@@ -1,0 +1,102 @@
+# The local control's tool `menu` (docs/user/local-control.md, #930) with
+# `action` triggers that entry of the window's menus, which then does what
+# it does for the user. The answer says so and no more: `status` says what
+# follows.
+setting local_control true
+empty store
+start
+login
+check rows
+
+# The lists of the stash tabs and of the characters, and no tab's items.
+check control menu {"action": "actionFetchTabsList"}
+  | {
+  |     "text": "Fetch tabs list",
+  |     "then": "status says what follows",
+  |     "triggered": "actionFetchTabsList"
+  | }
+check api
+  | HEAD /stash/Hardcore
+  | HEAD /character
+  | GET /stash/Hardcore
+  | GET /character
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "last_refresh": "clean",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Received tab lists"
+  | }
+check rows
+  |     #16, "KB/CF Champ"
+  |     #22, "~price 2 chaos" [price 2 chaos]
+  |     #24, "Market"
+
+# The checked tabs, which are all three. The third's reply is kept back, so
+# `status` says the refresh is running.
+hold stash 3
+check control menu {"action": "actionRefreshCheckedTabs"}
+  | {
+  |     "text": "Refresh checked tabs",
+  |     "then": "status says what follows",
+  |     "triggered": "actionRefreshCheckedTabs"
+  | }
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "last_refresh": "clean",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": true,
+  |     "status": "Busy: Received 2/3 stash tabs"
+  | }
+
+# A refresh triggered while one runs is triggered all the same: the window
+# refuses it as it refuses the user's, in a message box that waits for the
+# user. The tool does not see it; `status` said a refresh was running.
+check control menu {"action": "actionRefreshAllTabs"}
+  | {
+  |     "text": "Refresh all tabs",
+  |     "then": "status says what follows",
+  |     "triggered": "actionRefreshAllTabs"
+  | }
+check dialogs
+  | An update is already in progress.
+
+release
+check api
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check refresh
+  | clean
+  | clean
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [+] #24, "Market"
+
+# Every tab, once no refresh runs.
+check control menu {"action": "actionRefreshAllTabs"}
+  | {
+  |     "text": "Refresh all tabs",
+  |     "then": "status says what follows",
+  |     "triggered": "actionRefreshAllTabs"
+  | }
+check api
+  | GET /stash/Hardcore
+  | GET /character
+  | GET /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check refresh
+  | clean
+check status
+  | Ready: Received 3 stash tabs
+  | Local control on (last call: menu)

@@ -3,8 +3,20 @@
 
 #include "control/controltools.h"
 
+#include <QJsonArray>
+
 #include "control/placeselector.h"
 #include "version_defines.h"
+
+const QStringList &ControlMenuActions()
+{
+    static const QStringList served{
+        "actionFetchTabsList",
+        "actionRefreshCheckedTabs",
+        "actionRefreshAllTabs",
+    };
+    return served;
+}
 
 const std::vector<ControlTool> &ControlTools()
 {
@@ -15,8 +27,11 @@ const std::vector<ControlTool> &ControlTools()
          "Says who is logged in to the running Acquisition (account, realm, league), what its "
          "status bar says, whether a refresh of the stash tabs and characters is running, and how "
          "the last one of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` "
-         "when there was none. The answer is one JSON object. Call it first, and again to follow "
-         "a refresh.",
+         "when there was none. `automatic_shop_update` says whether the user has the automatic "
+         "shop update switched on: while it is true, every refresh that ends clean posts the "
+         "user's forum shop if it has changed, also a refresh that a tool starts. A session "
+         "without a forum shop (Path of Exile 2) has no such key. The answer is one JSON "
+         "object. Call it first, and again to follow a refresh.",
          {},
          ControlKind::Look},
         {ControlToolId::Tabs,
@@ -41,6 +56,32 @@ const std::vector<ControlTool> &ControlTools()
              "The most rows answered: 100 without it. `matched` counts every place selected "
              "all the same."}}}},
          ControlKind::Look},
+        {ControlToolId::Menu,
+         "menu",
+         "Entries of the window's menus",
+         QString(
+             "Triggers an entry of the menus of Acquisition's window, as a click on it does, or "
+             "lists the entries it serves, which are `%1` and no other. Without `action` the "
+             "answer is one JSON object whose `actions` has a row for each entry served: its "
+             "`name`, which is what `action` takes; its `text` in the menu; whether it is "
+             "`enabled`; and, for an entry that can be ticked, whether it is `checked`. With "
+             "`action` that entry is triggered and the answer says so at once, before the entry "
+             "has done anything: call `status` to follow what it does. An entry that is not "
+             "enabled is refused. The user sees what the entry does, and where it asks or says "
+             "something, its dialog opens in front of the user: the tool cannot see or answer "
+             "it. So call `status` first, and trigger no refresh while `refresh_running` is "
+             "true: the window refuses a second one in a message box that waits for the user. A "
+             "refresh started here ends as one started in the window does, the automatic shop "
+             "update included: where `status` says `automatic_shop_update` is true, a refresh "
+             "that ends clean posts the user's forum shop if it has changed.")
+             .arg(ControlMenuActions().join("`, `")),
+         {{kActionArgument,
+           {{"type", "string"},
+            {"enum", QJsonArray::fromStringList(ControlMenuActions())},
+            {"description",
+             "The entry to trigger, by its `name` in the list. Without it nothing is triggered "
+             "and the entries are listed."}}}},
+         ControlKind::Act},
     };
     return table;
 }

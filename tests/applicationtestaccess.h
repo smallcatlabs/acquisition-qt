@@ -35,6 +35,8 @@ public:
     // The session's rate limiter: the one way out to the API.
     RateLimiter &rateLimiter() const { return m_app.rate_limiter(); }
     MainWindow &mainWindow() const { return m_app.main_window(); }
+    // What the local control's tools do (#930), without its socket.
+    ControlService &control() const { return *m_app.session().control_service; }
 
 private:
     Application &m_app;

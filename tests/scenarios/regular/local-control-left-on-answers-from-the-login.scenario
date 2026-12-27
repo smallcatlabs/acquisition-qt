@@ -13,6 +13,7 @@ check menu Settings
 check control status
   | {
   |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
   |     "last_refresh": "none",
   |     "league": "Hardcore",
   |     "realm": "pc",
@@ -24,6 +25,7 @@ menu Refresh all tabs
 check control status
   | {
   |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
   |     "last_refresh": "none",
   |     "league": "Hardcore",
   |     "realm": "pc",
@@ -34,6 +36,7 @@ release
 check control status
   | {
   |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
   |     "last_refresh": "clean",
   |     "league": "Hardcore",
   |     "realm": "pc",

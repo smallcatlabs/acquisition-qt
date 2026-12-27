@@ -3,6 +3,7 @@
 
 #include "control/controlservice.h"
 
+#include <QAction>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -20,8 +21,10 @@
 #include "control/placeselector.h"
 #include "itemsmanager.h"
 #include "locationinventory.h"
+#include "poe/realm.h"
 #include "refreshworker.h"
 #include "sessionidentity.h"
+#include "shop.h"
 #include "ui/mainwindow.h"
 
 namespace {
@@ -89,13 +92,15 @@ ControlService::ControlService(const SessionIdentity &identity,
                                const ItemsManager &items_manager,
                                const BuyoutManager &buyout_manager,
                                const RefreshWorker &items_worker,
-                               const MainWindow &main_window,
+                               const Shop &shop,
+                               MainWindow &main_window,
                                QObject *parent)
     : QObject(parent)
     , m_identity(identity)
     , m_items_manager(items_manager)
     , m_buyout_manager(buyout_manager)
     , m_items_worker(items_worker)
+    , m_shop(shop)
     , m_main_window(main_window)
 {
     connect(&items_manager,
@@ -116,18 +121,28 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return status();
     case ControlToolId::Tabs:
         return tabs(arguments);
+    case ControlToolId::Menu:
+        return menu(arguments);
     }
     return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
 }
 
 mcp::Called ControlService::status() const
 {
-    return Json({{"account", m_identity.account()},
-                 {"realm", m_identity.realm()},
-                 {"league", m_identity.league()},
-                 {"status", m_main_window.StatusLine()},
-                 {"refresh_running", m_items_worker.isRefreshing()},
-                 {"last_refresh", m_last_refresh}});
+    QJsonObject answer{{"account", m_identity.account()},
+                       {"realm", m_identity.realm()},
+                       {"league", m_identity.league()},
+                       {"status", m_main_window.StatusLine()},
+                       {"refresh_running", m_items_worker.isRefreshing()},
+                       {"last_refresh", m_last_refresh}};
+    // Whether a refresh that ends clean posts the forum shop
+    // (Shop::OnRefreshFinished), also one a tool starts. A session whose
+    // realm serves no stashes has no shop to post (#643), whatever the
+    // setting says, which every session shares.
+    if (poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
+        answer.insert("automatic_shop_update", m_shop.auto_update());
+    }
+    return Json(answer);
 }
 
 std::expected<PlaceSelection, QString> ControlService::selectPlaces(const QJsonObject &arguments) const
@@ -181,4 +196,51 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
                  {"matched_nothing", selected->matched_nothing},
                  {"left_out", qint64(selected->places.size()) - rows.size()},
                  {"places", rows}});
+}
+
+QAction *ControlService::servedAction(const QString &name) const
+{
+    return ControlMenuActions().contains(name) ? m_main_window.findChild<QAction *>(name) : nullptr;
+}
+
+mcp::Called ControlService::menu(const QJsonObject &arguments)
+{
+    const QJsonValue given = arguments.value(kActionArgument);
+    if (!IsGiven(given)) {
+        QJsonArray rows;
+        for (const QString &name : ControlMenuActions()) {
+            if (const QAction *action = servedAction(name)) {
+                QJsonObject row{{"name", name},
+                                {"text", action->text()},
+                                {"enabled", action->isEnabled()}};
+                if (action->isCheckable()) {
+                    row.insert("checked", action->isChecked());
+                }
+                rows.append(row);
+            }
+        }
+        return Json({{"actions", rows}});
+    }
+
+    // What is no text is no name, and is said as it was written.
+    const QString name = given.isString() ? given.toString() : Compact(given);
+    QAction *action = servedAction(name);
+    if (!action) {
+        return mcp::Text(QString("menu serves no action `%1`: it serves `%2`")
+                             .arg(name, ControlMenuActions().join("`, `")),
+                         true);
+    }
+    if (!action->isEnabled()) {
+        return mcp::Text(QString("`%1` (%2) is not enabled in the window now, so it was not "
+                                 "triggered")
+                             .arg(name, action->text()),
+                         true);
+    }
+    // Queued, so that the answer goes out before anything the action opens:
+    // an action that asks or says something opens its dialog in front of the
+    // user and returns when the user has answered, and this tool has no way
+    // to answer it.
+    QMetaObject::invokeMethod(action, &QAction::trigger, Qt::QueuedConnection);
+    return Json(
+        {{"triggered", name}, {"text", action->text()}, {"then", "status says what follows"}});
 }

@@ -7,9 +7,10 @@
 // its steps, and the scenarios that came after them, are files in
 // tests/scenarios now. What is left is what a file cannot say: a hook on the
 // thread that loads the items, a login no user can make, a store another
-// realm's session wrote, and the live_capture tool's own code. And what was
-// written here since and is not a file yet: settings.ini read and written as
-// it is, and an item moved in the game (#653).
+// realm's session wrote, the live_capture tool's own code, and an entry of
+// the menus as the window never leaves one. And what was written here since
+// and is not a file yet: settings.ini read and written as it is, and an item
+// moved in the game (#653).
 
 #include <QTest>
 
@@ -18,6 +19,7 @@
 #include <QDebug>
 #include <QDirIterator>
 #include <QSemaphore>
+#include <QSignalSpy>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -32,6 +34,9 @@
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
+#include "control/controlclient.h"
+#include "control/controlservice.h"
+#include "control/controltools.h"
 #include "datastore/characterrepo.h"
 #include "datastore/globalstore.h"
 #include "datastore/searchrepo.h"
@@ -78,6 +83,10 @@ private slots:
     void movedItemIsShownOnceWhereItWent();
     void movedItemIsPostedOnceWhereItWent();
     void movedItemIsShownOnceAtTheNextStart();
+    // Of the local control's tool `menu` (#930), what a scenario file cannot
+    // say: the answer comes before the entry does anything, and an entry
+    // that is disabled, or ticked, is said to be.
+    void theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -1151,6 +1160,63 @@ void AppSmokeTest::firstStartUsesTheDefaultSettings()
                      "show_chaos=true\n"
                      "show_divine=true\n"
                      "theme=default\n"));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// The local control's tool `menu` (src/control, #930), where no scenario file
+// reaches. A file looks at a settled application, so it cannot look between
+// the tool's answer and what the entry then does. And nothing the window
+// does today disables an entry the tool serves, or makes one an entry that
+// is ticked: the tool says both of any entry that is added to its list.
+void AppSmokeTest::theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto menu = std::ranges::find(tools, QString("menu"), &mcp::Tool::name);
+    QVERIFY(menu != tools.end());
+    auto *refresh_all = fixture.window().findChild<QAction *>("actionRefreshAllTabs");
+    auto *fetch_list = fixture.window().findChild<QAction *>("actionFetchTabsList");
+    QVERIFY(refresh_all && fetch_list);
+    const QSignalSpy triggered(refresh_all, &QAction::triggered);
+    const QJsonObject refresh_all_tabs{{"action", "actionRefreshAllTabs"}};
+
+    // The answer is written before the entry is triggered: what the entry
+    // opens, or starts, comes after it.
+    bool answered = false;
+    bool answered_first = false;
+    const auto outcome = fixture.refresh([&] {
+        answered = !control.call(*menu, refresh_all_tabs).failed;
+        answered_first = triggered.isEmpty() && !fixture.access().itemsWorker().isRefreshing();
+    });
+    QVERIFY(answered);
+    QVERIFY(answered_first);
+    QVERIFY(AppFixture::isClean(outcome));
+    QCOMPARE(triggered.count(), 1);
+
+    refresh_all->setEnabled(false);
+    fetch_list->setCheckable(true);
+    fetch_list->setChecked(true);
+    const mcp::Called refused = control.call(*menu, refresh_all_tabs);
+    QVERIFY(refused.failed);
+    QCOMPARE(ControlText(refused),
+             QString("`actionRefreshAllTabs` (Refresh all tabs) is not enabled in the window "
+                     "now, so it was not triggered"));
+    fixture.settle();
+    QCOMPARE(triggered.count(), 1);
+    QCOMPARE(
+        ControlText(control.call(*menu, {})).split('\n'),
+        QStringList({
+            R"({)",
+            R"(    "actions": [)",
+            R"(        {"checked":true,"enabled":true,"name":"actionFetchTabsList","text":"Fetch tabs list"},)",
+            R"(        {"enabled":true,"name":"actionRefreshCheckedTabs","text":"Refresh checked tabs"},)",
+            R"(        {"enabled":false,"name":"actionRefreshAllTabs","text":"Refresh all tabs"})",
+            R"(    ])",
+            R"(})",
+        }));
     QCOMPARE(surprises(fixture), QString());
 }
 

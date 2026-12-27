@@ -54,6 +54,7 @@ endif()
 # No tool: the help, from the table of the tools.
 run(0 control)
 expect("${printed}" "\n  status \\(looks\\): " "The help")
+expect("${printed}" "\n  menu \\(acts\\): " "The help")
 expect("${printed}" "\n  3  nothing answers for the data directory\n" "The help")
 
 # What is not a tool, and what is not an argument.

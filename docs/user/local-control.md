@@ -52,6 +52,7 @@ acquisition control status
 ```
 {
     "account": "YourAccount#1234",
+    "automatic_shop_update": false,
     "last_refresh": "clean",
     "league": "Standard",
     "realm": "pc",
@@ -104,8 +105,9 @@ another data directory than its own.
 
 | Tool | Kind | What it answers |
 |---|---|---|
-| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` |
+| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none`; and whether **Shop > Automatically update shop** is ticked (`automatic_shop_update`) |
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
+| `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
 
 ### `tabs`
 
@@ -150,6 +152,66 @@ The answer is one JSON object, with each row on a line of its own.
 Acquisition knows the tabs and characters of the lists it fetched last
 (**Tabs > Fetch tabs list**, or any refresh). The tool does not say when a tab
 was last fetched.
+
+### `menu`
+
+```
+acquisition control menu
+```
+
+```
+{
+    "actions": [
+        {"enabled":true,"name":"actionFetchTabsList","text":"Fetch tabs list"},
+        {"enabled":true,"name":"actionRefreshCheckedTabs","text":"Refresh checked tabs"},
+        {"enabled":true,"name":"actionRefreshAllTabs","text":"Refresh all tabs"}
+    ]
+}
+```
+
+Without an argument the tool lists the menu entries it serves, and does
+nothing else. These three entries of the **Tabs** menu are all of them: no
+entry of the **Shop** menu and none of the POESESSID can be triggered through
+local control.
+
+- A row has the `name` the tool knows the entry by, its `text` in the menu,
+  and whether it is `enabled`. An entry that can be ticked also says whether
+  it is `checked`.
+
+The argument `action` takes a `name`, and triggers that entry:
+
+```
+acquisition control menu '{"action": "actionRefreshCheckedTabs"}'
+```
+
+```
+{
+    "text": "Refresh checked tabs",
+    "then": "status says what follows",
+    "triggered": "actionRefreshCheckedTabs"
+}
+```
+
+- The entry does what it does when you click it, and you see it happen in the
+  window.
+- The tool answers as soon as it has triggered the entry. It does not wait
+  for a refresh to end, and does not say how it went: `status` says whether a
+  refresh is running, and how the last one ended.
+- A refresh triggered while another is running is refused by the window, as
+  one you ask for is: a box that says **An update is already in progress.**
+  opens in the window and waits for you to close it. The tool's answer is the
+  same as ever, since the box opens after it. A script or an agent should
+  call `status` first, and trigger no refresh while `refresh_running` is
+  `true`.
+- A refresh started here ends as one you start in the window does, the
+  [automatic shop update](forum-shop.md) included: while **Shop >
+  Automatically update shop** is ticked, a refresh that ends clean posts your
+  forum shop if it has changed, whoever started the refresh. `status` says
+  whether the entry is ticked, as `automatic_shop_update`, so a script or an
+  agent can know before it refreshes. A session of Path of Exile 2 has no
+  forum shop, and `status` has no `automatic_shop_update` there.
+- A name that is not in the list is refused, and the answer names those that
+  are. An entry that is not enabled is refused too.
 
 ## Naming stash tabs and characters: `places`
 
