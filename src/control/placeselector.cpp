@@ -132,7 +132,7 @@ std::expected<PlaceSelection, QString> SelectPlaces(
     const LocationInventory &inventory,
     const std::function<bool(const ItemLocation &)> &checked)
 {
-    if (!argument.isUndefined() && !argument.isObject()) {
+    if (IsGiven(argument) && !argument.isObject()) {
         return std::unexpected(Refused("places is not a JSON object"));
     }
     const QJsonObject keys = argument.toObject();
@@ -147,10 +147,10 @@ std::expected<PlaceSelection, QString> SelectPlaces(
         }
     }
 
-    // What the argument says, key by key; nothing for a key it has not.
+    // What the argument says, key by key; nothing for a key it does not give.
     std::array<std::optional<QStringList>, kTextKeys.size()> wanted;
     for (size_t k = 0; k < kTextKeys.size(); ++k) {
-        if (const QJsonValue value = keys.value(kTextKeys[k].name); !value.isUndefined()) {
+        if (const QJsonValue value = keys.value(kTextKeys[k].name); IsGiven(value)) {
             wanted[k] = Texts(value);
             if (!wanted[k]) {
                 return std::unexpected(
@@ -159,7 +159,7 @@ std::expected<PlaceSelection, QString> SelectPlaces(
         }
     }
     std::optional<bool> wanted_checked;
-    if (const QJsonValue value = keys.value(kChecked); !value.isUndefined()) {
+    if (const QJsonValue value = keys.value(kChecked); IsGiven(value)) {
         if (!value.isBool()) {
             return std::unexpected(Refused(QString("`%1` is neither true nor false").arg(kChecked)));
         }

@@ -19,6 +19,26 @@ check control tabs
   |     ]
   | }
 
+# A client that writes `null` for an argument it leaves out has left it out.
+check control tabs {"places": null, "limit": null}
+  | {
+  |     "left_out": 0,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
+  |         {"checked":true,"items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |     ]
+  | }
+check control tabs {"places": {"names": null, "types": ["PremiumStash"], "checked": null}, "limit": 0}
+  | {
+  |     "left_out": 3,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+
 # By name, which is exact. A name that no place has is said, and is no
 # failure.
 check control tabs {"places": {"names": ["Market", "market", "Sale 9"]}}

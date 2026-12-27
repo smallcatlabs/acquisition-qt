@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QJsonObject>
+#include <QJsonValue>
 #include <QString>
 
 #include <vector>
@@ -59,6 +60,13 @@ struct ControlTool
     std::vector<ControlArgument> arguments; // none is required
     ControlKind kind;
 };
+
+// Whether a call gives an argument, or a key of one. Some clients write
+// `null` for what they leave out, so a null is as if it were not there.
+inline bool IsGiven(const QJsonValue &argument)
+{
+    return !argument.isUndefined() && !argument.isNull();
+}
 
 // The argument of a tool that answers rows, which says how many at most.
 inline constexpr const char *kLimitArgument = "limit";

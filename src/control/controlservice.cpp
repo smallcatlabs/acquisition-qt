@@ -72,7 +72,7 @@ namespace {
     std::expected<qsizetype, QString> Limit(const QJsonObject &arguments, qsizetype unless_given)
     {
         const QJsonValue given = arguments.value(kLimitArgument);
-        if (given.isUndefined()) {
+        if (!IsGiven(given)) {
             return unless_given;
         }
         const double limit = given.toDouble(-1);

@@ -62,9 +62,11 @@ struct PlaceSelection
     QJsonObject matched_nothing;
 };
 
-// The places of `inventory` that `argument` means: a tool's argument
-// `places`, or undefined where the call has none. `checked` says whether a
-// place's refresh checkbox is checked (BuyoutManager::GetRefreshChecked).
+// The places of `inventory` that `argument` means, which is a tool's
+// argument `places`. Where the call does not give it (IsGiven), every place
+// is meant, and a key of it that is not given says nothing. `checked` says
+// whether a place's refresh checkbox is checked
+// (BuyoutManager::GetRefreshChecked).
 // An argument that cannot be read, for a key that is not known or a value
 // of the wrong kind, selects nothing: the error is the sentence that says
 // what is wrong and names the keys there are.
