@@ -421,6 +421,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     spdlog::trace("Application::UserSession::UserSession() creating the local control");
     control_service = std::make_unique<ControlService>(identity,
                                                        *items_manager,
+                                                       *buyout_manager,
                                                        *items_worker,
                                                        *main_window);
     control_server = std::make_unique<ControlServer>(

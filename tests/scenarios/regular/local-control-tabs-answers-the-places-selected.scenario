@@ -1,0 +1,142 @@
+# The local control's tool `tabs` (docs/user/local-control.md, #930) answers
+# the stash tabs and characters that its argument `places` selects, which
+# every tool that takes places reads in one way (src/control/placeselector.h):
+# all of them without it, by name, by type, by the refresh checkbox.
+setting local_control true
+start
+login
+
+# Every place, in the order of the tree.
+check control tabs
+  | {
+  |     "left_out": 0,
+  |     "matched": 3,
+  |     "matched_nothing": {
+  |     },
+  |     "places": [
+  |         {
+  |             "checked": true,
+  |             "items": 3,
+  |             "locked": false,
+  |             "name": "KB/CF Champ",
+  |             "type": "PremiumStash"
+  |         },
+  |         {
+  |             "checked": true,
+  |             "items": 3,
+  |             "locked": true,
+  |             "name": "~price 2 chaos",
+  |             "type": "PremiumStash"
+  |         },
+  |         {
+  |             "checked": true,
+  |             "items": 1,
+  |             "locked": true,
+  |             "name": "Market",
+  |             "type": "PremiumStash"
+  |         }
+  |     ]
+  | }
+
+# By name, which is exact. A name that no place has is said, and is no
+# failure.
+check control tabs {"places": {"names": ["Market", "market", "Sale 9"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {
+  |         "names": [
+  |             "market",
+  |             "Sale 9"
+  |         ]
+  |     },
+  |     "places": [
+  |         {
+  |             "checked": true,
+  |             "items": 1,
+  |             "locked": true,
+  |             "name": "Market",
+  |             "type": "PremiumStash"
+  |         }
+  |     ]
+  | }
+
+# By type. No more rows than `limit` are answered, and the count is of all
+# that matched.
+check control tabs {"places": {"types": ["PremiumStash", "QuadStash"]}, "limit": 1}
+  | {
+  |     "left_out": 2,
+  |     "matched": 3,
+  |     "matched_nothing": {
+  |         "types": [
+  |             "QuadStash"
+  |         ]
+  |     },
+  |     "places": [
+  |         {
+  |             "checked": true,
+  |             "items": 3,
+  |             "locked": false,
+  |             "name": "KB/CF Champ",
+  |             "type": "PremiumStash"
+  |         }
+  |     ]
+  | }
+
+# By the refresh checkbox, once a tab is unchecked in the window.
+select KB/CF Champ
+menu Uncheck Selected
+check tree
+  | *>[+] #16, "KB/CF Champ"
+  |   [+] #22, "~price 2 chaos" [price 2 chaos]
+  |   [+] #24, "Market"
+check control tabs {"places": {"checked": false}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {
+  |     },
+  |     "places": [
+  |         {
+  |             "checked": false,
+  |             "items": 3,
+  |             "locked": false,
+  |             "name": "KB/CF Champ",
+  |             "type": "PremiumStash"
+  |         }
+  |     ]
+  | }
+
+# The keys narrow each other: of the two tabs named, the one that is checked.
+# The name of the other matched a place, so it is not said to match nothing.
+check control tabs {"places": {"names": ["KB/CF Champ", "Market"], "checked": true}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {
+  |     },
+  |     "places": [
+  |         {
+  |             "checked": true,
+  |             "items": 1,
+  |             "locked": true,
+  |             "name": "Market",
+  |             "type": "PremiumStash"
+  |         }
+  |     ]
+  | }
+
+# The values of a key are alternatives, so a list without values means no
+# place.
+check control tabs {"places": {"names": []}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {
+  |     },
+  |     "places": [
+  |     ]
+  | }
+
+# The tool looked: the window is as it was.
+check tree changes

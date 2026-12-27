@@ -25,8 +25,8 @@
 //    own handler calls too, so what the handler refuses or adds is written
 //    once. No tool calls a manager to act.
 // 2. Places are selected in one way. Every tool that takes tabs or characters
-//    takes the same argument, read by one function: a new way to select is
-//    one key there, and every tool has it.
+//    takes the same argument, read by one function (placeselector.h): a new
+//    way to select is one key there, and every tool has it.
 //
 // A tool that looks never disturbs the window: not its search, its selection
 // or its current tab. No answer holds a token, a session id or a line of the
@@ -34,7 +34,7 @@
 
 // Every tool. ControlService::call switches on it, so a tool that is listed
 // and not done does not compile.
-enum class ControlToolId { Status };
+enum class ControlToolId { Status, Tabs };
 
 enum class ControlKind {
     Look, // reads, and changes nothing
@@ -59,6 +59,9 @@ struct ControlTool
     std::vector<ControlArgument> arguments; // none is required
     ControlKind kind;
 };
+
+// The argument of a tool that answers rows, which says how many at most.
+inline constexpr const char *kLimitArgument = "limit";
 
 // The table.
 const std::vector<ControlTool> &ControlTools();
