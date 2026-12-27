@@ -87,6 +87,9 @@ private slots:
     // say: the answer comes before the entry does anything, and an entry
     // that is disabled, or ticked, is said to be.
     void theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked();
+    // Of the local control's tool `show` (#930), what a scenario file cannot
+    // say: an item that is held in two places is answered in both.
+    void theControlShowsAnItemHeldInTwoPlacesInBoth();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -1221,4 +1224,47 @@ void AppSmokeTest::theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked()
 }
 
 ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)
+// The local control's tool `show` (src/control, #930), where no scenario file
+// reaches. The published items hold one id in two places only once the tab
+// the item left was deleted in the game and no refresh has completed since
+// (M2 D6, "What is left"): a refresh a file can run takes the item from the
+// place it left (#653). So the second copy is handed to the items manager
+// here, as a reply for the third tab that holds the second tab's items.
+void AppSmokeTest::theControlShowsAnItemHeldInTwoPlacesInBoth()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto show = std::ranges::find(tools, QString("show"), &mcp::Tool::name);
+    QVERIFY(show != tools.end());
+
+    const SceneTab again = readSceneTab("stash-priced-by-name.json",
+                                        emptyGameData(),
+                                        fixture.tabs[2].id,
+                                        fixture.tabs[2].name);
+    const auto belt = std::ranges::find_if(again.items, [](const auto &item) {
+        return item->PrettyName().startsWith("Sol Buckle");
+    });
+    QVERIFY(belt != again.items.end());
+    fixture.access().itemsManager().OnTabRefreshed(again.location, again.items);
+    fixture.settle();
+
+    const mcp::Called shown = control.call(*show, {{"id", (*belt)->id()}});
+    QVERIFY2(!shown.failed, qPrintable(ControlText(shown)));
+    // Each copy with the price in force where it lies: the second tab's
+    // name is a price, and the third's is none.
+    QMap<QString, QString> price_from;
+    const QJsonObject answer = QJsonDocument::fromJson(ControlText(shown).toUtf8()).object();
+    for (const QJsonValue row : answer.value("items").toArray()) {
+        QCOMPARE(row["id"].toString(), (*belt)->id());
+        QVERIFY(row["text"].toString().contains("Sol Buckle"));
+        price_from.insert(row["place"].toString(), row["price_from"].toString());
+    }
+    QCOMPARE(price_from,
+             (QMap<QString, QString>{{fixture.tabs[1].name, "tab name"},
+                                     {fixture.tabs[2].name, "none"}}));
+}
+
 #include "tst_appsmoke.moc"

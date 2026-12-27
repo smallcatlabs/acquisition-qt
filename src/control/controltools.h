@@ -36,7 +36,7 @@
 
 // Every tool. ControlService::call switches on it, so a tool that is listed
 // and not done does not compile.
-enum class ControlToolId { Status, Tabs, Menu, Items };
+enum class ControlToolId { Status, Tabs, Menu, Items, Show };
 
 enum class ControlKind {
     Look, // reads, and changes nothing
@@ -81,6 +81,9 @@ const QStringList &ControlMenuActions();
 
 // The argument of `menu` that names the action to trigger.
 inline constexpr const char *kActionArgument = "action";
+
+// The argument of `show` that names the item, by its id.
+inline constexpr const char *kIdArgument = "id";
 
 // The table.
 const std::vector<ControlTool> &ControlTools();

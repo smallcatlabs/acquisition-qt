@@ -97,7 +97,7 @@ const std::vector<ControlTool> &ControlTools()
          "Lists the items Acquisition holds in the league, or those in the stash tabs and "
          "characters `places` selects. The answer is one JSON object. `matched` counts the "
          "items. `items` has a row for each, place after place in the order `tabs` lists the "
-         "places. A row has the item's `id`; the `place` the item "
+         "places. A row has the item's `id`, which is what `show` takes; the `place` the item "
          "is in, by its name, and `place_id`, which means that place alone in `places`; and "
          "what each column of the item list in Acquisition's window says of the item, under "
          "the column's heading there: `Name`, `Price` (the price in force, as in `b/o 5 "
@@ -109,6 +109,28 @@ const std::vector<ControlTool> &ControlTools()
          "back. `matched_nothing` holds the names, types and ids asked for that no place has. "
          "The items are those of the last refresh: this fetches nothing.",
          {PlacesArgument(), LimitArgument()},
+         ControlKind::Look},
+        {ControlToolId::Show,
+         "show",
+         "One item",
+         "Answers one item in full, named by its `id` as a row of `items` says it: where it "
+         "lies, where its price comes from, and the item as text. The answer is one JSON object "
+         "whose `items` has one row: the row `items` "
+         "answers for the item, and with it `price_from`, `legacy` and `text`. `price_from` "
+         "says where the price in force comes from: `note` (the item's note, written in the "
+         "game), `item` (set on the item in Acquisition), `tab name` (the name of its stash "
+         "tab, written in the game), `tab` (set on its tab or character in Acquisition), "
+         "`unlistable` (it lies where nothing can be listed for sale, so it has no price), or "
+         "`none`. `legacy` is there for an item that can no longer be made in the game, and "
+         "lists why. `text` is the whole item, its lines parted by line breaks: for equipment, "
+         "flasks and jewels of Path of Exile 1 as the game copies an item to the clipboard, "
+         "which Path of Building reads, and for anything else as Acquisition's window describes "
+         "it. An id that no item has is refused. `items` has two rows where Acquisition holds the "
+         "item in two "
+         "places, which it can until the next refresh once the tab the item left was deleted "
+         "in the game.",
+         {{kIdArgument,
+           {{"type", "string"}, {"description", "The item's `id`, as a row of `items` says it."}}}},
          ControlKind::Look},
     };
     return table;

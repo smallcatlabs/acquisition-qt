@@ -7,7 +7,9 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QStringList>
+#include <QTextDocumentFragment>
 #include <QVariant>
 
 #include <algorithm>
@@ -24,6 +26,7 @@
 #include "control/controltools.h"
 #include "control/placeselector.h"
 #include "item.h"
+#include "itemlegacy/itemlegacy.h"
 #include "itemsmanager.h"
 #include "locationinventory.h"
 #include "poe/realm.h"
@@ -31,6 +34,7 @@
 #include "search.h"
 #include "sessionidentity.h"
 #include "shop.h"
+#include "ui/itemtooltiptext.h"
 #include "ui/mainwindow.h"
 
 namespace {
@@ -121,6 +125,45 @@ namespace {
         return row;
     }
 
+    // Where a price in force comes from, as `show` says it.
+    QString PriceFrom(PriceSource source)
+    {
+        switch (source) {
+        case PriceSource::None:
+            break;
+        case PriceSource::Note:
+            return "note";
+        case PriceSource::ManualItem:
+            return "item";
+        case PriceSource::TabName:
+            return "tab name";
+        case PriceSource::ManualTab:
+            return "tab";
+        case PriceSource::Unlistable:
+            return "unlistable";
+        }
+        return "none";
+    }
+
+    // The item as text, in a rendering the window has: sections of lines,
+    // a line of dashes between them. Where the window offers "Copy for PoB"
+    // (Item::Wearable) it is what that copies, the game's own text of an
+    // item, which names the kind of each line and says the sockets, the item
+    // level and the influences. That text is written for no other item, so
+    // any other is said as the window's tooltip says it, without the
+    // tooltip's colours and with the game text's dashes where the tooltip
+    // rules a line.
+    QString ItemText(const Item &item)
+    {
+        if (item.Wearable()) {
+            return item.GameText();
+        }
+        static const QRegularExpression ruled("\n{2,}");
+        return QTextDocumentFragment::fromHtml(GenerateItemInfo(item, QString(), false))
+            .toPlainText()
+            .replace(ruled, "\n--------\n");
+    }
+
 } // namespace
 
 ControlService::ControlService(const SessionIdentity &identity,
@@ -160,6 +203,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return menu(arguments);
     case ControlToolId::Items:
         return items(arguments);
+    case ControlToolId::Show:
+        return show(arguments);
     }
     return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
 }
@@ -321,4 +366,44 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
                  {"matched_nothing", selected->matched_nothing},
                  {"left_out", matched - rows.size()},
                  {"items", rows}});
+}
+
+mcp::Called ControlService::show(const QJsonObject &arguments) const
+{
+    const QString id = arguments.value(kIdArgument).toString();
+    if (id.isEmpty()) {
+        return mcp::Text(QString("show takes `%1`, the id of an item as a row of `items` says it")
+                             .arg(kIdArgument),
+                         true);
+    }
+
+    // The columns are a search's (ItemRow); this one is given no items. An
+    // id can name an item in two places (PriceTarget, applybuyout.h), each
+    // with a price in force of its own, so every copy is answered.
+    const std::unique_ptr<Search> search = m_main_window.MakeSearch();
+    QJsonArray rows;
+    for (const auto &item : m_items_manager.items()) {
+        if (item->id() != id) {
+            continue;
+        }
+        QJsonObject row = ItemRow(*search,
+                                  *item,
+                                  m_items_manager.locationInventory().Canonical(item->location()));
+        row.insert("price_from", PriceFrom(m_buyout_manager.Effective(*item).source));
+        QJsonArray legacy;
+        for (const ItemLegacy &kind : item->legacy()) {
+            legacy.append(QString("%1: %2").arg(LegacyKindName(kind.kind), kind.reason));
+        }
+        if (!legacy.isEmpty()) {
+            row.insert("legacy", legacy);
+        }
+        row.insert("text", ItemText(*item));
+        rows.append(row);
+    }
+    if (rows.isEmpty()) {
+        return mcp::Text(QString("no item has the id `%1`: `items` lists the items with their ids")
+                             .arg(id),
+                         true);
+    }
+    return Json({{"items", rows}});
 }

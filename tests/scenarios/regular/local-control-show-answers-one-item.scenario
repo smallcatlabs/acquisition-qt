@@ -1,0 +1,106 @@
+# The local control's tool `show` (docs/user/local-control.md, #930) answers
+# one item by its id, as a row of `items` says it: that row, where its price
+# in force comes from, why it is a legacy item if it is one, and the item as
+# text. The text is the game's own where the window offers "Copy for PoB"
+# for the item, and the tooltip's for any other: in the sandbox's game data a
+# helmet and a jewel are the first kind, a belt, a body armour and a gem the
+# second. An id that no item has is refused.
+setting local_control true
+start
+login
+expand all
+check tree
+  |   [-] #16, "KB/CF Champ"
+  |         Viper Suit Loricated Ringmail
+  |         Iron Will Support
+  |         Hollow Vision Hypnotic Eye Jewel
+  |   [-] #22, "~price 2 chaos" [price 2 chaos]
+  |         Sol Buckle Chain Belt | price 2 chaos
+  |         Hypnotic Finger Moonstone Ring | price 2 chaos
+  |         Grim Arbiter Searching Eye Jewel | price 2 chaos
+  |   [-] #24, "Market"
+  |         Dragon Crown Close Helmet | price 3 chaos
+
+# No price.
+check control show {"id": "baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150"}
+  | {
+  |     "items": [
+  |         {"Corr":"C","Name":"Hollow Vision Hypnotic Eye Jewel","id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","ilvl":72,"place":"KB/CF Champ","place_id":"334e2297b2","price_from":"none","text":"Item Class: Abyss Jewels\nRarity: Rare\nHollow Vision\nHypnotic Eye Jewel\n--------\nAbyss\n--------\nRequirements:\nLevel: 28\n--------\nItem Level: 72\n--------\n{ Explicit Modifier }\n+13 to Strength\n{ Explicit Modifier }\n+30 to maximum Life\n{ Explicit Modifier }\n3% chance to Hinder Enemies on Hit with Spells\n--------\nCorrupted"}
+  |     ]
+  | }
+check tree changes
+
+# A price set on an item in Acquisition and one set on its tab, beside the
+# two the game set.
+select Viper Suit
+type 7 in price
+press enter
+select KB/CF Champ
+type 3 in price
+press enter
+check tree
+  | *>[-] #16, "KB/CF Champ" [b/o 3 chaos]
+  |         Viper Suit Loricated Ringmail | b/o 7 chaos
+  |         Iron Will Support | b/o 3 chaos
+  |         Hollow Vision Hypnotic Eye Jewel | b/o 3 chaos
+  |   [-] #22, "~price 2 chaos" [price 2 chaos]
+  |         Sol Buckle Chain Belt | price 2 chaos
+  |         Hypnotic Finger Moonstone Ring | price 2 chaos
+  |         Grim Arbiter Searching Eye Jewel | price 2 chaos
+  |   [-] #24, "Market"
+  |         Dragon Crown Close Helmet | price 3 chaos
+
+# Priced by its note in the game.
+check control show {"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"}
+  | {
+  |     "items": [
+  |         {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"price 3 chaos","Q":"20","id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","ilvl":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"place":"Market","place_id":"11ecbfa123","price_from":"note","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\nArmour: 244 (augmented)\n--------\nRequirements:\nLevel: 60\nStr: 58\n--------\nSockets: G-R-R \n--------\nItem Level: 46\n--------\n24% increased Firestorm explosion Area of Effect (enchant)\n--------\n{ Explicit Modifier }\n+100 to Accuracy Rating\n{ Explicit Modifier }\n+20 to maximum Life\n{ Explicit Modifier }\n+26% to Fire Resistance\n{ Explicit Modifier }\n+18% to Cold Resistance\n{ Master Crafted Modifier }\n+73 to Armour\n--------\nNote: ~price 3 chaos"}
+  |     ]
+  | }
+
+# Priced by its tab's name in the game.
+check control show {"id": "5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527"}
+  | {
+  |     "items": [
+  |         {"Name":"Sol Buckle Chain Belt","Price":"price 2 chaos","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","ilvl":80,"place":"~price 2 chaos","place_id":"841d47b994","price_from":"tab name","text":"Sol Buckle Chain Belt\n--------\nRequires Level 64\n--------\n+19 to maximum Energy Shield\n--------\n+69 to maximum Life\n+33% to Lightning Resistance\n19% increased Flask Charges gained\n33% increased Projectile Attack Damage during any Flask Effect"}
+  |     ]
+  | }
+
+# Priced in Acquisition.
+check control show {"id": "70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc"}
+  | {
+  |     "items": [
+  |         {"Ar":"644","ES":"131","Last Update":"just now","Mast":"M","Name":"Viper Suit Loricated Ringmail","Price":"b/o 7 chaos","Q":"20","id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","ilvl":69,"place":"KB/CF Champ","place_id":"334e2297b2","price_from":"item","text":"Viper Suit Loricated Ringmail\n--------\nQuality: +20%\nArmour: 644\nEnergy Shield: 131\n--------\nRequires Level 68, Str 108, Int 84\n--------\n65% increased Armour and Energy Shield\n+124 to maximum Life\nRegenerate 3.9 Life per second\n+10% to Fire Resistance\n+11% to Cold and Chaos Resistances"}
+  |     ]
+  | }
+
+# Priced by its tab, in Acquisition.
+check control show {"id": "49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159"}
+  | {
+  |     "items": [
+  |         {"Last Update":"just now","Lvl":"19","Name":"Iron Will Support","Price":"b/o 3 chaos","id":"49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159","place":"KB/CF Champ","place_id":"334e2297b2","price_from":"tab","text":"Iron Will Support\n--------\nSpell, Support\nLevel: 19\nCost & Reservation Multiplier: 110%\n--------\nRequires Level 68, Str 108\n--------\nStrength's Damage bonus applies to all Spell Damage as well for Supported Skills\nSupported Skills deal 36% increased Spell Damage"}
+  |     ]
+  | }
+
+# An id that no item has, and a call that names none.
+check control show {"id": "0000"}
+  | (the tool could not)
+  | no item has the id `0000`: `items` lists the items with their ids
+check control show
+  | (the tool could not)
+  | show takes `id`, the id of an item as a row of `items` says it
+check control show {"id": null}
+  | (the tool could not)
+  | show takes `id`, the id of an item as a row of `items` says it
+check control show {"id": 7}
+  | (the tool could not)
+  | show takes `id`, the id of an item as a row of `items` says it
+check control show {"name": "Viper Suit"}
+  | (the tool could not)
+  | show has no argument `name`: it takes `id`
+
+# The tool looked: the window is as it was, and so are the prices stored.
+check tree changes
+check prices
+  | item Viper Suit: b/o 7 chaos
+  | tab KB/CF Champ: b/o 3 chaos
