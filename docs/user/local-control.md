@@ -472,6 +472,10 @@ answers your items in quad tabs that match the search of the link.
 - `tab` takes a name exactly. A name that no search tab has is refused, and
   the answer lists the names there are. Of two tabs with the same name the
   first is meant.
+- Acquisition takes what you type into the search form after a short pause,
+  and a tool that looks does not hurry it: an edit made a moment ago may not
+  be in a tab's filters yet, for `tab` here or for a tab's count in
+  `searches`.
 - A stash tab or character selected that holds no match has no rows; that is
   not a failure. `matched` counts the items that match in the places
   selected.

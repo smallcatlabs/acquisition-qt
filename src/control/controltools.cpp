@@ -68,7 +68,9 @@ namespace {
                   "the name of one of the window's search tabs",
                   "the `name` of one of the search tabs of Acquisition's window, as `searches` "
                   "lists them: the filters of that tab as they are now. Of two tabs with one "
-                  "name the first is meant"},
+                  "name the first is meant. The window takes an edit of its search form after a "
+                  "short pause, and nothing here hurries it: an edit made a moment ago may not "
+                  "be in the tab's filters yet"},
     };
 
     // The argument of `items` that says what the items must match.

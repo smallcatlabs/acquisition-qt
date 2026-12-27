@@ -523,45 +523,56 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     if (!notes) {
         return mcp::Text(notes.error(), true);
     }
-    search->FilterItems(m_items_manager.items());
+    const Found found = find(*search, selected->places, *limit);
+    return Json({{"matched", found.matched},
+                 {"matched_nothing", selected->matched_nothing},
+                 {"notes", QJsonArray::fromStringList(*notes)},
+                 {"left_out", found.matched - found.rows.size()},
+                 {"items", found.rows}});
+}
 
-    qint64 matched = 0;
-    QJsonArray rows;
-    for (const ItemLocation &place : selected->places) {
-        const int bucket = search->rowForKey(LocationInventory::KeyFor(place));
+ControlService::Found ControlService::find(Search &search,
+                                           const std::vector<ItemLocation> &places,
+                                           qsizetype limit) const
+{
+    search.FilterItems(m_items_manager.items());
+
+    Found found;
+    for (const ItemLocation &place : places) {
+        const int bucket = search.rowForKey(LocationInventory::KeyFor(place));
         if (bucket < 0) {
             continue;
         }
-        const Items &held = search->bucket(bucket).items();
-        matched += qint64(held.size());
+        const Items &held = search.bucket(bucket).items();
+        found.matched += qint64(held.size());
         for (const auto &item : held) {
-            if (rows.size() == *limit) {
+            if (found.rows.size() == limit) {
                 break;
             }
-            rows.append(ItemRow(*search, *item, place));
+            found.rows.append(ItemRow(search, *item, place));
         }
     }
-    return Json({{"matched", matched},
-                 {"matched_nothing", selected->matched_nothing},
-                 {"notes", QJsonArray::fromStringList(*notes)},
-                 {"left_out", matched - rows.size()},
-                 {"items", rows}});
+    return found;
 }
 
 mcp::Called ControlService::searches() const
 {
-    const Items &held = m_items_manager.items();
+    // Every place: a tab's count is of all the items that match it.
+    const PlaceSelection everywhere = selectPlaces({}).value_or(PlaceSelection());
     QJsonArray rows;
     for (const Search *tab : m_main_window.SearchTabs()) {
-        // Counted here, from the tab's filters as they are and the published
-        // items, which is what `items` answers for the tab. The count in the
-        // tab's own label is of when the window last filtered it, and a tab
-        // not shown since the start has none.
-        const auto matching = std::ranges::count_if(held, [tab](const auto &item) {
-            return tab->MatchesActiveFilters(*item);
-        });
+        // Counted as `items` counts for {"search": {"tab": <this tab>}}, by
+        // the same function, so the two say one number: a search of the
+        // call's own with the tab's filters, which filters once. For each
+        // tab that is one search built and one pass over the published
+        // items, in which the filters in force are worked out once and not
+        // for every item. The count in the tab's own label is not read: it
+        // is of when the window last filtered the tab, and a tab not shown
+        // since the start has none.
+        const std::unique_ptr<Search> own = m_main_window.MakeSearch();
+        own->setFilters(tab->filterStates(), tab->groupsOff());
         QJsonObject row{{"name", tab->caption()},
-                        {"items", qint64(matching)},
+                        {"items", find(*own, everywhere.places, 0).matched},
                         {"current", tab == m_main_window.ShownSearchTab()}};
         // As Export Trade Link writes it for the tab the window shows.
         if (const auto written = m_main_window.TradeLinkTo(*tab)) {

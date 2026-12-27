@@ -3,11 +3,13 @@
 
 #pragma once
 
+#include <QJsonArray>
 #include <QObject>
 #include <QString>
 #include <QStringList>
 
 #include <expected>
+#include <vector>
 
 #include "control/placeselector.h"
 #include "refreshoutcome.h"
@@ -78,6 +80,18 @@ private:
     // Every tool that takes a search asks here.
     std::expected<QStringList, QString> setSearch(const QJsonObject &arguments,
                                                   Search &search) const;
+
+    // What a search of a call's own shows in `places`: how many items, and
+    // a row for each of the first `limit`, place after place. `search` has
+    // its filters set (setSearch, Search::setFilters) and filters the
+    // published items here, once (Search::FilterItems). `items` answers
+    // this, and `searches` counts a search tab with it.
+    struct Found
+    {
+        qint64 matched = 0;
+        QJsonArray rows;
+    };
+    Found find(Search &search, const std::vector<ItemLocation> &places, qsizetype limit) const;
 
     const SessionIdentity &m_identity;
     const ItemsManager &m_items_manager;

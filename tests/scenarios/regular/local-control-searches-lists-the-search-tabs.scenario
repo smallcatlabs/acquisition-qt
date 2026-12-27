@@ -45,6 +45,17 @@ check control searches
   |     ]
   | }
 
+# A tab's count is what `items` answers as `matched` for the search of that
+# tab: one function finds both.
+check control items {"search": {"tab": "Search 2"}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
 # The tool looked: the window shows the tab it showed.
 check search tabs
   |   Search 1 [2]
