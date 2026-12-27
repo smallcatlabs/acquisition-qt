@@ -303,7 +303,6 @@ void WireTypesTest::aMadeUpNullInAModListIsSkipped()
     QVERIFY(item);
     QCOMPARE(item->text_mods(), as_sent->text_mods());
     QCOMPARE(item->GameText(), as_sent->GameText());
-    QCOMPARE(item->content_fingerprint(), as_sent->content_fingerprint());
 }
 
 // The same for the mods of the second skill of a gem that has two.

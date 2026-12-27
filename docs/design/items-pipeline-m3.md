@@ -24,7 +24,8 @@ ordered-map bucket-row lookup and structural ops an O(tab-count)
 remap, both chosen and accepted at S4 implementation review
 round 1). A fourth is recorded November 12, 2026: R1-3's selection
 intent is extended to the other selected rows within their tab (#282 —
-see the marker after R1-3).
+see the marker after R1-3). D5 is amended December 27, 2026: ties keep
+the order they had, and the hash is gone (see the marker in D5).
 Review rounds 1–3 (external; R1-1…R1-8, R2-1…R2-6, and
 R3-1…R3-4, all eighteen verified and accepted) are incorporated
 throughout. Round 1's largest changes: D3's source-scoped
@@ -89,14 +90,16 @@ wins.
 
 - A sort never calls `Column::lt` per comparison. `Bucket::Sort` and
   the merges order `ItemSortKey`s built by `Column::key`. A key is the
-  comparator's own tuple plus the `(PrettyName, uid, hash)` suffix.
+  comparator's own tuple plus the `(PrettyName, uid)` suffix.
   The keys are the order the application uses; the comparators are
   the oracle the keys are tested against, and only tests call them.
   The tie-break has one definition, `Item::tie_break`, which both the
   suffix and `Item::operator<` use (#577). Keys carry no wire or
   `poe::*` types. (D1, D5)
-- `Item::operator<` ties on `(name, uid, hash)`. (D5; F67;
-  `keyedOrderMatchesComparatorOrder`)
+- `Item::operator<` ties on `(name, uid)`, and every sort of items is
+  stable: items equal in the sorted column, name and id keep the order
+  they had. (D5 as amended; `tieBreakOrdersByNameThenId`,
+  `tiesKeepTheirOrder`)
 - Key residency and sorted validity are separate. Keys live only for
   the active search's materialized buckets: an expanded By-Tab bucket
   or the By-Item flat bucket. Collapse, deactivation
@@ -129,7 +132,8 @@ wins.
   order; a collapsed one appends and clears its flag. (D3)
 - By-Item applies a delta as one source-scoped erase plus a sorted
   merge in one pass (`Bucket::ReplaceSourceRows`), notified as
-  contiguous row batches; the result equals a full keyed sort. (D4;
+  contiguous row batches; the result equals a full keyed sort, but for
+  the order of items that tie. (D4; D5 as amended;
   `byItemMergeMatchesFullSort`)
 - In By-Tab, bucket metadata (rename, move, colour, new empty tab)
   applies at once, whatever the item intersection
@@ -291,7 +295,8 @@ truth, and keys are derived from it, never a second definition:
 - `PriceColumn`: `(currency rank, value)` plus the suffix.
 - `DateColumn`: `(last_update)` plus the suffix.
 - The tie-break suffix is `(PrettyName, uid, hash)` — the intended
-  order per D5.
+  order per D5. *(Post-freeze amendment, December 27, 2026: the suffix
+  is `(PrettyName, uid)`; see D5.)*
 
 The two identical `PrettyName` strings on the base string path (`s2`
 and the suffix's first element) share one buffer; `uid` and `hash`
@@ -875,6 +880,22 @@ for the price of one CoW QString per key (measured free while the
 item lives), versus preserving an ordering accident nobody depends
 on.
 
+*(Post-freeze amendment, December 27, 2026 — the maintainer's ruling:
+the order is `(name, uid)`, and the hash is deleted. Every sort of
+items is stable instead: `Bucket::Sort`, the arrivals of a delta in
+either view (`Search::InsertArrivals`, `Bucket::ReplaceSourceRows`) and
+the worker's snapshot (`SourceKeyedItems::SortFlat`). Items equal in the
+sorted column, name and id keep the order they had, in both directions,
+and an arrival goes after the rows it ties with. So sorting again moves
+none of them, but their order is that of arrival: a merge and a full
+sort can order them differently, and D4's "the result equals a full
+keyed sort" holds up to such ties. They are skills that Path of Exile 2
+weapons and shields grant, which have no id (N44), and one item listed
+in two tabs while a refresh runs. Reason: the hash was an MD5 of every
+item's content, computed only to order these, and its order meant
+nothing to a user. Pinned by `tieBreakOrdersByNameThenId` and
+`tiesKeepTheirOrder`, which replace `intendedTieBreakRestored`.)*
+
 ### D6. The user-initiated refilter: kept, and cheap by the same levers
 
 Filter edits, view-mode switches, and search switches keep today's
@@ -1001,7 +1022,8 @@ Sort-correctness:
   sort with the D5-fixed comparator, both directions.
 - `intendedTieBreakRestored` — id-less items tying on `PrettyName`
   order deterministically by hash across repeated sorts and merges
-  (F67 resolved).
+  (F67 resolved). *(Replaced by `tieBreakOrdersByNameThenId` and
+  `tiesKeepTheirOrder`: the December 27, 2026 amendment in D5.)*
 - `collapsedBucketsDeferSorting` — an unfiltered By-Tab refilter
   sorts no collapsed bucket and builds no keys for one (probe:
   key-build and compare counters at zero); expanding one bucket sorts

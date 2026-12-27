@@ -243,10 +243,6 @@ public:
     // All of them, in the order of ModSection.
     const std::array<ItemMods, kModSectionCount> &text_mods() const { return m_text_mods; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
-    // A digest of the item's content and place: its name, mods, properties and
-    // sockets, and the tab label or character name it was built with. Nothing
-    // stores it: it is only the last tie-break of a sort (tie_break, M3 D5).
-    const QString &content_fingerprint() const { return m_content_fingerprint; }
     // The damage of each element a weapon has, a range ("10-20"). Its type is
     // the element: an ElementalDamageType (itemconstants.h).
     const std::vector<ItemPropertyValue> &elemental_damage() const { return m_elemental_damage; }
@@ -266,9 +262,7 @@ public:
     const std::vector<ItemSocketGroup> &socket_groups() const { return m_socket_groups; }
     const ItemLocation &location() const { return m_location; }
     // Rebase the embedded location onto fresh tab metadata after a tab-list
-    // reconciliation. content_fingerprint() is deliberately not recomputed,
-    // though it folds the tab label: a tie-break needs a stable value per
-    // item, not a current one.
+    // reconciliation.
     void RebaseLocation(const ItemLocation &fresh_tab) { m_location.rebaseTabMetadata(fresh_tab); }
     const QString &note() const { return m_note; }
     // The price the note sets, or [Ignore] for "Do not index" (#663), parsed
@@ -289,16 +283,14 @@ public:
     const ModTable &mod_table() const { return m_mod_table; }
     int ilvl() const { return m_ilvl; }
     // The tie-break every order of items ends on, as references: name,
-    // then id, then content fingerprint (M3 D5). It is the tie-break's one
-    // definition: operator< compares two of these, and Column::suffix copies
-    // one into the sort key. pretty_name is this item's PrettyName(), which the
-    // caller computes once and keeps alive while the tuple is used; a
-    // temporary is refused.
-    using TieBreak = std::tuple<const QString &, const QString &, const QString &>;
-    TieBreak tie_break(const QString &pretty_name) const
-    {
-        return {pretty_name, m_uid, m_content_fingerprint};
-    }
+    // then id (M3 D5). Items it leaves equal, such as two of one name that
+    // have no id, keep the order they had: every sort of items is stable.
+    // It is the tie-break's one definition: operator< compares two of
+    // these, and Column::suffix copies one into the sort key. pretty_name is
+    // this item's PrettyName(), which the caller computes once and keeps
+    // alive while the tuple is used; a temporary is refused.
+    using TieBreak = std::tuple<const QString &, const QString &>;
+    TieBreak tie_break(const QString &pretty_name) const { return {pretty_name, m_uid}; }
     TieBreak tie_break(const QString &&pretty_name) const = delete;
     bool operator<(const Item &other) const;
     // Whether Path of Building imports this item: decided by its item class
@@ -323,7 +315,6 @@ private:
     void LoadProperties(const std::vector<poe::ItemProperty> &properties);
     void LoadRequirements(const std::vector<poe::ItemProperty> &requirements);
     void LoadSockets(const std::vector<poe::ItemSocket> &sockets);
-    void CalculateContentFingerprint(const poe::Item &json);
 
     QString m_name;
     ItemLocation m_location;
@@ -359,7 +350,6 @@ private:
     QString m_icon;
     std::map<QString, QString> m_properties;
     std::map<QString, double> m_numeric_properties;
-    QString m_content_fingerprint;
     std::vector<ItemPropertyValue> m_elemental_damage;
     int m_sockets_cnt{0};
     int m_links_cnt{0};

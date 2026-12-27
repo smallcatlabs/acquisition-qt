@@ -36,7 +36,6 @@ namespace {
         const QString &pretty = std::get<0>(key.suffix);
         bytes += stringBytes(pretty);
         bytes += stringBytes(std::get<1>(key.suffix));
-        bytes += stringBytes(std::get<2>(key.suffix));
         if (const auto *base = std::get_if<ItemSortKey::BaseHead>(&key.head)) {
             const QString &s1 = std::get<1>(*base);
             const QString &s2 = std::get<3>(*base);
@@ -254,7 +253,7 @@ void Bucket::Sort(const Column &column, Qt::SortOrder order)
 
     // Apply the permutation in place, walking each cycle once and marking spent
     // entries as self-loops: materializing sorted copies would transiently
-    // duplicate the key vector — ~144 B per item, ~144 MB extra at a
+    // duplicate the key vector — ~120 B per item, ~120 MB extra at a
     // one-million-item By-Item sort, right where the resident-key budget is
     // tightest — and the gauge does not (and should not) count temporaries. The
     // permutation and the stable sort's buffer are the only transients (at

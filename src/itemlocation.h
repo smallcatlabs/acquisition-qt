@@ -60,9 +60,6 @@ public:
     QString GetForumCode(const QString &realm,
                          const QString &league,
                          unsigned int stash_index) const;
-    // The place as Item::content_fingerprint() folds it: the tab's label or
-    // the character's name, after the kind of place it is.
-    QString GetFingerprintPlace() const;
 
     bool IsValid() const;
     bool operator<(const ItemLocation &other) const;
@@ -83,10 +80,10 @@ public:
     // The realm this location was read under, spelled as a request spells
     // it (`pc`, `sony`, `xbox`, `poe2`); empty for a location made without
     // one. The game is derived from it (poe::GameOfRealm) and stored nowhere.
-    // Like the fetch id it takes no part in operator==, operator< or
-    // GetFingerprintPlace: a session has one realm, which all its locations
-    // carry, and the store keys a stash, a character and a price by an id
-    // alone, so no key, no item fingerprint and no stored price moves with it.
+    // Like the fetch id it takes no part in operator== or operator<: a
+    // session has one realm, which all its locations carry, and the store
+    // keys a stash, a character and a price by an id alone, so no key and no
+    // stored price moves with it.
     QString realm() const { return m_realm; }
 
     // The id of the stash or character an item was actually fetched from.
@@ -95,16 +92,15 @@ public:
     // ordinary tabs: they arrive via the stash list and display under their
     // own id (see the F49 ledger entry). The fetch id keys the per-reply
     // atomic item replacement in RefreshWorker and is deliberately
-    // excluded from operator==, operator<, and GetFingerprintPlace, so buyout
-    // keys and sort order do not depend on it.
+    // excluded from operator== and operator<, so buyout keys and sort order
+    // do not depend on it.
     QString fetch_id() const { return m_fetch_id; }
     void setFetchId(const QString &id) { m_fetch_id = id; }
 
     // Folder membership (folder-tree D1): the stash id of the folder this
     // tab sits in, empty when it is in none. Tab metadata like the label,
     // so a tab moved between folders in game is a metadata change; like
-    // the fetch id it takes no part in operator==, operator<,
-    // GetFingerprintPlace or GetHeader.
+    // the fetch id it takes no part in operator==, operator< or GetHeader.
     QString folder_id() const { return m_folder_id; }
     // True for a stash of the game's "Folder" tab type.
     bool IsFolder() const { return m_is_folder; }

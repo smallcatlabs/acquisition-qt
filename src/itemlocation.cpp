@@ -201,23 +201,6 @@ bool ItemLocation::IsValid() const
     return !m_unique_id.isEmpty();
 }
 
-QString ItemLocation::GetFingerprintPlace() const
-{
-    if (!IsValid()) {
-        spdlog::error("ItemLocation is invalid: {}", GetHeader());
-    }
-    switch (m_type) {
-    case ItemLocationType::STASH:
-        // Tab labels are not unique; in the fingerprint's one use, the
-        // last sort tie-break, a collision costs nothing (F51).
-        return "stash:" + m_tab_label;
-    case ItemLocationType::CHARACTER:
-        return "character:" + m_character;
-    default:
-        return "";
-    }
-}
-
 bool ItemLocation::operator<(const ItemLocation &rhs) const
 {
     if (m_type == rhs.m_type) {

@@ -90,12 +90,11 @@ void ItemLocationTest::fetchIdDoesNotAffectIdentity()
     ItemLocation b = a;
     b.setFetchId("child00001");
 
-    // Equality, ordering, and the buyout hash key must ignore the fetch id;
-    // buyouts and sort order would silently change otherwise.
+    // Equality and ordering must ignore the fetch id; buyouts and sort order
+    // would silently change otherwise.
     QVERIFY(a == b);
     QVERIFY(!(a < b));
     QVERIFY(!(b < a));
-    QCOMPARE(a.GetFingerprintPlace(), b.GetFingerprintPlace());
 }
 
 void ItemLocationTest::folderIdComesFromStash()
@@ -163,7 +162,6 @@ void ItemLocationTest::folderIdDoesNotAffectIdentity()
     QVERIFY(a == b);
     QVERIFY(!(a < b));
     QVERIFY(!(b < a));
-    QCOMPARE(a.GetFingerprintPlace(), b.GetFingerprintPlace());
     QCOMPARE(a.GetHeader(), b.GetHeader());
 }
 
@@ -216,7 +214,6 @@ void ItemLocationTest::containerIsWhereAnItemSitsNotWhichRow()
     QCOMPARE(guardian.id(), self.id());
     QCOMPARE(guardian.fetch_id(), self.fetch_id());
     QCOMPARE(guardian.GetHeader(), QString("Builder"));
-    QCOMPARE(guardian.GetFingerprintPlace(), self.GetFingerprintPlace());
 
     QVERIFY(self.CanBeListed());
     QVERIFY(!guardian.CanBeListed());
@@ -304,9 +301,8 @@ void ItemLocationTest::realmIsKeptByEveryLocationMadeFromOne()
 }
 
 // The realm is no part of what a location is to the store or the window: an
-// id alone keys a stash, a character and a price, and the legacy hash feeds
-// an item's. So the same tab read under two realms compares, sorts, hashes
-// and shows the same.
+// id alone keys a stash, a character and a price. So the same tab read under
+// two realms compares, sorts and shows the same.
 void ItemLocationTest::realmDoesNotAffectIdentity()
 {
     const poe::StashTab stash = makeStash("stash00001", "Test Tab", 4);
@@ -318,13 +314,11 @@ void ItemLocationTest::realmDoesNotAffectIdentity()
         QVERIFY(none == other);
         QVERIFY(!(none < other));
         QVERIFY(!(other < none));
-        QCOMPARE(other.GetFingerprintPlace(), none.GetFingerprintPlace());
         QCOMPARE(other.GetHeader(), none.GetHeader());
         QVERIFY(other.RendersSameAs(none));
         QCOMPARE(other.id(), none.id());
         QCOMPARE(other.fetch_id(), none.fetch_id());
     }
-    QCOMPARE(none.GetFingerprintPlace(), QString("stash:Test Tab"));
 
     poe::Character character;
     character.id = "abcdef0123456789";
@@ -333,8 +327,6 @@ void ItemLocationTest::realmDoesNotAffectIdentity()
     const ItemLocation self_of_xbox(character, "xbox");
     QVERIFY(self == self_of_xbox);
     QVERIFY(!(self < self_of_xbox) && !(self_of_xbox < self));
-    QCOMPARE(self_of_xbox.GetFingerprintPlace(), self.GetFingerprintPlace());
-    QCOMPARE(self.GetFingerprintPlace(), QString("character:Builder"));
 }
 
 // The forum's link to an item names the realm its caller hands it, the

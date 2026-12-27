@@ -29,21 +29,6 @@
 #include "util/spdlog_qt.h"
 #include "util/text.h"
 
-static QString item_unique_properties(const std::optional<std::vector<poe::ItemProperty>> &props)
-{
-    if (!props) {
-        return "";
-    }
-    QString result;
-    for (const auto &prop : *props) {
-        result += prop.name + "~";
-        for (const auto &value : prop.values) {
-            result += std::get<0>(value) + "~";
-        }
-    }
-    return result;
-}
-
 // A property as the tooltip shows it.
 static ItemProperty display_property(const poe::ItemProperty &prop)
 {
@@ -377,8 +362,6 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     if (item.sockets) {
         LoadSockets(*item.sockets);
     }
-
-    CalculateContentFingerprint(item);
 
     m_ilvl = item.ilvl;
 
@@ -982,44 +965,6 @@ double Item::cDPS() const
     const QString hit = chaos->second;
 
     return attacks * AverageDamage(hit);
-}
-
-void Item::CalculateContentFingerprint(const poe::Item &json)
-{
-    QString unique_new = m_name + "~" + m_typeLine + "~";
-
-    QString unique_common;
-
-    if (json.explicitMods) {
-        for (const auto &mod : *json.explicitMods) {
-            unique_common += mod.description + "~";
-        }
-    }
-    if (json.implicitMods) {
-        for (const auto &mod : *json.implicitMods) {
-            unique_common += mod.description + "~";
-        }
-    }
-
-    unique_common += item_unique_properties(json.properties) + "~";
-    unique_common += item_unique_properties(json.additionalProperties) + "~";
-
-    if (json.sockets) {
-        for (const auto &socket : *json.sockets) {
-            if (!socket.attr) {
-                continue;
-            }
-            const int group = socket.group;
-            const QString attr = *socket.attr;
-            unique_common += QString::number(group) + "~" + attr + "~";
-        }
-    }
-
-    unique_common += "~" + m_location.GetFingerprintPlace();
-
-    unique_new += unique_common;
-
-    m_content_fingerprint = Util::Md5(unique_new);
 }
 
 bool Item::operator<(const Item &rhs) const
