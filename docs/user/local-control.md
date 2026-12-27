@@ -62,9 +62,18 @@ acquisition control status
 }
 ```
 
-`acquisition control` alone lists the tools, with what each does and takes.
-A tool's arguments, where it takes any, follow it as one JSON object. If
-Acquisition was started with `--data-dir`, give the command the same option.
+`acquisition control` alone lists the tools, with what each does and takes
+in a few sentences. A tool's arguments, where it takes any, follow it as one
+JSON object. If Acquisition was started with `--data-dir`, give the command
+the same option.
+
+The tool `help` says one tool or one argument in full, and is answered also
+while Acquisition is not running:
+
+```
+acquisition control help '{"topic": "items"}'
+acquisition control help '{"topic": "places"}'
+```
 
 Right after a start Acquisition still reads the stash tabs, characters and
 items it stored, which takes some seconds on a large account. The tools
@@ -108,6 +117,13 @@ full path of the program:
 Add `"--data-dir", "/path/to/dir"` to the arguments if Acquisition runs on
 another data directory than its own.
 
+A client sends an agent the list of the tools with everything the agent
+reads, whether it uses a tool or not. So the list says each tool and argument
+shortly: what it does, what it changes, what it takes. What a tool's answer
+holds key by key, and its rarer cases, the agent asks the tool `help` for
+when it needs them. What must be known before a tool is used, such as that a
+refresh can post your forum shop, is in the short text as well.
+
 ## The tools
 
 | Tool | Kind | What it answers |
@@ -120,6 +136,7 @@ another data directory than its own.
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each |
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
 | `searches` | looks | the search tabs of the window: the name of each, how many items match it, which one is shown, and its search as a trade site link |
+| `help` | looks | one tool or one argument in full, named by its argument `topic`; without it, the topics. Answered without Acquisition |
 
 ### `tabs`
 

@@ -64,7 +64,7 @@ expect("${printed}" "\n  3  nothing answers for the data directory\n" "The help"
 # help itself is long, and an agent that mistyped a name reads all it is sent.
 run(2 control nonesuch --data-dir "${data}")
 expect("${said}" "^acquisition: there is no tool `nonesuch`\n" "Standard error of `control nonesuch`")
-expect("${said}" "\nThe tools are `status`, `tabs`, [^\n]*`searches`\\.[^\n]*\n$"
+expect("${said}" "\nThe tools are `status`, `tabs`, [^\n]*`searches`, `help`\\.[^\n]*\n$"
     "Standard error of `control nonesuch`")
 run(2 control status "not json" --data-dir "${data}")
 expect("${said}" "the arguments are not a JSON object" "Standard error of `control status`")
@@ -75,12 +75,33 @@ foreach(mistake nonesuch "status;not json")
     endif()
 endforeach()
 
+# `help` is answered from the table of the tools, as the list of them is: it
+# needs no Acquisition. Without a topic it lists the topics, which are the
+# tools and their arguments; with one it says that tool or argument in full.
+run(0 control help --data-dir "${data}")
+expect("${printed}" "`items`" "The topics of `control help`")
+expect("${printed}" "`places`" "The topics of `control help`")
+run(0 control help "{\"topic\": \"items\"}" --data-dir "${data}")
+expect("${printed}" "^items \\(looks\\): " "`control help` of a tool")
+expect("${printed}" "`matched_nothing` holds" "`control help` of a tool")
+expect("${printed}" "\n  search \\(object\\): [^\n]*The site's older, short links" "`control help` of a tool")
+run(0 control help "{\"topic\": \"places\"}" --data-dir "${data}")
+expect("${printed}" "^places \\(object\\): [^\n]*The values of one key are alternatives"
+    "`control help` of an argument")
+run(1 control help "{\"topic\": \"nonesuch\"}" --data-dir "${data}")
+expect("${printed}" "there is no topic `nonesuch`: the topics are `status`" "`control help` of no topic")
+# An argument it does not have is refused here as the application refuses one
+# of any tool, and not taken for a call without a topic.
+run(1 control help "{\"topci\": \"items\"}" --data-dir "${data}")
+expect("${printed}" "^help has no argument `topci`: it takes `topic`\n$" "`control help` of a misspelled argument")
+
 # The MCP server lists its tools without an application, and a call says in
 # its answer that nothing answers.
 set(meta "\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}")
 file(WRITE "${OUT}/requests.jsonl"
     "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{${meta}}}\n"
-    "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"status\",${meta}}}\n")
+    "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"status\",${meta}}}\n"
+    "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"help\",\"arguments\":{\"topic\":\"limit\"},${meta}}}\n")
 execute_process(COMMAND "${ACQUISITION}" mcp --data-dir "${data}"
     INPUT_FILE "${OUT}/requests.jsonl"
     OUTPUT_VARIABLE printed
@@ -91,13 +112,24 @@ if(NOT code EQUAL 0)
     message(FATAL_ERROR "acquisition mcp ended with ${code}:\n${printed}\n${said}")
 endif()
 string(REPLACE "\r" "" printed "${printed}")
-expect("${printed}" "^{[^\n]*\"id\":1,[^\n]*\"name\":\"status\"[^\n]*}\n{[^\n]*\"id\":2,[^\n]*}\n$"
+expect("${printed}" "^{[^\n]*\"id\":1,[^\n]*\"name\":\"status\"[^\n]*}\n{[^\n]*\"id\":2,[^\n]*}\n{[^\n]*\"id\":3,[^\n]*}\n$"
     "What `mcp` printed")
 expect("${printed}" "\"required\":\\[\"id\"\\]" "The schema of `show` in what `mcp` printed")
 expect("${printed}" "\"required\":\\[\"places\",\"checked\"\\]"
     "The schema of `check` in what `mcp` printed")
 expect("${printed}" "\"isError\":true[^\n]*\"id\":2|\"id\":2[^\n]*\"isError\":true" "The call's answer")
 expect("${printed}" "Nothing answers for the data directory" "The call's answer")
+expect("${printed}" "\"isError\":false[^\n]*\"id\":3|\"id\":3[^\n]*\"isError\":false" "The answer of `help`")
+
+# The list of the tools is what an agent carries through every session,
+# whether it calls a tool or not, so it says each tool and argument shortly
+# and `help` says the rest when asked. It was 23 KB when it said everything.
+string(REGEX MATCH "^[^\n]*" listed "${printed}")
+string(LENGTH "${listed}" size)
+if(size GREATER 12000)
+    message(FATAL_ERROR "The list of the tools is ${size} bytes, over 12000: what a description "
+        "says beyond what a call needs belongs in `help` (ControlTool::description).")
+endif()
 
 if(EXISTS "${data}")
     message(FATAL_ERROR "A mode made the data directory ${data}: it is the application's to make")

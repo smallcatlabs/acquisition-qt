@@ -36,31 +36,45 @@
 
 // Every tool. ControlService::call switches on it, so a tool that is listed
 // and not done does not compile.
-enum class ControlToolId { Status, Tabs, Menu, Refresh, Check, Items, Show, Searches };
+enum class ControlToolId { Status, Tabs, Menu, Refresh, Check, Items, Show, Searches, Help };
 
 enum class ControlKind {
     Look, // reads, and changes nothing
     Act,  // does something a user could do in the window
 };
 
+// What is said of a tool and of an argument is said twice, shortly and in
+// full. An agent's client sends the list of the tools with every request of
+// a session, whether a tool is called or not, so the list holds what a call
+// needs: what the tool does, what it changes, and what it takes. The rest is
+// the tool `help`, asked for when it is wanted: every key of an answer, and
+// every case. What a caller must know before it acts (that a refresh can
+// post the forum shop) is in the short text too, never in `help` alone.
 struct ControlArgument
 {
     const char *name;
-    // The JSON Schema of the argument: its type, and what it means.
+    // The JSON Schema of the argument, as the list has it: its type, and in
+    // a sentence or two what it means.
     QJsonObject schema;
     // A call without it is refused. The tool's schema lists it as required
     // and the command line's help says so, so that a client knows before it
     // calls; the tool refuses all the same, in its own sentence.
     bool required = false;
+    // What `help` says of it. Empty where the schema's description is all
+    // there is to say.
+    QString detail = {};
 };
 
-// One tool: `tools/list`, the command line's help and the refusals are
-// printed from this.
+// One tool: `tools/list`, the command line's help, `help` and the refusals
+// are printed from this.
 struct ControlTool
 {
     ControlToolId id;
     const char *name;
     const char *title;
+    // For the list of the tools.
+    QString summary;
+    // For `help`: everything.
     QString description;
     std::vector<ControlArgument> arguments;
     ControlKind kind;
@@ -102,6 +116,10 @@ inline constexpr const char *kSearchArgument = "search";
 inline constexpr const char *kTradeKey = "trade";
 inline constexpr const char *kTabKey = "tab";
 
+// The argument of `help` that names what to say in full: a tool or an
+// argument, by its name.
+inline constexpr const char *kTopicArgument = "topic";
+
 // Why an argument `search` is refused, and the keys there are.
 QString SearchRefused(const QString &why);
 
@@ -110,6 +128,12 @@ const std::vector<ControlTool> &ControlTools();
 
 // The tool of that name; null where there is none.
 const ControlTool *FindControlTool(const QString &name);
+
+// What `help` answers: the tool or the argument that `topic` names, in full,
+// or without one the topics there are. It reads the table and nothing else,
+// so the application answers it and so do `acquisition control` and
+// `acquisition mcp` themselves, where no Acquisition runs.
+mcp::Called ControlHelpAnswer(const QJsonObject &arguments);
 
 // The table as the protocol lists it, and what the server says of itself.
 std::vector<mcp::Tool> ControlToolList();

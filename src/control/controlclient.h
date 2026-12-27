@@ -70,7 +70,8 @@ ControlAnswer CallControl(const QDir &data_dir,
 // server on standard input and output: it lists the tools itself, since a
 // client lists them once, when it starts the server, and Acquisition may be
 // started later; only a call goes to the running application, each on a
-// connection of its own.
+// connection of its own. Both answer the tool `help` themselves
+// (ControlHelpAnswer): it is the table in full, and needs no application.
 enum class ControlMode { Control, Mcp };
 std::optional<ControlMode> ControlModeOf(int argc, char *argv[]);
 

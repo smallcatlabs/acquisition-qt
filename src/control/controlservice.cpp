@@ -238,6 +238,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return show(arguments);
     case ControlToolId::Searches:
         return searches();
+    case ControlToolId::Help:
+        return ControlHelpAnswer(arguments);
     }
     return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
 }

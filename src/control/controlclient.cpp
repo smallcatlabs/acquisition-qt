@@ -119,7 +119,7 @@ QString ControlHelp()
         lines << QString("  %1 (%2): %3")
                      .arg(tool.name,
                           (tool.kind == ControlKind::Look) ? "looks" : "acts",
-                          tool.description);
+                          tool.summary);
         for (const ControlArgument &argument : tool.arguments) {
             lines << QString("      %1 (%2%3): %4")
                          .arg(argument.name,
@@ -129,6 +129,9 @@ QString ControlHelp()
         }
     }
     lines << ""
+          << "A tool or an argument in full, also while no Acquisition runs:"
+          << "  acquisition control help '{\"topic\": \"items\"}'"
+          << ""
           << "Exit status of control:" << QString("  %1  the tool answered").arg(kControlAnswered)
           << QString("  %1  the tool answered that it could not do what was asked")
                  .arg(kControlToolFailed)
@@ -162,6 +165,18 @@ namespace {
         return kControlUsage;
     }
 
+    // What a tool answers. `help` is answered here, from the table, as the
+    // list of the tools is: it needs no Acquisition. Every other tool is the
+    // application's.
+    ControlAnswer Answer(const QDir &data_dir, const QString &tool, const QJsonObject &arguments)
+    {
+        const ControlTool *known = FindControlTool(tool);
+        if (known && (known->id == ControlToolId::Help)) {
+            return {ControlHelpAnswer(arguments), true};
+        }
+        return CallControl(data_dir, tool, arguments);
+    }
+
     int Control(const QStringList &given, const QDir &data_dir)
     {
         if (given.isEmpty()) {
@@ -183,7 +198,7 @@ namespace {
             }
             arguments = document.object();
         }
-        const ControlAnswer answer = CallControl(data_dir, tool->name, arguments);
+        const ControlAnswer answer = Answer(data_dir, tool->name, arguments);
         if (!answer.reached) {
             Print(stderr, ControlText(answer.called));
             return kControlNotListening;
@@ -222,7 +237,7 @@ int RunControlMode(ControlMode mode, const QStringList &arguments, const QString
     mcp::Protocol protocol(ControlServerInfo(),
                            ControlToolList(),
                            [&data_dir](const mcp::Tool &tool, const QJsonObject &called_with) {
-                               return CallControl(data_dir, tool.name, called_with).called;
+                               return Answer(data_dir, tool.name, called_with).called;
                            });
     return mcp::ServeStandardIo(protocol);
 }
