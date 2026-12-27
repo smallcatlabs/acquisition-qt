@@ -23,6 +23,7 @@ check api
 check control status
   | {
   |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
   |     "last_refresh": "clean",
   |     "league": "Hardcore",
   |     "realm": "pc",
@@ -46,6 +47,7 @@ check control menu {"action": "actionRefreshCheckedTabs"}
 check control status
   | {
   |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
   |     "last_refresh": "clean",
   |     "league": "Hardcore",
   |     "realm": "pc",

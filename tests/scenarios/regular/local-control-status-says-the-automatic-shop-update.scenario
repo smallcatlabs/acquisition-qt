@@ -1,0 +1,83 @@
+# `status` of the local control (docs/user/local-control.md, #930) says
+# whether the automatic shop update is on (Shop > Automatically update shop).
+# A refresh that the tool `menu` starts ends as one started in the window
+# does: with the automatic update on, one that ends clean posts the forum
+# shop. So an agent can know before it acts.
+secret session id 00112233445566778899aabbccddeeff
+setting local_control true
+start
+login
+expand all
+serve forum
+answer 3445874
+menu Forum shop thread...
+answer <session id>
+menu Update shop POESESSID
+select Viper Suit
+type 7 in price
+press enter
+
+# Off: a refresh asks the website for nothing.
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "last_refresh": "none",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Parsed 7 items from 3 tabs"
+  | }
+check control menu {"action": "actionRefreshCheckedTabs"}
+  | {
+  |     "text": "Refresh checked tabs",
+  |     "then": "status says what follows",
+  |     "triggered": "actionRefreshCheckedTabs"
+  | }
+check refresh
+  | clean
+check website
+
+# On: the same call posts the shop, with the user's price in it.
+menu Automatically update shop
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": true,
+  |     "last_refresh": "clean",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Received 3 stash tabs"
+  | }
+check control menu {"action": "actionRefreshCheckedTabs"}
+  | {
+  |     "text": "Refresh checked tabs",
+  |     "then": "status says what follows",
+  |     "triggered": "actionRefreshCheckedTabs"
+  | }
+check refresh
+  | clean
+check website
+  | HEAD /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
+  | GET /character-window/get-stash-items?accountName=ExampleAccount%230000&realm=pc&league=Hardcore&tabs=1&tabIndex=0
+  | GET /forum/edit-thread/3445874
+  | POST /forum/edit-thread/3445874
+check post content
+  | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
+check status
+  | Ready: Shop threads updated
+  | Local control on (last call: menu)
+
+# Off again, as the menu entry is.
+menu Automatically update shop
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "last_refresh": "clean",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Shop threads updated"
+  | }

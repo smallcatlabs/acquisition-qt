@@ -423,6 +423,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                                        *items_manager,
                                                        *buyout_manager,
                                                        *items_worker,
+                                                       *shop,
                                                        *main_window);
     control_server = std::make_unique<ControlServer>(
         settings,

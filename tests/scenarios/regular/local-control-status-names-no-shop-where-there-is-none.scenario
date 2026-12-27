@@ -1,0 +1,18 @@
+# A session of a realm that serves no stashes has no forum shop (#643), and
+# no refresh of it posts one, whatever the setting says that every session
+# shares. `status` of the local control (docs/user/local-control.md, #930)
+# says nothing of the automatic shop update there.
+scene poe2
+setting local_control true
+setting shop_autoupdate true
+start
+login
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "last_refresh": "none",
+  |     "league": "Early Access",
+  |     "realm": "poe2",
+  |     "refresh_running": false,
+  |     "status": "Ready: Parsed 0 items from 6 tabs"
+  | }

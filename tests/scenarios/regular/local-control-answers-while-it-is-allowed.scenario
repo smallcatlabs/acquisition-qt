@@ -11,6 +11,7 @@ menu Allow local control
 check control status
   | {
   |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
   |     "last_refresh": "none",
   |     "league": "Hardcore",
   |     "realm": "pc",

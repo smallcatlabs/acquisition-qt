@@ -19,6 +19,7 @@ class ItemsManager;
 class MainWindow;
 class RefreshWorker;
 class SessionIdentity;
+class Shop;
 
 // What the tools of the control do (controltools.h, which has the rules
 // every tool keeps; #930), in the session they are called on. A tool that
@@ -32,6 +33,7 @@ public:
                    const ItemsManager &items_manager,
                    const BuyoutManager &buyout_manager,
                    const RefreshWorker &items_worker,
+                   const Shop &shop,
                    MainWindow &main_window,
                    QObject *parent = nullptr);
 
@@ -55,6 +57,7 @@ private:
     const ItemsManager &m_items_manager;
     const BuyoutManager &m_buyout_manager;
     const RefreshWorker &m_items_worker;
+    const Shop &m_shop;
     // Not const: an act is the window's to do (rule 1).
     MainWindow &m_main_window;
     // How the last refresh of this run ended: `none` before any did.

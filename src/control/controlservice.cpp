@@ -21,8 +21,10 @@
 #include "control/placeselector.h"
 #include "itemsmanager.h"
 #include "locationinventory.h"
+#include "poe/realm.h"
 #include "refreshworker.h"
 #include "sessionidentity.h"
+#include "shop.h"
 #include "ui/mainwindow.h"
 
 namespace {
@@ -90,6 +92,7 @@ ControlService::ControlService(const SessionIdentity &identity,
                                const ItemsManager &items_manager,
                                const BuyoutManager &buyout_manager,
                                const RefreshWorker &items_worker,
+                               const Shop &shop,
                                MainWindow &main_window,
                                QObject *parent)
     : QObject(parent)
@@ -97,6 +100,7 @@ ControlService::ControlService(const SessionIdentity &identity,
     , m_items_manager(items_manager)
     , m_buyout_manager(buyout_manager)
     , m_items_worker(items_worker)
+    , m_shop(shop)
     , m_main_window(main_window)
 {
     connect(&items_manager,
@@ -125,12 +129,20 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
 
 mcp::Called ControlService::status() const
 {
-    return Json({{"account", m_identity.account()},
-                 {"realm", m_identity.realm()},
-                 {"league", m_identity.league()},
-                 {"status", m_main_window.StatusLine()},
-                 {"refresh_running", m_items_worker.isRefreshing()},
-                 {"last_refresh", m_last_refresh}});
+    QJsonObject answer{{"account", m_identity.account()},
+                       {"realm", m_identity.realm()},
+                       {"league", m_identity.league()},
+                       {"status", m_main_window.StatusLine()},
+                       {"refresh_running", m_items_worker.isRefreshing()},
+                       {"last_refresh", m_last_refresh}};
+    // Whether a refresh that ends clean posts the forum shop
+    // (Shop::OnRefreshFinished), also one a tool starts. A session whose
+    // realm serves no stashes has no shop to post (#643), whatever the
+    // setting says, which every session shares.
+    if (poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
+        answer.insert("automatic_shop_update", m_shop.auto_update());
+    }
+    return Json(answer);
 }
 
 std::expected<PlaceSelection, QString> ControlService::selectPlaces(const QJsonObject &arguments) const
