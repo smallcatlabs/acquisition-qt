@@ -289,6 +289,7 @@ private:
     const ItemLocation &canonicalLocation(const ItemLocation &embedded) const;
 
     void RebuildRowLookups();
+    void RebuildKeyLookup();
     int FindBucketRow(const LocationInventory::Key &key) const;
 
     // Folder-tree structure (folder-tree D2, D3, D7, D8), By-Tab only. The By-Tab

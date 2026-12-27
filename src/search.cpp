@@ -972,7 +972,9 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         if (isFolderBucket(row)) {
             continue; // a folder holds no item rows (folder-tree D2)
         }
-        const ItemLocation &bucket_location = m_bucket_by_tab[row].location();
+        // One reference throughout: only the bucket's item rows change below.
+        const Bucket &bucket = m_bucket_by_tab[row];
+        const ItemLocation &bucket_location = bucket.location();
         bool bucket_changed = RemoveBucketRows(row, [&state, &bucket_location](const Item &item) {
             if (!state.contains(&item)) {
                 return true;
@@ -981,9 +983,8 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
             return (location.type() != bucket_location.type())
                    || (location.id() != bucket_location.id());
         });
-        const auto it = target.find(LocationInventory::KeyFor(m_bucket_by_tab[row].location()));
+        const auto it = target.find(LocationInventory::KeyFor(bucket_location));
         if (it != target.end()) {
-            const Bucket &bucket = m_bucket_by_tab[row];
             for (const auto &item : bucket.items()) {
                 const auto entry = state.find(item.get());
                 if (entry != state.end()) {
@@ -1006,7 +1007,6 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
             result.model_changed = true;
             // Defensive, like the delta path: a visible bucket never keeps
             // stale order past the reconciliation.
-            const Bucket &bucket = m_bucket_by_tab[row];
             if (bucket.expanded() && !bucket.sorted()) {
                 m_model.ResortBucket(row);
             }

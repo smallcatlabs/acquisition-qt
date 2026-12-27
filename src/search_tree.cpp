@@ -98,6 +98,11 @@ void Search::RebuildRowLookups()
             m_rows_in_parent[row] = children++;
         }
     }
+    RebuildKeyLookup();
+}
+
+void Search::RebuildKeyLookup()
+{
     m_row_by_key.clear();
     for (size_t row = 0; row < m_bucket_by_tab.size(); ++row) {
         m_row_by_key[LocationInventory::KeyFor(m_bucket_by_tab[row].location())] = static_cast<int>(
@@ -267,11 +272,7 @@ void Search::ArrangeTabTree()
 {
     // NestingParentRow reads the key map, so build it over the fresh,
     // still unordered vector first.
-    m_row_by_key.clear();
-    for (size_t row = 0; row < m_bucket_by_tab.size(); ++row) {
-        m_row_by_key[LocationInventory::KeyFor(m_bucket_by_tab[row].location())] = static_cast<int>(
-            row);
-    }
+    RebuildKeyLookup();
     std::vector<int> top_level;
     std::unordered_map<std::uint64_t, std::vector<int>> nested;
     for (size_t row = 0; row < m_bucket_by_tab.size(); ++row) {
