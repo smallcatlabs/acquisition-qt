@@ -149,7 +149,16 @@ namespace {
 
     int Usage(const QString &why)
     {
-        Print(stderr, "acquisition: " + why + "\n\n" + ControlHelp());
+        // Not the help: it describes every tool in full, and whoever
+        // mistyped a name reads all that is printed, an agent too.
+        QStringList names;
+        for (const ControlTool &tool : ControlTools()) {
+            names << QString("`%1`").arg(tool.name);
+        }
+        Print(stderr,
+              QString("acquisition: %1\nThe tools are %2. `acquisition control` alone prints the "
+                      "help: what each tool does and takes.")
+                  .arg(why, names.join(", ")));
         return kControlUsage;
     }
 

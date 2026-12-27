@@ -60,10 +60,20 @@ expect("${printed}" "\n  refresh \\(acts\\): [^\n]*\n      places \\(object, req
 expect("${printed}" "\n  3  nothing answers for the data directory\n" "The help")
 
 # What is not a tool, and what is not an argument.
+# Said in a few lines, with the names of the tools and where the help is: the
+# help itself is long, and an agent that mistyped a name reads all it is sent.
 run(2 control nonesuch --data-dir "${data}")
-expect("${said}" "there is no tool `nonesuch`" "Standard error of `control nonesuch`")
+expect("${said}" "^acquisition: there is no tool `nonesuch`\n" "Standard error of `control nonesuch`")
+expect("${said}" "\nThe tools are `status`, `tabs`, [^\n]*`searches`\\.[^\n]*\n$"
+    "Standard error of `control nonesuch`")
 run(2 control status "not json" --data-dir "${data}")
 expect("${said}" "the arguments are not a JSON object" "Standard error of `control status`")
+foreach(mistake nonesuch "status;not json")
+    run(2 control ${mistake} --data-dir "${data}")
+    if(said MATCHES "\\(looks\\)")
+        message(FATAL_ERROR "`control ${mistake}` printed the whole help:\n${said}")
+    endif()
+endforeach()
 
 # The MCP server lists its tools without an application, and a call says in
 # its answer that nothing answers.

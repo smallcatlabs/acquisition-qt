@@ -61,9 +61,9 @@ acquisition control status
 }
 ```
 
-`acquisition control` alone lists the tools. A tool's arguments, where it
-takes any, follow it as one JSON object. If Acquisition was started with
-`--data-dir`, give the command the same option.
+`acquisition control` alone lists the tools, with what each does and takes.
+A tool's arguments, where it takes any, follow it as one JSON object. If
+Acquisition was started with `--data-dir`, give the command the same option.
 
 On Windows the program is `acquisition.exe` in the folder Acquisition was
 installed to. It has no console window of its own, so typed at a command
