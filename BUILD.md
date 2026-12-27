@@ -143,7 +143,7 @@ desktop kit, and build the `acquisition` target.
 |---|---|---|
 | `dev` | Debug | day-to-day development |
 | `release` | Release | an optimized build; what the Windows pull-request job builds |
-| `check` | Debug without optimization or debug information, Ninja, `ACQ_WERROR` | what the required pull-request job builds (see Tests) |
+| `check` | Debug without optimization or debug information, Ninja, `ACQ_WERROR`, and libstdc++'s bounds checks (`_GLIBCXX_ASSERTIONS`) | what the required pull-request job builds (see Tests) |
 | `asan` | RelWithDebInfo + AddressSanitizer + UndefinedBehaviorSanitizer | test suite only; see below |
 
 CMake has to be able to find Qt. Either export `CMAKE_PREFIX_PATH` or put it in
