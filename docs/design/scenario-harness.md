@@ -335,6 +335,9 @@ the account, since that cannot be checked.
 *Effect:* an agent cannot loop on `refresh`, and a mistake costs one refresh.
 
 **4. The window, or the core without one.**
+*Replaced by #930 (ruled 2026-12-27):* the running application itself serves
+tools on a local socket (`src/control`), reads beside the window and actions
+through it.
 The driver's words are a user's actions on widgets. `acquisition_core` links
 no Qt Widgets, by rule, so on the core there is nothing to click: a headless
 mode is another surface (items, searches and prices as data), not this
@@ -349,6 +352,8 @@ of a transcript, and little else. Do not make the window driver the product.
 feature with its own design note, and the place to spend the care.
 
 **5. What ships, and how.**
+*Replaced by #930 (ruled 2026-12-27):* what ships is two modes of the one
+`acquisition` executable, `control` and `mcp`, built from `src/`.
 The test support library must not ship: it holds the scripted network and
 the door into `Application`.
 *Recommendation:* nothing ships from `tests/`. A developer's live mode stays
