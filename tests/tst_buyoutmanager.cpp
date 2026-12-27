@@ -58,6 +58,12 @@ private slots:
     void skipNoteOverAPriceKeepsItsTabRefreshed();
     void itemsWithoutAnIdAreNoCopiesOfEachOther();
     void repositoryStoresNoGamePrice();
+    // What the two price tables hold, byte for byte, and what an import may
+    // not change.
+    void aPriceIsStoredInItsOwnColumns_data();
+    void aPriceIsStoredInItsOwnColumns();
+    void importKeepsATabsManualPrice();
+    void importStoppedAtATabWritesNothing();
     void manualPriceSurvivesAReadableNote();
     void noteInAGameWordPricesTheItem();
     void manualPriceSurvivesANoteInAGameWord();
@@ -859,6 +865,190 @@ void BuyoutManagerTest::repositoryStoresNoGamePrice()
                    " + (SELECT COUNT(*) FROM location_buyouts)"));
     QVERIFY(q.next());
     QCOMPARE(q.value(0).toInt(), 0);
+}
+
+namespace {
+
+    // Every row of the two price tables: each column as an SQL literal
+    // (quote()), then the storage class of each.
+    QStringList storedPriceRows(QSqlDatabase &db)
+    {
+        const auto select = [](const QString &table, const QStringList &columns) {
+            QStringList literals;
+            QStringList classes;
+            for (const QString &column : columns) {
+                literals << "quote(" + column + ")";
+                classes << "typeof(" + column + ")";
+            }
+            return "SELECT " + literals.join(" || ' ' || ") + " || ' | ' || "
+                   + classes.join(" || ' ' || ") + " FROM " + table + " ORDER BY "
+                   + columns.front();
+        };
+        const QStringList price{"location_type",
+                                "currency",
+                                "inherited",
+                                "last_update",
+                                "source",
+                                "type",
+                                "value"};
+        QStringList rows;
+        QSqlQuery q(db);
+        for (const QString &sql :
+             {select("item_buyouts", QStringList{"item_id", "location_id"} + price),
+              select("location_buyouts", QStringList{"location_id"} + price)}) {
+            if (!q.exec(sql)) {
+                qFatal("Could not read the prices: %s", qPrintable(q.lastError().text()));
+            }
+            while (q.next()) {
+                rows << q.value(0).toString();
+            }
+        }
+        return rows;
+    }
+
+} // namespace
+
+void BuyoutManagerTest::aPriceIsStoredInItsOwnColumns_data()
+{
+    QTest::addColumn<bool>("import");
+    QTest::newRow("saved one at a time") << false;
+    QTest::newRow("imported") << true;
+}
+
+// No two values of a row are alike, and none is the one a new Buyout has,
+// so a value written to another's column shows. The second write changes
+// every column but the key. A date is the text Qt writes for a local time,
+// which names no zone.
+void BuyoutManagerTest::aPriceIsStoredInItsOwnColumns()
+{
+    QFETCH(bool, import);
+    BuyoutManagerFixture fixture;
+    BuyoutRepo &repo = *fixture.repo;
+    const auto write = [&](const Buyout &buyout,
+                           const QString &item_id,
+                           const QString &item_location_id,
+                           const QString &tab_id,
+                           ItemLocationType type) {
+        if (import) {
+            return repo
+                .saveImportBatch({ItemBuyoutWrite{.buyout = buyout,
+                                                  .item_id = item_id,
+                                                  .location_id = item_location_id,
+                                                  .location_type = type}},
+                                 {LocationBuyoutWrite{.buyout = buyout,
+                                                      .location_id = tab_id,
+                                                      .location_type = type}})
+                .success;
+        }
+        return (repo.saveItemBuyout(buyout, item_id, item_location_id, type, true)
+                == BuyoutSaveResult::Saved)
+               && (repo.saveLocationBuyout(buyout, tab_id, type, true) == BuyoutSaveResult::Saved);
+    };
+
+    Buyout first(2.5,
+                 Buyout::BUYOUT_TYPE_FIXED,
+                 Currency::CURRENCY_DIVINE_ORB,
+                 QDateTime(QDate(2026, 7, 1), QTime(12, 0, 0, 123)));
+    first.source = Buyout::BUYOUT_SOURCE_AUTO;
+    first.inherited = true;
+    QVERIFY(write(first, "item-1", "holder-1", "tab-1", ItemLocationType::CHARACTER));
+    QVERIFY(write(first, "item-2", "holder-2", "tab-2", ItemLocationType::CHARACTER));
+    const QString first_price = "'character' 'divine' 1 '2026-07-01T12:00:00.123' 'auto' 'price' "
+                                "2.5 | ";
+    const QString classes = "text text integer text text text real";
+    const QStringList neighbours{"'item-2' 'holder-2' " + first_price + "text text " + classes,
+                                 "'tab-2' " + first_price + "text " + classes};
+    QCOMPARE(storedPriceRows(*fixture.db),
+             (QStringList{"'item-1' 'holder-1' " + first_price + "text text " + classes,
+                          neighbours[0],
+                          "'tab-1' " + first_price + "text " + classes,
+                          neighbours[1]}));
+
+    const Buyout second(7.0,
+                        Buyout::BUYOUT_TYPE_BUYOUT,
+                        Currency::CURRENCY_CHAOS_ORB,
+                        QDateTime(QDate(2026, 8, 2), QTime(13, 1, 2, 456)));
+    const QString second_price = "'stash' 'chaos' 0 '2026-08-02T13:01:02.456' 'manual' 'b/o' "
+                                 "7.0 | ";
+    const QStringList changed{"'item-1' 'holder-3' " + second_price + "text text " + classes,
+                              neighbours[0],
+                              "'tab-1' " + second_price + "text " + classes,
+                              neighbours[1]};
+    // The second time the row is there already, which is no failure.
+    for (int time = 0; time < 2; ++time) {
+        QVERIFY(write(second, "item-1", "holder-3", "tab-1", ItemLocationType::STASH));
+        QCOMPARE(storedPriceRows(*fixture.db), changed);
+    }
+
+    const auto items = repo.loadItemBuyouts().value();
+    const auto tabs = repo.loadLocationBuyouts().value();
+    QCOMPARE(items.size(), size_t{1});
+    QCOMPARE(tabs.size(), size_t{1});
+    for (const Buyout &loaded : {items.at("item-1"), tabs.at("tab-1")}) {
+        QCOMPARE(loaded, second);
+        QCOMPARE(loaded.last_update, second.last_update);
+    }
+
+    QVERIFY(repo.removeItemBuyout(makeTestItem("item-1")));
+    QVERIFY(repo.removeLocationBuyout(makeTestStashLocation("tab-1")));
+    QCOMPARE(storedPriceRows(*fixture.db), neighbours);
+}
+
+// A tab's manual price is protected as an item's is: an import writes over
+// it only where its plan knew of it. The very price that is there already
+// is reported so, not as protected.
+void BuyoutManagerTest::importKeepsATabsManualPrice()
+{
+    BuyoutManagerFixture fixture;
+    const auto import = [&fixture](double value, bool allow_manual_overwrite) {
+        return fixture.repo
+            ->saveImportBatch({},
+                              {LocationBuyoutWrite{.buyout = makeChaosBuyout(value),
+                                                   .location_id = "tab-1",
+                                                   .allow_manual_overwrite = allow_manual_overwrite}})
+            .location_results;
+    };
+    const auto stored = [&fixture] {
+        return fixture.repo->loadLocationBuyouts().value().at("tab-1").value;
+    };
+    using Results = std::vector<BuyoutSaveResult>;
+
+    QCOMPARE(import(3.0, false), Results{BuyoutSaveResult::Saved});
+    QCOMPARE(import(3.0, false), Results{BuyoutSaveResult::Existing});
+    QCOMPARE(import(4.0, false), Results{BuyoutSaveResult::ProtectedManual});
+    QCOMPARE(stored(), 3.0);
+    QCOMPARE(import(4.0, true), Results{BuyoutSaveResult::Saved});
+    QCOMPARE(stored(), 4.0);
+}
+
+// The tabs are written after the items, in one transaction with them: a tab
+// that cannot be written takes back the items and tabs written before it.
+void BuyoutManagerTest::importStoppedAtATabWritesNothing()
+{
+    BuyoutManagerFixture fixture;
+    QVERIFY(fixture.repo->saveItemBuyout(makeChaosBuyout(1.0), makeTestItem("item-1")));
+    const QStringList before = storedPriceRows(*fixture.db);
+    QCOMPARE(before.size(), 1);
+    QSqlQuery q(*fixture.db);
+    QVERIFY(q.exec("CREATE TRIGGER block_tab BEFORE INSERT ON location_buyouts "
+                   "WHEN NEW.location_id = 'tab-2' "
+                   "BEGIN SELECT RAISE(ABORT, 'test: tab blocked'); END"));
+
+    const Buyout price = makeChaosBuyout(5.0);
+    const auto result = fixture.repo->saveImportBatch(
+        {ItemBuyoutWrite{.buyout = price,
+                         .item_id = "item-1",
+                         .location_id = "tab-1",
+                         .allow_manual_overwrite = true},
+         ItemBuyoutWrite{.buyout = price, .item_id = "item-2", .location_id = "tab-1"}},
+        {LocationBuyoutWrite{.buyout = price, .location_id = "tab-1"},
+         LocationBuyoutWrite{.buyout = price, .location_id = "tab-2"}});
+
+    QVERIFY(!result.success);
+    QVERIFY2(result.error.startsWith("Could not save location 'tab-2': ")
+                 && result.error.contains("test: tab blocked"),
+             qPrintable(result.error));
+    QCOMPARE(storedPriceRows(*fixture.db), before);
 }
 
 // #273, the user-visible half: a note in a word the game writes
