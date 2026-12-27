@@ -7,7 +7,6 @@
 #include <QObject>
 #include <QString>
 
-#include <map>
 #include <optional>
 
 #include "currency.h"
@@ -31,6 +30,8 @@ struct Buyout
 {
     Q_GADGET
 public:
+    // The forum shop lists its price groups in this order (shoprender.cpp):
+    // another order posts every user's shop again.
     enum BuyoutType {
         BUYOUT_TYPE_IGNORE,
         BUYOUT_TYPE_BUYOUT,
@@ -52,9 +53,6 @@ public:
         BUYOUT_SOURCE_AUTO,
     };
     Q_ENUM(BuyoutSource)
-
-    using BuyoutTypeMap = std::map<BuyoutType, QString>;
-    using BuyoutSourceMap = std::map<BuyoutSource, QString>;
 
     Buyout() = default;
     Buyout(double in_value, BuyoutType in_type, Currency in_currency, QDateTime in_last_update)
@@ -93,8 +91,10 @@ public:
     bool IsGameSet() const;
     bool RequiresRefresh() const;
 
-    static BuyoutType TagAsBuyoutType(QString tag);
-    static BuyoutSource TagAsBuyoutSource(QString tag);
+    // What a stored tag names. One this build does not know is a price
+    // inherited, and no source.
+    static BuyoutType TagAsBuyoutType(const QString &tag);
+    static BuyoutSource TagAsBuyoutSource(const QString &tag);
 
     QString AsText() const;
     PriceAmount Amount() const { return PriceAmount{.value = value, .lot = m_lot}; }
@@ -105,9 +105,9 @@ public:
     // The price is a ratio, for a lot of the item. Such a price is one only
     // of an item that stacks (Item::Stacks).
     bool IsRatio() const { return m_lot.has_value(); }
-    const QString &BuyoutTypeAsTag() const;
-    const QString &BuyoutTypeAsPrefix() const;
-    const QString &BuyoutSourceAsTag() const;
+    QString BuyoutTypeAsTag() const;
+    QString BuyoutTypeAsPrefix() const;
+    QString BuyoutSourceAsTag() const;
     const QString &CurrencyAsTag() const;
     const QString &CurrencyAsWord() const;
 
@@ -118,11 +118,6 @@ private:
     // price set in Acquisition is for one item and has none (#25).
     std::optional<double> m_lot;
     friend Buyout ParseGamePrice(const QString &text);
-
-    static const QString m_buyout_type_error;
-    static const BuyoutTypeMap m_buyout_type_as_tag;
-    static const BuyoutTypeMap m_buyout_type_as_prefix;
-    static const BuyoutSourceMap m_buyout_source_as_tag;
 };
 
 // The price a game note or a tab's name sets: "~b/o 5 chaos", "~price 1.5
