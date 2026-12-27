@@ -5,6 +5,8 @@
 
 #include <QJsonArray>
 
+#include <array>
+
 #include "control/placeselector.h"
 #include "version_defines.h"
 
@@ -44,7 +46,65 @@ namespace {
         return places;
     }
 
+    // A key of the argument `search`: what it takes, in a few words for a
+    // refusal and in full for the argument's description.
+    struct SearchKey
+    {
+        const char *name;
+        const char *takes;
+        const char *description;
+    };
+
+    constexpr std::array kSearchKeys{
+        SearchKey{kTradeKey,
+                  "a search link of the Path of Exile 1 trade site, or the id at its end",
+                  "a search link of the Path of Exile 1 trade site, "
+                  "https://www.pathofexile.com/trade/search/<league>/<id>, or only the id at its "
+                  "end. The id holds the whole search, so nothing is asked of the site, and the "
+                  "league and the realm of the link are not read. The site's older, short links "
+                  "hold no search and are refused. What the link asks and this search does not, "
+                  "the answer's `notes` say"},
+        SearchKey{kTabKey,
+                  "the name of one of the window's search tabs",
+                  "the `name` of one of the search tabs of Acquisition's window, as `searches` "
+                  "lists them: the filters of that tab as they are now. Of two tabs with one "
+                  "name the first is meant. The window takes an edit of its search form after a "
+                  "short pause, and nothing here hurries it: an edit made a moment ago may not "
+                  "be in the tab's filters yet"},
+    };
+
+    // The argument of `items` that says what the items must match.
+    ControlArgument SearchArgument()
+    {
+        QString description = "What the items must match, as one JSON object with one of these "
+                              "keys.";
+        QJsonObject properties;
+        for (const SearchKey &key : kSearchKeys) {
+            description += QString(" `%1`: %2.").arg(key.name, key.description);
+            properties.insert(key.name,
+                              QJsonObject{{"type", "string"},
+                                          {"description", QString("%1.").arg(key.description)}});
+        }
+        description += " The search is run for this call alone, on the filters of Acquisition's "
+                       "search form: no search tab of the window is added, changed or shown. "
+                       "Without the argument, or with {}, every item matches.";
+        return {kSearchArgument,
+                {{"type", "object"},
+                 {"description", description},
+                 {"properties", properties},
+                 {"additionalProperties", false}}};
+    }
+
 } // namespace
+
+QString SearchRefused(const QString &why)
+{
+    QStringList keys;
+    for (const SearchKey &key : kSearchKeys) {
+        keys << QString("`%1` (%2)").arg(key.name, key.takes);
+    }
+    return QString("%1: search takes one of %2").arg(why, keys.join(", "));
+}
 
 const std::vector<ControlTool> &ControlTools()
 {
@@ -149,9 +209,11 @@ const std::vector<ControlTool> &ControlTools()
         {ControlToolId::Items,
          "items",
          "Items of stash tabs and characters",
-         "Lists the items Acquisition holds in the league, or those in the stash tabs and "
-         "characters `places` selects. The answer is one JSON object. `matched` counts the "
-         "items. `items` has a row for each, place after place in the order `tabs` lists the "
+         "Lists the items Acquisition holds in the league: all of them, or those in the stash "
+         "tabs and characters `places` selects, or those that match what `search` asks, or "
+         "with both those that match in the places selected. The answer is one JSON object. "
+         "`matched` counts the items. `items` has a row for each, place after place in the "
+         "order `tabs` lists the "
          "places. A row has the item's `id`, which is what `show` takes; the game gives some "
          "items none (a skill that an item grants, in Path of Exile 2), and such a row has no "
          "`id` and `show` cannot show the item. A row also has the `place` the item "
@@ -165,9 +227,11 @@ const std::vector<ControlTool> &ControlTools()
          "nothing of the item is not in its row, and neither is the window's `Last Update`, "
          "which says how long ago a price was set and so is another at every call. `left_out` "
          "says how many rows `limit` kept back. `matched_nothing` holds the names, types and "
-         "ids asked for that no place has. The items are those of the last refresh: this "
-         "fetches nothing.",
-         {PlacesArgument(), LimitArgument()},
+         "ids asked for that no place has. `notes` is empty unless `search` is a trade link, "
+         "and then has a sentence for each thing the link asks that the search here does not "
+         "ask, or reads differently than the trade site does: the items are those that match "
+         "the rest. The items are those of the last refresh: this fetches nothing.",
+         {PlacesArgument(), SearchArgument(), LimitArgument()},
          ControlKind::Look},
         {ControlToolId::Show,
          "show",
@@ -195,6 +259,21 @@ const std::vector<ControlTool> &ControlTools()
          {{kIdArgument,
            {{"type", "string"}, {"description", "The item's `id`, as a row of `items` says it."}},
            true}},
+         ControlKind::Look},
+        {ControlToolId::Searches,
+         "searches",
+         "Search tabs of the window",
+         "Lists the search tabs of Acquisition's window, in their order there. The answer is "
+         "one JSON object whose `searches` has a row for each tab: its `name`, which is what "
+         "`search` of `items` takes as `tab`; how many `items` match its filters now, which "
+         "is what `items` counts for that tab; and whether it is the one the window shows "
+         "(`current`). `trade_link` is the tab's search as a link of the Path of Exile 1 "
+         "trade site, as the window's Export Trade Link copies it, for the league chosen "
+         "beside that button: `search` of `items` takes it as `trade`. `trade_link_notes`, "
+         "where the row has it, lists what of the search the link leaves out or the site "
+         "reads differently. A session of Path of Exile 2 has no `trade_link`, and neither "
+         "has any session until the game data has loaded. No tab is shown or changed.",
+         {},
          ControlKind::Look},
     };
     return table;

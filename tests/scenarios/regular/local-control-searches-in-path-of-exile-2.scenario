@@ -1,0 +1,14 @@
+# A session of Path of Exile 2 has no trade link: the link is of the Path of
+# Exile 1 trade site, and the window's Export Trade Link is switched off
+# there. The local control's `searches` (docs/user/local-control.md, #930)
+# lists the search tabs without one.
+scene poe2
+setting local_control true
+start
+login
+check control searches
+  | {
+  |     "searches": [
+  |         {"current":true,"items":0,"name":"Search 1"}
+  |     ]
+  | }

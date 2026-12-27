@@ -23,6 +23,7 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStatusBar>
+#include <QTabBar>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTest>
@@ -43,6 +44,7 @@
 #include "oauthtestaccess.h"
 #include "ui/uidelays.h"
 #include "util/databackup.h"
+#include "util/gunzip.h"
 #include "util/mcpprotocol.h"
 #include "util/oauthtoken.h"
 #include "viewtranscript.h"
@@ -383,7 +385,7 @@ public:
             {"menu <item>", When::Session, false, &Impl::menu,
              "a menu item by its text, the tree's context menu included"},
             {"answer <text>", When::Session, false, &Impl::answer,
-             "for the dialog the next menu line opens to ask for a text"},
+             "for the dialog the next menu or click line opens to ask for a text"},
             {"refresh <menu item>", When::Session, false, &Impl::refresh,
              "the menu item, and a refresh must then end; use menu where a reply is kept back"},
             {"serve stash <n> [without <item> | with note <note> on <item> | named <name> | as <text>]",
@@ -439,6 +441,8 @@ public:
              "where it marks it as wrong"},
             {"menu <title>", true, false, &Impl::showMenu, "a menu's entries"},
             {"menus", true, false, &Impl::showMenus, "the menus of the menu bar"},
+            {"search tabs", true, false, &Impl::showSearchTabs,
+             "the search tabs above the item list as they are labelled, the one shown after `>`"},
             {"shop history", true, false, &Impl::showShopHistory,
              "the update history window, once a menu line opened it: its rows, and what it says of the marked one"},
             {"backups", false, false, &Impl::showBackups,
@@ -849,7 +853,15 @@ private:
         if (!button || !button->isEnabled()) {
             return button ? "the button is not enabled" : "no button with this text is shown";
         }
-        button->click();
+        if (m_answer) {
+            const QString answer = *std::exchange(m_answer, std::nullopt);
+            m_did = true;
+            if (!m_fixture->answerDialog([button] { button->click(); }, answer)) {
+                return "no dialog took the answer";
+            }
+        } else {
+            button->click();
+        }
         return {};
     }
 
@@ -2001,9 +2013,44 @@ private:
         if (!answer) {
             return QStringList{"(refused: " + answer.error() + ")"};
         }
-        QStringList lines = ControlText(*answer).split('\n');
+        QStringList lines = withTradeSearches(ControlText(*answer)).split('\n');
         if (answer->failed) {
             lines.prepend("(the tool could not)");
+        }
+        return lines;
+    }
+
+    // A trade link that the application wrote ends in its search, gzipped
+    // (T36), and the bytes of that differ with the zlib Qt was built on. So
+    // an answer is printed with the search each link holds, between `<` and
+    // `>`, in place of those bytes.
+    static QString withTradeSearches(QString text)
+    {
+        static const QRegularExpression link(
+            "(https://www\\.pathofexile\\.com/trade/search/[^\"\\s]*/)([A-Za-z0-9_-]+)");
+        qsizetype from = 0;
+        for (auto found = link.match(text, from); found.hasMatch(); found = link.match(text, from)) {
+            const auto search = Util::Gunzip(QByteArray::fromBase64(found.captured(2).toLatin1(),
+                                                                    QByteArray::Base64UrlEncoding));
+            const QString shown = search ? '<' + QString::fromUtf8(*search) + '>'
+                                         : found.captured(2);
+            text.replace(found.capturedStart(2), found.capturedLength(2), shown);
+            from = found.capturedStart(2) + shown.size();
+        }
+        return text;
+    }
+
+    // The bar of search tabs, without the "+" at its end that adds one.
+    std::optional<QStringList> showSearchTabs(const QString &)
+    {
+        QStringList lines;
+        for (const QTabBar *bar : m_fixture->window().findChildren<QTabBar *>()) {
+            if ((bar->count() == 0) || (bar->tabText(bar->count() - 1) != "+")) {
+                continue;
+            }
+            for (int tab = 0; tab + 1 < bar->count(); ++tab) {
+                lines << ((tab == bar->currentIndex()) ? "> " : "  ") + bar->tabText(tab);
+            }
         }
         return lines;
     }

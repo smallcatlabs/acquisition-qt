@@ -110,8 +110,9 @@ another data directory than its own.
 | `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, and says whether a refresh then runs; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `tabs` does |
-| `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, a row for each |
+| `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each |
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
+| `searches` | looks | the search tabs of the window: the name of each, how many items match it, which one is shown, and its search as a trade site link |
 
 ### `tabs`
 
@@ -320,7 +321,8 @@ acquisition control items '{"places": {"names": ["Sale 1"]}, "limit": 2}'
     ],
     "left_out": 29,
     "matched": 31,
-    "matched_nothing": {}
+    "matched_nothing": {},
+    "notes": []
 }
 ```
 
@@ -329,6 +331,9 @@ The ids are cut short here: an item's id is 64 characters long.
 - `matched` is how many items the stash tabs and characters selected hold,
   and `items` has a row for each: place after place in the order `tabs` lists
   them. Without `places` these are all your items in the league.
+- With the argument [`search`](#saying-what-the-items-must-match-search) the
+  items are those that match it, of the places selected. `notes` is for a
+  search that is a trade site link, and is empty otherwise.
 - A row has the item's `id`, which is the one the game gives it and what
   `show` takes; the `place` it is in, by the name of the tab or character;
   and `place_id`, which means that tab or character alone in `places`. The
@@ -390,6 +395,93 @@ An id that no item has is refused. So is a call without `id`.
 `items` has two rows in one case: Acquisition can hold an item in two places
 until the next refresh has completed, when the tab it left was deleted in the
 game. Each row then has the price in force where that copy lies.
+
+### `searches`
+
+```
+acquisition control searches
+```
+
+```
+{
+    "searches": [
+        {"current":true,"items":212,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…"},
+        {"current":false,"items":3,"name":"Rings","trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…","trade_link_notes":["The site has no filter \"Priced\"."]}
+    ]
+}
+```
+
+The links are cut short here.
+
+- `searches` has a row for each [search tab](searching.md#the-main-window) of
+  the window, in their order there. `name` is the tab's name without the
+  number of items behind it, and is what `search` of `items` takes as `tab`.
+- `items` is how many of your items match the tab's filters now. The tool
+  counts them itself, so a tab has its number here before you have opened it,
+  and it is the number `items` answers as `matched` for that tab.
+- `current` is `true` for the tab the window shows.
+- `trade_link` is the tab's search as a link of the Path of Exile trade site:
+  the link [**Export Trade Link**](searching.md#copying-a-search-as-a-trade-site-link)
+  copies for the tab, for the league chosen in the list beside that button.
+  `trade_link_notes` is in the row when something of the search is not in the
+  link, or means something else on the site, and lists it. A session of Path
+  of Exile 2 has neither, since the link is of the Path of Exile 1 trade
+  site; and no session has them before the game data has loaded.
+
+The tool does not open a tab, and changes none.
+
+## Saying what the items must match: `search`
+
+`items` takes a search in the argument `search`, a JSON object with one of
+these keys:
+
+| Key | Value | The items are those that match |
+|---|---|---|
+| `trade` | a search link of the Path of Exile 1 trade site, or the last part of one | the search the link holds, as [**Import Trade Link**](searching.md#opening-a-trade-site-link) opens it |
+| `tab` | the name of a search tab of the window, as `searches` lists it | the filters of that tab, as they are now |
+
+```
+acquisition control items '{"search": {"trade": "https://www.pathofexile.com/trade/search/Standard/H4sI…"}, "places": {"types": ["QuadStash"]}}'
+```
+
+answers your items in quad tabs that match the search of the link.
+
+- The search is run for this one call, beside the window: no search tab is
+  opened, changed or shown, and what you have typed into the search form
+  stays as it is.
+- A trade link is read as **Import Trade Link** reads it, and nothing is sent
+  to the trade site or asked of it. Its league and realm are not read: the
+  search runs over your items of the league you have open.
+- Not everything a link can ask has a filter in Acquisition, and some things
+  are read differently here than on the site;
+  [Opening a trade site link](searching.md#opening-a-trade-site-link) lists
+  them. `notes` in the answer has a sentence for each such thing in this
+  link, where the window shows a message. The items are those that match the
+  rest of the link, so read `notes` before you rely on them:
+
+  ```
+  "notes": [
+      "\"trade_filters.price\" is about a listing on the site and has no meaning here."
+  ]
+  ```
+
+- A link that cannot be read is refused, with the reason: an older link that
+  ends in a short id does not hold its search, and a link of the Path of
+  Exile 2 trade site is not opened here. A trade link is also refused until
+  the game data has loaded.
+- `tab` takes a name exactly. A name that no search tab has is refused, and
+  the answer lists the names there are. Of two tabs with the same name the
+  first is meant.
+- Acquisition takes what you type into the search form after a short pause,
+  and a tool that looks does not hurry it: an edit made a moment ago may not
+  be in a tab's filters yet, for `tab` here or for a tab's count in
+  `searches`.
+- A stash tab or character selected that holds no match has no rows; that is
+  not a failure. `matched` counts the items that match in the places
+  selected.
+- One of the two keys is given, not both. A key that is not one of them is
+  refused, and the answer names them. Without `search`, or with `{}`, every
+  item matches.
 
 ## Naming stash tabs and characters: `places`
 

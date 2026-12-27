@@ -36,7 +36,7 @@
 
 // Every tool. ControlService::call switches on it, so a tool that is listed
 // and not done does not compile.
-enum class ControlToolId { Status, Tabs, Menu, Refresh, Check, Items, Show };
+enum class ControlToolId { Status, Tabs, Menu, Refresh, Check, Items, Show, Searches };
 
 enum class ControlKind {
     Look, // reads, and changes nothing
@@ -93,6 +93,17 @@ inline constexpr const char *kCheckedArgument = "checked";
 
 // The argument of `show` that names the item, by its id.
 inline constexpr const char *kIdArgument = "id";
+
+// The argument of `items` that says what the items must match, and its keys,
+// of which a call gives one: a search link of the trade site, or the name of
+// one of the window's search tabs. ControlService reads it, with the window,
+// which has what a link is read with and the search tabs.
+inline constexpr const char *kSearchArgument = "search";
+inline constexpr const char *kTradeKey = "trade";
+inline constexpr const char *kTabKey = "tab";
+
+// Why an argument `search` is refused, and the keys there are.
+QString SearchRefused(const QString &why);
 
 // The table.
 const std::vector<ControlTool> &ControlTools();

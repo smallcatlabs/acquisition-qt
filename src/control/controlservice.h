@@ -3,10 +3,13 @@
 
 #pragma once
 
+#include <QJsonArray>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 
 #include <expected>
+#include <vector>
 
 #include "control/placeselector.h"
 #include "refreshoutcome.h"
@@ -18,6 +21,7 @@ class BuyoutManager;
 class ItemsManager;
 class MainWindow;
 class RefreshWorker;
+class Search;
 class SessionIdentity;
 class Shop;
 
@@ -48,6 +52,7 @@ private:
     mcp::Called check(const QJsonObject &arguments);
     mcp::Called items(const QJsonObject &arguments) const;
     mcp::Called show(const QJsonObject &arguments) const;
+    mcp::Called searches() const;
 
     // The window's action of that name, where `menu` serves it
     // (ControlMenuActions); null for any other name.
@@ -67,6 +72,26 @@ private:
     // nothing. Every tool that answers places answers this, so a place has
     // one row.
     QJsonObject placesAnswer(const PlaceSelection &selected, qsizetype limit) const;
+
+    // Puts on `search`, which is the call's own, what a tool's argument
+    // `search` asks: the search of a trade link, or that of one of the
+    // window's search tabs. Gives the notes of a trade link, a sentence for
+    // each thing it asks that the search does not; none for anything else.
+    // Every tool that takes a search asks here.
+    std::expected<QStringList, QString> setSearch(const QJsonObject &arguments,
+                                                  Search &search) const;
+
+    // What a search of a call's own shows in `places`: how many items, and
+    // a row for each of the first `limit`, place after place. `search` has
+    // its filters set (setSearch, Search::setFilters) and filters the
+    // published items here, once (Search::FilterItems). `items` answers
+    // this, and `searches` counts a search tab with it.
+    struct Found
+    {
+        qint64 matched = 0;
+        QJsonArray rows;
+    };
+    Found find(Search &search, const std::vector<ItemLocation> &places, qsizetype limit) const;
 
     const SessionIdentity &m_identity;
     const ItemsManager &m_items_manager;

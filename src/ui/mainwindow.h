@@ -14,6 +14,7 @@
 #include <QStringList>
 #include <QTimer>
 
+#include <expected>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -67,6 +68,8 @@ struct PricePlan;
 struct LegacyImportContext;
 struct PriceEdit;
 struct PriceTargets;
+struct TradeLink;
+struct TradeSearch;
 
 namespace Ui {
     class MainWindow;
@@ -115,6 +118,24 @@ public:
     // RestoreSearches). The local control builds one for a call and drops
     // it, so what it reads is what a search tab would show.
     std::unique_ptr<Search> MakeSearch(const QString &caption = {}) const;
+    // The window's search tabs, in their order in the tab bar, and the one
+    // of them the window shows. For reading: the local control lists them,
+    // and copies the filters of one to a search of its own.
+    std::vector<const Search *> SearchTabs() const;
+    const Search *ShownSearchTab() const { return CurrentSearch(); }
+    // What a search link of the trade site asks (ReadTradeLink, tradelink.h),
+    // read with the window's filters and the game data. The error is one
+    // sentence that says why there is no search, also while the game data
+    // has not loaded. Search::setFilters puts it on a search: the window's
+    // button does that with a new search tab (OnTradeLink), the local
+    // control with a search of its own.
+    std::expected<TradeSearch, QString> ReadTradeSearch(const QString &link) const;
+    // What `search` asks as a link of the trade site (WriteTradeLink,
+    // tradelink.h), for the league chosen beside the button that copies one
+    // (OnExportTradeLink). The error is one sentence that says why there is
+    // no link: the session is not of Path of Exile 1, or the game data has
+    // not loaded.
+    std::expected<TradeLink, QString> TradeLinkTo(const Search &search) const;
     // The local control (src/control, #930) listens now, or does not, or a
     // tool of it was called: the menu entry is checked while it listens, and
     // a note at the right of the status bar says so and names the tool

@@ -91,6 +91,11 @@ namespace {
     const QString NO_GAME_DATA = QStringLiteral(
         "The game data has not loaded yet. Try again in a moment.");
 
+    // The button that copies a trade link is switched off for any other
+    // game, with this as its tooltip.
+    const QString NOT_THE_TRADE_SITES_GAME = QStringLiteral(
+        "The link is for the Path of Exile 1 trade site");
+
     void TellOfLink(QWidget *window, const QString &title, const QString &text)
     {
         auto *box = new QMessageBox(QMessageBox::Information, title, text, QMessageBox::Ok, window);
@@ -353,7 +358,7 @@ void MainWindow::InitializeUi()
         for (QWidget *widget :
              {static_cast<QWidget *>(export_button), static_cast<QWidget *>(m_trade_league)}) {
             widget->setEnabled(false);
-            widget->setToolTip("The link is for the Path of Exile 1 trade site");
+            widget->setToolTip(NOT_THE_TRADE_SITES_GAME);
         }
     }
 
@@ -1369,11 +1374,7 @@ void MainWindow::OnTradeLink()
         return;
     }
     const auto tell = [this](const QString &text) { TellOfLink(this, "Import Trade Link", text); };
-    if (!m_game_data) {
-        tell(NO_GAME_DATA);
-        return;
-    }
-    const auto trade_search = ReadTradeLink(link, m_filter_catalog, *m_game_data);
+    const auto trade_search = ReadTradeSearch(link);
     if (!trade_search) {
         tell(trade_search.error());
         return;
@@ -1381,10 +1382,7 @@ void MainWindow::OnTradeLink()
 
     // A new search, made as a click on "+" makes one, and then its filters.
     m_tab_bar->setCurrentIndex(m_tab_bar->count() - 1);
-    for (qsizetype index = 0; index < m_filter_catalog.size(); ++index) {
-        CurrentSearch()->setFilterState(index, trade_search->states.at(static_cast<size_t>(index)));
-    }
-    CurrentSearch()->setGroupsOff(trade_search->groups_off);
+    CurrentSearch()->setFilters(trade_search->states, trade_search->groups_off);
     m_search_form->loadFrom(*CurrentSearch());
     m_delayed_search_form_change.stop();
     OnSearchFormChange();
@@ -1394,6 +1392,31 @@ void MainWindow::OnTradeLink()
         tell("Some of the link is left out of the new search, or is read differently:"
              + ListOfNotes(trade_search->notes));
     }
+}
+
+std::expected<TradeSearch, QString> MainWindow::ReadTradeSearch(const QString &link) const
+{
+    if (!m_game_data) {
+        return std::unexpected(NO_GAME_DATA);
+    }
+    return ReadTradeLink(link, m_filter_catalog, *m_game_data);
+}
+
+std::expected<TradeLink, QString> MainWindow::TradeLinkTo(const Search &search) const
+{
+    if (poe::GameOfRealm(m_identity.realm()) != poe::Game::PathOfExile1) {
+        return std::unexpected(NOT_THE_TRADE_SITES_GAME);
+    }
+    if (!m_game_data) {
+        return std::unexpected(NO_GAME_DATA);
+    }
+    return WriteTradeLink({.states = search.filterStates(),
+                           .groups_off = search.groupsOff(),
+                           .notes = {}},
+                          m_filter_catalog,
+                          *m_game_data,
+                          m_identity.realm(),
+                          m_trade_league->currentText());
 }
 
 void MainWindow::OfferTradeLeagues(const QStringList &leagues)
@@ -1409,31 +1432,23 @@ void MainWindow::OfferTradeLeagues(const QStringList &leagues)
 
 void MainWindow::OnExportTradeLink()
 {
-    if (!m_game_data) {
-        TellOfLink(this, "Export Trade Link", NO_GAME_DATA);
-        return;
-    }
     // An edit just made is part of the search.
     FlushPendingSearchFormChange();
-    TradeSearch search{.states = {}, .groups_off = CurrentSearch()->groupsOff(), .notes = {}};
-    for (qsizetype index = 0; index < m_filter_catalog.size(); ++index) {
-        search.states.push_back(CurrentSearch()->filterStateAt(index));
+    const auto written = TradeLinkTo(*CurrentSearch());
+    if (!written) {
+        TellOfLink(this, "Export Trade Link", written.error());
+        return;
     }
-    const QString league = m_trade_league->currentText();
-    const TradeLink written = WriteTradeLink(search,
-                                             m_filter_catalog,
-                                             *m_game_data,
-                                             m_identity.realm(),
-                                             league);
-    QGuiApplication::clipboard()->setText(written.link);
+    QGuiApplication::clipboard()->setText(written->link);
 
-    const QString copied = QString("The trade link for %1 is on the clipboard.").arg(league);
+    const QString copied = QString("The trade link for %1 is on the clipboard.")
+                               .arg(m_trade_league->currentText());
     statusBar()->showMessage(copied, TRADE_LINK_COPIED_TIMEOUT_MS);
-    if (!written.notes.isEmpty()) {
+    if (!written->notes.isEmpty()) {
         TellOfLink(this,
                    "Export Trade Link",
                    copied + " Some of the search is left out of it, or is read differently there:"
-                       + ListOfNotes(written.notes));
+                       + ListOfNotes(written->notes));
     }
 }
 
@@ -1492,6 +1507,15 @@ std::unique_ptr<Search> MainWindow::MakeSearch(const QString &caption) const
                                     caption,
                                     m_filter_catalog,
                                     &m_items_manager.locationInventory());
+}
+
+std::vector<const Search *> MainWindow::SearchTabs() const
+{
+    std::vector<const Search *> tabs;
+    for (const auto &search : m_searches) {
+        tabs.push_back(search.get());
+    }
+    return tabs;
 }
 
 void MainWindow::NewSearch()

@@ -388,10 +388,17 @@ public:
     // dialog, and gives the dialog `answer`. False if no dialog took it.
     bool answerMenuDialog(const QString &menu_text, const QString &answer)
     {
+        return answerDialog([&] { menuAction(menu_text).trigger(); }, answer);
+    }
+
+    // The same for anything that asks for a text in a dialog: `asks` is a
+    // click on a button, or a menu item triggered.
+    bool answerDialog(const std::function<void()> &asks, const QString &answer)
+    {
         m_input_answers << answer;
-        // The dialog runs its own event loop inside trigger(); the dialog
+        // The dialog runs its own event loop inside `asks`; the dialog
         // watch answers it from there.
-        menuAction(menu_text).trigger();
+        asks();
         const bool taken = m_input_answers.isEmpty();
         m_input_answers.clear();
         return taken;

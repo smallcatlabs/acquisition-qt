@@ -1,0 +1,81 @@
+# The local control's tool `searches` (docs/user/local-control.md, #930)
+# lists the window's search tabs: the name of each; how many items match
+# its filters now; which one the window shows; and its search as a link of
+# the trade site, as Export Trade Link copies it, with what the link leaves
+# out.
+#
+# The driver prints a trade link with the search it holds, between < and >,
+# in place of the gzipped bytes at its end.
+setting local_control true
+start
+login
+check control searches
+  | {
+  |     "searches": [
+  |         {"current":true,"items":7,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}
+  |     ]
+  | }
+
+# A filter typed into the first tab, and a second tab, as Import Trade Link
+# opens one: any item with cold resistance (`covens` in
+# tests/fixtures/trade-links/searches.txt).
+open group Miscellaneous
+type 75 in Item Level min
+answer H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA
+click Import Trade Link
+check search tabs
+  |   Search 1 [2]
+  | > Search 2 [2]
+check control searches
+  | {
+  |     "searches": [
+  |         {"current":false,"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
+  |         {"current":true,"items":2,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>"}
+  |     ]
+  | }
+
+# A filter the trade site has none for is left out of the link, and the row
+# says so.
+choose Yes in Priced
+check control searches
+  | {
+  |     "searches": [
+  |         {"current":false,"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
+  |         {"current":true,"items":1,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>","trade_link_notes":["The site has no filter \"Priced\"."]}
+  |     ]
+  | }
+
+# A tab's count is what `items` answers as `matched` for the search of that
+# tab: one function finds both.
+check control items {"search": {"tab": "Search 2"}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# The tool looked: the window shows the tab it showed.
+check search tabs
+  |   Search 1 [2]
+  | > Search 2 [1]
+
+# After a start the tabs are back. The one that was not shown yet has no
+# count in the window; the tool counts what matches it all the same, on a
+# search of its own, and the tab is still not shown.
+restart
+login
+check search tabs
+  | > Search 1 [2]
+  |   Search 2
+check control searches
+  | {
+  |     "searches": [
+  |         {"current":true,"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
+  |         {"current":false,"items":2,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>"}
+  |     ]
+  | }
+check search tabs
+  | > Search 1 [2]
+  |   Search 2
