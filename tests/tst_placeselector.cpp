@@ -5,6 +5,8 @@
 #include <QJsonObject>
 #include <QTest>
 
+#include <vector>
+
 #include "control/placeselector.h"
 #include "itemlocation.h"
 #include "locationinventory.h"
@@ -24,6 +26,9 @@ class PlaceSelectorTest : public QObject
 private slots:
     void aFolderMeansItsTabsAndIsNeverAPlace_data();
     void aFolderMeansItsTabsAndIsNeverAPlace();
+
+    void tabsAtOnePositionComeByTheirIds_data();
+    void tabsAtOnePositionComeByTheirIds();
 };
 
 namespace {
@@ -161,6 +166,43 @@ void PlaceSelectorTest::aFolderMeansItsTabsAndIsNeverAPlace()
         QCOMPARE(folder ? PlaceName(*folder) : QString(),
                  place.tab_label().startsWith("Sale ") ? QString("Sale") : QString());
     }
+}
+
+// While a refresh runs two tabs can hold one position. The places come in
+// one order all the same, so that a `limit` cuts the same rows at every call:
+// of tabs at one position, the one of the lesser id first.
+void PlaceSelectorTest::tabsAtOnePositionComeByTheirIds_data()
+{
+    QTest::addColumn<int>("tabs");
+
+    QTest::newRow("two tabs") << 2;
+    // More than a sort that keeps short ranges as they were leaves alone.
+    QTest::newRow("forty tabs") << 40;
+}
+
+void PlaceSelectorTest::tabsAtOnePositionComeByTheirIds()
+{
+    QFETCH(int, tabs);
+
+    std::vector<ItemLocation> listed{Tab("a000000000", "First", "PremiumStash", 0)};
+    QStringList expected{"a000000000"};
+    for (int n = 1; n <= tabs; ++n) {
+        const QString id = QString("b%1").arg(n, 9, 10, QChar('0'));
+        listed.push_back(Tab(id, "Twin", "PremiumStash", 7));
+        expected << id;
+    }
+    listed.push_back(Tab("a000000009", "Last", "PremiumStash", 9));
+    expected << "a000000009";
+    LocationInventory inventory;
+    inventory.ResetTo(listed);
+
+    const auto selected = SelectPlaces(QJsonValue(), inventory, &Checked);
+    QVERIFY2(selected.has_value(), qPrintable(selected.error_or(QString())));
+    QStringList ids;
+    for (const ItemLocation &place : selected->places) {
+        ids << place.id();
+    }
+    QCOMPARE(ids, expected);
 }
 
 ACQ_TEST_GUILESS_MAIN(PlaceSelectorTest)

@@ -6,7 +6,7 @@ setting local_control true
 start
 login
 
-# Every place, in the order of the tree.
+# Every place: the tabs by their position in the stash.
 check control tabs
   | {
   |     "left_out": 0,

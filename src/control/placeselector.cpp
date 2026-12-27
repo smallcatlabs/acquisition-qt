@@ -204,7 +204,11 @@ std::expected<PlaceSelection, QString> SelectPlaces(
             selection.places.push_back(place);
         }
     }
-    std::sort(selection.places.begin(), selection.places.end());
+    // The selector's own order, the same at every call: ItemLocation's, and
+    // of two places it does not tell apart, the one of the lesser id first.
+    std::ranges::sort(selection.places, [](const ItemLocation &a, const ItemLocation &b) {
+        return (a < b) || (!(b < a) && (a.id() < b.id()));
+    });
 
     for (size_t k = 0; k < kTextKeys.size(); ++k) {
         QJsonArray nothing;

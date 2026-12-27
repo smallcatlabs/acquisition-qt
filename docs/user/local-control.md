@@ -127,7 +127,8 @@ acquisition control tabs '{"places": {"names": ["Sale 1"]}}'
 The answer is one JSON object, with each row on a line of its own.
 
 - `matched` is how many stash tabs and characters were selected, and `places`
-  has a row for each, in the order of the window's tree.
+  has a row for each: the tabs by their position in the stash, then the
+  characters by name. The order is the same at every call.
 - A row has the `name` of the tab or character; its `type`, which for a stash
   tab is the game's own word (`PremiumStash`, `QuadStash`, `MapStash`,
   `CurrencyStash` and so on) and for a character is `Character`; the `folder`

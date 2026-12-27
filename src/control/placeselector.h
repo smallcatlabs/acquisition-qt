@@ -55,8 +55,12 @@ const ControlArgument &PlacesArgument();
 
 struct PlaceSelection
 {
-    // The places meant, in the order of the window's tree: tabs as they
-    // stand in the stash, then characters by name. Never a folder.
+    // The places meant, in the selector's own order, which is the same at
+    // every call, so that a tool's `limit` cuts the same rows: tabs by their
+    // position in the stash, then characters by name, and of two at one
+    // position or of one name the one of the lesser id first. It is not the
+    // order of the window's tree, which groups a folder's tabs. Never a
+    // folder.
     std::vector<ItemLocation> places;
     // What of the argument no place answers to, by key: {"names": ["Sale 9"]}.
     // It is not an error, and a tool says it in its answer. A value that a
