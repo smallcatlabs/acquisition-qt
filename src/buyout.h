@@ -76,7 +76,6 @@ public:
     // Amounts within a millionth of each other were once called equal
     // (#672).
     bool operator==(const Buyout &o) const;
-    bool operator!=(const Buyout &o) const;
     bool IsNull() const
     {
         return (value == 0.0) && !m_lot && (type == BuyoutType::BUYOUT_TYPE_INHERIT)

@@ -186,11 +186,6 @@ bool Buyout::operator==(const Buyout &o) const
            && o.inherited == inherited && o.source == source;
 }
 
-bool Buyout::operator!=(const Buyout &o) const
-{
-    return !(o == *this);
-}
-
 Buyout ParseGamePrice(const QString &text)
 {
     // The amount may be a ratio, "22/10" (#563). The currency word may be
