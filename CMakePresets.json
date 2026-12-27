@@ -35,13 +35,13 @@
         {
             "name": "check",
             "displayName": "Pull-request check",
-            "description": "What the required pull-request job builds: first-party warnings are errors, no optimization, no debug information (Clang/GCC only).",
+            "description": "What the required pull-request job builds: first-party warnings are errors, libstdc++ checks every index into a standard container, no optimization, no debug information (Clang/GCC only).",
             "inherits": "base",
             "generator": "Ninja",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "CMAKE_C_FLAGS_DEBUG": "-O0",
-                "CMAKE_CXX_FLAGS_DEBUG": "-O0",
+                "CMAKE_CXX_FLAGS_DEBUG": "-O0 -D_GLIBCXX_ASSERTIONS",
                 "ACQ_WERROR": "ON"
             }
         },
