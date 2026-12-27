@@ -28,7 +28,10 @@ namespace {
                  {"minimum", 0},
                  {"description",
                   "The most rows answered: 100 without it. `matched` counts every row there is "
-                  "to answer all the same, so 0 only counts."}}};
+                  "to answer all the same, so 0 answers the count alone. It limits the answer "
+                  "only: a tool that acts does so on every place selected, whatever the limit. "
+                  "`tabs` with the same `places` says what a selection means and changes "
+                  "nothing."}}};
     }
 
     // The places of a tool that acts on them (placeselector.h). An act is
