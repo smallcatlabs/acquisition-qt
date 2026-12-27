@@ -8,12 +8,13 @@
 #include <vector>
 
 class Item;
+enum class ModSection; // item.h
 struct ItemProperty;
 struct ItemPropertyValue;
 
 QString ColorPropertyValue(const ItemPropertyValue &value);
 QString FormatProperty(const ItemProperty &prop);
 QString GenerateRequirements(const Item &item);
-QString getTextMods(const Item &item, const QString &modType, const char *modColor);
+QString getTextMods(const Item &item, ModSection section, const char *modColor);
 std::vector<QString> GenerateMods(const Item &item);
 QString GenerateItemInfo(const Item &item, const QString &key, bool fancy);

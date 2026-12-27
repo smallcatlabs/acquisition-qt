@@ -69,6 +69,25 @@ struct ItemSocket
 class GameData;
 
 using ItemMods = std::vector<QString>;
+
+// The sections an item's mod lines are shown and searched in. They are
+// declared in the order the mod table takes them (Item::LoadModifiers): of
+// lines whose names differ only in case the first spells the name, and a sum
+// of fractions depends on the order in its last digit. What shows an item has
+// its own order.
+enum class ModSection {
+    Crafted,
+    Crucible,
+    Enchant,
+    Explicit,
+    Fractured,
+    Implicit,
+    Mutated,
+    Rune,
+    Vestigial
+};
+inline constexpr size_t kModSectionCount = static_cast<size_t>(ModSection::Vestigial) + 1;
+
 enum class UnnamedLine;               // modlist.h
 enum class AffixSide : unsigned char; // affixtable.h
 
@@ -209,15 +228,18 @@ public:
     const std::vector<QString> &scourge_mods() const { return m_scourge_mods; }
     std::optional<unsigned> scourge_tier() const { return m_scourge_tier; }
     // The item's mod lines by section, as the game shows them, its markup
-    // read as text: "enchantMods", "runeMods", "implicitMods",
-    // "fracturedMods", "explicitMods", "craftedMods", "mutatedMods",
-    // "vestigialMods" and "crucibleMods". Every item has every section, most
-    // of them without a line. The crucible section holds the lines of the
-    // allocated nodes of the item's crucible tree, that of a node that gives
-    // a support gem among them, and nothing of a node that is not allocated
-    // (#675). The mod table is made of the lines of all the sections, and of
-    // the item's scourge mods, which are in none of them (#797).
-    const std::map<QString, ItemMods> &text_mods() const { return m_text_mods; }
+    // read as text; most sections of an item have no line. The crucible
+    // section holds the lines of the allocated nodes of the item's crucible
+    // tree, that of a node that gives a support gem among them, and nothing
+    // of a node that is not allocated (#675). The mod table is made of the
+    // lines of all the sections, and of the item's scourge mods, which are in
+    // none of them (#797).
+    const ItemMods &text_mods(ModSection section) const
+    {
+        return m_text_mods[static_cast<size_t>(section)];
+    }
+    // All of them, in the order of ModSection.
+    const std::array<ItemMods, kModSectionCount> &text_mods() const { return m_text_mods; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
     const QString &hash_v4() const { return m_hash; }
     const std::vector<std::pair<QString, int>> &elemental_damage() const
@@ -344,14 +366,14 @@ private:
     std::vector<ItemProperty> m_text_properties;
     std::vector<ItemRequirement> m_text_requirements;
     std::vector<ItemProperty> m_granted_skills;
-    std::map<QString, ItemMods> m_text_mods;
+    std::array<ItemMods, kModSectionCount> m_text_mods;
     // The affix side of each line of a section of m_text_mods, in the
     // lines' order, for the header GameText writes. A side is looked up
     // only for a line whose header names one (LoadModifiers), and a section
     // none of whose lines has a side has no entry here: most items have
     // none.
-    std::map<QString, std::vector<AffixSide>> m_affix_sides;
-    // The places, among the lines of m_text_mods' "fracturedMods", of those
+    std::map<ModSection, std::vector<AffixSide>> m_affix_sides;
+    // The places, among the lines of the fractured section, of those
     // the game flags crafted as well. GameText names both kinds in such a
     // line's header (#668), and the item is crafted by it (crafted(), #680);
     // everything else reads the line as a fractured one. Most items have
@@ -362,7 +384,7 @@ private:
     std::vector<QString> m_scourge_mods;
     // The allocated nodes of the item's crucible tree, in the order of their
     // numbers in the tree, which is the order the game's copy writes them in
-    // (#666). Their lines are m_text_mods' "crucibleMods", each node's
+    // (#666). Their lines are the crucible section's, each node's
     // together and in that order, where the item's other readers find them
     // (#675); here is what GameText writes over each node's lines, and only
     // GameText reads it. The API's `crucibleMods` is one list of lines, in

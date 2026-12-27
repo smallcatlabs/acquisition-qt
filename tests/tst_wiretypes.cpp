@@ -144,11 +144,6 @@ namespace {
         return Item(emptyGameData(), *item, makeTestStashLocation());
     }
 
-    const std::vector<QString> &textMods(const Item &item, const QString &section)
-    {
-        return item.text_mods().at(section);
-    }
-
     // The walk over the items of a stash's reply or a character's: how many
     // it built, and what it logged at warning and above. The refresh
     // (RefreshWorker) and the load of stored replies at start
@@ -201,7 +196,7 @@ void WireTypesTest::veiledModsAreRead()
     QCOMPARE(wire.veiledMods->front().image, std::optional<QString>("Suffix02"));
 
     const Item ring(emptyGameData(), wire, makeTestStashLocation());
-    QCOMPARE(textMods(ring, "explicitMods").size(), size_t(3));
+    QCOMPARE(ring.text_mods(ModSection::Explicit).size(), size_t(3));
     const QString text = ring.GameText();
     QVERIFY2(text.endsWith("{ Suffix Modifier \"of the Veil\" }\nVeiled Suffix"), qPrintable(text));
     QVERIFY2(!text.contains("Veiled Prefix"), qPrintable(text));
@@ -218,8 +213,7 @@ void WireTypesTest::runeModsAreReadAsTextAndAsMods()
         {"description": "+20 to maximum Mana", "flags": {"crafted": true}}
     ])json");
     QVERIFY(item);
-    QVERIFY(item->text_mods().contains("runeMods"));
-    QCOMPARE(textMods(*item, "runeMods"),
+    QCOMPARE(item->text_mods(ModSection::Rune),
              std::vector<QString>(
                  {"+10% to Fire Resistance", "+20 to maximum Life", "+20 to maximum Mana"}));
 }
@@ -332,8 +326,8 @@ void WireTypesTest::rareOnlyAloneDoesNotMoveAnExplicitMod()
     const auto item = buildItem(
         R"json(, "explicitMods": [{"description": "+52 to maximum Life", "flags": {"rareonly": true}}])json");
     QVERIFY(item);
-    QCOMPARE(textMods(*item, "explicitMods"), std::vector<QString>{"+52 to maximum Life"});
-    QVERIFY(textMods(*item, "craftedMods").empty());
+    QCOMPARE(item->text_mods(ModSection::Explicit), std::vector<QString>{"+52 to maximum Life"});
+    QVERIFY(item->text_mods(ModSection::Crafted).empty());
     QVERIFY(!item->crafted());
 }
 
@@ -342,8 +336,8 @@ void WireTypesTest::rareOnlyDoesNotOverrideCrafted()
     const auto item = buildItem(
         R"json(, "explicitMods": [{"description": "+25% to Fire Resistance", "flags": {"crafted": true, "rareonly": true}}])json");
     QVERIFY(item);
-    QCOMPARE(textMods(*item, "craftedMods"), std::vector<QString>{"+25% to Fire Resistance"});
-    QVERIFY(textMods(*item, "explicitMods").empty());
+    QCOMPARE(item->text_mods(ModSection::Crafted), std::vector<QString>{"+25% to Fire Resistance"});
+    QVERIFY(item->text_mods(ModSection::Explicit).empty());
     QVERIFY(item->crafted());
 }
 

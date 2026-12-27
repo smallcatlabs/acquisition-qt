@@ -214,12 +214,11 @@ void ItemTest::vestigialAndDesecratedModsAreKept()
     )json");
 
     // Vestigial lines are shown in a section of their own and counted.
-    const auto &text = item->text_mods();
-    QCOMPARE(text.at("implicitMods"), (std::vector<QString>{"+12 to maximum Life"}));
-    QCOMPARE(text.at("explicitMods"),
+    QCOMPARE(item->text_mods(ModSection::Implicit), (std::vector<QString>{"+12 to maximum Life"}));
+    QCOMPARE(item->text_mods(ModSection::Explicit),
              (std::vector<QString>{"+80 to maximum Life",
                                    "0.26% of Physical Attack Damage Leeched as Life"}));
-    QCOMPARE(text.at("vestigialMods"),
+    QCOMPARE(item->text_mods(ModSection::Vestigial),
              (std::vector<QString>{"+30 to maximum Life", "+5 to maximum Life"}));
     QCOMPARE(item->mod_table().at("+# to maximum Life"), 127.0);
 
@@ -355,12 +354,12 @@ void ItemTest::aCardsRewardIsReadWithoutItsTag()
     const auto tower = makeItemOfFrame(*data, "tower", poe::FrameType::DivinationCard, R"json(,
         "explicitMods": [{"description": "<uniqueitem>{Staff}"}]
     )json");
-    QCOMPARE(tower->text_mods().at("explicitMods"), ItemMods{"Staff"});
+    QCOMPARE(tower->text_mods(ModSection::Explicit), ItemMods{"Staff"});
 
     const auto rose = makeItemOfFrame(*data, "rose", poe::FrameType::DivinationCard, R"json(,
         "explicitMods": [{"description": "<gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}"}]
     )json");
-    QCOMPARE(rose->text_mods().at("explicitMods"), ItemMods{"Level 21 Aura Gem\r\nCorrupted"});
+    QCOMPARE(rose->text_mods(ModSection::Explicit), ItemMods{"Level 21 Aura Gem\r\nCorrupted"});
 
     // Put together, not seen in a reply: a tag with a number, one in another,
     // and text outside them.

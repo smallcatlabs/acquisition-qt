@@ -284,7 +284,7 @@ namespace {
                 for (const auto &[mod, value] : item->mod_table()) {
                     result.mod_names.insert(mod);
                 }
-                for (const auto &[section, lines] : item->text_mods()) {
+                for (const ItemMods &lines : item->text_mods()) {
                     for (const QString &line : lines) {
                         result.mod_line_skeletons.insert(skeleton(line));
                     }

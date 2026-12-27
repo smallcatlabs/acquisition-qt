@@ -156,22 +156,15 @@ namespace {
         std::set<QString> words;
     };
 
-    // The lines of an item as the dataset has them: a mod the game writes
+    // The lines of a section as the dataset has them: a mod the game writes
     // over two lines is two.
-    QStringList Parts(const ItemMods &mods)
+    QStringList PartsOf(const LegacySubject &subject, ModSection section)
     {
         QStringList parts;
-        for (const QString &mod : mods) {
+        for (const QString &mod : subject.item.text_mods(section)) {
             parts += mod.split(u'\n', Qt::SkipEmptyParts);
         }
         return parts;
-    }
-
-    QStringList SectionOf(const LegacySubject &subject, const char *name)
-    {
-        const auto &sections = subject.item.text_mods();
-        const auto it = sections.find(QLatin1String(name));
-        return (it == sections.end()) ? QStringList() : Parts(it->second);
     }
 
     // "Implicit Modifier magnitudes are doubled" (The Grey Spire).
@@ -314,13 +307,12 @@ namespace {
             return {};
         }
         const poe::Item &reply = subject.reply;
-        const auto section = [&](const char *name) { return SectionOf(subject, name); };
 
         // A catalyst raises the values of a ring's, an amulet's or a belt's
         // lines, so on a copy with one a value says nothing.
         const bool judge_values = !HasCatalystQuality(reply);
 
-        const QStringList explicits = section("explicitMods");
+        const QStringList explicits = PartsOf(subject, ModSection::Explicit);
         const auto known_explicits = KnownLines(unique.explicits, forms);
         Judged judged = Judge(explicits,
                               known_explicits,
@@ -341,7 +333,7 @@ namespace {
         // by is not described by any one form; and a mutated line stands in
         // the place of one of the unique's own.
         if (findings.empty() && !explicits.isEmpty() && judged.whole && !judged.updated
-            && section("mutatedMods").isEmpty()) {
+            && subject.item.text_mods(ModSection::Mutated).empty()) {
             if (auto missing = MissingLine(judged, known_explicits, forms)) {
                 findings.push_back(std::move(*missing));
             }
@@ -352,7 +344,7 @@ namespace {
         // an implicit the unique once had.
         if (!subject.item.corrupted() && !reply.synthesised.value_or(false)) {
             const QString reason = QStringLiteral("has the implicit \"%1\", which the unique had");
-            Judged implicits = Judge(section("implicitMods"),
+            Judged implicits = Judge(PartsOf(subject, ModSection::Implicit),
                                      KnownLines(unique.implicits, forms),
                                      judge_values && !ScalesImplicits(explicits),
                                      reason,
@@ -409,7 +401,7 @@ namespace {
     std::optional<QString> OldImplicitOfItsBase(const LegacySubject &subject,
                                                 const std::vector<const Unique *> &uniques)
     {
-        if (ScalesImplicits(SectionOf(subject, "explicitMods"))) {
+        if (ScalesImplicits(PartsOf(subject, ModSection::Explicit))) {
             return std::nullopt;
         }
         const auto base = BaseImplicitsToday(subject);

@@ -679,7 +679,7 @@ namespace corpus {
                     ++m_uncategorised_items;
                     listed(Listed::NoCategory, at, item->typeLine());
                 }
-                for (const auto &[section, lines] : item->text_mods()) {
+                for (const ItemMods &lines : item->text_mods()) {
                     for (const QString &line : lines) {
                         ++m_mod_lines;
                         ModTable named;

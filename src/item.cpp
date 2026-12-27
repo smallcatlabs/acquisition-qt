@@ -435,57 +435,6 @@ void Item::LoadInfluences(const poe::Item &item)
 
 namespace {
 
-    // The sections an item's mod lines are shown and searched in. The
-    // crucible section holds the lines of the allocated nodes of a crucible
-    // tree (#675). They arrive apart from the arrays of mods
-    // (allocated_crucible_nodes), and no line of those arrays is sent there.
-    enum class ModSection {
-        Enchant,
-        Rune,
-        Implicit,
-        Fractured,
-        Explicit,
-        Crafted,
-        Mutated,
-        Vestigial,
-        Crucible
-    };
-
-    constexpr std::array kModSections = {ModSection::Enchant,
-                                         ModSection::Rune,
-                                         ModSection::Implicit,
-                                         ModSection::Fractured,
-                                         ModSection::Explicit,
-                                         ModSection::Crafted,
-                                         ModSection::Mutated,
-                                         ModSection::Vestigial,
-                                         ModSection::Crucible};
-
-    QString section_key(ModSection section)
-    {
-        switch (section) {
-        case ModSection::Enchant:
-            return QStringLiteral("enchantMods");
-        case ModSection::Rune:
-            return QStringLiteral("runeMods");
-        case ModSection::Implicit:
-            return QStringLiteral("implicitMods");
-        case ModSection::Fractured:
-            return QStringLiteral("fracturedMods");
-        case ModSection::Explicit:
-            return QStringLiteral("explicitMods");
-        case ModSection::Crafted:
-            return QStringLiteral("craftedMods");
-        case ModSection::Mutated:
-            return QStringLiteral("mutatedMods");
-        case ModSection::Vestigial:
-            return QStringLiteral("vestigialMods");
-        case ModSection::Crucible:
-            return QStringLiteral("crucibleMods");
-        }
-        return {};
-    }
-
     // The section a mod line goes to. Fractured, mutated, crafted and
     // vestigial mods have sections of their own; every other mod, flagged or
     // not, stays in the section of the array it arrived in, so no line the
@@ -625,21 +574,20 @@ namespace {
 
 void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of)
 {
-    std::array<ItemMods, kModSections.size()> sections;
-    // The side of each line, beside it.
-    std::array<std::vector<AffixSide>, kModSections.size()> sides;
-    // And its sources, by the section's key as in m_text_mods.
-    std::map<QString, std::vector<QStringList>> sources;
+    // The side and the sources of each line of m_text_mods, in its place.
+    std::array<std::vector<AffixSide>, kModSectionCount> sides;
+    std::array<std::vector<QStringList>, kModSectionCount> sources;
     // Gives the place the line took among its section's. The lines of a rune
     // and of a crucible node have none of the sources searched for here.
-    const auto add = [&sections, &sides, &sources](ModSection section,
-                                                   const QString &line,
-                                                   AffixSide side,
-                                                   const QStringList &line_sources = {}) {
-        sections[static_cast<size_t>(section)].push_back(line);
-        sides[static_cast<size_t>(section)].push_back(side);
-        sources[section_key(section)].push_back(line_sources);
-        return sections[static_cast<size_t>(section)].size() - 1;
+    const auto add = [this, &sides, &sources](ModSection section,
+                                              const QString &line,
+                                              AffixSide side,
+                                              const QStringList &line_sources = {}) {
+        const auto index = static_cast<size_t>(section);
+        m_text_mods[index].push_back(line);
+        sides[index].push_back(side);
+        sources[index].push_back(line_sources);
+        return m_text_mods[index].size() - 1;
     };
 
     if (item.enchantMods) {
@@ -685,9 +633,10 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     addArray(item.implicitMods, ModSection::Implicit);
     addArray(item.explicitMods, ModSection::Explicit);
 
-    // The lines of the allocated nodes of the crucible tree: each node's
-    // together, the nodes in the order of their numbers. Of a node itself
-    // only what GameText writes over its lines is kept (#666).
+    // The lines of the allocated nodes of the crucible tree, which arrive
+    // apart from the arrays of mods (#675): each node's together, the nodes
+    // in the order of their numbers. Of a node itself only what GameText
+    // writes over its lines is kept (#666).
     if (item.crucible) {
         for (const AllocatedCrucibleNode &node :
              allocated_crucible_nodes(*item.crucible, item.crucibleMods)) {
@@ -702,26 +651,21 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     // A crafted line makes the item crafted, also one that is fractured as
     // well and so filed among the fractured lines (route_mod): the game
     // still calls it Master Crafted (#680).
-    m_crafted = !sections[static_cast<size_t>(ModSection::Crafted)].empty()
-                || !m_fractured_crafted.empty();
-
-    for (const ModSection section : kModSections) {
-        const auto index = static_cast<size_t>(section);
-        m_text_mods[section_key(section)] = std::move(sections[index]);
-        if (std::ranges::any_of(sides[index],
-                                [](AffixSide side) { return side != AffixSide::Undecided; })) {
-            m_affix_sides[section_key(section)] = std::move(sides[index]);
-        }
-    }
+    m_crafted = !text_mods(ModSection::Crafted).empty() || !m_fractured_crafted.empty();
 
     // Every section is counted, the vestigial one too: the trade site
     // counts a vestigial line as an implicit stat and in its pseudo totals
     // (#360; trade-ground-truth T35). So is the crucible one: an allocated
     // node's line is part of what the item does, so it adds to the same mod
     // of another section and feeds the pseudo-mods as any line does (#675).
-    for (const auto &[name, mods] : m_text_mods) {
+    for (size_t index = 0; index < kModSectionCount; ++index) {
+        const ItemMods &mods = m_text_mods[index];
         for (size_t i = 0; i < mods.size(); ++i) {
-            AddModToTable(game_data, mods[i], m_mod_table, unnamed_lines(), sources[name][i]);
+            AddModToTable(game_data, mods[i], m_mod_table, unnamed_lines(), sources[index][i]);
+        }
+        if (std::ranges::any_of(sides[index],
+                                [](AffixSide side) { return side != AffixSide::Undecided; })) {
+            m_affix_sides[static_cast<ModSection>(index)] = std::move(sides[index]);
         }
     }
     // The scourge lines are no section of m_text_mods, but the trade site
@@ -1243,12 +1187,12 @@ QString Item::GameText() const
     // crafted as well. The game names both kinds of such a line, the
     // section's and then "Master Crafted", before the side or without one
     // (#668): "{ Fractured Master Crafted Suffix Modifier }".
-    const auto modLines = [this](const char *section,
+    const auto modLines = [this](ModSection section,
                                  const QString &header,
                                  const QString &sided = {},
                                  const std::vector<size_t> &master_crafted = {}) {
         QStringList lines;
-        const auto &mods = m_text_mods.at(section);
+        const auto &mods = text_mods(section);
         const auto sides = m_affix_sides.find(section);
         for (size_t i = 0; i < mods.size(); ++i) {
             const AffixSide side = (sides != m_affix_sides.end()) ? sides->second.at(i)
@@ -1272,7 +1216,7 @@ QString Item::GameText() const
     };
 
     QStringList enchants;
-    for (const auto &mod : m_text_mods.at("enchantMods")) {
+    for (const auto &mod : text_mods(ModSection::Enchant)) {
         enchants << mod + " (enchant)";
     }
     if (!enchants.isEmpty()) {
@@ -1281,20 +1225,25 @@ QString Item::GameText() const
 
     // A vestigial line is written with the implicits, where the game
     // documents the flag (#360).
-    const QStringList implicits = modLines("implicitMods", "{ Implicit Modifier }")
-                                  + modLines("vestigialMods", "{ Vestigial Implicit Modifier }");
+    const QStringList implicits = modLines(ModSection::Implicit, "{ Implicit Modifier }")
+                                  + modLines(ModSection::Vestigial,
+                                             "{ Vestigial Implicit Modifier }");
     if (!implicits.isEmpty()) {
         sections.push_back(implicits);
     }
 
     // Of the explicit section's lines only a rare-only one has a side.
-    QStringList explicits
-        = modLines("fracturedMods", "{ Fractured Modifier }", "{ Fractured", m_fractured_crafted)
-          + modLines("explicitMods",
-                     unique ? "{ Unique Modifier }" : "{ Explicit Modifier }",
-                     "{ Rare-only")
-          + modLines("craftedMods", "{ Master Crafted Modifier }", "{ Master Crafted")
-          + modLines("mutatedMods", "{ Foulborn Unique Modifier }");
+    QStringList explicits = modLines(ModSection::Fractured,
+                                     "{ Fractured Modifier }",
+                                     "{ Fractured",
+                                     m_fractured_crafted)
+                            + modLines(ModSection::Explicit,
+                                       unique ? "{ Unique Modifier }" : "{ Explicit Modifier }",
+                                       "{ Rare-only")
+                            + modLines(ModSection::Crafted,
+                                       "{ Master Crafted Modifier }",
+                                       "{ Master Crafted")
+                            + modLines(ModSection::Mutated, "{ Foulborn Unique Modifier }");
     // A veiled mod has one name on each side, which the game writes and
     // Awakened PoE Trade reads the mod by.
     for (int i = 0; i < m_veiled_prefixes; ++i) {
@@ -1407,7 +1356,7 @@ QString Item::GameText() const
     // note after it. It is pushed after the eldritch lines are appended, so
     // they are never appended to it.
     QStringList crucible;
-    const ItemMods &crucible_lines = m_text_mods.at("crucibleMods");
+    const ItemMods &crucible_lines = text_mods(ModSection::Crucible);
     size_t next_line = 0;
     for (const ItemCrucibleNode &node : m_crucible_nodes) {
         crucible << (node.tier

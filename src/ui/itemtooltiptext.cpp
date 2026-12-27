@@ -106,33 +106,26 @@ static QString ColorLines(const std::vector<QString> &lines, const char *color)
         .arg(color, QStringList{lines.begin(), lines.end()}.join("<br>"));
 }
 
-QString getTextMods(const Item &item, const QString &modType, const char *modColor)
+QString getTextMods(const Item &item, ModSection section, const char *modColor)
 {
-    const auto &item_mods = item.text_mods();
-    const auto it = item_mods.find(modType);
-    if (it == item_mods.end()) {
-        return QString();
-    }
-    if (it->second.empty()) {
-        return QString();
-    }
-    return ColorLines(it->second, modColor);
+    const ItemMods &lines = item.text_mods(section);
+    return lines.empty() ? QString() : ColorLines(lines, modColor);
 }
 
 std::vector<QString> GenerateMods(const Item &item)
 {
     // Create colored strings for each mod set.
-    const auto enchantMods = getTextMods(item, "enchantMods", "#b4b4ff");
-    const auto runeMods = getTextMods(item, "runeMods", "#b4b4ff");
-    const auto implicitMods = getTextMods(item, "implicitMods", "#88f");
-    const auto fracturedMods = getTextMods(item, "fracturedMods", "#a29162");
-    const auto explicitMods = getTextMods(item, "explicitMods", "#88f");
-    const auto craftedMods = getTextMods(item, "craftedMods", "#b4b4ff");
-    const auto mutatedMods = getTextMods(item, "mutatedMods", "#cd2285");
-    const auto vestigialMods = getTextMods(item, "vestigialMods", "#88f");
+    const auto enchantMods = getTextMods(item, ModSection::Enchant, "#b4b4ff");
+    const auto runeMods = getTextMods(item, ModSection::Rune, "#b4b4ff");
+    const auto implicitMods = getTextMods(item, ModSection::Implicit, "#88f");
+    const auto fracturedMods = getTextMods(item, ModSection::Fractured, "#a29162");
+    const auto explicitMods = getTextMods(item, ModSection::Explicit, "#88f");
+    const auto craftedMods = getTextMods(item, ModSection::Crafted, "#b4b4ff");
+    const auto mutatedMods = getTextMods(item, ModSection::Mutated, "#cd2285");
+    const auto vestigialMods = getTextMods(item, ModSection::Vestigial, "#88f");
     // The lines of the allocated nodes of a crucible tree, in the colour the
     // game gives them: rgb(255, 115, 57) (#675).
-    const auto crucibleMods = getTextMods(item, "crucibleMods", "#ff7339");
+    const auto crucibleMods = getTextMods(item, ModSection::Crucible, "#ff7339");
 
     // There are no spacers between fractured, explicit, and crafted mods.
     // Mutuated mods on foulborn uniques go at the bottom of this section as well.

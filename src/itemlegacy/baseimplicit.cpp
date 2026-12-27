@@ -125,8 +125,7 @@ namespace {
 
 std::optional<BaseImplicits> BaseImplicitsToday(const LegacySubject &subject)
 {
-    const auto section = subject.item.text_mods().find(QStringLiteral("implicitMods"));
-    if ((section == subject.item.text_mods().end()) || section->second.empty()) {
+    if (subject.item.text_mods(ModSection::Implicit).empty()) {
         return std::nullopt;
     }
     const poe::Item &reply = subject.reply;
@@ -159,14 +158,10 @@ bool IsImplicitOf(const BaseImplicits &base, const QString &line)
 
 std::optional<QString> OldBaseImplicit(const LegacySubject &subject, const BaseImplicits &base)
 {
-    const auto section = subject.item.text_mods().find(QStringLiteral("implicitMods"));
-    if (section == subject.item.text_mods().end()) {
-        return std::nullopt;
-    }
     const std::vector<Shown> shown = ShownBy(base.texts);
     const double quality = CatalystQuality(subject.reply);
 
-    for (const QString &line : section->second) {
+    for (const QString &line : subject.item.text_mods(ModSection::Implicit)) {
         if (AddedToAnyBase(line)) {
             continue;
         }

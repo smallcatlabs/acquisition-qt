@@ -54,31 +54,27 @@ std::optional<QString> RetiredModLegacy(const LegacySubject &subject)
     }
     const bool synthesis_kept = reply.synthesised.value_or(false) && !subject.item.corrupted();
 
-    // The reply's section, and the dataset's name for it.
-    static const std::array<std::pair<QString, QString>, 4> sections{{
-        {QStringLiteral("implicitMods"), QStringLiteral("implicit")},
-        {QStringLiteral("fracturedMods"), QStringLiteral("fractured")},
-        {QStringLiteral("explicitMods"), QStringLiteral("explicit")},
-        {QStringLiteral("craftedMods"), QStringLiteral("crafted")},
+    // The item's section, and the dataset's name for it.
+    static const std::array<std::pair<ModSection, QString>, 4> sections{{
+        {ModSection::Implicit, QStringLiteral("implicit")},
+        {ModSection::Fractured, QStringLiteral("fractured")},
+        {ModSection::Explicit, QStringLiteral("explicit")},
+        {ModSection::Crafted, QStringLiteral("crafted")},
     }};
-    for (const auto &[member, section] : sections) {
-        const auto lines = subject.item.text_mods().find(member);
-        if (lines == subject.item.text_mods().end()) {
-            continue;
-        }
-        for (const QString &text : lines->second) {
+    for (const auto &[section, name] : sections) {
+        for (const QString &text : subject.item.text_mods(section)) {
             // A mod of two lines can arrive as one string.
             for (const QString &line : text.split(u'\n', Qt::SkipEmptyParts)) {
                 const auto entries = reference.RetiredModsFor(AffixTable::KeyOf(line),
                                                               category,
-                                                              section);
+                                                              name);
                 for (const LegacyReference::RetiredMod *entry : entries) {
                     if (entry->synthesised && !synthesis_kept) {
                         continue;
                     }
                     const auto item_class
-                        = std::ranges::find_if(entry->item_classes, [&](const QString &name) {
-                              return name.compare(category, Qt::CaseInsensitive) == 0;
+                        = std::ranges::find_if(entry->item_classes, [&](const QString &listed) {
+                              return listed.compare(category, Qt::CaseInsensitive) == 0;
                           });
                     return QStringLiteral(
                                "has \"%1\", which can no longer be added to %2 (since %3)")

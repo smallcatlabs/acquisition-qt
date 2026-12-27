@@ -56,11 +56,7 @@ namespace {
     // The item's first enchantment line that `type` names, or nothing.
     std::optional<QString> EnchantmentOf(const LegacyReference::ItemType &type, const Item &item)
     {
-        const auto lines = item.text_mods().find(QStringLiteral("enchantMods"));
-        if (lines == item.text_mods().end()) {
-            return std::nullopt;
-        }
-        for (const QString &line : lines->second) {
+        for (const QString &line : item.text_mods(ModSection::Enchant)) {
             if (std::ranges::find(type.enchantments, AffixTable::KeyOf(line))
                 != type.enchantments.end()) {
                 return line.simplified();
