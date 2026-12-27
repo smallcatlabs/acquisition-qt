@@ -138,6 +138,9 @@ void ConnectGameData(MainWindow &main_window, RePoE &repoe)
         main_window.OnGameDataLoaded(game_data);
         return;
     }
+    // Shown until the cache load, which waits for the game data, says how far
+    // it is.
+    main_window.OnStatusUpdate(ProgramState::Initializing, "Waiting for the game data");
     QObject::connect(
         &repoe,
         &RePoE::finished,

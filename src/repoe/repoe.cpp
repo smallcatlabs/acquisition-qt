@@ -18,7 +18,6 @@
 #include "replytimeout.h"
 #include "util/fatalerror.h"
 #include "util/networkmanager.h"
-#include "util/programstate.h"
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
 // The files both games' exports have, under the same names. A file added here
@@ -99,8 +98,6 @@ void RePoE::Init(const QString &data_dir, poe::Game game)
             Finish(std::move(saved));
         }
     }
-
-    emit StatusUpdate(ProgramState::Initializing, "Waiting for RePoE version.");
 
     const QString url = m_source->url + "/version.txt";
 
@@ -183,7 +180,6 @@ void RePoE::OnVersionReceived(QNetworkReply *reply)
 void RePoE::BeginUpdate()
 {
     spdlog::info("RePoE: beginning update");
-    emit StatusUpdate(ProgramState::Initializing, "Waiting for RePoE item classes.");
 
     m_needed_files = Filenames();
     m_downloaded_files.clear();
@@ -197,7 +193,6 @@ void RePoE::RequestNextFile()
 
     } else {
         const QString &filename = m_needed_files.constLast();
-        emit StatusUpdate(ProgramState::Initializing, "Waiting for RePoE file: " + filename);
 
         spdlog::debug("RePoE: requesting {}", filename);
         const QString url = m_source->url + "/" + filename;
@@ -319,9 +314,6 @@ void RePoE::FinishWithLocalFiles(const QString &reason)
 
 std::shared_ptr<const GameData> RePoE::Build(const QString &suffix)
 {
-    emit StatusUpdate(ProgramState::Initializing,
-                      "RePoE updating item classes, base types, and mods");
-
     GameDataFiles files{.item_classes = ReadFile("item_classes.min.json" + suffix),
                         .base_items = ReadFile("base_items.min.json" + suffix),
                         .stat_translations = {},
