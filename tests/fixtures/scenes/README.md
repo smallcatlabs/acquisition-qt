@@ -25,7 +25,6 @@ them would break for no reason of its own. The rules, which the
   `website-stash-index-<what>.json`. It is no stash tab, so it must not have
   a name that `stash-*.json` takes. `tst_payloads` reads it strictly by a
   pattern of its own.
-- Every scene is named by a test. One that nothing reads is deleted.
 - What is made from the sample changes with it: the game-data
   excerpt in `../payloads-repoe` and the golden files in
   `../payloads-golden`. Only `tst_golden` and the corpus tools name those

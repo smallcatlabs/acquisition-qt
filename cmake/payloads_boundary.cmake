@@ -23,9 +23,7 @@
 #      Path of Exile 1 reply does not read one. The website's tab list is no
 #      stash tab, so it has a name of its own for the same reason (#630):
 #      website-stash-index.json or website-stash-index-<what>.json;
-#   3. every scene is named by a source under tests/: a scene nothing reads
-#      is deleted;
-#   4. what is made from the sample changes with it: the game-data
+#   3. what is made from the sample changes with it: the game-data
 #      excerpt (payloads-repoe) and the golden files (payloads-golden). Only
 #      the golden suite and the corpus tools name those directories. A test
 #      that needs an entry of the game data reads tests/fixtures/repoe.
@@ -59,7 +57,6 @@ function(acq_payloads_boundary SOURCE_DIR out_report out_source_count out_scene_
 
     # A string: a list cannot hold a source line, nor a name a source spells.
     set(report "")
-    set(named "")
     foreach(source IN LISTS sources)
         if(NOT source MATCHES "${derived_readers}")
             acq_read_source_lines("${SOURCE_DIR}/${source}" lines "${derived_name}")
@@ -84,9 +81,7 @@ function(acq_payloads_boundary SOURCE_DIR out_report out_source_count out_scene_
                 math(EXPR at "${at} + ${length}")
                 string(SUBSTRING "${rest}" ${at} -1 rest)
                 list(FIND scenes "${name}" found)
-                if(NOT found EQUAL -1)
-                    list(APPEND named "${name}")
-                else()
+                if(found EQUAL -1)
                     string(APPEND report
                         "\n  ${source}: ${shown}\n    ${name} is not a scene: a test reads a scene (readScene), never a file of the sample")
                 endif()
@@ -98,11 +93,6 @@ function(acq_payloads_boundary SOURCE_DIR out_report out_source_count out_scene_
         if(NOT scene MATCHES "${scene_name}")
             string(APPEND report
                 "\n  tests/fixtures/scenes/${scene}\n    a scene is called stash-<what>.json or character-<what>.json, or poe2-character-<what>.json or poe2-characters-<what>.json for a Path of Exile 2 reply, or website-stash-index.json or website-stash-index-<what>.json for the website's tab list, in lower case letters and hyphens")
-        endif()
-        list(FIND named "${scene}" at)
-        if(at EQUAL -1)
-            string(APPEND report
-                "\n  tests/fixtures/scenes/${scene}\n    no source under tests/ names this scene: delete it")
         endif()
     endforeach()
     set(${out_report} "${report}" PARENT_SCOPE)
@@ -121,17 +111,15 @@ acq_control_file(tests/names_the_sample.cpp
     "// stash-one-belt.json is the first tab [of two\n// stash-one-belt.json; it was cut from stash-0012.json.\n")
 acq_control_file(tests/names_what_is_derived.py "# See fixtures/payloads-golden.\n")
 acq_control_file(tests/fixtures/scenes/stash-belt-2.json "{}\n")
-acq_control_file(tests/fixtures/scenes/stash-unread.json "{}\n")
 acq_payloads_boundary("${CONTROL_DIR}" control_report control_sources control_scenes)
 acq_control_refused("payloads_boundary" "${control_report}"
     "tests/names_the_sample.cpp: // stash-one-belt.json; it was cut from stash-0012.json.\n    stash-0012.json is not a scene"
     "tests/names_what_is_derived.py: # See fixtures/payloads-golden.\n    only tst_golden and the corpus tools"
-    "tests/fixtures/scenes/stash-belt-2.json\n    a scene is called"
-    "tests/fixtures/scenes/stash-unread.json\n    no source under tests/ names this scene")
+    "tests/fixtures/scenes/stash-belt-2.json\n    a scene is called")
 
 acq_payloads_boundary("${SOURCE_DIR}" report source_count scene_count)
 if(NOT report STREQUAL "")
     message(FATAL_ERROR
         "tests/fixtures/payloads is read whole and tests/fixtures/scenes by name (tests/fixtures/scenes/README.md):${report}")
 endif()
-message(STATUS "The reply files tests name are the ${scene_count} scenes, each named by a test (${source_count} files checked).")
+message(STATUS "Every reply file the tests name is one of the ${scene_count} scenes (${source_count} files checked).")

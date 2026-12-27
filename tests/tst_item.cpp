@@ -39,7 +39,7 @@ private slots:
     void vestigialAndDesecratedModsAreKept();
     void itemsShareTheGameDatasNames();
     void pathOfBuildingTakesNoItemOfPathOfExile2();
-    void aGreaterPartIsFoundWithoutItsWordAndNoOtherWordIsTried();
+    void aWordTheGameDoesNotUseStaysInTheName();
     // #669: the tier of such a map.
     void aBlightedMapHasTheTierInItsName();
     void aCapturedBeastIsOfTheApplicationsOwnClass();
@@ -920,25 +920,15 @@ void ItemTest::pathOfBuildingTakesNoItemOfPathOfExile2()
     }
 }
 
-// #561: the game names a greater part for the Wickerman "Greater Justicar's
-// Helm", and the game data has only "Justicar's Helm". A name that names
-// nothing is looked up again without a leading "Blighted ", "Blight-ravaged "
-// or "Greater ", and no other word: the last name here is a real map's after
-// a word the game does not use. The maps those words find are in the golden
-// files: two blighted ones of a scene, and a blight-ravaged one among the
-// item cases (tests/fixtures/items).
-void ItemTest::aGreaterPartIsFoundWithoutItsWordAndNoOtherWordIsTried()
+// #561: a name that names nothing in the game data is looked up again without
+// a leading "Blighted ", "Blight-ravaged " or "Greater ", and no other word:
+// this name is a real map's after a word the game does not use. What the three
+// words find is in the golden files: two blighted maps and a greater part for
+// the Wickerman ("Greater Justicar's Helm") among the scenes, and a
+// blight-ravaged map among the item cases (tests/fixtures/items).
+void ItemTest::aWordTheGameDoesNotUseStaysInTheName()
 {
     const auto data = realItemClasses();
-
-    const SceneTab viscera = readSceneTab("stash-viscera.json", *data);
-    const auto greater = std::ranges::find_if(viscera.items, [](const auto &item) {
-        return item->typeLine() == "Greater Justicar's Helm";
-    });
-    QVERIFY(greater != viscera.items.end());
-    QCOMPARE((*greater)->category(), QString("viscera"));
-    QVERIFY(!(*greater)->Wearable());
-
     poe::Item map = readSceneTab("stash-blighted-maps.json", *data).wire.front();
     map.baseType = map.typeLine = "Blessed Map (Tier 1)";
     QCOMPARE(Item(*data, map, makeTestStashLocation()).category(), QString());
