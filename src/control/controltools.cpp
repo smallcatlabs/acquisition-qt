@@ -421,6 +421,15 @@ namespace {
 
 mcp::Called ControlHelpAnswer(const QJsonObject &arguments)
 {
+    // Refused as mcp::Protocol refuses an argument a tool does not have, in
+    // its words: `acquisition control` answers this tool without one.
+    for (const QString &given : arguments.keys()) {
+        if (given != kTopicArgument) {
+            return mcp::Text(QString("help has no argument `%1`: it takes `%2`")
+                                 .arg(given, kTopicArgument),
+                             true);
+        }
+    }
     const QString topics = QString("the topics are `%1`").arg(HelpTopics().join("`, `"));
     const QJsonValue given = arguments.value(kTopicArgument);
     if (!IsGiven(given)) {

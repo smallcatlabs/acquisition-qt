@@ -90,6 +90,10 @@ expect("${printed}" "^places \\(object\\): [^\n]*The values of one key are alter
     "`control help` of an argument")
 run(1 control help "{\"topic\": \"nonesuch\"}" --data-dir "${data}")
 expect("${printed}" "there is no topic `nonesuch`: the topics are `status`" "`control help` of no topic")
+# An argument it does not have is refused here as the application refuses one
+# of any tool, and not taken for a call without a topic.
+run(1 control help "{\"topci\": \"items\"}" --data-dir "${data}")
+expect("${printed}" "^help has no argument `topci`: it takes `topic`\n$" "`control help` of a misspelled argument")
 
 # The MCP server lists its tools without an application, and a call says in
 # its answer that nothing answers.
