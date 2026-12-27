@@ -65,6 +65,7 @@ private slots:
     void aPriceIsStoredInItsOwnColumns();
     void importKeepsATabsManualPrice();
     void importStoppedAtATabWritesNothing();
+    void importSaysWhyATableCannotBeUsed();
     void manualPriceSurvivesAReadableNote();
     void noteInAGameWordPricesTheItem();
     void manualPriceSurvivesANoteInAGameWord();
@@ -1070,6 +1071,22 @@ void BuyoutManagerTest::importStoppedAtATabWritesNothing()
                  && result.error.contains("test: tab blocked"),
              qPrintable(result.error));
     QCOMPARE(storedPriceRows(*fixture.db), before);
+}
+
+// The user reads this error in the import's report.
+void BuyoutManagerTest::importSaysWhyATableCannotBeUsed()
+{
+    BuyoutManagerFixture fixture;
+    QSqlQuery q(*fixture.db);
+    QVERIFY(q.exec("ALTER TABLE location_buyouts RENAME TO location_buyouts_hidden"));
+    const auto result = fixture.repo
+                            ->saveImportBatch({},
+                                              {LocationBuyoutWrite{.buyout = makeChaosBuyout(5.0),
+                                                                   .location_id = "tab-1"}});
+    QVERIFY(!result.success);
+    QVERIFY2(result.error.startsWith("Could not prepare location buyout import: ")
+                 && result.error.contains("no such table: location_buyouts"),
+             qPrintable(result.error));
 }
 
 // #273, the user-visible half: a note in a word the game writes

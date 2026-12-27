@@ -309,10 +309,15 @@ namespace {
         }
         QSqlQuery compare(db);
         QSqlQuery write(db);
-        if (!compare.prepare(selectAuthored(table.compare, table.of_id))
-            || !write.prepare(table.write)) {
+        const auto notPrepared = [&table](const QSqlQuery &query) {
             return QString("Could not prepare %1 buyout import: %2")
-                .arg(table.name, write.lastError().text());
+                .arg(table.name, query.lastError().text());
+        };
+        if (!compare.prepare(selectAuthored(table.compare, table.of_id))) {
+            return notPrepared(compare);
+        }
+        if (!write.prepare(table.write)) {
+            return notPrepared(write);
         }
         results.reserve(rows.size());
         for (const Row &row : rows) {
