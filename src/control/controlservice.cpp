@@ -269,6 +269,58 @@ std::expected<PlaceSelection, QString> ControlService::selectPlaces(const QJsonO
                         });
 }
 
+std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject &arguments,
+                                                              Search &search) const
+{
+    const QJsonValue given = arguments.value(kSearchArgument);
+    if (IsGiven(given) && !given.isObject()) {
+        return std::unexpected(SearchRefused("search is not a JSON object"));
+    }
+    const QJsonObject keys = given.toObject();
+    for (auto key = keys.begin(); key != keys.end(); ++key) {
+        if ((key.key() != kTradeKey) && (key.key() != kTabKey)) {
+            return std::unexpected(SearchRefused(QString("search has no key `%1`").arg(key.key())));
+        }
+        if (IsGiven(key.value()) && !key.value().isString()) {
+            return std::unexpected(SearchRefused(QString("`%1` is not a text").arg(key.key())));
+        }
+    }
+    const QJsonValue trade = keys.value(kTradeKey);
+    const QJsonValue tab = keys.value(kTabKey);
+    if (IsGiven(trade) && IsGiven(tab)) {
+        return std::unexpected(
+            SearchRefused(QString("search has both `%1` and `%2`").arg(kTradeKey, kTabKey)));
+    }
+
+    // A trade link, as the window's Import Trade Link reads it and puts it
+    // on the search tab it opens (MainWindow::OnTradeLink). A link that
+    // cannot be read is refused in the sentence the window says of it.
+    if (IsGiven(trade)) {
+        const auto asked = m_main_window.ReadTradeSearch(trade.toString());
+        if (!asked) {
+            return std::unexpected(asked.error());
+        }
+        search.setFilters(asked->states, asked->groups_off);
+        return asked->notes;
+    }
+
+    // A search tab of the window: its filters as they are, read and copied.
+    // The tab keeps its view and its rows, and is not shown.
+    if (IsGiven(tab)) {
+        QStringList names;
+        for (const Search *shown : m_main_window.SearchTabs()) {
+            if (shown->caption() == tab.toString()) {
+                search.setFilters(shown->filterStates(), shown->groupsOff());
+                return QStringList();
+            }
+            names << shown->caption();
+        }
+        return std::unexpected(QString("no search tab is named `%1`: the window's are `%2`")
+                                   .arg(tab.toString(), names.join("`, `")));
+    }
+    return QStringList();
+}
+
 std::expected<PlaceSelection, QString> ControlService::selectPlacesToActOn(
     const char *tool, const QJsonObject &arguments) const
 {
@@ -462,9 +514,15 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     // A search of the control's own over the published items, built for
     // this call and dropped after it: it is no search tab of the window,
     // which neither shows nor stores it (MainWindow::MakeSearch), and no
-    // refresh reaches it. No filter of it is set, so every place has its
-    // bucket, with the items the window shows under that place.
+    // refresh reaches it. Without `search` no filter of it is set, so every
+    // place has its bucket, with the items the window shows under that
+    // place. With one, a place has a bucket if an item of it matches, as in
+    // a search tab that filters.
     const std::unique_ptr<Search> search = m_main_window.MakeSearch();
+    const auto notes = setSearch(arguments, *search);
+    if (!notes) {
+        return mcp::Text(notes.error(), true);
+    }
     search->FilterItems(m_items_manager.items());
 
     qint64 matched = 0;
@@ -485,6 +543,7 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     }
     return Json({{"matched", matched},
                  {"matched_nothing", selected->matched_nothing},
+                 {"notes", QJsonArray::fromStringList(*notes)},
                  {"left_out", matched - rows.size()},
                  {"items", rows}});
 }
@@ -495,8 +554,9 @@ mcp::Called ControlService::searches() const
     QJsonArray rows;
     for (const Search *tab : m_main_window.SearchTabs()) {
         // Counted here, from the tab's filters as they are and the published
-        // items. The count in the tab's own label is of when the window last
-        // filtered it, and a tab not shown since the start has none.
+        // items, which is what `items` answers for the tab. The count in the
+        // tab's own label is of when the window last filtered it, and a tab
+        // not shown since the start has none.
         const auto matching = std::ranges::count_if(held, [tab](const auto &item) {
             return tab->MatchesActiveFilters(*item);
         });

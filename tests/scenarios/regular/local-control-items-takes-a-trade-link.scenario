@@ -1,0 +1,123 @@
+# The local control's tool `items` (docs/user/local-control.md, #930) takes a
+# search: `search` says what the items must match, beside `places`, which
+# says where. A search link of the Path of Exile 1 trade site, or the id at
+# its end, is read as the window's Import Trade Link reads it, with no
+# request made, and `notes` says what of the link the search does not ask.
+# The search is the call's own: the window's search tabs, its search form,
+# its rows and its selection are as they were.
+setting local_control true
+start
+login
+open group Miscellaneous
+type 75 in Item Level min
+select Hypnotic Finger
+check tree
+  |   [-] #22, "~price 2 chaos" [price 2 chaos]
+  |         Sol Buckle Chain Belt | price 2 chaos
+  | *>      Hypnotic Finger Moonstone Ring | price 2 chaos
+check search tabs
+  | > Search 1 [2]
+check field Item Level min
+  | 75
+
+# A search of the maintainer's own (`covens` in
+# tests/fixtures/trade-links/searches.txt), as the link the site gives for
+# it: any item with cold resistance. Two of the seven items have some.
+check control items {"search": {"trade": "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}}
+  | {
+  |     "items": [
+  |         {"Ar":"644","ES":"131","Mast":"M","Name":"Viper Suit Loricated Ringmail","Q":"20","id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","ilvl":69,"place":"KB/CF Champ","place_id":"334e2297b2"},
+  |         {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"price 3 chaos","Q":"20","id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","ilvl":46,"place":"Market","place_id":"11ecbfa123"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# The id alone, of a search written by hand in the shape the site writes:
+# {"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"filters":{"ilvl":{"min":70}}},"trade_filters":{"filters":{"price":{"max":1,"option":"chaos"}}}}}
+# Item level 70 and up is taken over. The price of a listing is not: a note
+# says so, and the items are those of the rest of the search.
+check control items {"search": {"trade": "H4sIAAAAAAAA_3VOuwoCMRD8l6lTaCXsr8ghIRdxISYhu4pH2H-XyxWmcap5wnSIen0JqKNU5ZJB8HmDuZEI6NqhW43DX-Fw56Sx7cFiyyQ7nizhNumJcnqno5JBl5OZOWjza_zTr41DHAP_AZ3d71x4-CKwHV9qjjV5vQAAAA"}, "limit": 1}
+  | {
+  |     "items": [
+  |         {"Corr":"C","Name":"Hollow Vision Hypnotic Eye Jewel","id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","ilvl":72,"place":"KB/CF Champ","place_id":"334e2297b2"}
+  |     ],
+  |     "left_out": 3,
+  |     "matched": 4,
+  |     "matched_nothing": {},
+  |     "notes": [
+  |         "\"trade_filters.price\" is about a listing on the site and has no meaning here."
+  |     ]
+  | }
+
+# Beside `places`: what matches, of the places selected. A place selected
+# that holds no match has no rows, and that is no failure.
+check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}, "places": {"names": ["Market"]}}
+  | {
+  |     "items": [
+  |         {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"price 3 chaos","Q":"20","id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","ilvl":46,"place":"Market","place_id":"11ecbfa123"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}, "places": {"names": ["~price 2 chaos"]}}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A link that cannot be read is refused with the sentence the window's
+# Import Trade Link says of it: a link of the short kind does not hold its
+# search, and nothing is asked of the site.
+check control items {"search": {"trade": "https://www.pathofexile.com/trade/search/Standard/Q3rKXnTn"}}
+  | (the tool could not)
+  | This link does not hold its search. The site's older, short links are only a name the site knew the search by.
+check control items {"search": {"trade": "a ring with life"}}
+  | (the tool could not)
+  | This is not a search link of the Path of Exile trade site.
+
+# The argument is refused where it cannot be read, with the keys there are.
+check control items {"search": {"link": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}}
+  | (the tool could not)
+  | search has no key `link`: search takes one of `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+check control items {"search": {"trade": 5}}
+  | (the tool could not)
+  | `trade` is not a text: search takes one of `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+check control items {"search": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}
+  | (the tool could not)
+  | search is not a JSON object: search takes one of `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+
+# `null` is as if it were left out, and so is a search that asks nothing.
+check control items {"search": null, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"trade": null}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# The tool looked: the window is as it was.
+check tree changes
+check search tabs
+  | > Search 1 [2]
+check field Item Level min
+  | 75
+check dialogs
+check api
+check website

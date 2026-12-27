@@ -1,0 +1,67 @@
+# The local control's tool `items` (docs/user/local-control.md, #930) takes
+# the search of one of the window's search tabs, named by its caption: the
+# tab's filters as they are now, run on a search of the call's own. The tab
+# is read and not shown: the window stays on the tab it is on.
+setting local_control true
+start
+login
+open group Miscellaneous
+type 75 in Item Level min
+
+# A second search tab, as Import Trade Link opens one: any item with cold
+# resistance (`covens` in tests/fixtures/trade-links/searches.txt). The
+# window now shows this one, and the first is behind it.
+answer H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA
+click Import Trade Link
+check search tabs
+  |   Search 1 [2]
+  | > Search 2 [2]
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Viper Suit Loricated Ringmail
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+
+# The tab that is not shown: item level 75 and up.
+check control items {"search": {"tab": "Search 1"}}
+  | {
+  |     "items": [
+  |         {"Name":"Sol Buckle Chain Belt","Price":"price 2 chaos","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","ilvl":80,"place":"~price 2 chaos","place_id":"841d47b994"},
+  |         {"Name":"Hypnotic Finger Moonstone Ring","Price":"price 2 chaos","id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","ilvl":78,"place":"~price 2 chaos","place_id":"841d47b994"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# The tab that is shown, beside `places`.
+check control items {"search": {"tab": "Search 2"}, "places": {"names": ["Market"]}}
+  | {
+  |     "items": [
+  |         {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"price 3 chaos","Q":"20","id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","ilvl":46,"place":"Market","place_id":"11ecbfa123"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A caption that no tab has is refused, with the captions there are.
+check control items {"search": {"tab": "Search 3"}}
+  | (the tool could not)
+  | no search tab is named `Search 3`: the window's are `Search 1`, `Search 2`
+
+# One search is asked, not two; and a caption is a text.
+check control items {"search": {"tab": "Search 1", "trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}}
+  | (the tool could not)
+  | search has both `trade` and `tab`: search takes one of `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+check control items {"search": {"tab": 1}}
+  | (the tool could not)
+  | `tab` is not a text: search takes one of `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+
+# The tool looked: the window shows the tab it showed, with the rows it had.
+check search tabs
+  |   Search 1 [2]
+  | > Search 2 [2]
+check rows changes

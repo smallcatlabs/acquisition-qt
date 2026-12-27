@@ -28,7 +28,8 @@ check control items {"places": {"names": ["Market"]}}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {}
+  |     "matched_nothing": {},
+  |     "notes": []
   | }
 
 # Every place: the places in the order `tabs` lists them. No more rows than
@@ -41,7 +42,8 @@ check control items {"limit": 2}
   |     ],
   |     "left_out": 5,
   |     "matched": 7,
-  |     "matched_nothing": {}
+  |     "matched_nothing": {},
+  |     "notes": []
   | }
 
 # A client that writes `null` for an argument it leaves out has left it out,
@@ -51,7 +53,8 @@ check control items {"places": null, "limit": 0}
   |     "items": [],
   |     "left_out": 7,
   |     "matched": 7,
-  |     "matched_nothing": {}
+  |     "matched_nothing": {},
+  |     "notes": []
   | }
 
 # A place that no tab or character is has no items, and is said as `tabs`
@@ -61,7 +64,8 @@ check control items {"places": {"names": ["Market", "Sale 9"]}, "limit": 0}
   |     "items": [],
   |     "left_out": 1,
   |     "matched": 1,
-  |     "matched_nothing": {"names":["Sale 9"]}
+  |     "matched_nothing": {"names":["Sale 9"]},
+  |     "notes": []
   | }
 
 # The arguments are refused as `tabs` refuses them.

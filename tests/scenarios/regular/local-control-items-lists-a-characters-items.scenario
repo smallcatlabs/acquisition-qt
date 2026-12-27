@@ -15,21 +15,24 @@ check control items {"places": {"names": ["ExampleCharacter1"]}}
   |     ],
   |     "left_out": 0,
   |     "matched": 2,
-  |     "matched_nothing": {}
+  |     "matched_nothing": {},
+  |     "notes": []
   | }
 check control items {"places": {"names": ["ExampleCharacter2"]}}
   | {
   |     "items": [],
   |     "left_out": 0,
   |     "matched": 0,
-  |     "matched_nothing": {}
+  |     "matched_nothing": {},
+  |     "notes": []
   | }
 check control items {"places": {"types": ["Character"]}, "limit": 0}
   | {
   |     "items": [],
   |     "left_out": 2,
   |     "matched": 2,
-  |     "matched_nothing": {}
+  |     "matched_nothing": {},
+  |     "notes": []
   | }
 
 # A skill an item grants comes from the game without an id (#643), so its row
@@ -54,5 +57,6 @@ check control items {"places": {"names": ["ExampleCharacter7"]}}
   |     ],
   |     "left_out": 0,
   |     "matched": 12,
-  |     "matched_nothing": {}
+  |     "matched_nothing": {},
+  |     "notes": []
   | }
