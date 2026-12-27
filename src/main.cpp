@@ -184,6 +184,21 @@ int main(int argc, char *argv[])
     parser.addOption(option_check_tls);
     parser.process(a);
 
+    // The application takes options alone. `control` and `mcp` are modes only
+    // as the first word (ControlModeOf), so one that follows an option arrives
+    // here, as a mistyped one does: refused as Qt refuses an option it does
+    // not know, and with the control's status for a command line that is not
+    // understood, before anything of the application starts (#943).
+    if (const QStringList words = parser.positionalArguments(); !words.isEmpty()) {
+        QCommandLineParser::showMessageAndExit(
+            QCommandLineParser::MessageType::Error,
+            QString("acquisition: `%1` is not understood here: Acquisition takes options alone "
+                    "(--help), and `control` or `mcp` as its first word, before any option.\n"
+                    "Usage: acquisition control [<tool> [<arguments>]] [--data-dir <directory>]\n")
+                .arg(words.first()),
+            kControlUsage);
+    }
+
     // The packaging workflows run the packaged binary with this option, so a
     // package whose Qt has no working TLS backend fails its build instead of
     // failing at a user's start-up. It answers before the data directory,
