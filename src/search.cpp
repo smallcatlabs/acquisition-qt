@@ -117,6 +117,15 @@ void Search::setGroupsOff(std::set<FilterGroup> groups)
     m_states_dirty = true;
 }
 
+void Search::setFilters(const std::vector<FilterState> &states, std::set<FilterGroup> groups_off)
+{
+    Q_ASSERT(states.size() == m_filter_states.size());
+    for (size_t index = 0; index < states.size(); ++index) {
+        setFilterState(static_cast<qsizetype>(index), states[index]);
+    }
+    setGroupsOff(std::move(groups_off));
+}
+
 bool Search::TakesPart(qsizetype index) const
 {
     return !m_groups_off.contains(m_filter_catalog[index].group) && IsActive(filterStateAt(index));

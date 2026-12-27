@@ -142,6 +142,8 @@ public:
     const FilterCatalog &catalog() const { return m_filter_catalog; }
     qsizetype filterStateCount() const { return static_cast<qsizetype>(m_filter_states.size()); }
     const FilterState &filterStateAt(qsizetype index) const;
+    // Every filter's state, in the catalogue's order.
+    const std::vector<FilterState> &filterStates() const { return m_filter_states; }
 
     // The only way to change a filter state. Marks the search dirty when the
     // new state differs, so a state changed while this search is in the
@@ -153,6 +155,12 @@ public:
     // the search dirty as setFilterState does.
     const std::set<FilterGroup> &groupsOff() const { return m_groups_off; }
     void setGroupsOff(std::set<FilterGroup> groups);
+
+    // All that the search asks, at once: a state for each filter, in the
+    // catalogue's order, and the groups switched off. This is how a search
+    // comes to ask what a link of the trade site asks (TradeSearch,
+    // tradelink.h), or what another search does.
+    void setFilters(const std::vector<FilterState> &states, std::set<FilterGroup> groups_off);
 
     // Items-dirty: the items under this search changed and its rows were
     // not brought up to date. Set for a background search by every delta
