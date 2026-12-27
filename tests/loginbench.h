@@ -145,6 +145,13 @@ public:
     // The name a line of the window is written with, or the line.
     static QString named(const QString &text);
 
+    // From here to the end of the test function a warning fails it, as
+    // QTest::failOnWarning() does, but for one warning that is no row's: on
+    // macOS the first font a process resolves can bring "Populating font
+    // family aliases took N ms", when the font asked for is not installed
+    // and the lookup was slow (#952).
+    static void failOnWarnings();
+
     LoginDialog &window() const;
 
 private:

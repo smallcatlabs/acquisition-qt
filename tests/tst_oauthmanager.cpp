@@ -58,7 +58,7 @@ namespace {
 // no row may bring one.
 void OAuthManagerTest::init()
 {
-    QTest::failOnWarning();
+    LoginBench::failOnWarnings();
 }
 
 // The login's transitions (oauthmanager.cpp has the diagram, F77 the rule): a
