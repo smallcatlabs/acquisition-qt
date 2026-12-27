@@ -1,0 +1,33 @@
+# A character's items are listed as a stash tab's are
+# (docs/user/local-control.md, #930), and a place that holds no item has no
+# row: a character that was not fetched.
+scene poe2
+setting local_control true
+start
+login
+select ExampleCharacter1
+refresh Refresh Selected
+check control items {"places": {"names": ["ExampleCharacter1"]}}
+  | {
+  |     "items": [
+  |         {"Name":"Lesser Life Flask","id":"a2374deab510402d122ec7697c93836efd0f678b96b9cddced691e8c4276eeb4","ilvl":1,"place":"ExampleCharacter1","place_id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8"},
+  |         {"Name":"Lesser Mana Flask","id":"02a6b4d5e71b282988ee66b34fb17b029b43c36e4984a0ea2f330134687c6096","ilvl":1,"place":"ExampleCharacter1","place_id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {}
+  | }
+check control items {"places": {"names": ["ExampleCharacter2"]}}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {}
+  | }
+check control items {"places": {"types": ["Character"]}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {}
+  | }

@@ -8,21 +8,27 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStringList>
+#include <QVariant>
 
 #include <algorithm>
 #include <cmath>
 #include <expected>
 #include <iterator>
 #include <map>
+#include <memory>
 #include <variant>
 
+#include "bucket.h"
 #include "buyoutmanager.h"
+#include "column.h"
 #include "control/controltools.h"
 #include "control/placeselector.h"
+#include "item.h"
 #include "itemsmanager.h"
 #include "locationinventory.h"
 #include "poe/realm.h"
 #include "refreshworker.h"
+#include "search.h"
 #include "sessionidentity.h"
 #include "shop.h"
 #include "ui/mainwindow.h"
@@ -86,6 +92,35 @@ namespace {
         return qsizetype(std::min(limit, 1e9));
     }
 
+    // An item as a row of an answer: its id, the place it is shown under,
+    // and what each column of the window's item list says of it, under the
+    // column's heading. The columns are the search's, which are the window's
+    // (Search::columns), so a column added there is a key here and nothing
+    // describes an item a second time. A column that says nothing of the
+    // item is left out.
+    QJsonObject ItemRow(const Search &search, const Item &item, const ItemLocation &place)
+    {
+        QJsonObject row{{"id", item.id()}, {"place", PlaceName(place)}, {"place_id", place.id()}};
+        QString heading;
+        for (const auto &column : search.columns()) {
+            // A column without a heading goes on from the one before it:
+            // the second and third of an item's elemental damages.
+            if (const QString name = column->name(); !name.isEmpty()) {
+                heading = name;
+            }
+            const QVariant said = column->value(item);
+            if (said.toString().isEmpty()) {
+                continue;
+            }
+            const auto before = row.constFind(heading);
+            row.insert(heading,
+                       (before == row.constEnd())
+                           ? QJsonValue::fromVariant(said)
+                           : QJsonValue(before->toString() + ", " + said.toString()));
+        }
+        return row;
+    }
+
 } // namespace
 
 ControlService::ControlService(const SessionIdentity &identity,
@@ -123,6 +158,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return tabs(arguments);
     case ControlToolId::Menu:
         return menu(arguments);
+    case ControlToolId::Items:
+        return items(arguments);
     }
     return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
 }
@@ -243,4 +280,45 @@ mcp::Called ControlService::menu(const QJsonObject &arguments)
     QMetaObject::invokeMethod(action, &QAction::trigger, Qt::QueuedConnection);
     return Json(
         {{"triggered", name}, {"text", action->text()}, {"then", "status says what follows"}});
+}
+
+mcp::Called ControlService::items(const QJsonObject &arguments) const
+{
+    const auto selected = selectPlaces(arguments);
+    if (!selected) {
+        return mcp::Text(selected.error(), true);
+    }
+    const auto limit = Limit(arguments, 100);
+    if (!limit) {
+        return mcp::Text(limit.error(), true);
+    }
+
+    // A search of the control's own over the published items, built for
+    // this call and dropped after it: it is no search tab of the window,
+    // which neither shows nor stores it (MainWindow::MakeSearch), and no
+    // refresh reaches it. No filter of it is set, so every place has its
+    // bucket, with the items the window shows under that place.
+    const std::unique_ptr<Search> search = m_main_window.MakeSearch();
+    search->FilterItems(m_items_manager.items());
+
+    qint64 matched = 0;
+    QJsonArray rows;
+    for (const ItemLocation &place : selected->places) {
+        const int bucket = search->rowForKey(LocationInventory::KeyFor(place));
+        if (bucket < 0) {
+            continue;
+        }
+        const Items &held = search->bucket(bucket).items();
+        matched += qint64(held.size());
+        for (const auto &item : held) {
+            if (rows.size() == *limit) {
+                break;
+            }
+            rows.append(ItemRow(*search, *item, place));
+        }
+    }
+    return Json({{"matched", matched},
+                 {"matched_nothing", selected->matched_nothing},
+                 {"left_out", matched - rows.size()},
+                 {"items", rows}});
 }

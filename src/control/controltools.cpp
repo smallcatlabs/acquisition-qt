@@ -18,6 +18,21 @@ const QStringList &ControlMenuActions()
     return served;
 }
 
+namespace {
+
+    // The argument of a tool that answers rows, which says how many at most.
+    ControlArgument LimitArgument()
+    {
+        return {kLimitArgument,
+                {{"type", "integer"},
+                 {"minimum", 0},
+                 {"description",
+                  "The most rows answered: 100 without it. `matched` counts every row there is "
+                  "to answer all the same, so 0 only counts."}}};
+    }
+
+} // namespace
+
 const std::vector<ControlTool> &ControlTools()
 {
     static const std::vector<ControlTool> table{
@@ -48,13 +63,7 @@ const std::vector<ControlTool> &ControlTools()
          "a price; and how many `items` of it Acquisition holds. `left_out` says how many rows "
          "`limit` kept back. `matched_nothing` holds the names, types and ids asked for that no "
          "place has.",
-         {PlacesArgument(),
-          {kLimitArgument,
-           {{"type", "integer"},
-            {"minimum", 0},
-            {"description",
-             "The most rows answered: 100 without it. `matched` counts every place selected "
-             "all the same."}}}},
+         {PlacesArgument(), LimitArgument()},
          ControlKind::Look},
         {ControlToolId::Menu,
          "menu",
@@ -82,6 +91,25 @@ const std::vector<ControlTool> &ControlTools()
              "The entry to trigger, by its `name` in the list. Without it nothing is triggered "
              "and the entries are listed."}}}},
          ControlKind::Act},
+        {ControlToolId::Items,
+         "items",
+         "Items of stash tabs and characters",
+         "Lists the items Acquisition holds in the league, or those in the stash tabs and "
+         "characters `places` selects. The answer is one JSON object. `matched` counts the "
+         "items. `items` has a row for each, place after place in the order `tabs` lists the "
+         "places. A row has the item's `id`; the `place` the item "
+         "is in, by its name, and `place_id`, which means that place alone in `places`; and "
+         "what each column of the item list in Acquisition's window says of the item, under "
+         "the column's heading there: `Name`, `Price` (the price in force, as in `b/o 5 "
+         "chaos`), `Last Update` (how long ago that price was set), `Q` (quality), `Stack`, "
+         "`Corr` (corrupted), `Mast` (crafted), `Ench` (enchanted), `PD`, `ED` and `CD` "
+         "(physical, elemental and chaos damage), `APS`, `DPS`, `pDPS`, `eDPS`, `cDPS`, `Crit`, "
+         "`Ar`, `Ev`, `ES`, `B` (block), `Lvl` (a gem's level) and `ilvl`. A column that says "
+         "nothing of the item is not in its row. `left_out` says how many rows `limit` kept "
+         "back. `matched_nothing` holds the names, types and ids asked for that no place has. "
+         "The items are those of the last refresh: this fetches nothing.",
+         {PlacesArgument(), LimitArgument()},
+         ControlKind::Look},
     };
     return table;
 }

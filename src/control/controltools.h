@@ -36,7 +36,7 @@
 
 // Every tool. ControlService::call switches on it, so a tool that is listed
 // and not done does not compile.
-enum class ControlToolId { Status, Tabs, Menu };
+enum class ControlToolId { Status, Tabs, Menu, Items };
 
 enum class ControlKind {
     Look, // reads, and changes nothing
