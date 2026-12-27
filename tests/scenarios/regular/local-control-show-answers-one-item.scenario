@@ -70,7 +70,7 @@ check control show {"id": "5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4
 check control show {"id": "70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc"}
   | {
   |     "items": [
-  |         {"Ar":"644","ES":"131","Last Update":"just now","Mast":"M","Name":"Viper Suit Loricated Ringmail","Price":"b/o 7 chaos","Q":"20","id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","ilvl":69,"place":"KB/CF Champ","place_id":"334e2297b2","price_from":"item","text":"Viper Suit Loricated Ringmail\n--------\nQuality: +20%\nArmour: 644\nEnergy Shield: 131\n--------\nRequires Level 68, Str 108, Int 84\n--------\n65% increased Armour and Energy Shield\n+124 to maximum Life\nRegenerate 3.9 Life per second\n+10% to Fire Resistance\n+11% to Cold and Chaos Resistances"}
+  |         {"Ar":"644","ES":"131","Mast":"M","Name":"Viper Suit Loricated Ringmail","Price":"b/o 7 chaos","Q":"20","id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","ilvl":69,"place":"KB/CF Champ","place_id":"334e2297b2","price_from":"item","text":"Viper Suit Loricated Ringmail\n--------\nQuality: +20%\nArmour: 644\nEnergy Shield: 131\n--------\nRequires Level 68, Str 108, Int 84\n--------\n65% increased Armour and Energy Shield\n+124 to maximum Life\nRegenerate 3.9 Life per second\n+10% to Fire Resistance\n+11% to Cold and Chaos Resistances"}
   |     ]
   | }
 
@@ -78,7 +78,7 @@ check control show {"id": "70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a2260
 check control show {"id": "49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159"}
   | {
   |     "items": [
-  |         {"Last Update":"just now","Lvl":"19","Name":"Iron Will Support","Price":"b/o 3 chaos","id":"49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159","place":"KB/CF Champ","place_id":"334e2297b2","price_from":"tab","text":"Iron Will Support\n--------\nSpell, Support\nLevel: 19\nCost & Reservation Multiplier: 110%\n--------\nRequires Level 68, Str 108\n--------\nStrength's Damage bonus applies to all Spell Damage as well for Supported Skills\nSupported Skills deal 36% increased Spell Damage"}
+  |         {"Lvl":"19","Name":"Iron Will Support","Price":"b/o 3 chaos","id":"49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159","place":"KB/CF Champ","place_id":"334e2297b2","price_from":"tab","text":"Iron Will Support\n--------\nSpell, Support\nLevel: 19\nCost & Reservation Multiplier: 110%\n--------\nRequires Level 68, Str 108\n--------\nStrength's Damage bonus applies to all Spell Damage as well for Supported Skills\nSupported Skills deal 36% increased Spell Damage"}
   |     ]
   | }
 

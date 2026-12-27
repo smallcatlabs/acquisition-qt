@@ -101,7 +101,10 @@ namespace {
     // column's heading. The columns are the search's, which are the window's
     // (Search::columns), so a column added there is a key here and nothing
     // describes an item a second time. A column that says nothing of the
-    // item is left out.
+    // item is left out. So is a column whose value is measured from the time
+    // of the call (Column::relativeToNow, the date's "3 months ago"): a row
+    // says what the item is, not how long ago something was, and no answer
+    // holds a value that is another at the next call for nothing changed.
     QJsonObject ItemRow(const Search &search, const Item &item, const ItemLocation &place)
     {
         QJsonObject row{{"id", item.id()}, {"place", PlaceName(place)}, {"place_id", place.id()}};
@@ -111,6 +114,9 @@ namespace {
             // the second and third of an item's elemental damages.
             if (const QString name = column->name(); !name.isEmpty()) {
                 heading = name;
+            }
+            if (column->relativeToNow()) {
+                continue;
             }
             const QVariant said = column->value(item);
             if (said.toString().isEmpty()) {

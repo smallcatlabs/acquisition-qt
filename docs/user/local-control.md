@@ -224,7 +224,7 @@ acquisition control items '{"places": {"names": ["Sale 1"]}, "limit": 2}'
 ```
 {
     "items": [
-        {"Ar":"244","Ench":"En","Last Update":"2 days ago","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"place":"Sale 1","place_id":"a1b2c3d4e5"},
+        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"place":"Sale 1","place_id":"a1b2c3d4e5"},
         {"Lvl":"19","Name":"Iron Will Support","id":"49c607d9…","place":"Sale 1","place_id":"a1b2c3d4e5"}
     ],
     "left_out": 29,
@@ -242,11 +242,12 @@ The ids are cut short here: an item's id is 64 characters long.
   `show` takes; the `place` it is in, by the name of the tab or character;
   and `place_id`, which means that tab or character alone in `places`.
 - The rest of a row is what the window's item list shows for the item, each
-  column under its own heading: `Name`, `Price`, `Last Update`, `Q`, `ilvl`
-  and the others of the [item table](searching.md#item-table-columns). A
-  column that shows nothing for the item is not in its row. Up to three
-  elemental damages are in the one `ED`. *Inf* shows only symbols, so no row
-  has it: `show` says an item's influences.
+  column under its own heading: `Name`, `Price`, `Q`, `ilvl` and the others
+  of the [item table](searching.md#item-table-columns). A column that shows
+  nothing for the item is not in its row. Up to three elemental damages are
+  in the one `ED`. *Inf* shows only symbols, so no row has it: `show` says an
+  item's influences. *Last Update* is in no row either: it says how long ago
+  a price was set, which is another answer at every call.
 - `Price` is the [price in force](pricing.md), written as the window writes
   it: `b/o 5 chaos`, `price 3 chaos`.
 - `limit`, `left_out` and `matched_nothing` are as in `tabs`.

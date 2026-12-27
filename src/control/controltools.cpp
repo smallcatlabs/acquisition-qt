@@ -101,13 +101,15 @@ const std::vector<ControlTool> &ControlTools()
          "is in, by its name, and `place_id`, which means that place alone in `places`; and "
          "what each column of the item list in Acquisition's window says of the item, under "
          "the column's heading there: `Name`, `Price` (the price in force, as in `b/o 5 "
-         "chaos`), `Last Update` (how long ago that price was set), `Q` (quality), `Stack`, "
+         "chaos`), `Q` (quality), `Stack`, "
          "`Corr` (corrupted), `Mast` (crafted), `Ench` (enchanted), `PD`, `ED` and `CD` "
          "(physical, elemental and chaos damage), `APS`, `DPS`, `pDPS`, `eDPS`, `cDPS`, `Crit`, "
          "`Ar`, `Ev`, `ES`, `B` (block), `Lvl` (a gem's level) and `ilvl`. A column that says "
-         "nothing of the item is not in its row. `left_out` says how many rows `limit` kept "
-         "back. `matched_nothing` holds the names, types and ids asked for that no place has. "
-         "The items are those of the last refresh: this fetches nothing.",
+         "nothing of the item is not in its row, and neither is the window's `Last Update`, "
+         "which says how long ago a price was set and so is another at every call. `left_out` "
+         "says how many rows `limit` kept back. `matched_nothing` holds the names, types and "
+         "ids asked for that no place has. The items are those of the last refresh: this "
+         "fetches nothing.",
          {PlacesArgument(), LimitArgument()},
          ControlKind::Look},
         {ControlToolId::Show,

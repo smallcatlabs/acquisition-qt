@@ -37,6 +37,11 @@ public:
     // D1 rule 4): Price and Date. The buyout batch response gates
     // reordering on this and repaints exactly these cells.
     virtual bool buyoutDependent() const { return false; }
+    // True for a column whose value is measured from the time it is asked
+    // for, so that it is another at another time for the same item and the
+    // same prices: Date, which says how long ago. The local control leaves
+    // such a column out of a row (ItemRow, src/control).
+    virtual bool relativeToNow() const { return false; }
     // The column's order compared item by item: the oracle the sort keys
     // are tested against (keyedOrderMatchesComparatorOrder). Only tests
     // call it; every sort in the application orders by key.
@@ -208,6 +213,7 @@ public:
     QString name() const override;
     QVariant value(const Item &item) const override;
     bool buyoutDependent() const override { return true; }
+    bool relativeToNow() const override { return true; }
     bool lt(const Item *lhs, const Item *rhs) const override;
     ItemSortKey key(const Item &item) const override;
 
