@@ -240,7 +240,9 @@ The ids are cut short here: an item's id is 64 characters long.
   them. Without `places` these are all your items in the league.
 - A row has the item's `id`, which is the one the game gives it and what
   `show` takes; the `place` it is in, by the name of the tab or character;
-  and `place_id`, which means that tab or character alone in `places`.
+  and `place_id`, which means that tab or character alone in `places`. The
+  game gives a few items no id, such as a skill that an item grants in Path
+  of Exile 2: such a row has no `id`, and `show` cannot show the item.
 - The rest of a row is what the window's item list shows for the item, each
   column under its own heading: `Name`, `Price`, `Q`, `ilvl` and the others
   of the [item table](searching.md#item-table-columns). A column that shows

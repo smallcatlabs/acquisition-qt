@@ -98,7 +98,9 @@ namespace {
 
     // An item as a row of an answer: its id, the place it is shown under,
     // and what each column of the window's item list says of it, under the
-    // column's heading. The columns are the search's, which are the window's
+    // column's heading. What says nothing is left out, the id too: the game
+    // sends some items without one (in Path of Exile 2 a skill an item
+    // grants, and its supports), and such a row has no `id`. The columns are the search's, which are the window's
     // (Search::columns), so a column added there is a key here and nothing
     // describes an item a second time. A column that says nothing of the
     // item is left out. So is a column whose value is measured from the time
@@ -107,7 +109,10 @@ namespace {
     // holds a value that is another at the next call for nothing changed.
     QJsonObject ItemRow(const Search &search, const Item &item, const ItemLocation &place)
     {
-        QJsonObject row{{"id", item.id()}, {"place", PlaceName(place)}, {"place_id", place.id()}};
+        QJsonObject row{{"place", PlaceName(place)}, {"place_id", place.id()}};
+        if (!item.id().isEmpty()) {
+            row.insert("id", item.id());
+        }
         QString heading;
         for (const auto &column : search.columns()) {
             // A column without a heading goes on from the one before it:

@@ -97,7 +97,9 @@ const std::vector<ControlTool> &ControlTools()
          "Lists the items Acquisition holds in the league, or those in the stash tabs and "
          "characters `places` selects. The answer is one JSON object. `matched` counts the "
          "items. `items` has a row for each, place after place in the order `tabs` lists the "
-         "places. A row has the item's `id`, which is what `show` takes; the `place` the item "
+         "places. A row has the item's `id`, which is what `show` takes; the game gives some "
+         "items none (a skill that an item grants, in Path of Exile 2), and such a row has no "
+         "`id` and `show` cannot show the item. A row also has the `place` the item "
          "is in, by its name, and `place_id`, which means that place alone in `places`; and "
          "what each column of the item list in Acquisition's window says of the item, under "
          "the column's heading there: `Name`, `Price` (the price in force, as in `b/o 5 "
@@ -127,8 +129,8 @@ const std::vector<ControlTool> &ControlTools()
          "lists why. `text` is the whole item, its lines parted by line breaks: for equipment, "
          "flasks and jewels of Path of Exile 1 as the game copies an item to the clipboard, "
          "which Path of Building reads, and for anything else as Acquisition's window describes "
-         "it. An id that no item has is refused. `items` has two rows where Acquisition holds the "
-         "item in two "
+         "it. An id that no item has is refused. An item whose row of `items` has no `id` "
+         "cannot be shown. `items` has two rows where Acquisition holds the item in two "
          "places, which it can until the next refresh once the tab the item left was deleted "
          "in the game.",
          {{kIdArgument,
