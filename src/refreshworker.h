@@ -113,6 +113,11 @@ public:
     // Nothing of the refresh decides by it.
     bool isRefreshing() const { return isUpdating() || isDeliveringTerminal(); }
 
+    // The worker has left Initializing: what was stored is published (Seed).
+    // For the local control too (#930): its `status` says so, because until
+    // then it has no place and no item to answer.
+    bool isInitialized() const { return m_state != WorkerState::Initializing; }
+
 signals:
     void ItemsRefreshed(const Items &items,
                         const std::vector<ItemLocation> &tabs,
@@ -345,7 +350,6 @@ private:
     // is refused.
     enum class WorkerState { Initializing, Idle, Updating, DeliveringTerminal };
 
-    bool isInitialized() const { return m_state != WorkerState::Initializing; }
     bool isUpdating() const { return m_state == WorkerState::Updating; }
     bool isDeliveringTerminal() const { return m_state == WorkerState::DeliveringTerminal; }
     // A reply's handler is running (ProcessIfLive), slots of its signals

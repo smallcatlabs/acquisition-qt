@@ -53,6 +53,7 @@ acquisition control status
 {
     "account": "YourAccount#1234",
     "automatic_shop_update": false,
+    "items_loaded": true,
     "last_refresh": "clean",
     "league": "Standard",
     "realm": "pc",
@@ -61,9 +62,15 @@ acquisition control status
 }
 ```
 
-`acquisition control` alone lists the tools. A tool's arguments, where it
-takes any, follow it as one JSON object. If Acquisition was started with
-`--data-dir`, give the command the same option.
+`acquisition control` alone lists the tools, with what each does and takes.
+A tool's arguments, where it takes any, follow it as one JSON object. If
+Acquisition was started with `--data-dir`, give the command the same option.
+
+Right after a start Acquisition still reads the stash tabs, characters and
+items it stored, which takes some seconds on a large account. The tools
+answer from the login on, and until the load has ended `items_loaded` is
+`false`, `tabs` and `items` list nothing, and `refresh` starts nothing. A
+script that starts with Acquisition waits for `items_loaded` to be `true`.
 
 On Windows the program is `acquisition.exe` in the folder Acquisition was
 installed to. It has no console window of its own, so typed at a command
@@ -105,7 +112,7 @@ another data directory than its own.
 
 | Tool | Kind | What it answers |
 |---|---|---|
-| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none`; and whether **Shop > Automatically update shop** is ticked (`automatic_shop_update`) |
+| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none`; whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop > Automatically update shop** is ticked (`automatic_shop_update`) |
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
 | `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, and says whether a refresh then runs; refused while one is running already |
@@ -313,7 +320,7 @@ acquisition control items '{"places": {"names": ["Sale 1"]}, "limit": 2}'
 ```
 {
     "items": [
-        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"place":"Sale 1","place_id":"a1b2c3d4e5"},
+        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"place":"Sale 1","place_id":"a1b2c3d4e5","price_from":"item"},
         {"Lvl":"19","Name":"Iron Will Support","id":"49c607d9…","place":"Sale 1","place_id":"a1b2c3d4e5"}
     ],
     "left_out": 29,
@@ -344,7 +351,13 @@ The ids are cut short here: an item's id is 64 characters long.
   in words, as `influences`. *Last Update* is in no row either: it says how long ago
   a price was set, which is another answer at every call.
 - `Price` is the [price in force](pricing.md), written as the window writes
-  it: `b/o 5 chaos`, `price 3 chaos`.
+  it, with its [type](pricing.md#buyout-types) first: `b/o 5 chaos`,
+  `price 3 chaos`, `no price`, `[ignore]`. It is a text, in the currency the
+  price names. Acquisition fetches no market rates, so no tool converts
+  prices or puts items in the order of their worth.
+- `price_from` says where that price comes from, as [`show`](#show) lists
+  the sources. A row has it where the item has a price in force, or lies
+  where nothing can be listed for sale (`unlistable`).
 - `limit`, `left_out` and `matched_nothing` are as in `tabs`.
 
 The items are those Acquisition fetched last. The tool fetches nothing: an
@@ -366,7 +379,7 @@ acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753
 
 The answer is the row `items` gives for the item, and with it:
 
-- `price_from`, which says where the price in force
+- `price_from` in every case, which says where the price in force
   [comes from](pricing.md#prices-set-in-the-game): `note` (the item's note in
   the game), `item` (a price you set on the item in Acquisition), `tab name`
   (the name of its stash tab in the game), `tab` (a price you set on its tab

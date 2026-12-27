@@ -248,6 +248,7 @@ mcp::Called ControlService::status() const
                        {"realm", m_identity.realm()},
                        {"league", m_identity.league()},
                        {"status", m_main_window.StatusLine()},
+                       {"items_loaded", m_items_worker.isInitialized()},
                        {"refresh_running", m_items_worker.isRefreshing()},
                        {"last_refresh", m_last_refresh}};
     // Whether a refresh that ends clean posts the forum shop
@@ -549,7 +550,14 @@ ControlService::Found ControlService::find(Search &search,
             if (found.rows.size() == limit) {
                 break;
             }
-            found.rows.append(ItemRow(search, *item, place));
+            QJsonObject row = ItemRow(search, *item, place);
+            // Where the price in force comes from, as `show` says it. Left
+            // out where there is none, as a column that says nothing is.
+            if (const PriceSource from = m_buyout_manager.Effective(*item).source;
+                from != PriceSource::None) {
+                row.insert("price_from", PriceFrom(from));
+            }
+            found.rows.append(row);
         }
     }
     return found;

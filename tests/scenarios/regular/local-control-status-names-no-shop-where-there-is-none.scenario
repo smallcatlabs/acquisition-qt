@@ -10,6 +10,7 @@ login
 check control status
   | {
   |     "account": "ExampleAccount#0000",
+  |     "items_loaded": true,
   |     "last_refresh": "none",
   |     "league": "Early Access",
   |     "realm": "poe2",

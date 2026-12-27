@@ -14,6 +14,7 @@ check control status
   | {
   |     "account": "ExampleAccount#0000",
   |     "automatic_shop_update": false,
+  |     "items_loaded": true,
   |     "last_refresh": "none",
   |     "league": "Hardcore",
   |     "realm": "pc",
@@ -26,6 +27,7 @@ check control status
   | {
   |     "account": "ExampleAccount#0000",
   |     "automatic_shop_update": false,
+  |     "items_loaded": true,
   |     "last_refresh": "none",
   |     "league": "Hardcore",
   |     "realm": "pc",
@@ -37,6 +39,7 @@ check control status
   | {
   |     "account": "ExampleAccount#0000",
   |     "automatic_shop_update": false,
+  |     "items_loaded": true,
   |     "last_refresh": "clean",
   |     "league": "Hardcore",
   |     "realm": "pc",
