@@ -26,6 +26,11 @@ Acquisition makes the folder itself and lets only your own user into it,
 because on some systems, macOS among them, a socket file's own permissions
 keep nobody out.
 
+If it cannot be switched on, the entry stays unticked and the status bar
+says why. A data directory whose path is very long, about a hundred
+characters, cannot be listened on: the system limits how long a socket's
+path may be.
+
 What a tool answers is read by whoever called it. If that is an AI agent, the
 answer, which holds your account name, goes to the agent's model and so to
 its provider. No tool answers with your login token, your POESESSID or a line

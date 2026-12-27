@@ -167,7 +167,7 @@ void ConnectControl(MainWindow &main_window, ControlServer &control)
                      &control,
                      &ControlServer::setAllowed);
     const auto show = [&main_window, &control] {
-        main_window.ShowLocalControl(control.isListening(), control.lastTool());
+        main_window.ShowLocalControl(control.isListening(), control.lastTool(), control.problem());
     };
     QObject::connect(&control, &ControlServer::changed, &main_window, show);
     show();

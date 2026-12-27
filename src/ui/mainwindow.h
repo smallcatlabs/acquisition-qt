@@ -112,8 +112,9 @@ public:
     // The local control (src/control, #930) listens now, or does not, or a
     // tool of it was called: the menu entry is checked while it listens, and
     // a note at the right of the status bar says so and names the tool
-    // called last.
-    void ShowLocalControl(bool listening, const QString &last_tool);
+    // called last. Where it could not listen, the status bar says for a
+    // while why (`problem`).
+    void ShowLocalControl(bool listening, const QString &last_tool, const QString &problem);
 
     // Applies an edit the price editor sent to the rows it was entered
     // for, says in the status line what was not applied, and returns what

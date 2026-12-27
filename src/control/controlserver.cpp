@@ -49,20 +49,23 @@ ControlServer::~ControlServer() = default;
 
 void ControlServer::setAllowed(bool allowed)
 {
-    m_settings.localControl.set(allowed);
-    if (allowed == m_server.isListening()) {
-        return;
-    }
-    if (allowed) {
+    if (allowed && !m_server.isListening()) {
         listen();
-    } else {
+    } else if (!allowed) {
+        m_problem.clear();
         // Whoever is connected is answered no more.
         for (QLocalSocket *socket : findChildren<QLocalSocket *>()) {
             socket->abort();
         }
-        m_server.close();
-        spdlog::info("Control: no longer listening");
+        if (m_server.isListening()) {
+            m_server.close();
+            spdlog::info("Control: no longer listening");
+        }
     }
+    // The setting is what took effect: a control that could not be switched
+    // on is off at the next login too, where it would otherwise listen
+    // without the user ever having seen it on.
+    m_settings.localControl.set(m_server.isListening());
     emit changed();
 }
 
@@ -84,6 +87,13 @@ void ControlServer::listen()
         QLocalServer::removeServer(m_name);
         if (!m_server.listen(m_name)) {
             m_problem = m_server.errorString();
+#ifndef Q_OS_WIN
+            // Qt says "Name error" of a path the system does not take, most
+            // often one too long for a socket's address.
+            m_problem += QString("; the socket's path is %1 bytes long, and the system allows "
+                                 "about 100")
+                             .arg(m_name.toLocal8Bit().size());
+#endif
         }
     }
     if (m_problem.isEmpty()) {

@@ -37,7 +37,8 @@ public:
                   QObject *parent = nullptr);
     ~ControlServer() override;
 
-    // Whether the user allows the control, which is kept in the settings.
+    // The user allows the control, or no longer does. What is kept in the
+    // settings is what took effect: off, where it could not listen.
     void setAllowed(bool allowed);
 
     bool isListening() const { return m_server.isListening(); }

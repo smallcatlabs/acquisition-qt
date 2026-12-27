@@ -28,6 +28,7 @@ class ControlTest : public QObject
 private slots:
     void aCallFromOutsideIsAnsweredWhileItIsAllowed();
     void theSocketLiesInADirectoryOfItsOwnersAlone();
+    void theSettingIsWhatTookEffect();
 };
 
 void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
@@ -99,6 +100,41 @@ void ControlTest::theSocketLiesInADirectoryOfItsOwnersAlone()
                                       | QFile::ReadOther | QFile::WriteOther | QFile::ExeOther;
     QCOMPARE(directory.permissions() & others, QFile::Permissions());
     QVERIFY(directory.permission(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+#endif
+}
+
+// Switching the control on where it cannot listen leaves it off, in the
+// settings too: the next login does not listen where the user never saw it
+// on.
+void ControlTest::theSettingIsWhatTookEffect()
+{
+#ifndef Q_OS_UNIX
+    QSKIP("A listen that fails is arranged with a file, where a local socket is one.");
+#else
+    const QTemporaryDir temporary;
+    const QDir dir(temporary.path());
+    // A file where the control's directory would be.
+    QFile in_the_way(dir.filePath("control"));
+    QVERIFY(in_the_way.open(QIODevice::WriteOnly));
+    in_the_way.close();
+
+    AppSettings settings(dir);
+    ControlServer server(settings, dir, [](const mcp::Tool &, const QJsonObject &) {
+        return mcp::Text("called");
+    });
+    QVERIFY(!server.isListening());
+    QVERIFY(server.problem().isEmpty());
+
+    server.setAllowed(true);
+    QVERIFY(!server.isListening());
+    QVERIFY(!server.problem().isEmpty());
+    QVERIFY(!settings.localControl.get());
+
+    QVERIFY(in_the_way.remove());
+    server.setAllowed(true);
+    QVERIFY(server.isListening());
+    QVERIFY(server.problem().isEmpty());
+    QVERIFY(settings.localControl.get());
 #endif
 }
 
