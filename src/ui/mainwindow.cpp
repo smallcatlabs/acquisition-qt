@@ -48,7 +48,6 @@
 #include "gamedata.h"
 #include "imagecache.h"
 #include "item.h"
-#include "itemconstants.h"
 #include "itemlocation.h"
 #include "items_model.h"
 #include "itemsmanager.h"
