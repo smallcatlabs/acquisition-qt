@@ -49,8 +49,7 @@ static ItemProperty display_property(const poe::ItemProperty &prop)
 {
     ItemProperty property;
     property.name = Util::WithoutMarkup(prop.name);
-    property.display_mode = static_cast<int>(
-        prop.displayMode.value_or(poe::DisplayMode::InsertedValues));
+    property.display_mode = prop.displayMode.value_or(poe::DisplayMode::InsertedValues);
     for (const auto &[str, type] : prop.values) {
         property.values.emplace_back(Util::WithoutMarkup(str), type);
     }
@@ -879,8 +878,7 @@ void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
         // is shown as one with mode 0 is, the name and then the value.
         ItemRequirement requirement;
         requirement.name = name;
-        requirement.display_mode = static_cast<int>(
-            req.displayMode.value_or(poe::DisplayMode::NameFirst));
+        requirement.display_mode = req.displayMode.value_or(poe::DisplayMode::NameFirst);
         for (const auto &[value, value_type] : values) {
             requirement.values.emplace_back(Util::WithoutMarkup(value), value_type);
         }
@@ -1130,7 +1128,7 @@ QString Item::GameText() const
             const bool augmented = v.type == 1 || (v.type >= 4 && v.type <= 7);
             return augmented ? v.str + " (augmented)" : v.str;
         };
-        if (property.display_mode == 3) {
+        if (property.display_mode == poe::DisplayMode::InsertedValues) {
             // "Lasts {0} Seconds": the values go in their places.
             QString line = property.name;
             for (size_t i = 0; i < property.values.size(); ++i) {

@@ -41,7 +41,7 @@ QString ColorPropertyValue(const ItemPropertyValue &value)
 
 QString FormatProperty(const ItemProperty &prop)
 {
-    if (prop.display_mode == 3) {
+    if (prop.display_mode == poe::DisplayMode::InsertedValues) {
         QString format(prop.name);
         for (size_t i = 0; i < prop.values.size(); ++i) {
             const QString placeholder = QString("{%1}").arg(i);
@@ -89,7 +89,7 @@ QString GenerateRequirements(const Item &item)
     for (auto &requirement : item.text_requirements()) {
         text += first ? "Requires " : ", ";
         first = false;
-        if (requirement.display_mode == 3) {
+        if (requirement.display_mode == poe::DisplayMode::InsertedValues) {
             // "Level {0} in {1}", on heist gear: the values go in their
             // places, as a property's do (#677).
             text += FormatProperty(requirement);

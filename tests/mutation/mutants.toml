@@ -1243,8 +1243,8 @@ area = "unreached"
 kind = "data"
 file = "src/ui/itemtooltiptext.cpp"
 what = "Requirements are formatted by the wrong display mode (mode 1 instead of 3 takes the format-string path)"
-old = 'if (requirement.display_mode == 3) {'
-new = 'if (requirement.display_mode == 1) {'
+old = 'if (requirement.display_mode == poe::DisplayMode::InsertedValues) {'
+new = 'if (requirement.display_mode == poe::DisplayMode::ValuesFirst) {'
 
 [[mutant]]
 id = "X12"

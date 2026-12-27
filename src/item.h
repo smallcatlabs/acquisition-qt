@@ -20,6 +20,7 @@
 #include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
 #include "modtable.h"
+#include "poe/types/displaymode.h"
 #include "poe/types/item.h"
 #include "poe/types/itemproperty.h"
 #include "poe/types/itemsocket.h"
@@ -45,7 +46,7 @@ struct ItemProperty
 {
     QString name;
     std::vector<ItemPropertyValue> values;
-    int display_mode;
+    poe::DisplayMode display_mode;
 };
 
 // A requirement has the shape of a property, in the API too, and at least
