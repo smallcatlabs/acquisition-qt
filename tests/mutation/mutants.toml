@@ -853,9 +853,9 @@ id = "STO04"
 area = "storage"
 kind = "data"
 file = "src/datastore/buyoutrepo.cpp"
-what = "Stored item prices are loaded with the amount read from the wrong column"
-old = 'buyout.value = q.value(8).toDouble();'
-new = 'buyout.value = q.value(7).toDouble();'
+what = "Stored prices are loaded with the amount read from the wrong column"
+old = 'buyout.value = query.value(6).toDouble();'
+new = 'buyout.value = query.value(5).toDouble();'
 
 [[mutant]]
 id = "STO05"
