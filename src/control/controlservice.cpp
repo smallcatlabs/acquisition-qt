@@ -229,6 +229,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return menu(arguments);
     case ControlToolId::Refresh:
         return refresh(arguments);
+    case ControlToolId::Check:
+        return check(arguments);
     case ControlToolId::Items:
         return items(arguments);
     case ControlToolId::Show:
@@ -406,6 +408,30 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     // load, and no place is published before they have.
     m_main_window.RefreshTabs(selected->places);
     return Json(answer);
+}
+
+mcp::Called ControlService::check(const QJsonObject &arguments)
+{
+    const auto selected = selectPlacesToActOn("check", arguments);
+    if (!selected) {
+        return mcp::Text(selected.error(), true);
+    }
+    const QJsonValue checked = arguments.value(kCheckedArgument);
+    if (!checked.isBool()) {
+        return mcp::Text(QString("check takes `%1`, which is true to check the places and false "
+                                 "to uncheck them")
+                             .arg(kCheckedArgument),
+                         true);
+    }
+    const auto limit = Limit(arguments, 100);
+    if (!limit) {
+        return mcp::Text(limit.error(), true);
+    }
+    // The window writes, and redraws its checkboxes. It opens nothing, so it
+    // is called here. What it does not write, the checkbox of a place that
+    // is always refreshed, is seen in the rows: they are read afterwards.
+    m_main_window.SetTabsChecked(selected->places, checked.toBool());
+    return Json(placesAnswer(*selected, *limit));
 }
 
 mcp::Called ControlService::items(const QJsonObject &arguments) const

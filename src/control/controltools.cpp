@@ -118,6 +118,27 @@ const std::vector<ControlTool> &ControlTools()
          "true, a refresh that ends clean posts the user's forum shop if it has changed.",
          {PlacesToActOn(), LimitArgument()},
          ControlKind::Act},
+        {ControlToolId::Check,
+         "check",
+         "Check or uncheck stash tabs and characters",
+         "Checks or unchecks the refresh checkbox of the stash tabs and characters `places` "
+         "selects, as Check Selected and Uncheck Selected in Acquisition's window do for the "
+         "rows selected there. A refresh of the checked tabs, which is the entry "
+         "`actionRefreshCheckedTabs` of `menu` and the window's automatic refresh, fetches the "
+         "places that are checked and no other. `places` and `checked` are both required: {} "
+         "for `places` means every stash tab and character. The answer is what `tabs` answers "
+         "for the same places once they are written. A place that is `locked` is always "
+         "refreshed, because it or an item in it has a price: it stays `checked` whatever is "
+         "asked, and its row says so. Nothing is fetched.",
+         {PlacesToActOn(),
+          {kCheckedArgument,
+           {{"type", "boolean"},
+            {"description",
+             "What to write: true checks the places selected, false unchecks them. The key "
+             "`checked` of `places` is another thing: it says which places are meant."}},
+           true},
+          LimitArgument()},
+         ControlKind::Act},
         {ControlToolId::Items,
          "items",
          "Items of stash tabs and characters",

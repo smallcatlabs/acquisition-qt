@@ -1,0 +1,68 @@
+# A character is a place as a stash tab is (docs/user/local-control.md, #930):
+# the local control's `refresh` fetches it and `check` writes its check box,
+# here in a session of Path of Exile 2, which has characters only.
+scene poe2
+setting local_control true
+start
+login
+
+# By name: the list of the characters and that character, and no other.
+check control refresh {"places": {"names": ["ExampleCharacter1"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":0,"locked":false,"name":"ExampleCharacter1","type":"Character"}
+  |     ],
+  |     "started": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | HEAD /character/poe2
+  | GET /character/poe2
+  | HEAD /character/poe2/ExampleCharacter1
+  | GET /character/poe2/ExampleCharacter1
+check refresh
+  | clean
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "last_refresh": "clean",
+  |     "league": "Early Access",
+  |     "realm": "poe2",
+  |     "refresh_running": false,
+  |     "status": "Ready: Received 1 character locations"
+  | }
+
+# By type: every character's box is cleared, and a refresh of the checked
+# tabs then has nothing to fetch.
+check control check {"places": {"types": ["Character"]}, "checked": false, "limit": 2}
+  | {
+  |     "left_out": 4,
+  |     "matched": 6,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":false,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"locked":false,"name":"ExampleCharacter1","type":"Character"},
+  |         {"checked":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"locked":false,"name":"ExampleCharacter2","type":"Character"}
+  |     ]
+  | }
+check boxes
+  | empty: ExampleCharacter1
+  | empty: ExampleCharacter2
+  | empty: ExampleCharacter3
+  | empty: ExampleCharacter6
+  | empty: ExampleCharacter7
+  | empty: ExampleCharacter8
+check control menu {"action": "actionRefreshCheckedTabs"}
+  | {
+  |     "text": "Refresh checked tabs",
+  |     "then": "status says what follows",
+  |     "triggered": "actionRefreshCheckedTabs"
+  | }
+check api
+check status
+  | Ready: Nothing refreshed: no tab is checked for refresh
+  | Local control on (last call: menu)
+  | Path of Exile 2: characters only, without stash tabs, prices or a forum shop
+check dialogs

@@ -109,6 +109,7 @@ another data directory than its own.
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
 | `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, and says that it started; refused while a refresh is running |
+| `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `tabs` does |
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, a row for each |
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
 
@@ -260,6 +261,45 @@ does not touch your selection.
   clean posts your forum shop if it has changed. `status` says whether the
   entry is ticked, as `automatic_shop_update`.
 
+### `check`
+
+```
+acquisition control check '{"places": {"types": ["PremiumStash"]}, "checked": false}'
+```
+
+```
+{
+    "left_out": 0,
+    "matched": 2,
+    "matched_nothing": {},
+    "places": [
+        {"checked":false,"id":"0f9e8d7c6b","items":12,"locked":false,"name":"Dump","type":"PremiumStash"},
+        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":true,"name":"Sale 1","type":"PremiumStash"}
+    ]
+}
+```
+
+The tool ticks or clears the
+[refresh check box](searching.md#the-main-window) of the stash tabs and
+characters that `places` selects, as **Check Selected** and **Uncheck
+Selected** do for the rows you have selected in the window. You see the check
+boxes change. Nothing is fetched.
+
+- `places` and `checked` must both be given. `checked` is `true` to tick the
+  boxes and `false` to clear them. To mean every tab and character, say so
+  with `{"places": {}}`.
+- The argument `checked` is what to write. The key `checked` inside `places`
+  is another thing: it selects by what the boxes say now. So
+  `{"places": {"checked": false}, "checked": true}` ticks every box that is
+  not ticked.
+- The answer is what `tabs` answers for the same tabs and characters once the
+  boxes are written.
+- A tab that is `locked` is [always refreshed](pricing.md#prices-set-in-the-game),
+  because it or an item in it has a price. Its box cannot be cleared: its row
+  still says `"checked":true`, as for *Sale 1* above.
+- The check boxes are saved for the account in that league, as when you tick
+  or clear them in the window.
+
 ### `items`
 
 ```
@@ -365,7 +405,7 @@ The values of one key are alternatives, and the keys narrow each other:
 
 selects the quad tabs and map tabs that are checked. With `{}` every tab and
 character is selected, and so they are without `places` by a tool that looks.
-A tool that acts on them, which is `refresh`, is refused without `places`.
+A tool that acts on them, `refresh` or `check`, is refused without `places`.
 A list with nothing in it selects nothing. An argument or a key that is `null` counts as left out, for
 `places` as for any other argument.
 

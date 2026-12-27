@@ -84,6 +84,8 @@ string(REPLACE "\r" "" printed "${printed}")
 expect("${printed}" "^{[^\n]*\"id\":1,[^\n]*\"name\":\"status\"[^\n]*}\n{[^\n]*\"id\":2,[^\n]*}\n$"
     "What `mcp` printed")
 expect("${printed}" "\"required\":\\[\"id\"\\]" "The schema of `show` in what `mcp` printed")
+expect("${printed}" "\"required\":\\[\"places\",\"checked\"\\]"
+    "The schema of `check` in what `mcp` printed")
 expect("${printed}" "\"isError\":true[^\n]*\"id\":2|\"id\":2[^\n]*\"isError\":true" "The call's answer")
 expect("${printed}" "Nothing answers for the data directory" "The call's answer")
 

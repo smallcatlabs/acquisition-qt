@@ -45,6 +45,7 @@ private:
     mcp::Called tabs(const QJsonObject &arguments) const;
     mcp::Called menu(const QJsonObject &arguments);
     mcp::Called refresh(const QJsonObject &arguments);
+    mcp::Called check(const QJsonObject &arguments);
     mcp::Called items(const QJsonObject &arguments) const;
     mcp::Called show(const QJsonObject &arguments) const;
 
