@@ -86,6 +86,10 @@ the same directory:
 acquisition control status --data-dir /path/to/dir
 ```
 
+A `control` or `mcp` that follows an option, and a mistyped one, is refused:
+Acquisition says where the two words go and ends with exit status 2, and no
+window opens.
+
 ## The command line
 
 ```
