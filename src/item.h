@@ -169,7 +169,9 @@ public:
     }
     int w() const { return m_w; }
     int h() const { return m_h; }
-    int frameType() const { return m_frameType; }
+    // None when the reply named no frame; a number the enum has no name for is
+    // kept.
+    std::optional<poe::FrameType> frameType() const { return m_frameType; }
     // What becomes of a mod line that fits no mod name of the game data
     // (#429). On a gem, a currency item and a divination card the lines
     // are the game's description of the item, so they are dropped; on
@@ -323,7 +325,7 @@ private:
     unsigned char m_veiled_suffixes{0};
     int m_w{0};
     int m_h{0};
-    int m_frameType{-1};
+    std::optional<poe::FrameType> m_frameType;
     int m_foil_variation{0}; // the API's foilVariation; 0 when it sends none
     QString m_icon;
     std::map<QString, QString> m_properties;

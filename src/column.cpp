@@ -19,6 +19,7 @@
 #include "itemconstants.h"
 #include "itemlocation.h"
 #include "modelprobes.h"
+#include "poe/types/frametype.h"
 
 const double EPS = 1e-6;
 
@@ -110,26 +111,27 @@ QVariant NameColumn::value(const Item &item) const
 
 QColor NameColumn::color(const Item &item) const
 {
-    switch (item.frameType()) {
-    case FrameType::FRAME_TYPE_MAGIC:
+    // An item without a frame is named in the colour of a normal one.
+    switch (item.frameType().value_or(poe::FrameType::Normal)) {
+    case poe::FrameType::Magic:
         return QColor(0x00, 0x66, 0x99);
-    case FrameType::FRAME_TYPE_RARE:
+    case poe::FrameType::Rare:
         return QColor(Qt::darkYellow);
-    case FrameType::FRAME_TYPE_UNIQUE:
+    case poe::FrameType::Unique:
         return QColor(234, 117, 0);
-    case FrameType::FRAME_TYPE_GEM:
+    case poe::FrameType::Gem:
         return QColor(0x1b, 0xa2, 0x9b);
-    case FrameType::FRAME_TYPE_CURRENCY:
+    case poe::FrameType::Currency:
         return QColor(0x77, 0x6e, 0x59);
-    case FrameType::FRAME_TYPE_DIVINATION_CARD:
+    case poe::FrameType::DivinationCard:
         return QColor(QRgb(0x01bcba));
-    case FrameType::FRAME_TYPE_QUEST_ITEM:
+    case poe::FrameType::Quest:
         return QColor(QRgb(0x4ae63a));
-    case FrameType::FRAME_TYPE_PROPHECY:
+    case poe::FrameType::Prophecy:
         return QColor(181, 75, 255);
-    case FrameType::FRAME_TYPE_FOIL:
+    case poe::FrameType::Foil:
         return QColor(QRgb(0x82ad6a));
-    case FrameType::FRAME_TYPE_SUPPORTER_FOIL:
+    case poe::FrameType::SupporterFoil:
         return QColor(QRgb(0x82ad6a)); // TBD: is this right?
     default:
         return QGuiApplication::palette().color(QPalette::WindowText);

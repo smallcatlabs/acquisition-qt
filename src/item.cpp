@@ -303,9 +303,7 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
 
     m_w = item.w;
     m_h = item.h;
-    if (item.frameType) {
-        m_frameType = static_cast<int>(*item.frameType);
-    }
+    m_frameType = item.frameType;
     m_icon = item.icon;
 
     // Other code assumes icon is proper size so force quad=1 to quad=0 here as it's clunky
@@ -744,7 +742,10 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
 
 UnnamedLine Item::unnamed_lines() const
 {
-    switch (static_cast<poe::FrameType>(m_frameType)) {
+    if (!m_frameType) {
+        return UnnamedLine::FiledUnderItsText;
+    }
+    switch (*m_frameType) {
     case poe::FrameType::Gem:
     case poe::FrameType::Currency:
     case poe::FrameType::DivinationCard:
@@ -1096,23 +1097,21 @@ QString Item::GameText() const
     if (!m_item_class.isEmpty()) {
         plate << "Item Class: " + m_item_class;
     }
-    // clang-format off
-    switch (m_frameType) {
-    case  0: plate << "Rarity: Normal"; break;
-    case  1: plate << "Rarity: Magic"; break;
-    case  2: plate << "Rarity: Rare"; break;
-    case  3: plate << "Rarity: Unique"; break;
-    case  4: // gem
-    case  5: // currency
-    case  6: // divination card
-    case  7: // quest
-    case  8: spdlog::error("Cannot build the game's text: unsupported frameType: {}", m_frameType); break; // prophecy (legacy)
-    case  9: plate << "Rarity: Unique"; break; // foil
-    case 10: plate << "Rarity: Unique"; break; // supporter foil
-    case 11: spdlog::error("Cannot build the game's text: unsupported frameType: {}", m_frameType); break; // necropolis
-    default: spdlog::error("Cannot build the game's text: unrecognized frameType: {}", m_frameType); break;
+    const bool is_foil = (m_frameType == poe::FrameType::Foil)
+                         || (m_frameType == poe::FrameType::SupporterFoil);
+    const bool unique = is_foil || (m_frameType == poe::FrameType::Unique);
+    if (unique) {
+        plate << "Rarity: Unique";
+    } else if (m_frameType == poe::FrameType::Rare) {
+        plate << "Rarity: Rare";
+    } else if (m_frameType == poe::FrameType::Magic) {
+        plate << "Rarity: Magic";
+    } else if (m_frameType == poe::FrameType::Normal) {
+        plate << "Rarity: Normal";
+    } else {
+        spdlog::error("Cannot build the game's text: unsupported frameType: {}",
+                      m_frameType ? static_cast<int>(*m_frameType) : -1);
     }
-    // clang-format on
     if (!m_name.isEmpty()) {
         plate << m_name;
     }
@@ -1290,7 +1289,6 @@ QString Item::GameText() const
         sections.push_back(implicits);
     }
 
-    const bool unique = (m_frameType == 3 || m_frameType == 9 || m_frameType == 10);
     // Of the explicit section's lines only a rare-only one has a side.
     QStringList explicits
         = modLines("fracturedMods", "{ Fractured Modifier }", "{ Fractured", m_fractured_crafted)
@@ -1379,7 +1377,7 @@ QString Item::GameText() const
     // A foil names its variation, foilVariation 1 to 12 as Path of
     // Building's account import names them; a foil the API names none for
     // is "Foil Unique" alone, the line Awakened PoE Trade reads.
-    if (m_frameType == 9 || m_frameType == 10) {
+    if (is_foil) {
         static const std::array<const char *, 12> kFoils = {"Amethyst",
                                                             "Verdant",
                                                             "Ruby",

@@ -404,9 +404,9 @@ area = "search"
 kind = "edge"
 file = "src/filters/filtermatchers.cpp"
 what = "The rarity choice 'Unique (Foil)' no longer finds a foil"
-old = '''        case FrameType::FRAME_TYPE_FOIL:
-        case FrameType::FRAME_TYPE_SUPPORTER_FOIL:'''
-new = '''        case FrameType::FRAME_TYPE_SUPPORTER_FOIL:'''
+old = '''        case poe::FrameType::Foil:
+        case poe::FrameType::SupporterFoil:'''
+new = '''        case poe::FrameType::SupporterFoil:'''
 
 [[mutant]]
 id = "SRCH42"

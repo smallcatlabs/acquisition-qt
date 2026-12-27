@@ -518,7 +518,7 @@ struct corpus::Audit::State
                        QString cause = numbersOut(text);
                        if (what == corpus::Census::Listed::NoCategory) {
                            cause = QString("frame type %1, base type %2")
-                                       .arg(reply.items[at]->frameType())
+                                       .arg(corpus::frameNumber(*reply.items[at]))
                                        .arg(numbersOut(sent[at]->baseType));
                        } else if (what == corpus::Census::Listed::TextProperty) {
                            cause = corpus::oneLine(text);

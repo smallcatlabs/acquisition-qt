@@ -7,6 +7,10 @@
 #include <QPixmap>
 #include <QString>
 
+#include <optional>
+
+#include "poe/types/frametype.h"
+
 namespace Ui {
     class ItemDetailsPanel;
 }
@@ -26,7 +30,7 @@ struct ItemFrameStyle
     QString separator_key;
     QString color;
 };
-ItemFrameStyle ItemFrameStyleFor(int frame_type, bool singleline);
+ItemFrameStyle ItemFrameStyleFor(std::optional<poe::FrameType> frame, bool singleline);
 
 // The resource path of the Shaper or Elder background drawn behind an item's
 // icon, or an empty string when there is none for its influence or size.
