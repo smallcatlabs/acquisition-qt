@@ -47,6 +47,7 @@ private slots:
     // #551: the affix side of a rare-only mod, and no side without the mods.
     void copiedTextNamesTheSideOfARareOnlyMod();
     void copiedTextNamesNoSideWithoutTheMods();
+    void copiedTextHasNoRarityForAFrameWithoutOne();
     // #675: the lines of a crucible tree's allocated nodes.
     void scourgeLinesFeedThePseudoMods();
     void theModsFilterOffersTheNameOfACrucibleLine();
@@ -1415,6 +1416,35 @@ void ItemTest::aLineCraftedAndFracturedIsReportedOnlyWithMore()
     QCOMPARE(modifierReports(log),
              QString("[warning] Modifier on Test Item is implicit fractured+crafted: "
                      "+30 to maximum Life"));
+}
+
+// A frame the application does not know, and none at all: the text goes
+// without its rarity line, and the log says why.
+void ItemTest::copiedTextHasNoRarityForAFrameWithoutOne()
+{
+    LogCapture log(spdlog::level::err);
+    poe::Item wire = makeTestWireItemWithId("frame");
+    const auto copied = [&wire] {
+        return Item(emptyGameData(), wire, makeTestStashLocation()).GameText();
+    };
+
+    wire.frameType = poe::FrameType::Normal;
+    const QString with_rarity = copied();
+    QVERIFY2(with_rarity.startsWith("Rarity: Normal\n"), qPrintable(with_rarity));
+    QVERIFY(log.take().empty());
+    const QString without = with_rarity.sliced(QString("Rarity: Normal\n").size());
+
+    wire.frameType = static_cast<poe::FrameType>(99);
+    QCOMPARE(copied(), without);
+    QStringList logged = LogCapture::withLevels(log.take());
+    QCOMPARE(logged.size(), 1);
+    QVERIFY2(logged.front().endsWith("frameType: 99"), qPrintable(logged.front()));
+
+    wire.frameType.reset();
+    QCOMPARE(copied(), without);
+    logged = LogCapture::withLevels(log.take());
+    QCOMPARE(logged.size(), 1);
+    QVERIFY2(logged.front().endsWith("frameType: -1"), qPrintable(logged.front()));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemTest)

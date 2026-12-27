@@ -13,7 +13,6 @@
 
 #include "column.h"
 #include "influence.h"
-#include "itemconstants.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "ui/itemtooltip.h"
@@ -165,45 +164,78 @@ void UiSmallTest::influencedSizesWithoutArtGetNoBackground()
     }
 }
 
+// An item with this frameType, or with none when it is empty.
+static Item makeItemOfFrame(const QString &frame)
+{
+    const QByteArray json = QString(R"json({
+        "baseType": "Test Item",%1
+        "h": 1,
+        "icon": "https://web.poecdn.com/image/test.png",
+        "id": "frame",
+        "identified": true,
+        "ilvl": 1,
+        "name": "",
+        "typeLine": "Test Item",
+        "verified": false,
+        "w": 1
+    })json")
+                                .arg(frame.isEmpty() ? QString()
+                                                     : QString("\"frameType\": %1,").arg(frame))
+                                .toUtf8();
+    return makeTestItem(json.constData(), makeTestStashLocation());
+}
+
+// The frame is the number the API sends. The last colour is the one of the
+// item's name in the tree; empty is the colour of any other text.
 void UiSmallTest::frameTypeStyle_data()
 {
-    QTest::addColumn<int>("frame");
+    QTest::addColumn<QString>("frame");
     QTest::addColumn<bool>("singleline");
     QTest::addColumn<QString>("header");
     QTest::addColumn<QString>("separator");
     QTest::addColumn<QString>("color");
+    QTest::addColumn<QString>("tree_color");
 
     // clang-format off
-    QTest::newRow("normal")         << int(FrameType::FRAME_TYPE_NORMAL)         << false << "White"           << "White"    << "#c8c8c8";
-    QTest::newRow("magic")          << int(FrameType::FRAME_TYPE_MAGIC)          << false << "Magic"           << "Magic"    << "#88f";
-    QTest::newRow("rare")           << int(FrameType::FRAME_TYPE_RARE)           << false << "Rare"            << "Rare"     << "#ff7";
-    QTest::newRow("rare 1 line")    << int(FrameType::FRAME_TYPE_RARE)           << true  << "RareSingleLine"  << "Rare"     << "#ff7";
-    QTest::newRow("unique")         << int(FrameType::FRAME_TYPE_UNIQUE)         << false << "Unique"          << "Unique"   << "#af6025";
-    QTest::newRow("unique 1 line")  << int(FrameType::FRAME_TYPE_UNIQUE)         << true  << "UniqueSingleLine"<< "Unique"   << "#af6025";
-    QTest::newRow("gem")            << int(FrameType::FRAME_TYPE_GEM)            << true  << "Gem"             << "Gem"      << "#1ba29b";
-    QTest::newRow("currency")       << int(FrameType::FRAME_TYPE_CURRENCY)       << true  << "Currency"        << "Currency" << "#aa9e82";
-    QTest::newRow("divination")     << int(FrameType::FRAME_TYPE_DIVINATION_CARD)<< true  << "Currency"        << "Currency" << "#0ebaff";
-    QTest::newRow("quest")          << int(FrameType::FRAME_TYPE_QUEST_ITEM)     << true  << "Gem"             << "Gem"      << "#4ae63a";
-    QTest::newRow("prophecy")       << int(FrameType::FRAME_TYPE_PROPHECY)       << true  << "Magic"           << "Magic"    << "#b54bff";
-    QTest::newRow("foil")           << int(FrameType::FRAME_TYPE_FOIL)           << false << "Unique"          << "Unique"   << "#82ad6a";
-    QTest::newRow("foil 1 line")    << int(FrameType::FRAME_TYPE_FOIL)           << true  << "UniqueSingleLine"<< "Unique"   << "#82ad6a";
-    QTest::newRow("supporter foil") << int(FrameType::FRAME_TYPE_SUPPORTER_FOIL) << false << "Unique"          << "Unique"   << "#82ad6a";
-    QTest::newRow("necropolis")     << int(FrameType::FRAME_TYPE_NECROPOLIS)     << true  << "White"           << "White"    << "#c8c8c8";
-    QTest::newRow("gold")           << int(FrameType::FRAME_TYPE_GOLD)           << true  << "White"           << "White"    << "#c8c8c8";
-    QTest::newRow("breach skill")   << int(FrameType::FRAME_TYPE_BREACH_SKILL)   << true  << "White"           << "White"    << "#c8c8c8";
-    QTest::newRow("unknown")        << 99                                        << true  << "White"           << "White"    << "#c8c8c8";
+    QTest::newRow("normal")         << "0"  << false << "White"            << "White"    << "#c8c8c8" << "";
+    QTest::newRow("magic")          << "1"  << false << "Magic"            << "Magic"    << "#88f"    << "#006699";
+    QTest::newRow("rare")           << "2"  << false << "Rare"             << "Rare"     << "#ff7"    << "#808000";
+    QTest::newRow("rare 1 line")    << "2"  << true  << "RareSingleLine"   << "Rare"     << "#ff7"    << "#808000";
+    QTest::newRow("unique")         << "3"  << false << "Unique"           << "Unique"   << "#af6025" << "#ea7500";
+    QTest::newRow("unique 1 line")  << "3"  << true  << "UniqueSingleLine" << "Unique"   << "#af6025" << "#ea7500";
+    QTest::newRow("gem")            << "4"  << true  << "Gem"              << "Gem"      << "#1ba29b" << "#1ba29b";
+    QTest::newRow("currency")       << "5"  << true  << "Currency"         << "Currency" << "#aa9e82" << "#776e59";
+    QTest::newRow("divination")     << "6"  << true  << "Currency"         << "Currency" << "#0ebaff" << "#01bcba";
+    QTest::newRow("quest")          << "7"  << true  << "Gem"              << "Gem"      << "#4ae63a" << "#4ae63a";
+    QTest::newRow("prophecy")       << "8"  << true  << "Magic"            << "Magic"    << "#b54bff" << "#b54bff";
+    QTest::newRow("foil")           << "9"  << false << "Unique"           << "Unique"   << "#82ad6a" << "#82ad6a";
+    QTest::newRow("foil 1 line")    << "9"  << true  << "UniqueSingleLine" << "Unique"   << "#82ad6a" << "#82ad6a";
+    QTest::newRow("supporter foil") << "10" << false << "Unique"           << "Unique"   << "#82ad6a" << "#82ad6a";
+    QTest::newRow("necropolis")     << "11" << true  << "White"            << "White"    << "#c8c8c8" << "";
+    QTest::newRow("gold")           << "12" << true  << "White"            << "White"    << "#c8c8c8" << "";
+    QTest::newRow("breach skill")   << "13" << true  << "White"            << "White"    << "#c8c8c8" << "";
+    QTest::newRow("cocooned item")  << "14" << true  << "White"            << "White"    << "#c8c8c8" << "";
+    QTest::newRow("viscera")        << "15" << true  << "White"            << "White"    << "#c8c8c8" << "";
+    QTest::newRow("unknown")        << "99" << true  << "White"            << "White"    << "#c8c8c8" << "";
+    QTest::newRow("none sent")      << ""   << true  << "White"            << "White"    << "#c8c8c8" << "";
     // clang-format on
 }
 
 void UiSmallTest::frameTypeStyle()
 {
-    QFETCH(int, frame);
+    QFETCH(QString, frame);
     QFETCH(bool, singleline);
     QFETCH(QString, header);
     QFETCH(QString, separator);
     QFETCH(QString, color);
+    QFETCH(QString, tree_color);
 
-    const ItemFrameStyle style = ItemFrameStyleFor(frame, singleline);
+    const Item item = makeItemOfFrame(frame);
+    QCOMPARE(NameColumn().color(item),
+             tree_color.isEmpty() ? QGuiApplication::palette().color(QPalette::WindowText)
+                                  : QColor(tree_color));
+
+    const ItemFrameStyle style = ItemFrameStyleFor(item.frameType(), singleline);
     QCOMPARE(style.header_prefix, ":/headers/" + header);
     QCOMPARE(style.separator_key, separator);
     QCOMPARE(style.color, color);
