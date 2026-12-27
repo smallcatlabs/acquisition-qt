@@ -19,6 +19,7 @@ properties:
   Shaper Map = 9% (number 9)
   Threads = 22% (number 22)
   Unique Map = 5% (number 5)
+number without a property: Map Tier = 17
 number without a property: Quality = 20
 mod table:
   Area contains The Feared = 0
@@ -69,6 +70,7 @@ filters:
   acquisition.name = Ancient Refuge Valdo Map
   type_filters.category: Any Map; Maps
   type_filters.rarity: Unique (Foil)
+  map_filters.map_tier = 17
   map_filters.map_packsize = 14
   map_filters.map_iiq = 20
   map_filters.map_bonus = 130

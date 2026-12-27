@@ -383,6 +383,39 @@ lightning resistance" includes the scourged modifier" (#797). One item and
 one total: that the other totals count such a line is taken from it, not
 seen.
 
+**T49. The site's Map Tier filter gives a Nightmare Map tier 16 and a Valdo
+Map tier 17, which the item says nowhere, and no blight-ravaged map a tier
+above 16.** [SITE — Confirmed; observed by search, December 26, 2026,
+Standard, any status]
+Listings found with `map_filters.map_tier`, 10,000 being the most the site
+counts:
+
+| Asked for | Bound | Found |
+|---|---|---|
+| the type Nightmare Map | none | 10,000 |
+| | `min` 1 | 10,000 |
+| | `max` 15 | 0 |
+| | `min` 16, `max` 16 | 10,000 |
+| | `min` 17 | 0 |
+| the type Valdo Map | none | 10,000 |
+| | `max` 16 | 0 |
+| | `min` 17, `max` 17 | 10,000 |
+| | `min` 18 | 0 |
+| any map with `map_uberblighted` true | none | 8,131 |
+| | `min` 17 | 0 |
+
+The six Nightmare Maps fetched all have the `monsterLevel` 83 and the six
+Valdo Maps 84; none has a `Map Tier` property. So the tier the site gives
+each is its monster level less 67. That is also the tier in the name of every
+`Map (Tier N)` and `Blighted Map (Tier N)` with a `monsterLevel` among the
+real replies in `tests/fixtures`. It is not that of a blight-ravaged map: the
+eight fetched, named `Blight-ravaged Map (Tier 14)`, `(Tier 15)` and
+`(Tier 16)`, all have the `monsterLevel` 85, which would be tier 18, and the
+site finds none from 17 up. Not established: whether the site reckons 16 and
+17 from the monster level or keeps them for each kind of map. The searches
+were run for this work (#920), not read by the maintainer in a browser as the
+SITE tag otherwise means.
+
 ### The API
 
 **T5. `Item` carries both `note` and `forum_note`, each "user-generated

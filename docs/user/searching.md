@@ -207,7 +207,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | Socket Filters | Sockets | How many sockets the item has (min and max), and at least this many red (R), green (G), blue (B) and white (W) ones |
 | | Link Groups | The same, asked of one group of linked sockets |
 | Requirements | Level, Strength, Dexterity, Intelligence | Requirement values |
-| Map Filters | Map Tier | The tier in a map's name, as in `Map (Tier 16)`, and in a blighted or blight-ravaged map's, as in `Blighted Map (Tier 11)`; a map named without one (a Nightmare Map, a Valdo Map) has none and is not found |
+| Map Filters | Map Tier | The tier in a map's name, as in `Map (Tier 16)`, and in a blighted or blight-ravaged map's, as in `Blighted Map (Tier 11)`. A map named without one has the tier the trade site gives it, from its monster level: 16 for a Nightmare Map, 17 for a Valdo Map |
 | | Pack Size, Item Quantity, Item Rarity | The item's *Monster Pack Size*, *Item Quantity* and *Item Rarity* (on the trade site *Increased Packsize*, *Increased Item Quantity* and *Increased Item Rarity*, too long for the form). Not the modifiers on your gear: search for those with a stat filter |
 | | Atlas Drops | The item's *Atlas Drops*, as a map has it |
 | | Area Level | The item's *Area Level*, as a contract, a blueprint or a chart has one |

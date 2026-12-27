@@ -69,7 +69,7 @@ ITEM24	items	data	killed	tst_golden	GoldenTest::payloadBecomesWhatItDid	-
 ITEM25	items	logic	killed	tst_golden	GoldenTest::payloadBecomesWhatItDid	-
 ITEM26	items	edge	killed	tst_golden	GoldenTest::payloadBecomesWhatItDid GoldenTest::censusIsWhatItWas	-
 ITEM27	items	edge	killed	tst_golden	GoldenTest::payloadBecomesWhatItDid	-
-ITEM28	items	data	killed	tst_golden	GoldenTest::payloadBecomesWhatItDid	-
+ITEM28	items	data	killed	tst_filters tst_golden	GoldenTest::payloadBecomesWhatItDid FiltersTest::mapTierFromBaseType	-
 ITEM29	items	edge	killed	tst_corpusaudit tst_golden tst_item	GoldenTest::payloadBecomesWhatItDid GoldenTest::censusIsWhatItWas GoldenTest::theAuditSaysOfTheSampleWhatTheGoldenFilesSay GoldenTest::aChangedLineIsReported CorpusAuditTest::aLineThatReachesNoModNameIsReportedWithItsNumbersOut ItemTest::ownTextNamesAreKnownToTheItem	-
 ITEM30	items	edge	killed	tst_golden	GoldenTest::payloadBecomesWhatItDid GoldenTest::censusIsWhatItWas GoldenTest::everyModOfAPoe2ItemHasAModName GoldenTest::theAuditSaysOfTheSampleWhatTheGoldenFilesSay	-
 ITEM31	items	edge	killed	tst_golden	GoldenTest::payloadBecomesWhatItDid GoldenTest::censusIsWhatItWas GoldenTest::theAuditSaysOfTheSampleWhatTheGoldenFilesSay	-
@@ -242,3 +242,4 @@ CON62	network	wiring	survived	-	-	-
 CON63	ui	wiring	killed	scenario.a-newer-version-is-asked-about-or-offered	-	-
 # 240 mutants in 4343 s.
 # A run of all of them, with master merged in a third time (#901, #904, #907: the worker, the pump and the stores under their new names). Against the baseline before it one status changed: CON32, survived until then, is killed by tst_appsmoke.settingsFileIsReadAndWrittenAsItIs, which master added. Nine survived, and are the only rows here that are not killed: CON09 CON11 CON18 CON33 CON39 CON40 CON60 CON61 CON62 (README.md, "The joins nothing notices"). The notes of the runs before this one are in the history of this file.
+# The row of ITEM28 is from a later run of it alone, at 8acab28e (#920) with the preset `dev`, not `check`: tst_filters kills it too since then.

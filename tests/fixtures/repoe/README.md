@@ -207,6 +207,11 @@ flask an orb enchanted (the scenes `stash-priced-by-note.json`,
 `stash-one-belt.json` and `character-guardian.json`), and gloves, which the
 Labyrinth enchanted too (#837).
 
+`Metadata/Items/Maps/MapKeyNightmareBoss` (Nightmare Map) and
+`Metadata/Items/Maps/MapKeyReliquary` (Valdo Map) were copied on 2026-12-26
+from the excerpt in `../payloads-repoe`, game version 3.30.0.6: the maps named
+without a tier (#920).
+
 ## `base_items_several_classes.json`
 
 The six entries of `base_items.min.json` for three names the game data

@@ -947,7 +947,8 @@ void ItemTest::aGreaterPartIsFoundWithoutItsWordAndNoOtherWordIsTried()
 // #669: a blighted map has the tier its name holds whatever game data is
 // loaded: here none, and with game data the golden files have the same two
 // maps. The words are the two that find such a map its class (#561), and no
-// other: the last name is a real map's after a word the game does not use.
+// other: the last name is a real map's after a word the game does not use, and
+// the map is without the monster level that would give it a tier (#920).
 void ItemTest::aBlightedMapHasTheTierInItsName()
 {
     // An item's map tier; 0 when it has none.
@@ -969,6 +970,7 @@ void ItemTest::aBlightedMapHasTheTierInItsName()
 
     poe::Item map = maps.wire.front();
     map.baseType = map.typeLine = "Blessed Map (Tier 1)";
+    map.monsterLevel.reset();
     QCOMPARE(tier(Item(*realItemClasses(), map, makeTestStashLocation())), 0.0);
 }
 

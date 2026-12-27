@@ -348,14 +348,22 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         // Maps carry their tier in the base type, "Map (Tier 16)", and no
         // "Map Tier" property (#229). A blighted or blight-ravaged map is
         // named after its map, "Blighted Map (Tier 11)" (#669): the two
-        // words GameData::ClassOf takes off to find a map's class. Any other
-        // shape gives no tier, and a map the game names without one
-        // ("Nightmare Map", "Valdo Map") has none.
+        // words GameData::ClassOf takes off to find a map's class.
         static const QRegularExpression map_tier(
             R"(^(?:Blighted |Blight-ravaged )?Map \(Tier ([1-9][0-9]?)\)$)");
+        // Tier 1 is monster level 68, and each tier is one level more.
+        constexpr int level_below_tier_1 = 67;
         const QRegularExpressionMatch match = map_tier.match(m_baseType);
         if (match.hasMatch()) {
             m_numeric_properties[QStringLiteral("Map Tier")] = match.captured(1).toInt();
+        } else if (item.monsterLevel.value_or(0) > level_below_tier_1) {
+            // A map named without a tier ("Nightmare Map", "Valdo Map") has
+            // the one its monster level gives, as on the trade site. The name
+            // comes first: a blight-ravaged map's monsters are above the
+            // level of its tier (trade-ground-truth T49). Only a map is sent
+            // with a monster level (the map-tier rule, tests/corpusrules.h).
+            m_numeric_properties[QStringLiteral("Map Tier")] = *item.monsterLevel
+                                                               - level_below_tier_1;
         }
     }
 
