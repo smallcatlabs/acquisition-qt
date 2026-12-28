@@ -75,6 +75,21 @@ foreach(mistake nonesuch "status;not json")
     endif()
 endforeach()
 
+# `control` and `mcp` are modes only as the first word. After an option, and
+# for a word that is neither, the application refuses the command line as it
+# refuses an option it does not know, and does not start (#943): a script or
+# an agent's client that writes `--data-dir` first is told so in two lines,
+# and gets no window, lock or login of its own.
+foreach(mistake "--data-dir;${data};control;status" "--data-dir;${data};mcp" "contrl;status;--data-dir;${data}")
+    run(2 ${mistake})
+    expect("${said}" "^acquisition: `(control|mcp|contrl)` is not understood here[^\n]*\n" "Standard error of `${mistake}`")
+    expect("${said}" "\nUsage: acquisition control \\[<tool> \\[<arguments>\\]\\] \\[--data-dir <directory>\\]\n$"
+        "Standard error of `${mistake}`")
+    if(NOT printed STREQUAL "")
+        message(FATAL_ERROR "`${mistake}` printed on standard output:\n${printed}")
+    endif()
+endforeach()
+
 # `help` is answered from the table of the tools, as the list of them is: it
 # needs no Acquisition. Without a topic it lists the topics, which are the
 # tools and their arguments; with one it says that tool or argument in full.

@@ -184,6 +184,26 @@ int main(int argc, char *argv[])
     parser.addOption(option_check_tls);
     parser.process(a);
 
+    // The application takes options alone. `control` and `mcp` are modes only
+    // as the first word (ControlModeOf), so one that follows an option arrives
+    // here, as a mistyped one does. It is refused before anything of the
+    // application starts, as the control refuses a command line it does not
+    // understand: on standard error, never in a message box, and with the
+    // same status (#943). main() returns, so that the application object is
+    // destroyed in order: an exit() from here ends in warnings of Qt's
+    // about thread storage on Windows.
+    if (const QStringList words = parser.positionalArguments(); !words.isEmpty()) {
+        const QString refusal
+            = QString(
+                  "acquisition: `%1` is not understood here: Acquisition takes options alone "
+                  "(--help), and `control` or `mcp` as its first word, before any option.\n"
+                  "Usage: acquisition control [<tool> [<arguments>]] [--data-dir <directory>]\n")
+                  .arg(words.first());
+        std::fputs(qPrintable(refusal), stderr);
+        std::fflush(stderr);
+        return kControlUsage;
+    }
+
     // The packaging workflows run the packaged binary with this option, so a
     // package whose Qt has no working TLS backend fails its build instead of
     // failing at a user's start-up. It answers before the data directory,
