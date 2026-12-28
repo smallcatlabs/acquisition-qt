@@ -1389,8 +1389,9 @@ for it: the `privacy_policy_is_ascii` test) and offers **Report crashes with
 Sentry.io**. It does not write `settings.ini`: it runs the installed
 application with `--report-crashes on` or `off`, which stores the choice and
 exits (#960). The box starts unticked for a user who had switched crash
-reports off, so that an upgrade does not switch them on again. The workflow
-runs the installer four times and reads what each run stored.
+reports off, and a choice is stored only where the box was changed from how
+it started: left alone, it leaves the setting alone. The workflow runs the
+installer five times and reads what each run left.
 
 Crash reports need files beside the application that nothing links against:
 `crashpad_handler` on every platform and, on Windows, `crashpad_wer.dll`.

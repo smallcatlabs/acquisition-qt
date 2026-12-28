@@ -88,9 +88,10 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 ; Crash reports (#960). One box is shown, by one of two entries: ticked, or
 ; unticked where the user has switched crash reports off in the application
-; (CrashReportsSwitchedOff), so that an upgrade does not switch them on
-; again. Two entries and not code that unticks a box: a Check is also asked
-; in a silent Setup, which shows no page.
+; (CrashReportsSwitchedOff). Two entries and not code that unticks a box: a
+; Check is also asked in a silent Setup, which shows no page. Setup stores a
+; choice only where the box was changed from how it started
+; (CurStepChanged): a box left alone leaves the setting alone.
 Name: "reportcrashes"; Description: "Report crashes with Sentry.io"; GroupDescription: "Privacy:"; Check: not CrashReportsSwitchedOff
 Name: "reportcrasheswasoff"; Description: "Report crashes with Sentry.io"; GroupDescription: "Privacy:"; Flags: unchecked; Check: CrashReportsSwitchedOff
 
@@ -140,24 +141,65 @@ Name: "{autoprograms}\{#APP_NAME}"; Filename: "{app}\{#APP_NAME}.exe"
 Name: "{autodesktop}\{#APP_NAME}"; Filename: "{app}\{#APP_NAME}.exe"; Tasks: desktopicon
 
 [Run]
-; The choice of [Tasks] is stored by the application itself, which alone
-; writes its settings (#960), as the user who started Setup and not as the
-; administrator an installation for all users runs as.
-Filename: "{app}\{#APP_NAME}.exe"; Parameters: "--report-crashes on"; Tasks: reportcrashes or reportcrasheswasoff; Flags: runhidden runasoriginaluser
-Filename: "{app}\{#APP_NAME}.exe"; Parameters: "--report-crashes off"; Tasks: not (reportcrashes or reportcrasheswasoff); Flags: runhidden runasoriginaluser
 Filename: "{app}\{#APP_NAME}.exe"; Description: "{cm:LaunchProgram,{#StringChange(APP_NAME, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 
 // Whether the user has switched crash reports off in the application: its
 // setting, read and never written here, in the data directory of the user
-// who runs Setup. Where Setup runs as another user, an administrator's for
-// an installation for all users, that user's is read, and the box starts
-// ticked unless they too switched it off.
+// who runs Setup. This decides only how the box of [Tasks] starts. Where
+// Setup runs as another user, an administrator's for an installation for
+// all users, it is that user's setting, and the box can start wrong for
+// the one who installs; left alone it changes nothing for them.
 function CrashReportsSwitchedOff: Boolean;
+var
+  Stored: String;
 begin
-  Result := CompareText(GetIniString('General', 'report_crashes', 'true',
-    ExpandConstant('{localappdata}\{#APP_NAME}\settings.ini')), 'false') = 0;
+  Stored := Lowercase(Trim(GetIniString('General', 'report_crashes', 'true',
+    ExpandConstant('{localappdata}\{#APP_NAME}\settings.ini'))));
+  // What the application reads as false.
+  Result := (Stored = 'false') or (Stored = '0') or (Stored = '');
+end;
+
+// Has the installed application store the choice, which alone writes its
+// settings (#960), as the user who started Setup and not as the
+// administrator an installation for all users runs as. A choice that could
+// not be stored is said: Setup would otherwise end as if it had been.
+procedure StoreCrashReports(const Choice: String);
+var
+  ResultCode: Integer;
+begin
+  if ExecAsOriginalUser(ExpandConstant('{app}\{#APP_NAME}.exe'),
+       '--report-crashes ' + Choice, '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
+     and (ResultCode = 0) then
+  begin
+    Log('Crash reports: stored ' + Choice);
+    Exit;
+  end;
+  Log(Format('Crash reports: %s was not stored (%d)', [Choice, ResultCode]));
+  SuppressibleMsgBox(
+    'Setup could not store your choice of crash reports, which stay as they were.'
+    + #13#10#13#10
+    + 'To change it in Acquisition, tick "Show Advanced Options" on the login window '
+    + 'and use "Report crashes with Sentry.io" there.',
+    mbError, MB_OK, IDOK);
+end;
+
+// A choice is stored only where the box was changed from how it started:
+// cleared where it started ticked, ticked where it started cleared. A box
+// left alone leaves the setting alone, so neither a silent Setup nor one
+// that showed another user's setting changes what a user chose.
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep <> ssPostInstall then
+    Exit;
+  if CrashReportsSwitchedOff then
+  begin
+    if WizardIsTaskSelected('reportcrasheswasoff') then
+      StoreCrashReports('on');
+  end
+  else if not WizardIsTaskSelected('reportcrashes') then
+    StoreCrashReports('off');
 end;
 const
   VCRedistSuccess = 0;

@@ -242,10 +242,11 @@ jobs:
     - name: Check that Setup stores the choice of crash reports
       run: |
         # Setup offers "Report crashes with Sentry.io" and has the application
-        # store what was chosen (installer.iss, [Tasks] and [Run]; #960). The
-        # box starts ticked, or unticked for a user who had switched crash
-        # reports off, so that an upgrade does not switch them on again.
-        # Nothing but a run of Setup shows that this works.
+        # store the choice where the box was changed from how it started
+        # (installer.iss, [Tasks] and CurStepChanged; #960). The box starts
+        # ticked, or unticked for a user who had switched crash reports off,
+        # and a box left alone leaves the setting alone. Nothing but a run of
+        # Setup shows that this works.
         Remove-Item Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
         $env:PATH = ($env:PATH -split ';' |
           Where-Object { $_ -and -not $_.StartsWith($env:QT_ROOT_DIR) }) -join ';'
@@ -268,17 +269,20 @@ jobs:
           if (Test-Path $settings) {
             $lines = @(Get-Content $settings | Where-Object { $_ -like 'report_crashes=*' })
           }
-          if ($lines.Count -ne 1 -or $lines[0] -ne "report_crashes=$stored") {
+          $found = if ($lines.Count -eq 0) { 'nothing' } else { $lines -join ' and ' }
+          $wanted = if ($stored) { "report_crashes=$stored" } else { 'nothing' }
+          if ($found -ne $wanted) {
             Get-Content $log | Out-Host
-            throw "Setup, $what, left '$lines' and not 'report_crashes=$stored' in $settings"
+            throw "Setup, $what, left $found and not $wanted in $settings"
           }
-          Write-Host "Setup, ${what}: report_crashes=$stored"
+          Write-Host "Setup, ${what}: $found"
         }
 
-        Install-AndExpect 'true' 'a first installation with the box as it starts'
+        Install-AndExpect $null 'a first installation with the box left ticked'
         Install-AndExpect 'false' 'with the box cleared' '!reportcrashes'
-        Install-AndExpect 'false' 'an upgrade for a user who had switched crash reports off'
+        Install-AndExpect 'false' 'an upgrade after that with the box left clear'
         Install-AndExpect 'true' 'with the box ticked again' 'reportcrasheswasoff'
+        Install-AndExpect 'true' 'an upgrade after that with the box left ticked'
 
     - name: Upload artifacts
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
