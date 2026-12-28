@@ -25,8 +25,9 @@ panel. Two things that used to be here have pages of their own:
 
 Drag the border between two of the three columns to give one more room. The
 item panel opens wide enough to show most items whole; one with a longer line
-gets a scroll bar until you widen the panel or the window. The widths are not
-kept between starts.
+gets a scroll bar until you drag the panel's border to widen it. A wider
+window gives its room to the search form and the item list, not to the panel.
+The widths are not kept between starts.
 
 ## Search tabs
 
