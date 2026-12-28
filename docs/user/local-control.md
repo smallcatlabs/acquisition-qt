@@ -122,7 +122,8 @@ acquisition control help '{"topic": "places"}'
 ```
 
 **Quoting the arguments.** The examples on this page are written for a shell
-of Linux or macOS, with the JSON in single quotes. On Windows:
+of Linux or macOS, with the JSON in single quotes. On Windows, where the
+help of `acquisition control` shows the same three forms:
 
 | Shell | Write |
 |---|---|
@@ -152,13 +153,16 @@ not in JSON. The text is UTF-8.
 | Exit status | Meaning | Printed on |
 |---|---|---|
 | 0 | The tool answered | standard output |
-| 1 | The tool answered that it could not do what was asked, or Acquisition gave no answer in time | standard output |
+| 1 | The tool answered that it could not do what was asked, or Acquisition took the call and did not answer it | standard output |
 | 2 | The command line is not understood, or names no such tool | standard error |
 | 3 | Nothing answers for the data directory | standard error |
 
 The command waits two seconds for Acquisition to take the call and thirty for
 its answer. A tool that acts answers as soon as it has started what was
-asked, so no call waits for a refresh.
+asked, so no call waits for a refresh. A call that was taken and not
+answered, in that time or because Acquisition was closed meanwhile, ends
+with status 1 and a sentence that says which: whether it was done is then
+not known.
 
 A tool refuses an argument it does not have (*status has no argument `tab`:
 it takes none*), so a mistyped name is not passed over.

@@ -100,6 +100,15 @@ std::optional<ControlMode> ControlModeOf(int argc, char *argv[])
 
 QString ControlHelp()
 {
+#ifdef Q_OS_WIN
+    return ControlHelp(true);
+#else
+    return ControlHelp(false);
+#endif
+}
+
+QString ControlHelp(bool windows_shells)
+{
     QStringList lines{
         "Usage: acquisition control [<tool> [<arguments>]] [--data-dir <directory>]",
         "       acquisition mcp [--data-dir <directory>]",
@@ -128,13 +137,24 @@ QString ControlHelp()
                               argument.schema.value("description").toString());
         }
     }
+    // The JSON reaches the tool as one word only as the shell quotes it: the
+    // single quotes of a POSIX shell give `cmd.exe` and Windows PowerShell
+    // 5.1 a word that is no JSON.
     lines << ""
-          << "A tool or an argument in full, also while no Acquisition runs:"
-          << "  acquisition control help '{\"topic\": \"items\"}'"
-          << ""
+          << "A tool or an argument in full, also while no Acquisition runs:";
+    if (windows_shells) {
+        lines << R"(  acquisition control help "{\"topic\": \"items\"}"    Command Prompt)"
+              << R"(  acquisition control help '{\"topic\": \"items\"}'    PowerShell before 7.3)"
+              << R"(  acquisition control help '{"topic": "items"}'        PowerShell 7.3 or later)";
+    } else {
+        lines << R"(  acquisition control help '{"topic": "items"}')";
+    }
+    lines << ""
           << "Exit status of control:" << QString("  %1  the tool answered").arg(kControlAnswered)
-          << QString("  %1  the tool answered that it could not do what was asked")
+          << QString("  %1  the tool answered that it could not do what was asked, or Acquisition "
+                     "took the call")
                  .arg(kControlToolFailed)
+          << "     and did not answer it"
           << QString("  %1  the command line is not understood, or names no such tool")
                  .arg(kControlUsage)
           << QString("  %1  nothing answers for the data directory").arg(kControlNotListening);
