@@ -44,7 +44,9 @@ You approve once: at later starts you only click **Login**.
 ## 3. Refresh
 
 After the first login the window is empty, because nothing has been
-downloaded yet. Choose **Tabs → Refresh all tabs**.
+downloaded yet, and the item list says so: *Nothing is downloaded yet. Choose
+Tabs > Refresh all tabs to download your items.* Choose **Tabs → Refresh all
+tabs**.
 
 - Path of Exile limits how fast an application may ask for stash tabs, and
   Acquisition keeps to it. A large account takes some minutes.

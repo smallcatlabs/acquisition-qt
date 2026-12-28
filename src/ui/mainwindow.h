@@ -38,6 +38,7 @@
 #include "util/oauthmanager.h"
 #include "util/programstate.h"
 
+class QLabel;
 class QVBoxLayout;
 
 class AppSettings;
@@ -382,6 +383,11 @@ private:
     std::optional<QStringList> m_unread_searches;
     // The tree's place, and the search it shows.
     TreeViewController *m_tree{nullptr};
+    // What the item list says in place of rows while the session knows no
+    // stash tab and no character (#971): after a first login, until the
+    // first of either arrives. Hidden until the stored items are loaded.
+    QLabel *m_empty_list_hint{nullptr};
+    void ShowEmptyListHint();
     // The search the tree shows; null only while a shown search is being
     // deleted.
     Search *CurrentSearch() const { return m_tree->search(); }

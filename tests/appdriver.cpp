@@ -12,6 +12,7 @@
 #include <QDesktopServices>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLabel>
 #include <QLocalSocket>
 #include <QNetworkCookie>
 #include <QNetworkCookieJar>
@@ -1599,6 +1600,12 @@ private:
     QStringList treeLines(bool marks) const
     {
         QStringList lines = viewTranscript(m_fixture->tree(), 2);
+        // What the list says in place of rows (#971), after the rows it
+        // has, so that a line said beside rows is seen too.
+        if (const auto *hint = m_fixture->tree().findChild<QLabel *>("emptyListHint");
+            hint && !hint->isHidden()) {
+            lines.append(QString("  (%1)").arg(hint->text()));
+        }
         for (QString &line : lines) {
             line = marks ? line : line.mid(2);
         }

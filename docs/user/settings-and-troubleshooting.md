@@ -227,7 +227,7 @@ path on lines of its own; you can select it to copy it.
 
 | Symptom | Likely cause |
 |---|---|
-| The window is empty after a first login | Nothing is fetched until you ask: **Tabs → Refresh all tabs** (see [After login](getting-started.md#after-login)) |
+| The window is empty after a first login | Nothing is fetched until you ask, and the item list says so until the first stash tab or character arrives: **Tabs → Refresh all tabs** (see [After login](getting-started.md#after-login)) |
 | No stash tabs, prices, **Shop**, **Buyouts** or **Currency** menu | You logged in to the realm *poe2*, which has characters only (see [Path of Exile 2](getting-started.md#path-of-exile-2)) |
 | *Update failed:* and a reason | See [What the status bar says](refreshing.md#what-the-status-bar-says). After *Path of Exile rejected the login (HTTP 401)* Acquisition renews the login by itself; if the status bar then says *Logged out*, restart Acquisition and log in again |
 | *Nothing refreshed:* and a reason | The refresh had nothing to download; the same section says why |

@@ -6,6 +6,7 @@ empty store
 start
 login
 check rows
+  | (Nothing is downloaded yet. Choose Tabs > Refresh all tabs to download your items.)
 
 # The list of tabs is stored when it is fetched, before any tab's items are.
 refresh Fetch tabs list

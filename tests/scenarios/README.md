@@ -210,7 +210,7 @@ What a checkpoint can print:
 
 | `check ...` | Prints |
 |---|---|
-| `tree` | name and price of every visible row, as `tests/viewtranscript.h` |
+| `tree` | name and price of every visible row, as `tests/viewtranscript.h`; then, in brackets, what the list says while nothing is downloaded |
 | `rows` | the same without the marks of the selection and the current row, for a scenario that selects nothing: which row is current at a start depends on when the tree got the focus |
 | `tree changes`, `rows changes` | the lines that differ from the last `check tree`, or `check rows` |
 | `row <name>` | one row |

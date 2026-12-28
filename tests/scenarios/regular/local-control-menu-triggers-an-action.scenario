@@ -7,6 +7,7 @@ empty store
 start
 login
 check rows
+  | (Nothing is downloaded yet. Choose Tabs > Refresh all tabs to download your items.)
 
 # The lists of the stash tabs and of the characters, and no tab's items.
 check control menu {"action": "actionFetchTabsList"}
