@@ -48,6 +48,10 @@ class AppSettings
 public:
     explicit AppSettings(const QDir &data_dir);
 
+    // Writes what was set to the file now, and says whether it could: for a
+    // caller that ends at once and has to say so if nothing was stored.
+    bool save();
+
     // The last login. A realm with a league list shares its league with the
     // others that have one; any other realm has a league of its own.
     Setting<QString> account{m_file, "account"};

@@ -643,6 +643,17 @@ if(NOT ACQ_SANITIZE)
     set_tests_properties(control_modes PROPERTIES
         ENVIRONMENT "${test_environment}")
     _acq_test_dll_path(control_modes)
+
+    # `acquisition --report-crashes on|off` (report_crashes_option.cmake), as
+    # the Windows installer runs it (#960).
+    add_test(NAME report_crashes_option
+        COMMAND ${CMAKE_COMMAND}
+            -D "ACQUISITION=$<TARGET_FILE:acquisition>"
+            -D "OUT=${CMAKE_CURRENT_BINARY_DIR}/report_crashes_option"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/report_crashes_option.cmake")
+    set_tests_properties(report_crashes_option PROPERTIES
+        ENVIRONMENT "${test_environment}")
+    _acq_test_dll_path(report_crashes_option)
 endif()
 
 # Logging in on the real Application and a scripted network (#380), one

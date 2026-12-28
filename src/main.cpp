@@ -121,6 +121,31 @@ static QString TlsReport()
              QSslSocket::sslLibraryVersionString());
 }
 
+// `--report-crashes on|off`: stores the choice and ends. The Windows installer
+// runs the application so, with what was chosen there (#960), because only
+// AppSettings writes settings.ini. What is wrong is said on standard error,
+// never in a message box: the installer runs it hidden.
+static int StoreReportCrashes(const QString &choice, const QDir &data_dir)
+{
+    if ((choice != "on") && (choice != "off")) {
+        std::fputs(qPrintable(QString("acquisition: --report-crashes takes `on` or `off`, "
+                                      "not `%1`\n")
+                                  .arg(choice)),
+                   stderr);
+        return kControlUsage;
+    }
+    AppSettings settings(data_dir);
+    settings.reportCrashes.set(choice == "on");
+    if (!data_dir.mkpath(".") || !settings.save()) {
+        std::fputs(qPrintable(QString("acquisition: the choice could not be stored in %1\n")
+                                  .arg(QDir::toNativeSeparators(
+                                      data_dir.absoluteFilePath("settings.ini")))),
+                   stderr);
+        return EXIT_FAILURE;
+    }
+    return EXIT_SUCCESS;
+}
+
 int main(int argc, char *argv[])
 {
     // Make sure resources from the static qdarkstyle library are available.
@@ -176,12 +201,19 @@ int main(int argc, char *argv[])
         "Print the TLS backends Qt found and exit; the exit status is 1 when "
         "SSL is not supported.");
 
+    QCommandLineOption option_report_crashes("report-crashes");
+    option_report_crashes.setDescription(
+        "Store whether crashes are reported with Sentry.io, and exit: on or off. The "
+        "Windows installer runs this with the choice made there.");
+    option_report_crashes.setValueName("on|off");
+
     QCommandLineParser parser;
     parser.addHelpOption();
     parser.addVersionOption();
     parser.addOption(option_data_dir);
     parser.addOption(option_log_level);
     parser.addOption(option_check_tls);
+    parser.addOption(option_report_crashes);
     parser.process(a);
 
     // The application takes options alone. `control` and `mcp` are modes only
@@ -217,6 +249,13 @@ int main(int argc, char *argv[])
     // Setup the data dir, which is where the log will be written.
     const auto appDir = QDir(QCoreApplication::applicationDirPath());
     const auto appDataDir = QDir(parser.value(option_data_dir));
+
+    // Answered before the lock, the crash reporter and the log: it starts
+    // nothing, and it stores the choice also beside an Acquisition that is
+    // running on the directory, which reads it at its next start.
+    if (parser.isSet(option_report_crashes)) {
+        return StoreReportCrashes(parser.value(option_report_crashes), appDataDir);
+    }
 
     // One instance per data directory: two would refresh with the same stored
     // token, write the same databases and could both post the shop. Taken
