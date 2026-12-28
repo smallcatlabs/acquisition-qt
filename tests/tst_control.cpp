@@ -4,11 +4,14 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonObject>
+#include <QLocalServer>
+#include <QLocalSocket>
 #include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
 
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -32,6 +35,7 @@ private slots:
     void theSettingIsWhatTookEffect();
     void theHelpsExampleIsQuotedForTheShellsOfItsSystem();
     void theHelpSaysWhatEveryExitStatusCovers();
+    void aCallTakenAndNotAnsweredEndsWithAStatusOfItsOwn();
 };
 
 void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
@@ -59,24 +63,30 @@ void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
 
     std::optional<ControlAnswer> answer = call({});
     QVERIFY(answer);
-    QVERIFY(answer->reached);
+    QCOMPARE(answer->outcome, ControlOutcome::Answered);
     QVERIFY(!answer->called.failed);
+    QCOMPARE(ControlEndingOf(*answer).status, kControlAnswered);
+    QVERIFY(ControlEndingOf(*answer).on_standard_output);
     QCOMPARE(ControlText(answer->called), "status called with ");
     QCOMPARE(server.lastTool(), "status");
 
     // What the tool's table does not let through is refused before the tool.
     answer = call({{"tab", "Sale"}});
-    QVERIFY(answer && answer->reached);
+    QVERIFY(answer && (answer->outcome == ControlOutcome::Answered));
     QVERIFY(answer->called.failed);
+    QCOMPARE(ControlEndingOf(*answer).status, kControlToolFailed);
+    QVERIFY(ControlEndingOf(*answer).on_standard_output);
     QCOMPARE(ControlText(answer->called), "status has no argument `tab`: it takes none");
 
     server.setAllowed(false);
     QVERIFY(!settings.localControl.get());
     answer = call({});
     QVERIFY(answer);
-    QVERIFY(!answer->reached);
+    QCOMPARE(answer->outcome, ControlOutcome::NotListening);
     QVERIFY(answer->called.failed);
     QCOMPARE(ControlText(answer->called), ControlNotListening(dir));
+    QCOMPARE(ControlEndingOf(*answer).status, kControlNotListening);
+    QVERIFY(!ControlEndingOf(*answer).on_standard_output);
 }
 
 // Where a local socket is a file, its own permissions keep nobody out on
@@ -178,22 +188,71 @@ void ControlTest::theHelpsExampleIsQuotedForTheShellsOfItsSystem()
 #endif
 }
 
-// A call that Acquisition took and did not answer ends with status 1 as one
-// the tool refused does (CallControl marks both as failed and reached), and
-// the help says so: a script reads the status by it.
+// The help says what each status covers: a script reads the status by it.
 void ControlTest::theHelpSaysWhatEveryExitStatusCovers()
 {
     for (const bool windows_shells : {false, true}) {
         const QString help = ControlHelp(windows_shells);
         QVERIFY2(help.contains("\n  0  the tool answered\n"), qPrintable(help));
-        QVERIFY2(help.contains("\n  1  the tool answered that it could not do what was asked, or "
-                               "Acquisition took the call\n     and did not answer it\n"),
+        QVERIFY2(help.contains("\n  1  the tool answered that it could not do what was asked\n"),
                  qPrintable(help));
         QVERIFY2(help.contains(
                      "\n  2  the command line is not understood, or names no such tool\n"),
                  qPrintable(help));
-        QVERIFY2(help.endsWith("\n  3  nothing answers for the data directory\n"), qPrintable(help));
+        QVERIFY2(help.contains("\n  3  nothing answers for the data directory\n"), qPrintable(help));
+        QVERIFY2(help.endsWith("\n  4  Acquisition took the call and did not answer it: whether "
+                               "it was done is\n     not known\n"),
+                 qPrintable(help));
     }
+}
+
+// A call that Acquisition took and did not answer is neither one a tool
+// refused nor one nobody heard: whether it was done is not known, and a
+// script has to be able to tell (#967). Here something takes the call as
+// Acquisition does, and says nothing or hangs up.
+void ControlTest::aCallTakenAndNotAnsweredEndsWithAStatusOfItsOwn()
+{
+    const QTemporaryDir temporary;
+    const QDir dir(temporary.path());
+    // Where the socket is a file it lies in a directory of the control's.
+    QVERIFY(dir.mkpath("control"));
+    QLocalServer taker;
+    bool hangs_up = false;
+    connect(&taker, &QLocalServer::newConnection, &taker, [&] {
+        QLocalSocket *taken = taker.nextPendingConnection();
+        if (hangs_up) {
+            taken->abort();
+        }
+    });
+    QVERIFY2(taker.listen(ControlSocketName(dir)), qPrintable(taker.errorString()));
+
+    // A thread stands for the other process, as above.
+    const auto in_a_thread = [](const std::function<void()> &work) {
+        const std::unique_ptr<QThread> caller(QThread::create(work));
+        caller->start();
+        const bool finished = QTest::qWaitFor([&] { return caller->isFinished(); }, 30000);
+        caller->wait();
+        return finished;
+    };
+
+    // No answer in time.
+    ControlAnswer answer;
+    QVERIFY(in_a_thread([&] { answer = CallControl(dir, "status", {}, std::chrono::seconds(1)); }));
+    QCOMPARE(answer.outcome, ControlOutcome::Unanswered);
+    QVERIFY(answer.called.failed);
+    QCOMPARE(ControlText(answer.called), "Acquisition did not answer `status` within 1 seconds.");
+    QCOMPARE(ControlEndingOf(answer).status, kControlUnanswered);
+    QVERIFY(!ControlEndingOf(answer).on_standard_output);
+
+    // The connection closed, and the whole of `acquisition control status`.
+    hangs_up = true;
+    int status = -1;
+    QVERIFY(in_a_thread([&] {
+        status = RunControlMode(ControlMode::Control,
+                                {"status", "--data-dir", dir.path()},
+                                dir.path());
+    }));
+    QCOMPARE(status, kControlUnanswered);
 }
 
 ACQ_TEST_MAIN(ControlTest)

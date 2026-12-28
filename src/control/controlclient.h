@@ -43,13 +43,24 @@ QString ControlNotListening(const QDir &data_dir);
 // What a tool answered, as text: its texts, one after the other.
 QString ControlText(const mcp::Called &called);
 
+// How a call ended: one of these, and what `control` exits with is read from
+// it (ControlEndingOf).
+enum class ControlOutcome {
+    // Nothing listens for the data directory: nothing was asked of anybody.
+    NotListening,
+    // Acquisition took the call and did not answer it, in time or because
+    // the connection closed: whether it was done is not known.
+    Unanswered,
+    // Acquisition answered: what the tool says, or that it could not.
+    Answered,
+};
+
 struct ControlAnswer
 {
-    // What the tool answered, or why there is no answer.
+    // What the tool answered, or, marked as failed, the sentence that says
+    // why there is no answer.
     mcp::Called called;
-    // False when nothing listens for the data directory: `called` is then
-    // ControlNotListening, marked as failed.
-    bool reached = false;
+    ControlOutcome outcome = ControlOutcome::NotListening;
 };
 
 // Calls `tool` of the Acquisition that holds `data_dir` and waits for its
@@ -82,12 +93,24 @@ QString ControlHelp();
 QString ControlHelp(bool windows_shells);
 
 // What `control` exits with.
-constexpr int kControlAnswered = 0; // the tool answered
-// The tool answered that it could not, or Acquisition took the call and did
-// not answer it: no answer in time, or the connection closed.
-constexpr int kControlToolFailed = 1;
+constexpr int kControlAnswered = 0;     // the tool answered
+constexpr int kControlToolFailed = 1;   // the tool answered that it could not
 constexpr int kControlUsage = 2;        // the command line names no such tool, or is not understood
 constexpr int kControlNotListening = 3; // nothing listens for the data directory
+// Acquisition took the call and did not answer it: no answer in time, or the
+// connection closed. A status of its own (#967): a script may try again
+// where a tool refused nothing, and may not take the thing for undone.
+constexpr int kControlUnanswered = 4;
+
+// How `control` ends for an answer: its exit status, and where its text is
+// printed. Standard output holds what a tool said and nothing else; a
+// sentence about a call that no tool answered goes to standard error.
+struct ControlEnding
+{
+    int status = kControlAnswered;
+    bool on_standard_output = true;
+};
+ControlEnding ControlEndingOf(const ControlAnswer &answer);
 
 // Runs a mode and returns the exit status. `arguments` are the command
 // line's after the mode; `default_data_dir` is the application's own.
