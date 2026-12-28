@@ -179,7 +179,7 @@ login is being renewed while the window is open. If the refresh fails,
 
 | Message | Meaning |
 |---|---|
-| *The stored login was refused by Path of Exile. Please authenticate again.* | Path of Exile no longer accepts the stored token (it can expire or be withdrawn on their side). Acquisition has removed it, and the label reads *You must be authenticated to login.* again; click **Authenticate** |
+| *The stored login was refused by Path of Exile. Please authenticate again.* | Path of Exile no longer accepts the stored token (it can expire or be withdrawn on their side). Acquisition has removed it, and the window says again what signing in does, as before a first login; click **Authenticate** |
 | *Could not refresh the stored login: the Path of Exile server could not be reached. Trying again.* | The network or the server failed. The stored token is kept and refreshed again after a short wait (30 seconds, doubling up to 2 minutes); **Login** is enabled once that works. You can also click **Re-authenticate (as someone else).** to log in afresh |
 
 ### The realm and the league

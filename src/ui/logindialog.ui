@@ -51,7 +51,10 @@
           </sizepolicy>
          </property>
          <property name="text">
-          <string>You must be authenticated to login.</string>
+          <string>Sign in on Path of Exile&apos;s own page, in your browser. Acquisition never sees your password, and may only read your account name, leagues, stash tabs and characters.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
          </property>
         </widget>
        </item>

@@ -385,7 +385,10 @@ public:
         }
         QString who = child<QLabel>("authenticateLabel").text();
         static const QRegularExpression as("^You are authenticated as \"(.*)\"$");
-        if (who == "You must be authenticated to login.") {
+        if (who
+            == "Sign in on Path of Exile's own page, in your browser. Acquisition never sees your "
+               "password, and may only read your account name, leagues, stash tabs and "
+               "characters.") {
             who = "nobody";
         } else if (const auto match = as.match(who); match.hasMatch()) {
             who = "as " + match.captured(1);

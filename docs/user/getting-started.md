@@ -44,7 +44,10 @@ to read your data once a newer one has used it: before you try a beta, read
 
 ## Logging in
 
-The login window has an **OAuth** tab with an **Authenticate** button.
+The login window has an **OAuth** tab with an **Authenticate** button. Until
+you have signed in, the tab says what signing in does: *Sign in on Path of
+Exile's own page, in your browser. Acquisition never sees your password, and
+may only read your account name, leagues, stash tabs and characters.*
 
 1. Click **Authenticate**. Your web browser opens a page of Path of Exile's
    own website, which asks whether Acquisition may read your account (this

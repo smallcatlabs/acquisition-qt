@@ -184,6 +184,11 @@ LoginDialog::LoginDialog(AppSettings &settings,
     QSizePolicy error_policy = ui->errorLabel->sizePolicy();
     error_policy.setHorizontalPolicy(QSizePolicy::Ignored);
     ui->errorLabel->setSizePolicy(error_policy);
+    // What signing in does (#973) is some lines long, and an account's name
+    // can be: both wrap within that width too.
+    QSizePolicy authenticate_policy = ui->authenticateLabel->sizePolicy();
+    authenticate_policy.setHorizontalPolicy(QSizePolicy::Ignored);
+    ui->authenticateLabel->setSizePolicy(authenticate_policy);
 
     // Load saved settings.
     LoadSettings();
@@ -833,7 +838,9 @@ void LoginDialog::ShowAuthentication()
     }
     ui->authenticateLabel->setText(
         held ? QString("You are authenticated as \"%1\"").arg(m_oauth_manager.account())
-             : QString("You must be authenticated to login."));
+             : QString("Sign in on Path of Exile's own page, in your browser. Acquisition "
+                       "never sees your password, and may only read your account name, "
+                       "leagues, stash tabs and characters."));
     ui->authenticateButton->setText(m_authenticating ? "Authenticating..."
                                     : held           ? "Re-authenticate (as someone else)."
                                                      : "Authenticate");

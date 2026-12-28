@@ -11,7 +11,7 @@ start
 # Nothing stored, so nothing is refreshed and Login waits.
 check login
   | button: Authenticate
-  | says: You must be authenticated to login.
+  | says: Sign in on Path of Exile's own page, in your browser. Acquisition never sees your password, and may only read your account name, leagues, stash tabs and characters.
   | error:
   | realm: pc of pc, sony, xbox, poe2
   | league: Hardcore of Standard, Hardcore
@@ -31,7 +31,7 @@ check listener
 check token posts
 check login
   | button: Authenticating...
-  | says: You must be authenticated to login.
+  | says: Sign in on Path of Exile's own page, in your browser. Acquisition never sees your password, and may only read your account name, leagues, stash tabs and characters.
   | error:
   | realm: pc of pc, sony, xbox, poe2
   | league: Hardcore of Standard, Hardcore
