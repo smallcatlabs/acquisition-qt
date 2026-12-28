@@ -4,43 +4,58 @@ Acquisition is an inventory management tool for [Path of Exile](https://www.path
 
 ## What it does
 
-- **Offline search.** Every stash tab and character of a league in one list, with a search form laid out like the official trade site's: the same groups of filters, stat filters with And, Not, If, Count and Weighted Sum v2 groups, and summed "total" pseudomods. Each search is a tab, and your tabs are there again after a restart.
+- **Offline search.** Every stash tab and character of a league in one list, with a search form laid out like the official trade site's: the same groups of filters, stat filters with And, Not, If, Count and Weighted Sum v2 groups, and summed "total" pseudomods. Each search is a search tab of its own, and your search tabs are there again after a restart.
 - **Trade site links.** Open a search of the trade site as a search of your own items, and copy a search of yours as a trade site link.
 - **Legacy items.** One filter finds the items the game can no longer make, and the tooltip says why each is one.
 - **Prices.** Set a price on an item, or on a tab or character for everything in it. Prices you set in the game are read and shown too.
 - **Forum shop.** List items for trade in forum shop threads, which the official trade site indexes. This lists items in remove-only tabs and in character inventories, which the trade site does not index otherwise.
-- **Local control.** A command line and an MCP server let a script or an AI agent look at the running window and drive it. New in 0.20, from 0.20.0-beta.3 on: see [below](#local-control-a-command-line-and-an-mcp-server).
+- **Local control.** A command line and an MCP server let a script or an AI agent look at the running window and drive it: see [below](#for-scripts-and-ai-agents-local-control).
 
 For Path of Exile 2 Acquisition shows your characters' items only, without stash tabs, prices or a forum shop ([what it covers](docs/user/getting-started.md#path-of-exile-2)); more is planned ([#893](https://github.com/smallcatlabs/acquisition-qt/issues/893)).
 
 Acquisition is neither affiliated with nor endorsed by Grinding Gear Games.
 
+## Quick start
+
+1. **Download** the file for your system ([below](#download)) and install or run it.
+2. **Sign in.** Click **Authenticate**. Your browser opens Path of Exile's own page, where you approve Acquisition: it never sees your password, and may only read your account name, your leagues, your stash tabs and your characters. Back in Acquisition, pick your league and click **Login**.
+3. **Refresh.** The window is empty at first. Choose **Tabs → Refresh all tabs**. Path of Exile limits how fast an application may ask, so a large account takes some minutes; while Acquisition waits, the button at the bottom right says *Rate limited for N seconds*, which is normal.
+4. **Search.** Your stash tabs and characters are in the list as closed rows. Type part of an item's name into **Name**, or open a row.
+5. **Price**, if you sell: select an item, or a stash tab for everything in it, and set the price in the boxes under the list.
+
+[Quick start](docs/user/quick-start.md) in the user guide has the same steps with more on each.
+
 ## Download
 
-Setup packages are on [the releases page](https://github.com/smallcatlabs/acquisition-qt/releases). A version marked *Pre-release* there is a beta.
+Take the newest version on [the releases page](https://github.com/smallcatlabs/acquisition-qt/releases): its files are under **Assets**. A version marked *Pre-release* is a beta.
 
-| Package | Runs on |
-|---|---|
-| Windows installer | Windows 10 version 1809 or later, 64-bit |
-| macOS DMG | macOS 15 or later, on a Mac with Apple silicon |
-| Linux AppImage | Ubuntu 24.04, Debian 13, or newer, on x86_64 |
+| System | File | Then |
+|---|---|---|
+| Windows 10 version 1809 or later, 64-bit | `acquisition_setup_<version>.exe` | Run it. The installer is not signed yet, so Windows may say *Windows protected your PC*: choose **More info**, then **Run anyway**. Acquisition is then in the Start menu |
+| macOS 15 or later, on a Mac with Apple silicon | `Acquisition_<version>_arm64.dmg` | Open it and drag Acquisition to *Applications*. macOS asks once whether to open an application that was downloaded from the Internet |
+| Linux on x86_64: Ubuntu 24.04, Debian 13, or newer | `acquisition-<version>-x86_64.AppImage` | Make the file executable (`chmod +x`, or its properties in the file manager), then run it |
+
+Crash reports to the developer are on until you switch them off, which the Windows installer offers: see [Privacy](#privacy).
 
 ## User guide
 
-The [user guide](docs/user/README.md) covers logging in, searching and filters, stat filters and pseudomods, trade site links, pricing, forum shops, currency tracking, local control, and troubleshooting. **Help → User guide (online)** in the application opens it.
+The [user guide](docs/user/README.md) covers logging in, refreshing, searching and filters, stat filters and pseudomods, trade site links, legacy items, pricing, forum shops, currency tracking, local control, your data, and troubleshooting. **Help → User guide (online)** in the application opens it.
 
 The guide describes the newest version, betas included, and marks what a version added as *New in 0.20*.
 
-## Local control: a command line and an MCP server
+## Privacy
 
-*New in 0.20.* While Acquisition is running, another program on your computer can ask its window what it holds and tell it what to do. `acquisition control` is that for a command you type or script:
+Acquisition keeps your data on your computer, and its developer runs no server that it talks to. It reports its own crashes to the developer through [Sentry](https://sentry.io) unless you switch that off: in the Windows installer, on the login window under **Show Advanced Options**, or with `acquisition --report-crashes off`. The [privacy policy](PRIVACY.md) says everything that is sent, to whom, and how to stop it.
 
-```
-acquisition control status
-acquisition control items '{"places": {"names": ["Sale 1"]}}'
-```
+## Reporting issues
 
-`acquisition mcp` serves the same tools to an AI agent's client, as a [Model Context Protocol](https://modelcontextprotocol.io/) server on its standard input and output:
+If Acquisition does something wrong, [report a bug](https://github.com/smallcatlabs/acquisition-qt/issues/new/choose): the form asks for your version, your system and your `log.txt`. Ideas and questions are welcome in [Discussions](https://github.com/smallcatlabs/acquisition-qt/discussions), and a security problem goes to private reporting ([SECURITY.md](SECURITY.md)).
+
+You can also contact me on Discord as gerwaric.
+
+## For scripts and AI agents: local control
+
+*New in 0.20.* While Acquisition is running, another program on your computer can ask its window what it holds and tell it what to do: list your stash tabs, find items as a search does, start a refresh. `acquisition control <tool>` is that for a command you type or script, and `acquisition mcp` serves the same tools to an AI agent's client as a [Model Context Protocol](https://modelcontextprotocol.io/) server:
 
 ```json
 {
@@ -53,36 +68,12 @@ acquisition control items '{"places": {"names": ["Sale 1"]}}'
 }
 ```
 
-| Tool | What it does |
-|---|---|
-| `status` | Says who is logged in, what the status bar says, and how the last refresh ended |
-| `tabs` | Lists your stash tabs and characters |
-| `items`, `show` | List your items, all of them or those a search matches, and show one in full |
-| `searches` | Lists the window's search tabs, each with its search as a trade site link |
-| `refresh`, `check`, `menu` | Refresh tabs and characters, tick or clear their refresh check boxes, and trigger the refresh entries of the **Tabs** menu |
-| `help` | Says a tool or an argument in full |
-
 - It is off until you tick **Settings → Allow local control**, and works only while Acquisition is running and you are logged in.
 - Only programs that run as you, on this computer, can reach it. Acquisition opens no network port.
 - What a tool answers is read by whoever called it. If that is an AI agent, your account name, your items and their prices go to the agent's model, and so to its provider. No tool answers with your login token, your POESESSID or a line of the log.
 - No tool posts your forum shop or touches the POESESSID. A refresh a tool starts ends as any refresh does, though: with **Shop → Automatically update shop** ticked, it posts your shop if it has changed.
 
-[Local control](docs/user/local-control.md) in the user guide has the setup for each system and every tool.
-
-## Command line
-
-```
-acquisition [--data-dir <path>] [--log-level <level>]
-acquisition --check-tls
-acquisition control [<tool> [<arguments>]] [--data-dir <path>]
-acquisition mcp [--data-dir <path>]
-```
-
-- `--data-dir <path>`: the directory Acquisition keeps its data in. The default is `%localappdata%\acquisition` on Windows, `~/Library/Application Support/acquisition` on macOS and `~/.local/share/acquisition` on Linux.
-- `--log-level <level>`: how much the log holds, for this start only. The levels are `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL` and `OFF`, in capitals or not. Without the option the level is the one chosen under **Settings → Logging**, which is `INFO` until you change it (`DEBUG` in a debug build).
-- `--check-tls`: print the TLS backends Acquisition finds and exit without starting. The exit status is 1 when none of them supports SSL.
-- `control`, `mcp`: call the Acquisition that is running; see [Local control](#local-control-a-command-line-and-an-mcp-server). `acquisition control` alone prints the tools.
-- `--help`, `--version`: show the options, or the version, and exit.
+[Local control](docs/user/local-control.md) in the user guide has the setup, step by step, and every tool. [For AI agents](docs/user/agents.md) is a page written for the agent itself. The other options of the command line are in [Getting started](docs/user/getting-started.md#command-line).
 
 ## Building Acquisition
 
@@ -93,16 +84,6 @@ Acquisition is written in C++23 with the Qt 6 widget toolkit and builds with CMa
 A Rust implementation of Acquisition is developed separately at [smallcatlabs/acquisition](https://github.com/smallcatlabs/acquisition): a daemon with a CLI and an MCP server of its own first, and a GUI to follow (see [ADR 0003](docs/adr/0003-rewrite-vs-evolve.md)). The two share a name and no code. `acquisition control` and `acquisition mcp` as described here belong to this application and drive its window; the Rust daemon is another program with other tools.
 
 This repository is the Qt application, maintained and released indefinitely.
-
-## Privacy
-
-Acquisition keeps your data on your computer, and its developer runs no server that it talks to. It reports its own crashes to the developer through [Sentry](https://sentry.io) unless you switch that off: in the Windows installer, on the login window under **Show Advanced Options**, or with `acquisition --report-crashes off`. The [privacy policy](PRIVACY.md) says everything that is sent, to whom, and how to stop it.
-
-## Reporting issues
-
-If Acquisition does something wrong, [report a bug](https://github.com/smallcatlabs/acquisition-qt/issues/new/choose): the form asks for your version, your system and your `log.txt`. Ideas and questions are welcome in [Discussions](https://github.com/smallcatlabs/acquisition-qt/discussions), and a security problem goes to private reporting ([SECURITY.md](SECURITY.md)).
-
-You can also contact me on Discord as gerwaric.
 
 ## History and licence
 

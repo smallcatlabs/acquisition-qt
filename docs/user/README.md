@@ -11,6 +11,7 @@ Acquisition is neither affiliated with nor endorsed by Grinding Gear Games.
 
 | Page | What it covers |
 |---|---|
+| [Quick start](quick-start.md) | From the download to your first search, one page |
 | [Getting started](getting-started.md) | Installing, logging in with OAuth, choosing a realm and league, what works with Path of Exile 2, where your data lives, the command line |
 | [Refreshing](refreshing.md) | Fetching your stash tabs and characters, by hand or on a timer; what the status bar says; rate limiting |
 | [Searching](searching.md) | The window, search tabs, the search form and every filter, the item list and its columns, the item panel, **Copy for Path of Building** |
@@ -21,22 +22,27 @@ Acquisition is neither affiliated with nor endorsed by Grinding Gear Games.
 | [Forum shop](forum-shop.md) | Shop threads, POESESSID, publishing and automatic updates, what each update did, the template |
 | [Currency](currency.md) | The currency overview dialog and CSV export |
 | [Local control](local-control.md) | Letting a command line or an AI agent's client look at and drive the running window: `acquisition control`, `acquisition mcp` |
+| [For AI agents](agents.md) | Written for the agent itself: how to behave with a user's Acquisition |
 | [Your data](your-data.md) | What is in the data directory, backups, going back to an earlier version, data from older versions |
 | [Settings and troubleshooting](settings-and-troubleshooting.md) | The Settings menu, the status bar, logging, updates, crash reports, login problems, common problems |
 
 ## Sixty-second overview
 
-1. Launch Acquisition and click **Authenticate**. A browser window opens for the
-   Path of Exile OAuth grant. Pick a realm and league, then click **Login**.
+[Quick start](quick-start.md) has these steps in full, from the download on.
+
+1. Launch Acquisition and click **Authenticate**. Your browser opens Path of
+   Exile's own page, where you approve Acquisition; it never sees your
+   password. Pick a realm and league, then click **Login**.
 2. Acquisition shows what it stored in the last session. Choose
    **Tabs → Refresh all tabs** to download your stash tabs and characters;
    after a first login the window is empty until you do.
 3. Use the search form at the left of the window to filter items. Each search
    lives in its own tab; click **+** to open another.
-4. Select an item or a tab and set a price with the buyout controls under the
-   item list.
-5. To advertise those prices, set a forum shop thread and a POESESSID under the
-   **Shop** menu, then choose **Update forum shop(s)**.
+4. Select an item or a stash tab and set a price in the boxes under the item
+   list.
+5. Optional, to advertise those prices on the forum: set a forum shop thread
+   and a POESESSID under the **Shop** menu, then choose **Update forum
+   shop(s)**.
 
 ## New in 0.20
 
