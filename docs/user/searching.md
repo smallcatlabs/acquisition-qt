@@ -23,7 +23,11 @@ panel. Two things that used to be here have pages of their own:
   the **Rate Limit Status** and **Event Log** buttons: see
   [The status bar](settings-and-troubleshooting.md#the-status-bar).
 
-Drag the border between two of the three columns to give one more room.
+Drag the border between two of the three columns to give one more room. The
+item panel opens wide enough to show most items whole; one with a longer line
+gets a scroll bar until you drag the panel's border to widen it. A wider
+window gives its room to the search form and the item list, not to the panel.
+The widths are not kept between starts.
 
 ## Search tabs
 

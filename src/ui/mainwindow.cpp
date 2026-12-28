@@ -381,6 +381,13 @@ void MainWindow::InitializeUi()
     ui->horizontalLayout_2->setStretchFactor(0, 2);
     ui->horizontalLayout_2->setStretchFactor(1, 5);
     ui->horizontalLayout_2->setStretchFactor(2, 0);
+    // How the window's first width is shared out (#972): the item panel
+    // opens wide enough for a tooltip of up to 500 pixels, which most gear
+    // is, with the panel's margins and a scroll bar beside it. Left to its
+    // size hint it opened narrower than any tooltip's header. The search
+    // form keeps the width it had, and the list has the rest. The sizes are
+    // shares of the width the window has when it is shown.
+    ui->horizontalLayout_2->setSizes({205, 505, 550});
 
     ui->treeView->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
