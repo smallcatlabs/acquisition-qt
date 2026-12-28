@@ -57,7 +57,16 @@ expect("${printed}" "\n  status \\(looks\\): " "The help")
 expect("${printed}" "\n  menu \\(acts\\): " "The help")
 expect("${printed}" "\n      id \\(string, required\\): " "The help")
 expect("${printed}" "\n  refresh \\(acts\\): [^\n]*\n      places \\(object, required\\): " "The help")
+expect("${printed}" "\n  1  the tool answered that it could not do what was asked, or Acquisition took the call\n     and did not answer it\n"
+    "The help")
 expect("${printed}" "\n  3  nothing answers for the data directory\n" "The help")
+# Its example is quoted for the shells of the system (#944).
+if(CMAKE_HOST_WIN32)
+    expect("${printed}" "\n  acquisition control help [^\n]*    Command Prompt\n" "The help")
+    expect("${printed}" "\n  acquisition control help [^\n]*    PowerShell before 7\\.3\n" "The help")
+else()
+    expect("${printed}" "\n  acquisition control help '{\"topic\": \"items\"}'\n" "The help")
+endif()
 
 # What is not a tool, and what is not an argument.
 # Said in a few lines, with the names of the tools and where the help is: the

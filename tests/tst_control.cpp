@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
@@ -29,6 +30,8 @@ private slots:
     void aCallFromOutsideIsAnsweredWhileItIsAllowed();
     void theSocketLiesInADirectoryOfItsOwnersAlone();
     void theSettingIsWhatTookEffect();
+    void theHelpsExampleIsQuotedForTheShellsOfItsSystem();
+    void theHelpSaysWhatEveryExitStatusCovers();
 };
 
 void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
@@ -141,6 +144,56 @@ void ControlTest::theSettingIsWhatTookEffect()
     QVERIFY(server.problem().isEmpty());
     QVERIFY(settings.localControl.get());
 #endif
+}
+
+// The arguments are one JSON object, and what reaches the tool of it is the
+// shell's doing: the single quotes of a POSIX shell give `cmd.exe` and
+// Windows PowerShell 5.1 a word that is no JSON (#944). So the example the
+// help prints is written for the shells of the system it is printed on.
+void ControlTest::theHelpsExampleIsQuotedForTheShellsOfItsSystem()
+{
+    const QString posix = R"(  acquisition control help '{"topic": "items"}')";
+    const QString command_prompt = R"(  acquisition control help "{\"topic\": \"items\"}")";
+    const QString powershell_5 = R"(  acquisition control help '{\"topic\": \"items\"}')";
+    // The lines of a help that begin so.
+    const auto lines = [](const QString &help, const QString &start) {
+        return help.split('\n').filter(QRegularExpression("^" + QRegularExpression::escape(start)));
+    };
+
+    const QString elsewhere = ControlHelp(false);
+    QCOMPARE(lines(elsewhere, posix), QStringList{posix});
+    QCOMPARE(lines(elsewhere, command_prompt), QStringList{});
+    QCOMPARE(lines(elsewhere, powershell_5), QStringList{});
+
+    const QString on_windows = ControlHelp(true);
+    QCOMPARE(lines(on_windows, command_prompt), QStringList{command_prompt + "    Command Prompt"});
+    QCOMPARE(lines(on_windows, powershell_5),
+             QStringList{powershell_5 + "    PowerShell before 7.3"});
+    QCOMPARE(lines(on_windows, posix), QStringList{posix + "        PowerShell 7.3 or later"});
+
+#ifdef Q_OS_WIN
+    QCOMPARE(ControlHelp(), on_windows);
+#else
+    QCOMPARE(ControlHelp(), elsewhere);
+#endif
+}
+
+// A call that Acquisition took and did not answer ends with status 1 as one
+// the tool refused does (CallControl marks both as failed and reached), and
+// the help says so: a script reads the status by it.
+void ControlTest::theHelpSaysWhatEveryExitStatusCovers()
+{
+    for (const bool windows_shells : {false, true}) {
+        const QString help = ControlHelp(windows_shells);
+        QVERIFY2(help.contains("\n  0  the tool answered\n"), qPrintable(help));
+        QVERIFY2(help.contains("\n  1  the tool answered that it could not do what was asked, or "
+                               "Acquisition took the call\n     and did not answer it\n"),
+                 qPrintable(help));
+        QVERIFY2(help.contains(
+                     "\n  2  the command line is not understood, or names no such tool\n"),
+                 qPrintable(help));
+        QVERIFY2(help.endsWith("\n  3  nothing answers for the data directory\n"), qPrintable(help));
+    }
 }
 
 ACQ_TEST_MAIN(ControlTest)

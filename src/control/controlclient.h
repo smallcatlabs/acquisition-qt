@@ -75,12 +75,17 @@ ControlAnswer CallControl(const QDir &data_dir,
 enum class ControlMode { Control, Mcp };
 std::optional<ControlMode> ControlModeOf(int argc, char *argv[]);
 
-// The help of `control`.
+// The help of `control`, for the system it runs on. Its example of a call
+// with arguments is quoted as that system's shells take it, which is what
+// `windows_shells` says: a test asks for both.
 QString ControlHelp();
+QString ControlHelp(bool windows_shells);
 
 // What `control` exits with.
-constexpr int kControlAnswered = 0;     // the tool answered
-constexpr int kControlToolFailed = 1;   // the tool answered that it could not
+constexpr int kControlAnswered = 0; // the tool answered
+// The tool answered that it could not, or Acquisition took the call and did
+// not answer it: no answer in time, or the connection closed.
+constexpr int kControlToolFailed = 1;
 constexpr int kControlUsage = 2;        // the command line names no such tool, or is not understood
 constexpr int kControlNotListening = 3; // nothing listens for the data directory
 
