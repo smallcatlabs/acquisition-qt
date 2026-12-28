@@ -239,6 +239,51 @@ jobs:
           throw "Setup removed a file that is not the application's"
         }
 
+    - name: Check that Setup stores the choice of crash reports
+      run: |
+        # Setup offers "Report crashes with Sentry.io" and has the application
+        # store the choice where the box was changed from how it started
+        # (installer.iss, [Tasks] and CurStepChanged; #960). The box starts
+        # ticked, or unticked for a user who had switched crash reports off,
+        # and a box left alone leaves the setting alone. Nothing but a run of
+        # Setup shows that this works.
+        Remove-Item Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
+        $env:PATH = ($env:PATH -split ';' |
+          Where-Object { $_ -and -not $_.StartsWith($env:QT_ROOT_DIR) }) -join ';'
+        $settings = Join-Path $env:LOCALAPPDATA "acquisition\settings.ini"
+        $dir = Join-Path $env:RUNNER_TEMP "choice-install"
+        $setup = Get-ChildItem "Output\*_setup_*.exe" | Select-Object -First 1
+        Remove-Item $settings -ErrorAction SilentlyContinue
+
+        function Install-AndExpect($stored, $what, $tasks) {
+          $log = Join-Path $env:RUNNER_TEMP "choice-install-setup.log"
+          $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER',
+                         "/DIR=`"$dir`"", "/LOG=`"$log`"")
+          if ($tasks) { $arguments += "/MERGETASKS=`"$tasks`"" }
+          $p = Start-Process -FilePath $setup.FullName -Wait -PassThru -ArgumentList $arguments
+          if ($p.ExitCode -ne 0) {
+            Get-Content $log | Out-Host
+            throw "Setup failed, $what (exit $($p.ExitCode))"
+          }
+          $lines = @()
+          if (Test-Path $settings) {
+            $lines = @(Get-Content $settings | Where-Object { $_ -like 'report_crashes=*' })
+          }
+          $found = if ($lines.Count -eq 0) { 'nothing' } else { $lines -join ' and ' }
+          $wanted = if ($stored) { "report_crashes=$stored" } else { 'nothing' }
+          if ($found -ne $wanted) {
+            Get-Content $log | Out-Host
+            throw "Setup, $what, left $found and not $wanted in $settings"
+          }
+          Write-Host "Setup, ${what}: $found"
+        }
+
+        Install-AndExpect $null 'a first installation with the box left ticked'
+        Install-AndExpect 'false' 'with the box cleared' '!reportcrashes'
+        Install-AndExpect 'false' 'an upgrade after that with the box left clear'
+        Install-AndExpect 'true' 'with the box ticked again' 'reportcrasheswasoff'
+        Install-AndExpect 'true' 'an upgrade after that with the box left ticked'
+
     - name: Upload artifacts
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:

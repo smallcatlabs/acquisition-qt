@@ -64,6 +64,14 @@ AppUpdatesURL={#APP_URL}
 DefaultDirName={autopf}\{#APP_NAME}
 DisableProgramGroupPage=yes
 LicenseFile=LICENSE
+; The privacy policy is shown on a page of its own, after the licence and
+; before anything is installed (#960). Setup reads a file without a byte
+; order mark in the system's code page, so PRIVACY.md is plain ASCII (the
+; `privacy_policy_is_ascii` test).
+InfoBeforeFile=PRIVACY.md
+; A task's box starts as its entry says and not as the last Setup left it:
+; the crash reports' box follows the application's own setting (see [Tasks]).
+UsePreviousTasks=no
 OutputBaseFilename={#APP_NAME}_setup_{#APP_VERSION_STRING}
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
@@ -78,6 +86,14 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
+; Crash reports (#960). One box is shown, by one of two entries: ticked, or
+; unticked where the user has switched crash reports off in the application
+; (CrashReportsSwitchedOff). Two entries and not code that unticks a box: a
+; Check is also asked in a silent Setup, which shows no page. Setup stores a
+; choice only where the box was changed from how it started
+; (CurStepChanged): a box left alone leaves the setting alone.
+Name: "reportcrashes"; Description: "Report crashes with Sentry.io"; GroupDescription: "Privacy:"; Check: not CrashReportsSwitchedOff
+Name: "reportcrasheswasoff"; Description: "Report crashes with Sentry.io"; GroupDescription: "Privacy:"; Flags: unchecked; Check: CrashReportsSwitchedOff
 
 [InstallDelete]
 ; Setup overwrites the files a package ships but leaves alone the ones an
@@ -128,6 +144,75 @@ Name: "{autodesktop}\{#APP_NAME}"; Filename: "{app}\{#APP_NAME}.exe"; Tasks: des
 Filename: "{app}\{#APP_NAME}.exe"; Description: "{cm:LaunchProgram,{#StringChange(APP_NAME, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+
+// Whether the user had switched crash reports off in the application when
+// Setup first asked: its setting, read once and never written here, in the
+// data directory of the user who runs Setup. Read once, so that the box of
+// [Tasks] and what is made of it afterwards (CurStepChanged) go by one
+// answer, whatever changes the setting while Setup is open.
+//
+// It decides only how the box starts. Where Setup runs as another user, an
+// administrator's for an installation for all users, it is that user's
+// setting, and the box can start wrong for the one who installs; left
+// alone it changes nothing for them.
+var
+  CrashReportsWereRead, CrashReportsWereOff: Boolean;
+
+function CrashReportsSwitchedOff: Boolean;
+var
+  Stored: String;
+begin
+  if not CrashReportsWereRead then
+  begin
+    Stored := Lowercase(Trim(GetIniString('General', 'report_crashes', 'true',
+      ExpandConstant('{localappdata}\{#APP_NAME}\settings.ini'))));
+    // What the application reads as false.
+    CrashReportsWereOff := (Stored = 'false') or (Stored = '0') or (Stored = '');
+    CrashReportsWereRead := True;
+  end;
+  Result := CrashReportsWereOff;
+end;
+
+// Has the installed application store the choice, which alone writes its
+// settings (#960), as the user who started Setup and not as the
+// administrator an installation for all users runs as. A choice that could
+// not be stored is said: Setup would otherwise end as if it had been.
+procedure StoreCrashReports(const Choice: String);
+var
+  ResultCode: Integer;
+begin
+  if ExecAsOriginalUser(ExpandConstant('{app}\{#APP_NAME}.exe'),
+       '--report-crashes ' + Choice, '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
+     and (ResultCode = 0) then
+  begin
+    Log('Crash reports: stored ' + Choice);
+    Exit;
+  end;
+  Log(Format('Crash reports: %s was not stored (%d)', [Choice, ResultCode]));
+  SuppressibleMsgBox(
+    'Setup could not store your choice of crash reports, which stay as they were.'
+    + #13#10#13#10
+    + 'To change it in Acquisition, tick "Show Advanced Options" on the login window '
+    + 'and use "Report crashes with Sentry.io" there.',
+    mbError, MB_OK, IDOK);
+end;
+
+// A choice is stored only where the box was changed from how it started:
+// cleared where it started ticked, ticked where it started cleared. A box
+// left alone leaves the setting alone, so neither a silent Setup nor one
+// that showed another user's setting changes what a user chose.
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep <> ssPostInstall then
+    Exit;
+  if CrashReportsSwitchedOff then
+  begin
+    if WizardIsTaskSelected('reportcrasheswasoff') then
+      StoreCrashReports('on');
+  end
+  else if not WizardIsTaskSelected('reportcrashes') then
+    StoreCrashReports('off');
+end;
 const
   VCRedistSuccess = 0;
   VCRedistAccessDenied = 5;

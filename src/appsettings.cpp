@@ -9,6 +9,12 @@ AppSettings::AppSettings(const QDir &data_dir)
     : m_file(data_dir.filePath("settings.ini"), QSettings::IniFormat)
 {}
 
+bool AppSettings::save()
+{
+    m_file.sync();
+    return m_file.status() == QSettings::NoError;
+}
+
 Setting<QString> AppSettings::league(const QString &of_realm)
 {
     // `league` is shared, as earlier versions wrote it.
