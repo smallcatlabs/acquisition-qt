@@ -1,5 +1,9 @@
 # Local control: a command line and an MCP server
 
+*New in 0.20*, from 0.20.0-beta.3 on. An earlier Acquisition, the first two
+betas of 0.20 among them, has no local control: there `acquisition control`
+starts the application, or says that it is running already.
+
 Acquisition can let another program on your computer look at it and drive it
 while it runs: a command you type or script, or an AI agent's client. The
 program asks the Acquisition window you have open; it does not log in, fetch
@@ -7,43 +11,86 @@ or store anything itself. It works only while
 
 - Acquisition is running,
 - you are logged in, so the main window is open, and
-- **Settings > Allow local control** is ticked.
+- **Settings → Allow local control** is ticked.
 
 In any other case the program says in one sentence that nothing answers.
 
-## Allowing it
+There are two ways in, with the same tools behind both:
 
-**Settings > Allow local control** is off until you tick it, and stays as you
-left it for the next start. While it is on, the right of the status bar says
-**Local control on**, and names the tool that was called last.
-
-Only programs that run as you, on this computer, can reach it. Acquisition
-opens no network port for it. While it is on, Acquisition keeps a folder
-`control` in the [data directory](getting-started.md#where-your-data-lives)
-with one file, `socket`, in it (on Windows a named pipe, and neither), which
-is how the other program finds the window that uses that directory.
-Acquisition makes the folder itself and lets only your own user into it,
-because on some systems, macOS among them, a socket file's own permissions
-keep nobody out.
-
-If it cannot be switched on, the entry stays unticked and the status bar
-says why. The same holds at a login where it was left on and cannot start:
-it is then off until you tick the entry again. A data directory whose path is very long, about a hundred
-characters, cannot be listened on: the system limits how long a socket's
-path may be.
-
-What a tool answers is read by whoever called it. If that is an AI agent, the
-answer, which holds your account name, or your items and their prices, goes
-to the agent's model and so to its provider. No tool answers with your login token, your POESESSID or a line
-of the log.
+- `acquisition control <tool>` calls one tool and prints what it answers:
+  see [The command line](#the-command-line).
+- `acquisition mcp` serves the tools to an AI agent's client:
+  see [For an AI agent: the MCP server](#for-an-ai-agent-the-mcp-server).
 
 Tools are of two kinds. One that *looks* changes nothing in the window: not
 your search, your selection or the tab you are on. One that *acts* does what
 an entry of the window's own menus does, and you see it happen.
 
-## The command line
+## Before you allow it
 
-The command is Acquisition's own program, with `control` as its first word:
+- **What a tool answers is read by whoever called it.** If that is an AI
+  agent, the answer goes to the agent's model and so to its provider: your
+  account name, your items and their prices. No tool answers with your login
+  token, your POESESSID or a line of the log.
+- **A refresh can post your forum shop.** A refresh a tool starts ends as one
+  you start in the window does. While **Shop → Automatically update shop** is
+  ticked, a refresh that ends clean posts your
+  [forum shop](forum-shop.md#publishing) if it has changed, whoever started
+  it. The tool `status` says whether the entry is ticked, as
+  `automatic_shop_update`. No tool posts the shop itself, changes a price or
+  touches the POESESSID.
+- **Only programs that run as you, on this computer, can reach it.**
+  Acquisition opens no network port for it.
+
+## Allowing it
+
+**Settings → Allow local control** is off until you tick it, and stays as you
+left it for the next start. It is one setting for the data directory, whoever
+logs in. While it is on, the right of the status bar says **Local control
+on**, and names the tool that was called last.
+
+While it is on, Acquisition keeps a folder `control` in the
+[data directory](getting-started.md#where-your-data-lives) with one file,
+`socket`, in it, which is how the other program finds the window that uses
+that directory. Acquisition makes the folder itself and lets only your own
+user into it, because on some systems, macOS among them, a socket file's own
+permissions keep nobody out. On Windows there is no folder and no file:
+Acquisition listens on a named pipe, named after the data directory.
+
+If it cannot be switched on, the entry stays unticked and the status bar says
+why for half a minute, *Local control could not be started:* and the reason;
+the log has it too. The same holds at a login where it was left on and cannot
+start: it is then off until you tick the entry again. One reason is a long
+path: except on Windows, the system limits the path of a socket to about a
+hundred bytes, and the socket's path is the data directory's with
+`/control/socket` after it.
+
+## Where the program is
+
+Both ways in are Acquisition's own program, started with `control` or `mcp`
+as its first word. An agent's client, and a script, need its full path:
+
+| System | The program |
+|---|---|
+| Windows | `acquisition.exe` in the folder Acquisition was installed to. That is `%LOCALAPPDATA%\Programs\acquisition` unless you chose another folder or installed for all users |
+| macOS | `acquisition.app/Contents/MacOS/acquisition`, inside the application: `/Applications/acquisition.app/Contents/MacOS/acquisition` if you dragged it to *Applications* |
+| Linux | The AppImage file itself, such as `~/Applications/acquisition-0.20.0-x86_64.AppImage`. Its name has the version in it, so the path changes with each update: a link with a fixed name, such as `~/bin/acquisition`, that you point at the new file saves changing every script and client |
+
+The examples on this page write `acquisition` for it.
+
+`control` or `mcp` must be the first word after the program, and `--data-dir`
+comes after it. If Acquisition was started with `--data-dir`, give the command
+the same directory:
+
+```
+acquisition control status --data-dir /path/to/dir
+```
+
+A `control` or `mcp` that follows an option, and a mistyped one, is refused:
+Acquisition says where the two words go and ends with exit status 2, and no
+window opens.
+
+## The command line
 
 ```
 acquisition control status
@@ -64,8 +111,7 @@ acquisition control status
 
 `acquisition control` alone lists the tools, with what each does and takes
 in a few sentences. A tool's arguments, where it takes any, follow it as one
-JSON object. If Acquisition was started with `--data-dir`, give the command
-the same option.
+JSON object, quoted so that the shell passes it as one word.
 
 The tool `help` says one tool or one argument in full, and is answered also
 while Acquisition is not running:
@@ -75,60 +121,148 @@ acquisition control help '{"topic": "items"}'
 acquisition control help '{"topic": "places"}'
 ```
 
-Right after a start Acquisition still reads the stash tabs, characters and
-items it stored, which takes some seconds on a large account. The tools
-answer from the login on, and until the load has ended `items_loaded` is
-`false`, `tabs` and `items` list nothing, and `refresh` starts nothing. A
-script that starts with Acquisition waits for `items_loaded` to be `true`.
+**Quoting the arguments.** The examples on this page are written for a shell
+of Linux or macOS, with the JSON in single quotes. On Windows:
 
-On Windows the program is `acquisition.exe` in the folder Acquisition was
-installed to. It has no console window of its own, so typed at a command
+| Shell | Write |
+|---|---|
+| Command Prompt (`cmd.exe`) | `acquisition control help "{\"topic\": \"items\"}"` |
+| Windows PowerShell 5.1, and PowerShell before 7.3 | `acquisition control help '{\"topic\": \"items\"}'` |
+| PowerShell 7.3 or later | As on Linux and macOS: `acquisition control help '{"topic": "items"}'` |
+
+**On Windows the program has no console window of its own.** Typed at a
 prompt it prints nothing: run it with its output piped or sent to a file, as
 an agent or a script does.
 
-| Exit status | Meaning |
-|---|---|
-| 0 | the tool answered |
-| 1 | the tool answered that it could not do what was asked |
-| 2 | the command line is not understood, or names no such tool |
-| 3 | nothing answers for the data directory |
+```
+acquisition control status | more
+```
+
+**Wait for the stored items.** Right after a start Acquisition still reads
+the stash tabs, characters and items it stored, which takes some seconds on a
+large account. The tools answer from the login on, and until the load has
+ended `items_loaded` is `false`, `tabs` and `items` list nothing, and
+`refresh` starts nothing. A script that starts with Acquisition waits for
+`items_loaded` to be `true`.
+
+**What comes back.** A tool that answers prints one JSON object (`help`
+prints text). A tool that cannot do what was asked says why in a sentence,
+not in JSON. The text is UTF-8.
+
+| Exit status | Meaning | Printed on |
+|---|---|---|
+| 0 | The tool answered | standard output |
+| 1 | The tool answered that it could not do what was asked, or Acquisition gave no answer in time | standard output |
+| 2 | The command line is not understood, or names no such tool | standard error |
+| 3 | Nothing answers for the data directory | standard error |
+
+The command waits two seconds for Acquisition to take the call and thirty for
+its answer. A tool that acts answers as soon as it has started what was
+asked, so no call waits for a refresh.
+
+A tool refuses an argument it does not have (*status has no argument `tab`:
+it takes none*), so a mistyped name is not passed over.
 
 ## For an AI agent: the MCP server
 
-`acquisition mcp` is the same tools as a Model Context Protocol server on its
+`acquisition mcp` is the same tools as a
+[Model Context Protocol](https://modelcontextprotocol.io/) server on its
 standard input and output. An agent's client starts it and may do so before
 Acquisition is running: the server lists its tools at once, and each call is
 passed to the Acquisition that is running then.
 
 Most clients read this form; put it where yours keeps its servers, with the
-full path of the program:
+full path of [the program](#where-the-program-is):
 
 ```json
 {
   "mcpServers": {
     "acquisition": {
-      "command": "/path/to/acquisition",
+      "command": "/Applications/acquisition.app/Contents/MacOS/acquisition",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-Add `"--data-dir", "/path/to/dir"` to the arguments if Acquisition runs on
-another data directory than its own.
+On Windows the path's backslashes are doubled, as JSON asks:
+`"C:\\Users\\you\\AppData\\Local\\Programs\\acquisition\\acquisition.exe"`.
+Add `"--data-dir", "/path/to/dir"` to the arguments, after `"mcp"`, if
+Acquisition runs on another data directory than its own.
 
-A client sends an agent the list of the tools with everything the agent
-reads, whether it uses a tool or not. So the list says each tool and argument
-shortly: what it does, what it changes, what it takes. What a tool's answer
-holds key by key, and its rarer cases, the agent asks the tool `help` for
-when it needs them. What must be known before a tool is used, such as that a
-refresh can post your forum shop, is in the short text as well.
+What the client gets:
+
+- **Tools, and nothing else.** The server offers no resources and no prompts.
+  Each tool says whether it only reads (`readOnlyHint`): true for the tools
+  that look, false for `menu`, `refresh` and `check`. A client can use that
+  to ask you before a tool that acts.
+- **Short descriptions.** A client sends an agent the whole list of tools,
+  whether the agent uses one or not, so the list says each tool and argument
+  in a few sentences: what it does, what it changes, what it takes. What must
+  be known before a tool is used, such as that a refresh can post your forum
+  shop, is in that short text. The rest, every key of an answer and the rarer
+  cases, the agent asks the tool `help` for when it needs it.
+- **An answer also when Acquisition is not running.** The list of tools and
+  `help` are answered by the server itself. Any other call then answers, as
+  a tool's error and not as a failure of the server, that nothing answers
+  for the data directory.
+- **The protocol's revisions 2026-07-28 and 2025-11-25.** A client that
+  opens with `initialize` is answered in the second.
+
+A call waits thirty seconds for Acquisition's answer, as on the command line.
+
+## A first session
+
+What a script or an agent typically does, here on the command line:
+
+```
+acquisition control status
+```
+
+says who is logged in, and whether the stored items are loaded and a refresh
+is running. Then
+
+```
+acquisition control tabs '{"places": {"checked": true}}'
+```
+
+lists the stash tabs and characters that **Refresh checked tabs** fetches,
+each with its `id`.
+
+```
+acquisition control items '{"search": {"tab": "Rings"}, "limit": 20}'
+```
+
+answers the first twenty items that match the search tab *Rings* of the
+window, and how many match in all; `searches` lists those tabs. A row has the
+item's `id`, and
+
+```
+acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"}'
+```
+
+answers that item in full. To bring a tab up to date first:
+
+```
+acquisition control refresh '{"places": {"names": ["Sale 1"]}}'
+acquisition control status
+```
+
+`refresh` answers at once, and `status` says when the refresh has ended and
+how (`refresh_running`, `last_refresh`).
+
+With an agent you ask for the same in words: *what is in my tab Sale 1 that
+has no price yet?*, or *which items match my search tab Rings?* The agent
+calls `items` and reads the rows. Two things bound what it can do. A search is
+one of the window's search tabs or a trade site link: a tool takes no filters
+of its own, so set up the search in the window, or give the agent a link. And
+Acquisition fetches no market rates, so no tool says what an item is worth.
 
 ## The tools
 
 | Tool | Kind | What it answers |
 |---|---|---|
-| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none`; whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop > Automatically update shop** is ticked (`automatic_shop_update`) |
+| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` (a **Fetch tabs list** counts as a refresh here); whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop → Automatically update shop** is ticked (`automatic_shop_update`) |
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
 | `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, and says whether a refresh then runs; refused while one is running already |
@@ -150,7 +284,7 @@ acquisition control tabs '{"places": {"names": ["Sale 1"]}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":false,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":true,"name":"Sale 1","type":"PremiumStash"}
     ]
 }
 ```
@@ -165,21 +299,23 @@ The answer is one JSON object, with each row on a line of its own.
   `CurrencyStash` and so on) and for a character is `Character`; the `folder`
   the tab is in, if it is in one; and how many `items` of it Acquisition
   holds.
-- A row's `id` is the one the game gives the tab or the character. Two tabs
-  can have one name, and never one id: use it in `places` to mean that tab
-  and no other.
+- A row's `id` is the one the game gives the tab or the character: ten
+  characters for a stash tab, sixty-four for a character. Two tabs can have
+  one name, and never one id: use it in `places` to mean that tab and no
+  other.
 - `checked` says whether **Refresh checked tabs** fetches it. `locked` says
-  that it is [always refreshed](pricing.md#prices-set-in-the-game), whatever
-  its check box says, because it or an item in it has a price; such a tab is
-  `checked` too.
+  that it is [always refreshed](pricing.md#tabs-that-are-always-refreshed),
+  whatever its check box says, because it or an item in it has a price; such
+  a tab is `checked` too.
 - At most 100 rows are answered, or as many as the argument `limit` says:
   `{"limit": 500}`. `left_out` says how many rows that kept back. `matched`
-  counts them all the same, so `{"limit": 0}` only counts.
+  counts them all the same, so `{"limit": 0}` only counts. `limit` is a whole
+  number of 0 or more; anything else is refused.
 - `matched_nothing` holds the names, types and ids you asked for that no tab
   or character has: `{"names": ["Sale 9"]}`. That is not a failure.
 
 Acquisition knows the tabs and characters of the lists it fetched last
-(**Tabs > Fetch tabs list**, or any refresh). The tool does not say when a tab
+(**Tabs → Fetch tabs list**, or any refresh). The tool does not say when a tab
 was last fetched.
 
 ### `menu`
@@ -204,8 +340,7 @@ entry of the **Shop** menu and none of the POESESSID can be triggered through
 local control.
 
 - A row has the `name` the tool knows the entry by, its `text` in the menu,
-  and whether it is `enabled`. An entry that can be ticked also says whether
-  it is `checked`.
+  and whether it is `enabled`.
 
 The argument `action` takes a `name`, and triggers that entry:
 
@@ -228,17 +363,15 @@ acquisition control menu '{"action": "actionRefreshCheckedTabs"}'
   refresh is running, and how the last one ended.
 - While a refresh is running the three entries are not `enabled`, in the
   window as here: Acquisition runs one refresh at a time. The tool refuses an
-  entry that is not enabled, and says so. `status` says whether a refresh is
-  running.
-- A refresh started here ends as one you start in the window does, the
-  [automatic shop update](forum-shop.md) included: while **Shop >
-  Automatically update shop** is ticked, a refresh that ends clean posts your
-  forum shop if it has changed, whoever started the refresh. `status` says
-  whether the entry is ticked, as `automatic_shop_update`, so a script or an
-  agent can know before it refreshes. A session of Path of Exile 2 has no
-  forum shop, and `status` has no `automatic_shop_update` there.
+  entry that is not enabled, and says so.
+- A refresh started here [can post your forum shop](#before-you-allow-it), as
+  one you start in the window can. `status` says whether **Shop →
+  Automatically update shop** is ticked, as `automatic_shop_update`, so a
+  script or an agent can know before it refreshes. A session of Path of
+  Exile 2 has no forum shop, and `status` has no `automatic_shop_update`
+  there.
 - A name that is not in the list is refused, and the answer names those that
-  are. An entry that is not enabled is refused too.
+  are.
 
 ### `refresh`
 
@@ -252,7 +385,7 @@ acquisition control refresh '{"places": {"names": ["Sale 1"]}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":false,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":true,"name":"Sale 1","type":"PremiumStash"}
     ],
     "refresh_running": true,
     "then": "status says what follows"
@@ -276,18 +409,17 @@ does not touch your selection.
   running, and how the last one ended.
 - If `places` selects nothing, nothing is started, and `refresh_running` is
   `false`. That is not a failure.
-- `refresh_running` can be `false` although `places` selected something. No
-  refresh will end then: Acquisition started none, as for a stash tab that
-  the game no longer lists, or the refresh failed at once. The answer says
+- `refresh_running` can be `false` although `places` selected something.
+  Then no refresh is running and none is to be waited for: Acquisition
+  started none, as for a stash tab that the game no longer lists, or the
+  refresh failed at once. The answer says
   `"then": "no refresh runs: status says why"`, and `status` has the reason
   in its `status` line, with `last_refresh` as `failed` where one failed.
 - While a refresh is running, no other is started: the tool is refused and
   says that a refresh is running.
-- A refresh started here ends as one you start in the window does, the
-  [automatic shop update](forum-shop.md) included, as said for `menu` above:
-  while **Shop > Automatically update shop** is ticked, a refresh that ends
-  clean posts your forum shop if it has changed. `status` says whether the
-  entry is ticked, as `automatic_shop_update`.
+- A refresh started here [can post your forum shop](#before-you-allow-it):
+  `status` says whether **Shop → Automatically update shop** is ticked, as
+  `automatic_shop_update`.
 
 ### `check`
 
@@ -308,7 +440,7 @@ acquisition control check '{"places": {"types": ["PremiumStash"]}, "checked": fa
 ```
 
 The tool ticks or clears the
-[refresh check box](searching.md#the-main-window) of the stash tabs and
+[refresh check box](searching.md#refresh-check-boxes) of the stash tabs and
 characters that `places` selects, as **Check Selected** and **Uncheck
 Selected** do for the rows you have selected in the window. You see the check
 boxes change. Nothing is fetched.
@@ -322,7 +454,7 @@ boxes change. Nothing is fetched.
   not ticked.
 - The answer is what `tabs` answers for the same tabs and characters once the
   boxes are written.
-- A tab that is `locked` is [always refreshed](pricing.md#prices-set-in-the-game),
+- A tab that is `locked` is [always refreshed](pricing.md#tabs-that-are-always-refreshed),
   because it or an item in it has a price. Its box cannot be cleared: its row
   still says `"checked":true`, as for *Sale 1* above.
 - The check boxes are saved for the account in that league, as when you tick
@@ -364,9 +496,11 @@ The ids are cut short here: an item's id is 64 characters long.
   column under its own heading: `Name`, `Price`, `Q`, `ilvl` and the others
   of the [item table](searching.md#item-table-columns). A column that shows
   nothing for the item is not in its row. Up to three elemental damages are
-  in the one `ED`. *Inf* shows only symbols, so no row has it: `show` says them
-  in words, as `influences`. *Last Update* is in no row either: it says how long ago
-  a price was set, which is another answer at every call.
+  in the one `ED`. *Inf* shows only symbols, so no row has it: `show` says
+  them in words, as `influences`. *Last Update* is in no row either: it says
+  how long ago a price was set, so it would differ from one call to the next.
+- `ilvl`, `DPS`, `pDPS`, `eDPS` and `cDPS` are numbers. Every other column
+  is the text the window shows: `"Q":"20"`, `"Crit":"5.00%"`.
 - `Price` is the [price in force](pricing.md), written as the window writes
   it, with its [type](pricing.md#buyout-types) first: `b/o 5 chaos`,
   `price 3 chaos`, `no price`, `[ignore]`. It is a text, in the currency the
@@ -389,7 +523,7 @@ acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753
 ```
 {
     "items": [
-        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"price 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"place":"Market","place_id":"11ecbfa123","price_from":"note","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
+        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"place":"Sale 1","place_id":"a1b2c3d4e5","price_from":"item","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
     ]
 }
 ```
@@ -403,7 +537,7 @@ The answer is the row `items` gives for the item, and with it:
   or character in Acquisition), `unlistable` (the item lies where
   [nothing can be listed for sale](pricing.md#items-that-cannot-be-priced)),
   or `none`.
-- `legacy`, for a [legacy item](searching.md#legacy-items): a line for each
+- `legacy`, for a [legacy item](legacy-items.md): a line for each
   reason it can no longer be made in the game.
 - `influences`, for an item that has an influence or is synthesised or
   fractured: each in the game's words, such as `Shaper Item` or
@@ -419,9 +553,10 @@ The answer is the row `items` gives for the item, and with it:
 
 An id that no item has is refused. So is a call without `id`.
 
-`items` has two rows in one case: Acquisition can hold an item in two places
-until the next refresh has completed, when the tab it left was deleted in the
-game. Each row then has the price in force where that copy lies.
+The answer's `items` has two rows in one case: Acquisition can hold an item
+in [two places](pricing.md#items-you-moved-in-the-game) until the next refresh
+has completed, when the tab it left was deleted in the game. Each row then has
+the price in force where that copy lies.
 
 ### `searches`
 
@@ -440,7 +575,7 @@ acquisition control searches
 
 The links are cut short here.
 
-- `searches` has a row for each [search tab](searching.md#the-main-window) of
+- `searches` has a row for each [search tab](searching.md#search-tabs) of
   the window, in their order there. `name` is the tab's name without the
   number of items behind it, and is what `search` of `items` takes as `tab`.
 - `items` is how many of your items match the tab's filters now. The tool
@@ -448,7 +583,7 @@ The links are cut short here.
   and it is the number `items` answers as `matched` for that tab.
 - `current` is `true` for the tab the window shows.
 - `trade_link` is the tab's search as a link of the Path of Exile trade site:
-  the link [**Export Trade Link**](searching.md#copying-a-search-as-a-trade-site-link)
+  the link [**Export Trade Link**](trade-links.md#copying-a-search-as-a-trade-site-link)
   copies for the tab, for the league chosen in the list beside that button.
   `trade_link_notes` is in the row when something of the search is not in the
   link, or means something else on the site, and lists it. A session of Path
@@ -464,7 +599,7 @@ these keys:
 
 | Key | Value | The items are those that match |
 |---|---|---|
-| `trade` | a search link of the Path of Exile 1 trade site, or the last part of one | the search the link holds, as [**Import Trade Link**](searching.md#opening-a-trade-site-link) opens it |
+| `trade` | a search link of the Path of Exile 1 trade site, or the last part of one | the search the link holds, as [**Import Trade Link**](trade-links.md#opening-a-trade-site-link) opens it |
 | `tab` | the name of a search tab of the window, as `searches` lists it | the filters of that tab, as they are now |
 
 ```
@@ -481,7 +616,7 @@ answers your items in quad tabs that match the search of the link.
   search runs over your items of the league you have open.
 - Not everything a link can ask has a filter in Acquisition, and some things
   are read differently here than on the site;
-  [Opening a trade site link](searching.md#opening-a-trade-site-link) lists
+  [Opening a trade site link](trade-links.md#opening-a-trade-site-link) lists
   them. `notes` in the answer has a sentence for each such thing in this
   link, where the window shows a message. The items are those that match the
   rest of the link, so read `notes` before you rely on them:
@@ -531,11 +666,11 @@ The values of one key are alternatives, and the keys narrow each other:
 selects the quad tabs and map tabs that are checked. With `{}` every tab and
 character is selected, and so they are without `places` by a tool that looks.
 A tool that acts on them, `refresh` or `check`, is refused without `places`.
-A list with nothing in it selects nothing. An argument or a key that is `null` counts as left out, for
-`places` as for any other argument.
+A list with nothing in it selects nothing. An argument or a key that is
+`null` counts as left out, for `places` as for any other argument.
 
-A folder is never selected itself, since nothing is fetched from or stored for
-a folder. Its name or its id, or the type `Folder`, selects the tabs in it.
+A folder is never selected itself, since no items are kept for a folder. Its
+name or its id, or the type `Folder`, selects the tabs in it.
 
 A key that is not one of these, or a value of the wrong kind, is refused, and
 the answer names the keys there are.

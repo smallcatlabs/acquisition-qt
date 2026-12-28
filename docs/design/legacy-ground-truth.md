@@ -26,7 +26,7 @@ Rules of this document (the same as the other two ledgers'):
   <https://www.pathofexile.com/forum/view-thread/3985332>.
 
 What this document does not repeat: the rules the application applies
-(`docs/user/searching.md`, "Legacy items"), and the dataset's format, its
+(`docs/user/legacy-items.md`), and the dataset's format, its
 sources and what each release does to it (`tools/legacy_dataset/README.md`).
 
 | Tag | Meaning |
@@ -412,6 +412,6 @@ source shows.
   refresh, and the retired modifiers that were left out and why.
 - `tests/fixtures/scenes/README.md` — the real legacy items, and what each
   shows; `tests/tst_legacyscenes.cpp` holds the rules to them.
-- `docs/user/searching.md`, "Legacy items" — each kind the filter finds, and
-  what it cannot.
+- `docs/user/legacy-items.md` — each kind the filter finds, and what it
+  cannot.
 - #835 — the filters, piece by piece, and the rulings.

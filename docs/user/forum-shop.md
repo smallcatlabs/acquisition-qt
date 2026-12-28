@@ -5,11 +5,16 @@ lists your priced items makes them searchable there — including items in
 remove-only tabs and character inventories, which the site does not index from
 your stash directly. Acquisition writes and updates those threads for you.
 
+Only prices you set in Acquisition are posted. A price you
+[set in the game](pricing.md#prices-set-in-the-game), on an item's note or in
+a tab's name, never is. A session of Path of Exile 2 has no forum shop and no
+**Shop** menu (see [Path of Exile 2](getting-started.md#path-of-exile-2)).
+
 ## One-time setup
 
 1. Create one or more threads in the appropriate Trading forum on
    pathofexile.com. Note the number in each thread's URL.
-2. **Shop → Forum shop thread…** — enter the thread number. Enter several,
+2. **Shop → Forum shop thread...** — enter the thread number. Enter several,
    separated by commas, if you have more items than fit in one post; Acquisition
    spreads the items across them in order. The menu item shows the configured
    numbers, e.g. *Forum shop thread... [1234567]*. List each thread once:
@@ -17,16 +22,27 @@ your stash directly. Acquisition writes and updates those threads for you.
    threads stay as they were.
 3. **Shop → Update shop POESESSID** — paste your `POESESSID` cookie from
    pathofexile.com. OAuth cannot edit forum posts, so this cookie is required.
-   The same dialog is under **Settings → POESESSID**. If the site rejects the
-   cookie, Acquisition warns you, clears it, and turns **Automatically update
-   shop** off (the menu item is unchecked) until you enter a new one.
+   The same dialog is under **Settings → POESESSID → Show or edit the session
+   cookie**. An empty entry clears the cookie. If the site rejects the cookie,
+   Acquisition warns you, clears it, and turns **Automatically update shop**
+   off. Entering a new cookie does not turn it on again: tick the entry
+   yourself.
 
 The threads and the template (**Shop → Edit Shop Template**) are saved as soon
 as you set them, with the other settings Acquisition keeps for the account in
 that league. If one cannot be saved, a message says so and the shop keeps the
 threads or template it had: nothing is posted to a thread that would be
 forgotten at the next start. If those settings cannot be read when you log in,
-the login is refused (see [Logging in](getting-started.md#logging-in)).
+the login is refused (see
+[Login problems](settings-and-troubleshooting.md#login-problems)).
+
+The POESESSID and **Automatically update shop** are not kept for a league:
+they are one setting each, for every account and league you use with the
+same data directory.
+
+Changing the threads makes the next update post, even if no price changed.
+Confirming an empty box clears them. The threads cannot be changed while an
+update is running: the change is dropped, with a line in the log.
 
 ## Publishing
 
@@ -35,12 +51,14 @@ the login is refused (see [Logging in](getting-started.md#logging-in)).
   in one `[spoiler]` titled with that price, and each post wraps its part of the list
   in a `[spoiler]` placed where `[items]` appears in the template. If an
   update is still running, you are told to try again when it has finished.
-  The first update after upgrading to 0.18.12 rewrites every thread once, even
-  if no price changed: the markup itself changed (every spoiler is now closed,
-  and a price title has single spaces).
+  A post holds 50,000 characters, and the list goes on in the next thread
+  where one is full. A thread the list does not reach is posted with the one
+  word `Empty`, and so is every thread when nothing is priced.
 - **Shop → Automatically update shop** (checkable) republishes after every
   refresh that downloads everything it asked for, but only if something
-  changed since the last post. A refresh that failed, or that could not
+  changed since the last post. That holds for every such refresh, whoever
+  started it: you, the timer of **Auto refresh checked tabs**, or a script or
+  an AI agent through [local control](local-control.md). A refresh that failed, or that could not
   download one of its tabs or characters, posts nothing. If no thread or
   no POESESSID is set, a warning says so once per session rather than after
   every refresh; updating by hand tells you each time.
@@ -48,7 +66,9 @@ the login is refused (see [Logging in](getting-started.md#logging-in)).
   current prices and copies it without posting, for pasting by hand. It needs
   no thread, but it does need the POESESSID: a stash item's link carries its
   tab's number, which pathofexile.com gives only to a POESESSID. Without one
-  nothing is copied and you are told why. Every page is copied, separated by a
+  nothing is copied and you are told why; nor is anything copied when your
+  prices could not be loaded, or when nothing is priced (*Shop not copied:
+  nothing is priced*). Every page is copied, separated by a
   `-------- next page --------` line, and the status bar says how many pages
   were copied. An item whose tab is not in pathofexile.com's list of your tabs
   cannot be linked: it is left out of the copy, as it is of a post, and the
@@ -60,13 +80,19 @@ Items you set to *Do not index* in the game are omitted too, whatever their
 price in Acquisition. The update's record, and the status bar after a copy,
 count those that have a price (see
 [Prices set in the game](pricing.md#prices-set-in-the-game)).
-Which tag each buyout type produces is listed in [Pricing](pricing.md).
+Which tag each buyout type produces is listed in
+[Buyout types](pricing.md#buyout-types). The groups of one price are in the
+order of their type (*Buyout*, *Fixed price*, *Current Offer*, *No price*),
+then of their currency, roughly as [Currencies](pricing.md#currencies) lists
+them, then of their amount.
+
+### When a post is stopped or limited
 
 These situations stop or limit a post, and Acquisition tells you about each:
 
 - **More items than the threads hold.** The pages that fit are posted and the
   rest are not. A warning says how many more threads to add under
-  **Shop → Forum shop thread…**. It appears each time you update by hand, and
+  **Shop → Forum shop thread...**. It appears each time you update by hand, and
   once per session when the shop updates automatically.
 - **An item's tab is not in pathofexile.com's list of your tabs.** A stash
   item is linked by its tab's number in that list, which is read at each
@@ -76,7 +102,7 @@ These situations stop or limit a post, and Acquisition tells you about each:
   by hand, and once per session when the shop updates automatically.
 - **An item is in two tabs.** An item you moved in the game is listed once,
   where the last refresh found it (see
-  [Setting a price](pricing.md#setting-a-price)). In one case it can still be
+  [Items you moved in the game](pricing.md#items-you-moved-in-the-game)). In one case it can still be
   in two places: the tab or character it was in has been deleted in the game,
   and no refresh has completed since. A link to the old place would be refused
   by the forum, so the item is left out of the post, and of a copy to the
@@ -89,11 +115,11 @@ These situations stop or limit a post, and Acquisition tells you about each:
 - **A thread is listed twice.** Each thread holds a page of the shop, so a
   thread listed twice would be posted and then overwritten. If the saved
   threads name one twice (an earlier version allowed it), nothing is posted
-  until you list each thread once under **Shop → Forum shop thread…**. The
+  until you list each thread once under **Shop → Forum shop thread...**. The
   warning appears each time you update by hand, and once per session when
   the shop updates automatically.
-- **Your prices could not be loaded.** If Acquisition could not read its price
-  database at startup, it posts nothing and leaves your threads as they are,
+- **Your prices could not be loaded.** If Acquisition could not read your
+  prices when you logged in, it posts nothing and leaves your threads as they are,
   so a problem on your computer cannot blank your shop. Check the log, fix
   the cause, and restart.
 - **The site or the forum does not take the update.** The status bar says
@@ -111,7 +137,7 @@ These situations stop or limit a post, and Acquisition tells you about each:
     you refresh.
   - *"Permission Denied: You don't have permission to access this area."*
     The thread number belongs to a thread another account started. Check
-    the number under **Shop → Forum shop thread…**.
+    the number under **Shop → Forum shop thread...**.
 
   A message gives the same reason each time you update by hand, and once per
   session when the shop updates automatically. Threads already updated in
@@ -129,7 +155,9 @@ These situations stop or limit a post, and Acquisition tells you about each:
   post again.
 - **You are no longer logged in.** If the forum answers with its "Login
   Required" page, Acquisition clears the saved POESESSID and turns automatic
-  updates off. Enter a new one to update again.
+  updates off. Enter a new one under **Shop → Update shop POESESSID** to
+  update again, and tick **Shop → Automatically update shop** again if you
+  want it.
 - **The forum asks you to wait.** For a wait of a minute or less, Acquisition
   waits and tries that thread again, starting from a fresh edit page; each
   thread gets at most three attempts in all. A longer wait stops the update,
@@ -149,14 +177,15 @@ last post, and written to `log.txt` (see
   items).* An update that finds nothing changed says so; one that was refused
   or failed says why, and the post before it stays the last post. A failed
   update says how many threads the forum confirmed were updated, and names a
-  thread whose post was not confirmed (see above).
+  thread whose post was not confirmed (see
+  [When a post is stopped or limited](#when-a-post-is-stopped-or-limited)).
 - At DEBUG, also one line for each item added, removed or repriced: its name,
   its price (the old and the new one for a repriced item) and its tab or
   character, e.g. *Shop update: removed "Viper Suit Loricated Ringmail", b/o
   7 chaos, tab "Sale 3"*.
 - At TRACE, also one line for each item posted.
 
-**Shop → Update history…** lists the updates since Acquisition started, newest
+**Shop → Update history...** lists the updates since Acquisition started, newest
 first: when, how each was started, its outcome (posted, unchanged, refused or
 failed), how many items the shop listed, and how many were added, removed and
 repriced. The oldest row is the last post from before this run, when one is
@@ -183,7 +212,7 @@ cached items could not be read at start-up, the tab was never fetched, or its
 cached copy could not be used — contributes nothing, and an update rewrites
 your threads without that tab's listings. Acquisition does not hold the
 update back for this: nothing tells a tab it has not loaded apart from items
-you sold or moved. The update's record, in the log and in **Shop → Update history…**, is where it
+you sold or moved. The update's record, in the log and in **Shop → Update history...**, is where it
 shows: a run of removals
 from one tab you did not touch means that tab was not loaded. Refresh that
 tab, or all tabs, and the next update puts its listings back.
@@ -193,7 +222,9 @@ tab, or all tabs, and the next update puts its listings back.
 **Shop → Edit Shop Template** opens the text that becomes the thread body. The
 default is simply `[items]`. Anything else you type — a greeting, contact
 details, rules — is kept, and `[items]` is replaced with the generated list.
-The template is applied to every thread.
+The template is applied to every thread that holds a part of the list; a
+thread the list does not reach holds the word `Empty` and nothing of the
+template.
 
 A template without `[items]` lists no items: the thread gets the template's
 text and nothing else. Acquisition warns you when you save such a template and
