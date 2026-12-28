@@ -702,7 +702,7 @@ bool Shop::ReadyToPost(bool automatic)
              automatic,
              "Cannot update forum shop threads because POESESSID has not been set."
              "\n\n"
-             "Use the Shop --> 'Update Shop POESESSID' menu item."
+             "Use the Shop --> 'Update shop POESESSID' menu item."
              "\n\n"
              "This is required even if you have logged in with OAuth, because the "
              "forums do not support OAuth.");
@@ -1236,7 +1236,7 @@ void Shop::CopyToClipboard()
              false,
              "Cannot copy your shop because POESESSID has not been set."
              "\n\n"
-             "Use the Shop --> 'Update Shop POESESSID' menu item."
+             "Use the Shop --> 'Update shop POESESSID' menu item."
              "\n\n"
              "This is required even if you have logged in with OAuth, because the "
              "stash tab numbers your shop links to are only available with a POESESSID.");

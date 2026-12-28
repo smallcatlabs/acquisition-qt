@@ -42,7 +42,11 @@ check menu Shop
 expect log cannot submit a shop because the POESESSID is not set
 menu Update forum shop(s)
 check dialogs
-  | Cannot update forum shop threads because POESESSID has not been set.\n\nUse the Shop --> 'Update Shop POESESSID' menu item.\n\nThis is required even if you have logged in with OAuth, because the forums do not support OAuth.
+  | Cannot update forum shop threads because POESESSID has not been set.\n\nUse the Shop --> 'Update shop POESESSID' menu item.\n\nThis is required even if you have logged in with OAuth, because the forums do not support OAuth.
+expect log cannot copy the shop because the POESESSID is not set
+menu Copy shop data to clipboard
+check dialogs
+  | Cannot copy your shop because POESESSID has not been set.\n\nUse the Shop --> 'Update shop POESESSID' menu item.\n\nThis is required even if you have logged in with OAuth, because the stash tab numbers your shop links to are only available with a POESESSID.
 check website
 check cookie
   | (no POESESSID cookie)
