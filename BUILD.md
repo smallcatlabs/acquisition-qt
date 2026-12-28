@@ -970,6 +970,16 @@ yours, and runs a command in it. `davit connect <user>@<host>` sets up the
 connection once. The host's address and user are local settings: they stay
 out of the repository, issues, pull requests and commits.
 
+davit is optional. Nothing in the repository needs it, and the project has no
+host for others to use: the maintainer's is his own. To use it you set up
+your own, as davit's
+[installation page](https://github.com/jayleaton/davit/blob/main/docs/install-host.md)
+says: the host on a Linux x86_64 machine with KVM and room for the box below
+(14 GiB of memory, 40 GiB of disk), and the client on the machine with the
+checkout, which needs SSH key access to the host before `davit connect`.
+Without davit, build the `check` preset on a Linux machine of your own with
+GCC 14 ("Tests"), or let the pull-request job show.
+
 Build the image that boxes start from, once:
 
 ```sh
