@@ -104,10 +104,13 @@ dataset carries that licence's notice in itself.
 from the copy.
 
 `THIRD_PARTY_NOTICES.txt` carries the licence notices of all of this, of what
-the libraries bundle, and of the font in `assets/fonts`. It is kept by hand:
-when a library is added, or a new version brings other code or another licence,
-change it in the same pull request. Every package carries it beside `LICENSE`,
-and its workflow checks that it does (#902).
+the libraries bundle, and of the font in `assets/fonts`. It also says whose
+the other images of `assets/` are: the game's interface artwork that draws an
+item's tooltip is Grinding Gear Games', under no licence (#958), and the
+application icon is in the public domain. It is kept by hand: when a library
+is added, a new version brings other code or another licence, or an image is
+added to `assets/`, change it in the same pull request. Every package carries
+it beside `LICENSE`, and its workflow checks that it does (#902).
 
 QCoro is pinned exactly at v0.13.0 — a hard floor, not a preference:
 the coroutine semantics acquisition relies on are verified at that release (see
