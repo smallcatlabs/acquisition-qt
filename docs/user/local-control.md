@@ -153,16 +153,17 @@ not in JSON. The text is UTF-8.
 | Exit status | Meaning | Printed on |
 |---|---|---|
 | 0 | The tool answered | standard output |
-| 1 | The tool answered that it could not do what was asked, or Acquisition took the call and did not answer it | standard output |
+| 1 | The tool answered that it could not do what was asked | standard output |
 | 2 | The command line is not understood, or names no such tool | standard error |
 | 3 | Nothing answers for the data directory | standard error |
+| 4 | Acquisition took the call and did not answer it | standard error |
 
 The command waits two seconds for Acquisition to take the call and thirty for
 its answer. A tool that acts answers as soon as it has started what was
 asked, so no call waits for a refresh. A call that was taken and not
 answered, in that time or because Acquisition was closed meanwhile, ends
-with status 1 and a sentence that says which: whether it was done is then
-not known.
+with status 4 and a sentence that says which. Whether it was done is then
+not known: look (`status`, `tabs`) before you ask again.
 
 A tool refuses an argument it does not have (*status has no argument `tab`:
 it takes none*), so a mistyped name is not passed over.

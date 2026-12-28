@@ -60,7 +60,7 @@ ControlAnswer CallControl(const QDir &data_dir,
     QLocalSocket socket;
     socket.connectToServer(ControlSocketName(data_dir));
     if (!socket.waitForConnected(2000)) {
-        return {mcp::Text(ControlNotListening(data_dir), true), false};
+        return {mcp::Text(ControlNotListening(data_dir), true), ControlOutcome::NotListening};
     }
     socket.write(mcp::Line(mcp::CallRequest(tool, arguments)));
     const QDeadlineTimer deadline(timeout);
@@ -73,14 +73,28 @@ ControlAnswer CallControl(const QDir &data_dir,
                                     : QString("Acquisition closed the connection before it "
                                               "answered `%1`.")
                                           .arg(tool);
-            return {mcp::Text(why, true), true};
+            return {mcp::Text(why, true), ControlOutcome::Unanswered};
         }
     }
     const auto answer = mcp::ReadCallAnswer(socket.readLine());
     if (!answer) {
-        return {mcp::Text("Acquisition refused the call: " + answer.error(), true), true};
+        return {mcp::Text("Acquisition refused the call: " + answer.error(), true),
+                ControlOutcome::Answered};
     }
-    return {*answer, true};
+    return {*answer, ControlOutcome::Answered};
+}
+
+ControlEnding ControlEndingOf(const ControlAnswer &answer)
+{
+    switch (answer.outcome) {
+    case ControlOutcome::NotListening:
+        return {kControlNotListening, false};
+    case ControlOutcome::Unanswered:
+        return {kControlUnanswered, false};
+    case ControlOutcome::Answered:
+        break;
+    }
+    return {answer.called.failed ? kControlToolFailed : kControlAnswered, true};
 }
 
 std::optional<ControlMode> ControlModeOf(int argc, char *argv[])
@@ -151,13 +165,15 @@ QString ControlHelp(bool windows_shells)
     }
     lines << ""
           << "Exit status of control:" << QString("  %1  the tool answered").arg(kControlAnswered)
-          << QString("  %1  the tool answered that it could not do what was asked, or Acquisition "
-                     "took the call")
+          << QString("  %1  the tool answered that it could not do what was asked")
                  .arg(kControlToolFailed)
-          << "     and did not answer it"
           << QString("  %1  the command line is not understood, or names no such tool")
                  .arg(kControlUsage)
-          << QString("  %1  nothing answers for the data directory").arg(kControlNotListening);
+          << QString("  %1  nothing answers for the data directory").arg(kControlNotListening)
+          << QString(
+                 "  %1  Acquisition took the call and did not answer it: whether it was done is")
+                 .arg(kControlUnanswered)
+          << "     not known";
     return lines.join('\n') + '\n';
 }
 
@@ -192,7 +208,7 @@ namespace {
     {
         const ControlTool *known = FindControlTool(tool);
         if (known && (known->id == ControlToolId::Help)) {
-            return {ControlHelpAnswer(arguments), true};
+            return {ControlHelpAnswer(arguments), ControlOutcome::Answered};
         }
         return CallControl(data_dir, tool, arguments);
     }
@@ -219,12 +235,9 @@ namespace {
             arguments = document.object();
         }
         const ControlAnswer answer = Answer(data_dir, tool->name, arguments);
-        if (!answer.reached) {
-            Print(stderr, ControlText(answer.called));
-            return kControlNotListening;
-        }
-        Print(stdout, ControlText(answer.called));
-        return answer.called.failed ? kControlToolFailed : kControlAnswered;
+        const ControlEnding ending = ControlEndingOf(answer);
+        Print(ending.on_standard_output ? stdout : stderr, ControlText(answer.called));
+        return ending.status;
     }
 
 } // namespace

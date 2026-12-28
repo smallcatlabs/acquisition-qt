@@ -57,9 +57,10 @@ expect("${printed}" "\n  status \\(looks\\): " "The help")
 expect("${printed}" "\n  menu \\(acts\\): " "The help")
 expect("${printed}" "\n      id \\(string, required\\): " "The help")
 expect("${printed}" "\n  refresh \\(acts\\): [^\n]*\n      places \\(object, required\\): " "The help")
-expect("${printed}" "\n  1  the tool answered that it could not do what was asked, or Acquisition took the call\n     and did not answer it\n"
-    "The help")
+expect("${printed}" "\n  1  the tool answered that it could not do what was asked\n" "The help")
 expect("${printed}" "\n  3  nothing answers for the data directory\n" "The help")
+expect("${printed}" "\n  4  Acquisition took the call and did not answer it: whether it was done is\n     not known\n"
+    "The help")
 # Its example is quoted for the shells of the system (#944).
 if(CMAKE_HOST_WIN32)
     expect("${printed}" "\n  acquisition control help [^\n]*    Command Prompt\n" "The help")
