@@ -31,7 +31,7 @@ private slots:
 
 void LoginDialogTest::init()
 {
-    QTest::failOnWarning();
+    LoginBench::failOnWarnings();
 }
 
 // A is the account of the stored login, A2 its token once refreshed, B

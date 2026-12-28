@@ -1132,6 +1132,12 @@ LoginBench::LoginBench()
 
 LoginBench::~LoginBench() = default;
 
+void LoginBench::failOnWarnings()
+{
+    static const QRegularExpression any_other("^(?!Populating font family aliases took )");
+    QTest::failOnWarning(any_other);
+}
+
 QString LoginBench::event(const QString &event)
 {
     return d->event(event);
