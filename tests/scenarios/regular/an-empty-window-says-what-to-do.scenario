@@ -1,0 +1,26 @@
+# After a first login nothing is stored, and the list says what to do
+# (#971). The line goes when the first list of tabs arrives, and is not said
+# again: not by a search that matches nothing, and not at the next start.
+empty store
+start
+login
+check rows
+  | (Nothing is downloaded yet. Choose Tabs > Refresh all tabs to download your items.)
+
+# The list of tabs alone is enough: no item is there yet, and the rows are.
+refresh Fetch tabs list
+check rows
+  |     #16, "KB/CF Champ"
+  |     #22, "~price 2 chaos" [price 2 chaos]
+  |     #24, "Market"
+
+# No item is of level 101: the list is empty, and that is the search's doing.
+type 101 in Item Level min
+check rows
+
+restart
+login
+check rows
+  |     #16, "KB/CF Champ"
+  |     #22, "~price 2 chaos" [price 2 chaos]
+  |     #24, "Market"

@@ -462,6 +462,16 @@ void MainWindow::InitializeUi()
     // materialization hooks), scroll, and the selection. Made before the
     // resize below connects to the same signals, so it hears them first.
     m_tree = new TreeViewController(*ui->treeView, this);
+    // Laid over the list, which it leaves the mouse to.
+    m_empty_list_hint = new QLabel(
+        "Nothing is downloaded yet. Choose Tabs > Refresh all tabs to download your items.",
+        ui->treeView->viewport());
+    m_empty_list_hint->setObjectName("emptyListHint");
+    m_empty_list_hint->setAlignment(Qt::AlignCenter);
+    m_empty_list_hint->setWordWrap(true);
+    m_empty_list_hint->setAttribute(Qt::WA_TransparentForMouseEvents);
+    m_empty_list_hint->hide();
+    (new QVBoxLayout(ui->treeView->viewport()))->addWidget(m_empty_list_hint);
     // The details pane draws what is current; the price editor is shown
     // the selection once it is the user's; prices are saved when the
     // current row moves.
@@ -1190,6 +1200,7 @@ void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items
     // where the game data has none (#429), before anything shows them.
     m_mod_names.AddOwnTextNames(items);
     m_search_form->modNamesChanged();
+    ShowEmptyListHint();
     // Every delta marks the background searches items-dirty, and their next
     // activation refilters (D3).
     for (const auto &search : m_searches) {
@@ -1648,6 +1659,13 @@ void MainWindow::ReconcileWithPublishedItems()
     });
 }
 
+// Asked when the known stash tabs and characters may have changed: at a
+// snapshot, the stored items' among them, and at a delta.
+void MainWindow::ShowEmptyListHint()
+{
+    m_empty_list_hint->setVisible(m_items_manager.locationInventory().entries().empty());
+}
+
 void MainWindow::OnItemsRefreshed(bool initial_refresh)
 {
     // As a delta's (OnTabRefreshed), the snapshot's own-text names join the
@@ -1659,6 +1677,7 @@ void MainWindow::OnItemsRefreshed(bool initial_refresh)
     m_mod_names.AddOwnTextNames(m_items_manager.items());
     m_search_form->modNamesChanged();
     m_mod_names.CountItems(m_items_manager.items());
+    ShowEmptyListHint();
     // The snapshot mutates published state no delta expressed (deleted tabs,
     // new listings, the location rebase), so every background search is flagged
     // here and its own next activation refilters (D3), never an eager
