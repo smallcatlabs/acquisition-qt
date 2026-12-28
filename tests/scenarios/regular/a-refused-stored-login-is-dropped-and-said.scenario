@@ -9,7 +9,7 @@ expect log OAuth: the server refused the login
 start
 check login
   | button: Authenticate
-  | says: You must be authenticated to login.
+  | says: Sign in on Path of Exile's own page, in your browser. Acquisition never sees your password, and may only read your account name, leagues, stash tabs and characters.
   | error: The stored login was refused by Path of Exile. Please authenticate again.
   | realm: pc of pc, sony, xbox, poe2
   | league: Hardcore of Standard, Hardcore
@@ -27,7 +27,7 @@ restart
 check token posts
 check login
   | button: Authenticate
-  | says: You must be authenticated to login.
+  | says: Sign in on Path of Exile's own page, in your browser. Acquisition never sees your password, and may only read your account name, leagues, stash tabs and characters.
   | error:
   | realm: pc of pc, sony, xbox, poe2
   | league: Hardcore of Standard, Hardcore
@@ -42,7 +42,7 @@ click Authenticate
 browser returns
 check login
   | button: Authenticate
-  | says: You must be authenticated to login.
+  | says: Sign in on Path of Exile's own page, in your browser. Acquisition never sees your password, and may only read your account name, leagues, stash tabs and characters.
   | error: Authentication failed: invalid_grant (Refresh token doesn't exist or has expired)
   | realm: pc of pc, sony, xbox, poe2
   | league: Hardcore of Standard, Hardcore
