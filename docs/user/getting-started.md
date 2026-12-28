@@ -13,10 +13,29 @@ version marked *Pre-release* there is a beta. To build from source, see
 | macOS DMG | `Acquisition_<version>_arm64.dmg` | macOS 15 or later, on a Mac with Apple silicon |
 | Linux AppImage | `acquisition-<version>-x86_64.AppImage` | Ubuntu 24.04, Debian 13, or newer, on x86_64: glibc 2.39 and the libstdc++ of GCC 14, or later |
 
-On Windows the installer needs no administrator rights for Acquisition itself.
-It updates the Microsoft Visual C++ runtime when the one installed is older
-than the one it brings; that step asks for an administrator's approval, and
-may need a reboot.
+**Windows.** Run the installer. It is not signed yet, so Windows may show
+*Windows protected your PC* in place of starting it: choose **More info**,
+then **Run anyway**. Your browser may ask first whether to keep the file. The
+installer shows the licence and the [privacy policy](../../PRIVACY.md), and
+offers **Report crashes with Sentry.io**
+([Crash reports](settings-and-troubleshooting.md#crash-reports)). Acquisition
+is then in the Start menu.
+
+The installer needs no administrator rights for Acquisition itself. It
+updates the Microsoft Visual C++ runtime when the one installed is older than
+the one it brings; that step asks for an administrator's approval, and may
+need a reboot.
+
+**macOS.** Open the disk image and drag Acquisition to *Applications*, then
+open it there. macOS asks once whether to open an application that was
+downloaded from the Internet. There is no package for a Mac with an Intel
+processor.
+
+**Linux.** Make the AppImage executable, with `chmod +x` or its properties in
+the file manager, and run it. It is one file and installs nothing; keep it
+where you like. Under Wayland it runs through XWayland, and a terminal it is
+started from shows a line about a missing *wayland* plugin, which can be
+ignored.
 
 If you already use Acquisition, a new version first makes a
 [backup](your-data.md#backups) of your data. An older version may not be able
@@ -27,10 +46,14 @@ to read your data once a newer one has used it: before you try a beta, read
 
 The login window has an **OAuth** tab with an **Authenticate** button.
 
-1. Click **Authenticate**. Your web browser opens the Path of Exile OAuth page.
-   Approve the request. The browser page then says *You can close this page and
-   return to Acquisition.*, whatever the outcome; the login window says whether
-   it worked. The button changes to *Re-authenticate (as someone else).* and the
+1. Click **Authenticate**. Your web browser opens a page of Path of Exile's
+   own website, which asks whether Acquisition may read your account (this
+   way of signing in is called OAuth). Approve the request. Acquisition never
+   sees your password, and what it is given lets it read your account name,
+   your leagues, your stash tabs and your characters, nothing more. The
+   browser page then says *You can close this page and return to
+   Acquisition.*, whatever the outcome; the login window says whether it
+   worked. The button changes to *Re-authenticate (as someone else).* and the
    label shows *You are authenticated as "<account>"*.
 2. Choose a **Realm** (*pc*, *sony* for PlayStation, or *xbox*) and a
    **League**. For Path of Exile 2 choose the realm *poe2*; its leagues work
@@ -42,8 +65,9 @@ Acquisition keeps the OAuth token, so on later launches you only need to click
 **Login**. The label names the stored login's account at once, and the token is
 refreshed at startup; **Login** is enabled once that has worked.
 
-OAuth covers reading your stashes and characters. Posting to forum shop threads
-also needs a POESESSID cookie; see [Forum shop](forum-shop.md).
+OAuth covers reading your stashes and characters. Posting to forum shop
+threads, which is optional, also needs a POESESSID, the cookie of your session
+on the website; see [Forum shop](forum-shop.md).
 
 **The league list** is fetched live for the chosen realm, so an error here
 usually means the Path of Exile API is unreachable. Changing the realm reloads

@@ -15,6 +15,21 @@ or store anything itself. It works only while
 
 In any other case the program says in one sentence that nothing answers.
 
+**Setting it up for an AI agent, in short:**
+
+1. Start Acquisition, 0.20 or later, and log in.
+2. Tick **Settings → Allow local control**, after reading
+   [Before you allow it](#before-you-allow-it).
+3. Find the full path of [the program](#where-the-program-is) and check that
+   it answers: `acquisition control status`.
+4. Add the server to your agent's client
+   ([the MCP server](#for-an-ai-agent-the-mcp-server)). In Claude Code, for
+   one: `claude mcp add acquisition -- /path/to/acquisition mcp`.
+5. Start the client again if it was running, and ask it something: *what is
+   in my tab Sale 1 that has no price yet?*
+
+[For AI agents](agents.md) is a page for the agent itself to read.
+
 There are two ways in, with the same tools behind both:
 
 - `acquisition control <tool>` calls one tool and prints what it answers:
