@@ -108,23 +108,29 @@ namespace {
         std::unique_ptr<CharacterRepo> characters;
     };
 
-    // `reply` with the veiled mods of its items as the game sent them before
-    // December 18, 2026: each its identifier alone, now its `image`.
-    QByteArray withOldVeiledMods(const QByteArray &reply, const QString &list)
+    // `reply` with the explicit mods of its items as the game sent them
+    // before 3.29: each its text alone, which the reader refuses. (It takes
+    // veiled mods in both of their shapes, #969, so those no longer serve.)
+    QByteArray withModsAsTexts(const QByteArray &reply, const QString &list)
     {
         QJsonObject object = QJsonDocument::fromJson(reply).object();
         QJsonArray items = object[list].toArray();
+        int changed = 0;
         for (QJsonValueRef value : items) {
             QJsonObject item = value.toObject();
-            if (!item.contains("veiledMods")) {
+            if (!item.contains("explicitMods")) {
                 continue;
             }
-            QJsonArray ids;
-            for (const QJsonValue &mod : item["veiledMods"].toArray()) {
-                ids.append(mod["image"]);
+            QJsonArray texts;
+            for (const QJsonValue &mod : item["explicitMods"].toArray()) {
+                texts.append(mod["description"]);
             }
-            item["veiledMods"] = ids;
+            item["explicitMods"] = texts;
             value = item;
+            ++changed;
+        }
+        if (changed == 0) {
+            qFatal("withModsAsTexts: no item of the reply has explicit mods");
         }
         object[list] = items;
         return QJsonDocument(object).toJson(QJsonDocument::Compact);
@@ -481,9 +487,9 @@ void ReconcileTest::cachedStashThisVersionCannotReadIsNamedInAWarning()
     // As the game sends it now, it reads.
     QVERIFY(f.stashes->saveStash(*tab, readScene("stash-veiled-suffix.json"), kRealm, kLeague));
     QVERIFY(f.stashes->getStash(tab->id, kRealm, kLeague).value().has_value());
-    // Its veiled mod as the game sent it before December 18, 2026.
+    // Its explicit mods as the game sent them before 3.29.
     QVERIFY(f.stashes->saveStash(*tab,
-                                 withOldVeiledMods(readScene("stash-veiled-suffix.json"), "items"),
+                                 withModsAsTexts(readScene("stash-veiled-suffix.json"), "items"),
                                  kRealm,
                                  kLeague));
     QVERIFY(saveStashFixture(*f.stashes, makeTab("tab-other-version"), kRealm, kLeague));
@@ -556,36 +562,18 @@ void ReconcileTest::characterReadOfNothingCachedIsNullopt()
 void ReconcileTest::cachedCharacterThisVersionCannotReadIsNamedInAWarning()
 {
     RepoFixture f;
-    // No scene of a character has a veiled mod: this one wears the ring of the
-    // stash's scene in the place of its second ring.
-    QJsonObject scene = QJsonDocument::fromJson(readScene("character-wickerman.json")).object();
-    QJsonArray equipment = scene["equipment"].toArray();
-    int worn = 0;
-    for (QJsonValueRef value : equipment) {
-        if (value.toObject()["inventoryId"] == "Ring2") {
-            const auto stash = QJsonDocument::fromJson(readScene("stash-veiled-suffix.json"));
-            QJsonObject ring = stash["items"][0].toObject();
-            for (const QString key : {"inventoryId", "x", "y"}) {
-                ring[key] = value.toObject()[key];
-            }
-            value = ring;
-            ++worn;
-        }
-    }
-    QCOMPARE(worn, 1);
-    scene["equipment"] = equipment;
-    const QByteArray reply = QJsonDocument(scene).toJson(QJsonDocument::Compact);
+    const QByteArray reply = readScene("character-wickerman.json");
     const auto character = json::readCharacter(reply);
     QVERIFY(character);
     QVERIFY(f.characters->saveCharacterList({*character,
                                              makeCharacter("charid0001", "Listed"),
                                              makeCharacter("charid0003", "OtherVersion")}));
 
-    // It reads as the game sends it now, so it is the veiled mod alone, as
-    // the game sent it before December 18, 2026, that is refused below.
+    // It reads as the game sends it now, so it is the explicit mods alone,
+    // as the game sent them before 3.29, that are refused below.
     QVERIFY(f.characters->saveCharacter(*character, reply));
     QVERIFY(f.characters->getCharacter(character->id).value().has_value());
-    QVERIFY(f.characters->saveCharacter(*character, withOldVeiledMods(reply, "equipment")));
+    QVERIFY(f.characters->saveCharacter(*character, withModsAsTexts(reply, "equipment")));
     QVERIFY(saveCharacterFixture(*f.characters, makeCharacter("charid0003", "OtherVersion")));
     QSqlQuery q(*f.db);
     QVERIFY(q.exec("UPDATE characters SET json_version = json_version + 1"

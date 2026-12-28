@@ -308,14 +308,16 @@ namespace {
     constexpr const char *kStashIndexJson = R"({"tabs":[{"n":"Test Tab","i":0,"id":"stash00001"}]})";
 
     // kStashIndexJson with the items of a real tab beside the tab list, one
-    // of them in a shape the item reader refuses: `veiledMods` as the game
-    // sent it before December 18, 2026.
+    // of them in a shape the item reader refuses: its explicit mods as the
+    // game sent them before 3.29, each its text alone.
     QByteArray stashIndexWithUnreadableItem()
     {
         QJsonObject stash = QJsonDocument::fromJson(readScene("stash-veiled-suffix.json")).object();
         QJsonArray items = stash["items"].toArray();
         QJsonObject item = items.first().toObject();
-        item["veiledMods"] = QJsonArray{"Suffix02"};
+        item["explicitMods"] = QJsonArray{"+26 to Intelligence",
+                                          "Adds 1 to 2 Physical Damage to Attacks",
+                                          "Gain 25 Life per Enemy Killed"};
         items.replace(0, item);
         stash["items"] = items;
         if (json::readStash(QJsonDocument(stash).toJson())) {

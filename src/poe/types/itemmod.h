@@ -60,9 +60,9 @@ namespace poe {
     };
 
     // An entry of a list the game sends as strings and may come to send as
-    // ItemMods, as it did with `veiledMods` (N58): the reader
-    // (poe/types/glaze_meta.h) takes either, and a string is
-    // the mod's description.
+    // ItemMods, or did send as strings, as `veiledMods` until December 18,
+    // 2026 (N58): the reader (poe/types/glaze_meta.h) takes either, and a
+    // string is the mod's description.
     struct ItemModOrText
     {
         ItemMod mod;

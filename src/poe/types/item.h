@@ -155,7 +155,10 @@ namespace poe {
         // ?array of string; only allocated mods are included
         std::optional<std::vector<poe::ItemModOrText>> crucibleMods;
         // ?array of ItemMod; an array of string until December 18, 2026, a shape that is not read
-        std::optional<std::vector<poe::ItemMod>> veiledMods;
+        // ?array of ItemMod since December 18, 2026, and of string before
+        // (N58). Replies stored before are read too (#969): a text is the
+        // identifier that is now the mod's `image`, such as Suffix02.
+        std::optional<std::vector<poe::ItemModOrText>> veiledMods;
         std::optional<bool> veiled;                      // ?bool; always true if present
         std::optional<bool> desecrated;                  // ?bool; PoE2 only; always true if present
         std::optional<QString> descrText;                // ?string
