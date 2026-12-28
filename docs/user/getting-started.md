@@ -73,7 +73,7 @@ messages and what to do about each.
 | Option | Effect |
 |---|---|
 | Remember me | Keep the sign-in (account, OAuth token and POESESSID) for the next launch; unchecked, only those are forgotten on exit. On until you clear it |
-| Report crashes | Send crash reports to the developer via [Sentry](https://sentry.io). On until you clear it; a change asks first and takes effect at the next launch (see [Crash reports](settings-and-troubleshooting.md#crash-reports)) |
+| Report crashes with Sentry.io | Send crash reports to the developer through [Sentry](https://sentry.io). On until you clear it, here or in the Windows installer; a change asks first and takes effect at the next launch (see [Crash reports](settings-and-troubleshooting.md#crash-reports)) |
 | Use system proxy | Route network traffic through the operating system's proxy settings |
 | Logging Level | The same list, and the same setting, as **Settings → Logging** in the main window |
 | Theme | *default* (the platform theme), *light*, or *dark* |
@@ -185,6 +185,7 @@ Only one Acquisition at a time can use a data directory (see
 ```
 acquisition [--data-dir <path>] [--log-level <level>]
 acquisition --check-tls
+acquisition --report-crashes <on|off> [--data-dir <path>]
 acquisition control [<tool> [<arguments>]] [--data-dir <path>]
 acquisition mcp [--data-dir <path>]
 ```
@@ -194,5 +195,6 @@ acquisition mcp [--data-dir <path>]
 | `--data-dir <path>` | The data directory, as above |
 | `--log-level <level>` | How much the log holds, for this start only (see [Logging](settings-and-troubleshooting.md#logging)) |
 | `--check-tls` | Prints the TLS backends Acquisition finds and exits without starting; the exit status is 1 when none supports SSL |
+| `--report-crashes <on\|off>` | Stores whether [crash reports](settings-and-troubleshooting.md#crash-reports) are sent and exits without starting. The Windows installer runs this with what you chose there |
 | `control`, `mcp` | Not options but other ways to run the program: they open no window, and call the Acquisition that is running. *New in 0.20*; see [Local control](local-control.md) |
 | `--help`, `--version` | Show the options, or the version, and exit |

@@ -109,13 +109,27 @@ than the latest stable release.
 
 ## Crash reports
 
-With **Report crashes** ticked, which it is until you clear it, native crashes
-are sent to the developer through Sentry. Reports contain a stack trace and
-the Acquisition version; they do not include your item data. The box is on the
-login window, under **Show Advanced Options**.
+With **Report crashes with Sentry.io** ticked, which it is until you clear
+it, a crash of Acquisition is reported to the developer through
+[Sentry](https://sentry.io). A report says where the program crashed, with a
+small part of its memory at that moment and the Acquisition version.
+Acquisition adds none of your data to it, but memory at a crash can hold
+pieces of what the program was working on, such as an item's name. The
+[privacy policy](../../PRIVACY.md) says in full what is sent and to whom.
 
 Sentry is also told that Acquisition ran, for how long, and whether it ended
 in a crash, together with its version. This shows how often a version crashes.
+Both carry a random number made up for your installation, which tells its
+reports from another's and says nothing of who you are.
+
+The choice can be made in three places, and is the same setting in each:
+
+- **The Windows installer** has the box on its page of additional tasks, and
+  shows the privacy policy before it. The box starts ticked, or unticked if
+  you had switched crash reports off before.
+- **The login window** has it under **Show Advanced Options**.
+- **The command line**: `acquisition --report-crashes off`, or `on`, stores
+  the choice and exits without starting Acquisition.
 
 The choice is read when Acquisition starts, so changing it takes effect at the
 next launch. With it turned off, the crash reporter is not started at all.

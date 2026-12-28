@@ -94,6 +94,10 @@ A Rust implementation of Acquisition is developed separately at [smallcatlabs/ac
 
 This repository is the Qt application, maintained and released indefinitely.
 
+## Privacy
+
+Acquisition keeps your data on your computer, and its developer runs no server that it talks to. It reports its own crashes to the developer through [Sentry](https://sentry.io) unless you switch that off: in the Windows installer, on the login window under **Show Advanced Options**, or with `acquisition --report-crashes off`. The [privacy policy](PRIVACY.md) says everything that is sent, to whom, and how to stop it.
+
 ## Reporting issues
 
 If Acquisition does something wrong, [report a bug](https://github.com/smallcatlabs/acquisition-qt/issues/new/choose): the form asks for your version, your system and your `log.txt`. Ideas and questions are welcome in [Discussions](https://github.com/smallcatlabs/acquisition-qt/discussions), and a security problem goes to private reporting ([SECURITY.md](SECURITY.md)).

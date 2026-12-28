@@ -16,7 +16,7 @@ to do when you change versions.
 | `repoe/` | The [game data](settings-and-troubleshooting.md#game-data) Acquisition has downloaded |
 | `backups/` | Copies of `data/` made when the version changed (see [Backups](#backups)) |
 | `control/` | The socket of [local control](local-control.md), while it is switched on; not on Windows |
-| `sentry-native-db/` | What the crash reporter keeps, while **Report crashes** is on |
+| `sentry-native-db/` | What the crash reporter keeps, while **Report crashes with Sentry.io** is on |
 | `acquisition.lock` | Present while Acquisition runs (see [One Acquisition for a data directory](#one-acquisition-for-a-data-directory)) |
 | `buyout-import-<time>.xlsx` | A plan of **Buyouts → Recover legacy buyouts…** (see [Recovering prices from old versions](pricing.md#recovering-prices-from-old-versions)) |
 
