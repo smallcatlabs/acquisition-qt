@@ -667,6 +667,13 @@ acq_add_scenario_test(tst_workerintegration GUILESS)
 # says why).
 acq_add_scenario_test(tst_appsmoke)
 
+# PRIVACY.md is shown by the Windows installer, which reads plain ASCII right
+# on every system (cmake/privacy_policy_is_ascii.cmake, #960).
+add_test(NAME privacy_policy_is_ascii
+    COMMAND ${CMAKE_COMMAND}
+        -D "FILE=${acquisition_SOURCE_DIR}/PRIVACY.md"
+        -P "${acquisition_SOURCE_DIR}/cmake/privacy_policy_is_ascii.cmake")
+
 # The release smoke list (RELEASE.md, "The smoke list") names the tests that
 # run each of its steps. Every name is a test CTest runs, so a renamed test
 # cannot leave a step pointing at nothing (#570). The check asks ctest for

@@ -64,6 +64,14 @@ AppUpdatesURL={#APP_URL}
 DefaultDirName={autopf}\{#APP_NAME}
 DisableProgramGroupPage=yes
 LicenseFile=LICENSE
+; The privacy policy is shown on a page of its own, after the licence and
+; before anything is installed (#960). Setup reads a file without a byte
+; order mark in the system's code page, so PRIVACY.md is plain ASCII (the
+; `privacy_policy_is_ascii` test).
+InfoBeforeFile=PRIVACY.md
+; A task's box starts as its entry says and not as the last Setup left it:
+; the crash reports' box follows the application's own setting (see [Tasks]).
+UsePreviousTasks=no
 OutputBaseFilename={#APP_NAME}_setup_{#APP_VERSION_STRING}
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
@@ -78,6 +86,13 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
+; Crash reports (#960). One box is shown, by one of two entries: ticked, or
+; unticked where the user has switched crash reports off in the application
+; (CrashReportsSwitchedOff), so that an upgrade does not switch them on
+; again. Two entries and not code that unticks a box: a Check is also asked
+; in a silent Setup, which shows no page.
+Name: "reportcrashes"; Description: "Report crashes with Sentry.io"; GroupDescription: "Privacy:"; Check: not CrashReportsSwitchedOff
+Name: "reportcrasheswasoff"; Description: "Report crashes with Sentry.io"; GroupDescription: "Privacy:"; Flags: unchecked; Check: CrashReportsSwitchedOff
 
 [InstallDelete]
 ; Setup overwrites the files a package ships but leaves alone the ones an
@@ -125,9 +140,25 @@ Name: "{autoprograms}\{#APP_NAME}"; Filename: "{app}\{#APP_NAME}.exe"
 Name: "{autodesktop}\{#APP_NAME}"; Filename: "{app}\{#APP_NAME}.exe"; Tasks: desktopicon
 
 [Run]
+; The choice of [Tasks] is stored by the application itself, which alone
+; writes its settings (#960), as the user who started Setup and not as the
+; administrator an installation for all users runs as.
+Filename: "{app}\{#APP_NAME}.exe"; Parameters: "--report-crashes on"; Tasks: reportcrashes or reportcrasheswasoff; Flags: runhidden runasoriginaluser
+Filename: "{app}\{#APP_NAME}.exe"; Parameters: "--report-crashes off"; Tasks: not (reportcrashes or reportcrasheswasoff); Flags: runhidden runasoriginaluser
 Filename: "{app}\{#APP_NAME}.exe"; Description: "{cm:LaunchProgram,{#StringChange(APP_NAME, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+
+// Whether the user has switched crash reports off in the application: its
+// setting, read and never written here, in the data directory of the user
+// who runs Setup. Where Setup runs as another user, an administrator's for
+// an installation for all users, that user's is read, and the box starts
+// ticked unless they too switched it off.
+function CrashReportsSwitchedOff: Boolean;
+begin
+  Result := CompareText(GetIniString('General', 'report_crashes', 'true',
+    ExpandConstant('{localappdata}\{#APP_NAME}\settings.ini')), 'false') = 0;
+end;
 const
   VCRedistSuccess = 0;
   VCRedistAccessDenied = 5;
