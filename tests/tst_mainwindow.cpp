@@ -138,6 +138,7 @@ private slots:
     void contextMenuCopiesTheItemForPathOfBuilding();
     void itemDetailsTabIsASetting();
     void itemDetailsUploadToImgur();
+    void aTooltipIsShownWholeAtTheDefaultSize();
     // A snapshot flags background searches items-dirty and their own activation
     // refilters (D3), so their items are fresh (F33) exactly where the user can
     // observe it.
@@ -2672,6 +2673,60 @@ void MainWindowTest::itemDetailsTabIsASetting()
     fixture.settings->setValue("tooltip_tab", 1);
     fixture.window->LoadSettings();
     QCOMPARE(tabs->currentIndex(), 1);
+}
+
+// #972: at the size the window opens with, the panel on the right shows an
+// item's tooltip whole. No tooltip is narrower than its header, about 390
+// pixels, and the panel opened narrower than that: every tooltip was cut off
+// on the right, the first one a newcomer saw among them. The panel opens wide
+// enough for a tooltip of up to 500 pixels, which most gear is; a gem's
+// description, and gear with a long line, runs wider and scrolls. The items
+// are those of a real character.
+void MainWindowTest::aTooltipIsShownWholeAtTheDefaultSize()
+{
+    MainWindowFixture fixture;
+    auto &window = *fixture.window;
+    auto *tree = window.findChild<QTreeView *>("treeView");
+    auto *scroll = window.findChild<QScrollArea *>("scrollArea");
+    auto *tooltip = window.findChild<QWidget *>("itemTooltipWidget");
+    auto *secondLine = window.findChild<QLabel *>("itemNameSecondLine");
+    QVERIFY(tree && scroll && tooltip && secondLine);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    QCOMPARE(window.size(), QSize(1280, 720));
+
+    ItemLocation location;
+    publishGuardianCharacter(fixture, location);
+    const QModelIndex bucket = findBucket(*tree->model(), location.GetHeader());
+    tree->expand(bucket);
+    int shown_whole = 0;
+    for (int r = 0; r < tree->model()->rowCount(bucket); ++r) {
+        const QModelIndex row = tree->model()->index(r, 0, bucket);
+        const QString name = row.data().toString();
+        tree->selectionModel()->setCurrentIndex(row,
+                                                QItemSelectionModel::ClearAndSelect
+                                                    | QItemSelectionModel::Rows);
+        // The panel draws the row's item: the row's name holds its type line.
+        QTRY_VERIFY2_WITH_TIMEOUT(!tooltip->isHidden() && !secondLine->text().isEmpty()
+                                      && name.contains(secondLine->text()),
+                                  qPrintable(name),
+                                  1000);
+        if (tooltip->sizeHint().width() > 500) {
+            continue;
+        }
+        ++shown_whole;
+        // The panel is laid out again for the item, and its scroll bars with
+        // it, which can take a turn of the event loop after a wider item.
+        QTRY_VERIFY2_WITH_TIMEOUT(scroll->horizontalScrollBar()->maximum() == 0,
+                                  qPrintable(
+                                      QString("%1: its tooltip is %2 wide, the panel shows %3")
+                                          .arg(name)
+                                          .arg(tooltip->sizeHint().width())
+                                          .arg(scroll->viewport()->width())),
+                                  1000);
+    }
+    // Most of what the character holds, the Stygian Vise among it.
+    QVERIFY2(shown_whole >= 10, qPrintable(QString::number(shown_whole)));
 }
 
 // The Upload to imgur button posts the drawn tooltip and copies the link the
