@@ -267,12 +267,16 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     LoadInfluences(item);
 
     if (item.veiledMods) {
-        // Both name the side: the image is an identifier such as Suffix02, and
-        // the description is "Veiled Suffix" (N58).
+        // Each names the side: the image is an identifier such as Suffix02, and
+        // the description is "Veiled Suffix" (N58). A reply stored before
+        // December 18, 2026 has the identifier alone, which the reader takes
+        // for the description (#969).
         const auto names = [](const poe::ItemMod &mod, const QString &side) {
-            return mod.image ? mod.image->startsWith(side) : mod.description.endsWith(side);
+            return mod.image ? mod.image->startsWith(side)
+                             : (mod.description.endsWith(side) || mod.description.startsWith(side));
         };
-        for (const poe::ItemMod &mod : *item.veiledMods) {
+        for (const poe::ItemModOrText &entry : *item.veiledMods) {
+            const poe::ItemMod &mod = entry.mod;
             if (names(mod, QStringLiteral("Prefix"))) {
                 ++m_veiled_prefixes;
             } else if (names(mod, QStringLiteral("Suffix"))) {

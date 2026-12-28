@@ -192,8 +192,8 @@ void WireTypesTest::veiledModsAreRead()
     const poe::Item &wire = stash->items->front();
     QVERIFY(wire.veiledMods);
     QCOMPARE(wire.veiledMods->size(), size_t(1));
-    QCOMPARE(wire.veiledMods->front().description, QString("Veiled Suffix"));
-    QCOMPARE(wire.veiledMods->front().image, std::optional<QString>("Suffix02"));
+    QCOMPARE(wire.veiledMods->front().mod.description, QString("Veiled Suffix"));
+    QCOMPARE(wire.veiledMods->front().mod.image, std::optional<QString>("Suffix02"));
 
     const Item ring(emptyGameData(), wire, makeTestStashLocation());
     QCOMPARE(ring.text_mods(ModSection::Explicit).size(), size_t(3));

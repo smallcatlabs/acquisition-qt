@@ -42,7 +42,8 @@ namespace json {
     // A change that makes a few blobs unreadable needs no bump: a blob that
     // does not parse is treated as never fetched, with a warning that names
     // the tab or character. So it was left at 2 when veiledMods became an
-    // array of poe::ItemMod (December 18, 2026). Nor does a new field GGG
+    // array of poe::ItemMod (December 18, 2026); the reader has since been
+    // made to take both shapes (#969). Nor does a new field GGG
     // adds need one: old blobs simply lack it (and with raw storage, new
     // rows keep it even before it is modeled).
     //
