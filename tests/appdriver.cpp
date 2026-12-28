@@ -623,9 +623,13 @@ private:
             return {};
         }
         m_fixture->settle();
-        // A session whose first game data is kept back has not loaded its
-        // items, and will not until `release`.
-        if (m_fixture->access().hasSession() && !m_loaded && !m_game_data_held) {
+        // The items load once the session has its game data. A session
+        // whose first game data is kept back has none, and loads nothing
+        // until `release`. One started on the game data an earlier start
+        // saved has it at login, and loads at once: what is kept back there
+        // is only the server's word on a newer version (#951).
+        const bool game_data_awaited = m_game_data_held && !m_fixture->access().gameDataLoaded();
+        if (m_fixture->access().hasSession() && !m_loaded && !game_data_awaited) {
             if (!waitFor([this] { return m_loaded; })) {
                 return "the stored items did not load";
             }
