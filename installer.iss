@@ -145,20 +145,32 @@ Filename: "{app}\{#APP_NAME}.exe"; Description: "{cm:LaunchProgram,{#StringChang
 
 [Code]
 
-// Whether the user has switched crash reports off in the application: its
-// setting, read and never written here, in the data directory of the user
-// who runs Setup. This decides only how the box of [Tasks] starts. Where
-// Setup runs as another user, an administrator's for an installation for
-// all users, it is that user's setting, and the box can start wrong for
-// the one who installs; left alone it changes nothing for them.
+// Whether the user had switched crash reports off in the application when
+// Setup first asked: its setting, read once and never written here, in the
+// data directory of the user who runs Setup. Read once, so that the box of
+// [Tasks] and what is made of it afterwards (CurStepChanged) go by one
+// answer, whatever changes the setting while Setup is open.
+//
+// It decides only how the box starts. Where Setup runs as another user, an
+// administrator's for an installation for all users, it is that user's
+// setting, and the box can start wrong for the one who installs; left
+// alone it changes nothing for them.
+var
+  CrashReportsWereRead, CrashReportsWereOff: Boolean;
+
 function CrashReportsSwitchedOff: Boolean;
 var
   Stored: String;
 begin
-  Stored := Lowercase(Trim(GetIniString('General', 'report_crashes', 'true',
-    ExpandConstant('{localappdata}\{#APP_NAME}\settings.ini'))));
-  // What the application reads as false.
-  Result := (Stored = 'false') or (Stored = '0') or (Stored = '');
+  if not CrashReportsWereRead then
+  begin
+    Stored := Lowercase(Trim(GetIniString('General', 'report_crashes', 'true',
+      ExpandConstant('{localappdata}\{#APP_NAME}\settings.ini'))));
+    // What the application reads as false.
+    CrashReportsWereOff := (Stored = 'false') or (Stored = '0') or (Stored = '');
+    CrashReportsWereRead := True;
+  end;
+  Result := CrashReportsWereOff;
 end;
 
 // Has the installed application store the choice, which alone writes its
