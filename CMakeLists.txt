@@ -665,7 +665,7 @@ set(ACQ_RESOURCES
     assets/backgrounds/ShaperBackground_2x2.png
     assets/backgrounds/ShaperBackground_2x3.png
     assets/backgrounds/ShaperBackground_2x4.png
-    assets/fonts/Fontin-SmallCaps.ttf
+    assets/fonts/AlegreyaSansSC-Regular.ttf
     assets/headers/CurrencyLeft.png
     assets/headers/CurrencyRight.png
     assets/headers/CurrencyMiddle.png

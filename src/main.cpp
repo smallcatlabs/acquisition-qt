@@ -185,7 +185,7 @@ int main(int argc, char *argv[])
     const QString default_data_dir = QStandardPaths::writableLocation(
         QStandardPaths::AppLocalDataLocation);
 
-    QFontDatabase::addApplicationFont(":/fonts/Fontin-SmallCaps.ttf");
+    QFontDatabase::addApplicationFont(":/fonts/AlegreyaSansSC-Regular.ttf");
 
     QCommandLineOption option_data_dir("data-dir");
     option_data_dir.setDescription("Where to save Acquisition data.");

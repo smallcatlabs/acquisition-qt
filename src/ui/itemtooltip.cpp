@@ -136,8 +136,7 @@ ItemFrameStyle ItemFrameStyleFor(std::optional<poe::FrameType> frame, bool singl
         style = {"Currency", "Currency", "#0ebaff"};
         break;
     case poe::FrameType::Quest:
-        // No quest art in the resources: borrow Gem's. (assets/separators
-        // has SeparatorQuest.png, but it is not compiled in.)
+        // No quest header or separator art: borrow Gem's.
         style = {"Gem", "Gem", "#4ae63a"};
         break;
     case poe::FrameType::Prophecy:
@@ -207,7 +206,7 @@ void GenerateItemHeaderSide(QLabel *itemHeader,
 
     QImage header(header_path_prefix + (leftNotRight ? "Left.png" : "Right.png"));
     QSize header_size = singleline ? HEADER_SINGLELINE_SIZE : HEADER_DOUBLELINE_SIZE;
-    header = header.scaled(header_size);
+    header = header.scaled(header_size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
 
     QPixmap header_pixmap(header_size);
     header_pixmap.fill(Qt::transparent);
@@ -218,7 +217,9 @@ void GenerateItemHeaderSide(QLabel *itemHeader,
 
     if (base != Item::NONE) {
         overlay_image = images.getSymbol(base);
-        overlay_image = overlay_image.scaled(HEADER_OVERLAY_SIZE);
+        overlay_image = overlay_image.scaled(HEADER_OVERLAY_SIZE,
+                                             Qt::IgnoreAspectRatio,
+                                             Qt::SmoothTransformation);
         int overlay_x = singleline ? (leftNotRight ? 2 : 1) : (leftNotRight ? 2 : 15);
         int overlay_y = (int) (0.5 * (header.height() - overlay_image.height()));
         header_painter.drawImage(overlay_x, overlay_y, overlay_image);
