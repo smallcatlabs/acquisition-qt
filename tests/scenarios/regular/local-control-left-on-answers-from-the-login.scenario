@@ -9,6 +9,8 @@ check menu Settings
   | Logging
   | POESESSID
   | [x] Allow local control
+  | Download Path of Exile artwork...
+  | Remove Path of Exile artwork (off)
   | Open backups folder
 check control status
   | {

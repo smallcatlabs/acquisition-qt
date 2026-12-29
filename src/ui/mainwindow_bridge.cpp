@@ -155,6 +155,11 @@ void ConnectGameData(MainWindow &main_window, RePoE &repoe)
         Qt::SingleShotConnection);
 }
 
+void ConnectGameArtwork(MainWindow &main_window, GameArtwork &game_artwork)
+{
+    main_window.OfferGameArtwork(game_artwork);
+}
+
 void ShowBackupNotice(MainWindow &main_window, const QString &line)
 {
     main_window.ShowBackupNotice(line);

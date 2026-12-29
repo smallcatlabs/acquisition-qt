@@ -17,6 +17,15 @@ and so have your files and backups, [Your data](your-data.md).
 - **Allow local control** — *New in 0.20.* Lets a command line or an AI
   agent's client on this computer look at and drive the window while it runs.
   Off until you tick it (see [Local control](local-control.md)).
+- **Download Path of Exile artwork...** — *New in 0.21.* Item tooltips are
+  drawn with images of Acquisition's own. This downloads the game's own
+  headers, separators, sockets and influence symbols, about 20 MB, and uses
+  them instead. They come from [ggpk.exposed](https://www.ggpk.exposed), a
+  community service, and only when you ask. Choose it again to get them anew,
+  for example after the game has changed them. The backgrounds of Shaper and
+  Elder items stay Acquisition's own.
+- **Remove Path of Exile artwork** — *New in 0.21.* Deletes what was
+  downloaded, and goes back to Acquisition's own images.
 - **Open backups folder** — Opens the folder that holds the backups of your
   data in your file manager (see [Backups](your-data.md#backups)).
 

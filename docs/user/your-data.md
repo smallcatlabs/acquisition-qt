@@ -13,6 +13,7 @@ to do when you change versions.
 | `log.txt` | The log (see [Logging](settings-and-troubleshooting.md#logging)). A log that has grown to 10 MB is set aside under a numbered name, and up to twenty are kept |
 | `data/` | Your data: one SQLite database for each account, `userstore-<account>.db`, with its items, prices, search tabs and each league's settings (the forum shop, the tabs **Refresh checked tabs** fetches, and the currency); and one file with a long name of letters and digits that holds the stored login |
 | `cache/` | The item images Acquisition has downloaded |
+| `artwork/` | The [game's artwork](settings-and-troubleshooting.md#settings-menu), if you have downloaded it |
 | `repoe/` | The [game data](settings-and-troubleshooting.md#game-data) Acquisition has downloaded |
 | `backups/` | Copies of `data/` made when the version changed (see [Backups](#backups)) |
 | `control/` | The socket of [local control](local-control.md), while it is switched on; not on Windows |

@@ -53,6 +53,8 @@ public:
 
     // Shows `item`'s details now; a null item shows that nothing is selected.
     void showItem(std::shared_ptr<Item> item);
+    // Draws the item shown again, if one is: the artwork has changed.
+    void redrawItem();
     // Shows `item`'s details once the selection has settled: a run of
     // selections draws only the last. The item shown already is not drawn
     // again.

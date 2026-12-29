@@ -48,6 +48,7 @@ class CurrencyDialog;
 class ShopHistoryDialog;
 class CurrencyManager;
 class FittedComboBox;
+class GameArtwork;
 class GameData;
 class ImageCache;
 class Item;
@@ -102,6 +103,8 @@ public:
     // Newer game data waits for the next start (#644): a note at the right
     // of the status bar says so until then.
     void OnGameDataUpdateInstalled();
+    // The Settings menu downloads and removes the game's own artwork (#982).
+    void OfferGameArtwork(GameArtwork &game_artwork);
     // Shows `line`, which says how much space the backups use after this
     // start made one (#292, OpenGlobalStore), at the right of the status
     // bar, where what the status bar says meanwhile does not cover it. A

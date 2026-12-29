@@ -15,6 +15,7 @@ class BuyoutManager;
 class CharacterRepo;
 class ControlServer;
 class CurrencyManager;
+class GameArtwork;
 class ImageCache;
 class ItemsManager;
 class RefreshWorker;
@@ -56,6 +57,8 @@ void ConnectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker
 // Hands the window the game data, now if it is loaded, else when it is; and
 // the news that newer data waits for the next start.
 void ConnectGameData(MainWindow &main_window, RePoE &repoe);
+// Hands the window the artwork its Settings menu downloads and removes.
+void ConnectGameArtwork(MainWindow &main_window, GameArtwork &game_artwork);
 // Hands the window the line about a backup this start made, for its status
 // bar (MainWindow::ShowBackupNotice).
 void ShowBackupNotice(MainWindow &main_window, const QString &line);

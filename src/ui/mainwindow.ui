@@ -156,6 +156,9 @@
     <addaction name="menuSessionID"/>
     <addaction name="actionAllowLocalControl"/>
     <addaction name="separator"/>
+    <addaction name="actionDownloadArtwork"/>
+    <addaction name="actionRemoveArtwork"/>
+    <addaction name="separator"/>
     <addaction name="actionOpenBackupsFolder"/>
    </widget>
    <widget class="QMenu" name="menuHelp">
@@ -303,6 +306,16 @@
    </property>
    <property name="toolTip">
     <string>Lets a command line or an agent's client on this computer, run as you, look at and drive this window (acquisition control, acquisition mcp).</string>
+   </property>
+  </action>
+  <action name="actionDownloadArtwork">
+   <property name="text">
+    <string>Download Path of Exile artwork...</string>
+   </property>
+  </action>
+  <action name="actionRemoveArtwork">
+   <property name="text">
+    <string>Remove Path of Exile artwork</string>
    </property>
   </action>
   <action name="actionOpenBackupsFolder">

@@ -342,6 +342,8 @@ set(ACQ_CORE
     src/affixtable.h
     src/appsettings.cpp
     src/appsettings.h
+    src/gameartwork.cpp
+    src/gameartwork.h
     src/gamedata.cpp
     src/gamedata.h
     src/imagecache.cpp

@@ -22,6 +22,7 @@
 // is what it was when every suite was its own executable.
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QTest>
 
 namespace acq_test {
@@ -42,6 +43,7 @@ namespace acq_test {
             QT_PREPEND_NAMESPACE(QTest::Internal::callInitMain)<TestObject>(); \
             __VA_ARGS__ \
             QCoreApplication::setApplicationName(QString::fromUtf8(name)); \
+            QDir::setSearchPaths("art", {":/"}); /* no artwork downloaded (GameArtwork) */ \
             TestObject tc; \
             QTEST_SET_MAIN_SOURCE_PATH \
             return QTest::qExec(&tc, argc, argv); \

@@ -25,6 +25,7 @@
 #include "datastore/leaguesettings.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
+#include "gameartwork.h"
 #include "imagecache.h"
 #include "itemsmanager.h"
 #include "poe/poeapiclient.h"
@@ -184,6 +185,7 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
     // A login can come before the game data: the window is built without
     // it, and takes what it needs from it when it arrives (#386).
     ConnectGameData(main_window(), repoe());
+    ConnectGameArtwork(main_window(), game_artwork());
 }
 
 Application::CoreServices &Application::core() const
@@ -326,6 +328,7 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
 
     const QString image_cache_dir = dir.absoluteFilePath("cache");
     image_cache = std::make_unique<ImageCache>(*network_manager, image_cache_dir);
+    game_artwork = std::make_unique<GameArtwork>(*network_manager, dir);
 
     spdlog::trace("Application: creating update checker");
     update_checker = std::make_unique<UpdateChecker>(*settings, *network_manager);

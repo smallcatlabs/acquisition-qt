@@ -20,7 +20,7 @@ class Item;
 void UpdateItemTooltip(const Item &item, Ui::ItemDetailsPanel *ui);
 QPixmap GenerateItemIcon(const Item &item, const QImage &image);
 
-// How an item's frame type is drawn in the item panel: the resource prefix of
+// How an item's frame type is drawn in the item panel: the path prefix of
 // its header images (Left/Middle/Right.png are appended), the key of its
 // separator image, and the colour of its name. Frame types without art of
 // their own borrow the closest existing images.

@@ -11,25 +11,25 @@ QString InfluenceSymbolPath(Item::INFLUENCE_TYPES influence)
 {
     switch (influence) {
     case Item::SHAPER:
-        return QStringLiteral(":/symbols/ShaperSymbol.png");
+        return QStringLiteral("art:symbols/ShaperSymbol.png");
     case Item::ELDER:
-        return QStringLiteral(":/symbols/ElderSymbol.png");
+        return QStringLiteral("art:symbols/ElderSymbol.png");
     case Item::CRUSADER:
-        return QStringLiteral(":/symbols/CrusaderSymbol.png");
+        return QStringLiteral("art:symbols/CrusaderSymbol.png");
     case Item::REDEEMER:
-        return QStringLiteral(":/symbols/RedeemerSymbol.png");
+        return QStringLiteral("art:symbols/RedeemerSymbol.png");
     case Item::HUNTER:
-        return QStringLiteral(":/symbols/HunterSymbol.png");
+        return QStringLiteral("art:symbols/HunterSymbol.png");
     case Item::WARLORD:
-        return QStringLiteral(":/symbols/WarlordSymbol.png");
+        return QStringLiteral("art:symbols/WarlordSymbol.png");
     case Item::SYNTHESISED:
-        return QStringLiteral(":/symbols/SynthesisedSymbol.png");
+        return QStringLiteral("art:symbols/SynthesisedSymbol.png");
     case Item::FRACTURED:
-        return QStringLiteral(":/symbols/FracturedSymbol.png");
+        return QStringLiteral("art:symbols/FracturedSymbol.png");
     case Item::SEARING_EXARCH:
-        return QStringLiteral(":/symbols/SearingExarchSymbol.png");
+        return QStringLiteral("art:symbols/SearingExarchSymbol.png");
     case Item::EATER_OF_WORLDS:
-        return QStringLiteral(":/symbols/EaterOfWorldsSymbol.png");
+        return QStringLiteral("art:symbols/EaterOfWorldsSymbol.png");
     case Item::NONE:
         break;
     }
