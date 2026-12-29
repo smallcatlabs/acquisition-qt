@@ -42,9 +42,9 @@ ItemDetailsPanel::ItemDetailsPanel(QWidget *parent)
 
     ui->propertiesLabel->setStyleSheet(
         "QLabel { background-color: black; color: #7f7f7f; padding: 10px; font-size: 17px; }");
-    ui->propertiesLabel->setFont(QFont("Alegreya Sans SC"));
-    ui->itemNameFirstLine->setFont(QFont("Alegreya Sans SC"));
-    ui->itemNameSecondLine->setFont(QFont("Alegreya Sans SC"));
+    ui->propertiesLabel->setFont(QFont("Fontin SmallCaps"));
+    ui->itemNameFirstLine->setFont(QFont("Fontin SmallCaps"));
+    ui->itemNameSecondLine->setFont(QFont("Fontin SmallCaps"));
     ui->itemNameFirstLine->setAlignment(Qt::AlignCenter);
     ui->itemNameSecondLine->setAlignment(Qt::AlignCenter);
 
