@@ -1957,15 +1957,12 @@ void MainWindow::OfferGameArtwork(GameArtwork &game_artwork)
             artwork->download();
         }
     });
-    connect(ui->actionRemoveArtwork,
-            &QAction::triggered,
-            this,
-            [this, update, artwork = &game_artwork] {
-                if (!artwork->remove()) {
-                    spdlog::warn("MainWindow: some of the Path of Exile artwork was not removed");
-                }
-                update();
-            });
+    connect(ui->actionRemoveArtwork, &QAction::triggered, this, [update, artwork = &game_artwork] {
+        if (!artwork->remove()) {
+            spdlog::warn("MainWindow: some of the Path of Exile artwork was not removed");
+        }
+        update();
+    });
     connect(&game_artwork, &GameArtwork::finished, this, [this, update](const QString &problem) {
         ui->actionDownloadArtwork->setEnabled(true);
         statusBar()->showMessage(problem.isEmpty()
