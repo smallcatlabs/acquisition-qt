@@ -118,9 +118,13 @@ public:
     // When the next request can go. `reported_at` is when the reply with this
     // state came. `history` is newest first, and its first `unreported` events
     // came later without a usable state: the server may have counted them.
+    // `now` is the time of day the answer is worked out from, and the answer
+    // when nothing has to be waited for. A caller that goes on to take a
+    // difference from the answer gives the time it takes it from (#979).
     QDateTime GetNextSafeSend(const QDateTime &reported_at,
                               const std::deque<RateLimit::Event> &history,
-                              size_t unreported);
+                              size_t unreported,
+                              const QDateTime &now = QDateTime::currentDateTime());
 
     // Report generators for logging.
     QString GetPolicyReport() const;
