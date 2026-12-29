@@ -1185,24 +1185,12 @@ font is under its free licence, https://www.exljbris.com/eula.html, which does
 not allow the font itself to be sold or distributed.
 
 ================================================================================
-Path of Exile interface artwork (the item tooltip)
+Path of Exile
 https://www.pathofexile.com
 ================================================================================
 
-The images an item's tooltip is drawn with are artwork of Path of Exile: the
-header pieces, the separators, the sockets and their links, the influence
-symbols, and the Shaper and Elder backgrounds. In the source they are the files
-of assets/headers, assets/separators, assets/sockets, assets/symbols and
-assets/backgrounds. They are copies of images that Grinding Gear Games
-published, most of them as its website served them, and came into Acquisition
-between 2014 and 2022.
-
-Copyright (c) Grinding Gear Games. All rights reserved. The images are not
-under Acquisition's licence, and Grinding Gear Games has given no licence for
-them: they are here so that an item is shown as the game shows it.
-
-This product isn't affiliated with or endorsed by Grinding Gear Games in any
-way.
+Path of Exile is a trademark of Grinding Gear Games. This product isn't
+affiliated with or endorsed by Grinding Gear Games in any way.
 
 ================================================================================
 The application icon
