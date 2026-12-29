@@ -305,14 +305,20 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
         // Pacing sleep, for a retry as for the first send: GetNextSafeSend's
         // arithmetic (N25, N59), plus the normal buffer while the policy is
         // below borderline.
-        QDateTime next_send = m_policy->GetNextSafeSend(m_reported_at, m_history, m_unreported);
+        // The time of day is read once, for the rule and for the wait taken
+        // from its answer: an unpaced send waits the whole buffer, and of two
+        // pumps asked in one turn the one asked first sends first (#979).
+        const QDateTime wall_now = QDateTime::currentDateTime();
+        QDateTime next_send = m_policy->GetNextSafeSend(m_reported_at,
+                                                        m_history,
+                                                        m_unreported,
+                                                        wall_now);
         if (m_policy->status() < RateLimit::Status::BORDERLINE) {
             next_send = next_send.addMSecs(NORMAL_BUFFER_MSEC);
         }
-        std::chrono::milliseconds deadline
-            = m_scheduler.Now()
-              + std::chrono::milliseconds(
-                  std::max<qint64>(QDateTime::currentDateTime().msecsTo(next_send), 0));
+        std::chrono::milliseconds deadline = m_scheduler.Now()
+                                             + std::chrono::milliseconds(
+                                                 std::max<qint64>(wall_now.msecsTo(next_send), 0));
         // The hold a 429 left (D3, D4) is a deadline on the scheduler's clock;
         // when it is later than the pacing deadline it governs, and the
         // announced wall time is derived from it.

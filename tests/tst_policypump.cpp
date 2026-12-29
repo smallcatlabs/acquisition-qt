@@ -68,6 +68,7 @@ private slots:
     void queueBeforePolicyInstallDrainsOnInstall();
     void policyBeforeInstallIsNotFatal();
     void okPolicySendsAfterNormalBuffer();
+    void okPolicyWaitsTheWholeNormalBuffer();
     void queueDrainsFifoWithGateSpacing();
     void saturatedPolicyWaitsOnePeriodFromTheLastReply_data();
     void saturatedPolicyWaitsOnePeriodFromTheLastReply();
@@ -460,6 +461,32 @@ void PolicyPumpTest::okPolicySendsAfterNormalBuffer()
     // outcome (F59; see the header note).
     QVERIFY(caller.future.isFinished());
     QVERIFY(caller.succeeded);
+}
+
+void PolicyPumpTest::okPolicyWaitsTheWholeNormalBuffer()
+{
+    // The wait is worked out from one reading of the time of day (#979).
+    // From two, it was a millisecond short whenever the millisecond turned
+    // between them, and of two pumps asked in one turn the one asked second
+    // could then send first. That happened about once in a thousand
+    // requests, hence the repeats: every one of them waits the whole buffer.
+    Rig rig;
+    installPolicy(rig.pump, "10:60:60", "0:60:0");
+
+    int other_waits = 0;
+    for (int i = 0; i < 20000; ++i) {
+        Caller caller;
+        caller.attach(rig.pump.QueueRequest(kEndpoint, request("one"), caller.token()));
+        other_waits += (rig.pump.msecToNextSend() != kNormalBufferMsec) ? 1 : 0;
+        // The request is given up, so the pump is idle for the next one.
+        caller.abort();
+        for (int turn = 0; (turn < 20) && (caller.completions == 0); ++turn) {
+            QCoreApplication::processEvents();
+        }
+        QCOMPARE(caller.completions, 1);
+        QCOMPARE(rig.pump.msecToNextSend(), -1);
+    }
+    QCOMPARE(other_waits, 0);
 }
 
 void PolicyPumpTest::queueDrainsFifoWithGateSpacing()
