@@ -8,16 +8,16 @@ login
 
 # The third tab's reply is kept back, so the refresh runs.
 hold stash 3
-check control refresh {"places": {"names": ["Market"]}}
+check control refresh {"places": {"name": ["Market"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
   |     ],
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check control status
   | {
@@ -31,12 +31,28 @@ check control status
   |     "status": "Busy: Received 0/1 stash tabs"
   | }
 
-check control refresh {"places": {"names": ["KB/CF Champ"]}}
+check control refresh {"places": {"name": ["KB/CF Champ"]}}
   | (the tool could not)
   | a refresh is running, so none was started: `status` says whether one runs, and how the last one ended
-check control refresh {"places": {"names": ["Sale 9"]}}
+check control refresh {"places": {"name": ["Sale 9"]}}
   | (the tool could not)
   | a refresh is running, so none was started: `status` says whether one runs, and how the last one ended
+# Every place, and the lists alone, are refreshes too. The window's entries
+# for them are off while a refresh runs, as every entry that starts one is.
+check control refresh {"places": {}}
+  | (the tool could not)
+  | a refresh is running, so none was started: `status` says whether one runs, and how the last one ended
+check control refresh {"lists_only": true}
+  | (the tool could not)
+  | a refresh is running, so none was started: `status` says whether one runs, and how the last one ended
+check menu Tabs
+  | Fetch tabs list (off)
+  | Refresh checked tabs (off)
+  | Refresh all tabs (off)
+  | Auto refresh checked tabs
+  | Auto refresh interval...
+  | Get map stashes
+  | Get unique stashes
 check dialogs
 
 # The refresh that ran is the one that was started, and it ends as it would.
@@ -50,16 +66,16 @@ check refresh
   | clean
 
 # Once it has ended, the next is started.
-check control refresh {"places": {"names": ["KB/CF Champ"]}}
+check control refresh {"places": {"name": ["KB/CF Champ"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"}
   |     ],
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check api
   | GET /stash/Hardcore

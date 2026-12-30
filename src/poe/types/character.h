@@ -60,8 +60,8 @@ namespace poe {
         QString realm;                 // string; pc, xbox, or sony
         QString class_;                // string
         std::optional<QString> league; // ?string
-        unsigned level;                // uint
-        unsigned experience;           // uint
+        unsigned level{0};             // uint
+        unsigned experience{0};        // uint
         bool ruthless{false};          // ?bool; PoE1 only; always true if present
         bool expired{false};           // ?bool; always true if present
         bool deleted{false};           // ?bool; always true if present

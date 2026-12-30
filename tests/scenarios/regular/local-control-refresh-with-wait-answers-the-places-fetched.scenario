@@ -1,0 +1,32 @@
+# The local control's tool `refresh` (docs/user/local-control.md, #985)
+# answers the rows of the places as they are when the answer is given. With
+# `wait` that is when the refresh has ended: the places are selected again
+# then, so {} for `places` answers the stash tabs that the refresh has newly
+# listed, each with the time it was fetched and the items it has. Nothing is
+# stored here, so no place was known when the call was made.
+setting local_control true
+empty store
+start
+login
+check control places {}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check control refresh {"places": {}, "wait": 25}
+  | {
+  |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
+  |     "left_out": 0,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
+  |     ],
+  |     "refresh_running": false
+  | }
+check dialogs

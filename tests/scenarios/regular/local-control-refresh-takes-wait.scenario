@@ -1,0 +1,133 @@
+# The local control's tool `refresh` (docs/user/local-control.md, #985) takes
+# `wait`, as `status` does: the refresh is started, and the answer is held
+# until it has ended, or until that many seconds have passed. The answer is
+# the tool's own, read when it is given: `refresh_running`, the rows of the
+# places, and where the refresh has ended, how and when, as `status` says
+# them. So a refresh is asked for and followed in one call.
+setting local_control true
+start
+login
+
+# The refresh has ended when the tool answers.
+check control refresh {"places": {"name": ["Market"]}, "wait": 25}
+  | {
+  |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
+  |     ],
+  |     "refresh_running": false
+  | }
+check api
+  | HEAD /stash/Hardcore
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/11ecbfa123
+  | GET /stash/Hardcore/11ecbfa123
+check refresh
+  | clean
+
+# The lists alone are a refresh too.
+check control refresh {"lists_only": true, "wait": 25}
+  | {
+  |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
+  |     "refresh_running": false
+  | }
+check api
+  | HEAD /character
+  | GET /stash/Hardcore
+  | GET /character
+check refresh
+  | clean
+
+# A refresh that fails has ended too: the list of the stash tabs is refused.
+reject stash list once
+expect log reply status was 401
+check control refresh {"places": {"name": ["Market"]}, "wait": 25, "limit": 0}
+  | {
+  |     "last_refresh": "failed",
+  |     "last_refresh_ended": "<just now>",
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [],
+  |     "refresh_running": false
+  | }
+check api
+  | GET /stash/Hardcore
+check refresh
+  | failed
+
+# Nothing selected: nothing is started and nothing is waited for.
+check control refresh {"places": {"name": ["Sale 9"]}, "wait": 25}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {"places":{"name":["Sale 9"]}},
+  |     "places": [],
+  |     "refresh_running": false
+  | }
+
+# What `wait` does not take is refused before anything is started.
+check control refresh {"places": {}, "wait": 26}
+  | (the tool could not)
+  | `wait` is not a whole number of seconds from 0 to 25: to wait longer, call `status` with `wait` again
+check control refresh {"lists_only": true, "wait": "long"}
+  | (the tool could not)
+  | `wait` is not a whole number of seconds from 0 to 25: to wait longer, call `status` with `wait` again
+check api
+check refresh
+
+# The time is up first: the third tab's reply is kept back, so the refresh
+# still runs after the second asked for, and the answer says how to go on.
+hold stash 3
+check control refresh {"places": {"name": ["Market"]}, "wait": 1}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
+  |     ],
+  |     "refresh_running": true,
+  |     "then": "status with wait answers when the refresh has ended"
+  | }
+# A second refresh is refused at once, whatever it would wait.
+check control refresh {"places": {"name": ["Market"]}, "wait": 25}
+  | (the tool could not)
+  | a refresh is running, so none was started: `status` says whether one runs, and how the last one ended
+release
+check control status {"wait": 25}
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "items_loaded": true,
+  |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Received 1 stash tabs"
+  | }
+
+# The rows are the places as they are when the answer is given. The tab's
+# item is gone in the game: the row of the call that waited has none, which
+# is what the refresh that ended clean has fetched, and the tab is no longer
+# `locked`, since the item was what had a price.
+serve stash 3 without Dragon Crown
+check control refresh {"places": {"name": ["Market"]}, "wait": 25}
+  | {
+  |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":0,"kind":"stash","locked":false,"name":"Market","public":true,"type":"PremiumStash"}
+  |     ],
+  |     "refresh_running": false
+  | }
+check dialogs

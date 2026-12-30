@@ -1,0 +1,214 @@
+# The local control's tool `open_search` (docs/user/local-control.md, #985)
+# gives a search tab of the window the filters its argument `search` asks,
+# and shows the tab: the tab its argument `name` names, or a new tab of that
+# name where there is none. It calls MainWindow::OpenSearch, which Import
+# Trade Link calls too. The answer says whether the tab was made, and the
+# tab's row as `searches` answers it.
+setting local_control true
+start
+login
+check search tabs
+  | > Search 1 [7]
+
+# No tab has the name: one is made after the others and shown, filtered, and
+# the search form holds its filters.
+check control open_search {"name": "High level", "search": {"filters": {"misc_filters.ilvl": {"min": 75}}}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":75}},"items":2,"name":"High level"}
+  |     ],
+  |     "tab": "made"
+  | }
+check search tabs
+  |   Search 1 [7]
+  | > High level [2]
+check rows
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Sol Buckle Chain Belt | price 2 chaos
+  |       Hypnotic Finger Moonstone Ring | price 2 chaos
+check field Item Level min
+  | 75
+
+# One tab has the name: its filters are replaced, in the search form too.
+# The tab keeps its name, its place and its view.
+choose By Item in view
+check control open_search {"name": "High level", "search": {"filters": {"type_filters.category": {"value": "helmets"}}}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"High level"}
+  |     ],
+  |     "tab": "filters replaced"
+  | }
+check search tabs
+  |   Search 1 [7]
+  | > High level [1]
+check rows
+  | [-] All Items
+  |       Dragon Crown Close Helmet | price 3 chaos
+check field Item Level min
+  |
+check list view
+  | By Item of By Tab, By Item
+
+# A tab that is not shown is shown with its new filters, and a group of
+# them is off as `off` says: the rare items, of any item level.
+check control open_search {"name": "Search 1", "search": {"filters": {"type_filters.rarity": {"value": "Rare"}, "misc_filters.ilvl": {"min": 79}}, "off": ["misc"]}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":79},"type_filters.rarity":{"value":"Rare"}},"items":6,"name":"Search 1","off":["misc"]}
+  |     ],
+  |     "tab": "filters replaced"
+  | }
+check search tabs
+  | > Search 1 [6]
+  |   High level [1]
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Viper Suit Loricated Ringmail
+  |       Hollow Vision Hypnotic Eye Jewel
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Sol Buckle Chain Belt | price 2 chaos
+  |       Hypnotic Finger Moonstone Ring | price 2 chaos
+  |       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+check list view
+  | By Tab of By Tab, By Item
+
+# A trade link, as Import Trade Link opens one, under the name given: the
+# search written by hand of local-control-items-takes-a-trade-link.scenario,
+# item level 70 and up at a price on the site. What the tab does not ask of
+# it, `notes` says.
+check control open_search {"name": "From the site", "search": {"trade": "H4sIAAAAAAAA_3VOuwoCMRD8l6lTaCXsr8ghIRdxISYhu4pH2H-XyxWmcap5wnSIen0JqKNU5ZJB8HmDuZEI6NqhW43DX-Fw56Sx7cFiyyQ7nizhNumJcnqno5JBl5OZOWjza_zTr41DHAP_AZ3d71x4-CKwHV9qjjV5vQAAAA"}}
+  | {
+  |     "notes": [
+  |         "\"trade_filters.price\" is about a listing on the site and has no meaning here."
+  |     ],
+  |     "searches": [
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":70}},"items":4,"name":"From the site"}
+  |     ],
+  |     "tab": "made"
+  | }
+check search tabs
+  |   Search 1 [6]
+  |   High level [1]
+  | > From the site [4]
+
+# The filters of another tab, copied: `tab` of `search`.
+check control open_search {"name": "Helmets", "search": {"tab": "High level"}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"Helmets"}
+  |     ],
+  |     "tab": "made"
+  | }
+check search tabs
+  |   Search 1 [6]
+  |   High level [1]
+  |   From the site [4]
+  | > Helmets [1]
+
+# A search that asks nothing empties a tab's filters.
+check control open_search {"name": "Helmets", "search": {}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{},"items":7,"name":"Helmets"}
+  |     ],
+  |     "tab": "filters replaced"
+  | }
+check search tabs
+  |   Search 1 [6]
+  |   High level [1]
+  |   From the site [4]
+  | > Helmets [7]
+
+# A search that is not read whole is refused, as `items` refuses it, and no
+# tab is made or changed.
+check control open_search {"name": "Rings", "search": {"filters": {"type_filters.category": {"value": "helm"}}}}
+  | (the tool could not)
+  | `type_filters.category` has no choice `helm`: it has `Helmets`
+check control open_search {"name": "Search 1", "search": {"filter": {"misc_filters.ilvl": {"min": 75}}}}
+  | (the tool could not)
+  | search has no key `filter`: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
+check control open_search {"name": "Search 1", "search": {"tab": "Rings"}}
+  | (the tool could not)
+  | no search tab is named `Rings`: the window's are `Search 1`, `High level`, `From the site`, `Helmets`
+check control open_search {"name": "Search 1", "search": "High level"}
+  | (the tool could not)
+  | search is not a JSON object: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
+# Both arguments are to be given: an act is told what it acts on.
+check control open_search {"search": {}}
+  | (the tool could not)
+  | open_search takes `name`, the name of the search tab as a text: the tab that has it gets the filters, or a new tab of that name
+check control open_search {"name": "", "search": {}}
+  | (the tool could not)
+  | open_search takes `name`, the name of the search tab as a text: the tab that has it gets the filters, or a new tab of that name
+check control open_search {"name": 5, "search": {}}
+  | (the tool could not)
+  | open_search takes `name`, the name of the search tab as a text: the tab that has it gets the filters, or a new tab of that name
+check control open_search {"name": "Rings"}
+  | (the tool could not)
+  | open_search takes `search`, what the tab is to ask: {"search": {}} asks nothing, and every item matches
+check control open_search {"name": "Rings", "search": null}
+  | (the tool could not)
+  | open_search takes `search`, what the tab is to ask: {"search": {}} asks nothing, and every item matches
+# It takes no places: a search tab is of every stash tab and character.
+check control open_search {"name": "Rings", "search": {}, "places": {}}
+  | (the tool could not)
+  | open_search has no argument `places`: it takes `name`, `search`
+check search tabs
+  |   Search 1 [6]
+  |   High level [1]
+  |   From the site [4]
+  | > Helmets [7]
+check control searches {"detail": "full"}
+  | {
+  |     "searches": [
+  |         {"current":false,"filters":{"misc_filters.ilvl":{"min":79},"type_filters.rarity":{"value":"Rare"}},"items":6,"name":"Search 1","off":["misc"],"trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":true,"filters":{"ilvl":{"min":79}}},"type_filters":{"disabled":false,"filters":{"rarity":{"option":"rare"}}}}}>"},
+  |         {"current":false,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"High level","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"type_filters":{"disabled":false,"filters":{"category":{"option":"armour.helmet"}}}}}>"},
+  |         {"current":false,"filters":{"misc_filters.ilvl":{"min":70}},"items":4,"name":"From the site","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":70}}}}}>"},
+  |         {"current":true,"filters":{},"items":7,"name":"Helmets","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}
+  |     ]
+  | }
+
+# Two tabs of one name: nothing says which is meant, so neither is changed.
+name search tab 3 High level
+check search tabs
+  |   Search 1 [6]
+  |   High level [1]
+  |   High level [4]
+  | > Helmets [7]
+check control open_search {"name": "High level", "search": {}}
+  | (the tool could not)
+  | 2 search tabs are named `High level`, and nothing says which is meant, so none was changed: give a name that no tab has, which makes a new tab, or have the user rename one of them in the window (a right-click on the tab)
+check search tabs
+  |   Search 1 [6]
+  |   High level [1]
+  |   High level [4]
+  | > Helmets [7]
+
+# The tabs are stored as those the user made are: the next start has them.
+restart
+login
+check search tabs
+  | > Search 1 [6]
+  |   High level
+  |   High level
+  |   Helmets
+check control searches {"detail": "full"}
+  | {
+  |     "searches": [
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":79},"type_filters.rarity":{"value":"Rare"}},"items":6,"name":"Search 1","off":["misc"],"trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":true,"filters":{"ilvl":{"min":79}}},"type_filters":{"disabled":false,"filters":{"rarity":{"option":"rare"}}}}}>"},
+  |         {"current":false,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"High level","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"type_filters":{"disabled":false,"filters":{"category":{"option":"armour.helmet"}}}}}>"},
+  |         {"current":false,"filters":{"misc_filters.ilvl":{"min":70}},"items":4,"name":"High level","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":70}}}}}>"},
+  |         {"current":false,"filters":{},"items":7,"name":"Helmets","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}
+  |     ]
+  | }
+check dialogs
+check api
+check website

@@ -1,0 +1,46 @@
+# The Type list of the search form takes text, and text that is none of its
+# choices is a search too: the items whose type holds it (#777). A caller's
+# `filters` take a choice of the list and refuse other text (#985), so that
+# a type written wrongly is said and not answered with no items. So a tab can
+# ask what a caller may not: the local control's `searches`
+# (docs/user/local-control.md) answers the tab's filters as they are, and
+# given back they are refused in the sentence that names the choice.
+setting local_control true
+start
+login
+type helm in Type
+check field Type
+  | helm
+check search tabs
+  | > Search 1 [1]
+check rows
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+check control searches {"detail": "full"}
+  | {
+  |     "searches": [
+  |         {"current":true,"filters":{"type_filters.category":{"value":"helm"}},"items":1,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>","trade_link_notes":["The site has no type \"helm\"."]}
+  |     ]
+  | }
+
+# The tab is run by its name.
+check control items {"search": {"tab": "Search 1"}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# Its filters are refused, and with the choice named they match the same.
+check control items {"search": {"filters": {"type_filters.category":{"value":"helm"}}}, "limit": 0}
+  | (the tool could not)
+  | `type_filters.category` has no choice `helm`: it has `Helmets`
+check control items {"search": {"filters": {"type_filters.category":{"value":"Helmets"}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }

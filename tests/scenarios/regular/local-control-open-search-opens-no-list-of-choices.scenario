@@ -1,0 +1,73 @@
+# The Type list of the search form offers its choices for what the user types
+# into it, and for nothing the program shows in it (#999). `Jewels` is part of
+# two of its choices, `Jewels` and `Abyss Jewels`: the list of the two opened
+# under the box when the local control's `open_search`
+# (docs/user/local-control.md) gave a tab that type, as if somebody had typed
+# it. A tool that changes the search tabs does nothing while a list is open,
+# which is the user's to answer or close, and nothing the control has closes
+# one: every later `open_search` and `close_search` was refused.
+setting local_control true
+start
+login
+
+# A tab made with the type shows it, and the next call is answered.
+check control open_search {"name": "Jewels", "search": {"filters": {"type_filters.category": {"value": "Jewels"}}}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"type_filters.category":{"value":"jewels"}},"items":0,"name":"Jewels"}
+  |     ],
+  |     "tab": "made"
+  | }
+check field Type
+  | Jewels
+check control open_search {"name": "Helmets", "search": {"filters": {"type_filters.category": {"value": "Helmets"}}}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"Helmets"}
+  |     ],
+  |     "tab": "made"
+  | }
+
+# A tab that is shown again shows its type again: the one before the tab
+# that is closed.
+check control close_search {"name": "Helmets"}
+  | {
+  |     "closed": "Helmets",
+  |     "shown": "Jewels",
+  |     "tabs": [
+  |         "Search 1",
+  |         "Jewels"
+  |     ]
+  | }
+check field Type
+  | Jewels
+check control close_search {"name": "Jewels"}
+  | {
+  |     "closed": "Jewels",
+  |     "shown": "Search 1",
+  |     "tabs": [
+  |         "Search 1"
+  |     ]
+  | }
+
+# The type chosen in the list is not typed either.
+choose Jewels in Type
+check control open_search {"name": "Search 1", "search": {}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{},"items":7,"name":"Search 1"}
+  |     ],
+  |     "tab": "filters replaced"
+  | }
+
+# Typed, a part of the two is offered both, and the list is open: the tool
+# says so, and changes nothing.
+type jewel in Type
+check control open_search {"name": "Helmets", "search": {"filters": {"type_filters.category": {"value": "Helmets"}}}}
+  | (the tool could not)
+  | Acquisition has a list open, which is the user's to answer or close: `open_search` changes the window's search tabs, so it does nothing meanwhile, and nothing was changed. Call it again once the user has closed it
+check search tabs
+  | > Search 1 [2]

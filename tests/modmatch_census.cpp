@@ -27,6 +27,7 @@
 
 #include "gamedata.h"
 #include "modlist.h"
+#include "modtable.h"
 #include "pseudomods.h"
 #include "repoe/stattranslation.h"
 #include "util/json_glaze.h"

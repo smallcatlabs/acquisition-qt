@@ -25,7 +25,7 @@
 // payload change needs no schema bump, and this one is compared with '<'
 // (migrations replay forward) where the payload version is compared with
 // '!=' (a downgrade must not misparse newer blobs).
-static constexpr int SCHEMA_VERSION = 5;
+static constexpr int SCHEMA_VERSION = 6;
 
 constexpr unsigned int QSQLITE_BUSY_TIMEOUT{5000};
 
@@ -312,6 +312,25 @@ namespace {
         return (pk_columns.size() == 1) && (pk_columns.front() == "id");
     }
 
+    // Whether `table` has a column of that name. False too where the table
+    // cannot be asked, which the statement that follows then says.
+    bool hasColumn(QSqlDatabase &db, const QString &table, const QString &column)
+    {
+        QSqlQuery q(db);
+        if (!q.exec("PRAGMA table_info(" + table + ")")) {
+            spdlog::error("UserStore: error reading table_info for {}: {}",
+                          table,
+                          q.lastError().text());
+            return false;
+        }
+        while (q.next()) {
+            if (q.value("name").toString() == column) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 } // namespace
 
 std::optional<int> UserStore::userVersion(QSqlError *error)
@@ -489,6 +508,29 @@ bool UserStore::migrate(int version)
         if (version < 5) {
             if (!m_searches->ensureSchema()) {
                 return false;
+            }
+        }
+
+        // 5 -> 6 (#985): what the character list says of a character
+        // besides its name, in columns of its row, in the order the CREATE
+        // has them. No row is touched: the columns are NULL until the list
+        // is stored again (CharacterRepo::getCharacterList). A table that
+        // the step to 3 rebuilt, above, was made with them, all six, and
+        // adding one a second time fails.
+        if ((version < 6) && !hasColumn(m_db, "characters", "class")) {
+            constexpr std::array statements{
+                "ALTER TABLE characters ADD COLUMN class TEXT",
+                "ALTER TABLE characters ADD COLUMN level INTEGER",
+                "ALTER TABLE characters ADD COLUMN current INTEGER CHECK (current IN (0,1))",
+                "ALTER TABLE characters ADD COLUMN ruthless INTEGER CHECK (ruthless IN (0,1))",
+                "ALTER TABLE characters ADD COLUMN expired INTEGER CHECK (expired IN (0,1))",
+                "ALTER TABLE characters ADD COLUMN deleted INTEGER CHECK (deleted IN (0,1))",
+            };
+            for (const auto &sql : statements) {
+                if (!q.exec(sql)) {
+                    ds::logQueryError("UserStore::migrate", q);
+                    return false;
+                }
             }
         }
     }

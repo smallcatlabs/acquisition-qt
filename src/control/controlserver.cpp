@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLocalSocket>
+#include <QPointer>
 
 #include <spdlog/spdlog.h>
 
@@ -32,10 +33,11 @@ ControlServer::ControlServer(AppSettings &settings,
     , m_protocol(ControlServerInfo(),
                  ControlToolList(),
                  [this, call = std::move(call)](const mcp::Tool &tool,
-                                                const QJsonObject &arguments) {
+                                                const QJsonObject &arguments,
+                                                mcp::Protocol::Answer answer) {
                      m_last_tool = tool.name;
                      emit changed();
-                     return call(tool, arguments);
+                     call(tool, arguments, std::move(answer));
                  })
 {
     m_server.setSocketOptions(QLocalServer::UserAccessOption);
@@ -122,9 +124,15 @@ void ControlServer::read(QLocalSocket &socket)
         if (line.isEmpty()) {
             continue;
         }
-        if (const auto answer = m_protocol.message(line)) {
-            socket.write(mcp::Line(*answer));
-        }
+        // A call may answer later (mcp::Protocol::Call), while this and
+        // every other connection are read and answered. Its client may have
+        // left by then, or the control been switched off: the answer is
+        // then nobody's, and is dropped.
+        m_protocol.message(line, [client = QPointer(&socket)](const QJsonObject &answer) {
+            if (client && (client->state() == QLocalSocket::ConnectedState)) {
+                client->write(mcp::Line(answer));
+            }
+        });
     }
     if (socket.bytesAvailable() > kLongestLine) {
         spdlog::warn("Control: a client sent a line that does not end; it is disconnected");

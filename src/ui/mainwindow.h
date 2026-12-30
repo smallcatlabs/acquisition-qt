@@ -69,6 +69,7 @@ struct ApplyBuyoutResult;
 struct PricePlan;
 struct LegacyImportContext;
 struct PriceEdit;
+struct SearchFilters;
 struct PriceTargets;
 struct TradeLink;
 struct TradeSearch;
@@ -124,9 +125,23 @@ public:
     std::unique_ptr<Search> MakeSearch(const QString &caption = {}) const;
     // The window's search tabs, in their order in the tab bar, and the one
     // of them the window shows. For reading: the local control lists them,
-    // and copies the filters of one to a search of its own.
+    // and copies the filters of one to a search of its own. A tab's place
+    // here is what OpenSearch and OnDeleteTabClicked know it by.
     std::vector<const Search *> SearchTabs() const;
     const Search *ShownSearchTab() const { return CurrentSearch(); }
+    // What a search asks that is written in the form one is stored in, its
+    // `filters` and `off` (ReadFilters, searchjson.h), read with the window's
+    // filters and the mod names its search form offers. The error is one
+    // sentence that says what of it is not understood and names what there
+    // is, or that the game data has not loaded: until then the Type list has
+    // no choices and no modifier has a name. For the local control, which
+    // puts it on a search of its own (Search::setFilters).
+    std::expected<SearchFilters, QString> ReadSearchFilters(const QString &json) const;
+    // What ReadSearchFilters reads, said for a caller: every filter of the
+    // window with its id, its kind and its choices (DescribeFilters,
+    // searchjson.h). The error is the sentence that the game data has not
+    // loaded, without which the Type list has no choices to name.
+    std::expected<QString, QString> DescribeSearchFilters() const;
     // What a search link of the trade site asks (ReadTradeLink, tradelink.h),
     // read with the window's filters and the game data. The error is one
     // sentence that says why there is no search, also while the game data
@@ -194,6 +209,29 @@ public:
     void OnClearSearchForm();
     // Asks for a trade site link and opens its search as a new one (#766).
     void OnTradeLink();
+    // Gives a search tab `filters`, shows it filtered, and stores the
+    // searches: the one way a search tab comes to hold filters the search
+    // form did not write. They go through the form, which shows them and
+    // would otherwise write its own state over them at the next change.
+    // The window's handler (OnTradeLink) and the control of #985
+    // (`open_search`) both call it.
+    //
+    // `tab` is the tab that takes them, by its place in SearchTabs(): it
+    // keeps its name, its place and its view, and is shown as a click on
+    // it shows it. A place that is none of SearchTabs() is no tab, and
+    // nothing is done. Without `tab` a new tab takes them, made as a click
+    // on "+" makes one and named `caption`; with no caption it keeps the
+    // name it was made under, as Search 2.
+    //
+    // An edit of the search form that still waits to be applied
+    // (UiDelays::search_form) is the edit of the tab it was made in. Where
+    // another tab comes to be shown, it is applied to its own tab first, as
+    // at every change of tab. Where the filters of the tab it was made in
+    // are replaced, it is replaced with them, as Clear drops it
+    // (OnClearSearchForm): nothing is applied later.
+    void OpenSearch(const SearchFilters &filters,
+                    const QString &caption = {},
+                    std::optional<int> tab = std::nullopt);
     // Copies the current search as a trade site link for the league chosen
     // beside the button (#798).
     void OnExportTradeLink();
@@ -232,6 +270,12 @@ public:
     void OnCheckSelected() { CheckSelected(true); }
     void OnUncheckSelected() { CheckSelected(false); }
     void OnRenameTabClicked(int index);
+    // Closes the search tab at `index`, a place in SearchTabs(), for good
+    // and without a question: its search is stored no more. Where it was
+    // the one shown, the tab before it is shown. The window is never
+    // without a search tab: closing the last one makes a new one first, as
+    // a click on "+" makes one. The tab's menu, a middle click on the tab
+    // and the control of #985 (`close_search`) all call it.
     void OnDeleteTabClicked(int index);
     void OnRefreshSelected();
     void OnUpdateAvailable(bool available);
@@ -239,6 +283,15 @@ public:
     // given, nothing is started. The window's handler (OnRefreshSelected)
     // and the control of #930 both call it.
     void RefreshTabs(const std::vector<ItemLocation> &locations);
+    // Fetches the list of the stash tabs and the list of the characters,
+    // and no place's items. The window's entry Tabs > Fetch tabs list and
+    // the control of #985 (`refresh` with `lists_only`) both call it.
+    void OnFetchTabsList();
+    // Refreshes every stash tab and character: both lists, and the items
+    // of every place they name, also of one that was not known. The
+    // window's entry Tabs > Refresh all tabs and the control of #985
+    // (`refresh` of every place) both call it.
+    void OnRefreshAllTabs();
     // Writes the refresh checkbox of each place given, where the store
     // takes it, and redraws the checkboxes. The window's handlers
     // (OnCheckAll, OnUncheckAll, CheckSelected) and the control of #930
@@ -247,9 +300,7 @@ public:
 
 private slots:
     // Tabs menu actions
-    void OnFetchTabsList();
     void OnRefreshCheckedTabs();
-    void OnRefreshAllTabs();
     void OnSetAutomaticTabRefresh();
     void OnSetTabRefreshInterval();
 

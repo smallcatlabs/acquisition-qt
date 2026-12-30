@@ -469,6 +469,20 @@ Item makeTestItem(const char *id)
     return Item(emptyGameData(), makeTestWireItemWithId(id), makeTestStashLocation());
 }
 
+std::vector<QString> textsOf(const ItemMods &lines)
+{
+    return {lines.begin(), lines.end()};
+}
+
+std::vector<std::vector<QString>> textsOf(const std::array<ItemMods, kModSectionCount> &sections)
+{
+    std::vector<std::vector<QString>> texts;
+    for (const ItemMods &lines : sections) {
+        texts.push_back(textsOf(lines));
+    }
+    return texts;
+}
+
 QString serializeTestToken(const OAuthToken &token)
 {
     std::string serialized;

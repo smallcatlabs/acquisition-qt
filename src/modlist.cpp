@@ -7,74 +7,45 @@
 #include <QRegularExpressionMatch>
 #include <QStringBuilder>
 
-#include <optional>
+#include <utility>
 
 #include "gamedata.h"
-#include "modcatalogue.h"
 #include "pseudomods.h"
 
-void AddModToTable(const GameData &game_data,
-                   const QString &raw_mod,
-                   ModTable &output,
-                   UnnamedLine unnamed,
-                   const QStringList &sources)
+ModReading ReadModLine(const GameData &game_data, const QString &line, UnnamedLine unnamed)
 {
-    const auto file = [&output, &sources](const QString &name, double value) {
-        output[name] += value;
-        for (const QString &source : sources) {
-            output[SourcedName(source, name)] += value;
-        }
-    };
+    const QString generic_line = ModCatalogue::generic(line);
+    ModReading reading;
+    if (auto match = game_data.mods().match(line, generic_line)) {
+        reading.mod = std::move(match);
+        reading.is_known = true;
+        return reading;
+    }
 
-    const QString generic_mod = ModCatalogue::generic(raw_mod);
-    auto match = game_data.mods().match(raw_mod, generic_mod);
-
-    if (match) {
-        // The same mod can appear in several sections (implicit and explicit,
-        // say); the item's value is the sum of its lines (#262).
-        file(match->name, match->value);
-        // A line that is the negated form of the trade site's stat is that
-        // stat as well, below zero, and feeds the pseudo-mods as that (#780).
-        if (const QString site_name = game_data.NegatedNameOf(match->name); !site_name.isEmpty()) {
-            match = ModCatalogue::Match{site_name, -match->value};
-            file(match->name, match->value);
-        }
-    } else if ((unnamed == UnnamedLine::FiledUnderItsText) && !raw_mod.trimmed().isEmpty()) {
+    if ((unnamed == UnnamedLine::FiledUnderItsText) && !line.trimmed().isEmpty()) {
         // The game data did not foresee this line; the item still has it
         // (#429). A sign is left in the text, as the game data leaves it
         // where it writes one ("-# to ..."). A line without text has no
         // name to be filed under.
         static const QRegularExpression number(R"([0-9]+(?:\.[0-9]+)?)");
-        double sum = 0.0;
-        int count = 0;
-        auto numbers = number.globalMatchView(raw_mod);
+        ModCatalogue::Match &own = reading.mod.emplace();
+        auto numbers = number.globalMatchView(line);
         while (numbers.hasNext()) {
-            sum += numbers.next().capturedView(0).toDouble();
-            ++count;
+            own.numbers.push_back(numbers.next().capturedView(0).toDouble());
         }
-        QString own_text = raw_mod;
-        own_text.replace(number, "#");
-        file(own_text, (count > 0) ? sum / count : 0.0);
+        own.name = line;
+        own.name.replace(number, "#");
     }
 
-    // Pseudo-mods sum the mods they name. A line that matched no template
-    // still feeds them under its rewritten text, as it always has. They sum
-    // every line and have no source.
-    const QString &summed = match ? match->name : generic_mod;
-    const PseudoModLookup &lookup = PseudoModsBySummedMod();
-    const auto it = lookup.find(summed);
-    if (it == lookup.end()) {
-        return;
+    // The pseudo-mods read such a line by the catalogue's rewrite, as they
+    // always have, whether or not it is filed under its own text.
+    if (PseudoModsBySummedMod().contains(generic_line)) {
+        // Where no value can be read, the line does not count (#265).
+        if (auto numbers = ModCatalogue::MatchMod(generic_line, line)) {
+            reading.summed = ModCatalogue::Match{generic_line, std::move(*numbers)};
+        }
     }
-    const std::optional<double> value = match ? match->value
-                                              : ModCatalogue::MatchMod(generic_mod, raw_mod);
-    if (!value) {
-        // No value can be read, so the line does not count (#265).
-        return;
-    }
-    for (const auto &[pseudo_mod, weight] : it->second) {
-        output[pseudo_mod] += *value * weight;
-    }
+    return reading;
 }
 
 const QStringList &StatSources()

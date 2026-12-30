@@ -18,6 +18,9 @@
 #include <QComboBox>
 #include <QDebug>
 #include <QDirIterator>
+#include <QElapsedTimer>
+#include <QInputDialog>
+#include <QMenu>
 #include <QSemaphore>
 #include <QSignalSpy>
 #include <QSqlDatabase>
@@ -25,6 +28,7 @@
 #include <QSqlQuery>
 #include <QTabBar>
 #include <QTabWidget>
+#include <QThread>
 
 #include <algorithm>
 #include <atomic>
@@ -83,15 +87,34 @@ private slots:
     void movedItemIsShownOnceWhereItWent();
     void movedItemIsPostedOnceWhereItWent();
     void movedItemIsShownOnceAtTheNextStart();
-    // Of the local control's tool `menu` (#930), what a scenario file cannot
-    // say: the answer comes before the entry does anything, and an entry
-    // that is disabled, or ticked, is said to be.
-    void theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked();
+    // Of the local control's tool `refresh` (#930), what a scenario file
+    // cannot say: the refresh runs when the tool answers, and none runs
+    // where the worker refuses.
     void theControlsRefreshRunsWhenItAnswers();
     void theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses();
-    // Of the local control's tool `show` (#930), what a scenario file cannot
-    // say: an item that is held in two places is answered in both.
-    void theControlShowsAnItemHeldInTwoPlacesInBoth();
+    // Of `wait` in the local control's tool `status` (#985), what a scenario
+    // file cannot say, since a line of one is answered before the next is
+    // read: an answer is held, until Acquisition is idle or the time is up,
+    // other calls are answered meanwhile, and what waits is dropped when the
+    // control is switched off.
+    void theControlsStatusWaitsUntilTheRefreshHasEnded();
+    void theControlsStatusWaitsUntilTheStoredItemsAreLoaded();
+    void theControlDropsWhatWaitsWhenItIsSwitchedOff();
+    // Of the local control's tool `items` (#930, #985), what a scenario file
+    // cannot say: an id that names an item held in two places is answered in
+    // both.
+    void theControlAnswersAnItemHeldInTwoPlacesInBoth();
+    // And a stack's size as a number (#995): the scene a file is served
+    // holds no stack.
+    void theControlSaysAStacksSizeAsANumber();
+    // Of the local control's tool `places` (#985), what a scenario file
+    // cannot reach: the scene a file is served holds no map tab.
+    void theControlSaysTheOldestReplyAMapTabsItemsCameFrom_data();
+    void theControlSaysTheOldestReplyAMapTabsItemsCameFrom();
+    // Of the local control's tools that change the search tabs (#985), what
+    // a scenario file cannot say: they are refused while the user has a
+    // dialog or a menu of the window open.
+    void theControlLeavesTheSearchTabsWhileADialogOrAMenuIsOpen();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -112,6 +135,51 @@ namespace {
             found << "dialog: " + dialog;
         }
         return found.join('\n');
+    }
+
+    // A call of a tool of the local control, made when this is built, and
+    // its answer once it has one: a call that waits (`wait`, #985) is
+    // answered on a later turn of the event loop, and every other before the
+    // call returns.
+    class ControlCall
+    {
+    public:
+        ControlCall(ControlService &control, const QString &tool, const QJsonObject &arguments)
+        {
+            const std::vector<mcp::Tool> tools = ControlToolList();
+            const auto listed = std::ranges::find(tools, tool, &mcp::Tool::name);
+            if (listed == tools.end()) {
+                qFatal("ControlCall: there is no tool %s", qPrintable(tool));
+            }
+            control.call(*listed, arguments, [kept = m_answer](const mcp::Called &called) {
+                *kept = called;
+            });
+        }
+
+        bool answered() const { return m_answer->has_value(); }
+        // What the tool answered: a failure that says so where it has not.
+        mcp::Called answer() const
+        {
+            return m_answer->value_or(mcp::Text("(the call is not answered)", true));
+        }
+        // The same as the JSON object it is, for a tool that answers one.
+        QJsonObject said() const
+        {
+            return QJsonDocument::fromJson(ControlText(answer()).toUtf8()).object();
+        }
+
+    private:
+        std::shared_ptr<std::optional<mcp::Called>> m_answer
+            = std::make_shared<std::optional<mcp::Called>>();
+    };
+
+    // What a tool of the local control answers, where it answers before its
+    // call returns.
+    mcp::Called answerOf(ControlService &control,
+                         const mcp::Tool &tool,
+                         const QJsonObject &arguments)
+    {
+        return ControlCall(control, tool.name, arguments).answer();
     }
 
     // The item named `name` of a tab's reply, as the game sent it.
@@ -1168,69 +1236,15 @@ void AppSmokeTest::firstStartUsesTheDefaultSettings()
     QCOMPARE(surprises(fixture), QString());
 }
 
-// The local control's tool `menu` (src/control, #930), where no scenario file
-// reaches. A file looks at a settled application, so it cannot look between
-// the tool's answer and what the entry then does. And nothing the window
-// does today disables an entry the tool serves, or makes one an entry that
-// is ticked: the tool says both of any entry that is added to its list.
-void AppSmokeTest::theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked()
-{
-    AppFixture fixture;
-    QVERIFY(fixture.logInAndLoad());
-    ScreenshotOnFailure screenshot{fixture.window()};
-    ControlService &control = fixture.access().control();
-    const std::vector<mcp::Tool> tools = ControlToolList();
-    const auto menu = std::ranges::find(tools, QString("menu"), &mcp::Tool::name);
-    QVERIFY(menu != tools.end());
-    auto *refresh_all = fixture.window().findChild<QAction *>("actionRefreshAllTabs");
-    auto *fetch_list = fixture.window().findChild<QAction *>("actionFetchTabsList");
-    QVERIFY(refresh_all && fetch_list);
-    const QSignalSpy triggered(refresh_all, &QAction::triggered);
-    const QJsonObject refresh_all_tabs{{"action", "actionRefreshAllTabs"}};
-
-    // The answer is written before the entry is triggered: what the entry
-    // opens, or starts, comes after it.
-    bool answered = false;
-    bool answered_first = false;
-    const auto outcome = fixture.refresh([&] {
-        answered = !control.call(*menu, refresh_all_tabs).failed;
-        answered_first = triggered.isEmpty() && !fixture.access().itemsWorker().isRefreshing();
-    });
-    QVERIFY(answered);
-    QVERIFY(answered_first);
-    QVERIFY(AppFixture::isClean(outcome));
-    QCOMPARE(triggered.count(), 1);
-
-    refresh_all->setEnabled(false);
-    fetch_list->setCheckable(true);
-    fetch_list->setChecked(true);
-    const mcp::Called refused = control.call(*menu, refresh_all_tabs);
-    QVERIFY(refused.failed);
-    QCOMPARE(ControlText(refused),
-             QString("`actionRefreshAllTabs` (Refresh all tabs) is not enabled in the window "
-                     "now, so it was not triggered"));
-    fixture.settle();
-    QCOMPARE(triggered.count(), 1);
-    QCOMPARE(
-        ControlText(control.call(*menu, {})).split('\n'),
-        QStringList({
-            R"({)",
-            R"(    "actions": [)",
-            R"(        {"checked":true,"enabled":true,"name":"actionFetchTabsList","text":"Fetch tabs list"},)",
-            R"(        {"enabled":true,"name":"actionRefreshCheckedTabs","text":"Refresh checked tabs"},)",
-            R"(        {"enabled":false,"name":"actionRefreshAllTabs","text":"Refresh all tabs"})",
-            R"(    ])",
-            R"(})",
-        }));
-    QCOMPARE(surprises(fixture), QString());
-}
-
 // The local control's tool `refresh` (src/control, #930), where no scenario
 // file reaches. A file looks at a settled application, so it cannot tell a
 // refresh the tool has started from one it has left to be started. The tool
-// asks whether a refresh runs and calls the window in one turn, where `menu`
-// queues what it triggers: nothing can start another refresh in between,
-// which the window would refuse in a box in front of the user.
+// asks whether a refresh runs and calls the window in one turn, and queues
+// nothing: nothing can start another refresh in between, which the window
+// would refuse in a box in front of the user, and what the answer says of
+// the refresh is read once it has started. That holds for each function of
+// the window the tool calls: for places selected by a key, for every place
+// and for the lists alone.
 void AppSmokeTest::theControlsRefreshRunsWhenItAnswers()
 {
     AppFixture fixture;
@@ -1241,21 +1255,28 @@ void AppSmokeTest::theControlsRefreshRunsWhenItAnswers()
     const auto refresh = std::ranges::find(tools, QString("refresh"), &mcp::Tool::name);
     QVERIFY(refresh != tools.end());
 
-    // What the answer says of the refresh is what the worker says then.
-    bool answered_running = false;
-    bool running = false;
-    const auto outcome = fixture.refresh([&] {
-        const mcp::Called called = control.call(*refresh, {{"places", QJsonObject{}}});
-        answered_running = !called.failed
-                           && QJsonDocument::fromJson(ControlText(called).toUtf8())
-                                  .object()
-                                  .value("refresh_running")
-                                  .toBool();
-        running = fixture.access().itemsWorker().isRefreshing();
-    });
-    QVERIFY(answered_running);
-    QVERIFY(running);
-    QVERIFY(AppFixture::isClean(outcome));
+    for (const QJsonObject &arguments : {
+             QJsonObject{{"places", QJsonObject{{"checked", true}}}},
+             QJsonObject{{"places", QJsonObject{}}},
+             QJsonObject{{"lists_only", true}},
+         }) {
+        // What the answer says of the refresh is what the worker says then.
+        bool answered_running = false;
+        bool running = false;
+        const auto outcome = fixture.refresh([&] {
+            const mcp::Called called = answerOf(control, *refresh, arguments);
+            answered_running = !called.failed
+                               && QJsonDocument::fromJson(ControlText(called).toUtf8())
+                                      .object()
+                                      .value("refresh_running")
+                                      .toBool();
+            running = fixture.access().itemsWorker().isRefreshing();
+        });
+        const QByteArray asked = QJsonDocument(arguments).toJson(QJsonDocument::Compact);
+        QVERIFY2(answered_running, asked.constData());
+        QVERIFY2(running, asked.constData());
+        QVERIFY2(AppFixture::isClean(outcome), asked.constData());
+    }
     QCOMPARE(surprises(fixture), QString());
 }
 
@@ -1287,9 +1308,9 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
     fixture.settle();
 
     const QSignalSpy finished(&fixture.access().itemsManager(), &ItemsManager::RefreshFinished);
-    const mcp::Called called = control.call(*refresh,
-                                            {{"places",
-                                              QJsonObject{{"ids", QJsonArray{unlisted_id}}}}});
+    const mcp::Called called = answerOf(control,
+                                        *refresh,
+                                        {{"places", QJsonObject{{"id", unlisted_id}}}});
     QVERIFY2(!called.failed, qPrintable(ControlText(called)));
     QVERIFY(!fixture.access().itemsWorker().isRefreshing());
     QCOMPARE(
@@ -1300,7 +1321,7 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
             R"(    "matched": 1,)",
             R"(    "matched_nothing": {},)",
             R"(    "places": [)",
-            R"(        {"checked":true,"id":"0000000000","items":0,"locked":false,"name":"Deleted in the game","type":"PremiumStash"})",
+            R"(        {"checked":true,"colour":"638000","id":"0000000000","index":21,"items":0,"kind":"stash","locked":false,"name":"Deleted in the game","public":false,"type":"PremiumStash"})",
             R"(    ],)",
             R"(    "refresh_running": false,)",
             R"(    "then": "no refresh runs: status says why")",
@@ -1313,22 +1334,253 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
     QCOMPARE(surprises(fixture), QString());
 }
 
+// `wait` in the local control's tool `status` (src/control, #985): the
+// answer is held until Acquisition is idle, which is when the stored items
+// are loaded and no refresh runs, or until the seconds asked for have passed,
+// whichever is first; and it is `status`'s own, read when it is given. A
+// refresh whose reply is kept back runs for as long as the test likes.
+void AppSmokeTest::theControlsStatusWaitsUntilTheRefreshHasEnded()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+
+    // Idle: the answer comes before the call returns, however long the wait.
+    const ControlCall idle(control, "status", {{"wait", 25}});
+    QVERIFY(idle.answered());
+    QCOMPARE(idle.said().value("refresh_running"), QJsonValue(false));
+    QVERIFY(!idle.said().contains("last_refresh_ended"));
+    QCOMPARE(control.waiting(), 0);
+
+    fixture.holdStash(fixture.tabs[2]);
+    const ControlCall refresh(control,
+                              "refresh",
+                              {{"places", QJsonObject{{"id", fixture.tabs[2].id}}}});
+    QCOMPARE(refresh.said().value("refresh_running"), QJsonValue(true));
+    fixture.settle();
+    QVERIFY(fixture.access().itemsWorker().isRefreshing());
+
+    // A refresh runs: the answer is held, and a call without `wait`, or
+    // with 0, is answered all the same, as every other tool is.
+    const ControlCall waits(control, "status", {{"wait", 20}});
+    fixture.settle();
+    QVERIFY(!waits.answered());
+    QCOMPARE(control.waiting(), 1);
+    QCOMPARE(ControlCall(control, "status", {}).said().value("refresh_running"), QJsonValue(true));
+    QCOMPARE(ControlCall(control, "status", {{"wait", 0}}).said().value("refresh_running"),
+             QJsonValue(true));
+    QVERIFY(!ControlCall(control, "places", {{"limit", 0}}).answer().failed);
+
+    // The time is up first: the answer comes then, and says the refresh
+    // still runs. The call that waits longer goes on waiting.
+    QElapsedTimer taken;
+    taken.start();
+    const ControlCall shortly(control, "status", {{"wait", 1}});
+    fixture.settle();
+    QVERIFY(!shortly.answered());
+    QCOMPARE(control.waiting(), 2);
+    QTRY_VERIFY_WITH_TIMEOUT(shortly.answered(), 10s);
+    QVERIFY2(taken.elapsed() >= 900, qPrintable(QString::number(taken.elapsed())));
+    QCOMPARE(shortly.said().value("refresh_running"), QJsonValue(true));
+    QCOMPARE(shortly.said().value("last_refresh"), QJsonValue("none"));
+    QVERIFY(!waits.answered());
+    QCOMPARE(control.waiting(), 1);
+
+    // The refresh ends: the answer comes, and says how and when it ended.
+    QVERIFY(fixture.network->release() > 0);
+    QVERIFY(fixture.waitFor([&] { return waits.answered(); }));
+    QVERIFY(!waits.answer().failed);
+    QCOMPARE(waits.said().value("refresh_running"), QJsonValue(false));
+    QCOMPARE(waits.said().value("items_loaded"), QJsonValue(true));
+    QCOMPARE(waits.said().value("last_refresh"), QJsonValue("clean"));
+    QVERIFY(waits.said().contains("last_refresh_ended"));
+    QCOMPARE(waits.said().value("status"), QJsonValue("Ready: Received 1 stash tabs"));
+    QCOMPARE(control.waiting(), 0);
+    QVERIFY(!fixture.access().itemsWorker().isRefreshing());
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// `wait` in the local control's tool `status` (src/control, #985), right
+// after a start: Acquisition is not idle until it has loaded the items it
+// stored, which waits for the game data. A call that waits is answered when
+// they are loaded, so a caller need not ask again until `items_loaded` is
+// true.
+void AppSmokeTest::theControlsStatusWaitsUntilTheStoredItemsAreLoaded()
+{
+    const QString game_data_version = "https://repoe-fork.github.io/version.txt";
+    AppFixture fixture([&](AppFixture &f) {
+        f.network->answer(game_data_version, {.body = "3.29.3.6", .hold = true});
+    });
+    fixture.logIn();
+    fixture.settle();
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    QVERIFY(!fixture.access().itemsWorker().isInitialized());
+
+    QCOMPARE(ControlCall(control, "status", {}).said().value("items_loaded"), QJsonValue(false));
+    const ControlCall waits(control, "status", {{"wait", 20}});
+    fixture.settle();
+    QVERIFY(!waits.answered());
+    QCOMPARE(control.waiting(), 1);
+
+    fixture.network->answer(game_data_version, {.body = "3.29.3.6"});
+    QVERIFY(fixture.network->release(game_data_version) > 0);
+    QVERIFY(fixture.waitFor([&] { return waits.answered(); }));
+    QCOMPARE(waits.said().value("items_loaded"), QJsonValue(true));
+    QCOMPARE(waits.said().value("refresh_running"), QJsonValue(false));
+    QCOMPARE(waits.said().value("status"), QJsonValue("Ready: Parsed 7 items from 3 tabs"));
+    QCOMPARE(control.waiting(), 0);
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// What waits for its answer (`wait`, #985) is dropped when the user switches
+// the control off: the connection closes with no answer on it, the client
+// says so as of any connection that closed, and the control keeps nothing of
+// the call. The refresh ends as it would, and answers nobody.
+void AppSmokeTest::theControlDropsWhatWaitsWhenItIsSwitchedOff()
+{
+    AppFixture fixture([](AppFixture &f) { f.settings().setValue("local_control", true); });
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const QDir dir(fixture.dir.path());
+
+    fixture.holdStash(fixture.tabs[2]);
+    QVERIFY(!ControlCall(control, "refresh", {{"places", QJsonObject{{"id", fixture.tabs[2].id}}}})
+                 .answer()
+                 .failed);
+    fixture.settle();
+    QVERIFY(fixture.access().itemsWorker().isRefreshing());
+
+    // A thread stands for the client's process: it blocks on its socket
+    // while this thread's event loop answers, or does not.
+    ControlAnswer answer;
+    const std::unique_ptr<QThread> caller(QThread::create(
+        [&] { answer = CallControl(dir, "status", {{"wait", 20}}, std::chrono::seconds(25)); }));
+    caller->start();
+    const bool held = QTest::qWaitFor([&] { return control.waiting() == 1; }, 20000);
+    fixture.menuAction("Allow local control").trigger();
+    const int still_waiting = int(control.waiting());
+    const bool finished = QTest::qWaitFor([&] { return caller->isFinished(); }, 30000);
+    caller->wait();
+    QVERIFY(held);
+    QVERIFY(finished);
+    QCOMPARE(still_waiting, 0);
+    QCOMPARE(answer.outcome, ControlOutcome::Unanswered);
+    QCOMPARE(ControlText(answer.called),
+             "Acquisition closed the connection before it answered `status`.");
+
+    // Nothing of the call is left for the end of the refresh to answer.
+    QVERIFY(fixture.network->release() > 0);
+    QVERIFY(fixture.waitFor([&] { return !fixture.access().itemsWorker().isRefreshing(); }));
+    fixture.settle();
+    QCOMPARE(control.waiting(), 0);
+    QCOMPARE(surprises(fixture), QString());
+}
+
 ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)
-// The local control's tool `show` (src/control, #930), where no scenario file
-// reaches. The published items hold one id in two places only once the tab
-// the item left was deleted in the game and no refresh has completed since
-// (M2 D6, "What is left"): a refresh a file can run takes the item from the
-// place it left (#653). So the second copy is handed to the items manager
-// here, as a reply for the third tab that holds the second tab's items.
-void AppSmokeTest::theControlShowsAnItemHeldInTwoPlacesInBoth()
+// The local control's tool `places` (src/control, #985), where no scenario
+// file reaches: a scene a file is served holds no map tab. A row's `fetched`
+// says how old the place's items are. The items shown under a map tab or a
+// unique tab are not of its own reply: each of its children is fetched by an
+// id of its own (RefreshWorker::ProcessTab), and stored with a time of its
+// own. A refresh takes the tab's reply and leaves a child's as it was where
+// the child's request fails, or where the setting says not to fetch the
+// children. So `fetched` is the oldest of the replies the place's items came
+// from, its own included: here an earlier session stored the tab's reply in
+// the evening and its child's, which holds the one map, in the morning. Where
+// one of those replies has no time, the age of the items is not known, and
+// the row says none.
+void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom_data()
+{
+    QTest::addColumn<QString>("childs_time"); // as SQL
+    QTest::addColumn<QString>("said");        // of the row, where `fetched` is
+
+    QTest::newRow("the child's reply is the older")
+        << "'2026-12-12T09:00:00.000+01:00'" << R"("fetched":"2026-12-12T08:00:00Z",)";
+    QTest::newRow("the child's reply has no time") << "NULL" << "";
+}
+
+void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom()
+{
+    QFETCH(QString, childs_time);
+    QFETCH(QString, said);
+
+    const auto map_tab = json::readStash(readScene("stash-map-parent.json"));
+    const auto map_child = json::readStash(readScene("stash-map-child.json"));
+    QVERIFY(map_tab && map_child);
+    QVERIFY(map_child->parent == map_tab->id);
+
+    AppFixture fixture([&](AppFixture &f) {
+        {
+            const auto store = openTestUserStore(QDir(f.dir.filePath("data")), AppFixture::kAccount);
+            StashRepo &stashes = store->stashes();
+            if (!stashes.saveStashList({*map_tab}, AppFixture::kRealm, AppFixture::kLeague)
+                || !stashes.saveStash(*map_tab,
+                                      readScene("stash-map-parent.json"),
+                                      AppFixture::kRealm,
+                                      AppFixture::kLeague)
+                || !stashes.saveStash(*map_child,
+                                      readScene("stash-map-child.json"),
+                                      AppFixture::kRealm,
+                                      AppFixture::kLeague)) {
+                qFatal("theControlSaysTheOldestReplyAMapTabsItemsCameFrom: cannot store the map "
+                       "tab's replies");
+            }
+        }
+        // When each reply was fetched, as the store writes a time.
+        const QString fetched = "UPDATE stashes SET json_fetched_at = %1 WHERE id = '%2'";
+        alterStore(f,
+                   {fetched.arg("'2026-12-12T21:30:00.250+01:00'", map_tab->id),
+                    fetched.arg(childs_time, map_child->id)});
+    });
+    // The fixture's three tabs, and the map tab.
+    fixture.logIn();
+    QVERIFY(QTest::qWaitFor([&] { return fixture.tree().model()->rowCount() == 4; }, 10000));
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto places = std::ranges::find(tools, QString("places"), &mcp::Tool::name);
+    QVERIFY(places != tools.end());
+
+    const mcp::Called called = answerOf(control,
+                                        *places,
+                                        {{"places", QJsonObject{{"id", map_tab->id}}}});
+    QVERIFY2(!called.failed, qPrintable(ControlText(called)));
+    QCOMPARE(
+        ControlText(called).split('\n'),
+        QStringList({
+            R"({)",
+            R"(    "left_out": 0,)",
+            R"(    "matched": 1,)",
+            R"(    "matched_nothing": {},)",
+            R"(    "places": [)",
+            QString(
+                R"(        {"checked":true,"colour":"638000",%1"id":"8600326411","index":11,"items":1,"kind":"stash","locked":false,"name":"Maps","public":false,"type":"MapStash"})")
+                .arg(said),
+            R"(    ])",
+            R"(})",
+        }));
+    QCOMPARE(surprises(fixture), QString());
+}
+
+// The local control's tool `items` asked for an `id` (src/control, #930, #985,
+// #995), where no scenario file reaches. The published items hold one id in two places
+// only once the tab the item left was deleted in the game and no refresh has
+// completed since (M2 D6, "What is left"): a refresh a file can run takes the
+// item from the place it left (#653). So the second copy is handed to the
+// items manager here, as a reply for the third tab that holds the second
+// tab's items. This was the test of the tool `show`, which answered an id.
+void AppSmokeTest::theControlAnswersAnItemHeldInTwoPlacesInBoth()
 {
     AppFixture fixture;
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
     ControlService &control = fixture.access().control();
     const std::vector<mcp::Tool> tools = ControlToolList();
-    const auto show = std::ranges::find(tools, QString("show"), &mcp::Tool::name);
-    QVERIFY(show != tools.end());
+    const auto items = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
+    QVERIFY(items != tools.end());
 
     const SceneTab again = readSceneTab("stash-priced-by-name.json",
                                         emptyGameData(),
@@ -1341,20 +1593,216 @@ void AppSmokeTest::theControlShowsAnItemHeldInTwoPlacesInBoth()
     fixture.access().itemsManager().OnTabRefreshed(again.location, again.items);
     fixture.settle();
 
-    const mcp::Called shown = control.call(*show, {{"id", (*belt)->id()}});
-    QVERIFY2(!shown.failed, qPrintable(ControlText(shown)));
-    // Each copy with the price in force where it lies: the second tab's
-    // name is a price, and the third's is none.
+    const mcp::Called answered = answerOf(control,
+                                          *items,
+                                          {{"items", QJsonObject{{"id", (*belt)->id()}}},
+                                           {"detail", "full"}});
+    QVERIFY2(!answered.failed, qPrintable(ControlText(answered)));
+    // Each copy is a row, with the price in force where it lies: the second
+    // tab's name is a price, and the third's is none, so that row says no
+    // `price_from`.
     QMap<QString, QString> price_from;
-    const QJsonObject answer = QJsonDocument::fromJson(ControlText(shown).toUtf8()).object();
+    const QJsonObject answer = QJsonDocument::fromJson(ControlText(answered).toUtf8()).object();
+    QCOMPARE(answer.value("matched").toInt(), 2);
+    QCOMPARE(answer.value("matched_nothing"), QJsonValue(QJsonObject()));
     for (const QJsonValue row : answer.value("items").toArray()) {
         QCOMPARE(row["id"].toString(), (*belt)->id());
         QVERIFY(row["text"].toString().contains("Sol Buckle"));
-        price_from.insert(row["place"].toString(), row["price_from"].toString());
+        price_from.insert(row["place"].toString(), row["price_from"].toString("no such key"));
     }
     QCOMPARE(price_from,
              (QMap<QString, QString>{{fixture.tabs[1].name, "tab name"},
-                                     {fixture.tabs[2].name, "none"}}));
+                                     {fixture.tabs[2].name, "no such key"}}));
+}
+
+// The local control's tool `items` says how many a stack holds as a number
+// (#995). The game writes a stack with the size it can have, `44144/5000`,
+// which is the cell of the window's column; a row says the first number, so
+// that `stack_size` is asked by its bounds as any number is. The size the
+// stack can have stays in the item's `text`. The stacks are those of a scene,
+// served as the third tab's reply.
+void AppSmokeTest::theControlSaysAStacksSizeAsANumber()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto items = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
+    QVERIFY(items != tools.end());
+
+    // A stack of 44144 Perandus Coins, written `44144/5000`, and one of 6673
+    // Cartographer's Chisels, written `6673/20`.
+    const SceneTab stacks = readSceneTab("stash-legacy-perandus-coin.json",
+                                         emptyGameData(),
+                                         fixture.tabs[2].id,
+                                         fixture.tabs[2].name);
+    fixture.access().itemsManager().OnTabRefreshed(stacks.location, stacks.items);
+    fixture.settle();
+
+    const auto asked = [&](const QJsonObject &bounds) {
+        const mcp::Called answered = answerOf(control,
+                                              *items,
+                                              {{"items", QJsonObject{{"stack_size", bounds}}},
+                                               {"detail", "full"}});
+        QStringList said;
+        if (answered.failed) {
+            return QStringList{ControlText(answered)};
+        }
+        const QJsonObject answer = QJsonDocument::fromJson(ControlText(answered).toUtf8()).object();
+        for (const QJsonValue row : answer.value("items").toArray()) {
+            const QJsonValue size = row["stack_size"];
+            const QString text = row["text"].toString();
+            const qsizetype line = text.indexOf("Stack Size: ");
+            said << QString("%1: %2, with the text `%3`")
+                        .arg(row["name"].toString(),
+                             size.isDouble() ? QString::number(size.toDouble())
+                                             : "the text " + size.toString(),
+                             (line < 0) ? text : text.mid(line).section('\n', 0, 0));
+        }
+        return said;
+    };
+    QCOMPARE(asked({{"min", 10000}}),
+             QStringList{"Perandus Coin: 44144, with the text `Stack Size: 44144/5000`"});
+    QCOMPARE(asked({{"max", 9999}}),
+             QStringList{"Cartographer's Chisel: 6673, with the text `Stack Size: 6673/20`"});
+    QCOMPARE(asked({{"min", 1}}).size(), 2);
+}
+
+// The local control's tools that change the window's search tabs,
+// `open_search` and `close_search` (src/control, #985), where no scenario
+// file reaches. A file looks at a settled application, so it cannot call a
+// tool while a dialog or a menu of the window is open. Both wait in an event
+// loop of their own, which goes on answering the control. Rename Tab's
+// dialog and the menu of a search tab hold their tab by its place among the
+// tabs meanwhile: with a tab closed under them they would rename or delete
+// another. So while the application has a modal dialog or a popup open, the
+// two tools are refused in a sentence that names it, and the tabs stay as
+// they were: what the user then answers lands on the tab it was asked of.
+void AppSmokeTest::theControlLeavesTheSearchTabsWhileADialogOrAMenuIsOpen()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto open_search = std::ranges::find(tools, QString("open_search"), &mcp::Tool::name);
+    const auto close_search = std::ranges::find(tools, QString("close_search"), &mcp::Tool::name);
+    const auto items = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
+    QVERIFY((open_search != tools.end()) && (close_search != tools.end()) && (items != tools.end()));
+    QTabBar *bar = nullptr;
+    for (auto *found : fixture.window().findChildren<QTabBar *>()) {
+        if (found->tabText(found->count() - 1) == "+") {
+            bar = found;
+        }
+    }
+    QVERIFY(bar);
+    const auto tabs = [&] {
+        QStringList texts;
+        for (int tab = 0; tab < bar->count(); ++tab) {
+            texts << QString((tab == bar->currentIndex()) ? "> " : "  ") + bar->tabText(tab);
+        }
+        return texts;
+    };
+    const QJsonObject everything{{"search", QJsonObject()}};
+    const QJsonObject rings{{"name", "Rings"}, {"search", QJsonObject()}};
+    const QJsonObject helmets{{"name", "Helmets"}, {"search", QJsonObject()}};
+    const QJsonObject first{{"name", "Search 1"}};
+    const QJsonObject mine{{"name", "Mine"}};
+    QVERIFY(!answerOf(control, *open_search, rings).failed);
+    fixture.settle();
+    QCOMPARE(tabs(), (QStringList{"  Search 1 [7]", "> Rings [7]", "  +"}));
+
+    // What the tools answer while `opens` has something of the window open,
+    // `close_search` for the tab `closing` names, and the tabs after them.
+    // `answers` is then the user's, with what is open: it ends `opens`.
+    QStringList said;
+    const auto call_while_open = [&](const std::function<void()> &opens,
+                                     const QJsonObject &closing,
+                                     const std::function<void()> &answers) {
+        said.clear();
+        QTimer::singleShot(0, &fixture.window(), [&] {
+            const mcp::Called closed = answerOf(control, *close_search, closing);
+            const mcp::Called made = answerOf(control, *open_search, helmets);
+            const mcp::Called replaced = answerOf(control, *open_search, rings);
+            // A tool that looks changes no tab, and answers as ever.
+            const mcp::Called looked = answerOf(control, *items, everything);
+            said = QStringList{ControlText(closed),
+                               ControlText(made),
+                               ControlText(replaced),
+                               looked.failed ? ControlText(looked) : QString("items answers")}
+                   + tabs();
+            answers();
+        });
+        opens();
+    };
+
+    // Rename Tab of the first tab, which waits for a name in a dialog.
+    call_while_open([&] { fixture.window().OnRenameTabClicked(0); },
+                    first,
+                    [] {
+                        if (auto *dialog = qobject_cast<QInputDialog *>(
+                                QApplication::activeModalWidget())) {
+                            dialog->setTextValue("Mine");
+                            dialog->accept();
+                        }
+                    });
+    const QString dialog_open
+        = "Acquisition has the dialog `Rename Tab` open, which is the user's to answer or close: "
+          "`%1` changes the window's search tabs, so it does nothing meanwhile, and nothing was "
+          "changed. Call it again once the user has closed it";
+    QCOMPARE(said,
+             (QStringList{dialog_open.arg("close_search"),
+                          dialog_open.arg("open_search"),
+                          dialog_open.arg("open_search"),
+                          "items answers",
+                          "  Search 1 [7]",
+                          "> Rings [7]",
+                          "  +"}));
+    QCOMPARE(tabs(), (QStringList{"  Mine [7]", "> Rings [7]", "  +"}));
+
+    // The menu of the second tab, as a right-click on the tab opens it, and
+    // its Delete Tab.
+    call_while_open(
+        [&] { QTest::mouseClick(bar, Qt::RightButton, Qt::NoModifier, bar->tabRect(1).center()); },
+        mine,
+        [] {
+            // By the application's list of windows: a menu that the rule
+            // does not see must not be left waiting either. The menu is
+            // found first: Delete Tab can end a window of the list.
+            QMenu *menu = nullptr;
+            for (QWidget *window : QApplication::topLevelWidgets()) {
+                if (auto *found = qobject_cast<QMenu *>(window); found && found->isVisible()) {
+                    menu = found;
+                }
+            }
+            if (!menu) {
+                return;
+            }
+            for (QAction *action : menu->actions()) {
+                if (action->text() == "Delete Tab") {
+                    action->trigger();
+                }
+            }
+            menu->close();
+        });
+    const QString menu_open = QString(dialog_open).replace("the dialog `Rename Tab`", "a menu");
+    QCOMPARE(said,
+             (QStringList{menu_open.arg("close_search"),
+                          menu_open.arg("open_search"),
+                          menu_open.arg("open_search"),
+                          "items answers",
+                          "  Mine [7]",
+                          "> Rings [7]",
+                          "  +"}));
+    QCOMPARE(tabs(), (QStringList{"> Mine [7]", "  +"}));
+
+    // With nothing open the tools do what they are asked.
+    QVERIFY(!answerOf(control, *open_search, helmets).failed);
+    QVERIFY(!answerOf(control, *close_search, mine).failed);
+    fixture.settle();
+    QCOMPARE(tabs(), (QStringList{"> Helmets [7]", "  +"}));
+    QCOMPARE(surprises(fixture), QString());
 }
 
 #include "tst_appsmoke.moc"

@@ -3,77 +3,250 @@
 
 #include "control/placeselector.h"
 
-#include <QJsonArray>
-#include <QSet>
-#include <QStringList>
-
 #include <algorithm>
 #include <array>
-#include <optional>
 
+#include "control/rowselector.h"
 #include "locationinventory.h"
 
 namespace {
 
-    constexpr const char *kChecked = "checked";
+    // What a field is of: a row of a place it is not of has no such key.
+    enum class Of { Both, Stash, Character };
 
-    // A key that lists texts: a place is meant when it answers to one of
-    // them. A new way to select by a text of the place is a row here.
-    struct TextKey
+    // What a field says of a place it says nothing of.
+    QJsonValue Nothing()
     {
-        const char *name;
-        // What a place answers to under the key.
-        QString (*of)(const ItemLocation &place);
-        const char *description;
-    };
-
-    constexpr std::array kTextKeys{
-        TextKey{"names",
-                &PlaceName,
-                "names of stash tabs or characters, each exact; tabs that share a name are all "
-                "meant, and a folder's name means the tabs in it"},
-        TextKey{"types",
-                &PlaceType,
-                "types: a stash tab's as the game names it (`PremiumStash`, `QuadStash`, "
-                "`MapStash`, ...; `Folder` means the tabs in folders), or `Character` for the "
-                "characters"},
-        TextKey{"ids",
-                [](const ItemLocation &place) { return place.id(); },
-                "ids of stash tabs or characters, as the game gives them and a row of `tabs` "
-                "says them; an id means one place, where a name can mean several, and a folder's "
-                "id means the tabs in it"},
-    };
-
-    constexpr const char *kCheckedDescription
-        = "true for the places a refresh of the checked tabs fetches, whose refresh checkbox is "
-          "checked or which a price keeps refreshed; false for the others";
-
-    // Why the argument is refused, and the keys there are.
-    QString Refused(const QString &why)
-    {
-        QStringList keys;
-        for (const TextKey &key : kTextKeys) {
-            keys << QString("`%1` (a list of texts)").arg(key.name);
-        }
-        keys << QString("`%1` (true or false)").arg(kChecked);
-        return QString("%1: places takes %2").arg(why, keys.join(", "));
+        return QJsonValue(QJsonValue::Undefined);
     }
 
-    // The texts of a list; none where the value is no list, or holds
-    // something else.
-    std::optional<QStringList> Texts(const QJsonValue &value)
+    // The folder a tab is in; null where it is in none, or in one that
+    // `inventory` does not know.
+    const ItemLocation *Folder(const ItemLocation &place, const LocationInventory &inventory)
     {
-        if (!value.isArray()) {
-            return std::nullopt;
+        if (place.folder_id().isEmpty()) {
+            return nullptr;
         }
-        QStringList texts;
-        for (const QJsonValue text : value.toArray()) {
-            if (!text.isString()) {
-                return std::nullopt;
+        const auto &known = inventory.entries();
+        const auto found = known.find({ItemLocationType::STASH, place.folder_id()});
+        return ((found != known.end()) && found->second.IsFolder()) ? &found->second : nullptr;
+    }
+
+    // What the character list says of a character under one of its fields
+    // (ItemLocation::CharacterListing): a text, a number or a flag, by the
+    // field's own type. Nothing of a character the list's fields are not
+    // known of.
+    template<auto Field>
+    QJsonValue Listed(const ItemLocation &place, const PlaceFacts &)
+    {
+        const auto &listing = place.listing();
+        return listing ? QJsonValue((*listing).*Field) : Nothing();
+    }
+
+    // One thing said of a place. A new thing to say of a place, and to
+    // select places by, is a row of kPlaceFields.
+    struct PlaceField
+    {
+        const char *key;
+        RowKeyKind kind;
+        Of of;
+        // What the field says of a place it is of: a text, a number or a
+        // flag, by its kind, and a time as a text, or Nothing().
+        QJsonValue (*read)(const ItemLocation &place, const PlaceFacts &facts);
+        // What it says, for `help`.
+        const char *says;
+        // The values there are, where they are few and not to be guessed:
+        // said after the key wherever the keys are listed.
+        const char *values = nullptr;
+    };
+
+    // The table of place fields, in the order `help` lists them.
+    constexpr std::array kPlaceFields{
+        PlaceField{"kind",
+                   RowKeyKind::Text,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return (place.type() == ItemLocationType::CHARACTER) ? QString("character")
+                                                                            : QString("stash");
+                   },
+                   "which of the two the place is, a stash tab or a character, so {\"kind\": "
+                   "\"stash\"} means every stash tab and no character",
+                   "`stash` or `character`"},
+        PlaceField{"id",
+                   RowKeyKind::Text,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return place.id();
+                   },
+                   "the place's id as the game gives it, of a stash tab as of a character; an id "
+                   "means one place, where a name can mean several"},
+        PlaceField{"name",
+                   RowKeyKind::Text,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return PlaceName(place);
+                   },
+                   "the name of the stash tab or of the character; places that share a name are "
+                   "all meant"},
+        PlaceField{"type",
+                   RowKeyKind::Text,
+                   Of::Stash,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return place.tab_type();
+                   },
+                   "the type of the stash tab as the game names it: `PremiumStash`, `QuadStash`, "
+                   "`MapStash` and so on"},
+        PlaceField{"folder",
+                   RowKeyKind::Text,
+                   Of::Stash,
+                   [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
+                       const ItemLocation *folder = Folder(place, facts.inventory);
+                       return folder ? QJsonValue(PlaceName(*folder)) : Nothing();
+                   },
+                   "the name of the folder the tab is in, and nothing for a tab that is in none. "
+                   "A folder is no place and has no row: its name under this key means the tabs "
+                   "in it, and neither its name nor its id means anything under another"},
+        PlaceField{"index",
+                   RowKeyKind::Number,
+                   Of::Stash,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return place.tab_index();
+                   },
+                   "the tab's position in the stash as the game counts it, from 0: the window "
+                   "writes one more before the tab's name, `#16` for 15"},
+        PlaceField{"colour",
+                   RowKeyKind::Text,
+                   Of::Stash,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       const QString sent = place.colour_sent();
+                       return sent.isEmpty() ? Nothing() : QJsonValue(sent);
+                   },
+                   "the tab's colour as the game sends it, hexadecimal digits (`7c5436`): six "
+                   "of them, or for some old tabs two or four, which stand for the last digits "
+                   "of six; nothing for a tab the game sends no colour of"},
+        PlaceField{"public",
+                   RowKeyKind::Flag,
+                   Of::Stash,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return place.is_public();
+                   },
+                   "true for a tab the game's stash list says is public, false for the others"},
+        PlaceField{"class",
+                   RowKeyKind::Text,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::class_name>,
+                   "the character's class as the game names it, verbatim: the ascendancy once "
+                   "the character has one (`Necromancer`), and in Path of Exile 2 names such as "
+                   "`Witch3`. This and the five keys after it are what the game's character "
+                   "list says; a character that a version of Acquisition before 0.21 stored has "
+                   "none of the six until the list is fetched again"},
+        PlaceField{"level",
+                   RowKeyKind::Number,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::level>,
+                   "the character's level"},
+        PlaceField{"current",
+                   RowKeyKind::Flag,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::current>,
+                   "true for a character the game's list marks as `current`, false for the "
+                   "others"},
+        PlaceField{"ruthless",
+                   RowKeyKind::Flag,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::ruthless>,
+                   "true for a character the list marks as `ruthless`, which only Path of Exile "
+                   "1 does; false for the others"},
+        PlaceField{"expired",
+                   RowKeyKind::Flag,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::expired>,
+                   "true for a character the list marks as `expired`, false for the others"},
+        PlaceField{"deleted",
+                   RowKeyKind::Flag,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::deleted>,
+                   "true for a character the list marks as `deleted`, false for the others. "
+                   "The game lists it, so it is a place like any other"},
+        PlaceField{"checked",
+                   RowKeyKind::Flag,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
+                       return facts.checked(place);
+                   },
+                   "true for the places a refresh of the checked tabs fetches, whose refresh "
+                   "checkbox is checked or which a price keeps refreshed; false for the others"},
+        PlaceField{"locked",
+                   RowKeyKind::Flag,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
+                       return facts.locked(place);
+                   },
+                   "true for a place that is always refreshed, whatever its checkbox says, "
+                   "because it or an item in it has a price"},
+        PlaceField{"items",
+                   RowKeyKind::Number,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
+                       return facts.items(place);
+                   },
+                   "how many items of the place Acquisition holds"},
+        PlaceField{"fetched",
+                   RowKeyKind::Time,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
+                       // ISO 8601 in UTC, to the second: `2026-12-30T10:11:12Z`.
+                       const QDateTime at = facts.fetched(place);
+                       return at.isValid() ? QJsonValue(at.toUTC().toString(Qt::ISODate))
+                                           : Nothing();
+                   },
+                   "when the items of the place were fetched from the game, which is how old "
+                   "its `items` are: a time in UTC, `2026-12-30T10:11:12Z`, which Acquisition "
+                   "keeps over a restart; for a map or unique tab, whose items are fetched in "
+                   "several replies, the oldest of them; nothing for a place whose items were "
+                   "never fetched, or where one of those replies has no time"},
+    };
+
+    // What `field` says of `place`: nothing of a place it is not of.
+    QJsonValue Said(const PlaceField &field, const ItemLocation &place, const PlaceFacts &facts)
+    {
+        const bool character = place.type() == ItemLocationType::CHARACTER;
+        if ((field.of == Of::Stash && character) || (field.of == Of::Character && !character)) {
+            return Nothing();
+        }
+        return field.read(place, facts);
+    }
+
+    // The keys of a place's row, which are those of the argument: the table,
+    // as the rule that selects rows takes it (rowselector.h).
+    const std::vector<RowKey> &PlaceKeys()
+    {
+        static const std::vector<RowKey> keys = [] {
+            std::vector<RowKey> listed;
+            for (const PlaceField &field : kPlaceFields) {
+                listed.push_back({field.key, field.kind, field.values ? field.values : ""});
             }
-            texts << text.toString();
+            return listed;
+        }();
+        return keys;
+    }
+
+    // A place as a row: what each field says of it, under the field's key,
+    // for the fields `wanted` says. A field that says nothing of the place
+    // is left out.
+    template<typename Wanted>
+    QJsonObject Row(const ItemLocation &place, const PlaceFacts &facts, Wanted wanted)
+    {
+        QJsonObject row;
+        for (const PlaceField &field : kPlaceFields) {
+            if (!wanted(field)) {
+                continue;
+            }
+            if (const QJsonValue said = Said(field, place, facts); !said.isUndefined()) {
+                row.insert(field.key, said);
+            }
         }
-        return texts;
+        return row;
     }
 
 } // namespace
@@ -83,133 +256,84 @@ QString PlaceName(const ItemLocation &place)
     return (place.type() == ItemLocationType::CHARACTER) ? place.character() : place.tab_label();
 }
 
-QString PlaceType(const ItemLocation &place)
-{
-    return (place.type() == ItemLocationType::CHARACTER) ? QString(kCharacterType)
-                                                         : place.tab_type();
-}
-
-const ItemLocation *PlaceFolder(const ItemLocation &place, const LocationInventory &inventory)
-{
-    if (place.folder_id().isEmpty()) {
-        return nullptr;
-    }
-    const auto &known = inventory.entries();
-    const auto found = known.find({ItemLocationType::STASH, place.folder_id()});
-    return ((found != known.end()) && found->second.IsFolder()) ? &found->second : nullptr;
-}
-
 const ControlArgument &PlacesArgument()
 {
     static const ControlArgument argument = [] {
-        // In full, for `help`; the list of the tools has the keys and the
-        // rule, and four tools take the argument.
+        // In full, for `help`; the list of the tools has the keys by their
+        // kind and the rule, and four tools take the argument.
         QString detail
-            = "Which stash tabs and characters are meant, as one JSON object with any of these "
-              "keys.";
-        QStringList lists;
-        QJsonObject properties;
-        for (const TextKey &key : kTextKeys) {
-            detail += QString(" `%1`: a list of %2.").arg(key.name, key.description);
-            lists << QString("`%1`").arg(key.name);
-            properties.insert(key.name,
-                              QJsonObject{{"type", "array"},
-                                          {"items", QJsonObject{{"type", "string"}}}});
+            = "Which stash tabs and characters are meant, as one JSON object with any of the "
+              "keys below. A key is what the tool `places` says of a place in its row, under the "
+              "same key, and a place is meant when its row has what the key asks. A text is "
+              "asked by one text or by a list of alternatives, each exact, capitals included: "
+              "{\"type\": \"QuadStash\"}, {\"type\": [\"QuadStash\", \"MapStash\"]}. A number is "
+              "asked by its bounds, {\"min\": 1, \"max\": 9} with either or both: the places "
+              "whose number is `min` or more and `max` or less. Where a row has no such key, as a "
+              "character's has no `type`, the place is meant by no text and no bounds asked of "
+              "it. Any key is also asked by true or false, which ask whether the row says the "
+              "key: it does where it has the key with a value other than false. So "
+              "{\"folder\": true} means the tabs in a folder, {\"fetched\": false} the places "
+              "whose items were never fetched, and {\"public\": false} every place whose row "
+              "does not say that it is public, the characters among them. A flag and a time are "
+              "asked in no other way. The keys:";
+        for (const PlaceField &field : kPlaceFields) {
+            detail += QString(" `%1` (%2%3%4): %5.")
+                          .arg(field.key,
+                               RowKindWord(field.kind),
+                               (field.of == Of::Stash)
+                                   ? ", of a stash tab"
+                                   : ((field.of == Of::Character) ? ", of a character" : ""),
+                               field.values ? QString(", %1").arg(field.values) : QString(),
+                               field.says);
         }
-        detail += QString(" `%1`: %2.").arg(kChecked, kCheckedDescription);
-        properties.insert(kChecked, QJsonObject{{"type", "boolean"}});
         detail += " The values of one key are alternatives and the keys narrow each other: "
-                  "{\"types\": [\"QuadStash\", \"MapStash\"], \"checked\": true} means the quad "
+                  "{\"type\": [\"QuadStash\", \"MapStash\"], \"checked\": true} means the quad "
                   "and map tabs that are checked. {} means every stash tab and character, and so "
                   "does a call without the argument, except to a tool that requires it. A list "
-                  "that is empty means none.";
+                  "that is empty means none. A text asked that no place has is no error: the "
+                  "answer lists it under `matched_nothing`.";
         return ControlArgument{
             "places",
             {{"type", "object"},
              {"description",
-              QString("Which stash tabs and characters are meant: one JSON object with any of "
-                      "the keys %1 (each a list of texts, any of which may match; a type is "
-                      "`QuadStash`, `Character`, ...) and `%2` (true or false). The keys narrow "
-                      "each other, and {} means every place. `help` with the topic `places` "
-                      "says more.")
-                  .arg(lists.join(", "), kChecked)},
-             {"properties", properties},
-             {"additionalProperties", false}},
+              QString("Which stash tabs and characters are meant, by what their rows of the "
+                      "tool `places` say: one JSON object with any of the keys %1. The keys "
+                      "narrow each other, and {} means every place.")
+                  .arg(RowKeysListed(PlaceKeys()))}},
             false,
             detail};
     }();
     return argument;
 }
 
-std::expected<PlaceSelection, QString> SelectPlaces(
-    const QJsonValue &argument,
-    const LocationInventory &inventory,
-    const std::function<bool(const ItemLocation &)> &checked)
+QJsonObject PlaceRow(const ItemLocation &place, const PlaceFacts &facts)
 {
-    if (IsGiven(argument) && !argument.isObject()) {
-        return std::unexpected(Refused("places is not a JSON object"));
-    }
-    const QJsonObject keys = argument.toObject();
+    return Row(place, facts, [](const PlaceField &) { return true; });
+}
 
-    for (const QString &given : keys.keys()) {
-        const bool known = (given == kChecked)
-                           || std::ranges::any_of(kTextKeys, [&given](const TextKey &key) {
-                                  return given == key.name;
-                              });
-        if (!known) {
-            return std::unexpected(Refused(QString("places has no key `%1`").arg(given)));
-        }
+std::expected<PlaceSelection, QString> SelectPlaces(const QJsonValue &argument,
+                                                    const PlaceFacts &facts)
+{
+    // The rule is the one every row is selected by (rowselector.h): what is
+    // asked is read there, and a place answers by its row.
+    auto asked = RowSelector::Read(PlacesArgument().name, PlaceKeys(), argument);
+    if (!asked) {
+        return std::unexpected(asked.error());
     }
-
-    // What the argument says, key by key; nothing for a key it does not give.
-    std::array<std::optional<QStringList>, kTextKeys.size()> wanted;
-    for (size_t k = 0; k < kTextKeys.size(); ++k) {
-        if (const QJsonValue value = keys.value(kTextKeys[k].name); IsGiven(value)) {
-            wanted[k] = Texts(value);
-            if (!wanted[k]) {
-                return std::unexpected(
-                    Refused(QString("`%1` is not a list of texts").arg(kTextKeys[k].name)));
-            }
-        }
-    }
-    std::optional<bool> wanted_checked;
-    if (const QJsonValue value = keys.value(kChecked); IsGiven(value)) {
-        if (!value.isBool()) {
-            return std::unexpected(Refused(QString("`%1` is neither true nor false").arg(kChecked)));
-        }
-        wanted_checked = value.toBool();
-    }
-
-    // A place is meant when it answers to every key given. A tab in a folder
-    // answers to the folder's texts as to its own, and no folder is a place.
-    // A text some place answers to has matched, whatever the other keys say
-    // of that place.
+    // A place is meant when its row has what every key given asks, and no
+    // folder is a place. Of the row, only what is asked is read: a field can
+    // cost a pass over the items, or a read of the store (PlaceFacts).
     PlaceSelection selection;
-    std::array<QSet<QString>, kTextKeys.size()> matched;
-    for (const auto &[_, place] : inventory.entries()) {
+    selection.every = asked->asksNothing();
+    for (const auto &[_, place] : facts.inventory.entries()) {
         if (!place.IsValid() || place.IsFolder()) {
             continue;
         }
-        const ItemLocation *folder = PlaceFolder(place, inventory);
-        bool meant = !wanted_checked || (checked(place) == *wanted_checked);
-        for (size_t k = 0; k < kTextKeys.size(); ++k) {
-            if (!wanted[k]) {
-                continue;
-            }
-            QStringList answers_to{kTextKeys[k].of(place)};
-            if (folder) {
-                answers_to << kTextKeys[k].of(*folder);
-            }
-            bool answers = false;
-            for (const QString &text : answers_to) {
-                if (wanted[k]->contains(text)) {
-                    matched[k].insert(text);
-                    answers = true;
-                }
-            }
-            meant = meant && answers;
-        }
-        if (meant) {
+        const QJsonObject row = Row(place, facts, [&asked](const PlaceField &field) {
+            return asked->asks(field.key);
+        });
+        asked->sees(row);
+        if (asked->selects(row)) {
             selection.places.push_back(place);
         }
     }
@@ -218,20 +342,6 @@ std::expected<PlaceSelection, QString> SelectPlaces(
     std::ranges::sort(selection.places, [](const ItemLocation &a, const ItemLocation &b) {
         return (a < b) || (!(b < a) && (a.id() < b.id()));
     });
-
-    for (size_t k = 0; k < kTextKeys.size(); ++k) {
-        // In the order asked, each once.
-        QJsonArray nothing;
-        QSet<QString> seen = matched[k];
-        for (const QString &text : wanted[k].value_or(QStringList())) {
-            if (!seen.contains(text)) {
-                seen.insert(text);
-                nothing.append(text);
-            }
-        }
-        if (!nothing.isEmpty()) {
-            selection.matched_nothing.insert(kTextKeys[k].name, nothing);
-        }
-    }
+    selection.matched_nothing = asked->matchedNothing();
     return selection;
 }

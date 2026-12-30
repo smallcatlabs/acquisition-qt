@@ -9,6 +9,7 @@
 #include <QAbstractItemModelTester>
 #include <QClipboard>
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -378,11 +379,13 @@ public:
             {"expand <row|all>", When::Session, false, &Impl::expand, "opens a row of the tree"},
             {"collapse <row|all>", When::Session, false, &Impl::collapse, "closes a row of the tree"},
             {"type <text> in <field>", When::Session, false, &Impl::type,
-             "price, <filter> min, <filter> max; replaces what the box holds"},
+             "price, <filter> min, <filter> max, Type; replaces what the box holds"},
             {"clear <field>", When::Session, false, &Impl::clear, "empties the box"},
             {"press enter", When::Session, false, &Impl::pressEnter, "in the box typed in last"},
             {"open group <heading>", When::Session, false, &Impl::openGroup,
              "a group of the search form"},
+            {"name search tab <n> <name>", When::Session, false, &Impl::nameSearchTab,
+             "renames the nth search tab from the left, as Rename Tab of the tab's menu does"},
             {"menu <item>", When::Session, false, &Impl::menu,
              "a menu item by its text, the tree's context menu included"},
             {"answer <text>", When::Session, false, &Impl::answer,
@@ -396,6 +399,10 @@ public:
              "own reply again"},
             {"serve list without <name>", When::Session, true, &Impl::serveListWithout,
              "the tab, or the character, of that name is deleted in the game: no list holds it"},
+            {"serve list with <name> flagged <flag>", When::Session, true,
+             &Impl::serveListWithFlag,
+             "the character of that name is flagged in the game, as deleted, expired, current or "
+             "ruthless: its entry in every list says so"},
             {"hold newer version <version>", When::BeforeStart, true, &Impl::holdNewerVersion,
              "the list of releases names that version, and is kept back until `release`"},
             {"hold stash <n>", When::Session, true, &Impl::holdStash,
@@ -438,7 +445,7 @@ public:
             {"status", true, false, &Impl::showStatus, "the status bar"},
             {"editor", true, false, &Impl::showEditor, "the price editor"},
             {"field <field>", true, false, &Impl::showField,
-             "what a box holds (price, <filter> min, <filter> max), and what it says of it "
+             "what a box holds (price, <filter> min, <filter> max, Type), and what it says of it "
              "where it marks it as wrong"},
             {"menu <title>", true, false, &Impl::showMenu,
              "a menu's entries, one that is off marked (off); `item list` is the item list's own menu"},
@@ -1131,8 +1138,14 @@ private:
             found = PriceEditorControls(f.window()).value;
             return {};
         }
+        // The list of the search form that takes text, by its caption: text
+        // that is none of its entries is a search too (#777).
+        if (const QComboBox *list = listNamed(field); list && list->isEditable()) {
+            found = list->lineEdit();
+            return {};
+        }
         if (!field.endsWith(" min") && !field.endsWith(" max")) {
-            return "the fields are `price`, `<filter> min` and `<filter> max`";
+            return "the fields are `price`, `<filter> min`, `<filter> max` and `Type`";
         }
         // As AppFixture::numberBoxes finds them.
         const bool labelled
@@ -1190,6 +1203,28 @@ private:
         }
         m_fixture->openGroup(heading);
         return {};
+    }
+
+    // `name search tab 2 Rings`: what Rename Tab does, of the menu a
+    // right-click on a search tab opens, with the name typed into its
+    // dialog. Two tabs can be given one name.
+    QString nameSearchTab(const QString &rest)
+    {
+        const int tabs = int(m_fixture->window().SearchTabs().size());
+        bool ok = false;
+        const int tab = rest.section(' ', 0, 0).toInt(&ok);
+        const QString name = rest.section(' ', 1).trimmed();
+        if (!ok || name.isEmpty()) {
+            return "name search tab <n> <name>";
+        }
+        if ((tab < 1) || (tab > tabs)) {
+            return QString("the window has %1 search tabs").arg(tabs);
+        }
+        m_did = true;
+        return m_fixture->answerDialog([&] { m_fixture->window().OnRenameTabClicked(tab - 1); },
+                                       name)
+                   ? QString()
+                   : "no dialog took the answer";
     }
 
     QString answer(const QString &text)
@@ -1307,6 +1342,23 @@ private:
     {
         m_fixture->deleteFromList(name);
         return {};
+    }
+
+    // `serve list with ExampleCharacter2 flagged deleted`: the game's list
+    // says so of the character from now on, as it sends a flag: in the
+    // character's entry, `true`.
+    QString serveListWithFlag(const QString &rest)
+    {
+        static const char *const form
+            = "serve list with <name> flagged <deleted | expired | current | ruthless>";
+        const QStringList said = rest.split(" flagged ");
+        if ((said.size() != 2)
+            || !QStringList{"deleted", "expired", "current", "ruthless"}.contains(said[1])) {
+            return form;
+        }
+        return m_fixture->flagInList(said[0], said[1])
+                   ? QString()
+                   : "the scene's list has no such character: only `scene poe2` has characters";
     }
 
     // `hold newer version 99.0.0`: the answer to the check for updates made
@@ -2049,7 +2101,7 @@ private:
         if (!answer) {
             return QStringList{"(refused: " + answer.error() + ")"};
         }
-        QStringList lines = withTradeSearches(ControlText(*answer)).split('\n');
+        QStringList lines = withFetchTimes(withTradeSearches(ControlText(*answer))).split('\n');
         if (answer->failed) {
             lines.prepend("(the tool could not)");
         }
@@ -2072,6 +2124,32 @@ private:
                                          : found.captured(2);
             text.replace(found.capturedStart(2), found.capturedLength(2), shown);
             from = found.capturedStart(2) + shown.size();
+        }
+        return text;
+    }
+
+    // A place's row says when its items were fetched, and `status` when the
+    // last refresh ended (`last_refresh_ended`), which are other times at
+    // every run. So an answer is printed with `<just now>` in place of a
+    // time under either key that is written as a row writes one, in UTC to
+    // the second, and lies in the ten minutes before now: the fixture stores
+    // its tabs when a scenario begins, and a refresh of the scenario stores
+    // what it fetches. Any other time, and a time written otherwise, is
+    // printed as it is, and so fails the scenario.
+    static QString withFetchTimes(QString text)
+    {
+        static const QRegularExpression fetched(
+            R"re("(?:fetched|last_refresh_ended)": ?"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)")re");
+        const QDateTime now = QDateTime::currentDateTimeUtc();
+        qsizetype from = 0;
+        for (auto found = fetched.match(text, from); found.hasMatch();
+             found = fetched.match(text, from)) {
+            const QDateTime at = QDateTime::fromString(found.captured(1), Qt::ISODate);
+            const qint64 ago = at.isValid() ? at.secsTo(now) : -1;
+            const QString shown = ((ago >= 0) && (ago <= 600)) ? QString("<just now>")
+                                                               : found.captured(1);
+            text.replace(found.capturedStart(1), found.capturedLength(1), shown);
+            from = found.capturedStart(1) + shown.size();
         }
         return text;
     }
@@ -2139,21 +2217,22 @@ private:
         ItemsManager &items = m_fixture->access().itemsManager();
         if (!items.property("acq_driver_watched").toBool()) {
             // When the stored items are in; how each refresh ends; and from
-            // the request to its one terminal event, a refresh is on its way.
+            // the worker's RefreshStarted to its RefreshFinished, a refresh
+            // is on its way.
             items.setProperty("acq_driver_watched", true);
             QObject::connect(&items, &ItemsManager::ItemsRefreshed, &items, [this](bool initial) {
                 m_loaded |= initial;
             });
-            // A refresh the timer asks for is run, or dropped without a
-            // word, nearly always because one is on its way already. (One
-            // dropped before the first load would leave this set; the sure
-            // form of the rule is a check in the product code.)
-            QObject::connect(&items, &ItemsManager::UpdateSignal, &items, [this] {
-                m_in_refresh = true;
-            });
-            QObject::connect(&items, &ItemsManager::AutoUpdateSignal, &items, [this] {
-                m_in_refresh = true;
-            });
+            // The pair is the worker's own: once each for an update it
+            // accepts. A request is not a refresh: one the worker refuses,
+            // or drops without a word, sets nothing, and one it keeps while
+            // the stored items load (#994) starts after they are published,
+            // so the first filling of the tree, which may reset its model,
+            // is inside no refresh.
+            QObject::connect(&m_fixture->access().itemsWorker(),
+                             &RefreshWorker::RefreshStarted,
+                             &items,
+                             [this] { m_in_refresh = true; });
             QObject::connect(&items,
                              &ItemsManager::RefreshFinished,
                              &items,

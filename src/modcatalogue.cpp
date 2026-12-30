@@ -20,6 +20,16 @@ namespace {
 
 } // namespace
 
+double MeanOf(std::span<const double> numbers)
+{
+    double sum = 0.0;
+    for (const double number : numbers) {
+        sum += number;
+    }
+    // A mod with no number has no value to average (#265).
+    return numbers.empty() ? 0.0 : sum / static_cast<double>(numbers.size());
+}
+
 ModCatalogue::ModCatalogue(const std::set<QString> &names)
     : m_names(names.begin(), names.end())
 {
@@ -54,10 +64,9 @@ QString ModCatalogue::generic(const QString &line)
     return result;
 }
 
-std::optional<double> ModCatalogue::MatchMod(QStringView match, QStringView mod)
+std::optional<ModNumbers> ModCatalogue::MatchMod(QStringView match, QStringView mod)
 {
-    double sum = 0.0;
-    int count = 0;
+    ModNumbers numbers;
     qsizetype pos = 0;
     for (const QChar c : match) {
         if (pos == mod.size()) {
@@ -71,8 +80,7 @@ std::optional<double> ModCatalogue::MatchMod(QStringView match, QStringView mod)
             }
             // Read in the C locale whatever the process locale is: the
             // game always writes a decimal point (#132).
-            sum += mod.sliced(start, pos - start).toDouble();
-            ++count;
+            numbers.push_back(mod.sliced(start, pos - start).toDouble());
         } else if (c == mod[pos]) {
             ++pos;
         } else {
@@ -82,16 +90,15 @@ std::optional<double> ModCatalogue::MatchMod(QStringView match, QStringView mod)
     if (pos != mod.size()) {
         return std::nullopt;
     }
-    // A mod with no number has no value to average (#265).
-    return count > 0 ? sum / count : 0.0;
+    return numbers;
 }
 
 std::optional<ModCatalogue::Match> ModCatalogue::match(const QString &line,
                                                        const QString &generic_line) const
 {
     if (const auto name = m_names.find(generic_line); name != m_names.end()) {
-        if (const auto value = MatchMod(generic_line, line)) {
-            return Match{*name, *value};
+        if (auto numbers = MatchMod(generic_line, line)) {
+            return Match{*name, std::move(*numbers)};
         }
     }
     const auto bucket = m_by_shape.find(shape(line));
@@ -99,8 +106,8 @@ std::optional<ModCatalogue::Match> ModCatalogue::match(const QString &line,
         return std::nullopt;
     }
     for (const size_t index : bucket->second) {
-        if (const auto value = verify(m_templates[index], line)) {
-            return Match{m_templates[index].name, *value};
+        if (auto numbers = verify(m_templates[index], line)) {
+            return Match{m_templates[index].name, std::move(*numbers)};
         }
     }
     return std::nullopt;
@@ -141,11 +148,10 @@ ModCatalogue::Template ModCatalogue::tokenize(const QString &name)
     return result;
 }
 
-std::optional<double> ModCatalogue::verify(const Template &templ, const QString &line)
+std::optional<ModNumbers> ModCatalogue::verify(const Template &templ, const QString &line)
 {
+    ModNumbers numbers;
     qsizetype pos = 0;
-    double sum = 0.0;
-    int count = 0;
     for (const Token &token : templ.tokens) {
         if (token.kind == Kind::Literal) {
             if (!QStringView(line).sliced(pos).startsWith(token.literal)) {
@@ -167,12 +173,11 @@ std::optional<double> ModCatalogue::verify(const Template &templ, const QString 
         if (has_sign != (token.kind == Kind::SignedNumber)) {
             return std::nullopt;
         }
-        sum += text.toDouble();
-        ++count;
+        numbers.push_back(text.toDouble());
         pos += text.size();
     }
     if (pos != line.size()) {
         return std::nullopt;
     }
-    return count > 0 ? sum / count : 0.0;
+    return numbers;
 }

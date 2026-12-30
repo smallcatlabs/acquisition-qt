@@ -551,7 +551,8 @@ void ItemLegacyTest::aFlaskEnchantedInTheSacredGroveIsHarvestEnchanted()
 void ItemLegacyTest::aFlaskEnchantedByAnOrbIsNotHarvestEnchanted()
 {
     const auto flask = readSceneItem("character-guardian.json", "Ruby Flask", realGameData());
-    QCOMPARE(flask->text_mods(ModSection::Enchant), (ItemMods{"Used when Charges reach full"}));
+    QCOMPARE(textsOf(flask->text_mods(ModSection::Enchant)),
+             (std::vector<QString>{"Used when Charges reach full"}));
     QVERIFY(!flask->IsLegacy(LegacyKind::HarvestFlaskEnchantment));
 
     const Item life = buildReal(enchanted("Small Life Flask", {"Used when Charges reach full"}));

@@ -185,15 +185,17 @@ After `start`:
 | `select <row>` | the first row whose name contains the text |
 | `select shop history <n>` | the nth row of the update history window, from the top |
 | `expand <row>`, `collapse <row>`, `expand all`, `collapse all` | the tree |
-| `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`; replaces what the box holds |
+| `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`, or `Type`, the list of the search form that takes text; replaces what the box holds |
 | `press enter` | in the box typed in last |
 | `open group <heading>` | a group of the search form |
+| `name search tab <n> <name>` | renames the nth search tab from the left, as **Rename Tab** of the menu a right-click on the tab opens does |
 | `menu <item>` | a menu item by its text, the tree's context menu included; an item that is off is refused |
 | `answer <text>` | for the dialog the next `menu` or `click` line opens to ask for a text: `answer <a trade link>`, then `click Import Trade Link` |
 | `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |
 | `serve stash <n> without <item>`, `serve stash <n> with note <note> on <item>`, `serve stash <n> as <text>`, `serve stash <n>` | what the API answers for a tab from now on: an item gone, an item priced in the game by a note, any text, the tab's own reply again |
 | `serve stash <n> named <name>` | the tab renamed in the game: in the list and in its own reply, until it is named again |
 | `serve list without <name>` | the tab, or the character, of that name deleted in the game: no list the API serves holds it from now on |
+| `serve list with <name> flagged <flag>` | the character of that name flagged in the game, as `deleted`, `expired`, `current` or `ruthless`: its entry in every list the API serves from now on has the flag, as the game sends one (`"deleted": true`). No captured reply has `deleted` or `expired`, which is why a line writes them |
 | `hold stash <n>`, `hold game data`, `release`, `release game data` | keeps that tab's reply back, or what the game data's server of the session's game says its version is, until released: all of them, or only the game data's. A session whose first game data is kept back shows no items until then |
 | `serve game data version <version>` | what the game data's server of the session's game says its version is: another than the one saved, and the files are downloaded (also before `start`; a new process answers as the first did until it is written again) |
 | `damage stored stash <n> unreadable`, `damage stored stash <n> outdated` | before `login`, for a scenario about a store that lost a tab (#518, #521): the tab's stored reply cannot be read, or is of an earlier payload version. Nothing a user does leaves a store so, which is why the line says it |
@@ -219,7 +221,7 @@ What a checkpoint can print:
 | `search tabs` | the search tabs above the item list, as each is labelled, the one shown after `>` |
 | `shop history` | the update history window, once `menu Update history...` opened it: its rows without their time, the marked one after `>`, and what the window says of that one |
 | `backups` | the backups in the data directory; whether the status bar says what they use; how often the log said it |
-| `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`), and after `!` what it says of it where it marks it as wrong |
+| `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`, `Type`), and after `!` what it says of it where it marks it as wrong |
 | `prices` | the prices in the user store on disk |
 | `api`, `website`, `game data`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind. `website` leaves out the posts to the token endpoint, which is on the same host: `token posts` prints those. Of a code exchange, the verifier is printed as whether the challenge in the browser's address was made from it, and the redirect address as whether it is the one the browser was given |
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |
@@ -227,7 +229,7 @@ What a checkpoint can print:
 | `listener` | whether the login listens for the browser to come back: `open` or `closed` |
 | `login`, `session`, `stored token`, `cookie`, `clipboard` | the login window, with `(off)` after a button that cannot be pressed and `(not shown)` after an error that is hidden; who is logged in; the stored login; the POESESSID; the clipboard |
 | `theme`, `icon` | the theme whose style sheet is in force; whether the picture of the selected item is shown, or what stands in its place |
-| `control <tool> [arguments]` | what a tool of the local control (`src/control`, `docs/user/local-control.md`) answers, called over the socket of the data directory as `acquisition control <tool> [arguments]` calls it: its text, after `(the tool could not)` where it failed; the sentence that nothing answers, where the control is off or nobody is logged in. A tool that acts is called by this line too: it prints the tool's answer, and what the tool set off has happened before the next line, as after any line. A trade link in an answer is printed with the search it holds, between `<` and `>`, in place of the id at its end: the id is that search gzipped (T36), and its bytes differ with the zlib Qt was built on. A tool is tested by a file with this line |
+| `control <tool> [arguments]` | what a tool of the local control (`src/control`, `docs/user/local-control.md`) answers, called over the socket of the data directory as `acquisition control <tool> [arguments]` calls it: its text, after `(the tool could not)` where it failed; the sentence that nothing answers, where the control is off or nobody is logged in. A tool that acts is called by this line too: it prints the tool's answer, and what the tool set off has happened before the next line, as after any line. A trade link in an answer is printed with the search it holds, between `<` and `>`, in place of the id at its end: the id is that search gzipped (T36), and its bytes differ with the zlib Qt was built on. The time a place's row says its items were fetched at (`fetched`), and the time the last refresh ended at (`last_refresh_ended`), is printed as `<just now>`, where it is written as a row writes one and lies in the ten minutes before the checkpoint; any other is printed as it is. A tool is tested by a file with this line |
 | `log` | the lines logged at info and above since the last look. For reading with `acq_drive`, where the transcript holds it as comments; a file cannot expect it, since a line may hold a path or a time |
 
 ## What every scenario is held to
@@ -237,3 +239,7 @@ no error logged that no `expect log` names; nothing Qt's model tester objects
 to in the tree's model; no reset of that model inside a refresh. At the end:
 no dialog and no browser address that no checkpoint printed. A scenario states
 only what it is about.
+
+A refresh is one the worker accepted, from its `RefreshStarted` to its
+`RefreshFinished`. The first filling of the tree may reset the model, and is
+inside none: a refresh asked for while the stored items load starts after it.

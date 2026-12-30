@@ -281,7 +281,7 @@ namespace {
             result.logged << loggedLines(name, reply);
             result.census.add(game_data, reply.items);
             for (const auto &item : reply.items) {
-                for (const auto &[mod, value] : item->mod_table()) {
+                for (const auto &[mod, value] : modTableOf(*item)) {
                     result.mod_names.insert(mod);
                 }
                 for (const ItemMods &lines : item->text_mods()) {

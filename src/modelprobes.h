@@ -62,6 +62,10 @@ struct ModelProbes
     std::int64_t sort_remap_steps = 0;
     std::int64_t index_lookup_steps = 0;
 
+    // Lines of the table of mod lines a sum by name read (ModSum), each row of
+    // the Mods filter for itself.
+    std::int64_t mod_lines_read = 0;
+
     // Selected rows examined to carry a selection through a delta (#282): rows
     // read from the selection before it and bucket rows walked to restore it
     // after (TreeViewController).

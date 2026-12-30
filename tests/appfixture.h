@@ -36,6 +36,7 @@
 #include <memory>
 #include <optional>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "application.h"
@@ -701,12 +702,52 @@ public:
         answerList();
     }
 
+    // The character of that name is flagged in the game: its entry in every
+    // list the API serves from now on has the flag, as the game sends one
+    // (`"deleted": true`). False where the scene's list has no such
+    // character.
+    bool flagInList(const QString &name, const QString &flag)
+    {
+        if (m_scene != Scene::Poe2Characters) {
+            return false;
+        }
+        for (const QJsonValue character :
+             QJsonDocument::fromJson(readScene("poe2-characters-two-leagues.json"))["characters"]
+                 .toArray()) {
+            if (character["name"].toString() == name) {
+                m_flagged.push_back({name, flag});
+                answerList();
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Replaces what the API serves for one tab from now on.
     void serveStash(const QString &id, const QByteArray &stash_object)
     {
         answerApiUrl(QString("/stash/%1/%2").arg(kLeague, id),
                      "stash-request-limit",
                      "{\"stash\":" + stash_object + "}");
+    }
+
+    // Keeps the reply to a refresh of one tab back until network->release():
+    // a refresh of the tab runs until then. Only the tab's own reply, not
+    // the probe before it.
+    void holdStash(const Tab &tab)
+    {
+        const QString url = apiUrl(QString("/stash/%1/%2").arg(kLeague, tab.id));
+        network->answer([url,
+                         body = "{\"stash\":" + tab.reply
+                                + "}"](QNetworkAccessManager::Operation op,
+                                       const QUrl &asked) -> std::optional<ScriptedNetwork::Answer> {
+            if ((op != QNetworkAccessManager::GetOperation) || (asked.toString() != url)) {
+                return std::nullopt;
+            }
+            ScriptedNetwork::Answer answer = apiAnswer("stash-request-limit", body);
+            answer.hold = true;
+            return answer;
+        });
     }
 
     static QString apiUrl(const QString &path) { return "https://api.pathofexile.com" + path; }
@@ -990,19 +1031,28 @@ private:
     }
 
     // The list the session's realm serves, of characters or of stashes,
-    // without what was deleted (deleteFromList).
+    // without what was deleted (deleteFromList), and with the flags that
+    // were put on a character (flagInList).
     void answerList()
     {
         if (m_scene == Scene::Poe2Characters) {
-            // The scene's reply as it is, until a character is deleted.
+            // The scene's reply as it is, until a character is deleted or
+            // flagged.
             QByteArray list = readScene("poe2-characters-two-leagues.json");
-            if (!m_deleted.isEmpty()) {
+            if (!m_deleted.isEmpty() || !m_flagged.empty()) {
                 QJsonArray characters;
                 for (const QJsonValue character :
                      QJsonDocument::fromJson(list)["characters"].toArray()) {
-                    if (!m_deleted.contains(character["name"].toString())) {
-                        characters.append(character);
+                    if (m_deleted.contains(character["name"].toString())) {
+                        continue;
                     }
+                    QJsonObject entry = character.toObject();
+                    for (const auto &[name, flag] : m_flagged) {
+                        if (name == entry["name"].toString()) {
+                            entry.insert(flag, true);
+                        }
+                    }
+                    characters.append(entry);
                 }
                 list = QJsonDocument(QJsonObject{{"characters", characters}}).toJson();
             }
@@ -1036,6 +1086,7 @@ private:
 
     Scene m_scene;
     QStringList m_deleted; // tabs and characters, by name (deleteFromList)
+    std::vector<std::pair<QString, QString>> m_flagged; // a character and a flag (flagInList)
     std::unique_ptr<QSettings> m_settings;
     int m_rows{0}; // of the tree, once the cached items are loaded
     QTimer m_dialog_watch;

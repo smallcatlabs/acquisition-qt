@@ -4,7 +4,6 @@
 #include "filters/filtermatchers.h"
 
 #include <algorithm>
-#include <cmath>
 
 #include <QStringList>
 #include <QtGlobal>
@@ -13,6 +12,7 @@
 #include <type_traits>
 
 #include "filters/itemcategories.h"
+#include "filters/modsmatcher.h"
 #include "item.h"
 #include "itemlegacy/itemlegacy.h"
 #include "poe/types/frametype.h"
@@ -162,6 +162,50 @@ bool MatchesAltart(const Item &item)
     return false;
 }
 
+QString RarityOf(const Item &item)
+{
+    const QStringList &choices = RarityChoices();
+    const auto frame = item.frameType();
+    if (!frame) {
+        return QString();
+    }
+    switch (*frame) {
+    case poe::FrameType::Normal:
+        return choices[1];
+    case poe::FrameType::Magic:
+        return choices[2];
+    case poe::FrameType::Rare:
+        return choices[3];
+    case poe::FrameType::Unique:
+        return choices[4];
+    case poe::FrameType::Foil:
+    case poe::FrameType::SupporterFoil:
+        return choices[5];
+    default:
+        return QString();
+    }
+}
+
+QString CategoryOf(const Item &item, const FilterCatalog &catalog)
+{
+    const QString &category = item.category();
+    if (category.isEmpty()) {
+        return category;
+    }
+    for (const FilterSpec &spec : catalog) {
+        const auto *payload = std::get_if<ComboPayload>(&spec.payload);
+        if (!payload || (payload->matchKind != ComboMatchKind::CategoryContains)) {
+            continue;
+        }
+        for (const QString &choice : payload->choices) {
+            if (choice.compare(category, Qt::CaseInsensitive) == 0) {
+                return choice;
+            }
+        }
+    }
+    return category;
+}
+
 bool matches(const Item &item, const TextState &state, const TextPayload &payload)
 {
     return payload.value(item).toLower().contains(state.query.toLower());
@@ -193,27 +237,15 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
         return !payload.choices.contains(state.value, Qt::CaseInsensitive);
     }
     case ComboMatchKind::Rarity: {
-        const QString &query = state.value;
+        // The item's own rarity, or the choice for the three rarities that
+        // are not unique.
         const QStringList &choices = RarityChoices();
-        const auto frame = item.frameType();
-        if (!frame) {
+        const QString rarity = RarityOf(item);
+        if (rarity.isEmpty()) {
             return false;
         }
-        switch (*frame) {
-        case poe::FrameType::Normal:
-            return (query == choices[1]) || (query == choices[6]);
-        case poe::FrameType::Magic:
-            return (query == choices[2]) || (query == choices[6]);
-        case poe::FrameType::Rare:
-            return (query == choices[3]) || (query == choices[6]);
-        case poe::FrameType::Unique:
-            return query == choices[4];
-        case poe::FrameType::Foil:
-        case poe::FrameType::SupporterFoil:
-            return query == choices[5];
-        default:
-            return false;
-        }
+        return (state.value == rarity)
+               || ((state.value == choices[6]) && (choices.indexOf(rarity) <= 3));
     }
     case ComboMatchKind::Legacy: {
         const auto &legacy = item.legacy();
@@ -231,12 +263,13 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
     Q_ASSERT(false);
     return false;
 }
-namespace {
 
-    bool Within(double value, const std::optional<double> &min, const std::optional<double> &max)
-    {
-        return (!min || value >= *min) && (!max || value <= *max);
-    }
+bool Within(double value, const std::optional<double> &min, const std::optional<double> &max)
+{
+    return (!min || value >= *min) && (!max || value <= *max);
+}
+
+namespace {
 
     // Whether these sockets, `count` of them in all, are what is asked for.
     // Each colour counts its own sockets, as on the trade site: a white one
@@ -254,7 +287,8 @@ namespace {
 bool matches(const Item &item, const MinMaxState &state, const MinMaxPayload &payload)
 {
     if (!payload.present(item)) {
-        return !state.min.has_value() && !state.max.has_value();
+        return payload.absent ? Within(*payload.absent, state.min, state.max)
+                              : (!state.min.has_value() && !state.max.has_value());
     }
     return Within(payload.value(item), state.min, state.max);
 }
@@ -294,56 +328,9 @@ bool matches(const Item &item, const BoolState &state, const BoolPayload &payloa
 {
     return !state.choice.has_value() || payload.predicate(item) == *state.choice;
 }
-namespace {
-
-    bool MatchesGroup(const ModTable &stats, const StatGroup &group)
-    {
-        if (!group.takesPart()) {
-            return true;
-        }
-        int rows = 0;    // that take part
-        int absent = 0;  // of those, the ones whose stat the item lacks
-        int matched = 0; // and the ones that match
-        double sum = 0;
-        for (const ModRow &row : group.rows) {
-            if (!row.takesPart()) {
-                continue;
-            }
-            ++rows;
-            const auto stat = stats.find(row.mod);
-            if (stat == stats.end()) {
-                ++absent;
-            } else if (Within(stat->second, row.min, row.max)) {
-                ++matched;
-                sum += stat->second * row.weight.value_or(1);
-            }
-        }
-
-        switch (group.type) {
-        case StatGroupType::And:
-            return matched == rows;
-        case StatGroupType::Not:
-            return matched == 0;
-        case StatGroupType::If:
-            return matched + absent == rows;
-        case StatGroupType::Count:
-            return Within(matched, group.min, group.max);
-        case StatGroupType::WeightedSum:
-            // To six decimals: in binary, 12 * 0.1 is a hair more than 1.2.
-            return Within(std::round(sum * 1e6) / 1e6, group.min, group.max);
-        }
-
-        Q_ASSERT(false);
-        return false;
-    }
-
-} // namespace
-
 bool matches(const Item &item, const ModsState &state, const ModsPayload &)
 {
-    return std::ranges::all_of(state.groups, [&item](const StatGroup &group) {
-        return MatchesGroup(item.mod_table(), group);
-    });
+    return ModsMatcher(state).matches(item);
 }
 
 bool MatchesFilter(const Item &item, const FilterSpec &spec, const FilterState &state)

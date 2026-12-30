@@ -49,8 +49,8 @@ Acquisition runs one refresh at a time. While one is running, **Fetch tabs
 list**, **Refresh checked tabs**, **Refresh all tabs** and **Refresh Selected**
 are greyed out, until it has ended or failed. A refresh you start while
 Acquisition is still loading the stored items after login is not lost: a
-message says *This items worker is still initializing, but an update request
-has been queued.*, and the refresh starts when the load has ended.
+message says *Acquisition is still loading the stored items. The refresh
+starts when they are loaded.*
 
 The refresh replaces the items in the window tab by tab as downloads finish.
 
@@ -108,7 +108,7 @@ minutes.
 
 ## From a script or an AI agent
 
-[Local control](local-control.md) can start a refresh and follow it: its tools
-`refresh` and `menu` do what **Refresh Selected** and the first three entries
-of the **Tabs** menu do, `check` ticks and clears the check boxes, and `status` says
+[Local control](local-control.md) can start a refresh and follow it: its tool
+`refresh` does what **Refresh Selected** and the first three entries of the
+**Tabs** menu do, `check` ticks and clears the check boxes, and `status` says
 whether a refresh is running and how the last one ended.

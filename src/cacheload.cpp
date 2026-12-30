@@ -193,7 +193,11 @@ CachedItems LoadCachedItems(const GameData &game_data,
         }
         report(QString("Parsing items from character %1/%2: %3")
                    .arg(QString::number(i), QString::number(characters.size()), name));
-        const ItemLocation location(*character, realm);
+        // The place is the one the list entry made, as in a refresh, where
+        // a character is fetched for the place its list entry gave it: what
+        // the list says of the character (#985) is not read again from the
+        // character's own reply, which was fetched at another moment.
+        const ItemLocation location(characters[i], realm);
         if (const auto fetched = character_times->find(character->id);
             fetched != character_times->end()) {
             result.fetched_at.emplace(FetchSourceKey::ForLocation(location), fetched->second);

@@ -1,0 +1,100 @@
+# The local control's tool `searches` (docs/user/local-control.md, #985)
+# answers each tab's `filters`, and `off` where a group of the tab is
+# switched off: what the tab asks, in the form a search is stored in
+# (src/searchjson.h) and under the keys `search` of `items` takes. So a
+# search built in the window is an example of the form, and what a row holds
+# can be given back, as it is or with a value changed.
+setting local_control true
+start
+login
+
+# A tab built in the search form: a list, a number and a flag.
+choose Rare in Rarity
+open group Miscellaneous
+type 70 in Item Level min
+choose Yes in Priced
+# And one as Import Trade Link opens it: a text, sockets, stats in two
+# groups with a row switched off, and a group of filters switched off.
+# {"term":"close","stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_life","value":{"min":20}}]},{"type":"count","value":{"min":1},"filters":[{"id":"pseudo.pseudo_total_cold_resistance","value":{"min":15}},{"id":"pseudo.pseudo_total_fire_resistance","value":{"min":20},"disabled":true}]}],"filters":{"socket_filters":{"filters":{"links":{"min":3,"r":2}}},"req_filters":{"disabled":true,"filters":{"lvl":{"max":10}}}}}
+answer H4sIAAAAAAAA_42O0WrDMAxF_-U-m5Fk7EW_UkLwbAVMVbuzldIR9O8jK5SU0jG_SEi653iFcj2BEKQ0hkNTrw10WKHfZwbB5wiHOYlyvS1SBOHceInl7VYmLeplkjRviIuXhUErTimDhs5sNHfnhbJkfbrq7Z-OUCROlVtq6nN41vUftsle5udU-a_80JlDTM1_CkeQ1oVttHH3uxWthCPrtJvsWkn52O64d4cKGszMofLXPvMoeRDIRX4J_grqO9veD_4cYuqpAQAA
+click Import Trade Link
+check search tabs
+  |   Search 1 [3]
+  | > Search 2 [1]
+check control searches {"detail": "full"}
+  | {
+  |     "searches": [
+  |         {"current":false,"filters":{"acquisition.priced":{"choice":true},"misc_filters.ilvl":{"min":70},"type_filters.rarity":{"value":"Rare"}},"items":3,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":70}}},"type_filters":{"disabled":false,"filters":{"rarity":{"option":"rare"}}}}}>","trade_link_notes":["The site has no filter \"Priced\"."]},
+  |         {"current":true,"filters":{"acquisition.name":{"query":"close"},"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"min":20,"mod":"+# total maximum Life"}],"type":"and"},{"enabled":true,"min":1,"rows":[{"enabled":true,"min":15,"mod":"+#% total to Cold Resistance"},{"enabled":false,"min":20,"mod":"+#% total to Fire Resistance"}],"type":"count"}]},"req_filters.lvl":{"max":10},"socket_filters.links":{"min":3,"r":2}},"items":1,"name":"Search 2","off":["requirements"],"trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"term":"close","stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_life","value":{"min":20},"disabled":false}]},{"type":"count","filters":[{"id":"pseudo.pseudo_total_cold_resistance","value":{"min":15},"disabled":false},{"id":"pseudo.pseudo_total_fire_resistance","value":{"min":20},"disabled":true}],"value":{"min":1}}],"filters":{"req_filters":{"disabled":true,"filters":{"lvl":{"max":10}}},"socket_filters":{"disabled":false,"filters":{"links":{"min":3,"r":2}}}}}>"}
+  |     ]
+  | }
+
+# Each tab's filters given back match what the tab matches.
+check control items {"search": {"tab": "Search 1"}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 3,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"tab": "Search 2"}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"acquisition.priced":{"choice":true},"misc_filters.ilvl":{"min":70},"type_filters.rarity":{"value":"Rare"}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 3,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"acquisition.name":{"query":"close"},"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"min":20,"mod":"+# total maximum Life"}],"type":"and"},{"enabled":true,"min":1,"rows":[{"enabled":true,"min":15,"mod":"+#% total to Cold Resistance"},{"enabled":false,"min":20,"mod":"+#% total to Fire Resistance"}],"type":"count"}]},"req_filters.lvl":{"max":10},"socket_filters.links":{"min":3,"r":2}}, "off": ["requirements"]}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# With a value changed: the first tab's filters from item level 79, and the
+# second's with its row of fire resistance switched on, which the helmet has.
+check control items {"search": {"filters": {"acquisition.priced":{"choice":true},"misc_filters.ilvl":{"min":79},"type_filters.rarity":{"value":"Rare"}}}}
+  | {
+  |     "items": [
+  |         {"category":"Belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"acquisition.name":{"query":"close"},"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"min":20,"mod":"+# total maximum Life"}],"type":"and"},{"enabled":true,"min":2,"rows":[{"enabled":true,"min":15,"mod":"+#% total to Cold Resistance"},{"enabled":true,"min":20,"mod":"+#% total to Fire Resistance"}],"type":"count"}]},"req_filters.lvl":{"max":10},"socket_filters.links":{"min":3,"r":2}}, "off": ["requirements"]}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# Without `off` the group is in force, and the helmet needs level 60.
+check control items {"search": {"filters": {"acquisition.name":{"query":"close"},"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"min":20,"mod":"+# total maximum Life"}],"type":"and"},{"enabled":true,"min":1,"rows":[{"enabled":true,"min":15,"mod":"+#% total to Cold Resistance"},{"enabled":false,"min":20,"mod":"+#% total to Fire Resistance"}],"type":"count"}]},"req_filters.lvl":{"max":10},"socket_filters.links":{"min":3,"r":2}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# The tool looked: the tabs are as they were.
+check search tabs
+  |   Search 1 [3]
+  | > Search 2 [1]
+check dialogs

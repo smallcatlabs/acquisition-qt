@@ -25,6 +25,7 @@
 #include "filters/filterspec.h"
 #include "items_model.h"
 #include "locationinventory.h"
+#include "modelprobes.h"
 #include "search.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -97,6 +98,7 @@ private slots:
     void backgroundSearchSignalsNothing();
     // With no search shown (before the first, or after the shown one was
     // deleted), every command the window can give does nothing.
+    void aSearchThatIsLeftDropsItsMatcher();
     void commandsWithNoSearchShownDoNothing_data();
     void commandsWithNoSearchShownDoNothing();
     // #639: while a mouse press is open on the rows, what a price change
@@ -985,6 +987,38 @@ void TreeViewControllerTest::backgroundSearchSignalsNothing()
     QCOMPARE(s.drawn, QStringList());
     QCOMPARE(s.settled, 0);
     QCOMPARE(s.current(), QString("nothing"));
+}
+
+// #1003: what the Mods filter works out for each mod line of the session is
+// held for the search that is shown, and for no other tab.
+void TreeViewControllerTest::aSearchThatIsLeftDropsItsMatcher()
+{
+    Scene s;
+    const auto mods = std::ranges::find_if(s.catalog, [](const FilterSpec &spec) {
+        return std::holds_alternative<ModsPayload>(spec.payload);
+    });
+    QVERIFY(mods != s.catalog.end());
+    s.search->setFilterState(mods - s.catalog.begin(),
+                             ModsState{{StatGroup{StatGroupType::Not, {ModRow{"# to a Mod"}}}}});
+    s.refilter();
+
+    auto &probes = ModelProbes::instance();
+    const auto counting = qScopeGuard([&probes] {
+        probes.enabled = false;
+        probes.reset();
+    });
+    probes.reset();
+    probes.enabled = true;
+    const Item &item = *s.alpha.items.front();
+    QVERIFY(s.search->MatchesActiveFilters(item));
+    QCOMPARE(probes.mod_lines_read, 0);
+
+    s.switchTo(*s.other);
+    probes.reset();
+    QVERIFY(s.search->MatchesActiveFilters(item));
+    QCOMPARE(probes.mod_lines_read,
+             static_cast<std::int64_t>(item.mod_line_table()->read().lineCount()));
+    QVERIFY(probes.mod_lines_read > 0);
 }
 
 void TreeViewControllerTest::commandsWithNoSearchShownDoNothing_data()

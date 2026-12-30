@@ -1,0 +1,92 @@
+# A row of a stash tab or a character says when its items were fetched from
+# the game, as `fetched` (docs/user/local-control.md, #985): the time its
+# stored reply was fetched at, which the store keeps. So it is true of a
+# refresh of this run as of what an earlier run stored, and a place whose
+# items were never fetched has no such key, and is selected by that. This
+# checkpoint prints a time of the last minutes as `<just now>`
+# (tests/scenarios/README.md).
+setting local_control true
+empty store
+start
+login
+
+# The lists alone: the tabs are known, and no tab's items were ever fetched.
+check control refresh {"lists_only": true}
+  | {
+  |     "refresh_running": true,
+  |     "then": "status with wait answers when the refresh has ended"
+  | }
+check control places
+  | {
+  |     "left_out": 0,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":0,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","id":"841d47b994","index":21,"items":0,"kind":"stash","locked":true,"name":"~price 2 chaos","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":0,"kind":"stash","locked":false,"name":"Market","public":true,"type":"PremiumStash"}
+  |     ]
+  | }
+
+# One tab is refreshed. The answer's rows are the places as they were before
+# the refresh, and afterwards that tab's row says when, and no other's.
+check control refresh {"places": {"name": "Market"}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":0,"kind":"stash","locked":false,"name":"Market","public":true,"type":"PremiumStash"}
+  |     ],
+  |     "refresh_running": true,
+  |     "then": "status with wait answers when the refresh has ended"
+  | }
+check control places
+  | {
+  |     "left_out": 0,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":0,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","id":"841d47b994","index":21,"items":0,"kind":"stash","locked":true,"name":"~price 2 chaos","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
+  |     ]
+  | }
+
+# The time is the store's, so the next run says it too.
+restart
+login
+check control places {"places": {"items": {"min": 1}}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
+  |     ]
+  | }
+
+# A time is asked as any key can be, by true or false: whether the row has
+# one (#995). So the places never fetched are those asked by false.
+check control places {"places": {"fetched": false}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":0,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","id":"841d47b994","index":21,"items":0,"kind":"stash","locked":true,"name":"~price 2 chaos","public":false,"type":"PremiumStash"}
+  |     ]
+  | }
+check control places {"places": {"fetched": true}, "limit": 0}
+  | {
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+
+# And it is asked in no other way.
+check control places {"places": {"fetched": "2026-12-30T10:11:12Z"}}
+  | (the tool could not)
+  | `fetched` is neither true nor false: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time: true or false). Any key also takes true or false: whether a row says it

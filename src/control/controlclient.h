@@ -81,8 +81,13 @@ ControlAnswer CallControl(const QDir &data_dir,
 // server on standard input and output: it lists the tools itself, since a
 // client lists them once, when it starts the server, and Acquisition may be
 // started later; only a call goes to the running application, each on a
-// connection of its own. Both answer the tool `help` themselves
+// connection of its own and, since a tool may keep its answer for a while
+// (`wait`), on a thread of its own: the answers are written as they come, in
+// whichever order, and the answers still owed when the input ends are waited
+// for. Both answer the tool `help` themselves
 // (ControlHelpAnswer): it is the table in full, and needs no application.
+// Its one topic that is not of the table, the filters a search can ask, goes
+// to the application as a call does.
 enum class ControlMode { Control, Mcp };
 std::optional<ControlMode> ControlModeOf(int argc, char *argv[]);
 

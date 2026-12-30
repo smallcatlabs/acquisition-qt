@@ -10,9 +10,17 @@
 #include <cstddef>
 #include <optional>
 #include <set>
+#include <span>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+
+// The numbers of a mod line, in the order they stand in it.
+using ModNumbers = std::vector<double>;
+
+// The value of a mod line: the mean of its numbers, added up in their order,
+// or 0 when it has none (#265).
+double MeanOf(std::span<const double> numbers);
 
 // The mod names a line can be filed under, built once from the stat
 // translations and not changed afterwards (GameData holds one).
@@ -31,7 +39,9 @@ public:
     struct Match
     {
         QString name; // the catalogue's own string, which the items share
-        double value;
+        // Those at the name's placeholders. A number the name itself holds
+        // ("Level 20") is not one of them.
+        ModNumbers numbers;
     };
 
     ModCatalogue() = default;
@@ -40,10 +50,10 @@ public:
     // The rewrite the lookup has always used.
     static QString generic(const QString &line);
 
-    // The value of a mod line that fits a template: the average of the numbers
-    // at its "#", or 0 when it has none. MatchMod("+# to Life", "+12.3 to Life")
-    // is 12.3. Nothing when the line does not fit.
-    static std::optional<double> MatchMod(QStringView match, QStringView mod);
+    // The numbers a mod line that fits a template has at its "#":
+    // MatchMod("+# to Life", "+12.3 to Life") is 12.3 alone. Nothing when the
+    // line does not fit.
+    static std::optional<ModNumbers> MatchMod(QStringView match, QStringView mod);
 
     bool contains(const QString &name) const { return m_names.contains(name); }
 
@@ -66,9 +76,9 @@ private:
 
     static QString shape(const QString &text);
     static Template tokenize(const QString &name);
-    // The mean of the line's numbers if it is this template, read in the
-    // C locale.
-    static std::optional<double> verify(const Template &templ, const QString &line);
+    // The line's numbers at the placeholders if it is this template, read in
+    // the C locale.
+    static std::optional<ModNumbers> verify(const Template &templ, const QString &line);
 
     std::unordered_set<QString> m_names;
     std::vector<Template> m_templates;

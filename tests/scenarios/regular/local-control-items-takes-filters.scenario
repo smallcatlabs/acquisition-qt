@@ -1,0 +1,263 @@
+# The local control's tool `items` (docs/user/local-control.md, #985) takes a
+# search of its own: `filters` of `search` is the object of that name in a
+# stored search (src/searchjson.h), a filter's state under the filter's id,
+# with `off` beside it for the groups that are switched off. It is read whole
+# or refused, in a sentence that names what there is. The search is the
+# call's own: the window's search tabs and its search form are as they were.
+setting local_control true
+start
+login
+open group Miscellaneous
+type 46 in Item Level max
+check search tabs
+  | > Search 1 [2]
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Iron Will Support
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+
+# Item level 75 and up.
+check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}}
+  | {
+  |     "items": [
+  |         {"category":"Belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"category":"Rings","id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# What a row says as `category` is a choice of the filter Category, and can
+# be given back to it: the ring's row above says `Rings`. The sandbox's game
+# data has the base types of the ring, of the belt and of both jewels
+# (tests/fixtures/repoe/README.md), and not that of the body armour or of
+# the gem, whose rows have no `category`.
+check control items {"search": {"filters": {"type_filters.category": {"value": "Rings"}}}}
+  | {
+  |     "items": [
+  |         {"category":"Rings","id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# What no trade link asks: the items that have no price. Filters narrow each
+# other, and a choice of a list is read whatever its case.
+check control items {"search": {"filters": {"acquisition.priced": {"choice": false}, "type_filters.rarity": {"value": "rare"}}}}
+  | {
+  |     "items": [
+  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20,"rarity":"Rare"},
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A modifier is named by the game's text, here a total the items' lines add
+# up to. Beside `places`: what matches, of the places selected. A row says
+# under `mods` what the item has of each modifier the search asks for, which
+# is the number the filter read (#985).
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "places": {"name": ["Market"]}}
+  | {
+  |     "items": [
+  |         {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"mods":{"+#% total to Cold Resistance":18},"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# Each modifier asked for is there once, whatever its group, and one the
+# item lacks is not: the body armour has both of these, the jewel one.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "count", "min": 1, "rows": [{"mod": "+# to maximum Life"}, {"mod": "+#% total to Cold Resistance"}]}, {"type": "and", "rows": [{"mod": "+# to maximum Life", "min": 25}]}]}}}, "places": {"name": ["KB/CF Champ"]}}
+  | {
+  |     "items": [
+  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"mods":{"+# to maximum Life":124,"+#% total to Cold Resistance":11},"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20,"rarity":"Rare"},
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"mods":{"+# to maximum Life":30},"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# An item that has none of the modifiers asked for has no `mods`: here those
+# a Not group leaves.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "not", "rows": [{"mod": "+#% total to Cold Resistance"}]}]}}}, "places": {"name": ["~price 2 chaos"]}, "limit": 1}
+  | {
+  |     "items": [
+  |         {"category":"Abyss Jewels","id":"77767c50ebdce8d33a396f20a6ce0f7e9ddfa912abd94d2595e7e4a26aded6b0","item_level":70,"name":"Grim Arbiter Searching Eye Jewel","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 2,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# An If group whose row gives no range leaves no item out, so it asks for the
+# number alone.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "if", "rows": [{"mod": "+# to maximum Life"}]}]}}}, "places": {"name": ["~price 2 chaos"]}, "limit": 2}
+  | {
+  |     "items": [
+  |         {"category":"Abyss Jewels","id":"77767c50ebdce8d33a396f20a6ce0f7e9ddfa912abd94d2595e7e4a26aded6b0","item_level":70,"name":"Grim Arbiter Searching Eye Jewel","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"category":"Belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"mods":{"+# to maximum Life":69},"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 1,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# A group that is switched off asks for none.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "enabled": false, "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "places": {"name": ["Market"]}}
+  | {
+  |     "items": [
+  |         {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A group that is switched off asks nothing, as in the search form: the one
+# helmet is below item level 75.
+check control items {"search": {"filters": {"type_filters.category": {"value": "Helmets"}, "misc_filters.ilvl": {"min": 75}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"type_filters.category": {"value": "Helmets"}, "misc_filters.ilvl": {"min": 75}}, "off": ["misc"]}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A state of each kind, as `help` with the topic `filters` shows it, with
+# every key the kind has.
+check control items {"search": {"filters": {"acquisition.name": {"query":"dump"}, "type_filters.rarity": {"value":"Rare"}, "misc_filters.ilvl": {"min":1,"max":2}, "misc_filters.corrupted": {"choice":true}, "socket_filters.links": {"r":1,"g":1,"b":1,"w":1,"min":4,"max":6}, "acquisition.stats": {"groups":[{"type":"count","rows":[{"mod":"+# to maximum Life","min":60,"max":90,"weight":2,"enabled":true}],"min":1,"max":2,"enabled":true}]}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# And the three ways it names a modifier: the game's line, that with a
+# source before it, and a total.
+check control items {"search": {"filters": {"acquisition.stats": {"groups":[{"type":"not","rows":[{"mod":"+#% to Cold Resistance"},{"mod":"implicit +# to maximum Life"},{"mod":"+#% total to Cold Resistance"}]}]}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 5,
+  |     "matched": 5,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A search that is not read whole is refused, and the sentence names what
+# there is. An id that no filter has:
+check control items {"search": {"filters": {"misc_filters.item_level": {"min": 75}}}}
+  | (the tool could not)
+  | there is no filter `misc_filters.item_level`: the filters are `place`, `name`, `category`, `rarity`, `attacks_per_second`, `crit_chance`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `armour`, `evasion`, `energy_shield`, `ward`, `block_chance`, `sockets`, `links`, `required_level`, `required_strength`, `required_dexterity`, `required_intelligence`, `map_tier`, `pack_size`, `item_quantity`, `item_rarity`, `atlas_drops`, `area_level`, `quality`, `item_level`, `gem_level`, `fractured`, `synthesised`, `searing_exarch`, `eater_of_worlds`, `identified`, `corrupted`, `twice_corrupted`, `mirrored`, `split`, `crafted`, `veiled`, `stack_size`, `alternate_art`, `foulborn`, `influenced`, `enchanted`, `price`, `guardian`, `wickerman`, `legacy`, `mods`
+# A state that is not of the filter's kind:
+check control items {"search": {"filters": {"misc_filters.ilvl": {"value": 75}}}}
+  | (the tool could not)
+  | `misc_filters.ilvl` is a filter of the kind range, written {"min":1,"max":2} with either or both: {"value":75} is not read (1:3: unknown_key)
+check control items {"search": {"filters": {"misc_filters.ilvl": 75}}}
+  | (the tool could not)
+  | `misc_filters.ilvl` is a filter of the kind range, written {"min":1,"max":2} with either or both: 75 is not read (1:1: expected_brace)
+# A choice the list does not have: the choices that hold the text, or all.
+check control items {"search": {"filters": {"type_filters.category": {"value": "helm"}}}}
+  | (the tool could not)
+  | `type_filters.category` has no choice `helm`: it has `Helmets`
+check control items {"search": {"filters": {"type_filters.rarity": {"value": "epic"}}}}
+  | (the tool could not)
+  | `type_filters.rarity` has no choice `epic`: its choices are `Normal`, `Magic`, `Rare`, `Unique`, `Unique (Foil)`, `Any Non-Unique`
+# A modifier that no item and no game data has: the nearest names.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"rows": [{"mod": "+30% to cold resistance"}]}]}}}}
+  | (the tool could not)
+  | `acquisition.stats` asks for a modifier `+30% to cold resistance`, which no item and no game data has: the nearest names are `+#% to Cold Resistance`, `explicit +#% to Cold Resistance`
+# A group of stats without rows asks nothing, and with it every item would
+# match: it is refused, where stats with no group at all ask nothing.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "count", "min": 1}]}}}}
+  | (the tool could not)
+  | a group of `acquisition.stats` has no rows: a group asks what its `rows` name, each a modifier by its `mod`
+check control items {"search": {"filters": {"acquisition.stats": {"groups": []}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# A group that the search form has no switch for, and a key that is none.
+check control items {"search": {"filters": {}, "off": ["stats"]}}
+  | (the tool could not)
+  | `off` has no group `stats`: the groups that can be switched off are `weapon`, `armour`, `sockets`, `requirements`, `map`, `misc`
+check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}, "of": ["misc"]}}
+  | (the tool could not)
+  | search has no key `of`: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
+check control items {"search": {"filter": {"misc_filters.ilvl": {"min": 75}}}}
+  | (the tool could not)
+  | search has no key `filter`: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
+check control items {"search": {"filters": [{"misc_filters.ilvl": {"min": 75}}]}}
+  | (the tool could not)
+  | `filters` is not a JSON object: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
+check control items {"search": {"filters": {}, "off": "misc"}}
+  | (the tool could not)
+  | `off` is not a list: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
+
+# One search is asked, and `off` goes with `filters`.
+check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}, "tab": "Search 1"}}
+  | (the tool could not)
+  | search has both `filters` and `tab`: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
+check control items {"search": {"tab": "Search 1", "off": ["misc"]}}
+  | (the tool could not)
+  | `off` goes with `filters`, whose groups it switches off: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
+
+# Filters that ask nothing are no search, as `null` is.
+check control items {"search": {"filters": {}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": null, "off": null}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# The tool looked: the window is as it was.
+check rows changes
+check search tabs
+  | > Search 1 [2]
+check field Item Level max
+  | 46
+check dialogs
+check api
+check website

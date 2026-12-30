@@ -47,6 +47,7 @@
 #include "legacyreference.h"
 #include "logcapture.h"
 #include "modlist.h"
+#include "modtable.h"
 #include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
@@ -334,9 +335,9 @@ namespace corpus {
             out << "requirements: " + parts.join(", ");
         }
 
-        if (!item.mod_table().empty()) {
+        if (const ModTable table = modTableOf(item); !table.empty()) {
             out << "mod table:";
-            const std::map<QString, double> sorted(item.mod_table().begin(), item.mod_table().end());
+            const std::map<QString, double> sorted(table.begin(), table.end());
             for (const auto &[name, value] : sorted) {
                 out << "  " + oneLine(name) + " = " + number(value);
             }
@@ -359,6 +360,28 @@ namespace corpus {
         }
 
         return out;
+    }
+
+    // A choice of a list as the search form hands it to the matcher: a
+    // category in lower case, which is how an item has its own (SearchForm's
+    // list, saveTo).
+    inline ComboState chosen(const ComboPayload &list, const QString &choice)
+    {
+        const bool lower = (list.matchKind == ComboMatchKind::CategoryContains);
+        return ComboState{lower ? choice.toLower() : choice};
+    }
+
+    // The choices of a list that find the item, each asked as the form asks
+    // it: what a list filter reads of an item.
+    inline QStringList choicesThatFind(const Item &item, const ComboPayload &list)
+    {
+        QStringList found;
+        for (const QString &choice : list.choices) {
+            if ((choice != list.anySentinel) && matches(item, chosen(list, choice), list)) {
+                found << choice;
+            }
+        }
+        return found;
     }
 
     // What every search filter reads from one item (`catalog` is the
@@ -387,24 +410,18 @@ namespace corpus {
             if (const auto *text = std::get_if<TextPayload>(&spec.payload)) {
                 out << "  " + spec.id + " = " + oneLine(text->value(item));
             } else if (const auto *list = std::get_if<ComboPayload>(&spec.payload)) {
-                // The form hands the matcher a category in lower case
-                // (SearchForm's list, saveTo).
-                const bool lower = (list->matchKind == ComboMatchKind::CategoryContains);
-                QStringList found;
-                for (const QString &choice : list->choices) {
-                    const ComboState chosen{lower ? choice.toLower() : choice};
-                    if ((choice != list->anySentinel) && matches(item, chosen, *list)) {
-                        found << choice;
-                    }
-                }
+                const QStringList found = choicesThatFind(item, *list);
                 if (!found.isEmpty()) {
                     out << "  " + spec.id + ": " + found.join("; ");
                 }
             } else if (const auto *bounds = std::get_if<MinMaxPayload>(&spec.payload)) {
-                if (!bounds->present(item)) {
+                // An item without the number is compared as what the filter
+                // counts it as (MinMaxPayload::absent), or not at all.
+                const bool present = bounds->present(item);
+                if (!present && !bounds->absent) {
                     continue;
                 }
-                const double value = bounds->value(item);
+                const double value = present ? bounds->value(item) : *bounds->absent;
                 if (value == 0.0) {
                     zero << spec.id;
                 } else {

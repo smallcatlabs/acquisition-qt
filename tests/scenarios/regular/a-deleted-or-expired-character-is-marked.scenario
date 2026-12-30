@@ -1,0 +1,71 @@
+# A character the game's list flags as deleted or expired is listed all the
+# same, so it stays in the item list, and its row says the flag after its
+# name: `(deleted)`, `(expired)` (docs/user/searching.md, ruled on #985:
+# nobody knows when the game sets either flag). The flag arrives with the
+# list, so fetching the list alone brings the row up to date, as a change of
+# that row. The store keeps it, so the next start shows it too, and a list
+# that no longer has the flag takes the mark away.
+scene poe2
+setting local_control true
+start
+login
+check rows
+  |     ExampleCharacter1
+  |     ExampleCharacter2
+  |     ExampleCharacter3
+  |     ExampleCharacter6
+  |     ExampleCharacter7
+  |     ExampleCharacter8
+
+serve list with ExampleCharacter2 flagged deleted
+serve list with ExampleCharacter6 flagged expired
+refresh Fetch tabs list
+check rows changes
+  | -     ExampleCharacter2
+  | +     ExampleCharacter2 (deleted)
+  | -     ExampleCharacter6
+  | +     ExampleCharacter6 (expired)
+
+# The rows of the local control say the flags, and select by them. The name
+# is the character's own, without the mark.
+check control places {"places": {"deleted": true}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"class":"Witch","current":false,"deleted":true,"expired":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"kind":"character","level":15,"locked":false,"name":"ExampleCharacter2","ruthless":false}
+  |     ]
+  | }
+check control places {"places": {"expired": true}, "limit": 0}
+  | {
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check control places {"places": {"deleted": false, "expired": false}, "limit": 0}
+  | {
+  |     "left_out": 4,
+  |     "matched": 4,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+
+# The next start shows what the store holds, before any list is fetched; and
+# this process's game has the flags no more.
+restart
+login
+check rows
+  |     ExampleCharacter1
+  |     ExampleCharacter2 (deleted)
+  |     ExampleCharacter3
+  |     ExampleCharacter6 (expired)
+  |     ExampleCharacter7
+  |     ExampleCharacter8
+refresh Fetch tabs list
+check rows changes
+  | -     ExampleCharacter2 (deleted)
+  | +     ExampleCharacter2
+  | -     ExampleCharacter6 (expired)
+  | +     ExampleCharacter6

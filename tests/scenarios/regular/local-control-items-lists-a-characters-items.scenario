@@ -7,18 +7,18 @@ start
 login
 select ExampleCharacter1
 refresh Refresh Selected
-check control items {"places": {"names": ["ExampleCharacter1"]}}
+check control items {"places": {"name": ["ExampleCharacter1"]}}
   | {
   |     "items": [
-  |         {"Name":"Lesser Life Flask","id":"a2374deab510402d122ec7697c93836efd0f678b96b9cddced691e8c4276eeb4","ilvl":1,"place":"ExampleCharacter1","place_id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8"},
-  |         {"Name":"Lesser Mana Flask","id":"02a6b4d5e71b282988ee66b34fb17b029b43c36e4984a0ea2f330134687c6096","ilvl":1,"place":"ExampleCharacter1","place_id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8"}
+  |         {"id":"a2374deab510402d122ec7697c93836efd0f678b96b9cddced691e8c4276eeb4","item_level":1,"name":"Lesser Life Flask","place":"ExampleCharacter1","place_id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","rarity":"Normal"},
+  |         {"category":"Mana Flasks","id":"02a6b4d5e71b282988ee66b34fb17b029b43c36e4984a0ea2f330134687c6096","item_level":1,"name":"Lesser Mana Flask","place":"ExampleCharacter1","place_id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","rarity":"Normal"}
   |     ],
   |     "left_out": 0,
   |     "matched": 2,
   |     "matched_nothing": {},
   |     "notes": []
   | }
-check control items {"places": {"names": ["ExampleCharacter2"]}}
+check control items {"places": {"name": ["ExampleCharacter2"]}}
   | {
   |     "items": [],
   |     "left_out": 0,
@@ -26,7 +26,7 @@ check control items {"places": {"names": ["ExampleCharacter2"]}}
   |     "matched_nothing": {},
   |     "notes": []
   | }
-check control items {"places": {"types": ["Character"]}, "limit": 0}
+check control items {"places": {"kind": "character"}, "limit": 0}
   | {
   |     "items": [],
   |     "left_out": 2,
@@ -36,27 +36,85 @@ check control items {"places": {"types": ["Character"]}, "limit": 0}
   | }
 
 # A skill an item grants comes from the game without an id (#643), so its row
-# has none: `show` cannot be asked for it.
+# has none, and no `id` names it.
 select ExampleCharacter7
 refresh Refresh Selected
-check control items {"places": {"names": ["ExampleCharacter7"]}}
+check control items {"places": {"name": ["ExampleCharacter7"]}}
   | {
   |     "items": [
-  |         {"Lvl":"2","Name":"Boneshatter (Skill)","id":"d6e2566ebb4dcdc8b6e1539366eec405cd6c8c0a83d5f5db94680a83a81956ef","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","price_from":"unlistable"},
-  |         {"APS":"1.40","Crit":"5.00%","DPS":25.2,"ED":"8-14","Name":"Heated Smithing Hammer of the Brute","PD":"5-9","eDPS":15.4,"id":"ad4590ddce466561cd5852fd90b64050111bbc6a0f2a28a569be7cbf60344e77","ilvl":2,"pDPS":9.8,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
-  |         {"Ar":"64","Name":"Lacquered Rusted Cuirass of the Cloud","id":"71763a1335d381edfa5f942395345fb5b7b052c40566503b27fc69856ef015bf","ilvl":3,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
-  |         {"Name":"Lesser Life Flask of the Wide","id":"d48ff4f03db2db51b0af3121d3a86ff05eefdd99efb56540852e5a5b14e13f2a","ilvl":3,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
-  |         {"Name":"Lesser Mana Flask","id":"975a63efddaeb4284e8829e8a954a6d039a923f4d5c708b12a497682de39f7fa","ilvl":1,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
-  |         {"Name":"Linen Belt","id":"240fdbbb0d9cb5b246b34fbba32bd7dfc14293ee5a6cf53f35baa8f7939bf0fe","ilvl":3,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
-  |         {"Crit":"5.00%","Lvl":"1","Name":"Raise Shield","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
-  |         {"Lvl":"1","Name":"Rolling Slam (Skill)","id":"7738fc39bff121971afe844825fcd2fac2375ca810d5123e6bf3cfa7e497a400","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","price_from":"unlistable"},
-  |         {"Ar":"22","Name":"Rough Greaves","id":"55415df161262e584f74bb454de0481dd8993a790e4858f521e311a561b4637b","ilvl":3,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
-  |         {"Ar":"29","Name":"Rusted Greathelm","id":"fd13dbc76724c31856b4056084710d70d6f8d86d1ef8a90f6e7e744d0647c299","ilvl":3,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
-  |         {"Ar":"18","B":"26%","Name":"Splintered Tower Shield","id":"c8a1e22faf88be783c890afae95114421bdc71b52b9b252830d46851813ae14b","ilvl":1,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
-  |         {"Ar":"15","Name":"Stocky Mitts","id":"1e9cd696a268f4acb558751b8123db3cde7e9f2c291780721125f1dd4aa95c86","ilvl":3,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"}
+  |         {"gem_level":2,"id":"d6e2566ebb4dcdc8b6e1539366eec405cd6c8c0a83d5f5db94680a83a81956ef","name":"Boneshatter (Skill)","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","price_from":"unlistable"},
+  |         {"attacks_per_second":1.4,"crit_chance":5,"dps":25.2,"elemental_damage":"8-14","elemental_dps":15.4,"id":"ad4590ddce466561cd5852fd90b64050111bbc6a0f2a28a569be7cbf60344e77","item_level":2,"name":"Heated Smithing Hammer of the Brute","physical_damage":"5-9","physical_dps":9.8,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Magic"},
+  |         {"armour":64,"id":"71763a1335d381edfa5f942395345fb5b7b052c40566503b27fc69856ef015bf","item_level":3,"name":"Lacquered Rusted Cuirass of the Cloud","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Magic"},
+  |         {"id":"d48ff4f03db2db51b0af3121d3a86ff05eefdd99efb56540852e5a5b14e13f2a","item_level":3,"name":"Lesser Life Flask of the Wide","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Magic"},
+  |         {"category":"Mana Flasks","id":"975a63efddaeb4284e8829e8a954a6d039a923f4d5c708b12a497682de39f7fa","item_level":1,"name":"Lesser Mana Flask","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal"},
+  |         {"category":"Belts","id":"240fdbbb0d9cb5b246b34fbba32bd7dfc14293ee5a6cf53f35baa8f7939bf0fe","item_level":3,"name":"Linen Belt","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal"},
+  |         {"crit_chance":5,"gem_level":1,"name":"Raise Shield","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"},
+  |         {"gem_level":1,"id":"7738fc39bff121971afe844825fcd2fac2375ca810d5123e6bf3cfa7e497a400","name":"Rolling Slam (Skill)","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","price_from":"unlistable"},
+  |         {"armour":22,"id":"55415df161262e584f74bb454de0481dd8993a790e4858f521e311a561b4637b","item_level":3,"name":"Rough Greaves","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal"},
+  |         {"armour":29,"id":"fd13dbc76724c31856b4056084710d70d6f8d86d1ef8a90f6e7e744d0647c299","item_level":3,"name":"Rusted Greathelm","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal"},
+  |         {"armour":18,"block_chance":26,"id":"c8a1e22faf88be783c890afae95114421bdc71b52b9b252830d46851813ae14b","item_level":1,"name":"Splintered Tower Shield","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal"},
+  |         {"armour":15,"id":"1e9cd696a268f4acb558751b8123db3cde7e9f2c291780721125f1dd4aa95c86","item_level":3,"name":"Stocky Mitts","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal"}
   |     ],
   |     "left_out": 0,
   |     "matched": 12,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# In full (`detail`), an answer has at most 10 rows where the call gives no
+# `limit`: a row in full is long. In Path of Exile 2 the text of every item
+# is the tooltip's.
+check control items {"places": {"name": ["ExampleCharacter7"]}, "detail": "full"}
+  | {
+  |     "items": [
+  |         {"gem_level":2,"id":"d6e2566ebb4dcdc8b6e1539366eec405cd6c8c0a83d5f5db94680a83a81956ef","name":"Boneshatter (Skill)","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","price_from":"unlistable","text":"Boneshatter\n--------\nAttack, Melee, Strike, AoE\nLevel: 2\nCost: 10 Mana\nAdded Attack Time: +0.45s\nAttack Damage: 110%\n--------\nRequires Level 3, Str 9"},
+  |         {"attacks_per_second":1.4,"crit_chance":5,"dps":25.2,"elemental_damage":"8-14","elemental_dps":15.4,"id":"ad4590ddce466561cd5852fd90b64050111bbc6a0f2a28a569be7cbf60344e77","item_level":2,"name":"Heated Smithing Hammer of the Brute","physical_damage":"5-9","physical_dps":9.8,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Magic","text":"Heated Smithing Hammer of the Brute\n--------\nOne Hand Mace\nPhysical Damage: 5-9\nFire Damage: 8-14\nCritical Hit Chance: 5.00%\nAttacks per Second: 1.40\n--------\nRequires Strength 11\n--------\nAdds 3 to 5 Fire Damage\n+7 to Strength"},
+  |         {"armour":64,"id":"71763a1335d381edfa5f942395345fb5b7b052c40566503b27fc69856ef015bf","item_level":3,"name":"Lacquered Rusted Cuirass of the Cloud","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Magic","text":"Lacquered Rusted Cuirass of the Cloud\n--------\nBody Armour\nArmour: 64\n--------\n+19 to Armour\n+8% to Lightning Resistance"},
+  |         {"id":"d48ff4f03db2db51b0af3121d3a86ff05eefdd99efb56540852e5a5b14e13f2a","item_level":3,"name":"Lesser Life Flask of the Wide","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Magic","text":"Lesser Life Flask of the Wide\n--------\nFlask\nRecovers 50 Life over 3 Seconds\nConsumes 10 of 76 Charges on use\nCurrently has 76 Charges\n--------\n27% increased maximum Charges"},
+  |         {"category":"Mana Flasks","id":"975a63efddaeb4284e8829e8a954a6d039a923f4d5c708b12a497682de39f7fa","item_level":1,"name":"Lesser Mana Flask","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal","text":"Lesser Mana Flask\n--------\nFlask\nRecovers 50 Mana over 2 Seconds\nConsumes 10 of 60 Charges on use\nCurrently has 60 Charges"},
+  |         {"category":"Belts","id":"240fdbbb0d9cb5b246b34fbba32bd7dfc14293ee5a6cf53f35baa8f7939bf0fe","item_level":3,"name":"Linen Belt","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal","text":"Linen Belt\n--------\nBelt\nCharm Slots: 1\n--------\n23% increased Mana Recovery from Flasks"},
+  |         {"crit_chance":5,"gem_level":1,"name":"Raise Shield","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","text":"Raise Shield\n--------\nBlocking, Attack, Melee, AoE, Physical, Channelling\nLevel: 1\nCost: 0 Mana, 0 Mana per second\nAttack Time: 0.55s\nCritical Hit Chance: 5.00%\nAttack Damage: 80%"},
+  |         {"gem_level":1,"id":"7738fc39bff121971afe844825fcd2fac2375ca810d5123e6bf3cfa7e497a400","name":"Rolling Slam (Skill)","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","price_from":"unlistable","text":"Rolling Slam\n--------\nAttack, Melee, Slam, AoE\nLevel: 1\nCost: 14 Mana\nAdded Attack Time: +1.00s"},
+  |         {"armour":22,"id":"55415df161262e584f74bb454de0481dd8993a790e4858f521e311a561b4637b","item_level":3,"name":"Rough Greaves","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal","text":"Rough Greaves\n--------\nBoots\nArmour: 22"},
+  |         {"armour":29,"id":"fd13dbc76724c31856b4056084710d70d6f8d86d1ef8a90f6e7e744d0647c299","item_level":3,"name":"Rusted Greathelm","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal","text":"Rusted Greathelm\n--------\nHelmet\nArmour: 29"}
+  |     ],
+  |     "left_out": 2,
+  |     "matched": 12,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# No `id` names the item without one: an id that is empty is one that no
+# item has. Its row has no `id`, so it answers to nothing asked of `id` but
+# false (#995), which is how it is found.
+check control items {"items": {"id": ""}, "places": {"name": ["ExampleCharacter7"]}}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {"items":{"id":[""]}},
+  |     "notes": []
+  | }
+check control items {"items": {"id": false}, "places": {"name": ["ExampleCharacter7"]}}
+  | {
+  |     "items": [
+  |         {"crit_chance":5,"gem_level":1,"name":"Raise Shield","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# The item without an id is answered in full as any other, by a search that
+# finds it.
+check control items {"search": {"filters": {"acquisition.name": {"query": "Raise Shield"}}}, "detail": "full"}
+  | {
+  |     "items": [
+  |         {"crit_chance":5,"gem_level":1,"name":"Raise Shield","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","text":"Raise Shield\n--------\nBlocking, Attack, Melee, AoE, Physical, Channelling\nLevel: 1\nCost: 0 Mana, 0 Mana per second\nAttack Time: 0.55s\nCritical Hit Chance: 5.00%\nAttack Damage: 80%"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
   |     "matched_nothing": {},
   |     "notes": []
   | }

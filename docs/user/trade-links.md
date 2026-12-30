@@ -72,7 +72,11 @@ what Acquisition has no counterpart for:
 - a stat of a source that is not told apart here, such as *Scourge* or
   *Veiled*;
 - a stat that is asked with an option, the *Crucible* and *Mercenary* groups,
-  and a unique's variant.
+  and a unique's variant;
+- anything in the search that Acquisition does not read at all, said as
+  *Nothing here reads "…" of the link's search.* The site writes no such
+  thing today, so this is a search somebody wrote by hand, or a later
+  version of the site.
 
 The message also says when a filter comes across and is read differently here.
 Armour, evasion, energy shield, ward and damage per second are compared as the
@@ -146,5 +150,8 @@ is for the Path of Exile 1 trade site.
 
 [Local control](local-control.md) reads and writes the same links: its tool
 `items` takes a trade link as a search and answers your items that match, and
-`searches` gives each search tab's link. What does not come across is in the
-answer, where the window shows a message.
+`searches` gives each search tab's link where its argument `detail` asks for
+it. What does not come across is in the answer, where the window shows a
+message. A search with something in it that
+Acquisition does not read at all is refused there, where the window opens the
+rest of it.

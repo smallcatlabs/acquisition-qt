@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Decisions: M3
 
+#include <QRegularExpression>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -9,15 +11,20 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <variant>
 
 #include "bucket.h"
 #include "buyout.h"
+#include "control/controltools.h"
 #include "currency.h"
 #include "filters/filterspec.h"
+#include "filters/modsmatcher.h"
+#include "gamedata.h"
 #include "itemsfromwire.h"
 #include "locationinventory.h"
 #include "modelprobes.h"
+#include "modtable.h"
 #include "search.h"
 #include "sourcekeyeditems.h"
 #include "testfixtures.h"
@@ -51,6 +58,10 @@ private slots:
     // #269: the Inf column sorts by influence, through both the keyed sort
     // and the comparator, and still displays icons only.
     void influenceColumnSortsByInfluence();
+    // #985: a column has its heading, which is the window's, and beside it
+    // its key and kind in a row of the local control's `items`.
+    void everyColumnHasAHeadingAndAKeyOfARow();
+    void everyFilterHasAKeyInWords();
     // The final reconciliation is authoritative at the row grain (D3), which is
     // what licenses clearing the fail-safe dirty flag a skipped delta left
     // behind: the clause of `appliedDeltasLeaveActiveSearchClean` the
@@ -66,6 +77,11 @@ private slots:
     // #271: a mods row with no mod chosen leaves the search unfiltered.
     void blankModsRowLeavesSearchUnfiltered();
     void groupThatIsOffTakesNoPart();
+    // #1003: a mod is summed by the ids of an item's lines.
+    void aModIsSummedFromTheLinesOfAnItem_data();
+    void aModIsSummedFromTheLinesOfAnItem();
+    void aLineSeenFirstAfterTheSearchWasSetIsFound();
+    void aDeltaReadsOnlyTheModLinesItBrought();
     // #418: a guardian's items show under their character.
     void containerItemsShowUnderTheirCharacterThroughADelta_data();
     void containerItemsShowUnderTheirCharacterThroughADelta();
@@ -648,6 +664,227 @@ void SearchTest::influenceColumnSortsByInfluence()
     QCOMPARE(compared, expected);
 }
 
+// The columns of the item list, each as the window heads it and as a row of
+// the local control's `items` names it (Column::rowKey, Column::rowKind;
+// #985). The headings are the window's and are not to change with the keys.
+// A column added to the list is a line here, and a key of a row at once
+// (ItemRow, src/control), so the tool's help has to name it. A key is words
+// in lower case joined by `_`, and none of the keys a row has from elsewhere,
+// but for the column of the influences: it draws symbols, a row in full says
+// them in words as `influences`, and the two are one thing under one key
+// (#995).
+void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const Search search(*buyoutFixture.manager, "Columns", catalog);
+
+    static const QRegularExpression words("^[a-z]+(_[a-z]+)*$");
+    const QStringList of_a_row_already{"id",
+                                       "place",
+                                       "place_id",
+                                       "price_from",
+                                       "rarity",
+                                       "category",
+                                       "text",
+                                       "legacy",
+                                       "influences",
+                                       "mods"};
+    const ControlTool *items = FindControlTool("items");
+    QVERIFY(items);
+    QStringList said;
+    for (const auto &column : search.columns()) {
+        const QString key = column->rowKey();
+        QString kind;
+        switch (column->rowKind()) {
+        case Column::RowKind::Text:
+            kind = "text";
+            break;
+        case Column::RowKind::Number:
+            kind = "number";
+            break;
+        case Column::RowKind::Flag:
+            kind = "flag";
+            break;
+        }
+        said << QString("%1 | %2 | %3").arg(column->name(), key, kind);
+        QVERIFY2(words.match(key).hasMatch(), qPrintable(key));
+        QVERIFY2(!of_a_row_already.contains(key) || (column->name() == "Inf"), qPrintable(key));
+        // A column that is in no row is named in no help (ItemRow).
+        if (!column->relativeToNow()) {
+            QVERIFY2(items->description.contains(QString("`%1`").arg(key)),
+                     qPrintable(QString("the help of `items` does not name `%1`").arg(key)));
+        }
+    }
+    QCOMPARE(said,
+             QStringList({
+                 "Name | name | text",
+                 "Price | price | text",
+                 "Last Update | last_update | text",
+                 "Q | quality | number",
+                 "Stack | stack_size | number",
+                 "Corr | corrupted | flag",
+                 "Mast | crafted | flag",
+                 "Ench | enchanted | flag",
+                 "Inf | influences | text",
+                 "PD | physical_damage | text",
+                 "ED | elemental_damage | text",
+                 " | elemental_damage | text",
+                 " | elemental_damage | text",
+                 "CD | chaos_damage | text",
+                 "APS | attacks_per_second | number",
+                 "DPS | dps | number",
+                 "pDPS | physical_dps | number",
+                 "eDPS | elemental_dps | number",
+                 "cDPS | chaos_dps | number",
+                 "Crit | crit_chance | number",
+                 "Ar | armour | number",
+                 "Ev | evasion | number",
+                 "ES | energy_shield | number",
+                 "B | block_chance | number",
+                 "Lvl | gem_level | number",
+                 "ilvl | item_level | number",
+             }));
+}
+
+// The filters of the search form, each with the key a caller of the local
+// control asks it under (FilterSpec::key, #998) and the id it is stored
+// under. A filter added to the catalogue is a line here. A key is words in
+// lower case joined by `_`, each key once, and none is an id, so that a name
+// means one filter whichever of the two it is. Where a column of the item
+// list has the key, a row of `items` says under it what the filter asks, and
+// the two are of one kind: a number and a range, a flag and a flag, a text
+// and a text, or a text and the flag that asks whether a row says it
+// (`price`). What they say of every item is held together by the rule
+// `shared-key` of tests/corpusrules.h.
+void SearchTest::everyFilterHasAKeyInWords()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const Search search(*buyoutFixture.manager, "Keys", catalog);
+
+    struct KindName
+    {
+        QString operator()(const TextPayload &) const { return "text"; }
+        QString operator()(const ComboPayload &) const { return "list"; }
+        QString operator()(const MinMaxPayload &) const { return "range"; }
+        QString operator()(const BoolPayload &) const { return "flag"; }
+        QString operator()(const SocketsPayload &) const { return "sockets"; }
+        QString operator()(const ModsPayload &) const { return "mods"; }
+    };
+    static const QRegularExpression words("^[a-z]+(_[a-z]+)*$");
+    QStringList said;
+    QStringList keys;
+    QStringList shared;
+    for (const FilterSpec &spec : catalog) {
+        const QString kind = std::visit(KindName{}, spec.payload);
+        said << QString("%1 | %2 | %3").arg(spec.key, spec.id, kind);
+        QVERIFY2(words.match(spec.key).hasMatch(), qPrintable(spec.id + ": " + spec.key));
+        QVERIFY2(!keys.contains(spec.key), qPrintable(spec.key));
+        keys << spec.key;
+        QCOMPARE(catalog.indexOfKey(spec.key), catalog.indexOf(spec.id));
+        QCOMPARE(catalog.indexOf(spec.key), -1);
+        QCOMPARE(catalog.indexOfKey(spec.id), -1);
+        for (const auto &column : search.columns()) {
+            if (column->rowKey() != spec.key) {
+                continue;
+            }
+            QString of_a_row;
+            switch (column->rowKind()) {
+            case Column::RowKind::Text:
+                of_a_row = "text";
+                break;
+            case Column::RowKind::Number:
+                of_a_row = "number";
+                break;
+            case Column::RowKind::Flag:
+                of_a_row = "flag";
+                break;
+            }
+            shared << QString("%1: %2, %3").arg(spec.key, of_a_row, kind);
+        }
+    }
+    QCOMPARE(catalog.indexOfKey("item_levels"), -1);
+    QCOMPARE(said,
+             QStringList({
+                 "place | acquisition.tab | text",
+                 "name | acquisition.name | text",
+                 "category | type_filters.category | list",
+                 "rarity | type_filters.rarity | list",
+                 "attacks_per_second | weapon_filters.aps | range",
+                 "crit_chance | weapon_filters.crit | range",
+                 "dps | weapon_filters.dps | range",
+                 "physical_dps | weapon_filters.pdps | range",
+                 "elemental_dps | weapon_filters.edps | range",
+                 "chaos_dps | acquisition.cdps | range",
+                 "armour | armour_filters.ar | range",
+                 "evasion | armour_filters.ev | range",
+                 "energy_shield | armour_filters.es | range",
+                 "ward | armour_filters.ward | range",
+                 "block_chance | armour_filters.block | range",
+                 "sockets | socket_filters.sockets | sockets",
+                 "links | socket_filters.links | sockets",
+                 "required_level | req_filters.lvl | range",
+                 "required_strength | req_filters.str | range",
+                 "required_dexterity | req_filters.dex | range",
+                 "required_intelligence | req_filters.int | range",
+                 "map_tier | map_filters.map_tier | range",
+                 "pack_size | map_filters.map_packsize | range",
+                 "item_quantity | map_filters.map_iiq | range",
+                 "item_rarity | map_filters.map_iir | range",
+                 "atlas_drops | map_filters.map_bonus | range",
+                 "area_level | map_filters.area_level | range",
+                 "quality | misc_filters.quality | range",
+                 "item_level | misc_filters.ilvl | range",
+                 "gem_level | misc_filters.gem_level | range",
+                 "fractured | misc_filters.fractured_item | flag",
+                 "synthesised | misc_filters.synthesised_item | flag",
+                 "searing_exarch | misc_filters.searing_item | flag",
+                 "eater_of_worlds | misc_filters.tangled_item | flag",
+                 "identified | misc_filters.identified | flag",
+                 "corrupted | misc_filters.corrupted | flag",
+                 "twice_corrupted | misc_filters.twice_corrupted | flag",
+                 "mirrored | misc_filters.mirrored | flag",
+                 "split | misc_filters.split | flag",
+                 "crafted | misc_filters.crafted | flag",
+                 "veiled | misc_filters.veiled | flag",
+                 "stack_size | misc_filters.stack_size | range",
+                 "alternate_art | misc_filters.alternate_art | flag",
+                 "foulborn | misc_filters.mutated | flag",
+                 "influenced | acquisition.influenced | flag",
+                 "enchanted | acquisition.enchanted | flag",
+                 "price | acquisition.priced | flag",
+                 "guardian | acquisition.guardian | flag",
+                 "wickerman | acquisition.wickerman | flag",
+                 "legacy | acquisition.legacy | list",
+                 "mods | acquisition.stats | mods",
+             }));
+    // The keys a column and a filter share, as `key: the column in a row,
+    // the filter`.
+    QCOMPARE(shared,
+             QStringList({
+                 "name: text, text",
+                 "attacks_per_second: number, range",
+                 "crit_chance: number, range",
+                 "dps: number, range",
+                 "physical_dps: number, range",
+                 "elemental_dps: number, range",
+                 "chaos_dps: number, range",
+                 "armour: number, range",
+                 "evasion: number, range",
+                 "energy_shield: number, range",
+                 "block_chance: number, range",
+                 "quality: number, range",
+                 "item_level: number, range",
+                 "gem_level: number, range",
+                 "corrupted: flag, flag",
+                 "crafted: flag, flag",
+                 "stack_size: number, range",
+                 "enchanted: flag, flag",
+                 "price: text, flag",
+             }));
+}
+
 // The tie-break's order (M3 D5): name, then id. The items arrive in the
 // opposite order, and the first two order the other way by id. Item::operator<
 // (the worker's sort) and a keyed sort on a column every item ties on (Price,
@@ -887,6 +1124,225 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
     QCOMPARE(search.buckets().size(), 2);
     QCOMPARE(search.buckets()[1].location().id(), emptyTab.id());
     QVERIFY(!search.defaultExpanded());
+}
+
+// What an item has of a mod, by the name a row gives it: cases the samples of
+// replies do not have (the rule of corpusrules.h asks those). The game data
+// knows the totals and no other name, so a line that is no total's is filed
+// under its own text, on an item that files such a line.
+void SearchTest::aModIsSummedFromTheLinesOfAnItem_data()
+{
+    QTest::addColumn<QString>("lines");
+    QTest::addColumn<bool>("gem");
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QString>("sum"); // "none" where the item lacks the mod
+
+    const QString rarity = R"json(, "explicitMods": [
+        {"description": "9% increased Rarity of Items found"}])json";
+    QTest::newRow("an unknown line, under its own text")
+        << rarity << false << "#% increased Rarity of Items found" << "9";
+    QTest::newRow("and in a total")
+        << rarity << false << "pseudo #% increased Rarity of Items found" << "9";
+    QTest::newRow("on a gem, which does not file it")
+        << rarity << true << "#% increased Rarity of Items found" << "none";
+    QTest::newRow("nor under its source")
+        << rarity << true << "explicit #% increased Rarity of Items found" << "none";
+    QTest::newRow("and in a total all the same")
+        << rarity << true << "pseudo #% increased Rarity of Items found" << "9";
+
+    // The rule of a line's own text and that of the totals read it otherwise.
+    const QString point = R"json(, "explicitMods": [{"description": "+.5% to Cold Resistance"}])json";
+    QTest::newRow("a number read two ways, by its own text")
+        << point << false << "+.#% to Cold Resistance" << "5";
+    QTest::newRow("a number read two ways, in a total")
+        << point << false << "+#% total to Cold Resistance" << "0.5";
+
+    const QString twins = R"json(, "explicitMods": [
+        {"description": "9% reduced Hiring Fee"}, {"description": "3% Reduced hiring fee"}])json";
+    for (const char *name :
+         {"#% reduced Hiring Fee", "#% Reduced hiring fee", "#% REDUCED HIRING FEE"}) {
+        QTest::newRow(name) << twins << false << name << "12";
+    }
+
+    const QString sources = R"json(, "implicitMods": [{"description": "3% reduced Hiring Fee"}],
+        "explicitMods": [{"description": "10% reduced Hiring Fee"},
+                         {"description": "20% reduced Hiring Fee", "flags": {"crafted": true}}],
+        "scourgeMods": ["40% reduced Hiring Fee"])json";
+    QTest::newRow("of any source") << sources << false << "#% reduced Hiring Fee" << "73";
+    QTest::newRow("implicit") << sources << false << "implicit #% reduced Hiring Fee" << "3";
+    QTest::newRow("explicit") << sources << false << "explicit #% reduced Hiring Fee" << "30";
+    QTest::newRow("crafted") << sources << false << "Crafted #% Reduced Hiring Fee" << "20";
+    QTest::newRow("fractured") << sources << false << "fractured #% reduced Hiring Fee" << "none";
+
+    // Summed by section and the scourge lines last, whatever order they came
+    // in. Any other order ends in another last digit, which no item of the
+    // samples would show.
+    const QString fractions = R"json(, "scourgeMods": ["0.3% reduced Hiring Fee"],
+        "explicitMods": [{"description": "0.1% reduced Hiring Fee"},
+                         {"description": "0.2% reduced Hiring Fee"}])json";
+    QTest::newRow("fractions, in the order of the lines")
+        << fractions << false << "#% reduced Hiring Fee" << "0.60000000000000009";
+
+    const QString flat = R"json(, "explicitMods": [{"description": "Cannot be Hired"}])json";
+    QTest::newRow("a mod without a number is there") << flat << false << "Cannot be Hired" << "0";
+    QTest::newRow("and another is not") << flat << false << "Cannot be Fired" << "none";
+
+    // A name that begins with the word of a source is the name under that
+    // source: the one line is filed under it as its text, the other as an
+    // implicit.
+    const QString word = R"json(, "implicitMods": [{"description": "Fee of 2 Hats"}],
+        "explicitMods": [{"description": "implicit Fee of 5 Hats"}])json";
+    QTest::newRow("a source in the text itself")
+        << word << false << "Implicit Fee of # Hats" << "7";
+    QTest::newRow("the name without it") << word << false << "Fee of # Hats" << "2";
+}
+
+void SearchTest::aModIsSummedFromTheLinesOfAnItem()
+{
+    QFETCH(QString, lines);
+    QFETCH(bool, gem);
+    QFETCH(QString, name);
+    QFETCH(QString, sum);
+    const auto data = GameData::Build({});
+    const QByteArray json = QString(R"json({"baseType": "Hat", "frameType": %1, "h": 1, "icon": "",
+        "id": "hat", "identified": true, "ilvl": 1, "name": "", "typeLine": "Hat",
+        "verified": false, "w": 1%2})json")
+                                .arg(QString::number(gem ? 4 : 2), lines)
+                                .toUtf8();
+    const Item item = makeTestItem(*data, json.constData(), makeTestStashLocation());
+    const auto given = ModSum(name).of(item);
+    QCOMPARE(given ? QString::number(*given, 'g', 17) : QString("none"), sum);
+    // As the item's lines filed one by one have it.
+    const ModTable filed = filedLineByLine(*data, item);
+    const auto entry = filed.find(name);
+    QCOMPARE(given, (entry != filed.end()) ? std::optional(entry->second) : std::nullopt);
+}
+
+// A search is set before a refresh brings a line no item had, and finds the
+// item that has it; so does a sum that is asked for an item built after it
+// was first asked, or for one of other game data.
+void SearchTest::aLineSeenFirstAfterTheSearchWasSetIsFound()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
+    buyoutFixture.manager->SetStashTabLocations({tab});
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const qsizetype modsIndex = findFilterIndex<ModsPayload>(catalog, "Mods");
+    const auto hat = [&tab](const QString &id, const QString &line) {
+        return makeSearchItem(id,
+                              id,
+                              "Hat",
+                              tab,
+                              QString(R"json(, "explicitMods": [{"description": "%1"}])json")
+                                  .arg(line));
+    };
+
+    const QString name = "Grants # Feathers to a late Hat";
+    Search search(*buyoutFixture.manager, "Late", catalog);
+    search.setFilterState(modsIndex,
+                          ModsState{{StatGroup{StatGroupType::And, {ModRow{name, 5.0}}}}});
+    search.FilterItems({hat("early", "Grants a late Hat nothing")});
+    QCOMPARE(search.GetCaption(), "Late [0]");
+    const auto late = hat("late", "Grants 6 Feathers to a late Hat");
+    QVERIFY(search.ApplyTabDelta(tab, {late, hat("less", "Grants 4 Feathers to a late Hat")})
+                .content_changed);
+    QCOMPARE(search.GetCaption(), "Late [1]");
+    QVERIFY(search.visibleItemById("late"));
+
+    ModSum sum(name);
+    QCOMPARE(sum.of(*late), std::optional(6.0));
+    QCOMPARE(sum.of(*hat("later", "Grants 7 Feathers to a late Hat")), std::optional(7.0));
+    const auto other_data = GameData::Build({});
+    const Item other = makeTestItem(*other_data,
+                                    R"json({"baseType": "Hat", "frameType": 2, "h": 1, "icon": "",
+        "id": "other", "identified": true, "ilvl": 1, "name": "", "typeLine": "Hat",
+        "verified": false, "w": 1,
+        "explicitMods": [{"description": "Grants 8 Feathers to a late Hat"}]})json",
+                                    tab);
+    QCOMPARE(sum.of(other), std::optional(8.0));
+    QCOMPARE(sum.of(*late), std::optional(6.0));
+}
+
+// A delta costs what it brings (M3 D3): the rows of the Mods filter read the
+// lines that came with it, each for itself, and not those the session has
+// seen before. One of the names here is on no item until the delta.
+void SearchTest::aDeltaReadsOnlyTheModLinesItBrought()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
+    const ItemLocation other = makeTestStashLocation("stash-b", "Beta Tab", 1);
+    buyoutFixture.manager->SetStashTabLocations({tab, other});
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const qsizetype modsIndex = findFilterIndex<ModsPayload>(catalog, "Mods");
+    const auto hat = [](const ItemLocation &place, const QString &id, int buttons, int bells) {
+        QString lines = QString(R"json({"description": "%1 Buttons on this Hat"})json").arg(buttons);
+        if (bells > 0) {
+            lines += QString(R"json(, {"description": "%1 Bells on this Hat"})json").arg(bells);
+        }
+        return makeSearchItem(id,
+                              id,
+                              "Hat",
+                              place,
+                              QString(R"json(, "explicitMods": [%1])json").arg(lines));
+    };
+    // At least 5 buttons, or at least 5 bells.
+    const auto asking = [](double least) {
+        return ModsState{{StatGroup{StatGroupType::Count,
+                                    {ModRow{"# Buttons on this Hat", least},
+                                     ModRow{"explicit # Bells on this Hat", least}},
+                                    1.0}}};
+    };
+    const auto shown = [](const Search &search) {
+        QStringList ids;
+        for (const auto &item : search.items()) {
+            ids << item->id();
+        }
+        ids.sort();
+        return ids;
+    };
+
+    Search search(*buyoutFixture.manager, "Hats", catalog);
+    search.setFilterState(modsIndex, asking(5));
+    auto &probes = ModelProbes::instance();
+    const auto counting = qScopeGuard([&probes] {
+        probes.enabled = false;
+        probes.reset();
+    });
+    probes.reset();
+    probes.enabled = true;
+
+    const Items first = {hat(tab, "four", 4, 0), hat(tab, "six", 6, 0)};
+    search.FilterItems(first);
+    QCOMPARE(shown(search), QStringList{"six"});
+    const auto line_count = [&first] {
+        return static_cast<std::int64_t>(first.front()->mod_line_table()->read().lineCount());
+    };
+    const std::int64_t before = line_count();
+    QCOMPARE(probes.mod_lines_read, 2 * before);
+
+    // Four lines nobody had, and one the first items have.
+    Items arrivals = {hat(other, "bells", 1, 7), hat(other, "few", 4, 2)};
+    arrivals.push_back(hat(other, "seven", 7, 0));
+    const std::int64_t brought = line_count() - before;
+    QCOMPARE(brought, std::int64_t(4));
+    probes.reset();
+    QVERIFY(search.ApplyTabDelta(other, arrivals).processed);
+    QCOMPARE(shown(search), QStringList({"bells", "seven", "six"}));
+    QCOMPARE(probes.mod_lines_read, 2 * brought);
+
+    // Lines it has read already: nothing to read, in either kind of scan.
+    probes.reset();
+    QVERIFY(search.ApplyTabDelta(other, {arrivals.front()}).processed);
+    search.ReconcileFinalSnapshot({first[0], first[1], arrivals.front()});
+    search.FilterItems({first[0], first[1], arrivals.front()});
+    QCOMPARE(shown(search), QStringList({"bells", "six"}));
+    QCOMPARE(probes.mod_lines_read, 0);
+
+    // Another state asks anew.
+    search.setFilterState(modsIndex, asking(7));
+    search.FilterItems({first[0], first[1], arrivals.front()});
+    QCOMPARE(shown(search), QStringList{"bells"});
+    QCOMPARE(probes.mod_lines_read, 2 * line_count());
 }
 
 // #784: the filters of a group that is off are no filters. A search with no

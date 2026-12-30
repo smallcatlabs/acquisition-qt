@@ -54,9 +54,15 @@ endif()
 # No tool: the help, from the table of the tools.
 run(0 control)
 expect("${printed}" "\n  status \\(looks\\): " "The help")
-expect("${printed}" "\n  menu \\(acts\\): " "The help")
-expect("${printed}" "\n      id \\(string, required\\): " "The help")
-expect("${printed}" "\n  refresh \\(acts\\): [^\n]*\n      places \\(object, required\\): " "The help")
+expect("${printed}" "\n  close_search \\(acts\\): [^\n]*\n      name \\(string, required\\): " "The help")
+expect("${printed}" "\n  items \\(looks\\): [^\n]*\n      items \\(object\\): [^\n]*\n      places \\(object\\): [^\n]*\n      search \\(object\\): [^\n]*\n      detail \\(string\\): " "The help")
+# `show` of 0.20 is `items` with an `id` under `items`, and `detail` (#985,
+# #995).
+if(printed MATCHES "\n  show \\(")
+    message(FATAL_ERROR "The help lists a tool `show`:\n${printed}")
+endif()
+expect("${printed}" "\n  refresh \\(acts\\): [^\n]*\n      places \\(object\\): [^\n]*\n      lists_only \\(boolean\\): " "The help")
+expect("${printed}" "\n  check \\(acts\\): [^\n]*\n      places \\(object, required\\): " "The help")
 expect("${printed}" "\n  1  the tool answered that it could not do what was asked\n" "The help")
 expect("${printed}" "\n  3  nothing answers for the data directory\n" "The help")
 expect("${printed}" "\n  4  Acquisition took the call and did not answer it: whether it was done is\n     not known\n"
@@ -74,7 +80,7 @@ endif()
 # help itself is long, and an agent that mistyped a name reads all it is sent.
 run(2 control nonesuch --data-dir "${data}")
 expect("${said}" "^acquisition: there is no tool `nonesuch`\n" "Standard error of `control nonesuch`")
-expect("${said}" "\nThe tools are `status`, `tabs`, [^\n]*`searches`, `help`\\.[^\n]*\n$"
+expect("${said}" "\nThe tools are `status`, `places`, [^\n]*`searches`, [^\n]*`help`\\.[^\n]*\n$"
     "Standard error of `control nonesuch`")
 run(2 control status "not json" --data-dir "${data}")
 expect("${said}" "the arguments are not a JSON object" "Standard error of `control status`")
@@ -106,15 +112,29 @@ endforeach()
 run(0 control help --data-dir "${data}")
 expect("${printed}" "`items`" "The topics of `control help`")
 expect("${printed}" "`places`" "The topics of `control help`")
+expect("${printed}" "`filters`" "The topics of `control help`")
 run(0 control help "{\"topic\": \"items\"}" --data-dir "${data}")
 expect("${printed}" "^items \\(looks\\): " "`control help` of a tool")
 expect("${printed}" "`matched_nothing` holds" "`control help` of a tool")
 expect("${printed}" "\n  search \\(object\\): [^\n]*The site's older, short links" "`control help` of a tool")
+# One topic is a tool and an argument: `places` lists places, and selects them
+# in every tool that takes them. The topic says the tool, and under it, as
+# under every tool, its arguments in full.
 run(0 control help "{\"topic\": \"places\"}" --data-dir "${data}")
-expect("${printed}" "^places \\(object\\): [^\n]*The values of one key are alternatives"
+expect("${printed}" "^places \\(looks\\): [^\n]*\n  places \\(object\\): [^\n]*The values of one key are alternatives[^\n]*\n  limit \\(integer\\): "
+    "`control help` of the tool and the argument `places`")
+run(0 control help "{\"topic\": \"search\"}" --data-dir "${data}")
+expect("${printed}" "^search \\(object\\): [^\n]*The site's older, short links"
     "`control help` of an argument")
 run(1 control help "{\"topic\": \"nonesuch\"}" --data-dir "${data}")
 expect("${printed}" "there is no topic `nonesuch`: the topics are `status`" "`control help` of no topic")
+# One topic is not of the table: the filters a search can ask are those of
+# the running application, with its game data (#985). So that topic is asked
+# of the application as a tool is, and here nothing answers.
+run(3 control help "{\"topic\": \"filters\"}" --data-dir "${data}")
+expect("${said}" "^Nothing answers for the data directory [^\n]*no-acquisition-runs-here: [^\n]*\n$"
+    "Standard error of `control help` of the filters")
+expect("${printed}" "^$" "Standard output of `control help` of the filters")
 # An argument it does not have is refused here as the application refuses one
 # of any tool, and not taken for a call without a topic.
 run(1 control help "{\"topci\": \"items\"}" --data-dir "${data}")
@@ -137,9 +157,15 @@ if(NOT code EQUAL 0)
     message(FATAL_ERROR "acquisition mcp ended with ${code}:\n${printed}\n${said}")
 endif()
 string(REPLACE "\r" "" printed "${printed}")
-expect("${printed}" "^{[^\n]*\"id\":1,[^\n]*\"name\":\"status\"[^\n]*}\n{[^\n]*\"id\":2,[^\n]*}\n{[^\n]*\"id\":3,[^\n]*}\n$"
+# The list is answered when it is read. Each call is made on a thread of its
+# own, so the two are answered in either order, which their ids tell apart
+# (#985); each answer is a line, whole.
+expect("${printed}" "^{[^\n]*\"id\":1,[^\n]*\"name\":\"status\"[^\n]*}\n{[^\n]*\"id\":[23],[^\n]*}\n{[^\n]*\"id\":[23],[^\n]*}\n$"
     "What `mcp` printed")
-expect("${printed}" "\"required\":\\[\"id\"\\]" "The schema of `show` in what `mcp` printed")
+expect("${printed}" "\"required\":\\[\"name\"\\]" "The schema of `close_search` in what `mcp` printed")
+if(printed MATCHES "\"name\":\"show\"")
+    message(FATAL_ERROR "`mcp` lists a tool `show`:\n${printed}")
+endif()
 expect("${printed}" "\"required\":\\[\"places\",\"checked\"\\]"
     "The schema of `check` in what `mcp` printed")
 expect("${printed}" "\"isError\":true[^\n]*\"id\":2|\"id\":2[^\n]*\"isError\":true" "The call's answer")

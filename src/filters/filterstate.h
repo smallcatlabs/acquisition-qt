@@ -69,9 +69,14 @@ struct ModRow
     // absent.
     std::optional<double> weight = std::nullopt;
     bool enabled = true;
+    // Whether the row names a stat. Any text is a name here, one of white
+    // space too: the search form trims what is typed, so it holds none such.
+    // What a search leaves out of what it writes for a caller is what this
+    // says is no name (WriteFilters, searchjson.h).
+    bool named() const { return !mod.isEmpty(); }
     // Only a row that is switched on and names a stat decides anything: a
     // blank row (just added) must not make the search filtered (#271).
-    bool takesPart() const { return enabled && !mod.isEmpty(); }
+    bool takesPart() const { return enabled && named(); }
     bool operator==(const ModRow &) const = default;
 };
 

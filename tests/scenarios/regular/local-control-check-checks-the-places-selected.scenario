@@ -2,7 +2,7 @@
 # or clears the refresh check box of the stash tabs and characters its
 # argument `places` selects, as the window's Check Selected and Uncheck
 # Selected do for the rows selected: all call MainWindow::SetTabsChecked. It
-# answers what `tabs` then answers for the same places.
+# answers what `places` then answers for the same places.
 setting local_control true
 start
 login
@@ -12,26 +12,26 @@ check boxes
   | partly filled: #24, "Market"
 
 # By name. The tree shows the box cleared.
-check control check {"places": {"names": ["KB/CF Champ", "Sale 9"]}, "checked": false}
+check control check {"places": {"name": ["KB/CF Champ", "Sale 9"]}, "checked": false}
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {"names":["Sale 9"]},
+  |     "matched_nothing": {"places":{"name":["Sale 9"]}},
   |     "places": [
-  |         {"checked":false,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":false,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"}
   |     ]
   | }
 check boxes
   | empty: #16, "KB/CF Champ"
   | partly filled: #22, "~price 2 chaos" [price 2 chaos]
   | partly filled: #24, "Market"
-check control check {"places": {"names": ["KB/CF Champ"]}, "checked": true}
+check control check {"places": {"name": ["KB/CF Champ"]}, "checked": true}
   | {
   |     "left_out": 0,
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"}
   |     ]
   | }
 check boxes
@@ -42,15 +42,15 @@ check boxes
 # By type. The second and third tab are always refreshed, for their prices:
 # their boxes cannot be cleared, and the answer says each is still checked,
 # and locked.
-check control check {"places": {"types": ["PremiumStash"]}, "checked": false}
+check control check {"places": {"type": ["PremiumStash"]}, "checked": false}
   | {
   |     "left_out": 0,
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":false,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
-  |         {"checked":true,"id":"841d47b994","items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
-  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":false,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
   |     ]
   | }
 check boxes
@@ -89,7 +89,7 @@ check control check {"places": {}, "checked": "false"}
   | check takes `checked`, which is true to check the places and false to uncheck them
 check control check {"places": {"tabs": ["Market"]}, "checked": false}
   | (the tool could not)
-  | places has no key `tabs`: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
+  | places has no key `tabs`: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time: true or false). Any key also takes true or false: whether a row says it
 check boxes
   | ticked: #16, "KB/CF Champ"
   | partly filled: #22, "~price 2 chaos" [price 2 chaos]
@@ -103,9 +103,9 @@ check control check {"places": {}, "checked": false}
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":false,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
-  |         {"checked":true,"id":"841d47b994","items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
-  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":false,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
   |     ]
   | }
 refresh Refresh checked tabs

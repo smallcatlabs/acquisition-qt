@@ -213,7 +213,7 @@ void WireTypesTest::runeModsAreReadAsTextAndAsMods()
         {"description": "+20 to maximum Mana", "flags": {"crafted": true}}
     ])json");
     QVERIFY(item);
-    QCOMPARE(item->text_mods(ModSection::Rune),
+    QCOMPARE(textsOf(item->text_mods(ModSection::Rune)),
              std::vector<QString>(
                  {"+10% to Fire Resistance", "+20 to maximum Life", "+20 to maximum Mana"}));
 }
@@ -246,7 +246,7 @@ void WireTypesTest::listsOfModLinesAreReadAsMods()
         R"json({"description": "+10% to [Resistances|Fire Resistance]", "flags": []})json"));
     QVERIFY(as_mod);
     QCOMPARE(as_mod->GameText(), as_text->GameText());
-    QCOMPARE(as_mod->text_mods(), as_text->text_mods());
+    QCOMPARE(textsOf(as_mod->text_mods()), textsOf(as_text->text_mods()));
 }
 
 // #645: one entry that is null does not cost the user the character. No reply
@@ -301,7 +301,7 @@ void WireTypesTest::aMadeUpNullInAModListIsSkipped()
     with_null["equipment"] = equipment;
     const auto item = build(with_null);
     QVERIFY(item);
-    QCOMPARE(item->text_mods(), as_sent->text_mods());
+    QCOMPARE(textsOf(item->text_mods()), textsOf(as_sent->text_mods()));
     QCOMPARE(item->GameText(), as_sent->GameText());
 }
 
@@ -325,7 +325,8 @@ void WireTypesTest::rareOnlyAloneDoesNotMoveAnExplicitMod()
     const auto item = buildItem(
         R"json(, "explicitMods": [{"description": "+52 to maximum Life", "flags": {"rareonly": true}}])json");
     QVERIFY(item);
-    QCOMPARE(item->text_mods(ModSection::Explicit), std::vector<QString>{"+52 to maximum Life"});
+    QCOMPARE(textsOf(item->text_mods(ModSection::Explicit)),
+             std::vector<QString>{"+52 to maximum Life"});
     QVERIFY(item->text_mods(ModSection::Crafted).empty());
     QVERIFY(!item->crafted());
 }
@@ -335,7 +336,8 @@ void WireTypesTest::rareOnlyDoesNotOverrideCrafted()
     const auto item = buildItem(
         R"json(, "explicitMods": [{"description": "+25% to Fire Resistance", "flags": {"crafted": true, "rareonly": true}}])json");
     QVERIFY(item);
-    QCOMPARE(item->text_mods(ModSection::Crafted), std::vector<QString>{"+25% to Fire Resistance"});
+    QCOMPARE(textsOf(item->text_mods(ModSection::Crafted)),
+             std::vector<QString>{"+25% to Fire Resistance"});
     QVERIFY(item->text_mods(ModSection::Explicit).empty());
     QVERIFY(item->crafted());
 }

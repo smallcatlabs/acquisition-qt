@@ -498,13 +498,18 @@ namespace {
                                   APP_VERSION_STRING,
                                   kInstructions},
                                  std::move(listed),
-                                 [this](const mcp::Tool &called, const QJsonObject &arguments) {
+                                 // Answered before it returns: a sandbox is
+                                 // spoken to on this thread, a call at a time.
+                                 [this](const mcp::Tool &called,
+                                        const QJsonObject &arguments,
+                                        const mcp::Protocol::Answer &answer) {
                                      for (const Tool &tool : tools()) {
                                          if (called.name == tool.name) {
-                                             return (this->*tool.call)(arguments);
+                                             answer((this->*tool.call)(arguments));
+                                             return;
                                          }
                                      }
-                                     return text("no such tool", true);
+                                     answer(text("no such tool", true));
                                  });
         }
 

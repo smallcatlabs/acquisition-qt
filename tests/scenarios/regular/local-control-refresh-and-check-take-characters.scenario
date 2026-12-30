@@ -7,16 +7,16 @@ start
 login
 
 # By name: the list of the characters and that character, and no other.
-check control refresh {"places": {"names": ["ExampleCharacter1"]}}
+check control refresh {"places": {"name": ["ExampleCharacter1"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":0,"locked":false,"name":"ExampleCharacter1","type":"Character"}
+  |         {"checked":true,"class":"Witch","current":false,"deleted":false,"expired":false,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":0,"kind":"character","level":1,"locked":false,"name":"ExampleCharacter1","ruthless":false}
   |     ],
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check api
   | HEAD /character/poe2
@@ -30,22 +30,36 @@ check control status
   |     "account": "ExampleAccount#0000",
   |     "items_loaded": true,
   |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
   |     "league": "Early Access",
   |     "realm": "poe2",
   |     "refresh_running": false,
   |     "status": "Ready: Received 1 character locations"
   | }
 
+# The lists alone: a realm that serves no stashes has the one list.
+check control refresh {"lists_only": true}
+  | {
+  |     "refresh_running": true,
+  |     "then": "status with wait answers when the refresh has ended"
+  | }
+check api
+  | GET /character/poe2
+check refresh
+  | clean
+
 # By type: every character's box is cleared, and a refresh of the checked
-# tabs then has nothing to fetch.
-check control check {"places": {"types": ["Character"]}, "checked": false, "limit": 2}
+# tabs then has nothing to fetch: not the tool's, which selects no place, and
+# not the window's own, which reads the boxes the tool wrote and says so on
+# the status bar.
+check control check {"places": {"kind": "character"}, "checked": false, "limit": 2}
   | {
   |     "left_out": 4,
   |     "matched": 6,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":false,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"locked":false,"name":"ExampleCharacter1","type":"Character"},
-  |         {"checked":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"locked":false,"name":"ExampleCharacter2","type":"Character"}
+  |         {"checked":false,"class":"Witch","current":false,"deleted":false,"expired":false,"fetched":"<just now>","id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"kind":"character","level":1,"locked":false,"name":"ExampleCharacter1","ruthless":false},
+  |         {"checked":false,"class":"Witch","current":false,"deleted":false,"expired":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"kind":"character","level":15,"locked":false,"name":"ExampleCharacter2","ruthless":false}
   |     ]
   | }
 check boxes
@@ -55,15 +69,19 @@ check boxes
   | empty: ExampleCharacter6
   | empty: ExampleCharacter7
   | empty: ExampleCharacter8
-check control menu {"action": "actionRefreshCheckedTabs"}
+check control refresh {"places": {"checked": true}}
   | {
-  |     "text": "Refresh checked tabs",
-  |     "then": "status says what follows",
-  |     "triggered": "actionRefreshCheckedTabs"
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "places": [],
+  |     "refresh_running": false
   | }
+check api
+menu Refresh checked tabs
 check api
 check status
   | Ready: Nothing refreshed: no tab is checked for refresh
-  | Local control on (last call: menu)
+  | Local control on (last call: refresh)
   | Path of Exile 2: characters only, without stash tabs, prices or a forum shop
 check dialogs

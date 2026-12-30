@@ -109,7 +109,6 @@ void SearchComboBox::showText(const QString &text)
     setCurrentIndex(-1);
     setEditText(text);
     m_edit_timer.stop();
-    m_skip_completer = false;
 }
 
 void SearchComboBox::wheelEvent(QWheelEvent *event)
@@ -117,9 +116,18 @@ void SearchComboBox::wheelEvent(QWheelEvent *event)
     event->ignore();
 }
 
+// The choices are offered for what the user types, and for nothing the
+// program sets (#999): an entry that is chosen, or shown with its search, is
+// often part of other entries too, and nobody is typing it. Text the program
+// sets is not modified (QLineEdit::isModified); it also ends the wait of an
+// edit made just before.
 void SearchComboBox::OnTextEdited()
 {
-    m_edit_timer.start();
+    if (lineEdit()->isModified()) {
+        m_edit_timer.start();
+    } else {
+        m_edit_timer.stop();
+    }
 }
 
 void SearchComboBox::OnEditTimeout()
@@ -127,11 +135,6 @@ void SearchComboBox::OnEditTimeout()
     m_edit_timer.stop();
     const QString &text = lineEdit()->text();
     if (text.isEmpty()) {
-        return;
-    }
-    if (m_skip_completer) {
-        setCurrentText(text);
-        m_skip_completer = false;
         return;
     }
     m_completer.setCompletionPrefix(text);
@@ -151,7 +154,9 @@ void SearchComboBox::OnEditTimeout()
 
 void SearchComboBox::OnCompleterActivated(const QString &text)
 {
-    m_skip_completer = true;
+    // The name is taken: an edit that still waits offers nothing more, also
+    // where the name is the text as it was typed, which changes nothing.
+    m_edit_timer.stop();
     setCurrentText(text);
     lineEdit()->setCursorPosition(0);
     setToolTip(text);

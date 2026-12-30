@@ -32,7 +32,8 @@ if(NOT MSVC)
 endif()
 
 # Gives a target of this file the configuration's optimization back: for what
-# measures (gamedata_benchmark below, run by hand in a Release build). The
+# measures (gamedata_benchmark and items_benchmark below, run by hand in a
+# Release build). The
 # test support libraries do not keep it: optimized, they took 43 s to compile
 # and not optimized 25 s, and the suites ran as long either way.
 function(_acq_keep_optimization target)
@@ -58,6 +59,8 @@ qt_add_library(acq_testsupport_core STATIC
     cruciblerecords.h
     logcapture.cpp
     logcapture.h
+    modtable.cpp
+    modtable.h
     scenarioclock.cpp
     scenarioclock.h
     strictread.cpp
@@ -203,6 +206,19 @@ acq_first_party(gamedata_benchmark)
 _acq_keep_optimization(gamedata_benchmark)
 target_link_libraries(gamedata_benchmark PRIVATE acquisition_core)
 
+# What an item costs in memory and time at 26,000, 260,000 and a million
+# items (#1003): builds a world of items from real replies and measures the
+# load, the texts, a refilter by kind of filter, the sort keys and a delta
+# (items_benchmark.cpp says what and how). A hand-run measurement like
+# gamedata_benchmark above, built explicitly with --target items_benchmark in
+# a Release build. It reads the fixtures of this source tree unless told
+# otherwise, and links the core alone.
+qt_add_executable(items_benchmark EXCLUDE_FROM_ALL items_benchmark.cpp modtable.cpp modtable.h)
+acq_first_party(items_benchmark)
+_acq_keep_optimization(items_benchmark)
+target_link_libraries(items_benchmark PRIVATE acquisition_core)
+target_compile_definitions(items_benchmark PRIVATE ACQ_SOURCE_DIR="${acquisition_SOURCE_DIR}")
+
 # The live capture (#378): builds the real Application on a data directory in
 # which the user has logged in and refreshes one league against the real API.
 # Not a test: ctest never runs it, because it talks to the live API under the
@@ -224,7 +240,7 @@ target_link_libraries(acq_drive PRIVATE acq_testsupport)
 # The mod-match census (#265, #296): runs the mod matching over real RePoE
 # stat translation files named on the command line. Not a test; build
 # explicitly with --target modmatch_census.
-qt_add_executable(modmatch_census EXCLUDE_FROM_ALL modmatch_census.cpp)
+qt_add_executable(modmatch_census EXCLUDE_FROM_ALL modmatch_census.cpp modtable.cpp modtable.h)
 acq_first_party(modmatch_census)
 target_link_libraries(modmatch_census PRIVATE acquisition_core)
 
@@ -526,7 +542,15 @@ endif()
 acq_add_test(tst_itemdetailspanel)
 acq_add_test(tst_itemtooltiptext GUILESS)
 acq_add_test(tst_control)
+# One of its tests runs `acquisition mcp` against a control of its own, and is
+# skipped without the executable. Not in a sanitized tree, which builds
+# acq_tests alone.
+if(NOT ACQ_SANITIZE)
+    set_property(TEST tst_control APPEND PROPERTY
+        ENVIRONMENT "ACQ_ACQUISITION=$<TARGET_FILE:acquisition>")
+endif()
 acq_add_test(tst_placeselector GUILESS)
+acq_add_test(tst_rowselector GUILESS)
 acq_add_test(tst_uismall)
 acq_add_test(tst_itemsmodel)
 acq_add_test(tst_mainwindow)

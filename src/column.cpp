@@ -28,6 +28,26 @@ QColor Column::color(const Item & /* item */) const
     return QGuiApplication::palette().color(QPalette::WindowText);
 }
 
+QJsonValue RowValue(Column::RowKind kind, const QVariant &said)
+{
+    switch (kind) {
+    case Column::RowKind::Flag:
+        return true;
+    case Column::RowKind::Number: {
+        if (said.typeId() == QMetaType::Double) {
+            return QString::number(said.toDouble(), 'g', 6).toDouble();
+        }
+        static const QRegularExpression number("^(-?\\d+(\\.\\d+)?)(%|/\\d+(\\.\\d+)?)?$");
+        const QString text = said.toString();
+        const QRegularExpressionMatch match = number.match(text);
+        return match.hasMatch() ? QJsonValue(match.captured(1).toDouble()) : QJsonValue(text);
+    }
+    case Column::RowKind::Text:
+        break;
+    }
+    return said.toString();
+}
+
 Column::MultivalueParts Column::parts(const Item *item, const QString &pretty) const
 {
     // Transform values into something optimal for sorting
@@ -91,6 +111,11 @@ QString NameColumn::name() const
     return "Name";
 }
 
+QString NameColumn::rowKey() const
+{
+    return "name";
+}
+
 QVariant NameColumn::value(const Item &item) const
 {
     // An item on a guardian, attached to the Wickerman or among the skills
@@ -143,6 +168,11 @@ QString CorruptedColumn::name() const
     return "Corr";
 }
 
+QString CorruptedColumn::rowKey() const
+{
+    return "corrupted";
+}
+
 QVariant CorruptedColumn::value(const Item &item) const
 {
     if (item.corrupted()) {
@@ -154,6 +184,11 @@ QVariant CorruptedColumn::value(const Item &item) const
 QString CraftedColumn::name() const
 {
     return "Mast";
+}
+
+QString CraftedColumn::rowKey() const
+{
+    return "crafted";
 }
 
 QVariant CraftedColumn::value(const Item &item) const
@@ -169,6 +204,11 @@ QString EnchantedColumn::name() const
     return "Ench";
 }
 
+QString EnchantedColumn::rowKey() const
+{
+    return "enchanted";
+}
+
 QVariant EnchantedColumn::value(const Item &item) const
 {
     if (item.enchanted()) {
@@ -180,6 +220,14 @@ QVariant EnchantedColumn::value(const Item &item) const
 QString InfluencedColumn::name() const
 {
     return "Inf";
+}
+
+QString InfluencedColumn::rowKey() const
+{
+    // What the column draws is the item's influences, and a row says those
+    // in words under this key, from a field of its own: one key for one
+    // thing (ItemRow, src/control; #995). The cell here is empty.
+    return "influences";
 }
 
 QVariant InfluencedColumn::value(const Item & /* item */) const
@@ -229,19 +277,24 @@ QVariant InfluencedColumn::icon(const Item &item) const
     return leftIcon;
 }
 
-PropertyColumn::PropertyColumn(const QString &name)
-    : m_name(name)
-    , m_property(name)
-{}
-
-PropertyColumn::PropertyColumn(const QString &name, const QString &property)
+PropertyColumn::PropertyColumn(const QString &name,
+                               const QString &property,
+                               const QString &row_key,
+                               RowKind row_kind)
     : m_name(name)
     , m_property(property)
+    , m_row_key(row_key)
+    , m_row_kind(row_kind)
 {}
 
 QString PropertyColumn::name() const
 {
     return m_name;
+}
+
+QString PropertyColumn::rowKey() const
+{
+    return m_row_key;
 }
 
 QVariant PropertyColumn::value(const Item &item) const
@@ -259,6 +312,11 @@ QString DPSColumn::name() const
     return "DPS";
 }
 
+QString DPSColumn::rowKey() const
+{
+    return "dps";
+}
+
 QVariant DPSColumn::value(const Item &item) const
 {
     double dps = item.DPS();
@@ -273,6 +331,11 @@ QString pDPSColumn::name() const
     return "pDPS";
 }
 
+QString pDPSColumn::rowKey() const
+{
+    return "physical_dps";
+}
+
 QVariant pDPSColumn::value(const Item &item) const
 {
     double pdps = item.pDPS();
@@ -285,6 +348,11 @@ QVariant pDPSColumn::value(const Item &item) const
 QString eDPSColumn::name() const
 {
     return "eDPS";
+}
+
+QString eDPSColumn::rowKey() const
+{
+    return "elemental_dps";
 }
 
 QVariant eDPSColumn::value(const Item &item) const
@@ -306,6 +374,13 @@ QString ElementalDamageColumn::name() const
         return "ED";
     }
     return "";
+}
+
+QString ElementalDamageColumn::rowKey() const
+{
+    // One key for the three columns, which are one thing said of the item:
+    // up to three elemental damages.
+    return "elemental_damage";
 }
 
 QVariant ElementalDamageColumn::value(const Item &item) const
@@ -336,6 +411,11 @@ QString ChaosDamageColumn::name() const
     return "CD";
 }
 
+QString ChaosDamageColumn::rowKey() const
+{
+    return "chaos_damage";
+}
+
 QVariant ChaosDamageColumn::value(const Item &item) const
 {
     const auto &properties = item.properties();
@@ -357,6 +437,11 @@ QString cDPSColumn::name() const
     return "cDPS";
 }
 
+QString cDPSColumn::rowKey() const
+{
+    return "chaos_dps";
+}
+
 QVariant cDPSColumn::value(const Item &item) const
 {
     double cdps = item.cDPS();
@@ -373,6 +458,11 @@ PriceColumn::PriceColumn(const BuyoutManager &bo_manager)
 QString PriceColumn::name() const
 {
     return "Price";
+}
+
+QString PriceColumn::rowKey() const
+{
+    return "price";
 }
 
 QVariant PriceColumn::value(const Item &item) const
@@ -421,6 +511,11 @@ DateColumn::DateColumn(const BuyoutManager &bo_manager)
 QString DateColumn::name() const
 {
     return "Last Update";
+}
+
+QString DateColumn::rowKey() const
+{
+    return "last_update";
 }
 
 QString DateColumn::TimeAgoInWords(const QDateTime &then, const QDateTime &now)
@@ -486,6 +581,11 @@ ItemSortKey DateColumn::key(const Item &item) const
 QString ItemlevelColumn::name() const
 {
     return "ilvl";
+}
+
+QString ItemlevelColumn::rowKey() const
+{
+    return "item_level";
 }
 
 QVariant ItemlevelColumn::value(const Item &item) const

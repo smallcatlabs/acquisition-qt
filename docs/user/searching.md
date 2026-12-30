@@ -41,6 +41,12 @@ middle click closes a tab too. A new name that is empty changes nothing.
 else deletes one. When you close the last tab, an empty search takes its
 place.
 
+A program you have allowed [local control](local-control.md) can open a
+search tab too, replace the filters of one by its name
+([`open_search`](local-control.md#open_search)), and close one
+([`close_search`](local-control.md#close_search)). It is not asked first
+either.
+
 While Acquisition runs, each search remembers the rows you selected in it and
 the row you were on: switch to another search and back, and they are as you
 left them, a row you had unselected still unselected. Which folders and tabs
@@ -144,7 +150,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 |---|---|---|
 | At the top | Tab | Part of the row of the stash tab or character as the list shows it, such as `#16, "Sale 1"`: so `#16` finds a tab by its position |
 | | Name | Part of the item's name and base type, read as one text with a space between them; capitals do not matter |
-| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for), or one of the trade site's sets of them, which are first in the list (see [below](#sets-of-types)); `<any>` disables it. Text you type that is no entry of the list finds every category that contains it, and stays with the search |
+| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for), or one of the trade site's sets of them, which are first in the list (see [below](#sets-of-types)); `<any>` disables it. Text you type that is no entry of the list finds every category that contains it, and stays with the search. While you type, the list offers the entries that contain the text; an entry you choose, or one shown with its search, offers nothing |
 | | Rarity | `<any>`, Normal, Magic, Rare, Unique, Unique (Foil), Any Non-Unique. *Unique* does not find foils, *Any Non-Unique* is normal, magic and rare, and an item without a rarity, such as a gem, currency or a divination card, is found by `<any>` alone |
 | Weapon Filters | Attacks per Second | Attacks per Second |
 | | Critical Chance | Critical Strike Chance |
@@ -257,6 +263,12 @@ classes only that game has, so *Any Weapon* leaves out crossbows and spears.
 A tree of your stash tabs and characters, with their items under them. A stash
 tab's row reads `#16, "Sale 1"`, its position in the stash and its name; a
 character's row is the character's name.
+
+The game can list a character and mark it as deleted or as expired.
+Acquisition shows such a character like any other, since the game still lists
+it, and says the mark after the name: *Name (deleted)*, *Name (expired)*. The
+mark comes with the list of your characters, so it appears, and goes again,
+when that list is fetched: by a refresh, or by **Tabs → Fetch tabs list**.
 
 The **View** selector under the list chooses between two views. *By Tab*
 groups the items under the stash tab or character they came from, and a stash

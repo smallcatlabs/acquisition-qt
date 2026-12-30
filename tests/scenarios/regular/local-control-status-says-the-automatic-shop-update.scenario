@@ -1,6 +1,6 @@
 # `status` of the local control (docs/user/local-control.md, #930) says
 # whether the automatic shop update is on (Shop > Automatically update shop).
-# A refresh that the tool `menu` starts ends as one started in the window
+# A refresh that the tool `refresh` starts ends as one started in the window
 # does: with the automatic update on, one that ends clean posts the forum
 # shop. So an agent can know before it acts.
 secret session id 00112233445566778899aabbccddeeff
@@ -29,11 +29,14 @@ check control status
   |     "refresh_running": false,
   |     "status": "Ready: Parsed 7 items from 3 tabs"
   | }
-check control menu {"action": "actionRefreshCheckedTabs"}
+check control refresh {"places": {"checked": true}, "limit": 0}
   | {
-  |     "text": "Refresh checked tabs",
-  |     "then": "status says what follows",
-  |     "triggered": "actionRefreshCheckedTabs"
+  |     "left_out": 3,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [],
+  |     "refresh_running": true,
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check refresh
   | clean
@@ -47,16 +50,20 @@ check control status
   |     "automatic_shop_update": true,
   |     "items_loaded": true,
   |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
   |     "league": "Hardcore",
   |     "realm": "pc",
   |     "refresh_running": false,
   |     "status": "Ready: Received 3 stash tabs"
   | }
-check control menu {"action": "actionRefreshCheckedTabs"}
+check control refresh {"places": {"checked": true}, "limit": 0}
   | {
-  |     "text": "Refresh checked tabs",
-  |     "then": "status says what follows",
-  |     "triggered": "actionRefreshCheckedTabs"
+  |     "left_out": 3,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [],
+  |     "refresh_running": true,
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check refresh
   | clean
@@ -69,7 +76,7 @@ check post content
   | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
 check status
   | Ready: Shop threads updated
-  | Local control on (last call: menu)
+  | Local control on (last call: refresh)
 
 # Off again, as the menu entry is.
 menu Automatically update shop
@@ -79,6 +86,7 @@ check control status
   |     "automatic_shop_update": false,
   |     "items_loaded": true,
   |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
   |     "league": "Hardcore",
   |     "realm": "pc",
   |     "refresh_running": false,
