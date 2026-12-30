@@ -115,6 +115,11 @@ check control items {"search": {"trade": "H4sIAAAAAAAA_02NSwrDMAxE7zJrU9pFKOgqIR
 check control items {"search": {"trade": "H4sIAAAAAAAA_6tWKqksSFWyqlbKLyjJz1OyUnLPyS_KzC8tVgjISSxJVaqtBQD1svYBIwAAAA"}}
   | (the tool could not)
   | the search of this link has a key that nothing here reads, `type.opton`, so it is not run: without it it is another search than the one written. A search of the trade site is written {"status":{"option":"any"},"term":"kaom","name":"Kaom's Heart","type":"Glorious Plate","stats":[{"type":"count","filters":[{"id":"explicit.stat_3299347043","value":{"min":60,"max":90},"disabled":false}],"value":{"min":1},"disabled":false}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75,"max":86}}},"type_filters":{"filters":{"category":{"option":"accessory.ring"}}}}}, alone or as the `query` of an object. `filters` of `search` asks the same of Acquisition's own filters, without a link
+# And in what a filter asks: an item level has bounds, and no choice.
+# {"filters":{"misc_filters":{"filters":{"ilvl":{"min":75,"option":"false"}}}}}
+check control items {"search": {"trade": "H4sIAAAAAAAA_6tWSsvMKUktKlayqlbKzSxOjkfiIzEzc8pyIErylKzMTXWU8gtKMvPzlKyU0hJzilOVakEAAP4AXkNNAAAA"}}
+  | (the tool could not)
+  | the search of this link has a key that nothing here reads, `filters.misc_filters.filters.ilvl.option`, so it is not run: without it it is another search than the one written. A search of the trade site is written {"status":{"option":"any"},"term":"kaom","name":"Kaom's Heart","type":"Glorious Plate","stats":[{"type":"count","filters":[{"id":"explicit.stat_3299347043","value":{"min":60,"max":90},"disabled":false}],"value":{"min":1},"disabled":false}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75,"max":86}}},"type_filters":{"filters":{"category":{"option":"accessory.ring"}}}}}, alone or as the `query` of an object. `filters` of `search` asks the same of Acquisition's own filters, without a link
 # A type whose option is empty asks nothing, and is not passed over either:
 # {"type":{"option":""},"term":"dump"}
 check control items {"search": {"trade": "H4sIAAAAAAAA_6tWKqksSFWyqlbKLyjJzM9TslJSqtVRKkktylWyUkopzS1QqgUA2dZwJCQAAAA"}}

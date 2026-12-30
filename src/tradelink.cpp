@@ -230,9 +230,11 @@ namespace {
             return true;
         }
 
-        void ReadFilters(const std::map<QString, std::optional<Filters>> &groups)
+        // Leaves in each value that becomes a state what was read of it
+        // (StateFor).
+        void ReadFilters(std::map<QString, std::optional<Filters>> &groups)
         {
-            for (const auto &[group_id, group] : groups) {
+            for (auto &[group_id, group] : groups) {
                 if (!group) {
                     continue;
                 }
@@ -247,7 +249,7 @@ namespace {
                     }
                     continue;
                 }
-                for (const auto &filter : group->filters) {
+                for (auto &filter : group->filters) {
                     if (asks(filter)) {
                         ReadFilter(group_id, filter.first, *filter.second, off);
                     }
@@ -306,7 +308,7 @@ namespace {
 
         void ReadFilter(const QString &group_id,
                         const QString &filter_id,
-                        const FilterValue &value,
+                        FilterValue &value,
                         bool off)
         {
             const QString id = group_id + '.' + filter_id;
@@ -322,9 +324,13 @@ namespace {
             }
             FilterState state = StateFor(m_catalog[index], value);
             if (!IsActive(state)) {
-                Note(value.option ? QString("There is no choice here for \"%1\" of \"%2\".")
-                                        .arg(*value.option, id)
-                                  : QString("What \"%1\" asks could not be read.").arg(id));
+                // Where nothing of the value was read, each key of it is
+                // said as one that nothing reads (ReadTradeQuery).
+                if (!value.asksNothing()) {
+                    Note(value.option ? QString("There is no choice here for \"%1\" of \"%2\".")
+                                            .arg(*value.option, id)
+                                      : QString("What \"%1\" asks could not be read.").arg(id));
+                }
                 return;
             }
             Set(id, std::move(state));
@@ -337,27 +343,41 @@ namespace {
         }
 
         // What `value` asks of the filter; nothing when it is not of the
-        // filter's kind.
-        static FilterState StateFor(const FilterSpec &spec, const FilterValue &value)
+        // filter's kind. This is where a value becomes a state, and it
+        // leaves in `value` the members the filter's kind read, so that the
+        // query holds what was read and nothing else (ReadTradeQuery): a
+        // member written beside them is then a key that nothing read.
+        static FilterState StateFor(const FilterSpec &spec, FilterValue &value)
         {
             FilterState state = MakeDefaultState(spec);
+            FilterValue read;
             if (auto *bounds = std::get_if<MinMaxState>(&state)) {
-                *bounds = {.min = value.min, .max = value.max};
+                read = {.min = value.min, .max = value.max};
+                *bounds = {.min = read.min, .max = read.max};
             } else if (auto *sockets = std::get_if<SocketsState>(&state)) {
-                *sockets = {.r = value.r,
-                            .g = value.g,
-                            .b = value.b,
-                            .w = value.w,
-                            .min = value.min,
-                            .max = value.max};
+                read = {.min = value.min,
+                        .max = value.max,
+                        .r = value.r,
+                        .g = value.g,
+                        .b = value.b,
+                        .w = value.w};
+                *sockets = {.r = read.r,
+                            .g = read.g,
+                            .b = read.b,
+                            .w = read.w,
+                            .min = read.min,
+                            .max = read.max};
             } else if (auto *flag = std::get_if<BoolState>(&state)) {
-                if ((value.option == "true") || (value.option == "false")) {
-                    flag->choice = (value.option == "true");
+                read = {.option = value.option};
+                if ((read.option == "true") || (read.option == "false")) {
+                    flag->choice = (read.option == "true");
                 }
             } else if (auto *choice = std::get_if<ComboState>(&state)) {
+                read = {.option = value.option};
                 const auto &payload = std::get<ComboPayload>(spec.payload);
-                choice->value = ChoiceFor(payload, value.option.value_or(QString()));
+                choice->value = ChoiceFor(payload, read.option.value_or(QString()));
             }
+            value = std::move(read);
             return state;
         }
 

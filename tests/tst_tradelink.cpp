@@ -421,6 +421,32 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
         << QStringList{"acquisition.name: Vaal Grace",
                        "* Nothing here reads \"type.discriminater\" of the link's search.",
                        "! type.discriminater"};
+    // A filter reads of its value what its kind has: a bound, a choice,
+    // the sockets. What is written beside that is a key that nothing reads.
+    QTest::newRow("a choice in a range")
+        << filters(R"("misc_filters":{"filters":{"ilvl":{"min":75,"option":"false"}}})")
+        << QStringList{"misc_filters.ilvl: 75..",
+                       "* Nothing here reads \"filters.misc_filters.filters.ilvl.option\" of the "
+                       "link's search.",
+                       "! filters.misc_filters.filters.ilvl.option"};
+    QTest::newRow("a bound in a flag")
+        << filters(R"("misc_filters":{"filters":{"corrupted":{"option":"true","min":1}}})")
+        << QStringList{"misc_filters.corrupted: yes",
+                       "* Nothing here reads \"filters.misc_filters.filters.corrupted.min\" of "
+                       "the link's search.",
+                       "! filters.misc_filters.filters.corrupted.min"};
+    QTest::newRow("a socket colour in a choice")
+        << filters(R"("type_filters":{"filters":{"rarity":{"option":"rare","r":1}}})")
+        << QStringList{"type_filters.rarity: Rare",
+                       "* Nothing here reads \"filters.type_filters.filters.rarity.r\" of the "
+                       "link's search.",
+                       "! filters.type_filters.filters.rarity.r"};
+    QTest::newRow("a text in sockets")
+        << filters(R"("socket_filters":{"filters":{"links":{"min":5,"input":"x"}}})")
+        << QStringList{"socket_filters.links: 5..",
+                       "* Nothing here reads \"filters.socket_filters.filters.links.input\" of "
+                       "the link's search.",
+                       "! filters.socket_filters.filters.links.input"};
     // The site writes null for what was emptied, which asks nothing.
     QTest::newRow("a key of no meaning that is null")
         << QByteArray(R"({"filter":null,"term":"kaom"})") << QStringList{"acquisition.name: kaom"};
@@ -506,9 +532,16 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                "here.",
                "* \"trade_filters.price\" is about a listing on the site and has no meaning here.",
                "* There is no choice here for \"map.scarab\" of \"type_filters.category\"."};
+    // Nothing of it is read, so it is said as a key that nothing reads.
     QTest::newRow("a filter with a value of another kind")
         << filters(R"("misc_filters":{"filters":{"corrupted":{"min":1}}})")
-        << QStringList{"* What \"misc_filters.corrupted\" asks could not be read."};
+        << QStringList{"* Nothing here reads \"filters.misc_filters.filters.corrupted.min\" of "
+                       "the link's search.",
+                       "! filters.misc_filters.filters.corrupted.min"};
+    // A choice the filter has not is of its kind, and has its own sentence.
+    QTest::newRow("a flag with a choice that is none")
+        << filters(R"("misc_filters":{"filters":{"corrupted":{"option":"maybe"}}})")
+        << QStringList{"* There is no choice here for \"maybe\" of \"misc_filters.corrupted\"."};
 
     QTest::newRow("the types of a group")
         << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3299347043"}]},
