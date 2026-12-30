@@ -100,10 +100,12 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
 QString WriteFilters(const Search &search);
 
 // What ReadFilters reads, said for a caller who has not seen a stored search:
-// how `filters` and `off` are written, how a state of each kind of filter is
-// written and what it asks, and every filter of `catalog` by its group, with
-// its id, its caption, its kind and, for a list, its
-// choices. It is printed from the catalogue and from the states as they are
-// stored, so a filter that is added is in it, and a member that is renamed
-// is renamed in it. Lines of text, for a reader who reads all of it.
+// how `filters` and `off` are written, what a filter of each kind takes in
+// words and what it asks, how the kind is stored where that is another form
+// (said once, at the kind), and every filter of `catalog` by its group, with
+// its key, its id, its kind and, for a list, its choices. It is printed from
+// the catalogue and from the states as they are stored, so a filter that is
+// added is in it, and a member that is renamed is renamed in it. Lines of
+// text, for a reader who reads all of it: it is no longer than it was before
+// the keys (#998), and what is added to it takes the place of something.
 QString DescribeFilters(const FilterCatalog &catalog);

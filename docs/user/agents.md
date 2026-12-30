@@ -83,21 +83,26 @@ those: they are the user's.
   it: `{"price": false}` is the items without a price, `{"legacy": true}`
   the legacy items. It narrows with `places` and `search`. A key that no row
   has is refused, and the sentence lists the keys.
-- **Search for what no row says.** A modifier and its number, sockets and
-  links, requirements, a part of a name: these take `search`. So does a
-  search tab of the window or a trade site link, and `search` is what
-  `open_search` takes.
+- **Search for what the search form asks.** `items` asks what a row says,
+  exactly; `search` asks what the search form asks, so a part of a name
+  finds an item and an item without quality counts as quality 0, and it is
+  what a search tab can hold. A modifier and its number, sockets and links,
+  requirements: these only `search` asks. It also takes a search tab of the
+  window or a trade site link, and it is what `open_search` takes.
 - **Search with filters of your own.** `search` of `items` takes `filters`:
-  what each filter of the search form asks, under the filter's id. `help`
-  with the topic `filters` lists the filters and how each is written; read
-  it once before you write a search. `searches` answers the `filters` of
-  each search tab of the window in the same form: a tab the user built is an
-  example, and its filters can be given back with a value changed. (A tab
-  can hold text the user typed as a type, or a stat's name, that `filters`
-  refuses: the refusal names what to write.) `search` also takes a search
-  tab of the window by name, or a trade site link. A search that is not
-  read whole is refused, never run in part: the sentence names what there
-  is, so fix the call from it. To give the user a link that opens one of
+  what each filter of the search form asks, under the filter's key, as
+  `{"filters": {"category": "Rings", "corrupted": true, "item_level":
+  {"min": 75}, "mods": {"+#% total to Cold Resistance": {"min": 30}}}}`. The
+  key is that of an item's row where a row says the same, and a key that no
+  filter has is refused with the list of them. `help` with the topic
+  `filters` lists the filters and how each is written. `searches` answers
+  the `filters` of each search tab of the window as Acquisition stores them,
+  under the filters' ids, which `search` reads too: a tab's filters can be
+  given back with a value changed. (A tab can hold text the user typed as a
+  type, or a stat's name, that `filters` refuses: the refusal names what to
+  write.) `search` also takes a search tab of the window by name, or a trade
+  site link. A search that is not read whole is refused, never run in part:
+  the sentence names what there is, so fix the call from it. To give the user a link that opens one of
   their search tabs on the trade site, ask `searches` with
   `"detail": "full"`: a row then has `trade_link`. Without it no row has
   one, since a link is long and says what `filters` says.
@@ -137,7 +142,7 @@ those: they are the user's.
   items you have chosen, by `id` under `items` (a list of ids answers
   several in one call), not for a whole tab.
 - **To compare items by a modifier, ask for it in the search.** A search
-  that names modifiers (`acquisition.stats`) gives each row `mods`: the
+  that names modifiers (`mods` of `filters`) gives each row `mods`: the
   number the item has of each one named. So *which of my rings has the most
   life* is one call of `items` with a row for `+# to maximum Life`, and no
   item's `text` has to be read.
@@ -185,10 +190,10 @@ as an error, with the same sentence.
 status                                        who, which league, is anything running
 places    {"places": {"checked": true}}       the tabs a refresh of the ticked ones fetches
 searches                                      the window's search tabs, with their filters
-open_search {"name": "Unpriced rings", "search": {"filters": {"acquisition.priced": {"choice": false}}}}
+open_search {"name": "Unpriced rings", "search": {"filters": {"category": "Rings", "price": false}}}
 items     {"search": {"tab": "Rings"}, "limit": 20}
 items     {"items": {"item_level": {"min": 75}, "price": false}, "limit": 0}
-items     {"search": {"filters": {"acquisition.stats": {"groups": [{"rows": [{"mod": "+# to maximum Life", "min": 60}]}]}}}}
+items     {"search": {"filters": {"mods": {"+# to maximum Life": {"min": 60}}}}}
 items     {"items": {"id": ["<an item's id from a row>", "<another>"]}, "detail": "full"}
 refresh   {"places": {"name": "Sale 1"}, "wait": 25}    when asked to: answers how the refresh ended
 status    {"wait": 25}                        while that says the refresh still runs

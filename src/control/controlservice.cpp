@@ -264,9 +264,9 @@ namespace {
                   [](const ItemRead &of) -> QJsonValue { return of.place.id(); }},
         // What the window says by a colour and by nothing: the item's
         // rarity and its category, each as the list of the filter of that
-        // name spells the choice (`type_filters.rarity`,
-        // `type_filters.category`), so what a row says can be asked of a
-        // search too. An item without a rarity, such as a gem, has no
+        // key spells the choice (FilterSpec::key: `rarity`, `category`), so
+        // what a row says can be asked of a search too, under the same
+        // word. An item without a rarity, such as a gem, has no
         // `rarity`, and one whose base type the game data does not have has
         // no `category`.
         ItemField{"rarity",

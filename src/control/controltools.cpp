@@ -127,35 +127,44 @@ namespace {
     const std::array<SearchKey, 3> &SearchKeys()
     {
         static const std::array keys{
-            SearchKey{kFiltersKey,
-                      "what each filter of the search form asks, under the filter's id, as "
-                      "{\"misc_filters.ilvl\": {\"min\": 75}}: `help` with the topic `filters` "
-                      "lists the filters",
-                      "what each filter of Acquisition's search form asks, in the form "
-                      "Acquisition stores a search in: a JSON object with a key for each filter "
-                      "that asks something, which is the filter's id, and under it the filter's "
-                      "state, as in {\"misc_filters.ilvl\": {\"min\": 75}, "
-                      "\"acquisition.priced\": {\"choice\": false}, \"acquisition.stats\": "
-                      "{\"groups\": [{\"type\": \"and\", \"rows\": [{\"mod\": \"+#% to Cold "
-                      "Resistance\", \"min\": 30}]}]}}. An item matches when it matches every "
-                      "filter. It says what a trade link cannot (whether an item has a price, "
-                      "the tab it is in, whether it is legacy), names a modifier by the game's "
-                      "text, and is read in a session of Path of Exile 2 as in one of Path of "
-                      "Exile 1. Beside it, and only with it, `off` lists the groups of filters "
-                      "that are switched off and so ask nothing, as the check box of a group "
-                      "in the search form does: {\"filters\": {...}, \"off\": [\"weapon\"]}. "
-                      "A search that is not read whole is refused, and the sentence names what "
-                      "there is: for an id that no filter has, the filters; for a state that "
-                      "is not of the filter's kind, how one is written; for a choice a list "
-                      "does not have, its choices; for a modifier that no item and no game "
-                      "data has, the nearest names. It is refused until the game data has "
-                      "loaded. `help` with the topic `filters` says how a filter of each kind "
-                      "is written, and lists every filter with its id, its kind and its "
-                      "choices. `searches` answers the filters of each search tab of the "
-                      "window in this form, which are examples of it",
-                      {{"type", "object"}}},
+            SearchKey{
+                kFiltersKey,
+                "what each filter of the search form asks, as {\"category\": \"Rings\", "
+                "\"corrupted\": true, \"item_level\": {\"min\": 75}, \"mods\": {\"+# to maximum "
+                "Life\": {\"min\": 60}}}: a key is that of an item's row where a row says "
+                "the same, and one no filter has is refused with the list",
+                "what each filter of Acquisition's search form asks: a JSON object with a "
+                "key for each filter that asks something, and under it the plainest value "
+                "the filter's kind has, as in {\"category\": \"Rings\", \"corrupted\": true, "
+                "\"price\": false, \"item_level\": {\"min\": 75}, \"mods\": {\"+#% total to "
+                "Cold Resistance\": {\"min\": 30}}}. A flag takes true or false, a list its "
+                "choice, a text the text, a range `min` and `max` or one of them, and the "
+                "modifiers a range under the name of each, or true for an item that has "
+                "it. A filter's key is a word. Where an item's row says what the filter "
+                "asks, it is the row's key (`category`, `corrupted`, `item_level`, "
+                "`price`); otherwise it is the filter's name in words (`required_level`, "
+                "`sockets`, `map_tier`). An item matches when it matches every "
+                "filter. It says what a trade link cannot (whether an item has a price, "
+                "the place it is in, whether it is legacy), names a modifier by the game's "
+                "text, and is read in a session of Path of Exile 2 as in one of Path of "
+                "Exile 1. Beside it, and only with it, `off` lists the groups of filters "
+                "that are switched off and so ask nothing, as the check box of a group "
+                "in the search form does: {\"filters\": {...}, \"off\": [\"weapon\"]}. "
+                "A search that is not read whole is refused, and the sentence names what "
+                "there is: for a key that no filter has, the keys; for a value that is "
+                "not of the filter's kind, what the kind takes; for a choice a list "
+                "does not have, its choices; for a modifier that no item and no game "
+                "data has, the nearest names. It is refused until the game data has "
+                "loaded. `help` with the topic `filters` lists every filter with its key, "
+                "its kind and its choices, and says what the stats ask beyond a range for "
+                "each modifier (an item without one, a count, a weighted sum). Acquisition "
+                "stores a search in another form, each filter under its id with its "
+                "state, as {\"misc_filters.corrupted\": {\"choice\": true}}: `searches` "
+                "answers the filters of each search tab in that form, and it is read here "
+                "too, so what `searches` answers can be given back",
+                {{"type", "object"}}},
             SearchKey{kTradeKey,
-                      "a search link of the Path of Exile 1 trade site, or the id at its end",
+                      "a search link of the Path of Exile 1 trade site, or its id",
                       "a search link of the Path of Exile 1 trade site, "
                       "https://www.pathofexile.com/trade/search/<league>/<id>, or only the id "
                       "at its end. The id holds the whole search, so nothing is asked of the "
@@ -169,7 +178,7 @@ namespace {
                       "one written",
                       {{"type", "string"}}},
             SearchKey{kTabKey,
-                      "the name of one of the window's search tabs",
+                      "the name of a search tab of the window",
                       "the `name` of one of the search tabs of Acquisition's window, as "
                       "`searches` lists them: the filters of that tab as they are now. A name "
                       "that two tabs have is refused, since nothing says which is meant. The "
@@ -185,11 +194,9 @@ namespace {
     ControlArgument SearchArgument()
     {
         QString detail
-            = "What the items must match, as one JSON object with one of these keys. What a row "
-              "of `items` says, such as an item's level, its category or whether it has a "
-              "price, is asked more simply by the argument `items`, under the row's own keys; "
-              "`search` asks what no row says, such as modifiers, sockets and requirements, "
-              "and is what a search tab of the window holds.";
+            = "What the items must match, as one JSON object with one of these keys. It asks "
+              "what Acquisition's search form asks, and is what a search tab of the window "
+              "holds.";
         QStringList keys;
         QJsonObject properties;
         for (const SearchKey &key : SearchKeys()) {
@@ -209,8 +216,7 @@ namespace {
                 {{"type", "object"},
                  {"description",
                   QString("What the items must match, as one JSON object with one key: %1. "
-                          "With `filters` goes `off`, the groups of filters that are switched "
-                          "off. A search that is not read whole is refused.")
+                          "With `filters` goes `off`, the groups of filters switched off.")
                       .arg(keys.join("; or "))},
                  {"properties", properties},
                  {"additionalProperties", false}},
@@ -228,11 +234,11 @@ namespace {
             kItemsArgument,
             {{"type", "object"},
              {"description",
-              "Which items are meant, by what their rows say: one JSON object with keys of "
-              "a row, read as `places` is: a text by one text or a list, a number by "
-              "{\"min\": 1, \"max\": 9}, any key by true or false, whether the row says "
-              "it. Also `legacy` and `influences`, which a row has with `detail`. A key that "
-              "no row has is refused with the list of the keys."}},
+              "Which items are meant, by what their rows say: one JSON object with "
+              "keys of a row: a text by one text or a list, a number by {\"min\": 1, "
+              "\"max\": 9}, any key by true or false, whether the row says it. Also "
+              "`legacy` and `influences`, which a row has with `detail`. A key no "
+              "row has is refused with the list of them."}},
             false,
             "Which items are meant, by what their rows say, as one JSON object: a key of it "
             "is a key of an item's row, and an item is meant when its row has what the key "
@@ -293,8 +299,9 @@ namespace {
         ControlArgument search = SearchArgument();
         search.required = true;
         const QString listed
-            = QString("What the tab is to ask, as `%1` of `items` takes it: one of `%2` (with "
-                      "`%3`), `%4`, or `%5`, which copies another tab's. {} asks nothing.")
+            = QString("What the tab is to ask, as `%1` of `items` takes it: `%2`, as "
+                      "{\"category\": \"Rings\", \"corrupted\": true} (with `%3`), `%4`, or `%5`, "
+                      "which copies another tab's. {} asks nothing.")
                   .arg(kSearchArgument, kFiltersKey, kOffKey, kTradeKey, kTabKey);
         search.schema.insert("description", listed);
         return search;
@@ -483,25 +490,36 @@ const std::vector<ControlTool> &ControlTools()
         {ControlToolId::Items,
          "items",
          "Items of stash tabs and characters",
-         "Lists the items Acquisition holds in the league. `items` selects them by what their rows "
-         "say, read as `places` is: {\"item_level\": "
-         "{\"min\": 75}, \"corrupted\": true, \"price\": false}. `places` selects those in "
-         "the places it means. `search` asks what no row says (modifiers, sockets, "
-         "requirements), a trade link, or what a search tab asks. They narrow each other, "
-         "and `matched` counts the items. A row has `id`, `place`, `place_id`, `rarity`, "
-         "`category`, `price_from`, a key in words for each column of the window's item list "
-         "(`name`, `price`, `item_level`, `corrupted`, ...), a number as a number and a flag "
-         "as true, and under `mods` what the item has of each modifier `search` asks for; a "
-         "key that says nothing is left out. A price is a text such as `b/o 5 chaos`, and "
-         "nothing converts or orders prices. It fetches nothing.",
+         "Lists the items Acquisition holds in the league. `items` selects them "
+         "by what their rows say, exactly, read as `places` is: {\"item_level\": "
+         "{\"min\": 75}, \"corrupted\": true, \"price\": false}. `search` asks what "
+         "the search form asks (part of a name; no quality as quality 0; "
+         "modifiers, sockets), which a search tab can hold. `places` narrows to "
+         "the places it means. They narrow each other, and `matched` counts the "
+         "items. A row has `id`, `place`, `place_id`, `rarity`, `category`, "
+         "`price_from`, a key in words for each column of the window's item "
+         "list (`name`, `price`, ...), a number as a number and a flag as true, "
+         "and under `mods` what the item has of each modifier `search` asks "
+         "for; a key that says nothing is left out. A price is a text such as "
+         "`b/o 5 chaos`, and nothing converts or orders prices. It fetches "
+         "nothing.",
          "Lists the items Acquisition holds in the league: all of them, or those whose rows "
          "say what `items` asks, or those in the stash tabs and characters `places` selects, "
          "or those that match what `search` asks; the three narrow each other. `items` asks "
-         "what a row says, under the row's own keys, and is the first to reach for: "
+         "what a row says, exactly, under the row's own keys: "
          "{\"items\": {\"item_level\": {\"min\": 75}, \"corrupted\": true, \"price\": "
          "false}} means the corrupted items of level 75 or more that have no price. `search` "
-         "asks what no row says, such as modifiers, sockets and requirements, in the filters "
-         "of the window's search form, or a trade link, or what a search tab asks. The answer "
+         "asks what the filters of the window's search form ask, or a trade link, or what a "
+         "search tab asks, and is what a search tab can hold: {\"search\": {\"filters\": "
+         "{\"category\": \"Rings\", \"mods\": {\"+#% total to Cold Resistance\": {\"min\": 30}}}}} "
+         "means the rings with 30 or more cold resistance in all. Where a row says what a "
+         "filter asks, the two take the same key, and they differ in this: a row's text is "
+         "asked whole, capitals included, where a filter finds a part of it in any case, so "
+         "part of a name finds an item through `search` alone; and an item without quality "
+         "has no `quality` in its row, where the filter counts it as quality 0. What only a "
+         "filter asks (modifiers, sockets, requirements) goes through `search`; what only a "
+         "row says (`id`, `place_id`, `price_from`), a list of alternatives, and whether a row "
+         "says a key, through `items`. The answer "
          "is one JSON object. "
          "`matched` counts the items. `items` has a row for each, place after place in the "
          "order the tool `places` lists "
@@ -513,8 +531,7 @@ const std::vector<ControlTool> &ControlTools()
          "`rarity` (`Normal`, `Magic`, `Rare`, `Unique` or `Unique (Foil)`; none for an item "
          "that has no rarity, such as a gem) and its `category` (its item class, as `Rings` or "
          "`Body Armours`; none for an item whose base type the game data does not have), each "
-         "as the list of the filter `type_filters.rarity` or `type_filters.category` spells "
-         "the choice, so that "
+         "as the list of the filter `rarity` or `category` spells the choice, so that "
          "what a row says can be asked of a search too; and "
          "what each column of the item list in Acquisition's window says of the item, under "
          "a key in words where the window's heading is short: `name`, `price` (the price in "
@@ -544,7 +561,7 @@ const std::vector<ControlTool> &ControlTools()
          "the game), `item` (set on the item in Acquisition), `tab name` (the name of its stash "
          "tab, written in the game), `tab` (set on its tab or character in Acquisition) or "
          "`unlistable` (it lies where nothing can be listed for sale, so it has no price). "
-         "Where the search asks for modifiers by name (`acquisition.stats` of `filters`, the "
+         "Where the search asks for modifiers by name (`mods` of `filters`, the "
          "stats of a trade link, the stat filters of a tab), a row has `mods`: under the name "
          "of each modifier asked for that the item has, the number the item has of it, which "
          "is the number the filter read, as in {\"mods\": {\"+# to maximum Life\": 69}}. A "
@@ -593,11 +610,12 @@ const std::vector<ControlTool> &ControlTools()
         {ControlToolId::Searches,
          "searches",
          "Search tabs of the window",
-         "Lists the search tabs of Acquisition's window: the `name` of each, which `search` of "
-         "`items` takes as `tab`; its `filters`, and `off` where it switches groups off, as "
-         "`search` takes them, so a tab's search can be given back with a value changed; how "
-         "many `items` match it now; and whether the window shows it (`current`). No tab is "
-         "shown or changed.",
+         "Lists the search tabs of Acquisition's window: the `name` of each, "
+         "which `search` of `items` takes as `tab`; its `filters` as stored, "
+         "under the filters' ids, and `off` where it switches groups off, which "
+         "`search` takes too, so a tab's search can be given back changed; how "
+         "many `items` match it now; and whether the window shows it "
+         "(`current`). No tab is shown or changed.",
          "Lists the search tabs of Acquisition's window, in their order there. The answer is "
          "one JSON object whose `searches` has a row for each tab: its `name`, which is what "
          "`search` of `items` takes as `tab`; how many `items` match its filters now, which "
@@ -608,8 +626,10 @@ const std::vector<ControlTool> &ControlTools()
          "of filters that are switched off in the tab. Both are what `search` of `items` "
          "takes under the same keys: {\"search\": {\"filters\": <filters>, \"off\": <off>}} "
          "matches what the tab matches, and with a value changed it is a search of the "
-         "caller's own. So a search built in the window is an example of how one is "
-         "written. Stat filters that name no modifier are left out: the search form holds "
+         "caller's own. A caller writes a search more shortly, under each filter's key with "
+         "a plain value (`search`): `help` with the topic `filters` lists every filter with "
+         "its key and its id. Stat filters that name no modifier are left out: the search form "
+         "holds "
          "a row or a group that was added and not filled, and they ask nothing. A tab can "
          "ask what `search` refuses of a caller, which is text typed into the Type list "
          "that is none of its choices, or a modifier's name that no item and no game data "
@@ -658,7 +678,8 @@ const std::vector<ControlTool> &ControlTools()
          "The answer is one JSON object. `tab` is `made` for a new tab and `filters "
          "replaced` for one that was there. `searches` has one row, which is the row the "
          "tool `searches` answers for the tab: its `name`, its `filters` and `off` as they "
-         "now are, how many `items` match them, and `current`, which is true. It has no "
+         "now are, in the form they are stored in whichever way they were asked, how many "
+         "`items` match them, and `current`, which is true. It has no "
          "`trade_link`: `searches` with `detail` says a tab's. `notes` is empty unless `search` is "
          "a trade link, and then has a "
          "sentence for each thing the link asks that the tab does not ask, or reads "
@@ -723,7 +744,7 @@ const std::vector<ControlTool> &ControlTools()
          "are each the name of a tool and of an argument, and the one topic says both: the "
          "tool, and under it the argument in full. With the topic "
          "`filters` it is what `filters` of `search` takes: how a filter of each kind is "
-         "written, and every filter of Acquisition's search form with its id, its name, its "
+         "written, and every filter of Acquisition's search form with its key, its id, its "
          "kind and, for a list, its choices. Without `topic` it "
          "lists the topics. The answer is a text, not JSON. `acquisition control` and "
          "`acquisition mcp` answer it themselves, so it is answered where nothing else is: "
@@ -873,8 +894,10 @@ mcp::Server ControlServerInfo()
             "characters, and is the argument that selects them in any tool by what its rows say; "
             "`items` lists the items, or those its argument `items` selects by what their "
             "rows say, as {\"item_level\": {\"min\": 75}, \"price\": false} or an `id`, "
-            "its `search` asks what no row says, such as a modifier, in the search form's "
-            "filters, and with `detail` each row is in full; `searches` lists the window's search "
+            "its `search` asks what the search form's filters ask, in the same words where a "
+            "row says it, as {\"filters\": {\"category\": \"Rings\", \"mods\": {\"+# to maximum "
+            "Life\": {\"min\": 60}}}}, and with `detail` each row is in full; `searches` lists the "
+            "window's search "
             "tabs with their "
             "filters. A tool "
             "that acts does what the window itself does, and the user sees it happen: `refresh` "

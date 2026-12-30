@@ -215,24 +215,24 @@ check control items {"search": {"filters": {}, "off": ["stats"]}}
   | `off` has no group `stats`: the groups that can be switched off are `weapon`, `armour`, `sockets`, `requirements`, `map`, `misc`
 check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}, "of": ["misc"]}}
   | (the tool could not)
-  | search has no key `of`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | search has no key `of`: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
 check control items {"search": {"filter": {"misc_filters.ilvl": {"min": 75}}}}
   | (the tool could not)
-  | search has no key `filter`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | search has no key `filter`: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
 check control items {"search": {"filters": [{"misc_filters.ilvl": {"min": 75}}]}}
   | (the tool could not)
-  | `filters` is not a JSON object: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | `filters` is not a JSON object: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
 check control items {"search": {"filters": {}, "off": "misc"}}
   | (the tool could not)
-  | `off` is not a list: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | `off` is not a list: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
 
 # One search is asked, and `off` goes with `filters`.
 check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}, "tab": "Search 1"}}
   | (the tool could not)
-  | search has both `filters` and `tab`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | search has both `filters` and `tab`: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
 check control items {"search": {"tab": "Search 1", "off": ["misc"]}}
   | (the tool could not)
-  | `off` goes with `filters`, whose groups it switches off: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | `off` goes with `filters`, whose groups it switches off: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
 
 # Filters that ask nothing are no search, as `null` is.
 check control items {"search": {"filters": {}}, "limit": 0}

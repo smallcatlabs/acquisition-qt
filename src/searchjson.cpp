@@ -261,9 +261,9 @@ namespace {
     }
 
     // A kind of filter, for a sentence about one: what the kind is called,
-    // and how a state of it is written. The state is written here as any is
-    // stored, so a member renamed in filters/filterstate.h is renamed in the
-    // sentence.
+    // and how what a filter of it asks is written, plainly and as it is
+    // stored. A state is written here as any is stored, so a member renamed
+    // in filters/filterstate.h is renamed in the sentence.
     struct Kind
     {
         QString name;
@@ -271,16 +271,18 @@ namespace {
         // form the kind has (StoredOf), and what of it may be left out or
         // put in its place.
         QString plain;
-        // A state as it is stored, likewise.
-        QString stored;
-        // What such a state asks of an item (DescribeFilters).
+        // What that asks of an item (DescribeFilters).
         QString asks;
+        // A state as it is stored, likewise, where that is another form
+        // than the plain one, and what it asks that the plain form cannot.
+        QString stored = {};
+        QString stored_asks = {};
     };
 
-    // How the stats are asked, for DescribeFilters: what a group of each
-    // type asks (MatchesGroup, filters/filtermatchers.cpp), and how a
-    // modifier is named.
-    QString ModsAsk()
+    // What the stats ask as they are stored, in groups, for
+    // DescribeFilters: what a group of each type asks (MatchesGroup,
+    // filters/filtermatchers.cpp).
+    QString GroupsAsk()
     {
         // No default: a new type of group does not compile here until it is
         // said.
@@ -289,14 +291,13 @@ namespace {
             case StatGroupType::And:
                 return "every row matches";
             case StatGroupType::Not:
-                return "no row matches";
+                return "none does";
             case StatGroupType::If:
-                return "every row whose modifier the item has matches";
+                return "every row whose modifier the item has does";
             case StatGroupType::Count:
-                return "the number of rows that match is within the group's `min` and `max`";
+                return "the number that match is within the group's `min` and `max`";
             case StatGroupType::WeightedSum:
-                return "the values of the rows that match, each times its row's `weight`, add "
-                       "up to within the group's `min` and `max`";
+                return "so is the sum of the values that match, each times its row's `weight`";
             }
             return {};
         };
@@ -306,18 +307,12 @@ namespace {
                                          StatGroupType::If,
                                          StatGroupType::Count,
                                          StatGroupType::WeightedSum}) {
-            types << QString("`%1` (%2)").arg(Stored(type).remove('"'), asks(type));
+            types << QString("`%1`, %2").arg(Stored(type).remove('"'), asks(type));
         }
-        return QString("An item matches when it matches every group. A row matches when the item "
-                       "has the modifier, with a value within the row's `min` and `max`. A group's "
-                       "`type` is %1. `\"enabled\":false` switches a row or a group off. `mod` is "
-                       "the modifier's name: its line as the game writes it, with `#` for each "
-                       "number (`+#% to Cold Resistance`); a source and a space before that, for "
-                       "the lines of that source alone (`implicit +# to maximum Life`; the sources "
-                       "are %2); or a total that several lines add up to (`+#% total to Cold "
-                       "Resistance`). A name that is no modifier's is refused with the nearest "
-                       "names, so part of a name finds the whole")
-            .arg(types.join(", "), Named(StatSources()));
+        return QString("An item matches every group, and a row matches when the item has its "
+                       "`mod` within the row's `min` and `max`. By its `type` a group asks: %1. "
+                       "`\"enabled\":false` switches a row or a group off")
+            .arg(types.join("; "));
     }
 
     // No case for the rest: a new kind of filter does not compile here until
@@ -326,63 +321,65 @@ namespace {
     {
         Kind operator()(const TextPayload &) const
         {
-            return {"text",
-                    Stored(QString("dump")),
-                    Stored(TextState{.query = "dump"}),
-                    "What the filter reads holds the text, case ignored"};
+            return {.name = "text",
+                    .plain = Stored(QString("dump")),
+                    .asks = "What the filter reads holds the text, case ignored",
+                    .stored = Stored(TextState{.query = "dump"})};
         }
         Kind operator()(const ComboPayload &) const
         {
-            return {"list",
-                    Stored(QString("Rare")) + " with one of its choices",
-                    Stored(ComboState{.value = "Rare"}) + " with one of its choices",
-                    "The choice, written in any case"};
+            return {.name = "list",
+                    .plain = Stored(QString("Rare")) + " with one of its choices",
+                    .asks = "Its case is ignored",
+                    .stored = Stored(ComboState{.value = "Rare"})};
         }
         // A range and sockets have no plainer form than the stored one.
         Kind operator()(const MinMaxPayload &) const
         {
-            const QString written = Stored(MinMaxState{.min = 1, .max = 2})
-                                    + " with either or both";
-            return {"range",
-                    written,
-                    written,
-                    "The item's number is within the bounds; an item that has no such number "
-                    "matches no bound"};
+            return {.name = "range",
+                    .plain = Stored(MinMaxState{.min = 1, .max = 2}) + " with either or both",
+                    .asks = "The item's number is within them; an item without that number "
+                            "matches no bound"};
         }
         Kind operator()(const BoolPayload &) const
         {
-            return {"flag",
-                    "true or false",
-                    Stored(BoolState{.choice = true}) + " or false",
-                    "The item has it, or with false has it not"};
+            return {.name = "flag",
+                    .plain = "true or false",
+                    .asks = "The item has it, or with false has it not",
+                    .stored = Stored(BoolState{.choice = true})};
         }
         Kind operator()(const SocketsPayload &) const
         {
-            const QString written
-                = Stored(SocketsState{.r = 1, .g = 1, .b = 1, .w = 1, .min = 4, .max = 6})
-                  + " with any of them";
-            return {"sockets",
-                    written,
-                    written,
-                    "At least so many red, green, blue and white sockets, and a number of "
-                    "sockets within `min` and `max`, among those the filter is of"};
+            return {.name = "sockets",
+                    .plain = Stored(SocketsState{.r = 1, .g = 1, .b = 1, .w = 1, .min = 4, .max = 6})
+                             + " with any of them",
+                    .asks = "At least that many red, green, blue and white sockets, and `min` "
+                            "to `max` sockets in all, among those the filter is of"};
         }
         Kind operator()(const ModsPayload &) const
         {
-            return {"mods",
-                    QString("{%1:%2,%3:true}, a range or true under the name of each modifier")
-                        .arg(Stored(QString("+# to maximum Life")),
-                             Stored(MinMaxState{.min = 60, .max = 90}),
-                             Stored(QString("+#% to Cold Resistance"))),
-                    Stored(ModsState{.groups = {{.type = StatGroupType::Count,
-                                                 .rows = {{.mod = "+# to maximum Life",
-                                                           .min = 60,
-                                                           .max = 90,
-                                                           .weight = 2}},
-                                                 .min = 1,
-                                                 .max = 2}}})
-                        + ", where a row needs only its `mod` and a group only its `rows`",
-                    ModsAsk()};
+            return {.name = "mods",
+                    .plain = QString(
+                                 "{%1:%2,%3:true}, a range or true under the name of each modifier")
+                                 .arg(Stored(QString("+# to maximum Life")),
+                                      Stored(MinMaxState{.min = 60, .max = 90}),
+                                      Stored(QString("+#% to Cold Resistance"))),
+                    .asks = QString("The item has every modifier named, within the range. A "
+                                    "name is the modifier's line as the game writes it, with "
+                                    "`#` for each number; that after a source and a space, for "
+                                    "that source's lines alone (`implicit +# to maximum Life`; "
+                                    "of %1); or a total of several lines (`+#% total to Cold "
+                                    "Resistance`)")
+                                .arg(Named(StatSources())),
+                    .stored = Stored(ModsState{.groups = {{.type = StatGroupType::Count,
+                                                           .rows = {{.mod = "+# to maximum Life",
+                                                                     .min = 60,
+                                                                     .max = 90,
+                                                                     .weight = 2}},
+                                                           .min = 1,
+                                                           .max = 2}}})
+                              + ", where a row needs only its `mod` and a group only its `rows`",
+                    .stored_asks = GroupsAsk()};
         }
     };
 
@@ -763,34 +760,43 @@ QString DescribeFilters(const FilterCatalog &catalog)
     }
     QStringList lines{
         QString("`filters` of `search` is what each filter of Acquisition's search form asks, "
-                "as Acquisition stores a search: {\"<id>\": <state>, ...}, with a key for each "
-                "filter that asks something. An item matches when it matches every filter. "
-                "`off`, beside `filters`, lists the groups of filters that are switched off and "
-                "ask nothing, of %1: {\"filters\": {...}, \"off\": [\"%2\"]}. What is not read "
-                "whole is refused, and the sentence names what there is.")
+                "under the filter's key, which is that of an item's row where a row says the "
+                "same: {\"<key>\": <value>, ...}. An item matches when it matches every filter. "
+                "`off`, beside `filters`, lists the groups of filters switched off, which ask "
+                "nothing, of %1: \"off\": [\"%2\"]. What is not read whole is refused, and the "
+                "sentence names what there is. `searches` answers each filter under its id "
+                "with its stored state, and that form is read too.")
             .arg(Named(switched), switched.value(0)),
         QString(),
-        "A state is written by the filter's kind:",
+        "A value is written by the filter's kind:",
     };
 
-    // Each kind once, at the first filter of it, and the filters by their
-    // groups, both in the catalogue's order.
+    // Each kind once, at the first filter of it, with its stored form after
+    // the plain one where it has another, and the filters by their groups,
+    // both in the catalogue's order.
     QStringList kinds;
     std::vector<std::pair<FilterGroup, QStringList>> groups;
     for (const FilterSpec &spec : catalog) {
         const Kind kind = std::visit(KindOf{}, spec.payload);
         if (!kinds.contains(kind.name)) {
             kinds << kind.name;
-            lines << QString("  %1: %2. %3.").arg(kind.name, kind.stored, kind.asks);
+            QString line = QString("  %1: %2. %3.").arg(kind.name, kind.plain, kind.asks);
+            if (!kind.stored.isEmpty()) {
+                line += QString(" Stored: %1.").arg(kind.stored);
+            }
+            if (!kind.stored_asks.isEmpty()) {
+                line += QString(" %1.").arg(kind.stored_asks);
+            }
+            lines << line;
         }
-        QString line = QString("  %1 (%2): %3").arg(spec.id, spec.caption, kind.name);
+        QString line = QString("  %1 (%2): %3").arg(spec.key, spec.id, kind.name);
         if (const auto *list = std::get_if<ComboPayload>(&spec.payload)) {
             QStringList choices = list->choices;
             choices.removeAll(list->anySentinel);
             line += ": " + choices.join(", ");
         } else if (const auto *sockets = std::get_if<SocketsPayload>(&spec.payload)) {
             line += (sockets->scope == SocketsScope::Item) ? ", of the item"
-                                                           : ", of one group of linked sockets";
+                                                           : ", of one linked group";
         }
         if (groups.empty() || (groups.back().first != spec.group)) {
             groups.push_back({spec.group, {}});
@@ -798,9 +804,7 @@ QString DescribeFilters(const FilterCatalog &catalog)
         groups.back().second << line;
     }
 
-    lines << QString()
-          << "The filters, as `id (its name): kind`, and for "
-             "a list its choices, by group:";
+    lines << QString() << "The filters, as `key (id): kind` and a list's choices, by group:";
     for (const auto &[group, filters] : groups) {
         lines << GroupName(group);
         lines << filters;
