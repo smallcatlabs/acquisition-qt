@@ -118,7 +118,7 @@ check control items {"id": {"min": 1}}
   | `id` is neither a text nor a list of texts: items takes `id`, the id of an item as a row of `items` says it, or a list of ids
 check control items {"ids": ["a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"]}
   | (the tool could not)
-  | items has no argument `ids`: it takes `id`, `limit`, `places`, `search`
+  | items has no argument `ids`: it takes `detail`, `id`, `limit`, `places`, `search`
 
 # The tool looked: the window is as it was.
 check dialogs

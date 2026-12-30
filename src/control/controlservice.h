@@ -89,11 +89,24 @@ private:
     std::expected<QStringList, QString> setSearch(const QJsonObject &arguments,
                                                   Search &search) const;
 
+    // What a call asks of the items it is answered, beside the search and
+    // the places.
+    struct RowsAsked
+    {
+        // How many rows at most.
+        qsizetype limit = 0;
+        // The ids of the items meant, of which an item has one; null where
+        // the call names none, and every item is meant.
+        const QSet<QString> *named = nullptr;
+        // Each row in full: with the item's text, why it is legacy, and its
+        // influences (`detail` as `full`).
+        bool full = false;
+    };
+
     // What a search of a call's own shows in `in_places`: how many items, and
-    // a row for each of the first `limit`, place after place. `search` has
-    // its filters set (setSearch, Search::setFilters) and filters the
-    // published items here, once (Search::FilterItems). With `named`, the
-    // items are those of them that have one of these ids. `items` answers
+    // a row for each of the first `asked.limit`, place after place. `search`
+    // has its filters set (setSearch, Search::setFilters) and filters the
+    // published items here, once (Search::FilterItems). `items` answers
     // this, and `searches` counts a search tab with it.
     struct Found
     {
@@ -102,8 +115,7 @@ private:
     };
     Found find(Search &search,
                const std::vector<ItemLocation> &in_places,
-               qsizetype limit,
-               const QSet<QString> *named = nullptr) const;
+               const RowsAsked &asked) const;
 
     // A search tab of the window as a row of an answer: its name, what it
     // asks, how many items match that now, whether the window shows it, and

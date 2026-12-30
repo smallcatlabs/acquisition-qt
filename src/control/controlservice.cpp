@@ -138,6 +138,22 @@ namespace {
         return ids;
     }
 
+    // Whether a call asks for its rows in full, by its argument `detail`:
+    // `full`, or the argument left out. Anything else is refused in a
+    // sentence that names `full` and what it adds, which is `adds`.
+    std::expected<bool, QString> FullAsked(const QJsonObject &arguments, const char *adds)
+    {
+        const QJsonValue given = arguments.value(kDetailArgument);
+        if (!IsGiven(given)) {
+            return false;
+        }
+        if (given.toString() != kFullDetail) {
+            return std::unexpected(QString("`%1` is `%2` or left out: `%2` adds to %3")
+                                       .arg(kDetailArgument, kFullDetail, adds));
+        }
+        return true;
+    }
+
     // What a column says of an item as a row holds it, by the column's kind
     // (Column::rowKind). A flag's cell holds a mark where the item has the
     // flag, and the row says true. A number's cell is the number: one with a
@@ -257,6 +273,32 @@ namespace {
         return QTextDocumentFragment::fromHtml(GenerateItemInfo(item, QString(), false))
             .toPlainText()
             .replace(ruled, "\n--------\n");
+    }
+
+    // What a row in full has beside the row (`detail` as `full`): why the
+    // item is legacy, its influences, and the item as text. `legacy` is
+    // there for an item that can no longer be made, and `influences` for one
+    // that has any.
+    void AddFull(QJsonObject &row, const Item &item)
+    {
+        QJsonArray legacy;
+        for (const ItemLegacy &kind : item.legacy()) {
+            legacy.append(QString("%1: %2").arg(LegacyKindName(kind.kind), kind.reason));
+        }
+        if (!legacy.isEmpty()) {
+            row.insert("legacy", legacy);
+        }
+        // What the Inf column draws as symbols, in the game's words. A key
+        // of its own, as `legacy` is: the game text says these and the
+        // tooltip's text does not.
+        QJsonArray influences;
+        for (const Item::INFLUENCE_TYPES influence : item.influences()) {
+            influences.append(Item::InfluenceLine(influence));
+        }
+        if (!influences.isEmpty()) {
+            row.insert("influences", influences);
+        }
+        row.insert("text", ItemText(item));
     }
 
     // What the user has open in front of the window, and has to answer or
@@ -638,7 +680,7 @@ mcp::Called ControlService::places(const QJsonObject &arguments) const
     if (!selected) {
         return mcp::Text(selected.error(), true);
     }
-    const auto limit = Limit(arguments, 100);
+    const auto limit = Limit(arguments, kRowsUnlessLimited);
     if (!limit) {
         return mcp::Text(limit.error(), true);
     }
@@ -679,7 +721,7 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     if (!selected) {
         return mcp::Text(selected.error(), true);
     }
-    const auto limit = Limit(arguments, 100);
+    const auto limit = Limit(arguments, kRowsUnlessLimited);
     if (!limit) {
         return mcp::Text(limit.error(), true);
     }
@@ -754,7 +796,7 @@ mcp::Called ControlService::check(const QJsonObject &arguments)
                              .arg(kCheckedArgument),
                          true);
     }
-    const auto limit = Limit(arguments, 100);
+    const auto limit = Limit(arguments, kRowsUnlessLimited);
     if (!limit) {
         return mcp::Text(limit.error(), true);
     }
@@ -771,7 +813,13 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     if (!selected) {
         return mcp::Text(selected.error(), true);
     }
-    const auto limit = Limit(arguments, 100);
+    // A row in full is long, so an answer in full has fewer rows unless the
+    // call says how many.
+    const auto full = FullAsked(arguments, kFullItems);
+    if (!full) {
+        return mcp::Text(full.error(), true);
+    }
+    const auto limit = Limit(arguments, *full ? kFullRowsUnlessLimited : kRowsUnlessLimited);
     if (!limit) {
         return mcp::Text(limit.error(), true);
     }
@@ -798,7 +846,11 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     const std::optional<QSet<QString>> named = *ids ? std::optional(QSet<QString>((*ids)->begin(),
                                                                                   (*ids)->end()))
                                                     : std::nullopt;
-    const Found found = find(*search, selected->places, *limit, named ? &*named : nullptr);
+    RowsAsked asked;
+    asked.limit = *limit;
+    asked.named = named ? &*named : nullptr;
+    asked.full = *full;
+    const Found found = find(*search, selected->places, asked);
     QJsonObject answer{{"matched", found.matched},
                        {"matched_nothing", selected->matched_nothing},
                        {"notes", QJsonArray::fromStringList(*notes)},
@@ -832,8 +884,7 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
 
 ControlService::Found ControlService::find(Search &search,
                                            const std::vector<ItemLocation> &in_places,
-                                           qsizetype limit,
-                                           const QSet<QString> *named) const
+                                           const RowsAsked &asked) const
 {
     search.FilterItems(m_items_manager.items());
 
@@ -845,11 +896,11 @@ ControlService::Found ControlService::find(Search &search,
         }
         for (const auto &item : search.bucket(bucket).items()) {
             // An item without an id has an empty one, which names nothing.
-            if (named && (item->id().isEmpty() || !named->contains(item->id()))) {
+            if (asked.named && (item->id().isEmpty() || !asked.named->contains(item->id()))) {
                 continue;
             }
             ++found.matched;
-            if (found.rows.size() >= limit) {
+            if (found.rows.size() >= asked.limit) {
                 continue;
             }
             QJsonObject row = ItemRow(search, *item, place);
@@ -858,6 +909,9 @@ ControlService::Found ControlService::find(Search &search,
             if (const PriceSource from = m_buyout_manager.Effective(*item).source;
                 from != PriceSource::None) {
                 row.insert("price_from", PriceFrom(from));
+            }
+            if (asked.full) {
+                AddFull(row, *item);
             }
             found.rows.append(row);
         }
@@ -883,7 +937,7 @@ QJsonObject ControlService::searchRow(const Search &tab,
     const std::unique_ptr<Search> own = m_main_window.MakeSearch();
     own->setFilters(tab.filterStates(), tab.groupsOff());
     QJsonObject row{{"name", tab.caption()},
-                    {"items", find(*own, everywhere, 0).matched},
+                    {"items", find(*own, everywhere, RowsAsked()).matched},
                     {"current", &tab == m_main_window.ShownSearchTab()}};
     // What the tab asks, under the keys `search` takes it back by, and
     // written by the code that stores a search: so a tab built in the
@@ -1059,24 +1113,7 @@ mcp::Called ControlService::show(const QJsonObject &arguments) const
                                   *item,
                                   m_items_manager.locationInventory().Canonical(item->location()));
         row.insert("price_from", PriceFrom(m_buyout_manager.Effective(*item).source));
-        QJsonArray legacy;
-        for (const ItemLegacy &kind : item->legacy()) {
-            legacy.append(QString("%1: %2").arg(LegacyKindName(kind.kind), kind.reason));
-        }
-        if (!legacy.isEmpty()) {
-            row.insert("legacy", legacy);
-        }
-        // What the Inf column draws as symbols, in the game's words. A key
-        // of its own, as `legacy` is: the game text says these and the
-        // tooltip's text does not.
-        QJsonArray influences;
-        for (const Item::INFLUENCE_TYPES influence : item->influences()) {
-            influences.append(Item::InfluenceLine(influence));
-        }
-        if (!influences.isEmpty()) {
-            row.insert("influences", influences);
-        }
-        row.insert("text", ItemText(*item));
+        AddFull(row, *item);
         rows.append(row);
     }
     if (rows.isEmpty()) {

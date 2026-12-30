@@ -564,10 +564,14 @@ The ids are cut short here: an item's id is 64 characters long.
   `price 3 chaos`, `no price`, `[ignore]`. It is a text, in the currency the
   price names. Acquisition fetches no market rates, so no tool converts
   prices or puts items in the order of their worth.
-- `price_from` says where that price comes from, as [`show`](#show) lists
-  the sources. A row has it where the item has a price in force, or lies
-  where nothing can be listed for sale (`unlistable`).
+- `price_from` says where that price comes from: the table below lists the
+  sources. A row has it where the item has a price in force, or lies where
+  nothing can be listed for sale (`unlistable`).
 - `limit`, `left_out` and `matched_nothing` are as in `places`.
+- With `"detail": "full"` each row also has the item as `text`, and `legacy`
+  and `influences` where it has them: see
+  [An item in full](#an-item-in-full-detail). Such an answer has at most 10
+  rows unless `limit` says how many.
 
 The items are those Acquisition fetched last. The tool fetches nothing: an
 item you moved in the game is where it was until that tab is refreshed.
@@ -582,7 +586,7 @@ item you moved in the game is where it was until that tab is refreshed.
 | `rarity` | text | `Normal`, `Magic`, `Rare`, `Unique` or `Unique (Foil)`: the words the filter `type_filters.rarity` takes. Left out for an item that has no rarity, such as a gem or a currency item | the colour of the name |
 | `category` | text | the item's class in lower case, such as `rings` or `body armours`: a word the filter `type_filters.category` takes. Left out for an item whose base type the game data does not have | |
 | `price` | text | the price in force, as above | Price |
-| `price_from` | text | where that price comes from, as [`show`](#show) lists the sources | |
+| `price_from` | text | where that price comes from: `note` (the item's note in the game), `item` (a price you set on the item in Acquisition), `tab name` (the name of its stash tab in the game), `tab` (a price you set on its tab or character in Acquisition), or `unlistable` (the item lies where [nothing can be listed for sale](pricing.md#items-that-cannot-be-priced)). See [Prices set in the game](pricing.md#prices-set-in-the-game). Left out for an item without a price | |
 | `quality` | number | quality | Q |
 | `stack_size` | number | how many are in the stack; for a stack the game writes with its limit, the text, such as `5/40` | Stack |
 | `corrupted` | flag | the item is corrupted | Corr |
@@ -605,9 +609,60 @@ item you moved in the game is where it was until that tab is refreshed.
 - A number is a number, as in `"quality":20`. Where what the window shows
   under the column is not wholly a number, the row has that text.
 - A text is what the window shows.
-- *Inf* shows only symbols, so no row has a key for it: `show` says them in
-  words, as `influences`. *Last Update* is in no row either: it says how long
-  ago a price was set, so it would differ from one call to the next.
+- *Inf* shows only symbols, so no row has a key for it: a row
+  [in full](#an-item-in-full-detail) says them in words, as `influences`.
+  *Last Update* is in no row either: it says how long ago a price was set,
+  so it would differ from one call to the next.
+
+#### An item in full: `detail`
+
+```
+acquisition control items '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "detail": "full"}'
+```
+
+```
+{
+    "items": [
+        {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a0…","item_level":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"name":"Dragon Crown Close Helmet","place":"Sale 1","place_id":"a1b2c3d4e5","price":"b/o 3 chaos","price_from":"item","quality":20,"rarity":"Rare","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
+    ],
+    "left_out": 0,
+    "matched": 1,
+    "matched_nothing": {},
+    "notes": []
+}
+```
+
+*New in 0.21.* `"detail": "full"` adds to each row of the answer what is
+long, and what a plain row leaves out for that reason:
+
+- `text`, the whole item as lines of text, with a line of dashes between its
+  sections. For an item that **Copy for PoB** is offered for (equipment,
+  flasks and jewels of Path of Exile 1) it is the text that entry copies,
+  which is how the game itself copies an item: with its sockets, its item
+  level and the kind of each modifier. For any other item, a gem, a map or
+  any item of Path of Exile 2 for one, it is what the window's tooltip says,
+  and that does not mark which lines are implicit, crafted or fractured. In
+  the answer the lines are parted by `\n`, as JSON writes a line break.
+- `legacy`, for a [legacy item](legacy-items.md): a line for each
+  reason it can no longer be made in the game.
+- `influences`, for an item that has an influence or is synthesised or
+  fractured: each in the game's words, such as `Shaper Item` or
+  `Fractured Item`. It is what the *Inf* column shows as symbols.
+
+`full` is the one value `detail` takes; anything else is refused. It goes
+with whatever selects the items: an `id` or a list of ids, as here, which
+answers those items in full in one call, or `places` and `search`.
+
+A row in full is several times as long as a plain one: about 700 bytes
+where the plain one has 250, for the items of a small account, and more for
+an item with many modifiers. So an answer in full has **at most 10 rows**
+where a plain one has 100, unless `limit` says how many; `left_out` says how
+many rows that kept back.
+
+An `id` has two rows in one case: Acquisition can hold an item
+in [two places](pricing.md#items-you-moved-in-the-game) until the next refresh
+has completed, when the tab it left was deleted in the game. Each row then has
+the price in force where that copy lies.
 
 ### `show`
 

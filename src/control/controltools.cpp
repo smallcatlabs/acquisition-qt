@@ -22,11 +22,28 @@ namespace {
                   "The most rows answered: 100 without it, and 0 answers the counts alone. It "
                   "limits the answer, never what a tool acts on."}},
                 false,
-                "The most rows answered: 100 without it. `matched` counts every row there is "
+                "The most rows answered: 100 without it, and 10 where `items` answers its "
+                "rows in full (`detail`). `matched` counts every row there is "
                 "to answer all the same, so 0 answers the count alone. It limits the answer "
                 "only: a tool that acts does so on every place selected, whatever the limit. "
                 "The tool `places` with the same argument `places` says what a selection means "
                 "and changes nothing."};
+    }
+
+    // The argument of a tool that answers rows, which says how much of
+    // each. `adds` is what `full` adds to a row of the tool, and `listed`
+    // and `detail` say the rest of it for the tool, shortly and in full.
+    ControlArgument DetailArgument(const char *adds, const QString &listed, const QString &detail)
+    {
+        return {kDetailArgument,
+                {{"type", "string"},
+                 {"enum", QJsonArray{kFullDetail}},
+                 {"description", QString("`%1` adds to %2. %3").arg(kFullDetail, adds, listed)}},
+                false,
+                QString("How much each row says. Without it a row is what is needed to go on, "
+                        "and short. `%1`, the one value there is, adds to %2. %3 Any other "
+                        "value is refused.")
+                    .arg(kFullDetail, adds, detail)};
     }
 
     // The places of a tool that acts on them (placeselector.h). An act is
@@ -378,7 +395,11 @@ const std::vector<ControlTool> &ControlTools()
          "`influences`. And no row has the window's `Last Update`, "
          "which says how long ago a price was set and so is another at every call. A row whose "
          "item has a price in force, or lies where nothing can be listed for sale, also has "
-         "`price_from`, which says where that comes from, as `show` describes it. `left_out` "
+         "`price_from`, which says where that comes from: `note` (the item's note, written in "
+         "the game), `item` (set on the item in Acquisition), `tab name` (the name of its stash "
+         "tab, written in the game), `tab` (set on its tab or character in Acquisition) or "
+         "`unlistable` (it lies where nothing can be listed for sale, so it has no price). "
+         "`left_out` "
          "says how many rows `limit` kept back. `matched_nothing` holds, by key, the texts of "
          "`places` that no place has. `notes` is empty unless `search` is a trade link, "
          "and then has a sentence for each thing the link asks that the search here does not "
@@ -406,6 +427,25 @@ const std::vector<ControlTool> &ControlTools()
            "tab the item left was deleted in the game: its id then has two rows, each with "
            "the price in force where that copy lies. An item whose row has no `id` cannot be "
            "named. A list that is empty names no item."},
+          DetailArgument(
+              kFullItems,
+              QString("Then %1 rows are answered without `limit`, not %2.")
+                  .arg(kFullRowsUnlessLimited)
+                  .arg(kRowsUnlessLimited),
+              QString("`text` is the whole item, its lines parted by line breaks: for "
+                      "equipment, flasks and jewels of Path of Exile 1 as the game copies an "
+                      "item to the clipboard, which Path of Building reads, and for anything "
+                      "else as Acquisition's window describes it, which does not mark the "
+                      "lines that are implicit, crafted or fractured. `legacy` is there for an "
+                      "item that can no longer be made in the game, and lists why. "
+                      "`influences` is there for an item that has an influence or is "
+                      "synthesised or fractured, and lists them in the game's words: `Shaper "
+                      "Item`, `Fractured Item`. A row in full is several times a plain one, "
+                      "so without `limit` an answer in full has at most %1 rows, where a plain "
+                      "one has %2; a `limit` given is as given. With `id` it is what the tool "
+                      "`show` of version 0.20 answered, for as many items as are named.")
+                  .arg(kFullRowsUnlessLimited)
+                  .arg(kRowsUnlessLimited)),
           LimitArgument()},
          ControlKind::Look},
         {ControlToolId::Show,

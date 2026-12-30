@@ -128,6 +128,20 @@ inline constexpr const char *kCheckedArgument = "checked";
 // it: one id, or a list of them. Of `show`, the one item to show.
 inline constexpr const char *kIdArgument = "id";
 
+// The argument of a tool that answers rows, which says how much of each:
+// without it a row is what is needed to go on, and `full`, its one value,
+// adds what is long. What that is, a tool says in the argument's own words
+// (kFullItems, kFullSearches), which its refusal says too.
+inline constexpr const char *kDetailArgument = "detail";
+inline constexpr const char *kFullDetail = "full";
+inline constexpr const char *kFullItems
+    = "each row of `items` the item's `text`, `legacy` and `influences`";
+
+// How many rows `items` answers at most where the call gives no `limit`:
+// fewer in full, since a row in full is several times a plain one.
+inline constexpr int kRowsUnlessLimited = 100;
+inline constexpr int kFullRowsUnlessLimited = 10;
+
 // The argument of a tool that takes a search, which says what the items must
 // match, and its keys, of which a call gives one: the filters of a search in
 // the form Acquisition stores one in (searchjson.h), a search link of the
