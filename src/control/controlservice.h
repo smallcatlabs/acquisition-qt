@@ -25,6 +25,7 @@ class CharacterRepo;
 class ItemsManager;
 class MainWindow;
 class RefreshWorker;
+class RowSelector;
 class Search;
 class SessionIdentity;
 class Shop;
@@ -171,6 +172,9 @@ private:
         // The ids of the items meant, of which an item has one; null where
         // the call names none, and every item is meant.
         const QSet<QString> *named = nullptr;
+        // What the call's argument `items` asks of an item's row; null where
+        // it asks nothing, and every item is meant.
+        const RowSelector *items = nullptr;
         // Each row in full: with the item's text, why it is legacy, and its
         // influences (`detail` as `full`).
         bool full = false;

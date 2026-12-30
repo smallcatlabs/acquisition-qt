@@ -17,6 +17,7 @@
 #include <QVariant>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <expected>
 #include <initializer_list>
@@ -34,6 +35,7 @@
 #include "column.h"
 #include "control/controltools.h"
 #include "control/placeselector.h"
+#include "control/rowselector.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
 #include "filters/filtermatchers.h"
@@ -253,59 +255,6 @@ namespace {
         return said.toString();
     }
 
-    // An item as a row of an answer: its id, the place it is shown under,
-    // and what each column of the window's item list says of it, under the
-    // column's key (Column::rowKey), which is a word where the heading is an
-    // abbreviation. What says nothing is left out, the id too: the game
-    // sends some items without one (in Path of Exile 2 a skill an item
-    // grants, and its supports), and such a row has no `id`. The columns are
-    // the search's, which are the window's (Search::columns), so a column
-    // added there is a key here and nothing describes an item a second time.
-    // A column that says nothing of the item is left out. So is a column
-    // whose value is measured from the time of the call
-    // (Column::relativeToNow, the date's "3 months ago"): a row says what
-    // the item is, not how long ago something was, and no answer holds a
-    // value that is another at the next call for nothing changed.
-    QJsonObject ItemRow(const Search &search, const Item &item, const ItemLocation &place)
-    {
-        QJsonObject row{{"place", PlaceName(place)}, {"place_id", place.id()}};
-        if (!item.id().isEmpty()) {
-            row.insert("id", item.id());
-        }
-        // What the window says by a colour and by nothing: the item's
-        // rarity and its category, each as the list of the filter of that
-        // name spells the choice (`type_filters.rarity`,
-        // `type_filters.category`), so what a row says can be asked of a
-        // search. An item without a
-        // rarity, such as a gem, has no `rarity`, and one whose base type
-        // the game data does not have has no `category`.
-        if (const QString rarity = RarityOf(item); !rarity.isEmpty()) {
-            row.insert("rarity", rarity);
-        }
-        if (const QString category = CategoryOf(item, search.catalog()); !category.isEmpty()) {
-            row.insert("category", category);
-        }
-        for (const auto &column : search.columns()) {
-            if (column->relativeToNow()) {
-                continue;
-            }
-            const QVariant said = column->value(item);
-            if (said.toString().isEmpty()) {
-                continue;
-            }
-            // Columns of one key are one thing said of the item, and their
-            // texts are joined: the second and third of an item's elemental
-            // damages.
-            const QString key = column->rowKey();
-            const auto before = row.constFind(key);
-            row.insert(key,
-                       (before == row.constEnd())
-                           ? Shown(column->rowKind(), said)
-                           : QJsonValue(before->toVariant().toString() + ", " + said.toString()));
-        }
-        return row;
-    }
-
     // Where a price in force comes from, as a row says it (`price_from`).
     QString PriceFrom(PriceSource source)
     {
@@ -324,6 +273,215 @@ namespace {
             return "unlistable";
         }
         return "none";
+    }
+
+    // What an item's row is read from: the item, the place it is shown
+    // under, the search of the call, whose columns are the window's and
+    // whose catalog spells a category, and the buyout manager, which says
+    // where a price in force comes from.
+    struct ItemRead
+    {
+        const Item &item;
+        const ItemLocation &place;
+        const Search &search;
+        const BuyoutManager &buyouts;
+    };
+
+    // What a row says of an item that it says nothing of.
+    QJsonValue Nothing()
+    {
+        return QJsonValue(QJsonValue::Undefined);
+    }
+
+    // One thing a row says of an item beside what the columns of the
+    // window's item list say. A new thing to say of an item, and to select
+    // items by, is a row of kItemFields, or a column of the list.
+    struct ItemField
+    {
+        const char *key;
+        RowKeyKind kind;
+        // Said by a row in full alone (`detail` as `full`). It is read for
+        // the selecting all the same, whether the answer is in full or not.
+        bool in_full;
+        // What the field says of the item, or Nothing().
+        QJsonValue (*read)(const ItemRead &of);
+    };
+
+    // The table of item fields. What says nothing is left out, the id too:
+    // the game sends some items without one (in Path of Exile 2 a skill an
+    // item grants, and its supports), and such a row has no `id`.
+    constexpr std::array kItemFields{
+        ItemField{"id",
+                  RowKeyKind::Text,
+                  false,
+                  [](const ItemRead &of) -> QJsonValue {
+                      return of.item.id().isEmpty() ? Nothing() : QJsonValue(of.item.id());
+                  }},
+        // The place the item is shown under, by its name and by its id,
+        // which means that place alone in `places`.
+        ItemField{"place",
+                  RowKeyKind::Text,
+                  false,
+                  [](const ItemRead &of) -> QJsonValue { return PlaceName(of.place); }},
+        ItemField{"place_id",
+                  RowKeyKind::Text,
+                  false,
+                  [](const ItemRead &of) -> QJsonValue { return of.place.id(); }},
+        // What the window says by a colour and by nothing: the item's
+        // rarity and its category, each as the list of the filter of that
+        // name spells the choice (`type_filters.rarity`,
+        // `type_filters.category`), so what a row says can be asked of a
+        // search too. An item without a rarity, such as a gem, has no
+        // `rarity`, and one whose base type the game data does not have has
+        // no `category`.
+        ItemField{"rarity",
+                  RowKeyKind::Text,
+                  false,
+                  [](const ItemRead &of) -> QJsonValue {
+                      const QString rarity = RarityOf(of.item);
+                      return rarity.isEmpty() ? Nothing() : QJsonValue(rarity);
+                  }},
+        ItemField{"category",
+                  RowKeyKind::Text,
+                  false,
+                  [](const ItemRead &of) -> QJsonValue {
+                      const QString category = CategoryOf(of.item, of.search.catalog());
+                      return category.isEmpty() ? Nothing() : QJsonValue(category);
+                  }},
+        // Where the price in force comes from. Left out where there is
+        // none, as a column that says nothing is.
+        ItemField{"price_from",
+                  RowKeyKind::Text,
+                  false,
+                  [](const ItemRead &of) -> QJsonValue {
+                      const PriceSource from = of.buyouts.Effective(of.item).source;
+                      return (from == PriceSource::None) ? Nothing() : QJsonValue(PriceFrom(from));
+                  }},
+        // Why the item is legacy: there for an item that can no longer be
+        // made.
+        ItemField{"legacy",
+                  RowKeyKind::Text,
+                  true,
+                  [](const ItemRead &of) -> QJsonValue {
+                      QJsonArray legacy;
+                      for (const ItemLegacy &kind : of.item.legacy()) {
+                          legacy.append(
+                              QString("%1: %2").arg(LegacyKindName(kind.kind), kind.reason));
+                      }
+                      return legacy.isEmpty() ? Nothing() : QJsonValue(legacy);
+                  }},
+        // What the Inf column draws as symbols, in the game's words: there
+        // for an item that has any. A key of its own, as `legacy` is: the
+        // game text says these and the tooltip's text does not.
+        ItemField{"influences",
+                  RowKeyKind::Text,
+                  true,
+                  [](const ItemRead &of) -> QJsonValue {
+                      QJsonArray influences;
+                      for (const Item::INFLUENCE_TYPES influence : of.item.influences()) {
+                          influences.append(Item::InfluenceLine(influence));
+                      }
+                      return influences.isEmpty() ? Nothing() : QJsonValue(influences);
+                  }},
+    };
+
+    // How a column's key is asked (rowselector.h), by how its cell is read.
+    RowKeyKind KindOf(Column::RowKind kind)
+    {
+        switch (kind) {
+        case Column::RowKind::Number:
+            return RowKeyKind::Number;
+        case Column::RowKind::Flag:
+            return RowKeyKind::Flag;
+        case Column::RowKind::Text:
+            break;
+        }
+        return RowKeyKind::Text;
+    }
+
+    // What of an item's row is read: some of the fields and some of the
+    // columns. A call works it out once for each thing it reads rows for
+    // (the answer, the selecting), and no item is then asked what the call
+    // does not read.
+    struct ItemRowParts
+    {
+        std::vector<const ItemField *> fields;
+        std::vector<const Column *> columns;
+    };
+
+    // The parts of an item's row whose key `wanted` says, which is asked a
+    // key and whether only a row in full says it. They are the fields of the
+    // table and the columns of the search, which are the window's
+    // (Search::columns), each under its key (Column::rowKey), which is a
+    // word where the heading is an abbreviation: so a column added there is
+    // a key here and nothing describes an item a second time. A column whose
+    // value is measured from the time of the call (Column::relativeToNow,
+    // the date's "3 months ago") is no part of a row: a row says what the
+    // item is, not how long ago something was, and no answer holds a value
+    // that is another at the next call for nothing changed.
+    template<typename Wanted>
+    ItemRowParts RowParts(const Search &search, Wanted wanted)
+    {
+        ItemRowParts parts;
+        for (const ItemField &field : kItemFields) {
+            if (wanted(QString(field.key), field.in_full)) {
+                parts.fields.push_back(&field);
+            }
+        }
+        for (const auto &column : search.columns()) {
+            if (!column->relativeToNow() && wanted(column->rowKey(), false)) {
+                parts.columns.push_back(column.get());
+            }
+        }
+        return parts;
+    }
+
+    // The keys an item's row can have, each with its kind: what the argument
+    // `items` can ask (rowselector.h). Every part of a row is one, so a
+    // field or a column added is a key of the argument at once.
+    std::vector<RowKey> ItemKeys(const Search &search)
+    {
+        std::vector<RowKey> keys;
+        for (const ItemField &field : kItemFields) {
+            keys.push_back({field.key, field.kind, QString()});
+        }
+        for (const auto &column : search.columns()) {
+            // Columns of one key are one key.
+            if (const QString key = column->rowKey();
+                !column->relativeToNow()
+                && (std::ranges::find(keys, key, &RowKey::key) == keys.end())) {
+                keys.push_back({key, KindOf(column->rowKind()), QString()});
+            }
+        }
+        return keys;
+    }
+
+    // An item as a row of an answer, of the parts given: what each says of
+    // the item, under its key. What says nothing of the item is left out.
+    QJsonObject ItemRow(const ItemRead &of, const ItemRowParts &parts)
+    {
+        QJsonObject row;
+        for (const ItemField *field : parts.fields) {
+            if (const QJsonValue said = field->read(of); !said.isUndefined()) {
+                row.insert(field->key, said);
+            }
+        }
+        for (const Column *column : parts.columns) {
+            const QVariant said = column->value(of.item);
+            if (said.toString().isEmpty()) {
+                continue;
+            }
+            // Columns of one key are one thing said of the item, and their
+            // texts are joined: the second and third of an item's elemental
+            // damages.
+            const QString key = column->rowKey();
+            const auto before = row.constFind(key);
+            row.insert(key,
+                       (before == row.constEnd())
+                           ? Shown(column->rowKind(), said)
+                           : QJsonValue(before->toVariant().toString() + ", " + said.toString()));
+        }
+        return row;
     }
 
     // The item as text, in a rendering the window has: sections of lines,
@@ -379,32 +537,6 @@ namespace {
             }
         }
         return values;
-    }
-
-    // What a row in full has beside the row (`detail` as `full`): why the
-    // item is legacy, its influences, and the item as text. `legacy` is
-    // there for an item that can no longer be made, and `influences` for one
-    // that has any.
-    void AddFull(QJsonObject &row, const Item &item)
-    {
-        QJsonArray legacy;
-        for (const ItemLegacy &kind : item.legacy()) {
-            legacy.append(QString("%1: %2").arg(LegacyKindName(kind.kind), kind.reason));
-        }
-        if (!legacy.isEmpty()) {
-            row.insert("legacy", legacy);
-        }
-        // What the Inf column draws as symbols, in the game's words. A key
-        // of its own, as `legacy` is: the game text says these and the
-        // tooltip's text does not.
-        QJsonArray influences;
-        for (const Item::INFLUENCE_TYPES influence : item.influences()) {
-            influences.append(Item::InfluenceLine(influence));
-        }
-        if (!influences.isEmpty()) {
-            row.insert("influences", influences);
-        }
-        row.insert("text", ItemText(item));
     }
 
     // What the user has open in front of the window, and has to answer or
@@ -1073,6 +1205,30 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     if (!notes) {
         return mcp::Text(notes.error(), true);
     }
+    // What `items` asks of an item's row, read by the rule every row is
+    // selected by (rowselector.h), with the keys a row of this search has.
+    const std::vector<RowKey> keys = ItemKeys(*search);
+    auto rows_asked = RowSelector::Read(kItemsArgument, keys, arguments.value(kItemsArgument));
+    if (!rows_asked) {
+        return mcp::Text(rows_asked.error(), true);
+    }
+    // A text of `items` has matched nothing where no item held has it,
+    // whatever `places` and `search` select: an item they leave out is
+    // held. So every item held is seen, where a text is asked at all, and
+    // of its row what a text is asked of. An item is of the place it is
+    // shown under, as in placeFacts().
+    if (const ItemRowParts seen = RowParts(*search,
+                                           [&rows_asked](const QString &key, bool) {
+                                               return rows_asked->asksTextOf(key);
+                                           });
+        !seen.fields.empty() || !seen.columns.empty()) {
+        const LocationInventory &inventory = m_items_manager.locationInventory();
+        for (const auto &item : m_items_manager.items()) {
+            rows_asked->sees(
+                ItemRow({*item, inventory.Canonical(item->location()), *search, m_buyout_manager},
+                        seen));
+        }
+    }
     const auto ids = IdsAsked(arguments);
     if (!ids) {
         return mcp::Text(ids.error(), true);
@@ -1086,11 +1242,13 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     RowsAsked asked;
     asked.page = *page;
     asked.named = named ? &*named : nullptr;
+    asked.items = rows_asked->asksNothing() ? nullptr : &*rows_asked;
     asked.full = *full;
     const Found found = find(*search, selected->places, asked);
     QJsonObject answer{{"matched", found.matched},
                        {"matched_nothing",
-                        MatchedNothing({{PlacesArgument().name, selected->matched_nothing}})},
+                        MatchedNothing({{PlacesArgument().name, selected->matched_nothing},
+                                        {kItemsArgument, rows_asked->matchedNothing()}})},
                        {"notes", QJsonArray::fromStringList(*notes)},
                        {"left_out", LeftOut(found.matched, *page, found.rows.size())},
                        {"items", found.rows}};
@@ -1126,6 +1284,13 @@ ControlService::Found ControlService::find(Search &search,
 {
     search.FilterItems(m_items_manager.items());
     const QStringList mods = ModsAsked(search);
+    // What of a row is read for the answer, and what for the selecting.
+    const ItemRowParts answering = RowParts(search, [&asked](const QString &, bool in_full) {
+        return asked.full || !in_full;
+    });
+    const ItemRowParts selecting = RowParts(search, [&asked](const QString &key, bool) {
+        return asked.items && asked.items->asks(key);
+    });
 
     Found found;
     for (const ItemLocation &place : in_places) {
@@ -1138,26 +1303,26 @@ ControlService::Found ControlService::find(Search &search,
             if (asked.named && (item->id().isEmpty() || !asked.named->contains(item->id()))) {
                 continue;
             }
+            const ItemRead of{*item, place, search, m_buyout_manager};
+            // By what its row says: of the row, the keys asked are read.
+            if (asked.items && !asked.items->selects(ItemRow(of, selecting))) {
+                continue;
+            }
             // Counted whether it is answered or not: passed over, or past
             // the last row asked for.
             const qint64 at = found.matched++;
             if ((at < asked.page.offset) || (found.rows.size() >= asked.page.limit)) {
                 continue;
             }
-            QJsonObject row = ItemRow(search, *item, place);
-            // Where the price in force comes from. Left out where there is
-            // none, as a column that says nothing is.
-            if (const PriceSource from = m_buyout_manager.Effective(*item).source;
-                from != PriceSource::None) {
-                row.insert("price_from", PriceFrom(from));
-            }
+            QJsonObject row = ItemRow(of, answering);
             // What the item has of the modifiers the search asks for. The
             // window has no column for these, so no column says them.
             if (const QJsonObject values = ModValues(*item, mods); !values.isEmpty()) {
                 row.insert("mods", values);
             }
+            // The item as text, which only a row in full has.
             if (asked.full) {
-                AddFull(row, *item);
+                row.insert("text", ItemText(*item));
             }
             found.rows.append(row);
         }

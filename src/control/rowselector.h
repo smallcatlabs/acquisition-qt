@@ -27,7 +27,8 @@
 //
 // A key is asked by its kind: a text by one text or a list of alternatives,
 // each exact; a number by {"min": 1, "max": 9}, with either or both. A row
-// that has no such key answers to neither.
+// that has no such key answers to neither. Where a row says a list of texts
+// under a key, as an item says its influences, one of them equal is enough.
 //
 // And any key is asked by true or false: whether the row says it. A row says
 // a key that it has with a value other than false. So a flag and a time,
@@ -77,12 +78,18 @@ public:
     // and no other, so whoever makes a row at a cost makes it of these.
     bool asks(const QString &key) const;
 
+    // Whether the argument asks a text of `key`: what sees() takes note of.
+    // Where it asks none of any key, nothing can have matched nothing, and
+    // no row need be seen.
+    bool asksTextOf(const QString &key) const;
+
     // Whether `row` has what every key asks.
     bool selects(const QJsonObject &row) const;
 
     // Takes note of the texts asked that `row` has. A text that a row has
     // has matched, also where another key leaves that row out, so this is
-    // asked of every row there is, selected or not.
+    // asked of every row there is, selected or not. Of the row, the keys
+    // that a text is asked of are read (asksTextOf).
     void sees(const QJsonObject &row);
 
     // The texts asked that no row seen has, by key, in the order asked and

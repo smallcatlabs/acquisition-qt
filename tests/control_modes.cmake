@@ -55,7 +55,7 @@ endif()
 run(0 control)
 expect("${printed}" "\n  status \\(looks\\): " "The help")
 expect("${printed}" "\n  close_search \\(acts\\): [^\n]*\n      name \\(string, required\\): " "The help")
-expect("${printed}" "\n  items \\(looks\\): [^\n]*\n      places \\(object\\): [^\n]*\n      search \\(object\\): [^\n]*\n      id \\(string or array\\): " "The help")
+expect("${printed}" "\n  items \\(looks\\): [^\n]*\n      items \\(object\\): [^\n]*\n      places \\(object\\): [^\n]*\n      search \\(object\\): [^\n]*\n      id \\(string or array\\): " "The help")
 # `show` of 0.20 is `items` with `id` and `detail` (#985).
 if(printed MATCHES "\n  show \\(")
     message(FATAL_ERROR "The help lists a tool `show`:\n${printed}")

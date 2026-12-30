@@ -35,20 +35,22 @@ namespace {
     const std::vector<RowKey> kKeys{
         {"name", RowKeyKind::Text},
         {"shape", RowKeyKind::Text, "`round` or `square`"},
+        {"marks", RowKeyKind::Text},
         {"size", RowKeyKind::Number},
         {"open", RowKeyKind::Flag},
         {"seen", RowKeyKind::Time},
     };
 
     // The rows there are. A row leaves out what says nothing of it, a flag
-    // is true or false, and a number's key can hold a text that is no
-    // number, as an item's `stack_size` holds `5/40`.
+    // is true or false, a number's key can hold a text that is no number, as
+    // an item's `stack_size` holds `5/40`, and a text's key a list of texts,
+    // as an item's `influences` does.
     const char *kRows = R"([
         {"name": "one", "shape": "round", "size": 1, "open": true, "seen": "2026-12-30T10:11:12Z"},
         {"name": "two", "shape": "square", "size": 2, "open": false},
-        {"name": "three", "size": 3.5},
+        {"name": "three", "size": 3.5, "marks": ["dented", "new"]},
         {"name": "four", "shape": "round", "size": "5/40", "open": true},
-        {"name": "two", "shape": "round"}
+        {"name": "two", "shape": "round", "marks": ["new"]}
     ])";
 
     QJsonValue Json(const QString &text)
@@ -109,6 +111,15 @@ void RowSelectorTest::aRowIsSelectedByWhatItSays_data()
         << R"({"size": false})" << "two" << R"({})";
     QTest::newRow("whether a row says a key narrows as any key does")
         << R"({"shape": "round", "open": false})" << "two" << R"({})";
+    // Where a row says a list of texts, one of them equal is enough.
+    QTest::newRow("a text of a list")
+        << R"({"marks": "dented"})" << "three" << R"({})";
+    QTest::newRow("alternatives of a list, and one that no list has")
+        << R"({"marks": ["new", "old"]})" << "three two" << R"({"marks": ["old"]})";
+    QTest::newRow("a list is said, whatever it holds")
+        << R"({"marks": true})" << "three two" << R"({})";
+    QTest::newRow("a text of a list has matched, also where another key leaves the row out")
+        << R"({"marks": "dented", "shape": "round"})" << "" << R"({})";
     QTest::newRow("the keys narrow each other")
         << R"({"shape": "round", "size": {"min": 1}})" << "one" << R"({})";
     QTest::newRow("a text that a row has has matched, also where another key leaves the row out")
@@ -181,10 +192,11 @@ void RowSelectorTest::whatCannotBeReadIsRefusedWithTheKeysNamed()
     QCOMPARE(asked.error(),
              QString("%1: things takes %2. Any key also takes true or false: whether a row says it")
                  .arg(why, RowKeysListed(kKeys)));
-    QVERIFY2(asked.error().contains("`name`, `shape` (`round` or `square`) (one exact text, or a "
-                                    "list of alternatives); `size` ({\"min\": 1, \"max\": 9}, "
-                                    "with either or both); `open` (true or false); `seen` (a "
-                                    "time: true or false)"),
+    QVERIFY2(asked.error().contains(
+                 "`name`, `shape` (`round` or `square`), `marks` (one exact text, or a "
+                 "list of alternatives); `size` ({\"min\": 1, \"max\": 9}, "
+                 "with either or both); `open` (true or false); `seen` (a "
+                 "time: true or false)"),
              qPrintable(asked.error()));
 }
 

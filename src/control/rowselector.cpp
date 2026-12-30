@@ -50,6 +50,22 @@ namespace {
         return !said.isUndefined() && !said.isNull() && (said != QJsonValue(false));
     }
 
+    // The texts a row says under a key: the one it has there, or each of a
+    // list it has there. None where it says anything else, or nothing.
+    QStringList Texts(const QJsonValue &said)
+    {
+        if (said.isString()) {
+            return {said.toString()};
+        }
+        QStringList texts;
+        for (const QJsonValue one : said.toArray()) {
+            if (one.isString()) {
+                texts << one.toString();
+            }
+        }
+        return texts;
+    }
+
 } // namespace
 
 QString RowKindWord(RowKeyKind kind)
@@ -144,7 +160,9 @@ bool RowSelector::Answers(const Asked &asked, const QJsonValue &said)
     }
     switch (asked.kind) {
     case RowKeyKind::Text:
-        return said.isString() && asked.texts.contains(said.toString());
+        return std::ranges::any_of(Texts(said), [&asked](const QString &text) {
+            return asked.texts.contains(text);
+        });
     case RowKeyKind::Number:
         return said.isDouble() && (!asked.at_least || (said.toDouble() >= *asked.at_least))
                && (!asked.at_most || (said.toDouble() <= *asked.at_most));
@@ -189,6 +207,12 @@ bool RowSelector::asks(const QString &key) const
     return std::ranges::find(m_asked, key, &Asked::key) != m_asked.end();
 }
 
+bool RowSelector::asksTextOf(const QString &key) const
+{
+    const auto asked = std::ranges::find(m_asked, key, &Asked::key);
+    return (asked != m_asked.end()) && !asked->texts.isEmpty();
+}
+
 bool RowSelector::selects(const QJsonObject &row) const
 {
     return std::ranges::all_of(m_asked, [&row](const Asked &asked) {
@@ -199,9 +223,13 @@ bool RowSelector::selects(const QJsonObject &row) const
 void RowSelector::sees(const QJsonObject &row)
 {
     for (Asked &asked : m_asked) {
-        if (const QJsonValue said = row.value(asked.key);
-            said.isString() && asked.texts.contains(said.toString())) {
-            asked.matched.insert(said.toString());
+        if (asked.texts.isEmpty()) {
+            continue;
+        }
+        for (const QString &text : Texts(row.value(asked.key))) {
+            if (asked.texts.contains(text)) {
+                asked.matched.insert(text);
+            }
         }
     }
 }

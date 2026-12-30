@@ -297,9 +297,8 @@ const ControlArgument &PlacesArgument()
             {{"type", "object"},
              {"description",
               QString("Which stash tabs and characters are meant, by what their rows of the "
-                      "tool `places` say: one JSON object with any of the keys %1. The keys narrow "
-                      "each other, and {} "
-                      "means every place. `help` with the topic `places` says more.")
+                      "tool `places` say: one JSON object with any of the keys %1. The keys "
+                      "narrow each other, and {} means every place.")
                   .arg(RowKeysListed(PlaceKeys()))}},
             false,
             detail};

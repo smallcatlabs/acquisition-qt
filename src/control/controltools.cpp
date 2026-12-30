@@ -13,14 +13,17 @@
 namespace {
 
     // The argument of a tool that answers rows, which says how many at most.
-    ControlArgument LimitArgument()
+    // A tool that acts says in the list of the tools that it acts on every
+    // place all the same; of a tool that looks there is nothing to say.
+    ControlArgument LimitArgument(ControlKind kind = ControlKind::Look)
     {
         return {kLimitArgument,
                 {{"type", "integer"},
                  {"minimum", 0},
                  {"description",
-                  "The most rows answered: 100 without it, 0 for the counts alone. It never "
-                  "limits what a tool acts on."}},
+                  QString("The most rows answered: 100 without it, 0 for the counts alone.%1")
+                      .arg((kind == ControlKind::Look) ? ""
+                                                       : " It never limits what a tool acts on.")}},
                 false,
                 "The most rows answered: 100 without it, and 10 where `items` answers its "
                 "rows in full (`detail`). `matched` counts every row there is "
@@ -202,13 +205,55 @@ namespace {
                  {"description",
                   QString("What the items must match, as one JSON object with one key: %1. "
                           "With `filters` goes `off`, the groups of filters that are switched "
-                          "off. A search that is not read whole is refused. `help` with the "
-                          "topic `search` says more.")
+                          "off. A search that is not read whole is refused.")
                       .arg(keys.join("; or "))},
                  {"properties", properties},
                  {"additionalProperties", false}},
                 false,
                 detail};
+    }
+
+    // The argument of `items` that selects items by what their rows say
+    // (kItemsArgument). The keys are those of a row, which a row shows and
+    // a refusal lists: they are not listed here, where the columns of the
+    // window's item list are not known.
+    ControlArgument ItemsArgument()
+    {
+        return {kItemsArgument,
+                {{"type", "object"},
+                 {"description",
+                  "Which items are meant, by what their rows say: one JSON object with keys of "
+                  "a row, each read as a key of `places` is. Also `legacy` and `influences`, "
+                  "which a row has with `detail`. A key that no row has is refused with the "
+                  "list of the keys."}},
+                false,
+                "Which items are meant, by what their rows say, as one JSON object: a key of it "
+                "is a key of an item's row, and an item is meant when its row has what the key "
+                "asks. It is read as `places` is, by the same rule. A text is asked by one text "
+                "or by a list of alternatives, each exact, capitals included: {\"category\": "
+                "[\"Rings\", \"Amulets\"]}. A number is asked by its bounds, {\"item_level\": "
+                "{\"min\": 75}}, with `min`, `max` or both. Any key is also asked by true or "
+                "false, which ask whether the row says the key: {\"corrupted\": true} means "
+                "the corrupted items, {\"price\": false} those without a price, and "
+                "{\"legacy\": true} those that can no longer be made. A flag is asked in no "
+                "other way. The keys are those a row can have: `id`, `place`, `place_id`, "
+                "`rarity`, `category` and `price_from`; the key of each column of the window's "
+                "item list, which the tool's own text names above, a text, a number or a flag "
+                "as it is in a row; and `legacy` and `influences`, which only a row in full has "
+                "(`detail`) and which are read for the selecting whether the answer is in full "
+                "or not. Under those two a row has a list of texts, and one of them equal is "
+                "enough. `text` and `mods` are no keys: what an item has of a modifier is asked "
+                "through `search`. A number's key under which a row has a text, as "
+                "`stack_size` has `5/40`, is within no bounds. The keys narrow each other, and "
+                "`items` narrows with `places` and `search`: the items are those meant that are "
+                "in the places selected and match the search. {} means every item, and so does "
+                "a call without the argument. A list that is empty means none. A key that no "
+                "row has, or a value that is not of the key's kind, is refused, and the "
+                "sentence lists the keys with what each takes. A text asked that no item has "
+                "is no error: the answer lists it under `matched_nothing`, as in {\"items\": "
+                "{\"category\": [\"Quivers\"]}}. It is a text that no item Acquisition holds "
+                "has, wherever the item lies and whatever the search asks: an item that "
+                "`places` or `search` leaves out is held all the same."};
     }
 
     // The argument that names a search tab of the window, which a tool that
@@ -393,7 +438,7 @@ const std::vector<ControlTool> &ControlTools()
            "here none are: a call that gives both is refused, also with {} for `places`. False "
            "is as a call without the argument."},
           WaitArgument(),
-          LimitArgument()},
+          LimitArgument(ControlKind::Act)},
          ControlKind::Act},
         {ControlToolId::Check,
          "check",
@@ -418,25 +463,31 @@ const std::vector<ControlTool> &ControlTools()
              "True checks the places selected, false unchecks them. The key `checked` of "
              "`places` is another thing: which places are meant."}},
            true},
-          LimitArgument()},
+          LimitArgument(ControlKind::Act)},
          ControlKind::Act},
         {ControlToolId::Items,
          "items",
          "Items of stash tabs and characters",
-         "Lists the items Acquisition holds in the league: all of them, those in the places "
-         "`places` selects, those that match `search`, or with both those that match in the "
-         "places. `matched` counts them, and `items` has a row for each, up to `limit`: the "
-         "item's `id`; its `place` and `place_id`; its `rarity` and "
-         "`category`, in the words the filters of those names take; what each column of "
-         "the window's item list says of it, under a key in words (`name`, `price`, "
-         "`item_level`, `corrupted`, ...), a number as a number and a flag as true; and where "
-         "its price comes from (`price_from`); and under `mods` what it has of each modifier "
-         "`search` asks for. A key that says nothing of the item is left out. A price is a text "
-         "such as `b/o 5 chaos`, and nothing converts or orders "
-         "prices. The items are those of the last refresh: it fetches nothing.",
-         "Lists the items Acquisition holds in the league: all of them, or those in the stash "
-         "tabs and characters `places` selects, or those that match what `search` asks, or "
-         "with both those that match in the places selected. The answer is one JSON object. "
+         "Lists the items Acquisition holds in the league. `items` selects them by what their rows "
+         "say, read as `places` is: {\"item_level\": "
+         "{\"min\": 75}, \"corrupted\": true, \"price\": false}. `places` selects those in "
+         "the places it means. `search` asks what no row says (modifiers, sockets, "
+         "requirements), a trade link, or what a search tab asks. They narrow each other, "
+         "and `matched` counts the items. A row has `id`, `place`, `place_id`, `rarity`, "
+         "`category`, `price_from`, a key in words for each column of the window's item list "
+         "(`name`, `price`, `item_level`, `corrupted`, ...), a number as a number and a flag "
+         "as true, and under `mods` what the item has of each modifier `search` asks for; a "
+         "key that says nothing is left out. A price is a text such as `b/o 5 chaos`, and "
+         "nothing converts or orders prices. It fetches nothing.",
+         "Lists the items Acquisition holds in the league: all of them, or those whose rows "
+         "say what `items` asks, or those in the stash tabs and characters `places` selects, "
+         "or those that match what `search` asks; the three narrow each other. `items` asks "
+         "what a row says, under the row's own keys, and is the first to reach for: "
+         "{\"items\": {\"item_level\": {\"min\": 75}, \"corrupted\": true, \"price\": "
+         "false}} means the corrupted items of level 75 or more that have no price. `search` "
+         "asks what no row says, such as modifiers, sockets and requirements, in the filters "
+         "of the window's search form, or a trade link, or what a search tab asks. The answer "
+         "is one JSON object. "
          "`matched` counts the items. `items` has a row for each, place after place in the "
          "order the tool `places` lists "
          "them. A row has the item's `id`, which is what the argument `id` takes; the game "
@@ -483,15 +534,17 @@ const std::vector<ControlTool> &ControlTools()
          "the items a search finds can be put in order by a modifier without their `text`. "
          "`left_out` "
          "says how many rows there are after those answered, which `limit` kept back: "
-         "`offset` asks for them. `matched_nothing` holds the texts of `places` that no place has, "
-         "by argument "
-         "and key, as in {\"places\": {\"name\": [\"Sale 9\"]}}. `notes` is empty unless `search` "
-         "is a trade link, "
+         "`offset` asks for them. `matched_nothing` holds the texts asked for that nothing has, by "
+         "argument and key: under `places` those that no place has, and under `items` those "
+         "that no item held has, as in {\"places\": {\"name\": [\"Sale 9\"]}, \"items\": "
+         "{\"category\": [\"Quivers\"]}}; it is {} where every text matched. `notes` is "
+         "empty unless `search` is a trade link, "
          "and then has a sentence for each thing the link asks that the search here does not "
          "ask, or reads differently than the trade site does: the items are those that match "
          "the rest. The items of a place are those of its last refresh, whose time its row of "
          "the tool `places` says as `fetched`: this fetches nothing.",
-         {PlacesArgument(),
+         {ItemsArgument(),
+          PlacesArgument(),
           SearchArgument(),
           {kIdArgument,
            {{"type", QJsonArray{"string", "array"}},

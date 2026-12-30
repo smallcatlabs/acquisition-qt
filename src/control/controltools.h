@@ -136,6 +136,13 @@ inline constexpr int kLongestWait = 25;
 // (placeselector.h) says which places are meant.
 inline constexpr const char *kCheckedArgument = "checked";
 
+// The argument of `items` that selects items by what their rows say, as
+// `places` selects places: one JSON object whose keys are the keys of an
+// item's row, read by the one rule (rowselector.h). The keys are those of
+// the rows ControlService answers, which has the columns of the window's
+// item list.
+inline constexpr const char *kItemsArgument = "items";
+
 // The argument of `items` that names items, each by its id as a row says
 // it: one id, or a list of them.
 inline constexpr const char *kIdArgument = "id";

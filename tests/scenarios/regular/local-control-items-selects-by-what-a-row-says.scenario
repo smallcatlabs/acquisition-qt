@@ -1,0 +1,242 @@
+# The local control's tool `items` (docs/user/local-control.md, #995) takes
+# `items`, which selects items by what their rows say, as `places` selects
+# places: one JSON object whose keys are the keys of an item's row. A text is
+# asked by one text or a list of alternatives, a number by its bounds, and
+# any key by true or false, which ask whether the row says it. The keys
+# narrow each other, and `items` narrows with `places` and `search`.
+setting local_control true
+start
+login
+expand all
+check tree
+  |   [-] #16, "KB/CF Champ"
+  |         Viper Suit Loricated Ringmail
+  |         Iron Will Support
+  |         Hollow Vision Hypnotic Eye Jewel
+  |   [-] #22, "~price 2 chaos" [price 2 chaos]
+  |         Sol Buckle Chain Belt | price 2 chaos
+  |         Hypnotic Finger Moonstone Ring | price 2 chaos
+  |         Grim Arbiter Searching Eye Jewel | price 2 chaos
+  |   [-] #24, "Market"
+  |         Dragon Crown Close Helmet | price 3 chaos
+
+# A number, by its bounds.
+check control items {"items": {"item_level": {"min": 70}}}
+  | {
+  |     "items": [
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"},
+  |         {"category":"Abyss Jewels","id":"77767c50ebdce8d33a396f20a6ce0f7e9ddfa912abd94d2595e7e4a26aded6b0","item_level":70,"name":"Grim Arbiter Searching Eye Jewel","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"category":"Belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"category":"Rings","id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 4,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A text, by a list of alternatives. One that no item has is said, by the
+# argument and the key.
+check control items {"items": {"category": ["Belts", "Helmets", "Quivers"]}}
+  | {
+  |     "items": [
+  |         {"category":"Belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {"items":{"category":["Quivers"]}},
+  |     "notes": []
+  | }
+
+# A flag: the items whose row says it, and those whose row does not.
+check control items {"items": {"corrupted": true}}
+  | {
+  |     "items": [
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"items": {"corrupted": false}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 6,
+  |     "matched": 6,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# Any key takes true or false. The items without a price are those whose row
+# says no `price`.
+check control items {"items": {"price": false}}
+  | {
+  |     "items": [
+  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20,"rarity":"Rare"},
+  |         {"gem_level":19,"id":"49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159","name":"Iron Will Support","place":"KB/CF Champ","place_id":"334e2297b2"},
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A key that only a row in full has is read for the selecting, whether or
+# not the answer is in full: the legacy items, and those of an influence.
+check control items {"items": {"legacy": true}}
+  | {
+  |     "items": [
+  |         {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"items": {"influences": "Redeemer Item"}}
+  | {
+  |     "items": [
+  |         {"category":"Belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# The keys narrow each other.
+check control items {"items": {"item_level": {"min": 70}, "price": true}}
+  | {
+  |     "items": [
+  |         {"category":"Abyss Jewels","id":"77767c50ebdce8d33a396f20a6ce0f7e9ddfa912abd94d2595e7e4a26aded6b0","item_level":70,"name":"Grim Arbiter Searching Eye Jewel","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"category":"Belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"category":"Rings","id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# With `places`: the items selected that are in the places selected. And the
+# place is a key of an item's row itself.
+check control items {"items": {"rarity": "Rare"}, "places": {"name": "Market"}}
+  | {
+  |     "items": [
+  |         {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"items": {"rarity": "Rare", "place": "Market"}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# With `search`: the items selected that match it.
+check control items {"items": {"price": true}, "search": {"filters": {"misc_filters.ilvl": {"min": 70}}}}
+  | {
+  |     "items": [
+  |         {"category":"Abyss Jewels","id":"77767c50ebdce8d33a396f20a6ce0f7e9ddfa912abd94d2595e7e4a26aded6b0","item_level":70,"name":"Grim Arbiter Searching Eye Jewel","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"category":"Belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"category":"Rings","id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# With both.
+check control items {"items": {"price": true}, "places": {"type": "PremiumStash", "index": {"max": 21}}, "search": {"filters": {"misc_filters.ilvl": {"min": 70}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 3,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# What matched nothing is said of each argument. Of `items` it is a text
+# that no item held has, whatever `places` and `search` select: a belt is
+# held, in another place than Market, so `Belts` has matched.
+check control items {"items": {"category": ["Belts", "Quivers"], "rarity": ["Rare", "Epic"]}, "places": {"name": ["Market", "Sale 9"]}}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {"items":{"category":["Quivers"],"rarity":["Epic"]},"places":{"name":["Sale 9"]}},
+  |     "notes": []
+  | }
+check control items {"items": {"category": "Belts"}, "search": {"filters": {"misc_filters.ilvl": {"max": 10}}}}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# {} selects every item, as no argument does, and as a `null` does.
+check control items {"items": {}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"items": null, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A key that no row has is refused, and the sentence names the keys there
+# are, with what each takes: those of every row, a key for each column of
+# the window's item list, and `legacy` and `influences`. A filter's id is no
+# key, nor are `text` and `mods`, nor the column that says how long ago.
+check control items {"items": {"ilvl": {"min": 75}}}
+  | (the tool could not)
+  | items has no key `ilvl`: items takes `id`, `place`, `place_id`, `rarity`, `category`, `price_from`, `legacy`, `influences`, `name`, `price`, `influence`, `physical_damage`, `elemental_damage`, `chaos_damage` (one exact text, or a list of alternatives); `quality`, `stack_size`, `attacks_per_second`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `crit_chance`, `armour`, `evasion`, `energy_shield`, `block_chance`, `gem_level`, `item_level` ({"min": 1, "max": 9}, with either or both); `corrupted`, `crafted`, `enchanted` (true or false). Any key also takes true or false: whether a row says it
+check control items {"items": {"text": "Rarity: Rare"}}
+  | (the tool could not)
+  | items has no key `text`: items takes `id`, `place`, `place_id`, `rarity`, `category`, `price_from`, `legacy`, `influences`, `name`, `price`, `influence`, `physical_damage`, `elemental_damage`, `chaos_damage` (one exact text, or a list of alternatives); `quality`, `stack_size`, `attacks_per_second`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `crit_chance`, `armour`, `evasion`, `energy_shield`, `block_chance`, `gem_level`, `item_level` ({"min": 1, "max": 9}, with either or both); `corrupted`, `crafted`, `enchanted` (true or false). Any key also takes true or false: whether a row says it
+check control items {"items": {"mods": true}}
+  | (the tool could not)
+  | items has no key `mods`: items takes `id`, `place`, `place_id`, `rarity`, `category`, `price_from`, `legacy`, `influences`, `name`, `price`, `influence`, `physical_damage`, `elemental_damage`, `chaos_damage` (one exact text, or a list of alternatives); `quality`, `stack_size`, `attacks_per_second`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `crit_chance`, `armour`, `evasion`, `energy_shield`, `block_chance`, `gem_level`, `item_level` ({"min": 1, "max": 9}, with either or both); `corrupted`, `crafted`, `enchanted` (true or false). Any key also takes true or false: whether a row says it
+check control items {"items": {"last_update": true}}
+  | (the tool could not)
+  | items has no key `last_update`: items takes `id`, `place`, `place_id`, `rarity`, `category`, `price_from`, `legacy`, `influences`, `name`, `price`, `influence`, `physical_damage`, `elemental_damage`, `chaos_damage` (one exact text, or a list of alternatives); `quality`, `stack_size`, `attacks_per_second`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `crit_chance`, `armour`, `evasion`, `energy_shield`, `block_chance`, `gem_level`, `item_level` ({"min": 1, "max": 9}, with either or both); `corrupted`, `crafted`, `enchanted` (true or false). Any key also takes true or false: whether a row says it
+
+# A value of the wrong kind is refused in the same sentence.
+check control items {"items": {"item_level": 75}}
+  | (the tool could not)
+  | `item_level` is not a range of numbers: items takes `id`, `place`, `place_id`, `rarity`, `category`, `price_from`, `legacy`, `influences`, `name`, `price`, `influence`, `physical_damage`, `elemental_damage`, `chaos_damage` (one exact text, or a list of alternatives); `quality`, `stack_size`, `attacks_per_second`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `crit_chance`, `armour`, `evasion`, `energy_shield`, `block_chance`, `gem_level`, `item_level` ({"min": 1, "max": 9}, with either or both); `corrupted`, `crafted`, `enchanted` (true or false). Any key also takes true or false: whether a row says it
+check control items {"items": {"category": 7}}
+  | (the tool could not)
+  | `category` is neither a text nor a list of texts: items takes `id`, `place`, `place_id`, `rarity`, `category`, `price_from`, `legacy`, `influences`, `name`, `price`, `influence`, `physical_damage`, `elemental_damage`, `chaos_damage` (one exact text, or a list of alternatives); `quality`, `stack_size`, `attacks_per_second`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `crit_chance`, `armour`, `evasion`, `energy_shield`, `block_chance`, `gem_level`, `item_level` ({"min": 1, "max": 9}, with either or both); `corrupted`, `crafted`, `enchanted` (true or false). Any key also takes true or false: whether a row says it
+check control items {"items": {"corrupted": "yes"}}
+  | (the tool could not)
+  | `corrupted` is neither true nor false: items takes `id`, `place`, `place_id`, `rarity`, `category`, `price_from`, `legacy`, `influences`, `name`, `price`, `influence`, `physical_damage`, `elemental_damage`, `chaos_damage` (one exact text, or a list of alternatives); `quality`, `stack_size`, `attacks_per_second`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `crit_chance`, `armour`, `evasion`, `energy_shield`, `block_chance`, `gem_level`, `item_level` ({"min": 1, "max": 9}, with either or both); `corrupted`, `crafted`, `enchanted` (true or false). Any key also takes true or false: whether a row says it
+check control items {"items": ["Rings"]}
+  | (the tool could not)
+  | items is not a JSON object: items takes `id`, `place`, `place_id`, `rarity`, `category`, `price_from`, `legacy`, `influences`, `name`, `price`, `influence`, `physical_damage`, `elemental_damage`, `chaos_damage` (one exact text, or a list of alternatives); `quality`, `stack_size`, `attacks_per_second`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `crit_chance`, `armour`, `evasion`, `energy_shield`, `block_chance`, `gem_level`, `item_level` ({"min": 1, "max": 9}, with either or both); `corrupted`, `crafted`, `enchanted` (true or false). Any key also takes true or false: whether a row says it
+
+# The tool looked: the window is as it was.
+check tree changes
+check dialogs
+check api
+check website
