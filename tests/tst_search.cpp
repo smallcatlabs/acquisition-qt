@@ -658,7 +658,10 @@ void SearchTest::influenceColumnSortsByInfluence()
 // #985). The headings are the window's and are not to change with the keys.
 // A column added to the list is a line here, and a key of a row at once
 // (ItemRow, src/control), so the tool's help has to name it. A key is words
-// in lower case joined by `_`, and none of the keys a row has from elsewhere.
+// in lower case joined by `_`, and none of the keys a row has from elsewhere,
+// but for the column of the influences: it draws symbols, a row in full says
+// them in words as `influences`, and the two are one thing under one key
+// (#995).
 void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
 {
     BuyoutManagerFixture buyoutFixture;
@@ -695,7 +698,7 @@ void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
         }
         said << QString("%1 | %2 | %3").arg(column->name(), key, kind);
         QVERIFY2(words.match(key).hasMatch(), qPrintable(key));
-        QVERIFY2(!of_a_row_already.contains(key), qPrintable(key));
+        QVERIFY2(!of_a_row_already.contains(key) || (column->name() == "Inf"), qPrintable(key));
         // A column that is in no row is named in no help (ItemRow).
         if (!column->relativeToNow()) {
             QVERIFY2(items->description.contains(QString("`%1`").arg(key)),
@@ -712,7 +715,7 @@ void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
                  "Corr | corrupted | flag",
                  "Mast | crafted | flag",
                  "Ench | enchanted | flag",
-                 "Inf | influence | text",
+                 "Inf | influences | text",
                  "PD | physical_damage | text",
                  "ED | elemental_damage | text",
                  " | elemental_damage | text",

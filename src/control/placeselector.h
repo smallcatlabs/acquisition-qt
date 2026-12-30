@@ -23,14 +23,13 @@ class LocationInventory;
 //
 // What is said of a place is a field, and the fields are one table
 // (placeselector.cpp): a field has its key, its kind (a text, a number, a
-// flag, or a time, which is answered and never asked), what it is of (a
-// stash tab, a character, both), and how it is read from a place. From that
+// flag or a time), what it is of (a stash tab, a character, both), and how
+// it is read from a place. From that
 // table are printed a place's row of an answer (PlaceRow), what the argument
 // `places` asks (SelectPlaces), and the argument as the list of the tools, a
 // refusal and `help` say it (PlacesArgument). So a key of a place's row is a
 // key of `places`, and a field added is one row of the table: it is then
-// answered, listed and, unless it is a time, selectable, in every tool that
-// takes places.
+// answered, listed and selectable, in every tool that takes places.
 //
 // The argument is one JSON object. Each key asks something of what a place's
 // row says under that key; the keys narrow each other, and an object without
@@ -38,11 +37,12 @@ class LocationInventory;
 //
 //   {"type": ["QuadStash", "MapStash"], "index": {"max": 9}, "checked": true}
 //
-// A key is asked by its kind, in the shapes the filters of a search have: a
-// text by one text or a list of alternatives, each exact; a number by
-// {"min": 1, "max": 9}, with either or both; a flag by true or false. A
-// field that says nothing of a place is not in its row, and the place then
-// answers to nothing asked of that field: a character has no `type`.
+// How a key is asked, by its kind, and what is refused, is the rule every
+// row of an answer is selected by, and is written once (rowselector.h): the
+// table gives it the keys, and a place answers it by its row. A field that
+// says nothing of a place is not in its row, and the place then answers to
+// no text and no bounds asked of that field, and to false: a character has
+// no `type`.
 //
 // A place's id is the game's own, of a stash tab as of a character
 // (ItemLocation::id). It means one place where a name can mean several.
@@ -100,8 +100,8 @@ struct PlaceSelection
     std::vector<ItemLocation> places;
     // The texts of the argument that no place has, by key:
     // {"name": ["Sale 9"]}. It is not an error, and a tool says it in its
-    // answer. A text that a place has is not here, also where another key
-    // leaves that place out.
+    // answer, under the argument's name. A text that a place has is not
+    // here, also where another key leaves that place out.
     QJsonObject matched_nothing;
     // The argument gives no key, as {} does: every place is meant, and not
     // only those of the inventory. `refresh` then refreshes also a place

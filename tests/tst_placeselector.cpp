@@ -6,6 +6,7 @@
 #include <QStringList>
 #include <QTest>
 
+#include <algorithm>
 #include <vector>
 
 #include "control/placeselector.h"
@@ -256,8 +257,15 @@ void PlaceSelectorTest::aFolderMeansItsTabsAndIsNeverAPlace_data()
         << R"({"public": true})"
         << "Sale 1 (PremiumStash)"
         << R"({})";
-    QTest::newRow("the tabs that are not: no character, which is neither")
+    // False asks whether a row does not say the key (#995): a character's
+    // row says no `public`, as that of a tab that is not public says false.
+    QTest::newRow("the places whose row does not say public: the other tabs, and every character")
         << R"({"public": false})"
+        << "Sale 2 (QuadStash), Maps (MapStash), Lost (PremiumStash), Gone (character), "
+           "Maps (character), Zed (character)"
+        << R"({})";
+    QTest::newRow("the tabs that are not public")
+        << R"({"public": false, "kind": "stash"})"
         << "Sale 2 (QuadStash), Maps (MapStash), Lost (PremiumStash)"
         << R"({})";
     QTest::newRow("a colour as the game sent it; a tab it sent none of has none")
@@ -276,17 +284,49 @@ void PlaceSelectorTest::aFolderMeansItsTabsAndIsNeverAPlace_data()
         << R"({"deleted": true})"
         << "Gone (character)"
         << R"({})";
-    QTest::newRow("a flag the entry has not is false, and not unknown")
+    QTest::newRow("false of a flag: every place whose row does not say it")
         << R"({"deleted": false})"
+        << "Sale 1 (PremiumStash), Sale 2 (QuadStash), Maps (MapStash), Lost (PremiumStash), "
+           "Maps (character), Zed (character)"
+        << R"({})";
+    QTest::newRow("a flag the entry has not is false, and the character is known not to be deleted")
+        << R"({"deleted": false, "class": true})"
         << "Maps (character)"
         << R"({})";
     QTest::newRow("each flag is its own")
         << R"({"current": true, "ruthless": false, "expired": false})"
         << "Maps (character)"
         << R"({})";
-    QTest::newRow("a character of whom the list's fields are not known answers to none of them")
+    QTest::newRow("a character of whom the list's fields are not known says none of them")
         << R"({"name": "Zed", "current": false})"
-        << ""
+        << "Zed (character)"
+        << R"({})";
+    QTest::newRow("and is found by that")
+        << R"({"kind": "character", "class": false})"
+        << "Zed (character)"
+        << R"({})";
+    // Any key takes true or false, a time too, which is asked in no other
+    // way (#995).
+    QTest::newRow("the places whose items were never fetched, or nobody knows when")
+        << R"({"fetched": false})"
+        << "Sale 2 (QuadStash), Maps (MapStash), Lost (PremiumStash), Gone (character), "
+           "Maps (character)"
+        << R"({})";
+    QTest::newRow("the places whose items were fetched")
+        << R"({"fetched": true})"
+        << "Sale 1 (PremiumStash), Zed (character)"
+        << R"({})";
+    QTest::newRow("the tabs in a folder that the list holds")
+        << R"({"folder": true})"
+        << "Sale 1 (PremiumStash), Sale 2 (QuadStash)"
+        << R"({})";
+    QTest::newRow("the tabs in none")
+        << R"({"folder": false, "kind": "stash"})"
+        << "Maps (MapStash), Lost (PremiumStash)"
+        << R"({})";
+    QTest::newRow("the tabs the game sent a colour of")
+        << R"({"colour": true})"
+        << "Sale 1 (PremiumStash), Lost (PremiumStash)"
         << R"({})";
     // clang-format on
 }
@@ -403,9 +443,9 @@ void PlaceSelectorTest::aRowLeavesOutWhatSaysNothingOfThePlace()
 // said by `help`, and is one the argument takes: asked for what the row
 // says, it means that place among others, and its own id then means it
 // alone. The list of the tools names it too, with the keys of its kind, and
-// says what a `kind` is, which nobody is to guess. The one key that is
-// answered and not asked is a time, and is refused in a sentence that says
-// so.
+// says what a `kind` is, which nobody is to guess. The one key that cannot
+// be asked for what the row says is a time: it is asked by true, as any key
+// can be, and that means the place too wherever its row says the key.
 void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
 {
     const LocationInventory inventory = Places();
@@ -416,7 +456,7 @@ void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
     const auto every = SelectPlaces(QJsonValue(), facts);
     QVERIFY2(every.has_value(), qPrintable(every.error_or(QString())));
     QStringList keys;
-    QStringList never_asked;
+    QStringList asked_by_true_alone;
     for (const ItemLocation &place : every->places) {
         const QJsonObject row = PlaceRow(place, facts);
         const QString kind = QString("`%1`").arg(row.value("kind").toString());
@@ -433,17 +473,28 @@ void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
                                                                   {"max", said.value()}})
                                          : said.value();
             const auto selected = SelectPlaces(QJsonObject{{key, asked}, {"id", place.id()}}, facts);
-            if (!selected && selected.error().contains("is a time, which a row says")) {
-                never_asked << key;
-                continue;
+            if (!selected && selected.error().contains("is neither true nor false")) {
+                asked_by_true_alone << key;
+            } else {
+                QVERIFY2(selected.has_value(), qPrintable(selected.error_or(QString())));
+                QCOMPARE(selected->places.size(), size_t(1));
+                QCOMPARE(selected->places.front().id(), place.id());
             }
-            QVERIFY2(selected.has_value(), qPrintable(selected.error_or(QString())));
-            QCOMPARE(selected->places.size(), size_t(1));
-            QCOMPARE(selected->places.front().id(), place.id());
+
+            // Whether the row says the key: it does, unless it says false.
+            // The place is among those asked for the one, and not among
+            // those asked for the other.
+            const bool says = said.value() != QJsonValue(false);
+            for (const bool whether : {true, false}) {
+                const auto by_whether = SelectPlaces(QJsonObject{{key, whether}}, facts);
+                QVERIFY2(by_whether.has_value(), qPrintable(by_whether.error_or(QString())));
+                QCOMPARE(std::ranges::contains(by_whether->places, place.id(), &ItemLocation::id),
+                         whether == says);
+            }
         }
     }
-    never_asked.removeDuplicates();
-    QCOMPARE(never_asked, QStringList{"fetched"});
+    asked_by_true_alone.removeDuplicates();
+    QCOMPARE(asked_by_true_alone, QStringList{"fetched"});
     // The places hold a tab in a folder with a colour and a character the
     // list says something of, so no key was left untried.
     keys.removeDuplicates();

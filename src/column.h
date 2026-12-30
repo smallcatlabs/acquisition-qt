@@ -52,14 +52,18 @@ public:
     // (`quality` for `Q`). A column added to the list has to say one, and is
     // then a key of a row. Columns that say one key are one value of the
     // item, and a row joins what they say: the three columns of an item's
-    // elemental damages.
+    // elemental damages. A column that says the key of something a row has
+    // from the item itself adds nothing to a row: `influences`, which the
+    // column draws as symbols and a row says in words.
     //
     // rowKind() is how a cell is read. A flag's cell is a mark where the
     // item has the flag (`C`), and the value is that it has it. A number's
     // cell is a number as text (`20`), and the value is the number. A cell
     // that is a number followed by `%` is that number (`5.00%` is 5, `26%`
-    // is 26): the key says what it is a chance of. A cell that is not a
-    // number in either way (`5/40`) stays the text it is.
+    // is 26): the key says what it is a chance of. A cell that is a number
+    // followed by `/` and a number is the first (`5/40`, a stack with the
+    // size it can have, is 5). A cell that is not a number in any of these
+    // ways stays the text it is.
     enum class RowKind { Text, Number, Flag };
     virtual QString rowKey() const = 0;
     virtual RowKind rowKind() const { return RowKind::Text; }

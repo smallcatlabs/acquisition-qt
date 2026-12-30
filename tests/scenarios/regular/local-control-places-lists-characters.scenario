@@ -27,14 +27,14 @@ check control places {"places": {"type": "Character"}}
   | {
   |     "left_out": 0,
   |     "matched": 0,
-  |     "matched_nothing": {"type":["Character"]},
+  |     "matched_nothing": {"places":{"type":["Character"]}},
   |     "places": []
   | }
 check control places {"places": {"name": ["ExampleCharacter7"], "type": ["PremiumStash"]}}
   | {
   |     "left_out": 0,
   |     "matched": 0,
-  |     "matched_nothing": {"type":["PremiumStash"]},
+  |     "matched_nothing": {"places":{"type":["PremiumStash"]}},
   |     "places": []
   | }
 

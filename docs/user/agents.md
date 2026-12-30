@@ -74,6 +74,19 @@ those: they are the user's.
 
 ## What you can and cannot find out
 
+- **Select items by what their rows say, first.** `items` of the tool
+  `items` has the keys of a row of that tool, and is read as `places` is:
+  `{"items": {"item_level": {"min": 75}, "corrupted": true, "price": false}}`
+  is the corrupted items of level 75 or more that have no price, and
+  `{"items": {"category": ["Rings", "Amulets"], "rarity": "Rare"}}` the rare
+  rings and amulets. Any key takes `true` or `false`, whether the row says
+  it: `{"price": false}` is the items without a price, `{"legacy": true}`
+  the legacy items. It narrows with `places` and `search`. A key that no row
+  has is refused, and the sentence lists the keys.
+- **Search for what no row says.** A modifier and its number, sockets and
+  links, requirements, a part of a name: these take `search`. So does a
+  search tab of the window or a trade site link, and `search` is what
+  `open_search` takes.
 - **Search with filters of your own.** `search` of `items` takes `filters`:
   what each filter of the search form asks, under the filter's id. `help`
   with the topic `filters` lists the filters and how each is written; read
@@ -98,10 +111,13 @@ those: they are the user's.
   `{"kind": "stash"}` is every stash tab and no character,
   `{"type": "QuadStash"}` the quad tabs, `{"folder": "Shop"}` the tabs in
   that folder, `{"index": {"max": 9}}` the first ten,
-  `{"level": {"min": 90}}` the characters of level 90 and more. A text is
-  exact, and one that no tab or character has comes back under
-  `matched_nothing`, which is not an error. `help` with the topic `places`
-  lists the keys.
+  `{"level": {"min": 90}}` the characters of level 90 and more. Any key
+  takes `true` or `false`, whether the row says it: `{"fetched": false}` is
+  the tabs and characters whose items were never fetched. A text is exact,
+  and one that nothing has comes back under `matched_nothing`, by the
+  argument and the key it was asked by, as
+  `{"places": {"name": ["Sale 9"]}}`; that is not an error. `help` with the
+  topic `places` lists the keys.
 - **A character's `class` is the game's word for it**: the ascendancy once
   the character has one, so a Ranger may be listed as `Deadeye`, and in Path
   of Exile 2 names such as `Witch3`. Nothing here knows which classes belong
@@ -118,8 +134,8 @@ those: they are the user's.
   `rarity`, `category`, `price`, `item_level`, `quality`. That is enough to
   list, count and choose. `"detail": "full"` adds the whole item as `text`,
   with every modifier, and makes a row several times as long: ask it for the
-  items you have chosen, by `id` (a list of ids answers several in one
-  call), not for a whole tab.
+  items you have chosen, by `id` under `items` (a list of ids answers
+  several in one call), not for a whole tab.
 - **To compare items by a modifier, ask for it in the search.** A search
   that names modifiers (`acquisition.stats`) gives each row `mods`: the
   number the item has of each one named. So *which of my rings has the most
@@ -171,8 +187,9 @@ places    {"places": {"checked": true}}       the tabs a refresh of the ticked o
 searches                                      the window's search tabs, with their filters
 open_search {"name": "Unpriced rings", "search": {"filters": {"acquisition.priced": {"choice": false}}}}
 items     {"search": {"tab": "Rings"}, "limit": 20}
-items     {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}, "limit": 0}
-items     {"id": ["<an item's id from a row>", "<another>"], "detail": "full"}
+items     {"items": {"item_level": {"min": 75}, "price": false}, "limit": 0}
+items     {"search": {"filters": {"acquisition.stats": {"groups": [{"rows": [{"mod": "+# to maximum Life", "min": 60}]}]}}}}
+items     {"items": {"id": ["<an item's id from a row>", "<another>"]}, "detail": "full"}
 refresh   {"places": {"name": "Sale 1"}, "wait": 25}    when asked to: answers how the refresh ended
 status    {"wait": 25}                        while that says the refresh still runs
 help      {"topic": "items"}                  a tool or an argument in full

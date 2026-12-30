@@ -7,7 +7,6 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
-#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -25,6 +24,7 @@ class CharacterRepo;
 class ItemsManager;
 class MainWindow;
 class RefreshWorker;
+class RowSelector;
 class Search;
 class SessionIdentity;
 class Shop;
@@ -146,9 +146,10 @@ private:
     std::expected<PlaceSelection, QString> selectPlacesToActOn(const char *tool,
                                                                const QJsonObject &arguments) const;
 
-    // What `places` answers for the places selected: how many there are, a row
-    // for each of those `page` asks for (PlaceRow), how many there are after
-    // them, and what of the argument matched nothing. Every tool that answers places answers this, so a
+    // What `places` answers for the places selected: how many there are, a
+    // row for each of those `page` asks for (PlaceRow), how many there are
+    // after them, and what of the argument matched nothing, under the
+    // argument's name. Every tool that answers places answers this, so a
     // place has one row.
     QJsonObject placesAnswer(const PlaceSelection &selected, const ControlPage &page) const;
 
@@ -167,9 +168,9 @@ private:
     {
         // Which of the items are rows. Without one, none: the count alone.
         ControlPage page = {};
-        // The ids of the items meant, of which an item has one; null where
-        // the call names none, and every item is meant.
-        const QSet<QString> *named = nullptr;
+        // What the call's argument `items` asks of an item's row; null where
+        // it asks nothing, and every item is meant.
+        const RowSelector *items = nullptr;
         // Each row in full: with the item's text, why it is legacy, and its
         // influences (`detail` as `full`).
         bool full = false;

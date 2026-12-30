@@ -478,6 +478,8 @@ set(ACQ_CONTROL
     src/control/controltools.h
     src/control/placeselector.cpp
     src/control/placeselector.h
+    src/control/rowselector.cpp
+    src/control/rowselector.h
 )
 
 set(ACQ_RATELIMIT

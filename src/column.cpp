@@ -204,7 +204,10 @@ QString InfluencedColumn::name() const
 
 QString InfluencedColumn::rowKey() const
 {
-    return "influence";
+    // What the column draws is the item's influences, and a row says those
+    // in words under this key, from a field of its own: one key for one
+    // thing (ItemRow, src/control; #995). The cell here is empty.
+    return "influences";
 }
 
 QVariant InfluencedColumn::value(const Item & /* item */) const

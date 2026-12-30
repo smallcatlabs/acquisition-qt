@@ -17,7 +17,7 @@ check control refresh {"places": {"name": ["Market", "Sale 9"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {"name":["Sale 9"]},
+  |     "matched_nothing": {"places":{"name":["Sale 9"]}},
   |     "places": [
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
   |     ],
@@ -48,7 +48,7 @@ check control refresh {"places": {"name": ["Sale 9"]}}
   | {
   |     "left_out": 0,
   |     "matched": 0,
-  |     "matched_nothing": {"name":["Sale 9"]},
+  |     "matched_nothing": {"places":{"name":["Sale 9"]}},
   |     "places": [],
   |     "refresh_running": false
   | }
@@ -71,7 +71,7 @@ check control refresh {"places": null, "limit": 1}
   | refresh takes `places`, the stash tabs and characters to act on: {"places": {}} means every one, and {"lists_only": true} in its place fetches the lists of them alone
 check control refresh {"places": {"names": ["Market"]}}
   | (the tool could not)
-  | places has no key `names`: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time, answered only)
+  | places has no key `names`: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time: true or false). Any key also takes true or false: whether a row says it
 check control refresh {"places": {}, "limit": -1}
   | (the tool could not)
   | `limit` is not a whole number of 0 or more
