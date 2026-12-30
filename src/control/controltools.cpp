@@ -544,8 +544,14 @@ mcp::Server ControlServerInfo()
             "forum-shop management, as it runs on this computer with its user logged in. The "
             "tools answer only while Acquisition is running, somebody is logged in to it, and "
             "its menu entry Settings > Allow local control is switched on; otherwise each call "
-            "says so. A tool that looks changes nothing in the window. A tool that acts does "
-            "what the window's own menu does, and the user sees it happen. Begin with status. "
-            "The tools are described shortly: `help` says one of them, or an argument, in full, "
-            "and with the topic `filters` every filter a search can ask."};
+            "says so. A tool that looks changes nothing in the window: `status`, to begin with, "
+            "says who is logged in and whether a refresh runs; `tabs` lists the stash tabs and "
+            "characters; `items` lists the items, or those that match a search; `show` says one "
+            "item in full; `searches` lists the window's search tabs with their filters. A tool "
+            "that acts does what the window itself does, and the user sees it happen: `refresh` "
+            "fetches stash tabs and characters from the game again, which can post the user's "
+            "forum shop; `check` ticks or clears their refresh check boxes; `menu` triggers an "
+            "entry of the Tabs menu. The tools are described shortly: `help` says one of them, "
+            "or an argument, in full, and with the topic `filters` every filter a search can "
+            "ask."};
 }

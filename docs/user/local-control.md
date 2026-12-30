@@ -225,6 +225,10 @@ What the client gets:
   Each tool says whether it only reads (`readOnlyHint`): true for the tools
   that look, false for `menu`, `refresh` and `check`. A client can use that
   to ask you before a tool that acts.
+- **Instructions that name each tool.** Some clients give an agent the
+  server's instructions and the names of the tools when a session starts, and
+  a tool's description only once the agent asks for that tool. So the
+  instructions say of each tool, in a clause, what it is for.
 - **Short descriptions.** A client sends an agent the whole list of tools,
   whether the agent uses one or not, so the list says each tool and argument
   in a few sentences: what it does, what it changes, what it takes. What must

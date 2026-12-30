@@ -18,6 +18,7 @@
 #include "appsettings.h"
 #include "control/controlclient.h"
 #include "control/controlserver.h"
+#include "control/controltools.h"
 #include "testsuite.h"
 
 // The local control's two ends (src/control, #930) with each other. What a
@@ -36,6 +37,7 @@ private slots:
     void theHelpsExampleIsQuotedForTheShellsOfItsSystem();
     void theHelpSaysWhatEveryExitStatusCovers();
     void aCallTakenAndNotAnsweredEndsWithAStatusOfItsOwn();
+    void theInstructionsNameEveryTool();
 };
 
 void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
@@ -253,6 +255,24 @@ void ControlTest::aCallTakenAndNotAnsweredEndsWithAStatusOfItsOwn()
                                 dir.path());
     }));
     QCOMPARE(status, kControlUnanswered);
+}
+
+// An agent's client loads the server's instructions and the names of the
+// tools when a session starts, and a tool's description only once the tool
+// is asked for (#985). So the instructions say of each tool, in a clause,
+// what it is for: a tool added to the table and not named there fails here.
+void ControlTest::theInstructionsNameEveryTool()
+{
+    const QString instructions = ControlServerInfo().instructions;
+    QStringList unnamed;
+    for (const ControlTool &tool : ControlTools()) {
+        if (!instructions.contains(QString("`%1`").arg(tool.name))) {
+            unnamed << tool.name;
+        }
+    }
+    QVERIFY2(unnamed.isEmpty(),
+             qPrintable(QString("the instructions do not name `%1`:\n%2")
+                            .arg(unnamed.join("`, `"), instructions)));
 }
 
 ACQ_TEST_MAIN(ControlTest)
