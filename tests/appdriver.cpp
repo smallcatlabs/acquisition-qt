@@ -2217,21 +2217,22 @@ private:
         ItemsManager &items = m_fixture->access().itemsManager();
         if (!items.property("acq_driver_watched").toBool()) {
             // When the stored items are in; how each refresh ends; and from
-            // the request to its one terminal event, a refresh is on its way.
+            // the worker's RefreshStarted to its RefreshFinished, a refresh
+            // is on its way.
             items.setProperty("acq_driver_watched", true);
             QObject::connect(&items, &ItemsManager::ItemsRefreshed, &items, [this](bool initial) {
                 m_loaded |= initial;
             });
-            // A refresh the timer asks for is run, or dropped without a
-            // word, nearly always because one is on its way already. (One
-            // dropped before the first load would leave this set; the sure
-            // form of the rule is a check in the product code.)
-            QObject::connect(&items, &ItemsManager::UpdateSignal, &items, [this] {
-                m_in_refresh = true;
-            });
-            QObject::connect(&items, &ItemsManager::AutoUpdateSignal, &items, [this] {
-                m_in_refresh = true;
-            });
+            // The pair is the worker's own: once each for an update it
+            // accepts. A request is not a refresh: one the worker refuses,
+            // or drops without a word, sets nothing, and one it keeps while
+            // the stored items load (#994) starts after they are published,
+            // so the first filling of the tree, which may reset its model,
+            // is inside no refresh.
+            QObject::connect(&m_fixture->access().itemsWorker(),
+                             &RefreshWorker::RefreshStarted,
+                             &items,
+                             [this] { m_in_refresh = true; });
             QObject::connect(&items,
                              &ItemsManager::RefreshFinished,
                              &items,

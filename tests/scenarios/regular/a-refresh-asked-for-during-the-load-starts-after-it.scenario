@@ -1,0 +1,48 @@
+# A refresh chosen in the window while Acquisition still loads what it stored
+# (#994) is not lost: the window says in a message box that it is kept, and it
+# starts when the stored items are loaded (RefreshWorker::Update, Seed). The
+# first filling of the tree comes before it and is no part of it, so the rule
+# against a reset of the tree's model inside a refresh holds here too.
+hold game data
+start
+login
+check status
+  | Initializing: Waiting for the game data
+
+# In the game an item has left the second tab since the last run.
+serve stash 2 without Sol Buckle
+menu Refresh all tabs
+check dialogs
+  | Acquisition is still loading the stored items. The refresh starts when they are loaded.
+
+# Kept, and not started: nothing is asked of the API while the load goes on.
+check api
+check refresh
+
+# The load ends, and the refresh runs: the item is gone from the window.
+release game data
+check refresh
+  | clean
+check api
+  | HEAD /stash/Hardcore
+  | HEAD /character
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/334e2297b2
+  | GET /character
+  | GET /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check status
+  | Ready: Received 3 stash tabs
+expand all
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Viper Suit Loricated Ringmail
+  |       Iron Will Support
+  |       Hollow Vision Hypnotic Eye Jewel
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Hypnotic Finger Moonstone Ring | price 2 chaos
+  |       Grim Arbiter Searching Eye Jewel | price 2 chaos
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+check dialogs

@@ -239,3 +239,7 @@ no error logged that no `expect log` names; nothing Qt's model tester objects
 to in the tree's model; no reset of that model inside a refresh. At the end:
 no dialog and no browser address that no checkpoint printed. A scenario states
 only what it is about.
+
+A refresh is one the worker accepted, from its `RefreshStarted` to its
+`RefreshFinished`. The first filling of the tree may reset the model, and is
+inside none: a refresh asked for while the stored items load starts after it.
