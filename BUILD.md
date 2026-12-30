@@ -683,6 +683,12 @@ comma; and the others listed there. What breaks a rule today is listed in
 fails the suite, and so does a line there that breaks no rule any more, so
 the list only gets shorter. `ACQ_UPDATE_GOLDEN` does not write it.
 
+One rule, `shared-key`, is of a key that a column of the item list and a
+search filter share: what an item's row says under the key is what the filter
+reads. What breaks it is listed in the same file by its kind, in one line
+for all the replies, with the items that show it counted; a reply added with
+such an item changes the count, and the failure says the new one.
+
 ### The audit (hand-run, not a test)
 
 `corpus_audit` (`tests/corpus_audit.cpp`, `tests/corpusaudit.h`) runs the

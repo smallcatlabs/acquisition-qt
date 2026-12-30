@@ -361,6 +361,28 @@ namespace corpus {
         return out;
     }
 
+    // A choice of a list as the search form hands it to the matcher: a
+    // category in lower case, which is how an item has its own (SearchForm's
+    // list, saveTo).
+    inline ComboState chosen(const ComboPayload &list, const QString &choice)
+    {
+        const bool lower = (list.matchKind == ComboMatchKind::CategoryContains);
+        return ComboState{lower ? choice.toLower() : choice};
+    }
+
+    // The choices of a list that find the item, each asked as the form asks
+    // it: what a list filter reads of an item.
+    inline QStringList choicesThatFind(const Item &item, const ComboPayload &list)
+    {
+        QStringList found;
+        for (const QString &choice : list.choices) {
+            if ((choice != list.anySentinel) && matches(item, chosen(list, choice), list)) {
+                found << choice;
+            }
+        }
+        return found;
+    }
+
     // What every search filter reads from one item (`catalog` is the
     // application's own, BuildFilterCatalog), so that a filter and the real
     // items cannot come to disagree unseen about a name: the requirements
@@ -387,16 +409,7 @@ namespace corpus {
             if (const auto *text = std::get_if<TextPayload>(&spec.payload)) {
                 out << "  " + spec.id + " = " + oneLine(text->value(item));
             } else if (const auto *list = std::get_if<ComboPayload>(&spec.payload)) {
-                // The form hands the matcher a category in lower case
-                // (SearchForm's list, saveTo).
-                const bool lower = (list->matchKind == ComboMatchKind::CategoryContains);
-                QStringList found;
-                for (const QString &choice : list->choices) {
-                    const ComboState chosen{lower ? choice.toLower() : choice};
-                    if ((choice != list->anySentinel) && matches(item, chosen, *list)) {
-                        found << choice;
-                    }
-                }
+                const QStringList found = choicesThatFind(item, *list);
                 if (!found.isEmpty()) {
                     out << "  " + spec.id + ": " + found.join("; ");
                 }

@@ -12,12 +12,13 @@
 // until somebody read it (#677). A rule says that something is wrong, on the
 // day the reply is added.
 //
-// tst_golden asks these of every reply it compares, one more of what a row
-// of the local control and a filter say under one key (sharedKeyViolations),
-// and two more of the reply as a whole, which need its text (written out and
-// read again; read under a locale whose decimal point is a comma). What it
-// finds must be what tests/fixtures/golden-known-violations.txt lists, line
-// for line.
+// tst_golden asks these of every reply it compares, and two more of the reply
+// as a whole, which need its text (written out and read again; read under a
+// locale whose decimal point is a comma). What it finds must be what
+// tests/fixtures/golden-known-violations.txt lists, line for line. One more
+// rule is of what a row of the local control and a filter say under one key
+// (sharedKeyDifferences): what breaks it is listed in the same file by its
+// kind, once for every reply.
 
 #include <QJsonValue>
 #include <QRegularExpression>
@@ -27,6 +28,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
+#include <optional>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -255,27 +258,149 @@ namespace corpus {
     // shows the same items.
     //
     //   shared-key    what an item's row says under the key is what the
-    //                 filter of that key finds the item by. A number: the
-    //                 filter asked for it, as bounds, finds the item. A
-    //                 flag's filter asked for true finds the item when its
-    //                 row says the key, and asked for false when it does
-    //                 not.
+    //                 filter of that key reads of the item: asked for what
+    //                 the row says, the filter finds the item, and where
+    //                 the row says nothing, the filter reads nothing.
+    //
+    // A filter is asked as its kind is asked, and reads nothing as its kind
+    // does (sharedKeyAnswer). The kinds are the whole of the rule's cases:
+    //
+    //   a range   Asked for the row's number, as bounds, it finds the item.
+    //             It reads nothing where, asked for every number there is,
+    //             it does not find the item. A filter that says what an
+    //             item without the number counts as (MinMaxPayload::absent)
+    //             finds every item at some number, and reads nothing where
+    //             that is the number: asked for exactly it, it finds the
+    //             item.
+    //   a flag    Asked for true, it finds the item. It reads nothing
+    //             where, asked for false, it finds the item.
+    //   a text    Asked for the row's whole text, it finds the item: a
+    //             filter that finds a part of a text finds the whole. It
+    //             reads nothing where the text it searches is empty. No
+    //             question says that, since every text holds the empty one,
+    //             so the text is read as the filter reads it
+    //             (TextPayload::value).
+    //   a list    Asked for the row's text as its choice, it finds the
+    //             item. It reads nothing where no choice of its list finds
+    //             the item.
+    //
+    // The sockets and the modifiers are asked in forms that no row says: a
+    // key shared with one of those filters breaks the rule by being shared.
     //
     // The bounds are the row's number less and more one part in 100,000. A
     // row holds a number that has a fraction to six significant digits
     // (RowValue, column.h), which moves it by half that at the most, and no
     // filter reads a number so near another that the slack would hide a
-    // difference. A number's key under which the row has a text (`20
-    // (Max)`) is within no bounds in a row either, and is passed over. A
-    // text and a text's filter are not ruled: a row's `name` is exact, and
-    // the filter finds a part of one.
+    // difference. Where a row has a text under a range's key (`20 (Max)`),
+    // its number is the first one written in the text, which is the number
+    // a reader takes from it; a text without a number says none.
     //
-    // `search` has the columns and the catalogue the reply was read with.
-    inline std::vector<Violation> sharedKeyViolations(const Reply &reply, const Search &search)
+    // What breaks the rule is a difference, and is of a kind: what the row
+    // says and what the filter reads, without the item's own values. The
+    // kinds there are today are listed, each once, with the items of every
+    // reply counted (tests/fixtures/golden-known-violations.txt, the lines
+    // that begin `*`).
+
+    // What a filter answers the rule `shared-key` for one item.
+    struct SharedKeyAnswer
+    {
+        // Whether what the row says and what the filter reads are one thing.
+        bool same = false;
+        // What the filter was asked, as a caller writes it. Empty where
+        // nothing was asked for the row: it says nothing, or no number.
+        QString asked;
+        // What the filter reads of the item, for whoever reads a difference:
+        // with the item's own values (`20`), and without them (`a number`).
+        QString reads;
+        QString reads_a;
+    };
+
+    // Asks the filter `spec` what the row of `item` says under the filter's
+    // key, which is `said`: undefined where the row says nothing.
+    inline SharedKeyAnswer sharedKeyAnswer(const Item &item,
+                                           const FilterSpec &spec,
+                                           const QJsonValue &said)
     {
         constexpr double slack = 1e-5;
+        const bool says = !said.isUndefined();
+        const QString text = said.toVariant().toString();
+        const auto finds = [&item, &spec](const FilterState &state) {
+            return MatchesFilter(item, spec, state);
+        };
+        const auto quoted = [](const QString &what) { return "'" + oneLine(what) + "'"; };
+
+        if (const auto *flag = std::get_if<BoolPayload>(&spec.payload)) {
+            const QString holds = flag->predicate(item) ? "true" : "false";
+            return {finds(BoolState{.choice = says}), says ? "true" : "", holds, holds};
+        }
+        if (const auto *range = std::get_if<MinMaxPayload>(&spec.payload)) {
+            static const QRegularExpression written(R"(-?\d+(\.\d+)?)");
+            std::optional<double> much;
+            if (said.isDouble()) {
+                much = said.toDouble();
+            } else if (const auto first = written.match(text); first.hasMatch()) {
+                much = first.captured(0).toDouble();
+            }
+            const bool present = range->present(item);
+            SharedKeyAnswer answer;
+            answer.reads = present ? number(range->value(item)) : "no number";
+            answer.reads_a = !present ? "no number" : much ? "another number" : "a number";
+            if (much) {
+                const double less = *much - std::abs(*much) * slack;
+                const double more = *much + std::abs(*much) * slack;
+                answer.same = finds(MinMaxState{.min = less, .max = more});
+                answer.asked = QString("{\"min\": %1, \"max\": %2}").arg(number(less), number(more));
+            } else if (range->absent) {
+                answer.same = finds(MinMaxState{.min = range->absent, .max = range->absent});
+            } else {
+                // Every number is at least the least there is.
+                answer.same = !finds(
+                    MinMaxState{.min = std::numeric_limits<double>::lowest(), .max = std::nullopt});
+            }
+            return answer;
+        }
+        if (const auto *searched = std::get_if<TextPayload>(&spec.payload)) {
+            const QString read = searched->value(item);
+            if (!says) {
+                return {read.isEmpty(), "", quoted(read), "a text"};
+            }
+            return {finds(TextState{.query = text}),
+                    quoted(text),
+                    read.isEmpty() ? "nothing" : quoted(read),
+                    read.isEmpty() ? "nothing" : "a text that does not hold it"};
+        }
+        if (const auto *list = std::get_if<ComboPayload>(&spec.payload)) {
+            const QStringList choices = choicesThatFind(item, *list);
+            if (!says) {
+                return {choices.isEmpty(), "", quoted(choices.join("; ")), "a choice"};
+            }
+            return {finds(chosen(*list, text)),
+                    quoted(text),
+                    choices.isEmpty() ? "nothing" : quoted(choices.join("; ")),
+                    choices.isEmpty() ? "nothing" : "another choice"};
+        }
+        return {false, "", "what no row says", "what no row says"};
+    }
+
+    // What breaks the rule `shared-key`: an item under a key.
+    struct SharedKeyDifference
+    {
+        // As a violation names an item (itemNameFor).
+        QString item;
+        // "<key>: the row says <what>, and the filter <id> reads <what>",
+        // without the item's own values: `a number`, `a text`, `nothing`.
+        QString kind;
+        // The same with the item's own values, and with what the filter was
+        // asked where it was asked for what the row says.
+        QString what;
+    };
+
+    // `search` has the columns and the catalogue the reply was read with.
+    inline std::vector<SharedKeyDifference> sharedKeyDifferences(const Reply &reply,
+                                                                 const Search &search)
+    {
         const FilterCatalog &filters = search.catalog();
-        std::vector<Violation> found;
+        std::vector<SharedKeyDifference> found;
         for (size_t at = 0; at < reply.items.size(); ++at) {
             const Item &item = *reply.items[at];
             for (const auto &column : search.columns()) {
@@ -289,32 +414,31 @@ namespace corpus {
                 // (ItemRow, src/control): nothing for an empty cell.
                 const QVariant cell = column->value(item);
                 const bool says = !cell.toString().isEmpty();
-                const QJsonValue said = says ? RowValue(column->rowKind(), cell) : QJsonValue();
-                FilterState asked;
-                QString as;
-                if (std::holds_alternative<BoolPayload>(spec.payload)) {
-                    asked = BoolState{.choice = says};
-                    as = says ? "true" : "false";
-                } else if (std::holds_alternative<MinMaxPayload>(spec.payload) && said.isDouble()) {
-                    const double much = said.toDouble();
-                    const double less = much - std::abs(much) * slack;
-                    const double more = much + std::abs(much) * slack;
-                    asked = MinMaxState{.min = less, .max = more};
-                    as = QString("{\"min\": %1, \"max\": %2}").arg(number(less), number(more));
-                } else {
+                const QJsonValue said = says ? RowValue(column->rowKind(), cell)
+                                             : QJsonValue(QJsonValue::Undefined);
+                const SharedKeyAnswer answer = sharedKeyAnswer(item, spec, said);
+                if (answer.same) {
                     continue;
                 }
-                if (!MatchesFilter(item, spec, asked)) {
-                    found.push_back(
-                        {itemNameFor(reply, at),
-                         "shared-key",
-                         QString("%1: the row says %2, and the filter %3 asked %4 does not find "
-                                 "the item")
-                             .arg(key,
-                                  says ? oneLine(said.toVariant().toString()) : "nothing",
+                const QString text = said.toVariant().toString();
+                const QString says_a = !says             ? "nothing"
+                                       : said.isBool()   ? "true"
+                                       : said.isDouble() ? "a number"
+                                                         : "a text";
+                const QString says_what = !says             ? "nothing"
+                                          : said.isString() ? "'" + oneLine(text) + "'"
+                                                            : text;
+                const QString sentence = "%1: the row says %2, and the filter %3 %4";
+                found.push_back(
+                    {itemNameFor(reply, at),
+                     sentence.arg(key, says_a, spec.id, "reads " + answer.reads_a),
+                     sentence.arg(key,
+                                  says_what,
                                   spec.id,
-                                  as)});
-                }
+                                  answer.asked.isEmpty()
+                                      ? "reads " + answer.reads
+                                      : QString("asked %1 does not find the item: it reads %2")
+                                            .arg(answer.asked, answer.reads))});
             }
         }
         return found;
