@@ -469,9 +469,9 @@ void ControlService::answerWhenIdle(std::chrono::seconds wait,
             return;
         }
         // Out of the list before it is answered, as below.
-        const Waiting call = std::move(*found);
+        const Waiting held = std::move(*found);
         m_waiting.erase(found);
-        call.answer(call.says());
+        held.answer(held.says());
     });
 }
 
@@ -482,8 +482,8 @@ void ControlService::answerIfIdle()
     }
     // Out of the list before any is answered: an answer is the caller's
     // code, and a call it made from there would be one of the next list.
-    for (const Waiting &call : std::exchange(m_waiting, {})) {
-        call.answer(call.says());
+    for (const Waiting &held : std::exchange(m_waiting, {})) {
+        held.answer(held.says());
     }
 }
 

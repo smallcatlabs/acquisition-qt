@@ -148,8 +148,8 @@ namespace {
             if (listed == tools.end()) {
                 qFatal("ControlCall: there is no tool %s", qPrintable(tool));
             }
-            control.call(*listed, arguments, [answer = m_answer](const mcp::Called &called) {
-                *answer = called;
+            control.call(*listed, arguments, [kept = m_answer](const mcp::Called &called) {
+                *kept = called;
             });
         }
 
