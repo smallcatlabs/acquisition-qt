@@ -356,12 +356,14 @@ void ItemTest::itemsShareTheGameDatasNames()
     };
     const auto one = item("one");
     const auto other = item("other");
+    const ModTable &one_table = one->mod_table();
+    const ModTable &other_table = other->mod_table();
     for (const QString &name : {QString("+# to maximum Life"),
                                 QString("#% chance to Trigger Level 20 Animate Weapon on Kill")}) {
-        const auto held = one->mod_table().find(name);
-        const auto same = other->mod_table().find(name);
-        QVERIFY2(held != one->mod_table().end(), qPrintable(name));
-        QVERIFY2(same != other->mod_table().end(), qPrintable(name));
+        const auto held = one_table.find(name);
+        const auto same = other_table.find(name);
+        QVERIFY2(held != one_table.end(), qPrintable(name));
+        QVERIFY2(same != other_table.end(), qPrintable(name));
         QVERIFY2(held->first.constData() == same->first.constData(), qPrintable(name));
     }
 }
@@ -516,7 +518,8 @@ void ItemTest::ownTextNamesAreKnownToTheItem()
     const auto data = realStatTranslations();
 
     const auto item = makeItemWithUnnamedLines(*data, "own-text");
-    QStringList names(item->own_text_mods().begin(), item->own_text_mods().end());
+    const std::vector<QString> &own = item->own_text_mods();
+    QStringList names(own.begin(), own.end());
     names.sort();
     QCOMPARE(names, kOwnTextNames + kSourcedNames);
 
