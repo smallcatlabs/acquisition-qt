@@ -50,6 +50,7 @@ private slots:
     void loadReadsPastAnOpenWriteTransaction();
     void loadSaysWhenEachStoredReplyWasFetched();
     void aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid();
+    void aStoredCharactersItemsAreAtThePlaceItsListEntryMade();
 };
 
 void WorkerParseTest::parsesCachedStashItems()
@@ -767,6 +768,58 @@ void WorkerParseTest::aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid()
         QCOMPARE(row("Gone"),
                  R"({"checked":false,"class":"Ranger","current":false,"deleted":true,"expired":true,"id":"0000000000000000000000000000000000000000000000000000000000000000","items":0,"kind":"character","level":5,"locked":false,"name":"Gone","ruthless":true})");
         // clang-format on
+    }
+}
+
+// #985: at a start a character's items are at the place its list entry
+// made, as they are in a refresh, where a character is fetched for the place
+// the list gave it. So what the list says of the character, the flag the
+// window marks it by among it, is said by its items' location as by its row,
+// and is not read a second time from the character's own reply, which was
+// fetched at another moment. The reply is a Path of Exile 2 character's, and
+// its list entry is the one the list has for it, with `deleted` as the game
+// sends it.
+void WorkerParseTest::aStoredCharactersItemsAreAtThePlaceItsListEntryMade()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString dataDir = dir.filePath("data");
+    const SessionIdentity identity = makeTestIdentity("worker-parse-listed", "poe2", "Early Access");
+
+    const QByteArray reply = readScene("poe2-character-level-one.json");
+    const auto character = json::readCharacter(reply);
+    QVERIFY(character.has_value());
+    QVERIFY(!character->deleted);
+    QJsonArray entries;
+    for (const QJsonValue listed :
+         QJsonDocument::fromJson(readScene("poe2-characters-two-leagues.json"))["characters"]
+             .toArray()) {
+        QJsonObject entry = listed.toObject();
+        if (entry["id"].toString() == character->id) {
+            entry["deleted"] = true;
+            entries.append(entry);
+        }
+    }
+    QCOMPARE(entries.size(), 1);
+    const auto list = json::readCharacterListWrapper(
+        QJsonDocument(QJsonObject{{"characters", entries}}).toJson(QJsonDocument::Compact));
+    QVERIFY(list.has_value());
+    {
+        const auto store = openTestUserStore(QDir(dataDir), identity);
+        QVERIFY(store->characters().saveCharacterList(list->characters));
+        QVERIFY(store->characters().saveCharacter(*character, reply));
+    }
+
+    const CachedItems loaded = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+    QCOMPARE(loaded.status, CachedItems::Status::Complete);
+    QCOMPARE(loaded.tabs.size(), size_t(1));
+    const QString header = character->name + " (deleted)";
+    QCOMPARE(loaded.tabs[0].GetHeader(), header);
+    QVERIFY(!loaded.items.empty());
+    for (const auto &item : loaded.items) {
+        QCOMPARE(item->location().GetHeader(), header);
+        QCOMPARE(item->location().id(), character->id);
+        QCOMPARE(item->location().fetch_id(), character->id);
     }
 }
 
