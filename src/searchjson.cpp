@@ -163,14 +163,16 @@ namespace {
         }
     }
 
-    // What each filter of `search` that is not empty asks, as it is stored,
-    // by the filter's id: the `filters` of every text a search is written as.
-    std::map<QString, glz::raw_json> StoredFilters(const Search &search)
+    // What each of `states` that is not empty asks, as it is stored, by its
+    // filter's id: the `filters` of every text a search is written as. The
+    // states are those of `catalog`, in its order.
+    std::map<QString, glz::raw_json> StoredFilters(const FilterCatalog &catalog,
+                                                   const std::vector<FilterState> &states)
     {
         std::map<QString, glz::raw_json> filters;
-        for (qsizetype index = 0; index < search.filterStateCount(); ++index) {
-            const FilterSpec &spec = search.catalog()[index];
-            const FilterState &state = search.filterStateAt(index);
+        for (qsizetype index = 0; index < catalog.size(); ++index) {
+            const FilterSpec &spec = catalog[index];
+            const FilterState &state = states.at(static_cast<size_t>(index));
             // Not only what is active: stats that are all switched off are
             // kept.
             if (state != MakeDefaultState(spec)) {
@@ -185,10 +187,11 @@ namespace {
 
 QString WriteSearch(const Search &search)
 {
-    return QString::fromStdString(Write(StoredSearch{.name = search.caption(),
-                                                     .view = search.GetViewMode(),
-                                                     .off = search.groupsOff(),
-                                                     .filters = StoredFilters(search)}));
+    return QString::fromStdString(
+        Write(StoredSearch{.name = search.caption(),
+                           .view = search.GetViewMode(),
+                           .off = search.groupsOff(),
+                           .filters = StoredFilters(search.catalog(), search.filterStates())}));
 }
 
 std::expected<void, QString> ReadSearch(const QString &json, Search &search)
@@ -541,9 +544,37 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
     return read;
 }
 
+namespace {
+
+    // `state` without the stats that name no modifier: a row without one,
+    // and a group without a row that has one. The search form holds a row the
+    // user added and has not filled and a group that has none yet; they ask
+    // nothing (ModRow::takesPart), and a caller is refused both (RefusedOf).
+    // What is switched off and names a modifier stays: it is the user's, and
+    // a caller's to write. Stats left without a group are those of a filter
+    // that asks nothing, which is not written.
+    FilterState WithoutUnnamedStats(FilterState state)
+    {
+        if (auto *mods = std::get_if<ModsState>(&state)) {
+            for (StatGroup &group : mods->groups) {
+                std::erase_if(group.rows,
+                              [](const ModRow &row) { return row.mod.trimmed().isEmpty(); });
+            }
+            std::erase_if(mods->groups, [](const StatGroup &group) { return group.rows.empty(); });
+            if (mods->groups.empty()) {
+                *mods = ModsState{};
+            }
+        }
+        return state;
+    }
+
+} // namespace
+
 QString WriteFilters(const Search &search)
 {
-    AskedFilters asked{.filters = StoredFilters(search), .off = {}};
+    std::vector<FilterState> states = search.filterStates();
+    std::ranges::transform(states, states.begin(), WithoutUnnamedStats);
+    AskedFilters asked{.filters = StoredFilters(search.catalog(), states), .off = {}};
     for (const FilterGroup group : search.groupsOff()) {
         asked.off.push_back(GroupName(group));
     }

@@ -626,6 +626,14 @@ The links are cut short here.
 
   answers what the tab *Rings* above would match from item level 80. So a
   search you build in the window shows how one is written.
+
+  The [stat filters](mods-and-pseudomods.md#the-stat-filters) of a tab can
+  hold a row you added and have not filled, or a group without a row. They
+  ask nothing, and are left out. And a tab can ask what `filters` refuses
+  when a caller writes it: text typed into the *Type* list that is none of
+  its choices, or a stat's name that none of your items and no game data
+  has. The row has it as the tab holds it, and `tab` runs the tab as it is;
+  given back as `filters` it is refused, and the answer names what there is.
 - `trade_link` is the tab's search as a link of the Path of Exile trade site:
   the link [**Export Trade Link**](trade-links.md#copying-a-search-as-a-trade-site-link)
   copies for the tab, for the league chosen in the list beside that button.

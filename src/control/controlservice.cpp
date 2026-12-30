@@ -662,8 +662,10 @@ mcp::Called ControlService::searches() const
         // What the tab asks, under the keys `search` takes it back by, and
         // written by the code that stores a search: so a tab built in the
         // window is an example of the form, and its filters can be given to
-        // `items` with a value changed. `off` is left out where no group is
-        // switched off, as a caller leaves it out.
+        // `items` with a value changed. WriteFilters says what of a tab is
+        // not written, and what is written and refused when given back.
+        // `off` is left out where no group is switched off, as a caller
+        // leaves it out.
         const QJsonObject asked = QJsonDocument::fromJson(WriteFilters(*tab).toUtf8()).object();
         row.insert(kFiltersKey, asked.value(kFiltersKey));
         if (!asked.value(kOffKey).toArray().isEmpty()) {
