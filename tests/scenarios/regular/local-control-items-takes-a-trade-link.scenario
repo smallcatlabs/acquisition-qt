@@ -83,16 +83,65 @@ check control items {"search": {"trade": "a ring with life"}}
   | (the tool could not)
   | This is not a search link of the Path of Exile trade site.
 
+# A search written by hand in the shape the site's API takes one is read as
+# its `query` (#985), and a note says that the order of the listings is the
+# site's:
+# {"query":{"status":{"option":"any"},"filters":{"misc_filters":{"filters":{"ilvl":{"min":75}}}}},"sort":{"price":"asc"}}
+check control items {"search": {"trade": "H4sIAAAAAAAA_02MzQqAIBCE32XOXiPwZULEYMHU3DUQ8d1j6-KcvvlhBu4WaocdYHHSWCkXoZxg4VLHNDgpSqhfdRH7Y_ELUnziP0mw-zZVBpyraFoq-aCX7DHnC0jc_oR3AAAA"}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": [
+  |         "\"sort\" is about the order of the site's listings and has no meaning here."
+  |     ]
+  | }
+
+# A search with a key that nothing reads is refused: run without it, it
+# would answer items for another search than the one written. Here `filter`
+# for `filters`, which asked for every item and said nothing:
+# {"query":{"filter":{"misc_filters":{"filters":{"ilvl":{"min":75}}}}}}
+check control items {"search": {"trade": "H4sIAAAAAAAA_6tWKixNLapUsqpWSsvMKUktArFyM4uT4yHcYoQMmJmZU5YDUZKnZGVuWgsGAPvOoylFAAAA"}}
+  | (the tool could not)
+  | the search of this link has a key that nothing here reads, `filter`, so it is not run: without it it is another search than the one written. A search of the trade site is written {"status":{"option":"any"},"term":"kaom","name":"Kaom's Heart","type":"Glorious Plate","stats":[{"type":"count","filters":[{"id":"explicit.stat_3299347043","value":{"min":60,"max":90},"disabled":false}],"value":{"min":1},"disabled":false}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75,"max":86}}},"type_filters":{"filters":{"category":{"option":"accessory.ring"}}}}}, alone or as the `query` of an object. `filters` of `search` asks the same of Acquisition's own filters, without a link
+# Every such key is named, by its place in the search:
+# {"filters":{"misc_filters":{"filters":{"ilvl":{"minimum":75}}}},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance","val":{"min":10}}]}]}
+check control items {"search": {"trade": "H4sIAAAAAAAA_02NSwrDMAxE7zJrU9pFKOgqIRhjuyDwJ0RKoBjdvYsQmtXMg3nMwIeL5k1AA5Ul-hvfKpejnJPGda-g92Rm5iAaVEDzgH7XDEJoCe6vzgOcQFgl76k_zvDaNRQfe0l-y8KiocUMhyNcL6DX02yxxX6OXC0OowAAAA"}}
+  | (the tool could not)
+  | the search of this link has keys that nothing here reads, `filters.misc_filters.filters.ilvl.minimum`, `stats[0].filters[0].val`, so it is not run: without them it is another search than the one written. A search of the trade site is written {"status":{"option":"any"},"term":"kaom","name":"Kaom's Heart","type":"Glorious Plate","stats":[{"type":"count","filters":[{"id":"explicit.stat_3299347043","value":{"min":60,"max":90},"disabled":false}],"value":{"min":1},"disabled":false}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75,"max":86}}},"type_filters":{"filters":{"category":{"option":"accessory.ring"}}}}}, alone or as the `query` of an object. `filters` of `search` asks the same of Acquisition's own filters, without a link
+# Also inside a type that is written as an object, as one with variants is:
+# {"type":{"opton":"Glorious Plate"}}
+check control items {"search": {"trade": "H4sIAAAAAAAA_6tWKqksSFWyqlbKLyjJz1OyUnLPyS_KzC8tVgjISSxJVaqtBQD1svYBIwAAAA"}}
+  | (the tool could not)
+  | the search of this link has a key that nothing here reads, `type.opton`, so it is not run: without it it is another search than the one written. A search of the trade site is written {"status":{"option":"any"},"term":"kaom","name":"Kaom's Heart","type":"Glorious Plate","stats":[{"type":"count","filters":[{"id":"explicit.stat_3299347043","value":{"min":60,"max":90},"disabled":false}],"value":{"min":1},"disabled":false}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75,"max":86}}},"type_filters":{"filters":{"category":{"option":"accessory.ring"}}}}}, alone or as the `query` of an object. `filters` of `search` asks the same of Acquisition's own filters, without a link
+# And in what a filter asks: an item level has bounds, and no choice.
+# {"filters":{"misc_filters":{"filters":{"ilvl":{"min":75,"option":"false"}}}}}
+check control items {"search": {"trade": "H4sIAAAAAAAA_6tWSsvMKUktKlayqlbKzSxOjkfiIzEzc8pyIErylKzMTXWU8gtKMvPzlKyU0hJzilOVakEAAP4AXkNNAAAA"}}
+  | (the tool could not)
+  | the search of this link has a key that nothing here reads, `filters.misc_filters.filters.ilvl.option`, so it is not run: without it it is another search than the one written. A search of the trade site is written {"status":{"option":"any"},"term":"kaom","name":"Kaom's Heart","type":"Glorious Plate","stats":[{"type":"count","filters":[{"id":"explicit.stat_3299347043","value":{"min":60,"max":90},"disabled":false}],"value":{"min":1},"disabled":false}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75,"max":86}}},"type_filters":{"filters":{"category":{"option":"accessory.ring"}}}}}, alone or as the `query` of an object. `filters` of `search` asks the same of Acquisition's own filters, without a link
+# A type whose option is empty asks nothing, and is not passed over either:
+# {"type":{"option":""},"term":"dump"}
+check control items {"search": {"trade": "H4sIAAAAAAAA_6tWKqksSFWyqlbKLyjJzM9TslJSqtVRKkktylWyUkopzS1QqgUA2dZwJCQAAAA"}}
+  | (the tool could not)
+  | the search of this link has a key that nothing here reads, `type.option`, so it is not run: without it it is another search than the one written. A search of the trade site is written {"status":{"option":"any"},"term":"kaom","name":"Kaom's Heart","type":"Glorious Plate","stats":[{"type":"count","filters":[{"id":"explicit.stat_3299347043","value":{"min":60,"max":90},"disabled":false}],"value":{"min":1},"disabled":false}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75,"max":86}}},"type_filters":{"filters":{"category":{"option":"accessory.ring"}}}}}, alone or as the `query` of an object. `filters` of `search` asks the same of Acquisition's own filters, without a link
+# A search with text after it is no search, and is not read as far as it
+# goes, which here was as far as a key that nothing reads:
+# {"filter":{"misc_filters":{"filters":{"ilvl":{"min":75}}}}}junk
+check control items {"search": {"trade": "H4sIAAAAAAAA_6tWSsvMKUktUrKqVsrNLE6Oh3CLQXwkZmZOWQ5ESZ6SlblpLQhkleZlAwBc-JkaPwAAAA"}}
+  | (the tool could not)
+  | The search in this link could not be read.
+
 # The argument is refused where it cannot be read, with the keys there are.
 check control items {"search": {"link": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}}
   | (the tool could not)
-  | search has no key `link`: search takes one of `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | search has no key `link`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
 check control items {"search": {"trade": 5}}
   | (the tool could not)
-  | `trade` is not a text: search takes one of `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | `trade` is not a text: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
 check control items {"search": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}
   | (the tool could not)
-  | search is not a JSON object: search takes one of `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | search is not a JSON object: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
 
 # `null` is as if it were left out, and so is a search that asks nothing.
 check control items {"search": null, "limit": 0}

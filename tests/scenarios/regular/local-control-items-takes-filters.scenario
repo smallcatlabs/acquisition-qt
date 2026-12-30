@@ -1,0 +1,196 @@
+# The local control's tool `items` (docs/user/local-control.md, #985) takes a
+# search of its own: `filters` of `search` is the object of that name in a
+# stored search (src/searchjson.h), a filter's state under the filter's id,
+# with `off` beside it for the groups that are switched off. It is read whole
+# or refused, in a sentence that names what there is. The search is the
+# call's own: the window's search tabs and its search form are as they were.
+setting local_control true
+start
+login
+open group Miscellaneous
+type 46 in Item Level max
+check search tabs
+  | > Search 1 [2]
+check rows
+  | [-] #16, "KB/CF Champ"
+  |       Iron Will Support
+  | [-] #24, "Market"
+  |       Dragon Crown Close Helmet | price 3 chaos
+
+# Item level 75 and up.
+check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}}
+  | {
+  |     "items": [
+  |         {"Name":"Sol Buckle Chain Belt","Price":"price 2 chaos","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","ilvl":80,"place":"~price 2 chaos","place_id":"841d47b994","price_from":"tab name"},
+  |         {"Name":"Hypnotic Finger Moonstone Ring","Price":"price 2 chaos","id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","ilvl":78,"place":"~price 2 chaos","place_id":"841d47b994","price_from":"tab name"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# What no trade link asks: the items that have no price. Filters narrow each
+# other, and a choice of a list is read whatever its case.
+check control items {"search": {"filters": {"acquisition.priced": {"choice": false}, "type_filters.rarity": {"value": "rare"}}}}
+  | {
+  |     "items": [
+  |         {"Ar":"644","ES":"131","Mast":"M","Name":"Viper Suit Loricated Ringmail","Q":"20","id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","ilvl":69,"place":"KB/CF Champ","place_id":"334e2297b2"},
+  |         {"Corr":"C","Name":"Hollow Vision Hypnotic Eye Jewel","id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","ilvl":72,"place":"KB/CF Champ","place_id":"334e2297b2"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A modifier is named by the game's text, here a total the items' lines add
+# up to. Beside `places`: what matches, of the places selected.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "places": {"names": ["Market"]}}
+  | {
+  |     "items": [
+  |         {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"price 3 chaos","Q":"20","id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","ilvl":46,"place":"Market","place_id":"11ecbfa123","price_from":"note"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A group that is switched off asks nothing, as in the search form: the one
+# helmet is below item level 75.
+check control items {"search": {"filters": {"type_filters.category": {"value": "Helmets"}, "misc_filters.ilvl": {"min": 75}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"type_filters.category": {"value": "Helmets"}, "misc_filters.ilvl": {"min": 75}}, "off": ["misc"]}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A state of each kind, as `help` with the topic `filters` shows it, with
+# every key the kind has.
+check control items {"search": {"filters": {"acquisition.name": {"query":"dump"}, "type_filters.rarity": {"value":"Rare"}, "misc_filters.ilvl": {"min":1,"max":2}, "misc_filters.corrupted": {"choice":true}, "socket_filters.links": {"r":1,"g":1,"b":1,"w":1,"min":4,"max":6}, "acquisition.stats": {"groups":[{"type":"count","rows":[{"mod":"+# to maximum Life","min":60,"max":90,"weight":2,"enabled":true}],"min":1,"max":2,"enabled":true}]}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# And the three ways it names a modifier: the game's line, that with a
+# source before it, and a total.
+check control items {"search": {"filters": {"acquisition.stats": {"groups":[{"type":"not","rows":[{"mod":"+#% to Cold Resistance"},{"mod":"implicit +# to maximum Life"},{"mod":"+#% total to Cold Resistance"}]}]}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 5,
+  |     "matched": 5,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A search that is not read whole is refused, and the sentence names what
+# there is. An id that no filter has:
+check control items {"search": {"filters": {"misc_filters.item_level": {"min": 75}}}}
+  | (the tool could not)
+  | there is no filter `misc_filters.item_level`: the filters are `acquisition.tab`, `acquisition.name`, `type_filters.category`, `type_filters.rarity`, `weapon_filters.aps`, `weapon_filters.crit`, `weapon_filters.dps`, `weapon_filters.pdps`, `weapon_filters.edps`, `acquisition.cdps`, `armour_filters.ar`, `armour_filters.ev`, `armour_filters.es`, `armour_filters.ward`, `armour_filters.block`, `socket_filters.sockets`, `socket_filters.links`, `req_filters.lvl`, `req_filters.str`, `req_filters.dex`, `req_filters.int`, `map_filters.map_tier`, `map_filters.map_packsize`, `map_filters.map_iiq`, `map_filters.map_iir`, `map_filters.map_bonus`, `map_filters.area_level`, `misc_filters.quality`, `misc_filters.ilvl`, `misc_filters.gem_level`, `misc_filters.fractured_item`, `misc_filters.synthesised_item`, `misc_filters.searing_item`, `misc_filters.tangled_item`, `misc_filters.identified`, `misc_filters.corrupted`, `misc_filters.twice_corrupted`, `misc_filters.mirrored`, `misc_filters.split`, `misc_filters.crafted`, `misc_filters.veiled`, `misc_filters.stack_size`, `misc_filters.alternate_art`, `misc_filters.mutated`, `acquisition.influenced`, `acquisition.enchanted`, `acquisition.priced`, `acquisition.guardian`, `acquisition.wickerman`, `acquisition.legacy`, `acquisition.stats`
+# A state that is not of the filter's kind:
+check control items {"search": {"filters": {"misc_filters.ilvl": {"value": 75}}}}
+  | (the tool could not)
+  | `misc_filters.ilvl` is a filter of the kind range, written {"min":1,"max":2} with either or both: {"value":75} is not read (1:3: unknown_key)
+check control items {"search": {"filters": {"misc_filters.ilvl": 75}}}
+  | (the tool could not)
+  | `misc_filters.ilvl` is a filter of the kind range, written {"min":1,"max":2} with either or both: 75 is not read (1:1: expected_brace)
+# A choice the list does not have: the choices that hold the text, or all.
+check control items {"search": {"filters": {"type_filters.category": {"value": "helm"}}}}
+  | (the tool could not)
+  | `type_filters.category` has no choice `helm`: it has `Helmets`
+check control items {"search": {"filters": {"type_filters.rarity": {"value": "epic"}}}}
+  | (the tool could not)
+  | `type_filters.rarity` has no choice `epic`: its choices are `Normal`, `Magic`, `Rare`, `Unique`, `Unique (Foil)`, `Any Non-Unique`
+# A modifier that no item and no game data has: the nearest names.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"rows": [{"mod": "+30% to cold resistance"}]}]}}}}
+  | (the tool could not)
+  | `acquisition.stats` asks for a modifier `+30% to cold resistance`, which no item and no game data has: the nearest names are `+#% to Cold Resistance`, `explicit +#% to Cold Resistance`
+# A group of stats without rows asks nothing, and with it every item would
+# match: it is refused, where stats with no group at all ask nothing.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "count", "min": 1}]}}}}
+  | (the tool could not)
+  | a group of `acquisition.stats` has no rows: a group asks what its `rows` name, each a modifier by its `mod`
+check control items {"search": {"filters": {"acquisition.stats": {"groups": []}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# A group that the search form has no switch for, and a key that is none.
+check control items {"search": {"filters": {}, "off": ["stats"]}}
+  | (the tool could not)
+  | `off` has no group `stats`: the groups that can be switched off are `weapon`, `armour`, `sockets`, `requirements`, `map`, `misc`
+check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}, "of": ["misc"]}}
+  | (the tool could not)
+  | search has no key `of`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+check control items {"search": {"filter": {"misc_filters.ilvl": {"min": 75}}}}
+  | (the tool could not)
+  | search has no key `filter`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+check control items {"search": {"filters": [{"misc_filters.ilvl": {"min": 75}}]}}
+  | (the tool could not)
+  | `filters` is not a JSON object: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+check control items {"search": {"filters": {}, "off": "misc"}}
+  | (the tool could not)
+  | `off` is not a list: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+
+# One search is asked, and `off` goes with `filters`.
+check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}, "tab": "Search 1"}}
+  | (the tool could not)
+  | search has both `filters` and `tab`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+check control items {"search": {"tab": "Search 1", "off": ["misc"]}}
+  | (the tool could not)
+  | `off` goes with `filters`, whose groups it switches off: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+
+# Filters that ask nothing are no search, as `null` is.
+check control items {"search": {"filters": {}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": null, "off": null}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# The tool looked: the window is as it was.
+check rows changes
+check search tabs
+  | > Search 1 [2]
+check field Item Level max
+  | 46
+check dialogs
+check api
+check website

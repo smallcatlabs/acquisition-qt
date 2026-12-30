@@ -203,12 +203,15 @@ namespace {
 
     // What a tool answers. `help` is answered here, from the table, as the
     // list of the tools is: it needs no Acquisition. Every other tool is the
-    // application's.
+    // application's, and so is the one topic of `help` that the table does
+    // not hold (kFiltersTopic).
     ControlAnswer Answer(const QDir &data_dir, const QString &tool, const QJsonObject &arguments)
     {
         const ControlTool *known = FindControlTool(tool);
         if (known && (known->id == ControlToolId::Help)) {
-            return {ControlHelpAnswer(arguments), ControlOutcome::Answered};
+            if (const auto said = ControlHelpAnswer(arguments)) {
+                return {*said, ControlOutcome::Answered};
+            }
         }
         return CallControl(data_dir, tool, arguments);
     }

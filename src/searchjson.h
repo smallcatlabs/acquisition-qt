@@ -6,7 +6,13 @@
 #include <QString>
 
 #include <expected>
+#include <set>
+#include <vector>
 
+#include "filters/filterspec.h"
+#include "filters/filterstate.h"
+
+class ModNameList;
 class Search;
 
 // A search as the text it is stored as: its name, its view, the groups that
@@ -22,3 +28,42 @@ QString WriteSearch(const Search &search);
 // left empty, and the log says so. Text that is no search, or one of a later
 // format, is refused with the reason, and `search` is as it was.
 std::expected<void, QString> ReadSearch(const QString &json, Search &search);
+
+// What a search asks of an item: a state for each filter of the catalogue, in
+// its order, and the groups that are switched off.
+struct SearchFilters
+{
+    std::vector<FilterState> states;
+    std::set<FilterGroup> groups_off;
+};
+
+// Reads what a caller asks, in the form a search is stored in: the object
+// `filters` of what WriteSearch writes, and beside it `off`, the groups that
+// are switched off. Either may be left out.
+//
+//   {"filters": {"misc_filters.ilvl": {"min": 75}}, "off": ["weapon"]}
+//
+// A filter is read by the code that reads a stored one. The two readings
+// differ in what becomes of what is not understood: a store leaves it out and
+// goes on, since a search another version stored is the user's all the same,
+// and a caller is refused, since a search that asks less than was written
+// finds items nobody asked for. So this refuses what ReadSearch leaves out,
+// and what a stored search may hold and the search form marks or cannot
+// show: a choice a list does not have, a modifier that `mod_names` does not
+// hold, a row that names none, and a group that has no switch. The error is
+// one sentence that says what is wrong and names what there is: the filters,
+// what a filter of the kind takes, the list's choices, the nearest names
+// (ModNameList::Matches). A choice is read whatever its case, and is held as
+// the search form holds it.
+std::expected<SearchFilters, QString> ReadFilters(const QString &json,
+                                                  const FilterCatalog &catalog,
+                                                  const ModNameList &mod_names);
+
+// What ReadFilters reads, said for a caller who has not seen a stored search:
+// how `filters` and `off` are written, how a state of each kind of filter is
+// written and what it asks, and every filter of `catalog` by its group, with
+// its id, its caption, its kind and, for a list, its
+// choices. It is printed from the catalogue and from the states as they are
+// stored, so a filter that is added is in it, and a member that is renamed
+// is renamed in it. Lines of text, for a reader who reads all of it.
+QString DescribeFilters(const FilterCatalog &catalog);

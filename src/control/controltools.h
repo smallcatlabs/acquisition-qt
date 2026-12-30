@@ -8,6 +8,7 @@
 #include <QString>
 #include <QStringList>
 
+#include <optional>
 #include <vector>
 
 #include "util/mcpprotocol.h"
@@ -108,17 +109,29 @@ inline constexpr const char *kCheckedArgument = "checked";
 // The argument of `show` that names the item, by its id.
 inline constexpr const char *kIdArgument = "id";
 
-// The argument of `items` that says what the items must match, and its keys,
-// of which a call gives one: a search link of the trade site, or the name of
-// one of the window's search tabs. ControlService reads it, with the window,
-// which has what a link is read with and the search tabs.
+// The argument of a tool that takes a search, which says what the items must
+// match, and its keys, of which a call gives one: the filters of a search in
+// the form Acquisition stores one in (searchjson.h), a search link of the
+// trade site, or the name of one of the window's search tabs. `off` goes
+// with the filters, and lists the groups of them that are switched off.
+// ControlService reads it (setSearch), with the window, which has the
+// filters, what a link is read with and the search tabs.
 inline constexpr const char *kSearchArgument = "search";
+inline constexpr const char *kFiltersKey = "filters";
+inline constexpr const char *kOffKey = "off";
 inline constexpr const char *kTradeKey = "trade";
 inline constexpr const char *kTabKey = "tab";
 
 // The argument of `help` that names what to say in full: a tool or an
-// argument, by its name.
+// argument, by its name, or kFiltersTopic.
 inline constexpr const char *kTopicArgument = "topic";
+
+// The topic of `help` that the table of the tools does not hold: every
+// filter a search can ask, and how each is written (`filters` of `search`).
+// It is printed from the filters of the running application, whose game data
+// has the choices of the Type list, so the application says it
+// (ControlService) and no one else can.
+inline constexpr const char *kFiltersTopic = "filters";
 
 // Why an argument `search` is refused, and the keys there are.
 QString SearchRefused(const QString &why);
@@ -132,8 +145,10 @@ const ControlTool *FindControlTool(const QString &name);
 // What `help` answers: the tool or the argument that `topic` names, in full,
 // or without one the topics there are. It reads the table and nothing else,
 // so the application answers it and so do `acquisition control` and
-// `acquisition mcp` themselves, where no Acquisition runs.
-mcp::Called ControlHelpAnswer(const QJsonObject &arguments);
+// `acquisition mcp` themselves, where no Acquisition runs. Nothing for the
+// one topic that is the running application's to say, kFiltersTopic: whoever
+// is not the application asks it.
+std::optional<mcp::Called> ControlHelpAnswer(const QJsonObject &arguments);
 
 // The table as the protocol lists it, and what the server says of itself.
 std::vector<mcp::Tool> ControlToolList();

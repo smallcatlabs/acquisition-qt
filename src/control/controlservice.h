@@ -45,6 +45,7 @@ public:
     mcp::Called call(const mcp::Tool &tool, const QJsonObject &arguments);
 
 private:
+    mcp::Called help(const QJsonObject &arguments) const;
     mcp::Called status() const;
     mcp::Called tabs(const QJsonObject &arguments) const;
     mcp::Called menu(const QJsonObject &arguments);
@@ -74,10 +75,11 @@ private:
     QJsonObject placesAnswer(const PlaceSelection &selected, qsizetype limit) const;
 
     // Puts on `search`, which is the call's own, what a tool's argument
-    // `search` asks: the search of a trade link, or that of one of the
-    // window's search tabs. Gives the notes of a trade link, a sentence for
-    // each thing it asks that the search does not; none for anything else.
-    // Every tool that takes a search asks here.
+    // `search` asks: filters written out, the search of a trade link, or
+    // that of one of the window's search tabs. Gives the notes of a trade
+    // link, a sentence for each thing it asks that the search does not;
+    // none for anything else. An argument that is not read whole is refused,
+    // and `search` is as it was. Every tool that takes a search asks here.
     std::expected<QStringList, QString> setSearch(const QJsonObject &arguments,
                                                   Search &search) const;
 

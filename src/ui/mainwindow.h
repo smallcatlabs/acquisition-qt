@@ -68,6 +68,7 @@ struct ApplyBuyoutResult;
 struct PricePlan;
 struct LegacyImportContext;
 struct PriceEdit;
+struct SearchFilters;
 struct PriceTargets;
 struct TradeLink;
 struct TradeSearch;
@@ -124,6 +125,19 @@ public:
     // and copies the filters of one to a search of its own.
     std::vector<const Search *> SearchTabs() const;
     const Search *ShownSearchTab() const { return CurrentSearch(); }
+    // What a search asks that is written in the form one is stored in, its
+    // `filters` and `off` (ReadFilters, searchjson.h), read with the window's
+    // filters and the mod names its search form offers. The error is one
+    // sentence that says what of it is not understood and names what there
+    // is, or that the game data has not loaded: until then the Type list has
+    // no choices and no modifier has a name. For the local control, which
+    // puts it on a search of its own (Search::setFilters).
+    std::expected<SearchFilters, QString> ReadSearchFilters(const QString &json) const;
+    // What ReadSearchFilters reads, said for a caller: every filter of the
+    // window with its id, its kind and its choices (DescribeFilters,
+    // searchjson.h). The error is the sentence that the game data has not
+    // loaded, without which the Type list has no choices to name.
+    std::expected<QString, QString> DescribeSearchFilters() const;
     // What a search link of the trade site asks (ReadTradeLink, tradelink.h),
     // read with the window's filters and the game data. The error is one
     // sentence that says why there is no search, also while the game data

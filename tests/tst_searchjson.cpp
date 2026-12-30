@@ -3,11 +3,15 @@
 
 #include <QTest>
 
+#include <QJsonDocument>
+#include <QJsonObject>
+
 #include <variant>
 
 #include "filters/filterspec.h"
 #include "filters/filterstate.h"
 #include "logcapture.h"
+#include "modnamelist.h"
 #include "search.h"
 #include "searchjson.h"
 #include "testfixtures.h"
@@ -27,6 +31,12 @@ private slots:
     void whatIsNotKnownIsLeftOutAndLogged();
     void whatIsNoSearchIsRefusedWhole_data();
     void whatIsNoSearchIsRefusedWhole();
+    void whatACallerAsksIsWhatASearchIsStoredAs();
+    void whatAStoreLeavesOutACallerIsRefused_data() { whatIsNotKnownIsLeftOutAndLogged_data(); }
+    void whatAStoreLeavesOutACallerIsRefused();
+    void whatACallerWritesWronglyIsRefusedWithWhatThereIs_data();
+    void whatACallerWritesWronglyIsRefusedWithWhatThereIs();
+    void aChoiceIsReadWhateverItsCase();
 
 private:
     Search makeSearch(const QString &name) { return {*m_buyouts.manager, name, m_catalog}; }
@@ -35,6 +45,17 @@ private:
         const qsizetype index = m_catalog.indexOf(id);
         QVERIFY2(index >= 0, id);
         search.setFilterState(index, std::move(state));
+    }
+
+    // The names a caller's modifier is looked for in (ReadFilters).
+    static ModNameList modNames()
+    {
+        ModNameList names;
+        names.SetNames({"+#% to Cold Resistance",
+                        "+#% to Fire and Cold Resistances",
+                        "+# to maximum Life",
+                        "#% increased Cold Damage"});
+        return names;
     }
 
     BuyoutManagerFixture m_buyouts;
@@ -252,6 +273,178 @@ void SearchJsonTest::whatIsNoSearchIsRefusedWhole()
     QVERIFY(!done);
     QVERIFY(!done.error().isEmpty());
     QCOMPARE(WriteSearch(read), before);
+}
+
+// A caller writes the `filters` and the `off` of a stored search, as they are
+// stored, and asks what the stored search asks.
+void SearchJsonTest::whatACallerAsksIsWhatASearchIsStoredAs()
+{
+    Search stored = makeSearch("Stored");
+    for (qsizetype index = 0; index < m_catalog.size(); ++index) {
+        const FilterSpec &spec = m_catalog[index];
+        FilterState state = std::visit(FullState{}, spec.payload);
+        // What the search form can show: a choice of the list, held as the
+        // form holds it, and stats of the list.
+        if (auto *choice = std::get_if<ComboState>(&state)) {
+            const auto &list = std::get<ComboPayload>(spec.payload);
+            QVERIFY2(list.choices.size() > 1, qPrintable(spec.id));
+            choice->value = (list.matchKind == ComboMatchKind::CategoryContains)
+                                ? list.choices.at(1).toLower()
+                                : list.choices.at(1);
+        } else if (auto *mods = std::get_if<ModsState>(&state)) {
+            for (StatGroup &group : mods->groups) {
+                group.rows = {{.mod = "implicit +# to maximum Life", .min = 60, .max = 90},
+                              {.mod = "+#% to Cold Resistance",
+                               .min = {},
+                               .max = {},
+                               .weight = 0.5,
+                               .enabled = false}};
+            }
+        }
+        QVERIFY2(IsActive(state), qPrintable(spec.id));
+        stored.setFilterState(index, std::move(state));
+    }
+    stored.setGroupsOff({FilterGroup::Weapon, FilterGroup::Misc});
+
+    const QJsonObject written = QJsonDocument::fromJson(WriteSearch(stored).toUtf8()).object();
+    const QJsonObject asked{{"filters", written.value("filters")}, {"off", written.value("off")}};
+    QCOMPARE(asked.value("filters").toObject().size(), m_catalog.size());
+    const auto read = ReadFilters(QJsonDocument(asked).toJson(QJsonDocument::Compact),
+                                  m_catalog,
+                                  modNames());
+    QVERIFY2(read, read ? "" : qPrintable(read.error()));
+    QVERIFY(read->groups_off == stored.groupsOff());
+    for (qsizetype index = 0; index < m_catalog.size(); ++index) {
+        QVERIFY2(read->states.at(static_cast<size_t>(index)) == stored.filterStateAt(index),
+                 qPrintable(m_catalog[index].id));
+    }
+
+    // Nothing asked is a search that asks nothing, and so are stats with no
+    // group, as a range with no bound is.
+    for (const char *json : {"{}", R"({"filters":{"acquisition.stats":{"groups":[]}}})"}) {
+        const auto nothing = ReadFilters(json, m_catalog, modNames());
+        QVERIFY2(nothing, nothing ? json : qPrintable(nothing.error()));
+        QVERIFY(nothing->groups_off.empty());
+        QVERIFY(std::ranges::none_of(nothing->states, IsActive));
+    }
+}
+
+// The rows a store leaves out and logs: a caller is refused for each, by the
+// filter's id, and gets no search with the rest.
+void SearchJsonTest::whatAStoreLeavesOutACallerIsRefused()
+{
+    QFETCH(QString, filter);
+    QFETCH(QString, named);
+    const LogCapture log(spdlog::level::warn);
+    const auto read = ReadFilters(R"({"off":["map"],"filters":{)" + filter
+                                      + R"(,"acquisition.tab":{"query":"dump"}}})",
+                                  m_catalog,
+                                  modNames());
+    QVERIFY(!read);
+    QVERIFY2(read.error().contains('`' + named + '`'), qPrintable(read.error()));
+    // One sentence, for whoever called: nothing of it is the log's.
+    QVERIFY2(!read.error().contains('\n'), qPrintable(read.error()));
+    QCOMPARE(LogCapture::withLevels(log.lines()), QStringList());
+}
+
+void SearchJsonTest::whatACallerWritesWronglyIsRefusedWithWhatThereIs_data()
+{
+    QTest::addColumn<QString>("json");
+    // What the sentence names: what was written, and what there is.
+    QTest::addColumn<QStringList>("named");
+    QTest::newRow("no such filter")
+        << R"({"filters":{"misc_filters.itemlevel":{"min":75}}})"
+        << QStringList{"`misc_filters.itemlevel`", "`misc_filters.ilvl`", "`acquisition.stats`"};
+    QTest::newRow("the state of another kind")
+        << R"({"filters":{"misc_filters.ilvl":{"value":75}}})"
+        << QStringList{"`misc_filters.ilvl`", R"({"value":75})", R"({"min":1,"max":2})"};
+    QTest::newRow("a choice the list does not have")
+        << R"({"filters":{"type_filters.rarity":{"value":"Rara"}}})"
+        << QStringList{"`type_filters.rarity`", "`Rara`", "`Rare`", "`Unique (Foil)`"};
+    QTest::newRow("a choice of which the list has more")
+        << R"({"filters":{"type_filters.rarity":{"value":"uniq"}}})"
+        << QStringList{"`Unique`", "`Unique (Foil)`", "`Any Non-Unique`"};
+    QTest::newRow("a modifier that is part of a name")
+        << R"({"filters":{"acquisition.stats":{"groups":[{"rows":[{"mod":"cold resistance"}]}]}}})"
+        << QStringList{"`cold resistance`",
+                       "`+#% to Cold Resistance`",
+                       "`+#% to Fire and Cold Resistances`"};
+    QTest::newRow("a modifier with its number")
+        << R"({"filters":{"acquisition.stats":{"groups":[{"rows":[{"mod":"+30% to Cold Resistance"}]}]}}})"
+        << QStringList{"`+30% to Cold Resistance`", "`+#% to Cold Resistance`"};
+    QTest::newRow("a modifier whose words are a name's")
+        << R"({"filters":{"acquisition.stats":{"groups":[{"rows":[{"mod":"increased cold damage"}]}]}}})"
+        << QStringList{"`#% increased Cold Damage`"};
+    QTest::newRow("a modifier nothing is near")
+        << R"({"filters":{"acquisition.stats":{"groups":[{"rows":[{"mod":"Gain Onslaught"}]}]}}})"
+        << QStringList{"`Gain Onslaught`", "#"};
+    QTest::newRow("a modifier in a row that is off")
+        << R"({"filters":{"acquisition.stats":{"groups":[{"rows":[{"mod":"Gain Onslaught","enabled":false}]}]}}})"
+        << QStringList{"`Gain Onslaught`"};
+    QTest::newRow("a row that names no modifier")
+        << R"({"filters":{"acquisition.stats":{"groups":[{"type":"count","rows":[{"min":30}],"min":1}]}}})"
+        << QStringList{"`acquisition.stats`", "`mod`"};
+    // A group asks what its rows name: one without rows takes no part, and
+    // every item would match the search that has it.
+    QTest::newRow("a stat group without rows")
+        << R"({"filters":{"acquisition.stats":{"groups":[{"type":"count","min":1}]}}})"
+        << QStringList{"`acquisition.stats`", "`rows`"};
+    QTest::newRow("a stat group whose rows are none")
+        << R"({"filters":{"acquisition.stats":{"groups":[{"rows":[{"mod":"+# to maximum Life"}]},{"type":"not","rows":[]}]}}})"
+        << QStringList{"`acquisition.stats`", "`rows`"};
+    QTest::newRow("no such group")
+        << R"({"off":["graft"]})" << QStringList{"`graft`", "`weapon`", "`misc`"};
+    // Neither has a switch in the search form: a search with it off would
+    // ask less than the form shows.
+    QTest::newRow("the top row off") << R"({"off":["top"]})" << QStringList{"`top`", "`weapon`"};
+    QTest::newRow("the stats off") << R"({"off":["stats"]})" << QStringList{"`stats`", "`weapon`"};
+    QTest::newRow("a key that is neither")
+        << R"({"filter":{"misc_filters.ilvl":{"min":75}}})" << QStringList{"`filters`", "`off`"};
+    QTest::newRow("a name of a stored search")
+        << R"({"name":"Rings","filters":{}})" << QStringList{"`filters`", "`off`"};
+    QTest::newRow("no object") << R"([{"misc_filters.ilvl":{"min":75}}])"
+                               << QStringList{"`filters`", "`off`"};
+    QTest::newRow("filters that are no object")
+        << R"({"filters":["misc_filters.ilvl"]})" << QStringList{"`filters`"};
+    QTest::newRow("no JSON") << "ilvl 75" << QStringList{"`filters`", "`off`"};
+}
+
+void SearchJsonTest::whatACallerWritesWronglyIsRefusedWithWhatThereIs()
+{
+    QFETCH(QString, json);
+    QFETCH(QStringList, named);
+    const auto read = ReadFilters(json, m_catalog, modNames());
+    QVERIFY(!read);
+    for (const QString &part : named) {
+        QVERIFY2(read.error().contains(part), qPrintable(part + " is not in: " + read.error()));
+    }
+    QVERIFY2(!read.error().contains('\n'), qPrintable(read.error()));
+}
+
+// A caller writes a choice as the list shows it, or as a stored search
+// holds it: the state is the one the search form would hold.
+void SearchJsonTest::aChoiceIsReadWhateverItsCase()
+{
+    const auto held = [this](const QString &id, const QString &written) -> QString {
+        const auto read
+            = ReadFilters(QString(R"({"filters":{"%1":{"value":"%2"}}})").arg(id, written),
+                          m_catalog,
+                          modNames());
+        if (!read) {
+            return "refused: " + read.error();
+        }
+        const auto index = static_cast<size_t>(m_catalog.indexOf(id));
+        return std::get<ComboState>(read->states.at(index)).value;
+    };
+    QCOMPARE(held("type_filters.rarity", "rare"), "Rare");
+    QCOMPARE(held("type_filters.rarity", "Rare"), "Rare");
+    // The Type list's choice is held in lower case, as an item's class is.
+    QCOMPARE(held("type_filters.category", "Captured Beasts"), "captured beasts");
+    QCOMPARE(held("type_filters.category", "captured beasts"), "captured beasts");
+    QCOMPARE(held("acquisition.legacy", "any LEGACY"), kAnyLegacyChoice);
+    // The list's first entry asks nothing, as it does in the form.
+    QCOMPARE(held("type_filters.rarity", kAnyFilterChoice), "");
+    QCOMPARE(held("type_filters.rarity", ""), "");
 }
 
 ACQ_TEST_GUILESS_MAIN(SearchJsonTest)

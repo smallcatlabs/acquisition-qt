@@ -32,6 +32,7 @@
 #include "poe/realm.h"
 #include "refreshworker.h"
 #include "search.h"
+#include "searchjson.h"
 #include "sessionidentity.h"
 #include "shop.h"
 #include "tradelink.h"
@@ -239,9 +240,20 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
     case ControlToolId::Searches:
         return searches();
     case ControlToolId::Help:
-        return ControlHelpAnswer(arguments);
+        return help(arguments);
     }
     return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
+}
+
+mcp::Called ControlService::help(const QJsonObject &arguments) const
+{
+    if (const auto said = ControlHelpAnswer(arguments)) {
+        return *said;
+    }
+    // The topic that the table of the tools does not hold (kFiltersTopic):
+    // the filters a search can ask, printed from the window's.
+    const auto filters = m_main_window.DescribeSearchFilters();
+    return mcp::Text(filters ? *filters : filters.error(), !filters);
 }
 
 mcp::Called ControlService::status() const
@@ -280,19 +292,64 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
         return std::unexpected(SearchRefused("search is not a JSON object"));
     }
     const QJsonObject keys = given.toObject();
+    // What a key holds, where the call gives it: one of another kind is
+    // refused, as a key that is none of these is.
+    struct Kind
+    {
+        QJsonValue::Type type;
+        const char *name;
+    };
+    const std::map<QString, Kind> kinds{
+        {kFiltersKey, {QJsonValue::Object, "a JSON object"}},
+        {kOffKey, {QJsonValue::Array, "a list"}},
+        {kTradeKey, {QJsonValue::String, "a text"}},
+        {kTabKey, {QJsonValue::String, "a text"}},
+    };
+    QStringList named;
     for (auto key = keys.begin(); key != keys.end(); ++key) {
-        if ((key.key() != kTradeKey) && (key.key() != kTabKey)) {
+        const auto kind = kinds.find(key.key());
+        if (kind == kinds.end()) {
             return std::unexpected(SearchRefused(QString("search has no key `%1`").arg(key.key())));
         }
-        if (IsGiven(key.value()) && !key.value().isString()) {
-            return std::unexpected(SearchRefused(QString("`%1` is not a text").arg(key.key())));
+        if (!IsGiven(key.value())) {
+            continue;
+        }
+        if (key.value().type() != kind->second.type) {
+            return std::unexpected(
+                SearchRefused(QString("`%1` is not %2").arg(key.key(), kind->second.name)));
+        }
+        if (key.key() != kOffKey) {
+            named << key.key();
         }
     }
+    if (named.size() > 1) {
+        return std::unexpected(
+            SearchRefused(QString("search has both `%1` and `%2`").arg(named.at(0), named.at(1))));
+    }
+    const QJsonValue filters = keys.value(kFiltersKey);
+    const QJsonValue off = keys.value(kOffKey);
     const QJsonValue trade = keys.value(kTradeKey);
     const QJsonValue tab = keys.value(kTabKey);
-    if (IsGiven(trade) && IsGiven(tab)) {
-        return std::unexpected(
-            SearchRefused(QString("search has both `%1` and `%2`").arg(kTradeKey, kTabKey)));
+    if (IsGiven(off) && !IsGiven(filters)) {
+        return std::unexpected(SearchRefused(
+            QString("`%1` goes with `%2`, whose groups it switches off").arg(kOffKey, kFiltersKey)));
+    }
+
+    // The filters themselves, in the form a search is stored in, read with
+    // the window's filters and mod names: whole, or refused in a sentence
+    // that names what there is (ReadFilters, searchjson.h).
+    if (IsGiven(filters)) {
+        QJsonObject stored{{kFiltersKey, filters}};
+        if (IsGiven(off)) {
+            stored.insert(kOffKey, off);
+        }
+        const auto read = m_main_window.ReadSearchFilters(
+            QString::fromUtf8(QJsonDocument(stored).toJson(QJsonDocument::Compact)));
+        if (!read) {
+            return std::unexpected(read.error());
+        }
+        search.setFilters(read->states, read->groups_off);
+        return QStringList();
     }
 
     // A trade link, as the window's Import Trade Link reads it and puts it
@@ -302,6 +359,24 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
         const auto asked = m_main_window.ReadTradeSearch(trade.toString());
         if (!asked) {
             return std::unexpected(asked.error());
+        }
+        // The window opens the search without a key that nothing reads, and
+        // says so in a message. An answer's `notes` come after its rows,
+        // and the rows would be those of another search than the one
+        // written: `filter` for `filters` asks for every item. So such a
+        // search is refused here, as filters written out are (ReadFilters).
+        if (!asked->unread.isEmpty()) {
+            return std::unexpected(
+                QString("the search of this link has %1 that nothing here reads, `%2`, so it is "
+                        "not run: without %3 it is another search than the one written. A search "
+                        "of the trade site is written %4, alone or as the `query` of an object. "
+                        "`%5` of `search` asks the same of Acquisition's own filters, without a "
+                        "link")
+                    .arg(asked->unread.size() == 1 ? "a key" : "keys",
+                         asked->unread.join("`, `"),
+                         asked->unread.size() == 1 ? "it" : "them",
+                         QString::fromUtf8(TradeQueryExample()),
+                         kFiltersKey));
         }
         search.setFilters(asked->states, asked->groups_off);
         return asked->notes;
