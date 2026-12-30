@@ -1467,7 +1467,8 @@ std::expected<TradeLink, QString> MainWindow::TradeLinkTo(const Search &search) 
     }
     return WriteTradeLink({.states = search.filterStates(),
                            .groups_off = search.groupsOff(),
-                           .notes = {}},
+                           .notes = {},
+                           .unread = {}},
                           m_filter_catalog,
                           *m_game_data,
                           m_identity.realm(),
