@@ -180,7 +180,8 @@ the stash tabs, characters and items it stored, which takes some seconds on a
 large account. The tools answer from the login on, and until the load has
 ended `items_loaded` is `false`, `places` and `items` list nothing, and
 `refresh` is refused. A script that starts with Acquisition waits for
-`items_loaded` to be `true`.
+`items_loaded` to be `true`: `status` with [`wait`](#status) answers when it
+is.
 
 **What comes back.** A tool that answers prints one JSON object (`help`
 prints text). A tool that cannot do what was asked says why in a sentence,

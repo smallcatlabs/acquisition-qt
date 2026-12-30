@@ -1470,8 +1470,6 @@ void AppSmokeTest::theControlDropsWhatWaitsWhenItIsSwitchedOff()
 
     // Nothing of the call is left for the end of the refresh to answer.
     QVERIFY(fixture.network->release() > 0);
-    const QSignalSpy finished_refresh(&fixture.access().itemsManager(),
-                                      &ItemsManager::RefreshFinished);
     QVERIFY(fixture.waitFor([&] { return !fixture.access().itemsWorker().isRefreshing(); }));
     fixture.settle();
     QCOMPARE(control.waiting(), 0);
