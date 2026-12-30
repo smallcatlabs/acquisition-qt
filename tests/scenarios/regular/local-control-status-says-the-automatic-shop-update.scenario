@@ -36,7 +36,7 @@ check control refresh {"places": {"checked": true}, "limit": 0}
   |     "matched_nothing": {},
   |     "places": [],
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check refresh
   | clean
@@ -50,6 +50,7 @@ check control status
   |     "automatic_shop_update": true,
   |     "items_loaded": true,
   |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
   |     "league": "Hardcore",
   |     "realm": "pc",
   |     "refresh_running": false,
@@ -62,7 +63,7 @@ check control refresh {"places": {"checked": true}, "limit": 0}
   |     "matched_nothing": {},
   |     "places": [],
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check refresh
   | clean
@@ -85,6 +86,7 @@ check control status
   |     "automatic_shop_update": false,
   |     "items_loaded": true,
   |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
   |     "league": "Hardcore",
   |     "realm": "pc",
   |     "refresh_running": false,

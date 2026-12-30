@@ -8,6 +8,7 @@
 
 #include <cstdio>
 #include <iostream>
+#include <mutex>
 #include <string>
 
 namespace mcp {
@@ -69,6 +70,20 @@ namespace mcp {
             return std::nullopt;
         }
 
+        // The message that answers a request with a result. `server` is
+        // what the server says of itself (Protocol::serverInfo).
+        QJsonObject Result(const QJsonValue &id,
+                           bool modern,
+                           const QJsonObject &server,
+                           QJsonObject body)
+        {
+            if (modern) {
+                body.insert("resultType", "complete");
+                body.insert("_meta", QJsonObject{{kServerKey, server}});
+            }
+            return {{"jsonrpc", "2.0"}, {"id", id}, {"result", body}};
+        }
+
     } // namespace
 
     Called Text(const QString &text, bool failed)
@@ -82,7 +97,14 @@ namespace mcp {
         , m_call(std::move(call))
     {}
 
-    std::optional<QJsonObject> Protocol::message(const QByteArray &line)
+    void Protocol::message(const QByteArray &line, const Reply &reply)
+    {
+        if (const std::optional<QJsonObject> answer = read(line, reply)) {
+            reply(*answer);
+        }
+    }
+
+    std::optional<QJsonObject> Protocol::read(const QByteArray &line, const Reply &reply)
     {
         QJsonParseError parsed;
         const QJsonDocument document = QJsonDocument::fromJson(line, &parsed);
@@ -188,12 +210,22 @@ namespace mcp {
             const QString name = params.value("name").toString();
             for (const Tool &tool : m_tools) {
                 if (name == tool.name) {
-                    const std::optional<Called> refused = UnknownArgument(tool,
-                                                                          arguments.toObject());
-                    const Called called = refused ? *refused : m_call(tool, arguments.toObject());
-                    return result(id,
-                                  modern,
-                                  {{"content", called.content}, {"isError", called.failed}});
+                    // What the call is answered with holds its own copy of
+                    // all it reads: it can outlive this Protocol, and be
+                    // called on another thread.
+                    const Answer answer = [reply, id, modern, server = serverInfo()](
+                                              const Called &called) {
+                        reply(Result(id,
+                                     modern,
+                                     server,
+                                     {{"content", called.content}, {"isError", called.failed}}));
+                    };
+                    if (const auto refused = UnknownArgument(tool, arguments.toObject())) {
+                        answer(*refused);
+                    } else {
+                        m_call(tool, arguments.toObject(), answer);
+                    }
+                    return std::nullopt;
                 }
             }
             return Error(id, kInvalidParams, "Unknown tool: " + name);
@@ -239,13 +271,9 @@ namespace mcp {
                        {"instructions", m_server.instructions}});
     }
 
-    QJsonObject Protocol::result(const QJsonValue &id, bool modern, QJsonObject body) const
+    QJsonObject Protocol::result(const QJsonValue &id, bool modern, const QJsonObject &body) const
     {
-        if (modern) {
-            body.insert("resultType", "complete");
-            body.insert("_meta", QJsonObject{{kServerKey, serverInfo()}});
-        }
-        return {{"jsonrpc", "2.0"}, {"id", id}, {"result", body}};
+        return Result(id, modern, serverInfo(), body);
     }
 
     QByteArray Line(const QJsonObject &message)
@@ -284,6 +312,15 @@ namespace mcp {
 
     int ServeStandardIo(Protocol &protocol)
     {
+        // It holds nothing of this function: an answer may come after the
+        // input has ended.
+        const Protocol::Reply reply = [](const QJsonObject &answer) {
+            static std::mutex one_at_a_time;
+            const QByteArray bytes = Line(answer);
+            const std::lock_guard writing(one_at_a_time);
+            std::fwrite(bytes.constData(), 1, size_t(bytes.size()), stdout);
+            std::fflush(stdout);
+        };
         std::string line;
         while (std::getline(std::cin, line)) {
             if (!line.empty() && (line.back() == '\r')) {
@@ -292,13 +329,7 @@ namespace mcp {
             if (line.empty()) {
                 continue;
             }
-            const std::optional<QJsonObject> answer = protocol.message(
-                QByteArray::fromStdString(line));
-            if (answer) {
-                const QByteArray bytes = Line(*answer);
-                std::fwrite(bytes.constData(), 1, size_t(bytes.size()), stdout);
-                std::fflush(stdout);
-            }
+            protocol.message(QByteArray::fromStdString(line), reply);
         }
         return 0;
     }

@@ -13,7 +13,7 @@ login
 check control refresh {"lists_only": true}
   | {
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check control places
   | {
@@ -38,7 +38,7 @@ check control refresh {"places": {"name": "Market"}}
   |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":0,"kind":"stash","locked":false,"name":"Market","public":true,"type":"PremiumStash"}
   |     ],
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check control places
   | {
@@ -68,4 +68,4 @@ check control places {"places": {"items": {"min": 1}}}
 # A time is answered, and no place is selected by one.
 check control places {"places": {"fetched": "2026-12-30T10:11:12Z"}}
   | (the tool could not)
-  | `fetched` is a time, which a row says and no key asks: places takes `kind`, `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time, answered only)
+  | `fetched` is a time, which a row says and no key asks: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time, answered only)

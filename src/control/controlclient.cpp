@@ -11,8 +11,11 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalSocket>
+#include <QThread>
 
 #include <cstdio>
+#include <memory>
+#include <vector>
 
 #include "control/controltools.h"
 
@@ -270,10 +273,34 @@ int RunControlMode(ControlMode mode, const QStringList &arguments, const QString
     if (!parser.positionalArguments().isEmpty()) {
         return Usage("mcp takes no argument but --data-dir");
     }
+    // A call blocks on a connection of its own until it is answered
+    // (CallControl), and a tool may keep its answer for seconds (`wait`). A
+    // client sends calls side by side, so each is made on a thread of its
+    // own, and none waits behind another: the answers are written as they
+    // come, which their ids tell apart. What a thread touches is its own,
+    // each a copy made here, or the table of the tools, which does not
+    // change.
+    std::vector<std::unique_ptr<QThread>> calls;
+    const QString directory = data_dir.absolutePath();
     mcp::Protocol protocol(ControlServerInfo(),
                            ControlToolList(),
-                           [&data_dir](const mcp::Tool &tool, const QJsonObject &called_with) {
-                               return Answer(data_dir, tool.name, called_with).called;
+                           [&calls, directory](const mcp::Tool &tool,
+                                               const QJsonObject &called_with,
+                                               const mcp::Protocol::Answer &answer) {
+                               // Those that have answered are done with.
+                               std::erase_if(calls, [](const std::unique_ptr<QThread> &call) {
+                                   return call->isFinished() && call->wait();
+                               });
+                               calls.emplace_back(QThread::create(
+                                   [directory, name = tool.name, called_with, answer] {
+                                       answer(Answer(QDir(directory), name, called_with).called);
+                                   }));
+                               calls.back()->start();
                            });
-    return mcp::ServeStandardIo(protocol);
+    const int status = mcp::ServeStandardIo(protocol);
+    // The input has ended: the answers still owed are waited for.
+    for (const std::unique_ptr<QThread> &call : calls) {
+        call->wait();
+    }
+    return status;
 }

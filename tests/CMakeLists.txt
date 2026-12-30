@@ -525,6 +525,13 @@ endif()
 acq_add_test(tst_itemdetailspanel)
 acq_add_test(tst_itemtooltiptext GUILESS)
 acq_add_test(tst_control)
+# One of its tests runs `acquisition mcp` against a control of its own, and is
+# skipped without the executable. Not in a sanitized tree, which builds
+# acq_tests alone.
+if(NOT ACQ_SANITIZE)
+    set_property(TEST tst_control APPEND PROPERTY
+        ENVIRONMENT "ACQ_ACQUISITION=$<TARGET_FILE:acquisition>")
+endif()
 acq_add_test(tst_placeselector GUILESS)
 acq_add_test(tst_uismall)
 acq_add_test(tst_itemsmodel)

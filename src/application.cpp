@@ -430,9 +430,21 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     control_server = std::make_unique<ControlServer>(
         settings,
         dir,
-        [service = control_service.get()](const mcp::Tool &tool, const QJsonObject &arguments) {
-            return service->call(tool, arguments);
+        [service = control_service.get()](const mcp::Tool &tool,
+                                          const QJsonObject &arguments,
+                                          mcp::Protocol::Answer answer) {
+            service->call(tool, arguments, std::move(answer));
         });
+    // Switched off, the server has closed every connection: the service
+    // forgets the calls that waited on them (ControlService::dropWaiting).
+    QObject::connect(control_server.get(),
+                     &ControlServer::changed,
+                     control_service.get(),
+                     [server = control_server.get(), service = control_service.get()] {
+                         if (!server->isListening()) {
+                             service->dropWaiting();
+                         }
+                     });
     ConnectControl(*main_window, *control_server);
 }
 

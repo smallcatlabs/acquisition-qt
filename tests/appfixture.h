@@ -731,6 +731,25 @@ public:
                      "{\"stash\":" + stash_object + "}");
     }
 
+    // Keeps the reply to a refresh of one tab back until network->release():
+    // a refresh of the tab runs until then. Only the tab's own reply, not
+    // the probe before it.
+    void holdStash(const Tab &tab)
+    {
+        const QString url = apiUrl(QString("/stash/%1/%2").arg(kLeague, tab.id));
+        network->answer([url,
+                         body = "{\"stash\":" + tab.reply
+                                + "}"](QNetworkAccessManager::Operation op,
+                                       const QUrl &asked) -> std::optional<ScriptedNetwork::Answer> {
+            if ((op != QNetworkAccessManager::GetOperation) || (asked.toString() != url)) {
+                return std::nullopt;
+            }
+            ScriptedNetwork::Answer answer = apiAnswer("stash-request-limit", body);
+            answer.hold = true;
+            return answer;
+        });
+    }
+
     static QString apiUrl(const QString &path) { return "https://api.pathofexile.com" + path; }
 
     // One part, `access` or `refresh`, of the token named `name`: invented,

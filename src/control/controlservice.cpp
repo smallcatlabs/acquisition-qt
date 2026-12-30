@@ -4,6 +4,7 @@
 #include "control/controlservice.h"
 
 #include <QApplication>
+#include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -12,6 +13,7 @@
 #include <QSet>
 #include <QStringList>
 #include <QTextDocumentFragment>
+#include <QTimer>
 #include <QVariant>
 
 #include <algorithm>
@@ -23,6 +25,7 @@
 #include <optional>
 #include <set>
 #include <unordered_map>
+#include <utility>
 #include <variant>
 
 #include "bucket.h"
@@ -105,6 +108,25 @@ namespace {
             return std::unexpected(QString("`%1` is not a whole number of 0 or more").arg(argument));
         }
         return qsizetype(std::min(number, 1e9));
+    }
+
+    // How long a call asks to wait, by its argument `wait`: not at all
+    // without it.
+    std::expected<std::chrono::seconds, QString> WaitAsked(const QJsonObject &arguments)
+    {
+        const QJsonValue given = arguments.value(kWaitArgument);
+        if (!IsGiven(given)) {
+            return std::chrono::seconds(0);
+        }
+        const double seconds = given.toDouble(-1);
+        if ((seconds < 0) || (seconds > kLongestWait) || (seconds != std::floor(seconds))) {
+            return std::unexpected(
+                QString("`%1` is not a whole number of seconds from 0 to %2: to wait longer, "
+                        "call `status` with `%1` again")
+                    .arg(kWaitArgument)
+                    .arg(kLongestWait));
+        }
+        return std::chrono::seconds(int(seconds));
     }
 
     // The rows a call asks for, by its arguments `offset` and `limit`: from
@@ -413,14 +435,76 @@ ControlService::ControlService(const SessionIdentity &identity,
     connect(&items_manager,
             &ItemsManager::RefreshFinished,
             this,
-            [this](const RefreshOutcome &outcome) { m_last_refresh = Ended(outcome); });
+            [this](const RefreshOutcome &outcome) {
+                m_last_refresh = Ended(outcome);
+                m_last_refresh_ended = QDateTime::currentDateTimeUtc();
+                // After both are written: a call that waited says them.
+                lookForIdleNext();
+            });
+    // The stored items are loaded: the first of these says so, and every
+    // later one is of a refresh, whose end is heard above.
+    connect(&items_manager, &ItemsManager::ItemsRefreshed, this, &ControlService::lookForIdleNext);
 }
 
-mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &arguments)
+bool ControlService::isIdle() const
+{
+    return m_items_worker.isInitialized() && !m_items_worker.isRefreshing();
+}
+
+void ControlService::answerWhenIdle(std::chrono::seconds wait,
+                                    std::function<mcp::Called()> says,
+                                    mcp::Protocol::Answer answer)
+{
+    if ((wait.count() == 0) || isIdle()) {
+        answer(says());
+        return;
+    }
+    const quint64 id = ++m_last_waiting_id;
+    m_waiting.push_back({id, std::move(says), std::move(answer)});
+    // The time is up, if the call still waits then: one that was answered
+    // or dropped meanwhile is not in the list, and nothing is done.
+    QTimer::singleShot(wait, this, [this, id] {
+        const auto found = std::ranges::find(m_waiting, id, &Waiting::id);
+        if (found == m_waiting.end()) {
+            return;
+        }
+        // Out of the list before it is answered, as below.
+        const Waiting held = std::move(*found);
+        m_waiting.erase(found);
+        held.answer(held.says());
+    });
+}
+
+void ControlService::answerIfIdle()
+{
+    if (!isIdle()) {
+        return;
+    }
+    // Out of the list before any is answered: an answer is the caller's
+    // code, and a call it made from there would be one of the next list.
+    for (const Waiting &held : std::exchange(m_waiting, {})) {
+        held.answer(held.says());
+    }
+}
+
+void ControlService::lookForIdleNext()
+{
+    QMetaObject::invokeMethod(this, &ControlService::answerIfIdle, Qt::QueuedConnection);
+}
+
+void ControlService::dropWaiting()
+{
+    m_waiting.clear();
+}
+
+void ControlService::call(const mcp::Tool &tool,
+                          const QJsonObject &arguments,
+                          mcp::Protocol::Answer answer)
 {
     const ControlTool *known = FindControlTool(tool.name);
     if (!known) {
-        return mcp::Text(QString("there is no tool `%1`").arg(tool.name), true);
+        answer(mcp::Text(QString("there is no tool `%1`").arg(tool.name), true));
+        return;
     }
     // A tool that changes the window's search tabs is refused while the user
     // has a dialog or a menu open. What is open waits in an event loop of
@@ -433,36 +517,46 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
     // handlers are not taught it one by one.
     if (known->kind == ControlKind::ActOnSearchTabs) {
         if (const auto open = OpenInFrontOfTheWindow()) {
-            return mcp::Text(
+            answer(mcp::Text(
                 QString("Acquisition has %1 open, which is the user's to answer or close: `%2` "
                         "changes the window's search tabs, so it does nothing meanwhile, and "
                         "nothing was changed. Call it again once the user has closed it")
                     .arg(*open, known->name),
-                true);
+                true));
+            return;
         }
     }
     // No default: a tool of the table that is not done here does not compile.
     switch (known->id) {
     case ControlToolId::Status:
-        return status();
+        status(arguments, std::move(answer));
+        return;
     case ControlToolId::Places:
-        return places(arguments);
+        answer(places(arguments));
+        return;
     case ControlToolId::Refresh:
-        return refresh(arguments);
+        refresh(arguments, std::move(answer));
+        return;
     case ControlToolId::Check:
-        return check(arguments);
+        answer(check(arguments));
+        return;
     case ControlToolId::Items:
-        return items(arguments);
+        answer(items(arguments));
+        return;
     case ControlToolId::Searches:
-        return searches(arguments);
+        answer(searches(arguments));
+        return;
     case ControlToolId::OpenSearch:
-        return openSearch(arguments);
+        answer(openSearch(arguments));
+        return;
     case ControlToolId::CloseSearch:
-        return closeSearch(arguments);
+        answer(closeSearch(arguments));
+        return;
     case ControlToolId::Help:
-        return help(arguments);
+        answer(help(arguments));
+        return;
     }
-    return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
+    answer(mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true));
 }
 
 mcp::Called ControlService::help(const QJsonObject &arguments) const
@@ -476,6 +570,16 @@ mcp::Called ControlService::help(const QJsonObject &arguments) const
     return mcp::Text(filters ? *filters : filters.error(), !filters);
 }
 
+void ControlService::status(const QJsonObject &arguments, mcp::Protocol::Answer answer)
+{
+    const auto wait = WaitAsked(arguments);
+    if (!wait) {
+        answer(mcp::Text(wait.error(), true));
+        return;
+    }
+    answerWhenIdle(*wait, [this] { return status(); }, std::move(answer));
+}
+
 mcp::Called ControlService::status() const
 {
     QJsonObject answer{{"account", m_identity.account()},
@@ -485,6 +589,12 @@ mcp::Called ControlService::status() const
                        {"items_loaded", m_items_worker.isInitialized()},
                        {"refresh_running", m_items_worker.isRefreshing()},
                        {"last_refresh", m_last_refresh}};
+    // When that refresh ended, written as a place's `fetched` is: by it a
+    // caller tells the refresh it asked for from one before it, which
+    // `last_refresh` alone reads the same for.
+    if (m_last_refresh_ended.isValid()) {
+        answer.insert("last_refresh_ended", m_last_refresh_ended.toString(Qt::ISODate));
+    }
     // Whether a refresh that ends clean posts the forum shop
     // (Shop::OnRefreshFinished), also one a tool starts. A session whose
     // realm serves no stashes has no shop to post (#643), whatever the
@@ -754,43 +864,93 @@ mcp::Called ControlService::places(const QJsonObject &arguments) const
     return Json(placesAnswer(*selected, *page));
 }
 
-mcp::Called ControlService::refresh(const QJsonObject &arguments)
+void ControlService::refresh(const QJsonObject &arguments, mcp::Protocol::Answer answer)
+{
+    // What is refused is refused at once, and before anything is started.
+    const auto wait = WaitAsked(arguments);
+    if (!wait) {
+        answer(mcp::Text(wait.error(), true));
+        return;
+    }
+    const std::expected<Started, QString> started = startRefresh(arguments);
+    if (!started) {
+        answer(mcp::Text(started.error(), true));
+        return;
+    }
+    // Where no refresh was started, Acquisition is idle and the answer is
+    // given here.
+    answerWhenIdle(
+        *wait,
+        [this, arguments, begun = *started] {
+            // The rows are the places as they are when the answer is given,
+            // as everything else of it is: selected again by the same
+            // argument, so an answer that waited has what the refresh
+            // fetched, and with {} the places it newly listed. The argument
+            // was read when the call came, so it is read here too.
+            QJsonObject said = begun.places;
+            if (!arguments.value(kListsOnlyArgument).toBool()) {
+                const auto selected = selectPlaces(arguments);
+                const auto page = PageAsked(arguments, kRowsUnlessLimited);
+                if (selected && page) {
+                    said = placesAnswer(*selected, *page);
+                }
+            }
+            // Whether a refresh runs is read from the worker when the answer
+            // is given, and answered under the key `status` has for it.
+            const bool running = m_items_worker.isRefreshing();
+            said.insert("refresh_running", running);
+            if (running) {
+                // Just started, or the time the call asked to wait is up.
+                said.insert("then", "status with wait answers when the refresh has ended");
+            } else if (begun.running) {
+                // It ran when the tool had started it and runs no more: how
+                // it ended and when, as `status` says them.
+                said.insert("last_refresh", m_last_refresh);
+                said.insert("last_refresh_ended", m_last_refresh_ended.toString(Qt::ISODate));
+            } else if (begun.expected) {
+                said.insert("then", "no refresh runs: status says why");
+            }
+            return Json(said);
+        },
+        std::move(answer));
+}
+
+std::expected<ControlService::Started, QString> ControlService::startRefresh(
+    const QJsonObject &arguments)
 {
     const char *argument = PlacesArgument().name;
     const QJsonValue lists = arguments.value(kListsOnlyArgument);
     if (IsGiven(lists) && !lists.isBool()) {
-        return mcp::Text(QString("`%1` is neither true nor false").arg(kListsOnlyArgument), true);
+        return std::unexpected(QString("`%1` is neither true nor false").arg(kListsOnlyArgument));
     }
     const bool lists_only = lists.toBool();
     const bool places_given = IsGiven(arguments.value(argument));
     // `places` says whose items to fetch. The lists alone are no place's
     // items, so a call that says both is refused, and not read as either.
     if (lists_only && places_given) {
-        return mcp::Text(
+        return std::unexpected(
             QString("refresh with `%1` takes no `%2`: it fetches the list of the stash tabs and "
                     "the list of the characters and no place's items, so `%2` has nothing to "
                     "select. Leave out `%2` for the lists alone, or `%1` to refresh the places")
-                .arg(kListsOnlyArgument, argument),
-            true);
+                .arg(kListsOnlyArgument, argument));
     }
     // An act is told what it acts on, as `check` is (selectPlacesToActOn).
     if (!lists_only && !places_given) {
-        return mcp::Text(
+        return std::unexpected(
             QString("refresh takes `%1`, the stash tabs and characters to act on: {\"%1\": {}} "
                     "means every one, and {\"%2\": true} in its place fetches the lists of them "
                     "alone")
-                .arg(argument, kListsOnlyArgument),
-            true);
+                .arg(argument, kListsOnlyArgument));
     }
     // No place with `lists_only`: the answer then has no rows.
     const std::expected<PlaceSelection, QString> selected = lists_only ? PlaceSelection()
                                                                        : selectPlaces(arguments);
     if (!selected) {
-        return mcp::Text(selected.error(), true);
+        return std::unexpected(selected.error());
     }
     const auto page = PageAsked(arguments, kRowsUnlessLimited);
     if (!page) {
-        return mcp::Text(page.error(), true);
+        return std::unexpected(page.error());
     }
     // The window says two things of a refresh in a message box that waits
     // for the user (RefreshWorker::Update, MainWindow::OnNotifyUser), which
@@ -799,18 +959,18 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     // the tool asks both first and refuses in its answer, and keeps none
     // for later.
     if (!m_items_worker.isInitialized()) {
-        return mcp::Text("Acquisition still loads the stash tabs, characters and items it stored, "
-                         "so no refresh was started: `status` says when they are loaded, as "
-                         "`items_loaded`",
-                         true);
+        return std::unexpected(
+            "Acquisition still loads the stash tabs, characters and items it stored, so no "
+            "refresh was started: `status` says when they are loaded, as `items_loaded`");
     }
     if (m_items_worker.isRefreshing()) {
-        return mcp::Text("a refresh is running, so none was started: `status` says whether one "
-                         "runs, and how the last one ended",
-                         true);
+        return std::unexpected("a refresh is running, so none was started: `status` says "
+                               "whether one runs, and how the last one ended");
     }
-    // The rows are the places as they are before anything is fetched.
-    QJsonObject answer = lists_only ? QJsonObject() : placesAnswer(*selected, *page);
+    // The rows as the call found the places, for an answer that cannot
+    // read them again.
+    Started started;
+    started.places = lists_only ? QJsonObject() : placesAnswer(*selected, *page);
     // Called here, in the turn of the questions above: nothing is run in
     // between, so the items are loaded and no other refresh has started,
     // and both boxes the call could open are ruled out. No other dialog is
@@ -830,24 +990,17 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
         m_main_window.RefreshTabs(selected->places);
     }
     // Whether a refresh runs is read from the worker, not concluded from the
-    // places, and answered under the key `status` has for it: that is true
-    // in every case, where "started" would be wrong in the last one here.
-    // The window starts none where keys select no place (RefreshTabs). The
-    // worker starts none for places of which its own list holds no tab,
-    // which the places published can hold after a refresh that failed
-    // (M2 D3): it says so on the status bar, and no RefreshFinished follows.
-    // And an update whose list request is answered inside the call, as that
-    // of an endpoint cooling down after a failed setup is
-    // (network-redesign D4), has failed and is over by now: `status` says
-    // `failed`.
-    const bool running = m_items_worker.isRefreshing();
-    answer.insert("refresh_running", running);
-    if (running) {
-        answer.insert("then", "status says what follows");
-    } else if (lists_only || selected->every || !selected->places.empty()) {
-        answer.insert("then", "no refresh runs: status says why");
-    }
-    return Json(answer);
+    // places: "started" would be wrong in the last case here. The window
+    // starts none where keys select no place (RefreshTabs). The worker
+    // starts none for places of which its own list holds no tab, which the
+    // places published can hold after a refresh that failed (M2 D3): it says
+    // so on the status bar, and no RefreshFinished follows. And an update
+    // whose list request is answered inside the call, as that of an endpoint
+    // cooling down after a failed setup is (network-redesign D4), has failed
+    // and is over by now: `status` says `failed`.
+    started.running = m_items_worker.isRefreshing();
+    started.expected = lists_only || selected->every || !selected->places.empty();
+    return started;
 }
 
 mcp::Called ControlService::check(const QJsonObject &arguments)

@@ -31,7 +31,8 @@
 // multi round-trip requests, tasks and the other extensions, structured
 // content and output schemas, icons, pagination (the tools are one page), and
 // the Streamable HTTP transport with its authorization. A cancellation is
-// read and dropped: a request is answered before the next message is read.
+// read and dropped: a call that answers later (Protocol::Call) is not stopped
+// by it.
 //
 // Two programs speak it: the sandbox driver (tests/acq_drive.cpp), and the
 // application's control (src/control, #930) on its local socket and as
@@ -76,21 +77,38 @@ namespace mcp {
     class Protocol
     {
     public:
+        // What a call is answered with, once: before the call returns, or
+        // later, while other messages are read and answered. It holds
+        // nothing of the Protocol, so it may be called after the Protocol is
+        // gone, and on another thread where the Reply it was read with may
+        // be. One that is dropped uncalled leaves its call unanswered.
+        using Answer = std::function<void(const Called &called)>;
+
         // Does a call of one of the tools, whose arguments have passed the
         // check above.
-        using Call = std::function<Called(const Tool &tool, const QJsonObject &arguments)>;
+        using Call
+            = std::function<void(const Tool &tool, const QJsonObject &arguments, Answer answer)>;
+
+        // Takes the message that answers one.
+        using Reply = std::function<void(const QJsonObject &answer)>;
 
         Protocol(Server server, std::vector<Tool> tools, Call call);
 
-        // One message in: the message that answers it, if it is to be
-        // answered.
-        std::optional<QJsonObject> message(const QByteArray &line);
+        // One message in. `reply` is given the message that answers it:
+        // once, and before this returns unless the message calls a tool,
+        // whose Call answers when it will; never for a message that is not
+        // to be answered. The answers of two calls can so come in either
+        // order, and the id each carries says which it is.
+        void message(const QByteArray &line, const Reply &reply);
 
     private:
+        // The message that answers `line` at once, if there is one. A call
+        // of a tool has none: it is answered through `reply`.
+        std::optional<QJsonObject> read(const QByteArray &line, const Reply &reply);
         QJsonArray listTools() const;
         QJsonObject serverInfo() const;
         QJsonObject initialize(const QJsonValue &id, const QJsonObject &params);
-        QJsonObject result(const QJsonValue &id, bool modern, QJsonObject body) const;
+        QJsonObject result(const QJsonValue &id, bool modern, const QJsonObject &body) const;
 
         const Server m_server;
         const std::vector<Tool> m_tools;
@@ -112,6 +130,9 @@ namespace mcp {
 
     // Serves standard input and output until the input ends: a message a
     // line, and nothing else on standard output. Returns the exit status.
+    // An answer is written whole, one at a time, on whichever thread it
+    // comes, and also after this has returned: a Call that answers later
+    // waits for its own answers before the process ends.
     int ServeStandardIo(Protocol &protocol);
 
 } // namespace mcp

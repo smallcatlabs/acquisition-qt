@@ -125,6 +125,7 @@ acquisition control status
     "automatic_shop_update": false,
     "items_loaded": true,
     "last_refresh": "clean",
+    "last_refresh_ended": "2026-12-30T10:11:12Z",
     "league": "Standard",
     "realm": "pc",
     "refresh_running": false,
@@ -179,7 +180,8 @@ the stash tabs, characters and items it stored, which takes some seconds on a
 large account. The tools answer from the login on, and until the load has
 ended `items_loaded` is `false`, `places` and `items` list nothing, and
 `refresh` is refused. A script that starts with Acquisition waits for
-`items_loaded` to be `true`.
+`items_loaded` to be `true`: `status` with [`wait`](#status) answers when it
+is.
 
 **What comes back.** A tool that answers prints one JSON object (`help`
 prints text). A tool that cannot do what was asked says why in a sentence,
@@ -195,13 +197,15 @@ not in JSON. The text is UTF-8.
 
 The command waits two seconds for Acquisition to take the call and thirty for
 its answer. A tool that acts answers as soon as it has started what was
-asked, so no call waits for a refresh. A call that was taken and not
-answered, in that time or because Acquisition was closed meanwhile, ends
-with status 4 and a sentence that says which. Whether it was done is then
-not known: look (`status`, `places`) before you ask again.
+asked, so no call waits for a refresh unless it asks to, with
+[`wait`](#status), and then for 25 seconds at most. A call that was taken
+and not answered, in that time or because Acquisition was closed or the
+control switched off meanwhile, ends with status 4 and a sentence that says
+which. Whether it was done is then not known: look (`status`, `places`)
+before you ask again.
 
 A tool refuses an argument it does not have (*status has no argument `tab`:
-it takes none*), so a mistyped name is not passed over.
+it takes `wait`*), so a mistyped name is not passed over.
 
 ## For an AI agent: the MCP server
 
@@ -252,6 +256,10 @@ What the client gets:
   for the data directory; so does `help` with the topic `filters`.
 - **The protocol's revisions 2026-07-28 and 2025-11-25.** A client that
   opens with `initialize` is answered in the second.
+- **Answers in the order they are ready.** The server makes each call as it
+  reads it and answers each when Acquisition has: a call that waits (`wait`)
+  keeps no other call behind it, and two answers can come in the other order
+  than their calls, each with the `id` of its call.
 
 A call waits thirty seconds for Acquisition's answer, as on the command line.
 
@@ -288,12 +296,13 @@ acquisition control items '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c5475
 answers that item in full. To bring a tab up to date first:
 
 ```
-acquisition control refresh '{"places": {"name": "Sale 1"}}'
-acquisition control status
+acquisition control refresh '{"places": {"name": "Sale 1"}, "wait": 25}'
 ```
 
-`refresh` answers at once, and `status` says when the refresh has ended and
-how (`refresh_running`, `last_refresh`).
+With `wait`, `refresh` answers when the refresh has ended, and says how
+(`last_refresh`). A refresh that takes longer than the 25 seconds a call can
+wait is answered with `"refresh_running": true`: `status` with
+[`wait`](#status) then follows it to its end.
 
 With an agent you ask for the same in words: *what is in my tab Sale 1 that
 has no price yet?*, or *which of my rings have 30 or more cold resistance?*
@@ -307,15 +316,44 @@ worth.
 
 | Tool | Kind | What it answers |
 |---|---|---|
-| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` (a **Fetch tabs list** counts as a refresh here); whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop → Automatically update shop** is ticked (`automatic_shop_update`) |
+| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` (a **Fetch tabs list** counts as a refresh here), and when, in UTC (`last_refresh_ended`, left out where none has ended), which tells a refresh just asked for from one before it; whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop → Automatically update shop** is ticked (`automatic_shop_update`). With `wait` the answer comes when no refresh is running |
 | `places` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each, with the keys that argument takes |
-| `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs; refused while one is running already |
+| `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs, or with `wait` how it ended; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `places` does |
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, those that match what its argument `search` asks, or those its argument `id` names, a row for each; with `detail`, each with the whole item as text |
 | `searches` | looks | the search tabs of the window: the name of each, its filters as `search` takes them, how many items match it, which one is shown, and its search as a trade site link |
 | `open_search` | acts | gives a search tab of the window the filters its argument `search` asks, and shows it: the tab its argument `name` names, whose earlier filters are then gone, or a new tab of that name |
 | `close_search` | acts | closes the search tab of the window that its argument `name` names, for good, and says which tabs are left |
 | `help` | looks | one tool or one argument in full, named by its argument `topic`; without it, the topics. Answered without Acquisition. With the topic `filters`, every filter a search can ask, which the running Acquisition answers |
+
+### `status`
+
+[The command line](#the-command-line) shows what `status` answers. It takes
+one argument, `wait`:
+
+```
+acquisition control status '{"wait": 25}'
+```
+
+- `wait` is a whole number of seconds from 0 to 25. The answer is then held
+  until Acquisition is idle, which is when it has loaded what it stored and
+  no refresh is running, or until the seconds have passed, whichever is
+  first. Where Acquisition is idle already the answer comes at once, as it
+  does with 0 and without `wait`.
+- The answer is what `status` always answers, read when it is given. So
+  `refresh_running` and `items_loaded` say how the wait ended: idle, or with
+  the time up.
+- This is how a refresh is followed: one call with `wait`, made again while
+  `refresh_running` is `true`. A large refresh takes minutes, which is
+  several such calls. `last_refresh` then says how it ended, and
+  `last_refresh_ended` when: a time later than your call of `refresh` is of
+  that refresh, and not of one before it.
+- 25 seconds is the most because a call waits thirty for its answer. Any
+  other value is refused.
+- Other calls are answered while one waits.
+- If Acquisition is closed, or **Settings → Allow local control** is
+  unticked, while a call waits, the call gets no answer: it ends as any call
+  does whose connection closed.
 
 ### `places`
 
@@ -389,10 +427,10 @@ acquisition control refresh '{"places": {"name": "Sale 1"}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","public":true,"type":"PremiumStash"}
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-29T18:40:05Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":29,"kind":"stash","locked":true,"name":"Sale 1","public":true,"type":"PremiumStash"}
     ],
     "refresh_running": true,
-    "then": "status says what follows"
+    "then": "status with wait answers when the refresh has ended"
 }
 ```
 
@@ -410,19 +448,55 @@ does not touch your selection.
   knows, which the tool `places` lists, and no other is refreshed: one that
   is new is not among them until `{"places": {}}` or `lists_only` has fetched
   the lists.
-- `refresh_running` says whether a refresh is running now, as the same key
-  of `status` does: it is `true` when the tool has started one. `matched`,
+- `refresh_running` says whether a refresh is running when the tool
+  answers, as the same key of `status` does: it is `true` when the tool has
+  started one. `matched`,
   `places`, `left_out`, `matched_nothing` and `limit` are as in the tool
   `places`, and
-  say which tabs and characters the refresh is of; a row is as it was before
-  the refresh, so a tab or character that is new has no row. `limit` only
-  limits the rows answered: every place selected is refreshed.
-- The tool answers as soon as the refresh has started. It does not wait for
-  it to end, and does not say how it went: `status` says whether a refresh is
-  running, and how the last one ended.
+  say which tabs and characters the refresh is of. A row is the tab or
+  character as it is when the tool answers. `limit` only limits the rows
+  answered: every place selected is refreshed.
+- Without `wait` the tool answers as soon as the refresh has started. It
+  does not wait for it to end, and does not say how it went. Nothing is
+  fetched yet, so a row is as it was before the refresh, as in the answer
+  above: `fetched` is the time of the refresh before this one, and a tab or
+  character that is new has no row.
+- With `wait`, a whole number of seconds from 0 to 25, the tool starts the
+  refresh and holds its answer until the refresh has ended, or until the
+  seconds have passed, whichever is first:
+
+  ```
+  acquisition control refresh '{"places": {"name": "Sale 1"}, "wait": 25}'
+  ```
+
+  ```
+  {
+      "last_refresh": "clean",
+      "last_refresh_ended": "2026-12-30T10:11:12Z",
+      "left_out": 0,
+      "matched": 1,
+      "matched_nothing": {},
+      "places": [
+          {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","public":true,"type":"PremiumStash"}
+      ],
+      "refresh_running": false
+  }
+  ```
+
+  Where the refresh has ended, the answer says how and when, as
+  [`status`](#status) does: `last_refresh` and `last_refresh_ended`. The
+  rows are read then too, so a row is the tab as the refresh fetched it,
+  with its new `fetched` and `items`, and `{"places": {}}` has the rows of
+  the tabs and characters the refresh newly listed. Where the time was up
+  first, `refresh_running` is `true`, a row is as far as the refresh had
+  come, and `then` says how to go on: call `status` with `wait`, again while
+  its `refresh_running` is `true`. So a refresh is asked for and followed
+  without asking `status` over and over. A refusal comes at once, whatever
+  `wait` says.
 - If the keys of `places` select nothing, nothing is started, and
   `refresh_running` is `false`. That is not a failure.
-- `refresh_running` can be `false` although `places` selected something.
+- `refresh_running` can be `false` although `places` selected something,
+  with no `last_refresh` beside it.
   Then no refresh is running and none is to be waited for: Acquisition
   started none, as for a stash tab that the game no longer lists, or the
   refresh failed at once. The answer says
@@ -448,7 +522,7 @@ acquisition control refresh '{"lists_only": true}'
 ```
 {
     "refresh_running": true,
-    "then": "status says what follows"
+    "then": "status with wait answers when the refresh has ended"
 }
 ```
 
@@ -459,9 +533,10 @@ acquisition control refresh '{"lists_only": true}'
 - The answer has no rows, since the call is of no tab or character. `places`
   says whose items to fetch, so a call that gives both is refused, also with
   `{}` for `places`. `"lists_only": false` is as a call without it.
-- Everything else is as above: the tool answers at once, `status` follows it
-  as it follows any refresh, it is refused while a refresh is running or
-  Acquisition still loads what it stored, and it
+- Everything else is as above: the tool answers at once, or with `wait` when
+  the lists are fetched; `status` with `wait` follows it as it follows any
+  refresh; it is refused while a refresh is running or
+  Acquisition still loads what it stored; and it
   [can post your forum shop](#before-you-allow-it).
 
 So the three entries of the **Tabs** menu that start a refresh are each a

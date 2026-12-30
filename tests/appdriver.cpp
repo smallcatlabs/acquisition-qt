@@ -2128,17 +2128,18 @@ private:
         return text;
     }
 
-    // A place's row says when its items were fetched, which is another time
-    // at every run. So an answer is printed with `<just now>` in place of a
-    // time that is written as a row writes one, in UTC to the second, and
-    // lies in the ten minutes before now: the fixture stores its tabs when a
-    // scenario begins, and a refresh of the scenario stores what it fetches.
-    // Any other time, and a time written otherwise, is printed as it is, and
-    // so fails the scenario.
+    // A place's row says when its items were fetched, and `status` when the
+    // last refresh ended (`last_refresh_ended`), which are other times at
+    // every run. So an answer is printed with `<just now>` in place of a
+    // time under either key that is written as a row writes one, in UTC to
+    // the second, and lies in the ten minutes before now: the fixture stores
+    // its tabs when a scenario begins, and a refresh of the scenario stores
+    // what it fetches. Any other time, and a time written otherwise, is
+    // printed as it is, and so fails the scenario.
     static QString withFetchTimes(QString text)
     {
         static const QRegularExpression fetched(
-            R"re("fetched":"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)")re");
+            R"re("(?:fetched|last_refresh_ended)": ?"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)")re");
         const QDateTime now = QDateTime::currentDateTimeUtc();
         qsizetype from = 0;
         for (auto found = fetched.match(text, from); found.hasMatch();

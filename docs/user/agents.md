@@ -44,9 +44,14 @@ the user asked for it, or ask first. In particular:
   to check on a refresh. To learn of a stash tab or a character that is new
   in the game, `refresh` with `{"lists_only": true}` fetches the two lists
   and no items.
-- `refresh` answers when the refresh has started. Ask `status` whether it is
-  still running, a few times with a pause, not in a tight loop. A large
-  refresh takes minutes.
+- **Follow a refresh with `wait`, not by asking again and again.** `refresh`
+  with `{"wait": 25}` answers when the refresh has ended, and says how
+  (`last_refresh`); its rows are then the tabs as the refresh fetched them,
+  where without `wait` they are the tabs before anything is fetched. A large
+  refresh takes minutes, and a call waits 25 seconds at most: where the
+  answer says `"refresh_running": true`, call `status` with `{"wait": 25}`,
+  and again while it says so. `status` without `wait` in a loop is never
+  needed.
 
 - **`open_search` replaces the filters of a search tab that has the name you
   give**, and nothing keeps the filters the tab had. The search tabs are the
@@ -127,11 +132,11 @@ those: they are the user's.
   in the game is where it was until its tab is refreshed. A row of `places`
   says when the items of the tab or character were fetched (`fetched`, in
   UTC; left out where they never were, or it is not known), and `status`
-  says how the last refresh of this run ended. When it matters, say how old
+  says how the last refresh of this run ended, and when. When it matters, say how old
   the items are, or offer to refresh the tab.
 - **Wait for the stored items.** Right after a login `status` can answer
-  `"items_loaded": false`; `places` and `items` then list nothing. Ask again
-  when it is `true`.
+  `"items_loaded": false`; `places` and `items` then list nothing. `status`
+  with `{"wait": 25}` answers when they are loaded.
 - **Path of Exile 2** has characters only: no stash tabs, prices or shop.
 
 ## When a call does not answer
@@ -168,6 +173,8 @@ open_search {"name": "Unpriced rings", "search": {"filters": {"acquisition.price
 items     {"search": {"tab": "Rings"}, "limit": 20}
 items     {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}, "limit": 0}
 items     {"id": ["<an item's id from a row>", "<another>"], "detail": "full"}
+refresh   {"places": {"name": "Sale 1"}, "wait": 25}    when asked to: answers how the refresh ended
+status    {"wait": 25}                        while that says the refresh still runs
 help      {"topic": "items"}                  a tool or an argument in full
 help      {"topic": "filters"}                the filters a search can ask
 ```
