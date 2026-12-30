@@ -23,14 +23,13 @@ class LocationInventory;
 //
 // What is said of a place is a field, and the fields are one table
 // (placeselector.cpp): a field has its key, its kind (a text, a number, a
-// flag, or a time, which is answered and never asked), what it is of (a
-// stash tab, a character, both), and how it is read from a place. From that
+// flag or a time), what it is of (a stash tab, a character, both), and how
+// it is read from a place. From that
 // table are printed a place's row of an answer (PlaceRow), what the argument
 // `places` asks (SelectPlaces), and the argument as the list of the tools, a
 // refusal and `help` say it (PlacesArgument). So a key of a place's row is a
 // key of `places`, and a field added is one row of the table: it is then
-// answered, listed and, unless it is a time, selectable, in every tool that
-// takes places.
+// answered, listed and selectable, in every tool that takes places.
 //
 // The argument is one JSON object. Each key asks something of what a place's
 // row says under that key; the keys narrow each other, and an object without
@@ -42,7 +41,8 @@ class LocationInventory;
 // row of an answer is selected by, and is written once (rowselector.h): the
 // table gives it the keys, and a place answers it by its row. A field that
 // says nothing of a place is not in its row, and the place then answers to
-// nothing asked of that field: a character has no `type`.
+// no text and no bounds asked of that field, and to false: a character has
+// no `type`.
 //
 // A place's id is the game's own, of a stash tab as of a character
 // (ItemLocation::id). It means one place where a name can mean several.

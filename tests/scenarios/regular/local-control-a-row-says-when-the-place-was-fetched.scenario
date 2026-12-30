@@ -2,8 +2,9 @@
 # the game, as `fetched` (docs/user/local-control.md, #985): the time its
 # stored reply was fetched at, which the store keeps. So it is true of a
 # refresh of this run as of what an earlier run stored, and a place whose
-# items were never fetched has no such key. This checkpoint prints a time of
-# the last minutes as `<just now>` (tests/scenarios/README.md).
+# items were never fetched has no such key, and is selected by that. This
+# checkpoint prints a time of the last minutes as `<just now>`
+# (tests/scenarios/README.md).
 setting local_control true
 empty store
 start
@@ -65,7 +66,27 @@ check control places {"places": {"items": {"min": 1}}}
   |     ]
   | }
 
-# A time is answered, and no place is selected by one.
+# A time is asked as any key can be, by true or false: whether the row has
+# one (#995). So the places never fetched are those asked by false.
+check control places {"places": {"fetched": false}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":0,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","id":"841d47b994","index":21,"items":0,"kind":"stash","locked":true,"name":"~price 2 chaos","public":false,"type":"PremiumStash"}
+  |     ]
+  | }
+check control places {"places": {"fetched": true}, "limit": 0}
+  | {
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+
+# And it is asked in no other way.
 check control places {"places": {"fetched": "2026-12-30T10:11:12Z"}}
   | (the tool could not)
-  | `fetched` is a time, which a row says and no key asks: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time, answered only)
+  | `fetched` is neither true nor false: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time: true or false). Any key also takes true or false: whether a row says it

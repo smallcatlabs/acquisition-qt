@@ -89,7 +89,7 @@ check control check {"places": {}, "checked": "false"}
   | check takes `checked`, which is true to check the places and false to uncheck them
 check control check {"places": {"tabs": ["Market"]}, "checked": false}
   | (the tool could not)
-  | places has no key `tabs`: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time, answered only)
+  | places has no key `tabs`: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time: true or false). Any key also takes true or false: whether a row says it
 check boxes
   | ticked: #16, "KB/CF Champ"
   | partly filled: #22, "~price 2 chaos" [price 2 chaos]

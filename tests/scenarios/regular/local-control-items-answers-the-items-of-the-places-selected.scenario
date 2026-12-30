@@ -137,7 +137,7 @@ check control items {"places": {"name": ["Market", "Sale 9"]}, "limit": 0}
 # The arguments are refused as `places` refuses them.
 check control items {"places": {"tab": "Market"}}
   | (the tool could not)
-  | places has no key `tab`: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time, answered only)
+  | places has no key `tab`: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time: true or false). Any key also takes true or false: whether a row says it
 check control items {"limit": 1.5}
   | (the tool could not)
   | `limit` is not a whole number of 0 or more

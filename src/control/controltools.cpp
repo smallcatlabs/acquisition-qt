@@ -302,8 +302,9 @@ const std::vector<ControlTool> &ControlTools()
          "Stash tabs and characters",
          "Lists the stash tabs and characters of the league that Acquisition knows, or those "
          "its argument `places` selects, a row for each: what each key of that argument says "
-         "of it, left out where it says nothing (a character has no `type`). It fetches "
-         "nothing.",
+         "of it, left out where it says nothing (a character has no `type`). Any key also takes "
+         "true or false, whether a row says it: {\"fetched\": false} is the places never "
+         "fetched. It fetches nothing.",
          "Lists the stash tabs and characters of the league that Acquisition knows, or those "
          "its argument `places` selects. The tool has the name of the argument that selects "
          "places in every tool that takes them, and a row has the argument's keys: what the "

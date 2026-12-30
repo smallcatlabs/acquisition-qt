@@ -68,7 +68,32 @@ check control places {"places": {"class": "Witch", "level": {"max": 15}}, "limit
   |     "matched_nothing": {},
   |     "places": []
   | }
-check control places {"places": {"public": false}}
+check control places {"places": {"index": {"min": 0}}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+
+# A character's row says nothing under a stash tab's key, which is what false
+# asks (#995): no character's row says it is public. And the list says a
+# class of every character here, so none answers to false of that.
+check control places {"places": {"public": false}, "limit": 0}
+  | {
+  |     "left_out": 6,
+  |     "matched": 6,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check control places {"places": {"public": true}, "limit": 0}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check control places {"places": {"class": false}, "limit": 0}
   | {
   |     "left_out": 0,
   |     "matched": 0,

@@ -268,10 +268,14 @@ const ControlArgument &PlacesArgument()
               "asked by one text or by a list of alternatives, each exact, capitals included: "
               "{\"type\": \"QuadStash\"}, {\"type\": [\"QuadStash\", \"MapStash\"]}. A number is "
               "asked by its bounds, {\"min\": 1, \"max\": 9} with either or both: the places "
-              "whose number is `min` or more and `max` or less. A flag is asked by true or "
-              "false. A time is answered in a row, and no place is selected by one. Where a row "
-              "has no such key, as a character's has no `type`, the place is not meant, "
-              "whatever is asked of the key. The keys:";
+              "whose number is `min` or more and `max` or less. Where a row has no such key, as a "
+              "character's has no `type`, the place is meant by no text and no bounds asked of "
+              "it. Any key is also asked by true or false, which ask whether the row says the "
+              "key: it does where it has the key with a value other than false. So "
+              "{\"folder\": true} means the tabs in a folder, {\"fetched\": false} the places "
+              "whose items were never fetched, and {\"public\": false} every place whose row "
+              "does not say that it is public, the characters among them. A flag and a time are "
+              "asked in no other way. The keys:";
         for (const PlaceField &field : kPlaceFields) {
             detail += QString(" `%1` (%2%3%4): %5.")
                           .arg(field.key,

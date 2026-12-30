@@ -91,6 +91,24 @@ void RowSelectorTest::aRowIsSelectedByWhatItSays_data()
         << R"({"size": {"min": 3, "max": 2}})" << "" << R"({})";
     QTest::newRow("a flag that is true")
         << R"({"open": true})" << "one four" << R"({})";
+    // Any key takes true or false: whether the row says it. A row says a key
+    // that it has with a value other than false.
+    QTest::newRow("false of a flag: the rows that do not say it, by false or by nothing")
+        << R"({"open": false})" << "two three two" << R"({})";
+    QTest::newRow("true of a time: the rows that have one")
+        << R"({"seen": true})" << "one" << R"({})";
+    QTest::newRow("false of a time: the rows that have none")
+        << R"({"seen": false})" << "two three four two" << R"({})";
+    QTest::newRow("true of a text: the rows that have one, whatever it is")
+        << R"({"shape": true})" << "one two four two" << R"({})";
+    QTest::newRow("false of a text: the rows that have none")
+        << R"({"shape": false})" << "three" << R"({})";
+    QTest::newRow("true of a number: the rows that say it, also by a text")
+        << R"({"size": true})" << "one two three four" << R"({})";
+    QTest::newRow("false of a number")
+        << R"({"size": false})" << "two" << R"({})";
+    QTest::newRow("whether a row says a key narrows as any key does")
+        << R"({"shape": "round", "open": false})" << "two" << R"({})";
     QTest::newRow("the keys narrow each other")
         << R"({"shape": "round", "size": {"min": 1}})" << "one" << R"({})";
     QTest::newRow("a text that a row has has matched, also where another key leaves the row out")
@@ -147,6 +165,8 @@ void RowSelectorTest::whatCannotBeReadIsRefusedWithTheKeysNamed_data()
                                              << "`size` is not a range of numbers";
     QTest::newRow("a text for a flag")
         << R"({"open": "yes"})" << "`open` is neither true nor false";
+    QTest::newRow("a text for a time")
+        << R"({"seen": "2026-12-30T10:11:12Z"})" << "`seen` is neither true nor false";
 }
 
 void RowSelectorTest::whatCannotBeReadIsRefusedWithTheKeysNamed()
@@ -156,12 +176,15 @@ void RowSelectorTest::whatCannotBeReadIsRefusedWithTheKeysNamed()
 
     const auto asked = RowSelector::Read("things", kKeys, Json(argument));
     QVERIFY(!asked.has_value());
-    // The sentence says what is wrong, and then the keys there are by their
-    // kind, each kind with what it takes.
-    QCOMPARE(asked.error(), QString("%1: things takes %2").arg(why, RowKeysListed(kKeys)));
+    // The sentence says what is wrong, then the keys there are by their
+    // kind, each kind with what it takes, and then what any key takes.
+    QCOMPARE(asked.error(),
+             QString("%1: things takes %2. Any key also takes true or false: whether a row says it")
+                 .arg(why, RowKeysListed(kKeys)));
     QVERIFY2(asked.error().contains("`name`, `shape` (`round` or `square`) (one exact text, or a "
                                     "list of alternatives); `size` ({\"min\": 1, \"max\": 9}, "
-                                    "with either or both); `open` (true or false)"),
+                                    "with either or both); `open` (true or false); `seen` (a "
+                                    "time: true or false)"),
              qPrintable(asked.error()));
 }
 

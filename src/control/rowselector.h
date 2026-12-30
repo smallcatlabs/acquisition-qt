@@ -26,9 +26,14 @@
 //   {"type": ["QuadStash", "MapStash"], "index": {"max": 9}, "checked": true}
 //
 // A key is asked by its kind: a text by one text or a list of alternatives,
-// each exact; a number by {"min": 1, "max": 9}, with either or both; a flag
-// by true or false. A time is said by a row and never asked. A row that has
-// no such key answers to nothing asked of it.
+// each exact; a number by {"min": 1, "max": 9}, with either or both. A row
+// that has no such key answers to neither.
+//
+// And any key is asked by true or false: whether the row says it. A row says
+// a key that it has with a value other than false. So a flag and a time,
+// which are asked in no other way, need no rule of their own: {"checked":
+// false} means the rows that do not say `checked`, as {"price": false} means
+// those without a price and {"fetched": false} those never fetched.
 
 // How a key of a row is asked, which is how a row says it.
 enum class RowKeyKind { Text, Number, Flag, Time };
@@ -94,7 +99,9 @@ private:
         QStringList texts = {};
         std::optional<double> at_least = {};
         std::optional<double> at_most = {};
-        bool flag = false;
+        // Whether the row is to say the key, where true or false asks that:
+        // nothing else is then asked of it.
+        std::optional<bool> said = {};
         // The texts asked that a row seen has.
         QSet<QString> matched = {};
     };

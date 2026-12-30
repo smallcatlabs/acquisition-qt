@@ -26,7 +26,7 @@ namespace {
         KindSaid{RowKeyKind::Text, "text", "one exact text, or a list of alternatives"},
         KindSaid{RowKeyKind::Number, "number", "{\"min\": 1, \"max\": 9}, with either or both"},
         KindSaid{RowKeyKind::Flag, "flag", "true or false"},
-        KindSaid{RowKeyKind::Time, "time", "a time, answered only"},
+        KindSaid{RowKeyKind::Time, "time", "a time: true or false"},
     };
 
     // A key as it is listed, with its values where it names them.
@@ -36,10 +36,18 @@ namespace {
                                     : QString("`%1` (%2)").arg(key.key, key.values);
     }
 
-    // Why an argument is refused, and the keys there are.
+    // Why an argument is refused, the keys there are, and what any of them
+    // takes besides what its kind does.
     QString Refused(const QString &why, const QString &name, const std::vector<RowKey> &keys)
     {
-        return QString("%1: %2 takes %3").arg(why, name, RowKeysListed(keys));
+        return QString("%1: %2 takes %3. Any key also takes true or false: whether a row says it")
+            .arg(why, name, RowKeysListed(keys));
+    }
+
+    // Whether a row says a key: it has it, with a value other than false.
+    bool Says(const QJsonValue &said)
+    {
+        return !said.isUndefined() && !said.isNull() && (said != QJsonValue(false));
     }
 
 } // namespace
@@ -70,6 +78,12 @@ std::expected<RowSelector::Asked, QString> RowSelector::Ask(const RowKey &key,
                                                             const QJsonValue &value)
 {
     Asked asked{.key = key.key, .kind = key.kind};
+    // Whether the row says the key, which any key can be asked, and a flag
+    // and a time nothing else.
+    if (value.isBool()) {
+        asked.said = value.toBool();
+        return asked;
+    }
     switch (key.kind) {
     case RowKeyKind::Text: {
         const auto refused = [&key] {
@@ -115,22 +129,19 @@ std::expected<RowSelector::Asked, QString> RowSelector::Ask(const RowKey &key,
         return asked;
     }
     case RowKeyKind::Flag:
-        if (!value.isBool()) {
-            return std::unexpected(QString("`%1` is neither true nor false").arg(key.key));
-        }
-        asked.flag = value.toBool();
-        return asked;
     case RowKeyKind::Time:
-        return std::unexpected(
-            QString("`%1` is a time, which a row says and no key asks").arg(key.key));
+        break;
     }
-    return std::unexpected(QString("`%1` cannot be asked").arg(key.key));
+    return std::unexpected(QString("`%1` is neither true nor false").arg(key.key));
 }
 
 // Whether what a row says under a key is what the key asks. A row that says
-// nothing under it is nothing that can be asked.
+// nothing under it answers to no text and no bounds.
 bool RowSelector::Answers(const Asked &asked, const QJsonValue &said)
 {
+    if (asked.said) {
+        return Says(said) == *asked.said;
+    }
     switch (asked.kind) {
     case RowKeyKind::Text:
         return said.isString() && asked.texts.contains(said.toString());
@@ -138,7 +149,6 @@ bool RowSelector::Answers(const Asked &asked, const QJsonValue &said)
         return said.isDouble() && (!asked.at_least || (said.toDouble() >= *asked.at_least))
                && (!asked.at_most || (said.toDouble() <= *asked.at_most));
     case RowKeyKind::Flag:
-        return said.isBool() && (said.toBool() == asked.flag);
     case RowKeyKind::Time:
         break;
     }
