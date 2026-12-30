@@ -67,12 +67,14 @@ using FilterPayload
 struct FilterSpec
 {
     FilterSpec(QString id_,
+               QString key_,
                QString caption_,
                FilterGroup group_,
                RefreshMode refreshMode_,
                FilterPayload payload_,
                bool buyoutDependent_ = false)
         : id(std::move(id_))
+        , key(std::move(key_))
         , caption(std::move(caption_))
         , group(group_)
         , refreshMode(refreshMode_)
@@ -83,6 +85,20 @@ struct FilterSpec
     // What names the filter outside the program: the trade site's id, group
     // and filter ("weapon_filters.dps"), or one of ours ("acquisition.tab").
     QString id;
+    // What names the filter to a caller who has not seen a stored search
+    // (ReadFilters, searchjson.h): words in lower case joined by `_`, said
+    // once, where the filter is made. Where a row of the local control's
+    // `items` says what the filter asks, it is the row's key: that of the
+    // column of the item list that shows it (Column::rowKey: `item_level`,
+    // `armour`), or the key a row has it under from elsewhere (`category`,
+    // `place`, `price`). Otherwise it is the caption in words, with no
+    // abbreviation (`required_strength`). A key shared with a row asks the
+    // same thing as the row says: the `shared-key` rule of
+    // tests/corpusrules.h holds the two together, and a filter that asks
+    // something else has another key (`influenced`: a row's `influences`
+    // are also those of an item that is fractured or synthesised). Nothing
+    // is stored under a key: a stored search has the id.
+    QString key;
     QString caption;
     FilterGroup group;
     RefreshMode refreshMode;
@@ -109,6 +125,8 @@ public:
     const FilterSpec &operator[](qsizetype index) const { return m_specs.at(index); }
     // Where the filter with this id is; -1 when there is none.
     qsizetype indexOf(const QString &id) const;
+    // Where the filter with this key is; -1 when there is none.
+    qsizetype indexOfKey(const QString &key) const;
     auto begin() const { return m_specs.cbegin(); }
     auto end() const { return m_specs.cend(); }
     // The indices of the filters whose decision follows the prices.

@@ -12,22 +12,32 @@
 // until somebody read it (#677). A rule says that something is wrong, on the
 // day the reply is added.
 //
-// tst_golden asks these of every reply it compares, and two more of the
-// reply as a whole, which need its text (written out and read again; read
-// under a locale whose decimal point is a comma). What it finds must be what
-// tests/fixtures/golden-known-violations.txt lists, line for line.
+// tst_golden asks these of every reply it compares, one more of what a row
+// of the local control and a filter say under one key (sharedKeyViolations),
+// and two more of the reply as a whole, which need its text (written out and
+// read again; read under a locale whose decimal point is a comma). What it
+// finds must be what tests/fixtures/golden-known-violations.txt lists, line
+// for line.
 
+#include <QJsonValue>
 #include <QRegularExpression>
 #include <QString>
 #include <QStringList>
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <utility>
+#include <variant>
 #include <vector>
 
+#include "column.h"
 #include "corpusdump.h"
+#include "filters/filtermatchers.h"
+#include "filters/filterspec.h"
+#include "filters/filterstate.h"
 #include "item.h"
+#include "search.h"
 
 namespace corpus {
 
@@ -231,6 +241,79 @@ namespace corpus {
             for (const QString &line : logged) {
                 if (!line.contains(no_price)) {
                     violates("logged", line);
+                }
+            }
+        }
+        return found;
+    }
+
+    // The rule of a key that a column of the item list and a filter of the
+    // search form share (Column::rowKey, FilterSpec::key). The local control
+    // asks an item's row under the key with its argument `items`, and the
+    // filter under the same key with `search` (#998), so the two must mean
+    // one thing: a query tried on the rows and then opened as a search tab
+    // shows the same items.
+    //
+    //   shared-key    what an item's row says under the key is what the
+    //                 filter of that key finds the item by. A number: the
+    //                 filter asked for it, as bounds, finds the item. A
+    //                 flag's filter asked for true finds the item when its
+    //                 row says the key, and asked for false when it does
+    //                 not.
+    //
+    // The bounds are the row's number less and more one part in 100,000. A
+    // row holds a number that has a fraction to six significant digits
+    // (RowValue, column.h), which moves it by half that at the most, and no
+    // filter reads a number so near another that the slack would hide a
+    // difference. A number's key under which the row has a text (`20
+    // (Max)`) is within no bounds in a row either, and is passed over. A
+    // text and a text's filter are not ruled: a row's `name` is exact, and
+    // the filter finds a part of one.
+    //
+    // `search` has the columns and the catalogue the reply was read with.
+    inline std::vector<Violation> sharedKeyViolations(const Reply &reply, const Search &search)
+    {
+        constexpr double slack = 1e-5;
+        const FilterCatalog &filters = search.catalog();
+        std::vector<Violation> found;
+        for (size_t at = 0; at < reply.items.size(); ++at) {
+            const Item &item = *reply.items[at];
+            for (const auto &column : search.columns()) {
+                const QString key = column->rowKey();
+                const qsizetype index = filters.indexOfKey(key);
+                if (index < 0) {
+                    continue;
+                }
+                const FilterSpec &spec = filters[index];
+                // What the row says under the key, as a row reads a column
+                // (ItemRow, src/control): nothing for an empty cell.
+                const QVariant cell = column->value(item);
+                const bool says = !cell.toString().isEmpty();
+                const QJsonValue said = says ? RowValue(column->rowKind(), cell) : QJsonValue();
+                FilterState asked;
+                QString as;
+                if (std::holds_alternative<BoolPayload>(spec.payload)) {
+                    asked = BoolState{.choice = says};
+                    as = says ? "true" : "false";
+                } else if (std::holds_alternative<MinMaxPayload>(spec.payload) && said.isDouble()) {
+                    const double much = said.toDouble();
+                    const double less = much - std::abs(much) * slack;
+                    const double more = much + std::abs(much) * slack;
+                    asked = MinMaxState{.min = less, .max = more};
+                    as = QString("{\"min\": %1, \"max\": %2}").arg(number(less), number(more));
+                } else {
+                    continue;
+                }
+                if (!MatchesFilter(item, spec, asked)) {
+                    found.push_back(
+                        {itemNameFor(reply, at),
+                         "shared-key",
+                         QString("%1: the row says %2, and the filter %3 asked %4 does not find "
+                                 "the item")
+                             .arg(key,
+                                  says ? oneLine(said.toVariant().toString()) : "nothing",
+                                  spec.id,
+                                  as)});
                 }
             }
         }

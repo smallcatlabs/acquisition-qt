@@ -5,6 +5,7 @@
 
 #include <QColor>
 #include <QDateTime>
+#include <QJsonValue>
 #include <QString>
 #include <QVariant>
 
@@ -102,6 +103,27 @@ private:
     MultivalueParts parts(const Item *item, const QString &pretty) const;
     sort_tuple multivalue(const Item *item) const;
 };
+
+// What a column's cell says of an item as a row holds it, by the column's
+// kind (Column::rowKind). A flag's cell holds a mark where the item has the
+// flag, and the row says true. A number's cell is the number: one with a
+// fraction (the DPS columns) is held to six significant digits, which is how
+// the window's item list shows it, since the list has Qt's default delegate,
+// and that writes a number so (QStyledItemDelegate::displayText). A list
+// given a delegate of its own would show another number than a row says, and
+// this is the line to change with it. A number's cell that holds a text is
+// the number where the text is wholly one (`20`, `1.40`) or one followed by
+// `%` (`5.00%`, `26%`). One followed by `/` and a number is the first number:
+// the game writes a stack with the size it can have (`5/40`), and how many
+// the stack holds is the number a row says and bounds are asked of; the size
+// it can have is in the item's text. Any other text stays the text it is, and
+// is then within no bounds (control/rowselector.h). Anything else is the
+// cell's text.
+//
+// It is here, beside the columns, and not with the rows of the local control
+// (ItemRow, src/control), so that what a row says can be asked of the filter
+// that has the column's key: the `shared-key` rule of tests/corpusrules.h.
+QJsonValue RowValue(Column::RowKind kind, const QVariant &said);
 
 class NameColumn : public Column
 {
