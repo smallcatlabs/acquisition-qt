@@ -343,8 +343,9 @@ the Windows job, the nightly sanitizer run and the release builds. In an
 optimized configuration too, with GCC and Clang, the suites and the tools
 under `tests/` are compiled without optimization: the optimizer was most of
 what a suite cost to compile, and a suite is run once (`tests/CMakeLists.txt`
-has the rule and its exceptions: the game data benchmark, and the Windows
-compiler, where it saved nothing). To build what the check builds:
+has the rule and its exceptions: the two benchmarks, `gamedata_benchmark` and
+`items_benchmark` ("The items benchmark", below), and the Windows compiler,
+where it saved nothing). To build what the check builds:
 
 ```sh
 cmake --preset check
@@ -884,6 +885,96 @@ leagues; the summary names nobody. Keep `--out` out of the repository, and
 replace the names, as the scenes have them
 (`tests/fixtures/scenes/README.md`), before any of it becomes a scene or is
 quoted in an issue.
+
+### The items benchmark (hand-run, not a test)
+
+`items_benchmark` (`tests/items_benchmark.cpp`) says what an item costs, in
+memory and in time, in an account of a given size (#1003). `ctest` never runs
+it and the default build leaves it out: it needs the whole game data, an
+optimized build and, for a million items, 7 GB of memory. It builds the
+items with the application's own code, as the start-up load builds them from
+stored replies, and prints one line for each thing it measured:
+
+- the load: the time that passed, and its parts (reading the replies,
+  building the items, the ids that only this program gives a copy, and the
+  rest, which is what is in no part), the peak resident memory through it, the resident memory and the allocator's bytes after it,
+  each per item, and `sizeof(Item)`;
+- the texts an item holds, by kind (name, base type, icon, id, property
+  names and values, modifier lines, the keys of the modifier table, and so
+  on): how many there are, in how many buffers, how many are distinct, the
+  bytes as held and the bytes if each distinct text were held once. A buffer
+  Qt shares between texts is counted once;
+- a refilter, for eleven searches (none, a flag, an item level, an armour and
+  a DPS range, a name's text, a category, and four of modifiers): the share
+  of the items that matches, the matching alone, the whole of
+  `Search::FilterItems` in each view, and the sort pass the window makes
+  after it;
+- the sort keys of four columns (name, armour, DPS, price): building them,
+  sorting them, and their bytes;
+- a delta: one stash replaced while a filter is active, in each view.
+
+It does not measure the local control's `items`: what answers that is built
+on the main window, and wants the whole application over a store of the
+world's size. And it measures Path of Exile 1, the game whose data
+`<repoe-dir>` holds: a reply of the realm `poe2` is left out, whether a
+store, a file's name or the reply itself says the realm, the first lines
+of the output count those left out, and `--realm poe2` is refused.
+
+```sh
+cmake --preset release
+cmake --build --preset release --target items_benchmark
+./build/release/tests/items_benchmark <repoe-dir> --items 26000 [--out <file.json>]
+./build/release/tests/items_benchmark <repoe-dir> --items 260000
+./build/release/tests/items_benchmark <repoe-dir> --items 1000000
+```
+
+`<repoe-dir>` is as the audit takes it ("The audit", above). One world to a
+process, one process at a time, on a machine that does nothing else: the
+load is timed once, being what builds the world, every other timing is the
+median of `--runs` runs (5 unless said), a memory figure is of one run, and
+a build of GCC or Clang that is not optimized says so in its first line
+(MSVC does not tell the program). The runs whose numbers are reported were
+each pinned to one core (`taskset -c <n> ./build/release/tests/items_benchmark
+...`): the program has one thread, and one that the scheduler moves loses
+its caches and, where the cores are of two kinds, changes its speed in the
+middle of a timing. The
+program ends with a sentence, and measures nothing, when the world asked
+for needs more memory than the machine has free. `--out` writes the same
+lines as JSON, with the world they are of, to a new file: a name that exists
+is refused before anything is read, so a run writes over nothing, and a
+later run gets a name of its own. The program's own text says what each line
+is and how each instrument can mislead.
+
+Without `--store` the world is made of the scenes and the sample of the
+source tree, read again and again until it has `--items` items, each pass
+with ids of its own. Those replies are cut down to a few items each, so a
+reply holds its items `--fill` times over (13 unless said), which gives a
+place the 40 items it has in one real account. Two things follow for the
+reader. The distinct texts of such a world are a floor: it has the few
+hundred names and modifier lines of the fixtures however large it is, where
+a real account has more of them the larger it is, so "held once" says the
+least that sharing could leave, not what it would leave. And its items are
+the fixtures' mix, which was chosen for what the items show and not for how
+often an account holds them.
+
+`--store <userstore.db>` reads the stashes and characters of a user store in
+their place (`--realm` and `--league` narrow it; `--items` repeats them as
+above). The file is opened read-only and immutable with SQLite itself, never
+by the application's own opening, which would migrate it, and nothing is
+written to it; what a write-ahead log beside it still holds is not read.
+Of a store the program prints counts and sizes only: no name, no note, no
+id, and not the values it chose to search for. `--write-store <dir>` writes
+the fixtures into a new user store in an empty directory, to try `--store`
+on a store that is nobody's; it is refused together with `--store` or
+`--replies`, so it copies no account's replies.
+
+`--store` reads the columns of this version's stores, so a store of another
+schema is measured from its export: `--replies <replies-dir> --fill 1`
+reads a directory that `tests/export_replies.py` wrote ("Real replies",
+above) in place of the fixtures, each reply as it is, and may be given
+several times. The searches chosen are then printed, as for the fixtures:
+they are texts of the game, a modifier's name or a category, and say which
+of them the account has most of.
 
 ### Mutation check (hand-run, not a test)
 
