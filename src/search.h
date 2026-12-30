@@ -21,6 +21,7 @@
 #include "fetchsourcekey.h"
 #include "filters/filterspec.h"
 #include "filters/filterstate.h"
+#include "filters/itemmatcher.h"
 #include "item.h"
 #include "items_model.h"
 #include "locationinventory.h"
@@ -176,9 +177,20 @@ public:
     // (#268): one state check per such filter.
     bool UsesBuyoutDependentFilter() const;
 
-    // The active-filter membership test the delta path applies to every arrival
-    // (D3).
-    bool MatchesActiveFilters(const Item &item) const;
+    // The active-filter membership test: the refilter's, a final snapshot's,
+    // and the one the delta path applies to every arrival (D3). The first
+    // match after the filters changed makes the matcher, and it stays while
+    // they do not, so that a delta reads only the mod lines it brought.
+    bool MatchesActiveFilters(const Item &item);
+    // Drops the matcher, and with it what it holds for each mod line of the
+    // session. Runs where the search stops being the shown one, which is the
+    // only one that is matched; the next match makes another, and that one
+    // match reads every mod line there is, once for each row of the Mods
+    // filter: also where it is the match of a delta, after the search was
+    // left and shown again without a refilter. A row whose mod no item had
+    // pays once more, a place for every line, when a first line of it comes.
+    // Both are by the distinct lines of the session, not by its items.
+    void ReleaseMatcher() { m_matcher.reset(); }
     // Whether the filter is in force: it is active and its group is not
     // switched off. Every question of what filters this search asks this one.
     bool TakesPart(qsizetype index) const;
@@ -410,6 +422,9 @@ private:
     const FilterCatalog &m_filter_catalog;
     std::vector<FilterState> m_filter_states;
     std::set<FilterGroup> m_groups_off;
+    // Made of the filters above and pointing into their states, so whatever
+    // changes them drops it first (MatchesActiveFilters).
+    std::optional<ItemMatcher> m_matcher;
 
     // True when a filter state changed since the last time this search
     // actually filtered. A tab change alone does not need a refilter; a tab

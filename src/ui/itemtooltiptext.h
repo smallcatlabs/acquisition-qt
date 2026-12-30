@@ -8,7 +8,7 @@
 #include <vector>
 
 class Item;
-enum class ModSection; // item.h
+enum class ModSection : unsigned char; // item.h
 struct ItemProperty;
 struct ItemPropertyValue;
 

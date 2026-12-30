@@ -59,6 +59,8 @@ qt_add_library(acq_testsupport_core STATIC
     cruciblerecords.h
     logcapture.cpp
     logcapture.h
+    modtable.cpp
+    modtable.h
     scenarioclock.cpp
     scenarioclock.h
     strictread.cpp
@@ -211,7 +213,7 @@ target_link_libraries(gamedata_benchmark PRIVATE acquisition_core)
 # gamedata_benchmark above, built explicitly with --target items_benchmark in
 # a Release build. It reads the fixtures of this source tree unless told
 # otherwise, and links the core alone.
-qt_add_executable(items_benchmark EXCLUDE_FROM_ALL items_benchmark.cpp)
+qt_add_executable(items_benchmark EXCLUDE_FROM_ALL items_benchmark.cpp modtable.cpp modtable.h)
 acq_first_party(items_benchmark)
 _acq_keep_optimization(items_benchmark)
 target_link_libraries(items_benchmark PRIVATE acquisition_core)
@@ -238,7 +240,7 @@ target_link_libraries(acq_drive PRIVATE acq_testsupport)
 # The mod-match census (#265, #296): runs the mod matching over real RePoE
 # stat translation files named on the command line. Not a test; build
 # explicitly with --target modmatch_census.
-qt_add_executable(modmatch_census EXCLUDE_FROM_ALL modmatch_census.cpp)
+qt_add_executable(modmatch_census EXCLUDE_FROM_ALL modmatch_census.cpp modtable.cpp modtable.h)
 acq_first_party(modmatch_census)
 target_link_libraries(modmatch_census PRIVATE acquisition_core)
 

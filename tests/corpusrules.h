@@ -27,9 +27,13 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
+#include <cstdint>
 #include <limits>
+#include <map>
 #include <optional>
+#include <set>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -39,7 +43,10 @@
 #include "filters/filtermatchers.h"
 #include "filters/filterspec.h"
 #include "filters/filterstate.h"
+#include "filters/modsmatcher.h"
 #include "item.h"
+#include "modlist.h"
+#include "modtable.h"
 #include "search.h"
 
 namespace corpus {
@@ -439,6 +446,66 @@ namespace corpus {
                                       ? "reads " + answer.reads
                                       : QString("asked %1 does not find the item: it reads %2")
                                             .arg(answer.asked, answer.reads))});
+            }
+        }
+        return found;
+    }
+
+    // The rule of the sums a search asks for (#1003): for every item and every
+    // name, what ModSum gives is what filing the item's lines one by one
+    // gives (filedLineByLine), to the last bit and the sign of a zero, and
+    // it is nothing exactly where no line is filed under the name. Asked is
+    // every name any of the items has, by itself and under each source,
+    // spelled in capitals too, and a name none has: an item is asked for far
+    // more names it lacks than names it has. The table the golden files
+    // print (modTableOf) is held against the same.
+    //
+    // Gives a line for each difference. `items` were built from `game_data`.
+    inline QStringList modSumDifferences(const GameData &game_data, const Items &items)
+    {
+        const auto said = [](std::optional<double> sum) {
+            return sum ? QString("%1 (bits %2)")
+                             .arg(*sum, 0, 'g', 17)
+                             .arg(std::bit_cast<std::uint64_t>(*sum), 0, 16)
+                       : QString("nothing");
+        };
+        QStringList found;
+        std::vector<ModTable> filed;
+        std::set<QString> names{QStringLiteral("# to a Modifier no Item has")};
+        for (const auto &item : items) {
+            const ModTable &table = filed.emplace_back(filedLineByLine(game_data, *item));
+            const ModTable printed = modTableOf(*item);
+            const auto lines_of = [&said](const ModTable &sums) {
+                std::map<QString, QString> lines;
+                for (const auto &[name, sum] : sums) {
+                    lines.emplace(name, said(sum));
+                }
+                return lines;
+            };
+            if (lines_of(printed) != lines_of(table)) {
+                found << item->id() + ": the table printed is not the lines filed one by one";
+            }
+            for (const auto &[name, sum] : table) {
+                names.insert(name);
+                if (WithoutSource(name).isEmpty()) {
+                    for (const QString &source : StatSources()) {
+                        names.insert(SourcedName(source, name));
+                    }
+                }
+            }
+        }
+        for (const QString &name : names) {
+            for (const QString &asked : {name, name.toUpper()}) {
+                ModSum sum(asked);
+                for (size_t at = 0; at < items.size(); ++at) {
+                    const auto entry = filed[at].find(asked);
+                    const QString expected = said(
+                        entry != filed[at].end() ? std::optional(entry->second) : std::nullopt);
+                    if (const QString given = said(sum.of(*items[at])); given != expected) {
+                        found << QString("%1: '%2' is %3, and its lines sum to %4")
+                                     .arg(items[at]->id(), oneLine(asked), given, expected);
+                    }
+                }
             }
         }
         return found;

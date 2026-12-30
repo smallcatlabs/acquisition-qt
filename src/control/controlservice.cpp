@@ -474,15 +474,19 @@ namespace {
     }
 
     // What an item has of each of `mods`, under the name asked for: the
-    // number the stat filters read (the matcher of ModsState). One the item
-    // lacks is left out.
-    QJsonObject ModValues(const Item &item, const QStringList &mods)
+    // number the stat filters read (ModsMatcher). One the item lacks is left
+    // out.
+    struct ModAsked
+    {
+        QString name;
+        ModSum sum;
+    };
+    QJsonObject ModValues(const Item &item, std::vector<ModAsked> &mods)
     {
         QJsonObject values;
-        const ModTable &table = item.mod_table();
-        for (const QString &mod : mods) {
-            if (const auto stat = table.find(mod); stat != table.end()) {
-                values.insert(mod, RowValue(Column::RowKind::Number, stat->second));
+        for (ModAsked &mod : mods) {
+            if (const auto value = mod.sum.of(item)) {
+                values.insert(mod.name, RowValue(Column::RowKind::Number, *value));
             }
         }
         return values;
@@ -1198,7 +1202,10 @@ ControlService::Found ControlService::find(Search &search,
                                            const RowsAsked &asked) const
 {
     search.FilterItems(m_items_manager.items());
-    const QStringList mods = ModsAsked(search);
+    std::vector<ModAsked> mods;
+    for (const QString &name : ModsAsked(search)) {
+        mods.push_back({name, ModSum(name)});
+    }
     // What of a row is read for the answer, and what for the selecting.
     const ItemRowParts answering = RowParts(search, [&asked](const QString &, bool in_full) {
         return asked.full || !in_full;

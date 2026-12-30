@@ -1036,6 +1036,7 @@ void TreeViewController::LeaveSearch()
     // key vector; orders and flags persist, so a clean search reactivates
     // without a refilter and rehydrates lazily.
     m_search->EvictResidentKeys();
+    m_search->ReleaseMatcher();
 }
 
 void TreeViewController::ShowSearch(Search &incoming, const std::function<void()> &activate)

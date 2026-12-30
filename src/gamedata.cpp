@@ -356,6 +356,7 @@ void GameData::SetCategories(QSet<QString> names)
 void GameData::SetModNames(const std::set<QString> &names)
 {
     m_mods = ModCatalogue(names);
+    m_mod_lines = std::make_shared<ModLineTable>();
     m_mod_names = QStringList(names.begin(), names.end());
     m_mod_names.sort(Qt::CaseInsensitive);
 }

@@ -388,11 +388,13 @@ set(ACQ_CORE
     src/locationinventory.h
     src/modcatalogue.cpp
     src/modcatalogue.h
+    src/modlinetable.cpp
+    src/modlinetable.h
     src/modlist.cpp
     src/modlist.h
     src/modnamelist.cpp
     src/modnamelist.h
-    src/modtable.h
+    src/modnamemap.h
     src/pseudomods.cpp
     src/pseudomods.h
     src/refreshoutcome.h
@@ -426,6 +428,10 @@ set(ACQ_FILTERS
     src/filters/fieldnumber.h
     src/filters/filtermatchers.cpp
     src/filters/filtermatchers.h
+    src/filters/itemmatcher.cpp
+    src/filters/itemmatcher.h
+    src/filters/modsmatcher.cpp
+    src/filters/modsmatcher.h
     src/filters/filterstate.cpp
     src/filters/filterstate.h
     src/filters/filterspec.cpp

@@ -48,56 +48,6 @@ ModReading ReadModLine(const GameData &game_data, const QString &line, UnnamedLi
     return reading;
 }
 
-void AddModToTable(const GameData &game_data,
-                   const QString &mod,
-                   ModTable &output,
-                   UnnamedLine unnamed,
-                   const QStringList &sources)
-{
-    const auto file = [&output, &sources](const QString &name, double value) {
-        output[name] += value;
-        for (const QString &source : sources) {
-            output[SourcedName(source, name)] += value;
-        }
-    };
-    // Pseudo-mods sum the mods they name. They sum every line and have no
-    // source.
-    const auto add_to_pseudo_mods = [&output](const QString &name, double value) {
-        const PseudoModLookup &lookup = PseudoModsBySummedMod();
-        const auto it = lookup.find(name);
-        if (it == lookup.end()) {
-            return;
-        }
-        for (const auto &[pseudo_mod, weight] : it->second) {
-            output[pseudo_mod] += value * weight;
-        }
-    };
-
-    const ModReading reading = ReadModLine(game_data, mod, unnamed);
-    if (reading.mod) {
-        // The same mod can appear in several sections (implicit and explicit,
-        // say); the item's value is the sum of its lines (#262).
-        const QString &name = reading.mod->name;
-        const double value = MeanOf(reading.mod->numbers);
-        file(name, value);
-        if (reading.is_known) {
-            // A line that is the negated form of the trade site's stat is that
-            // stat as well, below zero, and feeds the pseudo-mods as that (#780).
-            const QString site_name = game_data.NegatedNameOf(name);
-            if (site_name.isEmpty()) {
-                add_to_pseudo_mods(name, value);
-            } else {
-                const double site_value = -value;
-                file(site_name, site_value);
-                add_to_pseudo_mods(site_name, site_value);
-            }
-        }
-    }
-    if (reading.summed) {
-        add_to_pseudo_mods(reading.summed->name, MeanOf(reading.summed->numbers));
-    }
-}
-
 const QStringList &StatSources()
 {
     static const QStringList sources{"explicit", "implicit", "crafted", "fractured", "enchant"};

@@ -13,6 +13,8 @@
 
 #include "gamedata.h"
 #include "item.h"
+#include "modnamelist.h"
+#include "modtable.h"
 #include "pseudomods.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -305,11 +307,12 @@ void GameDataTest::aDefaultValueHoldsOnlyThePseudoMods()
         "explicitMods": [{"description": "+15% to Cold Resistance"}]
     })json",
                                    makeTestStashLocation());
-    QCOMPARE(item.mod_table().at("+#% total to Cold Resistance"), 15.0);
+    QCOMPARE(modTableOf(item).at("+#% total to Cold Resistance"), 15.0);
     // The line itself is filed under its own text; the total it feeds is not.
-    const auto &own = item.own_text_mods();
-    QCOMPARE(QSet<QString>(own.begin(), own.end()),
-             (QSet<QString>{"+#% to Cold Resistance", "explicit +#% to Cold Resistance"}));
+    ModNameList own;
+    own.AddOwnTextNames({std::make_shared<Item>(item)});
+    QCOMPARE(own.Matches("resistance", 50),
+             QStringList({"+#% to Cold Resistance", "explicit +#% to Cold Resistance"}));
 }
 
 void GameDataTest::aFailedStatTranslationFileIsNamedByItsPlace()

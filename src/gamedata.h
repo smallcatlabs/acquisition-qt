@@ -20,7 +20,8 @@
 #include "affixtable.h"
 #include "legacyreference.h"
 #include "modcatalogue.h"
-#include "modtable.h"
+#include "modlinetable.h"
+#include "modnamemap.h"
 #include "poe/types/frametype.h"
 #include "poe/types/itemproperty.h"
 
@@ -52,6 +53,11 @@ enum class EnchantmentSource : unsigned char { Other, Labyrinth, HarvestFlask };
 // that show them. Immutable once built, so any thread may read one; it is
 // handed around as a shared_ptr to const.
 //
+// One part grows: the table of the mod lines seen so far (mod_lines). It is
+// a memo of what the immutable parts say of a line, behind a lock of its
+// own, so it gives any thread the answer it gives every other, and no reader
+// can tell whether a line was in it before.
+//
 // A default-constructed GameData is the one no file gave anything: Captured
 // Beasts as its only category, and the pseudo-mods as its only mod names.
 // Build gives the loaded one.
@@ -81,8 +87,12 @@ public:
     // One line for each file that could not be parsed, in the order read.
     const QStringList &errors() const { return m_errors; }
 
-    // Mod matching (modlist.h, AddModToTable).
+    // Mod matching (modlist.h, ReadModLine).
     const ModCatalogue &mods() const { return m_mods; }
+
+    // Every mod line an item built from this game data has, held once. The
+    // items share it, and keep it for as long as they live.
+    const std::shared_ptr<ModLineTable> &mod_lines() const { return m_mod_lines; }
 
     // Whether the game data, or the pseudo-mods, give this mod name.
     bool IsModName(const QString &name) const { return m_mods.contains(name); }
@@ -253,6 +263,8 @@ private:
     QStringList m_categories;
 
     ModCatalogue m_mods;
+    // Made with the mod names, which say what a line is.
+    std::shared_ptr<ModLineTable> m_mod_lines;
     QStringList m_mod_names;
     bool m_names_mods{false};
     // The site's stats, in the files' order: the id and the site's text.

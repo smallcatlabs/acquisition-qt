@@ -8,10 +8,14 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <memory>
 #include <optional>
+#include <ranges>
+#include <span>
 #include <tuple>
 #include <unordered_map>
 #include <vector>
@@ -19,7 +23,7 @@
 #include "buyout.h"
 #include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
-#include "modtable.h"
+#include "modlinetable.h"
 #include "poe/types/displaymode.h"
 #include "poe/types/item.h"
 #include "poe/types/itemproperty.h"
@@ -71,14 +75,12 @@ struct ItemSocket
 
 class GameData;
 
-using ItemMods = std::vector<QString>;
-
 // The sections an item's mod lines are shown and searched in. They are
-// declared in the order the mod table takes them (Item::LoadModifiers): of
-// lines whose names differ only in case the first spells the name, and a sum
-// of fractions depends on the order in its last digit. What shows an item has
-// its own order.
-enum class ModSection {
+// declared in the order an item holds its lines and its sums take them
+// (Item::LoadModifiers): of lines whose names differ only in case the first
+// spells the name, and a sum of fractions depends on the order in its last
+// digit. What shows an item has its own order.
+enum class ModSection : unsigned char {
     Crafted,
     Crucible,
     Enchant,
@@ -87,12 +89,48 @@ enum class ModSection {
     Implicit,
     Mutated,
     Rune,
-    Vestigial
+    Vestigial,
+    // What the scourging gave an item. It is summed as the others are, after
+    // them, and is none of the sections of Item::text_mods: whoever shows or
+    // judges an item asks for these lines by themselves (Item::scourge_mods).
+    Scourge
 };
-inline constexpr size_t kModSectionCount = static_cast<size_t>(ModSection::Vestigial) + 1;
+// Without the scourge lines.
+inline constexpr size_t kModSectionCount = static_cast<size_t>(ModSection::Scourge);
 
 enum class UnnamedLine;               // modlist.h
 enum class AffixSide : unsigned char; // affixtable.h
+
+// One mod line of an item: which line it is, and what the item knows of it.
+// Eight bytes, and nothing of the line itself, which the table holds once for
+// every item that has it (ModLineTable).
+struct ItemModLine
+{
+    ModLineTable::LineId id;
+    ModSection section;
+    // The sources of the trade site's stats that the line has, a bit each
+    // (SourceBit, modlist.h).
+    std::uint8_t sources;
+    // The side of its affix, for the header GameText writes. It is looked up
+    // only for a line whose header names one (Item::LoadModifiers).
+    AffixSide side;
+    // A line of the fractured section that the game flags crafted as well.
+    // GameText names both kinds in its header (#668), and the item is
+    // crafted by it (Item::crafted, #680); everything else reads the line as
+    // a fractured one.
+    bool crafted_too;
+};
+
+// The text of an item's mod line, read from the table without a lock.
+struct ModLineText
+{
+    const ModLineTable *table{nullptr};
+    const QString &operator()(const ItemModLine &line) const { return table->text(line.id); }
+};
+
+// Some of an item's mod lines as their texts, in order: a view that copies
+// nothing, with empty(), size() and []. It is good for as long as the item.
+using ItemMods = std::ranges::transform_view<std::span<const ItemModLine>, ModLineText>;
 
 // One allocated node of an item's crucible tree, as far as the header the
 // game's copy writes over its lines needs it: its tier, when the API sends
@@ -208,11 +246,6 @@ public:
     // are the game's description of the item, so they are dropped; on
     // every other item such a line is filed under its own text.
     UnnamedLine unnamed_lines() const;
-    // The names in the mod table that are no mod name of the game data: a
-    // line's own text, and every name with a source (SourcedName). The Mods
-    // filter's list of names takes them from the loaded items
-    // (ModNameList::AddOwnTextNames).
-    const std::vector<QString> &own_text_mods() const { return m_own_text_mods; }
     const QString &icon() const { return m_icon; }
     // Property values as the game displays them ("8.00%", "35-120"), for
     // columns and other display; Quality and Level are stored stripped.
@@ -231,26 +264,34 @@ public:
     // them: the skill is an item of its own, socketed in this one (#645).
     const std::vector<ItemProperty> &granted_skills() const { return m_granted_skills; }
     // What a utility flask or a Path of Exile 2 charm does while it is in
-    // use: the game shows these lines after the properties. They are not in
-    // the mod table, since the item gives them only then (#645).
+    // use: the game shows these lines after the properties. They are not
+    // among mod_lines(), which are summed, since the item gives them only
+    // then (#645).
     const std::vector<QString> &utility_mods() const { return m_utility_mods; }
     // The mods the scourging gave an item, and the tier it was scourged to; a
     // scourged map has the tier alone.
-    const std::vector<QString> &scourge_mods() const { return m_scourge_mods; }
+    ItemMods scourge_mods() const { return text_mods(ModSection::Scourge); }
     std::optional<unsigned> scourge_tier() const { return m_scourge_tier; }
     // The item's mod lines by section, as the game shows them, its markup
     // read as text; most sections of an item have no line. The crucible
     // section holds the lines of the allocated nodes of the item's crucible
     // tree, that of a node that gives a support gem among them, and nothing
-    // of a node that is not allocated (#675). The mod table is made of the
-    // lines of all the sections, and of the item's scourge mods, which are in
+    // of a node that is not allocated (#675). What a search sums is the
+    // lines of all the sections, and the item's scourge mods, which are in
     // none of them (#797).
-    const ItemMods &text_mods(ModSection section) const
+    ItemMods text_mods(ModSection section) const
     {
-        return m_text_mods[static_cast<size_t>(section)];
+        return ItemMods(lines_of(section), ModLineText{m_mod_line_table.get()});
     }
     // All of them, in the order of ModSection.
-    const std::array<ItemMods, kModSectionCount> &text_mods() const { return m_text_mods; }
+    std::array<ItemMods, kModSectionCount> text_mods() const;
+    // Every line that is summed, by id: those of the sections in the order
+    // of ModSection, each section's in the order the game sent them, and
+    // then the scourge lines. A search reads these, and nothing of the
+    // table (ModSum, filters/modsmatcher.h).
+    const std::vector<ItemModLine> &mod_lines() const { return m_mod_lines; }
+    // The table the ids are of.
+    const std::shared_ptr<const ModLineTable> &mod_line_table() const { return m_mod_line_table; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
     // The damage of each element a weapon has, a range ("10-20"). Its type is
     // the element: an ElementalDamageType (itemconstants.h).
@@ -292,7 +333,6 @@ public:
     // whose base type the game data does not have.
     const QString &item_class() const { return m_item_class; }
     int count() const { return m_count; }
-    const ModTable &mod_table() const { return m_mod_table; }
     int ilvl() const { return m_ilvl; }
     // The tie-break every order of items ends on, as references: name,
     // then id (M3 D5). Items it leaves equal, such as two of one name that
@@ -323,6 +363,11 @@ private:
     // The side of the affix one of this item's lines shows: the game data's
     // answer for the item's class (GameData::SideOf).
     using SideOf = std::function<AffixSide(const QString &)>;
+    std::span<const ItemModLine> lines_of(ModSection section) const
+    {
+        const auto lines = std::ranges::equal_range(m_mod_lines, section, {}, &ItemModLine::section);
+        return {lines.begin(), lines.end()};
+    }
     void LoadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of);
     void LoadProperties(const std::vector<poe::ItemProperty> &properties);
     void LoadRequirements(const std::vector<poe::ItemProperty> &requirements);
@@ -373,22 +418,14 @@ private:
     std::vector<ItemProperty> m_text_properties;
     std::vector<ItemRequirement> m_text_requirements;
     std::vector<ItemProperty> m_granted_skills;
-    std::array<ItemMods, kModSectionCount> m_text_mods;
-    // The affix side of each line of a section of m_text_mods, in the
-    // lines' order, for the header GameText writes. A side is looked up
-    // only for a line whose header names one (LoadModifiers), and a section
-    // none of whose lines has a side has no entry here: most items have
-    // none.
-    std::map<ModSection, std::vector<AffixSide>> m_affix_sides;
-    // The places, among the lines of the fractured section, of those
-    // the game flags crafted as well. GameText names both kinds in such a
-    // line's header (#668), and the item is crafted by it (crafted(), #680);
-    // everything else reads the line as a fractured one. Most items have
-    // none.
-    std::vector<size_t> m_fractured_crafted;
+    // By section (mod_lines()).
+    std::vector<ItemModLine> m_mod_lines;
+    // Beside the lines, since a search reads both. The item shares the table
+    // with the game data it was built from, and so can outlive that and
+    // never the table.
+    std::shared_ptr<const ModLineTable> m_mod_line_table;
     std::vector<ItemSocket> m_text_sockets;
     std::vector<QString> m_utility_mods;
-    std::vector<QString> m_scourge_mods;
     // The allocated nodes of the item's crucible tree, in the order of their
     // numbers in the tree, which is the order the game's copy writes them in
     // (#666). Their lines are the crucible section's, each node's
@@ -402,8 +439,6 @@ private:
     std::vector<ItemCrucibleNode> m_crucible_nodes;
     std::vector<ItemLegacy> m_legacy;
     QString m_note;
-    ModTable m_mod_table;
-    std::vector<QString> m_own_text_mods;
     QString m_uid;
     // Beside m_uid, which every price read touches: a member elsewhere in
     // the item costs every effective read a cache miss (#293 benchmark).

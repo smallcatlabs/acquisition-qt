@@ -109,6 +109,7 @@ void Search::setFilterState(qsizetype index, FilterState state)
     if (current == state) {
         return;
     }
+    ReleaseMatcher();
     current = std::move(state);
     m_states_dirty = true;
 }
@@ -118,6 +119,7 @@ void Search::setGroupsOff(std::set<FilterGroup> groups)
     if (m_groups_off == groups) {
         return;
     }
+    ReleaseMatcher();
     m_groups_off = std::move(groups);
     m_states_dirty = true;
 }
@@ -390,18 +392,6 @@ void Search::FilterItems(const Items &items)
 
     m_model.beginUpdate();
 
-    // Create a temporary vector of only the filters that are
-    // active, so we don't have to check every filter against
-    // every item.
-    std::vector<qsizetype> active_filters;
-    active_filters.reserve(m_filter_states.size());
-    for (qsizetype index = 0; index < static_cast<qsizetype>(m_filter_states.size()); ++index) {
-        if (TakesPart(index)) {
-            active_filters.push_back(index);
-        }
-    }
-    active_filters.shrink_to_fit();
-
     // Reset everything before starting to filter items. The visible
     // indexes are rebuilt from scratch below — the whole-collection
     // rebuild the index-rebuild probe counts (post-M3, deltas maintain
@@ -415,7 +405,10 @@ void Search::FilterItems(const Items &items)
     // can change what is rejected, a whole-view change no bucket-scoped
     // operation can express. This definition flips only at filter edits, which
     // are full refilters by construction (D6).
-    m_filtered = !active_filters.empty();
+    m_filtered = false;
+    for (qsizetype index = 0; index < filterStateCount(); ++index) {
+        m_filtered = m_filtered || TakesPart(index);
+    }
     m_visible.Clear();
 
     // A single bucket with null location is used to view all items at once.
@@ -425,20 +418,7 @@ void Search::FilterItems(const Items &items)
     // Try to minimize the number of times we have to loop over each item,
     // because some players have hundreds of thousands or millions of items.
     for (const auto &item : items) {
-        // Start by assuming there is a match and run through every
-        // filter until we find that one that will filter out the
-        // current item.
-        bool matches = true;
-        for (const qsizetype index : active_filters) {
-            const auto &state = m_filter_states.at(index);
-            if (!MatchesFilter(*item, m_filter_catalog[index], state)) {
-                // Now that we know this item will be filtered out,
-                // we don't need to check any more filters.
-                matches = false;
-                break;
-            }
-        }
-        if (matches) {
+        if (MatchesActiveFilters(*item)) {
             // This item passed through all the filters: add it to the
             // "By Item" bucket.
             m_bucket_by_item.front().AddItem(item);
@@ -1049,15 +1029,17 @@ bool Search::UsesBuyoutDependentFilter() const
     return false;
 }
 
-bool Search::MatchesActiveFilters(const Item &item) const
+bool Search::MatchesActiveFilters(const Item &item)
 {
-    for (qsizetype index = 0; index < static_cast<qsizetype>(m_filter_states.size()); ++index) {
-        if (TakesPart(index)
-            && !MatchesFilter(item, m_filter_catalog[index], filterStateAt(index))) {
-            return false;
+    if (!m_matcher) {
+        m_matcher.emplace();
+        for (qsizetype index = 0; index < filterStateCount(); ++index) {
+            if (TakesPart(index)) {
+                m_matcher->add(m_filter_catalog[index], filterStateAt(index));
+            }
         }
     }
-    return true;
+    return m_matcher->matches(item);
 }
 
 const ItemLocation &Search::canonicalLocation(const ItemLocation &embedded) const

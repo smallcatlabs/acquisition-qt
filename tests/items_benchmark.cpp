@@ -124,20 +124,31 @@
 //
 // The texts: of every text an item holds (its name, type line, base type,
 // icon, category, class, id and note, each property's and requirement's name
-// and value in every form the item keeps it in, each modifier line, each key
-// of the modifier table, and the texts of its place) how many there are, how
+// and value in every form the item keeps it in, each modifier line, and the
+// texts of its place) how many there are, how
 // many buffers hold them, how many are distinct, the bytes as held and the
 // bytes if each distinct text were held once. Qt shares a buffer between
 // copies of a string, so buffers are told apart by their address and a
 // shared one is counted once, under the first kind that has it. A buffer's
 // bytes are its header and its capacity, without the allocator's rounding.
 // A text that was never allocated (a literal of the program) has no buffer.
+// An item holds a modifier line as an id, and the text is in the table of
+// lines the items share (ModLineTable): the count is of the items' lines, and
+// the buffers are the table's.
 // Not reached, since the item has no reader for them: the inventory id and
 // the sort name of the place, and the reasons of the legacy kinds.
 //
+// The table of modifier lines, as modifier_table.*: how many distinct lines
+// it holds, the templates, names, addends and numbers they are made of, and
+// the bytes of its records, by its own gauge (an estimate) and without the
+// texts, which modifier_line counts. It is part of the heap after the load
+// and of what an item is said to take there. It grows with the lines that
+// differ, so in a repeated world it is as small as it can be.
+//
 // A refilter, for each of eleven searches: the matching alone (the loop of
-// Search::FilterItems over every item, MatchesFilter for each filter in
-// force), the whole of Search::FilterItems in the By Tab and in the By Item
+// Search::FilterItems over every item, with a matcher that is new to the
+// search, as after a change of the form, whose reading of the table of lines
+// is in it), the whole of Search::FilterItems in the By Tab and in the By Item
 // view, and the sort pass the window makes after it (ItemsModel::sort), which
 // is where the views differ: By Tab it sorts no bucket of a search that
 // filters nothing and every bucket of one that filters, By Item it sorts all
@@ -152,7 +163,8 @@
 //
 // A delta: the items of the largest stash of the first pass replaced by the
 // same items built anew, as a refresh of that tab would bring them, with a
-// filter in force: in the published copy (SourceKeyedItems::ReplaceSource)
+// filter in force, the item level and then a row of a modifier
+// (delta.mods_one_row): in the published copy (SourceKeyedItems::ReplaceSource)
 // and in the search (Search::ApplyTabDelta), By Tab and By Item. By Tab its
 // cost should follow the place and not the world; By Item the flat list is
 // rebuilt in one pass by design (M3 D4).
@@ -239,6 +251,7 @@
 #include "legacyreference.h"
 #include "locationinventory.h"
 #include "modelprobes.h"
+#include "modtable.h"
 #include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
@@ -991,7 +1004,6 @@ namespace {
         RequirementName,
         RequirementValue,
         ModifierLine,
-        ModifierTableKey,
         Place,
     };
     constexpr std::array kTextKinds{"name",
@@ -1007,7 +1019,6 @@ namespace {
                                     "requirement_name",
                                     "requirement_value",
                                     "modifier_line",
-                                    "modifier_table_key",
                                     "place"};
 
     // Every text an item holds that it has a reader for, with its kind: a
@@ -1055,16 +1066,11 @@ namespace {
                 visit(TextKind::ModifierLine, line);
             }
         }
-        for (const auto *lines : {&item.utility_mods(), &item.scourge_mods()}) {
-            for (const QString &line : *lines) {
-                visit(TextKind::ModifierLine, line);
-            }
+        for (const QString &line : item.utility_mods()) {
+            visit(TextKind::ModifierLine, line);
         }
-        for (const auto &[name, value] : item.mod_table()) {
-            visit(TextKind::ModifierTableKey, name);
-        }
-        for (const QString &name : item.own_text_mods()) {
-            visit(TextKind::ModifierTableKey, name);
+        for (const QString &line : item.scourge_mods()) {
+            visit(TextKind::ModifierLine, line);
         }
         const ItemLocation &place = item.location();
         for (const QString &text : {place.tab_label(),
@@ -1183,6 +1189,21 @@ namespace {
         results.add("texts.all.held_once_per_item",
                     static_cast<double>(all_once) / item_count,
                     "bytes");
+
+        // The items of one load share one table.
+        const auto lines = items.front()->mod_line_table()->read();
+        const auto count = [&results](const char *name, size_t number, const char *unit) {
+            results.add(QString("modifier_table.") + name, static_cast<double>(number), unit);
+        };
+        count("lines", lines.lineCount(), "lines");
+        count("templates", lines.templateCount(), "templates");
+        count("names", lines.nameCount(), "names");
+        count("addends", lines.addendCount(), "addends");
+        count("numbers", lines.numberCount(), "numbers");
+        results.add("modifier_table.records",
+                    static_cast<double>(lines.recordBytes()) / kMegabyte,
+                    "MB",
+                    3);
         return all.held_bytes;
     }
 
@@ -1350,7 +1371,7 @@ namespace {
             QHash<QString, int> mods;
             QHash<QString, int> pseudo_mods;
             sample(items, first_pass, [&](const Item &item) {
-                for (const auto &[name, value] : item.mod_table()) {
+                for (const auto &[name, value] : modTableOf(item)) {
                     ++(PseudoMods().contains(name) ? pseudo_mods : mods)[name];
                 }
             });
@@ -1402,6 +1423,7 @@ namespace {
     {
         search.SetRefreshReason(Search::RefreshReason::SearchFormChanged);
         const Stopwatch filtering;
+        search.ReleaseMatcher(); // as a changed filter does
         search.FilterItems(items);
         const qint64 filter_ns = filtering.ns();
         const Stopwatch sorting;
@@ -1425,13 +1447,6 @@ namespace {
 
         // The matching alone: the loop of Search::FilterItems, without what
         // it does with an item that matched.
-        const FilterCatalog &catalog = search.catalog();
-        std::vector<qsizetype> active;
-        for (qsizetype index = 0; index < search.filterStateCount(); ++index) {
-            if (search.TakesPart(index)) {
-                active.push_back(index);
-            }
-        }
         // Once more than asked: the first pass, which brings the items into
         // the processor's caches, is not kept.
         std::vector<qint64> match_ns;
@@ -1439,15 +1454,9 @@ namespace {
         for (int run = 0; run <= runs; ++run) {
             matched = 0;
             const Stopwatch matching;
+            search.ReleaseMatcher();
             for (const auto &item : items) {
-                bool matches = true;
-                for (const qsizetype index : active) {
-                    if (!MatchesFilter(*item, catalog[index], search.filterStateAt(index))) {
-                        matches = false;
-                        break;
-                    }
-                }
-                matched += matches;
+                matched += search.MatchesActiveFilters(*item);
             }
             if (run > 0) {
                 match_ns.push_back(matching.ns());
@@ -1569,19 +1578,22 @@ namespace {
         return items;
     }
 
-    void measureDelta(Rig &rig,
-                      Source &source,
-                      const GameData &game_data,
-                      const World::LargestStash &place,
-                      SourceKeyedItems &published,
-                      const Asked &asked,
-                      int runs,
-                      Results &results)
+    // Under the filters of `asked`. The lines of the application begin with
+    // `prefix`; those of the published copy, which no filter changes, are
+    // the caller's to add from what is returned.
+    std::vector<qint64> measureDelta(const QString &prefix,
+                                     Rig &rig,
+                                     Source &source,
+                                     const GameData &game_data,
+                                     const World::LargestStash &place,
+                                     SourceKeyedItems &published,
+                                     const Asked &asked,
+                                     int runs,
+                                     Results &results)
     {
         Search &search = *rig.search;
         search.setFilters(asked.states, {});
         const FetchSourceKey key = FetchSourceKey::ForLocation(place.location);
-        results.add("delta.place_items", static_cast<double>(place.items), "items");
 
         const std::array views{std::make_pair("by_tab", Search::ViewMode::ByTab),
                                std::make_pair("by_item", Search::ViewMode::ByItem)};
@@ -1607,15 +1619,12 @@ namespace {
                 std::printf("  the search did not apply a delta %s: the line below is of a skip\n",
                             view);
             }
-            results.add(QString("delta.") + view + ".apply",
+            results.add(prefix + view + ".apply",
                         static_cast<double>(median(apply_ns)) / 1e3,
                         "us",
                         1);
         }
-        results.add("delta.published_copy.replace",
-                    static_cast<double>(median(replace_ns)) / 1e3,
-                    "us",
-                    1);
+        return replace_ns;
     }
 
     // ---- The game data -----------------------------------------------------
@@ -2015,16 +2024,30 @@ int main(int argc, char *argv[])
     }
     measureSortKeys(rig, items, runs, results);
     // The delta comes last: it leaves the flat list to be rebuilt. Its
-    // filter is the first range, which every world has.
+    // filter is the first range, which every world has, and then a row of a
+    // modifier.
     if (world.largest_stash && (searches.size() > 2)) {
-        measureDelta(rig,
-                     *source,
-                     *game_data,
-                     *world.largest_stash,
-                     published,
-                     searches[2],
-                     runs,
-                     results);
+        const auto measure = [&](const QString &prefix, const Asked &asked) {
+            return measureDelta(prefix,
+                                rig,
+                                *source,
+                                *game_data,
+                                *world.largest_stash,
+                                published,
+                                asked,
+                                runs,
+                                results);
+        };
+        results.add("delta.place_items", static_cast<double>(world.largest_stash->items), "items");
+        const std::vector<qint64> replace_ns = measure("delta.", searches[2]);
+        results.add("delta.published_copy.replace",
+                    static_cast<double>(median(replace_ns)) / 1e3,
+                    "us",
+                    1);
+        const auto mods = std::ranges::find(searches, QString("mods_one_row"), &Asked::name);
+        if (mods != searches.end()) {
+            measure("delta.mods_one_row.", *mods);
+        }
     }
     results.addMegabytes(peak_is_the_loads ? "memory.run.peak_resident"
                                            : "memory.process.peak_resident_at_end",

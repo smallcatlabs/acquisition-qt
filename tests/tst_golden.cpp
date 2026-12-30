@@ -45,8 +45,10 @@
 #include <algorithm>
 #include <array>
 #include <clocale>
+#include <limits>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 
 #include <spdlog/spdlog.h>
@@ -55,6 +57,8 @@
 #include "corpusdump.h"
 #include "corpusrules.h"
 #include "filters/filterspec.h"
+#include "modnamelist.h"
+#include "modtable.h"
 #include "search.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -306,6 +310,12 @@ private slots:
     void everyKnownViolationIsOfAReplyAtHand();
     // #1003.
     void everyDifferenceOfARowAndItsFilterIsListed();
+    void aSumByNameIsTheLinesFiledOneByOne_data() { everySample(); }
+    void aSumByNameIsTheLinesFiledOneByOne();
+    void theListOfNamesCountsTheItemsThatHaveThem_data() { everySample(); }
+    void theListOfNamesCountsTheItemsThatHaveThem();
+    void namesAddedItemByItemAreTheNamesAddedAtOnce_data() { everySample(); }
+    void namesAddedItemByItemAreTheNamesAddedAtOnce();
     // #644.
     void everyModOfAPoe2ItemHasAModName();
     // #560: the audit, run on the sample, against what is pinned above.
@@ -381,6 +391,17 @@ private:
                                      &*loaded.filters);
         }
         return corpus::readReply(*loaded.game_data, file, json, &*loaded.filters);
+    }
+
+    // The items of every reply of a sample.
+    Items itemsOf(const Sample &sample) const
+    {
+        Items items;
+        for (const QString &file : sample.files()) {
+            const Items of_reply = replyOf(file, sample).items;
+            items.insert(items.end(), of_reply.begin(), of_reply.end());
+        }
+        return items;
     }
 
     corpus::Reply replyOf(const QString &file, const Sample &sample = kPoe1) const
@@ -718,6 +739,95 @@ void GoldenTest::everyDifferenceOfARowAndItsFilterIsListed()
     QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
 }
 
+// The rule of modSumDifferences (corpusrules.h), over all the items of a
+// sample at once.
+void GoldenTest::aSumByNameIsTheLinesFiledOneByOne()
+{
+    QFETCH(size_t, sample);
+    const QStringList found = corpus::modSumDifferences(gameDataOf(kSamples[sample]),
+                                                        itemsOf(kSamples[sample]));
+    QVERIFY2(found.isEmpty(),
+             qPrintable(QString("%1 differences, the first of them:\n").arg(found.size())
+                        + found.first(std::min<qsizetype>(found.size(), 20)).join('\n')));
+}
+
+// The Mods filter's list of names, given the items of a sample, holds the
+// names of the game data and those their lines are filed under, and offers
+// those that more of the items have first.
+void GoldenTest::theListOfNamesCountsTheItemsThatHaveThem()
+{
+    QFETCH(size_t, sample);
+    const GameData &game_data = gameDataOf(kSamples[sample]);
+    const Items items = itemsOf(kSamples[sample]);
+    ModNameList names;
+    names.SetGameData(game_data);
+    names.AddOwnTextNames(items);
+    names.CountItems(items);
+
+    std::map<QString, int> having; // by the name, case folded
+    std::set<QString> expected;
+    for (const QString &name : game_data.mod_names()) {
+        expected.insert(name.toCaseFolded());
+    }
+    for (const auto &item : items) {
+        for (const auto &[name, sum] : filedLineByLine(game_data, *item)) {
+            ++having[name.toCaseFolded()];
+            expected.insert(name.toCaseFolded());
+        }
+    }
+    QCOMPARE(names.size(), qsizetype(expected.size()));
+
+    for (const QString &name : expected) {
+        QVERIFY2(names.contains(name), qPrintable(name));
+    }
+
+    for (const char *typed : {"a", "e", "i", "o", "u"}) {
+        int plain_before = std::numeric_limits<int>::max();
+        int sourced_before = std::numeric_limits<int>::max();
+        for (const QString &name : names.Matches(typed, names.size())) {
+            const QString folded = name.toCaseFolded();
+            const auto found = having.find(folded);
+            const int count = (found != having.end()) ? found->second : 0;
+            int &before = WithoutSource(name).isEmpty() ? plain_before : sourced_before;
+            QVERIFY2(count <= before,
+                     qPrintable(QString("%1 is on %2 items, and comes after a name on %3")
+                                    .arg(name)
+                                    .arg(count)
+                                    .arg(before)));
+            before = count;
+        }
+    }
+}
+
+// A refresh gives the list of names the items of one reply at a time, which
+// are few beside the lines of the session, and a start gives it all of them:
+// two ways to keep count of what was added, and one list.
+void GoldenTest::namesAddedItemByItemAreTheNamesAddedAtOnce()
+{
+    QFETCH(size_t, sample);
+    const Items items = itemsOf(kSamples[sample]);
+    const size_t lines = items.front()->mod_line_table()->read().lineCount();
+    Items many; // with more lines than there are distinct ones
+    for (size_t held = 0; held < lines;) {
+        for (const auto &item : items) {
+            held += item->mod_lines().size();
+            many.push_back(item);
+        }
+    }
+    ModNameList at_once;
+    at_once.AddOwnTextNames(many);
+    ModNameList one_by_one;
+    for (const auto &item : items) {
+        QVERIFY(item->mod_lines().size() < lines);
+        one_by_one.AddOwnTextNames({item});
+    }
+    QVERIFY(at_once.size() > 0);
+    QCOMPARE(one_by_one.size(), at_once.size());
+    for (const char *typed : {"a", "e", "i", "o", "u"}) {
+        QCOMPARE(one_by_one.Matches(typed, at_once.size()), at_once.Matches(typed, at_once.size()));
+    }
+}
+
 // Every mod line of the Path of Exile 2 characters is found by a mod name of
 // that game's data. Said here too, because ACQ_UPDATE_GOLDEN would accept a
 // census that says otherwise. Two kinds are not, by design: a rune's own
@@ -855,7 +965,7 @@ void GoldenTest::theGameDataReachesTheItems()
         for (const auto &item : replyOf(name).items) {
             ++items_seen;
             categorised += item->category().isEmpty() ? 0 : 1;
-            with_mods += item->mod_table().empty() ? 0 : 1;
+            with_mods += modTableOf(*item).empty() ? 0 : 1;
         }
     }
     QVERIFY(items_seen > 100);

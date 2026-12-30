@@ -7,10 +7,11 @@
 #include <QStringList>
 #include <QStringView>
 
+#include <cstddef>
+#include <cstdint>
 #include <optional>
 
 #include "modcatalogue.h"
-#include "modtable.h"
 
 class GameData;
 
@@ -21,8 +22,8 @@ class GameData;
 enum class UnnamedLine { Dropped, FiledUnderItsText };
 
 // What a mod line says, whatever item it is on: the mod it is of and the
-// numbers it has. Its value is their mean (MeanOf). With the game data and
-// the line's sources, all that AddModToTable files follows from it.
+// numbers it has. Its value is their mean (MeanOf). With the game data, all
+// that the line adds to follows from it (ModLineTable).
 struct ModReading
 {
     // The mod: a mod name of the game data, or the line's own text with "#"
@@ -41,18 +42,20 @@ ModReading ReadModLine(const GameData &game_data,
                        const QString &line,
                        UnnamedLine unnamed = UnnamedLine::Dropped);
 
-// Adds a mod line to the table under the name the game data gives it, and
-// under that name with each of the line's sources before it (SourcedName).
-void AddModToTable(const GameData &game_data,
-                   const QString &mod,
-                   ModTable &output,
-                   UnnamedLine unnamed = UnnamedLine::Dropped,
-                   const QStringList &sources = {});
-
 // The sources of the trade site's stats that a line can have here: explicit,
 // implicit, crafted, fractured and enchant. Item::LoadModifiers says which
 // a line has.
 const QStringList &StatSources();
+
+// The same, each by its place in StatSources().
+enum class ModSource : std::uint8_t { Explicit, Implicit, Crafted, Fractured, Enchant };
+inline constexpr size_t kModSourceCount = static_cast<size_t>(ModSource::Enchant) + 1;
+
+// The bit of a source among those a line has (ItemModLine::sources).
+constexpr std::uint8_t SourceBit(ModSource source)
+{
+    return static_cast<std::uint8_t>(1U << static_cast<unsigned>(source));
+}
 
 // A stat of one source is a mod name of its own: "implicit +# to maximum
 // Life" beside "+# to maximum Life", which is the stat of any source.

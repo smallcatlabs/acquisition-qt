@@ -203,7 +203,7 @@ new = 'return (!min || value >= *min) && (!max || value < *max);'
 id = "SRCH02"
 area = "search"
 kind = "logic"
-file = "src/filters/filtermatchers.cpp"
+file = "src/filters/modsmatcher.cpp"
 what = "A stat group of type If behaves as And (items lacking the stat no longer pass)"
 old = 'return matched + absent == rows;'
 new = 'return matched + 0 * absent == rows;'
@@ -249,15 +249,35 @@ id = "SRCH07"
 area = "search"
 kind = "edge"
 file = "src/search.cpp"
-what = "Rows arriving by a refresh delta are filtered by filters that take no part (switched-off groups still apply)"
+what = "Filters that take no part are asked of the items all the same (switched-off groups still apply)"
 old = '''
-{
-    for (qsizetype index = 0; index < static_cast<qsizetype>(m_filter_states.size()); ++index) {
-        if (TakesPart(index)'''
+            if (TakesPart(index)) {
+                m_matcher->add('''
 new = '''
-{
-    for (qsizetype index = 0; index < static_cast<qsizetype>(m_filter_states.size()); ++index) {
-        if ((index >= 0)'''
+            if (index >= 0) {
+                m_matcher->add('''
+
+[[mutant]]
+id = "SRCH44"
+area = "search"
+kind = "logic"
+file = "src/filters/modsmatcher.cpp"
+what = "A delta that brings a new mod line has the whole table of lines read again (a refresh of many tabs slows down with all the session has seen)"
+old = '''
+    if (m_table != item.mod_line_table()) {
+        m_table ='''
+new = '''
+    if (true) {
+        m_table ='''
+
+[[mutant]]
+id = "SRCH45"
+area = "search"
+kind = "wiring"
+file = "src/ui/treeviewcontroller.cpp"
+what = "A search that is no longer shown keeps what its Mods filter worked out for every mod line"
+old = 'm_search->ReleaseMatcher();'
+new = ''
 
 [[mutant]]
 id = "SRCH08"
@@ -539,7 +559,7 @@ area = "items"
 kind = "wiring"
 file = "src/item.cpp"
 what = "What a rune gives a Path of Exile 2 item is dropped (its lines are neither shown nor counted)"
-old = 'add(ModSection::Rune, Util::WithoutMarkup(mod.description), AffixSide::Undecided);'
+old = 'add(ModSection::Rune, Util::WithoutMarkup(mod.description));'
 new = 'Q_UNUSED(mod);'
 
 [[mutant]]
@@ -582,26 +602,57 @@ area = "items"
 kind = "data"
 file = "src/item.cpp"
 what = "A fractured line is not filed under the source 'fractured' (a search for a fractured stat finds nothing)"
-old = 'sources << QStringLiteral("fractured");'
+old = 'sources |= SourceBit(ModSource::Fractured);'
 new = ''
 
 [[mutant]]
 id = "ITEM18"
 area = "items"
 kind = "logic"
-file = "src/modlist.cpp"
+file = "src/filters/modsmatcher.cpp"
 what = "A mod on two kinds of line has the value of the last line, not their sum"
-old = 'output[name] += value;'
-new = 'output[name] = value;'
+old = 'sum += added;'
+new = 'sum = added;'
+
+[[mutant]]
+id = "ITEM32"
+area = "items"
+kind = "logic"
+file = "src/filters/modsmatcher.cpp"
+what = "A mod under a source sums the lines of every source (a row for an implicit finds an explicit)"
+old = 'if (((line.sources & source) != 0) && !m_added_by_source.empty()) {'
+new = 'if (!m_added_by_source.empty()) {'
+
+[[mutant]]
+id = "ITEM34"
+area = "items"
+kind = "edge"
+file = "src/item.cpp"
+what = "An item's lines keep the order the reply has them in, not that of their sections (a sum of fractions ends in another digit)"
+old = 'std::ranges::stable_sort(lines, {}, &ItemModLine::section);'
+new = 'std::ranges::reverse(lines);'
+
+[[mutant]]
+id = "ITEM33"
+area = "items"
+kind = "edge"
+file = "src/modlinetable.cpp"
+what = "A line the game data does not know is filed as the first item that had it files it (a gem's line hides it from every search)"
+old = 'if (is_known) {'
+new = 'if (is_known || true) {'
 
 [[mutant]]
 id = "ITEM19"
 area = "items"
 kind = "logic"
-file = "src/modlist.cpp"
+file = "src/modlinetable.cpp"
 what = "A reduced line counts as the increased stat above zero"
-old = 'const double site_value = -value;'
-new = 'const double site_value = value;'
+old = '''
+            add_to(site_name, -1.0, true);
+            add_to_pseudo_mods(site_name, -1.0);'''
+new = '''
+            add_to(site_name, 1.0, true);
+            add_to_pseudo_mods(site_name, 1.0);'''
 
 [[mutant]]
 id = "ITEM20"
@@ -616,10 +667,10 @@ new = 'return sum;'
 id = "ITEM21"
 area = "items"
 kind = "data"
-file = "src/modlist.cpp"
+file = "src/modlinetable.cpp"
 what = "A total counts every mod once, whatever its weight (Strength counts whole toward life)"
-old = 'output[pseudo_mod] += value * weight;'
-new = 'output[pseudo_mod] += value;'
+old = 'add_to(pseudo_mod, sign * weight, false);'
+new = 'add_to(pseudo_mod, sign + 0 * weight, false);'
 
 [[mutant]]
 id = "ITEM22"

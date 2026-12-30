@@ -20,7 +20,7 @@ namespace {
 
 } // namespace
 
-double MeanOf(const ModNumbers &numbers)
+double MeanOf(std::span<const double> numbers)
 {
     double sum = 0.0;
     for (const double number : numbers) {

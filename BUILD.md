@@ -900,10 +900,13 @@ stored replies, and prints one line for each thing it measured:
   rest, which is what is in no part), the peak resident memory through it, the resident memory and the allocator's bytes after it,
   each per item, and `sizeof(Item)`;
 - the texts an item holds, by kind (name, base type, icon, id, property
-  names and values, modifier lines, the keys of the modifier table, and so
-  on): how many there are, in how many buffers, how many are distinct, the
-  bytes as held and the bytes if each distinct text were held once. A buffer
-  Qt shares between texts is counted once;
+  names and values, modifier lines, and so on): how many there are, in how
+  many buffers, how many are distinct, the bytes as held and the bytes if
+  each distinct text were held once. A buffer Qt shares between texts is
+  counted once;
+- the table of modifier lines the items share (`modifier_table.*`): how many
+  distinct lines it holds, what they are made of, and the bytes of its
+  records without the texts;
 - a refilter, for eleven searches (none, a flag, an item level, an armour and
   a DPS range, a name's text, a category, and four of modifiers): the share
   of the items that matches, the matching alone, the whole of
@@ -911,7 +914,8 @@ stored replies, and prints one line for each thing it measured:
   after it;
 - the sort keys of four columns (name, armour, DPS, price): building them,
   sorting them, and their bytes;
-- a delta: one stash replaced while a filter is active, in each view.
+- a delta: one stash replaced while a filter is active (the item level, and
+  a row of a modifier), in each view.
 
 It does not measure the local control's `items`: what answers that is built
 on the main window, and wants the whole application over a store of the
@@ -953,7 +957,8 @@ place the 40 items it has in one real account. Two things follow for the
 reader. The distinct texts of such a world are a floor: it has the few
 hundred names and modifier lines of the fixtures however large it is, where
 a real account has more of them the larger it is, so "held once" says the
-least that sharing could leave, not what it would leave. And its items are
+least that sharing could leave, not what it would leave, and the table of
+modifier lines, with a search's reading of it, is at its smallest. And its items are
 the fixtures' mix, which was chosen for what the items show and not for how
 often an account holds them.
 
