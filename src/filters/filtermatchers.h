@@ -37,6 +37,6 @@ bool matches(const Item &item, const MinMaxState &state, const MinMaxPayload &pa
 bool matches(const Item &item, const SocketsState &state, const SocketsPayload &payload);
 bool matches(const Item &item, const BoolState &state, const BoolPayload &payload);
 bool matches(const Item &item, const ModsState &state, const ModsPayload &payload);
-// One filter asked of one item. A scan asks an ItemMatcher (itemmatcher.h),
+// One filter asked of one item. A search asks an ItemMatcher (itemmatcher.h),
 // which works out once what the mods filter asks and not for every item.
 bool MatchesFilter(const Item &item, const FilterSpec &spec, const FilterState &state);

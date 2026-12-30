@@ -2,6 +2,7 @@
 // Decisions: M3
 
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -80,6 +81,7 @@ private slots:
     void aModIsSummedFromTheLinesOfAnItem_data();
     void aModIsSummedFromTheLinesOfAnItem();
     void aLineSeenFirstAfterTheSearchWasSetIsFound();
+    void aDeltaReadsOnlyTheModLinesItBrought();
     // #418: a guardian's items show under their character.
     void containerItemsShowUnderTheirCharacterThroughADelta_data();
     void containerItemsShowUnderTheirCharacterThroughADelta();
@@ -1261,6 +1263,88 @@ void SearchTest::aLineSeenFirstAfterTheSearchWasSetIsFound()
     QCOMPARE(sum.of(*late), std::optional(6.0));
 }
 
+// A delta costs what it brings (M3 D3): the rows of the Mods filter read the
+// lines that came with it, each for itself, and not those the session has
+// seen before. One of the names here is on no item until the delta.
+void SearchTest::aDeltaReadsOnlyTheModLinesItBrought()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
+    const ItemLocation other = makeTestStashLocation("stash-b", "Beta Tab", 1);
+    buyoutFixture.manager->SetStashTabLocations({tab, other});
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const qsizetype modsIndex = findFilterIndex<ModsPayload>(catalog, "Mods");
+    const auto hat = [](const ItemLocation &place, const QString &id, int buttons, int bells) {
+        QString lines = QString(R"json({"description": "%1 Buttons on this Hat"})json").arg(buttons);
+        if (bells > 0) {
+            lines += QString(R"json(, {"description": "%1 Bells on this Hat"})json").arg(bells);
+        }
+        return makeSearchItem(id,
+                              id,
+                              "Hat",
+                              place,
+                              QString(R"json(, "explicitMods": [%1])json").arg(lines));
+    };
+    // At least 5 buttons, or at least 5 bells.
+    const auto asking = [](double least) {
+        return ModsState{{StatGroup{StatGroupType::Count,
+                                    {ModRow{"# Buttons on this Hat", least},
+                                     ModRow{"explicit # Bells on this Hat", least}},
+                                    1.0}}};
+    };
+    const auto shown = [](const Search &search) {
+        QStringList ids;
+        for (const auto &item : search.items()) {
+            ids << item->id();
+        }
+        ids.sort();
+        return ids;
+    };
+
+    Search search(*buyoutFixture.manager, "Hats", catalog);
+    search.setFilterState(modsIndex, asking(5));
+    auto &probes = ModelProbes::instance();
+    const auto counting = qScopeGuard([&probes] {
+        probes.enabled = false;
+        probes.reset();
+    });
+    probes.reset();
+    probes.enabled = true;
+
+    const Items first = {hat(tab, "four", 4, 0), hat(tab, "six", 6, 0)};
+    search.FilterItems(first);
+    QCOMPARE(shown(search), QStringList{"six"});
+    const auto line_count = [&first] {
+        return static_cast<std::int64_t>(first.front()->mod_line_table()->read().lineCount());
+    };
+    const std::int64_t before = line_count();
+    QCOMPARE(probes.mod_lines_read, 2 * before);
+
+    // Four lines nobody had, and one the first items have.
+    Items arrivals = {hat(other, "bells", 1, 7), hat(other, "few", 4, 2)};
+    arrivals.push_back(hat(other, "seven", 7, 0));
+    const std::int64_t brought = line_count() - before;
+    QCOMPARE(brought, std::int64_t(4));
+    probes.reset();
+    QVERIFY(search.ApplyTabDelta(other, arrivals).processed);
+    QCOMPARE(shown(search), QStringList({"bells", "seven", "six"}));
+    QCOMPARE(probes.mod_lines_read, 2 * brought);
+
+    // Lines it has read already: nothing to read, in either kind of scan.
+    probes.reset();
+    QVERIFY(search.ApplyTabDelta(other, {arrivals.front()}).processed);
+    search.ReconcileFinalSnapshot({first[0], first[1], arrivals.front()});
+    search.FilterItems({first[0], first[1], arrivals.front()});
+    QCOMPARE(shown(search), QStringList({"bells", "six"}));
+    QCOMPARE(probes.mod_lines_read, 0);
+
+    // Another state asks anew.
+    search.setFilterState(modsIndex, asking(7));
+    search.FilterItems({first[0], first[1], arrivals.front()});
+    QCOMPARE(shown(search), QStringList{"bells"});
+    QCOMPARE(probes.mod_lines_read, 2 * line_count());
+}
+
 // #784: the filters of a group that is off are no filters. A search with no
 // other is unfiltered (M3 D2 rule 5), one with another is filtered by that
 // one, and the states stay.
@@ -1292,7 +1376,7 @@ void SearchTest::groupThatIsOffTakesNoPart()
     QCOMPARE(search.GetCaption(), "Off [2]");
     QCOMPARE(search.buckets().size(), 2);
     QVERIFY(!search.defaultExpanded());
-    QVERIFY(search.activeFilters().matches(*items.front()));
+    QVERIFY(search.MatchesActiveFilters(*items.front()));
     QVERIFY(!search.UsesBuyoutDependentFilter());
     QCOMPARE(std::get<BoolState>(search.filterStateAt(pricedIndex)), BoolState{true});
 
@@ -1301,7 +1385,7 @@ void SearchTest::groupThatIsOffTakesNoPart()
     search.FilterItems(items);
     QCOMPARE(search.GetCaption(), "Off [1]");
     QVERIFY(search.defaultExpanded());
-    QVERIFY(!search.activeFilters().matches(*items.back()));
+    QVERIFY(!search.MatchesActiveFilters(*items.back()));
 
     search.setGroupsOff({});
     search.FilterItems(items);

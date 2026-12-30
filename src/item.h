@@ -291,7 +291,7 @@ public:
     // table (ModSum, filters/modsmatcher.h).
     const std::vector<ItemModLine> &mod_lines() const { return m_mod_lines; }
     // The table the ids are of.
-    const ModLineTable &mod_line_table() const { return *m_mod_line_table; }
+    const std::shared_ptr<const ModLineTable> &mod_line_table() const { return m_mod_line_table; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
     // The damage of each element a weapon has, a range ("10-20"). Its type is
     // the element: an ElementalDamageType (itemconstants.h).

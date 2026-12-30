@@ -30,7 +30,7 @@ namespace {
 ModTable modTableOf(const Item &item)
 {
     ModTable table;
-    const auto lines = item.mod_line_table().read();
+    const auto lines = item.mod_line_table()->read();
     for (const ItemModLine &line : item.mod_lines()) {
         AddLine(lines, line.id, line.sources, table);
     }
@@ -105,7 +105,7 @@ ModTable filedLineByLine(const GameData &game_data, const Item &item)
             }
         }
         AddModToTable(game_data,
-                      item.mod_line_table().text(line.id),
+                      item.mod_line_table()->text(line.id),
                       table,
                       item.unnamed_lines(),
                       sources);

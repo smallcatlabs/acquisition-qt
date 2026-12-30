@@ -39,9 +39,9 @@ namespace {
     void ForEachTable(ItemPointers items, Visit &&visit)
     {
         while (!items.empty()) {
-            const ModLineTable *table = &items.front()->mod_line_table();
+            const ModLineTable *table = items.front()->mod_line_table().get();
             const auto end = std::ranges::find_if(items, [table](const auto &item) {
-                return &item->mod_line_table() != table;
+                return item->mod_line_table().get() != table;
             });
             const auto count = static_cast<size_t>(end - items.begin());
             visit(items.first(count), table->read());

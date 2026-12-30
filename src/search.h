@@ -177,12 +177,15 @@ public:
     // (#268): one state check per such filter.
     bool UsesBuyoutDependentFilter() const;
 
-    // The filters in force, to ask of the items of one scan: a refilter, a
-    // delta's arrivals or a final snapshot (D3). The scan makes it and drops
-    // it, so a search that is not being matched holds nothing for it, and
-    // every scan reads the mod lines there are by then. It reads this search's
-    // states, which are not changed while it lives.
-    ItemMatcher activeFilters() const;
+    // The active-filter membership test: the refilter's, a final snapshot's,
+    // and the one the delta path applies to every arrival (D3). The first
+    // match after the filters changed makes the matcher, and it stays while
+    // they do not, so that a delta reads only the mod lines it brought.
+    bool MatchesActiveFilters(const Item &item);
+    // Drops the matcher, and with it what it holds for each mod line of the
+    // session. Runs where the search stops being the shown one, which is the
+    // only one that is matched; the next match makes another.
+    void ReleaseMatcher() { m_matcher.reset(); }
     // Whether the filter is in force: it is active and its group is not
     // switched off. Every question of what filters this search asks this one.
     bool TakesPart(qsizetype index) const;
@@ -414,6 +417,9 @@ private:
     const FilterCatalog &m_filter_catalog;
     std::vector<FilterState> m_filter_states;
     std::set<FilterGroup> m_groups_off;
+    // Made of the filters above and pointing into their states, so whatever
+    // changes them drops it first (MatchesActiveFilters).
+    std::optional<ItemMatcher> m_matcher;
 
     // True when a filter state changed since the last time this search
     // actually filtered. A tab change alone does not need a refilter; a tab

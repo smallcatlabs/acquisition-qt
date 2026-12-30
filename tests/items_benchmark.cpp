@@ -146,8 +146,9 @@
 // differ, so in a repeated world it is as small as it can be.
 //
 // A refilter, for each of eleven searches: the matching alone (the loop of
-// Search::FilterItems over every item, with the ItemMatcher it makes, whose
-// reading of the table of lines is in it), the whole of Search::FilterItems in the By Tab and in the By Item
+// Search::FilterItems over every item, with a matcher that is new to the
+// search, as after a change of the form, whose reading of the table of lines
+// is in it), the whole of Search::FilterItems in the By Tab and in the By Item
 // view, and the sort pass the window makes after it (ItemsModel::sort), which
 // is where the views differ: By Tab it sorts no bucket of a search that
 // filters nothing and every bucket of one that filters, By Item it sorts all
@@ -1190,7 +1191,7 @@ namespace {
                     "bytes");
 
         // The items of one load share one table.
-        const auto lines = items.front()->mod_line_table().read();
+        const auto lines = items.front()->mod_line_table()->read();
         const auto count = [&results](const char *name, size_t number, const char *unit) {
             results.add(QString("modifier_table.") + name, static_cast<double>(number), unit);
         };
@@ -1422,6 +1423,7 @@ namespace {
     {
         search.SetRefreshReason(Search::RefreshReason::SearchFormChanged);
         const Stopwatch filtering;
+        search.ReleaseMatcher(); // as a changed filter does
         search.FilterItems(items);
         const qint64 filter_ns = filtering.ns();
         const Stopwatch sorting;
@@ -1452,9 +1454,9 @@ namespace {
         for (int run = 0; run <= runs; ++run) {
             matched = 0;
             const Stopwatch matching;
-            ItemMatcher filters = search.activeFilters();
+            search.ReleaseMatcher();
             for (const auto &item : items) {
-                matched += filters.matches(*item);
+                matched += search.MatchesActiveFilters(*item);
             }
             if (run > 0) {
                 match_ns.push_back(matching.ns());

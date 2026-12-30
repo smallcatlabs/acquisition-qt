@@ -7,10 +7,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <limits>
+#include <utility>
 
 #include "filters/filtermatchers.h"
 #include "item.h"
+#include "modelprobes.h"
 
 namespace {
 
@@ -28,7 +31,10 @@ namespace {
 std::optional<double> ModSum::of(const Item &item)
 {
     if (!covers(item)) {
-        readTable(item.mod_line_table());
+        readNewLines(item);
+    }
+    if (!m_asked) {
+        return std::nullopt;
     }
     // In the order of the lines, on which a sum of fractions depends in its
     // last digit.
@@ -44,7 +50,7 @@ std::optional<double> ModSum::of(const Item &item)
         if (!m_added.empty()) {
             take(m_added[line.id]);
         }
-        if (((line.sources & m_source) != 0) && !m_added_by_source.empty()) {
+        if (((line.sources & m_asked->source) != 0) && !m_added_by_source.empty()) {
             take(m_added_by_source[line.id]);
         }
     }
@@ -53,40 +59,53 @@ std::optional<double> ModSum::of(const Item &item)
 
 bool ModSum::covers(const Item &item) const
 {
-    // The items of a scan were built before it, so all but the first are
-    // covered, unless they are of other game data (a test's).
-    return (m_table == &item.mod_line_table())
+    // Another table is that of other game data (a test's).
+    return (m_table == item.mod_line_table())
            && std::ranges::all_of(item.mod_lines(), [this](const ItemModLine &line) {
                   return line.id < m_line_count;
               });
 }
 
-void ModSum::readTable(const ModLineTable &table)
+void ModSum::readNewLines(const Item &item)
 {
-    const ModLineTable::Reader lines = table.read();
-    m_table = &table;
-    m_line_count = lines.lineCount();
-    m_added.clear();
-    m_added_by_source.clear();
-    m_source = 0;
-    const auto asked = lines.find(m_name);
-    if (!asked) {
-        return;
+    if (m_table != item.mod_line_table()) {
+        m_table = item.mod_line_table();
+        m_asked.reset();
+        m_added.clear();
+        m_added_by_source.clear();
+        m_line_count = 0;
     }
-    m_source = asked->source;
+    const ModLineTable::Reader lines = m_table->read();
+    const size_t first = std::exchange(m_line_count, lines.lineCount());
+    if (auto &probes = ModelProbes::instance(); probes.enabled) {
+        probes.mod_lines_read += static_cast<std::int64_t>(m_line_count - first);
+    }
+    if (!m_asked) {
+        // No line read before adds to a name that was not there; the new
+        // ones may.
+        m_asked = lines.find(m_name);
+        if (!m_asked) {
+            return;
+        }
+    }
     const auto add_to = [this](std::vector<double> &added, size_t id, double value) {
         if (added.empty()) {
             added.assign(m_line_count, kNothing);
         }
         Add(added[id], value);
     };
-    for (size_t id = 0; id < m_line_count; ++id) {
+    for (std::vector<double> *added : {&m_added, &m_added_by_source}) {
+        if (!added->empty()) {
+            added->resize(m_line_count, kNothing);
+        }
+    }
+    for (size_t id = first; id < m_line_count; ++id) {
         lines.forEachAddend(static_cast<ModLineTable::LineId>(id),
                             [&](const ModLineTable::Addend &addend, double value, size_t) {
-                                if (addend.key == asked->key) {
+                                if (addend.key == m_asked->key) {
                                     add_to(m_added, id, value);
-                                } else if ((m_source != 0) && addend.has_sources
-                                           && (addend.name_id == asked->sourced_name)) {
+                                } else if ((m_asked->source != 0) && addend.has_sources
+                                           && (addend.name_id == m_asked->sourced_name)) {
                                     add_to(m_added_by_source, id, value);
                                 }
                             });

@@ -109,6 +109,7 @@ void Search::setFilterState(qsizetype index, FilterState state)
     if (current == state) {
         return;
     }
+    ReleaseMatcher();
     current = std::move(state);
     m_states_dirty = true;
 }
@@ -118,6 +119,7 @@ void Search::setGroupsOff(std::set<FilterGroup> groups)
     if (m_groups_off == groups) {
         return;
     }
+    ReleaseMatcher();
     m_groups_off = std::move(groups);
     m_states_dirty = true;
 }
@@ -415,9 +417,8 @@ void Search::FilterItems(const Items &items)
 
     // Try to minimize the number of times we have to loop over each item,
     // because some players have hundreds of thousands or millions of items.
-    ItemMatcher filters = activeFilters();
     for (const auto &item : items) {
-        if (filters.matches(*item)) {
+        if (MatchesActiveFilters(*item)) {
             // This item passed through all the filters: add it to the
             // "By Item" bucket.
             m_bucket_by_item.front().AddItem(item);
@@ -525,9 +526,8 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
     // Filter the arrivals once. O(delta).
     Items accepted;
     accepted.reserve(items.size());
-    ItemMatcher filters = activeFilters();
     for (const auto &item : items) {
-        if (filters.matches(*item)) {
+        if (MatchesActiveFilters(*item)) {
             accepted.push_back(item);
         }
     }
@@ -792,9 +792,8 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     state.reserve(published.size());
     Items accepted;
     const bool by_item = (m_current_mode == ViewMode::ByItem);
-    ItemMatcher filters = activeFilters();
     for (const auto &item : published) {
-        if (!filters.matches(*item)) {
+        if (!MatchesActiveFilters(*item)) {
             continue;
         }
         state.emplace(item.get(), kAccepted);
@@ -1030,15 +1029,17 @@ bool Search::UsesBuyoutDependentFilter() const
     return false;
 }
 
-ItemMatcher Search::activeFilters() const
+bool Search::MatchesActiveFilters(const Item &item)
 {
-    ItemMatcher filters;
-    for (qsizetype index = 0; index < filterStateCount(); ++index) {
-        if (TakesPart(index)) {
-            filters.add(m_filter_catalog[index], filterStateAt(index));
+    if (!m_matcher) {
+        m_matcher.emplace();
+        for (qsizetype index = 0; index < filterStateCount(); ++index) {
+            if (TakesPart(index)) {
+                m_matcher->add(m_filter_catalog[index], filterStateAt(index));
+            }
         }
     }
-    return filters;
+    return m_matcher->matches(item);
 }
 
 const ItemLocation &Search::canonicalLocation(const ItemLocation &embedded) const

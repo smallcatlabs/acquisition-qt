@@ -370,9 +370,9 @@ void ItemTest::twoThreadsGiveTheItemsOneThreadGives()
         QStringList said;
         for (const auto &item : items) {
             for (const ItemModLine &line : item->mod_lines()) {
-                said << item->mod_line_table().text(line.id)
+                said << item->mod_line_table()->text(line.id)
                             + QString(" | %1 %2").arg(int(line.section)).arg(line.sources);
-                const ModTable added = modTableOf(item->mod_line_table(), line.id);
+                const ModTable added = modTableOf(*item->mod_line_table(), line.id);
                 for (const auto &[name, value] : std::map(added.begin(), added.end())) {
                     said << QString("  %1 = %2").arg(name).arg(value, 0, 'g', 17);
                 }

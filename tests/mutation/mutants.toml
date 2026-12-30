@@ -251,11 +251,29 @@ kind = "edge"
 file = "src/search.cpp"
 what = "Filters that take no part are asked of the items all the same (switched-off groups still apply)"
 old = '''
-        if (TakesPart(index)) {
-            filters.add('''
+            if (TakesPart(index)) {
+                m_matcher->add('''
 new = '''
-        if (index >= 0) {
-            filters.add('''
+            if (index >= 0) {
+                m_matcher->add('''
+
+[[mutant]]
+id = "SRCH44"
+area = "search"
+kind = "logic"
+file = "src/filters/modsmatcher.cpp"
+what = "A delta that brings a new mod line has the whole table of lines read again (a refresh of many tabs slows down with all the session has seen)"
+old = 'if (m_table != item.mod_line_table()) {'
+new = 'if (m_table) {'
+
+[[mutant]]
+id = "SRCH45"
+area = "search"
+kind = "wiring"
+file = "src/ui/treeviewcontroller.cpp"
+what = "A search that is no longer shown keeps what its Mods filter worked out for every mod line"
+old = 'm_search->ReleaseMatcher();'
+new = ''
 
 [[mutant]]
 id = "SRCH08"
@@ -598,7 +616,7 @@ area = "items"
 kind = "logic"
 file = "src/filters/modsmatcher.cpp"
 what = "A mod under a source sums the lines of every source (a row for an implicit finds an explicit)"
-old = 'if (((line.sources & m_source) != 0) && !m_added_by_source.empty()) {'
+old = 'if (((line.sources & m_asked->source) != 0) && !m_added_by_source.empty()) {'
 new = 'if (!m_added_by_source.empty()) {'
 
 [[mutant]]

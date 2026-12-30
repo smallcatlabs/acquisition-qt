@@ -6,7 +6,7 @@
 #include <QString>
 
 #include <cstddef>
-#include <cstdint>
+#include <memory>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -16,19 +16,20 @@
 
 class Item;
 
-// What the items of one scan have of one mod: the sum of their lines, by the
-// name a search asks for (#1003). The name can be one line's own text, a
+// What items have of one mod: the sum of their lines, by the name a search
+// asks for (#1003). The name can be one line's own text, a
 // total's (PseudoMods), or either kind of name with the word of a source
 // before it, in any case.
 //
-// The first item asked has the table of all lines read once, for what each
-// of them adds to the name. After that an item is a look-up by id for each
-// of its lines: no text, no hash, no lock, nothing that another thread
-// writes.
+// The first item asked has the table of all lines read, for what each of
+// them adds to the name. After that an item is a look-up by id for each of
+// its lines: no text, no hash, no lock, nothing that another thread writes.
+// An item with a line the table did not have then has the lines read that
+// have come since, and no other: what a reply costs follows the reply (M3
+// D3), not all that the session has seen.
 //
-// One lives as long as a scan and is made again for the next: reading the
-// table is far cheaper than a scan of many items, and a search that is not
-// being matched then holds nothing, whatever number of tabs a window has.
+// It holds eight bytes for each line of the table, twice that for a name
+// with a source, where any line adds to the name (Search::ReleaseMatcher).
 class ModSum
 {
 public:
@@ -41,22 +42,26 @@ public:
     std::optional<double> of(const Item &item);
 
 private:
-    // Whether the table was read when it held all of the item's lines.
+    // Whether the lines read so far have all of the item's.
     bool covers(const Item &item) const;
-    void readTable(const ModLineTable &table);
+    // Reads the lines of the item's table that were not read before.
+    void readNewLines(const Item &item);
 
     QString m_name;
-    const ModLineTable *m_table{nullptr};
+    // What the name is in the table; nothing while no line adds to it.
+    std::optional<ModLineTable::Asked> m_asked;
+    // Shared, so that no other table can come to be at its address.
+    std::shared_ptr<const ModLineTable> m_table;
     // By a line's id, what it adds to the name, and what it adds where it
     // has the source asked for; kNothing for most. Empty where no line of
     // the table adds anything.
     std::vector<double> m_added;
     std::vector<double> m_added_by_source;
-    std::uint8_t m_source{0};
-    size_t m_line_count{0}; // of the table when it was read
+    size_t m_line_count{0}; // of the lines read
 };
 
-// The mods filter over one scan. The state it is made of must live as long.
+// The mods filter, for as long as its state stays as it is: the state must
+// live as long.
 class ModsMatcher
 {
 public:
