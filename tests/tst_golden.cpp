@@ -29,8 +29,9 @@
 // A golden file says that something changed, not that something is wrong. So
 // every reply is also asked the rules of corpusrules.h, and what breaks one
 // must be what tests/fixtures/golden-known-violations.txt lists: a violation
-// that is not there fails, and so does a line there that holds again.
-// ACQ_UPDATE_GOLDEN does not write that file.
+// that is not there fails, and so does a line there that holds again. What a
+// row and a filter say differently under one key is listed there by its
+// kind, once for every reply. ACQ_UPDATE_GOLDEN does not write that file.
 
 #include <QTest>
 
@@ -44,8 +45,6 @@
 #include <algorithm>
 #include <array>
 #include <clocale>
-#include <functional>
-#include <iterator>
 #include <map>
 #include <optional>
 #include <string>
@@ -116,15 +115,22 @@ namespace {
 
     const char *const kKnownViolations = "golden-known-violations.txt";
 
-    // The lines of the known violations: "<file> | <item> | <rule> | <what>".
-    // A line that begins with # is a comment.
-    QStringList knownViolations()
+    // What a line of the known violations begins with where it is of every
+    // reply: a kind of difference between a row and a filter.
+    const char *const kEveryReply = "* | ";
+
+    // The lines of the known violations. One of a reply is "<file> | <item> |
+    // <rule> | <what>", and one of every reply (`every_reply`) is "* | <n>
+    // items in <m> replies | <rule> | <kind>". A line that begins with # is
+    // a comment.
+    QStringList knownViolations(bool every_reply = false)
     {
         QStringList lines;
         for (const QByteArray &line :
              corpus::readFile(payloadDir().filePath(QString("../") + kKnownViolations)).split('\n')) {
             const QString text = QString::fromUtf8(line).trimmed();
-            if (!text.isEmpty() && !text.startsWith('#')) {
+            if (!text.isEmpty() && !text.startsWith('#')
+                && (text.startsWith(kEveryReply) == every_reply)) {
                 lines << text;
             }
         }
@@ -298,6 +304,8 @@ private slots:
     void everyGoldenFileHasItsPayload();
     void everyFilterReadsSomethingOfSomeItem();
     void everyKnownViolationIsOfAReplyAtHand();
+    // #1003.
+    void everyDifferenceOfARowAndItsFilterIsListed();
     // #644.
     void everyModOfAPoe2ItemHasAModName();
     // #560: the audit, run on the sample, against what is pinned above.
@@ -456,10 +464,6 @@ std::vector<corpus::Violation> GoldenTest::violationsOf(const Sample &sample,
                                                         const corpus::Reply &reply) const
 {
     std::vector<corpus::Violation> found = corpus::itemViolations(reply);
-    // What a row and a filter say under one key, with the columns of a
-    // search on the filters the reply was read with.
-    const Search search(*m_buyouts->manager, "Rules", *loadedOf(sample).filters);
-    std::ranges::move(corpus::sharedKeyViolations(reply, search), std::back_inserter(found));
     const auto same = [&found, &reply](const char *rule, const corpus::Reply &again) {
         const QString change = firstChange(reply.dump, again.dump);
         if (!change.isEmpty()) {
@@ -633,6 +637,85 @@ void GoldenTest::everyKnownViolationIsOfAReplyAtHand()
         }
     }
     QVERIFY2(astray.isEmpty(), qPrintable(astray.join('\n')));
+}
+
+// What an item's row says under a key and what the filter of that key reads
+// are one thing (the rule `shared-key` of corpusrules.h), for every item of
+// every reply, with the columns of a search on the filters the reply was
+// read with. Where they are not, the difference is of a kind, and the known
+// violations list each kind once, with how many items of how many replies
+// show it (#1003). A kind that is not listed fails. So does a line whose kind
+// is found no more, or is shown by another number of items or of replies
+// than the line says: a reply added with such an item is counted in.
+void GoldenTest::everyDifferenceOfARowAndItsFilterIsListed()
+{
+    struct Shown
+    {
+        int items = 0;
+        // The replies that show the kind, each with how many of its items
+        // do, and the first difference of the first reply.
+        QStringList replies;
+        QString first;
+    };
+    std::map<QString, Shown> kinds;
+    for (const Sample &sample : kSamples) {
+        const Search search(*m_buyouts->manager, "Rules", *loadedOf(sample).filters);
+        for (const QString &file : sample.files()) {
+            std::map<QString, int> in_reply;
+            for (const corpus::SharedKeyDifference &difference :
+                 corpus::sharedKeyDifferences(replyOf(file, sample), search)) {
+                Shown &shown = kinds[difference.kind];
+                if (shown.items++ == 0) {
+                    shown.first = QString("%1 | %2 | %3")
+                                      .arg(sample.nameOf(file), difference.item, difference.what);
+                }
+                ++in_reply[difference.kind];
+            }
+            for (const auto &[kind, items] : in_reply) {
+                kinds[kind].replies << QString("%1 %2").arg(sample.nameOf(file)).arg(items);
+            }
+        }
+    }
+
+    const QStringList known = knownViolations(true);
+    QStringList found;
+    QStringList unknown;
+    for (const auto &[kind, shown] : kinds) {
+        const qsizetype replies = shown.replies.size();
+        found << QString("%1%2 %3 in %4 %5 | shared-key | %6")
+                     .arg(kEveryReply)
+                     .arg(shown.items)
+                     .arg(shown.items == 1 ? "item" : "items")
+                     .arg(replies)
+                     .arg(replies == 1 ? "reply" : "replies")
+                     .arg(kind);
+        if (!known.contains(found.last())) {
+            unknown << "  " + found.last() << "    the first: " + shown.first
+                    << "    the items of each reply: " + shown.replies.join(", ");
+        }
+    }
+    QStringList holds;
+    for (const QString &line : known) {
+        if (!found.contains(line) || (known.count(line) > 1)) {
+            holds << "  " + line;
+        }
+    }
+    QStringList wrong;
+    if (!unknown.isEmpty()) {
+        wrong << QString("What a row says under a key is not what the filter of the key reads "
+                         "(the rule shared-key of tests/corpusrules.h), and tests/fixtures/%1 "
+                         "does not list it so. Fix it, or list it there by hand for whoever "
+                         "will:\n")
+                         .arg(kKnownViolations)
+                     + unknown.join('\n');
+    }
+    if (!holds.isEmpty()) {
+        wrong << QString("Listed in tests/fixtures/%1, and not what is found now: take the "
+                         "line out, or count its items again:\n")
+                         .arg(kKnownViolations)
+                     + holds.join('\n');
+    }
+    QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
 }
 
 // Every mod line of the Path of Exile 2 characters is found by a mod name of
@@ -848,62 +931,155 @@ void GoldenTest::everyRuleOfAnItemCanFail()
 }
 
 // The rule `shared-key` asks a filter what a row says under the filter's key
-// (#998). The application's own filters break it for no item of the belt's
-// reply. Filters that have a column's key and read something else do: a
-// range that reads another number, a flag that says the opposite, and one
-// that says the same of every item.
+// (#998, #1003). The scene's one item is a belt, here with a price: its row
+// says a name, a price, an item level, and that it is crafted and
+// enchanted, and nothing under any other key. Each filter below is the one
+// filter of a catalogue, under the key of a column, and the rule says of it
+// what stands beside it: the kind of the difference, then the difference;
+// nothing of a filter that reads what the row says.
 void GoldenTest::theRuleOfASharedKeyCanFail()
 {
-    const auto wire = json::readStash(readScene("stash-one-belt.json"));
+    QJsonObject stash = QJsonDocument::fromJson(readScene("stash-one-belt.json")).object();
+    QJsonObject belt = stash.value("items").toArray().first().toObject();
+    QCOMPARE(belt.value("name").toString(), QString("Skull Bond"));
+    belt.insert("note", "~b/o 5 chaos");
+    stash.insert("items", QJsonArray{belt});
+    const auto wire = json::readStash(QJsonDocument(stash).toJson());
     QVERIFY(wire.has_value());
-    const auto broken = [this, &wire](const FilterCatalog &filters) {
+
+    const auto filter = [](const char *key, FilterPayload payload) {
+        return FilterSpec{QString("wrong.") + key,
+                          key,
+                          key,
+                          FilterGroup::Misc,
+                          RefreshMode::Immediate,
+                          std::move(payload)};
+    };
+    // A range that reads `value` of every item, or no number of any.
+    const auto range = [&filter](const char *key,
+                                 std::optional<double> value,
+                                 std::optional<double> absent = std::nullopt) {
+        return filter(key,
+                      MinMaxPayload{[value](const Item &) { return value.value_or(0); },
+                                    [value](const Item &) { return value.has_value(); },
+                                    absent});
+    };
+    const auto flag = [&filter](const char *key, bool holds) {
+        return filter(key, BoolPayload{[holds](const Item &) { return holds; }});
+    };
+    const auto text = [&filter](const char *key, const QString &searched) {
+        return filter(key, TextPayload{[searched](const Item &) { return searched; }});
+    };
+    const auto rarity = [&filter](const char *key) {
+        return filter(key, ComboPayload{ComboMatchKind::Rarity, kAnyFilterChoice, RarityChoices()});
+    };
+
+    struct Case
+    {
+        FilterSpec filter;
+        QStringList said;
+    };
+    const QString asked_78 = "{\"min\": 77.99922, \"max\": 78.00078}";
+    const QString asked_5 = "{\"min\": 4.99995, \"max\": 5.00005}";
+    const QString name = "'Skull Bond Cord Belt'";
+    const std::vector<Case> cases{
+        // A range, of a row that says a number.
+        {range("item_level", 78), {}},
+        {range("item_level", 79),
+         {"item_level: the row says a number, and the filter wrong.item_level reads another number",
+          "item_level: the row says 78, and the filter wrong.item_level asked " + asked_78
+              + " does not find the item: it reads 79"}},
+        {range("item_level", std::nullopt),
+         {"item_level: the row says a number, and the filter wrong.item_level reads no number",
+          "item_level: the row says 78, and the filter wrong.item_level asked " + asked_78
+              + " does not find the item: it reads no number"}},
+        // Of a row that says a text: the first number written in it, or
+        // none.
+        {range("price", 5), {}},
+        {range("price", 6),
+         {"price: the row says a text, and the filter wrong.price reads another number",
+          "price: the row says 'b/o 5 chaos', and the filter wrong.price asked " + asked_5
+              + " does not find the item: it reads 6"}},
+        {range("name", std::nullopt), {}},
+        {range("name", 1),
+         {"name: the row says a text, and the filter wrong.name reads a number",
+          "name: the row says " + name + ", and the filter wrong.name reads 1"}},
+        // Of a row that says nothing: no number, or the one that the filter
+        // says an item without the number counts as.
+        {range("dps", std::nullopt), {}},
+        {range("dps", 5),
+         {"dps: the row says nothing, and the filter wrong.dps reads a number",
+          "dps: the row says nothing, and the filter wrong.dps reads 5"}},
+        {range("dps", std::nullopt, 0), {}},
+        {range("dps", 0, 0), {}},
+        {range("dps", 20, 0),
+         {"dps: the row says nothing, and the filter wrong.dps reads a number",
+          "dps: the row says nothing, and the filter wrong.dps reads 20"}},
+        // A flag, also of a row that says a text.
+        {flag("crafted", true), {}},
+        {flag("crafted", false),
+         {"crafted: the row says true, and the filter wrong.crafted reads false",
+          "crafted: the row says true, and the filter wrong.crafted asked true does not find the "
+          "item: it reads false"}},
+        {flag("price", false),
+         {"price: the row says a text, and the filter wrong.price reads false",
+          "price: the row says 'b/o 5 chaos', and the filter wrong.price asked true does not find "
+          "the item: it reads false"}},
+        {flag("corrupted", false), {}},
+        {flag("corrupted", true),
+         {"corrupted: the row says nothing, and the filter wrong.corrupted reads true",
+          "corrupted: the row says nothing, and the filter wrong.corrupted reads true"}},
+        // A text: one that holds the row's, one that is a part of the
+        // row's, and none.
+        {text("name", "The Skull Bond Cord Belt of a scene"), {}},
+        {text("name", "Cord Belt"),
+         {"name: the row says a text, and the filter wrong.name reads a text that does not hold it",
+          "name: the row says " + name + ", and the filter wrong.name asked " + name
+              + " does not find the item: it reads 'Cord Belt'"}},
+        {text("name", ""),
+         {"name: the row says a text, and the filter wrong.name reads nothing",
+          "name: the row says " + name + ", and the filter wrong.name asked " + name
+              + " does not find the item: it reads nothing"}},
+        {text("corrupted", ""), {}},
+        {text("corrupted", "Cord Belt"),
+         {"corrupted: the row says nothing, and the filter wrong.corrupted reads a text",
+          "corrupted: the row says nothing, and the filter wrong.corrupted reads 'Cord Belt'"}},
+        // A list: the belt is rare, which two choices of the list find it
+        // by, and neither is its name.
+        {rarity("name"),
+         {"name: the row says a text, and the filter wrong.name reads another choice",
+          "name: the row says " + name + ", and the filter wrong.name asked " + name
+              + " does not find the item: it reads 'Rare; Any Non-Unique'"}},
+        {rarity("corrupted"),
+         {"corrupted: the row says nothing, and the filter wrong.corrupted reads a choice",
+          "corrupted: the row says nothing, and the filter wrong.corrupted reads 'Rare; Any "
+          "Non-Unique'"}},
+        // A list that has no choice finds it by none.
+        {filter("corrupted", ComboPayload{ComboMatchKind::Rarity, kAnyFilterChoice, {}}), {}},
+        // What no row says.
+        {filter("name", SocketsPayload{SocketsScope::Item}),
+         {"name: the row says a text, and the filter wrong.name reads what no row says",
+          "name: the row says " + name + ", and the filter wrong.name reads what no row says"}},
+        {filter("corrupted", ModsPayload{}),
+         {"corrupted: the row says nothing, and the filter wrong.corrupted reads what no row says",
+          "corrupted: the row says nothing, and the filter wrong.corrupted reads what no row "
+          "says"}},
+    };
+    for (const Case &tried : cases) {
+        const FilterCatalog filters({tried.filter});
         const corpus::Reply reply = corpus::readReply(emptyGameData(),
                                                       wire.value(),
                                                       corpus::dumpShop,
                                                       &filters);
         const Search search(*m_buyouts->manager, "Rules", filters);
-        QStringList what;
-        for (const corpus::Violation &violation : corpus::sharedKeyViolations(reply, search)) {
-            what << violation.rule + ": " + violation.what;
+        QStringList said;
+        for (const corpus::SharedKeyDifference &difference :
+             corpus::sharedKeyDifferences(reply, search)) {
+            said << difference.kind << difference.what;
         }
-        return what;
-    };
-    QCOMPARE(broken(BuildFilterCatalog(*m_buyouts->manager, emptyGameData())), QStringList());
-
-    const auto range = [](const char *key, std::function<double(const Item &)> value) {
-        return FilterSpec{QString("wrong.") + key,
-                          key,
-                          key,
-                          FilterGroup::Misc,
-                          RefreshMode::Immediate,
-                          MinMaxPayload{std::move(value),
-                                        [](const Item &) { return true; },
-                                        std::nullopt}};
-    };
-    const auto flag = [](const char *key, std::function<bool(const Item &)> predicate) {
-        return FilterSpec{QString("wrong.") + key,
-                          key,
-                          key,
-                          FilterGroup::Misc,
-                          RefreshMode::Immediate,
-                          BoolPayload{std::move(predicate)}};
-    };
-    const FilterCatalog wrong({
-        range("item_level", [](const Item &item) { return item.ilvl() + 1; }),
-        flag("corrupted", [](const Item &item) { return !item.corrupted(); }),
-        flag("price", [](const Item &) { return true; }),
-        // Right: the rule says nothing of it.
-        flag("crafted", [](const Item &item) { return item.crafted(); }),
-    });
-    QCOMPARE(broken(wrong),
-             QStringList({
-                 "shared-key: price: the row says nothing, and the filter wrong.price asked "
-                 "false does not find the item",
-                 "shared-key: corrupted: the row says nothing, and the filter wrong.corrupted "
-                 "asked false does not find the item",
-                 "shared-key: item_level: the row says 78, and the filter wrong.item_level "
-                 "asked {\"min\": 77.99922, \"max\": 78.00078} does not find the item",
-             }));
+        // As one text each, so that a failure shows the case.
+        QCOMPARE(said.join('\n'), tried.said.join('\n'));
+    }
 }
 
 // The game data gives some names entries of several item classes. Which one
