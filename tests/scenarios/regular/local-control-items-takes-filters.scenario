@@ -31,11 +31,11 @@ check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}}
   | }
 
 # What a row says as `category` is a choice of the filter Category, and can
-# be given back to it: the ring's row above says `rings`. The sandbox's game
+# be given back to it: the ring's row above says `Rings`. The sandbox's game
 # data has the base types of the ring, of the belt and of both jewels
 # (tests/fixtures/repoe/README.md), and not that of the body armour or of
 # the gem, whose rows have no `category`.
-check control items {"search": {"filters": {"type_filters.category": {"value": "rings"}}}}
+check control items {"search": {"filters": {"type_filters.category": {"value": "Rings"}}}}
   | {
   |     "items": [
   |         {"category":"Rings","id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
