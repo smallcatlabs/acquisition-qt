@@ -444,17 +444,24 @@ does not touch your selection.
 - `places` must be given, unless the call says `lists_only` (below): a tool
   that acts is told what it acts on. To refresh every tab and character, say
   so with `{"places": {}}`.
+- `{"places": {}}` does what **Tabs → Refresh all tabs** does: it fetches the
+  list of your stash tabs and the list of your characters, and the items of
+  every tab and character they name, also of one that is new in the game.
+  With any key, `places` selects among the tabs and characters Acquisition
+  knows, which `tabs` lists, and no other is refreshed: one that is new is
+  not among them until `{"places": {}}` or `lists_only` has fetched the
+  lists.
 - `refresh_running` says whether a refresh is running now, as the same key
   of `status` does: it is `true` when the tool has started one. `matched`,
   `places`, `left_out`, `matched_nothing` and `limit` are as in `tabs`, and
   say which tabs and characters the refresh is of; a row is as it was before
-  the refresh. `limit` only limits the rows answered: every place selected is
-  refreshed.
+  the refresh, so a tab or character that is new has no row. `limit` only
+  limits the rows answered: every place selected is refreshed.
 - The tool answers as soon as the refresh has started. It does not wait for
   it to end, and does not say how it went: `status` says whether a refresh is
   running, and how the last one ended.
-- If `places` selects nothing, nothing is started, and `refresh_running` is
-  `false`. That is not a failure.
+- If the keys of `places` select nothing, nothing is started, and
+  `refresh_running` is `false`. That is not a failure.
 - `refresh_running` can be `false` although `places` selected something.
   Then no refresh is running and none is to be waited for: Acquisition
   started none, as for a stash tab that the game no longer lists, or the

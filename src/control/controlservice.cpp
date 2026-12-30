@@ -621,18 +621,27 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     // is run between the questions above and this call, so the items are
     // loaded and no other refresh has started, and both boxes the call
     // could open are ruled out.
+    //
+    // Every place is not the places known: a refresh of the places known
+    // (RefreshTabs) fetches a list only where one of them is of its kind,
+    // and leaves the items of a place that the list newly names for a
+    // refresh of every place (RefreshWorker::ProcessTab). So {} is what the
+    // window's Refresh all tabs is, and with no place known it downloads
+    // the account, where RefreshTabs would start nothing.
     if (lists_only) {
         m_main_window.OnFetchTabsList();
+    } else if (selected->every) {
+        m_main_window.OnRefreshAllTabs();
     } else {
         m_main_window.RefreshTabs(selected->places);
     }
     // Whether a refresh runs is read from the worker, not concluded from the
     // places, and answered under the key `status` has for it: that is true
     // in every case, where "started" would be wrong in the last one here.
-    // The window starts none for no places (RefreshTabs). The worker
-    // starts none for places of which its own list holds no tab, which the
-    // places published can hold after a refresh that failed (M2 D3): it
-    // says so on the status bar, and no RefreshFinished follows. And an
+    // The window starts none where keys select no place (RefreshTabs). The
+    // worker starts none for places of which its own list holds no tab,
+    // which the places published can hold after a refresh that failed (M2
+    // D3): it says so on the status bar, and no RefreshFinished follows. And an
     // update whose list request is answered inside the call, as that of an
     // endpoint cooling down after a failed setup is (network-redesign D4),
     // has failed and is over by now: `status` says `failed`.
@@ -640,7 +649,7 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     answer.insert("refresh_running", running);
     if (running) {
         answer.insert("then", "status says what follows");
-    } else if (lists_only || !selected->places.empty()) {
+    } else if (lists_only || selected->every || !selected->places.empty()) {
         answer.insert("then", "no refresh runs: status says why");
     }
     return Json(answer);

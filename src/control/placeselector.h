@@ -68,13 +68,17 @@ struct PlaceSelection
     // place answers to is not here, also where another key leaves that
     // place out.
     QJsonObject matched_nothing;
+    // The argument gives no key, as {} does: every place is meant, and not
+    // only those of `inventory`. `refresh` then refreshes also a place that
+    // is not known yet, which no key can select.
+    bool every = false;
 };
 
 // The places of `inventory` that `argument` means, which is a tool's
 // argument `places`. Where the call does not give it (IsGiven), every place
-// is meant, and a key of it that is not given says nothing; a tool that acts
-// refuses a call that does not give it, before it asks here. `checked` says
-// whether a place's refresh checkbox is checked
+// is meant (PlaceSelection::every), and a key of it that is not given says
+// nothing; a tool that acts refuses a call that does not give it, before it
+// asks here. `checked` says whether a place's refresh checkbox is checked
 // (BuyoutManager::GetRefreshChecked).
 // An argument that cannot be read, for a key that is not known or a value
 // of the wrong kind, selects nothing: the error is the sentence that says

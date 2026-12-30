@@ -185,6 +185,9 @@ std::expected<PlaceSelection, QString> SelectPlaces(
     // A text some place answers to has matched, whatever the other keys say
     // of that place.
     PlaceSelection selection;
+    selection.every = !wanted_checked && std::ranges::none_of(wanted, [](const auto &texts) {
+        return texts.has_value();
+    });
     std::array<QSet<QString>, kTextKeys.size()> matched;
     for (const auto &[_, place] : inventory.entries()) {
         if (!place.IsValid() || place.IsFolder()) {

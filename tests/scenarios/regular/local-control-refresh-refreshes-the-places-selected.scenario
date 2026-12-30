@@ -78,8 +78,9 @@ check api
 check refresh
   | clean
 
-# Every place, said on purpose. `limit` is of the rows answered, not of the
-# places refreshed.
+# Every place, said on purpose: both lists, and every place they name, as
+# Tabs > Refresh all tabs. `limit` is of the rows answered, not of the places
+# refreshed.
 check control refresh {"places": {}, "limit": 1}
   | {
   |     "left_out": 2,
@@ -92,7 +93,9 @@ check control refresh {"places": {}, "limit": 1}
   |     "then": "status says what follows"
   | }
 check api
+  | HEAD /character
   | GET /stash/Hardcore
+  | GET /character
   | GET /stash/Hardcore/334e2297b2
   | GET /stash/Hardcore/841d47b994
   | GET /stash/Hardcore/11ecbfa123
