@@ -9,6 +9,7 @@
 #include <optional>
 #include <span>
 #include <tuple>
+#include <unordered_map>
 #include <utility>
 
 #include "gamedata.h"
@@ -61,11 +62,14 @@ namespace {
 
     // Calls visit(NameOfItem) for each name of each item, once an item
     // however many of its lines add to it, and for the first of them.
-    template<typename Visit>
-    void ForEachName(ItemPointers items, const ModLineTable::Reader &lines, Visit &&visit)
+    // `last_item` holds by key the last item that had it, counted from 1,
+    // and 0 for every key at first: a vector of all keys or a map.
+    template<typename LastItem, typename Visit>
+    void ForEachName(ItemPointers items,
+                     const ModLineTable::Reader &lines,
+                     LastItem last_item,
+                     Visit &&visit)
     {
-        // By key, the last item that had it, counted from 1.
-        std::vector<size_t> last_item(lines.keyEnd(), 0);
         size_t number = 0;
         for (const auto &item : items) {
             ++number;
@@ -124,21 +128,37 @@ void ModNameList::AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &item
     ForEachTable(items, [this](ItemPointers of_table, const ModLineTable::Reader &lines) {
         // Most of the names are on many items; each is added, and its case
         // folded, once for each way a mod spells it.
-        std::vector<bool> added(lines.addendCount() * (kModSourceCount + 1), false);
-        ForEachName(of_table, lines, [this, &added](const NameOfItem &name) {
-            if (!name.source && name.addend.is_known) {
-                return;
-            }
-            const size_t place = name.addend_number * (kModSourceCount + 1)
-                                 + (name.source ? *name.source + 1 : 0);
-            if (added[place]) {
-                return;
-            }
-            added[place] = true;
-            Add(name.source ? SourcedName(StatSources()[static_cast<qsizetype>(*name.source)],
-                                          name.addend.name)
-                            : name.addend.name);
-        });
+        const auto add_each = [&](auto last_item, auto added) {
+            ForEachName(of_table, lines, std::move(last_item), [this, &added](const NameOfItem &name) {
+                if (!name.source && name.addend.is_known) {
+                    return;
+                }
+                const size_t place = name.addend_number * (kModSourceCount + 1)
+                                     + (name.source ? *name.source + 1 : 0);
+                if (added[place]) {
+                    return;
+                }
+                added[place] = true;
+                Add(name.source ? SourcedName(StatSources()[static_cast<qsizetype>(*name.source)],
+                                              name.addend.name)
+                                : name.addend.name);
+            });
+        };
+        // A reply of a refresh is a few items beside all the lines of the
+        // session, and must cost what it holds and not what they are. A
+        // snapshot has more lines than there are distinct ones, and a place
+        // for each of those is cheaper than looking one up.
+        size_t held = 0;
+        for (const auto &item : of_table) {
+            held += item->mod_lines().size();
+        }
+        if (held < lines.lineCount()) {
+            add_each(std::unordered_map<ModLineTable::ModKey, size_t>(),
+                     std::unordered_map<size_t, bool>());
+        } else {
+            add_each(std::vector<size_t>(lines.keyEnd(), 0),
+                     std::vector<bool>(lines.addendCount() * (kModSourceCount + 1), false));
+        }
     });
 }
 
@@ -160,7 +180,10 @@ void ModNameList::CountItems(const std::vector<std::shared_ptr<Item>> &items)
     }
     ForEachTable(items, [this](ItemPointers of_table, const ModLineTable::Reader &lines) {
         std::vector<qsizetype> counts(lines.keyEnd(), 0);
-        ForEachName(of_table, lines, [&counts](const NameOfItem &name) { ++counts[name.key]; });
+        ForEachName(of_table,
+                    lines,
+                    std::vector<size_t>(lines.keyEnd(), 0),
+                    [&counts](const NameOfItem &name) { ++counts[name.key]; });
         for (size_t key = 0; key < counts.size(); ++key) {
             if (counts[key] == 0) {
                 continue;

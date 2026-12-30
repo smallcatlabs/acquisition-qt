@@ -314,6 +314,8 @@ private slots:
     void aSumByNameIsTheLinesFiledOneByOne();
     void theListOfNamesCountsTheItemsThatHaveThem_data() { everySample(); }
     void theListOfNamesCountsTheItemsThatHaveThem();
+    void namesAddedItemByItemAreTheNamesAddedAtOnce_data() { everySample(); }
+    void namesAddedItemByItemAreTheNamesAddedAtOnce();
     // #644.
     void everyModOfAPoe2ItemHasAModName();
     // #560: the audit, run on the sample, against what is pinned above.
@@ -794,6 +796,35 @@ void GoldenTest::theListOfNamesCountsTheItemsThatHaveThem()
                                     .arg(before)));
             before = count;
         }
+    }
+}
+
+// A refresh gives the list of names the items of one reply at a time, which
+// are few beside the lines of the session, and a start gives it all of them:
+// two ways to keep count of what was added, and one list.
+void GoldenTest::namesAddedItemByItemAreTheNamesAddedAtOnce()
+{
+    QFETCH(size_t, sample);
+    const Items items = itemsOf(kSamples[sample]);
+    const size_t lines = items.front()->mod_line_table()->read().lineCount();
+    Items many; // with more lines than there are distinct ones
+    for (size_t held = 0; held < lines;) {
+        for (const auto &item : items) {
+            held += item->mod_lines().size();
+            many.push_back(item);
+        }
+    }
+    ModNameList at_once;
+    at_once.AddOwnTextNames(many);
+    ModNameList one_by_one;
+    for (const auto &item : items) {
+        QVERIFY(item->mod_lines().size() < lines);
+        one_by_one.AddOwnTextNames({item});
+    }
+    QVERIFY(at_once.size() > 0);
+    QCOMPARE(one_by_one.size(), at_once.size());
+    for (const char *typed : {"a", "e", "i", "o", "u"}) {
+        QCOMPARE(one_by_one.Matches(typed, at_once.size()), at_once.Matches(typed, at_once.size()));
     }
 }
 
