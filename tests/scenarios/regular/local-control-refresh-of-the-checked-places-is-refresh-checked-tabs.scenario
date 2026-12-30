@@ -71,6 +71,7 @@ check control status
   |     "automatic_shop_update": false,
   |     "items_loaded": true,
   |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
   |     "league": "Hardcore",
   |     "realm": "pc",
   |     "refresh_running": true,

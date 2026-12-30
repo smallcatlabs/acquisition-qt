@@ -125,6 +125,7 @@ acquisition control status
     "automatic_shop_update": false,
     "items_loaded": true,
     "last_refresh": "clean",
+    "last_refresh_ended": "2026-12-30T10:11:12Z",
     "league": "Standard",
     "realm": "pc",
     "refresh_running": false,
@@ -307,7 +308,7 @@ worth.
 
 | Tool | Kind | What it answers |
 |---|---|---|
-| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` (a **Fetch tabs list** counts as a refresh here); whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop → Automatically update shop** is ticked (`automatic_shop_update`) |
+| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` (a **Fetch tabs list** counts as a refresh here), and when, in UTC (`last_refresh_ended`, left out where none has ended), which tells a refresh just asked for from one before it; whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop → Automatically update shop** is ticked (`automatic_shop_update`) |
 | `places` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each, with the keys that argument takes |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `places` does |

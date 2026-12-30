@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QDateTime>
 #include <QJsonArray>
 #include <QObject>
 #include <QSet>
@@ -162,6 +163,8 @@ private:
     CharacterRepo &m_characters;
     // Not const: an act is the window's to do (rule 1).
     MainWindow &m_main_window;
-    // How the last refresh of this run ended: `none` before any did.
+    // How the last refresh of this run ended: `none` before any did. And
+    // when, in UTC: no time before any did.
     QString m_last_refresh{"none"};
+    QDateTime m_last_refresh_ended;
 };

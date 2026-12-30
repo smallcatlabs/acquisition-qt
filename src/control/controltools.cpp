@@ -244,13 +244,17 @@ const std::vector<ControlTool> &ControlTools()
          "status",
          "Acquisition's status",
          "Says who is logged in (account, realm, league), what the status bar says, whether "
-         "the stored items are loaded (`items_loaded`), whether a refresh runs and how the last "
-         "one ended, and whether a clean refresh posts the user's forum shop "
+         "the stored items are loaded (`items_loaded`), whether a refresh runs, how and when "
+         "the last one ended, and whether a clean refresh posts the user's forum shop "
          "(`automatic_shop_update`). Call it first, and again to follow a refresh.",
          "Says who is logged in to the running Acquisition (account, realm, league), what its "
          "status bar says, whether a refresh of the stash tabs and characters is running, and how "
          "the last one of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` "
-         "when there was none. `items_loaded` is false while Acquisition, after its start, still "
+         "when there was none. `last_refresh_ended` says when it ended, a time in UTC written "
+         "as `fetched` of a place is, `2026-12-30T10:11:12Z`, and is left out when there was "
+         "none: `last_refresh` reads the same after two refreshes that ended alike, and the "
+         "time tells the one just asked for from one before it. `items_loaded` is false while "
+         "Acquisition, after its start, still "
          "reads the stash tabs, characters and items it stored: until it is true `places` and "
          "`items` list nothing and `refresh` is refused, so wait for it and ask again. "
          "`automatic_shop_update` says whether the user has the automatic "

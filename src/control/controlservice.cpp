@@ -4,6 +4,7 @@
 #include "control/controlservice.h"
 
 #include <QApplication>
+#include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -413,7 +414,10 @@ ControlService::ControlService(const SessionIdentity &identity,
     connect(&items_manager,
             &ItemsManager::RefreshFinished,
             this,
-            [this](const RefreshOutcome &outcome) { m_last_refresh = Ended(outcome); });
+            [this](const RefreshOutcome &outcome) {
+                m_last_refresh = Ended(outcome);
+                m_last_refresh_ended = QDateTime::currentDateTimeUtc();
+            });
 }
 
 void ControlService::call(const mcp::Tool &tool,
@@ -498,6 +502,12 @@ mcp::Called ControlService::status() const
                        {"items_loaded", m_items_worker.isInitialized()},
                        {"refresh_running", m_items_worker.isRefreshing()},
                        {"last_refresh", m_last_refresh}};
+    // When that refresh ended, written as a place's `fetched` is: by it a
+    // caller tells the refresh it asked for from one before it, which
+    // `last_refresh` alone reads the same for.
+    if (m_last_refresh_ended.isValid()) {
+        answer.insert("last_refresh_ended", m_last_refresh_ended.toString(Qt::ISODate));
+    }
     // Whether a refresh that ends clean posts the forum shop
     // (Shop::OnRefreshFinished), also one a tool starts. A session whose
     // realm serves no stashes has no shop to post (#643), whatever the

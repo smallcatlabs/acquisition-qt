@@ -30,6 +30,7 @@ check control status
   |     "account": "ExampleAccount#0000",
   |     "items_loaded": true,
   |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
   |     "league": "Early Access",
   |     "realm": "poe2",
   |     "refresh_running": false,
