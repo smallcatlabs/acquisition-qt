@@ -30,11 +30,8 @@ namespace {
 
 std::optional<double> ModSum::of(const Item &item)
 {
-    if (!covers(item)) {
-        readNewLines(item);
-    }
-    if (!m_asked) {
-        return std::nullopt;
+    if (m_table != item.mod_line_table()) {
+        readNewLines(item); // the first item, or one of other game data (a test's)
     }
     // In the order of the lines, on which a sum of fractions depends in its
     // last digit.
@@ -46,24 +43,22 @@ std::optional<double> ModSum::of(const Item &item)
             sum += added;
         }
     };
+    const std::uint8_t source = m_asked ? m_asked->source : 0;
     for (const ItemModLine &line : item.mod_lines()) {
+        if (line.id >= m_line_count) {
+            // A line that came since. Now that it is read, so are all the
+            // item has, and the sum starts again.
+            readNewLines(item);
+            return of(item);
+        }
         if (!m_added.empty()) {
             take(m_added[line.id]);
         }
-        if (((line.sources & m_asked->source) != 0) && !m_added_by_source.empty()) {
+        if (((line.sources & source) != 0) && !m_added_by_source.empty()) {
             take(m_added_by_source[line.id]);
         }
     }
     return has_it ? std::optional(sum) : std::nullopt;
-}
-
-bool ModSum::covers(const Item &item) const
-{
-    // Another table is that of other game data (a test's).
-    return (m_table == item.mod_line_table())
-           && std::ranges::all_of(item.mod_lines(), [this](const ItemModLine &line) {
-                  return line.id < m_line_count;
-              });
 }
 
 void ModSum::readNewLines(const Item &item)

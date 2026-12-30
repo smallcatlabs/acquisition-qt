@@ -616,7 +616,7 @@ area = "items"
 kind = "logic"
 file = "src/filters/modsmatcher.cpp"
 what = "A mod under a source sums the lines of every source (a row for an implicit finds an explicit)"
-old = 'if (((line.sources & m_asked->source) != 0) && !m_added_by_source.empty()) {'
+old = 'if (((line.sources & source) != 0) && !m_added_by_source.empty()) {'
 new = 'if (!m_added_by_source.empty()) {'
 
 [[mutant]]

@@ -42,8 +42,6 @@ public:
     std::optional<double> of(const Item &item);
 
 private:
-    // Whether the lines read so far have all of the item's.
-    bool covers(const Item &item) const;
     // Reads the lines of the item's table that were not read before.
     void readNewLines(const Item &item);
 
