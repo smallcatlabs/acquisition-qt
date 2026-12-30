@@ -20,6 +20,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <unordered_map>
 #include <variant>
 
@@ -328,18 +329,39 @@ mcp::Called ControlService::status() const
 
 PlaceFacts ControlService::placeFacts() const
 {
-    // An item is of the place it is shown under. The items are counted in
-    // one pass over the published collection, as a snapshot's consumer may
-    // (ItemsManager::items), at the first place asked for: a call that
-    // answers no row and selects by no count does not count.
-    using Held = std::map<LocationInventory::Key, int>;
-    const auto held = std::make_shared<std::optional<Held>>();
-    // When a place's reply was fetched is what the store says
-    // (json_fetched_at), and nothing else knows it: a reply is stored as it
-    // is accepted (F62), with the time, so the store says it of a refresh of
-    // this run as of an earlier one. It is read once, at the first place
-    // asked for. A read that fails is logged by the repo, and the rows then
-    // say no time.
+    // An item is of the place it is shown under. What is held of each place
+    // is gathered in one pass over the published collection, as a snapshot's
+    // consumer may (ItemsManager::items), at the first place asked for: a
+    // call that answers no row and selects by no count makes no pass. It is
+    // how many items there are, and the ids they were fetched by
+    // (ItemLocation::fetch_id): the place's own, and for a map or unique
+    // tab, whose items are its children's, the id of each child that holds
+    // one.
+    struct Held
+    {
+        int items = 0;
+        std::set<QString> fetched_by = {};
+    };
+    using HeldByPlace = std::map<LocationInventory::Key, Held>;
+    const auto gathered = std::make_shared<std::optional<HeldByPlace>>();
+    const auto held = [this, gathered](const ItemLocation &place) -> const Held & {
+        if (!*gathered) {
+            gathered->emplace();
+            for (const auto &item : m_items_manager.items()) {
+                Held &of_place = (**gathered)[LocationInventory::KeyFor(item->location())];
+                ++of_place.items;
+                of_place.fetched_by.insert(item->location().fetch_id());
+            }
+        }
+        static const Held nothing;
+        const auto found = (*gathered)->find(LocationInventory::KeyFor(place));
+        return (found == (*gathered)->end()) ? nothing : found->second;
+    };
+    // When a reply was fetched is what the store says (json_fetched_at), and
+    // nothing else knows it: a reply is stored as it is accepted (F62), with
+    // the time, so the store says it of a refresh of this run as of an
+    // earlier one. It is read once, at the first place asked for. A read
+    // that fails is logged by the repo, and the rows then say no time.
     using Times = std::unordered_map<QString, QDateTime>;
     struct Fetched
     {
@@ -356,19 +378,9 @@ PlaceFacts ControlService::placeFacts() const
                 [this](const ItemLocation &place) {
                     return m_buyout_manager.GetRefreshLocked(place);
                 },
-            .items =
-                [this, held](const ItemLocation &place) {
-                    if (!*held) {
-                        held->emplace();
-                        for (const auto &item : m_items_manager.items()) {
-                            ++(**held)[LocationInventory::KeyFor(item->location())];
-                        }
-                    }
-                    const auto counted = (*held)->find(LocationInventory::KeyFor(place));
-                    return (counted == (*held)->end()) ? 0 : counted->second;
-                },
+            .items = [held](const ItemLocation &place) { return held(place).items; },
             .fetched =
-                [this, fetched](const ItemLocation &place) {
+                [this, held, fetched](const ItemLocation &place) {
                     if (!*fetched) {
                         const QString realm = m_identity.realm();
                         fetched->emplace(
@@ -377,11 +389,26 @@ PlaceFacts ControlService::placeFacts() const
                                     .characters = m_characters.getFetchTimes(realm).value_or(
                                         Times())});
                     }
-                    const auto &times = (place.type() == ItemLocationType::CHARACTER)
-                                            ? (*fetched)->characters
-                                            : (*fetched)->stashes;
-                    const auto at = times.find(place.id());
-                    return (at == times.end()) ? QDateTime() : at->second;
+                    const Times &times = (place.type() == ItemLocationType::CHARACTER)
+                                             ? (*fetched)->characters
+                                             : (*fetched)->stashes;
+                    // One rule for every place: the oldest of the replies its
+                    // items came from, its own included, of those the store has
+                    // a time for. A refresh can take a map tab's reply and leave
+                    // a child's as it was, and the items are then as old as the
+                    // child's.
+                    QDateTime oldest;
+                    const auto take = [&times, &oldest](const QString &id) {
+                        const auto at = times.find(id);
+                        if ((at != times.end()) && (!oldest.isValid() || (at->second < oldest))) {
+                            oldest = at->second;
+                        }
+                    };
+                    take(place.id());
+                    for (const QString &id : held(place).fetched_by) {
+                        take(id);
+                    }
+                    return oldest;
                 }};
 }
 

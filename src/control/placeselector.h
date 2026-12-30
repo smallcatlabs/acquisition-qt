@@ -72,8 +72,10 @@ struct PlaceFacts
     std::function<bool(const ItemLocation &)> locked;
     // How many items are held of the place.
     std::function<int(const ItemLocation &)> items;
-    // When the reply that holds the place's items was fetched; not valid
-    // for a place whose items were never fetched.
+    // When the place's items were fetched: the oldest of the times at which
+    // the replies they came from were fetched, the place's own included,
+    // since the items of a map or unique tab come from its children's
+    // replies. Not valid for a place whose items were never fetched.
     std::function<QDateTime(const ItemLocation &)> fetched;
 };
 

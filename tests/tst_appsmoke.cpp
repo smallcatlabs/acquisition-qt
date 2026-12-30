@@ -93,6 +93,9 @@ private slots:
     // Of the local control's tool `show` (#930), what a scenario file cannot
     // say: an item that is held in two places is answered in both.
     void theControlShowsAnItemHeldInTwoPlacesInBoth();
+    // Of the local control's tool `places` (#985), what a scenario file
+    // cannot reach: the scene a file is served holds no map tab.
+    void theControlSaysTheOldestReplyAMapTabsItemsCameFrom();
     // Of the local control's tools that change the search tabs (#985), what
     // a scenario file cannot say: they are refused while the user has a
     // dialog or a menu of the window open.
@@ -1271,6 +1274,72 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
 }
 
 ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)
+// The local control's tool `places` (src/control, #985), where no scenario
+// file reaches: a scene a file is served holds no map tab. A row's `fetched`
+// says how old the place's items are. The items shown under a map tab or a
+// unique tab are not of its own reply: each of its children is fetched by an
+// id of its own (RefreshWorker::ProcessTab), and stored with a time of its
+// own. A refresh takes the tab's reply and leaves a child's as it was where
+// the child's request fails, or where the setting says not to fetch the
+// children. So `fetched` is the oldest of the replies the place's items came
+// from, its own included: here an earlier session stored the tab's reply in
+// the evening and its child's, which holds the one map, in the morning.
+void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom()
+{
+    const auto map_tab = json::readStash(readScene("stash-map-parent.json"));
+    const auto map_child = json::readStash(readScene("stash-map-child.json"));
+    QVERIFY(map_tab && map_child);
+    QVERIFY(map_child->parent == map_tab->id);
+
+    AppFixture fixture([&](AppFixture &f) {
+        {
+            const auto store = openTestUserStore(QDir(f.dir.filePath("data")), AppFixture::kAccount);
+            StashRepo &stashes = store->stashes();
+            if (!stashes.saveStashList({*map_tab}, AppFixture::kRealm, AppFixture::kLeague)
+                || !stashes.saveStash(*map_tab,
+                                      readScene("stash-map-parent.json"),
+                                      AppFixture::kRealm,
+                                      AppFixture::kLeague)
+                || !stashes.saveStash(*map_child,
+                                      readScene("stash-map-child.json"),
+                                      AppFixture::kRealm,
+                                      AppFixture::kLeague)) {
+                qFatal("theControlSaysTheOldestReplyAMapTabsItemsCameFrom: cannot store the map "
+                       "tab's replies");
+            }
+        }
+        // When each reply was fetched, as the store writes a time.
+        const QString fetched = "UPDATE stashes SET json_fetched_at = '%1' WHERE id = '%2'";
+        alterStore(f,
+                   {fetched.arg("2026-12-12T21:30:00.250+01:00", map_tab->id),
+                    fetched.arg("2026-12-12T09:00:00.000+01:00", map_child->id)});
+    });
+    // The fixture's three tabs, and the map tab.
+    fixture.logIn();
+    QVERIFY(QTest::qWaitFor([&] { return fixture.tree().model()->rowCount() == 4; }, 10000));
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto places = std::ranges::find(tools, QString("places"), &mcp::Tool::name);
+    QVERIFY(places != tools.end());
+
+    const mcp::Called called = control.call(*places, {{"places", QJsonObject{{"id", map_tab->id}}}});
+    QVERIFY2(!called.failed, qPrintable(ControlText(called)));
+    QCOMPARE(
+        ControlText(called).split('\n'),
+        QStringList({
+            R"({)",
+            R"(    "left_out": 0,)",
+            R"(    "matched": 1,)",
+            R"(    "matched_nothing": {},)",
+            R"(    "places": [)",
+            R"(        {"checked":true,"colour":"638000","fetched":"2026-12-12T08:00:00Z","id":"8600326411","index":11,"items":1,"kind":"stash","locked":false,"name":"Maps","type":"MapStash"})",
+            R"(    ])",
+            R"(})",
+        }));
+    QCOMPARE(surprises(fixture), QString());
+}
+
 // The local control's tool `show` (src/control, #930), where no scenario file
 // reaches. The published items hold one id in two places only once the tab
 // the item left was deleted in the game and no refresh has completed since

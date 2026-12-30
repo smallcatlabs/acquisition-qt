@@ -181,7 +181,9 @@ namespace {
                    },
                    "when the items of the place were fetched from the game, which is how old "
                    "its `items` are: a time in UTC, `2026-12-30T10:11:12Z`, which Acquisition "
-                   "keeps over a restart; nothing for a place whose items were never fetched"},
+                   "keeps over a restart; for a map or unique tab, whose items are fetched in "
+                   "several replies, the oldest of them; nothing for a place whose items were "
+                   "never fetched"},
     };
 
     // What `field` says of `place`: nothing of a place it is not of.

@@ -956,7 +956,7 @@ a call that does is refused.
 | `checked` | both | flag | whether **Refresh checked tabs** fetches it: its check box is ticked, or a price keeps it refreshed |
 | `locked` | both | flag | whether it is [always refreshed](pricing.md#tabs-that-are-always-refreshed), whatever its check box says, because it or an item in it has a price; such a tab is `checked` too |
 | `items` | both | number | how many items of it Acquisition holds |
-| `fetched` | both | time | when its items were fetched from the game, in UTC: `2026-12-30T10:11:12Z`. Acquisition keeps the time with the items, so a row says it after a restart too. A tab or character whose items were never fetched has no such key |
+| `fetched` | both | time | when its items were fetched from the game, in UTC: `2026-12-30T10:11:12Z`. Acquisition keeps the time with the items, so a row says it after a restart too. The items of a map tab or a unique tab are fetched in several requests, and its row says the oldest of them, so no item under it is older than that. A tab or character whose items were never fetched has no such key |
 
 A row has no key for what says nothing of the tab or character, and nothing
 asked of that key then selects it. A character has no `type`, so
