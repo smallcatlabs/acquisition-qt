@@ -54,6 +54,14 @@
 //                 together with --store or --replies, before either is
 //                 opened: it copies no account's replies.
 //
+// THE GAME is Path of Exile 1, whose game data <repoe-dir> holds: an item of
+// the other game built with it would be measured as something it is not. So
+// a reply of a realm that is not that game's (`poe2`) is left out, wherever
+// it comes from, and the first lines of the output say how many were: a
+// store's by the realm they are stored under, a file's by its name, which
+// says such a realm first (poe2-character-<n>.json), and a character's by
+// the realm the reply itself says. --realm poe2 is refused.
+//
 // The fixtures are the scenes and the sample of this source tree
 // (tests/fixtures/scenes, tests/fixtures/payloads), every Path of Exile 1
 // stash and character reply of them, read whole: no file of them is named.
@@ -218,6 +226,7 @@
 #include "legacyreference.h"
 #include "locationinventory.h"
 #include "modelprobes.h"
+#include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
 #include "poe/types/stashtab.h"
@@ -413,6 +422,17 @@ namespace {
         const std::vector<Stash> &stashes() const { return m_stashes; }
         const std::vector<Character> &characters() const { return m_characters; }
 
+        // Whether replies of `realm` are measured: those of Path of Exile 1,
+        // the game whose data the items are built with. The one place that
+        // says so; a source leaves the others out and counts them.
+        static bool measures(QStringView realm)
+        {
+            return poe::GameOfRealm(realm) == poe::Game::PathOfExile1;
+        }
+        // The replies, or the list entries where a reply was not looked at,
+        // left out for their realm.
+        qint64 leftOut() const { return m_left_out; }
+
         // Nothing where the list has an entry and no reply is stored for it.
         virtual StashRead readStash(size_t index) = 0;
         virtual CharacterRead readCharacter(size_t index) = 0;
@@ -420,6 +440,7 @@ namespace {
     protected:
         std::vector<Stash> m_stashes;
         std::vector<Character> m_characters;
+        qint64 m_left_out{0};
     };
 
     // The item lists of a character's reply.
@@ -459,6 +480,11 @@ namespace {
             QSet<QString> character_ids;
             for (const QString &path : dirs) {
                 const QDir dir(path);
+                // A reply file of a realm that is not Path of Exile 1's says
+                // the realm first, and is not read.
+                m_left_out += dir.entryList({"poe2-stash-*.json", "poe2-character-*.json"},
+                                            QDir::Files)
+                                  .size();
                 for (const QString &name :
                      dir.entryList({"stash-*.json"}, QDir::Files, QDir::Name)) {
                     auto stash = json::readStash(bytesOf(dir.filePath(name)));
@@ -487,6 +513,12 @@ namespace {
                         ++m_unread;
                         continue;
                     }
+                    const QString realm = character->realm.isEmpty() ? QString("pc")
+                                                                     : character->realm;
+                    if (!measures(realm)) {
+                        ++m_left_out;
+                        continue;
+                    }
                     if (character_ids.contains(character->id)) {
                         character->id += QString("~%1").arg(m_characters.size());
                     }
@@ -499,8 +531,6 @@ namespace {
                     for (const auto container : characterContainers()) {
                         ((*character).*container).reset();
                     }
-                    const QString realm = character->realm.isEmpty() ? QString("pc")
-                                                                     : character->realm;
                     m_characters.push_back({std::move(*character), realm});
                 }
             }
@@ -618,6 +648,10 @@ namespace {
                 if (!stashes) {
                     return stashes.error();
                 }
+                if (!measures(realm)) {
+                    m_left_out += static_cast<qint64>(stashes->size());
+                    continue;
+                }
                 for (poe::StashTab &stash : *stashes) {
                     m_stashes.push_back({std::move(stash), realm, league});
                 }
@@ -640,6 +674,10 @@ namespace {
                                                                                 only_league));
                 if (!characters) {
                     return characters.error();
+                }
+                if (!measures(realm)) {
+                    m_left_out += static_cast<qint64>(characters->size());
+                    continue;
                 }
                 for (poe::Character &character : *characters) {
                     m_characters.push_back({std::move(character), realm});
@@ -1649,7 +1687,9 @@ int main(int argc, char *argv[])
     parser.addPositionalArgument("repoe-dir", "A directory of the RePoE files.");
     const QCommandLineOption items_option("items", "About how many items the world has.", "n");
     const QCommandLineOption store_option("store", "A user store to read the replies of.", "file");
-    const QCommandLineOption realm_option("realm", "Of the store, only this realm.", "realm");
+    const QCommandLineOption realm_option("realm",
+                                          "Of the store, only this realm: pc, sony or xbox.",
+                                          "realm");
     const QCommandLineOption league_option("league", "Of the store, only this league.", "league");
     const QCommandLineOption replies_option("replies", "A directory of reply files.", "dir");
     const QCommandLineOption fill_option("fill",
@@ -1705,6 +1745,13 @@ int main(int argc, char *argv[])
                      "it is not given together with --store or --replies\n");
         return 2;
     }
+    // The game data is Path of Exile 1's, so the replies are.
+    if (parser.isSet(realm_option) && !Source::measures(parser.value(realm_option))) {
+        std::fprintf(stderr,
+                     "this program measures Path of Exile 1, with that game's data: "
+                     "--realm takes pc, sony or xbox\n");
+        return 2;
+    }
     const qsizetype asked = parser.isSet(items_option) ? parser.value(items_option).toLongLong()
                                                        : 0;
     const int fill = std::max(1, parser.value(fill_option).toInt());
@@ -1737,9 +1784,11 @@ int main(int argc, char *argv[])
         }
         source = std::move(*store);
         results.describe("replies_from", "a user store");
-        std::printf("the replies of a user store: %zu stashes and %zu characters listed\n",
+        std::printf("the replies of a user store: %zu stashes and %zu characters listed; "
+                    "%lld more left out, of a realm that is not Path of Exile 1's\n",
                     source->stashes().size(),
-                    source->characters().size());
+                    source->characters().size(),
+                    static_cast<long long>(source->leftOut()));
     } else {
         QStringList dirs = parser.values(replies_option);
         if (dirs.isEmpty()) {
@@ -1750,14 +1799,17 @@ int main(int argc, char *argv[])
         results.describe("replies_from", "reply files");
         results.describe("fill", fill);
         std::printf("reply files: %zu stashes and %zu characters, their items %d times over, "
-                    "%.1f MB of JSON held; %lld files did not read\n",
+                    "%.1f MB of JSON held; %lld files did not read; "
+                    "%lld left out, of a realm that is not Path of Exile 1's\n",
                     fixtures->stashes().size(),
                     fixtures->characters().size(),
                     fill,
                     static_cast<double>(fixtures->bytes()) / kMegabyte,
-                    static_cast<long long>(fixtures->unread()));
+                    static_cast<long long>(fixtures->unread()),
+                    static_cast<long long>(fixtures->leftOut()));
         source = std::move(fixtures);
     }
+    results.describe("left_out_for_their_realm", source->leftOut());
     if (source->stashes().empty() && source->characters().empty()) {
         std::fprintf(stderr, "there is no reply to build a world from\n");
         return 1;

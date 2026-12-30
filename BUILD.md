@@ -914,7 +914,10 @@ stored replies, and prints one line for each thing it measured:
 
 It does not measure the local control's `items`: what answers that is built
 on the main window, and wants the whole application over a store of the
-world's size.
+world's size. And it measures Path of Exile 1, the game whose data
+`<repoe-dir>` holds: a reply of the realm `poe2` is left out, whether a
+store, a file's name or the reply itself says the realm, the first lines
+of the output count those left out, and `--realm poe2` is refused.
 
 ```sh
 cmake --preset release
