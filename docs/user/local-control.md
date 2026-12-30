@@ -286,11 +286,18 @@ acquisition control items '{"search": {"tab": "Rings"}, "limit": 20}'
 ```
 
 answers the first twenty items that match the search tab *Rings* of the
-window, and how many match in all; `searches` lists those tabs. A row has the
-item's `id`, and
+window, and how many match in all; `searches` lists those tabs.
 
 ```
-acquisition control items '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "detail": "full"}'
+acquisition control items '{"items": {"item_level": {"min": 75}, "corrupted": true, "price": false}}'
+```
+
+answers the corrupted items of level 75 or more that have no price: the
+argument `items` asks what a row says, under the row's own keys. A row has
+the item's `id`, and
+
+```
+acquisition control items '{"items": {"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"}, "detail": "full"}'
 ```
 
 answers that item in full. To bring a tab up to date first:
@@ -306,9 +313,11 @@ wait is answered with `"refresh_running": true`: `status` with
 
 With an agent you ask for the same in words: *what is in my tab Sale 1 that
 has no price yet?*, or *which of my rings have 30 or more cold resistance?*
-The agent calls `items` with a [search](#saying-what-the-items-must-match-search)
-and reads the rows. The search can be filters the agent writes itself, one of
-the window's search tabs, or a trade site link. One thing bounds what it can
+The agent calls `items` and reads the rows: the first asks what a row says
+(`{"items": {"price": false}, "places": {"name": "Sale 1"}}`), the second a
+modifier, which takes a [search](#saying-what-the-items-must-match-search).
+The search can be filters the agent writes itself, one of the window's
+search tabs, or a trade site link. One thing bounds what it can
 do: Acquisition fetches no market rates, so no tool says what an item is
 worth.
 
@@ -320,7 +329,7 @@ worth.
 | `places` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each, with the keys that argument takes |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs, or with `wait` how it ended; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `places` does |
-| `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, those that match what its argument `search` asks, or those its argument `id` names, a row for each; with `detail`, each with the whole item as text |
+| `items` | looks | the items Acquisition holds in the league, or those its argument `items` selects by what their rows say, those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each; with `detail`, each with the whole item as text |
 | `searches` | looks | the search tabs of the window: the name of each, its filters as `search` takes them, how many items match it, which one is shown, and its search as a trade site link |
 | `open_search` | acts | gives a search tab of the window the filters its argument `search` asks, and shows it: the tab its argument `name` names, whose earlier filters are then gone, or a new tab of that name |
 | `close_search` | acts | closes the search tab of the window that its argument `name` names, for good, and says which tabs are left |
@@ -406,8 +415,10 @@ The answer is one JSON object, with each row on a line of its own.
   answers the rows after the first hundred, and `left_out` is then how many
   there are after those. `offset` is a whole number of 0 or more.
 - `matched_nothing` holds the texts you asked for that no tab or character
-  has, under the key you asked them by: `{"name": ["Sale 9"]}`. That is not a
-  failure.
+  has, under the argument and the key you asked them by:
+  `{"places": {"name": ["Sale 9"]}}`. That is not a failure. It is `{}` where
+  every text matched. *Changed in 0.21:* in version 0.20 the keys stood in
+  it without the argument, as `{"name": ["Sale 9"]}`.
 
 Acquisition knows the tabs and characters of the lists it fetched last
 (**Tabs → Fetch tabs list**, which is [`refresh`](#refresh) with
@@ -615,22 +626,22 @@ The ids are cut short here: an item's id is 64 characters long.
   and `items` has a row for each: place after place in the order the tool
   `places` lists them. Without `places` these are all your items in the
   league.
+- With the argument [`items`](#selecting-items-by-what-their-rows-say-items)
+  the items are those whose rows say what it asks, under the row's own keys:
+  `{"items": {"item_level": {"min": 75}, "corrupted": true, "price": false}}`
+  is the corrupted items of level 75 or more that have no price. *New in
+  0.21.* It is the first thing to reach for.
 - With the argument [`search`](#saying-what-the-items-must-match-search) the
-  items are those that match it, of the places selected. `notes` is for a
-  search that is a trade site link, and is empty otherwise.
-- With the argument `id` the items are those named: `{"id": "a84df7a0…"}`
-  for one item, by the `id` its row says, or a list of ids for several,
-  `{"id": ["a84df7a0…", "49c607d9…"]}`. *New in 0.21.* It narrows with
-  `places` and `search`, as those narrow each other. An id that no item has
-  is not a failure: the answer then has `unknown_ids`, which lists each such
-  id once, and the other items are answered. An item that `places` or
-  `search` leaves out is not unknown, only not among the rows.
-- A row has the item's `id`, which is the one the game gives it and what
-  `id` takes; the `place` it is in, by the name of the tab or
-  character; and `place_id`, which means that tab or character alone in
-  `places`. The game gives a few items no id, such as a skill that an item
-  grants in Path of Exile 2: such a row has no `id`, and no `id` names the
-  item.
+  items are those that match it: a search asks what no row says, such as
+  modifiers, sockets and requirements. `notes` is for a search that is a
+  trade site link, and is empty otherwise.
+- `items`, `places` and `search` narrow each other: an item is answered that
+  all those given select.
+- A row has the item's `id`, which is the one the game gives it; the `place`
+  it is in, by the name of the tab or character; and `place_id`, which means
+  that tab or character alone in `places`. The game gives a few items no id,
+  such as a skill that an item grants in Path of Exile 2: such a row has no
+  `id`.
 - The rest of a row is what the window's item list shows for the item, each
   column of the [item table](searching.md#item-table-columns) under a key of
   its own, [listed below](#the-keys-of-an-items-row): a word where the
@@ -646,8 +657,13 @@ The ids are cut short here: an item's id is 64 characters long.
 - `price_from` says where that price comes from: the table below lists the
   sources. A row has it where the item has a price in force, or lies where
   nothing can be listed for sale (`unlistable`).
-- `limit`, `offset`, `left_out` and `matched_nothing` are as in `places`:
+- `limit`, `offset` and `left_out` are as in `places`:
   `{"limit": 100, "offset": 100}` answers the second hundred of the items.
+- `matched_nothing` holds the texts asked for that nothing has, under the
+  argument and the key they were asked by: under `places` those that no tab
+  or character has, and under `items` those that no item has, as in
+  `{"places": {"name": ["Sale 9"]}, "items": {"category": ["Quivers"]}}`.
+  That is not a failure, and it is `{}` where every text matched.
 - With `"detail": "full"` each row also has the item as `text`, and `legacy`
   and `influences` where it has them: see
   [An item in full](#an-item-in-full-detail). Such an answer has at most 10
@@ -655,6 +671,52 @@ The ids are cut short here: an item's id is 64 characters long.
 
 The items are those Acquisition fetched last. The tool fetches nothing: an
 item you moved in the game is where it was until that tab is refreshed.
+
+#### Selecting items by what their rows say: `items`
+
+*New in 0.21.* The argument `items` is a JSON object whose keys are the keys
+of an item's row, [listed below](#the-keys-of-an-items-row). It is read as
+[`places`](#naming-stash-tabs-and-characters-places) is, by the same rule:
+
+```
+acquisition control items '{"items": {"category": ["Rings", "Amulets"], "item_level": {"min": 80}, "price": false}}'
+```
+
+answers your rings and amulets of item level 80 or more that have no price.
+
+- A text key takes one exact text or a list of alternatives, a number key
+  `{"min": 1, "max": 9}` with either or both, and any key `true` or `false`:
+  whether the row says it. `{"price": false}` is the items without a price,
+  `{"quality": true}` those that have a quality, and `{"corrupted": false}`
+  those that are not corrupted.
+- The keys narrow each other, and narrow with `places` and `search`. With
+  `{}`, or without `items`, every item is meant.
+- Every key of a row can be asked but `mods`, which a row has only for what
+  a search asks. A text key asks the whole text a row says:
+  `{"price": "b/o 3 chaos"}` is the items with exactly that price, and
+  `{"name": "Chaos Orb"}` those of that name. For a part of a name, or a
+  price above an amount, use a search.
+- `legacy` and `influences` can be asked too, whether or not the answer has
+  `detail`: `{"legacy": true}` is your [legacy items](legacy-items.md), and
+  `{"influences": "Shaper Item"}` the items of that influence. `text` cannot
+  be asked.
+- `id` is a text key as any other: `{"items": {"id": "a84df7a0…"}}` means
+  one item, by the `id` its row says, and a list of ids several,
+  `{"items": {"id": ["a84df7a0…", "49c607d9…"]}}`. The rows come place
+  after place, not in the order of the list. An item whose row has no `id`
+  answers to nothing asked of `id` but `false`.
+- A text asked for that no item has is not a failure: it is listed under
+  `matched_nothing`, as `{"items": {"id": ["0000"]}}`, and the other items
+  are answered. That means no item Acquisition holds in the league has the
+  text, wherever it lies and whatever the search asks: an item that `places`
+  or `search` leaves out is held all the same, and its texts are not listed.
+- A key that no row has, or a value of the wrong kind, is refused, and the
+  answer names the keys there are and how each is written.
+- What a row does not say takes a
+  [search](#saying-what-the-items-must-match-search): a modifier and its
+  number, sockets and links, requirements, a part of a name. So does a
+  search tab of the window or a trade site link, and a search is what
+  [`open_search`](#open_search) takes.
 
 #### The keys of an item's row
 
@@ -683,10 +745,13 @@ item you moved in the game is where it was until that tab is refreshed.
 | `item_level` | number | item level | ilvl |
 | `mods` | object | for a search that asks for modifiers: under each modifier's name, the number the item has of it. See below | |
 
-- What a row says as `rarity` or `category` can be asked of a
-  [search](#filters-of-your-own-filters):
+- Every key but `mods` is a key of the argument
+  [`items`](#selecting-items-by-what-their-rows-say-items), by its kind:
+  `{"items": {"rarity": "Rare"}}`. What a row says as `rarity` or `category`
+  can also be asked of a [search](#filters-of-your-own-filters):
   `{"type_filters.rarity": {"value": "Rare"}}`.
-- A flag is `true`, or the key is not in the row: no row says `false`.
+- A flag is `true`, or the key is not in the row: no row says `false`, and
+  `{"corrupted": false}` of `items` selects the rows without the key.
 - A number is a number, as in `"quality":20`. A chance the window shows
   with `%` is the number before it. Where what the window shows under the
   column is no number, the row has that text.
@@ -718,7 +783,7 @@ item you moved in the game is where it was until that tab is refreshed.
 #### An item in full: `detail`
 
 ```
-acquisition control items '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "detail": "full"}'
+acquisition control items '{"items": {"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"}, "detail": "full"}'
 ```
 
 ```
@@ -750,9 +815,15 @@ long, and what a plain row leaves out for that reason:
   fractured: each in the game's words, such as `Shaper Item` or
   `Fractured Item`. It is what the *Inf* column shows as symbols.
 
+`legacy` and `influences` are keys of the argument
+[`items`](#selecting-items-by-what-their-rows-say-items) with or without
+`detail`: `{"items": {"legacy": true}}` selects the legacy items, and
+`"detail": "full"` then says why each is one.
+
 `full` is the one value `detail` takes; anything else is refused. It goes
-with whatever selects the items: an `id` or a list of ids, as here, which
-answers those items in full in one call, or `places` and `search`.
+with whatever selects the items: an `id` or a list of ids under `items`, as
+here, which answers those items in full in one call, or any other key of
+`items`, `places` and `search`.
 
 A row in full is several times as long as a plain one: about 700 bytes
 where the plain one has 250, for the items of a small account, and more for
@@ -761,10 +832,10 @@ where a plain one has 100, unless `limit` says how many; `left_out` says how
 many rows that kept back.
 
 *Changed in 0.21:* the tool `show`, which answered one item in full, is
-gone. `items` with the item's `id` and `"detail": "full"` answers the same,
-for one item or for several. Two things differ: a row without a price has no
-`price_from` where `show` said `none`, and an id that no item has is listed
-under `unknown_ids` where `show` refused the call.
+gone. `items` with the item's `id` under `items` and `"detail": "full"`
+answers the same, for one item or for several. Two things differ: a row
+without a price has no `price_from` where `show` said `none`, and an id that
+no item has is listed under `matched_nothing` where `show` refused the call.
 
 An `id` has two rows in one case: Acquisition can hold an item
 in [two places](pricing.md#items-you-moved-in-the-game) until the next refresh
@@ -964,6 +1035,11 @@ acquisition control items '{"search": {"filters": {"misc_filters.ilvl": {"min": 
 ```
 
 answers your items in quad tabs that have item level 75 or more and no price.
+(These two things a row says, so the argument
+[`items`](#selecting-items-by-what-their-rows-say-items) asks them more
+shortly: `{"items": {"item_level": {"min": 75}, "price": false}}`. A search
+is for what no row says, such as a modifier, sockets or a requirement; for a
+search tab of the window or a trade site link; and for `open_search`.)
 
 - `items` runs the search for this one call, beside the window: no search
   tab is opened, changed or shown, and what you have typed into the search
@@ -1114,10 +1190,16 @@ other, and how a key is asked depends on its kind:
 |---|---|---|
 | text | `"QuadStash"`, or a list of alternatives, `["QuadStash", "MapStash"]` | the tabs and characters whose row says that text, or one of the list. A text is exact, capitals included |
 | number | `{"min": 1, "max": 9}`, with either or both | those whose number is `min` or more and `max` or less |
-| flag | `true` or `false` | those whose row says so |
+| flag | `true` or `false` | with `true`, those whose row says `true`; with `false`, every other |
+| any key | `true` or `false` | with `true`, those whose row says the key, whatever it says of it; with `false`, those whose row does not. *New in 0.21* |
 
-One key is a time, `fetched`. A row says it, and `places` cannot ask for it:
-a call that does is refused.
+So `{"folder": true}` selects the tabs that are in a folder, and
+`{"folder": false}` those in none, the characters among them, which have no
+`folder`. One key is a time, `fetched`, and `true` or `false` is all it
+takes: `{"fetched": false}` selects the tabs and characters whose items were
+never fetched. The same rule reads the argument
+[`items`](#selecting-items-by-what-their-rows-say-items) of the tool
+`items`.
 
 ### What a row says, and `places` asks
 
@@ -1143,20 +1225,25 @@ a call that does is refused.
 | `fetched` | both | time | when its items were fetched from the game, in UTC: `2026-12-30T10:11:12Z`. Acquisition keeps the time with the items, so a row says it after a restart too. The items of a map tab or a unique tab are fetched in several requests, and its row says the oldest of them, so no item under it is older than that. A tab or character whose items were never fetched has no such key, and neither has one where Acquisition has no time for one of those requests: how old its items are is then not known |
 
 A row has no key for what says nothing of the tab or character, and nothing
-asked of that key then selects it. A character has no `type`, so
+asked of that key then selects it but `false`. A character has no `type`, so
 `{"type": "PremiumStash"}` selects stash tabs only; it has no `index`, so no
 bound of one selects it.
 
 A flag that is known is said, as `true` or as `false`. The game sends
 `public`, `current`, `ruthless`, `expired` and `deleted` only where they are
-true, so a tab or character it sends none of is known to be `false`:
-`{"deleted": false}` selects the characters that are not deleted, and
-`{"public": false}` the tabs that are not public.
+true, so a tab or character it sends none of is known to be `false`.
+`false` of a flag selects every row that does not say `true`, the rows
+without the key among them: `{"public": false}` selects the tabs that are
+not public and also the characters, which have no `public`, and
+`{"deleted": false}` the characters that are not deleted and also the stash
+tabs. Add `{"kind": "stash"}` or `{"kind": "character"}` for the ones
+alone.
 
 `class`, `level` and the four flags of a character are what the game's
 character list says, and Acquisition keeps them with the list since version
 0.21. A character that an earlier version stored has none of the six, and
-nothing asked of them selects it, until the list is fetched again:
+nothing asked of them selects it but `false`, until the list is fetched
+again:
 `{"lists_only": true}` of [`refresh`](#refresh) does that. Which classes
 are, say, a Ranger's is yours to know: `{"class": ["Ranger", "Deadeye",
 "Pathfinder", "Warden"]}`, and one that no character has comes back under

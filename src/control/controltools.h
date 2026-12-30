@@ -32,7 +32,9 @@
 //    takes the same argument, read by one function (placeselector.h): a new
 //    way to select is one row of the table of place fields there, and every
 //    tool has it. The tool that lists places has the argument's name,
-//    `places`, and its rows have the argument's keys (#985).
+//    `places`, and its rows have the argument's keys (#985). Items are
+//    selected likewise, by the argument `items` of the tool of that name,
+//    and both are read by one rule (rowselector.h, #995).
 //
 // A tool that looks never disturbs the window: not its search, its selection
 // or its current tab. No answer holds a token, a session id or a line of the
@@ -201,9 +203,10 @@ const ControlTool *FindControlTool(const QString &name);
 
 // What `help` answers: the tool or the argument that `topic` names, in full,
 // or without one the topics there are. A name that is a tool's and an
-// argument's, as `places` is, is one topic: the tool, under which each of its
-// arguments is said in full, as under every tool, and so that one. It reads the table and nothing else,
-// so the application answers it and so do `acquisition control` and
+// argument's, as `places` and `items` are, is one topic: the tool, under
+// which each of its arguments is said in full, as under every tool, and so
+// that one. It reads the table and nothing else, so the application answers
+// it and so do `acquisition control` and
 // `acquisition mcp` themselves, where no Acquisition runs. Nothing for the
 // one topic that is the running application's to say, kFiltersTopic: whoever
 // is not the application asks it.
