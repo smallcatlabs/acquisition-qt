@@ -108,9 +108,7 @@ std::expected<RowSelector::Asked, QString> RowSelector::Ask(const RowKey &key,
         };
         if (value.isString()) {
             asked.texts << value.toString();
-            return asked;
-        }
-        if (!value.isArray()) {
+        } else if (!value.isArray()) {
             return refused();
         }
         for (const QJsonValue text : value.toArray()) {
@@ -119,6 +117,7 @@ std::expected<RowSelector::Asked, QString> RowSelector::Ask(const RowKey &key,
             }
             asked.texts << text.toString();
         }
+        asked.among = QSet<QString>(asked.texts.cbegin(), asked.texts.cend());
         return asked;
     }
     case RowKeyKind::Number: {
@@ -161,7 +160,7 @@ bool RowSelector::Answers(const Asked &asked, const QJsonValue &said)
     switch (asked.kind) {
     case RowKeyKind::Text:
         return std::ranges::any_of(Texts(said), [&asked](const QString &text) {
-            return asked.texts.contains(text);
+            return asked.among.contains(text);
         });
     case RowKeyKind::Number:
         return said.isDouble() && (!asked.at_least || (said.toDouble() >= *asked.at_least))
@@ -227,7 +226,7 @@ void RowSelector::sees(const QJsonObject &row)
             continue;
         }
         for (const QString &text : Texts(row.value(asked.key))) {
-            if (asked.texts.contains(text)) {
+            if (asked.among.contains(text)) {
                 asked.matched.insert(text);
             }
         }

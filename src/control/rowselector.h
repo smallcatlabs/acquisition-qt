@@ -103,7 +103,11 @@ private:
     {
         QString key;
         RowKeyKind kind;
+        // The texts asked, in the order asked, which is the order they are
+        // answered in where nothing has them; and the same texts to look one
+        // up in, since a list of thousands of ids is asked of every row.
         QStringList texts = {};
+        QSet<QString> among = {};
         std::optional<double> at_least = {};
         std::optional<double> at_most = {};
         // Whether the row is to say the key, where true or false asks that:
