@@ -56,5 +56,4 @@ private:
 
     SearchComboCompleter m_completer;
     QTimer m_edit_timer;
-    bool m_skip_completer{false};
 };

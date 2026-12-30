@@ -106,6 +106,7 @@ private slots:
     void typedTypeComesBackWithItsSearch();
     // #779: the Type list's sets of classes, and typing in it.
     void typingATypeFilters();
+    void typeListOffersChoicesForWhatIsTypedOnly();
     void typeThatIsASetComesBackWithItsSearch();
     void typeLoadedBeforeItsChoicesIsKept();
     // Last: it loads more item classes, for every test after it.
@@ -2629,6 +2630,80 @@ void SearchFormTest::typingATypeFilters()
     QCOMPARE(type(), "weapons");
     QCOMPARE(harness.delayedChanges, 4);
     QCOMPARE(category->lineEdit()->cursorPosition(), 0);
+}
+
+// #999: the Type list offers its choices for what the user types, and for
+// nothing the program shows in it. `Jewels` is part of `Abyss Jewels` too:
+// shown with its search, or chosen in the list, it opened the list of the two
+// as if it had been typed, and so did an edit that still waited when another
+// search was shown.
+void SearchFormTest::typeListOffersChoicesForWhatIsTypedOnly()
+{
+    SearchHarness harness;
+    const qsizetype categoryIndex = findComboFilterIndex(harness.catalog, "Category");
+    QVERIFY(categoryIndex >= 0);
+    harness.catalog.SetGameData(*GameData::Build(
+        {.item_classes
+         = R"json({"Jewel":{"name":"Jewels"},"AbyssJewel":{"name":"Abyss Jewels"}})json"}));
+    harness.form.refreshChoices();
+    auto *category = harness.findByLabel<QComboBox>("Type");
+    QVERIFY(category);
+    const int jewels = category->findText("Jewels");
+    QVERIFY(jewels > 0);
+    harness.host.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&harness.host));
+    QAbstractItemView *offered = category->findChild<QCompleter *>()->popup();
+    const auto offers = [offered] {
+        settleEvents(); // the list of choices opens from a timer after an edit
+        return offered->isVisible();
+    };
+    Search blank(*harness.buyoutFixture.manager, "Blank", harness.catalog);
+    Search search(*harness.buyoutFixture.manager, "Jewels", harness.catalog);
+    search.setFilterState(categoryIndex, ComboState{"jewels"});
+
+    // Shown with its search.
+    harness.form.loadFrom(search);
+    QCOMPARE(category->currentIndex(), jewels);
+    QVERIFY(!offers());
+
+    // Chosen in the list.
+    harness.form.loadFrom(blank);
+    category->setCurrentIndex(jewels);
+    QVERIFY(!offers());
+
+    // Shown again while an edit still waits.
+    QTest::keyClicks(category->lineEdit(), "x");
+    QCOMPARE(category->currentText(), "xJewels");
+    harness.form.loadFrom(search);
+    QCOMPARE(category->currentText(), "Jewels");
+    QVERIFY(!offers());
+
+    // Typed, it offers them. One that is taken closes the list, and typing
+    // offers them again.
+    const auto typeJew = [category] {
+        category->lineEdit()->selectAll();
+        QTest::keyClicks(category->lineEdit(), "jew");
+    };
+    typeJew();
+    QVERIFY(offers());
+    QVERIFY(offered->model()->rowCount() >= 2);
+    const QString first = offered->model()->index(0, 0).data().toString();
+    QTest::keyClick(offered, Qt::Key_Down);
+    QTest::keyClick(offered, Qt::Key_Return);
+    QVERIFY(!offers());
+    QCOMPARE(category->currentText(), first);
+    typeJew();
+    QVERIFY(offers());
+
+    // So does one taken as it was typed, while that edit still waits.
+    category->lineEdit()->selectAll();
+    QTest::keyClicks(category->lineEdit(), "Jewels");
+    for (int row = 0; offered->currentIndex().data().toString() != "Jewels"; ++row) {
+        QVERIFY(row < offered->model()->rowCount());
+        QTest::keyClick(offered, Qt::Key_Down);
+    }
+    QTest::keyClick(offered, Qt::Key_Return);
+    QVERIFY(!offers());
 }
 
 // #779: a set of classes is a choice like any other. The box shows the start

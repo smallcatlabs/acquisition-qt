@@ -150,7 +150,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 |---|---|---|
 | At the top | Tab | Part of the row of the stash tab or character as the list shows it, such as `#16, "Sale 1"`: so `#16` finds a tab by its position |
 | | Name | Part of the item's name and base type, read as one text with a space between them; capitals do not matter |
-| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for), or one of the trade site's sets of them, which are first in the list (see [below](#sets-of-types)); `<any>` disables it. Text you type that is no entry of the list finds every category that contains it, and stays with the search |
+| | Type | Item category (from the game's item classes, and Captured Beasts, which the game data has no class for), or one of the trade site's sets of them, which are first in the list (see [below](#sets-of-types)); `<any>` disables it. Text you type that is no entry of the list finds every category that contains it, and stays with the search. While you type, the list offers the entries that contain the text; an entry you choose, or one shown with its search, offers nothing |
 | | Rarity | `<any>`, Normal, Magic, Rare, Unique, Unique (Foil), Any Non-Unique. *Unique* does not find foils, *Any Non-Unique* is normal, magic and rare, and an item without a rarity, such as a gem, currency or a divination card, is found by `<any>` alone |
 | Weapon Filters | Attacks per Second | Attacks per Second |
 | | Critical Chance | Critical Strike Chance |
