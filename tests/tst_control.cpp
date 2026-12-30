@@ -8,6 +8,8 @@
 #include <QJsonObject>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include <QMap>
+#include <QProcess>
 #include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QTest>
@@ -47,6 +49,7 @@ private slots:
     void aCallFromOutsideIsAnsweredWhileItIsAllowed();
     void aCallThatAnswersLaterKeepsNoOtherCallBehindIt();
     void anAnswerThatComesLaterIsDroppedWhereNobodyIsLeftToTakeIt();
+    void theMcpServerKeepsNoCallBehindOneThatWaits();
     void theSocketLiesInADirectoryOfItsOwnersAlone();
     void theSettingIsWhatTookEffect();
     void theHelpsExampleIsQuotedForTheShellsOfItsSystem();
@@ -221,6 +224,82 @@ void ControlTest::anAnswerThatComesLaterIsDroppedWhereNobodyIsLeftToTakeIt()
     // And after the connection is gone for good.
     QVERIFY(QTest::qWaitFor([&] { return server.findChildren<QLocalSocket *>().isEmpty(); }, 30000));
     kept.at(1)(mcp::Text("too late"));
+}
+
+// `acquisition mcp` is one pipe to its client, and a client sends calls side
+// by side (#985). So a call that waits keeps none behind it there either: the
+// server makes each call on a thread of its own and writes the answers as
+// they come, which their ids tell apart. And where its input ends while an
+// answer is owed, it waits for that answer before it leaves. Here the real
+// executable is the server, and what it calls is this test's: `status`
+// keeps its answer, and `places` answers at once.
+void ControlTest::theMcpServerKeepsNoCallBehindOneThatWaits()
+{
+    const QString acquisition = qEnvironmentVariable("ACQ_ACQUISITION");
+    if (acquisition.isEmpty()) {
+        QSKIP("ACQ_ACQUISITION does not name the `acquisition` executable; ctest sets it "
+              "(tests/CMakeLists.txt)");
+    }
+    const QTemporaryDir temporary;
+    const QDir dir(temporary.path());
+    AppSettings settings(dir);
+    settings.localControl.set(true);
+    std::vector<mcp::Protocol::Answer> kept;
+    ControlServer server(settings,
+                         dir,
+                         [&kept](const mcp::Tool &tool,
+                                 const QJsonObject &,
+                                 mcp::Protocol::Answer answer) {
+                             if (tool.name == "status") {
+                                 kept.push_back(std::move(answer));
+                             } else {
+                                 answer(mcp::Text(tool.name + " answered at once"));
+                             }
+                         });
+    QVERIFY(server.isListening());
+
+    QProcess mcp_server;
+    mcp_server.setProcessChannelMode(QProcess::ForwardedErrorChannel);
+    mcp_server.start(acquisition, {"mcp", "--data-dir", dir.path()});
+    QVERIFY2(mcp_server.waitForStarted(), qPrintable(mcp_server.errorString()));
+    const auto call = [&mcp_server](int id, const QString &tool) {
+        QJsonObject request = mcp::CallRequest(tool, {});
+        request.insert("id", id);
+        mcp_server.write(mcp::Line(request));
+    };
+    // What the server has answered so far, by the id of the request: the
+    // text of each answer.
+    QMap<int, QString> answers;
+    const auto answered = [&](int id) {
+        while (mcp_server.canReadLine()) {
+            const QByteArray line = mcp_server.readLine();
+            const QJsonObject answer = QJsonDocument::fromJson(line).object();
+            const auto read = mcp::ReadCallAnswer(line);
+            answers.insert(answer.value("id").toInt(), read ? ControlText(*read) : read.error());
+        }
+        return answers.contains(id);
+    };
+
+    call(1, "status");
+    QVERIFY(QTest::qWaitFor([&] { return kept.size() == 1; }, 20000));
+    call(2, "places");
+    // Less than a call waits for its answer (CallControl): a server that
+    // answered one call after the other would get here only after that.
+    QVERIFY(QTest::qWaitFor([&] { return answered(2); }, 20000));
+    QCOMPARE(answers.value(2), "places answered at once");
+    QVERIFY(!answered(1));
+
+    // The input ends, and an answer is still owed.
+    mcp_server.closeWriteChannel();
+    QTest::qWait(500);
+    QCOMPARE(mcp_server.state(), QProcess::Running);
+    QVERIFY(!answered(1));
+    kept.front()(mcp::Text("status answered later"));
+    QVERIFY(QTest::qWaitFor([&] { return answered(1); }, 20000));
+    QCOMPARE(answers.value(1), "status answered later");
+    QVERIFY(QTest::qWaitFor([&] { return mcp_server.state() == QProcess::NotRunning; }, 20000));
+    QCOMPARE(mcp_server.exitStatus(), QProcess::NormalExit);
+    QCOMPARE(mcp_server.exitCode(), 0);
 }
 
 // Where a local socket is a file, its own permissions keep nobody out on

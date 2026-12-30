@@ -156,7 +156,10 @@ if(NOT code EQUAL 0)
     message(FATAL_ERROR "acquisition mcp ended with ${code}:\n${printed}\n${said}")
 endif()
 string(REPLACE "\r" "" printed "${printed}")
-expect("${printed}" "^{[^\n]*\"id\":1,[^\n]*\"name\":\"status\"[^\n]*}\n{[^\n]*\"id\":2,[^\n]*}\n{[^\n]*\"id\":3,[^\n]*}\n$"
+# The list is answered when it is read. Each call is made on a thread of its
+# own, so the two are answered in either order, which their ids tell apart
+# (#985); each answer is a line, whole.
+expect("${printed}" "^{[^\n]*\"id\":1,[^\n]*\"name\":\"status\"[^\n]*}\n{[^\n]*\"id\":[23],[^\n]*}\n{[^\n]*\"id\":[23],[^\n]*}\n$"
     "What `mcp` printed")
 expect("${printed}" "\"required\":\\[\"name\"\\]" "The schema of `close_search` in what `mcp` printed")
 if(printed MATCHES "\"name\":\"show\"")
