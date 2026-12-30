@@ -89,9 +89,18 @@ those: they are the user's.
   wherever a tool takes it, has the keys of a row of the tool `places`:
   `{"kind": "stash"}` is every stash tab and no character,
   `{"type": "QuadStash"}` the quad tabs, `{"folder": "Shop"}` the tabs in
-  that folder, `{"index": {"max": 9}}` the first ten. A text is exact, and
-  one that no tab or character has comes back under `matched_nothing`, which
-  is not an error. `help` with the topic `places` lists the keys.
+  that folder, `{"index": {"max": 9}}` the first ten,
+  `{"level": {"min": 90}}` the characters of level 90 and more. A text is
+  exact, and one that no tab or character has comes back under
+  `matched_nothing`, which is not an error. `help` with the topic `places`
+  lists the keys.
+- **A character's `class` is the game's word for it**: the ascendancy once
+  the character has one, so a Ranger may be listed as `Deadeye`, and in Path
+  of Exile 2 names such as `Witch3`. Nothing here knows which classes belong
+  together: give the alternatives yourself, `{"class": ["Ranger", "Deadeye",
+  "Pathfinder", "Warden"]}`. A character whose row has no `class` was stored
+  by a version before 0.21: `refresh` with `{"lists_only": true}` fetches
+  the list, and the row then has it.
 - **Ask for the count first.** `items` with `"limit": 0` answers how many
   match without the rows. An account can hold tens of thousands of items.
 - **Acquisition knows no market prices.** A price is one the user set, in

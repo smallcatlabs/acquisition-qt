@@ -1,9 +1,9 @@
 # A character is a place as a stash tab is (docs/user/local-control.md, #930):
 # the local control's `places` lists it with the kind `character`, which is
 # also the word that selects characters (#985). Its row leaves out what is
-# said of a stash tab alone: it has no `type`, `index` or `colour`. And a
-# character whose items were never fetched has no `fetched`: the store holds
-# the list of the characters, and one of them is refreshed here.
+# said of a stash tab alone: it has no `type`, `index`, `colour` or `public`.
+# And a character whose items were never fetched has no `fetched`: the store
+# holds the list of the characters, and one of them is refreshed here.
 scene poe2
 setting local_control true
 start
@@ -16,8 +16,8 @@ check control places {"places": {"kind": "character"}, "limit": 2}
   |     "matched": 6,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"fetched":"<just now>","id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"kind":"character","locked":false,"name":"ExampleCharacter1"},
-  |         {"checked":true,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"kind":"character","locked":false,"name":"ExampleCharacter2"}
+  |         {"checked":true,"class":"Witch","current":false,"deleted":false,"expired":false,"fetched":"<just now>","id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"kind":"character","level":1,"locked":false,"name":"ExampleCharacter1","ruthless":false},
+  |         {"checked":true,"class":"Witch","current":false,"deleted":false,"expired":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"kind":"character","level":15,"locked":false,"name":"ExampleCharacter2","ruthless":false}
   |     ]
   | }
 
@@ -53,6 +53,6 @@ check control places {"places": {"items": {"min": 1}}}
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"fetched":"<just now>","id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"kind":"character","locked":false,"name":"ExampleCharacter1"}
+  |         {"checked":true,"class":"Witch","current":false,"deleted":false,"expired":false,"fetched":"<just now>","id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"kind":"character","level":1,"locked":false,"name":"ExampleCharacter1","ruthless":false}
   |     ]
   | }

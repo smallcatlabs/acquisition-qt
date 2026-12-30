@@ -16,6 +16,13 @@
 
 // listed_at is when the character was last in a character list that was
 // stored. The application writes it and does not read it.
+//
+// class, level, current, ruthless, expired and deleted are what the
+// character list said of the character besides its name (#985), written with
+// the list and with nothing else: a character's own reply leaves them as
+// they are. They are NULL in a row that a version before schema 6 stored,
+// until the list is stored again. The step to schema 6 adds them in this
+// order (UserStore::migrate), which is why they come last.
 constexpr const char *CREATE_CHARACTER_TABLE{R"(
 CREATE TABLE IF NOT EXISTS characters (
     id              TEXT PRIMARY KEY,
@@ -25,21 +32,35 @@ CREATE TABLE IF NOT EXISTS characters (
     listed_at       TEXT NOT NULL,
     json_fetched_at TEXT,
     json_data       TEXT,
-    json_version    INTEGER
+    json_version    INTEGER,
+    class           TEXT,
+    level           INTEGER,
+    current         INTEGER CHECK (current IN (0,1)),
+    ruthless        INTEGER CHECK (ruthless IN (0,1)),
+    expired         INTEGER CHECK (expired IN (0,1)),
+    deleted         INTEGER CHECK (deleted IN (0,1))
 )
 )"};
 
 constexpr const char *UPSERT_CHARACTER_ENTRY{R"(
 INSERT INTO characters (
-    id, name, realm, league, listed_at
+    id, name, realm, league, listed_at,
+    class, level, current, ruthless, expired, deleted
 ) VALUES (
-    :id, :name, :realm, :league, :listed_at
+    :id, :name, :realm, :league, :listed_at,
+    :class, :level, :current, :ruthless, :expired, :deleted
 )
 ON CONFLICT(id) DO UPDATE SET
     name            = excluded.name,
     realm           = excluded.realm,
     league          = excluded.league,
-    listed_at       = excluded.listed_at
+    listed_at       = excluded.listed_at,
+    class           = excluded.class,
+    level           = excluded.level,
+    current         = excluded.current,
+    ruthless        = excluded.ruthless,
+    expired         = excluded.expired,
+    deleted         = excluded.deleted
 )"};
 
 constexpr const char *UPDATE_CHARACTER{R"(
@@ -134,6 +155,12 @@ bool CharacterRepo::saveCharacterList(const std::vector<poe::Character> &charact
         q.bindValue(":realm", character.realm);
         q.bindValue(":league", ds::optionalAsNull(character.league));
         q.bindValue(":listed_at", listed_at);
+        q.bindValue(":class", character.class_);
+        q.bindValue(":level", character.level);
+        q.bindValue(":current", character.current);
+        q.bindValue(":ruthless", character.ruthless);
+        q.bindValue(":expired", character.expired);
+        q.bindValue(":deleted", character.deleted);
 
         if (!q.exec()) {
             ds::logQueryError("CharacterRepo::saveCharacterList()", q);
@@ -284,7 +311,8 @@ CharacterRepo::CharacterListRead CharacterRepo::getCharacterList(const QString &
         spdlog::debug("CharacterRepo: getting character list for realm='{}'", realm);
     }
 
-    QString sql{"SELECT id, name, realm, league FROM characters WHERE realm = :realm"};
+    QString sql{"SELECT id, name, realm, league, class, level, current, ruthless, expired, deleted"
+                " FROM characters WHERE realm = :realm"};
     if (league) {
         sql += " AND league = :league";
     }
@@ -314,6 +342,14 @@ CharacterRepo::CharacterListRead CharacterRepo::getCharacterList(const QString &
         if (!q.isNull("league")) {
             character.league = q.value("league").toString();
         }
+        // NULL, in a row no list was stored for since schema 6, reads as no
+        // class, no level and no flag.
+        character.class_ = q.value("class").toString();
+        character.level = q.value("level").toUInt();
+        character.current = q.value("current").toBool();
+        character.ruthless = q.value("ruthless").toBool();
+        character.expired = q.value("expired").toBool();
+        character.deleted = q.value("deleted").toBool();
         characters.push_back(character);
     }
     // A row that fails to step ends the loop like the last row does.

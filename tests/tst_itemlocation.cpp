@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <QColor>
+#include <QStringList>
 #include <QTest>
 
 #include <optional>
@@ -42,6 +43,11 @@ private slots:
     void realmIsKeptByEveryLocationMadeFromOne();
     void realmDoesNotAffectIdentity();
     void forumCodeNamesTheRealmItIsHanded();
+
+    // #985: a character the list flags as deleted or expired.
+    void aFlaggedCharacterIsMarkedInItsHeader_data();
+    void aFlaggedCharacterIsMarkedInItsHeader();
+    void aFlagThatChangesIsAChangeOfTheRow();
 };
 
 static poe::StashTab makeStash(const QString &id, const QString &name, unsigned index = 0)
@@ -358,6 +364,87 @@ void ItemLocationTest::forumCodeNamesTheRealmItIsHanded()
         const ItemLocation placed = ItemLocation(character, realm).getItemLocation(item);
         QCOMPARE(placed.GetForumCode("sony", "Standard", 0), character_code);
     }
+}
+
+namespace {
+
+    // A character as the character list has it, with the flags named. What
+    // is said of it is what the game sent of one (the scene
+    // `character-guardian.json`).
+    poe::Character listedCharacter(const QStringList &flags = {})
+    {
+        poe::Character character;
+        character.id = "7721635a97e27f4834b70cbd54fd6d0c0e058a46be8096dc86161acbb0e2738b";
+        character.name = "ExampleCharacter2";
+        character.realm = "pc";
+        character.class_ = "Necromancer";
+        character.league = "Standard";
+        character.level = 94;
+        character.experience = 2718163158u;
+        character.current = flags.contains("current");
+        character.ruthless = flags.contains("ruthless");
+        character.expired = flags.contains("expired");
+        character.deleted = flags.contains("deleted");
+        return character;
+    }
+
+} // namespace
+
+// The game lists a character it flags as deleted or expired, and nobody
+// knows when it sets either flag, so such a character is a place and is shown
+// (ruled on #985): the window says the flag after the character's name. The
+// header is where a place's row, the item panel's location line and the Tab
+// filter read the name from. The other flags are not said there.
+void ItemLocationTest::aFlaggedCharacterIsMarkedInItsHeader_data()
+{
+    QTest::addColumn<QStringList>("flags");
+    QTest::addColumn<QString>("header");
+
+    QTest::newRow("no flag") << QStringList{} << "ExampleCharacter2";
+    QTest::newRow("deleted") << QStringList{"deleted"} << "ExampleCharacter2 (deleted)";
+    QTest::newRow("expired") << QStringList{"expired"} << "ExampleCharacter2 (expired)";
+    QTest::newRow("both") << QStringList{"deleted", "expired"}
+                          << "ExampleCharacter2 (deleted) (expired)";
+    QTest::newRow("the other flags are not marked")
+        << QStringList{"current", "ruthless"} << "ExampleCharacter2";
+}
+
+void ItemLocationTest::aFlaggedCharacterIsMarkedInItsHeader()
+{
+    QFETCH(QStringList, flags);
+    QFETCH(QString, header);
+
+    const ItemLocation row(listedCharacter(flags));
+    QCOMPARE(row.GetHeader(), header);
+    // The name itself is the character's, as a forum code and a posted shop
+    // write it.
+    QCOMPARE(row.character(), QString("ExampleCharacter2"));
+    // An item on the character's guardian says where it is after the mark.
+    const ItemLocation guardian = row.inContainer(ItemLocation::Container::Guardian);
+    QCOMPARE(guardian.GetItemHeader(row), header + " (Guardian)");
+}
+
+// A flag that a later list has, or no longer has, changes what the row
+// shows, so the row is drawn again (RendersSameAs is what the model asks),
+// and the place is the same place, at the same position. An item under it
+// takes the flag on with the rest of what the list says.
+void ItemLocationTest::aFlagThatChangesIsAChangeOfTheRow()
+{
+    const ItemLocation before(listedCharacter());
+    const ItemLocation after(listedCharacter({"deleted"}));
+    QVERIFY(!before.RendersSameAs(after));
+    QVERIFY(!after.RendersSameAs(before));
+    QVERIFY(before.RendersSameAs(ItemLocation(listedCharacter({"current"}))));
+    QVERIFY(before == after);
+    QVERIFY(!(before < after));
+    QVERIFY(!(after < before));
+
+    poe::Item item;
+    item.inventoryId = "Helm";
+    ItemLocation of_an_item = before.getItemLocation(item);
+    QCOMPARE(of_an_item.GetHeader(), QString("ExampleCharacter2"));
+    of_an_item.rebaseTabMetadata(after);
+    QCOMPARE(of_an_item.GetHeader(), QString("ExampleCharacter2 (deleted)"));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemLocationTest)

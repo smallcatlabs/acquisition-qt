@@ -5,6 +5,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSqlDatabase>
@@ -15,12 +16,16 @@
 #include <stop_token>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "cacheload.h"
+#include "control/placeselector.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
 #include "fetchsourcekey.h"
+#include "itemlocation.h"
+#include "locationinventory.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
 #include "poe/types/stashtab.h"
@@ -44,6 +49,8 @@ private slots:
     void unreadableTabAfterALoadedOneIsNotComplete();
     void loadReadsPastAnOpenWriteTransaction();
     void loadSaysWhenEachStoredReplyWasFetched();
+    void aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid();
+    void aStoredCharactersItemsAreAtThePlaceItsListEntryMade();
 };
 
 void WorkerParseTest::parsesCachedStashItems()
@@ -460,7 +467,8 @@ void WorkerParseTest::unreadableTabAfterALoadedOneIsNotComplete()
                identity.account(),
                {"ALTER TABLE characters RENAME TO characters_stored",
                 "CREATE VIEW characters AS SELECT id, name, realm, league, listed_at,"
-                " json_fetched_at, abs(-9223372036854775807 - 1) AS json_data, json_version"
+                " json_fetched_at, abs(-9223372036854775807 - 1) AS json_data, json_version,"
+                " class, level, current, ruthless, expired, deleted"
                 " FROM characters_stored"});
 
     QStringList reports;
@@ -612,6 +620,205 @@ void WorkerParseTest::loadSaysWhenEachStoredReplyWasFetched()
         };
         QVERIFY(held(tab_source) > 0);
         QVERIFY(held(child_source) > 0);
+    }
+}
+
+namespace {
+
+    // The rows the local control answers of `places`, one line each, by id:
+    // what is said of each place, of which the lists' part is the place's
+    // own. The rest, which a session knows, is the same for every place.
+    QStringList rowsOf(const std::vector<ItemLocation> &places)
+    {
+        LocationInventory inventory;
+        inventory.ResetTo(places);
+        const PlaceFacts facts{.inventory = inventory,
+                               .checked = [](const ItemLocation &) { return false; },
+                               .locked = [](const ItemLocation &) { return false; },
+                               .items = [](const ItemLocation &) { return 0; },
+                               .fetched = [](const ItemLocation &) { return QDateTime(); }};
+        QStringList rows;
+        for (const ItemLocation &place : places) {
+            rows << QString::fromUtf8(
+                QJsonDocument(PlaceRow(place, facts)).toJson(QJsonDocument::Compact));
+        }
+        rows.sort();
+        return rows;
+    }
+
+} // namespace
+
+// #985: a place made at a start, from the stored list, says what the place
+// made from the list's reply said: of a stash tab whether it is public and
+// its colour as the game sent it, of a character its class, its level and
+// the four flags. The lists are read as the refresh reads a reply, stored as
+// it stores them, and loaded as a start loads them.
+//
+// The stash list is made of the replies of four tabs without their items,
+// which is what a list holds of a tab; two of them have their `metadata`
+// written here, for what no captured tab has: a colour of four digits, and
+// none. The character list is the one a Path of Exile 2 account was sent,
+// with flags put on two of its entries that no captured reply has there.
+void WorkerParseTest::aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString dataDir = dir.filePath("data");
+
+    // The stash tabs, of a session of Path of Exile 1.
+    {
+        QJsonArray entries;
+        for (const char *scene : {"stash-priced-by-name-public.json", "stash-two-items.json"}) {
+            QJsonObject entry = QJsonDocument::fromJson(readScene(scene)).object();
+            entry.remove("items");
+            entries.append(entry);
+        }
+        // Two more tabs, of which only the `metadata` is not as it was sent:
+        // an old tab's colour of four digits, and a tab with none.
+        QJsonObject old_tab = QJsonDocument::fromJson(readScene("stash-one-belt.json")).object();
+        old_tab.remove("items");
+        old_tab["metadata"] = QJsonObject{{"colour", "ff00"}};
+        entries.append(old_tab);
+        QJsonObject plain = QJsonDocument::fromJson(readScene("stash-one-helmet.json")).object();
+        plain.remove("items");
+        plain["metadata"] = QJsonObject{};
+        entries.append(plain);
+        const auto listed = json::readStashListWrapper(
+            QJsonDocument(QJsonObject{{"stashes", entries}}).toJson(QJsonDocument::Compact));
+        QVERIFY(listed.has_value());
+        QCOMPARE(listed->stashes.size(), size_t(4));
+
+        const SessionIdentity identity = makeTestIdentity("worker-parse-places", "pc", "Standard");
+        {
+            const auto store = openTestUserStore(QDir(dataDir), identity);
+            QVERIFY(store->stashes().saveStashList(listed->stashes,
+                                                   identity.realm(),
+                                                   identity.league()));
+        }
+        std::vector<ItemLocation> from_the_list;
+        for (const poe::StashTab &stash : listed->stashes) {
+            from_the_list.push_back(ItemLocation(stash, identity.realm()));
+        }
+        const CachedItems loaded = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+        QCOMPARE(loaded.status, CachedItems::Status::Complete);
+        const QStringList rows = rowsOf(loaded.tabs);
+        QCOMPARE(rows, rowsOf(from_the_list));
+        // clang-format off
+        QCOMPARE(rows, (QStringList{
+            R"({"checked":false,"colour":"638000","id":"12f94873f1","index":22,"items":0,"kind":"stash","locked":false,"name":"~price 20 chaos","public":true,"type":"PremiumStash"})",
+            R"({"checked":false,"colour":"638000","id":"334e2297b2","index":15,"items":0,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"})",
+            R"j({"checked":false,"colour":"ff00","id":"2778d557c8","index":25,"items":0,"kind":"stash","locked":false,"name":"Special Gear (Remove-only)","public":false,"type":"PremiumStash"})j",
+            R"j({"checked":false,"id":"f5625b2bc9","index":26,"items":0,"kind":"stash","locked":false,"name":"3.28 KF Totems (Remove-only)","public":false,"type":"PremiumStash"})j",
+        }));
+        // clang-format on
+    }
+
+    // The characters, of a session of Path of Exile 2 in one of the list's
+    // two leagues.
+    {
+        QJsonObject reply = QJsonDocument::fromJson(readScene("poe2-characters-two-leagues.json"))
+                                .object();
+        QJsonArray entries = reply["characters"].toArray();
+        // Only the flags are not as they were sent. One character of this
+        // league gets the three the reply has of none, as the game sends
+        // them.
+        QJsonObject gone = entries[5].toObject();
+        gone["ruthless"] = true;
+        gone["expired"] = true;
+        gone["deleted"] = true;
+        entries[5] = gone;
+        // The one character the reply marks as current is of the other
+        // league: the mark is put on one of this league likewise.
+        QJsonObject current = entries[1].toObject();
+        current["current"] = true;
+        entries[1] = current;
+        reply["characters"] = entries;
+        const auto listed = json::readCharacterListWrapper(
+            QJsonDocument(reply).toJson(QJsonDocument::Compact));
+        QVERIFY(listed.has_value());
+
+        const SessionIdentity identity = makeTestIdentity("worker-parse-places",
+                                                          "poe2",
+                                                          "Early Access");
+        {
+            const auto store = openTestUserStore(QDir(dataDir), identity);
+            QVERIFY(store->characters().saveCharacterList(listed->characters));
+        }
+        std::vector<ItemLocation> from_the_list;
+        for (const poe::Character &character : listed->characters) {
+            if (character.league == identity.league()) {
+                from_the_list.push_back(ItemLocation(character, identity.realm()));
+            }
+        }
+        QCOMPARE(from_the_list.size(), size_t(6));
+        const CachedItems loaded = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+        QCOMPARE(loaded.status, CachedItems::Status::Complete);
+        const QStringList rows = rowsOf(loaded.tabs);
+        QCOMPARE(rows, rowsOf(from_the_list));
+        const auto row = [&rows](const QString &name) {
+            const QStringList found = rows.filter(QString(R"("name":"%1")").arg(name));
+            return (found.size() == 1) ? found.front() : found.join(" AND ");
+        };
+        // clang-format off
+        QCOMPARE(row("ExampleCharacter2"),
+                 R"({"checked":false,"class":"Witch","current":true,"deleted":false,"expired":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"kind":"character","level":15,"locked":false,"name":"ExampleCharacter2","ruthless":false})");
+        QCOMPARE(row("ExampleCharacter7"),
+                 R"({"checked":false,"class":"Warrior","current":false,"deleted":false,"expired":false,"id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","items":0,"kind":"character","level":4,"locked":false,"name":"ExampleCharacter7","ruthless":false})");
+        QCOMPARE(row("ExampleCharacter6"),
+                 R"({"checked":false,"class":"Ranger","current":false,"deleted":true,"expired":true,"id":"6239f68bd4ad26722a5c06bf454018214386143d2d706fbacb3311d2733d692e","items":0,"kind":"character","level":5,"locked":false,"name":"ExampleCharacter6","ruthless":true})");
+        // clang-format on
+    }
+}
+
+// #985: at a start a character's items are at the place its list entry
+// made, as they are in a refresh, where a character is fetched for the place
+// the list gave it. So what the list says of the character, the flag the
+// window marks it by among it, is said by its items' location as by its row,
+// and is not read a second time from the character's own reply, which was
+// fetched at another moment. The reply is a Path of Exile 2 character's, and
+// its list entry is the one the list has for it, with `deleted` as the game
+// sends it.
+void WorkerParseTest::aStoredCharactersItemsAreAtThePlaceItsListEntryMade()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString dataDir = dir.filePath("data");
+    const SessionIdentity identity = makeTestIdentity("worker-parse-listed", "poe2", "Early Access");
+
+    const QByteArray reply = readScene("poe2-character-level-one.json");
+    const auto character = json::readCharacter(reply);
+    QVERIFY(character.has_value());
+    QVERIFY(!character->deleted);
+    QJsonArray entries;
+    for (const QJsonValue listed :
+         QJsonDocument::fromJson(readScene("poe2-characters-two-leagues.json"))["characters"]
+             .toArray()) {
+        QJsonObject entry = listed.toObject();
+        if (entry["id"].toString() == character->id) {
+            entry["deleted"] = true;
+            entries.append(entry);
+        }
+    }
+    QCOMPARE(entries.size(), 1);
+    const auto list = json::readCharacterListWrapper(
+        QJsonDocument(QJsonObject{{"characters", entries}}).toJson(QJsonDocument::Compact));
+    QVERIFY(list.has_value());
+    {
+        const auto store = openTestUserStore(QDir(dataDir), identity);
+        QVERIFY(store->characters().saveCharacterList(list->characters));
+        QVERIFY(store->characters().saveCharacter(*character, reply));
+    }
+
+    const CachedItems loaded = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+    QCOMPARE(loaded.status, CachedItems::Status::Complete);
+    QCOMPARE(loaded.tabs.size(), size_t(1));
+    const QString header = character->name + " (deleted)";
+    QCOMPARE(loaded.tabs[0].GetHeader(), header);
+    QVERIFY(!loaded.items.empty());
+    for (const auto &item : loaded.items) {
+        QCOMPARE(item->location().GetHeader(), header);
+        QCOMPARE(item->location().id(), character->id);
+        QCOMPARE(item->location().fetch_id(), character->id);
     }
 }
 

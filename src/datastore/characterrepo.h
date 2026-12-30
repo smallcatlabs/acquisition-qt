@@ -32,6 +32,12 @@ public:
     // By the table's key: names are not unique, since a deleted character's
     // row can remain beside a new one of its name until it is reconciled.
     CharacterRead getCharacter(const QString &id);
+    // The stored list: of each character what the list said of it, its
+    // class, level and flags among it (#985), and none of what its own reply
+    // holds. A character without a class is one whose row a version before
+    // schema 6 stored, and whose list was not stored since: the game names
+    // a class for every character, and of that one nothing is known but its
+    // id, name, realm and league.
     CharacterListRead getCharacterList(const QString &realm,
                                        const std::optional<QString> league = {});
 

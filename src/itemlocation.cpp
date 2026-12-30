@@ -34,6 +34,21 @@ namespace {
         return QColor::fromRgb(rgb);
     }
 
+    // What the list said of a character; nothing of one without a class
+    // (ItemLocation::listing).
+    std::optional<ItemLocation::CharacterListing> ListingOf(const poe::Character &character)
+    {
+        if (character.class_.isEmpty()) {
+            return std::nullopt;
+        }
+        return ItemLocation::CharacterListing{.class_name = character.class_,
+                                              .level = int(character.level),
+                                              .current = character.current,
+                                              .ruthless = character.ruthless,
+                                              .expired = character.expired,
+                                              .deleted = character.deleted};
+    }
+
 } // namespace
 
 ItemLocation::ItemLocation()
@@ -47,6 +62,7 @@ ItemLocation::ItemLocation(const poe::Character &character, const QString &realm
     , m_realm{realm}
     , m_character{character.name}
     , m_character_sortname{character.name.toLower()}
+    , m_listing{ListingOf(character)}
 {}
 
 ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
@@ -61,6 +77,8 @@ ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
     , m_tab_label{stash.name}
     , m_folder_id{stash.folder.value_or(QString())}
     , m_is_folder{stash.type == "Folder"}
+    , m_public{stash.metadata.public_.value_or(false)}
+    , m_colour_sent{stash.metadata.colour.value_or(QString())}
 {}
 
 ItemLocation ItemLocation::getItemLocation(const poe::Item &item) const
@@ -121,6 +139,9 @@ void ItemLocation::rebaseTabMetadata(const ItemLocation &fresh)
     m_character_sortname = fresh.m_character_sortname;
     m_folder_id = fresh.m_folder_id;
     m_is_folder = fresh.m_is_folder;
+    m_public = fresh.m_public;
+    m_colour_sent = fresh.m_colour_sent;
+    m_listing = fresh.m_listing;
 }
 
 QString ItemLocation::GetHeader() const
@@ -128,8 +149,21 @@ QString ItemLocation::GetHeader() const
     switch (m_type) {
     case ItemLocationType::STASH:
         return QString("#%1, \"%2\"").arg(m_tab_id + 1).arg(m_tab_label);
-    case ItemLocationType::CHARACTER:
-        return m_character;
+    case ItemLocationType::CHARACTER: {
+        // A character the game's list flags as deleted or expired is listed
+        // all the same, and nobody knows when the game sets either flag, so
+        // it is a place and is shown, with the flag after its name (ruled on
+        // #985). This is the one place the mark is written: the row, the
+        // location line and the Tab filter read the header.
+        QString header = m_character;
+        if (m_listing && m_listing->deleted) {
+            header += " (deleted)";
+        }
+        if (m_listing && m_listing->expired) {
+            header += " (expired)";
+        }
+        return header;
+    }
     default:
         return "";
     }

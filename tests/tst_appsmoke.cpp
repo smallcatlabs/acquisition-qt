@@ -1261,7 +1261,7 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
             R"(    "matched": 1,)",
             R"(    "matched_nothing": {},)",
             R"(    "places": [)",
-            R"(        {"checked":true,"colour":"638000","id":"0000000000","index":21,"items":0,"kind":"stash","locked":false,"name":"Deleted in the game","type":"PremiumStash"})",
+            R"(        {"checked":true,"colour":"638000","id":"0000000000","index":21,"items":0,"kind":"stash","locked":false,"name":"Deleted in the game","public":false,"type":"PremiumStash"})",
             R"(    ],)",
             R"(    "refresh_running": false,)",
             R"(    "then": "no refresh runs: status says why")",
@@ -1350,7 +1350,7 @@ void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom()
             R"(    "matched_nothing": {},)",
             R"(    "places": [)",
             QString(
-                R"(        {"checked":true,"colour":"638000",%1"id":"8600326411","index":11,"items":1,"kind":"stash","locked":false,"name":"Maps","type":"MapStash"})")
+                R"(        {"checked":true,"colour":"638000",%1"id":"8600326411","index":11,"items":1,"kind":"stash","locked":false,"name":"Maps","public":false,"type":"MapStash"})")
                 .arg(said),
             R"(    ])",
             R"(})",
