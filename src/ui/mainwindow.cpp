@@ -1419,18 +1419,23 @@ void MainWindow::OnTradeLink()
         return;
     }
 
-    // A new search, made as a click on "+" makes one, and then its filters.
-    m_tab_bar->setCurrentIndex(m_tab_bar->count() - 1);
-    CurrentSearch()->setFilters(trade_search->states, trade_search->groups_off);
-    m_search_form->loadFrom(*CurrentSearch());
-    m_delayed_search_form_change.stop();
-    OnSearchFormChange();
-    SaveSearches();
+    OpenSearch({.states = trade_search->states, .groups_off = trade_search->groups_off});
 
     if (!trade_search->notes.isEmpty()) {
         tell("Some of the link is left out of the new search, or is read differently:"
              + ListOfNotes(trade_search->notes));
     }
+}
+
+void MainWindow::OpenSearch(const SearchFilters &filters)
+{
+    // A new search, made as a click on "+" makes one, and then its filters.
+    m_tab_bar->setCurrentIndex(m_tab_bar->count() - 1);
+    CurrentSearch()->setFilters(filters.states, filters.groups_off);
+    m_search_form->loadFrom(*CurrentSearch());
+    m_delayed_search_form_change.stop();
+    OnSearchFormChange();
+    SaveSearches();
 }
 
 std::expected<SearchFilters, QString> MainWindow::ReadSearchFilters(const QString &json) const

@@ -205,6 +205,12 @@ public:
     void OnClearSearchForm();
     // Asks for a trade site link and opens its search as a new one (#766).
     void OnTradeLink();
+    // Opens a new search tab that asks `filters`: made as a click on "+"
+    // makes one, then shown, filtered and stored. This is the one way a
+    // search tab comes to hold filters the search form did not write: they
+    // go through the form, which shows them and would otherwise write its
+    // own state over them at the next change.
+    void OpenSearch(const SearchFilters &filters);
     // Copies the current search as a trade site link for the league chosen
     // beside the button (#798).
     void OnExportTradeLink();
