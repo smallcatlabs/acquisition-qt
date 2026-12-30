@@ -85,6 +85,13 @@ those: they are the user's.
   the search form to go on from. Use it when the user wants to look at the
   items themselves, or asks for a search tab; use `items` when you want the
   rows. The answer has the tab's row and how many items match.
+- **Name stash tabs and characters by what their rows say.** `places`,
+  wherever a tool takes it, has the keys of a row of `tabs`:
+  `{"kind": "stash"}` is every stash tab and no character,
+  `{"type": "QuadStash"}` the quad tabs, `{"folder": "Shop"}` the tabs in
+  that folder, `{"index": {"max": 9}}` the first ten. A text is exact, and
+  one that no tab or character has comes back under `matched_nothing`, which
+  is not an error. `help` with the topic `places` lists the keys.
 - **Ask for the count first.** `items` with `"limit": 0` answers how many
   match without the rows. An account can hold tens of thousands of items.
 - **Acquisition knows no market prices.** A price is one the user set, in

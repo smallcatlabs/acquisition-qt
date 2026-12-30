@@ -54,6 +54,11 @@ private:
     mcp::Called openSearch(const QJsonObject &arguments);
     mcp::Called closeSearch(const QJsonObject &arguments);
 
+    // What the fields of a place are read from besides the place
+    // (placeselector.h): the places published now, the buyout manager and
+    // the items published now.
+    PlaceFacts placeFacts() const;
+
     // The places a tool's argument `places` means (placeselector.h), of
     // those published now. Every tool that takes places asks here.
     std::expected<PlaceSelection, QString> selectPlaces(const QJsonObject &arguments) const;
@@ -64,9 +69,9 @@ private:
                                                                const QJsonObject &arguments) const;
 
     // What `tabs` answers for the places selected: how many there are, a row
-    // for each of the first `limit`, and what of the argument matched
-    // nothing. Every tool that answers places answers this, so a place has
-    // one row.
+    // for each of the first `limit` (PlaceRow), and what of the argument
+    // matched nothing. Every tool that answers places answers this, so a
+    // place has one row.
     QJsonObject placesAnswer(const PlaceSelection &selected, qsizetype limit) const;
 
     // Puts on `search`, which is the call's own, what a tool's argument

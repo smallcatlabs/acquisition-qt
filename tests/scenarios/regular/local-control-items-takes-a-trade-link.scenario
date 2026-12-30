@@ -54,7 +54,7 @@ check control items {"search": {"trade": "H4sIAAAAAAAA_3VOuwoCMRD8l6lTaCXsr8ghIR
 
 # Beside `places`: what matches, of the places selected. A place selected
 # that holds no match has no rows, and that is no failure.
-check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}, "places": {"names": ["Market"]}}
+check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}, "places": {"name": ["Market"]}}
   | {
   |     "items": [
   |         {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"price 3 chaos","Q":"20","id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","ilvl":46,"place":"Market","place_id":"11ecbfa123","price_from":"note"}
@@ -64,7 +64,7 @@ check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERL
   |     "matched_nothing": {},
   |     "notes": []
   | }
-check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}, "places": {"names": ["~price 2 chaos"]}}
+check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}, "places": {"name": ["~price 2 chaos"]}}
   | {
   |     "items": [],
   |     "left_out": 0,

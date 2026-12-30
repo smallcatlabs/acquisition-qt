@@ -47,7 +47,7 @@ check api
   | GET /stash/Hardcore/334e2297b2
   | GET /stash/Hardcore/841d47b994
   | GET /stash/Hardcore/11ecbfa123
-check control refresh {"places": {"names": null}, "limit": 0}
+check control refresh {"places": {"name": null}, "limit": 0}
   | {
   |     "left_out": 3,
   |     "matched": 3,

@@ -1246,8 +1246,7 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
 
     const QSignalSpy finished(&fixture.access().itemsManager(), &ItemsManager::RefreshFinished);
     const mcp::Called called = control.call(*refresh,
-                                            {{"places",
-                                              QJsonObject{{"ids", QJsonArray{unlisted_id}}}}});
+                                            {{"places", QJsonObject{{"id", unlisted_id}}}});
     QVERIFY2(!called.failed, qPrintable(ControlText(called)));
     QVERIFY(!fixture.access().itemsWorker().isRefreshing());
     QCOMPARE(
@@ -1258,7 +1257,7 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
             R"(    "matched": 1,)",
             R"(    "matched_nothing": {},)",
             R"(    "places": [)",
-            R"(        {"checked":true,"id":"0000000000","items":0,"locked":false,"name":"Deleted in the game","type":"PremiumStash"})",
+            R"(        {"checked":true,"colour":"638000","id":"0000000000","index":21,"items":0,"kind":"stash","locked":false,"name":"Deleted in the game","type":"PremiumStash"})",
             R"(    ],)",
             R"(    "refresh_running": false,)",
             R"(    "then": "no refresh runs: status says why")",

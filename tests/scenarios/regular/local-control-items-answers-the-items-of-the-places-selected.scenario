@@ -21,7 +21,7 @@ check tree
   |         Dragon Crown Close Helmet | price 3 chaos
 
 # One place. The name and the price are the window's.
-check control items {"places": {"names": ["Market"]}}
+check control items {"places": {"name": ["Market"]}}
   | {
   |     "items": [
   |         {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"price 3 chaos","Q":"20","id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","ilvl":46,"place":"Market","place_id":"11ecbfa123","price_from":"note"}
@@ -59,19 +59,19 @@ check control items {"places": null, "limit": 0}
 
 # A place that no tab or character is has no items, and is said as `tabs`
 # says it.
-check control items {"places": {"names": ["Market", "Sale 9"]}, "limit": 0}
+check control items {"places": {"name": ["Market", "Sale 9"]}, "limit": 0}
   | {
   |     "items": [],
   |     "left_out": 1,
   |     "matched": 1,
-  |     "matched_nothing": {"names":["Sale 9"]},
+  |     "matched_nothing": {"name":["Sale 9"]},
   |     "notes": []
   | }
 
 # The arguments are refused as `tabs` refuses them.
 check control items {"places": {"tab": "Market"}}
   | (the tool could not)
-  | places has no key `tab`: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
+  | places has no key `tab`: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
 check control items {"limit": 1.5}
   | (the tool could not)
   | `limit` is not a whole number of 0 or more

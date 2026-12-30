@@ -30,7 +30,8 @@
 //    only by a ruling (#930).
 // 2. Places are selected in one way. Every tool that takes tabs or characters
 //    takes the same argument, read by one function (placeselector.h): a new
-//    way to select is one key there, and every tool has it.
+//    way to select is one row of the table of place fields there, and every
+//    tool has it.
 //
 // A tool that looks never disturbs the window: not its search, its selection
 // or its current tab. No answer holds a token, a session id or a line of the

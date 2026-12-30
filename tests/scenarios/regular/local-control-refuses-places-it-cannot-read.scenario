@@ -1,30 +1,57 @@
 # The argument `places` of the local control's tools (docs/user/local-control.md,
 # #930) is refused where it cannot be read, with a sentence that names the
-# keys there are: a key that is not known, a value of the wrong kind. Nothing
-# is answered for the part that could be read.
+# keys there are and what each takes: a key that is not known, a value of the
+# wrong kind. Nothing is answered for the part that could be read.
 setting local_control true
 start
 login
 check control tabs {"places": {"tab": "Market"}}
   | (the tool could not)
-  | places has no key `tab`: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
-check control tabs {"places": {"names": "Market"}}
+  | places has no key `tab`: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+
+# The keys of the tools of 0.20 are not read (#985): a key is what a row says.
+check control tabs {"places": {"names": ["Market"]}}
   | (the tool could not)
-  | `names` is not a list of texts: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
-check control tabs {"places": {"types": ["PremiumStash", 3]}}
+  | places has no key `names`: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+
+# A text, or a list of texts.
+check control tabs {"places": {"name": 3}}
   | (the tool could not)
-  | `types` is not a list of texts: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
+  | `name` is neither a text nor a list of texts: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+check control tabs {"places": {"type": ["PremiumStash", 3]}}
+  | (the tool could not)
+  | `type` is neither a text nor a list of texts: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+
+# A number is asked by its bounds, which are numbers, and by nothing else.
+check control tabs {"places": {"index": 15}}
+  | (the tool could not)
+  | `index` is not a range of numbers: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+check control tabs {"places": {"index": {"min": "15"}}}
+  | (the tool could not)
+  | `index` is not a range of numbers: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+check control tabs {"places": {"items": {"min": 1, "most": 3}}}
+  | (the tool could not)
+  | `items` is not a range of numbers: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+check control tabs {"places": {"items": {}}}
+  | (the tool could not)
+  | `items` is not a range of numbers: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+
+# A flag.
 check control tabs {"places": {"checked": "yes"}}
   | (the tool could not)
-  | `checked` is neither true nor false: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
+  | `checked` is neither true nor false: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+check control tabs {"places": {"locked": 1}}
+  | (the tool could not)
+  | `locked` is neither true nor false: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+
 check control tabs {"places": "Market"}
   | (the tool could not)
-  | places is not a JSON object: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)
+  | places is not a JSON object: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
 
 # The tool's own arguments, likewise.
 check control tabs {"limit": -1}
   | (the tool could not)
   | `limit` is not a whole number of 0 or more
-check control tabs {"names": ["Market"]}
+check control tabs {"name": ["Market"]}
   | (the tool could not)
-  | tabs has no argument `names`: it takes `limit`, `places`
+  | tabs has no argument `name`: it takes `limit`, `places`

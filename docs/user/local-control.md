@@ -285,7 +285,7 @@ acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753
 answers that item in full. To bring a tab up to date first:
 
 ```
-acquisition control refresh '{"places": {"names": ["Sale 1"]}}'
+acquisition control refresh '{"places": {"name": "Sale 1"}}'
 acquisition control status
 ```
 
@@ -318,7 +318,7 @@ worth.
 ### `tabs`
 
 ```
-acquisition control tabs '{"places": {"names": ["Sale 1"]}}'
+acquisition control tabs '{"places": {"name": "Sale 1"}}'
 ```
 
 ```
@@ -327,7 +327,7 @@ acquisition control tabs '{"places": {"names": ["Sale 1"]}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":true,"colour":"7c5436","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
     ]
 }
 ```
@@ -337,25 +337,24 @@ The answer is one JSON object, with each row on a line of its own.
 - `matched` is how many stash tabs and characters were selected, and `places`
   has a row for each: the tabs by their position in the stash, then the
   characters by name. The order is the same at every call.
-- A row has the `name` of the tab or character; its `type`, which for a stash
-  tab is the game's own word (`PremiumStash`, `QuadStash`, `MapStash`,
-  `CurrencyStash` and so on) and for a character is `Character`; the `folder`
-  the tab is in, if it is in one; and how many `items` of it Acquisition
-  holds.
+- A row says what Acquisition knows of the tab or character, each thing
+  under a key of its own. [The keys](#what-a-row-says-and-places-asks) are
+  listed below, with the argument `places`, since they are the same: whatever
+  a row says, `places` can ask for.
+- A key that says nothing of the tab or character is left out. The row of a
+  character has no `type`, `index` or `colour`, and that of a tab that is in
+  no folder has no `folder`.
 - A row's `id` is the one the game gives the tab or the character: ten
   characters for a stash tab, sixty-four for a character. Two tabs can have
   one name, and never one id: use it in `places` to mean that tab and no
   other.
-- `checked` says whether **Refresh checked tabs** fetches it. `locked` says
-  that it is [always refreshed](pricing.md#tabs-that-are-always-refreshed),
-  whatever its check box says, because it or an item in it has a price; such
-  a tab is `checked` too.
 - At most 100 rows are answered, or as many as the argument `limit` says:
   `{"limit": 500}`. `left_out` says how many rows that kept back. `matched`
   counts them all the same, so `{"limit": 0}` only counts. `limit` is a whole
   number of 0 or more; anything else is refused.
-- `matched_nothing` holds the names, types and ids you asked for that no tab
-  or character has: `{"names": ["Sale 9"]}`. That is not a failure.
+- `matched_nothing` holds the texts you asked for that no tab or character
+  has, under the key you asked them by: `{"name": ["Sale 9"]}`. That is not a
+  failure.
 
 Acquisition knows the tabs and characters of the lists it fetched last
 (**Tabs → Fetch tabs list**, which is [`refresh`](#refresh) with
@@ -365,7 +364,7 @@ fetched.
 ### `refresh`
 
 ```
-acquisition control refresh '{"places": {"names": ["Sale 1"]}}'
+acquisition control refresh '{"places": {"name": "Sale 1"}}'
 ```
 
 ```
@@ -374,7 +373,7 @@ acquisition control refresh '{"places": {"names": ["Sale 1"]}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":true,"colour":"7c5436","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
     ],
     "refresh_running": true,
     "then": "status says what follows"
@@ -463,7 +462,7 @@ No tool triggers an entry of the window's menus by its name: no entry of the
 ### `check`
 
 ```
-acquisition control check '{"places": {"types": ["PremiumStash"]}, "checked": false}'
+acquisition control check '{"places": {"type": "PremiumStash"}, "checked": false}'
 ```
 
 ```
@@ -472,8 +471,8 @@ acquisition control check '{"places": {"types": ["PremiumStash"]}, "checked": fa
     "matched": 2,
     "matched_nothing": {},
     "places": [
-        {"checked":false,"id":"0f9e8d7c6b","items":12,"locked":false,"name":"Dump","type":"PremiumStash"},
-        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":false,"colour":"638000","id":"0f9e8d7c6b","index":2,"items":12,"kind":"stash","locked":false,"name":"Dump","type":"PremiumStash"},
+        {"checked":true,"colour":"7c5436","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
     ]
 }
 ```
@@ -502,7 +501,7 @@ boxes change. Nothing is fetched.
 ### `items`
 
 ```
-acquisition control items '{"places": {"names": ["Sale 1"]}, "limit": 2}'
+acquisition control items '{"places": {"name": "Sale 1"}, "limit": 2}'
 ```
 
 ```
@@ -771,7 +770,7 @@ object with one of these keys:
 | `tab` | the name of a search tab of the window, as `searches` lists it | the filters of that tab, as they are now |
 
 ```
-acquisition control items '{"search": {"filters": {"misc_filters.ilvl": {"min": 75}, "acquisition.priced": {"choice": false}}}, "places": {"types": ["QuadStash"]}}'
+acquisition control items '{"search": {"filters": {"misc_filters.ilvl": {"min": 75}, "acquisition.priced": {"choice": false}}}, "places": {"type": "QuadStash"}}'
 ```
 
 answers your items in quad tabs that have item level 75 or more and no price.
@@ -860,7 +859,7 @@ search form.
 ### A trade site link: `trade`
 
 ```
-acquisition control items '{"search": {"trade": "https://www.pathofexile.com/trade/search/Standard/H4sI…"}, "places": {"types": ["QuadStash"]}}'
+acquisition control items '{"search": {"trade": "https://www.pathofexile.com/trade/search/Standard/H4sI…"}, "places": {"type": "QuadStash"}}'
 ```
 
 answers your items in quad tabs that match the search of the link.
@@ -910,31 +909,59 @@ answers your items in quad tabs that match the search of the link.
 ## Naming stash tabs and characters: `places`
 
 Every tool that takes stash tabs or characters takes them in one argument,
-`places`, which is a JSON object with any of these keys:
+`places`, which is a JSON object. Its keys are the keys of a row that
+[`tabs`](#tabs) answers: a tab or a character is selected by what its row
+says.
 
-| Key | Value | Selects |
+```
+{"places": {"type": ["QuadStash", "MapStash"], "checked": true}}
+```
+
+selects the quad tabs and map tabs that are checked. The keys narrow each
+other, and how a key is asked depends on its kind:
+
+| Kind | Written | Selects |
 |---|---|---|
-| `names` | a list of names | the tabs and characters with one of these names. A name is exact, capitals included. Tabs that share a name are all selected |
-| `types` | a list of types | the tabs of one of these types, as the game names them and `tabs` lists them; `Character` selects the characters |
-| `ids` | a list of ids | the tabs and characters with one of these ids, as `tabs` lists them. An id selects one tab or character |
-| `checked` | `true` or `false` | with `true`, what **Refresh checked tabs** fetches; with `false`, the rest |
+| text | `"QuadStash"`, or a list of alternatives, `["QuadStash", "MapStash"]` | the tabs and characters whose row says that text, or one of the list. A text is exact, capitals included |
+| number | `{"min": 1, "max": 9}`, with either or both | those whose number is `min` or more and `max` or less |
+| flag | `true` or `false` | those whose row says so |
 
-The values of one key are alternatives, and the keys narrow each other:
+### What a row says, and `places` asks
 
-```
-{"places": {"types": ["QuadStash", "MapStash"], "checked": true}}
-```
+| Key | Of | Kind | What it says |
+|---|---|---|---|
+| `kind` | both | text | `stash` for a stash tab, `character` for a character. `{"kind": "stash"}` selects every stash tab and no character |
+| `id` | both | text | the id the game gives the tab or the character. An id selects one tab or character |
+| `name` | both | text | the name of the tab or of the character. Tabs that share a name are all selected, and so is a character of that name |
+| `type` | a stash tab | text | the game's own word for the type of tab: `PremiumStash`, `QuadStash`, `MapStash`, `CurrencyStash` and so on |
+| `folder` | a stash tab | text | the name of the folder the tab is in. A tab that is in none has no such key |
+| `index` | a stash tab | number | the tab's position in the stash as the game counts it, from 0. The window writes one more in front of the tab's name: `#16` for 15 |
+| `colour` | a stash tab | text | the tab's colour as the game sends it: six hexadecimal digits in small letters, `7c5436`. A tab the game sends no colour of says `000000` |
+| `checked` | both | flag | whether **Refresh checked tabs** fetches it: its check box is ticked, or a price keeps it refreshed |
+| `locked` | both | flag | whether it is [always refreshed](pricing.md#tabs-that-are-always-refreshed), whatever its check box says, because it or an item in it has a price; such a tab is `checked` too |
+| `items` | both | number | how many items of it Acquisition holds |
 
-selects the quad tabs and map tabs that are checked. With `{}` every tab and
-character is selected, and so they are without `places` by a tool that looks.
+A row has no key for what says nothing of the tab or character, and nothing
+asked of that key then selects it. A character has no `type`, so
+`{"type": "PremiumStash"}` selects stash tabs only; it has no `index`, so no
+bound of one selects it.
+
+With `{}` every tab and character is selected, and so they are without
+`places` by a tool that looks.
 A tool that acts on them, `refresh` or `check`, is refused without `places`;
 `refresh` takes `lists_only` in its place, and then fetches no tab's or
 character's items.
 A list with nothing in it selects nothing. An argument or a key that is
 `null` counts as left out, for `places` as for any other argument.
 
-A folder is never selected itself, since no items are kept for a folder. Its
-name or its id, or the type `Folder`, selects the tabs in it.
+A folder is never selected itself, since no items are kept for a folder, and
+it has no row. The tabs in it say its name under `folder`, and that is how
+they are meant: `{"folder": "Shop"}`. A folder's name is not the `name` of
+its tabs, and its id is not theirs.
+
+The keys of version 0.20, `names`, `types` and `ids`, are no longer read:
+write `name`, `type` and `id`. The type `Character` is gone too:
+`{"kind": "character"}` selects the characters.
 
 A key that is not one of these, or a value of the wrong kind, is refused, and
-the answer names the keys there are.
+the answer names the keys there are and how each is written.

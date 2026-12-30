@@ -7,13 +7,13 @@ start
 login
 
 # By name: the list of the characters and that character, and no other.
-check control refresh {"places": {"names": ["ExampleCharacter1"]}}
+check control refresh {"places": {"name": ["ExampleCharacter1"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":0,"locked":false,"name":"ExampleCharacter1","type":"Character"}
+  |         {"checked":true,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":0,"kind":"character","locked":false,"name":"ExampleCharacter1"}
   |     ],
   |     "refresh_running": true,
   |     "then": "status says what follows"
@@ -51,14 +51,14 @@ check refresh
 # tabs then has nothing to fetch: not the tool's, which selects no place, and
 # not the window's own, which reads the boxes the tool wrote and says so on
 # the status bar.
-check control check {"places": {"types": ["Character"]}, "checked": false, "limit": 2}
+check control check {"places": {"kind": "character"}, "checked": false, "limit": 2}
   | {
   |     "left_out": 4,
   |     "matched": 6,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":false,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"locked":false,"name":"ExampleCharacter1","type":"Character"},
-  |         {"checked":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"locked":false,"name":"ExampleCharacter2","type":"Character"}
+  |         {"checked":false,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"kind":"character","locked":false,"name":"ExampleCharacter1"},
+  |         {"checked":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"kind":"character","locked":false,"name":"ExampleCharacter2"}
   |     ]
   | }
 check boxes

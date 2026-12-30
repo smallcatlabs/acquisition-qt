@@ -319,13 +319,39 @@ mcp::Called ControlService::status() const
     return Json(answer);
 }
 
+PlaceFacts ControlService::placeFacts() const
+{
+    // An item is of the place it is shown under. The items are counted in
+    // one pass over the published collection, as a snapshot's consumer may
+    // (ItemsManager::items), at the first place asked for: a call that
+    // answers no row and selects by no count does not count.
+    using Held = std::map<LocationInventory::Key, int>;
+    const auto held = std::make_shared<std::optional<Held>>();
+    return {.inventory = m_items_manager.locationInventory(),
+            .checked =
+                [this](const ItemLocation &place) {
+                    return m_buyout_manager.GetRefreshChecked(place);
+                },
+            .locked =
+                [this](const ItemLocation &place) {
+                    return m_buyout_manager.GetRefreshLocked(place);
+                },
+            .items =
+                [this, held](const ItemLocation &place) {
+                    if (!*held) {
+                        held->emplace();
+                        for (const auto &item : m_items_manager.items()) {
+                            ++(**held)[LocationInventory::KeyFor(item->location())];
+                        }
+                    }
+                    const auto counted = (*held)->find(LocationInventory::KeyFor(place));
+                    return (counted == (*held)->end()) ? 0 : counted->second;
+                }};
+}
+
 std::expected<PlaceSelection, QString> ControlService::selectPlaces(const QJsonObject &arguments) const
 {
-    return SelectPlaces(arguments.value(PlacesArgument().name),
-                        m_items_manager.locationInventory(),
-                        [this](const ItemLocation &place) {
-                            return m_buyout_manager.GetRefreshChecked(place);
-                        });
+    return SelectPlaces(arguments.value(PlacesArgument().name), placeFacts());
 }
 
 std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject &arguments,
@@ -464,32 +490,15 @@ std::expected<PlaceSelection, QString> ControlService::selectPlacesToActOn(
 
 QJsonObject ControlService::placesAnswer(const PlaceSelection &selected, qsizetype limit) const
 {
-    // An item is of the place it is shown under. The items are counted in
-    // one pass over the published collection, as a snapshot's consumer may
-    // (ItemsManager::items), and only where a row will say a count.
-    std::map<LocationInventory::Key, int> held;
-    if (limit > 0 && !selected.places.empty()) {
-        for (const auto &item : m_items_manager.items()) {
-            ++held[LocationInventory::KeyFor(item->location())];
-        }
-    }
-
-    const LocationInventory &inventory = m_items_manager.locationInventory();
+    // Read now, and not when the places were selected: a tool that acts
+    // answers the places as they are once it has written.
+    const PlaceFacts facts = placeFacts();
     QJsonArray rows;
     for (const ItemLocation &place : selected.places) {
         if (rows.size() == limit) {
             break;
         }
-        QJsonObject row{{"id", place.id()},
-                        {"name", PlaceName(place)},
-                        {"type", PlaceType(place)},
-                        {"checked", m_buyout_manager.GetRefreshChecked(place)},
-                        {"locked", m_buyout_manager.GetRefreshLocked(place)},
-                        {"items", held[LocationInventory::KeyFor(place)]}};
-        if (const ItemLocation *folder = PlaceFolder(place, inventory)) {
-            row.insert("folder", PlaceName(*folder));
-        }
-        rows.append(row);
+        rows.append(PlaceRow(place, facts));
     }
     return {{"matched", qint64(selected.places.size())},
             {"matched_nothing", selected.matched_nothing},

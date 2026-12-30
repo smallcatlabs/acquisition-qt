@@ -15,65 +15,272 @@
 
 namespace {
 
-    constexpr const char *kChecked = "checked";
+    // How a field is asked in the argument, and how a place answers. Nothing
+    // but the table below and the three functions after it knows a kind.
+    enum class Kind { Text, Number, Flag };
 
-    // A key that lists texts: a place is meant when it answers to one of
-    // them. A new way to select by a text of the place is a row here.
-    struct TextKey
+    // What `help`, a refusal and the list of the tools say of a kind. The
+    // keys are listed by kind, in this order.
+    struct KindSaid
     {
-        const char *name;
-        // What a place answers to under the key.
-        QString (*of)(const ItemLocation &place);
-        const char *description;
+        Kind kind;
+        const char *word;
+        // How a key of the kind is asked, in a few words.
+        const char *takes;
+        // The same in full, for `help`.
+        const char *asked;
     };
 
-    constexpr std::array kTextKeys{
-        TextKey{"names",
-                &PlaceName,
-                "names of stash tabs or characters, each exact; tabs that share a name are all "
-                "meant, and a folder's name means the tabs in it"},
-        TextKey{"types",
-                &PlaceType,
-                "types: a stash tab's as the game names it (`PremiumStash`, `QuadStash`, "
-                "`MapStash`, ...; `Folder` means the tabs in folders), or `Character` for the "
-                "characters"},
-        TextKey{"ids",
-                [](const ItemLocation &place) { return place.id(); },
-                "ids of stash tabs or characters, as the game gives them and a row of `tabs` "
-                "says them; an id means one place, where a name can mean several, and a folder's "
-                "id means the tabs in it"},
+    constexpr std::array kKinds{
+        KindSaid{Kind::Text,
+                 "text",
+                 "one exact text, or a list of alternatives",
+                 "A text is asked by one text or by a list of alternatives, each exact, capitals "
+                 "included: {\"type\": \"QuadStash\"}, {\"type\": [\"QuadStash\", \"MapStash\"]}"},
+        KindSaid{Kind::Number,
+                 "number",
+                 "{\"min\": 1, \"max\": 9}, with either or both",
+                 "A number is asked by its bounds, {\"min\": 1, \"max\": 9} with either or both: "
+                 "the places whose number is `min` or more and `max` or less"},
+        KindSaid{Kind::Flag, "flag", "true or false", "A flag is asked by true or false"},
     };
 
-    constexpr const char *kCheckedDescription
-        = "true for the places a refresh of the checked tabs fetches, whose refresh checkbox is "
-          "checked or which a price keeps refreshed; false for the others";
+    // What a field is of: a row of a place it is not of has no such key.
+    enum class Of { Both, Stash, Character };
+
+    // What a field says of a place it says nothing of.
+    QJsonValue Nothing()
+    {
+        return QJsonValue(QJsonValue::Undefined);
+    }
+
+    // The folder a tab is in; null where it is in none, or in one that
+    // `inventory` does not know.
+    const ItemLocation *Folder(const ItemLocation &place, const LocationInventory &inventory)
+    {
+        if (place.folder_id().isEmpty()) {
+            return nullptr;
+        }
+        const auto &known = inventory.entries();
+        const auto found = known.find({ItemLocationType::STASH, place.folder_id()});
+        return ((found != known.end()) && found->second.IsFolder()) ? &found->second : nullptr;
+    }
+
+    // One thing said of a place. A new thing to say of a place, and to
+    // select places by, is a row of kPlaceFields.
+    struct PlaceField
+    {
+        const char *key;
+        Kind kind;
+        Of of;
+        // What the field says of a place it is of: a text, a number or a
+        // flag, by its kind, or Nothing().
+        QJsonValue (*read)(const ItemLocation &place, const PlaceFacts &facts);
+        // What it says, for `help`.
+        const char *says;
+    };
+
+    // The table of place fields, in the order `help` lists them.
+    constexpr std::array kPlaceFields{
+        PlaceField{"kind",
+                   Kind::Text,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return (place.type() == ItemLocationType::CHARACTER) ? QString("character")
+                                                                            : QString("stash");
+                   },
+                   "`stash` for a stash tab and `character` for a character: {\"kind\": "
+                   "\"stash\"} means every stash tab and no character"},
+        PlaceField{"id",
+                   Kind::Text,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return place.id();
+                   },
+                   "the place's id as the game gives it, of a stash tab as of a character; an id "
+                   "means one place, where a name can mean several"},
+        PlaceField{"name",
+                   Kind::Text,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return PlaceName(place);
+                   },
+                   "the name of the stash tab or of the character; places that share a name are "
+                   "all meant"},
+        PlaceField{"type",
+                   Kind::Text,
+                   Of::Stash,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return place.tab_type();
+                   },
+                   "the type of the stash tab as the game names it: `PremiumStash`, `QuadStash`, "
+                   "`MapStash`, ..."},
+        PlaceField{"folder",
+                   Kind::Text,
+                   Of::Stash,
+                   [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
+                       const ItemLocation *folder = Folder(place, facts.inventory);
+                       return folder ? QJsonValue(PlaceName(*folder)) : Nothing();
+                   },
+                   "the name of the folder the tab is in, and nothing for a tab that is in none. "
+                   "A folder is no place and has no row: its name under this key means the tabs "
+                   "in it, and neither its name nor its id means anything under another"},
+        PlaceField{"index",
+                   Kind::Number,
+                   Of::Stash,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return place.tab_index();
+                   },
+                   "the tab's position in the stash as the game counts it, from 0: the window "
+                   "writes one more before the tab's name, `#16` for 15"},
+        PlaceField{"colour",
+                   Kind::Text,
+                   Of::Stash,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       // QColor writes `#rrggbb`; the game sends the digits.
+                       return place.color().name(QColor::HexRgb).sliced(1);
+                   },
+                   "the tab's colour as the game sends it, six hexadecimal digits in small "
+                   "letters (`7c5436`); `000000` also for a tab the game sends no colour of"},
+        PlaceField{"checked",
+                   Kind::Flag,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
+                       return facts.checked(place);
+                   },
+                   "true for the places a refresh of the checked tabs fetches, whose refresh "
+                   "checkbox is checked or which a price keeps refreshed; false for the others"},
+        PlaceField{"locked",
+                   Kind::Flag,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
+                       return facts.locked(place);
+                   },
+                   "true for a place that is always refreshed, whatever its checkbox says, "
+                   "because it or an item in it has a price"},
+        PlaceField{"items",
+                   Kind::Number,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
+                       return facts.items(place);
+                   },
+                   "how many items of the place Acquisition holds"},
+    };
+
+    // What `field` says of `place`: nothing of a place it is not of.
+    QJsonValue Said(const PlaceField &field, const ItemLocation &place, const PlaceFacts &facts)
+    {
+        const bool character = place.type() == ItemLocationType::CHARACTER;
+        if ((field.of == Of::Stash && character) || (field.of == Of::Character && !character)) {
+            return Nothing();
+        }
+        return field.read(place, facts);
+    }
+
+    // What a key of the argument asks, of which its kind reads one part.
+    struct Asked
+    {
+        QStringList texts = {};
+        std::optional<double> min = {};
+        std::optional<double> max = {};
+        bool flag = false;
+    };
+
+    // What the value of a key asks; where it is not of the key's kind, why.
+    std::expected<Asked, QString> Ask(const PlaceField &field, const QJsonValue &value)
+    {
+        Asked asked;
+        switch (field.kind) {
+        case Kind::Text: {
+            const auto refused = [&field] {
+                return std::unexpected(
+                    QString("`%1` is neither a text nor a list of texts").arg(field.key));
+            };
+            if (value.isString()) {
+                asked.texts << value.toString();
+                return asked;
+            }
+            if (!value.isArray()) {
+                return refused();
+            }
+            for (const QJsonValue text : value.toArray()) {
+                if (!text.isString()) {
+                    return refused();
+                }
+                asked.texts << text.toString();
+            }
+            return asked;
+        }
+        case Kind::Number: {
+            const QJsonObject bounds = value.toObject();
+            const QJsonValue min = bounds.value("min");
+            const QJsonValue max = bounds.value("max");
+            const bool read = value.isObject() && (IsGiven(min) || IsGiven(max))
+                              && (!IsGiven(min) || min.isDouble())
+                              && (!IsGiven(max) || max.isDouble())
+                              && std::ranges::all_of(bounds.keys(), [](const QString &bound) {
+                                     return (bound == "min") || (bound == "max");
+                                 });
+            if (!read) {
+                return std::unexpected(QString("`%1` is not a range of numbers").arg(field.key));
+            }
+            if (IsGiven(min)) {
+                asked.min = min.toDouble();
+            }
+            if (IsGiven(max)) {
+                asked.max = max.toDouble();
+            }
+            return asked;
+        }
+        case Kind::Flag:
+            if (!value.isBool()) {
+                return std::unexpected(QString("`%1` is neither true nor false").arg(field.key));
+            }
+            asked.flag = value.toBool();
+            return asked;
+        }
+        return std::unexpected(QString("`%1` cannot be asked").arg(field.key));
+    }
+
+    // Whether what a field says of a place is what its key asks. A field
+    // that says nothing of the place is nothing that can be asked.
+    bool Answers(Kind kind, const Asked &asked, const QJsonValue &said)
+    {
+        switch (kind) {
+        case Kind::Text:
+            return said.isString() && asked.texts.contains(said.toString());
+        case Kind::Number:
+            return said.isDouble() && (!asked.min || (said.toDouble() >= *asked.min))
+                   && (!asked.max || (said.toDouble() <= *asked.max));
+        case Kind::Flag:
+            return said.isBool() && (said.toBool() == asked.flag);
+        }
+        return false;
+    }
+
+    // The keys by their kind, each kind with what it takes: what a refusal
+    // and the list of the tools say of the argument.
+    QString KeysByKind()
+    {
+        QStringList kinds;
+        for (const KindSaid &kind : kKinds) {
+            QStringList keys;
+            for (const PlaceField &field : kPlaceFields) {
+                if (field.kind == kind.kind) {
+                    keys << QString("`%1`").arg(field.key);
+                }
+            }
+            if (!keys.isEmpty()) {
+                kinds << QString("%1 (%2)").arg(keys.join(", "), kind.takes);
+            }
+        }
+        return kinds.join("; ");
+    }
 
     // Why the argument is refused, and the keys there are.
     QString Refused(const QString &why)
     {
-        QStringList keys;
-        for (const TextKey &key : kTextKeys) {
-            keys << QString("`%1` (a list of texts)").arg(key.name);
-        }
-        keys << QString("`%1` (true or false)").arg(kChecked);
-        return QString("%1: places takes %2").arg(why, keys.join(", "));
-    }
-
-    // The texts of a list; none where the value is no list, or holds
-    // something else.
-    std::optional<QStringList> Texts(const QJsonValue &value)
-    {
-        if (!value.isArray()) {
-            return std::nullopt;
-        }
-        QStringList texts;
-        for (const QJsonValue text : value.toArray()) {
-            if (!text.isString()) {
-                return std::nullopt;
-            }
-            texts << text.toString();
-        }
-        return texts;
+        return QString("%1: places takes %2").arg(why, KeysByKind());
     }
 
 } // namespace
@@ -83,68 +290,63 @@ QString PlaceName(const ItemLocation &place)
     return (place.type() == ItemLocationType::CHARACTER) ? place.character() : place.tab_label();
 }
 
-QString PlaceType(const ItemLocation &place)
-{
-    return (place.type() == ItemLocationType::CHARACTER) ? QString(kCharacterType)
-                                                         : place.tab_type();
-}
-
-const ItemLocation *PlaceFolder(const ItemLocation &place, const LocationInventory &inventory)
-{
-    if (place.folder_id().isEmpty()) {
-        return nullptr;
-    }
-    const auto &known = inventory.entries();
-    const auto found = known.find({ItemLocationType::STASH, place.folder_id()});
-    return ((found != known.end()) && found->second.IsFolder()) ? &found->second : nullptr;
-}
-
 const ControlArgument &PlacesArgument()
 {
     static const ControlArgument argument = [] {
-        // In full, for `help`; the list of the tools has the keys and the
-        // rule, and four tools take the argument.
+        // In full, for `help`; the list of the tools has the keys by their
+        // kind and the rule, and four tools take the argument.
         QString detail
-            = "Which stash tabs and characters are meant, as one JSON object with any of these "
-              "keys.";
-        QStringList lists;
-        QJsonObject properties;
-        for (const TextKey &key : kTextKeys) {
-            detail += QString(" `%1`: a list of %2.").arg(key.name, key.description);
-            lists << QString("`%1`").arg(key.name);
-            properties.insert(key.name,
-                              QJsonObject{{"type", "array"},
-                                          {"items", QJsonObject{{"type", "string"}}}});
+            = "Which stash tabs and characters are meant, as one JSON object with any of the "
+              "keys below. A key is what a row of an answer says of a place under the same key, "
+              "and a place is meant when its row has what the key asks.";
+        for (const KindSaid &kind : kKinds) {
+            detail += QString(" %1.").arg(kind.asked);
         }
-        detail += QString(" `%1`: %2.").arg(kChecked, kCheckedDescription);
-        properties.insert(kChecked, QJsonObject{{"type", "boolean"}});
+        detail += " Where a row has no such key, as a character's has no `type`, the place is "
+                  "not meant, whatever is asked of the key. The keys:";
+        for (const PlaceField &field : kPlaceFields) {
+            const auto kind = std::ranges::find(kKinds, field.kind, &KindSaid::kind);
+            detail += QString(" `%1` (%2%3): %4.")
+                          .arg(field.key,
+                               kind->word,
+                               (field.of == Of::Stash)
+                                   ? ", of a stash tab"
+                                   : ((field.of == Of::Character) ? ", of a character" : ""),
+                               field.says);
+        }
         detail += " The values of one key are alternatives and the keys narrow each other: "
-                  "{\"types\": [\"QuadStash\", \"MapStash\"], \"checked\": true} means the quad "
+                  "{\"type\": [\"QuadStash\", \"MapStash\"], \"checked\": true} means the quad "
                   "and map tabs that are checked. {} means every stash tab and character, and so "
                   "does a call without the argument, except to a tool that requires it. A list "
-                  "that is empty means none.";
+                  "that is empty means none. A text asked that no place has is no error: the "
+                  "answer lists it under `matched_nothing`.";
         return ControlArgument{
             "places",
             {{"type", "object"},
              {"description",
-              QString("Which stash tabs and characters are meant: one JSON object with any of "
-                      "the keys %1 (each a list of texts, any of which may match; a type is "
-                      "`QuadStash`, `Character`, ...) and `%2` (true or false). The keys narrow "
-                      "each other, and {} means every place. `help` with the topic `places` "
-                      "says more.")
-                  .arg(lists.join(", "), kChecked)},
-             {"properties", properties},
-             {"additionalProperties", false}},
+              QString("Which stash tabs and characters are meant, by what their rows say: one "
+                      "JSON object with any of the keys %1. The keys narrow each other, and {} "
+                      "means every place. `help` with the topic `places` says more.")
+                  .arg(KeysByKind())}},
             false,
             detail};
     }();
     return argument;
 }
 
-std::expected<PlaceSelection, QString> SelectPlaces(
-    const QJsonValue &argument,
-    const LocationInventory &inventory,
-    const std::function<bool(const ItemLocation &)> &checked)
+QJsonObject PlaceRow(const ItemLocation &place, const PlaceFacts &facts)
+{
+    QJsonObject row;
+    for (const PlaceField &field : kPlaceFields) {
+        if (const QJsonValue said = Said(field, place, facts); !said.isUndefined()) {
+            row.insert(field.key, said);
+        }
+    }
+    return row;
+}
+
+std::expected<PlaceSelection, QString> SelectPlaces(const QJsonValue &argument,
+                                                    const PlaceFacts &facts)
 {
     if (IsGiven(argument) && !argument.isObject()) {
         return std::unexpected(Refused("places is not a JSON object"));
@@ -152,63 +354,46 @@ std::expected<PlaceSelection, QString> SelectPlaces(
     const QJsonObject keys = argument.toObject();
 
     for (const QString &given : keys.keys()) {
-        const bool known = (given == kChecked)
-                           || std::ranges::any_of(kTextKeys, [&given](const TextKey &key) {
-                                  return given == key.name;
-                              });
-        if (!known) {
+        if (std::ranges::none_of(kPlaceFields, [&given](const PlaceField &field) {
+                return given == field.key;
+            })) {
             return std::unexpected(Refused(QString("places has no key `%1`").arg(given)));
         }
     }
 
-    // What the argument says, key by key; nothing for a key it does not give.
-    std::array<std::optional<QStringList>, kTextKeys.size()> wanted;
-    for (size_t k = 0; k < kTextKeys.size(); ++k) {
-        if (const QJsonValue value = keys.value(kTextKeys[k].name); IsGiven(value)) {
-            wanted[k] = Texts(value);
-            if (!wanted[k]) {
-                return std::unexpected(
-                    Refused(QString("`%1` is not a list of texts").arg(kTextKeys[k].name)));
+    // What the argument asks, field by field; nothing for a key it does not
+    // give.
+    std::array<std::optional<Asked>, kPlaceFields.size()> asked;
+    for (size_t f = 0; f < kPlaceFields.size(); ++f) {
+        if (const QJsonValue value = keys.value(kPlaceFields[f].key); IsGiven(value)) {
+            const auto read = Ask(kPlaceFields[f], value);
+            if (!read) {
+                return std::unexpected(Refused(read.error()));
             }
+            asked[f] = *read;
         }
-    }
-    std::optional<bool> wanted_checked;
-    if (const QJsonValue value = keys.value(kChecked); IsGiven(value)) {
-        if (!value.isBool()) {
-            return std::unexpected(Refused(QString("`%1` is neither true nor false").arg(kChecked)));
-        }
-        wanted_checked = value.toBool();
     }
 
-    // A place is meant when it answers to every key given. A tab in a folder
-    // answers to the folder's texts as to its own, and no folder is a place.
-    // A text some place answers to has matched, whatever the other keys say
-    // of that place.
+    // A place is meant when it answers to every key given, and no folder is
+    // a place. A text some place has has matched, whatever the other keys
+    // say of that place.
     PlaceSelection selection;
-    selection.every = !wanted_checked && std::ranges::none_of(wanted, [](const auto &texts) {
-        return texts.has_value();
-    });
-    std::array<QSet<QString>, kTextKeys.size()> matched;
-    for (const auto &[_, place] : inventory.entries()) {
+    selection.every = std::ranges::none_of(asked, [](const auto &key) { return key.has_value(); });
+    std::array<QSet<QString>, kPlaceFields.size()> matched;
+    for (const auto &[_, place] : facts.inventory.entries()) {
         if (!place.IsValid() || place.IsFolder()) {
             continue;
         }
-        const ItemLocation *folder = PlaceFolder(place, inventory);
-        bool meant = !wanted_checked || (checked(place) == *wanted_checked);
-        for (size_t k = 0; k < kTextKeys.size(); ++k) {
-            if (!wanted[k]) {
+        bool meant = true;
+        for (size_t f = 0; f < kPlaceFields.size(); ++f) {
+            if (!asked[f]) {
                 continue;
             }
-            QStringList answers_to{kTextKeys[k].of(place)};
-            if (folder) {
-                answers_to << kTextKeys[k].of(*folder);
-            }
-            bool answers = false;
-            for (const QString &text : answers_to) {
-                if (wanted[k]->contains(text)) {
-                    matched[k].insert(text);
-                    answers = true;
-                }
+            const PlaceField &field = kPlaceFields[f];
+            const QJsonValue said = Said(field, place, facts);
+            const bool answers = Answers(field.kind, *asked[f], said);
+            if (answers && (field.kind == Kind::Text)) {
+                matched[f].insert(said.toString());
             }
             meant = meant && answers;
         }
@@ -222,18 +407,18 @@ std::expected<PlaceSelection, QString> SelectPlaces(
         return (a < b) || (!(b < a) && (a.id() < b.id()));
     });
 
-    for (size_t k = 0; k < kTextKeys.size(); ++k) {
-        // In the order asked, each once.
+    for (size_t f = 0; f < kPlaceFields.size(); ++f) {
+        // The texts asked that no place has, in the order asked, each once.
         QJsonArray nothing;
-        QSet<QString> seen = matched[k];
-        for (const QString &text : wanted[k].value_or(QStringList())) {
+        QSet<QString> seen = matched[f];
+        for (const QString &text : asked[f].value_or(Asked()).texts) {
             if (!seen.contains(text)) {
                 seen.insert(text);
                 nothing.append(text);
             }
         }
         if (!nothing.isEmpty()) {
-            selection.matched_nothing.insert(kTextKeys[k].name, nothing);
+            selection.matched_nothing.insert(kPlaceFields[f].key, nothing);
         }
     }
     return selection;

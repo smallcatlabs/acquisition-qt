@@ -213,20 +213,18 @@ const std::vector<ControlTool> &ControlTools()
          "tabs",
          "Stash tabs and characters",
          "Lists the stash tabs and characters of the league that Acquisition knows, or those "
-         "`places` selects, a row for each: its `id`, `name`, `type` and `folder`, whether a "
-         "refresh of the checked tabs fetches it (`checked`, `locked`), and how many `items` "
-         "of it are held. It fetches nothing.",
+         "`places` selects, a row for each: what each key of `places` says of it, left out "
+         "where it says nothing (a character has no `type`). It fetches nothing.",
          "Lists the stash tabs and characters of the league that Acquisition knows, or those "
          "`places` selects. The answer is one JSON object. `matched` counts the places selected. "
          "`places` has a row for each, the tabs by their position in the stash and then the "
-         "characters by name. A row has its `id`, which means this place alone in the argument "
-         "`places` of any tool; its `name`; its `type`, "
-         "a stash tab's as the game names it or `Character`; the `folder` it is in, if any; "
-         "whether a refresh of the checked tabs fetches it (`checked`); whether it is `locked`, "
-         "which is always refreshed, whatever its checkbox says, because it or an item in it has "
-         "a price; and how many `items` of it Acquisition holds. `left_out` says how many rows "
-         "`limit` kept back. `matched_nothing` holds the names, types and ids asked for that no "
-         "place has.",
+         "characters by name. A row says of its place what the keys of the argument `places` "
+         "say, each under its key: the keys are listed with the argument, below. A key that "
+         "says nothing of the place is left out: the row of a character has no `type`, and "
+         "that of a tab in no folder has no `folder`. So what a row says can be asked: its "
+         "`id` means this place alone in the argument `places` of any tool. `left_out` says "
+         "how many rows `limit` kept back. `matched_nothing` holds, by key, the texts asked "
+         "for that no place has.",
          {PlacesArgument(), LimitArgument()},
          ControlKind::Look},
         {ControlToolId::Refresh,
@@ -345,8 +343,8 @@ const std::vector<ControlTool> &ControlTools()
          "which says how long ago a price was set and so is another at every call. A row whose "
          "item has a price in force, or lies where nothing can be listed for sale, also has "
          "`price_from`, which says where that comes from, as `show` describes it. `left_out` "
-         "says how many rows `limit` kept back. `matched_nothing` holds the names, types and "
-         "ids asked for that no place has. `notes` is empty unless `search` is a trade link, "
+         "says how many rows `limit` kept back. `matched_nothing` holds, by key, the texts of "
+         "`places` that no place has. `notes` is empty unless `search` is a trade link, "
          "and then has a sentence for each thing the link asks that the search here does not "
          "ask, or reads differently than the trade site does: the items are those that match "
          "the rest. The items are those of the last refresh: this fetches nothing.",

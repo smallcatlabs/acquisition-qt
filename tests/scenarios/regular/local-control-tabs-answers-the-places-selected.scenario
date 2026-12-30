@@ -1,21 +1,23 @@
 # The local control's tool `tabs` (docs/user/local-control.md, #930) answers
 # the stash tabs and characters that its argument `places` selects, which
 # every tool that takes places reads in one way (src/control/placeselector.h):
-# all of them without it, by name, by type, by the refresh checkbox.
+# all of them without it, or those whose rows say what its keys ask (#985). A
+# key of a row is a key of `places`: a text, a number or a flag.
 setting local_control true
 start
 login
 
-# Every place: the tabs by their position in the stash.
+# Every place: the tabs by their position in the stash. A row says what is
+# known of the place, each thing under its key.
 check control tabs
   | {
   |     "left_out": 0,
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
-  |         {"checked":true,"id":"841d47b994","items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
-  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 
@@ -26,12 +28,12 @@ check control tabs {"places": null, "limit": null}
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
-  |         {"checked":true,"id":"841d47b994","items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
-  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
-check control tabs {"places": {"names": null, "types": ["PremiumStash"], "checked": null}, "limit": 0}
+check control tabs {"places": {"name": null, "type": ["PremiumStash"], "checked": null}, "limit": 0}
   | {
   |     "left_out": 3,
   |     "matched": 3,
@@ -39,39 +41,113 @@ check control tabs {"places": {"names": null, "types": ["PremiumStash"], "checke
   |     "places": []
   | }
 
-# By name, which is exact. A name that no place has is said, and is no
-# failure.
-check control tabs {"places": {"names": ["Market", "market", "Sale 9"]}}
+# By a text, which is exact: one, or a list of which any may be the place's. A
+# text that no place has is said, and is no failure.
+check control tabs {"places": {"name": "Market"}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {"names":["market","Sale 9"]},
+  |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
+  |     ]
+  | }
+check control tabs {"places": {"name": ["Market", "market", "Sale 9"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {"name":["market","Sale 9"]},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 
 # By id, which a row says: of tabs that share a name it means one. An id that
 # no place has is said as a name is.
-check control tabs {"places": {"ids": ["11ecbfa123", "0000000000"]}}
+check control tabs {"places": {"id": ["11ecbfa123", "0000000000"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {"ids":["0000000000"]},
+  |     "matched_nothing": {"id":["0000000000"]},
   |     "places": [
-  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 
 # By type. No more rows than `limit` are answered, and the count is of all
 # that matched.
-check control tabs {"places": {"types": ["PremiumStash", "QuadStash"]}, "limit": 1}
+check control tabs {"places": {"type": ["PremiumStash", "QuadStash"]}, "limit": 1}
   | {
   |     "left_out": 2,
   |     "matched": 3,
-  |     "matched_nothing": {"types":["QuadStash"]},
+  |     "matched_nothing": {"type":["QuadStash"]},
   |     "places": [
-  |         {"checked":true,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |     ]
+  | }
+
+# By kind, which is how every stash tab is meant without the characters. This
+# account has no character.
+check control tabs {"places": {"kind": "stash"}, "limit": 0}
+  | {
+  |     "left_out": 3,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check control tabs {"places": {"kind": ["character", "Character"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {"kind":["character","Character"]},
+  |     "places": []
+  | }
+
+# By any other text of a row: the colour, as the game sends it.
+check control tabs {"places": {"colour": "638000"}, "limit": 0}
+  | {
+  |     "left_out": 3,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+
+# By a number, between `min` and `max`, of which either may be left out: the
+# tab's position in the stash, and the items held of it.
+check control tabs {"places": {"index": {"min": 16, "max": 21}}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","type":"PremiumStash"}
+  |     ]
+  | }
+check control tabs {"places": {"index": {"min": 21}}, "limit": 0}
+  | {
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check control tabs {"places": {"items": {"max": 1}}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
+  |     ]
+  | }
+
+# By a flag: the tabs that no price keeps refreshed.
+check control tabs {"places": {"locked": false}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ]
   | }
 
@@ -88,25 +164,25 @@ check control tabs {"places": {"checked": false}}
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":false,"id":"334e2297b2","items":3,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":false,"colour":"638000","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ]
   | }
 
 # The keys narrow each other: of the two tabs named, the one that is checked.
 # The name of the other matched a place, so it is not said to match nothing.
-check control tabs {"places": {"names": ["KB/CF Champ", "Market"], "checked": true}}
+check control tabs {"places": {"name": ["KB/CF Champ", "Market"], "checked": true}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 
-# The values of a key are alternatives, so a list without values means no
+# The texts of a key are alternatives, so a list without texts means no
 # place.
-check control tabs {"places": {"names": []}}
+check control tabs {"places": {"name": []}}
   | {
   |     "left_out": 0,
   |     "matched": 0,
