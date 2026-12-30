@@ -65,15 +65,16 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
 // to ReadFilters, and then asks what `search` asks.
 //
 // One thing a stored search holds is not written: stats that name no
-// modifier, which are a row the user added to the search form and has not
-// filled, and a group without a row that is. They ask nothing, and
-// ReadFilters refuses them, so that a caller who left out a row's `mod` is
-// told.
+// modifier (ModRow::named, which is what the matching asks), which are a row
+// the user added to the search form and has not filled, and a group without
+// a row that is. They ask nothing, and ReadFilters refuses them, so that a
+// caller who left out a row's `mod` is told.
 //
 // What a search asks and a caller may not is written as it is: text typed
 // into the Type list that is none of its choices (#777), a modifier's name
-// that `mod_names` no longer holds. Leaving it out would write another
-// search. ReadFilters refuses it in the sentence that names what there is.
+// that `mod_names` no longer holds, a name of white space, which the search
+// form stores none of. Leaving it out would write another search.
+// ReadFilters refuses it in the sentence that names what there is.
 QString WriteFilters(const Search &search);
 
 // What ReadFilters reads, said for a caller who has not seen a stored search:

@@ -549,16 +549,18 @@ namespace {
     // `state` without the stats that name no modifier: a row without one,
     // and a group without a row that has one. The search form holds a row the
     // user added and has not filled and a group that has none yet; they ask
-    // nothing (ModRow::takesPart), and a caller is refused both (RefusedOf).
-    // What is switched off and names a modifier stays: it is the user's, and
-    // a caller's to write. Stats left without a group are those of a filter
+    // nothing, and a caller is refused both (RefusedOf). What a name is, the
+    // matching says (ModRow::named, which ModRow::takesPart asks), and
+    // nothing here: a row is left out only where the search passes it over
+    // for having none, so what is written asks what the search asks. What is
+    // switched off and names a modifier stays: it is the user's, and a
+    // caller's to write. Stats left without a group are those of a filter
     // that asks nothing, which is not written.
     FilterState WithoutUnnamedStats(FilterState state)
     {
         if (auto *mods = std::get_if<ModsState>(&state)) {
             for (StatGroup &group : mods->groups) {
-                std::erase_if(group.rows,
-                              [](const ModRow &row) { return row.mod.trimmed().isEmpty(); });
+                std::erase_if(group.rows, [](const ModRow &row) { return !row.named(); });
             }
             std::erase_if(mods->groups, [](const StatGroup &group) { return group.rows.empty(); });
             if (mods->groups.empty()) {

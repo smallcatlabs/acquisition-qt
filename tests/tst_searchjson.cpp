@@ -467,7 +467,7 @@ void SearchJsonTest::statsThatNameNothingAreNotWrittenForACaller()
                       // A row added before and after the one that is filled;
                       // a bound typed into a row that has no name yet.
                       {.type = StatGroupType::Count,
-                       .rows = {blank, life, {.mod = " ", .min = 1, .max = {}}},
+                       .rows = {blank, life, {.mod = "", .min = 1, .max = {}}},
                        .min = 1},
                       // Nothing but a row that is not filled, in any type.
                       {.type = StatGroupType::Not, .rows = {blank}, .enabled = false},
@@ -501,6 +501,23 @@ void SearchJsonTest::statsThatNameNothingAreNotWrittenForACaller()
     ask(held, "acquisition.stats", ModsState{.groups = {{}, {.rows = {blank}}}});
     QCOMPARE(WriteFilters(held), R"({"filters":{"misc_filters.ilvl":{"min":75}},"off":["armour"]})");
     QCOMPARE(WriteFilters(makeSearch("Search 1")), R"({"filters":{},"off":[]})");
+
+    // A name is what the search takes for one (ModRow::named): white space
+    // is a name no item has, so the row takes part and no item matches. It
+    // is written, since without it the search would be another, and a
+    // caller is refused it.
+    const ModRow spaced{.mod = " ", .min = {}, .max = {}};
+    const FilterState spaces = ModsState{.groups = {{.rows = {blank, spaced}}}};
+    QVERIFY(IsActive(spaces));
+    ask(held, "acquisition.stats", spaces);
+    const QString with_spaces
+        = R"({"filters":{"acquisition.stats":{"groups":[)"
+          R"({"type":"and","rows":[{"mod":" ","enabled":true}],"enabled":true}]},)"
+          R"("misc_filters.ilvl":{"min":75}},"off":["armour"]})";
+    QCOMPARE(WriteFilters(held), with_spaces);
+    const auto refused = ReadFilters(with_spaces, m_catalog, modNames());
+    QVERIFY(!refused);
+    QVERIFY2(refused.error().contains("names no modifier"), qPrintable(refused.error()));
 }
 
 ACQ_TEST_GUILESS_MAIN(SearchJsonTest)
