@@ -78,7 +78,7 @@ namespace trade_query {
     // A name or a type that has variants. One without is a plain string.
     struct Variant
     {
-        QString option{};
+        std::optional<QString> option{};
         std::optional<QString> discriminator{};
     };
 
@@ -87,6 +87,8 @@ namespace trade_query {
         // Only written: the choice of listings, which are the site's.
         std::optional<glz::raw_json> status{};
         std::optional<QString> term{};
+        // Each a string or a Variant. Reader::ReadName reads them, and leaves
+        // here what it read of them.
         std::optional<glz::raw_json> name{};
         std::optional<glz::raw_json> type{};
         std::optional<std::vector<Stats>> stats{};
@@ -103,6 +105,19 @@ namespace {
     bool Parse(std::string_view json, T &value)
     {
         return !glz::read<glz::opts{.error_on_unknown_keys = false}>(value, json);
+    }
+
+    // Into a string, nothing here can fail to be written.
+    template<typename T>
+    std::string Written(const T &value)
+    {
+        struct WriteOptions : glz::opts
+        {
+            bool escape_control_characters = true;
+        };
+        std::string json;
+        std::ignore = glz::write<WriteOptions{}>(value, json);
+        return json;
     }
 
     const QString UNREADABLE = QStringLiteral("The search in this link could not be read.");
@@ -167,26 +182,43 @@ namespace {
             }
         }
 
-        // False when a name is neither of the forms the site writes.
-        bool ReadName(const Query &query)
+        // False when a name is neither of the forms the site writes. A name
+        // or a type of `query` that is an object is left as what was read of
+        // it, so that the query holds what was read and nothing else, as it
+        // does of every other member (ReadTradeQuery). Without an option
+        // that is nothing: the option is what such an object asks. A name
+        // that is empty is not read either, and is not left here.
+        bool ReadName(Query &query)
         {
             QStringList words;
-            for (const auto &part : {query.name, query.type}) {
-                if (!part) {
+            for (auto *part : {&query.name, &query.type}) {
+                if (!*part) {
+                    continue;
+                }
+                QString name;
+                if (Parse((*part)->str, name)) {
+                    if (name.isEmpty()) {
+                        part->reset();
+                    } else {
+                        words.append(name);
+                    }
                     continue;
                 }
                 Variant variant;
-                if (!Parse(part->str, variant.option) && !Parse(part->str, variant)) {
+                if (!Parse((*part)->str, variant)) {
                     return false;
                 }
-                if (variant.option.isEmpty()) {
-                    Note("What the link asks of an item's name or type could not be read.");
+                if (!variant.option || variant.option->isEmpty()) {
+                    variant = {};
+                }
+                (*part)->str = Written(variant);
+                if (!variant.option) {
                     continue;
                 }
-                words.append(variant.option);
+                words.append(*variant.option);
                 if (variant.discriminator) {
                     Note(QString("The variant \"%1\" of \"%2\" is not told apart from the others.")
-                             .arg(*variant.discriminator, variant.option));
+                             .arg(*variant.discriminator, *variant.option));
                 }
             }
             if (query.term) {
@@ -692,6 +724,11 @@ namespace {
     // what was read of `asked`, written again, so a key it lacks is one that
     // no member of the query stands for: it was written, and asks nothing
     // here. A null is what the site writes for a value that was emptied.
+    //
+    // This holds as far as the query is what was read. Two members of it are
+    // text as it was written, and each is accounted for where it is used:
+    // `status`, the site's choice of listings, which nothing reads and
+    // nothing says, and a stat's `option`, which always gets a note.
     void AddUnread(const QJsonValue &asked,
                    const QJsonValue &read,
                    const QString &path,
@@ -720,18 +757,6 @@ namespace {
                 AddUnread(key.value(), known.value(key.key()), at, unread);
             }
         }
-    }
-
-    QByteArray Written(const Query &query)
-    {
-        struct WriteOptions : glz::opts
-        {
-            bool escape_control_characters = true;
-        };
-        std::string json;
-        // Into a string, nothing here can fail to be written.
-        std::ignore = glz::write<WriteOptions{}>(query, json);
-        return QByteArray::fromStdString(json);
     }
 
     // The id at the end of a link, or why there is none.
@@ -794,12 +819,20 @@ std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
     TradeSearch search;
     Reader reader(catalog, gameData, search);
 
-    // The search as it was written, to see afterwards what of it was read.
+    // The text is parsed once, here, and whole: text after a search makes
+    // it none. `asked` is the search as it was written. What is read is
+    // `asked` written again, and what is compared with `asked` afterwards is
+    // the query that was read, written again: so a key is read from the
+    // same search it is looked for in, and one that nothing read is found.
+    QJsonParseError met;
+    const QJsonDocument document = QJsonDocument::fromJson(json, &met);
+    if ((met.error != QJsonParseError::NoError) || !document.isObject()) {
+        return std::unexpected(UNREADABLE);
+    }
+    QJsonObject asked = document.object();
     // The site's API takes a search as the `query` of an object, beside the
     // order of the listings, and whoever writes a search by hand writes it
     // so: the search is then that `query`.
-    QJsonObject asked = QJsonDocument::fromJson(json).object();
-    QByteArray text = json;
     if (const QJsonValue wrapped = asked.value("query"); wrapped.isObject()) {
         for (auto key = asked.begin(); key != asked.end(); ++key) {
             if (key.key() == "sort") {
@@ -810,9 +843,9 @@ std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
             }
         }
         asked = wrapped.toObject();
-        text = QJsonDocument(asked).toJson(QJsonDocument::Compact);
     }
 
+    const QByteArray text = QJsonDocument(asked).toJson(QJsonDocument::Compact);
     if (!Parse({text.constData(), static_cast<size_t>(text.size())}, query)
         || !reader.ReadName(query)) {
         return std::unexpected(UNREADABLE);
@@ -832,7 +865,10 @@ std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
         reader.ReadStats(*query.stats);
     }
 
-    AddUnread(asked, QJsonDocument::fromJson(Written(query)).object(), QString(), search.unread);
+    AddUnread(asked,
+              QJsonDocument::fromJson(QByteArray::fromStdString(Written(query))).object(),
+              QString(),
+              search.unread);
     for (const QString &key : std::as_const(search.unread)) {
         search.notes.append(QString("Nothing here reads \"%1\" of the link's search.").arg(key));
     }
@@ -841,22 +877,23 @@ std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
 
 QByteArray TradeQueryExample()
 {
-    return Written(
-        {.status = glz::raw_json{R"({"option":"any"})"},
-         .term = "kaom",
-         .name = glz::raw_json{R"("Kaom's Heart")"},
-         .type = glz::raw_json{R"("Glorious Plate")"},
-         .stats = {{{.type = "count",
-                     .filters = {{.id = "explicit.stat_3299347043",
-                                  .value = StatValue{.min = 60, .max = 90},
-                                  .disabled = false}},
-                     .value = StatValue{.min = 1},
-                     .disabled = false}}},
-         .filters = {
-             {{"misc_filters",
-               Filters{.disabled = false, .filters = {{"ilvl", FilterValue{.min = 75, .max = 86}}}}},
-              {"type_filters",
-               Filters{.filters = {{"category", FilterValue{.option = "accessory.ring"}}}}}}}});
+    return QByteArray::fromStdString(Written(
+        Query{.status = glz::raw_json{R"({"option":"any"})"},
+              .term = "kaom",
+              .name = glz::raw_json{R"("Kaom's Heart")"},
+              .type = glz::raw_json{R"("Glorious Plate")"},
+              .stats = {{{.type = "count",
+                          .filters = {{.id = "explicit.stat_3299347043",
+                                       .value = StatValue{.min = 60, .max = 90},
+                                       .disabled = false}},
+                          .value = StatValue{.min = 1},
+                          .disabled = false}}},
+              .filters = {{{"misc_filters",
+                            Filters{.disabled = false,
+                                    .filters = {{"ilvl", FilterValue{.min = 75, .max = 86}}}}},
+                           {"type_filters",
+                            Filters{.filters = {{"category",
+                                                 FilterValue{.option = "accessory.ring"}}}}}}}}));
 }
 
 TradeLink WriteTradeLink(const TradeSearch &search,
@@ -881,5 +918,5 @@ QByteArray WriteTradeQuery(const TradeSearch &search,
                            const GameData &gameData,
                            QStringList &notes)
 {
-    return Written(Writer(search, catalog, gameData, notes).Write());
+    return QByteArray::fromStdString(Written(Writer(search, catalog, gameData, notes).Write()));
 }

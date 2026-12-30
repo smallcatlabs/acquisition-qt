@@ -110,6 +110,22 @@ check control items {"search": {"trade": "H4sIAAAAAAAA_6tWKixNLapUsqpWSsvMKUktAr
 check control items {"search": {"trade": "H4sIAAAAAAAA_02NSwrDMAxE7zJrU9pFKOgqIRhjuyDwJ0RKoBjdvYsQmtXMg3nMwIeL5k1AA5Ul-hvfKpejnJPGda-g92Rm5iAaVEDzgH7XDEJoCe6vzgOcQFgl76k_zvDaNRQfe0l-y8KiocUMhyNcL6DX02yxxX6OXC0OowAAAA"}}
   | (the tool could not)
   | the search of this link has keys that nothing here reads, `filters.misc_filters.filters.ilvl.minimum`, `stats[0].filters[0].val`, so it is not run: without them it is another search than the one written. A search of the trade site is written {"status":{"option":"any"},"term":"kaom","name":"Kaom's Heart","type":"Glorious Plate","stats":[{"type":"count","filters":[{"id":"explicit.stat_3299347043","value":{"min":60,"max":90},"disabled":false}],"value":{"min":1},"disabled":false}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75,"max":86}}},"type_filters":{"filters":{"category":{"option":"accessory.ring"}}}}}, alone or as the `query` of an object. `filters` of `search` asks the same of Acquisition's own filters, without a link
+# Also inside a type that is written as an object, as one with variants is:
+# {"type":{"opton":"Glorious Plate"}}
+check control items {"search": {"trade": "H4sIAAAAAAAA_6tWKqksSFWyqlbKLyjJz1OyUnLPyS_KzC8tVgjISSxJVaqtBQD1svYBIwAAAA"}}
+  | (the tool could not)
+  | the search of this link has a key that nothing here reads, `type.opton`, so it is not run: without it it is another search than the one written. A search of the trade site is written {"status":{"option":"any"},"term":"kaom","name":"Kaom's Heart","type":"Glorious Plate","stats":[{"type":"count","filters":[{"id":"explicit.stat_3299347043","value":{"min":60,"max":90},"disabled":false}],"value":{"min":1},"disabled":false}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75,"max":86}}},"type_filters":{"filters":{"category":{"option":"accessory.ring"}}}}}, alone or as the `query` of an object. `filters` of `search` asks the same of Acquisition's own filters, without a link
+# A type whose option is empty asks nothing, and is not passed over either:
+# {"type":{"option":""},"term":"dump"}
+check control items {"search": {"trade": "H4sIAAAAAAAA_6tWKqksSFWyqlbKLyjJzM9TslJSqtVRKkktylWyUkopzS1QqgUA2dZwJCQAAAA"}}
+  | (the tool could not)
+  | the search of this link has a key that nothing here reads, `type.option`, so it is not run: without it it is another search than the one written. A search of the trade site is written {"status":{"option":"any"},"term":"kaom","name":"Kaom's Heart","type":"Glorious Plate","stats":[{"type":"count","filters":[{"id":"explicit.stat_3299347043","value":{"min":60,"max":90},"disabled":false}],"value":{"min":1},"disabled":false}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75,"max":86}}},"type_filters":{"filters":{"category":{"option":"accessory.ring"}}}}}, alone or as the `query` of an object. `filters` of `search` asks the same of Acquisition's own filters, without a link
+# A search with text after it is no search, and is not read as far as it
+# goes, which here was as far as a key that nothing reads:
+# {"filter":{"misc_filters":{"filters":{"ilvl":{"min":75}}}}}junk
+check control items {"search": {"trade": "H4sIAAAAAAAA_6tWSsvMKUktUrKqVsrNLE6Oh3CLQXwkZmZOWQ5ESZ6SlblpLQhkleZlAwBc-JkaPwAAAA"}}
+  | (the tool could not)
+  | The search in this link could not be read.
 
 # The argument is refused where it cannot be read, with the keys there are.
 check control items {"search": {"link": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}}

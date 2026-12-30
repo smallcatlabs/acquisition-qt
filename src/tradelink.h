@@ -51,7 +51,9 @@ std::expected<TradeSearch, QString> ReadTradeLink(const QString &link,
 
 // The same for the search itself, the JSON the id holds. One written as the
 // site's API takes it, as the `query` of an object, is read as that `query`.
-// A key that nothing reads is in the search's `unread` and its `notes`.
+// A key that nothing reads is in the search's `unread` and its `notes`,
+// wherever it is, also in a name or a type that is written as an object.
+// The text is one JSON object and nothing else, or it is no search.
 std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
                                                    const FilterCatalog &catalog,
                                                    const GameData &gameData);

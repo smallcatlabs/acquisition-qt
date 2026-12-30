@@ -356,11 +356,23 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
                                << QStringList{"acquisition.name: Vaal Grace",
                                               "* The variant \"alt_x\" of \"Vaal Grace\" is not "
                                               "told apart from the others."};
+    // Without its option a name or a type asks nothing, and nothing of it
+    // is read: what it has beside is said, as any key that nothing reads.
     QTest::newRow("a name and a type without their option")
         << QByteArray(R"({"name":{},"type":{"discriminator":"alt_x"},"term":"kaom"})")
         << QStringList{"acquisition.name: kaom",
-                       "* What the link asks of an item's name or type could not be read.",
-                       "* What the link asks of an item's name or type could not be read."};
+                       "* Nothing here reads \"type.discriminator\" of the link's search.",
+                       "! type.discriminator"};
+    QTest::newRow("a name that is empty")
+        << QByteArray(R"({"name":"","term":"kaom"})")
+        << QStringList{"acquisition.name: kaom",
+                       "* Nothing here reads \"name\" of the link's search.",
+                       "! name"};
+    QTest::newRow("a type whose option is empty")
+        << QByteArray(R"({"type":{"option":""},"term":"kaom"})")
+        << QStringList{"acquisition.name: kaom",
+                       "* Nothing here reads \"type.option\" of the link's search.",
+                       "! type.option"};
 
     // The shape the site's API takes a search in. What orders the listings
     // beside it is the site's.
@@ -399,6 +411,16 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
         << QStringList{"acquisition.name: kaom",
                        "* Nothing here reads \"sorted\" of the link's search.",
                        "! sorted"};
+    // A name or a type with variants is an object, and no other than the
+    // rest of the search: a key of it that nothing reads is said too.
+    QTest::newRow("a key of no meaning in a type")
+        << QByteArray(R"({"type":{"opton":"Glorious Plate"}})")
+        << QStringList{"* Nothing here reads \"type.opton\" of the link's search.", "! type.opton"};
+    QTest::newRow("a key of no meaning beside a type's option")
+        << QByteArray(R"({"type":{"option":"Vaal Grace","discriminater":"alt_x"}})")
+        << QStringList{"acquisition.name: Vaal Grace",
+                       "* Nothing here reads \"type.discriminater\" of the link's search.",
+                       "! type.discriminater"};
     // The site writes null for what was emptied, which asks nothing.
     QTest::newRow("a key of no meaning that is null")
         << QByteArray(R"({"filter":null,"term":"kaom"})") << QStringList{"acquisition.name: kaom"};
@@ -644,6 +666,10 @@ void TradeLinkTest::aQueryThatIsNotTheSitesIsRefused_data()
     QTest::newRow("not JSON") << QByteArray("stats");
     QTest::newRow("cut short") << QByteArray(R"({"stats":[{"type":"and")");
     QTest::newRow("a list") << QByteArray("[]");
+    // What is read is the text whole: a search with text after it is none,
+    // and is not read as far as it goes.
+    QTest::newRow("text after it") << QByteArray(R"({"term":"kaom"}junk)");
+    QTest::newRow("a second search after it") << QByteArray(R"({"term":"kaom"}{"term":"heart"})");
     QTest::newRow("a name that is a number") << QByteArray(R"({"name":5})");
     QTest::newRow("a bound that is a text")
         << QByteArray(R"({"filters":{"misc_filters":{"filters":{"ilvl":{"min":"x"}}}}})");
