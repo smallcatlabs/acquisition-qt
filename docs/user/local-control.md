@@ -363,6 +363,11 @@ The answer is one JSON object, with each row on a line of its own.
   `{"limit": 500}`. `left_out` says how many rows that kept back. `matched`
   counts them all the same, so `{"limit": 0}` only counts. `limit` is a whole
   number of 0 or more; anything else is refused.
+- The argument `offset` passes over that many rows before the first one
+  answered. *New in 0.21.* The rows are in the same order at every call, so
+  an answer whose `left_out` is not 0 is gone on from: `{"offset": 100}`
+  answers the rows after the first hundred, and `left_out` is then how many
+  there are after those. `offset` is a whole number of 0 or more.
 - `matched_nothing` holds the texts you asked for that no tab or character
   has, under the key you asked them by: `{"name": ["Sale 9"]}`. That is not a
   failure.
@@ -567,7 +572,8 @@ The ids are cut short here: an item's id is 64 characters long.
 - `price_from` says where that price comes from: the table below lists the
   sources. A row has it where the item has a price in force, or lies where
   nothing can be listed for sale (`unlistable`).
-- `limit`, `left_out` and `matched_nothing` are as in `places`.
+- `limit`, `offset`, `left_out` and `matched_nothing` are as in `places`:
+  `{"limit": 100, "offset": 100}` answers the second hundred of the items.
 - With `"detail": "full"` each row also has the item as `text`, and `legacy`
   and `influences` where it has them: see
   [An item in full](#an-item-in-full-detail). Such an answer has at most 10

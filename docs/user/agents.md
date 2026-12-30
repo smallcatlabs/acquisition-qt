@@ -103,6 +103,8 @@ those: they are the user's.
   the list, and the row then has it.
 - **Ask for the count first.** `items` with `"limit": 0` answers how many
   match without the rows. An account can hold tens of thousands of items.
+  Where an answer's `left_out` is not 0 there are more rows: ask again with
+  `offset` as the rows you have had, or narrow the search.
 - **Acquisition knows no market prices.** A price is one the user set, in
   Acquisition or in the game. Nothing says what an item is worth, so do not
   give a value as if a tool had.

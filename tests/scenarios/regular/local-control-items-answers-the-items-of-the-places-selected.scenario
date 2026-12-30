@@ -50,6 +50,68 @@ check control items {"limit": 2}
   |     "notes": []
   | }
 
+# `offset` passes over that many of the rows before the first one answered
+# (#985). `left_out` counts the rows after those answered: where it is not 0,
+# the rest is asked for with `offset` plus the rows the answer had.
+check control items {"limit": 2, "offset": 2}
+  | {
+  |     "items": [
+  |         {"category":"abyss jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"},
+  |         {"category":"abyss jewels","id":"77767c50ebdce8d33a396f20a6ce0f7e9ddfa912abd94d2595e7e4a26aded6b0","item_level":70,"name":"Grim Arbiter Searching Eye Jewel","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 3,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"limit": 2, "offset": 6}
+  | {
+  |     "items": [
+  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# It is of the rows that match, so it goes with `places` and `search`.
+check control items {"places": {"name": ["~price 2 chaos", "Market"]}, "offset": 3}
+  | {
+  |     "items": [
+  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 4,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# Past the last row there is none, and none is left out. A `null` is as no
+# argument.
+check control items {"offset": 7}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"offset": 9, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"offset": null, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
 # A client that writes `null` for an argument it leaves out has left it out,
 # and `limit` 0 only counts.
 check control items {"places": null, "limit": 0}
@@ -79,6 +141,12 @@ check control items {"places": {"tab": "Market"}}
 check control items {"limit": 1.5}
   | (the tool could not)
   | `limit` is not a whole number of 0 or more
+check control items {"offset": -1}
+  | (the tool could not)
+  | `offset` is not a whole number of 0 or more
+check control items {"offset": "2"}
+  | (the tool could not)
+  | `offset` is not a whole number of 0 or more
 
 # The tool looked: the window is as it was, and so is what it stores.
 check tree changes

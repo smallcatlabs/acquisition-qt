@@ -26,6 +26,14 @@ class SessionIdentity;
 class Shop;
 class StashRepo;
 
+// Which of the rows there are a tool answers: after `offset` of them, at
+// most `limit`. A call says it by its arguments of those names.
+struct ControlPage
+{
+    qsizetype offset = 0;
+    qsizetype limit = 0;
+};
+
 // What the tools of the control do (controltools.h, which has the rules
 // every tool keeps; #930), in the session they are called on. A tool that
 // looks reads the session through const access; one that acts goes through
@@ -75,10 +83,10 @@ private:
                                                                const QJsonObject &arguments) const;
 
     // What `places` answers for the places selected: how many there are, a row
-    // for each of the first `limit` (PlaceRow), and what of the argument
-    // matched nothing. Every tool that answers places answers this, so a
+    // for each of those `page` asks for (PlaceRow), how many there are after
+    // them, and what of the argument matched nothing. Every tool that answers places answers this, so a
     // place has one row.
-    QJsonObject placesAnswer(const PlaceSelection &selected, qsizetype limit) const;
+    QJsonObject placesAnswer(const PlaceSelection &selected, const ControlPage &page) const;
 
     // Puts on `search`, which is the call's own, what a tool's argument
     // `search` asks: filters written out, the search of a trade link, or
@@ -93,8 +101,8 @@ private:
     // the places.
     struct RowsAsked
     {
-        // How many rows at most.
-        qsizetype limit = 0;
+        // Which of the items are rows. Without one, none: the count alone.
+        ControlPage page = {};
         // The ids of the items meant, of which an item has one; null where
         // the call names none, and every item is meant.
         const QSet<QString> *named = nullptr;
@@ -104,7 +112,7 @@ private:
     };
 
     // What a search of a call's own shows in `in_places`: how many items, and
-    // a row for each of the first `asked.limit`, place after place. `search`
+    // a row for each of those `asked` says, place after place. `search`
     // has its filters set (setSearch, Search::setFilters) and filters the
     // published items here, once (Search::FilterItems). `items` answers
     // this, and `searches` counts a search tab with it.

@@ -46,6 +46,27 @@ namespace {
                     .arg(kFullDetail, adds, detail)};
     }
 
+    // The argument of a tool that answers rows, which says how many of them
+    // are passed over.
+    ControlArgument OffsetArgument()
+    {
+        return {kOffsetArgument,
+                {{"type", "integer"},
+                 {"minimum", 0},
+                 {"description",
+                  "How many rows to pass over before the first one answered: for the rows after "
+                  "an answer's, its `offset` plus the rows it had, while `left_out` is not 0."}},
+                false,
+                "How many of the rows there are to answer are passed over before the first one "
+                "answered: 0 without it. The rows are in the same order at every call, so an "
+                "answer is gone on from: where its `left_out` is not 0, the same call with "
+                "`offset` as this call's `offset` plus the number of rows answered gives the "
+                "rows after them. `matched` counts every row all the same, and `left_out` the "
+                "rows after those answered, not those passed over. An `offset` of `matched` or "
+                "more answers no row. Between two calls a refresh can change what there is: "
+                "`matched` then differs."};
+    }
+
     // The places of a tool that acts on them (placeselector.h). An act is
     // told what it acts on, so its `places` is required, and every place is
     // said on purpose, as {}. `refresh` is told so too, and refuses a call
@@ -257,9 +278,10 @@ const std::vector<ControlTool> &ControlTools()
          "says nothing of the place is left out: the row of a character has no `type`, and "
          "that of a tab in no folder has no `folder`. So what a row says can be asked: its "
          "`id` means this place alone in the argument `places` of any tool. `left_out` says "
-         "how many rows `limit` kept back. `matched_nothing` holds, by key, the texts asked "
+         "how many rows there are after those answered, which `limit` kept back: `offset` "
+         "asks for them. `matched_nothing` holds, by key, the texts asked "
          "for that no place has.",
-         {PlacesArgument(), LimitArgument()},
+         {PlacesArgument(), LimitArgument(), OffsetArgument()},
          ControlKind::Look},
         {ControlToolId::Refresh,
          "refresh",
@@ -400,7 +422,8 @@ const std::vector<ControlTool> &ControlTools()
          "tab, written in the game), `tab` (set on its tab or character in Acquisition) or "
          "`unlistable` (it lies where nothing can be listed for sale, so it has no price). "
          "`left_out` "
-         "says how many rows `limit` kept back. `matched_nothing` holds, by key, the texts of "
+         "says how many rows there are after those answered, which `limit` kept back: "
+         "`offset` asks for them. `matched_nothing` holds, by key, the texts of "
          "`places` that no place has. `notes` is empty unless `search` is a trade link, "
          "and then has a sentence for each thing the link asks that the search here does not "
          "ask, or reads differently than the trade site does: the items are those that match "
@@ -446,7 +469,8 @@ const std::vector<ControlTool> &ControlTools()
                       "`show` of version 0.20 answered, for as many items as are named.")
                   .arg(kFullRowsUnlessLimited)
                   .arg(kRowsUnlessLimited)),
-          LimitArgument()},
+          LimitArgument(),
+          OffsetArgument()},
          ControlKind::Look},
         {ControlToolId::Show,
          "show",

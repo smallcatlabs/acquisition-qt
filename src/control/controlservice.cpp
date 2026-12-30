@@ -90,20 +90,48 @@ namespace {
         return "failed";
     }
 
-    // How many rows a tool answers at most: its argument `limit`, or
-    // `unless_given`.
-    std::expected<qsizetype, QString> Limit(const QJsonObject &arguments, qsizetype unless_given)
+    // An argument that is a whole number of 0 or more, or `unless_given`
+    // where the call does not give it.
+    std::expected<qsizetype, QString> WholeNumber(const QJsonObject &arguments,
+                                                  const char *argument,
+                                                  qsizetype unless_given)
     {
-        const QJsonValue given = arguments.value(kLimitArgument);
+        const QJsonValue given = arguments.value(argument);
         if (!IsGiven(given)) {
             return unless_given;
         }
-        const double limit = given.toDouble(-1);
-        if ((limit < 0) || (limit != std::floor(limit))) {
-            return std::unexpected(
-                QString("`%1` is not a whole number of 0 or more").arg(kLimitArgument));
+        const double number = given.toDouble(-1);
+        if ((number < 0) || (number != std::floor(number))) {
+            return std::unexpected(QString("`%1` is not a whole number of 0 or more").arg(argument));
         }
-        return qsizetype(std::min(limit, 1e9));
+        return qsizetype(std::min(number, 1e9));
+    }
+
+    // The rows a call asks for, by its arguments `offset` and `limit`: from
+    // the first row, and `limit_unless_given` of them, where it gives
+    // neither. A tool that lists no `offset` is given none
+    // (mcp::Protocol refuses an argument a tool does not have).
+    std::expected<ControlPage, QString> PageAsked(const QJsonObject &arguments,
+                                                  qsizetype limit_unless_given)
+    {
+        const auto offset = WholeNumber(arguments, kOffsetArgument, 0);
+        if (!offset) {
+            return std::unexpected(offset.error());
+        }
+        const auto limit = WholeNumber(arguments, kLimitArgument, limit_unless_given);
+        if (!limit) {
+            return std::unexpected(limit.error());
+        }
+        ControlPage page;
+        page.offset = *offset;
+        page.limit = *limit;
+        return page;
+    }
+
+    // How many rows there are after those answered, of `matched` in all.
+    qint64 LeftOut(qint64 matched, const ControlPage &page, qsizetype answered)
+    {
+        return std::max<qint64>(0, matched - page.offset - answered);
     }
 
     // The items a call names by its argument `id`: one id, or a list of
@@ -656,21 +684,23 @@ std::expected<PlaceSelection, QString> ControlService::selectPlacesToActOn(
     return selectPlaces(arguments);
 }
 
-QJsonObject ControlService::placesAnswer(const PlaceSelection &selected, qsizetype limit) const
+QJsonObject ControlService::placesAnswer(const PlaceSelection &selected,
+                                         const ControlPage &page) const
 {
     // Read now, and not when the places were selected: a tool that acts
     // answers the places as they are once it has written.
     const PlaceFacts facts = placeFacts();
     QJsonArray rows;
-    for (const ItemLocation &place : selected.places) {
-        if (rows.size() == limit) {
+    for (size_t place = size_t(page.offset); place < selected.places.size(); ++place) {
+        if (rows.size() >= page.limit) {
             break;
         }
-        rows.append(PlaceRow(place, facts));
+        rows.append(PlaceRow(selected.places[place], facts));
     }
-    return {{"matched", qint64(selected.places.size())},
+    const qint64 matched = qint64(selected.places.size());
+    return {{"matched", matched},
             {"matched_nothing", selected.matched_nothing},
-            {"left_out", qint64(selected.places.size()) - rows.size()},
+            {"left_out", LeftOut(matched, page, rows.size())},
             {"places", rows}};
 }
 
@@ -680,11 +710,11 @@ mcp::Called ControlService::places(const QJsonObject &arguments) const
     if (!selected) {
         return mcp::Text(selected.error(), true);
     }
-    const auto limit = Limit(arguments, kRowsUnlessLimited);
-    if (!limit) {
-        return mcp::Text(limit.error(), true);
+    const auto page = PageAsked(arguments, kRowsUnlessLimited);
+    if (!page) {
+        return mcp::Text(page.error(), true);
     }
-    return Json(placesAnswer(*selected, *limit));
+    return Json(placesAnswer(*selected, *page));
 }
 
 mcp::Called ControlService::refresh(const QJsonObject &arguments)
@@ -721,9 +751,9 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     if (!selected) {
         return mcp::Text(selected.error(), true);
     }
-    const auto limit = Limit(arguments, kRowsUnlessLimited);
-    if (!limit) {
-        return mcp::Text(limit.error(), true);
+    const auto page = PageAsked(arguments, kRowsUnlessLimited);
+    if (!page) {
+        return mcp::Text(page.error(), true);
     }
     // The window says two things of a refresh in a message box that waits
     // for the user (RefreshWorker::Update, MainWindow::OnNotifyUser), which
@@ -743,7 +773,7 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
                          true);
     }
     // The rows are the places as they are before anything is fetched.
-    QJsonObject answer = lists_only ? QJsonObject() : placesAnswer(*selected, *limit);
+    QJsonObject answer = lists_only ? QJsonObject() : placesAnswer(*selected, *page);
     // Called here, in the turn of the questions above: nothing is run in
     // between, so the items are loaded and no other refresh has started,
     // and both boxes the call could open are ruled out. No other dialog is
@@ -796,15 +826,15 @@ mcp::Called ControlService::check(const QJsonObject &arguments)
                              .arg(kCheckedArgument),
                          true);
     }
-    const auto limit = Limit(arguments, kRowsUnlessLimited);
-    if (!limit) {
-        return mcp::Text(limit.error(), true);
+    const auto page = PageAsked(arguments, kRowsUnlessLimited);
+    if (!page) {
+        return mcp::Text(page.error(), true);
     }
     // The window writes, and redraws its checkboxes. It opens nothing, so it
     // is called here. What it does not write, the checkbox of a place that
     // is always refreshed, is seen in the rows: they are read afterwards.
     m_main_window.SetTabsChecked(selected->places, checked.toBool());
-    return Json(placesAnswer(*selected, *limit));
+    return Json(placesAnswer(*selected, *page));
 }
 
 mcp::Called ControlService::items(const QJsonObject &arguments) const
@@ -819,9 +849,9 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     if (!full) {
         return mcp::Text(full.error(), true);
     }
-    const auto limit = Limit(arguments, *full ? kFullRowsUnlessLimited : kRowsUnlessLimited);
-    if (!limit) {
-        return mcp::Text(limit.error(), true);
+    const auto page = PageAsked(arguments, *full ? kFullRowsUnlessLimited : kRowsUnlessLimited);
+    if (!page) {
+        return mcp::Text(page.error(), true);
     }
 
     // A search of the control's own over the published items, built for
@@ -847,14 +877,14 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
                                                                                   (*ids)->end()))
                                                     : std::nullopt;
     RowsAsked asked;
-    asked.limit = *limit;
+    asked.page = *page;
     asked.named = named ? &*named : nullptr;
     asked.full = *full;
     const Found found = find(*search, selected->places, asked);
     QJsonObject answer{{"matched", found.matched},
                        {"matched_nothing", selected->matched_nothing},
                        {"notes", QJsonArray::fromStringList(*notes)},
-                       {"left_out", found.matched - found.rows.size()},
+                       {"left_out", LeftOut(found.matched, *page, found.rows.size())},
                        {"items", found.rows}};
     // An id that no item has is said, and is no refusal: the other items
     // named are answered. It is one that no item held has, whatever
@@ -899,8 +929,10 @@ ControlService::Found ControlService::find(Search &search,
             if (asked.named && (item->id().isEmpty() || !asked.named->contains(item->id()))) {
                 continue;
             }
-            ++found.matched;
-            if (found.rows.size() >= asked.limit) {
+            // Counted whether it is answered or not: passed over, or past
+            // the last row asked for.
+            const qint64 at = found.matched++;
+            if ((at < asked.page.offset) || (found.rows.size() >= asked.page.limit)) {
                 continue;
             }
             QJsonObject row = ItemRow(search, *item, place);

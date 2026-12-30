@@ -114,6 +114,11 @@ inline bool IsGiven(const QJsonValue &argument)
 // The argument of a tool that answers rows, which says how many at most.
 inline constexpr const char *kLimitArgument = "limit";
 
+// The argument of a tool that answers rows, which says how many of them to
+// pass over before the first one answered: the next rows of an answer whose
+// `left_out` is not 0.
+inline constexpr const char *kOffsetArgument = "offset";
+
 // The argument of `refresh` that says to fetch the list of the stash tabs
 // and the list of the characters and nothing else, with true. It stands in
 // the place of `places`, which says whose items to fetch.
