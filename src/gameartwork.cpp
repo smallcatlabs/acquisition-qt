@@ -134,7 +134,11 @@ void GameArtwork::download()
 
 bool GameArtwork::remove()
 {
-    const bool removed = QDir(m_folder).removeRecursively();
+    // Of a link only the link goes, never what is in the folder it names.
+    const QFileInfo folder(m_folder);
+    const bool removed = (folder.isSymbolicLink() || folder.isJunction())
+                             ? (QFile::remove(m_folder) || QDir().rmdir(m_folder))
+                             : QDir(m_folder).removeRecursively();
     QPixmapCache::clear();
     return removed;
 }

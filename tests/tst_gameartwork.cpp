@@ -23,6 +23,7 @@ class GameArtworkTest : public QObject
 private slots:
     void aDownloadIsUsedUntilItIsRemoved();
     void aFailedDownloadChangesNothing();
+    void aLinkedFolderIsUnlinkedAndNotEmptied();
 };
 
 namespace {
@@ -111,6 +112,29 @@ void GameArtworkTest::aFailedDownloadChangesNothing()
     QCOMPARE(middleOf("art:headers/RareLeft.png"), QColor(Qt::green));
     QCOMPARE(QDir(dir.path()).entryList(QDir::AllEntries | QDir::NoDotAndDotDot),
              QStringList{"artwork"});
+}
+
+void GameArtworkTest::aLinkedFolderIsUnlinkedAndNotEmptied()
+{
+    const QTemporaryDir dir;
+    const QDir root(dir.path());
+    QVERIFY(root.mkpath("elsewhere"));
+    QVERIFY(root.mkpath("data"));
+    QFile keep(root.filePath("elsewhere/keep.txt"));
+    QVERIFY(keep.open(QIODevice::WriteOnly));
+    keep.close();
+    const QString link = root.filePath("data/artwork");
+    if (!QFile::link(root.filePath("elsewhere"), link) || !QFileInfo(link).isSymbolicLink()) {
+        QSKIP("symbolic links to directories cannot be created here");
+    }
+    FakeNetworkManager network;
+    GameArtwork artwork(network, QDir(root.filePath("data")));
+
+    const bool removed = artwork.remove();
+    QVERIFY(keep.exists());
+    QVERIFY(removed);
+    QVERIFY(!QFileInfo(link).isSymbolicLink());
+    QVERIFY(!artwork.installed());
 }
 
 ACQ_TEST_MAIN(GameArtworkTest)

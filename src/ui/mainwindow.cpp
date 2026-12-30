@@ -1995,6 +1995,8 @@ void MainWindow::OfferGameArtwork(GameArtwork &game_artwork)
             "Games.");
         if (answer == QMessageBox::Yes) {
             ui->actionDownloadArtwork->setEnabled(false);
+            // The download would put back what is removed while it runs.
+            ui->actionRemoveArtwork->setEnabled(false);
             statusBar()->showMessage("Downloading the Path of Exile artwork...");
             artwork->download();
         }

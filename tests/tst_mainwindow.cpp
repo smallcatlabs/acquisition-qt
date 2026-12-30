@@ -53,6 +53,7 @@
 #include "buyout.h"
 #include "column.h"
 #include "currency.h"
+#include "gameartwork.h"
 #include "itemconstants.h"
 #include "itemsfromwire.h"
 #include "logcapture.h"
@@ -271,6 +272,7 @@ private slots:
     void newSearchClickCommitsToTheRowsTypedFor();
     void viewModeSwitchCommitsToTheRowsTypedFor();
     void closingTheSearchCommitsToTheRowsTypedFor();
+    void theArtworkIsNotRemovedWhileItDownloads();
     void refreshRunsNoCommitWhileTyping();
     void typedPriceForGoneRowSaysSo();
     void refreshKeepingMultiSelectionLeavesTypedPricePending();
@@ -10920,6 +10922,35 @@ void MainWindowTest::viewSignalsWhileRowsMoveAreIgnored()
     QCOMPARE(s.current(), QString("Item 34 Sword"));
     QVERIFY(s.nameLabel->isHidden());
     QCOMPARE(s.firstLine->text(), QString("Item 34"));
+}
+
+// A download that was running would put the removed artwork back (#982).
+void MainWindowTest::theArtworkIsNotRemovedWhileItDownloads()
+{
+    MainWindowFixture fixture(MainWindowFixture::Network::Fake);
+    auto &network = static_cast<FakeNetworkManager &>(*fixture.networkManager);
+    const QDir data(fixture.tempDir.path());
+    QVERIFY(data.mkpath("artwork"));
+    GameArtwork artwork(network, data);
+    fixture.window->OfferGameArtwork(artwork);
+    auto *download = fixture.window->findChild<QAction *>("actionDownloadArtwork");
+    auto *remove = fixture.window->findChild<QAction *>("actionRemoveArtwork");
+    QVERIFY(download && remove);
+    QVERIFY(remove->isEnabled());
+
+    const int sent = network.count();
+    QTimer::singleShot(0, [] {
+        if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+            box->button(QMessageBox::Yes)->click();
+        }
+    });
+    download->trigger();
+    QCOMPARE(network.count(), sent + 1);
+    QVERIFY(!remove->isEnabled());
+
+    network.sent(sent).reply->finish({}, 500, QNetworkReply::InternalServerError);
+    QTRY_VERIFY(download->isEnabled());
+    QVERIFY(remove->isEnabled());
 }
 
 ACQ_TEST_MAIN(MainWindowTest)
