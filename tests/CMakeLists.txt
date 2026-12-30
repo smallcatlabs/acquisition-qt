@@ -32,7 +32,8 @@ if(NOT MSVC)
 endif()
 
 # Gives a target of this file the configuration's optimization back: for what
-# measures (gamedata_benchmark below, run by hand in a Release build). The
+# measures (gamedata_benchmark and items_benchmark below, run by hand in a
+# Release build). The
 # test support libraries do not keep it: optimized, they took 43 s to compile
 # and not optimized 25 s, and the suites ran as long either way.
 function(_acq_keep_optimization target)

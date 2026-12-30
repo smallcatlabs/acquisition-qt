@@ -288,6 +288,9 @@ public:
     bool Stacks() const { return m_stacks; }
     bool HasNotePrice() const { return m_note_price.type != Buyout::BUYOUT_TYPE_INHERIT; }
     const QString &category() const { return m_category; }
+    // The item's class as the game writes it ("Belts"); empty for an item
+    // whose base type the game data does not have.
+    const QString &item_class() const { return m_item_class; }
     int count() const { return m_count; }
     const ModTable &mod_table() const { return m_mod_table; }
     int ilvl() const { return m_ilvl; }

@@ -21,8 +21,9 @@
 //
 // THE WORLD. The items are built from real replies by the application's own
 // code: each reply is read as the start-up load reads a stored one
-// (src/cacheload.cpp), and AppendWireItems builds its items. No reply's
-// JSON is held but the one being read.
+// (src/cacheload.cpp), and AppendWireItems builds its items. The world's
+// JSON is never held: every pass reads the same replies again, a store's
+// from its file and the fixtures' from the 9 MB that one pass of them is.
 //
 //   --items <n>   The replies are read again and again until the world has
 //                 about n items. Every pass gives its places and its items
@@ -44,6 +45,10 @@
 //                 320,000, and what is timed per place is not out of
 //                 proportion. --fill 1 reads the replies as they are. A
 //                 store's replies are never filled.
+//   --write-store <d>
+//                 Writes the fixtures into a new user store in the empty
+//                 directory d, with the application's own code, and ends: a
+//                 store to try --store on that is nobody's.
 //
 // The fixtures are the scenes and the sample of this source tree
 // (tests/fixtures/scenes, tests/fixtures/payloads), every Path of Exile 1
@@ -73,8 +78,11 @@
 //               not count what was swapped out;
 //   heap in use what malloc has handed out and not got back (mallinfo2, of
 //               the main arena, which is where a single thread allocates):
-//               the bytes the items really take, their allocator's rounding
-//               included, and the truest of the three;
+//               the bytes the items take, their allocator's rounding and
+//               capacity that was asked for and never written included. It
+//               is the truest of the three for what an item costs: the
+//               resident size grows by less where the load fills pages the
+//               game data's parse left free;
 //   peak        the most that was ever resident (VmHWM). It is set back
 //               before the load where the kernel allows (Linux), so that it
 //               is the load's and not the game data's; elsewhere it is the
@@ -84,6 +92,48 @@
 // starts without the pages the game data's parse left free. Where the C
 // library is not glibc there is no heap line, and no resident line but on
 // Linux; on Windows there is no memory line at all.
+//
+// The texts: of every text an item holds (its name, type line, base type,
+// icon, category, class, id and note, each property's and requirement's name
+// and value in every form the item keeps it in, each modifier line, each key
+// of the modifier table, and the texts of its place) how many there are, how
+// many buffers hold them, how many are distinct, the bytes as held and the
+// bytes if each distinct text were held once. Qt shares a buffer between
+// copies of a string, so buffers are told apart by their address and a
+// shared one is counted once, under the first kind that has it. A buffer's
+// bytes are its header and its capacity, without the allocator's rounding.
+// A text that was never allocated (a literal of the program) has no buffer.
+// Not reached, since the item has no reader for them: the inventory id and
+// the sort name of the place, and the reasons of the legacy kinds.
+//
+// A refilter, for each of eleven searches: the matching alone (the loop of
+// Search::FilterItems over every item, MatchesFilter for each filter in
+// force), the whole of Search::FilterItems in the By Tab and in the By Item
+// view, and the sort pass the window makes after it (ItemsModel::sort), which
+// is where the views differ: By Tab it sorts no bucket of a search that
+// filters nothing and every bucket of one that filters, By Item it sorts all
+// that matched. FilterItems less the matching is the bookkeeping: buckets,
+// the visible index, the tree of tabs. A bound is the median of what the
+// items have, so it takes about half of them, and the share that matched is
+// said with each search; where a value is chosen it is the commonest one.
+//
+// The sort keys of four columns: building the keys of all rows, sorting
+// them, and the bytes the keys take, by the model's own gauge (an estimate)
+// and by the heap. Every second stash has a price for it.
+//
+// A delta: the items of the largest stash of the first pass replaced by the
+// same items built anew, as a refresh of that tab would bring them, with a
+// filter in force: in the published copy (SourceKeyedItems::ReplaceSource)
+// and in the search (Search::ApplyTabDelta), By Tab and By Item. By Tab its
+// cost should follow the place and not the world; By Item the flat list is
+// rebuilt in one pass by design (M3 D4).
+//
+// Not measured: the local control's `items`. What answers it is in
+// ControlService (src/control/controlservice.cpp), which is built on the
+// main window, the refresh worker and the shop, and what makes a row of an
+// item is local to that file. Measuring it needs the whole application over
+// a store of the world's size (tests/appfixture.h), or the row and the
+// selecting moved to where the core can reach them.
 //
 // A world that would not fit is refused, not swapped: after the first pass
 // the bytes an item takes are known, and if the world asked for would need
@@ -108,6 +158,7 @@
 #include <QSqlQuery>
 #include <QString>
 #include <QStringList>
+#include <QTemporaryDir>
 #include <QUrl>
 
 // mallinfo2 and malloc_trim are glibc's, mallinfo2 from 2.33. The version is
@@ -132,24 +183,40 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <set>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include <spdlog/spdlog.h>
 
+#include "bucket.h"
+#include "buyout.h"
+#include "buyoutmanager.h"
 #include "cacheload.h"
+#include "column.h"
+#include "currency.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
 #include "datastore/userstore.h"
+#include "fetchsourcekey.h"
+#include "filters/filtermatchers.h"
+#include "filters/filterspec.h"
+#include "filters/filterstate.h"
 #include "gamedata.h"
 #include "item.h"
 #include "itemlocation.h"
 #include "itemsfromwire.h"
 #include "legacyreference.h"
+#include "locationinventory.h"
+#include "modelprobes.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
 #include "poe/types/stashtab.h"
+#include "pseudomods.h"
+#include "search.h"
 #include "sessionidentity.h"
+#include "sourcekeyeditems.h"
 #include "util/json_readers.h"
 #include "util/json_writers.h"
 
@@ -172,6 +239,12 @@ namespace {
     double toMs(qint64 nanoseconds)
     {
         return static_cast<double>(nanoseconds) / 1e6;
+    }
+
+    qint64 median(std::vector<qint64> values)
+    {
+        std::ranges::sort(values);
+        return values[values.size() / 2];
     }
 
     // A number of /proc/self/status or /proc/meminfo, which are in kB, as
@@ -577,6 +650,8 @@ namespace {
         // them: a pass that ended early has those it came to.
         std::vector<ItemLocation> places;
         qint64 passes{0};
+        // How many of the items the first pass built.
+        size_t first_pass_items{0};
         // Replies read and built, and list entries nothing was stored for.
         qint64 replies{0};
         qint64 not_stored{0};
@@ -587,6 +662,17 @@ namespace {
         qint64 reserve_ns{0};
         qint64 build_ns{0};
         qint64 next_item_id{0};
+        // The stash of the first pass with the most items, which the delta
+        // replaces: the reply it is of, the id its first item got, and its
+        // place.
+        struct LargestStash
+        {
+            size_t index{0};
+            qint64 first_item_id{0};
+            ItemLocation location;
+            size_t items{0};
+        };
+        std::optional<LargestStash> largest_stash;
     };
 
     // Gives each item of a reply an id no other item of the world has: a
@@ -604,6 +690,37 @@ namespace {
         }
     }
 
+    // The ids of the stashes a source lists.
+    QSet<QString> listedIds(const Source &source)
+    {
+        QSet<QString> ids;
+        for (const Source::Stash &stash : source.stashes()) {
+            ids.insert(stash.listed.id);
+        }
+        return ids;
+    }
+
+    // A stash with the ids of one pass: its own, its parent's, and its
+    // folder's where the folder is a stash of the list.
+    poe::StashTab renamedStash(poe::StashTab stash,
+                               const QString &suffix,
+                               const QSet<QString> &listed)
+    {
+        stash.id += suffix;
+        if (stash.parent) {
+            *stash.parent += suffix;
+        }
+        if (stash.folder && listed.contains(*stash.folder)) {
+            *stash.folder += suffix;
+        }
+        return stash;
+    }
+
+    QString suffixOfPass(qint64 pass)
+    {
+        return QString("-%1").arg(pass);
+    }
+
     // One pass over a source's replies, as the start-up load makes it
     // (LoadCachedItems, src/cacheload.cpp): the lists give the places, then
     // each stored reply is read and its items are built in its place.
@@ -614,11 +731,9 @@ namespace {
             : m_source(source)
             , m_game_data(game_data)
             , m_world(world)
-            , m_suffix(QString("-%1").arg(world.passes))
+            , m_suffix(suffixOfPass(world.passes))
+            , m_listed_ids(listedIds(source))
         {
-            for (const Source::Stash &stash : source.stashes()) {
-                m_listed_ids.insert(stash.listed.id);
-            }
             for (const Source::Stash &stash : source.stashes()) {
                 const poe::StashTab tab = renamed(stash.listed);
                 if (!isSpecialChild(tab)) {
@@ -658,18 +773,9 @@ namespace {
             bool placed;
         };
 
-        // A stash with this pass's ids: its own, its parent's, and its
-        // folder's where the folder is a stash of the list.
         poe::StashTab renamed(poe::StashTab stash) const
         {
-            stash.id += m_suffix;
-            if (stash.parent) {
-                *stash.parent += m_suffix;
-            }
-            if (stash.folder && m_listed_ids.contains(*stash.folder)) {
-                *stash.folder += m_suffix;
-            }
-            return stash;
+            return renamedStash(std::move(stash), m_suffix, m_listed_ids);
         }
 
         void place(Tab &tab)
@@ -696,6 +802,7 @@ namespace {
                 return std::nullopt;
             }
             poe::StashTab stash = renamed(std::move(**read));
+            const qint64 first_item_id = m_world.next_item_id;
             if (stash.items) {
                 renumber(*stash.items, m_world.next_item_id);
             }
@@ -722,10 +829,16 @@ namespace {
             const Stopwatch reserving;
             m_world.items.reserve(m_world.items.size() + stash.items->size());
             m_world.reserve_ns += reserving.ns();
+            const size_t before = m_world.items.size();
             const Stopwatch building;
             AppendWireItems(m_game_data, stash, location, m_world.items);
             m_world.build_ns += building.ns();
             ++m_world.replies;
+            if (const size_t built = m_world.items.size() - before;
+                (m_world.passes == 1) && !isSpecialChild(stash)
+                && (!m_world.largest_stash || (built > m_world.largest_stash->items))) {
+                m_world.largest_stash = {index, first_item_id, location, built};
+            }
             return std::nullopt;
         }
 
@@ -774,10 +887,653 @@ namespace {
         const GameData &m_game_data;
         World &m_world;
         const QString m_suffix;
-        QSet<QString> m_listed_ids;
+        const QSet<QString> m_listed_ids;
         // By the id a stash has in this pass.
         QHash<QString, Tab> m_tabs;
     };
+
+    // ---- The texts ---------------------------------------------------------
+
+    enum class TextKind : quint32 {
+        Name,
+        TypeLine,
+        BaseType,
+        Icon,
+        Category,
+        ItemClass,
+        Id,
+        Note,
+        PropertyName,
+        PropertyValue,
+        RequirementName,
+        RequirementValue,
+        ModifierLine,
+        ModifierTableKey,
+        Place,
+    };
+    constexpr std::array kTextKinds{"name",
+                                    "type_line",
+                                    "base_type",
+                                    "icon",
+                                    "category",
+                                    "item_class",
+                                    "id",
+                                    "note",
+                                    "property_name",
+                                    "property_value",
+                                    "requirement_name",
+                                    "requirement_value",
+                                    "modifier_line",
+                                    "modifier_table_key",
+                                    "place"};
+
+    // Every text an item holds that it has a reader for, with its kind: a
+    // property and a requirement in each of the forms the item keeps.
+    template<typename Visit>
+    void forEachText(const Item &item, Visit &&visit)
+    {
+        visit(TextKind::Name, item.name());
+        visit(TextKind::TypeLine, item.typeLine());
+        visit(TextKind::BaseType, item.baseType());
+        visit(TextKind::Icon, item.icon());
+        visit(TextKind::Category, item.category());
+        visit(TextKind::ItemClass, item.item_class());
+        visit(TextKind::Id, item.id());
+        visit(TextKind::Note, item.note());
+        for (const auto &[name, value] : item.properties()) {
+            visit(TextKind::PropertyName, name);
+            visit(TextKind::PropertyValue, value);
+        }
+        for (const auto &[name, value] : item.numeric_properties()) {
+            visit(TextKind::PropertyName, name);
+        }
+        for (const auto *properties : {&item.text_properties(), &item.granted_skills()}) {
+            for (const ItemProperty &property : *properties) {
+                visit(TextKind::PropertyName, property.name);
+                for (const ItemPropertyValue &value : property.values) {
+                    visit(TextKind::PropertyValue, value.str);
+                }
+            }
+        }
+        for (const ItemPropertyValue &value : item.elemental_damage()) {
+            visit(TextKind::PropertyValue, value.str);
+        }
+        for (const auto &[name, value] : item.requirements()) {
+            visit(TextKind::RequirementName, name);
+        }
+        for (const ItemRequirement &requirement : item.text_requirements()) {
+            visit(TextKind::RequirementName, requirement.name);
+            for (const ItemPropertyValue &value : requirement.values) {
+                visit(TextKind::RequirementValue, value.str);
+            }
+        }
+        for (const ItemMods &section : item.text_mods()) {
+            for (const QString &line : section) {
+                visit(TextKind::ModifierLine, line);
+            }
+        }
+        for (const auto *lines : {&item.utility_mods(), &item.scourge_mods()}) {
+            for (const QString &line : *lines) {
+                visit(TextKind::ModifierLine, line);
+            }
+        }
+        for (const auto &[name, value] : item.mod_table()) {
+            visit(TextKind::ModifierTableKey, name);
+        }
+        for (const QString &name : item.own_text_mods()) {
+            visit(TextKind::ModifierTableKey, name);
+        }
+        const ItemLocation &place = item.location();
+        for (const QString &text : {place.tab_label(),
+                                    place.tab_type(),
+                                    place.character(),
+                                    place.id(),
+                                    place.fetch_id(),
+                                    place.realm(),
+                                    place.folder_id(),
+                                    place.colour_sent()}) {
+            visit(TextKind::Place, text);
+        }
+    }
+
+    // What a string's buffer takes: its header and its characters with the
+    // terminator, without the allocator's rounding.
+    qint64 bufferBytes(qsizetype characters)
+    {
+        return static_cast<qint64>(sizeof(QArrayData))
+               + (static_cast<qint64>(characters) + 1) * static_cast<qint64>(sizeof(char16_t));
+    }
+
+    // Returns the bytes the items' texts take as held.
+    qint64 measureTexts(const Items &items, Results &results)
+    {
+        // A text's buffer, by its address. A string the program never
+        // allocated (capacity 0: a literal) has none.
+        struct Held
+        {
+            quintptr buffer;
+            quint32 capacity;
+            TextKind kind;
+        };
+        struct Tally
+        {
+            qint64 texts{0};
+            qint64 buffers{0};
+            qint64 held_bytes{0};
+            QSet<QString> distinct;
+        };
+        std::array<Tally, kTextKinds.size()> tallies;
+        std::vector<Held> held;
+        qint64 modifier_lines = 0;
+        qint64 properties = 0;
+        for (const auto &item : items) {
+            properties += static_cast<qint64>(item->text_properties().size());
+            forEachText(*item, [&](TextKind kind, const QString &text) {
+                if (text.isEmpty()) {
+                    return;
+                }
+                Tally &tally = tallies[static_cast<size_t>(kind)];
+                ++tally.texts;
+                tally.distinct.insert(text);
+                modifier_lines += (kind == TextKind::ModifierLine);
+                if (text.capacity() > 0) {
+                    held.push_back({reinterpret_cast<quintptr>(text.constData()),
+                                    static_cast<quint32>(text.capacity()),
+                                    kind});
+                }
+            });
+        }
+        // Each buffer once, under the first kind that has it.
+        std::ranges::sort(held, [](const Held &a, const Held &b) {
+            return std::tie(a.buffer, a.kind) < std::tie(b.buffer, b.kind);
+        });
+        for (size_t n = 0; n < held.size(); ++n) {
+            if ((n == 0) || (held[n].buffer != held[n - 1].buffer)) {
+                Tally &tally = tallies[static_cast<size_t>(held[n].kind)];
+                ++tally.buffers;
+                tally.held_bytes += bufferBytes(held[n].capacity);
+            }
+        }
+
+        const double item_count = static_cast<double>(items.size());
+        results.add("world.modifier_lines_per_item",
+                    static_cast<double>(modifier_lines) / item_count,
+                    "lines",
+                    2);
+        results.add("world.properties_per_item",
+                    static_cast<double>(properties) / item_count,
+                    "properties",
+                    2);
+        Tally all;
+        qint64 all_distinct = 0;
+        qint64 all_once = 0;
+        const auto report = [&](const QString &kind,
+                                const Tally &tally,
+                                qint64 distinct,
+                                qint64 once_bytes) {
+            const QString name = "texts." + kind;
+            results.add(name + ".count", static_cast<double>(tally.texts), "texts");
+            results.add(name + ".buffers", static_cast<double>(tally.buffers), "buffers");
+            results.add(name + ".distinct", static_cast<double>(distinct), "texts");
+            results.add(name + ".held", static_cast<double>(tally.held_bytes) / kMegabyte, "MB", 2);
+            results.add(name + ".held_once", static_cast<double>(once_bytes) / kMegabyte, "MB", 2);
+        };
+        for (size_t kind = 0; kind < kTextKinds.size(); ++kind) {
+            const Tally &tally = tallies[kind];
+            qint64 once_bytes = 0;
+            for (const QString &text : tally.distinct) {
+                once_bytes += bufferBytes(text.size());
+            }
+            report(kTextKinds[kind], tally, tally.distinct.size(), once_bytes);
+            all.texts += tally.texts;
+            all.buffers += tally.buffers;
+            all.held_bytes += tally.held_bytes;
+            all_distinct += tally.distinct.size();
+            all_once += once_bytes;
+        }
+        // Distinct within its kind: a text that is a name and a type line is
+        // two.
+        report("all", all, all_distinct, all_once);
+        results.add("texts.all.held_per_item",
+                    static_cast<double>(all.held_bytes) / item_count,
+                    "bytes");
+        results.add("texts.all.held_once_per_item",
+                    static_cast<double>(all_once) / item_count,
+                    "bytes");
+        return all.held_bytes;
+    }
+
+    // ---- A search over the world --------------------------------------------
+
+    // A search as the window has one, without the window: the prices and the
+    // league's settings are those of a new user store in a temporary
+    // directory, the filters those of the game data.
+    struct Rig
+    {
+        QTemporaryDir dir;
+        std::unique_ptr<UserStore> store;
+        std::unique_ptr<BuyoutManager> prices;
+        std::unique_ptr<FilterCatalog> catalog;
+        LocationInventory inventory;
+        std::unique_ptr<Search> search;
+
+        // False, with the reason printed, when the store cannot be made.
+        bool build(const GameData &game_data, const std::vector<ItemLocation> &places)
+        {
+            const auto identity = SessionIdentity::Make("items-benchmark", "pc", "Standard");
+            auto opened = dir.isValid() ? UserStore::open(QDir(dir.path()), *identity)
+                                        : std::unexpected(UserStoreError{});
+            if (!opened) {
+                std::fprintf(stderr, "no user store for the search's prices could be made\n");
+                return false;
+            }
+            store = std::move(*opened);
+            prices = std::make_unique<BuyoutManager>(store->league(), store->buyouts());
+            catalog = std::make_unique<FilterCatalog>(BuildFilterCatalog(*prices, game_data));
+            inventory.ResetTo(places);
+            search = std::make_unique<Search>(*prices, "benchmark", *catalog, &inventory);
+            return true;
+        }
+    };
+
+    // One search of the refilter: what each filter asks, and a word for what
+    // was chosen where the items decided it.
+    struct Asked
+    {
+        QString name;
+        std::vector<FilterState> states;
+        QString chosen;
+    };
+
+    // Calls `visit` with the first `count` items: those of the first pass,
+    // which every later pass repeats. A bound or a value is chosen by them,
+    // so worlds of every size from the same replies are asked the same.
+    template<typename Visit>
+    void sample(const Items &items, size_t count, Visit &&visit)
+    {
+        for (size_t n = 0; (n < count) && (n < items.size()); ++n) {
+            visit(*items[n]);
+        }
+    }
+
+    // The searches: for each kind of filter one that takes about half of the
+    // items, or, where most items have nothing to ask, about half of those
+    // that have.
+    std::vector<Asked> chooseSearches(const Search &search, const Items &items, size_t first_pass)
+    {
+        const FilterCatalog &catalog = search.catalog();
+        const std::vector<FilterState> nothing = search.filterStates();
+        const auto with = [&](const char *id, FilterState state) {
+            const qsizetype index = catalog.indexOf(id);
+            if (index < 0) {
+                qFatal("the catalogue has no filter %s", id);
+            }
+            std::vector<FilterState> states = nothing;
+            states[static_cast<size_t>(index)] = std::move(state);
+            return states;
+        };
+        // The median of what the items that have the number have.
+        const auto median_of = [&](const char *id) -> std::optional<double> {
+            const qsizetype index = catalog.indexOf(id);
+            if (index < 0) {
+                qFatal("the catalogue has no filter %s", id);
+            }
+            const auto &payload = std::get<MinMaxPayload>(catalog[index].payload);
+            std::vector<double> values;
+            sample(items, first_pass, [&](const Item &item) {
+                if (payload.present(item)) {
+                    values.push_back(payload.value(item));
+                }
+            });
+            if (values.empty()) {
+                return std::nullopt;
+            }
+            std::ranges::nth_element(values, values.begin() + values.size() / 2);
+            return values[values.size() / 2];
+        };
+        // The commonest of some texts, the smaller text first among equals.
+        const auto commonest = [](const QHash<QString, int> &counts, size_t how_many) {
+            std::vector<std::pair<int, QString>> order;
+            for (auto it = counts.begin(); it != counts.end(); ++it) {
+                order.emplace_back(-it.value(), it.key());
+            }
+            std::ranges::sort(order);
+            QStringList texts;
+            for (size_t n = 0; (n < how_many) && (n < order.size()); ++n) {
+                texts.append(order[n].second);
+            }
+            return texts;
+        };
+
+        std::vector<Asked> searches;
+        searches.push_back({"none", nothing, {}});
+        searches.push_back({"flag", with("misc_filters.corrupted", BoolState{true}), "corrupted"});
+        const std::array ranges{std::make_pair("item_level", "misc_filters.ilvl"),
+                                std::make_pair("armour", "armour_filters.ar"),
+                                std::make_pair("dps", "weapon_filters.dps")};
+        for (const auto &[name, id] : ranges) {
+            if (const auto bound = median_of(id)) {
+                searches.push_back({name,
+                                    with(id, MinMaxState{.min = *bound, .max = std::nullopt}),
+                                    QString("at least %1").arg(*bound)});
+            }
+        }
+
+        // A name's text: of some short texts the one nearest to half.
+        {
+            const qsizetype index = catalog.indexOf("acquisition.name");
+            const auto &payload = std::get<TextPayload>(catalog[index].payload);
+            const QStringList candidates{"the", "of", "ring", "orb", "an", "er", "ar", "st", "le"};
+            std::vector<int> matched(static_cast<size_t>(candidates.size()), 0);
+            int sampled = 0;
+            sample(items, first_pass, [&](const Item &item) {
+                ++sampled;
+                const QString text = payload.value(item).toLower();
+                for (qsizetype n = 0; n < candidates.size(); ++n) {
+                    matched[static_cast<size_t>(n)] += text.contains(candidates[n]);
+                }
+            });
+            qsizetype best = 0;
+            for (qsizetype n = 1; n < candidates.size(); ++n) {
+                if (std::abs(2 * matched[static_cast<size_t>(n)] - sampled)
+                    < std::abs(2 * matched[static_cast<size_t>(best)] - sampled)) {
+                    best = n;
+                }
+            }
+            searches.push_back({"name_text",
+                                with("acquisition.name", TextState{candidates[best]}),
+                                candidates[best]});
+        }
+
+        // The commonest category, as the items have it.
+        {
+            QHash<QString, int> categories;
+            sample(items, first_pass, [&](const Item &item) {
+                if (!item.category().isEmpty()) {
+                    ++categories[item.category()];
+                }
+            });
+            if (const QStringList category = commonest(categories, 1); !category.isEmpty()) {
+                searches.push_back({"category",
+                                    with("type_filters.category", ComboState{category.first()}),
+                                    category.first()});
+            }
+        }
+
+        // The commonest modifiers of the items' tables, and the commonest
+        // pseudo modifier: a total the application sums from other lines
+        // (PseudoMods), which is in the table under its own name.
+        {
+            QHash<QString, int> mods;
+            QHash<QString, int> pseudo_mods;
+            sample(items, first_pass, [&](const Item &item) {
+                for (const auto &[name, value] : item.mod_table()) {
+                    ++(PseudoMods().contains(name) ? pseudo_mods : mods)[name];
+                }
+            });
+            const auto rows = [](const QStringList &names) {
+                std::vector<ModRow> rows;
+                for (const QString &name : names) {
+                    rows.push_back(ModRow{.mod = name});
+                }
+                return rows;
+            };
+            const auto group = [&](StatGroupType type, const QStringList &names) {
+                return ModsState{
+                    .groups = {StatGroup{.type = type, .rows = rows(names), .min = 1.0}}};
+            };
+            const QStringList three = commonest(mods, 3);
+            if (!three.isEmpty()) {
+                searches.push_back(
+                    {"mods_one_row",
+                     with("acquisition.stats", group(StatGroupType::And, three.first(1))),
+                     three.first()});
+            }
+            if (three.size() == 3) {
+                searches.push_back({"mods_three_rows_and",
+                                    with("acquisition.stats", group(StatGroupType::And, three)),
+                                    three.join(" | ")});
+                searches.push_back({"mods_three_rows_count",
+                                    with("acquisition.stats", group(StatGroupType::Count, three)),
+                                    "at least one of: " + three.join(" | ")});
+            }
+            if (const QStringList pseudo = commonest(pseudo_mods, 1); !pseudo.isEmpty()) {
+                searches.push_back({"mods_pseudo",
+                                    with("acquisition.stats", group(StatGroupType::And, pseudo)),
+                                    pseudo.first()});
+            }
+        }
+        return searches;
+    }
+
+    // The refilter the window makes after the search form changed, on the
+    // view the search is in: Search::FilterItems, then the sort pass of the
+    // header's indicator (MainWindow::RefilterCurrentSearch, and
+    // TreeViewController::ShowModel after it).
+    struct Refilter
+    {
+        qint64 filter_ns;
+        qint64 sort_ns;
+    };
+    Refilter refilter(Search &search, const Items &items)
+    {
+        search.SetRefreshReason(Search::RefreshReason::SearchFormChanged);
+        const Stopwatch filtering;
+        search.FilterItems(items);
+        const qint64 filter_ns = filtering.ns();
+        const Stopwatch sorting;
+        search.model().sort(search.model().GetSortColumn(), search.model().GetSortOrder());
+        return {filter_ns, sorting.ns()};
+    }
+
+    // Puts the search in a view without the work a change of view does for a
+    // search that is up to date: the refilter that follows does it all.
+    void setView(Search &search, Search::ViewMode mode)
+    {
+        search.setItemsDirty(true);
+        search.SetViewMode(mode);
+    }
+
+    void measureRefilter(
+        Search &search, const Items &items, const Asked &asked, int runs, Results &results)
+    {
+        const QString name = "refilter." + asked.name;
+        search.setFilters(asked.states, {});
+
+        // The matching alone: the loop of Search::FilterItems, without what
+        // it does with an item that matched.
+        const FilterCatalog &catalog = search.catalog();
+        std::vector<qsizetype> active;
+        for (qsizetype index = 0; index < search.filterStateCount(); ++index) {
+            if (search.TakesPart(index)) {
+                active.push_back(index);
+            }
+        }
+        // Once more than asked: the first pass, which brings the items into
+        // the processor's caches, is not kept.
+        std::vector<qint64> match_ns;
+        qint64 matched = 0;
+        for (int run = 0; run <= runs; ++run) {
+            matched = 0;
+            const Stopwatch matching;
+            for (const auto &item : items) {
+                bool matches = true;
+                for (const qsizetype index : active) {
+                    if (!MatchesFilter(*item, catalog[index], search.filterStateAt(index))) {
+                        matches = false;
+                        break;
+                    }
+                }
+                matched += matches;
+            }
+            if (run > 0) {
+                match_ns.push_back(matching.ns());
+            }
+        }
+        results.add(name + ".matched",
+                    100.0 * static_cast<double>(matched) / static_cast<double>(items.size()),
+                    "%",
+                    1);
+        results.add(name + ".matching", toMs(median(match_ns)), "ms", 2);
+
+        const std::array views{std::make_pair("by_tab", Search::ViewMode::ByTab),
+                               std::make_pair("by_item", Search::ViewMode::ByItem)};
+        for (const auto &[view, mode] : views) {
+            setView(search, mode);
+            std::vector<qint64> filter_ns;
+            std::vector<qint64> sort_ns;
+            for (int run = 0; run < runs; ++run) {
+                const Refilter took = refilter(search, items);
+                filter_ns.push_back(took.filter_ns);
+                sort_ns.push_back(took.sort_ns);
+            }
+            results.add(name + "." + view + ".filter_items", toMs(median(filter_ns)), "ms", 2);
+            results.add(name + "." + view + ".sort_pass", toMs(median(sort_ns)), "ms", 2);
+        }
+    }
+
+    // ---- The sort keys ------------------------------------------------------
+
+    void measureSortKeys(Rig &rig, const Items &items, int runs, Results &results)
+    {
+        // A price for every second stash, which its items take.
+        const Buyout price(10.0,
+                           Buyout::BUYOUT_TYPE_BUYOUT,
+                           Currency::CURRENCY_CHAOS_ORB,
+                           QDateTime::fromSecsSinceEpoch(1));
+        bool second = false;
+        for (const auto &[key, place] : rig.inventory.entries()) {
+            if ((place.type() == ItemLocationType::STASH) && !place.IsFolder()
+                && std::exchange(second, !second)) {
+                rig.prices->SetTab(place, price);
+            }
+        }
+        qint64 priced = 0;
+        for (const auto &item : items) {
+            priced += rig.prices->Effective(*item).buyout.IsActive();
+        }
+        results.add("sort_keys.price.items_priced",
+                    100.0 * static_cast<double>(priced) / static_cast<double>(items.size()),
+                    "%",
+                    1);
+
+        for (const char *row_key : {"name", "armour", "dps", "price"}) {
+            const auto column = std::ranges::find(rig.search->columns(),
+                                                  QString(row_key),
+                                                  &Column::rowKey);
+            if (column == rig.search->columns().end()) {
+                qFatal("the item list has no column %s", row_key);
+            }
+            std::vector<qint64> build_ns;
+            std::vector<qint64> sort_ns;
+            qint64 gauge_bytes = 0;
+            std::optional<qint64> heap_bytes;
+            for (int run = 0; run < runs; ++run) {
+                // The flat bucket of a By Item view: every item, in the
+                // order of the world.
+                Bucket bucket{ItemLocation()};
+                bucket.AddItems(items);
+                const std::optional<qint64> heap_before = heapBytes();
+                const qint64 gauge_before = ModelProbes::instance().live_key_bytes;
+                const Stopwatch building;
+                bucket.EnsureResidentKeys(**column);
+                build_ns.push_back(building.ns());
+                gauge_bytes = ModelProbes::instance().live_key_bytes - gauge_before;
+                if (const auto heap_after = heapBytes(); heap_before && heap_after) {
+                    heap_bytes = *heap_after - *heap_before;
+                }
+                const Stopwatch sorting;
+                bucket.Sort(**column, Qt::AscendingOrder);
+                sort_ns.push_back(sorting.ns());
+            }
+            const QString name = QString("sort_keys.") + row_key;
+            results.add(name + ".build", toMs(median(build_ns)), "ms", 2);
+            results.add(name + ".sort", toMs(median(sort_ns)), "ms", 2);
+            results.add(name + ".keys_by_gauge",
+                        static_cast<double>(gauge_bytes) / kMegabyte,
+                        "MB",
+                        2);
+            if (heap_bytes) {
+                results.add(name + ".keys_by_heap",
+                            static_cast<double>(*heap_bytes) / kMegabyte,
+                            "MB",
+                            2);
+            }
+            results.add(name + ".keys_per_item",
+                        static_cast<double>(heap_bytes.value_or(gauge_bytes))
+                            / static_cast<double>(items.size()),
+                        "bytes");
+        }
+    }
+
+    // ---- A delta ------------------------------------------------------------
+
+    // The items of the delta's stash, built anew from its reply with the ids
+    // they have in the world: what a refresh of the tab brings.
+    Items rebuilt(Source &source, const GameData &game_data, const World::LargestStash &place)
+    {
+        auto read = source.readStash(place.index);
+        if (!read || !*read) {
+            qFatal("the reply of the delta's stash no longer reads");
+        }
+        poe::StashTab stash = renamedStash(std::move(**read), suffixOfPass(0), listedIds(source));
+        qint64 next = place.first_item_id;
+        if (stash.items) {
+            renumber(*stash.items, next);
+        }
+        Items items;
+        AppendWireItems(game_data, stash, place.location, items);
+        return items;
+    }
+
+    void measureDelta(Rig &rig,
+                      Source &source,
+                      const GameData &game_data,
+                      const World::LargestStash &place,
+                      SourceKeyedItems &published,
+                      const Asked &asked,
+                      int runs,
+                      Results &results)
+    {
+        Search &search = *rig.search;
+        search.setFilters(asked.states, {});
+        const FetchSourceKey key = FetchSourceKey::ForLocation(place.location);
+        results.add("delta.place_items", static_cast<double>(place.items), "items");
+
+        const std::array views{std::make_pair("by_tab", Search::ViewMode::ByTab),
+                               std::make_pair("by_item", Search::ViewMode::ByItem)};
+        std::vector<qint64> replace_ns;
+        for (const auto &[view, mode] : views) {
+            // The search as the window shows it: filtered, sorted, and By
+            // Item with the keys of its rows at hand (M3 D4 rule 1).
+            setView(search, mode);
+            refilter(search, published.Flat());
+            search.HydrateFlatBucketKeys();
+            std::vector<qint64> apply_ns;
+            bool applied = true;
+            for (int run = 0; run < runs; ++run) {
+                const Items fresh = rebuilt(source, game_data, place);
+                const Stopwatch replacing;
+                published.ReplaceSource(key, fresh);
+                replace_ns.push_back(replacing.ns());
+                const Stopwatch applying;
+                applied = search.ApplyTabDelta(place.location, fresh).processed && applied;
+                apply_ns.push_back(applying.ns());
+            }
+            if (!applied) {
+                std::printf("  the search did not apply a delta %s: the line below is of a skip\n",
+                            view);
+            }
+            results.add(QString("delta.") + view + ".apply",
+                        static_cast<double>(median(apply_ns)) / 1e3,
+                        "us",
+                        1);
+        }
+        results.add("delta.published_copy.replace",
+                    static_cast<double>(median(replace_ns)) / 1e3,
+                    "us",
+                    1);
+    }
 
     // ---- The game data -----------------------------------------------------
 
@@ -999,6 +1755,9 @@ int main(int argc, char *argv[])
             std::fprintf(stderr, "the replies hold no item\n");
             return 1;
         }
+        if (world.passes == 1) {
+            world.first_pass_items = world.items.size();
+        }
         // After the first pass an item's bytes are known: a world that would
         // not fit in what the machine has available is not begun. Half as
         // much again is for what the measurements make of the items (sort
@@ -1071,6 +1830,69 @@ int main(int argc, char *argv[])
                     static_cast<double>(*heap_after - *heap_before) / item_count,
                     "bytes");
     }
+
+    // What of an item's heap is neither the object nor a text: the nodes
+    // and arrays of its containers, the shared pointer's block, and the
+    // allocator's header and rounding for each of them and for each text.
+    const qint64 text_bytes = measureTexts(world.items, results);
+    if (heap_before && heap_after) {
+        results.add("memory.per_item.neither_object_nor_text",
+                    static_cast<double>(*heap_after - *heap_before - text_bytes) / item_count
+                        - static_cast<double>(sizeof(Item)),
+                    "bytes");
+    }
+
+    // The published copy, as the items manager holds one and the refresh
+    // worker another: the items by the source they were fetched from, and
+    // the flat list.
+    SourceKeyedItems published;
+    {
+        const std::optional<qint64> before = heapBytes();
+        published.ResetTo(std::move(world.items));
+        if (const auto after = heapBytes(); before && after) {
+            results.add("memory.published_copy.heap_in_use",
+                        static_cast<double>(*after - *before) / kMegabyte,
+                        "MB",
+                        1);
+        }
+    }
+    const Items &items = published.Flat();
+
+    Rig rig;
+    if (!rig.build(*game_data, world.places)) {
+        return 1;
+    }
+    const std::vector<Asked> searches = chooseSearches(*rig.search, items, world.first_pass_items);
+    // What the items of a store decided is not said.
+    if (!parser.isSet(store_option)) {
+        QJsonObject chosen;
+        for (const Asked &asked : searches) {
+            if (!asked.chosen.isEmpty()) {
+                std::printf("  %s asks: %s\n", qPrintable(asked.name), qPrintable(asked.chosen));
+                chosen.insert(asked.name, asked.chosen);
+            }
+        }
+        results.describe("searches", chosen);
+    }
+    for (const Asked &asked : searches) {
+        measureRefilter(*rig.search, items, asked, runs, results);
+    }
+    measureSortKeys(rig, items, runs, results);
+    // The delta comes last: it leaves the flat list to be rebuilt. Its
+    // filter is the first range, which every world has.
+    if (world.largest_stash && (searches.size() > 2)) {
+        measureDelta(rig,
+                     *source,
+                     *game_data,
+                     *world.largest_stash,
+                     published,
+                     searches[2],
+                     runs,
+                     results);
+    }
+    results.addMegabytes(peak_is_the_loads ? "memory.run.peak_resident"
+                                           : "memory.process.peak_resident_at_end",
+                         peakBytes());
 
     if (parser.isSet(out_option) && !results.write(parser.value(out_option))) {
         std::fprintf(stderr, "cannot write %s\n", qPrintable(parser.value(out_option)));
