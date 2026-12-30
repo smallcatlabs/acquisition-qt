@@ -460,7 +460,8 @@ void WorkerParseTest::unreadableTabAfterALoadedOneIsNotComplete()
                identity.account(),
                {"ALTER TABLE characters RENAME TO characters_stored",
                 "CREATE VIEW characters AS SELECT id, name, realm, league, listed_at,"
-                " json_fetched_at, abs(-9223372036854775807 - 1) AS json_data, json_version"
+                " json_fetched_at, abs(-9223372036854775807 - 1) AS json_data, json_version,"
+                " class, level, current, ruthless, expired, deleted"
                 " FROM characters_stored"});
 
     QStringList reports;

@@ -768,7 +768,7 @@ namespace {
     void checkNewerStoreRefusesTheLogin(const QString &journal)
     {
         AppFixture fixture = refusedStoreFixture([journal](AppFixture &f) {
-            runOnUserStore(f, {"PRAGMA journal_mode=" + journal, "PRAGMA user_version = 6"});
+            runOnUserStore(f, {"PRAGMA journal_mode=" + journal, "PRAGMA user_version = 7"});
         });
         checkLoginRefused(fixture, newerStoreMessage(fixture));
 
@@ -980,7 +980,7 @@ void AppLoginTest::newLeagueMakesNoSettingsFileAtLogin()
 void AppLoginTest::refusedStoreLeavesTheLeagueSettingsAlone()
 {
     AppFixture fixture = refusedStoreFixture([](AppFixture &f) {
-        runOnUserStore(f, {"PRAGMA user_version = 6"});
+        runOnUserStore(f, {"PRAGMA user_version = 7"});
         if (!writeOldLeagueFile(leagueSettingsPath(f),
                                 {{"shop", "123;456"}, {"shop_template", "[items]"}})) {
             qFatal("refusedStoreLeavesTheLeagueSettingsAlone: cannot write the settings");
@@ -1025,7 +1025,7 @@ void AppLoginTest::earlierLeagueSettingsAreCopiedAtLogin()
     QCOMPARE(fixture.access().shop().threads(), (QStringList{"123", "456"}));
     QCOMPARE(fixture.access().shop().shop_template(), QString("Mine: [items]"));
     const QStringList stored = dumpSqliteContent(userStorePath(fixture));
-    QVERIFY2(stored.contains("user_version 5"), qPrintable(stored.join('\n')));
+    QVERIFY2(stored.contains("user_version 6"), qPrintable(stored.join('\n')));
     // What was copied, beside what the session has saved since; the
     // legacy store's prices in the file are not among them.
     const QStringList settings = dumpStoredSettings(userStorePath(fixture), AppFixture::identity());

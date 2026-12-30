@@ -58,6 +58,7 @@ private slots:
     void emptyCharacterListDeletesRealmRows();
     void savedStashListFillsEachColumn();
     void savedCharacterListFillsEachColumn();
+    void aStoredCharacterListSaysWhatTheListSaid();
     void savedStashBytesAreStoredVerbatim();
     void savedCharacterBytesAreStoredVerbatim();
     void stashReadGivesTheCachedStash();
@@ -395,14 +396,80 @@ void ReconcileTest::savedCharacterListFillsEachColumn()
     RepoFixture f;
     poe::Character no_league = makeCharacter("charid0002", "CharTwo");
     no_league.league.reset();
+    no_league.class_ = "Necromancer";
+    no_league.level = 94;
+    no_league.current = true;
+    no_league.expired = true;
+    poe::Character gone = makeCharacter("charid0003", "CharThree");
+    gone.ruthless = true;
+    gone.deleted = true;
     const QDateTime before = ds::timestamp();
-    QVERIFY(f.characters->saveCharacterList({makeCharacter("charid0001", "CharOne"), no_league}));
+    QVERIFY(
+        f.characters->saveCharacterList({makeCharacter("charid0001", "CharOne"), no_league, gone}));
 
-    const auto saved = listedRows(*f.db, "characters", "id, name, realm, league");
+    const auto saved = listedRows(*f.db,
+                                  "characters",
+                                  "id, name, realm, league, class, level, current, ruthless,"
+                                  " expired, deleted");
     QCOMPARE(saved.rows,
-             QStringList({"charid0001|CharOne|pc|Reconcile League", "charid0002|CharTwo|pc|NULL"}));
+             QStringList({"charid0001|CharOne|pc|Reconcile League|Witch|1|0|0|0|0",
+                          "charid0002|CharTwo|pc|NULL|Necromancer|94|1|0|1|0",
+                          "charid0003|CharThree|pc|Reconcile League|Witch|1|0|1|0|1"}));
     QVERIFY(saved.listed_at[0] >= before);
     QCOMPARE(saved.listed_at[1], saved.listed_at[0]);
+}
+
+// #985: a character list that was stored is read back saying what the list
+// said of each character: its class as the game names it, its level, and
+// each of the four flags, which the game sends only where it is true. The
+// list is the one a Path of Exile 2 account was sent, with a second entry of
+// one of its characters as the game sends a character that is gone:
+// `ruthless`, `expired` and `deleted`, which no captured reply has.
+void ReconcileTest::aStoredCharacterListSaysWhatTheListSaid()
+{
+    QJsonObject reply = QJsonDocument::fromJson(readScene("poe2-characters-two-leagues.json"))
+                            .object();
+    QJsonArray entries = reply["characters"].toArray();
+    QJsonObject gone = entries[4].toObject();
+    gone["id"] = QString(64, QChar('0'));
+    gone["name"] = "Gone";
+    gone["ruthless"] = true;
+    gone["expired"] = true;
+    gone["deleted"] = true;
+    entries.append(gone);
+    reply["characters"] = entries;
+    const auto listed = json::readCharacterListWrapper(
+        QJsonDocument(reply).toJson(QJsonDocument::Compact));
+    QVERIFY(listed.has_value());
+    QCOMPARE(listed->characters.size(), size_t(9));
+
+    RepoFixture f;
+    QVERIFY(f.characters->saveCharacterList(listed->characters));
+    const auto stored = f.characters->getCharacterList("poe2");
+    QVERIFY2(stored.has_value(), qPrintable(stored.error_or(QString())));
+
+    const auto said = [](const std::vector<poe::Character> &characters) {
+        QStringList lines;
+        for (const poe::Character &character : characters) {
+            lines << QString("%1: %2, level %3%4%5%6%7")
+                         .arg(character.name, character.class_)
+                         .arg(character.level)
+                         .arg(character.current ? ", current" : "",
+                              character.ruthless ? ", ruthless" : "",
+                              character.expired ? ", expired" : "",
+                              character.deleted ? ", deleted" : "");
+        }
+        lines.sort();
+        return lines;
+    };
+    QCOMPARE(said(*stored), said(listed->characters));
+    // And the list says something of each kind.
+    const QStringList lines = said(*stored);
+    QVERIFY2(lines.contains("ExampleCharacter4: Warrior, level 19, current"),
+             qPrintable(lines.join('\n')));
+    QVERIFY2(lines.contains("ExampleCharacter5: Witch3, level 26"), qPrintable(lines.join('\n')));
+    QVERIFY2(lines.contains("Gone: Witch3, level 26, ruthless, expired, deleted"),
+             qPrintable(lines.join('\n')));
 }
 
 // The F62 pins: what the save was handed is what the row holds, byte for

@@ -14,6 +14,7 @@
 #include <QUuid>
 
 #include <expected>
+#include <optional>
 
 #include "datastore/buyoutrepo.h"
 #include "datastore/characterrepo.h"
@@ -24,6 +25,7 @@
 #include "poe/types/stashtab.h"
 #include "testfixtures.h"
 #include "testsuite.h"
+#include "util/json_readers.h"
 #include "util/json_writers.h"
 
 // Pins for the schema migration ladder: the 1 -> 2 step that introduced
@@ -48,7 +50,7 @@ namespace {
     const SessionIdentity kScope = makeTestIdentity(kAccount, kRealm, kLeague);
 
     // The schema version this build stamps, and the one a newer build would.
-    constexpr int kSchemaVersion = 5;
+    constexpr int kSchemaVersion = 6;
     constexpr int kNewerVersion = kSchemaVersion + 1;
 
     QString dbPath(const QTemporaryDir &dir)
@@ -205,6 +207,7 @@ private slots:
     void everyShippedStoreOpensToTheFreshShape();
     void everyShippedStoreKeepsItsPrices_data();
     void everyShippedStoreKeepsItsPrices();
+    void aStoreOfSchema5KeepsItsListsAndSaysNothingMoreOfACharacter();
     void interruptedStepToSchema4StartsOver_data();
     void interruptedStepToSchema4StartsOver();
     void refusedCopyLeavesTheStoreAtItsVersion_data();
@@ -1121,6 +1124,30 @@ ON stashes(realm, league, folder))",
 ))",
                                         };
 
+    // Schema 6 (#985), stamped user_version 6: the tables of version 5, and
+    // of them `characters` as src/datastore/characterrepo.cpp makes it since:
+    // with what the character list says of a character besides its name.
+    // `characters` is the first table of version 2's list.
+    const QStringList kVersion6Tables = QStringList{
+                                            R"(CREATE TABLE IF NOT EXISTS characters (
+    id              TEXT PRIMARY KEY,
+    name            TEXT NOT NULL,
+    realm           TEXT NOT NULL,
+    league          TEXT,
+    listed_at       TEXT NOT NULL,
+    json_fetched_at TEXT,
+    json_data       TEXT,
+    json_version    INTEGER,
+    class           TEXT,
+    level           INTEGER,
+    current         INTEGER CHECK (current IN (0,1)),
+    ruthless        INTEGER CHECK (ruthless IN (0,1)),
+    expired         INTEGER CHECK (expired IN (0,1)),
+    deleted         INTEGER CHECK (deleted IN (0,1))
+))",
+                                        }
+                                        + kVersion5Tables.mid(1);
+
     // A definition as SQLite keeps it, with only the whitespace between its
     // tokens made uniform: one space, and none beside a comma or a
     // parenthesis. A value between single quotes is kept as written. A
@@ -1226,7 +1253,8 @@ void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape_data()
     QTest::newRow("v0.18.0-alpha.1") << kVersion2Tables << 2;
     QTest::newRow("v0.18.0-alpha.2 to v0.18.12") << kVersion2Tables << 3;
     QTest::newRow("v0.19.0") << kVersion4Tables << 4;
-    QTest::newRow("schema 5 to today") << kVersion5Tables << 5;
+    QTest::newRow("schema 5") << kVersion5Tables << 5;
+    QTest::newRow("schema 6 to today") << kVersion6Tables << 6;
 }
 
 void UserStoreMigrationTest::everyShippedStoreOpensToTheFreshShape()
@@ -1389,6 +1417,90 @@ void UserStoreMigrationTest::everyShippedStoreKeepsItsPrices()
     QCOMPARE(tab.source, Buyout::BUYOUT_SOURCE_MANUAL);
     QCOMPARE(tab.inherited, false);
     QCOMPARE(tab.last_update, written);
+}
+
+// #985: the step to schema 6 adds, to the rows of `characters`, what the
+// character list says of a character besides its name: its class, its level
+// and four flags. It adds columns and touches no row: a store of schema 5
+// keeps its tabs and characters, each with its stored reply, and a character
+// it holds says nothing in the new columns until the list is fetched again.
+// Then it says what the list said, and still has its reply.
+void UserStoreMigrationTest::aStoreOfSchema5KeepsItsListsAndSaysNothingMoreOfACharacter()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    runOnStore(dir,
+               kVersion5Tables
+                   + QStringList{
+                       "INSERT INTO stashes (id, realm, league, name, type, stash_index,"
+                       " meta_public, meta_folder, meta_colour, listed_at, json_fetched_at,"
+                       " json_data, json_version)"
+                       " VALUES ('tab-a', 'pc', 'Standard', 'Tab A', 'PremiumStash', 3, 1, 0,"
+                       " '7c5436', '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:01.000Z',"
+                       " '{\"id\":\"tab-a\"}', 7)",
+                       "INSERT INTO characters (id, name, realm, league, listed_at,"
+                       " json_fetched_at, json_data, json_version)"
+                       " VALUES ('char-a', 'Alice', 'pc', 'Standard', '2026-12-01T10:00:00.000Z',"
+                       " '2026-12-01T10:00:02.000Z', '{\"id\":\"char-a\"}', 7)",
+                       "PRAGMA user_version=5",
+                   });
+    const char *kept = "SELECT id || '|' || name || '|' || realm || '|' || league || '|' ||"
+                       " listed_at || '|' || json_fetched_at || '|' || json_data || '|' ||"
+                       " json_version FROM %1";
+    const auto row = [&dir, kept](const char *table) {
+        TestSqliteFile file(dbPath(dir));
+        return file.value(QString(kept).arg(table)).value_or(QVariant()).toString();
+    };
+    const QString tab_before = row("stashes");
+    const QString character_before = row("characters");
+    QCOMPARE(character_before,
+             QString("char-a|Alice|pc|Standard|2026-12-01T10:00:00.000Z|2026-12-01T10:00:02.000Z"
+                     "|{\"id\":\"char-a\"}|7"));
+
+    const auto store = openTestUserStore(QDir(dir.path()), kAccount);
+    {
+        TestSqliteFile file(dbPath(dir));
+        QCOMPARE(readUserVersion(file), 6);
+        QCOMPARE(rowCount(file, "stashes"), 1);
+        QCOMPARE(rowCount(file, "characters"), 1);
+        // The row says nothing in any of the new columns.
+        const auto silent = file.value(
+            "SELECT COUNT(*) FROM characters WHERE class IS NULL AND level IS NULL"
+            " AND current IS NULL AND ruthless IS NULL AND expired IS NULL AND deleted IS NULL");
+        QCOMPARE(silent.value_or(QVariant()).toInt(), 1);
+    }
+    QCOMPARE(row("stashes"), tab_before);
+    QCOMPARE(row("characters"), character_before);
+
+    // The lists that drive the window still hold both, and of the character
+    // no class: nothing was listed of it but its name.
+    const auto stashes = store->stashes().getStashList(kRealm, kLeague).value();
+    QCOMPARE(stashes.size(), size_t(1));
+    QCOMPARE(stashes[0].name, QString("Tab A"));
+    QCOMPARE(stashes[0].metadata.public_, std::optional<bool>(true));
+    QCOMPARE(stashes[0].metadata.colour, std::optional<QString>("7c5436"));
+    auto characters = store->characters().getCharacterList(kRealm, kLeague).value();
+    QCOMPARE(characters.size(), size_t(1));
+    QCOMPARE(characters[0].name, QString("Alice"));
+    QCOMPARE(characters[0].class_, QString());
+
+    // The list fetched again, with the entry as the game sends one.
+    const auto listed = json::readCharacterListWrapper(
+        R"({"characters":[{"id":"char-a","name":"Alice","realm":"pc","class":"Necromancer",)"
+        R"("league":"Standard","level":94,"experience":2718163158,"current":true}]})");
+    QVERIFY(listed.has_value());
+    QVERIFY(store->characters().saveCharacterList(listed->characters));
+    characters = store->characters().getCharacterList(kRealm, kLeague).value();
+    QCOMPARE(characters.size(), size_t(1));
+    QCOMPARE(characters[0].class_, QString("Necromancer"));
+    QCOMPARE(characters[0].level, 94u);
+    QCOMPARE(characters[0].current, true);
+    QCOMPARE(characters[0].deleted, false);
+    TestSqliteFile file(dbPath(dir));
+    const auto reply = file.value(
+        "SELECT json_fetched_at || '|' || json_data || '|' || json_version FROM characters");
+    QCOMPARE(reply.value_or(QVariant()).toString(),
+             QString("2026-12-01T10:00:02.000Z|{\"id\":\"char-a\"}|7"));
 }
 
 // #536: the step to schema 4, the deletion of the game-set prices and the
