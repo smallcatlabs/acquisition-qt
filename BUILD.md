@@ -925,9 +925,10 @@ cmake --build --preset release --target items_benchmark
 ```
 
 `<repoe-dir>` is as the audit takes it ("The audit", above). One world to a
-process, one process at a time, on a machine that does nothing else: a
-timing is the median of `--runs` runs (5 unless said), a memory figure is of
-one run, and a build that is not optimized says so in its first line. The
+process, one process at a time, on a machine that does nothing else: the
+load is timed once, being what builds the world, every other timing is the
+median of `--runs` runs (5 unless said), a memory figure is of one run, and
+a build that is not optimized says so in its first line. The
 program ends with a sentence, and measures nothing, when the world asked
 for needs more memory than the machine has free. `--out` writes the same
 lines as JSON, with the world they are of, to a new file: a name that exists

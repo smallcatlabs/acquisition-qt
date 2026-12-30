@@ -70,9 +70,10 @@
 // them all to a JSON file, to compare a later run with. The file is a new
 // one: a name that exists is refused before anything is read, whatever it
 // names, so no run writes over a store, a link to one or an earlier run's
-// numbers. Timings are the
-// median of --runs (5 unless said); memory is read once. MB is 1024 * 1024
-// bytes.
+// numbers. The load is timed once: it is what builds the world, and a
+// million items are not built five times for a median. Every other timing
+// is the median of --runs (5 unless said). Memory is read once. MB is
+// 1024 * 1024 bytes.
 //
 // The load: the time from the first reply to all items built, with its three
 // parts apart (reading a reply into its typed form, the reserve the load
@@ -1654,7 +1655,10 @@ int main(int argc, char *argv[])
                                          "holds its items.",
                                          "k",
                                          "13");
-    const QCommandLineOption runs_option("runs", "How many times each timing is taken.", "n", "5");
+    const QCommandLineOption runs_option("runs",
+                                         "How many times each timing but the load's is taken.",
+                                         "n",
+                                         "5");
     const QCommandLineOption out_option("out", "A JSON file for the numbers.", "file");
     const QCommandLineOption
         write_store_option("write-store",
@@ -1767,7 +1771,8 @@ int main(int argc, char *argv[])
     const QString game_version = QString::fromUtf8(
         readFile(repoe.filePath("version.txt")).value_or("?").trimmed());
     results.describe("game_data", game_version);
-    std::printf("game data version %s, Qt %s, timings the median of %d\n",
+    std::printf("game data version %s, Qt %s; the load is timed once, "
+                "every other timing is the median of %d\n",
                 qPrintable(game_version),
                 qVersion(),
                 runs);
@@ -1839,6 +1844,7 @@ int main(int argc, char *argv[])
                     "replies");
     }
 
+    // One load, not a median: the load is what built the world.
     const qint64 load_ns = world.read_ns + world.reserve_ns + world.build_ns;
     results.add("load.total", toMs(load_ns), "ms", 1);
     results.add("load.read_replies", toMs(world.read_ns), "ms", 1);
