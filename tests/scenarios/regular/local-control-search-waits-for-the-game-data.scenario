@@ -13,7 +13,7 @@ check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERL
 check control searches
   | {
   |     "searches": [
-  |         {"current":true,"items":0,"name":"Search 1"}
+  |         {"current":true,"filters":{},"items":0,"name":"Search 1"}
   |     ]
   | }
 # So are filters written out (#985): the Type list has its choices, and a

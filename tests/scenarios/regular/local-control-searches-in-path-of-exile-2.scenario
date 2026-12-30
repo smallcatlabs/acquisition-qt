@@ -9,6 +9,6 @@ login
 check control searches
   | {
   |     "searches": [
-  |         {"current":true,"items":0,"name":"Search 1"}
+  |         {"current":true,"filters":{},"items":0,"name":"Search 1"}
   |     ]
   | }

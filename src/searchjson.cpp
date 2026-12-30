@@ -82,13 +82,14 @@ namespace search_json {
         std::map<QString, glz::raw_json> filters;
     };
 
-    // What a caller writes of it (ReadFilters).
+    // What a caller writes of it (ReadFilters), and what is written for one
+    // (WriteFilters).
     struct AskedFilters
     {
+        std::map<QString, glz::raw_json> filters;
         // By the names they are stored under. Which of them a caller can
         // switch off is not the format's to say (SwitchedGroups).
         std::vector<QString> off;
-        std::map<QString, glz::raw_json> filters;
     };
 
 } // namespace search_json
@@ -162,24 +163,35 @@ namespace {
         }
     }
 
+    // What each of `states` that is not empty asks, as it is stored, by its
+    // filter's id: the `filters` of every text a search is written as. The
+    // states are those of `catalog`, in its order.
+    std::map<QString, glz::raw_json> StoredFilters(const FilterCatalog &catalog,
+                                                   const std::vector<FilterState> &states)
+    {
+        std::map<QString, glz::raw_json> filters;
+        for (qsizetype index = 0; index < catalog.size(); ++index) {
+            const FilterSpec &spec = catalog[index];
+            const FilterState &state = states.at(static_cast<size_t>(index));
+            // Not only what is active: stats that are all switched off are
+            // kept.
+            if (state != MakeDefaultState(spec)) {
+                filters[spec.id].str = std::visit([](const auto &value) { return Write(value); },
+                                                  state);
+            }
+        }
+        return filters;
+    }
+
 } // namespace
 
 QString WriteSearch(const Search &search)
 {
-    StoredSearch stored{.name = search.caption(),
-                        .view = search.GetViewMode(),
-                        .off = search.groupsOff(),
-                        .filters = {}};
-    for (qsizetype index = 0; index < search.filterStateCount(); ++index) {
-        const FilterSpec &spec = search.catalog()[index];
-        const FilterState &state = search.filterStateAt(index);
-        // Not only what is active: stats that are all switched off are kept.
-        if (state != MakeDefaultState(spec)) {
-            stored.filters[spec.id].str = std::visit([](const auto &value) { return Write(value); },
-                                                     state);
-        }
-    }
-    return QString::fromStdString(Write(stored));
+    return QString::fromStdString(
+        Write(StoredSearch{.name = search.caption(),
+                           .view = search.GetViewMode(),
+                           .off = search.groupsOff(),
+                           .filters = StoredFilters(search.catalog(), search.filterStates())}));
 }
 
 std::expected<void, QString> ReadSearch(const QString &json, Search &search)
@@ -530,6 +542,45 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
         return std::unexpected(refused);
     }
     return read;
+}
+
+namespace {
+
+    // `state` without the stats that name no modifier: a row without one,
+    // and a group without a row that has one. The search form holds a row the
+    // user added and has not filled and a group that has none yet; they ask
+    // nothing, and a caller is refused both (RefusedOf). What a name is, the
+    // matching says (ModRow::named, which ModRow::takesPart asks), and
+    // nothing here: a row is left out only where the search passes it over
+    // for having none, so what is written asks what the search asks. What is
+    // switched off and names a modifier stays: it is the user's, and a
+    // caller's to write. Stats left without a group are those of a filter
+    // that asks nothing, which is not written.
+    FilterState WithoutUnnamedStats(FilterState state)
+    {
+        if (auto *mods = std::get_if<ModsState>(&state)) {
+            for (StatGroup &group : mods->groups) {
+                std::erase_if(group.rows, [](const ModRow &row) { return !row.named(); });
+            }
+            std::erase_if(mods->groups, [](const StatGroup &group) { return group.rows.empty(); });
+            if (mods->groups.empty()) {
+                *mods = ModsState{};
+            }
+        }
+        return state;
+    }
+
+} // namespace
+
+QString WriteFilters(const Search &search)
+{
+    std::vector<FilterState> states = search.filterStates();
+    std::ranges::transform(states, states.begin(), WithoutUnnamedStats);
+    AskedFilters asked{.filters = StoredFilters(search.catalog(), states), .off = {}};
+    for (const FilterGroup group : search.groupsOff()) {
+        asked.off.push_back(GroupName(group));
+    }
+    return QString::fromStdString(Write(asked));
 }
 
 QString DescribeFilters(const FilterCatalog &catalog)

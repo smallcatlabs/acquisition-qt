@@ -55,10 +55,14 @@ those: they are the user's.
 - **Search with filters of your own.** `search` of `items` takes `filters`:
   what each filter of the search form asks, under the filter's id. `help`
   with the topic `filters` lists the filters and how each is written; read
-  it once before you write a search. `search` also takes a search tab of the
-  window by name (`searches` lists them), or a trade site link. A search
-  that is not read whole is refused, never run in part: the sentence names
-  what there is, so fix the call from it.
+  it once before you write a search. `searches` answers the `filters` of
+  each search tab of the window in the same form: a tab the user built is an
+  example, and its filters can be given back with a value changed. (A tab
+  can hold text the user typed as a type, or a stat's name, that `filters`
+  refuses: the refusal names what to write.) `search` also takes a search
+  tab of the window by name, or a trade site link. A search that is not
+  read whole is refused, never run in part: the sentence names what there
+  is, so fix the call from it.
 - **Ask for the count first.** `items` with `"limit": 0` answers how many
   match without the rows. An account can hold tens of thousands of items.
 - **Acquisition knows no market prices.** A price is one the user set, in
@@ -102,7 +106,7 @@ as an error, with the same sentence.
 ```
 status                                        who, which league, is anything running
 tabs      {"places": {"checked": true}}       the tabs a refresh of the ticked ones fetches
-searches                                      the window's search tabs
+searches                                      the window's search tabs, with their filters
 items     {"search": {"tab": "Rings"}, "limit": 20}
 items     {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}, "limit": 0}
 show      {"id": "<an item's id from a row>"}

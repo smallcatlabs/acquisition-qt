@@ -37,6 +37,7 @@ private slots:
     void whatACallerWritesWronglyIsRefusedWithWhatThereIs_data();
     void whatACallerWritesWronglyIsRefusedWithWhatThereIs();
     void aChoiceIsReadWhateverItsCase();
+    void statsThatNameNothingAreNotWrittenForACaller();
 
 private:
     Search makeSearch(const QString &name) { return {*m_buyouts.manager, name, m_catalog}; }
@@ -445,6 +446,78 @@ void SearchJsonTest::aChoiceIsReadWhateverItsCase()
     // The list's first entry asks nothing, as it does in the form.
     QCOMPARE(held("type_filters.rarity", kAnyFilterChoice), "");
     QCOMPARE(held("type_filters.rarity", ""), "");
+}
+
+// The search form holds a group the user added and a row not yet filled. A
+// caller is refused both, so they are not written for one: what is written
+// is read, and asks what the search asks. The store keeps them.
+void SearchJsonTest::statsThatNameNothingAreNotWrittenForACaller()
+{
+    const ModRow life{.mod = "+# to maximum Life", .min = 60, .max = {}};
+    const ModRow cold{.mod = "+#% to Cold Resistance", .min = {}, .max = {}, .enabled = false};
+    const ModRow blank{.mod = "", .min = {}, .max = {}};
+    Search held = makeSearch("Held");
+    held.setGroupsOff({FilterGroup::Armour});
+    ask(held, "misc_filters.ilvl", MinMaxState{.min = 75, .max = {}});
+    ask(held,
+        "acquisition.stats",
+        ModsState{.groups = {
+                      // As the form starts, and as it is after Add Stat Group.
+                      {},
+                      // A row added before and after the one that is filled;
+                      // a bound typed into a row that has no name yet.
+                      {.type = StatGroupType::Count,
+                       .rows = {blank, life, {.mod = "", .min = 1, .max = {}}},
+                       .min = 1},
+                      // Nothing but a row that is not filled, in any type.
+                      {.type = StatGroupType::Not, .rows = {blank}, .enabled = false},
+                      // Switched off, and named: the user's, and a caller's.
+                      {.rows = {cold}, .enabled = false},
+                  }});
+    const QString written
+        = R"({"filters":{"acquisition.stats":{"groups":[)"
+          R"({"type":"count","rows":[{"mod":"+# to maximum Life","min":60,"enabled":true}],)"
+          R"("min":1,"enabled":true},)"
+          R"({"type":"and","rows":[{"mod":"+#% to Cold Resistance","enabled":false}],)"
+          R"("enabled":false}]},)"
+          R"("misc_filters.ilvl":{"min":75}},"off":["armour"]})";
+    QCOMPARE(WriteFilters(held), written);
+
+    const auto read = ReadFilters(written, m_catalog, modNames());
+    QVERIFY2(read, read ? "" : qPrintable(read.error()));
+    QVERIFY(read->groups_off == held.groupsOff());
+    const FilterState named = ModsState{
+        .groups = {{.type = StatGroupType::Count, .rows = {life}, .min = 1},
+                   {.rows = {cold}, .enabled = false}}};
+    for (qsizetype index = 0; index < m_catalog.size(); ++index) {
+        const bool stats = m_catalog[index].id == "acquisition.stats";
+        QVERIFY2(read->states.at(static_cast<size_t>(index))
+                     == (stats ? named : held.filterStateAt(index)),
+                 qPrintable(m_catalog[index].id));
+    }
+    QVERIFY(WriteSearch(held).contains(R"("rows":[{"mod":"","enabled":true}])"));
+
+    // Stats of which nothing is named are no filter, as any that is empty.
+    ask(held, "acquisition.stats", ModsState{.groups = {{}, {.rows = {blank}}}});
+    QCOMPARE(WriteFilters(held), R"({"filters":{"misc_filters.ilvl":{"min":75}},"off":["armour"]})");
+    QCOMPARE(WriteFilters(makeSearch("Search 1")), R"({"filters":{},"off":[]})");
+
+    // A name is what the search takes for one (ModRow::named): white space
+    // is a name no item has, so the row takes part and no item matches. It
+    // is written, since without it the search would be another, and a
+    // caller is refused it.
+    const ModRow spaced{.mod = " ", .min = {}, .max = {}};
+    const FilterState spaces = ModsState{.groups = {{.rows = {blank, spaced}}}};
+    QVERIFY(IsActive(spaces));
+    ask(held, "acquisition.stats", spaces);
+    const QString with_spaces
+        = R"({"filters":{"acquisition.stats":{"groups":[)"
+          R"({"type":"and","rows":[{"mod":" ","enabled":true}],"enabled":true}]},)"
+          R"("misc_filters.ilvl":{"min":75}},"off":["armour"]})";
+    QCOMPARE(WriteFilters(held), with_spaces);
+    const auto refused = ReadFilters(with_spaces, m_catalog, modNames());
+    QVERIFY(!refused);
+    QVERIFY2(refused.error().contains("names no modifier"), qPrintable(refused.error()));
 }
 
 ACQ_TEST_GUILESS_MAIN(SearchJsonTest)

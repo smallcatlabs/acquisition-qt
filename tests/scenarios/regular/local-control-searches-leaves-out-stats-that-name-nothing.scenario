@@ -1,0 +1,69 @@
+# The stat filters of the search form hold what the user added and has not
+# filled: a group without a row, a row without a modifier. They name nothing
+# and ask nothing, and a caller's `filters` refuse both, so that a row whose
+# `mod` was forgotten is said (#985). The local control's `searches`
+# (docs/user/local-control.md) leaves them out of a tab's `filters`, which
+# are then what `search` of `items` takes.
+setting local_control true
+start
+login
+
+# A group added to the first tab, which then has two and no row.
+click + Add Stat Group
+# A second tab with one row, as Import Trade Link opens it (`covens` in
+# tests/fixtures/trade-links/searches.txt); a row added to its group and not
+# filled, and a group added after it.
+answer H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA
+click Import Trade Link
+click + Add Stat Filter
+click + Add Stat Group
+check search tabs
+  |   Search 1 [7]
+  | > Search 2 [2]
+check control searches
+  | {
+  |     "searches": [
+  |         {"current":false,"filters":{},"items":7,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"},
+  |         {"current":true,"filters":{"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"mod":"+#% total to Cold Resistance"}],"type":"and"}]}},"items":2,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>"}
+  |     ]
+  | }
+
+# Given back, each tab's filters match what the tab matches.
+check control items {"search": {"tab": "Search 1"}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"tab": "Search 2"}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"mod":"+#% total to Cold Resistance"}],"type":"and"}]}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# The tool looked: the tabs are as they were.
+check search tabs
+  |   Search 1 [7]
+  | > Search 2 [2]
+check dialogs
