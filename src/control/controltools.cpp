@@ -159,9 +159,9 @@ namespace {
         ControlArgument search = SearchArgument();
         search.required = true;
         const QString listed
-            = QString("What the tab is to ask: a search as `%1` of `items` takes one, a JSON "
-                      "object with one key, `%2` (with `%3`), `%4` or `%5`, which copies another "
-                      "tab's. {} asks nothing. A search that is not read whole is refused.")
+            = QString("What the tab is to ask, as `%1` of `items` takes it: one of `%2` (with "
+                      "`%3`), `%4`, or `%5`, which copies another tab's. Required: {} asks "
+                      "nothing.")
                   .arg(kSearchArgument, kFiltersKey, kOffKey, kTradeKey, kTabKey);
         search.schema.insert("description", listed);
         return search;
@@ -412,12 +412,11 @@ const std::vector<ControlTool> &ControlTools()
          "open_search",
          "Open a search tab, or change its filters",
          "Gives the search tab `name` of Acquisition's window the filters `search` asks, and "
-         "shows it. Where no tab has the name, a new tab of that name is made. A tab that has "
-         "it keeps its name, place and view, and the filters it had are replaced and gone: "
-         "`searches` says them beforehand. Both arguments are required. Refused where two "
-         "tabs have the name or the search is not read whole: no tab is then made or changed. "
-         "Answers whether the tab was made (`tab`), the tab's row as `searches` answers it, "
-         "with how many `items` match, and the `notes` of a trade link.",
+         "shows it. Where no tab has the name, a new one is made. A tab that has it keeps its "
+         "place and view, and the filters it had are gone for good: `searches` says them "
+         "beforehand. Refused, with no tab changed, where two tabs have the name or the search "
+         "is not read whole. Answers whether the tab was made (`tab`), its row as `searches` "
+         "answers it, with the `items` that match, and a trade link's `notes`.",
          "Gives a search tab of Acquisition's window the filters that `search` asks, and shows "
          "that tab, filtered: the user sees it happen, and the search form shows the tab's "
          "filters. `name` says which tab, by its name as `searches` lists it, exactly, "
@@ -451,9 +450,12 @@ const std::vector<ControlTool> &ControlTools()
          {{kNameArgument,
            {{"type", "string"},
             {"description",
-             "The tab's name, as `searches` lists it: exact, capitals included. A name no tab "
-             "has makes a new tab."}},
-           true},
+             "The tab's name as `searches` lists it, exactly. A name no tab has makes a new "
+             "tab."}},
+           true,
+           "The tab's name, as `searches` lists it and as its label in the window says "
+           "before the count: exact, capitals included. Two tabs can have one name, and a "
+           "tool that changes a tab then refuses the name."},
           SearchToOpen()},
          ControlKind::ActForGood},
         {ControlToolId::Help,
