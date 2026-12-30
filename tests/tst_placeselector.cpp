@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QStringList>
 #include <QTest>
 
 #include <vector>
@@ -13,6 +15,7 @@
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "testsuite.h"
+#include "util/json_readers.h"
 
 // The places the control's tools select and the row they answer of one
 // (src/control/placeselector.h, #930, #985), for what the scenario files of
@@ -38,12 +41,16 @@ private slots:
 
 namespace {
 
+    // A tab as the stash list has it. The game sends `public` only for a tab
+    // that is, and a colour for most tabs: six digits, or for an old tab two
+    // or four.
     ItemLocation Tab(const QString &id,
                      const QString &name,
                      const QString &type,
                      unsigned index,
                      const QString &folder = {},
-                     const QString &colour = {})
+                     const QString &colour = {},
+                     bool is_public = false)
     {
         poe::StashTab stash;
         stash.id = id;
@@ -56,9 +63,15 @@ namespace {
         if (!colour.isEmpty()) {
             stash.metadata.colour = colour;
         }
+        if (is_public) {
+            stash.metadata.public_ = true;
+        }
         return ItemLocation(stash, "pc");
     }
 
+    // A character as a store has it that a version before schema 6 wrote,
+    // and whose list was not fetched since: its id and name, and nothing of
+    // what the character list says besides (CharacterRepo::getCharacterList).
     ItemLocation Character(const QString &name)
     {
         poe::Character character;
@@ -67,20 +80,47 @@ namespace {
         return ItemLocation(character, "pc");
     }
 
+    // A character as the character list has it: the entry the game sends,
+    // read as a list is. The flags are those the entry has, each `true`.
+    ItemLocation Character(const QString &name,
+                           const QString &character_class,
+                           int level,
+                           const QStringList &flags = {})
+    {
+        QJsonObject entry{{"id", name.toLower()},
+                          {"name", name},
+                          {"realm", "pc"},
+                          {"class", character_class},
+                          {"league", "Standard"},
+                          {"level", level},
+                          {"experience", 0}};
+        for (const QString &flag : flags) {
+            entry.insert(flag, true);
+        }
+        const auto listed = json::readCharacterListWrapper(
+            QJsonDocument(QJsonObject{{"characters", QJsonArray{entry}}}).toJson());
+        if (!listed || (listed->characters.size() != 1)) {
+            qFatal("tst_placeselector: the entry of %s was not read", qPrintable(name));
+        }
+        return ItemLocation(listed->characters.front(), "pc");
+    }
+
     // An account's places: a folder of two tabs, a folder of none, a tab in
-    // no folder, a tab whose folder the list does not hold, and two
-    // characters, of which one has the name of a tab.
+    // no folder, a tab whose folder the list does not hold, and three
+    // characters, of which one has the name of a tab, one is flagged as a
+    // character that is gone, and of one the list's fields are not known.
     LocationInventory Places()
     {
         LocationInventory inventory;
         inventory.ResetTo({
             Tab("f000000001", "Sale", "Folder", 0),
-            Tab("a000000001", "Sale 1", "PremiumStash", 1, "f000000001", "7c5436"),
+            Tab("a000000001", "Sale 1", "PremiumStash", 1, "f000000001", "7c5436", true),
             Tab("a000000002", "Sale 2", "QuadStash", 2, "f000000001"),
             Tab("a000000003", "Maps", "MapStash", 3),
             Tab("f000000002", "Old", "Folder", 4),
-            Tab("a000000004", "Lost", "PremiumStash", 5, "f000000009"),
-            Character("Maps"),
+            Tab("a000000004", "Lost", "PremiumStash", 5, "f000000009", "ff00"),
+            Character("Maps", "Necromancer", 94, {"current"}),
+            Character("Gone", "Scion", 3, {"ruthless", "expired", "deleted"}),
             Character("Zed"),
         });
         return inventory;
@@ -127,7 +167,7 @@ void PlaceSelectorTest::aFolderMeansItsTabsAndIsNeverAPlace_data()
     QTest::newRow("every place: no folder among them, tabs before characters")
         << R"({})"
         << "Sale 1 (PremiumStash), Sale 2 (QuadStash), Maps (MapStash), Lost (PremiumStash), "
-           "Maps (character), Zed (character)"
+           "Gone (character), Maps (character), Zed (character)"
         << R"({})";
     QTest::newRow("a folder's tabs are meant by its name, under `folder`")
         << R"({"folder": "Sale"})"
@@ -199,7 +239,8 @@ void PlaceSelectorTest::aFolderMeansItsTabsAndIsNeverAPlace_data()
         << R"({})";
     QTest::newRow("a number of a tab and of a character alike")
         << R"({"items": {"max": 4}})"
-        << "Maps (MapStash), Lost (PremiumStash), Maps (character), Zed (character)"
+        << "Maps (MapStash), Lost (PremiumStash), Gone (character), Maps (character), "
+           "Zed (character)"
         << R"({})";
     QTest::newRow("a flag of a tab and of a character alike")
         << R"({"locked": true})"
@@ -208,6 +249,43 @@ void PlaceSelectorTest::aFolderMeansItsTabsAndIsNeverAPlace_data()
     QTest::newRow("keys of three kinds narrow each other")
         << R"({"kind": "stash", "locked": false, "index": {"max": 2}})"
         << "Sale 1 (PremiumStash), Sale 2 (QuadStash)"
+        << R"({})";
+    // What the lists say of a place besides its name (#985).
+    QTest::newRow("a tab that is public in the game")
+        << R"({"public": true})"
+        << "Sale 1 (PremiumStash)"
+        << R"({})";
+    QTest::newRow("the tabs that are not: no character, which is neither")
+        << R"({"public": false})"
+        << "Sale 2 (QuadStash), Maps (MapStash), Lost (PremiumStash)"
+        << R"({})";
+    QTest::newRow("a colour as the game sent it; a tab it sent none of has none")
+        << R"({"colour": ["7c5436", "ff00", "00ff00", "000000"]})"
+        << "Sale 1 (PremiumStash), Lost (PremiumStash)"
+        << R"({"colour": ["00ff00", "000000"]})";
+    QTest::newRow("a class is the game's name for it, and the classes are alternatives")
+        << R"({"class": ["Necromancer", "Witch"]})"
+        << "Maps (character)"
+        << R"({"class": ["Witch"]})";
+    QTest::newRow("a level within bounds; a tab has none")
+        << R"({"level": {"min": 3, "max": 93}})"
+        << "Gone (character)"
+        << R"({})";
+    QTest::newRow("a flag the entry has is true")
+        << R"({"deleted": true})"
+        << "Gone (character)"
+        << R"({})";
+    QTest::newRow("a flag the entry has not is false, and not unknown")
+        << R"({"deleted": false})"
+        << "Maps (character)"
+        << R"({})";
+    QTest::newRow("each flag is its own")
+        << R"({"current": true, "ruthless": false, "expired": false})"
+        << "Maps (character)"
+        << R"({})";
+    QTest::newRow("a character of whom the list's fields are not known answers to none of them")
+        << R"({"name": "Zed", "current": false})"
+        << ""
         << R"({})";
     // clang-format on
 }
@@ -271,24 +349,34 @@ void PlaceSelectorTest::tabsAtOnePositionComeByTheirIds()
 
 // A row has a key for each thing that is said of the place, and no key for
 // what says nothing of it: a tab in no folder, or in one the list does not
-// hold, has no `folder`, and a character has nothing of what is a stash
-// tab's alone.
+// hold, has no `folder`, a tab the game sent no colour of has no `colour`,
+// and a character has nothing of what is a stash tab's alone, as a tab has
+// nothing of a character's. A flag of the lists is another matter: the game
+// sends one only where it is true, so a place whose entry has none is said
+// to be false. What is not known at all is what the character list says of
+// a character that a version before schema 6 stored.
 void PlaceSelectorTest::aRowLeavesOutWhatSaysNothingOfThePlace_data()
 {
     QTest::addColumn<QString>("id");
     QTest::addColumn<QString>("row");
 
     // clang-format off
-    QTest::newRow("a tab in a folder: the folder by its name, the colour as the game sends it, the time in UTC")
+    QTest::newRow("a public tab in a folder: the folder by its name, the colour as the game sends it, the time in UTC")
         << "a000000001"
-        << R"({"checked":true,"colour":"7c5436","fetched":"2026-12-29T23:02:03Z","folder":"Sale","id":"a000000001","index":1,"items":6,"kind":"stash","locked":false,"name":"Sale 1","type":"PremiumStash"})";
+        << R"({"checked":true,"colour":"7c5436","fetched":"2026-12-29T23:02:03Z","folder":"Sale","id":"a000000001","index":1,"items":6,"kind":"stash","locked":false,"name":"Sale 1","public":true,"type":"PremiumStash"})";
     QTest::newRow("a tab in no folder, of which the game sends no colour, never fetched")
         << "a000000003"
-        << R"({"checked":true,"colour":"000000","id":"a000000003","index":3,"items":4,"kind":"stash","locked":true,"name":"Maps","type":"MapStash"})";
-    QTest::newRow("a tab whose folder the list does not hold")
+        << R"({"checked":true,"id":"a000000003","index":3,"items":4,"kind":"stash","locked":true,"name":"Maps","public":false,"type":"MapStash"})";
+    QTest::newRow("a tab whose folder the list does not hold, with a colour of four digits, as sent")
         << "a000000004"
-        << R"({"checked":true,"colour":"000000","id":"a000000004","index":5,"items":4,"kind":"stash","locked":false,"name":"Lost","type":"PremiumStash"})";
-    QTest::newRow("a character")
+        << R"({"checked":true,"colour":"ff00","id":"a000000004","index":5,"items":4,"kind":"stash","locked":false,"name":"Lost","public":false,"type":"PremiumStash"})";
+    QTest::newRow("a character: what the list says of it, and each flag the entry has not as false")
+        << "maps"
+        << R"({"checked":true,"class":"Necromancer","current":true,"deleted":false,"expired":false,"id":"maps","items":4,"kind":"character","level":94,"locked":true,"name":"Maps","ruthless":false})";
+    QTest::newRow("a character the list flags as gone")
+        << "gone"
+        << R"({"checked":true,"class":"Scion","current":false,"deleted":true,"expired":true,"id":"gone","items":4,"kind":"character","level":3,"locked":false,"name":"Gone","ruthless":true})";
+    QTest::newRow("a character an earlier version stored: nothing of what the list says")
         << "zed"
         << R"({"checked":true,"fetched":"2026-12-29T23:02:03Z","id":"zed","items":3,"kind":"character","locked":false,"name":"Zed"})";
     // clang-format on
@@ -352,11 +440,14 @@ void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
     }
     never_asked.removeDuplicates();
     QCOMPARE(never_asked, QStringList{"fetched"});
-    // The places hold a tab in a folder and a character, so no key was left
-    // untried.
+    // The places hold a tab in a folder with a colour and a character the
+    // list says something of, so no key was left untried.
     keys.removeDuplicates();
     keys.sort();
-    QCOMPARE(keys.join(' '), "checked colour fetched folder id index items kind locked name type");
+    QCOMPARE(
+        keys.join(' '),
+        "checked class colour current deleted expired fetched folder id index items kind level "
+        "locked name public ruthless type");
 }
 
 ACQ_TEST_GUILESS_MAIN(PlaceSelectorTest)

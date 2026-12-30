@@ -330,7 +330,7 @@ acquisition control places '{"places": {"name": "Sale 1"}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","public":true,"type":"PremiumStash"}
     ]
 }
 ```
@@ -351,9 +351,10 @@ The answer is one JSON object, with each row on a line of its own.
   listed below, with the argument `places`, since they are the same: whatever
   a row says, `places` can ask for.
 - A key that says nothing of the tab or character is left out. The row of a
-  character has no `type`, `index` or `colour`, that of a tab that is in no
-  folder has no `folder`, and that of a tab or character whose items were
-  never fetched has no `fetched`.
+  character has no `type`, `index`, `colour` or `public`, and that of a tab
+  no `class` or `level`; that of a tab that is in no folder has no `folder`,
+  and that of a tab or character whose items were never fetched has no
+  `fetched`.
 - A row's `id` is the one the game gives the tab or the character: ten
   characters for a stash tab, sixty-four for a character. Two tabs can have
   one name, and never one id: use it in `places` to mean that tab and no
@@ -384,7 +385,7 @@ acquisition control refresh '{"places": {"name": "Sale 1"}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","public":true,"type":"PremiumStash"}
     ],
     "refresh_running": true,
     "then": "status says what follows"
@@ -483,8 +484,8 @@ acquisition control check '{"places": {"type": "PremiumStash"}, "checked": false
     "matched": 2,
     "matched_nothing": {},
     "places": [
-        {"checked":false,"colour":"638000","fetched":"2026-12-29T18:40:05Z","id":"0f9e8d7c6b","index":2,"items":12,"kind":"stash","locked":false,"name":"Dump","type":"PremiumStash"},
-        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":false,"colour":"638000","fetched":"2026-12-29T18:40:05Z","id":"0f9e8d7c6b","index":2,"items":12,"kind":"stash","locked":false,"name":"Dump","public":false,"type":"PremiumStash"},
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","public":true,"type":"PremiumStash"}
     ]
 }
 ```
@@ -952,7 +953,14 @@ a call that does is refused.
 | `type` | a stash tab | text | the game's own word for the type of tab: `PremiumStash`, `QuadStash`, `MapStash`, `CurrencyStash` and so on |
 | `folder` | a stash tab | text | the name of the folder the tab is in. A tab that is in none has no such key |
 | `index` | a stash tab | number | the tab's position in the stash as the game counts it, from 0. The window writes one more in front of the tab's name: `#16` for 15 |
-| `colour` | a stash tab | text | the tab's colour as the game sends it: six hexadecimal digits in small letters, `7c5436`. A tab the game sends no colour of says `000000` |
+| `colour` | a stash tab | text | the tab's colour as the game sends it, in hexadecimal digits: `7c5436`. Mostly six of them; some old tabs have two or four, which stand for the last digits of six. A tab the game sends no colour of has no such key |
+| `public` | a stash tab | flag | whether the game's stash list says the tab is public |
+| `class` | a character | text | the character's class as the game names it, verbatim: the ascendancy once the character has one (`Necromancer`), and in Path of Exile 2 names such as `Witch3` |
+| `level` | a character | number | the character's level |
+| `current` | a character | flag | whether the game's character list marks the character as `current` |
+| `ruthless` | a character | flag | whether the list marks it as `ruthless`, which only Path of Exile 1 does |
+| `expired` | a character | flag | whether the list marks it as `expired` |
+| `deleted` | a character | flag | whether the list marks it as `deleted`. The game lists such a character, so Acquisition shows it and it has a row |
 | `checked` | both | flag | whether **Refresh checked tabs** fetches it: its check box is ticked, or a price keeps it refreshed |
 | `locked` | both | flag | whether it is [always refreshed](pricing.md#tabs-that-are-always-refreshed), whatever its check box says, because it or an item in it has a price; such a tab is `checked` too |
 | `items` | both | number | how many items of it Acquisition holds |
@@ -962,6 +970,21 @@ A row has no key for what says nothing of the tab or character, and nothing
 asked of that key then selects it. A character has no `type`, so
 `{"type": "PremiumStash"}` selects stash tabs only; it has no `index`, so no
 bound of one selects it.
+
+A flag that is known is said, as `true` or as `false`. The game sends
+`public`, `current`, `ruthless`, `expired` and `deleted` only where they are
+true, so a tab or character it sends none of is known to be `false`:
+`{"deleted": false}` selects the characters that are not deleted, and
+`{"public": false}` the tabs that are not public.
+
+`class`, `level` and the four flags of a character are what the game's
+character list says, and Acquisition keeps them with the list since version
+0.21. A character that an earlier version stored has none of the six, and
+nothing asked of them selects it, until the list is fetched again:
+`{"lists_only": true}` of [`refresh`](#refresh) does that. Which classes
+are, say, a Ranger's is yours to know: `{"class": ["Ranger", "Deadeye",
+"Pathfinder", "Warden"]}`, and one that no character has comes back under
+`matched_nothing`.
 
 With `{}` every tab and character is selected, and so they are without
 `places` by a tool that looks.

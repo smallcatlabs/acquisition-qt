@@ -39,8 +39,8 @@ check control refresh {"places": {"checked": true}}
   |     "matched": 2,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
-  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","public":false,"type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
   |     ],
   |     "refresh_running": true,
   |     "then": "status says what follows"

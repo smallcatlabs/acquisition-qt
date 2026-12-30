@@ -13,7 +13,7 @@ check control refresh {"places": {"name": ["ExampleCharacter1"]}}
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":0,"kind":"character","locked":false,"name":"ExampleCharacter1"}
+  |         {"checked":true,"class":"Witch","current":false,"deleted":false,"expired":false,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":0,"kind":"character","level":1,"locked":false,"name":"ExampleCharacter1","ruthless":false}
   |     ],
   |     "refresh_running": true,
   |     "then": "status says what follows"
@@ -57,8 +57,8 @@ check control check {"places": {"kind": "character"}, "checked": false, "limit":
   |     "matched": 6,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":false,"fetched":"<just now>","id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"kind":"character","locked":false,"name":"ExampleCharacter1"},
-  |         {"checked":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"kind":"character","locked":false,"name":"ExampleCharacter2"}
+  |         {"checked":false,"class":"Witch","current":false,"deleted":false,"expired":false,"fetched":"<just now>","id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":2,"kind":"character","level":1,"locked":false,"name":"ExampleCharacter1","ruthless":false},
+  |         {"checked":false,"class":"Witch","current":false,"deleted":false,"expired":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"kind":"character","level":15,"locked":false,"name":"ExampleCharacter2","ruthless":false}
   |     ]
   | }
 check boxes

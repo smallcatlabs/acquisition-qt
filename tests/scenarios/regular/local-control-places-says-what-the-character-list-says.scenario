@@ -1,0 +1,94 @@
+# What the game's character list says of a character besides its name is in
+# the character's row, and selects it (docs/user/local-control.md, #985): its
+# class as the game names it, its level, and the flags `current`, `ruthless`,
+# `expired` and `deleted`. The game sends a flag only where it is true, so a
+# character whose entry has none is said to be false, and `{"deleted": false}`
+# means the characters that are there. The store keeps all of it with the
+# list, so a start says it before any list is fetched: here the store holds
+# the list, and nothing is fetched until the end.
+scene poe2
+setting local_control true
+start
+login
+
+# By level, a number: the bounds are of the range.
+check control places {"places": {"level": {"min": 16}}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"class":"Witch","current":false,"deleted":false,"expired":false,"id":"fb7c082d16daef3cf11da86da13e12feb1d569605fc024301e4bbdc19180731a","items":0,"kind":"character","level":16,"locked":false,"name":"ExampleCharacter3","ruthless":false},
+  |         {"checked":true,"class":"Witch","current":false,"deleted":false,"expired":false,"id":"53dc140c1b327e1ff0da3e2e6d5fae4b63414615245886203bd177ed670495a1","items":0,"kind":"character","level":33,"locked":false,"name":"ExampleCharacter8","ruthless":false}
+  |     ]
+  | }
+check control places {"places": {"level": {"min": 2, "max": 5}}, "limit": 0}
+  | {
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+
+# By class, a text: the game's own name, of which a list gives alternatives.
+# The list holds a character of the class `Witch3`, as Path of Exile 2 names
+# one. It is of the account's other league, and so no place of this session.
+check control places {"places": {"class": ["Ranger", "Witch3", "Deadeye"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {"class":["Witch3","Deadeye"]},
+  |     "places": [
+  |         {"checked":true,"class":"Ranger","current":false,"deleted":false,"expired":false,"id":"6239f68bd4ad26722a5c06bf454018214386143d2d706fbacb3311d2733d692e","items":0,"kind":"character","level":5,"locked":false,"name":"ExampleCharacter6","ruthless":false}
+  |     ]
+  | }
+
+# By a flag. No entry of this league has one, so each is false of every
+# character, which is not the same as not known: all six answer to false.
+check control places {"places": {"deleted": false, "expired": false, "ruthless": false, "current": false}, "limit": 0}
+  | {
+  |     "left_out": 6,
+  |     "matched": 6,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check control places {"places": {"current": true}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+
+# The keys narrow each other, and a stash tab's key means no character.
+check control places {"places": {"class": "Witch", "level": {"max": 15}}, "limit": 0}
+  | {
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check control places {"places": {"public": false}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+
+# A list that is fetched says the same as the one that was stored.
+check control refresh {"lists_only": true}
+  | {
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check control places {"places": {"level": {"min": 16}}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"class":"Witch","current":false,"deleted":false,"expired":false,"id":"fb7c082d16daef3cf11da86da13e12feb1d569605fc024301e4bbdc19180731a","items":0,"kind":"character","level":16,"locked":false,"name":"ExampleCharacter3","ruthless":false},
+  |         {"checked":true,"class":"Witch","current":false,"deleted":false,"expired":false,"id":"53dc140c1b327e1ff0da3e2e6d5fae4b63414615245886203bd177ed670495a1","items":0,"kind":"character","level":33,"locked":false,"name":"ExampleCharacter8","ruthless":false}
+  |     ]
+  | }

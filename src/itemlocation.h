@@ -8,6 +8,8 @@
 #include <QRectF>
 #include <QString>
 
+#include <optional>
+
 namespace poe {
     struct Character;
     struct Item;
@@ -29,6 +31,21 @@ public:
     // slot and position, this is the item's own placement: it takes no part in
     // the location's identity, order or row.
     enum class Container { None, Guardian, Wickerman, Skills };
+
+    // What the character list says of a character besides its name (#985).
+    // The game sends each flag only where it is true, so one an entry has
+    // not is false.
+    struct CharacterListing
+    {
+        // The class as the game names it: the ascendancy once the character
+        // has one, and in Path of Exile 2 names such as `Witch3`.
+        QString class_name;
+        int level{0};
+        bool current{false};
+        bool ruthless{false};
+        bool expired{false};
+        bool deleted{false};
+    };
 
     ItemLocation();
     // `realm` is the realm the stash or character was read under (#641): the
@@ -80,6 +97,21 @@ public:
     QColor color() const { return m_color; }
     QString id() const { return m_unique_id; }
 
+    // What the stash list says of a tab besides its name, type and position
+    // (#985), from a list reply and from the stored list alike. Whether the
+    // tab is public in the game: the game says so only of one that is.
+    bool is_public() const { return m_public; }
+    // The tab's colour as the game sent it, which is not always six digits;
+    // empty where it sent none. color() is the colour read from it, which
+    // the window paints.
+    QString colour_sent() const { return m_colour_sent; }
+    // What the character list says of a character. Nothing for a stash tab,
+    // and for a character that was given without a class: the game names a
+    // class for every character, so that one is a row of the store that a
+    // version before schema 6 wrote, of which the list has not been stored
+    // since (CharacterRepo::getCharacterList), or one a test made by hand.
+    const std::optional<CharacterListing> &listing() const { return m_listing; }
+
     // The realm this location was read under, spelled as a request spells
     // it (`pc`, `sony`, `xbox`, `poe2`); empty for a location made without
     // one. The game is derived from it (poe::GameOfRealm) and stored nowhere.
@@ -109,9 +141,10 @@ public:
     bool IsFolder() const { return m_is_folder; }
 
     // Refresh the tab-level metadata (label, colours, position, type,
-    // character name, folder) from a freshly listed location for the same
-    // tab, keeping the per-item fields (slot position, size, sockets,
-    // inventory), the fetch id and the realm.
+    // character name, folder, and what else the lists say of the place) from
+    // a freshly listed location for the same tab, keeping the per-item
+    // fields (slot position, size, sockets, inventory), the fetch id and the
+    // realm.
     void rebaseTabMetadata(const ItemLocation &fresh);
 
 private:
@@ -146,6 +179,11 @@ private:
     QString m_folder_id;
     // m_tab_type == "Folder", cached: the items model asks per data() call.
     bool m_is_folder{false};
+
+    // What the lists say besides: see is_public(), colour_sent(), listing().
+    bool m_public{false};
+    QString m_colour_sent;
+    std::optional<CharacterListing> m_listing;
 };
 
 using ItemLocationType = ItemLocation::ItemLocationType;

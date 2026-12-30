@@ -71,6 +71,17 @@ namespace {
         return ((found != known.end()) && found->second.IsFolder()) ? &found->second : nullptr;
     }
 
+    // What the character list says of a character under one of its fields
+    // (ItemLocation::CharacterListing): a text, a number or a flag, by the
+    // field's own type. Nothing of a character the list's fields are not
+    // known of.
+    template<auto Field>
+    QJsonValue Listed(const ItemLocation &place, const PlaceFacts &)
+    {
+        const auto &listing = place.listing();
+        return listing ? QJsonValue((*listing).*Field) : Nothing();
+    }
+
     // One thing said of a place. A new thing to say of a place, and to
     // select places by, is a row of kPlaceFields.
     struct PlaceField
@@ -142,11 +153,56 @@ namespace {
                    Kind::Text,
                    Of::Stash,
                    [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
-                       // QColor writes `#rrggbb`; the game sends the digits.
-                       return place.color().name(QColor::HexRgb).sliced(1);
+                       const QString sent = place.colour_sent();
+                       return sent.isEmpty() ? Nothing() : QJsonValue(sent);
                    },
-                   "the tab's colour as the game sends it, six hexadecimal digits in small "
-                   "letters (`7c5436`); `000000` also for a tab the game sends no colour of"},
+                   "the tab's colour as the game sends it, hexadecimal digits (`7c5436`): six "
+                   "of them, or for some old tabs two or four, which stand for the last digits "
+                   "of six; nothing for a tab the game sends no colour of"},
+        PlaceField{"public",
+                   Kind::Flag,
+                   Of::Stash,
+                   [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
+                       return place.is_public();
+                   },
+                   "true for a tab the game's stash list says is public, false for the others"},
+        PlaceField{"class",
+                   Kind::Text,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::class_name>,
+                   "the character's class as the game names it, verbatim: the ascendancy once "
+                   "the character has one (`Necromancer`), and in Path of Exile 2 names such as "
+                   "`Witch3`. This and the five keys after it are what the game's character "
+                   "list says; a character that a version of Acquisition before 0.21 stored has "
+                   "none of the six until the list is fetched again"},
+        PlaceField{"level",
+                   Kind::Number,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::level>,
+                   "the character's level"},
+        PlaceField{"current",
+                   Kind::Flag,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::current>,
+                   "true for a character the game's list marks as `current`, false for the "
+                   "others"},
+        PlaceField{"ruthless",
+                   Kind::Flag,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::ruthless>,
+                   "true for a character the list marks as `ruthless`, which only Path of Exile "
+                   "1 does; false for the others"},
+        PlaceField{"expired",
+                   Kind::Flag,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::expired>,
+                   "true for a character the list marks as `expired`, false for the others"},
+        PlaceField{"deleted",
+                   Kind::Flag,
+                   Of::Character,
+                   &Listed<&ItemLocation::CharacterListing::deleted>,
+                   "true for a character the list marks as `deleted`, false for the others. "
+                   "The game lists it, so it is a place like any other"},
         PlaceField{"checked",
                    Kind::Flag,
                    Of::Both,
