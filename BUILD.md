@@ -914,7 +914,8 @@ stored replies, and prints one line for each thing it measured:
   after it;
 - the sort keys of four columns (name, armour, DPS, price): building them,
   sorting them, and their bytes;
-- a delta: one stash replaced while a filter is active, in each view.
+- a delta: one stash replaced while a filter is active (the item level, and
+  a row of a modifier), in each view.
 
 It does not measure the local control's `items`: what answers that is built
 on the main window, and wants the whole application over a store of the

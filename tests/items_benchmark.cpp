@@ -162,7 +162,8 @@
 //
 // A delta: the items of the largest stash of the first pass replaced by the
 // same items built anew, as a refresh of that tab would bring them, with a
-// filter in force: in the published copy (SourceKeyedItems::ReplaceSource)
+// filter in force, the item level and then a row of a modifier
+// (delta.mods_one_row): in the published copy (SourceKeyedItems::ReplaceSource)
 // and in the search (Search::ApplyTabDelta), By Tab and By Item. By Tab its
 // cost should follow the place and not the world; By Item the flat list is
 // rebuilt in one pass by design (M3 D4).
@@ -1575,19 +1576,22 @@ namespace {
         return items;
     }
 
-    void measureDelta(Rig &rig,
-                      Source &source,
-                      const GameData &game_data,
-                      const World::LargestStash &place,
-                      SourceKeyedItems &published,
-                      const Asked &asked,
-                      int runs,
-                      Results &results)
+    // Under the filters of `asked`. The lines of the application begin with
+    // `prefix`; those of the published copy, which no filter changes, are
+    // the caller's to add from what is returned.
+    std::vector<qint64> measureDelta(const QString &prefix,
+                                     Rig &rig,
+                                     Source &source,
+                                     const GameData &game_data,
+                                     const World::LargestStash &place,
+                                     SourceKeyedItems &published,
+                                     const Asked &asked,
+                                     int runs,
+                                     Results &results)
     {
         Search &search = *rig.search;
         search.setFilters(asked.states, {});
         const FetchSourceKey key = FetchSourceKey::ForLocation(place.location);
-        results.add("delta.place_items", static_cast<double>(place.items), "items");
 
         const std::array views{std::make_pair("by_tab", Search::ViewMode::ByTab),
                                std::make_pair("by_item", Search::ViewMode::ByItem)};
@@ -1613,15 +1617,12 @@ namespace {
                 std::printf("  the search did not apply a delta %s: the line below is of a skip\n",
                             view);
             }
-            results.add(QString("delta.") + view + ".apply",
+            results.add(prefix + view + ".apply",
                         static_cast<double>(median(apply_ns)) / 1e3,
                         "us",
                         1);
         }
-        results.add("delta.published_copy.replace",
-                    static_cast<double>(median(replace_ns)) / 1e3,
-                    "us",
-                    1);
+        return replace_ns;
     }
 
     // ---- The game data -----------------------------------------------------
@@ -2021,16 +2022,30 @@ int main(int argc, char *argv[])
     }
     measureSortKeys(rig, items, runs, results);
     // The delta comes last: it leaves the flat list to be rebuilt. Its
-    // filter is the first range, which every world has.
+    // filter is the first range, which every world has, and then a row of a
+    // modifier.
     if (world.largest_stash && (searches.size() > 2)) {
-        measureDelta(rig,
-                     *source,
-                     *game_data,
-                     *world.largest_stash,
-                     published,
-                     searches[2],
-                     runs,
-                     results);
+        const auto measure = [&](const QString &prefix, const Asked &asked) {
+            return measureDelta(prefix,
+                                rig,
+                                *source,
+                                *game_data,
+                                *world.largest_stash,
+                                published,
+                                asked,
+                                runs,
+                                results);
+        };
+        results.add("delta.place_items", static_cast<double>(world.largest_stash->items), "items");
+        const std::vector<qint64> replace_ns = measure("delta.", searches[2]);
+        results.add("delta.published_copy.replace",
+                    static_cast<double>(median(replace_ns)) / 1e3,
+                    "us",
+                    1);
+        const auto mods = std::ranges::find(searches, QString("mods_one_row"), &Asked::name);
+        if (mods != searches.end()) {
+            measure("delta.mods_one_row.", *mods);
+        }
     }
     results.addMegabytes(peak_is_the_loads ? "memory.run.peak_resident"
                                            : "memory.process.peak_resident_at_end",
