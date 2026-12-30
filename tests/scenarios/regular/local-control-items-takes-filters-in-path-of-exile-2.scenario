@@ -12,7 +12,7 @@ refresh Refresh Selected
 check control items {"search": {"filters": {"type_filters.category": {"value": "Belts"}}}}
   | {
   |     "items": [
-  |         {"Name":"Linen Belt","id":"240fdbbb0d9cb5b246b34fbba32bd7dfc14293ee5a6cf53f35baa8f7939bf0fe","ilvl":3,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"}
+  |         {"id":"240fdbbb0d9cb5b246b34fbba32bd7dfc14293ee5a6cf53f35baa8f7939bf0fe","item_level":3,"name":"Linen Belt","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,
@@ -24,7 +24,7 @@ check control items {"search": {"filters": {"type_filters.category": {"value": "
 check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"rows": [{"mod": "explicit +# to Strength", "min": 1}]}]}}}}
   | {
   |     "items": [
-  |         {"APS":"1.40","Crit":"5.00%","DPS":25.2,"ED":"8-14","Name":"Heated Smithing Hammer of the Brute","PD":"5-9","eDPS":15.4,"id":"ad4590ddce466561cd5852fd90b64050111bbc6a0f2a28a569be7cbf60344e77","ilvl":2,"pDPS":9.8,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"}
+  |         {"attacks_per_second":1.4,"crit_chance":"5.00%","dps":25.2,"elemental_damage":"8-14","elemental_dps":15.4,"id":"ad4590ddce466561cd5852fd90b64050111bbc6a0f2a28a569be7cbf60344e77","item_level":2,"name":"Heated Smithing Hammer of the Brute","physical_damage":"5-9","physical_dps":9.8,"place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,

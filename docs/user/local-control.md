@@ -520,8 +520,8 @@ acquisition control items '{"places": {"name": "Sale 1"}, "limit": 2}'
 ```
 {
     "items": [
-        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"place":"Sale 1","place_id":"a1b2c3d4e5","price_from":"item"},
-        {"Lvl":"19","Name":"Iron Will Support","id":"49c607d9…","place":"Sale 1","place_id":"a1b2c3d4e5"}
+        {"armour":244,"crafted":true,"enchanted":true,"id":"a84df7a0…","item_level":46,"name":"Dragon Crown Close Helmet","place":"Sale 1","place_id":"a1b2c3d4e5","price":"b/o 3 chaos","price_from":"item","quality":20},
+        {"gem_level":19,"id":"49c607d9…","name":"Iron Will Support","place":"Sale 1","place_id":"a1b2c3d4e5"}
     ],
     "left_out": 29,
     "matched": 31,
@@ -545,15 +545,13 @@ The ids are cut short here: an item's id is 64 characters long.
   game gives a few items no id, such as a skill that an item grants in Path
   of Exile 2: such a row has no `id`, and `show` cannot show the item.
 - The rest of a row is what the window's item list shows for the item, each
-  column under its own heading: `Name`, `Price`, `Q`, `ilvl` and the others
-  of the [item table](searching.md#item-table-columns). A column that shows
-  nothing for the item is not in its row. Up to three elemental damages are
-  in the one `ED`. *Inf* shows only symbols, so no row has it: `show` says
-  them in words, as `influences`. *Last Update* is in no row either: it says
-  how long ago a price was set, so it would differ from one call to the next.
-- `ilvl`, `DPS`, `pDPS`, `eDPS` and `cDPS` are numbers. Every other column
-  is the text the window shows: `"Q":"20"`, `"Crit":"5.00%"`.
-- `Price` is the [price in force](pricing.md), written as the window writes
+  column of the [item table](searching.md#item-table-columns) under a key of
+  its own, [listed below](#the-keys-of-an-items-row): a word where the
+  window's heading is short, such as `quality` for *Q*. In version 0.20 the
+  keys were the headings themselves.
+- A key that says nothing of the item is not in its row: a ring's row has no
+  `armour`, and that of an item that is not corrupted has no `corrupted`.
+- `price` is the [price in force](pricing.md), written as the window writes
   it, with its [type](pricing.md#buyout-types) first: `b/o 5 chaos`,
   `price 3 chaos`, `no price`, `[ignore]`. It is a text, in the currency the
   price names. Acquisition fetches no market rates, so no tool converts
@@ -566,6 +564,38 @@ The ids are cut short here: an item's id is 64 characters long.
 The items are those Acquisition fetched last. The tool fetches nothing: an
 item you moved in the game is where it was until that tab is refreshed.
 
+#### The keys of an item's row
+
+| Key | Kind | What it says | Column of the window |
+|---|---|---|---|
+| `id` | text | the item's id as the game gives it; left out for an item the game gives none | |
+| `place`, `place_id` | text | the stash tab or character the item is in: its name, and its id as `places` takes it | |
+| `name` | text | the item's name and base type | Name |
+| `price` | text | the price in force, as above | Price |
+| `price_from` | text | where that price comes from, as [`show`](#show) lists the sources | |
+| `quality` | number | quality | Q |
+| `stack_size` | number | how many are in the stack; for a stack the game writes with its limit, the text, such as `5/40` | Stack |
+| `corrupted` | flag | the item is corrupted | Corr |
+| `crafted` | flag | the item has a crafted modifier | Mast |
+| `enchanted` | flag | the item is enchanted | Ench |
+| `physical_damage`, `chaos_damage` | text | the damage, as `5-9` | PD, CD |
+| `elemental_damage` | text | up to three elemental damages, parted by a comma: `8-14, 3-5` | the three ED |
+| `attacks_per_second` | number | attacks per second | APS |
+| `dps`, `physical_dps`, `elemental_dps`, `chaos_dps` | number | damage per second: in all, physical, elemental and chaos | DPS, pDPS, eDPS, cDPS |
+| `crit_chance` | text | critical strike chance, as `5.00%` | Crit |
+| `armour`, `evasion`, `energy_shield` | number | armour, evasion rating and energy shield | Ar, Ev, ES |
+| `block_chance` | text | chance to block, as `26%` | B |
+| `gem_level` | number | a gem's level | Lvl |
+| `item_level` | number | item level | ilvl |
+
+- A flag is `true`, or the key is not in the row: no row says `false`.
+- A number is a number, as in `"quality":20`. Where what the window shows
+  under the column is not wholly a number, the row has that text.
+- A text is what the window shows.
+- *Inf* shows only symbols, so no row has a key for it: `show` says them in
+  words, as `influences`. *Last Update* is in no row either: it says how long
+  ago a price was set, so it would differ from one call to the next.
+
 ### `show`
 
 ```
@@ -575,7 +605,7 @@ acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753
 ```
 {
     "items": [
-        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"place":"Sale 1","place_id":"a1b2c3d4e5","price_from":"item","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
+        {"armour":244,"crafted":true,"enchanted":true,"id":"a84df7a0…","item_level":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"name":"Dragon Crown Close Helmet","place":"Sale 1","place_id":"a1b2c3d4e5","price":"b/o 3 chaos","price_from":"item","quality":20,"text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
     ]
 }
 ```

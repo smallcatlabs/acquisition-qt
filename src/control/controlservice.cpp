@@ -104,45 +104,56 @@ namespace {
         return qsizetype(std::min(limit, 1e9));
     }
 
-    // A column's value as a row holds it. A text or a whole number is the
-    // value itself. A number with a fraction (the DPS columns) is held to
-    // six significant digits, which is how the window's item list shows it:
-    // the list has Qt's default delegate, and that writes a number so
+    // What a column says of an item as a row holds it, by the column's kind
+    // (Column::rowKind). A flag's cell holds a mark where the item has the
+    // flag, and the row says true. A number's cell is the number: one with a
+    // fraction (the DPS columns) is held to six significant digits, which is
+    // how the window's item list shows it, since the list has Qt's default
+    // delegate, and that writes a number so
     // (QStyledItemDelegate::displayText). A list given a delegate of its own
     // would show another number than a row says, and this is the line to
-    // change with it.
-    QJsonValue Shown(const QVariant &said)
+    // change with it. A number's cell that holds a text is the number where
+    // the text is wholly one (`20`, `1.40`), and else stays the text it is
+    // (`5/40`). Anything else is the cell's text.
+    QJsonValue Shown(Column::RowKind kind, const QVariant &said)
     {
-        if (said.typeId() != QMetaType::Double) {
-            return QJsonValue::fromVariant(said);
+        switch (kind) {
+        case Column::RowKind::Flag:
+            return true;
+        case Column::RowKind::Number: {
+            if (said.typeId() == QMetaType::Double) {
+                return QString::number(said.toDouble(), 'g', 6).toDouble();
+            }
+            static const QRegularExpression number("^-?\\d+(\\.\\d+)?$");
+            const QString text = said.toString();
+            return number.match(text).hasMatch() ? QJsonValue(text.toDouble()) : QJsonValue(text);
         }
-        return QString::number(said.toDouble(), 'g', 6).toDouble();
+        case Column::RowKind::Text:
+            break;
+        }
+        return said.toString();
     }
 
     // An item as a row of an answer: its id, the place it is shown under,
     // and what each column of the window's item list says of it, under the
-    // column's heading. What says nothing is left out, the id too: the game
+    // column's key (Column::rowKey), which is a word where the heading is an
+    // abbreviation. What says nothing is left out, the id too: the game
     // sends some items without one (in Path of Exile 2 a skill an item
-    // grants, and its supports), and such a row has no `id`. The columns are the search's, which are the window's
-    // (Search::columns), so a column added there is a key here and nothing
-    // describes an item a second time. A column that says nothing of the
-    // item is left out. So is a column whose value is measured from the time
-    // of the call (Column::relativeToNow, the date's "3 months ago"): a row
-    // says what the item is, not how long ago something was, and no answer
-    // holds a value that is another at the next call for nothing changed.
+    // grants, and its supports), and such a row has no `id`. The columns are
+    // the search's, which are the window's (Search::columns), so a column
+    // added there is a key here and nothing describes an item a second time.
+    // A column that says nothing of the item is left out. So is a column
+    // whose value is measured from the time of the call
+    // (Column::relativeToNow, the date's "3 months ago"): a row says what
+    // the item is, not how long ago something was, and no answer holds a
+    // value that is another at the next call for nothing changed.
     QJsonObject ItemRow(const Search &search, const Item &item, const ItemLocation &place)
     {
         QJsonObject row{{"place", PlaceName(place)}, {"place_id", place.id()}};
         if (!item.id().isEmpty()) {
             row.insert("id", item.id());
         }
-        QString heading;
         for (const auto &column : search.columns()) {
-            // A column without a heading goes on from the one before it:
-            // the second and third of an item's elemental damages.
-            if (const QString name = column->name(); !name.isEmpty()) {
-                heading = name;
-            }
             if (column->relativeToNow()) {
                 continue;
             }
@@ -150,11 +161,15 @@ namespace {
             if (said.toString().isEmpty()) {
                 continue;
             }
-            const auto before = row.constFind(heading);
-            row.insert(heading,
+            // Columns of one key are one thing said of the item, and their
+            // texts are joined: the second and third of an item's elemental
+            // damages.
+            const QString key = column->rowKey();
+            const auto before = row.constFind(key);
+            row.insert(key,
                        (before == row.constEnd())
-                           ? Shown(said)
-                           : QJsonValue(before->toString() + ", " + said.toString()));
+                           ? Shown(column->rowKind(), said)
+                           : QJsonValue(before->toVariant().toString() + ", " + said.toString()));
         }
         return row;
     }

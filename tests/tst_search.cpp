@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Decisions: M3
 
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -13,6 +14,7 @@
 
 #include "bucket.h"
 #include "buyout.h"
+#include "control/controltools.h"
 #include "currency.h"
 #include "filters/filterspec.h"
 #include "itemsfromwire.h"
@@ -51,6 +53,9 @@ private slots:
     // #269: the Inf column sorts by influence, through both the keyed sort
     // and the comparator, and still displays icons only.
     void influenceColumnSortsByInfluence();
+    // #985: a column has its heading, which is the window's, and beside it
+    // its key and kind in a row of the local control's `items`.
+    void everyColumnHasAHeadingAndAKeyOfARow();
     // The final reconciliation is authoritative at the row grain (D3), which is
     // what licenses clearing the fail-safe dirty flag a skipped delta left
     // behind: the clause of `appliedDeltasLeaveActiveSearchClean` the
@@ -646,6 +651,86 @@ void SearchTest::influenceColumnSortsByInfluence()
         compared.push_back(item->id());
     }
     QCOMPARE(compared, expected);
+}
+
+// The columns of the item list, each as the window heads it and as a row of
+// the local control's `items` names it (Column::rowKey, Column::rowKind;
+// #985). The headings are the window's and are not to change with the keys.
+// A column added to the list is a line here, and a key of a row at once
+// (ItemRow, src/control), so the tool's help has to name it. A key is words
+// in lower case joined by `_`, and none of the keys a row has from elsewhere.
+void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const Search search(*buyoutFixture.manager, "Columns", catalog);
+
+    static const QRegularExpression words("^[a-z]+(_[a-z]+)*$");
+    const QStringList of_a_row_already{"id",
+                                       "place",
+                                       "place_id",
+                                       "price_from",
+                                       "rarity",
+                                       "category",
+                                       "text",
+                                       "legacy",
+                                       "influences",
+                                       "mods"};
+    const ControlTool *items = FindControlTool("items");
+    QVERIFY(items);
+    QStringList said;
+    for (const auto &column : search.columns()) {
+        const QString key = column->rowKey();
+        QString kind;
+        switch (column->rowKind()) {
+        case Column::RowKind::Text:
+            kind = "text";
+            break;
+        case Column::RowKind::Number:
+            kind = "number";
+            break;
+        case Column::RowKind::Flag:
+            kind = "flag";
+            break;
+        }
+        said << QString("%1 | %2 | %3").arg(column->name(), key, kind);
+        QVERIFY2(words.match(key).hasMatch(), qPrintable(key));
+        QVERIFY2(!of_a_row_already.contains(key), qPrintable(key));
+        // A column that is in no row is named in no help (ItemRow).
+        if (!column->relativeToNow()) {
+            QVERIFY2(items->description.contains(QString("`%1`").arg(key)),
+                     qPrintable(QString("the help of `items` does not name `%1`").arg(key)));
+        }
+    }
+    QCOMPARE(said,
+             QStringList({
+                 "Name | name | text",
+                 "Price | price | text",
+                 "Last Update | last_update | text",
+                 "Q | quality | number",
+                 "Stack | stack_size | number",
+                 "Corr | corrupted | flag",
+                 "Mast | crafted | flag",
+                 "Ench | enchanted | flag",
+                 "Inf | influence | text",
+                 "PD | physical_damage | text",
+                 "ED | elemental_damage | text",
+                 " | elemental_damage | text",
+                 " | elemental_damage | text",
+                 "CD | chaos_damage | text",
+                 "APS | attacks_per_second | number",
+                 "DPS | dps | number",
+                 "pDPS | physical_dps | number",
+                 "eDPS | elemental_dps | number",
+                 "cDPS | chaos_dps | number",
+                 "Crit | crit_chance | text",
+                 "Ar | armour | number",
+                 "Ev | evasion | number",
+                 "ES | energy_shield | number",
+                 "B | block_chance | text",
+                 "Lvl | gem_level | number",
+                 "ilvl | item_level | number",
+             }));
 }
 
 // The tie-break's order (M3 D5): name, then id. The items arrive in the
