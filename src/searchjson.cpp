@@ -422,6 +422,14 @@ namespace {
             }
         } else if (auto *mods = std::get_if<ModsState>(&state)) {
             for (StatGroup &group : mods->groups) {
+                // A group without rows takes no part in a search
+                // (StatGroup::takesPart): written, it would be passed over,
+                // and its bounds with it.
+                if (group.rows.empty()) {
+                    return QString("a group of `%1` has no rows: a group asks what its `rows` "
+                                   "name, each a modifier by its `mod`")
+                        .arg(spec.id);
+                }
                 for (ModRow &row : group.rows) {
                     row.mod = row.mod.trimmed();
                     if (row.mod.isEmpty()) {

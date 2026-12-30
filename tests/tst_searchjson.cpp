@@ -319,11 +319,14 @@ void SearchJsonTest::whatACallerAsksIsWhatASearchIsStoredAs()
                  qPrintable(m_catalog[index].id));
     }
 
-    // Nothing asked is a search that asks nothing.
-    const auto nothing = ReadFilters("{}", m_catalog, modNames());
-    QVERIFY2(nothing, nothing ? "" : qPrintable(nothing.error()));
-    QVERIFY(nothing->groups_off.empty());
-    QVERIFY(std::ranges::none_of(nothing->states, IsActive));
+    // Nothing asked is a search that asks nothing, and so are stats with no
+    // group, as a range with no bound is.
+    for (const char *json : {"{}", R"({"filters":{"acquisition.stats":{"groups":[]}}})"}) {
+        const auto nothing = ReadFilters(json, m_catalog, modNames());
+        QVERIFY2(nothing, nothing ? json : qPrintable(nothing.error()));
+        QVERIFY(nothing->groups_off.empty());
+        QVERIFY(std::ranges::none_of(nothing->states, IsActive));
+    }
 }
 
 // The rows a store leaves out and logs: a caller is refused for each, by the
@@ -381,6 +384,14 @@ void SearchJsonTest::whatACallerWritesWronglyIsRefusedWithWhatThereIs_data()
     QTest::newRow("a row that names no modifier")
         << R"({"filters":{"acquisition.stats":{"groups":[{"type":"count","rows":[{"min":30}],"min":1}]}}})"
         << QStringList{"`acquisition.stats`", "`mod`"};
+    // A group asks what its rows name: one without rows takes no part, and
+    // every item would match the search that has it.
+    QTest::newRow("a stat group without rows")
+        << R"({"filters":{"acquisition.stats":{"groups":[{"type":"count","min":1}]}}})"
+        << QStringList{"`acquisition.stats`", "`rows`"};
+    QTest::newRow("a stat group whose rows are none")
+        << R"({"filters":{"acquisition.stats":{"groups":[{"rows":[{"mod":"+# to maximum Life"}]},{"type":"not","rows":[]}]}}})"
+        << QStringList{"`acquisition.stats`", "`rows`"};
     QTest::newRow("no such group")
         << R"({"off":["graft"]})" << QStringList{"`graft`", "`weapon`", "`misc`"};
     // Neither has a switch in the search form: a search with it off would

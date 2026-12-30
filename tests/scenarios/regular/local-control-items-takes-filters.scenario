@@ -129,6 +129,19 @@ check control items {"search": {"filters": {"type_filters.rarity": {"value": "ep
 check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"rows": [{"mod": "+30% to cold resistance"}]}]}}}}
   | (the tool could not)
   | `acquisition.stats` asks for a modifier `+30% to cold resistance`, which no item and no game data has: the nearest names are `+#% to Cold Resistance`, `explicit +#% to Cold Resistance`
+# A group of stats without rows asks nothing, and with it every item would
+# match: it is refused, where stats with no group at all ask nothing.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "count", "min": 1}]}}}}
+  | (the tool could not)
+  | a group of `acquisition.stats` has no rows: a group asks what its `rows` name, each a modifier by its `mod`
+check control items {"search": {"filters": {"acquisition.stats": {"groups": []}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
 # A group that the search form has no switch for, and a key that is none.
 check control items {"search": {"filters": {}, "off": ["stats"]}}
   | (the tool could not)
