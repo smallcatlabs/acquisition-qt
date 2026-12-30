@@ -305,7 +305,7 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
         {kTradeKey, {QJsonValue::String, "a text"}},
         {kTabKey, {QJsonValue::String, "a text"}},
     };
-    QStringList asked;
+    QStringList named;
     for (auto key = keys.begin(); key != keys.end(); ++key) {
         const auto kind = kinds.find(key.key());
         if (kind == kinds.end()) {
@@ -319,12 +319,12 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
                 SearchRefused(QString("`%1` is not %2").arg(key.key(), kind->second.name)));
         }
         if (key.key() != kOffKey) {
-            asked << key.key();
+            named << key.key();
         }
     }
-    if (asked.size() > 1) {
+    if (named.size() > 1) {
         return std::unexpected(
-            SearchRefused(QString("search has both `%1` and `%2`").arg(asked.at(0), asked.at(1))));
+            SearchRefused(QString("search has both `%1` and `%2`").arg(named.at(0), named.at(1))));
     }
     const QJsonValue filters = keys.value(kFiltersKey);
     const QJsonValue off = keys.value(kOffKey);
