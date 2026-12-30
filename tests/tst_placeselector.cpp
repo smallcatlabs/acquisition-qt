@@ -402,9 +402,10 @@ void PlaceSelectorTest::aRowLeavesOutWhatSaysNothingOfThePlace()
 // one table of fields (placeselector.cpp). So every key that a row has is
 // said by `help`, and is one the argument takes: asked for what the row
 // says, it means that place among others, and its own id then means it
-// alone. The list of the tools names it too, with the keys of its kind. The
-// one key that is answered and not asked is a time, and is refused in a
-// sentence that says so.
+// alone. The list of the tools names it too, with the keys of its kind, and
+// says what a `kind` is, which nobody is to guess. The one key that is
+// answered and not asked is a time, and is refused in a sentence that says
+// so.
 void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
 {
     const LocationInventory inventory = Places();
@@ -418,6 +419,8 @@ void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
     QStringList never_asked;
     for (const ItemLocation &place : every->places) {
         const QJsonObject row = PlaceRow(place, facts);
+        const QString kind = QString("`%1`").arg(row.value("kind").toString());
+        QVERIFY2(listed.contains(kind), qPrintable(kind));
         for (auto said = row.begin(); said != row.end(); ++said) {
             const QString key = said.key();
             keys << key;

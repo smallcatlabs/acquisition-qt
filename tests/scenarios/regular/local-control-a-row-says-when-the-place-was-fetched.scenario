@@ -68,4 +68,4 @@ check control places {"places": {"items": {"min": 1}}}
 # A time is answered, and no place is selected by one.
 check control places {"places": {"fetched": "2026-12-30T10:11:12Z"}}
   | (the tool could not)
-  | `fetched` is a time, which a row says and no key asks: places takes `kind`, `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time, answered only)
+  | `fetched` is a time, which a row says and no key asks: places takes `kind` (`stash` or `character`), `id`, `name`, `type`, `folder`, `colour`, `class` (one exact text, or a list of alternatives); `index`, `level`, `items` ({"min": 1, "max": 9}, with either or both); `public`, `current`, `ruthless`, `expired`, `deleted`, `checked`, `locked` (true or false); `fetched` (a time, answered only)

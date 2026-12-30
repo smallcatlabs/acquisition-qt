@@ -94,7 +94,17 @@ namespace {
         QJsonValue (*read)(const ItemLocation &place, const PlaceFacts &facts);
         // What it says, for `help`.
         const char *says;
+        // The values there are, where they are few and not to be guessed:
+        // said after the key wherever the keys are listed.
+        const char *values = nullptr;
     };
+
+    // A key as it is listed, with its values where the table has them.
+    QString KeyListed(const PlaceField &field)
+    {
+        return field.values ? QString("`%1` (%2)").arg(field.key, field.values)
+                            : QString("`%1`").arg(field.key);
+    }
 
     // The table of place fields, in the order `help` lists them.
     constexpr std::array kPlaceFields{
@@ -105,8 +115,9 @@ namespace {
                        return (place.type() == ItemLocationType::CHARACTER) ? QString("character")
                                                                             : QString("stash");
                    },
-                   "`stash` for a stash tab and `character` for a character, so {\"kind\": "
-                   "\"stash\"} means every stash tab and no character"},
+                   "which of the two the place is, a stash tab or a character, so {\"kind\": "
+                   "\"stash\"} means every stash tab and no character",
+                   "`stash` or `character`"},
         PlaceField{"id",
                    Kind::Text,
                    Of::Both,
@@ -349,7 +360,7 @@ namespace {
             QStringList keys;
             for (const PlaceField &field : kPlaceFields) {
                 if (field.kind == kind.kind) {
-                    keys << QString("`%1`").arg(field.key);
+                    keys << KeyListed(field);
                 }
             }
             if (!keys.isEmpty()) {
@@ -388,12 +399,13 @@ const ControlArgument &PlacesArgument()
                   "not meant, whatever is asked of the key. The keys:";
         for (const PlaceField &field : kPlaceFields) {
             const auto kind = std::ranges::find(kKinds, field.kind, &KindSaid::kind);
-            detail += QString(" `%1` (%2%3): %4.")
+            detail += QString(" `%1` (%2%3%4): %5.")
                           .arg(field.key,
                                kind->word,
                                (field.of == Of::Stash)
                                    ? ", of a stash tab"
                                    : ((field.of == Of::Character) ? ", of a character" : ""),
+                               field.values ? QString(", %1").arg(field.values) : QString(),
                                field.says);
         }
         detail += " The values of one key are alternatives and the keys narrow each other: "
