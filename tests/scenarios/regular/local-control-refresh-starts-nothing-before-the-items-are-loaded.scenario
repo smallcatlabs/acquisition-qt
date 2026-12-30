@@ -1,9 +1,9 @@
 # The local control's tool `refresh` (docs/user/local-control.md, #930) while
 # Acquisition still loads what it stored. A refresh asked for in the window
 # then is kept for later, and the window says so in a message box that waits
-# for the user (RefreshWorker::Update). The tool cannot come to that: no
-# place is known before the load has ended, so it selects nothing and starts
-# nothing, and no box opens.
+# for the user (RefreshWorker::Update). So the tool asks first and refuses in
+# its answer, whatever it is asked to refresh: no box opens, and no refresh
+# is kept for later.
 setting local_control true
 hold game data
 start
@@ -12,16 +12,16 @@ check status
   | Initializing: Waiting for the game data
   | Local control on
 check control refresh {"places": {}}
-  | {
-  |     "left_out": 0,
-  |     "matched": 0,
-  |     "matched_nothing": {},
-  |     "places": [],
-  |     "refresh_running": false
-  | }
+  | (the tool could not)
+  | Acquisition still loads the stash tabs, characters and items it stored, so no refresh was started: `status` says when they are loaded, as `items_loaded`
+check control refresh {"places": {"names": ["Market"]}}
+  | (the tool could not)
+  | Acquisition still loads the stash tabs, characters and items it stored, so no refresh was started: `status` says when they are loaded, as `items_loaded`
 check dialogs
 release game data
 check api
+check refresh
+check dialogs
 check control refresh {"places": {"names": ["Market"]}}
   | {
   |     "left_out": 0,

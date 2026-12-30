@@ -570,10 +570,18 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     if (!limit) {
         return mcp::Text(limit.error(), true);
     }
-    // The window refuses a refresh while one runs, as the user's own: in a
-    // message box that waits for the user (RefreshWorker::Update,
-    // MainWindow::OnNotifyUser), which this tool has no way to answer. So
-    // the tool asks first and refuses in its answer.
+    // The window says two things of a refresh in a message box that waits
+    // for the user (RefreshWorker::Update, MainWindow::OnNotifyUser), which
+    // this tool has no way to answer: that it keeps one for later while the
+    // stored items are loading, and that it refuses one while one runs. So
+    // the tool asks both first and refuses in its answer, and keeps none
+    // for later.
+    if (!m_items_worker.isInitialized()) {
+        return mcp::Text("Acquisition still loads the stash tabs, characters and items it stored, "
+                         "so no refresh was started: `status` says when they are loaded, as "
+                         "`items_loaded`",
+                         true);
+    }
     if (m_items_worker.isRefreshing()) {
         return mcp::Text("a refresh is running, so none was started: `status` says whether one "
                          "runs, and how the last one ended",
@@ -582,10 +590,9 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     // The rows are the places as they are before anything is fetched.
     QJsonObject answer = placesAnswer(*selected, *limit);
     // Called here and not queued, as `menu` queues what it triggers: nothing
-    // is run between the question above and this call, so no other refresh
-    // has started, and the one box the call could open is ruled out. The
-    // worker's other box says that a refresh waits for the stored items to
-    // load, and no place is published before they have.
+    // is run between the questions above and this call, so the items are
+    // loaded and no other refresh has started, and both boxes the call
+    // could open are ruled out.
     m_main_window.RefreshTabs(selected->places);
     // Whether a refresh runs is read from the worker, not concluded from the
     // places, and answered under the key `status` has for it: that is true

@@ -175,7 +175,7 @@ acquisition control status | more
 the stash tabs, characters and items it stored, which takes some seconds on a
 large account. The tools answer from the login on, and until the load has
 ended `items_loaded` is `false`, `tabs` and `items` list nothing, and
-`refresh` starts nothing. A script that starts with Acquisition waits for
+`refresh` is refused. A script that starts with Acquisition waits for
 `items_loaded` to be `true`.
 
 **What comes back.** A tool that answers prints one JSON object (`help`
@@ -461,6 +461,9 @@ does not touch your selection.
   in its `status` line, with `last_refresh` as `failed` where one failed.
 - While a refresh is running, no other is started: the tool is refused and
   says that a refresh is running.
+- While Acquisition still loads what it stored, right after its start, the
+  tool is refused too, and no refresh is kept for later: call it again once
+  `status` says `items_loaded` is `true`.
 - A refresh started here [can post your forum shop](#before-you-allow-it):
   `status` says whether **Shop → Automatically update shop** is ticked, as
   `automatic_shop_update`.

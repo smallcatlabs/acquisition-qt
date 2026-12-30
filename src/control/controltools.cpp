@@ -209,7 +209,7 @@ const std::vector<ControlTool> &ControlTools()
          "the last one of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` "
          "when there was none. `items_loaded` is false while Acquisition, after its start, still "
          "reads the stash tabs, characters and items it stored: until it is true `tabs` and "
-         "`items` list nothing and `refresh` starts nothing, so wait for it and ask again. "
+         "`items` list nothing and `refresh` is refused, so wait for it and ask again. "
          "`automatic_shop_update` says whether the user has the automatic "
          "shop update switched on: while it is true, every refresh that ends clean posts the "
          "user's forum shop if it has changed, also a refresh that a tool starts. A session "
@@ -290,8 +290,9 @@ const std::vector<ControlTool> &ControlTools()
          "`refresh_running` is false all the same, none will end: Acquisition started none, as "
          "for a stash tab that the game no longer lists, or the refresh failed at once, and "
          "`status` says which in its `status` and `last_refresh`. While a refresh is running "
-         "none is started and the call is refused. A refresh started here ends as one started in "
-         "the window does, "
+         "none is started and the call is refused, and so it is while Acquisition still loads "
+         "what it stored, until `items_loaded` of `status` is true: no refresh is kept for "
+         "later. A refresh started here ends as one started in the window does, "
          "the automatic shop update included: where `status` says `automatic_shop_update` is "
          "true, a refresh that ends clean posts the user's forum shop if it has changed.",
          {PlacesToActOn(), LimitArgument()},
