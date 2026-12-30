@@ -388,8 +388,14 @@ namespace {
             QFile file(path);
             const QByteArray bytes
                 = QJsonDocument(QJsonObject{{"world", m_world}, {"results", m_lines}}).toJson();
-            return file.open(QIODevice::WriteOnly | QIODevice::NewOnly)
-                   && (file.write(bytes) == bytes.size());
+            if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)
+                || (file.write(bytes) != bytes.size()) || !file.flush()) {
+                return false;
+            }
+            // What write() took is the file's only once it is flushed, and
+            // closing can fail too: written is said after both.
+            file.close();
+            return file.error() == QFileDevice::NoError;
         }
 
     private:
