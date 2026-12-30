@@ -13,7 +13,7 @@ check status
 serve stash 2 without Sol Buckle
 menu Refresh all tabs
 check dialogs
-  | This items worker is still initializing, but an update request has been queued.
+  | Acquisition is still loading the stored items. The refresh starts when they are loaded.
 
 # Kept, and not started: nothing is asked of the API while the load goes on.
 check api

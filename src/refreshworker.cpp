@@ -227,8 +227,8 @@ void RefreshWorker::Update(TabSelection type, const std::vector<ItemLocation> &l
         // tell RefreshWorker to run an Update() after it's finished updating mods
         UpdateRequest(type, locations);
         spdlog::debug("Update deferred until item mods parsing is complete");
-        emit NotifyUser(
-            "This items worker is still initializing, but an update request has been queued.");
+        emit NotifyUser("Acquisition is still loading the stored items. The refresh starts when "
+                        "they are loaded.");
         return;
     }
 
