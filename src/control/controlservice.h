@@ -52,8 +52,9 @@ public:
                    MainWindow &main_window,
                    QObject *parent = nullptr);
 
-    // Does the tool, which is one of ControlTools().
-    mcp::Called call(const mcp::Tool &tool, const QJsonObject &arguments);
+    // Does the tool, which is one of ControlTools(), and answers it: before
+    // it returns.
+    void call(const mcp::Tool &tool, const QJsonObject &arguments, mcp::Protocol::Answer answer);
 
 private:
     mcp::Called help(const QJsonObject &arguments) const;

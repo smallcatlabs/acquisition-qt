@@ -16,6 +16,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "appsettings.h"
 #include "control/controlclient.h"
@@ -28,12 +29,24 @@
 // driver of those shares the application's thread and so cannot wait as the
 // client of `acquisition control` and `acquisition mcp` does, which is what
 // is here.
+namespace {
+
+    // A tool that answers at once, and the same whatever it is called with.
+    const mcp::Protocol::Call kAnswersCalled =
+        [](const mcp::Tool &, const QJsonObject &, const mcp::Protocol::Answer &answer) {
+            answer(mcp::Text("called"));
+        };
+
+} // namespace
+
 class ControlTest : public QObject
 {
     Q_OBJECT
 
 private slots:
     void aCallFromOutsideIsAnsweredWhileItIsAllowed();
+    void aCallThatAnswersLaterKeepsNoOtherCallBehindIt();
+    void anAnswerThatComesLaterIsDroppedWhereNobodyIsLeftToTakeIt();
     void theSocketLiesInADirectoryOfItsOwnersAlone();
     void theSettingIsWhatTookEffect();
     void theHelpsExampleIsQuotedForTheShellsOfItsSystem();
@@ -49,9 +62,14 @@ void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
     const QDir dir(temporary.path());
     AppSettings settings(dir);
     settings.localControl.set(true);
-    ControlServer server(settings, dir, [](const mcp::Tool &tool, const QJsonObject &arguments) {
-        return mcp::Text(tool.name + " called with " + arguments.keys().join(','));
-    });
+    ControlServer server(settings,
+                         dir,
+                         [](const mcp::Tool &tool,
+                            const QJsonObject &arguments,
+                            const mcp::Protocol::Answer &answer) {
+                             answer(mcp::Text(tool.name + " called with "
+                                              + arguments.keys().join(',')));
+                         });
     QVERIFY(server.isListening());
 
     // A thread stands for the other process: it blocks on its socket while
@@ -94,6 +112,117 @@ void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
     QVERIFY(!ControlEndingOf(*answer).on_standard_output);
 }
 
+// A tool may answer later (mcp::Protocol::Call), as one that waits for a
+// refresh does (#985). A call has a connection of its own, and the
+// application reads and answers every connection meanwhile: here `status`
+// keeps its answer, and `places`, called after it, is answered first.
+void ControlTest::aCallThatAnswersLaterKeepsNoOtherCallBehindIt()
+{
+    const QTemporaryDir temporary;
+    const QDir dir(temporary.path());
+    AppSettings settings(dir);
+    settings.localControl.set(true);
+    std::vector<mcp::Protocol::Answer> kept;
+    ControlServer server(settings,
+                         dir,
+                         [&kept](const mcp::Tool &tool,
+                                 const QJsonObject &,
+                                 mcp::Protocol::Answer answer) {
+                             if (tool.name == "status") {
+                                 kept.push_back(std::move(answer));
+                             } else {
+                                 answer(mcp::Text(tool.name + " answered at once"));
+                             }
+                         });
+    QVERIFY(server.isListening());
+
+    // A thread for each call stands for a process of its own, as above.
+    const auto calling = [&dir](const QString &tool, std::optional<ControlAnswer> &answer) {
+        std::unique_ptr<QThread> caller(QThread::create([&dir, &answer, tool] {
+            answer = CallControl(dir, tool, {}, std::chrono::seconds(20));
+        }));
+        caller->start();
+        return caller;
+    };
+
+    std::optional<ControlAnswer> waited_for;
+    const std::unique_ptr<QThread> waits = calling("status", waited_for);
+    if (!QTest::qWaitFor([&] { return kept.size() == 1; }, 30000)) {
+        waits->wait();
+        QFAIL("the call of `status` did not arrive");
+    }
+
+    std::optional<ControlAnswer> at_once;
+    const std::unique_ptr<QThread> asks = calling("places", at_once);
+    const bool answered = QTest::qWaitFor([&] { return asks->isFinished(); }, 30000);
+    // Whatever was seen, nothing is left blocked on its socket: the test
+    // ends, and says what it saw.
+    const bool still_waiting = !waits->isFinished();
+    kept.front()(mcp::Text("status answered later"));
+    const bool then_answered = QTest::qWaitFor([&] { return waits->isFinished(); }, 30000);
+    asks->wait();
+    waits->wait();
+
+    QVERIFY(answered);
+    QVERIFY(at_once && (at_once->outcome == ControlOutcome::Answered));
+    QCOMPARE(ControlText(at_once->called), "places answered at once");
+    QVERIFY(still_waiting);
+    QVERIFY(then_answered);
+    QVERIFY(waited_for && (waited_for->outcome == ControlOutcome::Answered));
+    QCOMPARE(ControlText(waited_for->called), "status answered later");
+}
+
+// An answer that comes later can come to nobody: its client has left, or the
+// user has switched the control off, which closes every connection. The
+// answer is dropped then, and the client of a control that was switched off
+// is told what it is told of any connection that closed.
+void ControlTest::anAnswerThatComesLaterIsDroppedWhereNobodyIsLeftToTakeIt()
+{
+    const QTemporaryDir temporary;
+    const QDir dir(temporary.path());
+    AppSettings settings(dir);
+    settings.localControl.set(true);
+    std::vector<mcp::Protocol::Answer> kept;
+    ControlServer server(settings,
+                         dir,
+                         [&kept](const mcp::Tool &,
+                                 const QJsonObject &,
+                                 mcp::Protocol::Answer answer) {
+                             kept.push_back(std::move(answer));
+                         });
+    QVERIFY(server.isListening());
+
+    // A client that leaves before it is answered.
+    {
+        QLocalSocket client;
+        client.connectToServer(ControlSocketName(dir));
+        QVERIFY(client.waitForConnected(2000));
+        client.write(mcp::Line(mcp::CallRequest("status", {})));
+        QVERIFY(QTest::qWaitFor([&] { return kept.size() == 1; }, 30000));
+    }
+    QVERIFY(QTest::qWaitFor([&] { return server.findChildren<QLocalSocket *>().isEmpty(); }, 30000));
+    kept.at(0)(mcp::Text("too late"));
+
+    // The control switched off under a call that waits.
+    ControlAnswer answer;
+    const std::unique_ptr<QThread> caller(QThread::create(
+        [&] { answer = CallControl(dir, "status", {}, std::chrono::seconds(20)); }));
+    caller->start();
+    const bool taken = QTest::qWaitFor([&] { return kept.size() == 2; }, 30000);
+    server.setAllowed(false);
+    const bool finished = QTest::qWaitFor([&] { return caller->isFinished(); }, 30000);
+    caller->wait();
+    QVERIFY(taken);
+    QVERIFY(finished);
+    QCOMPARE(answer.outcome, ControlOutcome::Unanswered);
+    QCOMPARE(ControlText(answer.called),
+             "Acquisition closed the connection before it answered `status`.");
+    kept.at(1)(mcp::Text("too late"));
+    // And after the connection is gone for good.
+    QVERIFY(QTest::qWaitFor([&] { return server.findChildren<QLocalSocket *>().isEmpty(); }, 30000));
+    kept.at(1)(mcp::Text("too late"));
+}
+
 // Where a local socket is a file, its own permissions keep nobody out on
 // every system (macOS does not honour them), so the directory it lies in
 // does.
@@ -106,9 +235,7 @@ void ControlTest::theSocketLiesInADirectoryOfItsOwnersAlone()
     const QDir dir(temporary.path());
     AppSettings settings(dir);
     settings.localControl.set(true);
-    const ControlServer server(settings, dir, [](const mcp::Tool &, const QJsonObject &) {
-        return mcp::Text("called");
-    });
+    const ControlServer server(settings, dir, kAnswersCalled);
     QVERIFY(server.isListening());
 
     const QFileInfo directory(dir.filePath("control"));
@@ -141,9 +268,7 @@ void ControlTest::theSettingIsWhatTookEffect()
 
     AppSettings settings(dir);
     settings.localControl.set(true);
-    ControlServer server(settings, dir, [](const mcp::Tool &, const QJsonObject &) {
-        return mcp::Text("called");
-    });
+    ControlServer server(settings, dir, kAnswersCalled);
     QVERIFY(!server.isListening());
     QVERIFY(!server.problem().isEmpty());
     QVERIFY(!settings.localControl.get());
@@ -284,15 +409,15 @@ void ControlTest::theInstructionsNameEveryTool()
 // looks only reads.
 void ControlTest::theListSaysWhichToolsOnlyRead()
 {
-    mcp::Protocol protocol(ControlServerInfo(),
-                           ControlToolList(),
-                           [](const mcp::Tool &, const QJsonObject &) { return mcp::Text({}); });
+    mcp::Protocol protocol(ControlServerInfo(), ControlToolList(), kAnswersCalled);
     const QJsonObject meta{{"io.modelcontextprotocol/protocolVersion", "2026-07-28"},
                            {"io.modelcontextprotocol/clientCapabilities", QJsonObject()}};
-    const auto listed = protocol.message(mcp::Line({{"jsonrpc", "2.0"},
-                                                    {"id", 1},
-                                                    {"method", "tools/list"},
-                                                    {"params", QJsonObject{{"_meta", meta}}}}));
+    std::optional<QJsonObject> listed;
+    protocol.message(mcp::Line({{"jsonrpc", "2.0"},
+                                {"id", 1},
+                                {"method", "tools/list"},
+                                {"params", QJsonObject{{"_meta", meta}}}}),
+                     [&listed](const QJsonObject &answer) { listed = answer; });
     QVERIFY(listed);
     QStringList said;
     for (const QJsonValue listing : listed->value("result").toObject().value("tools").toArray()) {

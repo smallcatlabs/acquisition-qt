@@ -430,8 +430,10 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
     control_server = std::make_unique<ControlServer>(
         settings,
         dir,
-        [service = control_service.get()](const mcp::Tool &tool, const QJsonObject &arguments) {
-            return service->call(tool, arguments);
+        [service = control_service.get()](const mcp::Tool &tool,
+                                          const QJsonObject &arguments,
+                                          mcp::Protocol::Answer answer) {
+            service->call(tool, arguments, std::move(answer));
         });
     ConnectControl(*main_window, *control_server);
 }

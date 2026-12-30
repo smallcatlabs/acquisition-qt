@@ -416,11 +416,14 @@ ControlService::ControlService(const SessionIdentity &identity,
             [this](const RefreshOutcome &outcome) { m_last_refresh = Ended(outcome); });
 }
 
-mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &arguments)
+void ControlService::call(const mcp::Tool &tool,
+                          const QJsonObject &arguments,
+                          mcp::Protocol::Answer answer)
 {
     const ControlTool *known = FindControlTool(tool.name);
     if (!known) {
-        return mcp::Text(QString("there is no tool `%1`").arg(tool.name), true);
+        answer(mcp::Text(QString("there is no tool `%1`").arg(tool.name), true));
+        return;
     }
     // A tool that changes the window's search tabs is refused while the user
     // has a dialog or a menu open. What is open waits in an event loop of
@@ -433,36 +436,46 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
     // handlers are not taught it one by one.
     if (known->kind == ControlKind::ActOnSearchTabs) {
         if (const auto open = OpenInFrontOfTheWindow()) {
-            return mcp::Text(
+            answer(mcp::Text(
                 QString("Acquisition has %1 open, which is the user's to answer or close: `%2` "
                         "changes the window's search tabs, so it does nothing meanwhile, and "
                         "nothing was changed. Call it again once the user has closed it")
                     .arg(*open, known->name),
-                true);
+                true));
+            return;
         }
     }
     // No default: a tool of the table that is not done here does not compile.
     switch (known->id) {
     case ControlToolId::Status:
-        return status();
+        answer(status());
+        return;
     case ControlToolId::Places:
-        return places(arguments);
+        answer(places(arguments));
+        return;
     case ControlToolId::Refresh:
-        return refresh(arguments);
+        answer(refresh(arguments));
+        return;
     case ControlToolId::Check:
-        return check(arguments);
+        answer(check(arguments));
+        return;
     case ControlToolId::Items:
-        return items(arguments);
+        answer(items(arguments));
+        return;
     case ControlToolId::Searches:
-        return searches(arguments);
+        answer(searches(arguments));
+        return;
     case ControlToolId::OpenSearch:
-        return openSearch(arguments);
+        answer(openSearch(arguments));
+        return;
     case ControlToolId::CloseSearch:
-        return closeSearch(arguments);
+        answer(closeSearch(arguments));
+        return;
     case ControlToolId::Help:
-        return help(arguments);
+        answer(help(arguments));
+        return;
     }
-    return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
+    answer(mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true));
 }
 
 mcp::Called ControlService::help(const QJsonObject &arguments) const

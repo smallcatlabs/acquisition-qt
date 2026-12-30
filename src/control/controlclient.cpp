@@ -272,8 +272,10 @@ int RunControlMode(ControlMode mode, const QStringList &arguments, const QString
     }
     mcp::Protocol protocol(ControlServerInfo(),
                            ControlToolList(),
-                           [&data_dir](const mcp::Tool &tool, const QJsonObject &called_with) {
-                               return Answer(data_dir, tool.name, called_with).called;
+                           [&data_dir](const mcp::Tool &tool,
+                                       const QJsonObject &called_with,
+                                       const mcp::Protocol::Answer &answer) {
+                               answer(Answer(data_dir, tool.name, called_with).called);
                            });
     return mcp::ServeStandardIo(protocol);
 }

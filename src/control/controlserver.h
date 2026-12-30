@@ -16,7 +16,9 @@ class AppSettings;
 
 // The application's end of the control (controltools.h, #930): the local
 // socket a session listens on while the user allows it, on which a client
-// calls the tools, a message a line (util/mcpprotocol.h).
+// calls the tools, a message a line (util/mcpprotocol.h). A call has a
+// connection of its own (CallControl), and a tool may answer later: every
+// other connection is read and answered meanwhile.
 //
 // It listens or it does not, and the setting says which: on at the start if
 // the setting was left on, and switched by setAllowed(), which the window's
@@ -31,7 +33,8 @@ class ControlServer : public QObject
 {
     Q_OBJECT
 public:
-    // `call` does a tool (ControlService::call).
+    // `call` does a tool (ControlService::call). An answer it gives after
+    // its client has left, or after the control was switched off, is dropped.
     ControlServer(AppSettings &settings,
                   const QDir &data_dir,
                   mcp::Protocol::Call call,

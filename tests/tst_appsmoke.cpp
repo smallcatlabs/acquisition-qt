@@ -124,6 +124,17 @@ namespace {
         return found.join('\n');
     }
 
+    // What a tool of the local control answers, where it answers before its
+    // call returns: every call does but one that waits (mcp::Protocol::Call).
+    mcp::Called answerOf(ControlService &control,
+                         const mcp::Tool &tool,
+                         const QJsonObject &arguments)
+    {
+        const auto answer = std::make_shared<std::optional<mcp::Called>>();
+        control.call(tool, arguments, [answer](const mcp::Called &called) { *answer = called; });
+        return answer->value_or(mcp::Text("(the call was not answered before it returned)", true));
+    }
+
     // The item named `name` of a tab's reply, as the game sent it.
     QJsonObject itemNamed(const AppFixture::Tab &tab, const QString &name)
     {
@@ -1206,7 +1217,7 @@ void AppSmokeTest::theControlsRefreshRunsWhenItAnswers()
         bool answered_running = false;
         bool running = false;
         const auto outcome = fixture.refresh([&] {
-            const mcp::Called called = control.call(*refresh, arguments);
+            const mcp::Called called = answerOf(control, *refresh, arguments);
             answered_running = !called.failed
                                && QJsonDocument::fromJson(ControlText(called).toUtf8())
                                       .object()
@@ -1250,8 +1261,9 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
     fixture.settle();
 
     const QSignalSpy finished(&fixture.access().itemsManager(), &ItemsManager::RefreshFinished);
-    const mcp::Called called = control.call(*refresh,
-                                            {{"places", QJsonObject{{"id", unlisted_id}}}});
+    const mcp::Called called = answerOf(control,
+                                        *refresh,
+                                        {{"places", QJsonObject{{"id", unlisted_id}}}});
     QVERIFY2(!called.failed, qPrintable(ControlText(called)));
     QVERIFY(!fixture.access().itemsWorker().isRefreshing());
     QCOMPARE(
@@ -1340,7 +1352,9 @@ void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom()
     const auto places = std::ranges::find(tools, QString("places"), &mcp::Tool::name);
     QVERIFY(places != tools.end());
 
-    const mcp::Called called = control.call(*places, {{"places", QJsonObject{{"id", map_tab->id}}}});
+    const mcp::Called called = answerOf(control,
+                                        *places,
+                                        {{"places", QJsonObject{{"id", map_tab->id}}}});
     QVERIFY2(!called.failed, qPrintable(ControlText(called)));
     QCOMPARE(
         ControlText(called).split('\n'),
@@ -1387,7 +1401,9 @@ void AppSmokeTest::theControlAnswersAnItemHeldInTwoPlacesInBoth()
     fixture.access().itemsManager().OnTabRefreshed(again.location, again.items);
     fixture.settle();
 
-    const mcp::Called answered = control.call(*items, {{"id", (*belt)->id()}, {"detail", "full"}});
+    const mcp::Called answered = answerOf(control,
+                                          *items,
+                                          {{"id", (*belt)->id()}, {"detail", "full"}});
     QVERIFY2(!answered.failed, qPrintable(ControlText(answered)));
     // Each copy is a row, with the price in force where it lies: the second
     // tab's name is a price, and the third's is none, so that row says no
@@ -1446,7 +1462,7 @@ void AppSmokeTest::theControlLeavesTheSearchTabsWhileADialogOrAMenuIsOpen()
     const QJsonObject helmets{{"name", "Helmets"}, {"search", QJsonObject()}};
     const QJsonObject first{{"name", "Search 1"}};
     const QJsonObject mine{{"name", "Mine"}};
-    QVERIFY(!control.call(*open_search, rings).failed);
+    QVERIFY(!answerOf(control, *open_search, rings).failed);
     fixture.settle();
     QCOMPARE(tabs(), (QStringList{"  Search 1 [7]", "> Rings [7]", "  +"}));
 
@@ -1459,11 +1475,11 @@ void AppSmokeTest::theControlLeavesTheSearchTabsWhileADialogOrAMenuIsOpen()
                                      const std::function<void()> &answers) {
         said.clear();
         QTimer::singleShot(0, &fixture.window(), [&] {
-            const mcp::Called closed = control.call(*close_search, closing);
-            const mcp::Called made = control.call(*open_search, helmets);
-            const mcp::Called replaced = control.call(*open_search, rings);
+            const mcp::Called closed = answerOf(control, *close_search, closing);
+            const mcp::Called made = answerOf(control, *open_search, helmets);
+            const mcp::Called replaced = answerOf(control, *open_search, rings);
             // A tool that looks changes no tab, and answers as ever.
-            const mcp::Called looked = control.call(*items, everything);
+            const mcp::Called looked = answerOf(control, *items, everything);
             said = QStringList{ControlText(closed),
                                ControlText(made),
                                ControlText(replaced),
@@ -1535,8 +1551,8 @@ void AppSmokeTest::theControlLeavesTheSearchTabsWhileADialogOrAMenuIsOpen()
     QCOMPARE(tabs(), (QStringList{"> Mine [7]", "  +"}));
 
     // With nothing open the tools do what they are asked.
-    QVERIFY(!control.call(*open_search, helmets).failed);
-    QVERIFY(!control.call(*close_search, mine).failed);
+    QVERIFY(!answerOf(control, *open_search, helmets).failed);
+    QVERIFY(!answerOf(control, *close_search, mine).failed);
     fixture.settle();
     QCOMPARE(tabs(), (QStringList{"> Helmets [7]", "  +"}));
     QCOMPARE(surprises(fixture), QString());
