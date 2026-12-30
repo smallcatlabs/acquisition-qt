@@ -42,9 +42,10 @@ namespace {
     };
 
     // The rows there are. A row leaves out what says nothing of it, a flag
-    // is true or false, a number's key can hold a text that is no number, as
-    // an item's `stack_size` holds `5/40`, and a text's key a list of texts,
-    // as an item's `influences` does.
+    // is true or false, a number's key can hold a text that is no number
+    // (the cell of a window's column that is read as no number stays its
+    // text), and a text's key a list of texts, as an item's `influences`
+    // does.
     const char *kRows = R"([
         {"name": "one", "shape": "round", "size": 1, "open": true, "seen": "2026-12-30T10:11:12Z"},
         {"name": "two", "shape": "square", "size": 2, "open": false},

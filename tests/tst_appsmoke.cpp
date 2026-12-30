@@ -104,6 +104,9 @@ private slots:
     // cannot say: an id that names an item held in two places is answered in
     // both.
     void theControlAnswersAnItemHeldInTwoPlacesInBoth();
+    // And a stack's size as a number (#995): the scene a file is served
+    // holds no stack.
+    void theControlSaysAStacksSizeAsANumber();
     // Of the local control's tool `places` (#985), what a scenario file
     // cannot reach: the scene a file is served holds no map tab.
     void theControlSaysTheOldestReplyAMapTabsItemsCameFrom_data();
@@ -1610,6 +1613,60 @@ void AppSmokeTest::theControlAnswersAnItemHeldInTwoPlacesInBoth()
     QCOMPARE(price_from,
              (QMap<QString, QString>{{fixture.tabs[1].name, "tab name"},
                                      {fixture.tabs[2].name, "no such key"}}));
+}
+
+// The local control's tool `items` says how many a stack holds as a number
+// (#995). The game writes a stack with the size it can have, `44144/5000`,
+// which is the cell of the window's column; a row says the first number, so
+// that `stack_size` is asked by its bounds as any number is. The size the
+// stack can have stays in the item's `text`. The stacks are those of a scene,
+// served as the third tab's reply.
+void AppSmokeTest::theControlSaysAStacksSizeAsANumber()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto items = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
+    QVERIFY(items != tools.end());
+
+    // A stack of 44144 Perandus Coins, written `44144/5000`, and one of 6673
+    // Cartographer's Chisels, written `6673/20`.
+    const SceneTab stacks = readSceneTab("stash-legacy-perandus-coin.json",
+                                         emptyGameData(),
+                                         fixture.tabs[2].id,
+                                         fixture.tabs[2].name);
+    fixture.access().itemsManager().OnTabRefreshed(stacks.location, stacks.items);
+    fixture.settle();
+
+    const auto asked = [&](const QJsonObject &bounds) {
+        const mcp::Called answered = answerOf(control,
+                                              *items,
+                                              {{"items", QJsonObject{{"stack_size", bounds}}},
+                                               {"detail", "full"}});
+        QStringList said;
+        if (answered.failed) {
+            return QStringList{ControlText(answered)};
+        }
+        const QJsonObject answer = QJsonDocument::fromJson(ControlText(answered).toUtf8()).object();
+        for (const QJsonValue row : answer.value("items").toArray()) {
+            const QJsonValue size = row["stack_size"];
+            const QString text = row["text"].toString();
+            const qsizetype line = text.indexOf("Stack Size: ");
+            said << QString("%1: %2, with the text `%3`")
+                        .arg(row["name"].toString(),
+                             size.isDouble() ? QString::number(size.toDouble())
+                                             : "the text " + size.toString(),
+                             (line < 0) ? text : text.mid(line).section('\n', 0, 0));
+        }
+        return said;
+    };
+    QCOMPARE(asked({{"min", 10000}}),
+             QStringList{"Perandus Coin: 44144, with the text `Stack Size: 44144/5000`"});
+    QCOMPARE(asked({{"max", 9999}}),
+             QStringList{"Cartographer's Chisel: 6673, with the text `Stack Size: 6673/20`"});
+    QCOMPARE(asked({{"min", 1}}).size(), 2);
 }
 
 // The local control's tools that change the window's search tabs,

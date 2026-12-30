@@ -200,8 +200,12 @@ namespace {
     // would show another number than a row says, and this is the line to
     // change with it. A number's cell that holds a text is the number where
     // the text is wholly one (`20`, `1.40`) or one followed by `%` (`5.00%`,
-    // `26%`), and else stays the text it is (`5/40`). Anything else is the
-    // cell's text.
+    // `26%`). One followed by `/` and a number is the first number: the game
+    // writes a stack with the size it can have (`5/40`), and how many the
+    // stack holds is the number a row says and bounds are asked of; the size
+    // it can have is in the item's text. Any other text stays the text it
+    // is, and is then within no bounds (rowselector.h). Anything else is
+    // the cell's text.
     QJsonValue Shown(Column::RowKind kind, const QVariant &said)
     {
         switch (kind) {
@@ -211,7 +215,7 @@ namespace {
             if (said.typeId() == QMetaType::Double) {
                 return QString::number(said.toDouble(), 'g', 6).toDouble();
             }
-            static const QRegularExpression number("^(-?\\d+(\\.\\d+)?)%?$");
+            static const QRegularExpression number("^(-?\\d+(\\.\\d+)?)(%|/\\d+(\\.\\d+)?)?$");
             const QString text = said.toString();
             const QRegularExpressionMatch match = number.match(text);
             return match.hasMatch() ? QJsonValue(match.captured(1).toDouble()) : QJsonValue(text);

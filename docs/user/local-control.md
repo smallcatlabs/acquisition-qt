@@ -730,7 +730,7 @@ answers your rings and amulets of item level 80 or more that have no price.
 | `price` | text | the price in force, as above | Price |
 | `price_from` | text | where that price comes from: `note` (the item's note in the game), `item` (a price you set on the item in Acquisition), `tab name` (the name of its stash tab in the game), `tab` (a price you set on its tab or character in Acquisition), or `unlistable` (the item lies where [nothing can be listed for sale](pricing.md#items-that-cannot-be-priced)). See [Prices set in the game](pricing.md#prices-set-in-the-game). Left out for an item without a price | |
 | `quality` | number | quality | Q |
-| `stack_size` | number | how many are in the stack; for a stack the game writes with its limit, the text, such as `5/40` | Stack |
+| `stack_size` | number | how many are in the stack: `5` where the window shows `5/40`. The size the stack can have is in the item's `text`, with `detail` | Stack |
 | `corrupted` | flag | the item is corrupted | Corr |
 | `crafted` | flag | the item has a crafted modifier | Mast |
 | `enchanted` | flag | the item is enchanted | Ench |
@@ -753,8 +753,11 @@ answers your rings and amulets of item level 80 or more that have no price.
 - A flag is `true`, or the key is not in the row: no row says `false`, and
   `{"corrupted": false}` of `items` selects the rows without the key.
 - A number is a number, as in `"quality":20`. A chance the window shows
-  with `%` is the number before it. Where what the window shows under the
-  column is no number, the row has that text.
+  with `%` is the number before it, and a stack the window shows with the
+  size it can have, `5/40`, is the number before the `/`, so
+  `{"items": {"stack_size": {"min": 10}}}` selects the stacks of ten and
+  more. Where what the window shows under the column is no number, the row
+  has that text, which is within no bounds.
 - A text is what the window shows.
 - *Inf* shows only symbols, so a plain row says nothing for it: a row
   [in full](#an-item-in-full-detail) says them in words, as `influences`,
