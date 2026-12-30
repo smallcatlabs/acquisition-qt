@@ -601,9 +601,9 @@ item you moved in the game is where it was until that tab is refreshed.
 | `elemental_damage` | text | up to three elemental damages, parted by a comma: `8-14, 3-5` | the three ED |
 | `attacks_per_second` | number | attacks per second | APS |
 | `dps`, `physical_dps`, `elemental_dps`, `chaos_dps` | number | damage per second: in all, physical, elemental and chaos | DPS, pDPS, eDPS, cDPS |
-| `crit_chance` | text | critical strike chance, as `5.00%` | Crit |
+| `crit_chance` | number | critical strike chance in per cent: `5` where the window shows `5.00%` | Crit |
 | `armour`, `evasion`, `energy_shield` | number | armour, evasion rating and energy shield | Ar, Ev, ES |
-| `block_chance` | text | chance to block, as `26%` | B |
+| `block_chance` | number | chance to block in per cent: `26` where the window shows `26%` | B |
 | `gem_level` | number | a gem's level | Lvl |
 | `item_level` | number | item level | ilvl |
 | `mods` | object | for a search that asks for modifiers: under each modifier's name, the number the item has of it. See below | |
@@ -612,8 +612,9 @@ item you moved in the game is where it was until that tab is refreshed.
   [search](#filters-of-your-own-filters):
   `{"type_filters.rarity": {"value": "Rare"}}`.
 - A flag is `true`, or the key is not in the row: no row says `false`.
-- A number is a number, as in `"quality":20`. Where what the window shows
-  under the column is not wholly a number, the row has that text.
+- A number is a number, as in `"quality":20`. A chance the window shows
+  with `%` is the number before it. Where what the window shows under the
+  column is no number, the row has that text.
 - A text is what the window shows.
 - *Inf* shows only symbols, so no row has a key for it: a row
   [in full](#an-item-in-full-detail) says them in words, as `influences`.

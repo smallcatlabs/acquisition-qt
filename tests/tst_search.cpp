@@ -723,11 +723,11 @@ void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
                  "pDPS | physical_dps | number",
                  "eDPS | elemental_dps | number",
                  "cDPS | chaos_dps | number",
-                 "Crit | crit_chance | text",
+                 "Crit | crit_chance | number",
                  "Ar | armour | number",
                  "Ev | evasion | number",
                  "ES | energy_shield | number",
-                 "B | block_chance | text",
+                 "B | block_chance | number",
                  "Lvl | gem_level | number",
                  "ilvl | item_level | number",
              }));
