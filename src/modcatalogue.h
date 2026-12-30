@@ -6,7 +6,6 @@
 #include <QHashFunctions> // Needed for std::unordered_map<QString, ...>
 #include <QString>
 #include <QStringView>
-#include <QVarLengthArray>
 
 #include <cstddef>
 #include <optional>
@@ -15,9 +14,8 @@
 #include <unordered_set>
 #include <vector>
 
-// The numbers of a mod line, in the order they stand in it. Nearly every line
-// has one or two, which are kept in place.
-using ModNumbers = QVarLengthArray<double, 4>;
+// The numbers of a mod line, in the order they stand in it.
+using ModNumbers = std::vector<double>;
 
 // The value of a mod line: the mean of its numbers, added up in their order,
 // or 0 when it has none (#265).

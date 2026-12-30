@@ -31,7 +31,7 @@ ModReading ReadModLine(const GameData &game_data, const QString &line, UnnamedLi
         ModCatalogue::Match &own = reading.mod.emplace();
         auto numbers = number.globalMatchView(line);
         while (numbers.hasNext()) {
-            own.numbers.append(numbers.next().capturedView(0).toDouble());
+            own.numbers.push_back(numbers.next().capturedView(0).toDouble());
         }
         own.name = line;
         own.name.replace(number, "#");
@@ -41,8 +41,8 @@ ModReading ReadModLine(const GameData &game_data, const QString &line, UnnamedLi
     // always have, whether or not it is filed under its own text.
     if (PseudoModsBySummedMod().contains(generic_line)) {
         // Where no value can be read, the line does not count (#265).
-        if (const auto numbers = ModCatalogue::MatchMod(generic_line, line)) {
-            reading.summed = ModCatalogue::Match{generic_line, *numbers};
+        if (auto numbers = ModCatalogue::MatchMod(generic_line, line)) {
+            reading.summed = ModCatalogue::Match{generic_line, std::move(*numbers)};
         }
     }
     return reading;

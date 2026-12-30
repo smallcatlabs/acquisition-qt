@@ -609,7 +609,7 @@ area = "items"
 kind = "edge"
 file = "src/modcatalogue.cpp"
 what = "A line has the sum of its numbers, not their mean"
-old = 'return numbers.isEmpty() ? 0.0 : sum / static_cast<double>(numbers.size());'
+old = 'return numbers.empty() ? 0.0 : sum / static_cast<double>(numbers.size());'
 new = 'return sum;'
 
 [[mutant]]
@@ -1330,8 +1330,8 @@ area = "unreached"
 kind = "edge"
 file = "src/modcatalogue.cpp"
 what = "A line's number is read in the process's locale, so 0.26 is 0 where the decimal point is a comma"
-old = 'numbers.append(mod.sliced(start, pos - start).toDouble());'
-new = 'numbers.append(atof(mod.sliced(start, pos - start).toLatin1().constData()));'
+old = 'numbers.push_back(mod.sliced(start, pos - start).toDouble());'
+new = 'numbers.push_back(atof(mod.sliced(start, pos - start).toLatin1().constData()));'
 
 
 

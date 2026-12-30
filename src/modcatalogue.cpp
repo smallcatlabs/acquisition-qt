@@ -27,7 +27,7 @@ double MeanOf(const ModNumbers &numbers)
         sum += number;
     }
     // A mod with no number has no value to average (#265).
-    return numbers.isEmpty() ? 0.0 : sum / static_cast<double>(numbers.size());
+    return numbers.empty() ? 0.0 : sum / static_cast<double>(numbers.size());
 }
 
 ModCatalogue::ModCatalogue(const std::set<QString> &names)
@@ -80,7 +80,7 @@ std::optional<ModNumbers> ModCatalogue::MatchMod(QStringView match, QStringView 
             }
             // Read in the C locale whatever the process locale is: the
             // game always writes a decimal point (#132).
-            numbers.append(mod.sliced(start, pos - start).toDouble());
+            numbers.push_back(mod.sliced(start, pos - start).toDouble());
         } else if (c == mod[pos]) {
             ++pos;
         } else {
@@ -97,8 +97,8 @@ std::optional<ModCatalogue::Match> ModCatalogue::match(const QString &line,
                                                        const QString &generic_line) const
 {
     if (const auto name = m_names.find(generic_line); name != m_names.end()) {
-        if (const auto numbers = MatchMod(generic_line, line)) {
-            return Match{*name, *numbers};
+        if (auto numbers = MatchMod(generic_line, line)) {
+            return Match{*name, std::move(*numbers)};
         }
     }
     const auto bucket = m_by_shape.find(shape(line));
@@ -106,8 +106,8 @@ std::optional<ModCatalogue::Match> ModCatalogue::match(const QString &line,
         return std::nullopt;
     }
     for (const size_t index : bucket->second) {
-        if (const auto numbers = verify(m_templates[index], line)) {
-            return Match{m_templates[index].name, *numbers};
+        if (auto numbers = verify(m_templates[index], line)) {
+            return Match{m_templates[index].name, std::move(*numbers)};
         }
     }
     return std::nullopt;
@@ -173,7 +173,7 @@ std::optional<ModNumbers> ModCatalogue::verify(const Template &templ, const QStr
         if (has_sign != (token.kind == Kind::SignedNumber)) {
             return std::nullopt;
         }
-        numbers.append(text.toDouble());
+        numbers.push_back(text.toDouble());
         pos += text.size();
     }
     if (pos != line.size()) {
