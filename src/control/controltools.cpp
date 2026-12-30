@@ -376,7 +376,7 @@ const std::vector<ControlTool> &ControlTools()
          "Lists the items Acquisition holds in the league: all of them, those in the places "
          "`places` selects, those that match `search`, or with both those that match in the "
          "places. `matched` counts them, and `items` has a row for each, up to `limit`: the "
-         "item's `id`, which `show` takes; its `place` and `place_id`; its `rarity` and "
+         "item's `id`; its `place` and `place_id`; its `rarity` and "
          "`category`, in the words the filters of those names take; what each column of "
          "the window's item list says of it, under a key in words (`name`, `price`, "
          "`item_level`, `corrupted`, ...), a number as a number and a flag as true; and where "
@@ -388,9 +388,9 @@ const std::vector<ControlTool> &ControlTools()
          "with both those that match in the places selected. The answer is one JSON object. "
          "`matched` counts the items. `items` has a row for each, place after place in the "
          "order the tool `places` lists "
-         "them. A row has the item's `id`, which is what `show` takes; the game gives some "
-         "items none (a skill that an item grants, in Path of Exile 2), and such a row has no "
-         "`id` and `show` cannot show the item. A row also has the `place` the item "
+         "them. A row has the item's `id`, which is what the argument `id` takes; the game "
+         "gives some items none (a skill that an item grants, in Path of Exile 2), and such a "
+         "row has no `id`, so no `id` names the item. A row also has the `place` the item "
          "is in, by its name, and `place_id`, which means that place alone in `places`; its "
          "`rarity` (`Normal`, `Magic`, `Rare`, `Unique` or `Unique (Foil)`; none for an item "
          "that has no rarity, such as a gem) and its `category` (its item class in lower case, "
@@ -413,8 +413,8 @@ const std::vector<ControlTool> &ControlTools()
          "one whose text is not wholly a number stays that text, as a stack's `5/40` does. The "
          "others are texts, as the window shows them: a damage is `5-9` and a chance `5.00%`. "
          "A key that says nothing of the item is not in its row. The window's `Inf` shows "
-         "symbols and no text, so no row has its key, `influence`: `show` says an item's "
-         "`influences`. And no row has the window's `Last Update`, "
+         "symbols and no text, so no row has its key, `influence`: a row in full says the "
+         "item's `influences`. And no row has the window's `Last Update`, "
          "which says how long ago a price was set and so is another at every call. A row whose "
          "item has a price in force, or lies where nothing can be listed for sale, also has "
          "`price_from`, which says where that comes from: `note` (the item's note, written in "
@@ -465,42 +465,12 @@ const std::vector<ControlTool> &ControlTools()
                       "synthesised or fractured, and lists them in the game's words: `Shaper "
                       "Item`, `Fractured Item`. A row in full is several times a plain one, "
                       "so without `limit` an answer in full has at most %1 rows, where a plain "
-                      "one has %2; a `limit` given is as given. With `id` it is what the tool "
-                      "`show` of version 0.20 answered, for as many items as are named.")
+                      "one has %2; a `limit` given is as given. With `id` it says one item "
+                      "in full, or several in one call.")
                   .arg(kFullRowsUnlessLimited)
                   .arg(kRowsUnlessLimited)),
           LimitArgument(),
           OffsetArgument()},
-         ControlKind::Look},
-        {ControlToolId::Show,
-         "show",
-         "One item",
-         "Answers one item in full, named by its `id` as a row of `items` says it: that row, "
-         "where its price comes from (`price_from`), why it is `legacy`, its `influences`, and "
-         "the whole item as `text`.",
-         "Answers one item in full, named by its `id` as a row of `items` says it: where it "
-         "lies, where its price comes from, and the item as text. The answer is one JSON object "
-         "whose `items` has one row: the row `items` "
-         "answers for the item, and with it `legacy`, `influences` and `text`. `price_from` is "
-         "in every row here, and "
-         "says where the price in force comes from: `note` (the item's note, written in the "
-         "game), `item` (set on the item in Acquisition), `tab name` (the name of its stash "
-         "tab, written in the game), `tab` (set on its tab or character in Acquisition), "
-         "`unlistable` (it lies where nothing can be listed for sale, so it has no price), or "
-         "`none`. `legacy` is there for an item that can no longer be made in the game, and "
-         "lists why. `influences` is there for an item that has an influence or is synthesised "
-         "or fractured, and lists them in the game's words: `Shaper Item`, `Fractured Item`. "
-         "`text` is the whole item, its lines parted by line breaks: for equipment, "
-         "flasks and jewels of Path of Exile 1 as the game copies an item to the clipboard, "
-         "which Path of Building reads, and for anything else as Acquisition's window describes "
-         "it, which does not mark the lines that are implicit, crafted or fractured. "
-         "An id that no item has is refused. An item whose row of `items` has no `id` "
-         "cannot be shown. `items` has two rows where Acquisition holds the item in two "
-         "places, which it can until the next refresh once the tab the item left was deleted "
-         "in the game.",
-         {{kIdArgument,
-           {{"type", "string"}, {"description", "The item's `id`, as a row of `items` says it."}},
-           true}},
          ControlKind::Look},
         {ControlToolId::Searches,
          "searches",
@@ -778,8 +748,9 @@ mcp::Server ControlServerInfo()
             "says so. A tool that looks changes nothing in the window: `status`, to begin with, "
             "says who is logged in and whether a refresh runs; `places` lists the stash tabs and "
             "characters, and is the argument that selects them in any tool by what its rows say; "
-            "`items` lists the items, or those that match a search; `show` says one "
-            "item in full; `searches` lists the window's search tabs with their filters. A tool "
+            "`items` lists the items, those that match a search or those named by `id`, and "
+            "with `detail` each in full; `searches` lists the window's search tabs with their "
+            "filters. A tool "
             "that acts does what the window itself does, and the user sees it happen: `refresh` "
             "fetches stash tabs and characters from the game again, or with `lists_only` the "
             "lists of them alone, and can post the user's forum shop; `check` ticks or clears "

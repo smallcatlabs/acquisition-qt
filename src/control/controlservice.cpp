@@ -264,7 +264,7 @@ namespace {
         return row;
     }
 
-    // Where a price in force comes from, as `show` says it.
+    // Where a price in force comes from, as a row says it (`price_from`).
     QString PriceFrom(PriceSource source)
     {
         switch (source) {
@@ -414,8 +414,6 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return check(arguments);
     case ControlToolId::Items:
         return items(arguments);
-    case ControlToolId::Show:
-        return show(arguments);
     case ControlToolId::Searches:
         return searches();
     case ControlToolId::OpenSearch:
@@ -936,8 +934,8 @@ ControlService::Found ControlService::find(Search &search,
                 continue;
             }
             QJsonObject row = ItemRow(search, *item, place);
-            // Where the price in force comes from, as `show` says it. Left
-            // out where there is none, as a column that says nothing is.
+            // Where the price in force comes from. Left out where there is
+            // none, as a column that says nothing is.
             if (const PriceSource from = m_buyout_manager.Effective(*item).source;
                 from != PriceSource::None) {
                 row.insert("price_from", PriceFrom(from));
@@ -1121,37 +1119,4 @@ mcp::Called ControlService::closeSearch(const QJsonObject &arguments)
     return Json({{"closed", name},
                  {"shown", shown ? shown->caption() : QString()},
                  {"tabs", QJsonArray::fromStringList(searchTabNames())}});
-}
-
-mcp::Called ControlService::show(const QJsonObject &arguments) const
-{
-    const QString id = arguments.value(kIdArgument).toString();
-    if (id.isEmpty()) {
-        return mcp::Text(QString("show takes `%1`, the id of an item as a row of `items` says it")
-                             .arg(kIdArgument),
-                         true);
-    }
-
-    // The columns are a search's (ItemRow); this one is given no items. An
-    // id can name an item in two places (PriceTarget, applybuyout.h), each
-    // with a price in force of its own, so every copy is answered.
-    const std::unique_ptr<Search> search = m_main_window.MakeSearch();
-    QJsonArray rows;
-    for (const auto &item : m_items_manager.items()) {
-        if (item->id() != id) {
-            continue;
-        }
-        QJsonObject row = ItemRow(*search,
-                                  *item,
-                                  m_items_manager.locationInventory().Canonical(item->location()));
-        row.insert("price_from", PriceFrom(m_buyout_manager.Effective(*item).source));
-        AddFull(row, *item);
-        rows.append(row);
-    }
-    if (rows.isEmpty()) {
-        return mcp::Text(QString("no item has the id `%1`: `items` lists the items with their ids")
-                             .arg(id),
-                         true);
-    }
-    return Json({{"items", rows}});
 }

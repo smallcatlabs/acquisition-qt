@@ -84,6 +84,20 @@ check control items {"places": {"name": ["ExampleCharacter7"]}, "detail": "full"
   |     "notes": []
   | }
 
+# No `id` names the item without one: an id that is empty is one that no
+# item has.
+check control items {"id": "", "places": {"name": ["ExampleCharacter7"]}}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": [],
+  |     "unknown_ids": [
+  |         ""
+  |     ]
+  | }
+
 # The item without an id is answered in full as any other, by a search that
 # finds it.
 check control items {"search": {"filters": {"acquisition.name": {"query": "Raise Shield"}}}, "detail": "full"}

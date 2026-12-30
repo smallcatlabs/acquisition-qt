@@ -282,7 +282,7 @@ window, and how many match in all; `searches` lists those tabs. A row has the
 item's `id`, and
 
 ```
-acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"}'
+acquisition control items '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "detail": "full"}'
 ```
 
 answers that item in full. To bring a tab up to date first:
@@ -311,8 +311,7 @@ worth.
 | `places` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each, with the keys that argument takes |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `places` does |
-| `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each |
-| `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
+| `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, those that match what its argument `search` asks, or those its argument `id` names, a row for each; with `detail`, each with the whole item as text |
 | `searches` | looks | the search tabs of the window: the name of each, its filters as `search` takes them, how many items match it, which one is shown, and its search as a trade site link |
 | `open_search` | acts | gives a search tab of the window the filters its argument `search` asks, and shows it: the tab its argument `name` names, whose earlier filters are then gone, or a new tab of that name |
 | `close_search` | acts | closes the search tab of the window that its argument `name` names, for good, and says which tabs are left |
@@ -552,7 +551,7 @@ The ids are cut short here: an item's id is 64 characters long.
   id once, and the other items are answered. An item that `places` or
   `search` leaves out is not unknown, only not among the rows.
 - A row has the item's `id`, which is the one the game gives it and what
-  `id` and `show` take; the `place` it is in, by the name of the tab or
+  `id` takes; the `place` it is in, by the name of the tab or
   character; and `place_id`, which means that tab or character alone in
   `places`. The game gives a few items no id, such as a skill that an item
   grants in Path of Exile 2: such a row has no `id`, and no `id` names the
@@ -665,51 +664,13 @@ an item with many modifiers. So an answer in full has **at most 10 rows**
 where a plain one has 100, unless `limit` says how many; `left_out` says how
 many rows that kept back.
 
+*Changed in 0.21:* the tool `show`, which answered one item in full, is
+gone. `items` with the item's `id` and `"detail": "full"` answers the same,
+for one item or for several. Two things differ: a row without a price has no
+`price_from` where `show` said `none`, and an id that no item has is listed
+under `unknown_ids` where `show` refused the call.
+
 An `id` has two rows in one case: Acquisition can hold an item
-in [two places](pricing.md#items-you-moved-in-the-game) until the next refresh
-has completed, when the tab it left was deleted in the game. Each row then has
-the price in force where that copy lies.
-
-### `show`
-
-```
-acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"}'
-```
-
-```
-{
-    "items": [
-        {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a0…","item_level":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"name":"Dragon Crown Close Helmet","place":"Sale 1","place_id":"a1b2c3d4e5","price":"b/o 3 chaos","price_from":"item","quality":20,"rarity":"Rare","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
-    ]
-}
-```
-
-The answer is the row `items` gives for the item, and with it:
-
-- `price_from` in every case, which says where the price in force
-  [comes from](pricing.md#prices-set-in-the-game): `note` (the item's note in
-  the game), `item` (a price you set on the item in Acquisition), `tab name`
-  (the name of its stash tab in the game), `tab` (a price you set on its tab
-  or character in Acquisition), `unlistable` (the item lies where
-  [nothing can be listed for sale](pricing.md#items-that-cannot-be-priced)),
-  or `none`.
-- `legacy`, for a [legacy item](legacy-items.md): a line for each
-  reason it can no longer be made in the game.
-- `influences`, for an item that has an influence or is synthesised or
-  fractured: each in the game's words, such as `Shaper Item` or
-  `Fractured Item`. It is what the *Inf* column shows as symbols.
-- `text`, the whole item as lines of text, with a line of dashes between its
-  sections. For an item that **Copy for PoB** is offered for (equipment,
-  flasks and jewels of Path of Exile 1) it is the text that entry copies,
-  which is how the game itself copies an item: with its sockets, its item
-  level and the kind of each modifier. For any other item, a gem, a map or
-  any item of Path of Exile 2 for one, it is what the window's tooltip says,
-  and that does not mark which lines are implicit, crafted or fractured. In
-  the answer the lines are parted by `\n`, as JSON writes a line break.
-
-An id that no item has is refused. So is a call without `id`.
-
-The answer's `items` has two rows in one case: Acquisition can hold an item
 in [two places](pricing.md#items-you-moved-in-the-game) until the next refresh
 has completed, when the tab it left was deleted in the game. Each row then has
 the price in force where that copy lies.

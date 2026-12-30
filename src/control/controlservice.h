@@ -62,7 +62,6 @@ private:
     mcp::Called refresh(const QJsonObject &arguments);
     mcp::Called check(const QJsonObject &arguments);
     mcp::Called items(const QJsonObject &arguments) const;
-    mcp::Called show(const QJsonObject &arguments) const;
     mcp::Called searches() const;
     mcp::Called openSearch(const QJsonObject &arguments);
     mcp::Called closeSearch(const QJsonObject &arguments);

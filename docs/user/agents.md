@@ -28,7 +28,7 @@ window instead of answering: stop, and say so.
 
 ## Looking is free; acting is the user's decision
 
-A tool that *looks* (`status`, `places`, `items`, `show`, `searches`, `help`)
+A tool that *looks* (`status`, `places`, `items`, `searches`, `help`)
 changes nothing in the window. Use them as you need.
 
 A tool that *acts* (`refresh`, `check`, `open_search`, `close_search`) does
@@ -105,6 +105,13 @@ those: they are the user's.
   match without the rows. An account can hold tens of thousands of items.
   Where an answer's `left_out` is not 0 there are more rows: ask again with
   `offset` as the rows you have had, or narrow the search.
+- **Read rows first, and whole items only when you need them.** A row of
+  `items` has what the window's columns say, under plain words: `name`,
+  `rarity`, `category`, `price`, `item_level`, `quality`. That is enough to
+  list, count and choose. `"detail": "full"` adds the whole item as `text`,
+  with every modifier, and makes a row several times as long: ask it for the
+  items you have chosen, by `id` (a list of ids answers several in one
+  call), not for a whole tab.
 - **Acquisition knows no market prices.** A price is one the user set, in
   Acquisition or in the game. Nothing says what an item is worth, so do not
   give a value as if a tool had.
@@ -152,7 +159,7 @@ searches                                      the window's search tabs, with the
 open_search {"name": "Unpriced rings", "search": {"filters": {"acquisition.priced": {"choice": false}}}}
 items     {"search": {"tab": "Rings"}, "limit": 20}
 items     {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}, "limit": 0}
-show      {"id": "<an item's id from a row>"}
+items     {"id": ["<an item's id from a row>", "<another>"], "detail": "full"}
 help      {"topic": "items"}                  a tool or an argument in full
 help      {"topic": "filters"}                the filters a search can ask
 ```
