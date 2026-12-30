@@ -234,9 +234,9 @@ const std::vector<ControlTool> &ControlTools()
          "Refresh stash tabs and characters",
          "Fetches the stash tabs and characters `places` selects from the game again; {} means "
          "every one, new ones included. With `lists_only` in place of `places` it fetches the "
-         "lists of them alone: new ones come to be known, and no items. It answers at once with "
-         "`refresh_running` "
-         "and the rows of the places, and `status` says how the refresh ends. It is refused "
+         "lists of them alone: new ones come to be known, and no items. A call gives one of the "
+         "two. It answers at once with `refresh_running` and the rows of the places, and "
+         "`status` says how the refresh ends. It is refused "
          "while a refresh runs. A refresh that ends clean posts the user's forum shop if it has "
          "changed, where `status` says `automatic_shop_update` is true.",
          "Refreshes the stash tabs and characters `places` selects: Acquisition fetches them "
