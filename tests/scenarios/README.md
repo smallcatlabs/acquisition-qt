@@ -185,7 +185,7 @@ After `start`:
 | `select <row>` | the first row whose name contains the text |
 | `select shop history <n>` | the nth row of the update history window, from the top |
 | `expand <row>`, `collapse <row>`, `expand all`, `collapse all` | the tree |
-| `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`; replaces what the box holds |
+| `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`, or `Type`, the list of the search form that takes text; replaces what the box holds |
 | `press enter` | in the box typed in last |
 | `open group <heading>` | a group of the search form |
 | `menu <item>` | a menu item by its text, the tree's context menu included; an item that is off is refused |
@@ -219,7 +219,7 @@ What a checkpoint can print:
 | `search tabs` | the search tabs above the item list, as each is labelled, the one shown after `>` |
 | `shop history` | the update history window, once `menu Update history...` opened it: its rows without their time, the marked one after `>`, and what the window says of that one |
 | `backups` | the backups in the data directory; whether the status bar says what they use; how often the log said it |
-| `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`), and after `!` what it says of it where it marks it as wrong |
+| `field <field>` | what a box holds (`price`, `<filter> min`, `<filter> max`, `Type`), and after `!` what it says of it where it marks it as wrong |
 | `prices` | the prices in the user store on disk |
 | `api`, `website`, `game data`, `post <fields>`, `token posts` | requests made since the last checkpoint of the same kind. `website` leaves out the posts to the token endpoint, which is on the same host: `token posts` prints those. Of a code exchange, the verifier is printed as whether the challenge in the browser's address was made from it, and the redirect address as whether it is the one the browser was given |
 | `refresh` | how each refresh since ended: `clean`, `completed, 1 skipped`, `failed` |

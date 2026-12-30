@@ -378,7 +378,7 @@ public:
             {"expand <row|all>", When::Session, false, &Impl::expand, "opens a row of the tree"},
             {"collapse <row|all>", When::Session, false, &Impl::collapse, "closes a row of the tree"},
             {"type <text> in <field>", When::Session, false, &Impl::type,
-             "price, <filter> min, <filter> max; replaces what the box holds"},
+             "price, <filter> min, <filter> max, Type; replaces what the box holds"},
             {"clear <field>", When::Session, false, &Impl::clear, "empties the box"},
             {"press enter", When::Session, false, &Impl::pressEnter, "in the box typed in last"},
             {"open group <heading>", When::Session, false, &Impl::openGroup,
@@ -438,7 +438,7 @@ public:
             {"status", true, false, &Impl::showStatus, "the status bar"},
             {"editor", true, false, &Impl::showEditor, "the price editor"},
             {"field <field>", true, false, &Impl::showField,
-             "what a box holds (price, <filter> min, <filter> max), and what it says of it "
+             "what a box holds (price, <filter> min, <filter> max, Type), and what it says of it "
              "where it marks it as wrong"},
             {"menu <title>", true, false, &Impl::showMenu,
              "a menu's entries, one that is off marked (off); `item list` is the item list's own menu"},
@@ -1131,8 +1131,14 @@ private:
             found = PriceEditorControls(f.window()).value;
             return {};
         }
+        // The list of the search form that takes text, by its caption: text
+        // that is none of its entries is a search too (#777).
+        if (const QComboBox *list = listNamed(field); list && list->isEditable()) {
+            found = list->lineEdit();
+            return {};
+        }
         if (!field.endsWith(" min") && !field.endsWith(" max")) {
-            return "the fields are `price`, `<filter> min` and `<filter> max`";
+            return "the fields are `price`, `<filter> min`, `<filter> max` and `Type`";
         }
         // As AppFixture::numberBoxes finds them.
         const bool labelled
