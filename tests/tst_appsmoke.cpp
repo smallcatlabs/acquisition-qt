@@ -18,6 +18,8 @@
 #include <QComboBox>
 #include <QDebug>
 #include <QDirIterator>
+#include <QInputDialog>
+#include <QMenu>
 #include <QSemaphore>
 #include <QSignalSpy>
 #include <QSqlDatabase>
@@ -92,6 +94,10 @@ private slots:
     // Of the local control's tool `show` (#930), what a scenario file cannot
     // say: an item that is held in two places is answered in both.
     void theControlShowsAnItemHeldInTwoPlacesInBoth();
+    // Of the local control's tools that change the search tabs (#985), what
+    // a scenario file cannot say: they are refused while the user has a
+    // dialog or a menu of the window open.
+    void theControlLeavesTheSearchTabsWhileADialogOrAMenuIsOpen();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -1355,6 +1361,142 @@ void AppSmokeTest::theControlShowsAnItemHeldInTwoPlacesInBoth()
     QCOMPARE(price_from,
              (QMap<QString, QString>{{fixture.tabs[1].name, "tab name"},
                                      {fixture.tabs[2].name, "none"}}));
+}
+
+// The local control's tools that change the window's search tabs,
+// `open_search` and `close_search` (src/control, #985), where no scenario
+// file reaches. A file looks at a settled application, so it cannot call a
+// tool while a dialog or a menu of the window is open. Both wait in an event
+// loop of their own, which goes on answering the control. Rename Tab's
+// dialog and the menu of a search tab hold their tab by its place among the
+// tabs meanwhile: with a tab closed under them they would rename or delete
+// another. So while the application has a modal dialog or a popup open, the
+// two tools are refused in a sentence that names it, and the tabs stay as
+// they were: what the user then answers lands on the tab it was asked of.
+void AppSmokeTest::theControlLeavesTheSearchTabsWhileADialogOrAMenuIsOpen()
+{
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto open_search = std::ranges::find(tools, QString("open_search"), &mcp::Tool::name);
+    const auto close_search = std::ranges::find(tools, QString("close_search"), &mcp::Tool::name);
+    const auto items = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
+    QVERIFY((open_search != tools.end()) && (close_search != tools.end()) && (items != tools.end()));
+    QTabBar *bar = nullptr;
+    for (auto *found : fixture.window().findChildren<QTabBar *>()) {
+        if (found->tabText(found->count() - 1) == "+") {
+            bar = found;
+        }
+    }
+    QVERIFY(bar);
+    const auto tabs = [&] {
+        QStringList texts;
+        for (int tab = 0; tab < bar->count(); ++tab) {
+            texts << QString((tab == bar->currentIndex()) ? "> " : "  ") + bar->tabText(tab);
+        }
+        return texts;
+    };
+    const QJsonObject everything{{"search", QJsonObject()}};
+    const QJsonObject rings{{"name", "Rings"}, {"search", QJsonObject()}};
+    const QJsonObject helmets{{"name", "Helmets"}, {"search", QJsonObject()}};
+    const QJsonObject first{{"name", "Search 1"}};
+    const QJsonObject mine{{"name", "Mine"}};
+    QVERIFY(!control.call(*open_search, rings).failed);
+    fixture.settle();
+    QCOMPARE(tabs(), (QStringList{"  Search 1 [7]", "> Rings [7]", "  +"}));
+
+    // What the tools answer while `opens` has something of the window open,
+    // `close_search` for the tab `closing` names, and the tabs after them.
+    // `answers` is then the user's, with what is open: it ends `opens`.
+    QStringList said;
+    const auto call_while_open = [&](const std::function<void()> &opens,
+                                     const QJsonObject &closing,
+                                     const std::function<void()> &answers) {
+        said.clear();
+        QTimer::singleShot(0, &fixture.window(), [&] {
+            const mcp::Called closed = control.call(*close_search, closing);
+            const mcp::Called made = control.call(*open_search, helmets);
+            const mcp::Called replaced = control.call(*open_search, rings);
+            // A tool that looks changes no tab, and answers as ever.
+            const mcp::Called looked = control.call(*items, everything);
+            said = QStringList{ControlText(closed),
+                               ControlText(made),
+                               ControlText(replaced),
+                               looked.failed ? ControlText(looked) : QString("items answers")}
+                   + tabs();
+            answers();
+        });
+        opens();
+    };
+
+    // Rename Tab of the first tab, which waits for a name in a dialog.
+    call_while_open([&] { fixture.window().OnRenameTabClicked(0); },
+                    first,
+                    [] {
+                        if (auto *dialog = qobject_cast<QInputDialog *>(
+                                QApplication::activeModalWidget())) {
+                            dialog->setTextValue("Mine");
+                            dialog->accept();
+                        }
+                    });
+    const QString dialog_open
+        = "Acquisition has the dialog `Rename Tab` open, which is the user's to answer or close: "
+          "`%1` changes the window's search tabs, so it does nothing meanwhile, and nothing was "
+          "changed. Call it again once the user has closed it";
+    QCOMPARE(said,
+             (QStringList{dialog_open.arg("close_search"),
+                          dialog_open.arg("open_search"),
+                          dialog_open.arg("open_search"),
+                          "items answers",
+                          "  Search 1 [7]",
+                          "> Rings [7]",
+                          "  +"}));
+    QCOMPARE(tabs(), (QStringList{"  Mine [7]", "> Rings [7]", "  +"}));
+
+    // The menu of the second tab, as a right-click on the tab opens it, and
+    // its Delete Tab.
+    call_while_open(
+        [&] { QTest::mouseClick(bar, Qt::RightButton, Qt::NoModifier, bar->tabRect(1).center()); },
+        mine,
+        [] {
+            // By the application's list of windows: a menu that the rule
+            // does not see must not be left waiting either. The menu is
+            // found first: Delete Tab can end a window of the list.
+            QMenu *menu = nullptr;
+            for (QWidget *window : QApplication::topLevelWidgets()) {
+                if (auto *found = qobject_cast<QMenu *>(window); found && found->isVisible()) {
+                    menu = found;
+                }
+            }
+            if (!menu) {
+                return;
+            }
+            for (QAction *action : menu->actions()) {
+                if (action->text() == "Delete Tab") {
+                    action->trigger();
+                }
+            }
+            menu->close();
+        });
+    const QString menu_open = QString(dialog_open).replace("the dialog `Rename Tab`", "a menu");
+    QCOMPARE(said,
+             (QStringList{menu_open.arg("close_search"),
+                          menu_open.arg("open_search"),
+                          menu_open.arg("open_search"),
+                          "items answers",
+                          "  Mine [7]",
+                          "> Rings [7]",
+                          "  +"}));
+    QCOMPARE(tabs(), (QStringList{"> Mine [7]", "  +"}));
+
+    // With nothing open the tools do what they are asked.
+    QVERIFY(!control.call(*open_search, helmets).failed);
+    QVERIFY(!control.call(*close_search, mine).failed);
+    fixture.settle();
+    QCOMPARE(tabs(), (QStringList{"> Helmets [7]", "  +"}));
+    QCOMPARE(surprises(fixture), QString());
 }
 
 #include "tst_appsmoke.moc"

@@ -57,6 +57,9 @@ it happen. Act when the user asked for it, or ask first. In particular:
   the user asked for it, or to tidy away one you made in this conversation;
   never to make room. If the tab may matter, read its filters with
   `searches` first, so that `open_search` can make it again.
+- **Both are refused while the user has a dialog or a menu of Acquisition
+  open**, and the answer names what is open. Nothing was changed: ask the
+  user to answer or close it, then call again.
 
 No tool posts the shop, sets or changes a price, logs in or out, or reads
 the login token, the POESESSID or the log. Do not look for another way to do

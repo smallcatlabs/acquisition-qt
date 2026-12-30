@@ -54,6 +54,11 @@ enum class ControlToolId {
 enum class ControlKind {
     Look, // reads, and changes nothing
     Act,  // does something a user could do in the window
+    // Acts on the window's search tabs: makes one, changes one or closes
+    // one. Such a tool is refused while the user has a dialog or a menu
+    // open (ControlService::call), so a tool that is added for the search
+    // tabs is of this kind.
+    ActOnSearchTabs,
 };
 
 // What is said of a tool and of an argument is said twice, shortly and in

@@ -430,9 +430,10 @@ const std::vector<ControlTool> &ControlTools()
          "Gives the search tab `name` of Acquisition's window the filters `search` asks, and "
          "shows it. Where no tab has the name, a new one is made. A tab that has it keeps its "
          "place and view, and the filters it had are gone for good: `searches` says them "
-         "beforehand. Refused, with no tab changed, where two tabs have the name or the search "
-         "is not read whole. Answers whether the tab was made (`tab`), its row as `searches` "
-         "answers it, with the `items` that match, and a trade link's `notes`.",
+         "beforehand. Refused, with no tab changed, where two tabs have the name, the search "
+         "is not read whole, or the user has a dialog or a menu open. Answers whether the tab "
+         "was made (`tab`), its row as `searches` answers it, with the `items` that match, and "
+         "a trade link's `notes`.",
          "Gives a search tab of Acquisition's window the filters that `search` asks, and shows "
          "that tab, filtered: the user sees it happen, and the search form shows the tab's "
          "filters. `name` says which tab, by its name as `searches` lists it, exactly, "
@@ -461,20 +462,24 @@ const std::vector<ControlTool> &ControlTools()
          "typed into the search form a moment before, which Acquisition takes after a short "
          "pause, is not lost where it belongs to another tab: it is applied to the tab it "
          "was typed into before the other is shown. Typed into the tab whose filters are "
-         "replaced, it is replaced with them. The tool takes no `places`: a search tab is "
-         "of every stash tab and character.",
+         "replaced, it is replaced with them. While the user has a dialog or a menu of "
+         "Acquisition open, the call is refused in a sentence that names it, and no tab is "
+         "made or changed: it is the user's to answer or close, and the call can be made "
+         "again afterwards. The tool takes no `places`: a search tab is of every stash tab "
+         "and character.",
          {NameArgument("The tab's name as `searches` lists it, exactly. A name no tab has "
                        "makes a new tab."),
           SearchToOpen()},
-         ControlKind::Act},
+         ControlKind::ActOnSearchTabs},
         {ControlToolId::CloseSearch,
          "close_search",
          "Close a search tab for good",
          "Closes the search tab `name` of Acquisition's window, as Delete Tab of the tab's "
          "menu does. The tab and its filters are gone for good, and the window asks nothing "
-         "first: `searches` says the filters beforehand. Refused where no tab has the name, "
-         "or two have. Answers the names of the tabs left (`tabs`) and of the one shown "
-         "(`shown`): where the last tab is closed, the window makes an empty one.",
+         "first: `searches` says the filters beforehand. Refused where no tab has the name "
+         "or two have, and while the user has a dialog or a menu open. Answers the names of "
+         "the tabs left (`tabs`) and of the one shown (`shown`): where the last tab is closed, "
+         "the window makes an empty one.",
          "Closes a search tab of Acquisition's window: the tab that `name` names, exactly, "
          "capitals included, as `searches` lists it. It does what Delete Tab in the menu of "
          "the tab does, and a middle click on the tab, and the user sees the tab go. The tab "
@@ -492,9 +497,12 @@ const std::vector<ControlTool> &ControlTools()
          "Where the last one is closed, it makes a new one that asks nothing and matches "
          "every item, under the name a click on `+` gives (`Search 2`, or the next number "
          "that is free), and `tabs` and `shown` name that one. What is closed is not stored: "
-         "it is not there after a restart. The tool takes no `places`.",
+         "it is not there after a restart. While the user has a dialog or a menu of "
+         "Acquisition open, the call is refused in a sentence that names it, and no tab is "
+         "closed: it is the user's to answer or close, and the call can be made again "
+         "afterwards. The tool takes no `places`.",
          {NameArgument("The tab's name as `searches` lists it, exactly.")},
-         ControlKind::Act},
+         ControlKind::ActOnSearchTabs},
         {ControlToolId::Help,
          "help",
          "A tool or an argument in full",

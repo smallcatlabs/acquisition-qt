@@ -714,6 +714,12 @@ form shows the filters, which you can go on editing.
   tab: it is applied to that tab before the other is shown, as when you
   click a tab. Typed for the tab whose filters are replaced, it is replaced
   with them.
+- **While you have a dialog or a menu of Acquisition open, the call is
+  refused** and no tab is made or changed: the answer names what is open,
+  and the call can be made again once you have answered or closed it. The
+  open list of a box of the search form counts as a menu. You could not
+  click a search tab then either, and a tab that changed or went under the
+  dialog that renames it would have the new name land on another.
 - The tool takes no `places`. A search tab is over all your stash tabs and
   characters.
 
@@ -755,6 +761,8 @@ see the tab go.
   yourself. It has the name the **+** tab would have given next, such as
   *Search 2*, and `tabs` and `shown` name it.
 - The closed tab is not saved: it is not there at the next start.
+- **While you have a dialog or a menu of Acquisition open, the call is
+  refused** and no tab is closed, as for `open_search`.
 
 ## Saying what the items must match: `search`
 

@@ -116,9 +116,9 @@ private:
     // The sentence that refuses a name no search tab has, which names those
     // there are.
     QString noSearchTabNamed(const QString &name) const;
-    // The sentence that refuses a name `tabs` search tabs have. `so` says
+    // The sentence that refuses a name `count` search tabs have. `so` says
     // what was not done for it, and what the caller can do.
-    QString severalSearchTabsNamed(const QString &name, size_t tabs, const QString &so) const;
+    QString severalSearchTabsNamed(const QString &name, size_t count, const QString &so) const;
 
     const SessionIdentity &m_identity;
     const ItemsManager &m_items_manager;

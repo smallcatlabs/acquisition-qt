@@ -4,9 +4,11 @@
 #include "control/controlservice.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMenu>
 #include <QRegularExpression>
 #include <QStringList>
 #include <QTextDocumentFragment>
@@ -18,6 +20,7 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <variant>
 
 #include "bucket.h"
@@ -192,6 +195,27 @@ namespace {
             .replace(ruled, "\n--------\n");
     }
 
+    // What the user has open in front of the window, and has to answer or
+    // close before a click reaches the window: a popup, such as a menu or
+    // the list of a box, or a modal dialog. It is named for a refusal, by
+    // its title where it has one. None where nothing is open.
+    std::optional<QString> OpenInFrontOfTheWindow()
+    {
+        const auto named = [](const QWidget &open, const QString &kind) {
+            const QString title = open.windowTitle();
+            return title.isEmpty() ? QString("a %1").arg(kind)
+                                   : QString("the %1 `%2`").arg(kind, title);
+        };
+        // A popup first: it is in front of a dialog that opened it.
+        if (const QWidget *popup = QApplication::activePopupWidget()) {
+            return named(*popup, qobject_cast<const QMenu *>(popup) ? "menu" : "list");
+        }
+        if (const QWidget *modal = QApplication::activeModalWidget()) {
+            return named(*modal, "dialog");
+        }
+        return std::nullopt;
+    }
+
 } // namespace
 
 ControlService::ControlService(const SessionIdentity &identity,
@@ -220,6 +244,25 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
     const ControlTool *known = FindControlTool(tool.name);
     if (!known) {
         return mcp::Text(QString("there is no tool `%1`").arg(tool.name), true);
+    }
+    // A tool that changes the window's search tabs is refused while the user
+    // has a dialog or a menu open. What is open waits in an event loop of
+    // its own, which goes on answering the control. The dialog that renames
+    // a search tab, and a tab's menu, hold their tab by its place among the
+    // tabs: with a tab closed meanwhile they would rename or delete another,
+    // or none. And whatever is open, the tab shown and its filters would
+    // change under it, which no click of the user's can do then. This is
+    // the one place that says so, for every tool of the kind: the window's
+    // handlers are not taught it one by one.
+    if (known->kind == ControlKind::ActOnSearchTabs) {
+        if (const auto open = OpenInFrontOfTheWindow()) {
+            return mcp::Text(
+                QString("Acquisition has %1 open, which is the user's to answer or close: `%2` "
+                        "changes the window's search tabs, so it does nothing meanwhile, and "
+                        "nothing was changed. Call it again once the user has closed it")
+                    .arg(*open, known->name),
+                true);
+        }
     }
     // No default: a tool of the table that is not done here does not compile.
     switch (known->id) {
@@ -729,11 +772,11 @@ QString ControlService::noSearchTabNamed(const QString &name) const
 }
 
 QString ControlService::severalSearchTabsNamed(const QString &name,
-                                               size_t tabs,
+                                               size_t count,
                                                const QString &so) const
 {
     return QString("%1 search tabs are named `%2`, and nothing says which is meant, so %3")
-        .arg(tabs)
+        .arg(count)
         .arg(name, so);
 }
 
