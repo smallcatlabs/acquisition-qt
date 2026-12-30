@@ -358,6 +358,25 @@ void SearchJsonTest::whatACallerAsksInWordsIsWhatTheStoredFormAsks_data()
     QTest::newRow("a key beside an id")
         << R"({"item_level":{"min":75},"type_filters.rarity":{"value":"Rare"},"price":{"choice":false}})"
         << R"({"misc_filters.ilvl":{"min":75},"type_filters.rarity":{"value":"Rare"},"acquisition.priced":{"choice":false}})";
+    // The plainest value the filter's kind has, under the key or the id.
+    QTest::newRow("a flag as true")
+        << R"({"corrupted":true})" << R"({"misc_filters.corrupted":{"choice":true}})";
+    QTest::newRow("a flag as false")
+        << R"({"price":false})" << R"({"acquisition.priced":{"choice":false}})";
+    QTest::newRow("a list as its choice")
+        << R"({"rarity":"rare"})" << R"({"type_filters.rarity":{"value":"Rare"}})";
+    QTest::newRow("the category as its choice")
+        << R"({"category":"Captured Beasts"})"
+        << R"({"type_filters.category":{"value":"captured beasts"}})";
+    QTest::newRow("a text as the text")
+        << R"({"name":"dump \"1\" Gr\u00f6\u00dfe"})"
+        << QString::fromUtf8(R"({"acquisition.name":{"query":"dump \"1\" Größe"}})");
+    QTest::newRow("a plain value under an id")
+        << R"({"misc_filters.corrupted":true,"type_filters.rarity":"Rare","acquisition.tab":"dump"})"
+        << R"({"misc_filters.corrupted":{"choice":true},"type_filters.rarity":{"value":"Rare"},"acquisition.tab":{"query":"dump"}})";
+    QTest::newRow("the kinds beside each other")
+        << R"({"category":"Captured Beasts","corrupted":true,"item_level":{"min":75},"name":"dump"})"
+        << R"({"type_filters.category":{"value":"captured beasts"},"misc_filters.corrupted":{"choice":true},"misc_filters.ilvl":{"min":75},"acquisition.name":{"query":"dump"}})";
 }
 
 void SearchJsonTest::whatACallerAsksInWordsIsWhatTheStoredFormAsks()
@@ -461,6 +480,29 @@ void SearchJsonTest::whatACallerWritesWronglyIsRefusedWithWhatThereIs_data()
     QTest::newRow("a stat group whose rows are none")
         << R"({"filters":{"acquisition.stats":{"groups":[{"rows":[{"mod":"+# to maximum Life"}]},{"type":"not","rows":[]}]}}})"
         << QStringList{"`acquisition.stats`", "`rows`"};
+    // A value that is not of the filter's kind, with what the kind takes in
+    // its plain form.
+    QTest::newRow("a flag that is a text")
+        << R"({"filters":{"corrupted":"yes"}})"
+        << QStringList{"`corrupted`", "flag", "true or false", R"("yes" is not read)"};
+    QTest::newRow("a flag that is a number")
+        << R"({"filters":{"misc_filters.corrupted":1}})"
+        << QStringList{"`misc_filters.corrupted`", "true or false", "1 is not read"};
+    QTest::newRow("a list that is a flag")
+        << R"({"filters":{"rarity":true}})"
+        << QStringList{"`rarity`", "list", R"(written "Rare")", "true is not read"};
+    QTest::newRow("a text that is a number")
+        << R"({"filters":{"name":5}})"
+        << QStringList{"`name`", "text", R"(written "dump")", "5 is not read"};
+    QTest::newRow("a range that is a number")
+        << R"({"filters":{"item_level":75}})"
+        << QStringList{"`item_level`", "range", R"({"min":1,"max":2})", "75 is not read"};
+    QTest::newRow("sockets that are a number")
+        << R"({"filters":{"sockets":6}})"
+        << QStringList{"`sockets`", R"({"r":1,"g":1,"b":1,"w":1,"min":4,"max":6})", "6 is not read"};
+    QTest::newRow("a plain choice the list does not have")
+        << R"({"filters":{"rarity":"Rara"}})"
+        << QStringList{"`rarity`", "`Rara`", "`Rare`", "`Unique (Foil)`"};
     QTest::newRow("no such group")
         << R"({"off":["graft"]})" << QStringList{"`graft`", "`weapon`", "`misc`"};
     // Neither has a switch in the search form: a search with it off would

@@ -46,7 +46,16 @@ struct SearchFilters
 // A caller may name a filter by its key in place of its id (FilterSpec::key,
 // #998), a word that is a key of an item's row where a row says what the
 // filter asks: `item_level` for `misc_filters.ilvl`. One filter named twice,
-// by its key and by its id, is refused.
+// by its key and by its id, is refused. And it may write what the filter
+// asks in the plainest form the filter's kind has: true or false for a flag,
+// the choice for a list, the text for a text, where a state is stored as an
+// object around it. A range and sockets have no plainer form.
+//
+//   {"filters": {"category": "Rings", "corrupted": true, "item_level": {"min": 75}}}
+//
+// A plain value is put as the state that is stored for it before anything
+// is read, so there is one reading, and what is refused of a stored state
+// is refused of a plain value.
 //
 // A filter is read by the code that reads a stored one. The two readings
 // differ in what becomes of what is not understood: a store leaves it out and
