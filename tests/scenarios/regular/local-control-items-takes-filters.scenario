@@ -95,6 +95,17 @@ check control items {"search": {"filters": {"acquisition.name": {"query":"dump"}
   |     "notes": []
   | }
 
+# And the three ways it names a modifier: the game's line, that with a
+# source before it, and a total.
+check control items {"search": {"filters": {"acquisition.stats": {"groups":[{"type":"not","rows":[{"mod":"+#% to Cold Resistance"},{"mod":"implicit +# to maximum Life"},{"mod":"+#% total to Cold Resistance"}]}]}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 5,
+  |     "matched": 5,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
 # A search that is not read whole is refused, and the sentence names what
 # there is. An id that no filter has:
 check control items {"search": {"filters": {"misc_filters.item_level": {"min": 75}}}}
