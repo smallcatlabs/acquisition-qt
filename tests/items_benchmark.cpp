@@ -48,7 +48,9 @@
 //   --write-store <d>
 //                 Writes the fixtures into a new user store in the empty
 //                 directory d, with the application's own code, and ends: a
-//                 store to try --store on that is nobody's.
+//                 store to try --store on that is nobody's. So it is refused
+//                 together with --store or --replies, before either is
+//                 opened: it copies no account's replies.
 //
 // The fixtures are the scenes and the sample of this source tree
 // (tests/fixtures/scenes, tests/fixtures/payloads), every Path of Exile 1
@@ -1582,10 +1584,11 @@ namespace {
 
     // ---- A store to try --store on -----------------------------------------
 
-    // Writes the replies of `source` into a new user store in `dir`, with
-    // the application's own code, and says where it is. So --store can be
-    // tried without a store of a person's. A directory that holds anything
-    // is refused: no store that exists is opened here.
+    // Writes the replies of `source`, which is the fixtures (main refuses
+    // any other), into a new user store in `dir`, with the application's
+    // own code, and says where it is. So --store can be tried without a
+    // store of a person's. A directory that holds anything is refused: no
+    // store that exists is opened here.
     int writeStore(Source &source, const QString &dir)
     {
         const QDir::Filters everything = QDir::AllEntries | QDir::Hidden | QDir::System
@@ -1655,7 +1658,7 @@ int main(int argc, char *argv[])
     const QCommandLineOption out_option("out", "A JSON file for the numbers.", "file");
     const QCommandLineOption
         write_store_option("write-store",
-                           "Write the replies into a new user store in this directory, and end.",
+                           "Write the fixtures into a new user store in this directory, and end.",
                            "dir");
     parser.addOptions({items_option,
                        store_option,
@@ -1685,6 +1688,16 @@ int main(int argc, char *argv[])
                          "give the name of a new one\n");
             return 2;
         }
+    }
+    // The store --write-store makes is nobody's: it is of the fixtures of
+    // this source tree, never of a store's replies or a directory's, which
+    // hold an account's names, ids and notes.
+    if (parser.isSet(write_store_option)
+        && (parser.isSet(store_option) || parser.isSet(replies_option))) {
+        std::fprintf(stderr,
+                     "--write-store writes the fixtures of the source tree and nothing else: "
+                     "it is not given together with --store or --replies\n");
+        return 2;
     }
     const qsizetype asked = parser.isSet(items_option) ? parser.value(items_option).toLongLong()
                                                        : 0;

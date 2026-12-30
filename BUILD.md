@@ -955,7 +955,8 @@ written to it; what a write-ahead log beside it still holds is not read.
 Of a store the program prints counts and sizes only: no name, no note, no
 id, and not the values it chose to search for. `--write-store <dir>` writes
 the fixtures into a new user store in an empty directory, to try `--store`
-on a store that is nobody's.
+on a store that is nobody's; it is refused together with `--store` or
+`--replies`, so it copies no account's replies.
 
 ### Mutation check (hand-run, not a test)
 
