@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Tom Holz
+
+#pragma once
+
+#include <QJsonObject>
+#include <QJsonValue>
+#include <QSet>
+#include <QString>
+#include <QStringList>
+
+#include <expected>
+#include <optional>
+#include <vector>
+
+// The one rule by which the control's tools select rows (#995): a row of an
+// answer is selected by what it says. This file is the rule and knows
+// nothing of what a row is of: whoever answers rows says which keys a row
+// can have, each with its kind, and asks here of each row whether an
+// argument selects it. The places are selected so (placeselector.h).
+//
+// The argument is one JSON object. Each of its keys asks something of what a
+// row says under that key; the keys narrow each other, and an object without
+// keys, like no argument at all, selects every row:
+//
+//   {"type": ["QuadStash", "MapStash"], "index": {"max": 9}, "checked": true}
+//
+// A key is asked by its kind: a text by one text or a list of alternatives,
+// each exact; a number by {"min": 1, "max": 9}, with either or both; a flag
+// by true or false. A time is said by a row and never asked. A row that has
+// no such key answers to nothing asked of it.
+
+// How a key of a row is asked, which is how a row says it.
+enum class RowKeyKind { Text, Number, Flag, Time };
+
+// A key a row can have.
+struct RowKey
+{
+    QString key;
+    RowKeyKind kind;
+    // The values there are, where they are few and not to be guessed: said
+    // after the key wherever the keys are listed.
+    QString values = {};
+};
+
+// The word for a kind, as `help` says it of a key: `text`, `number`.
+QString RowKindWord(RowKeyKind kind);
+
+// The keys by their kind, each kind with what it takes: what a refusal says
+// of an argument, and what the list of the tools can.
+QString RowKeysListed(const std::vector<RowKey> &keys);
+
+// What one argument asks of rows.
+class RowSelector
+{
+public:
+    // Reads `argument`, which a tool takes under `name`, as one that asks of
+    // rows with `keys`. Where the call does not give it (IsGiven), nothing is
+    // asked, and a key of it that is not given says nothing. An argument
+    // that cannot be read, for a key that is not among `keys` or a value
+    // that is not of the key's kind, is refused: the error is the sentence
+    // that says what is wrong and names the keys there are, with what each
+    // takes.
+    static std::expected<RowSelector, QString> Read(const QString &name,
+                                                    const std::vector<RowKey> &keys,
+                                                    const QJsonValue &argument);
+
+    // The argument gives no key, as {} does: every row is selected.
+    bool asksNothing() const { return m_asked.empty(); }
+
+    // Whether the argument gives `key`. A row is selected by the keys asked
+    // and no other, so whoever makes a row at a cost makes it of these.
+    bool asks(const QString &key) const;
+
+    // Whether `row` has what every key asks.
+    bool selects(const QJsonObject &row) const;
+
+    // Takes note of the texts asked that `row` has. A text that a row has
+    // has matched, also where another key leaves that row out, so this is
+    // asked of every row there is, selected or not.
+    void sees(const QJsonObject &row);
+
+    // The texts asked that no row seen has, by key, in the order asked and
+    // each once: {"name": ["Sale 9"]}. It is not an error, and a tool says
+    // it in its answer.
+    QJsonObject matchedNothing() const;
+
+private:
+    // What a key of the argument asks, of which its kind reads one part.
+    struct Asked
+    {
+        QString key;
+        RowKeyKind kind;
+        QStringList texts = {};
+        std::optional<double> at_least = {};
+        std::optional<double> at_most = {};
+        bool flag = false;
+        // The texts asked that a row seen has.
+        QSet<QString> matched = {};
+    };
+
+    static std::expected<Asked, QString> Ask(const RowKey &key, const QJsonValue &value);
+    static bool Answers(const Asked &asked, const QJsonValue &said);
+
+    std::vector<Asked> m_asked;
+};

@@ -38,11 +38,11 @@ class LocationInventory;
 //
 //   {"type": ["QuadStash", "MapStash"], "index": {"max": 9}, "checked": true}
 //
-// A key is asked by its kind, in the shapes the filters of a search have: a
-// text by one text or a list of alternatives, each exact; a number by
-// {"min": 1, "max": 9}, with either or both; a flag by true or false. A
-// field that says nothing of a place is not in its row, and the place then
-// answers to nothing asked of that field: a character has no `type`.
+// How a key is asked, by its kind, and what is refused, is the rule every
+// row of an answer is selected by, and is written once (rowselector.h): the
+// table gives it the keys, and a place answers it by its row. A field that
+// says nothing of a place is not in its row, and the place then answers to
+// nothing asked of that field: a character has no `type`.
 //
 // A place's id is the game's own, of a stash tab as of a character
 // (ItemLocation::id). It means one place where a name can mean several.
