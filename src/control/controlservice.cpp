@@ -190,42 +190,6 @@ namespace {
         return true;
     }
 
-    // What a column says of an item as a row holds it, by the column's kind
-    // (Column::rowKind). A flag's cell holds a mark where the item has the
-    // flag, and the row says true. A number's cell is the number: one with a
-    // fraction (the DPS columns) is held to six significant digits, which is
-    // how the window's item list shows it, since the list has Qt's default
-    // delegate, and that writes a number so
-    // (QStyledItemDelegate::displayText). A list given a delegate of its own
-    // would show another number than a row says, and this is the line to
-    // change with it. A number's cell that holds a text is the number where
-    // the text is wholly one (`20`, `1.40`) or one followed by `%` (`5.00%`,
-    // `26%`). One followed by `/` and a number is the first number: the game
-    // writes a stack with the size it can have (`5/40`), and how many the
-    // stack holds is the number a row says and bounds are asked of; the size
-    // it can have is in the item's text. Any other text stays the text it
-    // is, and is then within no bounds (rowselector.h). Anything else is
-    // the cell's text.
-    QJsonValue Shown(Column::RowKind kind, const QVariant &said)
-    {
-        switch (kind) {
-        case Column::RowKind::Flag:
-            return true;
-        case Column::RowKind::Number: {
-            if (said.typeId() == QMetaType::Double) {
-                return QString::number(said.toDouble(), 'g', 6).toDouble();
-            }
-            static const QRegularExpression number("^(-?\\d+(\\.\\d+)?)(%|/\\d+(\\.\\d+)?)?$");
-            const QString text = said.toString();
-            const QRegularExpressionMatch match = number.match(text);
-            return match.hasMatch() ? QJsonValue(match.captured(1).toDouble()) : QJsonValue(text);
-        }
-        case Column::RowKind::Text:
-            break;
-        }
-        return said.toString();
-    }
-
     // Where a price in force comes from, as a row says it (`price_from`).
     QString PriceFrom(PriceSource source)
     {
@@ -300,9 +264,9 @@ namespace {
                   [](const ItemRead &of) -> QJsonValue { return of.place.id(); }},
         // What the window says by a colour and by nothing: the item's
         // rarity and its category, each as the list of the filter of that
-        // name spells the choice (`type_filters.rarity`,
-        // `type_filters.category`), so what a row says can be asked of a
-        // search too. An item without a rarity, such as a gem, has no
+        // key spells the choice (FilterSpec::key: `rarity`, `category`), so
+        // what a row says can be asked of a search too, under the same
+        // word. An item without a rarity, such as a gem, has no
         // `rarity`, and one whose base type the game data does not have has
         // no `category`.
         ItemField{"rarity",
@@ -462,7 +426,7 @@ namespace {
             const auto before = row.constFind(key);
             row.insert(key,
                        (before == row.constEnd())
-                           ? Shown(column->rowKind(), said)
+                           ? RowValue(column->rowKind(), said)
                            : QJsonValue(before->toVariant().toString() + ", " + said.toString()));
         }
         return row;
@@ -517,7 +481,7 @@ namespace {
         QJsonObject values;
         for (const QString &mod : mods) {
             if (const auto stat = item.mod_table().find(mod); stat != item.mod_table().end()) {
-                values.insert(mod, Shown(Column::RowKind::Number, stat->second));
+                values.insert(mod, RowValue(Column::RowKind::Number, stat->second));
             }
         }
         return values;

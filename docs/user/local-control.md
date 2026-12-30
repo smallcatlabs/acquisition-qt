@@ -330,7 +330,7 @@ worth.
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs, or with `wait` how it ended; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `places` does |
 | `items` | looks | the items Acquisition holds in the league, or those its argument `items` selects by what their rows say, those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each; with `detail`, each with the whole item as text |
-| `searches` | looks | the search tabs of the window: the name of each, its filters as `search` takes them, how many items match it, which one is shown, and its search as a trade site link |
+| `searches` | looks | the search tabs of the window: the name of each, its filters as Acquisition stores them, which `search` takes too, how many items match it, which one is shown, and its search as a trade site link |
 | `open_search` | acts | gives a search tab of the window the filters its argument `search` asks, and shows it: the tab its argument `name` names, whose earlier filters are then gone, or a new tab of that name |
 | `close_search` | acts | closes the search tab of the window that its argument `name` names, for good, and says which tabs are left |
 | `help` | looks | one tool or one argument in full, named by its argument `topic`; without it, the topics. Answered without Acquisition. With the topic `filters`, every filter a search can ask, which the running Acquisition answers |
@@ -747,9 +747,9 @@ answers your rings and amulets of item level 80 or more that have no price.
 
 - Every key but `mods` is a key of the argument
   [`items`](#selecting-items-by-what-their-rows-say-items), by its kind:
-  `{"items": {"rarity": "Rare"}}`. What a row says as `rarity` or `category`
-  can also be asked of a [search](#filters-of-your-own-filters):
-  `{"type_filters.rarity": {"value": "Rare"}}`.
+  `{"items": {"rarity": "Rare"}}`. Where a filter of the search form asks
+  what a row says, a [search](#filters-of-your-own-filters) asks it under
+  the same key: `{"search": {"filters": {"rarity": "Rare"}}}`.
 - A flag is `true`, or the key is not in the row: no row says `false`, and
   `{"corrupted": false}` of `items` selects the rows without the key.
 - A number is a number, as in `"quality":20`. A chance the window shows
@@ -765,11 +765,11 @@ answers your rings and amulets of item level 80 or more that have no price.
   `detail`. *Last Update* is in no row: it says how long ago a price was
   set, so it would differ from one call to the next.
 - `mods` is in a row where the search asks for modifiers by name, with the
-  [stat filters](mods-and-pseudomods.md#the-stat-filters) (`acquisition.stats`
-  of `filters`, the stats of a trade link, or those of a search tab):
+  [stat filters](mods-and-pseudomods.md#the-stat-filters) (`mods` of
+  `filters`, the stats of a trade link, or those of a search tab):
 
   ```
-  acquisition control items '{"search": {"filters": {"acquisition.stats": {"groups": [{"rows": [{"mod": "+# to maximum Life", "min": 60}]}]}}}}'
+  acquisition control items '{"search": {"filters": {"mods": {"+# to maximum Life": {"min": 60}}}}}'
   ```
 
   ```
@@ -870,18 +870,17 @@ acquisition control searches
 - `current` is `true` for the tab the window shows.
 - `filters` is what the tab asks, as Acquisition stores a search: a key for
   each filter that asks something, which is the filter's id, and under it
-  what the filter asks. A tab that asks nothing has `{}`. `off` is in the row
-  when groups of filters are switched off in the tab, and lists them. The
-  two are what [`search`](#filters-of-your-own-filters) takes under the same
-  keys, so a tab's search can be given back, as it is or with a value
-  changed:
+  the filter's state. A tab that asks nothing has `{}`. `off` is in the row
+  when groups of filters are switched off in the tab, and lists them.
+  [`search`](#filters-of-your-own-filters) reads this form too, beside the
+  shorter one you write yourself, so a tab's search can be given back, as it
+  is or with a value changed:
 
   ```
   acquisition control items '{"search": {"filters": {"acquisition.priced": {"choice": false}, "armour_filters.ar": {"min": 300}, "misc_filters.ilvl": {"min": 80}, "type_filters.category": {"value": "rings"}}, "off": ["armour"]}}'
   ```
 
-  answers what the tab *Rings* above would match from item level 80. So a
-  search you build in the window shows how one is written.
+  answers what the tab *Rings* above would match from item level 80.
 
   The [stat filters](mods-and-pseudomods.md#the-stat-filters) of a tab can
   hold a row you added and have not filled, or a group without a row. They
@@ -919,7 +918,7 @@ The tool does not open a tab, and changes none.
 ### `open_search`
 
 ```
-acquisition control open_search '{"name": "Unpriced rings", "search": {"filters": {"type_filters.category": {"value": "Rings"}, "acquisition.priced": {"choice": false}}}}'
+acquisition control open_search '{"name": "Unpriced rings", "search": {"filters": {"category": "Rings", "price": false}}}'
 ```
 
 ```
@@ -961,7 +960,8 @@ form shows the filters, which you can go on editing.
   then no tab is made or changed.
 - `searches` in the answer has one row: the row the tool
   [`searches`](#searches) answers for the tab, with the filters as the tab
-  now holds them and, as `items`, how many of your items match. It has no
+  now holds them, which is the form Acquisition stores, and, as `items`, how
+  many of your items match. It has no
   `trade_link`: `searches` with `"detail": "full"` answers the tab's. `notes` is
   for a search that is a trade site link, and is empty otherwise: a sentence
   for each thing the link asks that the tab does not, where **Import Trade
@@ -1030,20 +1030,24 @@ object with one of these keys:
 
 | Key | Value | The items are those that match |
 |---|---|---|
-| `filters` | what each filter of the [search form](searching.md#the-search-form) asks, under the filter's id | those filters; with `off`, a list of groups, those groups are switched off |
+| `filters` | what each filter of the [search form](searching.md#the-search-form) asks, under the filter's key | those filters; with `off`, a list of groups, those groups are switched off |
 | `trade` | a search link of the Path of Exile 1 trade site, or the last part of one | the search the link holds, as [**Import Trade Link**](trade-links.md#opening-a-trade-site-link) opens it |
 | `tab` | the name of a search tab of the window, as `searches` lists it | the filters of that tab, as they are now |
 
 ```
-acquisition control items '{"search": {"filters": {"misc_filters.ilvl": {"min": 75}, "acquisition.priced": {"choice": false}}}, "places": {"type": "QuadStash"}}'
+acquisition control items '{"search": {"filters": {"item_level": {"min": 75}, "price": false}}, "places": {"type": "QuadStash"}}'
 ```
 
 answers your items in quad tabs that have item level 75 or more and no price.
-(These two things a row says, so the argument
-[`items`](#selecting-items-by-what-their-rows-say-items) asks them more
-shortly: `{"items": {"item_level": {"min": 75}, "price": false}}`. A search
-is for what no row says, such as a modifier, sockets or a requirement; for a
-search tab of the window or a trade site link; and for `open_search`.)
+A row says these two things as well, so the argument
+[`items`](#selecting-items-by-what-their-rows-say-items) asks them in the
+same words: `{"items": {"item_level": {"min": 75}, "price": false}}`. The
+two differ in this: `items` asks what a row says, exactly, and a search asks
+what the search form asks, so a part of a name finds an item and an item
+without quality counts as quality 0; and a search is what a search tab can
+hold. What only a filter asks, such as a modifier, sockets or a requirement,
+takes a search. So does a search tab of the window, a trade site link, and
+`open_search`.
 
 - `items` runs the search for this one call, beside the window: no search
   tab is opened, changed or shown, and what you have typed into the search
@@ -1057,54 +1061,72 @@ search tab of the window or a trade site link; and for `open_search`.)
 
 ### Filters of your own: `filters`
 
-`filters` is a search as Acquisition stores one: a JSON object with a key for
-each filter that asks something, which is the filter's id, and under it what
-the filter asks.
+`filters` is a JSON object with a key for each filter that asks something,
+and under it what the filter asks.
 
 ```
 {"search": {"filters": {
-    "type_filters.category": {"value": "Rings"},
-    "misc_filters.ilvl": {"min": 75},
-    "acquisition.priced": {"choice": false},
-    "acquisition.stats": {"groups": [{"type": "and",
-        "rows": [{"mod": "+#% to Cold Resistance", "min": 30}]}]}}}}
+    "category": "Rings",
+    "item_level": {"min": 75},
+    "price": false,
+    "mods": {"+#% to Cold Resistance": {"min": 30}}}}}
 ```
 
 asks for rings of item level 75 or more that have no price and 30 or more
 cold resistance. An item matches when it passes every filter, as in the
 search form.
 
-- The filters are those of the [search form](searching.md#filters). A filter
-  the trade site has too keeps the site's id (`misc_filters.ilvl`,
-  `type_filters.category`); one that is Acquisition's own begins with
-  `acquisition.` (`acquisition.priced`, `acquisition.tab`,
-  `acquisition.legacy`). So this says what a trade link cannot: whether an
-  item has a price, which tab it is in, whether it is legacy.
-- `help` with the topic `filters` lists every filter: its id, its name, its
+- The filters are those of the [search form](searching.md#filters), and a
+  filter's key is a word. Where an item's row says what the filter asks, it
+  is the row's key (`category`, `item_level`, `corrupted`, `price`);
+  otherwise it is the filter's name in words (`required_level`, `sockets`,
+  `map_tier`). A search says what a trade link cannot: whether an item has a
+  price, which place it is in, whether it is legacy.
+- `help` with the topic `filters` lists every filter: its key, its id, its
   kind, and for a list its choices, such as the item types of the *Type*
-  list, which it calls *Category*. It is a text of about 6,500 characters.
-  For an example, build a search in the window: [`searches`](#searches)
-  answers each tab's `filters` in this form.
+  list, which it calls `category`. It is a text of about 6,500 characters.
 
   ```
   acquisition control help '{"topic": "filters"}'
   ```
 
-- How a filter is written follows its kind:
+- What is written under a filter's key follows its kind:
 
   | Kind | Written | Asks |
   |---|---|---|
-  | text | `{"query": "dump"}` | the text is in what the filter reads, capitals aside |
-  | list | `{"value": "Rare"}` | one of the list's choices, capitals aside |
+  | flag | `true` or `false` | `true` for an item that has it, `false` for one that has not |
+  | list | `"Rare"` | one of the list's choices, capitals aside |
+  | text | `"dump"` | the text is in what the filter reads, capitals aside |
   | range | `{"min": 1, "max": 2}` | a number within the bounds; either may be left out |
-  | flag | `{"choice": true}` | `true` for an item that has it, `false` for one that has not |
   | sockets | `{"r": 1, "g": 1, "b": 1, "w": 1, "min": 4, "max": 6}` | at least that many sockets of each colour, and that many in all; any of the keys |
-  | mods | `{"groups": [{"type": "and", "rows": [{"mod": "+# to maximum Life", "min": 60}]}]}` | the [stat filters](mods-and-pseudomods.md#the-stat-filters): groups of the types `and`, `not`, `if`, `count` and `weighted_sum`, each with rows; a row can have `min`, `max`, `weight` and `"enabled": false`, a group `min`, `max` and `"enabled": false` |
+  | mods | `{"+# to maximum Life": {"min": 60}, "+#% to Cold Resistance": true}` | the item has every modifier named: within the range, or with `true` at all |
 
 - A modifier is named as the search form names it: its line as the game
   writes it, with `#` for each number, and if you want only one
   [source](mods-and-pseudomods.md#sources) of it, that source and a space
   before it: `+# to maximum Life`, `implicit +# to maximum Life`.
+- **The stored form.** Acquisition stores a search in another form, and
+  [`searches`](#searches) answers a tab's `filters` in it: each filter under
+  its id (`misc_filters.ilvl`, `type_filters.category`, and
+  `acquisition.priced` for one that is Acquisition's own), with a flag as
+  `{"choice": true}`, a list as `{"value": "Rare"}`, a text as
+  `{"query": "dump"}`, and the modifiers as the groups of the
+  [stat filters](mods-and-pseudomods.md#the-stat-filters). `filters` reads
+  that form too, under a filter's id or its key, so what `searches` answers
+  can be given back. A filter is asked once: its key and its id in one
+  search are refused.
+- What the stat filters ask beyond a range for each modifier is written in
+  the stored form, under `mods`: groups of the types `and`, `not`, `if`,
+  `count` and `weighted_sum`, each with rows; a row can have `min`, `max`,
+  `weight` and `"enabled": false`, a group `min`, `max` and
+  `"enabled": false`. This asks for at least one of the two:
+
+  ```
+  {"mods": {"groups": [{"type": "count", "min": 1, "rows": [
+      {"mod": "+# to maximum Life", "min": 60},
+      {"mod": "+#% to Cold Resistance", "min": 30}]}]}}
+  ```
+
 - `off` goes beside `filters` and lists groups of filters that are switched
   off, as the check box at a group's heading does: `{"filters": {…}, "off":
   ["weapon"]}`. The groups are `weapon`, `armour`, `sockets`, `requirements`,
@@ -1113,14 +1135,14 @@ search form.
   with the item types and modifiers of that game.
 - **A search that is not read whole is refused**, so that no call answers
   items for a search other than the one written. The answer says what is
-  wrong and names what there is: for an id that no filter has, the filters;
+  wrong and names what there is: for a key that no filter has, the filters;
   for a filter written as another kind, how its kind is written; for a
   choice a list does not have, the list's choices; for a modifier that none
   of your items and no game data has, the nearest names; for a group that
   cannot be switched off, the groups.
 
   ```
-  `type_filters.category` has no choice `helm`: it has `Helmets`
+  `category` has no choice `helm`: it has `Helmets`
   ```
 
 - `filters` is refused until the game data has loaded, since the item types

@@ -401,10 +401,13 @@ namespace corpus {
                     out << "  " + spec.id + ": " + found.join("; ");
                 }
             } else if (const auto *bounds = std::get_if<MinMaxPayload>(&spec.payload)) {
-                if (!bounds->present(item)) {
+                // An item without the number is compared as what the filter
+                // counts it as (MinMaxPayload::absent), or not at all.
+                const bool present = bounds->present(item);
+                if (!present && !bounds->absent) {
                     continue;
                 }
-                const double value = bounds->value(item);
+                const double value = present ? bounds->value(item) : *bounds->absent;
                 if (value == 0.0) {
                     zero << spec.id;
                 } else {

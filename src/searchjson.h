@@ -43,6 +43,27 @@ struct SearchFilters
 //
 //   {"filters": {"misc_filters.ilvl": {"min": 75}}, "off": ["weapon"]}
 //
+// A caller may name a filter by its key in place of its id (FilterSpec::key,
+// #998), a word that is a key of an item's row where a row says what the
+// filter asks: `item_level` for `misc_filters.ilvl`. One filter named twice,
+// by its key and by its id, is refused. And it may write what the filter
+// asks in the plainest form the filter's kind has: true or false for a flag,
+// the choice for a list, the text for a text, where a state is stored as an
+// object around it. A range and sockets have no plainer form. The modifiers
+// have a short one: under the name of each modifier a range, or true for an
+// item that has it, which is one group that asks all of them, the group the
+// search form starts with. It is told from the stored state by its keys,
+// which are names of modifiers where a state has `groups`; what else the
+// stats can ask (another type of group, a weight, a row switched off) is
+// written as it is stored.
+//
+//   {"filters": {"category": "Rings", "corrupted": true, "item_level": {"min": 75},
+//                "mods": {"+#% total to Cold Resistance": {"min": 30}}}}
+//
+// A plain value is put as the state that is stored for it before anything
+// is read, so there is one reading, and what is refused of a stored state
+// is refused of a plain value.
+//
 // A filter is read by the code that reads a stored one. The two readings
 // differ in what becomes of what is not understood: a store leaves it out and
 // goes on, since a search another version stored is the user's all the same,
@@ -53,8 +74,9 @@ struct SearchFilters
 // hold, a row that names none, and a group that has no switch. The error is
 // one sentence that says what is wrong and names what there is: the filters,
 // what a filter of the kind takes, the list's choices, the nearest names
-// (ModNameList::Matches). A choice is read whatever its case, and is held as
-// the search form holds it.
+// (ModNameList::Matches), with the filters by their keys and the filter that
+// is refused by the name the caller gave it. A choice is read whatever its
+// case, and is held as the search form holds it.
 std::expected<SearchFilters, QString> ReadFilters(const QString &json,
                                                   const FilterCatalog &catalog,
                                                   const ModNameList &mod_names);
@@ -78,10 +100,13 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
 QString WriteFilters(const Search &search);
 
 // What ReadFilters reads, said for a caller who has not seen a stored search:
-// how `filters` and `off` are written, how a state of each kind of filter is
-// written and what it asks, and every filter of `catalog` by its group, with
-// its id, its caption, its kind and, for a list, its
-// choices. It is printed from the catalogue and from the states as they are
-// stored, so a filter that is added is in it, and a member that is renamed
-// is renamed in it. Lines of text, for a reader who reads all of it.
+// how `filters` and `off` are written, what a filter of each kind takes in
+// words and what it asks, how the kind is stored where that is another form
+// (said once, at the kind), and every filter of `catalog` by its group, with
+// its key, its id, its kind and, for a list, its choices, for a range what
+// an item without the number counts as (MinMaxPayload::absent). It is printed from
+// the catalogue and from the states as they are stored, so a filter that is
+// added is in it, and a member that is renamed is renamed in it. Lines of
+// text, for a reader who reads all of it: it is no longer than it was before
+// the keys (#998), and what is added to it takes the place of something.
 QString DescribeFilters(const FilterCatalog &catalog);

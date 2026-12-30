@@ -41,8 +41,11 @@
 #include <QJsonObject>
 #include <QSet>
 
+#include <algorithm>
 #include <array>
 #include <clocale>
+#include <functional>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <string>
@@ -53,6 +56,7 @@
 #include "corpusdump.h"
 #include "corpusrules.h"
 #include "filters/filterspec.h"
+#include "search.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "transcriptchanges.h"
@@ -304,6 +308,7 @@ private slots:
     void aMissingGoldenFileIsReported();
     void theGameDataReachesTheItems();
     void everyRuleOfAnItemCanFail();
+    void theRuleOfASharedKeyCanFail();
 
     // #390.
     void aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded();
@@ -451,6 +456,10 @@ std::vector<corpus::Violation> GoldenTest::violationsOf(const Sample &sample,
                                                         const corpus::Reply &reply) const
 {
     std::vector<corpus::Violation> found = corpus::itemViolations(reply);
+    // What a row and a filter say under one key, with the columns of a
+    // search on the filters the reply was read with.
+    const Search search(*m_buyouts->manager, "Rules", *loadedOf(sample).filters);
+    std::ranges::move(corpus::sharedKeyViolations(reply, search), std::back_inserter(found));
     const auto same = [&found, &reply](const char *rule, const corpus::Reply &again) {
         const QString change = firstChange(reply.dump, again.dump);
         if (!change.isEmpty()) {
@@ -836,6 +845,65 @@ void GoldenTest::everyRuleOfAnItemCanFail()
              QString("placeholder markup note map-tier gem requirement logged"));
     QCOMPARE(rulesBroken(*game_data, emptyGameData()),
              QString("placeholder markup note category-list map-tier gem requirement logged"));
+}
+
+// The rule `shared-key` asks a filter what a row says under the filter's key
+// (#998). The application's own filters break it for no item of the belt's
+// reply. Filters that have a column's key and read something else do: a
+// range that reads another number, a flag that says the opposite, and one
+// that says the same of every item.
+void GoldenTest::theRuleOfASharedKeyCanFail()
+{
+    const auto wire = json::readStash(readScene("stash-one-belt.json"));
+    QVERIFY(wire.has_value());
+    const auto broken = [this, &wire](const FilterCatalog &filters) {
+        const corpus::Reply reply = corpus::readReply(emptyGameData(),
+                                                      wire.value(),
+                                                      corpus::dumpShop,
+                                                      &filters);
+        const Search search(*m_buyouts->manager, "Rules", filters);
+        QStringList what;
+        for (const corpus::Violation &violation : corpus::sharedKeyViolations(reply, search)) {
+            what << violation.rule + ": " + violation.what;
+        }
+        return what;
+    };
+    QCOMPARE(broken(BuildFilterCatalog(*m_buyouts->manager, emptyGameData())), QStringList());
+
+    const auto range = [](const char *key, std::function<double(const Item &)> value) {
+        return FilterSpec{QString("wrong.") + key,
+                          key,
+                          key,
+                          FilterGroup::Misc,
+                          RefreshMode::Immediate,
+                          MinMaxPayload{std::move(value),
+                                        [](const Item &) { return true; },
+                                        std::nullopt}};
+    };
+    const auto flag = [](const char *key, std::function<bool(const Item &)> predicate) {
+        return FilterSpec{QString("wrong.") + key,
+                          key,
+                          key,
+                          FilterGroup::Misc,
+                          RefreshMode::Immediate,
+                          BoolPayload{std::move(predicate)}};
+    };
+    const FilterCatalog wrong({
+        range("item_level", [](const Item &item) { return item.ilvl() + 1; }),
+        flag("corrupted", [](const Item &item) { return !item.corrupted(); }),
+        flag("price", [](const Item &) { return true; }),
+        // Right: the rule says nothing of it.
+        flag("crafted", [](const Item &item) { return item.crafted(); }),
+    });
+    QCOMPARE(broken(wrong),
+             QStringList({
+                 "shared-key: price: the row says nothing, and the filter wrong.price asked "
+                 "false does not find the item",
+                 "shared-key: corrupted: the row says nothing, and the filter wrong.corrupted "
+                 "asked false does not find the item",
+                 "shared-key: item_level: the row says 78, and the filter wrong.item_level "
+                 "asked {\"min\": 77.99922, \"max\": 78.00078} does not find the item",
+             }));
 }
 
 // The game data gives some names entries of several item classes. Which one

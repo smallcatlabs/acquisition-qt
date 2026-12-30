@@ -32,73 +32,73 @@ check control help {"topic": 5}
 # kind, and for a list its choices, of which the Type list's are the game
 # data's. So this one topic is the running application's to say.
 check control help {"topic": "filters"}
-  | `filters` of `search` is what each filter of Acquisition's search form asks, as Acquisition stores a search: {"<id>": <state>, ...}, with a key for each filter that asks something. An item matches when it matches every filter. `off`, beside `filters`, lists the groups of filters that are switched off and ask nothing, of `weapon`, `armour`, `sockets`, `requirements`, `map`, `misc`: {"filters": {...}, "off": ["weapon"]}. What is not read whole is refused, and the sentence names what there is.
+  | `filters` of `search` is what each filter of Acquisition's search form asks, under the filter's key, which is that of an item's row where a row says the same: {"<key>": <value>, ...}. An item must match every filter. `off`, beside `filters`, lists the groups of filters switched off, which ask nothing, of `weapon`, `armour`, `sockets`, `requirements`, `map`, `misc`: "off": ["weapon"]. What is not read whole is refused, and the sentence names what there is. `searches` answers each filter under its id with its stored state, and that form is read too.
   |
-  | A state is written by the filter's kind:
-  |   text: {"query":"dump"}. What the filter reads holds the text, case ignored.
-  |   list: {"value":"Rare"} with one of its choices. The choice, written in any case.
-  |   range: {"min":1,"max":2} with either or both. The item's number is within the bounds; an item that has no such number matches no bound.
-  |   sockets: {"r":1,"g":1,"b":1,"w":1,"min":4,"max":6} with any of them. At least so many red, green, blue and white sockets, and a number of sockets within `min` and `max`, among those the filter is of.
-  |   flag: {"choice":true} or false. The item has it, or with false has it not.
-  |   mods: {"groups":[{"type":"count","rows":[{"mod":"+# to maximum Life","min":60,"max":90,"weight":2,"enabled":true}],"min":1,"max":2,"enabled":true}]}, where a row needs only its `mod` and a group only its `rows`. An item matches when it matches every group. A row matches when the item has the modifier, with a value within the row's `min` and `max`. A group's `type` is `and` (every row matches), `not` (no row matches), `if` (every row whose modifier the item has matches), `count` (the number of rows that match is within the group's `min` and `max`), `weighted_sum` (the values of the rows that match, each times its row's `weight`, add up to within the group's `min` and `max`). `"enabled":false` switches a row or a group off. `mod` is the modifier's name: its line as the game writes it, with `#` for each number (`+#% to Cold Resistance`); a source and a space before that, for the lines of that source alone (`implicit +# to maximum Life`; the sources are `explicit`, `implicit`, `crafted`, `fractured`, `enchant`); or a total that several lines add up to (`+#% total to Cold Resistance`). A name that is no modifier's is refused with the nearest names, so part of a name finds the whole.
+  | A value is written by the filter's kind:
+  |   text: "dump". What the filter reads holds the text, case ignored. Stored: {"query":"dump"}.
+  |   list: "Rare" with one of its choices. Case ignored. Stored: {"value":"Rare"}.
+  |   range: {"min":1,"max":2} with either or both. The item's number is within them; without one it matches no bound, unless its filter says what none is.
+  |   sockets: {"r":1,"g":1,"b":1,"w":1,"min":4,"max":6} with any of them. At least that many red, green, blue and white sockets, and `min` to `max` in all, among those the filter is of.
+  |   flag: true or false. Whether the item has it. Stored: {"choice":true}.
+  |   mods: {"+# to maximum Life":{"min":60,"max":90},"+#% to Cold Resistance":true}, a range or true under the name of each modifier. The item has every modifier named, within the range. A name is the modifier's line as the game writes it, with `#` for each number; that after a source and a space, for that source's lines alone (`implicit +# to maximum Life`; of `explicit`, `implicit`, `crafted`, `fractured`, `enchant`); or a total of several lines (`+#% total to Cold Resistance`). Stored: {"groups":[{"type":"count","rows":[{"mod":"+# to maximum Life","min":60,"max":90,"weight":2,"enabled":true}],"min":1,"max":2,"enabled":true}]}, where a row needs only its `mod` and a group only its `rows`. An item matches every group, and a row matches when the item has its `mod` within the row's `min` and `max`. By its `type` a group asks: `and`, every row matches; `not`, none does; `if`, every row whose modifier the item has does; `count`, the number that match is within the group's `min` and `max`; `weighted_sum`, so is the sum of the values that match, each times its row's `weight`. `"enabled":false` switches either off.
   |
-  | The filters, as `id (its name): kind`, and for a list its choices, by group:
+  | The filters, as `key (id): kind`, by group:
   | top
-  |   acquisition.tab (Tab): text
-  |   acquisition.name (Name): text
-  |   type_filters.category (Category): list: Any Weapon, One-Handed Weapon, One-Handed Melee Weapon, Two-Handed Melee Weapon, Any Dagger, Any One-Handed Sword, Any One-Handed Mace, Any Staff, Any Armour, Any Accessory, Any Gem, Any Jewel, Any Flask, Any Map, Any Heist Equipment, Any Heist Mission, Sanctum Relic, Any Currency, Resonator, Abyss Jewels, Amulets, Archnemesis Mods, Atlas Upgrade Items, Belts, Blueprints, Body Armours, Boots, Bows, Breachstones, Captured Beasts, Charms, Chart, Claws, Contracts, Corpses, Critical Utility Flasks, Currency, Cursed Ducat, Daggers, Delve Socketable Currency, Delve Stackable Socketable Currency, Divination Cards, Embers of the Allflame, Enshrouded Items, Expedition Logbooks, Fishing Rods, Gloves, Gold, Heist Brooches, Heist Cloaks, Heist Gear, Heist Targets, Heist Tools, Helmets, Hidden Items, Hideout Doodads, Hybrid Flasks, Idols, Incubators, Incursion Items, Instance Local Items, Jewels, Labyrinth Items, Labyrinth Map Items, Labyrinth Trinkets, Large Relics, Leaguestones, Life Flasks, Mana Flasks, Map Fragments, Maps, Medium Relics, Memories, Metamorph Samples, Microtransactions, Misc Map Items, One Hand Axes, One Hand Maces, One Hand Swords, Pantheon Souls, Pieces, Quest Items, Quivers, Relics, Rings, Rune Daggers, Sanctified Relics, Sanctum Research, Sceptres, Sentinels, Shard Hearts, Shards, Shields, Skill Gems, Small Relics, Stackable Currency, Staves, Support Gems, Thrusting One Hand Swords, Tinctures, Trinkets, Two Hand Axes, Two Hand Maces, Two Hand Swords, Utility Flasks, Vault Keys, Viscera, Wands, Warstaves, Wombgifts
-  |   type_filters.rarity (Rarity): list: Normal, Magic, Rare, Unique, Unique (Foil), Any Non-Unique
+  |   place (acquisition.tab): text
+  |   name (acquisition.name): text
+  |   category (type_filters.category): list: Any Weapon, One-Handed Weapon, One-Handed Melee Weapon, Two-Handed Melee Weapon, Any Dagger, Any One-Handed Sword, Any One-Handed Mace, Any Staff, Any Armour, Any Accessory, Any Gem, Any Jewel, Any Flask, Any Map, Any Heist Equipment, Any Heist Mission, Sanctum Relic, Any Currency, Resonator, Abyss Jewels, Amulets, Archnemesis Mods, Atlas Upgrade Items, Belts, Blueprints, Body Armours, Boots, Bows, Breachstones, Captured Beasts, Charms, Chart, Claws, Contracts, Corpses, Critical Utility Flasks, Currency, Cursed Ducat, Daggers, Delve Socketable Currency, Delve Stackable Socketable Currency, Divination Cards, Embers of the Allflame, Enshrouded Items, Expedition Logbooks, Fishing Rods, Gloves, Gold, Heist Brooches, Heist Cloaks, Heist Gear, Heist Targets, Heist Tools, Helmets, Hidden Items, Hideout Doodads, Hybrid Flasks, Idols, Incubators, Incursion Items, Instance Local Items, Jewels, Labyrinth Items, Labyrinth Map Items, Labyrinth Trinkets, Large Relics, Leaguestones, Life Flasks, Mana Flasks, Map Fragments, Maps, Medium Relics, Memories, Metamorph Samples, Microtransactions, Misc Map Items, One Hand Axes, One Hand Maces, One Hand Swords, Pantheon Souls, Pieces, Quest Items, Quivers, Relics, Rings, Rune Daggers, Sanctified Relics, Sanctum Research, Sceptres, Sentinels, Shard Hearts, Shards, Shields, Skill Gems, Small Relics, Stackable Currency, Staves, Support Gems, Thrusting One Hand Swords, Tinctures, Trinkets, Two Hand Axes, Two Hand Maces, Two Hand Swords, Utility Flasks, Vault Keys, Viscera, Wands, Warstaves, Wombgifts
+  |   rarity (type_filters.rarity): list: Normal, Magic, Rare, Unique, Unique (Foil), Any Non-Unique
   | weapon
-  |   weapon_filters.aps (Attacks per Second): range
-  |   weapon_filters.crit (Critical Chance): range
-  |   weapon_filters.dps (Damage per Second): range
-  |   weapon_filters.pdps (Physical DPS): range
-  |   weapon_filters.edps (Elemental DPS): range
-  |   acquisition.cdps (Chaos DPS): range
+  |   attacks_per_second (weapon_filters.aps): range
+  |   crit_chance (weapon_filters.crit): range
+  |   dps (weapon_filters.dps): range
+  |   physical_dps (weapon_filters.pdps): range
+  |   elemental_dps (weapon_filters.edps): range
+  |   chaos_dps (acquisition.cdps): range
   | armour
-  |   armour_filters.ar (Armour): range
-  |   armour_filters.ev (Evasion): range
-  |   armour_filters.es (Energy Shield): range
-  |   armour_filters.ward (Ward): range
-  |   armour_filters.block (Block): range
+  |   armour (armour_filters.ar): range
+  |   evasion (armour_filters.ev): range
+  |   energy_shield (armour_filters.es): range
+  |   ward (armour_filters.ward): range
+  |   block_chance (armour_filters.block): range
   | sockets
-  |   socket_filters.sockets (Sockets): sockets, of the item
-  |   socket_filters.links (Link Groups): sockets, of one group of linked sockets
+  |   sockets (socket_filters.sockets): sockets, of the item
+  |   links (socket_filters.links): sockets, of one linked group
   | requirements
-  |   req_filters.lvl (Level): range
-  |   req_filters.str (Strength): range
-  |   req_filters.dex (Dexterity): range
-  |   req_filters.int (Intelligence): range
+  |   required_level (req_filters.lvl): range, none is 0
+  |   required_strength (req_filters.str): range, none is 0
+  |   required_dexterity (req_filters.dex): range, none is 0
+  |   required_intelligence (req_filters.int): range, none is 0
   | map
-  |   map_filters.map_tier (Map Tier): range
-  |   map_filters.map_packsize (Pack Size): range
-  |   map_filters.map_iiq (Item Quantity): range
-  |   map_filters.map_iir (Item Rarity): range
-  |   map_filters.map_bonus (Atlas Drops): range
-  |   map_filters.area_level (Area Level): range
+  |   map_tier (map_filters.map_tier): range
+  |   pack_size (map_filters.map_packsize): range
+  |   item_quantity (map_filters.map_iiq): range
+  |   item_rarity (map_filters.map_iir): range
+  |   atlas_drops (map_filters.map_bonus): range
+  |   area_level (map_filters.area_level): range
   | misc
-  |   misc_filters.quality (Quality): range
-  |   misc_filters.ilvl (Item Level): range
-  |   misc_filters.gem_level (Gem Level): range
-  |   misc_filters.fractured_item (Fractured Item): flag
-  |   misc_filters.synthesised_item (Synthesised Item): flag
-  |   misc_filters.searing_item (Searing Exarch Item): flag
-  |   misc_filters.tangled_item (Eater of Worlds Item): flag
-  |   misc_filters.identified (Identified): flag
-  |   misc_filters.corrupted (Corrupted): flag
-  |   misc_filters.twice_corrupted (Twice Corrupted): flag
-  |   misc_filters.mirrored (Mirrored): flag
-  |   misc_filters.split (Split): flag
-  |   misc_filters.crafted (Crafted): flag
-  |   misc_filters.veiled (Veiled): flag
-  |   misc_filters.stack_size (Stack Size): range
-  |   misc_filters.alternate_art (Alternate Art): flag
-  |   misc_filters.mutated (Foulborn): flag
-  |   acquisition.influenced (Influenced): flag
-  |   acquisition.enchanted (Enchanted): flag
-  |   acquisition.priced (Priced): flag
-  |   acquisition.guardian (Guardian): flag
-  |   acquisition.wickerman (Wickerman): flag
-  |   acquisition.legacy (Legacy): list: Any legacy, Crucible, Scourged, Synthesised, Fractured unique, Labyrinth enchantment, Incubated, Harvest flask enchantment, Discontinued, Renamed, Old variant, Retired modifier, Old modifier value, Base implicit
+  |   quality (misc_filters.quality): range, none is 0
+  |   item_level (misc_filters.ilvl): range
+  |   gem_level (misc_filters.gem_level): range
+  |   fractured (misc_filters.fractured_item): flag
+  |   synthesised (misc_filters.synthesised_item): flag
+  |   searing_exarch (misc_filters.searing_item): flag
+  |   eater_of_worlds (misc_filters.tangled_item): flag
+  |   identified (misc_filters.identified): flag
+  |   corrupted (misc_filters.corrupted): flag
+  |   twice_corrupted (misc_filters.twice_corrupted): flag
+  |   mirrored (misc_filters.mirrored): flag
+  |   split (misc_filters.split): flag
+  |   crafted (misc_filters.crafted): flag
+  |   veiled (misc_filters.veiled): flag
+  |   stack_size (misc_filters.stack_size): range
+  |   alternate_art (misc_filters.alternate_art): flag
+  |   foulborn (misc_filters.mutated): flag
+  |   influenced (acquisition.influenced): flag
+  |   enchanted (acquisition.enchanted): flag
+  |   price (acquisition.priced): flag
+  |   guardian (acquisition.guardian): flag
+  |   wickerman (acquisition.wickerman): flag
+  |   legacy (acquisition.legacy): list: Any legacy, Crucible, Scourged, Synthesised, Fractured unique, Labyrinth enchantment, Incubated, Harvest flask enchantment, Discontinued, Renamed, Old variant, Retired modifier, Old modifier value, Base implicit
   | stats
-  |   acquisition.stats (Mods): mods
+  |   mods (acquisition.stats): mods

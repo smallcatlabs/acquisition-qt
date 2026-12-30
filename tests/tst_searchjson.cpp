@@ -32,6 +32,8 @@ private slots:
     void whatIsNoSearchIsRefusedWhole_data();
     void whatIsNoSearchIsRefusedWhole();
     void whatACallerAsksIsWhatASearchIsStoredAs();
+    void whatACallerAsksInWordsIsWhatTheStoredFormAsks_data();
+    void whatACallerAsksInWordsIsWhatTheStoredFormAsks();
     void whatAStoreLeavesOutACallerIsRefused_data() { whatIsNotKnownIsLeftOutAndLogged_data(); }
     void whatAStoreLeavesOutACallerIsRefused();
     void whatACallerWritesWronglyIsRefusedWithWhatThereIs_data();
@@ -330,6 +332,93 @@ void SearchJsonTest::whatACallerAsksIsWhatASearchIsStoredAs()
     }
 }
 
+// A caller names a filter by its key, a word (FilterSpec::key), or by the id
+// it is stored under (#998). Each row is `filters` as a caller writes them in
+// words, and the same in the stored form under the ids, which
+// whatACallerAsksIsWhatASearchIsStoredAs holds to what a stored search asks:
+// both are read to the same states.
+void SearchJsonTest::whatACallerAsksInWordsIsWhatTheStoredFormAsks_data()
+{
+    QTest::addColumn<QString>("in_words");
+    QTest::addColumn<QString>("stored");
+    // The stored form under the key.
+    QTest::newRow("a range under its key")
+        << R"({"item_level":{"min":75}})" << R"({"misc_filters.ilvl":{"min":75}})";
+    QTest::newRow("a flag's state under its key")
+        << R"({"corrupted":{"choice":true}})" << R"({"misc_filters.corrupted":{"choice":true}})";
+    QTest::newRow("a list's state under its key")
+        << R"({"rarity":{"value":"rare"}})" << R"({"type_filters.rarity":{"value":"Rare"}})";
+    QTest::newRow("a text's state under its key")
+        << R"({"place":{"query":"dump"}})" << R"({"acquisition.tab":{"query":"dump"}})";
+    QTest::newRow("sockets under their key")
+        << R"({"links":{"r":1,"min":4}})" << R"({"socket_filters.links":{"r":1,"min":4}})";
+    QTest::newRow("the mods' state under their key")
+        << R"({"mods":{"groups":[{"type":"count","rows":[{"mod":"+# to maximum Life","min":60}],"min":1}]}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"count","rows":[{"mod":"+# to maximum Life","min":60}],"min":1}]}})";
+    QTest::newRow("a key beside an id")
+        << R"({"item_level":{"min":75},"type_filters.rarity":{"value":"Rare"},"price":{"choice":false}})"
+        << R"({"misc_filters.ilvl":{"min":75},"type_filters.rarity":{"value":"Rare"},"acquisition.priced":{"choice":false}})";
+    // The plainest value the filter's kind has, under the key or the id.
+    QTest::newRow("a flag as true")
+        << R"({"corrupted":true})" << R"({"misc_filters.corrupted":{"choice":true}})";
+    QTest::newRow("a flag as false")
+        << R"({"price":false})" << R"({"acquisition.priced":{"choice":false}})";
+    QTest::newRow("a list as its choice")
+        << R"({"rarity":"rare"})" << R"({"type_filters.rarity":{"value":"Rare"}})";
+    QTest::newRow("the category as its choice")
+        << R"({"category":"Captured Beasts"})"
+        << R"({"type_filters.category":{"value":"captured beasts"}})";
+    QTest::newRow("a text as the text")
+        << R"({"name":"dump \"1\" Gr\u00f6\u00dfe"})"
+        << QString::fromUtf8(R"({"acquisition.name":{"query":"dump \"1\" Größe"}})");
+    QTest::newRow("a plain value under an id")
+        << R"({"misc_filters.corrupted":true,"type_filters.rarity":"Rare","acquisition.tab":"dump"})"
+        << R"({"misc_filters.corrupted":{"choice":true},"type_filters.rarity":{"value":"Rare"},"acquisition.tab":{"query":"dump"}})";
+    QTest::newRow("the kinds beside each other")
+        << R"({"category":"Captured Beasts","corrupted":true,"item_level":{"min":75},"name":"dump"})"
+        << R"({"type_filters.category":{"value":"captured beasts"},"misc_filters.corrupted":{"choice":true},"misc_filters.ilvl":{"min":75},"acquisition.name":{"query":"dump"}})";
+    // The modifiers in their short form: a range or true under each name,
+    // for one group that asks all of them, which is the group the search
+    // form starts with.
+    QTest::newRow("a modifier within a range")
+        << R"({"mods":{"+# to maximum Life":{"min":60,"max":90}}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"and","rows":[{"mod":"+# to maximum Life","min":60,"max":90}]}]}})";
+    QTest::newRow("a modifier the item has")
+        << R"({"mods":{"+#% to Cold Resistance":true}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"and","rows":[{"mod":"+#% to Cold Resistance"}]}]}})";
+    QTest::newRow("a modifier with no bound")
+        << R"({"mods":{"+#% to Cold Resistance":{}}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"and","rows":[{"mod":"+#% to Cold Resistance"}]}]}})";
+    QTest::newRow("modifiers, all of which are asked")
+        << R"({"mods":{"+#% to Cold Resistance":true,"+# to maximum Life":{"min":60}}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"and","rows":[{"mod":"+# to maximum Life","min":60},{"mod":"+#% to Cold Resistance"}]}]}})";
+    QTest::newRow("the short form under the id")
+        << R"({"acquisition.stats":{"implicit +# to maximum Life":{"max":40}}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"and","rows":[{"mod":"implicit +# to maximum Life","max":40}]}]}})";
+    QTest::newRow("a modifier with white space around its name")
+        << R"({"mods":{" +# to maximum Life ":true}})"
+        << R"({"acquisition.stats":{"groups":[{"rows":[{"mod":"+# to maximum Life"}]}]}})";
+    QTest::newRow("modifiers beside the other kinds")
+        << R"({"category":"Captured Beasts","mods":{"+#% to Cold Resistance":{"min":30}}})"
+        << R"({"type_filters.category":{"value":"captured beasts"},"acquisition.stats":{"groups":[{"rows":[{"mod":"+#% to Cold Resistance","min":30}]}]}})";
+}
+
+void SearchJsonTest::whatACallerAsksInWordsIsWhatTheStoredFormAsks()
+{
+    QFETCH(QString, in_words);
+    QFETCH(QString, stored);
+    const auto asked = ReadFilters(R"({"filters":)" + in_words + "}", m_catalog, modNames());
+    QVERIFY2(asked, asked ? "" : qPrintable(asked.error()));
+    const auto same = ReadFilters(R"({"filters":)" + stored + "}", m_catalog, modNames());
+    QVERIFY2(same, same ? "" : qPrintable(same.error()));
+    QVERIFY(std::ranges::any_of(same->states, IsActive));
+    for (qsizetype index = 0; index < m_catalog.size(); ++index) {
+        QVERIFY2(asked->states.at(static_cast<size_t>(index))
+                     == same->states.at(static_cast<size_t>(index)),
+                 qPrintable(m_catalog[index].key));
+    }
+}
+
 // The rows a store leaves out and logs: a caller is refused for each, by the
 // filter's id, and gets no search with the rest.
 void SearchJsonTest::whatAStoreLeavesOutACallerIsRefused()
@@ -353,9 +442,31 @@ void SearchJsonTest::whatACallerWritesWronglyIsRefusedWithWhatThereIs_data()
     QTest::addColumn<QString>("json");
     // What the sentence names: what was written, and what there is.
     QTest::addColumn<QStringList>("named");
+    // The filters there are, by their keys, whichever way the one that is
+    // none was written.
     QTest::newRow("no such filter")
         << R"({"filters":{"misc_filters.itemlevel":{"min":75}}})"
-        << QStringList{"`misc_filters.itemlevel`", "`misc_filters.ilvl`", "`acquisition.stats`"};
+        << QStringList{"`misc_filters.itemlevel`", "`item_level`", "`mods`"};
+    QTest::newRow("no such key") << R"({"filters":{"itemlevel":{"min":75}}})"
+                                 << QStringList{"`itemlevel`", "`item_level`", "`mods`"};
+    // One filter under its key and under its id: nothing says which is
+    // meant.
+    QTest::newRow("a filter given twice")
+        << R"({"filters":{"item_level":{"min":75},"misc_filters.ilvl":{"max":80}}})"
+        << QStringList{"`item_level`", "`misc_filters.ilvl`", "one filter"};
+    // A filter is named in the sentence as it was written.
+    QTest::newRow("the state of another kind under a key")
+        << R"({"filters":{"item_level":{"value":75}}})"
+        << QStringList{"`item_level`", R"({"value":75})", R"({"min":1,"max":2})"};
+    QTest::newRow("a choice the list does not have under a key")
+        << R"({"filters":{"rarity":{"value":"Rara"}}})"
+        << QStringList{"`rarity`", "`Rara`", "`Rare`", "`Unique (Foil)`"};
+    QTest::newRow("a modifier nothing is near under a key")
+        << R"({"filters":{"mods":{"groups":[{"rows":[{"mod":"Gain Onslaught"}]}]}}})"
+        << QStringList{"`mods`", "`Gain Onslaught`", "#"};
+    QTest::newRow("a stat group without rows under a key")
+        << R"({"filters":{"mods":{"groups":[{"type":"count","min":1}]}}})"
+        << QStringList{"`mods`", "`rows`"};
     QTest::newRow("the state of another kind")
         << R"({"filters":{"misc_filters.ilvl":{"value":75}}})"
         << QStringList{"`misc_filters.ilvl`", R"({"value":75})", R"({"min":1,"max":2})"};
@@ -393,6 +504,82 @@ void SearchJsonTest::whatACallerWritesWronglyIsRefusedWithWhatThereIs_data()
     QTest::newRow("a stat group whose rows are none")
         << R"({"filters":{"acquisition.stats":{"groups":[{"rows":[{"mod":"+# to maximum Life"}]},{"type":"not","rows":[]}]}}})"
         << QStringList{"`acquisition.stats`", "`rows`"};
+    // A value that is not of the filter's kind, with what the kind takes in
+    // its plain form.
+    QTest::newRow("a flag that is a text")
+        << R"({"filters":{"corrupted":"yes"}})"
+        << QStringList{"`corrupted`", "flag", "true or false", R"("yes" is not read)"};
+    QTest::newRow("a flag that is a number")
+        << R"({"filters":{"misc_filters.corrupted":1}})"
+        << QStringList{"`misc_filters.corrupted`", "true or false", "1 is not read"};
+    // A list is refused with its own choices, as a choice it does not have
+    // is: `{"legacy": true}` is what a row takes, and what is written here
+    // by whoever has read a row.
+    QTest::newRow("a list that is a flag")
+        << R"({"filters":{"rarity":true}})"
+        << QStringList{"`rarity`",
+                       "list",
+                       R"(written "Normal")",
+                       "`Normal`, `Magic`, `Rare`, `Unique`, `Unique (Foil)`, `Any Non-Unique`",
+                       "true is not read"};
+    QTest::newRow("another list that is a flag") << R"({"filters":{"legacy":true}})"
+                                                 << QStringList{"`legacy`",
+                                                                "list",
+                                                                R"(written "Any legacy")",
+                                                                "`Any legacy`, `Crucible`",
+                                                                "`Base implicit`",
+                                                                "true is not read"};
+    QTest::newRow("a list that is a state of another kind")
+        << R"({"filters":{"legacy":{"choice":true}}})"
+        << QStringList{"`legacy`", R"(written "Any legacy")", "`Any legacy`, `Crucible`"};
+    QTest::newRow("a text that is a number")
+        << R"({"filters":{"name":5}})"
+        << QStringList{"`name`", "text", R"(written "dump")", "5 is not read"};
+    QTest::newRow("a range that is a number")
+        << R"({"filters":{"item_level":75}})"
+        << QStringList{"`item_level`", "range", R"({"min":1,"max":2})", "75 is not read"};
+    QTest::newRow("sockets that are a number")
+        << R"({"filters":{"sockets":6}})"
+        << QStringList{"`sockets`", R"({"r":1,"g":1,"b":1,"w":1,"min":4,"max":6})", "6 is not read"};
+    QTest::newRow("a plain choice the list does not have")
+        << R"({"filters":{"rarity":"Rara"}})"
+        << QStringList{"`rarity`", "`Rara`", "`Rare`", "`Unique (Foil)`"};
+    // The modifiers in their short form take a range or true under a
+    // name, and a name is refused as a row's of the stored form is.
+    QTest::newRow("a modifier asked for a number")
+        << R"({"filters":{"mods":{"+# to maximum Life":60}}})"
+        << QStringList{"`mods`", "`+# to maximum Life`", "60", R"({"min":1,"max":2})", "true"};
+    QTest::newRow("a modifier asked for false")
+        << R"({"filters":{"mods":{"+# to maximum Life":false}}})"
+        << QStringList{"`mods`", "`+# to maximum Life`", "false", "`groups`"};
+    QTest::newRow("a modifier asked for a range with another key")
+        << R"({"filters":{"mods":{"+# to maximum Life":{"minimum":60}}}})"
+        << QStringList{"`mods`",
+                       "`+# to maximum Life`",
+                       R"({"minimum":60})",
+                       R"({"min":1,"max":2})"};
+    QTest::newRow("a short modifier that is part of a name")
+        << R"({"filters":{"mods":{"cold resistance":true}}})"
+        << QStringList{"`mods`",
+                       "`cold resistance`",
+                       "`+#% to Cold Resistance`",
+                       "`+#% to Fire and Cold Resistances`"};
+    QTest::newRow("a short modifier of no name")
+        << R"({"filters":{"mods":{" ":true}}})" << QStringList{"`mods`", "names no modifier"};
+    // The stored form's own key says which form it is.
+    QTest::newRow("the short form beside the stored one")
+        << R"({"filters":{"mods":{"groups":[],"+# to maximum Life":true}}})"
+        << QStringList{"`mods`", "kind mods", "is not read", "unknown_key"};
+    QTest::newRow("mods that are a text")
+        << R"({"filters":{"mods":"+# to maximum Life"}})"
+        << QStringList{"`mods`",
+                       "kind mods",
+                       R"({"+# to maximum Life":{"min":60,"max":90},"+#% to Cold Resistance":true})",
+                       "is not read"};
+    // As the stored form without a key is: the stats the search form starts
+    // with, one group that has no row.
+    QTest::newRow("mods that name nothing")
+        << R"({"filters":{"mods":{}}})" << QStringList{"`mods`", "`rows`"};
     QTest::newRow("no such group")
         << R"({"off":["graft"]})" << QStringList{"`graft`", "`weapon`", "`misc`"};
     // Neither has a switch in the search form: a search with it off would

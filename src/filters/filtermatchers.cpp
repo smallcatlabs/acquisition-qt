@@ -286,7 +286,8 @@ namespace {
 bool matches(const Item &item, const MinMaxState &state, const MinMaxPayload &payload)
 {
     if (!payload.present(item)) {
-        return !state.min.has_value() && !state.max.has_value();
+        return payload.absent ? Within(*payload.absent, state.min, state.max)
+                              : (!state.min.has_value() && !state.max.has_value());
     }
     return Within(payload.value(item), state.min, state.max);
 }

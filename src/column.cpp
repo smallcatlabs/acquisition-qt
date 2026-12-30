@@ -28,6 +28,26 @@ QColor Column::color(const Item & /* item */) const
     return QGuiApplication::palette().color(QPalette::WindowText);
 }
 
+QJsonValue RowValue(Column::RowKind kind, const QVariant &said)
+{
+    switch (kind) {
+    case Column::RowKind::Flag:
+        return true;
+    case Column::RowKind::Number: {
+        if (said.typeId() == QMetaType::Double) {
+            return QString::number(said.toDouble(), 'g', 6).toDouble();
+        }
+        static const QRegularExpression number("^(-?\\d+(\\.\\d+)?)(%|/\\d+(\\.\\d+)?)?$");
+        const QString text = said.toString();
+        const QRegularExpressionMatch match = number.match(text);
+        return match.hasMatch() ? QJsonValue(match.captured(1).toDouble()) : QJsonValue(text);
+    }
+    case Column::RowKind::Text:
+        break;
+    }
+    return said.toString();
+}
+
 Column::MultivalueParts Column::parts(const Item *item, const QString &pretty) const
 {
     // Transform values into something optimal for sorting

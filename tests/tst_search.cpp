@@ -56,6 +56,7 @@ private slots:
     // #985: a column has its heading, which is the window's, and beside it
     // its key and kind in a row of the local control's `items`.
     void everyColumnHasAHeadingAndAKeyOfARow();
+    void everyFilterHasAKeyInWords();
     // The final reconciliation is authoritative at the row grain (D3), which is
     // what licenses clearing the fail-safe dirty flag a skipped delta left
     // behind: the clause of `appliedDeltasLeaveActiveSearchClean` the
@@ -733,6 +734,144 @@ void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
                  "B | block_chance | number",
                  "Lvl | gem_level | number",
                  "ilvl | item_level | number",
+             }));
+}
+
+// The filters of the search form, each with the key a caller of the local
+// control asks it under (FilterSpec::key, #998) and the id it is stored
+// under. A filter added to the catalogue is a line here. A key is words in
+// lower case joined by `_`, each key once, and none is an id, so that a name
+// means one filter whichever of the two it is. Where a column of the item
+// list has the key, a row of `items` says under it what the filter asks, and
+// the two are of one kind: a number and a range, a flag and a flag, a text
+// and a text, or a text and the flag that asks whether a row says it
+// (`price`). What they say of every item is held together by the rule
+// `shared-key` of tests/corpusrules.h.
+void SearchTest::everyFilterHasAKeyInWords()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const Search search(*buyoutFixture.manager, "Keys", catalog);
+
+    struct KindName
+    {
+        QString operator()(const TextPayload &) const { return "text"; }
+        QString operator()(const ComboPayload &) const { return "list"; }
+        QString operator()(const MinMaxPayload &) const { return "range"; }
+        QString operator()(const BoolPayload &) const { return "flag"; }
+        QString operator()(const SocketsPayload &) const { return "sockets"; }
+        QString operator()(const ModsPayload &) const { return "mods"; }
+    };
+    static const QRegularExpression words("^[a-z]+(_[a-z]+)*$");
+    QStringList said;
+    QStringList keys;
+    QStringList shared;
+    for (const FilterSpec &spec : catalog) {
+        const QString kind = std::visit(KindName{}, spec.payload);
+        said << QString("%1 | %2 | %3").arg(spec.key, spec.id, kind);
+        QVERIFY2(words.match(spec.key).hasMatch(), qPrintable(spec.id + ": " + spec.key));
+        QVERIFY2(!keys.contains(spec.key), qPrintable(spec.key));
+        keys << spec.key;
+        QCOMPARE(catalog.indexOfKey(spec.key), catalog.indexOf(spec.id));
+        QCOMPARE(catalog.indexOf(spec.key), -1);
+        QCOMPARE(catalog.indexOfKey(spec.id), -1);
+        for (const auto &column : search.columns()) {
+            if (column->rowKey() != spec.key) {
+                continue;
+            }
+            QString of_a_row;
+            switch (column->rowKind()) {
+            case Column::RowKind::Text:
+                of_a_row = "text";
+                break;
+            case Column::RowKind::Number:
+                of_a_row = "number";
+                break;
+            case Column::RowKind::Flag:
+                of_a_row = "flag";
+                break;
+            }
+            shared << QString("%1: %2, %3").arg(spec.key, of_a_row, kind);
+        }
+    }
+    QCOMPARE(catalog.indexOfKey("item_levels"), -1);
+    QCOMPARE(said,
+             QStringList({
+                 "place | acquisition.tab | text",
+                 "name | acquisition.name | text",
+                 "category | type_filters.category | list",
+                 "rarity | type_filters.rarity | list",
+                 "attacks_per_second | weapon_filters.aps | range",
+                 "crit_chance | weapon_filters.crit | range",
+                 "dps | weapon_filters.dps | range",
+                 "physical_dps | weapon_filters.pdps | range",
+                 "elemental_dps | weapon_filters.edps | range",
+                 "chaos_dps | acquisition.cdps | range",
+                 "armour | armour_filters.ar | range",
+                 "evasion | armour_filters.ev | range",
+                 "energy_shield | armour_filters.es | range",
+                 "ward | armour_filters.ward | range",
+                 "block_chance | armour_filters.block | range",
+                 "sockets | socket_filters.sockets | sockets",
+                 "links | socket_filters.links | sockets",
+                 "required_level | req_filters.lvl | range",
+                 "required_strength | req_filters.str | range",
+                 "required_dexterity | req_filters.dex | range",
+                 "required_intelligence | req_filters.int | range",
+                 "map_tier | map_filters.map_tier | range",
+                 "pack_size | map_filters.map_packsize | range",
+                 "item_quantity | map_filters.map_iiq | range",
+                 "item_rarity | map_filters.map_iir | range",
+                 "atlas_drops | map_filters.map_bonus | range",
+                 "area_level | map_filters.area_level | range",
+                 "quality | misc_filters.quality | range",
+                 "item_level | misc_filters.ilvl | range",
+                 "gem_level | misc_filters.gem_level | range",
+                 "fractured | misc_filters.fractured_item | flag",
+                 "synthesised | misc_filters.synthesised_item | flag",
+                 "searing_exarch | misc_filters.searing_item | flag",
+                 "eater_of_worlds | misc_filters.tangled_item | flag",
+                 "identified | misc_filters.identified | flag",
+                 "corrupted | misc_filters.corrupted | flag",
+                 "twice_corrupted | misc_filters.twice_corrupted | flag",
+                 "mirrored | misc_filters.mirrored | flag",
+                 "split | misc_filters.split | flag",
+                 "crafted | misc_filters.crafted | flag",
+                 "veiled | misc_filters.veiled | flag",
+                 "stack_size | misc_filters.stack_size | range",
+                 "alternate_art | misc_filters.alternate_art | flag",
+                 "foulborn | misc_filters.mutated | flag",
+                 "influenced | acquisition.influenced | flag",
+                 "enchanted | acquisition.enchanted | flag",
+                 "price | acquisition.priced | flag",
+                 "guardian | acquisition.guardian | flag",
+                 "wickerman | acquisition.wickerman | flag",
+                 "legacy | acquisition.legacy | list",
+                 "mods | acquisition.stats | mods",
+             }));
+    // The keys a column and a filter share, as `key: the column in a row,
+    // the filter`.
+    QCOMPARE(shared,
+             QStringList({
+                 "name: text, text",
+                 "attacks_per_second: number, range",
+                 "crit_chance: number, range",
+                 "dps: number, range",
+                 "physical_dps: number, range",
+                 "elemental_dps: number, range",
+                 "chaos_dps: number, range",
+                 "armour: number, range",
+                 "evasion: number, range",
+                 "energy_shield: number, range",
+                 "block_chance: number, range",
+                 "quality: number, range",
+                 "item_level: number, range",
+                 "gem_level: number, range",
+                 "corrupted: flag, flag",
+                 "crafted: flag, flag",
+                 "stack_size: number, range",
+                 "enchanted: flag, flag",
+                 "price: text, flag",
              }));
 }
 

@@ -134,13 +134,13 @@ check control open_search {"name": "Rings", "search": {"filters": {"type_filters
   | `type_filters.category` has no choice `helm`: it has `Helmets`
 check control open_search {"name": "Search 1", "search": {"filter": {"misc_filters.ilvl": {"min": 75}}}}
   | (the tool could not)
-  | search has no key `filter`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | search has no key `filter`: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
 check control open_search {"name": "Search 1", "search": {"tab": "Rings"}}
   | (the tool could not)
   | no search tab is named `Rings`: the window's are `Search 1`, `High level`, `From the site`, `Helmets`
 check control open_search {"name": "Search 1", "search": "High level"}
   | (the tool could not)
-  | search is not a JSON object: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | search is not a JSON object: search takes one of `filters` (what each filter of the search form asks, as {"category": "Rings", "corrupted": true, "item_level": {"min": 75}, "mods": {"+# to maximum Life": {"min": 60}}}: a key is that of an item's row where a row says the same, and one no filter has is refused with the list), `trade` (a search link of the Path of Exile 1 trade site, or its id), `tab` (the name of a search tab of the window)
 # Both arguments are to be given: an act is told what it acts on.
 check control open_search {"search": {}}
   | (the tool could not)
