@@ -33,6 +33,9 @@ class ItemTest : public QObject
 
 private slots:
     void matchModGivesNothingOnMismatch();
+    // #1003: what a line says, apart from the item it is on.
+    void aModLineIsReadForWhatItSays_data();
+    void aModLineIsReadForWhatItSays();
     void md5OfATextNeverChanges_data();
     void md5OfATextNeverChanges();
     void ignoredFirstFormatStillSubstitutesTheRest();
@@ -154,6 +157,95 @@ void ItemTest::matchModGivesNothingOnMismatch()
     // NaN of a division by a zero count.
     QCOMPARE(ModCatalogue::MatchMod(u"Cannot be Frozen", u"Cannot be Frozen"), ModNumbers{});
     QCOMPARE(MeanOf({}), 0.0);
+}
+
+// #1003: a line is read into the mod it is of and the numbers it has, and all
+// it adds to a mod table follows from that. The lines are written as the
+// samples of replies have them; which of them the game data does not know is
+// a matter of the excerpt read here.
+void ItemTest::aModLineIsReadForWhatItSays_data()
+{
+    QTest::addColumn<QString>("line");
+    QTest::addColumn<bool>("filed");  // whether the item files a line the game data does not know
+    QTest::addColumn<QString>("mod"); // null for none
+    QTest::addColumn<bool>("known");
+    QTest::addColumn<ModNumbers>("numbers");
+    QTest::addColumn<QString>("summed"); // null for none
+    QTest::addColumn<ModTable>("table");
+
+    const QString none;
+    QTest::newRow("one number, which feeds totals")
+        << "-22% to Lightning Resistance" << true << "+#% to Lightning Resistance" << true
+        << ModNumbers{-22.0} << none
+        << ModTable{{"+#% to Lightning Resistance", -22.0},
+                    {"+#% total to Lightning Resistance", -22.0},
+                    {"+#% total Elemental Resistance", -22.0},
+                    {"+#% total Resistance", -22.0}};
+    QTest::newRow("a range") << "Adds 10 to 21 Fire Damage" << true << "Adds # to # Fire Damage"
+                             << true << ModNumbers{10.0, 21.0} << none
+                             << ModTable{{"Adds # to # Fire Damage", 15.5},
+                                         {"pseudo Adds # to # Fire Damage to Attacks", 15.5},
+                                         {"Adds # to # Elemental Damage to Attacks", 15.5},
+                                         {"Adds # to # Damage to Attacks", 15.5}};
+    QTest::newRow("no number") << "Cannot be Frozen" << true << "Cannot be Frozen" << true
+                               << ModNumbers{} << none << ModTable{{"Cannot be Frozen", 0.0}};
+    QTest::newRow("a number of the mod's own")
+        << "50% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown" << true
+        << "#% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown" << true
+        << ModNumbers{50.0} << none
+        << ModTable{
+               {"#% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown", 50.0}};
+    // The line is read as it is written; that its mod is another one below
+    // zero is known of the mod (GameData::NegatedNameOf).
+    QTest::newRow("a negated form") << "15% reduced Attack Speed" << true
+                                    << "#% reduced Attack Speed" << true << ModNumbers{15.0} << none
+                                    << ModTable{{"#% reduced Attack Speed", 15.0},
+                                                {"#% increased Attack Speed", -15.0},
+                                                {"+#% total Attack Speed", -15.0}};
+
+    const QString unknown = "Players have -10% to all maximum Resistances";
+    const QString own_text = "Players have -#% to all maximum Resistances";
+    QTest::newRow("unknown, and filed") << unknown << true << own_text << false << ModNumbers{10.0}
+                                        << none << ModTable{{own_text, 10.0}};
+    QTest::newRow("unknown, and dropped")
+        << unknown << false << none << false << ModNumbers{} << none << ModTable{};
+
+    // A pseudo-mod sums this one, whether or not it has a name of its own.
+    const QString rarity = "#% increased Rarity of Items found";
+    QTest::newRow("unknown, filed, and feeds a total")
+        << "9% increased Rarity of Items found" << true << rarity << false << ModNumbers{9.0}
+        << rarity << ModTable{{rarity, 9.0}, {"pseudo #% increased Rarity of Items found", 9.0}};
+    QTest::newRow("unknown, dropped, and feeds a total")
+        << "9% increased Rarity of Items found" << false << none << false << ModNumbers{} << rarity
+        << ModTable{{"pseudo #% increased Rarity of Items found", 9.0}};
+}
+
+void ItemTest::aModLineIsReadForWhatItSays()
+{
+    QFETCH(QString, line);
+    QFETCH(bool, filed);
+    QFETCH(QString, mod);
+    QFETCH(ModNumbers, numbers);
+    QFETCH(QString, summed);
+    const auto data = realStatTranslations();
+    const UnnamedLine unnamed = filed ? UnnamedLine::FiledUnderItsText : UnnamedLine::Dropped;
+
+    const ModReading reading = ReadModLine(*data, line, unnamed);
+    QCOMPARE(reading.mod.has_value(), !mod.isNull());
+    if (reading.mod) {
+        QCOMPARE(reading.mod->name, mod);
+        QCOMPARE(reading.mod->numbers, numbers);
+    }
+    QTEST(reading.is_known, "known");
+    QCOMPARE(reading.summed.has_value(), !summed.isNull());
+    if (reading.summed) {
+        QCOMPARE(reading.summed->name, summed);
+        QCOMPARE(reading.summed->numbers, ModNumbers{9.0});
+    }
+
+    ModTable table;
+    AddModToTable(*data, line, table, unnamed);
+    QTEST(table, "table");
 }
 
 // The hash names the files of the image cache and is stored for the shop last

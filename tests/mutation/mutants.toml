@@ -600,8 +600,8 @@ area = "items"
 kind = "logic"
 file = "src/modlist.cpp"
 what = "A reduced line counts as the increased stat above zero"
-old = 'value = -*value;'
-new = 'Q_UNUSED(value);'
+old = 'const double site_value = -value;'
+new = 'const double site_value = value;'
 
 [[mutant]]
 id = "ITEM20"
@@ -618,8 +618,8 @@ area = "items"
 kind = "data"
 file = "src/modlist.cpp"
 what = "A total counts every mod once, whatever its weight (Strength counts whole toward life)"
-old = 'output[pseudo_mod] += *value * weight;'
-new = 'output[pseudo_mod] += *value;'
+old = 'output[pseudo_mod] += value * weight;'
+new = 'output[pseudo_mod] += value;'
 
 [[mutant]]
 id = "ITEM22"
