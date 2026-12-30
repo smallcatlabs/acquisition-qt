@@ -239,6 +239,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return show(arguments);
     case ControlToolId::Searches:
         return searches();
+    case ControlToolId::OpenSearch:
+        return openSearch(arguments);
     case ControlToolId::Help:
         return help(arguments);
     }
@@ -640,47 +642,119 @@ ControlService::Found ControlService::find(Search &search,
     return found;
 }
 
+std::vector<ItemLocation> ControlService::everyPlace() const
+{
+    return selectPlaces({}).value_or(PlaceSelection()).places;
+}
+
+QJsonObject ControlService::searchRow(const Search &tab,
+                                      const std::vector<ItemLocation> &everywhere) const
+{
+    // Counted as `items` counts for {"search": {"tab": <this tab>}}, by the
+    // same function, so the two say one number: a search of the call's own
+    // with the tab's filters, which filters once. That is one search built
+    // and one pass over the published items, in which the filters in force
+    // are worked out once and not for every item. The count in the tab's
+    // own label is not read: it is of when the window last filtered the
+    // tab, and a tab not shown since the start has none.
+    const std::unique_ptr<Search> own = m_main_window.MakeSearch();
+    own->setFilters(tab.filterStates(), tab.groupsOff());
+    QJsonObject row{{"name", tab.caption()},
+                    {"items", find(*own, everywhere, 0).matched},
+                    {"current", &tab == m_main_window.ShownSearchTab()}};
+    // What the tab asks, under the keys `search` takes it back by, and
+    // written by the code that stores a search: so a tab built in the
+    // window is an example of the form, and its filters can be given to
+    // `items` with a value changed. WriteFilters says what of a tab is not
+    // written, and what is written and refused when given back. `off` is
+    // left out where no group is switched off, as a caller leaves it out.
+    const QJsonObject asked = QJsonDocument::fromJson(WriteFilters(tab).toUtf8()).object();
+    row.insert(kFiltersKey, asked.value(kFiltersKey));
+    if (!asked.value(kOffKey).toArray().isEmpty()) {
+        row.insert(kOffKey, asked.value(kOffKey));
+    }
+    // As Export Trade Link writes it for the tab the window shows.
+    if (const auto written = m_main_window.TradeLinkTo(tab)) {
+        row.insert("trade_link", written->link);
+        if (!written->notes.isEmpty()) {
+            row.insert("trade_link_notes", QJsonArray::fromStringList(written->notes));
+        }
+    }
+    return row;
+}
+
 mcp::Called ControlService::searches() const
 {
-    // Every place: a tab's count is of all the items that match it.
-    const PlaceSelection everywhere = selectPlaces({}).value_or(PlaceSelection());
+    const std::vector<ItemLocation> everywhere = everyPlace();
     QJsonArray rows;
     for (const Search *tab : m_main_window.SearchTabs()) {
-        // Counted as `items` counts for {"search": {"tab": <this tab>}}, by
-        // the same function, so the two say one number: a search of the
-        // call's own with the tab's filters, which filters once. For each
-        // tab that is one search built and one pass over the published
-        // items, in which the filters in force are worked out once and not
-        // for every item. The count in the tab's own label is not read: it
-        // is of when the window last filtered the tab, and a tab not shown
-        // since the start has none.
-        const std::unique_ptr<Search> own = m_main_window.MakeSearch();
-        own->setFilters(tab->filterStates(), tab->groupsOff());
-        QJsonObject row{{"name", tab->caption()},
-                        {"items", find(*own, everywhere.places, 0).matched},
-                        {"current", tab == m_main_window.ShownSearchTab()}};
-        // What the tab asks, under the keys `search` takes it back by, and
-        // written by the code that stores a search: so a tab built in the
-        // window is an example of the form, and its filters can be given to
-        // `items` with a value changed. WriteFilters says what of a tab is
-        // not written, and what is written and refused when given back.
-        // `off` is left out where no group is switched off, as a caller
-        // leaves it out.
-        const QJsonObject asked = QJsonDocument::fromJson(WriteFilters(*tab).toUtf8()).object();
-        row.insert(kFiltersKey, asked.value(kFiltersKey));
-        if (!asked.value(kOffKey).toArray().isEmpty()) {
-            row.insert(kOffKey, asked.value(kOffKey));
-        }
-        // As Export Trade Link writes it for the tab the window shows.
-        if (const auto written = m_main_window.TradeLinkTo(*tab)) {
-            row.insert("trade_link", written->link);
-            if (!written->notes.isEmpty()) {
-                row.insert("trade_link_notes", QJsonArray::fromStringList(written->notes));
-            }
-        }
-        rows.append(row);
+        rows.append(searchRow(*tab, everywhere));
     }
     return Json({{"searches", rows}});
+}
+
+std::vector<int> ControlService::searchTabsNamed(const QString &name) const
+{
+    std::vector<int> named;
+    const std::vector<const Search *> tabs = m_main_window.SearchTabs();
+    for (size_t tab = 0; tab < tabs.size(); ++tab) {
+        if (tabs[tab]->caption() == name) {
+            named.push_back(int(tab));
+        }
+    }
+    return named;
+}
+
+mcp::Called ControlService::openSearch(const QJsonObject &arguments)
+{
+    // An act is told what it acts on: the tab, and what the tab is to ask.
+    // A call that leaves `search` out would empty the filters of a tab that
+    // has the name, so a search that asks nothing is said on purpose, as {}.
+    const QString name = arguments.value(kNameArgument).toString();
+    if (name.isEmpty()) {
+        return mcp::Text(QString("open_search takes `%1`, the name of the search tab as a text: "
+                                 "the tab that has it gets the filters, or a new tab of that "
+                                 "name")
+                             .arg(kNameArgument),
+                         true);
+    }
+    if (!IsGiven(arguments.value(kSearchArgument))) {
+        return mcp::Text(QString("open_search takes `%1`, what the tab is to ask: "
+                                 "{\"%1\": {}} asks nothing, and every item matches")
+                             .arg(kSearchArgument),
+                         true);
+    }
+    // A name is no id. Of two tabs that have it nothing says which is meant,
+    // and the filters of the one not meant would be gone.
+    const std::vector<int> named = searchTabsNamed(name);
+    if (named.size() > 1) {
+        return mcp::Text(QString("%1 search tabs are named `%2`, and nothing says which is "
+                                 "meant, so none was changed: give a name that no tab has, which "
+                                 "makes a new tab, or have the user rename one of them in the "
+                                 "window (a right-click on the tab)")
+                             .arg(named.size())
+                             .arg(name),
+                         true);
+    }
+    // The search is read whole before the window is touched, on a search of
+    // the call's own: one that is refused makes and changes no tab.
+    const std::unique_ptr<Search> asked = m_main_window.MakeSearch();
+    const auto notes = setSearch(arguments, *asked);
+    if (!notes) {
+        return mcp::Text(notes.error(), true);
+    }
+    // The window gives the tab the filters, as it gives a new tab those of
+    // a trade link (MainWindow::OnTradeLink), and shows it. It opens no
+    // dialog, so it is called here.
+    m_main_window.OpenSearch({.states = asked->filterStates(), .groups_off = asked->groupsOff()},
+                             name,
+                             named.empty() ? std::nullopt : std::optional(named.front()));
+    // The tab is the one the window now shows. Its row is read afterwards,
+    // so it says what the tab holds, which is what the search form took.
+    return Json(
+        {{"tab", named.empty() ? "made" : "filters replaced"},
+         {"notes", QJsonArray::fromStringList(*notes)},
+         {"searches", QJsonArray{searchRow(*m_main_window.ShownSearchTab(), everyPlace())}}});
 }
 
 mcp::Called ControlService::show(const QJsonObject &arguments) const

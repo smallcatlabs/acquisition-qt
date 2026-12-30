@@ -54,6 +54,7 @@ private:
     mcp::Called items(const QJsonObject &arguments) const;
     mcp::Called show(const QJsonObject &arguments) const;
     mcp::Called searches() const;
+    mcp::Called openSearch(const QJsonObject &arguments);
 
     // The window's action of that name, where `menu` serves it
     // (ControlMenuActions); null for any other name.
@@ -94,6 +95,18 @@ private:
         QJsonArray rows;
     };
     Found find(Search &search, const std::vector<ItemLocation> &places, qsizetype limit) const;
+
+    // A search tab of the window as a row of an answer: its name, what it
+    // asks, how many items match that now, whether the window shows it, and
+    // its search as a trade link. Every tool that answers a search tab
+    // answers this, so a tab has one row. `everywhere` is everyPlace(): a
+    // tab's count is of all the items that match it.
+    QJsonObject searchRow(const Search &tab, const std::vector<ItemLocation> &everywhere) const;
+    std::vector<ItemLocation> everyPlace() const;
+
+    // The window's search tabs named `name`, each by its place in
+    // MainWindow::SearchTabs(). A name is no id: two tabs can have one.
+    std::vector<int> searchTabsNamed(const QString &name) const;
 
     const SessionIdentity &m_identity;
     const ItemsManager &m_items_manager;

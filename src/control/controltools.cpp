@@ -131,9 +131,11 @@ namespace {
         properties.insert(kOffKey,
                           QJsonObject{{"type", "array"},
                                       {"items", QJsonObject{{"type", "string"}}}});
-        detail += " The search is run for this call alone, on the filters of Acquisition's "
-                  "search form: no search tab of the window is added, changed or shown. "
-                  "Without the argument, or with {}, every item matches.";
+        detail += " `items` runs the search for the call alone, on the filters of "
+                  "Acquisition's search form: no search tab of the window is added, changed or "
+                  "shown, and without the argument, or with {}, every item matches. "
+                  "`open_search` puts the search on a search tab of the window and must be "
+                  "given it: {} is a search that asks nothing.";
         return {kSearchArgument,
                 {{"type", "object"},
                  {"description",
@@ -147,6 +149,22 @@ namespace {
                  {"additionalProperties", false}},
                 false,
                 detail};
+    }
+
+    // The search of `open_search`: the same argument, which the tool must
+    // be given. The list of the tools says a search once, for `items`, and
+    // shortly here.
+    ControlArgument SearchToOpen()
+    {
+        ControlArgument search = SearchArgument();
+        search.required = true;
+        const QString listed
+            = QString("What the tab is to ask: a search as `%1` of `items` takes one, a JSON "
+                      "object with one key, `%2` (with `%3`), `%4` or `%5`, which copies another "
+                      "tab's. {} asks nothing. A search that is not read whole is refused.")
+                  .arg(kSearchArgument, kFiltersKey, kOffKey, kTradeKey, kTabKey);
+        search.schema.insert("description", listed);
+        return search;
     }
 
 } // namespace
@@ -386,9 +404,58 @@ const std::vector<ControlTool> &ControlTools()
          "beside that button: `search` of `items` takes it as `trade`. `trade_link_notes`, "
          "where the row has it, lists what of the search the link leaves out or the site "
          "reads differently. A session of Path of Exile 2 has no `trade_link`, and neither "
-         "has any session until the game data has loaded. No tab is shown or changed.",
+         "has any session until the game data has loaded. No tab is shown or changed: "
+         "`open_search` is the tool that gives a tab filters.",
          {},
          ControlKind::Look},
+        {ControlToolId::OpenSearch,
+         "open_search",
+         "Open a search tab, or change its filters",
+         "Gives the search tab `name` of Acquisition's window the filters `search` asks, and "
+         "shows it. Where no tab has the name, a new tab of that name is made. A tab that has "
+         "it keeps its name, place and view, and the filters it had are replaced and gone: "
+         "`searches` says them beforehand. Both arguments are required. Refused where two "
+         "tabs have the name or the search is not read whole: no tab is then made or changed. "
+         "Answers whether the tab was made (`tab`), the tab's row as `searches` answers it, "
+         "with how many `items` match, and the `notes` of a trade link.",
+         "Gives a search tab of Acquisition's window the filters that `search` asks, and shows "
+         "that tab, filtered: the user sees it happen, and the search form shows the tab's "
+         "filters. `name` says which tab, by its name as `searches` lists it, exactly, "
+         "capitals included. Where no tab has the name, a new tab of that name is made after "
+         "the others, as a click on `+` makes one. Where one tab has the name, its filters "
+         "are replaced by those asked: the tab keeps its name, its place among the tabs and "
+         "its view (By Tab or By Item). The filters it had are gone, and the window asks "
+         "nothing first: nothing brings them back but giving them again, so read them with "
+         "`searches` beforehand where they may matter, and give a name that no tab has "
+         "unless the tab is meant to change. Where two or more tabs have the name the call "
+         "is refused and no tab is changed, since nothing says which is meant: the user can "
+         "rename one in the window, by a right-click on the tab, or another name can be "
+         "given, which makes a new tab. `search` is required, and is what `search` of "
+         "`items` takes: `filters` with `off`, a trade link as `trade`, or `tab`, which "
+         "copies the filters another tab has now. {} asks nothing: every item then matches, "
+         "and a tab that has the name is emptied. A search that is not read whole is "
+         "refused in the sentence `items` refuses it with, and no tab is made or changed. "
+         "The answer is one JSON object. `tab` is `made` for a new tab and `filters "
+         "replaced` for one that was there. `searches` has one row, which is the row the "
+         "tool `searches` answers for the tab: its `name`, its `filters` and `off` as they "
+         "now are, how many `items` match them, `current`, which is true, and its "
+         "`trade_link`. `notes` is empty unless `search` is a trade link, and then has a "
+         "sentence for each thing the link asks that the tab does not ask, or reads "
+         "differently than the trade site does. The tab is stored with the window's other "
+         "search tabs, as one the user made: it is there after a restart. What the user "
+         "typed into the search form a moment before, which Acquisition takes after a short "
+         "pause, is not lost where it belongs to another tab: it is applied to the tab it "
+         "was typed into before the other is shown. Typed into the tab whose filters are "
+         "replaced, it is replaced with them. The tool takes no `places`: a search tab is "
+         "of every stash tab and character.",
+         {{kNameArgument,
+           {{"type", "string"},
+            {"description",
+             "The tab's name, as `searches` lists it: exact, capitals included. A name no tab "
+             "has makes a new tab."}},
+           true},
+          SearchToOpen()},
+         ControlKind::ActForGood},
         {ControlToolId::Help,
          "help",
          "A tool or an argument in full",
@@ -452,12 +519,13 @@ std::vector<mcp::Tool> ControlToolList()
         // A tool that acts says whether it can take something away for
         // good: a client reads one that does not say as one that can.
         const bool looks = (tool.kind == ControlKind::Look);
-        listed.push_back({tool.name,
-                          tool.title,
-                          tool.summary,
-                          schema,
-                          looks,
-                          looks ? std::nullopt : std::optional(false)});
+        listed.push_back(
+            {tool.name,
+             tool.title,
+             tool.summary,
+             schema,
+             looks,
+             looks ? std::nullopt : std::optional(tool.kind == ControlKind::ActForGood)});
     }
     return listed;
 }
@@ -558,7 +626,8 @@ mcp::Server ControlServerInfo()
             "that acts does what the window itself does, and the user sees it happen: `refresh` "
             "fetches stash tabs and characters from the game again, which can post the user's "
             "forum shop; `check` ticks or clears their refresh check boxes; `menu` triggers an "
-            "entry of the Tabs menu. The tools are described shortly: `help` says one of them, "
+            "entry of the Tabs menu; `open_search` makes a search tab, or replaces the "
+            "filters of one for good. The tools are described shortly: `help` says one of them, "
             "or an argument, in full, and with the topic `filters` every filter a search can "
             "ask."};
 }

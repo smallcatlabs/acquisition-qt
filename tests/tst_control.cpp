@@ -283,7 +283,8 @@ void ControlTest::theInstructionsNameEveryTool()
 // are written from the tool's kind in the table (ControlKind). A tool that
 // looks only reads. Of a tool that acts the list says whether it can take
 // something away for good, and the protocol reads a tool that does not say
-// as one that can.
+// as one that can. `open_search` can: it replaces the filters a search tab
+// had, and nothing keeps them.
 void ControlTest::theListSaysWhichToolsReadAndWhichTakeAway()
 {
     mcp::Protocol protocol(ControlServerInfo(),
@@ -312,6 +313,7 @@ void ControlTest::theListSaysWhichToolsReadAndWhichTakeAway()
                  R"(items {"readOnlyHint":true})",
                  R"(show {"readOnlyHint":true})",
                  R"(searches {"readOnlyHint":true})",
+                 R"(open_search {"destructiveHint":true,"readOnlyHint":false})",
                  R"(help {"readOnlyHint":true})",
              }));
 }

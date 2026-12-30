@@ -38,8 +38,8 @@ There are two ways in, with the same tools behind both:
   see [For an AI agent: the MCP server](#for-an-ai-agent-the-mcp-server).
 
 Tools are of two kinds. One that *looks* changes nothing in the window: not
-your search, your selection or the tab you are on. One that *acts* does what
-an entry of the window's own menus does, and you see it happen.
+your search, your selection or the tab you are on. One that *acts* does
+something you could do in the window yourself, and you see it happen.
 
 ## Before you allow it
 
@@ -54,6 +54,11 @@ an entry of the window's own menus does, and you see it happen.
   it. The tool `status` says whether the entry is ticked, as
   `automatic_shop_update`. No tool posts the shop itself, changes a price or
   touches the POESESSID.
+- **A tool can replace the filters of a search tab.** `open_search` gives a
+  [search tab](searching.md#search-tabs) of the window the filters it is
+  called with. If a tab has the name it is given, that tab's own filters are
+  replaced, and Acquisition keeps the earlier ones nowhere. A name that no
+  tab has makes a new tab and changes no other.
 - **Only programs that run as you, on this computer, can reach it.**
   Acquisition opens no network port for it.
 
@@ -223,9 +228,11 @@ What the client gets:
 
 - **Tools, and nothing else.** The server offers no resources and no prompts.
   Each tool says whether it only reads (`readOnlyHint`): true for the tools
-  that look, false for `menu`, `refresh` and `check`. A tool that acts also
-  says whether it can take something away for good (`destructiveHint`):
-  those three cannot. A client can use both to ask you before a tool acts.
+  that look, false for `menu`, `refresh`, `check` and `open_search`. A tool
+  that acts also says whether it can take something away for good
+  (`destructiveHint`): `open_search` can, since it replaces the filters a
+  search tab had, and the other three cannot. A client can use both to ask
+  you before a tool acts.
 - **Instructions that name each tool.** Some clients give an agent the
   server's instructions and the names of the tools when a session starts, and
   a tool's description only once the agent asks for that tool. So the
@@ -305,6 +312,7 @@ worth.
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each |
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
 | `searches` | looks | the search tabs of the window: the name of each, its filters as `search` takes them, how many items match it, which one is shown, and its search as a trade site link |
+| `open_search` | acts | gives a search tab of the window the filters its argument `search` asks, and shows it: the tab its argument `name` names, whose earlier filters are then gone, or a new tab of that name |
 | `help` | looks | one tool or one argument in full, named by its argument `topic`; without it, the topics. Answered without Acquisition. With the topic `filters`, every filter a search can ask, which the running Acquisition answers |
 
 ### `tabs`
@@ -649,10 +657,69 @@ The links are cut short here.
 
 The tool does not open a tab, and changes none.
 
+### `open_search`
+
+```
+acquisition control open_search '{"name": "Unpriced rings", "search": {"filters": {"type_filters.category": {"value": "Rings"}, "acquisition.priced": {"choice": false}}}}'
+```
+
+```
+{
+    "notes": [],
+    "searches": [
+        {"current":true,"filters":{"acquisition.priced":{"choice":false},"type_filters.category":{"value":"rings"}},"items":3,"name":"Unpriced rings","trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…","trade_link_notes":["The site has no filter \"Priced\"."]}
+    ],
+    "tab": "made"
+}
+```
+
+*New in 0.21.* The tool gives a [search tab](searching.md#search-tabs) of
+the window the filters that `search` asks, and shows that tab. You see it happen: the tab is
+opened, the item list shows what matches, and the search form shows the
+filters, which you can go on editing.
+
+- `name` and `search` must both be given. `name` is the tab's name as
+  `searches` lists it, without the number of items behind it, and is exact,
+  capitals included.
+- **No tab has the name:** a new tab of that name is made after the others,
+  as a click on **+** makes one. The answer says `"tab": "made"`.
+- **One tab has the name:** its filters are replaced by those asked. The tab
+  keeps its name, its place among the tabs and its
+  [view](searching.md#the-item-list), *By Tab* or *By Item*. The answer says
+  `"tab": "filters replaced"`. **The filters the tab had are gone.**
+  Acquisition asks nothing first and keeps them nowhere: `searches` answers
+  them beforehand, for whoever may want them back. To leave your tabs as
+  they are, a script or an agent gives a name that no tab has.
+- **Two or more tabs have the name:** the call is refused and no tab is
+  changed, since a name does not say which of them is meant. Rename one of
+  them (right-click the tab, **Rename Tab**), or give another name.
+- `search` is [what `items` takes](#saying-what-the-items-must-match-search):
+  `filters`, with `off` beside it; a trade site link as `trade`; or `tab`,
+  the name of another search tab, whose filters are copied as they are now.
+  `{}` is a search that asks nothing: the tab then shows every item, and a
+  tab that had filters is emptied.
+- A search that is not read whole is refused, as `items` refuses it, and
+  then no tab is made or changed.
+- `searches` in the answer has one row: the row the tool
+  [`searches`](#searches) answers for the tab, with the filters as the tab
+  now holds them and, as `items`, how many of your items match. `notes` is
+  for a search that is a trade site link, and is empty otherwise: a sentence
+  for each thing the link asks that the tab does not, where **Import Trade
+  Link** shows a message.
+- The tab is saved with your other search tabs: it is there at the next
+  start.
+- Something you typed into the search form a moment before the call, which
+  Acquisition had not taken yet, is not lost if it was typed for another
+  tab: it is applied to that tab before the other is shown, as when you
+  click a tab. Typed for the tab whose filters are replaced, it is replaced
+  with them.
+- The tool takes no `places`. A search tab is over all your stash tabs and
+  characters.
+
 ## Saying what the items must match: `search`
 
-`items` takes a search in the argument `search`, a JSON object with one of
-these keys:
+`items` and `open_search` take a search in the argument `search`, a JSON
+object with one of these keys:
 
 | Key | Value | The items are those that match |
 |---|---|---|
@@ -666,15 +733,15 @@ acquisition control items '{"search": {"filters": {"misc_filters.ilvl": {"min": 
 
 answers your items in quad tabs that have item level 75 or more and no price.
 
-- The search is run for this one call, beside the window: no search tab is
-  opened, changed or shown, and what you have typed into the search form
-  stays as it is.
+- `items` runs the search for this one call, beside the window: no search
+  tab is opened, changed or shown, and what you have typed into the search
+  form stays as it is. `open_search` puts the search on a search tab.
 - A stash tab or character selected that holds no match has no rows; that is
   not a failure. `matched` counts the items that match in the places
   selected.
 - One of the three keys is given. A key that is not one of them is refused,
   and the answer names them. Without `search`, or with `{}`, every item
-  matches.
+  matches; `open_search` is refused without `search`, and takes `{}`.
 
 ### Filters of your own: `filters`
 

@@ -37,7 +37,18 @@
 
 // Every tool. ControlService::call switches on it, so a tool that is listed
 // and not done does not compile.
-enum class ControlToolId { Status, Tabs, Menu, Refresh, Check, Items, Show, Searches, Help };
+enum class ControlToolId {
+    Status,
+    Tabs,
+    Menu,
+    Refresh,
+    Check,
+    Items,
+    Show,
+    Searches,
+    OpenSearch,
+    Help
+};
 
 // The protocol's annotations of a tool are written from its kind
 // (ControlToolList).
@@ -47,6 +58,10 @@ enum class ControlKind {
     // the user's away: a refresh brings the items up to date, and a check
     // box can be set back.
     Act,
+    // Acts, and what it replaces or removes is kept nowhere: nothing brings
+    // it back, and the window asks nothing first. Its summary says so in
+    // plain words.
+    ActForGood,
 };
 
 // What is said of a tool and of an argument is said twice, shortly and in
@@ -120,12 +135,18 @@ inline constexpr const char *kIdArgument = "id";
 // trade site, or the name of one of the window's search tabs. `off` goes
 // with the filters, and lists the groups of them that are switched off.
 // ControlService reads it (setSearch), with the window, which has the
-// filters, what a link is read with and the search tabs.
+// filters, what a link is read with and the search tabs. `items` runs the
+// search for the call alone; `open_search` puts it on a search tab.
 inline constexpr const char *kSearchArgument = "search";
 inline constexpr const char *kFiltersKey = "filters";
 inline constexpr const char *kOffKey = "off";
 inline constexpr const char *kTradeKey = "trade";
 inline constexpr const char *kTabKey = "tab";
+
+// The argument of `open_search` that names the search tab: its name as
+// `searches` lists it, which is the tab's label in the window without the
+// count behind it.
+inline constexpr const char *kNameArgument = "name";
 
 // The argument of `help` that names what to say in full: a tool or an
 // argument, by its name, or kFiltersTopic.
