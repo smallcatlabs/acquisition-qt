@@ -143,10 +143,6 @@ inline constexpr const char *kCheckedArgument = "checked";
 // item list.
 inline constexpr const char *kItemsArgument = "items";
 
-// The argument of `items` that names items, each by its id as a row says
-// it: one id, or a list of them.
-inline constexpr const char *kIdArgument = "id";
-
 // The argument of a tool that answers rows, which says how much of each:
 // without it a row is what is needed to go on, and `full`, its one value,
 // adds what is long. What that is, a tool says in the argument's own words

@@ -85,17 +85,25 @@ check control items {"places": {"name": ["ExampleCharacter7"]}, "detail": "full"
   | }
 
 # No `id` names the item without one: an id that is empty is one that no
-# item has.
-check control items {"id": "", "places": {"name": ["ExampleCharacter7"]}}
+# item has. Its row has no `id`, so it answers to nothing asked of `id` but
+# false (#995), which is how it is found.
+check control items {"items": {"id": ""}, "places": {"name": ["ExampleCharacter7"]}}
   | {
   |     "items": [],
   |     "left_out": 0,
   |     "matched": 0,
+  |     "matched_nothing": {"items":{"id":[""]}},
+  |     "notes": []
+  | }
+check control items {"items": {"id": false}, "places": {"name": ["ExampleCharacter7"]}}
+  | {
+  |     "items": [
+  |         {"crit_chance":5,"gem_level":1,"name":"Raise Shield","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
   |     "matched_nothing": {},
-  |     "notes": [],
-  |     "unknown_ids": [
-  |         ""
-  |     ]
+  |     "notes": []
   | }
 
 # The item without an id is answered in full as any other, by a search that

@@ -10,7 +10,6 @@
 #include <QJsonObject>
 #include <QMenu>
 #include <QRegularExpression>
-#include <QSet>
 #include <QStringList>
 #include <QTextDocumentFragment>
 #include <QTimer>
@@ -173,38 +172,6 @@ namespace {
             }
         }
         return by_argument;
-    }
-
-    // The items a call names by its argument `id`: one id, or a list of
-    // them, as a text key of `places` takes one text or a list. None where
-    // the call does not give the argument, which then narrows nothing. A
-    // list that is empty names no item.
-    std::expected<std::optional<QStringList>, QString> IdsAsked(const QJsonObject &arguments)
-    {
-        const QJsonValue given = arguments.value(kIdArgument);
-        if (!IsGiven(given)) {
-            return std::nullopt;
-        }
-        const auto refused = [] {
-            return std::unexpected(
-                QString("`%1` is neither a text nor a list of texts: items takes `%1`, the id of "
-                        "an item as a row of `items` says it, or a list of ids")
-                    .arg(kIdArgument));
-        };
-        if (given.isString()) {
-            return QStringList{given.toString()};
-        }
-        if (!given.isArray()) {
-            return refused();
-        }
-        QStringList ids;
-        for (const QJsonValue id : given.toArray()) {
-            if (!id.isString()) {
-                return refused();
-            }
-            ids << id.toString();
-        }
-        return ids;
     }
 
     // Whether a call asks for its rows in full, by its argument `detail`:
@@ -1229,19 +1196,8 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
                         seen));
         }
     }
-    const auto ids = IdsAsked(arguments);
-    if (!ids) {
-        return mcp::Text(ids.error(), true);
-    }
-    // The items named are those of the ids asked, where the call gives any.
-    // An id can name an item in two places (PriceTarget, applybuyout.h),
-    // each with a price in force of its own, and each is a row.
-    const std::optional<QSet<QString>> named = *ids ? std::optional(QSet<QString>((*ids)->begin(),
-                                                                                  (*ids)->end()))
-                                                    : std::nullopt;
     RowsAsked asked;
     asked.page = *page;
-    asked.named = named ? &*named : nullptr;
     asked.items = rows_asked->asksNothing() ? nullptr : &*rows_asked;
     asked.full = *full;
     const Found found = find(*search, selected->places, asked);
@@ -1252,29 +1208,6 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
                        {"notes", QJsonArray::fromStringList(*notes)},
                        {"left_out", LeftOut(found.matched, *page, found.rows.size())},
                        {"items", found.rows}};
-    // An id that no item has is said, and is no refusal: the other items
-    // named are answered. It is one that no item held has, whatever
-    // `places` and `search` select: an item they leave out is not unknown.
-    // The key is there only where there is such an id.
-    if (*ids) {
-        QSet<QString> held;
-        for (const auto &item : m_items_manager.items()) {
-            held.insert(item->id());
-        }
-        // No item has an id that is empty: one the game sends without an id
-        // has none.
-        held.remove(QString());
-        QJsonArray unknown;
-        for (const QString &id : **ids) {
-            if (!held.contains(id)) {
-                held.insert(id);
-                unknown.append(id);
-            }
-        }
-        if (!unknown.isEmpty()) {
-            answer.insert("unknown_ids", unknown);
-        }
-    }
     return Json(answer);
 }
 
@@ -1299,10 +1232,6 @@ ControlService::Found ControlService::find(Search &search,
             continue;
         }
         for (const auto &item : search.bucket(bucket).items()) {
-            // An item without an id has an empty one, which names nothing.
-            if (asked.named && (item->id().isEmpty() || !asked.named->contains(item->id()))) {
-                continue;
-            }
             const ItemRead of{*item, place, search, m_buyout_manager};
             // By what its row says: of the row, the keys asked are read.
             if (asked.items && !asked.items->selects(ItemRow(of, selecting))) {

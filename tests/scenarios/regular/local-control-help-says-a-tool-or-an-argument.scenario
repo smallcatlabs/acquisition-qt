@@ -7,7 +7,7 @@ setting local_control true
 start
 login
 check control help
-  | `help` says a tool or an argument in full, named by `topic`: the topics are `status`, `places`, `refresh`, `check`, `items`, `searches`, `open_search`, `close_search`, `help`, `wait`, `limit`, `offset`, `lists_only`, `checked`, `search`, `id`, `detail`, `name`, `topic`, `filters`.
+  | `help` says a tool or an argument in full, named by `topic`: the topics are `status`, `places`, `refresh`, `check`, `items`, `searches`, `open_search`, `close_search`, `help`, `wait`, `limit`, `offset`, `lists_only`, `checked`, `search`, `detail`, `name`, `topic`, `filters`.
 check control help {"topic": "limit"}
   | limit (integer): The most rows answered: 100 without it, and 10 where `items` answers its rows in full (`detail`). `matched` counts every row there is to answer all the same, so 0 answers the count alone. It limits the answer only: a tool that acts does so on every place selected, whatever the limit. The tool `places` with the same argument `places` says what a selection means and changes nothing.
 
@@ -22,10 +22,10 @@ check control help {"topic": "places"}
 
 check control help {"topic": "nonesuch"}
   | (the tool could not)
-  | there is no topic `nonesuch`: the topics are `status`, `places`, `refresh`, `check`, `items`, `searches`, `open_search`, `close_search`, `help`, `wait`, `limit`, `offset`, `lists_only`, `checked`, `search`, `id`, `detail`, `name`, `topic`, `filters`
+  | there is no topic `nonesuch`: the topics are `status`, `places`, `refresh`, `check`, `items`, `searches`, `open_search`, `close_search`, `help`, `wait`, `limit`, `offset`, `lists_only`, `checked`, `search`, `detail`, `name`, `topic`, `filters`
 check control help {"topic": 5}
   | (the tool could not)
-  | `topic` is not a text: the topics are `status`, `places`, `refresh`, `check`, `items`, `searches`, `open_search`, `close_search`, `help`, `wait`, `limit`, `offset`, `lists_only`, `checked`, `search`, `id`, `detail`, `name`, `topic`, `filters`
+  | `topic` is not a text: the topics are `status`, `places`, `refresh`, `check`, `items`, `searches`, `open_search`, `close_search`, `help`, `wait`, `limit`, `offset`, `lists_only`, `checked`, `search`, `detail`, `name`, `topic`, `filters`
 
 # The topic `filters` (#985) is every filter a search can ask, printed from
 # the filters of the search form: the id of each, its caption, its

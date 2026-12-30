@@ -1562,8 +1562,8 @@ void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom()
     QCOMPARE(surprises(fixture), QString());
 }
 
-// The local control's tool `items` with `id` (src/control, #930, #985), where
-// no scenario file reaches. The published items hold one id in two places
+// The local control's tool `items` asked for an `id` (src/control, #930, #985,
+// #995), where no scenario file reaches. The published items hold one id in two places
 // only once the tab the item left was deleted in the game and no refresh has
 // completed since (M2 D6, "What is left"): a refresh a file can run takes the
 // item from the place it left (#653). So the second copy is handed to the
@@ -1592,7 +1592,8 @@ void AppSmokeTest::theControlAnswersAnItemHeldInTwoPlacesInBoth()
 
     const mcp::Called answered = answerOf(control,
                                           *items,
-                                          {{"id", (*belt)->id()}, {"detail", "full"}});
+                                          {{"items", QJsonObject{{"id", (*belt)->id()}}},
+                                           {"detail", "full"}});
     QVERIFY2(!answered.failed, qPrintable(ControlText(answered)));
     // Each copy is a row, with the price in force where it lies: the second
     // tab's name is a price, and the third's is none, so that row says no
@@ -1600,7 +1601,7 @@ void AppSmokeTest::theControlAnswersAnItemHeldInTwoPlacesInBoth()
     QMap<QString, QString> price_from;
     const QJsonObject answer = QJsonDocument::fromJson(ControlText(answered).toUtf8()).object();
     QCOMPARE(answer.value("matched").toInt(), 2);
-    QVERIFY(!answer.contains("unknown_ids"));
+    QCOMPARE(answer.value("matched_nothing"), QJsonValue(QJsonObject()));
     for (const QJsonValue row : answer.value("items").toArray()) {
         QCOMPARE(row["id"].toString(), (*belt)->id());
         QVERIFY(row["text"].toString().contains("Sol Buckle"));

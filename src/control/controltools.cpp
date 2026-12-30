@@ -253,7 +253,14 @@ namespace {
                 "is no error: the answer lists it under `matched_nothing`, as in {\"items\": "
                 "{\"category\": [\"Quivers\"]}}. It is a text that no item Acquisition holds "
                 "has, wherever the item lies and whatever the search asks: an item that "
-                "`places` or `search` leaves out is held all the same."};
+                "`places` or `search` leaves out is held all the same. `id` is a text key as "
+                "any other: {\"id\": \"...\"} means one item, by its `id` as a row says it, "
+                "and a list of ids several items in one call, whose rows are in the order of "
+                "the places and not in that of the list. An item can lie in two places, which "
+                "Acquisition can hold until the next refresh once the tab the item left was "
+                "deleted in the game: its id then has two rows, each with the price in force "
+                "where that copy lies. An item whose row has no `id` answers to nothing asked "
+                "of `id` but false."};
     }
 
     // The argument that names a search tab of the window, which a tool that
@@ -490,9 +497,10 @@ const std::vector<ControlTool> &ControlTools()
          "is one JSON object. "
          "`matched` counts the items. `items` has a row for each, place after place in the "
          "order the tool `places` lists "
-         "them. A row has the item's `id`, which is what the argument `id` takes; the game "
-         "gives some items none (a skill that an item grants, in Path of Exile 2), and such a "
-         "row has no `id`, so no `id` names the item. A row also has the `place` the item "
+         "them. A row has the item's `id`, which is a key of `items` as every key of a row "
+         "is: {\"items\": {\"id\": \"...\"}} means that item. The game gives some items "
+         "none (a skill that an item grants, in Path of Exile 2), and such a row has no `id`: "
+         "it answers to nothing asked of `id` but false. A row also has the `place` the item "
          "is in, by its name, and `place_id`, which means that place alone in `places`; its "
          "`rarity` (`Normal`, `Magic`, `Rare`, `Unique` or `Unique (Foil)`; none for an item "
          "that has no rarity, such as a gem) and its `category` (its item class, as `Rings` or "
@@ -546,25 +554,6 @@ const std::vector<ControlTool> &ControlTools()
          {ItemsArgument(),
           PlacesArgument(),
           SearchArgument(),
-          {kIdArgument,
-           {{"type", QJsonArray{"string", "array"}},
-            {"items", QJsonObject{{"type", "string"}}},
-            {"description",
-             "The items of these ids alone: one `id` as a row says it, or a list. One that no "
-             "item has is answered under `unknown_ids`."}},
-           false,
-           "The items named: the `id` of one item as a row of `items` says it, or a list of "
-           "ids, for several items in one call. It narrows as `places` and `search` do, and "
-           "with them: the items are those named that are in the places selected and match "
-           "the search. The rows are in the order of the places, not in that of the list. An "
-           "id that no item has is no refusal: the answer lists it under `unknown_ids`, each "
-           "once, and that key is there only then. An id is unknown when no item Acquisition "
-           "holds has it, wherever the item lies and whatever the search asks: an item that "
-           "`places` or `search` leaves out is not in the rows and not unknown. An item can "
-           "lie in two places, which Acquisition can hold until the next refresh once the "
-           "tab the item left was deleted in the game: its id then has two rows, each with "
-           "the price in force where that copy lies. An item whose row has no `id` cannot be "
-           "named. A list that is empty names no item."},
           DetailArgument(
               kFullItems,
               QString("Then %1 rows are answered without `limit`, not %2.")
@@ -580,8 +569,9 @@ const std::vector<ControlTool> &ControlTools()
                       "synthesised or fractured, and lists them in the game's words: `Shaper "
                       "Item`, `Fractured Item`. A row in full is several times a plain one, "
                       "so without `limit` an answer in full has at most %1 rows, where a plain "
-                      "one has %2; a `limit` given is as given. With `id` it says one item "
-                      "in full, or several in one call. The tool `searches` takes `detail` "
+                      "one has %2; a `limit` given is as given. With an `id` under `items` "
+                      "it says one item in full, or with a list of ids several in one call. "
+                      "The tool `searches` takes `detail` "
                       "too, and there `full` adds a tab's `trade_link`: the topic `searches` "
                       "says it.")
                   .arg(kFullRowsUnlessLimited)
@@ -869,8 +859,9 @@ mcp::Server ControlServerInfo()
             "says who is logged in and whether a refresh runs, and with `wait` answers when none "
             "does; `places` lists the stash tabs and "
             "characters, and is the argument that selects them in any tool by what its rows say; "
-            "`items` lists the items, those that match a search or those named by `id`, and "
-            "with `detail` each in full; `searches` lists the window's search tabs with their "
+            "`items` lists the items, or those its argument `items` selects by what their "
+            "rows say, as {\"item_level\": {\"min\": 75}, \"price\": false} or an `id`, "
+            "and with `detail` each in full; `searches` lists the window's search tabs with their "
             "filters. A tool "
             "that acts does what the window itself does, and the user sees it happen: `refresh` "
             "fetches stash tabs and characters from the game again, or with `lists_only` the "

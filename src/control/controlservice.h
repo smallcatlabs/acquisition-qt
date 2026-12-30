@@ -7,7 +7,6 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
-#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -169,9 +168,6 @@ private:
     {
         // Which of the items are rows. Without one, none: the count alone.
         ControlPage page = {};
-        // The ids of the items meant, of which an item has one; null where
-        // the call names none, and every item is meant.
-        const QSet<QString> *named = nullptr;
         // What the call's argument `items` asks of an item's row; null where
         // it asks nothing, and every item is meant.
         const RowSelector *items = nullptr;
