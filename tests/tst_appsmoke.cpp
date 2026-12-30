@@ -95,6 +95,7 @@ private slots:
     void theControlShowsAnItemHeldInTwoPlacesInBoth();
     // Of the local control's tool `places` (#985), what a scenario file
     // cannot reach: the scene a file is served holds no map tab.
+    void theControlSaysTheOldestReplyAMapTabsItemsCameFrom_data();
     void theControlSaysTheOldestReplyAMapTabsItemsCameFrom();
     // Of the local control's tools that change the search tabs (#985), what
     // a scenario file cannot say: they are refused while the user has a
@@ -1283,9 +1284,24 @@ ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)
 // the child's request fails, or where the setting says not to fetch the
 // children. So `fetched` is the oldest of the replies the place's items came
 // from, its own included: here an earlier session stored the tab's reply in
-// the evening and its child's, which holds the one map, in the morning.
+// the evening and its child's, which holds the one map, in the morning. Where
+// one of those replies has no time, the age of the items is not known, and
+// the row says none.
+void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom_data()
+{
+    QTest::addColumn<QString>("childs_time"); // as SQL
+    QTest::addColumn<QString>("said");        // of the row, where `fetched` is
+
+    QTest::newRow("the child's reply is the older")
+        << "'2026-12-12T09:00:00.000+01:00'" << R"("fetched":"2026-12-12T08:00:00Z",)";
+    QTest::newRow("the child's reply has no time") << "NULL" << "";
+}
+
 void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom()
 {
+    QFETCH(QString, childs_time);
+    QFETCH(QString, said);
+
     const auto map_tab = json::readStash(readScene("stash-map-parent.json"));
     const auto map_child = json::readStash(readScene("stash-map-child.json"));
     QVERIFY(map_tab && map_child);
@@ -1309,10 +1325,10 @@ void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom()
             }
         }
         // When each reply was fetched, as the store writes a time.
-        const QString fetched = "UPDATE stashes SET json_fetched_at = '%1' WHERE id = '%2'";
+        const QString fetched = "UPDATE stashes SET json_fetched_at = %1 WHERE id = '%2'";
         alterStore(f,
-                   {fetched.arg("2026-12-12T21:30:00.250+01:00", map_tab->id),
-                    fetched.arg("2026-12-12T09:00:00.000+01:00", map_child->id)});
+                   {fetched.arg("'2026-12-12T21:30:00.250+01:00'", map_tab->id),
+                    fetched.arg(childs_time, map_child->id)});
     });
     // The fixture's three tabs, and the map tab.
     fixture.logIn();
@@ -1333,7 +1349,9 @@ void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom()
             R"(    "matched": 1,)",
             R"(    "matched_nothing": {},)",
             R"(    "places": [)",
-            R"(        {"checked":true,"colour":"638000","fetched":"2026-12-12T08:00:00Z","id":"8600326411","index":11,"items":1,"kind":"stash","locked":false,"name":"Maps","type":"MapStash"})",
+            QString(
+                R"(        {"checked":true,"colour":"638000",%1"id":"8600326411","index":11,"items":1,"kind":"stash","locked":false,"name":"Maps","type":"MapStash"})")
+                .arg(said),
             R"(    ])",
             R"(})",
         }));

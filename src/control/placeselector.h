@@ -75,7 +75,8 @@ struct PlaceFacts
     // When the place's items were fetched: the oldest of the times at which
     // the replies they came from were fetched, the place's own included,
     // since the items of a map or unique tab come from its children's
-    // replies. Not valid for a place whose items were never fetched.
+    // replies. Not valid where one of those replies has no time: a place
+    // whose items were never fetched, or were fetched nobody knows when.
     std::function<QDateTime(const ItemLocation &)> fetched;
 };
 

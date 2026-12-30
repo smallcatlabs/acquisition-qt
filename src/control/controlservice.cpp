@@ -393,20 +393,22 @@ PlaceFacts ControlService::placeFacts() const
                                              ? (*fetched)->characters
                                              : (*fetched)->stashes;
                     // One rule for every place: the oldest of the replies its
-                    // items came from, its own included, of those the store has
-                    // a time for. A refresh can take a map tab's reply and leave
-                    // a child's as it was, and the items are then as old as the
-                    // child's.
+                    // items came from, its own included. A refresh can take a
+                    // map tab's reply and leave a child's as it was, and the
+                    // items are then as old as the child's. Where the store has
+                    // no time for one of them, how old the items are is not
+                    // known, and no time is said.
+                    std::set<QString> replies = held(place).fetched_by;
+                    replies.insert(place.id());
                     QDateTime oldest;
-                    const auto take = [&times, &oldest](const QString &id) {
+                    for (const QString &id : replies) {
                         const auto at = times.find(id);
-                        if ((at != times.end()) && (!oldest.isValid() || (at->second < oldest))) {
+                        if (at == times.end()) {
+                            return QDateTime();
+                        }
+                        if (!oldest.isValid() || (at->second < oldest)) {
                             oldest = at->second;
                         }
-                    };
-                    take(place.id());
-                    for (const QString &id : held(place).fetched_by) {
-                        take(id);
                     }
                     return oldest;
                 }};

@@ -100,9 +100,9 @@ those: they are the user's.
 - **What is shown is as of each tab's last refresh**: an item the user moved
   in the game is where it was until its tab is refreshed. A row of `places`
   says when the items of the tab or character were fetched (`fetched`, in
-  UTC; left out where they never were), and `status` says how the last
-  refresh of this run ended. When it matters, say how old the items are, or
-  offer to refresh the tab.
+  UTC; left out where they never were, or it is not known), and `status`
+  says how the last refresh of this run ended. When it matters, say how old
+  the items are, or offer to refresh the tab.
 - **Wait for the stored items.** Right after a login `status` can answer
   `"items_loaded": false`; `places` and `items` then list nothing. Ask again
   when it is `true`.

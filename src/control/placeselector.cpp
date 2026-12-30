@@ -183,7 +183,7 @@ namespace {
                    "its `items` are: a time in UTC, `2026-12-30T10:11:12Z`, which Acquisition "
                    "keeps over a restart; for a map or unique tab, whose items are fetched in "
                    "several replies, the oldest of them; nothing for a place whose items were "
-                   "never fetched"},
+                   "never fetched, or where one of those replies has no time"},
     };
 
     // What `field` says of `place`: nothing of a place it is not of.
