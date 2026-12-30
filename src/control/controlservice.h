@@ -49,7 +49,7 @@ public:
 private:
     mcp::Called help(const QJsonObject &arguments) const;
     mcp::Called status() const;
-    mcp::Called tabs(const QJsonObject &arguments) const;
+    mcp::Called places(const QJsonObject &arguments) const;
     mcp::Called refresh(const QJsonObject &arguments);
     mcp::Called check(const QJsonObject &arguments);
     mcp::Called items(const QJsonObject &arguments) const;
@@ -73,7 +73,7 @@ private:
     std::expected<PlaceSelection, QString> selectPlacesToActOn(const char *tool,
                                                                const QJsonObject &arguments) const;
 
-    // What `tabs` answers for the places selected: how many there are, a row
+    // What `places` answers for the places selected: how many there are, a row
     // for each of the first `limit` (PlaceRow), and what of the argument
     // matched nothing. Every tool that answers places answers this, so a
     // place has one row.
@@ -88,7 +88,7 @@ private:
     std::expected<QStringList, QString> setSearch(const QJsonObject &arguments,
                                                   Search &search) const;
 
-    // What a search of a call's own shows in `places`: how many items, and
+    // What a search of a call's own shows in `in_places`: how many items, and
     // a row for each of the first `limit`, place after place. `search` has
     // its filters set (setSearch, Search::setFilters) and filters the
     // published items here, once (Search::FilterItems). `items` answers
@@ -98,7 +98,7 @@ private:
         qint64 matched = 0;
         QJsonArray rows;
     };
-    Found find(Search &search, const std::vector<ItemLocation> &places, qsizetype limit) const;
+    Found find(Search &search, const std::vector<ItemLocation> &in_places, qsizetype limit) const;
 
     // A search tab of the window as a row of an answer: its name, what it
     // asks, how many items match that now, whether the window shows it, and

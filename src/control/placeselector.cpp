@@ -94,7 +94,7 @@ namespace {
                        return (place.type() == ItemLocationType::CHARACTER) ? QString("character")
                                                                             : QString("stash");
                    },
-                   "`stash` for a stash tab and `character` for a character: {\"kind\": "
+                   "`stash` for a stash tab and `character` for a character, so {\"kind\": "
                    "\"stash\"} means every stash tab and no character"},
         PlaceField{"id",
                    Kind::Text,
@@ -119,7 +119,7 @@ namespace {
                        return place.tab_type();
                    },
                    "the type of the stash tab as the game names it: `PremiumStash`, `QuadStash`, "
-                   "`MapStash`, ..."},
+                   "`MapStash` and so on"},
         PlaceField{"folder",
                    Kind::Text,
                    Of::Stash,
@@ -180,8 +180,8 @@ namespace {
                                            : Nothing();
                    },
                    "when the items of the place were fetched from the game, which is how old "
-                   "its `items` are: a time in UTC, `2026-12-30T10:11:12Z`, also after a "
-                   "restart; nothing for a place whose items were never fetched"},
+                   "its `items` are: a time in UTC, `2026-12-30T10:11:12Z`, which Acquisition "
+                   "keeps over a restart; nothing for a place whose items were never fetched"},
     };
 
     // What `field` says of `place`: nothing of a place it is not of.
@@ -319,8 +319,8 @@ const ControlArgument &PlacesArgument()
         // kind and the rule, and four tools take the argument.
         QString detail
             = "Which stash tabs and characters are meant, as one JSON object with any of the "
-              "keys below. A key is what a row of an answer says of a place under the same key, "
-              "and a place is meant when its row has what the key asks.";
+              "keys below. A key is what the tool `places` says of a place in its row, under the "
+              "same key, and a place is meant when its row has what the key asks.";
         for (const KindSaid &kind : kKinds) {
             detail += QString(" %1.").arg(kind.asked);
         }
@@ -346,8 +346,9 @@ const ControlArgument &PlacesArgument()
             "places",
             {{"type", "object"},
              {"description",
-              QString("Which stash tabs and characters are meant, by what their rows say: one "
-                      "JSON object with any of the keys %1. The keys narrow each other, and {} "
+              QString("Which stash tabs and characters are meant, by what their rows of the "
+                      "tool `places` say: one JSON object with any of the keys %1. The keys narrow "
+                      "each other, and {} "
                       "means every place. `help` with the topic `places` says more.")
                   .arg(KeysByKind())}},
             false,

@@ -31,7 +31,8 @@
 // 2. Places are selected in one way. Every tool that takes tabs or characters
 //    takes the same argument, read by one function (placeselector.h): a new
 //    way to select is one row of the table of place fields there, and every
-//    tool has it.
+//    tool has it. The tool that lists places has the argument's name,
+//    `places`, and its rows have the argument's keys (#985).
 //
 // A tool that looks never disturbs the window: not its search, its selection
 // or its current tab. No answer holds a token, a session id or a line of the
@@ -41,7 +42,7 @@
 // and not done does not compile.
 enum class ControlToolId {
     Status,
-    Tabs,
+    Places,
     Refresh,
     Check,
     Items,
@@ -162,7 +163,9 @@ const std::vector<ControlTool> &ControlTools();
 const ControlTool *FindControlTool(const QString &name);
 
 // What `help` answers: the tool or the argument that `topic` names, in full,
-// or without one the topics there are. It reads the table and nothing else,
+// or without one the topics there are. A name that is a tool's and an
+// argument's, as `places` is, is one topic: the tool, under which each of its
+// arguments is said in full, as under every tool, and so that one. It reads the table and nothing else,
 // so the application answers it and so do `acquisition control` and
 // `acquisition mcp` themselves, where no Acquisition runs. Nothing for the
 // one topic that is the running application's to say, kFiltersTopic: whoever

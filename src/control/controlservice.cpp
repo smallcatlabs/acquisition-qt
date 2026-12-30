@@ -274,8 +274,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
     switch (known->id) {
     case ControlToolId::Status:
         return status();
-    case ControlToolId::Tabs:
-        return tabs(arguments);
+    case ControlToolId::Places:
+        return places(arguments);
     case ControlToolId::Refresh:
         return refresh(arguments);
     case ControlToolId::Check:
@@ -514,12 +514,12 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
 std::expected<PlaceSelection, QString> ControlService::selectPlacesToActOn(
     const char *tool, const QJsonObject &arguments) const
 {
-    const char *places = PlacesArgument().name;
-    if (!IsGiven(arguments.value(places))) {
+    const char *argument = PlacesArgument().name;
+    if (!IsGiven(arguments.value(argument))) {
         return std::unexpected(
             QString("%1 takes `%2`, the stash tabs and characters to act on: {\"%2\": {}} means "
                     "every one")
-                .arg(tool, places));
+                .arg(tool, argument));
     }
     return selectPlaces(arguments);
 }
@@ -542,7 +542,7 @@ QJsonObject ControlService::placesAnswer(const PlaceSelection &selected, qsizety
             {"places", rows}};
 }
 
-mcp::Called ControlService::tabs(const QJsonObject &arguments) const
+mcp::Called ControlService::places(const QJsonObject &arguments) const
 {
     const auto selected = selectPlaces(arguments);
     if (!selected) {
@@ -557,13 +557,13 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
 
 mcp::Called ControlService::refresh(const QJsonObject &arguments)
 {
-    const char *places = PlacesArgument().name;
+    const char *argument = PlacesArgument().name;
     const QJsonValue lists = arguments.value(kListsOnlyArgument);
     if (IsGiven(lists) && !lists.isBool()) {
         return mcp::Text(QString("`%1` is neither true nor false").arg(kListsOnlyArgument), true);
     }
     const bool lists_only = lists.toBool();
-    const bool places_given = IsGiven(arguments.value(places));
+    const bool places_given = IsGiven(arguments.value(argument));
     // `places` says whose items to fetch. The lists alone are no place's
     // items, so a call that says both is refused, and not read as either.
     if (lists_only && places_given) {
@@ -571,7 +571,7 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
             QString("refresh with `%1` takes no `%2`: it fetches the list of the stash tabs and "
                     "the list of the characters and no place's items, so `%2` has nothing to "
                     "select. Leave out `%2` for the lists alone, or `%1` to refresh the places")
-                .arg(kListsOnlyArgument, places),
+                .arg(kListsOnlyArgument, argument),
             true);
     }
     // An act is told what it acts on, as `check` is (selectPlacesToActOn).
@@ -580,7 +580,7 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
             QString("refresh takes `%1`, the stash tabs and characters to act on: {\"%1\": {}} "
                     "means every one, and {\"%2\": true} in its place fetches the lists of them "
                     "alone")
-                .arg(places, kListsOnlyArgument),
+                .arg(argument, kListsOnlyArgument),
             true);
     }
     // No place with `lists_only`: the answer then has no rows.
@@ -707,13 +707,13 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
 }
 
 ControlService::Found ControlService::find(Search &search,
-                                           const std::vector<ItemLocation> &places,
+                                           const std::vector<ItemLocation> &in_places,
                                            qsizetype limit) const
 {
     search.FilterItems(m_items_manager.items());
 
     Found found;
-    for (const ItemLocation &place : places) {
+    for (const ItemLocation &place : in_places) {
         const int bucket = search.rowForKey(LocationInventory::KeyFor(place));
         if (bucket < 0) {
             continue;

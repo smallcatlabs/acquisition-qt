@@ -1,7 +1,7 @@
 # The local control's tool `status` (docs/user/local-control.md, #930) says
 # whether Acquisition has loaded the items it stored. It answers from the
 # login on, and a start on a large account takes seconds: until the load has
-# ended no place and no item is known, so `tabs` and `items` list nothing,
+# ended no place and no item is known, so `places` and `items` list nothing,
 # and `items_loaded` is what tells that from an account that holds nothing.
 setting local_control true
 hold game data
@@ -18,7 +18,7 @@ check control status
   |     "refresh_running": false,
   |     "status": "Initializing: Waiting for the game data"
   | }
-check control tabs {"limit": 0}
+check control places {"limit": 0}
   | {
   |     "left_out": 0,
   |     "matched": 0,

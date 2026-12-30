@@ -25,8 +25,8 @@ namespace {
                 "The most rows answered: 100 without it. `matched` counts every row there is "
                 "to answer all the same, so 0 answers the count alone. It limits the answer "
                 "only: a tool that acts does so on every place selected, whatever the limit. "
-                "`tabs` with the same `places` says what a selection means and changes "
-                "nothing."};
+                "The tool `places` with the same argument `places` says what a selection means "
+                "and changes nothing."};
     }
 
     // The places of a tool that acts on them (placeselector.h). An act is
@@ -200,7 +200,7 @@ const std::vector<ControlTool> &ControlTools()
          "status bar says, whether a refresh of the stash tabs and characters is running, and how "
          "the last one of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` "
          "when there was none. `items_loaded` is false while Acquisition, after its start, still "
-         "reads the stash tabs, characters and items it stored: until it is true `tabs` and "
+         "reads the stash tabs, characters and items it stored: until it is true `places` and "
          "`items` list nothing and `refresh` is refused, so wait for it and ask again. "
          "`automatic_shop_update` says whether the user has the automatic "
          "shop update switched on: while it is true, every refresh that ends clean posts the "
@@ -209,17 +209,21 @@ const std::vector<ControlTool> &ControlTools()
          "object. Call it first, and again to follow a refresh.",
          {},
          ControlKind::Look},
-        {ControlToolId::Tabs,
-         "tabs",
+        {ControlToolId::Places,
+         "places",
          "Stash tabs and characters",
          "Lists the stash tabs and characters of the league that Acquisition knows, or those "
-         "`places` selects, a row for each: what each key of `places` says of it, left out "
-         "where it says nothing (a character has no `type`). It fetches nothing.",
+         "its argument `places` selects, a row for each: what each key of that argument says "
+         "of it, left out where it says nothing (a character has no `type`). It fetches "
+         "nothing.",
          "Lists the stash tabs and characters of the league that Acquisition knows, or those "
-         "`places` selects. The answer is one JSON object. `matched` counts the places selected. "
-         "`places` has a row for each, the tabs by their position in the stash and then the "
-         "characters by name. A row says of its place what the keys of the argument `places` "
-         "say, each under its key: the keys are listed with the argument, below. A key that "
+         "its argument `places` selects. The tool has the name of the argument that selects "
+         "places in every tool that takes them, and a row has the argument's keys: what the "
+         "tool says of a place is what the argument can ask. The answer is one JSON object. "
+         "`matched` counts the places selected. Its `places` has a row for each, the tabs by "
+         "their position in the stash and then the characters by name. A row says of its "
+         "place what the keys of the argument say, each under its key: the keys are listed "
+         "with the argument, below. A key that "
          "says nothing of the place is left out: the row of a character has no `type`, and "
          "that of a tab in no folder has no `folder`. So what a row says can be asked: its "
          "`id` means this place alone in the argument `places` of any tool. `left_out` says "
@@ -245,18 +249,20 @@ const std::vector<ControlTool> &ControlTools()
          "stash tabs and the list of the characters, and the items of every place they name, "
          "also of a stash tab or a character that is new in the game and that Acquisition did "
          "not know. A `places` with a key selects among the places Acquisition knows, which "
-         "`tabs` lists, and a refresh of those fetches the items of no other: a place that is "
+         "the tool `places` lists, and a refresh of those fetches the items of no other: a place "
+         "that is "
          "new is not among them until {} or `lists_only` has fetched the lists. With `lists_only` "
          "true it "
          "fetches the list of the stash tabs and the list of the characters and nothing else, as "
          "Tabs > Fetch tabs list in the window does: a stash tab or a character that is new in "
-         "the game comes to be known, and `tabs` lists it afterwards; what a row of `tabs` says "
+         "the game comes to be known, and the tool `places` lists it afterwards; what its row says "
          "of a place from the lists, such as its name and its folder, is brought up to date; and "
          "no place's items are fetched. The answer is "
          "one JSON object and comes at once, before anything is fetched. `refresh_running` says "
          "whether a refresh runs now, as the same key of `status` does: true where the tool "
          "has started one. `matched`, `places`, `left_out` and `matched_nothing` say of which "
-         "places, as `tabs` answers them, each row as it was before the refresh, so a place "
+         "places, as the tool `places` answers them, each row as it was before the refresh, so a "
+         "place "
          "that is new has no row; with `lists_only` the answer has none of the four. Call `status` "
          "to follow the refresh and to see how it ended: fetching the lists alone is a refresh "
          "there too. Where the keys of `places` select nothing, "
@@ -289,7 +295,8 @@ const std::vector<ControlTool> &ControlTools()
          "check",
          "Check or uncheck stash tabs and characters",
          "Checks or unchecks the refresh checkbox of the stash tabs and characters `places` "
-         "selects, and answers their rows as `tabs` does. `places` and `checked` are required. "
+         "selects, and answers their rows as the tool `places` does. `places` and `checked` are "
+         "required. "
          "A refresh of the checked tabs fetches the places that are checked. It fetches "
          "nothing itself.",
          "Checks or unchecks the refresh checkbox of the stash tabs and characters `places` "
@@ -298,7 +305,7 @@ const std::vector<ControlTool> &ControlTools()
          "{\"checked\": true} for `places`, Tabs > Refresh checked tabs in the window and the "
          "window's automatic refresh, fetches the places that are checked and no other. "
          "`places` and `checked` are both required: {} for `places` means every stash tab and "
-         "character. The answer is what `tabs` answers "
+         "character. The answer is what the tool `places` answers "
          "for the same places once they are written. A place that is `locked` is always "
          "refreshed, because it or an item in it has a price: it stays `checked` whatever is "
          "asked, and its row says so. Nothing is fetched.",
@@ -326,8 +333,8 @@ const std::vector<ControlTool> &ControlTools()
          "tabs and characters `places` selects, or those that match what `search` asks, or "
          "with both those that match in the places selected. The answer is one JSON object. "
          "`matched` counts the items. `items` has a row for each, place after place in the "
-         "order `tabs` lists the "
-         "places. A row has the item's `id`, which is what `show` takes; the game gives some "
+         "order the tool `places` lists "
+         "them. A row has the item's `id`, which is what `show` takes; the game gives some "
          "items none (a skill that an item grants, in Path of Exile 2), and such a row has no "
          "`id` and `show` cannot show the item. A row also has the `place` the item "
          "is in, by its name, and `place_id`, which means that place alone in `places`; and "
@@ -348,7 +355,7 @@ const std::vector<ControlTool> &ControlTools()
          "and then has a sentence for each thing the link asks that the search here does not "
          "ask, or reads differently than the trade site does: the items are those that match "
          "the rest. The items of a place are those of its last refresh, whose time its row of "
-         "`tabs` says as `fetched`: this fetches nothing.",
+         "the tool `places` says as `fetched`: this fetches nothing.",
          {PlacesArgument(), SearchArgument(), LimitArgument()},
          ControlKind::Look},
         {ControlToolId::Show,
@@ -499,13 +506,16 @@ const std::vector<ControlTool> &ControlTools()
          "A tool or an argument in full",
          "Says a tool or an argument in full: every key of a tool's answer and every case, or "
          "all that an argument takes. `topic` is the name of a tool or of an argument "
-         "(`places`, `search`), or `filters` for every filter a search can ask and how each "
+         "(`search`; `places` is both), or `filters` for every filter a search can ask and how "
+         "each "
          "is written. Without it the topics are listed. It needs no Acquisition running, but "
          "for `filters`.",
          "Says in full what the list of the tools says shortly. With `topic` the name of a "
          "tool, the answer is what the tool does, every key of what it answers, the cases in "
          "which it refuses or answers differently, and each of its arguments in full. With "
-         "`topic` the name of an argument, it is that argument in full. With the topic "
+         "`topic` the name of an argument, it is that argument in full. `places` is the name "
+         "of a tool and of an argument, and the one topic says both: the tool, and under it "
+         "the argument in full, with every key. With the topic "
          "`filters` it is what `filters` of `search` takes: how a filter of each kind is "
          "written, and every filter of Acquisition's search form with its id, its name, its "
          "kind and, for a list, its choices. Without `topic` it "
@@ -629,7 +639,9 @@ std::optional<mcp::Called> ControlHelpAnswer(const QJsonObject &arguments)
         return mcp::Text(lines.join('\n'));
     }
     // An argument means the same in every tool that takes it. Whether a
-    // call must give it is the tool's, and the tool's help says so.
+    // call must give it is the tool's, and the tool's help says so. A name
+    // that is also a tool's was answered above, with the tool: `places`,
+    // whose own argument of that name is said in full under it.
     for (const ControlTool &tool : ControlTools()) {
         for (const ControlArgument &argument : tool.arguments) {
             if (topic == argument.name) {
@@ -650,8 +662,9 @@ mcp::Server ControlServerInfo()
             "tools answer only while Acquisition is running, somebody is logged in to it, and "
             "its menu entry Settings > Allow local control is switched on; otherwise each call "
             "says so. A tool that looks changes nothing in the window: `status`, to begin with, "
-            "says who is logged in and whether a refresh runs; `tabs` lists the stash tabs and "
-            "characters; `items` lists the items, or those that match a search; `show` says one "
+            "says who is logged in and whether a refresh runs; `places` lists the stash tabs and "
+            "characters, and is the argument that selects them in any tool by what its rows say; "
+            "`items` lists the items, or those that match a search; `show` says one "
             "item in full; `searches` lists the window's search tabs with their filters. A tool "
             "that acts does what the window itself does, and the user sees it happen: `refresh` "
             "fetches stash tabs and characters from the game again, or with `lists_only` the "

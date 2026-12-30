@@ -37,7 +37,7 @@ check rows
   |     #16, "KB/CF Champ"
   |     #22, "~price 2 chaos" [price 2 chaos]
   |     #24, "Market"
-check control tabs {"limit": 1}
+check control places {"limit": 1}
   | {
   |     "left_out": 2,
   |     "matched": 3,
@@ -119,7 +119,7 @@ check control refresh {"lists_only": true}
 check api
   | GET /stash/Hardcore
   | GET /character
-check control tabs {"places": {"id": ["11ecbfa123"]}}
+check control places {"places": {"id": ["11ecbfa123"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
@@ -133,4 +133,4 @@ check refresh
 check dialogs
 check status
   | Ready: Received tab lists
-  | Local control on (last call: tabs)
+  | Local control on (last call: places)

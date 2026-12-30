@@ -15,7 +15,7 @@ check control refresh {"lists_only": true}
   |     "refresh_running": true,
   |     "then": "status says what follows"
   | }
-check control tabs
+check control places
   | {
   |     "left_out": 0,
   |     "matched": 3,
@@ -40,7 +40,7 @@ check control refresh {"places": {"name": "Market"}}
   |     "refresh_running": true,
   |     "then": "status says what follows"
   | }
-check control tabs
+check control places
   | {
   |     "left_out": 0,
   |     "matched": 3,
@@ -55,7 +55,7 @@ check control tabs
 # The time is the store's, so the next run says it too.
 restart
 login
-check control tabs {"places": {"items": {"min": 1}}}
+check control places {"places": {"items": {"min": 1}}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
@@ -66,6 +66,6 @@ check control tabs {"places": {"items": {"min": 1}}}
   | }
 
 # A time is answered, and no place is selected by one.
-check control tabs {"places": {"fetched": "2026-12-30T10:11:12Z"}}
+check control places {"places": {"fetched": "2026-12-30T10:11:12Z"}}
   | (the tool could not)
   | `fetched` is a time, which a row says and no key asks: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false); `fetched` (a time, answered only)

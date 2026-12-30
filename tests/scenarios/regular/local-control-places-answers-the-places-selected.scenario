@@ -1,5 +1,5 @@
-# The local control's tool `tabs` (docs/user/local-control.md, #930) answers
-# the stash tabs and characters that its argument `places` selects, which
+# The local control's tool `places` (docs/user/local-control.md, #930, #985)
+# answers the stash tabs and characters that its argument `places` selects, which
 # every tool that takes places reads in one way (src/control/placeselector.h):
 # all of them without it, or those whose rows say what its keys ask (#985). A
 # key of a row is a key of `places`: a text, a number or a flag.
@@ -9,7 +9,7 @@ login
 
 # Every place: the tabs by their position in the stash. A row says what is
 # known of the place, each thing under its key.
-check control tabs
+check control places
   | {
   |     "left_out": 0,
   |     "matched": 3,
@@ -22,7 +22,7 @@ check control tabs
   | }
 
 # A client that writes `null` for an argument it leaves out has left it out.
-check control tabs {"places": null, "limit": null}
+check control places {"places": null, "limit": null}
   | {
   |     "left_out": 0,
   |     "matched": 3,
@@ -33,7 +33,7 @@ check control tabs {"places": null, "limit": null}
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
-check control tabs {"places": {"name": null, "type": ["PremiumStash"], "checked": null}, "limit": 0}
+check control places {"places": {"name": null, "type": ["PremiumStash"], "checked": null}, "limit": 0}
   | {
   |     "left_out": 3,
   |     "matched": 3,
@@ -43,7 +43,7 @@ check control tabs {"places": {"name": null, "type": ["PremiumStash"], "checked"
 
 # By a text, which is exact: one, or a list of which any may be the place's. A
 # text that no place has is said, and is no failure.
-check control tabs {"places": {"name": "Market"}}
+check control places {"places": {"name": "Market"}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
@@ -52,7 +52,7 @@ check control tabs {"places": {"name": "Market"}}
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
-check control tabs {"places": {"name": ["Market", "market", "Sale 9"]}}
+check control places {"places": {"name": ["Market", "market", "Sale 9"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
@@ -64,7 +64,7 @@ check control tabs {"places": {"name": ["Market", "market", "Sale 9"]}}
 
 # By id, which a row says: of tabs that share a name it means one. An id that
 # no place has is said as a name is.
-check control tabs {"places": {"id": ["11ecbfa123", "0000000000"]}}
+check control places {"places": {"id": ["11ecbfa123", "0000000000"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
@@ -76,7 +76,7 @@ check control tabs {"places": {"id": ["11ecbfa123", "0000000000"]}}
 
 # By type. No more rows than `limit` are answered, and the count is of all
 # that matched.
-check control tabs {"places": {"type": ["PremiumStash", "QuadStash"]}, "limit": 1}
+check control places {"places": {"type": ["PremiumStash", "QuadStash"]}, "limit": 1}
   | {
   |     "left_out": 2,
   |     "matched": 3,
@@ -88,14 +88,14 @@ check control tabs {"places": {"type": ["PremiumStash", "QuadStash"]}, "limit": 
 
 # By kind, which is how every stash tab is meant without the characters. This
 # account has no character.
-check control tabs {"places": {"kind": "stash"}, "limit": 0}
+check control places {"places": {"kind": "stash"}, "limit": 0}
   | {
   |     "left_out": 3,
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": []
   | }
-check control tabs {"places": {"kind": ["character", "Character"]}}
+check control places {"places": {"kind": ["character", "Character"]}}
   | {
   |     "left_out": 0,
   |     "matched": 0,
@@ -104,7 +104,7 @@ check control tabs {"places": {"kind": ["character", "Character"]}}
   | }
 
 # By any other text of a row: the colour, as the game sends it.
-check control tabs {"places": {"colour": "638000"}, "limit": 0}
+check control places {"places": {"colour": "638000"}, "limit": 0}
   | {
   |     "left_out": 3,
   |     "matched": 3,
@@ -114,7 +114,7 @@ check control tabs {"places": {"colour": "638000"}, "limit": 0}
 
 # By a number, between `min` and `max`, of which either may be left out: the
 # tab's position in the stash, and the items held of it.
-check control tabs {"places": {"index": {"min": 16, "max": 21}}}
+check control places {"places": {"index": {"min": 16, "max": 21}}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
@@ -123,14 +123,14 @@ check control tabs {"places": {"index": {"min": 16, "max": 21}}}
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","type":"PremiumStash"}
   |     ]
   | }
-check control tabs {"places": {"index": {"min": 21}}, "limit": 0}
+check control places {"places": {"index": {"min": 21}}, "limit": 0}
   | {
   |     "left_out": 2,
   |     "matched": 2,
   |     "matched_nothing": {},
   |     "places": []
   | }
-check control tabs {"places": {"items": {"max": 1}}}
+check control places {"places": {"items": {"max": 1}}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
@@ -141,7 +141,7 @@ check control tabs {"places": {"items": {"max": 1}}}
   | }
 
 # By a flag: the tabs that no price keeps refreshed.
-check control tabs {"places": {"locked": false}}
+check control places {"places": {"locked": false}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
@@ -158,7 +158,7 @@ check tree
   | *>[+] #16, "KB/CF Champ"
   |   [+] #22, "~price 2 chaos" [price 2 chaos]
   |   [+] #24, "Market"
-check control tabs {"places": {"checked": false}}
+check control places {"places": {"checked": false}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
@@ -170,7 +170,7 @@ check control tabs {"places": {"checked": false}}
 
 # The keys narrow each other: of the two tabs named, the one that is checked.
 # The name of the other matched a place, so it is not said to match nothing.
-check control tabs {"places": {"name": ["KB/CF Champ", "Market"], "checked": true}}
+check control places {"places": {"name": ["KB/CF Champ", "Market"], "checked": true}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
@@ -182,7 +182,7 @@ check control tabs {"places": {"name": ["KB/CF Champ", "Market"], "checked": tru
 
 # The texts of a key are alternatives, so a list without texts means no
 # place.
-check control tabs {"places": {"name": []}}
+check control places {"places": {"name": []}}
   | {
   |     "left_out": 0,
   |     "matched": 0,

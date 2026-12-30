@@ -304,7 +304,7 @@ void ControlTest::theListSaysWhichToolsOnlyRead()
     QCOMPARE(said,
              QStringList({
                  R"(status {"readOnlyHint":true})",
-                 R"(tabs {"readOnlyHint":true})",
+                 R"(places {"readOnlyHint":true})",
                  R"(refresh {"readOnlyHint":false})",
                  R"(check {"readOnlyHint":false})",
                  R"(items {"readOnlyHint":true})",

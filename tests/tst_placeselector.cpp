@@ -16,7 +16,7 @@
 
 // The places the control's tools select and the row they answer of one
 // (src/control/placeselector.h, #930, #985), for what the scenario files of
-// `check control tabs` cannot say: the scenes a scenario is served hold no
+// `check control places` cannot say: the scenes a scenario is served hold no
 // folder, no account with both stash tabs and characters, and no two places
 // of one name. Every other rule of the selector is a line of
 // tests/scenarios/regular/local-control-*.scenario.

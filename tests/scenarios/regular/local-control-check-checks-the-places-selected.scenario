@@ -2,7 +2,7 @@
 # or clears the refresh check box of the stash tabs and characters its
 # argument `places` selects, as the window's Check Selected and Uncheck
 # Selected do for the rows selected: all call MainWindow::SetTabsChecked. It
-# answers what `tabs` then answers for the same places.
+# answers what `places` then answers for the same places.
 setting local_control true
 start
 login
