@@ -107,7 +107,30 @@ check api
   | GET /stash/Hardcore/11ecbfa123
 check refresh
   | clean
+
+# A tab renamed in the game: the lists alone bring its row up to date, and
+# fetch no tab's items.
+serve stash 3 named Renamed in the game
+check control refresh {"lists_only": true}
+  | {
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | GET /stash/Hardcore
+  | GET /character
+check control tabs {"places": {"ids": ["11ecbfa123"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Renamed in the game","type":"PremiumStash"}
+  |     ]
+  | }
+check refresh
+  | clean
 check dialogs
 check status
-  | Ready: Received 1 stash tabs
-  | Local control on (last call: refresh)
+  | Ready: Received tab lists
+  | Local control on (last call: tabs)

@@ -32,7 +32,8 @@ A tool that *looks* (`status`, `tabs`, `items`, `show`, `searches`, `help`)
 changes nothing in the window. Use them as you need.
 
 A tool that *acts* (`refresh`, `check`, `open_search`, `close_search`) does
-what the user could do in the window, and the user sees it happen. Act when the user asked for it, or ask first. In particular:
+what the user could do in the window, and the user sees it happen. Act when
+the user asked for it, or ask first. In particular:
 
 - **A refresh can post the user's forum shop.** If `status` answers
   `"automatic_shop_update": true`, a refresh that ends clean posts their shop
