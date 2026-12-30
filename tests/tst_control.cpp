@@ -102,7 +102,7 @@ void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
     QVERIFY(answer->called.failed);
     QCOMPARE(ControlEndingOf(*answer).status, kControlToolFailed);
     QVERIFY(ControlEndingOf(*answer).on_standard_output);
-    QCOMPARE(ControlText(answer->called), "status has no argument `tab`: it takes none");
+    QCOMPARE(ControlText(answer->called), "status has no argument `tab`: it takes `wait`");
 
     server.setAllowed(false);
     QVERIFY(!settings.localControl.get());

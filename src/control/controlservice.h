@@ -10,7 +10,9 @@
 #include <QString>
 #include <QStringList>
 
+#include <chrono>
 #include <expected>
+#include <functional>
 #include <vector>
 
 #include "control/placeselector.h"
@@ -54,12 +56,42 @@ public:
                    QObject *parent = nullptr);
 
     // Does the tool, which is one of ControlTools(), and answers it: before
-    // it returns.
+    // it returns, but for a call that waits (below).
     void call(const mcp::Tool &tool, const QJsonObject &arguments, mcp::Protocol::Answer answer);
+
+    // The calls that wait (`wait`, #985). A call that asks to wait while
+    // Acquisition is not idle is kept here with what answers it, and
+    // nowhere else; every tool that waits asks answerWhenIdle. Idle is: the
+    // stored items are loaded and no refresh runs (isIdle). A call is in the
+    // list from when it is kept until it leaves in one of these ways, and
+    // each is answered once at most:
+    //
+    //   what happens                            | the calls that wait
+    //   ----------------------------------------|---------------------------
+    //   a refresh has ended, or the stored      | if Acquisition is idle on
+    //   items are loaded (answerIfIdle, on the  | that turn, all are answered
+    //   turn after the signal)                  | and leave; if not, all stay
+    //   a call's seconds have passed (its own   | that call is answered and
+    //   single-shot timer)                      | leaves; the others stay
+    //   the control is switched off             | all leave unanswered
+    //   (dropWaiting)                           |
+    //   the session ends (the destructor)       | all leave unanswered
+    //
+    // An answer is read when it is given, never when the call was made. A
+    // client that leaves alone is not heard of: its call stays until one of
+    // the above, and its answer is then dropped by the socket
+    // (ControlServer).
+
+    // How many calls wait for their answer.
+    qsizetype waiting() const { return qsizetype(m_waiting.size()); }
+    // Nobody is there to be answered any more: the user has switched the
+    // control off, which closed every connection.
+    void dropWaiting();
 
 private:
     mcp::Called help(const QJsonObject &arguments) const;
     mcp::Called status() const;
+    void status(const QJsonObject &arguments, mcp::Protocol::Answer answer);
     mcp::Called places(const QJsonObject &arguments) const;
     mcp::Called refresh(const QJsonObject &arguments);
     mcp::Called check(const QJsonObject &arguments);
@@ -67,6 +99,22 @@ private:
     mcp::Called searches(const QJsonObject &arguments) const;
     mcp::Called openSearch(const QJsonObject &arguments);
     mcp::Called closeSearch(const QJsonObject &arguments);
+
+    // The stored items are loaded and no refresh runs.
+    bool isIdle() const;
+    // Answers a call with what `says` gives: now where `wait` is none or
+    // Acquisition is idle, and otherwise when it is idle or `wait` has
+    // passed, whichever is first. `says` is asked when the answer is given.
+    void answerWhenIdle(std::chrono::seconds wait,
+                        std::function<mcp::Called()> says,
+                        mcp::Protocol::Answer answer);
+    // Answers every call that waits, if Acquisition is idle.
+    void answerIfIdle();
+    // The same on the next turn of the event loop, for a signal that can
+    // mean Acquisition has become idle: the worker is not idle while it
+    // sends the last signals of a refresh, and the window and the shop hear
+    // them too, in no order to rely on.
+    void lookForIdleNext();
 
     // What the fields of a place are read from besides the place
     // (placeselector.h): the places published now, the buyout manager, the
@@ -167,4 +215,15 @@ private:
     // when, in UTC: no time before any did.
     QString m_last_refresh{"none"};
     QDateTime m_last_refresh_ended;
+
+    // A call that waits: what it is answered, asked when it is answered,
+    // and what takes the answer. `id` is what its timer knows it by.
+    struct Waiting
+    {
+        quint64 id = 0;
+        std::function<mcp::Called()> says;
+        mcp::Protocol::Answer answer;
+    };
+    std::vector<Waiting> m_waiting;
+    quint64 m_last_waiting_id = 0;
 };

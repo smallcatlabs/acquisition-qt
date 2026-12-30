@@ -13,6 +13,7 @@
 #include <QSet>
 #include <QStringList>
 #include <QTextDocumentFragment>
+#include <QTimer>
 #include <QVariant>
 
 #include <algorithm>
@@ -24,6 +25,7 @@
 #include <optional>
 #include <set>
 #include <unordered_map>
+#include <utility>
 #include <variant>
 
 #include "bucket.h"
@@ -106,6 +108,25 @@ namespace {
             return std::unexpected(QString("`%1` is not a whole number of 0 or more").arg(argument));
         }
         return qsizetype(std::min(number, 1e9));
+    }
+
+    // How long a call asks to wait, by its argument `wait`: not at all
+    // without it.
+    std::expected<std::chrono::seconds, QString> WaitAsked(const QJsonObject &arguments)
+    {
+        const QJsonValue given = arguments.value(kWaitArgument);
+        if (!IsGiven(given)) {
+            return std::chrono::seconds(0);
+        }
+        const double seconds = given.toDouble(-1);
+        if ((seconds < 0) || (seconds > kLongestWait) || (seconds != std::floor(seconds))) {
+            return std::unexpected(
+                QString("`%1` is not a whole number of seconds from 0 to %2: to wait longer, "
+                        "call `status` with `%1` again")
+                    .arg(kWaitArgument)
+                    .arg(kLongestWait));
+        }
+        return std::chrono::seconds(int(seconds));
     }
 
     // The rows a call asks for, by its arguments `offset` and `limit`: from
@@ -417,7 +438,63 @@ ControlService::ControlService(const SessionIdentity &identity,
             [this](const RefreshOutcome &outcome) {
                 m_last_refresh = Ended(outcome);
                 m_last_refresh_ended = QDateTime::currentDateTimeUtc();
+                // After both are written: a call that waited says them.
+                lookForIdleNext();
             });
+    // The stored items are loaded: the first of these says so, and every
+    // later one is of a refresh, whose end is heard above.
+    connect(&items_manager, &ItemsManager::ItemsRefreshed, this, &ControlService::lookForIdleNext);
+}
+
+bool ControlService::isIdle() const
+{
+    return m_items_worker.isInitialized() && !m_items_worker.isRefreshing();
+}
+
+void ControlService::answerWhenIdle(std::chrono::seconds wait,
+                                    std::function<mcp::Called()> says,
+                                    mcp::Protocol::Answer answer)
+{
+    if ((wait.count() == 0) || isIdle()) {
+        answer(says());
+        return;
+    }
+    const quint64 id = ++m_last_waiting_id;
+    m_waiting.push_back({id, std::move(says), std::move(answer)});
+    // The time is up, if the call still waits then: one that was answered
+    // or dropped meanwhile is not in the list, and nothing is done.
+    QTimer::singleShot(wait, this, [this, id] {
+        const auto found = std::ranges::find(m_waiting, id, &Waiting::id);
+        if (found == m_waiting.end()) {
+            return;
+        }
+        // Out of the list before it is answered, as below.
+        const Waiting call = std::move(*found);
+        m_waiting.erase(found);
+        call.answer(call.says());
+    });
+}
+
+void ControlService::answerIfIdle()
+{
+    if (!isIdle()) {
+        return;
+    }
+    // Out of the list before any is answered: an answer is the caller's
+    // code, and a call it made from there would be one of the next list.
+    for (const Waiting &call : std::exchange(m_waiting, {})) {
+        call.answer(call.says());
+    }
+}
+
+void ControlService::lookForIdleNext()
+{
+    QMetaObject::invokeMethod(this, &ControlService::answerIfIdle, Qt::QueuedConnection);
+}
+
+void ControlService::dropWaiting()
+{
+    m_waiting.clear();
 }
 
 void ControlService::call(const mcp::Tool &tool,
@@ -452,7 +529,7 @@ void ControlService::call(const mcp::Tool &tool,
     // No default: a tool of the table that is not done here does not compile.
     switch (known->id) {
     case ControlToolId::Status:
-        answer(status());
+        status(arguments, std::move(answer));
         return;
     case ControlToolId::Places:
         answer(places(arguments));
@@ -491,6 +568,16 @@ mcp::Called ControlService::help(const QJsonObject &arguments) const
     // the filters a search can ask, printed from the window's.
     const auto filters = m_main_window.DescribeSearchFilters();
     return mcp::Text(filters ? *filters : filters.error(), !filters);
+}
+
+void ControlService::status(const QJsonObject &arguments, mcp::Protocol::Answer answer)
+{
+    const auto wait = WaitAsked(arguments);
+    if (!wait) {
+        answer(mcp::Text(wait.error(), true));
+        return;
+    }
+    answerWhenIdle(*wait, [this] { return status(); }, std::move(answer));
 }
 
 mcp::Called ControlService::status() const

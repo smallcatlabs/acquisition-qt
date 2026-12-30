@@ -196,13 +196,15 @@ not in JSON. The text is UTF-8.
 
 The command waits two seconds for Acquisition to take the call and thirty for
 its answer. A tool that acts answers as soon as it has started what was
-asked, so no call waits for a refresh. A call that was taken and not
-answered, in that time or because Acquisition was closed meanwhile, ends
-with status 4 and a sentence that says which. Whether it was done is then
-not known: look (`status`, `places`) before you ask again.
+asked, so no call waits for a refresh unless it asks to, with
+[`wait`](#status), and then for 25 seconds at most. A call that was taken
+and not answered, in that time or because Acquisition was closed or the
+control switched off meanwhile, ends with status 4 and a sentence that says
+which. Whether it was done is then not known: look (`status`, `places`)
+before you ask again.
 
 A tool refuses an argument it does not have (*status has no argument `tab`:
-it takes none*), so a mistyped name is not passed over.
+it takes `wait`*), so a mistyped name is not passed over.
 
 ## For an AI agent: the MCP server
 
@@ -253,6 +255,10 @@ What the client gets:
   for the data directory; so does `help` with the topic `filters`.
 - **The protocol's revisions 2026-07-28 and 2025-11-25.** A client that
   opens with `initialize` is answered in the second.
+- **Answers in the order they are ready.** The server makes each call as it
+  reads it and answers each when Acquisition has: a call that waits (`wait`)
+  keeps no other call behind it, and two answers can come in the other order
+  than their calls, each with the `id` of its call.
 
 A call waits thirty seconds for Acquisition's answer, as on the command line.
 
@@ -308,7 +314,7 @@ worth.
 
 | Tool | Kind | What it answers |
 |---|---|---|
-| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` (a **Fetch tabs list** counts as a refresh here), and when, in UTC (`last_refresh_ended`, left out where none has ended), which tells a refresh just asked for from one before it; whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop → Automatically update shop** is ticked (`automatic_shop_update`) |
+| `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` (a **Fetch tabs list** counts as a refresh here), and when, in UTC (`last_refresh_ended`, left out where none has ended), which tells a refresh just asked for from one before it; whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop → Automatically update shop** is ticked (`automatic_shop_update`). With `wait` the answer comes when no refresh is running |
 | `places` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each, with the keys that argument takes |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `places` does |
@@ -317,6 +323,35 @@ worth.
 | `open_search` | acts | gives a search tab of the window the filters its argument `search` asks, and shows it: the tab its argument `name` names, whose earlier filters are then gone, or a new tab of that name |
 | `close_search` | acts | closes the search tab of the window that its argument `name` names, for good, and says which tabs are left |
 | `help` | looks | one tool or one argument in full, named by its argument `topic`; without it, the topics. Answered without Acquisition. With the topic `filters`, every filter a search can ask, which the running Acquisition answers |
+
+### `status`
+
+[The command line](#the-command-line) shows what `status` answers. It takes
+one argument, `wait`:
+
+```
+acquisition control status '{"wait": 25}'
+```
+
+- `wait` is a whole number of seconds from 0 to 25. The answer is then held
+  until Acquisition is idle, which is when it has loaded what it stored and
+  no refresh is running, or until the seconds have passed, whichever is
+  first. Where Acquisition is idle already the answer comes at once, as it
+  does with 0 and without `wait`.
+- The answer is what `status` always answers, read when it is given. So
+  `refresh_running` and `items_loaded` say how the wait ended: idle, or with
+  the time up.
+- This is how a refresh is followed: one call with `wait`, made again while
+  `refresh_running` is `true`. A large refresh takes minutes, which is
+  several such calls. `last_refresh` then says how it ended, and
+  `last_refresh_ended` when: a time later than your call of `refresh` is of
+  that refresh, and not of one before it.
+- 25 seconds is the most because a call waits thirty for its answer. Any
+  other value is refused.
+- Other calls are answered while one waits.
+- If Acquisition is closed, or **Settings → Allow local control** is
+  unticked, while a call waits, the call gets no answer: it ends as any call
+  does whose connection closed.
 
 ### `places`
 

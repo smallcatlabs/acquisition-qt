@@ -19,8 +19,8 @@ namespace {
                 {{"type", "integer"},
                  {"minimum", 0},
                  {"description",
-                  "The most rows answered: 100 without it, and 0 answers the counts alone. It "
-                  "limits the answer, never what a tool acts on."}},
+                  "The most rows answered: 100 without it, 0 for the counts alone. It never "
+                  "limits what a tool acts on."}},
                 false,
                 "The most rows answered: 100 without it, and 10 where `items` answers its "
                 "rows in full (`detail`). `matched` counts every row there is "
@@ -54,8 +54,8 @@ namespace {
                 {{"type", "integer"},
                  {"minimum", 0},
                  {"description",
-                  "How many rows to pass over before the first one answered: for the rows after "
-                  "an answer's, its `offset` plus the rows it had, while `left_out` is not 0."}},
+                  "How many rows to pass over: for the rows after an answer's, its `offset` "
+                  "plus the rows it had, while `left_out` is not 0."}},
                 false,
                 "How many of the rows there are to answer are passed over before the first one "
                 "answered: 0 without it. The rows are in the same order at every call, so an "
@@ -65,6 +65,36 @@ namespace {
                 "rows after those answered, not those passed over. An `offset` of `matched` or "
                 "more answers no row. Between two calls a refresh can change what there is: "
                 "`matched` then differs."};
+    }
+
+    // The argument of a tool that can hold its answer until Acquisition is
+    // idle.
+    ControlArgument WaitArgument()
+    {
+        return {kWaitArgument,
+                {{"type", "integer"},
+                 {"minimum", 0},
+                 {"maximum", kLongestWait},
+                 {"description",
+                  "Seconds to hold the answer: it comes when no refresh runs and the stored "
+                  "items are loaded, or when the time is up."}},
+                false,
+                QString("How long the answer is held at most, in whole seconds from 0 to %1. With "
+                        "it the answer comes when Acquisition is idle, which is when the items "
+                        "it stored are loaded and no refresh runs, or when the time is up, "
+                        "whichever is first. Where Acquisition is idle already the answer comes "
+                        "at once, as it does with 0 and without the argument. The answer is the "
+                        "tool's own in every case, read when it is given: `refresh_running` and "
+                        "`items_loaded` say whether the wait ended idle or the time was up. So a "
+                        "refresh is followed by one call that waits, `refresh` or `status` with "
+                        "`wait`, made again while `refresh_running` is true, and not by asking "
+                        "`status` again and again. Other calls are answered while one waits. "
+                        "%1 is the most because `acquisition control` and `acquisition mcp` "
+                        "wait 30 seconds for an answer; any other value is refused, and nothing "
+                        "is done. A call that waits is not answered where Acquisition is closed "
+                        "or Settings > Allow local control is switched off meanwhile: the caller "
+                        "is told that Acquisition closed the connection.")
+                    .arg(kLongestWait)};
     }
 
     // The places of a tool that acts on them (placeselector.h). An act is
@@ -172,9 +202,8 @@ namespace {
                  {"description",
                   QString("What the items must match, as one JSON object with one key: %1. "
                           "With `filters` goes `off`, the groups of filters that are switched "
-                          "off. A search that is not read whole is refused. The search is run "
-                          "for this call alone, and no search tab of the window changes. `help` "
-                          "with the topic `search` says more.")
+                          "off. A search that is not read whole is refused. `help` with the "
+                          "topic `search` says more.")
                       .arg(keys.join("; or "))},
                  {"properties", properties},
                  {"additionalProperties", false}},
@@ -206,8 +235,7 @@ namespace {
         search.required = true;
         const QString listed
             = QString("What the tab is to ask, as `%1` of `items` takes it: one of `%2` (with "
-                      "`%3`), `%4`, or `%5`, which copies another tab's. Required: {} asks "
-                      "nothing.")
+                      "`%3`), `%4`, or `%5`, which copies another tab's. {} asks nothing.")
                   .arg(kSearchArgument, kFiltersKey, kOffKey, kTradeKey, kTabKey);
         search.schema.insert("description", listed);
         return search;
@@ -246,7 +274,8 @@ const std::vector<ControlTool> &ControlTools()
          "Says who is logged in (account, realm, league), what the status bar says, whether "
          "the stored items are loaded (`items_loaded`), whether a refresh runs, how and when "
          "the last one ended, and whether a clean refresh posts the user's forum shop "
-         "(`automatic_shop_update`). Call it first, and again to follow a refresh.",
+         "(`automatic_shop_update`). Call it first. With `wait` it answers once no refresh "
+         "runs, which follows a refresh in one call.",
          "Says who is logged in to the running Acquisition (account, realm, league), what its "
          "status bar says, whether a refresh of the stash tabs and characters is running, and how "
          "the last one of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` "
@@ -261,8 +290,12 @@ const std::vector<ControlTool> &ControlTools()
          "shop update switched on: while it is true, every refresh that ends clean posts the "
          "user's forum shop if it has changed, also a refresh that a tool starts. A session "
          "without a forum shop (Path of Exile 2) has no such key. The answer is one JSON "
-         "object. Call it first, and again to follow a refresh.",
-         {},
+         "object. Call it first. With `wait` the answer is held until Acquisition is idle, "
+         "which is when `items_loaded` is true and `refresh_running` is false, or until the "
+         "time is up, and is read then: so one call follows a refresh to its end, or the "
+         "start of Acquisition until the items are loaded, and it is made again while "
+         "`refresh_running` is true or `items_loaded` is false.",
+         {WaitArgument()},
          ControlKind::Look},
         {ControlToolId::Places,
          "places",
@@ -335,8 +368,8 @@ const std::vector<ControlTool> &ControlTools()
           {kListsOnlyArgument,
            {{"type", "boolean"},
             {"description",
-             "True fetches the list of the stash tabs and the list of the characters, and no "
-             "items. `places` is refused with it."}},
+             "True fetches the lists of the stash tabs and of the characters alone. `places` "
+             "is refused with it."}},
            false,
            "True fetches the list of the stash tabs and the list of the characters from the "
            "game and nothing else, as Tabs > Fetch tabs list in Acquisition's window does. It "
@@ -351,10 +384,8 @@ const std::vector<ControlTool> &ControlTools()
          "check",
          "Check or uncheck stash tabs and characters",
          "Checks or unchecks the refresh checkbox of the stash tabs and characters `places` "
-         "selects, and answers their rows as the tool `places` does. `places` and `checked` are "
-         "required. "
-         "A refresh of the checked tabs fetches the places that are checked. It fetches "
-         "nothing itself.",
+         "selects, and answers their rows as the tool `places` does. A refresh of the checked "
+         "tabs fetches the places that are checked. It fetches nothing itself.",
          "Checks or unchecks the refresh checkbox of the stash tabs and characters `places` "
          "selects, as Check Selected and Uncheck Selected in Acquisition's window do for the "
          "rows selected there. A refresh of the checked tabs, which is `refresh` with "
@@ -369,8 +400,8 @@ const std::vector<ControlTool> &ControlTools()
           {kCheckedArgument,
            {{"type", "boolean"},
             {"description",
-             "What to write: true checks the places selected, false unchecks them. The key "
-             "`checked` of `places` is another thing: it says which places are meant."}},
+             "True checks the places selected, false unchecks them. The key `checked` of "
+             "`places` is another thing: which places are meant."}},
            true},
           LimitArgument()},
          ControlKind::Act},
@@ -533,10 +564,9 @@ const std::vector<ControlTool> &ControlTools()
          "Gives the search tab `name` of Acquisition's window the filters `search` asks, and "
          "shows it. Where no tab has the name, a new one is made. A tab that has it keeps its "
          "place and view, and the filters it had are gone for good: `searches` says them "
-         "beforehand. Refused, with no tab changed, where two tabs have the name, the search "
-         "is not read whole, or the user has a dialog or a menu open. Answers whether the tab "
-         "was made (`tab`), its row as `searches` answers it, with the `items` that match, and "
-         "a trade link's `notes`.",
+         "beforehand. Refused, with no tab changed, where two tabs have the name or the user "
+         "has a dialog or a menu open. Answers whether the tab was made (`tab`) and its row as "
+         "`searches` answers it.",
          "Gives a search tab of Acquisition's window the filters that `search` asks, and shows "
          "that tab, filtered: the user sees it happen, and the search form shows the tab's "
          "filters. `name` says which tab, by its name as `searches` lists it, exactly, "
@@ -611,11 +641,9 @@ const std::vector<ControlTool> &ControlTools()
          "help",
          "A tool or an argument in full",
          "Says a tool or an argument in full: every key of a tool's answer and every case, or "
-         "all that an argument takes. `topic` is the name of a tool or of an argument "
-         "(`search`; `places` is both), or `filters` for every filter a search can ask and how "
-         "each "
-         "is written. Without it the topics are listed. It needs no Acquisition running, but "
-         "for `filters`.",
+         "all that an argument takes. `topic` names one (`search`; `places` is both), or is "
+         "`filters`: every filter a search can ask, and how each is written. It needs no "
+         "Acquisition running, but for `filters`.",
          "Says in full what the list of the tools says shortly. With `topic` the name of a "
          "tool, the answer is what the tool does, every key of what it answers, the cases in "
          "which it refuses or answers differently, and each of its arguments in full. With "
@@ -768,7 +796,8 @@ mcp::Server ControlServerInfo()
             "tools answer only while Acquisition is running, somebody is logged in to it, and "
             "its menu entry Settings > Allow local control is switched on; otherwise each call "
             "says so. A tool that looks changes nothing in the window: `status`, to begin with, "
-            "says who is logged in and whether a refresh runs; `places` lists the stash tabs and "
+            "says who is logged in and whether a refresh runs, and with `wait` answers when none "
+            "does; `places` lists the stash tabs and "
             "characters, and is the argument that selects them in any tool by what its rows say; "
             "`items` lists the items, those that match a search or those named by `id`, and "
             "with `detail` each in full; `searches` lists the window's search tabs with their "

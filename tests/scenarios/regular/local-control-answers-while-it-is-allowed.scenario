@@ -26,7 +26,7 @@ check control nonesuch
   | (refused: Unknown tool: nonesuch)
 check control status {"tab": "Sale"}
   | (the tool could not)
-  | status has no argument `tab`: it takes none
+  | status has no argument `tab`: it takes `wait`
 menu Allow local control
 check control status
   | Nothing answers for the data directory <data directory>: Acquisition is not running on it, nobody is logged in to it, or its menu entry Settings > Allow local control is switched off.

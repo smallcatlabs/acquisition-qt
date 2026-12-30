@@ -1,0 +1,67 @@
+# The local control's tool `status` (docs/user/local-control.md, #985) takes
+# `wait`: the answer is held until Acquisition is idle, which is when the
+# stored items are loaded and no refresh runs, or until that many seconds have
+# passed. That an answer is held, and for how long, is not a file's to say: a
+# line is answered before the next is read (tst_appsmoke has it). Here is
+# what the argument takes, and that the answer is `status`'s own.
+setting local_control true
+start
+login
+
+# Idle already: the answer comes at once, however long the wait.
+check control status {"wait": 25}
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "items_loaded": true,
+  |     "last_refresh": "none",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Parsed 7 items from 3 tabs"
+  | }
+# No wait, said in the two ways a client says it.
+check control status {"wait": 0}
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "items_loaded": true,
+  |     "last_refresh": "none",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Parsed 7 items from 3 tabs"
+  | }
+check control status {"wait": null}
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "items_loaded": true,
+  |     "last_refresh": "none",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Parsed 7 items from 3 tabs"
+  | }
+
+# A whole number of seconds from 0 to 25, and nothing else: a client waits 30
+# seconds for an answer.
+check control status {"wait": 26}
+  | (the tool could not)
+  | `wait` is not a whole number of seconds from 0 to 25: to wait longer, call `status` with `wait` again
+check control status {"wait": -1}
+  | (the tool could not)
+  | `wait` is not a whole number of seconds from 0 to 25: to wait longer, call `status` with `wait` again
+check control status {"wait": 1.5}
+  | (the tool could not)
+  | `wait` is not a whole number of seconds from 0 to 25: to wait longer, call `status` with `wait` again
+check control status {"wait": "5"}
+  | (the tool could not)
+  | `wait` is not a whole number of seconds from 0 to 25: to wait longer, call `status` with `wait` again
+check control status {"wait": true}
+  | (the tool could not)
+  | `wait` is not a whole number of seconds from 0 to 25: to wait longer, call `status` with `wait` again
+check control status {"waits": 5}
+  | (the tool could not)
+  | status has no argument `waits`: it takes `wait`
+check dialogs
