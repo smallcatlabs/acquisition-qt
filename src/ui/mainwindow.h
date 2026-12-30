@@ -122,7 +122,8 @@ public:
     std::unique_ptr<Search> MakeSearch(const QString &caption = {}) const;
     // The window's search tabs, in their order in the tab bar, and the one
     // of them the window shows. For reading: the local control lists them,
-    // and copies the filters of one to a search of its own.
+    // and copies the filters of one to a search of its own. A tab's place
+    // here is what OpenSearch and OnDeleteTabClicked know it by.
     std::vector<const Search *> SearchTabs() const;
     const Search *ShownSearchTab() const { return CurrentSearch(); }
     // What a search asks that is written in the form one is stored in, its
@@ -266,6 +267,12 @@ public:
     void OnCheckSelected() { CheckSelected(true); }
     void OnUncheckSelected() { CheckSelected(false); }
     void OnRenameTabClicked(int index);
+    // Closes the search tab at `index`, a place in SearchTabs(), for good
+    // and without a question: its search is stored no more. Where it was
+    // the one shown, the tab before it is shown. The window is never
+    // without a search tab: closing the last one makes a new one first, as
+    // a click on "+" makes one. The tab's menu, a middle click on the tab
+    // and the control of #985 (`close_search`) all call it.
     void OnDeleteTabClicked(int index);
     void OnRefreshSelected();
     void OnUpdateAvailable(bool available);

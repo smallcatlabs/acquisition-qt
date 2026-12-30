@@ -298,9 +298,10 @@ void ControlTest::theListSaysWhichToolsReadAndWhichTakeAway()
                                                     {"params", QJsonObject{{"_meta", meta}}}}));
     QVERIFY(listed);
     QStringList said;
-    for (const QJsonValue tool : listed->value("result").toObject().value("tools").toArray()) {
-        said << tool["name"].toString() + " "
-                    + QString::fromUtf8(QJsonDocument(tool["annotations"].toObject())
+    for (const QJsonValue listing : listed->value("result").toObject().value("tools").toArray()) {
+        const QJsonObject tool = listing.toObject();
+        said << tool.value("name").toString() + " "
+                    + QString::fromUtf8(QJsonDocument(tool.value("annotations").toObject())
                                             .toJson(QJsonDocument::Compact));
     }
     QCOMPARE(said,
