@@ -2,10 +2,12 @@
 
 #pragma once
 
+#include <array>
 #include <initializer_list>
 #include <memory>
 #include <optional>
 #include <utility>
+#include <vector>
 
 #include <QDir>
 #include <QSqlDatabase>
@@ -264,6 +266,11 @@ Item makeTestItem(const GameData &gameData, const char *json, const ItemLocation
 
 // A one-cell item with this id, in makeTestStashLocation().
 Item makeTestItem(const char *id);
+
+// The texts of some of an item's mod lines, or of all its sections in order,
+// to compare with what a test expects.
+std::vector<QString> textsOf(const ItemMods &lines);
+std::vector<std::vector<QString>> textsOf(const std::array<ItemMods, kModSectionCount> &sections);
 
 // A token as the global store holds it under "oauth_token".
 QString serializeTestToken(const OAuthToken &token);

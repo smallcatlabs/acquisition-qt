@@ -1055,10 +1055,11 @@ namespace {
                 visit(TextKind::ModifierLine, line);
             }
         }
-        for (const auto *lines : {&item.utility_mods(), &item.scourge_mods()}) {
-            for (const QString &line : *lines) {
-                visit(TextKind::ModifierLine, line);
-            }
+        for (const QString &line : item.utility_mods()) {
+            visit(TextKind::ModifierLine, line);
+        }
+        for (const QString &line : item.scourge_mods()) {
+            visit(TextKind::ModifierLine, line);
         }
         for (const auto &[name, value] : item.mod_table()) {
             visit(TextKind::ModifierTableKey, name);

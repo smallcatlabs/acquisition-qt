@@ -104,6 +104,17 @@ const QStringList &StatSources()
     return sources;
 }
 
+QStringList SourcesIn(std::uint8_t bits)
+{
+    QStringList sources;
+    for (qsizetype n = 0; n < StatSources().size(); ++n) {
+        if ((bits & SourceBit(static_cast<ModSource>(n))) != 0) {
+            sources << StatSources()[n];
+        }
+    }
+    return sources;
+}
+
 QString SourcedName(const QString &source, const QString &name)
 {
     // Built in one piece: every item keeps its names, and a string that was

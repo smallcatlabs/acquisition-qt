@@ -125,7 +125,7 @@ namespace {
     struct AllocatedCrucibleNode
     {
         std::optional<unsigned> tier;
-        ItemMods stats;
+        std::vector<QString> stats;
     };
 
     // The allocated nodes of a crucible tree, in the order of their numbers,
@@ -244,11 +244,6 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     if (item.utilityMods) {
         for (const auto &[mod] : *item.utilityMods) {
             m_utility_mods.push_back(Util::WithoutMarkup(mod.description));
-        }
-    }
-    if (item.scourgeMods) {
-        for (const auto &[mod] : *item.scourgeMods) {
-            m_scourge_mods.push_back(Util::WithoutMarkup(mod.description));
         }
     }
     if (item.fractured) {
@@ -450,17 +445,17 @@ namespace {
     // the explicit mods has. An explicit stat takes every line of the
     // explicit mods, the fractured, the crafted and the mutated ones too
     // (trade-ground-truth T39 to T41); a vestigial line is an implicit (T35).
-    QStringList sources_of(ModSection arrived_in, const poe::ItemMod::Flags &flags)
+    std::uint8_t sources_of(ModSection arrived_in, const poe::ItemMod::Flags &flags)
     {
         if (arrived_in == ModSection::Implicit) {
-            return {QStringLiteral("implicit")};
+            return SourceBit(ModSource::Implicit);
         }
-        QStringList sources{QStringLiteral("explicit")};
+        std::uint8_t sources = SourceBit(ModSource::Explicit);
         if (flags.crafted.value_or(false)) {
-            sources << QStringLiteral("crafted");
+            sources |= SourceBit(ModSource::Crafted);
         }
         if (flags.fractured.value_or(false)) {
-            sources << QStringLiteral("fractured");
+            sources |= SourceBit(ModSource::Fractured);
         }
         return sources;
     }
@@ -489,6 +484,7 @@ namespace {
         case ModSection::Mutated:
         case ModSection::Vestigial:
         case ModSection::Crucible:
+        case ModSection::Scourge:
             return false;
         }
         return false;
@@ -561,28 +557,27 @@ namespace {
 
 void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of)
 {
-    // The side and the sources of each line of m_text_mods, in its place.
-    std::array<std::vector<AffixSide>, kModSectionCount> sides;
-    std::array<std::vector<QStringList>, kModSectionCount> sources;
-    // Gives the place the line took among its section's. The lines of a rune
-    // and of a crucible node have none of the sources searched for here.
-    const auto add = [this, &sides, &sources](ModSection section,
-                                              const QString &line,
-                                              AffixSide side,
-                                              const QStringList &line_sources = {}) {
-        const auto index = static_cast<size_t>(section);
-        m_text_mods[index].push_back(line);
-        sides[index].push_back(side);
-        sources[index].push_back(line_sources);
-        return m_text_mods[index].size() - 1;
+    m_mod_line_table = game_data.mod_lines();
+    // The lines as they arrive. Those of a rune, of a crucible node and of
+    // the scourging have none of the sources searched for here.
+    std::vector<ItemModLine> lines;
+    const auto add = [this, &game_data, &lines](ModSection section,
+                                                const QString &line,
+                                                std::uint8_t sources = 0,
+                                                AffixSide side = AffixSide::Undecided,
+                                                bool crafted_too = false) {
+        lines.push_back({.id = game_data.mod_lines()->idOf(game_data, line, unnamed_lines()),
+                         .section = section,
+                         .sources = sources,
+                         .side = side,
+                         .crafted_too = crafted_too});
     };
 
     if (item.enchantMods) {
         for (const auto &[mod] : *item.enchantMods) {
             add(ModSection::Enchant,
                 Util::WithoutMarkup(mod.description),
-                AffixSide::Undecided,
-                {QStringLiteral("enchant")});
+                SourceBit(ModSource::Enchant));
         }
     }
 
@@ -590,13 +585,13 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     // class only; the word stays in it, so it adds to no other mod (#645).
     if (item.runeMods) {
         for (const auto &[mod] : *item.runeMods) {
-            add(ModSection::Rune, Util::WithoutMarkup(mod.description), AffixSide::Undecided);
+            add(ModSection::Rune, Util::WithoutMarkup(mod.description));
         }
     }
 
     const auto addArray =
-        [this, &item, &add, &side_of](const std::optional<std::vector<poe::ItemMod>> &mods,
-                                      ModSection arrived_in) {
+        [&item, &add, &side_of](const std::optional<std::vector<poe::ItemMod>> &mods,
+                                ModSection arrived_in) {
             if (!mods) {
                 return;
             }
@@ -605,16 +600,13 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
                 probe_flags(item, mod, flags, arrived_in);
                 const ModSection section = route_mod(arrived_in, flags);
                 const QString line = Util::WithoutTags(Util::WithoutMarkup(mod.description));
-                const size_t place = add(section,
-                                         line,
-                                         side_asked(arrived_in, section, flags)
-                                             ? side_of(line)
-                                             : AffixSide::Undecided,
-                                         sources_of(arrived_in, flags));
-                // Among the fractured lines, where route_mod sent it.
-                if (crafted_and_fractured(flags)) {
-                    m_fractured_crafted.push_back(place);
-                }
+                // One that is crafted and fractured is among the fractured
+                // lines, where route_mod sent it.
+                add(section,
+                    line,
+                    sources_of(arrived_in, flags),
+                    side_asked(arrived_in, section, flags) ? side_of(line) : AffixSide::Undecided,
+                    crafted_and_fractured(flags));
             }
         };
     addArray(item.implicitMods, ModSection::Implicit);
@@ -629,38 +621,42 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
              allocated_crucible_nodes(*item.crucible, item.crucibleMods)) {
             m_crucible_nodes.push_back({node.tier, node.stats.size()});
             for (const QString &line : node.stats) {
-                add(ModSection::Crucible, line, AffixSide::Undecided);
+                add(ModSection::Crucible, line);
             }
         }
     }
+
+    // The trade site counts the scourge lines in its pseudo totals (#797;
+    // trade-ground-truth T48), so they are summed with the others.
+    if (item.scourgeMods) {
+        for (const auto &[mod] : *item.scourgeMods) {
+            add(ModSection::Scourge, Util::WithoutMarkup(mod.description));
+        }
+    }
+
+    // By section, each section's lines in the order they came, in a list
+    // with no room to spare.
+    std::ranges::stable_sort(lines, {}, &ItemModLine::section);
+    m_mod_lines.assign(lines.begin(), lines.end());
 
     m_enchanted = (item.enchantMods && !item.enchantMods->empty());
     // A crafted line makes the item crafted, also one that is fractured as
     // well and so filed among the fractured lines (route_mod): the game
     // still calls it Master Crafted (#680).
-    m_crafted = !text_mods(ModSection::Crafted).empty() || !m_fractured_crafted.empty();
+    m_crafted = !text_mods(ModSection::Crafted).empty()
+                || std::ranges::any_of(m_mod_lines, &ItemModLine::crafted_too);
 
     // Every section is counted, the vestigial one too: the trade site
     // counts a vestigial line as an implicit stat and in its pseudo totals
     // (#360; trade-ground-truth T35). So is the crucible one: an allocated
     // node's line is part of what the item does, so it adds to the same mod
     // of another section and feeds the pseudo-mods as any line does (#675).
-    for (size_t index = 0; index < kModSectionCount; ++index) {
-        const ItemMods &mods = m_text_mods[index];
-        for (size_t i = 0; i < mods.size(); ++i) {
-            AddModToTable(game_data, mods[i], m_mod_table, unnamed_lines(), sources[index][i]);
-        }
-        if (std::ranges::any_of(sides[index],
-                                [](AffixSide side) { return side != AffixSide::Undecided; })) {
-            m_affix_sides[static_cast<ModSection>(index)] = std::move(sides[index]);
-        }
-    }
-    // The scourge lines are no section of m_text_mods, but the trade site
-    // counts them in its pseudo totals (#797; trade-ground-truth T48), so
-    // they are in the table as well, with no source of those searched for
-    // here.
-    for (const QString &line : m_scourge_mods) {
-        AddModToTable(game_data, line, m_mod_table, unnamed_lines());
+    for (const ItemModLine &line : m_mod_lines) {
+        AddModToTable(game_data,
+                      m_mod_line_table->text(line.id),
+                      m_mod_table,
+                      unnamed_lines(),
+                      SourcesIn(line.sources));
     }
 
     for (const auto &[name, value] : m_mod_table) {
@@ -668,6 +664,15 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
             m_own_text_mods.push_back(name);
         }
     }
+}
+
+std::array<ItemMods, kModSectionCount> Item::text_mods() const
+{
+    std::array<ItemMods, kModSectionCount> sections;
+    for (size_t index = 0; index < kModSectionCount; ++index) {
+        sections[index] = text_mods(static_cast<ModSection>(index));
+    }
+    return sections;
 }
 
 UnnamedLine Item::unnamed_lines() const
@@ -1142,7 +1147,7 @@ QString Item::GameText() const
     // The game also writes a scourge mod's reminder text, which the API
     // does not send.
     QStringList scourge;
-    for (const auto &mod : m_scourge_mods) {
+    for (const QString &mod : scourge_mods()) {
         scourge << mod + " (scourge)";
     }
     if (!scourge.isEmpty()) {
@@ -1160,40 +1165,32 @@ QString Item::GameText() const
     // line whose side the game data did not decide keeps `header`. Path of
     // Building computes with the side, so none is ever guessed.
     //
-    // `master_crafted` holds the places of the section's lines that are
-    // crafted as well. The game names both kinds of such a line, the
-    // section's and then "Master Crafted", before the side or without one
-    // (#668): "{ Fractured Master Crafted Suffix Modifier }".
-    const auto modLines = [this](ModSection section,
-                                 const QString &header,
-                                 const QString &sided = {},
-                                 const std::vector<size_t> &master_crafted = {}) {
-        QStringList lines;
-        const auto &mods = text_mods(section);
-        const auto sides = m_affix_sides.find(section);
-        for (size_t i = 0; i < mods.size(); ++i) {
-            const AffixSide side = (sides != m_affix_sides.end()) ? sides->second.at(i)
-                                                                  : AffixSide::Undecided;
-            const bool both = std::ranges::contains(master_crafted, i);
-            const QString kinds = both ? sided + " Master Crafted" : sided;
-            switch (side) {
-            case AffixSide::Undecided:
-                lines << (both ? kinds + " Modifier }" : header);
-                break;
-            case AffixSide::Prefix:
-                lines << kinds + " Prefix Modifier }";
-                break;
-            case AffixSide::Suffix:
-                lines << kinds + " Suffix Modifier }";
-                break;
+    // The game names both kinds of a fractured line that is crafted as
+    // well, the section's and then "Master Crafted", before the side or
+    // without one (#668): "{ Fractured Master Crafted Suffix Modifier }".
+    const auto modLines =
+        [this](ModSection section, const QString &header, const QString &sided = {}) {
+            QStringList lines;
+            for (const ItemModLine &line : lines_of(section)) {
+                const QString kinds = line.crafted_too ? sided + " Master Crafted" : sided;
+                switch (line.side) {
+                case AffixSide::Undecided:
+                    lines << (line.crafted_too ? kinds + " Modifier }" : header);
+                    break;
+                case AffixSide::Prefix:
+                    lines << kinds + " Prefix Modifier }";
+                    break;
+                case AffixSide::Suffix:
+                    lines << kinds + " Suffix Modifier }";
+                    break;
+                }
+                lines << m_mod_line_table->text(line.id);
             }
-            lines << mods[i];
-        }
-        return lines;
-    };
+            return lines;
+        };
 
     QStringList enchants;
-    for (const auto &mod : text_mods(ModSection::Enchant)) {
+    for (const QString &mod : text_mods(ModSection::Enchant)) {
         enchants << mod + " (enchant)";
     }
     if (!enchants.isEmpty()) {
@@ -1210,10 +1207,7 @@ QString Item::GameText() const
     }
 
     // Of the explicit section's lines only a rare-only one has a side.
-    QStringList explicits = modLines(ModSection::Fractured,
-                                     "{ Fractured Modifier }",
-                                     "{ Fractured",
-                                     m_fractured_crafted)
+    QStringList explicits = modLines(ModSection::Fractured, "{ Fractured Modifier }", "{ Fractured")
                             + modLines(ModSection::Explicit,
                                        unique ? "{ Unique Modifier }" : "{ Explicit Modifier }",
                                        "{ Rare-only")
@@ -1321,14 +1315,14 @@ QString Item::GameText() const
     // note after it. It is pushed after the eldritch lines are appended, so
     // they are never appended to it.
     QStringList crucible;
-    const ItemMods &crucible_lines = text_mods(ModSection::Crucible);
-    size_t next_line = 0;
+    const ItemMods crucible_lines = text_mods(ModSection::Crucible);
+    auto next_line = crucible_lines.begin();
     for (const ItemCrucibleNode &node : m_crucible_nodes) {
         crucible << (node.tier
                          ? QString("{ Allocated Crucible Passive Skill (Tier: %1) }").arg(*node.tier)
                          : QStringLiteral("{ Allocated Crucible Passive Skill }"));
         for (size_t i = 0; i < node.lines; ++i) {
-            crucible << crucible_lines.at(next_line++);
+            crucible << *next_line++;
         }
     }
     if (!crucible.isEmpty()) {

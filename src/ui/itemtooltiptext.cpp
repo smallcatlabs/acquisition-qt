@@ -100,15 +100,17 @@ QString GenerateRequirements(const Item &item)
     return text;
 }
 
-static QString ColorLines(const std::vector<QString> &lines, const char *color)
+// Lines in one colour: a list of texts, or some of an item's mod lines.
+template<typename Lines = QStringList>
+static QString ColorLines(const Lines &lines, const char *color)
 {
     return QString("<font color='%1'>%2</font>")
-        .arg(color, QStringList{lines.begin(), lines.end()}.join("<br>"));
+        .arg(color, QStringList(lines.begin(), lines.end()).join("<br>"));
 }
 
 QString getTextMods(const Item &item, ModSection section, const char *modColor)
 {
-    const ItemMods &lines = item.text_mods(section);
+    const ItemMods lines = item.text_mods(section);
     return lines.empty() ? QString() : ColorLines(lines, modColor);
 }
 

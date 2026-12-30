@@ -7,6 +7,7 @@
 #include <QStringList>
 #include <QStringView>
 
+#include <cstdint>
 #include <optional>
 
 #include "modcatalogue.h"
@@ -53,6 +54,18 @@ void AddModToTable(const GameData &game_data,
 // implicit, crafted, fractured and enchant. Item::LoadModifiers says which
 // a line has.
 const QStringList &StatSources();
+
+// The same, each by its place in StatSources().
+enum class ModSource : std::uint8_t { Explicit, Implicit, Crafted, Fractured, Enchant };
+
+// The bit of a source among those a line has (ItemModLine::sources).
+constexpr std::uint8_t SourceBit(ModSource source)
+{
+    return static_cast<std::uint8_t>(1U << static_cast<unsigned>(source));
+}
+
+// The words of the sources whose bits are set, in the order of StatSources().
+QStringList SourcesIn(std::uint8_t bits);
 
 // A stat of one source is a mod name of its own: "implicit +# to maximum
 // Life" beside "+# to maximum Life", which is the stat of any source.

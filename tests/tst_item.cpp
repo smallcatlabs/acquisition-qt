@@ -10,6 +10,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <thread>
 
 #include "cruciblerecords.h"
 #include "gamedata.h"
@@ -41,6 +42,8 @@ private slots:
     void aModLineIsHeldOnce();
     void aLineWhoseReadingsDisagreeKeepsBoth();
     void aNameIsOneKeyWhateverItsCaseOrItsSource();
+    void twoThreadsGiveTheItemsOneThreadGives();
+    void anItemOutlivesItsGameData();
     void md5OfATextNeverChanges_data();
     void md5OfATextNeverChanges();
     void ignoredFirstFormatStillSubstitutesTheRest();
@@ -345,6 +348,77 @@ void ItemTest::aNameIsOneKeyWhateverItsCaseOrItsSource()
     QCOMPARE(key_of(""), std::nullopt);
 }
 
+// The start-up load and a refresh can build items at once, of one game data.
+// The items are those one thread builds: the same lines with the same
+// sources, each adding the same. The ids are not, since they are the order
+// the lines were first seen in.
+void ItemTest::twoThreadsGiveTheItemsOneThreadGives()
+{
+    constexpr int kItems = 400;
+    // Lines the game data knows and does not know, some on every item and
+    // some on a few, so that each thread meets lines the other put in.
+    const auto build = [](const GameData &data) {
+        Items items;
+        for (int n = 0; n < kItems; ++n) {
+            items.push_back(makeItem(data,
+                                     QString("item-%1").arg(n),
+                                     QString(R"json(,
+                "implicitMods": [{"description": "+%1 to maximum Life"}],
+                "explicitMods": [{"description": "Adds %1 to %2 Fire Damage"},
+                                 {"description": "%1% increased Rarity of Items found"},
+                                 {"description": "%3% reduced Attack Speed"},
+                                 {"description": "%3% reduced Hiring Fee",
+                                  "flags": {"crafted": true}}]
+            )json")
+                                         .arg(n)
+                                         .arg(n + 7)
+                                         .arg(n % 11)));
+        }
+        return items;
+    };
+    const auto said_of = [](const Items &items) {
+        QStringList said;
+        for (const auto &item : items) {
+            for (const ItemModLine &line : item->mod_lines()) {
+                said << item->mod_line_table().text(line.id)
+                            + QString(" | %1 %2").arg(int(line.section)).arg(line.sources);
+                const ModTable added = addedBy(item->mod_line_table(), line.id);
+                for (const auto &[name, value] : std::map(added.begin(), added.end())) {
+                    said << QString("  %1 = %2").arg(name).arg(value, 0, 'g', 17);
+                }
+            }
+        }
+        return said;
+    };
+    const auto alone = realStatTranslations();
+    const QStringList expected = said_of(build(*alone));
+    QCOMPARE(expected.filter(" | ").size(), kItems * 5);
+
+    const auto shared = realStatTranslations();
+    Items one;
+    Items other;
+    {
+        const std::jthread first([&] { one = build(*shared); });
+        const std::jthread second([&] { other = build(*shared); });
+    }
+    QCOMPARE(said_of(one), expected);
+    QCOMPARE(said_of(other), expected);
+    QCOMPARE(shared->mod_lines()->read().lineCount(), alone->mod_lines()->read().lineCount());
+}
+
+// An item shares the table its lines are in, so its texts are there when the
+// game data it was built from is not.
+void ItemTest::anItemOutlivesItsGameData()
+{
+    auto data = realStatTranslations();
+    const auto item = makeItem(*data, "survivor", R"json(,
+        "explicitMods": [{"description": "+80 to maximum Life"}]
+    )json");
+    data.reset();
+    QCOMPARE(textsOf(item->text_mods(ModSection::Explicit)),
+             std::vector<QString>{"+80 to maximum Life"});
+}
+
 // The hash names the files of the image cache and is stored for the shop last
 // posted, so for one text it is the same in every version.
 void ItemTest::md5OfATextNeverChanges_data()
@@ -404,11 +478,12 @@ void ItemTest::vestigialAndDesecratedModsAreKept()
     )json");
 
     // Vestigial lines are shown in a section of their own and counted.
-    QCOMPARE(item->text_mods(ModSection::Implicit), (std::vector<QString>{"+12 to maximum Life"}));
-    QCOMPARE(item->text_mods(ModSection::Explicit),
+    QCOMPARE(textsOf(item->text_mods(ModSection::Implicit)),
+             (std::vector<QString>{"+12 to maximum Life"}));
+    QCOMPARE(textsOf(item->text_mods(ModSection::Explicit)),
              (std::vector<QString>{"+80 to maximum Life",
                                    "0.26% of Physical Attack Damage Leeched as Life"}));
-    QCOMPARE(item->text_mods(ModSection::Vestigial),
+    QCOMPARE(textsOf(item->text_mods(ModSection::Vestigial)),
              (std::vector<QString>{"+30 to maximum Life", "+5 to maximum Life"}));
     QCOMPARE(item->mod_table().at("+# to maximum Life"), 127.0);
 
@@ -546,12 +621,13 @@ void ItemTest::aCardsRewardIsReadWithoutItsTag()
     const auto tower = makeItemOfFrame(*data, "tower", poe::FrameType::DivinationCard, R"json(,
         "explicitMods": [{"description": "<uniqueitem>{Staff}"}]
     )json");
-    QCOMPARE(tower->text_mods(ModSection::Explicit), ItemMods{"Staff"});
+    QCOMPARE(textsOf(tower->text_mods(ModSection::Explicit)), std::vector<QString>{"Staff"});
 
     const auto rose = makeItemOfFrame(*data, "rose", poe::FrameType::DivinationCard, R"json(,
         "explicitMods": [{"description": "<gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}"}]
     )json");
-    QCOMPARE(rose->text_mods(ModSection::Explicit), ItemMods{"Level 21 Aura Gem\r\nCorrupted"});
+    QCOMPARE(textsOf(rose->text_mods(ModSection::Explicit)),
+             std::vector<QString>{"Level 21 Aura Gem\r\nCorrupted"});
 
     // Put together, not seen in a reply: a tag with a number, one in another,
     // and text outside them.
