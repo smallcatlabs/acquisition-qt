@@ -3,6 +3,8 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalServer>
 #include <QLocalSocket>
@@ -38,6 +40,7 @@ private slots:
     void theHelpSaysWhatEveryExitStatusCovers();
     void aCallTakenAndNotAnsweredEndsWithAStatusOfItsOwn();
     void theInstructionsNameEveryTool();
+    void theListSaysWhichToolsReadAndWhichTakeAway();
 };
 
 void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
@@ -273,6 +276,44 @@ void ControlTest::theInstructionsNameEveryTool()
     QVERIFY2(unnamed.isEmpty(),
              qPrintable(QString("the instructions do not name `%1`:\n%2")
                             .arg(unnamed.join("`, `"), instructions)));
+}
+
+// The protocol's annotations of each tool, as the list of the tools gives
+// them to a client, which can ask its user before a tool that acts. They
+// are written from the tool's kind in the table (ControlKind). A tool that
+// looks only reads. Of a tool that acts the list says whether it can take
+// something away for good, and the protocol reads a tool that does not say
+// as one that can.
+void ControlTest::theListSaysWhichToolsReadAndWhichTakeAway()
+{
+    mcp::Protocol protocol(ControlServerInfo(),
+                           ControlToolList(),
+                           [](const mcp::Tool &, const QJsonObject &) { return mcp::Text({}); });
+    const QJsonObject meta{{"io.modelcontextprotocol/protocolVersion", "2026-07-28"},
+                           {"io.modelcontextprotocol/clientCapabilities", QJsonObject()}};
+    const auto listed = protocol.message(mcp::Line({{"jsonrpc", "2.0"},
+                                                    {"id", 1},
+                                                    {"method", "tools/list"},
+                                                    {"params", QJsonObject{{"_meta", meta}}}}));
+    QVERIFY(listed);
+    QStringList said;
+    for (const QJsonValue tool : listed->value("result").toObject().value("tools").toArray()) {
+        said << tool["name"].toString() + " "
+                    + QString::fromUtf8(QJsonDocument(tool["annotations"].toObject())
+                                            .toJson(QJsonDocument::Compact));
+    }
+    QCOMPARE(said,
+             QStringList({
+                 R"(status {"readOnlyHint":true})",
+                 R"(tabs {"readOnlyHint":true})",
+                 R"(menu {"destructiveHint":false,"readOnlyHint":false})",
+                 R"(refresh {"destructiveHint":false,"readOnlyHint":false})",
+                 R"(check {"destructiveHint":false,"readOnlyHint":false})",
+                 R"(items {"readOnlyHint":true})",
+                 R"(show {"readOnlyHint":true})",
+                 R"(searches {"readOnlyHint":true})",
+                 R"(help {"readOnlyHint":true})",
+             }));
 }
 
 ACQ_TEST_MAIN(ControlTest)

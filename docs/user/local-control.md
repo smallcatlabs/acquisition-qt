@@ -223,8 +223,9 @@ What the client gets:
 
 - **Tools, and nothing else.** The server offers no resources and no prompts.
   Each tool says whether it only reads (`readOnlyHint`): true for the tools
-  that look, false for `menu`, `refresh` and `check`. A client can use that
-  to ask you before a tool that acts.
+  that look, false for `menu`, `refresh` and `check`. A tool that acts also
+  says whether it can take something away for good (`destructiveHint`):
+  those three cannot. A client can use both to ask you before a tool acts.
 - **Instructions that name each tool.** Some clients give an agent the
   server's instructions and the names of the tools when a session starts, and
   a tool's description only once the agent asks for that tool. So the

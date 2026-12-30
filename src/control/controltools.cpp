@@ -449,8 +449,15 @@ std::vector<mcp::Tool> ControlToolList()
         if (!required.isEmpty()) {
             schema.insert("required", required);
         }
-        listed.push_back(
-            {tool.name, tool.title, tool.summary, schema, tool.kind == ControlKind::Look});
+        // A tool that acts says whether it can take something away for
+        // good: a client reads one that does not say as one that can.
+        const bool looks = (tool.kind == ControlKind::Look);
+        listed.push_back({tool.name,
+                          tool.title,
+                          tool.summary,
+                          schema,
+                          looks,
+                          looks ? std::nullopt : std::optional(false)});
     }
     return listed;
 }

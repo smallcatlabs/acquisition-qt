@@ -39,9 +39,14 @@
 // and not done does not compile.
 enum class ControlToolId { Status, Tabs, Menu, Refresh, Check, Items, Show, Searches, Help };
 
+// The protocol's annotations of a tool are written from its kind
+// (ControlToolList).
 enum class ControlKind {
     Look, // reads, and changes nothing
-    Act,  // does something a user could do in the window
+    // Does something a user could do in the window, which takes nothing of
+    // the user's away: a refresh brings the items up to date, and a check
+    // box can be set back.
+    Act,
 };
 
 // What is said of a tool and of an argument is said twice, shortly and in
