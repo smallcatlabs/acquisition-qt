@@ -150,7 +150,8 @@ is for the Path of Exile 1 trade site.
 
 [Local control](local-control.md) reads and writes the same links: its tool
 `items` takes a trade link as a search and answers your items that match, and
-`searches` gives each search tab's link. What does not come across is in the
-answer, where the window shows a message. A search with something in it that
+`searches` gives each search tab's link where its argument `detail` asks for
+it. What does not come across is in the answer, where the window shows a
+message. A search with something in it that
 Acquisition does not read at all is refused there, where the window opens the
 rest of it.
