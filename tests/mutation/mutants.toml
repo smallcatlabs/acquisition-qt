@@ -263,8 +263,12 @@ area = "search"
 kind = "logic"
 file = "src/filters/modsmatcher.cpp"
 what = "A delta that brings a new mod line has the whole table of lines read again (a refresh of many tabs slows down with all the session has seen)"
-old = 'if (m_table != item.mod_line_table()) {'
-new = 'if (m_table) {'
+old = '''
+    if (m_table != item.mod_line_table()) {
+        m_table ='''
+new = '''
+    if (true) {
+        m_table ='''
 
 [[mutant]]
 id = "SRCH45"
