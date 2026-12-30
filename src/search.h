@@ -184,7 +184,12 @@ public:
     bool MatchesActiveFilters(const Item &item);
     // Drops the matcher, and with it what it holds for each mod line of the
     // session. Runs where the search stops being the shown one, which is the
-    // only one that is matched; the next match makes another.
+    // only one that is matched; the next match makes another, and that one
+    // match reads every mod line there is, once for each row of the Mods
+    // filter: also where it is the match of a delta, after the search was
+    // left and shown again without a refilter. A row whose mod no item had
+    // pays once more, a place for every line, when a first line of it comes.
+    // Both are by the distinct lines of the session, not by its items.
     void ReleaseMatcher() { m_matcher.reset(); }
     // Whether the filter is in force: it is active and its group is not
     // switched off. Every question of what filters this search asks this one.
