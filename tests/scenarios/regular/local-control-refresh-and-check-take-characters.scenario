@@ -16,7 +16,7 @@ check control refresh {"places": {"name": ["ExampleCharacter1"]}}
   |         {"checked":true,"class":"Witch","current":false,"deleted":false,"expired":false,"id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8","items":0,"kind":"character","level":1,"locked":false,"name":"ExampleCharacter1","ruthless":false}
   |     ],
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check api
   | HEAD /character/poe2
@@ -41,7 +41,7 @@ check control status
 check control refresh {"lists_only": true}
   | {
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check api
   | GET /character/poe2

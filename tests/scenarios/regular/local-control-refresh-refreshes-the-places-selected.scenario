@@ -22,7 +22,7 @@ check control refresh {"places": {"name": ["Market", "Sale 9"]}}
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
   |     ],
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check api
   | HEAD /stash/Hardcore
@@ -91,7 +91,7 @@ check control refresh {"places": {}, "limit": 1}
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"}
   |     ],
   |     "refresh_running": true,
-  |     "then": "status says what follows"
+  |     "then": "status with wait answers when the refresh has ended"
   | }
 check api
   | HEAD /character

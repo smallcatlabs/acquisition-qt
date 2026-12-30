@@ -76,8 +76,8 @@ namespace {
                  {"minimum", 0},
                  {"maximum", kLongestWait},
                  {"description",
-                  "Seconds to hold the answer: it comes when no refresh runs and the stored "
-                  "items are loaded, or when the time is up."}},
+                  "Seconds to hold the answer, 25 at most, until no refresh runs and the "
+                  "stored items are loaded."}},
                 false,
                 QString("How long the answer is held at most, in whole seconds from 0 to %1. With "
                         "it the answer comes when Acquisition is idle, which is when the items "
@@ -326,8 +326,8 @@ const std::vector<ControlTool> &ControlTools()
          "Fetches the stash tabs and characters `places` selects from the game again; {} means "
          "every one, new ones included. With `lists_only` in place of `places` it fetches the "
          "lists of them alone: new ones come to be known, and no items. A call gives one of the "
-         "two. It answers at once with `refresh_running` and the rows of the places, and "
-         "`status` says how the refresh ends. It is refused "
+         "two. It answers at once with `refresh_running` and the rows of the places; with "
+         "`wait`, when the refresh has ended, and then says how (`last_refresh`). It is refused "
          "while a refresh runs. A refresh that ends clean posts the user's forum shop if it has "
          "changed, where `status` says `automatic_shop_update` is true.",
          "Refreshes the stash tabs and characters `places` selects: Acquisition fetches them "
@@ -346,22 +346,29 @@ const std::vector<ControlTool> &ControlTools()
          "Tabs > Fetch tabs list in the window does: a stash tab or a character that is new in "
          "the game comes to be known, and the tool `places` lists it afterwards; what its row says "
          "of a place from the lists, such as its name and its folder, is brought up to date; and "
-         "no place's items are fetched. The answer is "
-         "one JSON object and comes at once, before anything is fetched. `refresh_running` says "
-         "whether a refresh runs now, as the same key of `status` does: true where the tool "
-         "has started one. `matched`, `places`, `left_out` and `matched_nothing` say of which "
-         "places, as the tool `places` answers them, each row as it was before the refresh, so a "
-         "place "
-         "that is new has no row; with `lists_only` the answer has none of the four. Call `status` "
-         "to follow the refresh and to see how it ended: fetching the lists alone is a refresh "
-         "there too. Where the keys of `places` select nothing, "
-         "nothing is started and `refresh_running` is false. Where places are selected and "
-         "`refresh_running` is false all the same, none will end: Acquisition started none, as "
+         "no place's items are fetched. The answer is one JSON object. Without `wait` it "
+         "comes at once, before anything is fetched; with `wait` it is held until the refresh "
+         "has ended or the seconds have passed, whichever is first. `refresh_running` says "
+         "whether a refresh runs when the answer is given, as the same key of `status` does. "
+         "Where it is true, the refresh was just started, or the time was up first, and `then` "
+         "says how to go on: `status` with `wait` answers when the refresh has ended, and is "
+         "called again while its `refresh_running` is true. Where the refresh has ended, the "
+         "answer has `last_refresh` and `last_refresh_ended`, which say how it ended and when, "
+         "as the same keys of `status` do; for one that `failed`, the `status` line of "
+         "`status` says why. `matched`, `places`, `left_out` and `matched_nothing` say of "
+         "which places, as the tool `places` answers them, each row as it was before the "
+         "refresh, also in an answer that waited, so a place that is new has no row and the "
+         "tool `places` says what a place is afterwards; with `lists_only` the answer has none "
+         "of the four. Fetching the lists alone is a refresh in all of this. Where the keys of "
+         "`places` select nothing, nothing is started, nothing is waited for and "
+         "`refresh_running` is false. Where places are selected and `refresh_running` is false "
+         "with no `last_refresh` beside it, none will end: Acquisition started none, as "
          "for a stash tab that the game no longer lists, or the refresh failed at once, and "
          "`status` says which in its `status` and `last_refresh`. While a refresh is running "
-         "none is started and the call is refused, and so it is while Acquisition still loads "
-         "what it stored, until `items_loaded` of `status` is true: no refresh is kept for "
-         "later. A refresh started here ends as one started in the window does, "
+         "none is started and the call is refused at once, whatever `wait` says, and so it is "
+         "while Acquisition still loads what it stored, until `items_loaded` of `status` is "
+         "true: no refresh is kept for later, and `status` with `wait` answers when either is "
+         "over. A refresh started here ends as one started in the window does, "
          "the automatic shop update included: where `status` says `automatic_shop_update` is "
          "true, a refresh that ends clean posts the user's forum shop if it has changed.",
          {PlacesArgument(),
@@ -378,6 +385,7 @@ const std::vector<ControlTool> &ControlTools()
            "to date without its items being fetched. `places` says whose items to fetch, and "
            "here none are: a call that gives both is refused, also with {} for `places`. False "
            "is as a call without the argument."},
+          WaitArgument(),
           LimitArgument()},
          ControlKind::Act},
         {ControlToolId::Check,
@@ -804,7 +812,8 @@ mcp::Server ControlServerInfo()
             "filters. A tool "
             "that acts does what the window itself does, and the user sees it happen: `refresh` "
             "fetches stash tabs and characters from the game again, or with `lists_only` the "
-            "lists of them alone, and can post the user's forum shop; `check` ticks or clears "
+            "lists of them alone, can post the user's forum shop, and with `wait` answers when "
+            "it has ended; `check` ticks or clears "
             "their refresh check boxes; `open_search` makes a search tab, or replaces the "
             "filters of one for good; `close_search` closes a search tab for good. The tools are "
             "described shortly: `help` says one of them, or an argument, in full, and with the "

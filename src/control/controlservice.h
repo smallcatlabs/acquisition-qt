@@ -5,6 +5,7 @@
 
 #include <QDateTime>
 #include <QJsonArray>
+#include <QJsonObject>
 #include <QObject>
 #include <QSet>
 #include <QString>
@@ -93,7 +94,20 @@ private:
     mcp::Called status() const;
     void status(const QJsonObject &arguments, mcp::Protocol::Answer answer);
     mcp::Called places(const QJsonObject &arguments) const;
-    mcp::Called refresh(const QJsonObject &arguments);
+    void refresh(const QJsonObject &arguments, mcp::Protocol::Answer answer);
+    // What `refresh` has started: the rows it answers, which are the places
+    // as they were before anything was fetched; whether a refresh ran when
+    // the window had been asked for it; and whether the call was to start
+    // one, which it is not where its keys select no place.
+    struct Started
+    {
+        QJsonObject places;
+        bool running = false;
+        bool expected = false;
+    };
+    // Asks the window for the refresh a call of `refresh` means, or says
+    // why the call is refused, with nothing started.
+    std::expected<Started, QString> startRefresh(const QJsonObject &arguments);
     mcp::Called check(const QJsonObject &arguments);
     mcp::Called items(const QJsonObject &arguments) const;
     mcp::Called searches(const QJsonObject &arguments) const;
