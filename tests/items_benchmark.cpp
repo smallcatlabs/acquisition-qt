@@ -65,7 +65,10 @@
 // is at its cheapest.
 //
 // THE NUMBERS. Each is one line: a name, the number, its unit. --out writes
-// them all to a JSON file, to compare a later run with. Timings are the
+// them all to a JSON file, to compare a later run with. The file is a new
+// one: a name that exists is refused before anything is read, whatever it
+// names, so no run writes over a store, a link to one or an earlier run's
+// numbers. Timings are the
 // median of --runs (5 unless said); memory is read once. MB is 1024 * 1024
 // bytes.
 //
@@ -350,12 +353,16 @@ namespace {
         // What the numbers are of, which is written with them.
         void describe(const QString &key, const QJsonValue &value) { m_world.insert(key, value); }
 
+        // Writes a new file, and fails where there is one of that name: the
+        // start of the run refused such a name, and one made since is not
+        // written over either.
         bool write(const QString &path) const
         {
             QFile file(path);
             const QByteArray bytes
                 = QJsonDocument(QJsonObject{{"world", m_world}, {"results", m_lines}}).toJson();
-            return file.open(QIODevice::WriteOnly) && (file.write(bytes) == bytes.size());
+            return file.open(QIODevice::WriteOnly | QIODevice::NewOnly)
+                   && (file.write(bytes) == bytes.size());
         }
 
     private:
@@ -1581,7 +1588,9 @@ namespace {
     // is refused: no store that exists is opened here.
     int writeStore(Source &source, const QString &dir)
     {
-        if (!QDir().mkpath(dir) || !QDir(dir).isEmpty()) {
+        const QDir::Filters everything = QDir::AllEntries | QDir::Hidden | QDir::System
+                                         | QDir::NoDotAndDotDot;
+        if (!QDir().mkpath(dir) || !QDir(dir).isEmpty(everything)) {
             std::fprintf(stderr, "--write-store wants a directory with nothing in it\n");
             return 2;
         }
@@ -1664,6 +1673,18 @@ int main(int argc, char *argv[])
                      "usage: items_benchmark <repoe-dir> [--items <n>] [--store <file>] "
                      "[--out <file>]\n");
         return 2;
+    }
+    // The numbers go to a new file. A name that exists is refused whatever
+    // it names, and here, before a store is opened: no rule about which
+    // names are one file (a link, another spelling of the path) is needed.
+    if (parser.isSet(out_option)) {
+        const QFileInfo out(parser.value(out_option));
+        if (out.exists() || out.isSymLink()) {
+            std::fprintf(stderr,
+                         "--out names a file that exists, and no file is written over: "
+                         "give the name of a new one\n");
+            return 2;
+        }
     }
     const qsizetype asked = parser.isSet(items_option) ? parser.value(items_option).toLongLong()
                                                        : 0;

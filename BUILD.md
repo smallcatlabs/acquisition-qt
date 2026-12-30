@@ -930,8 +930,10 @@ timing is the median of `--runs` runs (5 unless said), a memory figure is of
 one run, and a build that is not optimized says so in its first line. The
 program ends with a sentence, and measures nothing, when the world asked
 for needs more memory than the machine has free. `--out` writes the same
-lines as JSON, with the world they are of. The program's own text says what
-each line is and how each instrument can mislead.
+lines as JSON, with the world they are of, to a new file: a name that exists
+is refused before anything is read, so a run writes over nothing, and a
+later run gets a name of its own. The program's own text says what each line
+is and how each instrument can mislead.
 
 Without `--store` the world is made of the scenes and the sample of the
 source tree, read again and again until it has `--items` items, each pass
