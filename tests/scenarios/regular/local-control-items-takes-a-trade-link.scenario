@@ -26,8 +26,8 @@ check field Item Level min
 check control items {"search": {"trade": "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}}
   | {
   |     "items": [
-  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20,"rarity":"Rare"},
-  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"mods":{"+#% total to Cold Resistance":11},"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20,"rarity":"Rare"},
+  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"mods":{"+#% total to Cold Resistance":18},"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
   |     ],
   |     "left_out": 0,
   |     "matched": 2,
@@ -57,7 +57,7 @@ check control items {"search": {"trade": "H4sIAAAAAAAA_3VOuwoCMRD8l6lTaCXsr8ghIR
 check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}, "places": {"name": ["Market"]}}
   | {
   |     "items": [
-  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"mods":{"+#% total to Cold Resistance":18},"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,

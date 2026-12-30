@@ -606,6 +606,7 @@ item you moved in the game is where it was until that tab is refreshed.
 | `block_chance` | text | chance to block, as `26%` | B |
 | `gem_level` | number | a gem's level | Lvl |
 | `item_level` | number | item level | ilvl |
+| `mods` | object | for a search that asks for modifiers: under each modifier's name, the number the item has of it. See below | |
 
 - What a row says as `rarity` or `category` can be asked of a
   [search](#filters-of-your-own-filters):
@@ -618,6 +619,25 @@ item you moved in the game is where it was until that tab is refreshed.
   [in full](#an-item-in-full-detail) says them in words, as `influences`.
   *Last Update* is in no row either: it says how long ago a price was set,
   so it would differ from one call to the next.
+- `mods` is in a row where the search asks for modifiers by name, with the
+  [stat filters](mods-and-pseudomods.md#the-stat-filters) (`acquisition.stats`
+  of `filters`, the stats of a trade link, or those of a search tab):
+
+  ```
+  acquisition control items '{"search": {"filters": {"acquisition.stats": {"groups": [{"rows": [{"mod": "+# to maximum Life", "min": 60}]}]}}}}'
+  ```
+
+  ```
+  {"category":"belts","id":"5d421bd8…","item_level":80,"mods":{"+# to maximum Life":69},"name":"Sol Buckle Chain Belt","place":"Sale 1","place_id":"a1b2c3d4e5","rarity":"Rare"}
+  ```
+
+  Under the name of each modifier asked for is the number the item has of
+  it, which is the number the filter compared. A modifier is there once,
+  whatever group it is in and whether its row gives a range, so
+  `{"mod": "+# to maximum Life"}` in a group of the type `if` asks for the
+  number and leaves no item out. A modifier the item lacks is not there, and
+  an item with none of them has no `mods`. The window has no column for
+  these. *New in 0.21.*
 
 #### An item in full: `detail`
 

@@ -115,6 +115,11 @@ those: they are the user's.
   with every modifier, and makes a row several times as long: ask it for the
   items you have chosen, by `id` (a list of ids answers several in one
   call), not for a whole tab.
+- **To compare items by a modifier, ask for it in the search.** A search
+  that names modifiers (`acquisition.stats`) gives each row `mods`: the
+  number the item has of each one named. So *which of my rings has the most
+  life* is one call of `items` with a row for `+# to maximum Life`, and no
+  item's `text` has to be read.
 - **Acquisition knows no market prices.** A price is one the user set, in
   Acquisition or in the game. Nothing says what an item is worth, so do not
   give a value as if a tool had.

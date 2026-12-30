@@ -61,7 +61,9 @@ check control items {"search": {"filters": {"acquisition.priced": {"choice": fal
   | }
 
 # A modifier is named by the game's text, here a total the items' lines add
-# up to. Beside `places`: what matches, of the places selected.
+# up to. Beside `places`: what matches, of the places selected. A row says
+# under `mods` what the item has of each modifier the search asks for, which
+# is the number the filter read (#985).
 check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "limit": 0}
   | {
   |     "items": [],
@@ -71,6 +73,55 @@ check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"t
   |     "notes": []
   | }
 check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "places": {"name": ["Market"]}}
+  | {
+  |     "items": [
+  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"mods":{"+#% total to Cold Resistance":18},"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# Each modifier asked for is there once, whatever its group, and one the
+# item lacks is not: the body armour has both of these, the jewel one.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "count", "min": 1, "rows": [{"mod": "+# to maximum Life"}, {"mod": "+#% total to Cold Resistance"}]}, {"type": "and", "rows": [{"mod": "+# to maximum Life", "min": 25}]}]}}}, "places": {"name": ["KB/CF Champ"]}}
+  | {
+  |     "items": [
+  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"mods":{"+# to maximum Life":124,"+#% total to Cold Resistance":11},"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20,"rarity":"Rare"},
+  |         {"category":"abyss jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"mods":{"+# to maximum Life":30},"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# An item that has none of the modifiers asked for has no `mods`: here those
+# a Not group leaves.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "not", "rows": [{"mod": "+#% total to Cold Resistance"}]}]}}}, "places": {"name": ["~price 2 chaos"]}, "limit": 1}
+  | {
+  |     "items": [
+  |         {"category":"abyss jewels","id":"77767c50ebdce8d33a396f20a6ce0f7e9ddfa912abd94d2595e7e4a26aded6b0","item_level":70,"name":"Grim Arbiter Searching Eye Jewel","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 2,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# An If group whose row gives no range leaves no item out, so it asks for the
+# number alone.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "if", "rows": [{"mod": "+# to maximum Life"}]}]}}}, "places": {"name": ["~price 2 chaos"]}, "limit": 2}
+  | {
+  |     "items": [
+  |         {"category":"abyss jewels","id":"77767c50ebdce8d33a396f20a6ce0f7e9ddfa912abd94d2595e7e4a26aded6b0","item_level":70,"name":"Grim Arbiter Searching Eye Jewel","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"category":"belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"mods":{"+# to maximum Life":69},"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 1,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+# A group that is switched off asks for none.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "enabled": false, "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "places": {"name": ["Market"]}}
   | {
   |     "items": [
   |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}

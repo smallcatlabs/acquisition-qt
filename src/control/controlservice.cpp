@@ -303,6 +303,42 @@ namespace {
             .replace(ruled, "\n--------\n");
     }
 
+    // The modifiers a search asks for by name: the stat of each row that
+    // takes part in the stat filters, once, in the order asked. None where
+    // those filters are switched off.
+    QStringList ModsAsked(const Search &search)
+    {
+        QStringList mods;
+        for (qsizetype index = 0; index < search.filterStateCount(); ++index) {
+            const auto *state = std::get_if<ModsState>(&search.filterStateAt(index));
+            if (!state || !search.TakesPart(index)) {
+                continue;
+            }
+            for (const StatGroup &group : state->groups) {
+                for (const ModRow &row : group.rows) {
+                    if (group.takesPart() && row.takesPart() && !mods.contains(row.mod)) {
+                        mods.append(row.mod);
+                    }
+                }
+            }
+        }
+        return mods;
+    }
+
+    // What an item has of each of `mods`, under the name asked for: the
+    // number the stat filters read (the matcher of ModsState). One the item
+    // lacks is left out.
+    QJsonObject ModValues(const Item &item, const QStringList &mods)
+    {
+        QJsonObject values;
+        for (const QString &mod : mods) {
+            if (const auto stat = item.mod_table().find(mod); stat != item.mod_table().end()) {
+                values.insert(mod, Shown(Column::RowKind::Number, stat->second));
+            }
+        }
+        return values;
+    }
+
     // What a row in full has beside the row (`detail` as `full`): why the
     // item is legacy, its influences, and the item as text. `legacy` is
     // there for an item that can no longer be made, and `influences` for one
@@ -915,6 +951,7 @@ ControlService::Found ControlService::find(Search &search,
                                            const RowsAsked &asked) const
 {
     search.FilterItems(m_items_manager.items());
+    const QStringList mods = ModsAsked(search);
 
     Found found;
     for (const ItemLocation &place : in_places) {
@@ -939,6 +976,11 @@ ControlService::Found ControlService::find(Search &search,
             if (const PriceSource from = m_buyout_manager.Effective(*item).source;
                 from != PriceSource::None) {
                 row.insert("price_from", PriceFrom(from));
+            }
+            // What the item has of the modifiers the search asks for. The
+            // window has no column for these, so no column says them.
+            if (const QJsonObject values = ModValues(*item, mods); !values.isEmpty()) {
+                row.insert("mods", values);
             }
             if (asked.full) {
                 AddFull(row, *item);
