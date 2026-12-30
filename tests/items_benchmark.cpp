@@ -1712,7 +1712,9 @@ int main(int argc, char *argv[])
     // its place. Nothing of a store is printed, so nothing is logged.
     spdlog::set_level(spdlog::level::off);
 
-#ifndef __OPTIMIZE__
+    // GCC and Clang say whether they optimize. MSVC has no such macro, and
+    // a build with it says nothing either way.
+#if (defined(__GNUC__) || defined(__clang__)) && !defined(__OPTIMIZE__)
     std::printf("NOT AN OPTIMIZED BUILD: the timings below are not the application's.\n");
 #endif
 
