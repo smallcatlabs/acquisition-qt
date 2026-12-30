@@ -679,9 +679,9 @@ acquisition control open_search '{"name": "Unpriced rings", "search": {"filters"
 ```
 
 *New in 0.21.* The tool gives a [search tab](searching.md#search-tabs) of
-the window the filters that `search` asks, and shows that tab. You see it happen: the tab is
-opened, the item list shows what matches, and the search form shows the
-filters, which you can go on editing.
+the window the filters that `search` asks, and shows that tab. You see it
+happen: the tab is opened, the item list shows what matches, and the search
+form shows the filters, which you can go on editing.
 
 - `name` and `search` must both be given. `name` is the tab's name as
   `searches` lists it, without the number of items behind it, and is exact,
