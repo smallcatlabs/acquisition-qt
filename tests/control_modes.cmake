@@ -74,7 +74,7 @@ endif()
 # help itself is long, and an agent that mistyped a name reads all it is sent.
 run(2 control nonesuch --data-dir "${data}")
 expect("${said}" "^acquisition: there is no tool `nonesuch`\n" "Standard error of `control nonesuch`")
-expect("${said}" "\nThe tools are `status`, `tabs`, [^\n]*`searches`, [^\n]*`help`\\.[^\n]*\n$"
+expect("${said}" "\nThe tools are `status`, `places`, [^\n]*`searches`, [^\n]*`help`\\.[^\n]*\n$"
     "Standard error of `control nonesuch`")
 run(2 control status "not json" --data-dir "${data}")
 expect("${said}" "the arguments are not a JSON object" "Standard error of `control status`")
@@ -111,8 +111,14 @@ run(0 control help "{\"topic\": \"items\"}" --data-dir "${data}")
 expect("${printed}" "^items \\(looks\\): " "`control help` of a tool")
 expect("${printed}" "`matched_nothing` holds" "`control help` of a tool")
 expect("${printed}" "\n  search \\(object\\): [^\n]*The site's older, short links" "`control help` of a tool")
+# One topic is a tool and an argument: `places` lists places, and selects them
+# in every tool that takes them. The topic says the tool, and under it, as
+# under every tool, its arguments in full.
 run(0 control help "{\"topic\": \"places\"}" --data-dir "${data}")
-expect("${printed}" "^places \\(object\\): [^\n]*The values of one key are alternatives"
+expect("${printed}" "^places \\(looks\\): [^\n]*\n  places \\(object\\): [^\n]*The values of one key are alternatives[^\n]*\n  limit \\(integer\\): "
+    "`control help` of the tool and the argument `places`")
+run(0 control help "{\"topic\": \"search\"}" --data-dir "${data}")
+expect("${printed}" "^search \\(object\\): [^\n]*The site's older, short links"
     "`control help` of an argument")
 run(1 control help "{\"topic\": \"nonesuch\"}" --data-dir "${data}")
 expect("${printed}" "there is no topic `nonesuch`: the topics are `status`" "`control help` of no topic")

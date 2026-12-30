@@ -7,7 +7,7 @@ start
 login
 select ExampleCharacter1
 refresh Refresh Selected
-check control items {"places": {"names": ["ExampleCharacter1"]}}
+check control items {"places": {"name": ["ExampleCharacter1"]}}
   | {
   |     "items": [
   |         {"Name":"Lesser Life Flask","id":"a2374deab510402d122ec7697c93836efd0f678b96b9cddced691e8c4276eeb4","ilvl":1,"place":"ExampleCharacter1","place_id":"8d26b73eb13a3063ce20de2289fc18ce5f0a122528b5aedf42f8353ef8f46ee8"},
@@ -18,7 +18,7 @@ check control items {"places": {"names": ["ExampleCharacter1"]}}
   |     "matched_nothing": {},
   |     "notes": []
   | }
-check control items {"places": {"names": ["ExampleCharacter2"]}}
+check control items {"places": {"name": ["ExampleCharacter2"]}}
   | {
   |     "items": [],
   |     "left_out": 0,
@@ -26,7 +26,7 @@ check control items {"places": {"names": ["ExampleCharacter2"]}}
   |     "matched_nothing": {},
   |     "notes": []
   | }
-check control items {"places": {"types": ["Character"]}, "limit": 0}
+check control items {"places": {"kind": "character"}, "limit": 0}
   | {
   |     "items": [],
   |     "left_out": 2,
@@ -39,7 +39,7 @@ check control items {"places": {"types": ["Character"]}, "limit": 0}
 # has none: `show` cannot be asked for it.
 select ExampleCharacter7
 refresh Refresh Selected
-check control items {"places": {"names": ["ExampleCharacter7"]}}
+check control items {"places": {"name": ["ExampleCharacter7"]}}
   | {
   |     "items": [
   |         {"Lvl":"2","Name":"Boneshatter (Skill)","id":"d6e2566ebb4dcdc8b6e1539366eec405cd6c8c0a83d5f5db94680a83a81956ef","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","price_from":"unlistable"},

@@ -20,6 +20,8 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
+#include <unordered_map>
 #include <variant>
 
 #include "bucket.h"
@@ -27,6 +29,8 @@
 #include "column.h"
 #include "control/controltools.h"
 #include "control/placeselector.h"
+#include "datastore/characterrepo.h"
+#include "datastore/stashrepo.h"
 #include "item.h"
 #include "itemlegacy/itemlegacy.h"
 #include "itemsmanager.h"
@@ -222,6 +226,8 @@ ControlService::ControlService(const SessionIdentity &identity,
                                const BuyoutManager &buyout_manager,
                                const RefreshWorker &items_worker,
                                const Shop &shop,
+                               StashRepo &stashes,
+                               CharacterRepo &characters,
                                MainWindow &main_window,
                                QObject *parent)
     : QObject(parent)
@@ -230,6 +236,8 @@ ControlService::ControlService(const SessionIdentity &identity,
     , m_buyout_manager(buyout_manager)
     , m_items_worker(items_worker)
     , m_shop(shop)
+    , m_stashes(stashes)
+    , m_characters(characters)
     , m_main_window(main_window)
 {
     connect(&items_manager,
@@ -267,8 +275,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
     switch (known->id) {
     case ControlToolId::Status:
         return status();
-    case ControlToolId::Tabs:
-        return tabs(arguments);
+    case ControlToolId::Places:
+        return places(arguments);
     case ControlToolId::Refresh:
         return refresh(arguments);
     case ControlToolId::Check:
@@ -319,13 +327,96 @@ mcp::Called ControlService::status() const
     return Json(answer);
 }
 
+PlaceFacts ControlService::placeFacts() const
+{
+    // An item is of the place it is shown under. What is held of each place
+    // is gathered in one pass over the published collection, as a snapshot's
+    // consumer may (ItemsManager::items), at the first place asked for: a
+    // call that answers no row and selects by no count makes no pass. It is
+    // how many items there are, and the ids they were fetched by
+    // (ItemLocation::fetch_id): the place's own, and for a map or unique
+    // tab, whose items are its children's, the id of each child that holds
+    // one.
+    struct Held
+    {
+        int items = 0;
+        std::set<QString> fetched_by = {};
+    };
+    using HeldByPlace = std::map<LocationInventory::Key, Held>;
+    const auto gathered = std::make_shared<std::optional<HeldByPlace>>();
+    const auto held = [this, gathered](const ItemLocation &place) -> const Held & {
+        if (!*gathered) {
+            gathered->emplace();
+            for (const auto &item : m_items_manager.items()) {
+                Held &of_place = (**gathered)[LocationInventory::KeyFor(item->location())];
+                ++of_place.items;
+                of_place.fetched_by.insert(item->location().fetch_id());
+            }
+        }
+        static const Held nothing;
+        const auto found = (*gathered)->find(LocationInventory::KeyFor(place));
+        return (found == (*gathered)->end()) ? nothing : found->second;
+    };
+    // When a reply was fetched is what the store says (json_fetched_at), and
+    // nothing else knows it: a reply is stored as it is accepted (F62), with
+    // the time, so the store says it of a refresh of this run as of an
+    // earlier one. It is read once, at the first place asked for. A read
+    // that fails is logged by the repo, and the rows then say no time.
+    using Times = std::unordered_map<QString, QDateTime>;
+    struct Fetched
+    {
+        Times stashes;
+        Times characters;
+    };
+    const auto fetched = std::make_shared<std::optional<Fetched>>();
+    return {.inventory = m_items_manager.locationInventory(),
+            .checked =
+                [this](const ItemLocation &place) {
+                    return m_buyout_manager.GetRefreshChecked(place);
+                },
+            .locked =
+                [this](const ItemLocation &place) {
+                    return m_buyout_manager.GetRefreshLocked(place);
+                },
+            .items = [held](const ItemLocation &place) { return held(place).items; },
+            .fetched =
+                [this, held, fetched](const ItemLocation &place) {
+                    if (!*fetched) {
+                        const QString realm = m_identity.realm();
+                        fetched->emplace(
+                            Fetched{.stashes = m_stashes.getFetchTimes(realm, m_identity.league())
+                                                   .value_or(Times()),
+                                    .characters = m_characters.getFetchTimes(realm).value_or(
+                                        Times())});
+                    }
+                    const Times &times = (place.type() == ItemLocationType::CHARACTER)
+                                             ? (*fetched)->characters
+                                             : (*fetched)->stashes;
+                    // One rule for every place: the oldest of the replies its
+                    // items came from, its own included. A refresh can take a
+                    // map tab's reply and leave a child's as it was, and the
+                    // items are then as old as the child's. Where the store has
+                    // no time for one of them, how old the items are is not
+                    // known, and no time is said.
+                    std::set<QString> replies = held(place).fetched_by;
+                    replies.insert(place.id());
+                    QDateTime oldest;
+                    for (const QString &id : replies) {
+                        const auto at = times.find(id);
+                        if (at == times.end()) {
+                            return QDateTime();
+                        }
+                        if (!oldest.isValid() || (at->second < oldest)) {
+                            oldest = at->second;
+                        }
+                    }
+                    return oldest;
+                }};
+}
+
 std::expected<PlaceSelection, QString> ControlService::selectPlaces(const QJsonObject &arguments) const
 {
-    return SelectPlaces(arguments.value(PlacesArgument().name),
-                        m_items_manager.locationInventory(),
-                        [this](const ItemLocation &place) {
-                            return m_buyout_manager.GetRefreshChecked(place);
-                        });
+    return SelectPlaces(arguments.value(PlacesArgument().name), placeFacts());
 }
 
 std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject &arguments,
@@ -452,44 +543,27 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
 std::expected<PlaceSelection, QString> ControlService::selectPlacesToActOn(
     const char *tool, const QJsonObject &arguments) const
 {
-    const char *places = PlacesArgument().name;
-    if (!IsGiven(arguments.value(places))) {
+    const char *argument = PlacesArgument().name;
+    if (!IsGiven(arguments.value(argument))) {
         return std::unexpected(
             QString("%1 takes `%2`, the stash tabs and characters to act on: {\"%2\": {}} means "
                     "every one")
-                .arg(tool, places));
+                .arg(tool, argument));
     }
     return selectPlaces(arguments);
 }
 
 QJsonObject ControlService::placesAnswer(const PlaceSelection &selected, qsizetype limit) const
 {
-    // An item is of the place it is shown under. The items are counted in
-    // one pass over the published collection, as a snapshot's consumer may
-    // (ItemsManager::items), and only where a row will say a count.
-    std::map<LocationInventory::Key, int> held;
-    if (limit > 0 && !selected.places.empty()) {
-        for (const auto &item : m_items_manager.items()) {
-            ++held[LocationInventory::KeyFor(item->location())];
-        }
-    }
-
-    const LocationInventory &inventory = m_items_manager.locationInventory();
+    // Read now, and not when the places were selected: a tool that acts
+    // answers the places as they are once it has written.
+    const PlaceFacts facts = placeFacts();
     QJsonArray rows;
     for (const ItemLocation &place : selected.places) {
         if (rows.size() == limit) {
             break;
         }
-        QJsonObject row{{"id", place.id()},
-                        {"name", PlaceName(place)},
-                        {"type", PlaceType(place)},
-                        {"checked", m_buyout_manager.GetRefreshChecked(place)},
-                        {"locked", m_buyout_manager.GetRefreshLocked(place)},
-                        {"items", held[LocationInventory::KeyFor(place)]}};
-        if (const ItemLocation *folder = PlaceFolder(place, inventory)) {
-            row.insert("folder", PlaceName(*folder));
-        }
-        rows.append(row);
+        rows.append(PlaceRow(place, facts));
     }
     return {{"matched", qint64(selected.places.size())},
             {"matched_nothing", selected.matched_nothing},
@@ -497,7 +571,7 @@ QJsonObject ControlService::placesAnswer(const PlaceSelection &selected, qsizety
             {"places", rows}};
 }
 
-mcp::Called ControlService::tabs(const QJsonObject &arguments) const
+mcp::Called ControlService::places(const QJsonObject &arguments) const
 {
     const auto selected = selectPlaces(arguments);
     if (!selected) {
@@ -512,13 +586,13 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
 
 mcp::Called ControlService::refresh(const QJsonObject &arguments)
 {
-    const char *places = PlacesArgument().name;
+    const char *argument = PlacesArgument().name;
     const QJsonValue lists = arguments.value(kListsOnlyArgument);
     if (IsGiven(lists) && !lists.isBool()) {
         return mcp::Text(QString("`%1` is neither true nor false").arg(kListsOnlyArgument), true);
     }
     const bool lists_only = lists.toBool();
-    const bool places_given = IsGiven(arguments.value(places));
+    const bool places_given = IsGiven(arguments.value(argument));
     // `places` says whose items to fetch. The lists alone are no place's
     // items, so a call that says both is refused, and not read as either.
     if (lists_only && places_given) {
@@ -526,7 +600,7 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
             QString("refresh with `%1` takes no `%2`: it fetches the list of the stash tabs and "
                     "the list of the characters and no place's items, so `%2` has nothing to "
                     "select. Leave out `%2` for the lists alone, or `%1` to refresh the places")
-                .arg(kListsOnlyArgument, places),
+                .arg(kListsOnlyArgument, argument),
             true);
     }
     // An act is told what it acts on, as `check` is (selectPlacesToActOn).
@@ -535,7 +609,7 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
             QString("refresh takes `%1`, the stash tabs and characters to act on: {\"%1\": {}} "
                     "means every one, and {\"%2\": true} in its place fetches the lists of them "
                     "alone")
-                .arg(places, kListsOnlyArgument),
+                .arg(argument, kListsOnlyArgument),
             true);
     }
     // No place with `lists_only`: the answer then has no rows.
@@ -662,13 +736,13 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
 }
 
 ControlService::Found ControlService::find(Search &search,
-                                           const std::vector<ItemLocation> &places,
+                                           const std::vector<ItemLocation> &in_places,
                                            qsizetype limit) const
 {
     search.FilterItems(m_items_manager.items());
 
     Found found;
-    for (const ItemLocation &place : places) {
+    for (const ItemLocation &place : in_places) {
         const int bucket = search.rowForKey(LocationInventory::KeyFor(place));
         if (bucket < 0) {
             continue;

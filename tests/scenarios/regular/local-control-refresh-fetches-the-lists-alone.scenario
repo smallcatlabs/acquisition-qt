@@ -37,13 +37,13 @@ check rows
   |     #16, "KB/CF Champ"
   |     #22, "~price 2 chaos" [price 2 chaos]
   |     #24, "Market"
-check control tabs {"limit": 1}
+check control places {"limit": 1}
   | {
   |     "left_out": 2,
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"334e2297b2","items":0,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":0,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ]
   | }
 
@@ -71,7 +71,7 @@ check refresh
 check control refresh {"lists_only": true, "places": {}}
   | (the tool could not)
   | refresh with `lists_only` takes no `places`: it fetches the list of the stash tabs and the list of the characters and no place's items, so `places` has nothing to select. Leave out `places` for the lists alone, or `lists_only` to refresh the places
-check control refresh {"lists_only": true, "places": {"names": ["Market"]}}
+check control refresh {"lists_only": true, "places": {"name": ["Market"]}}
   | (the tool could not)
   | refresh with `lists_only` takes no `places`: it fetches the list of the stash tabs and the list of the characters and no place's items, so `places` has nothing to select. Leave out `places` for the lists alone, or `lists_only` to refresh the places
 # It is true or false. False, and `null` from a client that writes it for
@@ -90,13 +90,13 @@ check control refresh {"lists_only": true, "limit": -1}
   | `limit` is not a whole number of 0 or more
 check api
 check refresh
-check control refresh {"lists_only": false, "places": {"names": ["Market"]}}
+check control refresh {"lists_only": false, "places": {"name": ["Market"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"11ecbfa123","items":0,"locked":false,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":0,"kind":"stash","locked":false,"name":"Market","type":"PremiumStash"}
   |     ],
   |     "refresh_running": true,
   |     "then": "status says what follows"
@@ -119,13 +119,13 @@ check control refresh {"lists_only": true}
 check api
   | GET /stash/Hardcore
   | GET /character
-check control tabs {"places": {"ids": ["11ecbfa123"]}}
+check control places {"places": {"id": ["11ecbfa123"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Renamed in the game","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Renamed in the game","type":"PremiumStash"}
   |     ]
   | }
 check refresh
@@ -133,4 +133,4 @@ check refresh
 check dialogs
 check status
   | Ready: Received tab lists
-  | Local control on (last call: tabs)
+  | Local control on (last call: places)

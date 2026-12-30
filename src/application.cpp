@@ -424,6 +424,8 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                                        *buyout_manager,
                                                        *items_worker,
                                                        *shop,
+                                                       userstore->stashes(),
+                                                       userstore->characters(),
                                                        *main_window);
     control_server = std::make_unique<ControlServer>(
         settings,

@@ -10,7 +10,7 @@
 setting local_control true
 start
 login
-check control check {"places": {"names": ["KB/CF Champ"]}, "checked": false, "limit": 0}
+check control check {"places": {"name": ["KB/CF Champ"]}, "checked": false, "limit": 0}
   | {
   |     "left_out": 1,
   |     "matched": 1,
@@ -39,8 +39,8 @@ check control refresh {"places": {"checked": true}}
   |     "matched": 2,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"id":"841d47b994","items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
-  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ],
   |     "refresh_running": true,
   |     "then": "status says what follows"

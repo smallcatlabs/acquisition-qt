@@ -54,7 +54,7 @@ check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"t
   |     "matched_nothing": {},
   |     "notes": []
   | }
-check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "places": {"names": ["Market"]}}
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "places": {"name": ["Market"]}}
   | {
   |     "items": [
   |         {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"price 3 chaos","Q":"20","id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","ilvl":46,"place":"Market","place_id":"11ecbfa123","price_from":"note"}

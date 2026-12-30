@@ -28,7 +28,7 @@ window instead of answering: stop, and say so.
 
 ## Looking is free; acting is the user's decision
 
-A tool that *looks* (`status`, `tabs`, `items`, `show`, `searches`, `help`)
+A tool that *looks* (`status`, `places`, `items`, `show`, `searches`, `help`)
 changes nothing in the window. Use them as you need.
 
 A tool that *acts* (`refresh`, `check`, `open_search`, `close_search`) does
@@ -85,17 +85,26 @@ those: they are the user's.
   the search form to go on from. Use it when the user wants to look at the
   items themselves, or asks for a search tab; use `items` when you want the
   rows. The answer has the tab's row and how many items match.
+- **Name stash tabs and characters by what their rows say.** `places`,
+  wherever a tool takes it, has the keys of a row of the tool `places`:
+  `{"kind": "stash"}` is every stash tab and no character,
+  `{"type": "QuadStash"}` the quad tabs, `{"folder": "Shop"}` the tabs in
+  that folder, `{"index": {"max": 9}}` the first ten. A text is exact, and
+  one that no tab or character has comes back under `matched_nothing`, which
+  is not an error. `help` with the topic `places` lists the keys.
 - **Ask for the count first.** `items` with `"limit": 0` answers how many
   match without the rows. An account can hold tens of thousands of items.
 - **Acquisition knows no market prices.** A price is one the user set, in
   Acquisition or in the game. Nothing says what an item is worth, so do not
   give a value as if a tool had.
-- **What is shown is as of the last refresh**, and no tool says when that
-  was: an item the user moved in the game is where it was until its tab is
-  refreshed. `status` says how the last refresh of this run ended. When it
-  matters, ask the user, or offer to refresh the tab.
+- **What is shown is as of each tab's last refresh**: an item the user moved
+  in the game is where it was until its tab is refreshed. A row of `places`
+  says when the items of the tab or character were fetched (`fetched`, in
+  UTC; left out where they never were, or it is not known), and `status`
+  says how the last refresh of this run ended. When it matters, say how old
+  the items are, or offer to refresh the tab.
 - **Wait for the stored items.** Right after a login `status` can answer
-  `"items_loaded": false`; `tabs` and `items` then list nothing. Ask again
+  `"items_loaded": false`; `places` and `items` then list nothing. Ask again
   when it is `true`.
 - **Path of Exile 2** has characters only: no stash tabs, prices or shop.
 
@@ -109,7 +118,7 @@ On the command line the exit status says how a call ended:
 | 1 | The tool answered that it could not do what was asked | Read the sentence; it says why |
 | 2 | The command line was not understood | Fix the call; `acquisition control` alone prints the help |
 | 3 | Nothing answers for the data directory | Tell the user; see above |
-| 4 | Acquisition took the call and did not answer it | Whether it was done is not known. Look (`status`, `tabs`) before you ask again |
+| 4 | Acquisition took the call and did not answer it | Whether it was done is not known. Look (`status`, `places`) before you ask again |
 
 Through the MCP server each of these but 2 arrives as a tool result marked
 as an error, with the same sentence.
@@ -127,7 +136,7 @@ as an error, with the same sentence.
 
 ```
 status                                        who, which league, is anything running
-tabs      {"places": {"checked": true}}       the tabs a refresh of the ticked ones fetches
+places    {"places": {"checked": true}}       the tabs a refresh of the ticked ones fetches
 searches                                      the window's search tabs, with their filters
 open_search {"name": "Unpriced rings", "search": {"filters": {"acquisition.priced": {"choice": false}}}}
 items     {"search": {"tab": "Rings"}, "limit": 20}

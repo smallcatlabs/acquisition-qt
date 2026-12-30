@@ -144,6 +144,9 @@ acquisition control help '{"topic": "items"}'
 acquisition control help '{"topic": "places"}'
 ```
 
+`places` is a tool and an argument of one name, and the one topic says both:
+the tool, and under it the argument in full, with every key.
+
 One topic more, `filters`, lists every filter a
 [search](#filters-of-your-own-filters) can ask. That one is answered by the
 Acquisition that is running, since the item types it lists are those of the
@@ -174,7 +177,7 @@ acquisition control status | more
 **Wait for the stored items.** Right after a start Acquisition still reads
 the stash tabs, characters and items it stored, which takes some seconds on a
 large account. The tools answer from the login on, and until the load has
-ended `items_loaded` is `false`, `tabs` and `items` list nothing, and
+ended `items_loaded` is `false`, `places` and `items` list nothing, and
 `refresh` is refused. A script that starts with Acquisition waits for
 `items_loaded` to be `true`.
 
@@ -195,7 +198,7 @@ its answer. A tool that acts answers as soon as it has started what was
 asked, so no call waits for a refresh. A call that was taken and not
 answered, in that time or because Acquisition was closed meanwhile, ends
 with status 4 and a sentence that says which. Whether it was done is then
-not known: look (`status`, `tabs`) before you ask again.
+not known: look (`status`, `places`) before you ask again.
 
 A tool refuses an argument it does not have (*status has no argument `tab`:
 it takes none*), so a mistyped name is not passed over.
@@ -264,7 +267,7 @@ says who is logged in, and whether the stored items are loaded and a refresh
 is running. Then
 
 ```
-acquisition control tabs '{"places": {"checked": true}}'
+acquisition control places '{"places": {"checked": true}}'
 ```
 
 lists the stash tabs and characters that **Refresh checked tabs** fetches,
@@ -285,7 +288,7 @@ acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753
 answers that item in full. To bring a tab up to date first:
 
 ```
-acquisition control refresh '{"places": {"names": ["Sale 1"]}}'
+acquisition control refresh '{"places": {"name": "Sale 1"}}'
 acquisition control status
 ```
 
@@ -305,9 +308,9 @@ worth.
 | Tool | Kind | What it answers |
 |---|---|---|
 | `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` (a **Fetch tabs list** counts as a refresh here); whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop → Automatically update shop** is ticked (`automatic_shop_update`) |
-| `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
+| `places` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each, with the keys that argument takes |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs; refused while one is running already |
-| `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `tabs` does |
+| `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `places` does |
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each |
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
 | `searches` | looks | the search tabs of the window: the name of each, its filters as `search` takes them, how many items match it, which one is shown, and its search as a trade site link |
@@ -315,10 +318,10 @@ worth.
 | `close_search` | acts | closes the search tab of the window that its argument `name` names, for good, and says which tabs are left |
 | `help` | looks | one tool or one argument in full, named by its argument `topic`; without it, the topics. Answered without Acquisition. With the topic `filters`, every filter a search can ask, which the running Acquisition answers |
 
-### `tabs`
+### `places`
 
 ```
-acquisition control tabs '{"places": {"names": ["Sale 1"]}}'
+acquisition control places '{"places": {"name": "Sale 1"}}'
 ```
 
 ```
@@ -327,45 +330,52 @@ acquisition control tabs '{"places": {"names": ["Sale 1"]}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
     ]
 }
 ```
 
+The tool lists stash tabs and characters. It has the name of
+[the argument](#naming-stash-tabs-and-characters-places) that selects them,
+here and in every tool that takes them, because the two have the same keys:
+what a row says, the argument can ask for. In version 0.20 the tool was
+named `tabs`.
+
 The answer is one JSON object, with each row on a line of its own.
 
 - `matched` is how many stash tabs and characters were selected, and `places`
-  has a row for each: the tabs by their position in the stash, then the
-  characters by name. The order is the same at every call.
-- A row has the `name` of the tab or character; its `type`, which for a stash
-  tab is the game's own word (`PremiumStash`, `QuadStash`, `MapStash`,
-  `CurrencyStash` and so on) and for a character is `Character`; the `folder`
-  the tab is in, if it is in one; and how many `items` of it Acquisition
-  holds.
+  in the answer has a row for each: the tabs by their position in the stash,
+  then the characters by name. The order is the same at every call.
+- A row says what Acquisition knows of the tab or character, each thing
+  under a key of its own. [The keys](#what-a-row-says-and-places-asks) are
+  listed below, with the argument `places`, since they are the same: whatever
+  a row says, `places` can ask for.
+- A key that says nothing of the tab or character is left out. The row of a
+  character has no `type`, `index` or `colour`, that of a tab that is in no
+  folder has no `folder`, and that of a tab or character whose items were
+  never fetched has no `fetched`.
 - A row's `id` is the one the game gives the tab or the character: ten
   characters for a stash tab, sixty-four for a character. Two tabs can have
   one name, and never one id: use it in `places` to mean that tab and no
   other.
-- `checked` says whether **Refresh checked tabs** fetches it. `locked` says
-  that it is [always refreshed](pricing.md#tabs-that-are-always-refreshed),
-  whatever its check box says, because it or an item in it has a price; such
-  a tab is `checked` too.
 - At most 100 rows are answered, or as many as the argument `limit` says:
   `{"limit": 500}`. `left_out` says how many rows that kept back. `matched`
   counts them all the same, so `{"limit": 0}` only counts. `limit` is a whole
   number of 0 or more; anything else is refused.
-- `matched_nothing` holds the names, types and ids you asked for that no tab
-  or character has: `{"names": ["Sale 9"]}`. That is not a failure.
+- `matched_nothing` holds the texts you asked for that no tab or character
+  has, under the key you asked them by: `{"name": ["Sale 9"]}`. That is not a
+  failure.
 
 Acquisition knows the tabs and characters of the lists it fetched last
 (**Tabs → Fetch tabs list**, which is [`refresh`](#refresh) with
-`lists_only`, or any refresh). The tool does not say when a tab was last
-fetched.
+`lists_only`, or any refresh). A row's `fetched` says when the items of that
+tab or character were fetched, which is how old they are; nothing says when
+the lists were.
 
 ### `refresh`
 
 ```
-acquisition control refresh '{"places": {"names": ["Sale 1"]}}'
+acquisition control refresh '{"places": {"name": "Sale 1"}}'
 ```
 
 ```
@@ -374,7 +384,7 @@ acquisition control refresh '{"places": {"names": ["Sale 1"]}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
     ],
     "refresh_running": true,
     "then": "status says what follows"
@@ -392,12 +402,13 @@ does not touch your selection.
   list of your stash tabs and the list of your characters, and the items of
   every tab and character they name, also of one that is new in the game.
   With any key, `places` selects among the tabs and characters Acquisition
-  knows, which `tabs` lists, and no other is refreshed: one that is new is
-  not among them until `{"places": {}}` or `lists_only` has fetched the
-  lists.
+  knows, which the tool `places` lists, and no other is refreshed: one that
+  is new is not among them until `{"places": {}}` or `lists_only` has fetched
+  the lists.
 - `refresh_running` says whether a refresh is running now, as the same key
   of `status` does: it is `true` when the tool has started one. `matched`,
-  `places`, `left_out`, `matched_nothing` and `limit` are as in `tabs`, and
+  `places`, `left_out`, `matched_nothing` and `limit` are as in the tool
+  `places`, and
   say which tabs and characters the refresh is of; a row is as it was before
   the refresh, so a tab or character that is new has no row. `limit` only
   limits the rows answered: every place selected is refreshed.
@@ -437,7 +448,7 @@ acquisition control refresh '{"lists_only": true}'
 ```
 
 - This is how a stash tab or a character that is new in the game comes to be
-  known: `tabs` lists it afterwards. What a row of `tabs` says from the
+  known: `places` lists it afterwards. What a row of `places` says from the
   lists, such as a tab's name and its folder, is brought up to date. No
   tab's or character's items are fetched.
 - The answer has no rows, since the call is of no tab or character. `places`
@@ -463,7 +474,7 @@ No tool triggers an entry of the window's menus by its name: no entry of the
 ### `check`
 
 ```
-acquisition control check '{"places": {"types": ["PremiumStash"]}, "checked": false}'
+acquisition control check '{"places": {"type": "PremiumStash"}, "checked": false}'
 ```
 
 ```
@@ -472,8 +483,8 @@ acquisition control check '{"places": {"types": ["PremiumStash"]}, "checked": fa
     "matched": 2,
     "matched_nothing": {},
     "places": [
-        {"checked":false,"id":"0f9e8d7c6b","items":12,"locked":false,"name":"Dump","type":"PremiumStash"},
-        {"checked":true,"folder":"Shop","id":"a1b2c3d4e5","items":31,"locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":false,"colour":"638000","fetched":"2026-12-29T18:40:05Z","id":"0f9e8d7c6b","index":2,"items":12,"kind":"stash","locked":false,"name":"Dump","type":"PremiumStash"},
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
     ]
 }
 ```
@@ -491,8 +502,8 @@ boxes change. Nothing is fetched.
   is another thing: it selects by what the boxes say now. So
   `{"places": {"checked": false}, "checked": true}` ticks every box that is
   not ticked.
-- The answer is what `tabs` answers for the same tabs and characters once the
-  boxes are written.
+- The answer is what `places` answers for the same tabs and characters once
+  the boxes are written.
 - A tab that is `locked` is [always refreshed](pricing.md#tabs-that-are-always-refreshed),
   because it or an item in it has a price. Its box cannot be cleared: its row
   still says `"checked":true`, as for *Sale 1* above.
@@ -502,7 +513,7 @@ boxes change. Nothing is fetched.
 ### `items`
 
 ```
-acquisition control items '{"places": {"names": ["Sale 1"]}, "limit": 2}'
+acquisition control items '{"places": {"name": "Sale 1"}, "limit": 2}'
 ```
 
 ```
@@ -521,8 +532,9 @@ acquisition control items '{"places": {"names": ["Sale 1"]}, "limit": 2}'
 The ids are cut short here: an item's id is 64 characters long.
 
 - `matched` is how many items the stash tabs and characters selected hold,
-  and `items` has a row for each: place after place in the order `tabs` lists
-  them. Without `places` these are all your items in the league.
+  and `items` has a row for each: place after place in the order the tool
+  `places` lists them. Without `places` these are all your items in the
+  league.
 - With the argument [`search`](#saying-what-the-items-must-match-search) the
   items are those that match it, of the places selected. `notes` is for a
   search that is a trade site link, and is empty otherwise.
@@ -548,7 +560,7 @@ The ids are cut short here: an item's id is 64 characters long.
 - `price_from` says where that price comes from, as [`show`](#show) lists
   the sources. A row has it where the item has a price in force, or lies
   where nothing can be listed for sale (`unlistable`).
-- `limit`, `left_out` and `matched_nothing` are as in `tabs`.
+- `limit`, `left_out` and `matched_nothing` are as in `places`.
 
 The items are those Acquisition fetched last. The tool fetches nothing: an
 item you moved in the game is where it was until that tab is refreshed.
@@ -771,7 +783,7 @@ object with one of these keys:
 | `tab` | the name of a search tab of the window, as `searches` lists it | the filters of that tab, as they are now |
 
 ```
-acquisition control items '{"search": {"filters": {"misc_filters.ilvl": {"min": 75}, "acquisition.priced": {"choice": false}}}, "places": {"types": ["QuadStash"]}}'
+acquisition control items '{"search": {"filters": {"misc_filters.ilvl": {"min": 75}, "acquisition.priced": {"choice": false}}}, "places": {"type": "QuadStash"}}'
 ```
 
 answers your items in quad tabs that have item level 75 or more and no price.
@@ -860,7 +872,7 @@ search form.
 ### A trade site link: `trade`
 
 ```
-acquisition control items '{"search": {"trade": "https://www.pathofexile.com/trade/search/Standard/H4sI…"}, "places": {"types": ["QuadStash"]}}'
+acquisition control items '{"search": {"trade": "https://www.pathofexile.com/trade/search/Standard/H4sI…"}, "places": {"type": "QuadStash"}}'
 ```
 
 answers your items in quad tabs that match the search of the link.
@@ -910,31 +922,64 @@ answers your items in quad tabs that match the search of the link.
 ## Naming stash tabs and characters: `places`
 
 Every tool that takes stash tabs or characters takes them in one argument,
-`places`, which is a JSON object with any of these keys:
+`places`, which is a JSON object. Its keys are the keys of a row that the
+tool [`places`](#places) answers: a tab or a character is selected by what
+its row says.
 
-| Key | Value | Selects |
+```
+{"places": {"type": ["QuadStash", "MapStash"], "checked": true}}
+```
+
+selects the quad tabs and map tabs that are checked. The keys narrow each
+other, and how a key is asked depends on its kind:
+
+| Kind | Written | Selects |
 |---|---|---|
-| `names` | a list of names | the tabs and characters with one of these names. A name is exact, capitals included. Tabs that share a name are all selected |
-| `types` | a list of types | the tabs of one of these types, as the game names them and `tabs` lists them; `Character` selects the characters |
-| `ids` | a list of ids | the tabs and characters with one of these ids, as `tabs` lists them. An id selects one tab or character |
-| `checked` | `true` or `false` | with `true`, what **Refresh checked tabs** fetches; with `false`, the rest |
+| text | `"QuadStash"`, or a list of alternatives, `["QuadStash", "MapStash"]` | the tabs and characters whose row says that text, or one of the list. A text is exact, capitals included |
+| number | `{"min": 1, "max": 9}`, with either or both | those whose number is `min` or more and `max` or less |
+| flag | `true` or `false` | those whose row says so |
 
-The values of one key are alternatives, and the keys narrow each other:
+One key is a time, `fetched`. A row says it, and `places` cannot ask for it:
+a call that does is refused.
 
-```
-{"places": {"types": ["QuadStash", "MapStash"], "checked": true}}
-```
+### What a row says, and `places` asks
 
-selects the quad tabs and map tabs that are checked. With `{}` every tab and
-character is selected, and so they are without `places` by a tool that looks.
+| Key | Of | Kind | What it says |
+|---|---|---|---|
+| `kind` | both | text | `stash` for a stash tab, `character` for a character. `{"kind": "stash"}` selects every stash tab and no character |
+| `id` | both | text | the id the game gives the tab or the character. An id selects one tab or character |
+| `name` | both | text | the name of the tab or of the character. Tabs that share a name are all selected, and so is a character of that name |
+| `type` | a stash tab | text | the game's own word for the type of tab: `PremiumStash`, `QuadStash`, `MapStash`, `CurrencyStash` and so on |
+| `folder` | a stash tab | text | the name of the folder the tab is in. A tab that is in none has no such key |
+| `index` | a stash tab | number | the tab's position in the stash as the game counts it, from 0. The window writes one more in front of the tab's name: `#16` for 15 |
+| `colour` | a stash tab | text | the tab's colour as the game sends it: six hexadecimal digits in small letters, `7c5436`. A tab the game sends no colour of says `000000` |
+| `checked` | both | flag | whether **Refresh checked tabs** fetches it: its check box is ticked, or a price keeps it refreshed |
+| `locked` | both | flag | whether it is [always refreshed](pricing.md#tabs-that-are-always-refreshed), whatever its check box says, because it or an item in it has a price; such a tab is `checked` too |
+| `items` | both | number | how many items of it Acquisition holds |
+| `fetched` | both | time | when its items were fetched from the game, in UTC: `2026-12-30T10:11:12Z`. Acquisition keeps the time with the items, so a row says it after a restart too. The items of a map tab or a unique tab are fetched in several requests, and its row says the oldest of them, so no item under it is older than that. A tab or character whose items were never fetched has no such key, and neither has one where Acquisition has no time for one of those requests: how old its items are is then not known |
+
+A row has no key for what says nothing of the tab or character, and nothing
+asked of that key then selects it. A character has no `type`, so
+`{"type": "PremiumStash"}` selects stash tabs only; it has no `index`, so no
+bound of one selects it.
+
+With `{}` every tab and character is selected, and so they are without
+`places` by a tool that looks.
 A tool that acts on them, `refresh` or `check`, is refused without `places`;
 `refresh` takes `lists_only` in its place, and then fetches no tab's or
 character's items.
 A list with nothing in it selects nothing. An argument or a key that is
 `null` counts as left out, for `places` as for any other argument.
 
-A folder is never selected itself, since no items are kept for a folder. Its
-name or its id, or the type `Folder`, selects the tabs in it.
+A folder is never selected itself, since no items are kept for a folder, and
+it has no row. The tabs in it say its name under `folder`, and that is how
+they are meant: `{"folder": "Shop"}`. A folder's name is not the `name` of
+its tabs, and its id is not theirs.
+
+The keys of version 0.20, `names`, `types` and `ids`, are no longer read:
+write `name`, `type` and `id`. The type `Character` is gone too:
+`{"kind": "character"}` selects the characters. And the tool that lists
+stash tabs and characters was named `tabs`.
 
 A key that is not one of these, or a value of the wrong kind, is refused, and
-the answer names the keys there are.
+the answer names the keys there are and how each is written.
