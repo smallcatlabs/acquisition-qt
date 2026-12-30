@@ -85,10 +85,23 @@
 // is the median of --runs (5 unless said). Memory is read once. MB is
 // 1024 * 1024 bytes.
 //
-// The load: the time from the first reply to all items built, with its three
-// parts apart (reading a reply into its typed form, the reserve the load
-// asks of the item list before each reply, building the items). Then memory,
-// by three instruments that are not one number:
+// The load: load.total is the time that passed from before the first reply
+// to all items built, by one clock. Its parts are timed apart and add up to
+// it:
+//   read_replies       reading a reply into its typed form;
+//   reserve_item_list  the reserve the load asks of the item list before
+//                      each reply;
+//   build_items        building the items;
+//   ids_of_the_copy    what only this program does, and the application's
+//                      load does not: giving the places and the items of a
+//                      pass ids of their own. It is a part of the total, and
+//                      of load.per_item, and is said so that it can be taken
+//                      off;
+//   rest               the total less those four: what the load does between
+//                      reading a reply and building it (the place, the
+//                      lookup of a parent, freeing the parsed reply), the
+//                      places of a pass's lists, and the clocks themselves.
+// Then memory, by three instruments that are not one number:
 //   resident    what the process has in physical memory now (VmRSS): it
 //               counts pages the allocator holds and nothing uses, and does
 //               not count what was swapped out;
@@ -707,10 +720,13 @@ namespace {
         qint64 not_stored{0};
         // Children whose parent no list had: places of their own here.
         qint64 orphans{0};
-        // The parts of the load.
+        // The time the load took, and its parts: what is in none of them is
+        // the rest. `ids_ns` is of what only this program does.
+        qint64 total_ns{0};
         qint64 read_ns{0};
         qint64 reserve_ns{0};
         qint64 build_ns{0};
+        qint64 ids_ns{0};
         qint64 next_item_id{0};
         // The stash of the first pass with the most items, which the delta
         // replaces: the reply it is of, the id its first item got, and its
@@ -782,8 +798,10 @@ namespace {
             , m_game_data(game_data)
             , m_world(world)
             , m_suffix(suffixOfPass(world.passes))
-            , m_listed_ids(listedIds(source))
         {
+            const Stopwatch listing;
+            m_listed_ids = listedIds(source);
+            m_world.ids_ns += listing.ns();
             for (const Source::Stash &stash : source.stashes()) {
                 const poe::StashTab tab = renamed(stash.listed);
                 if (!isSpecialChild(tab)) {
@@ -825,7 +843,10 @@ namespace {
 
         poe::StashTab renamed(poe::StashTab stash) const
         {
-            return renamedStash(std::move(stash), m_suffix, m_listed_ids);
+            const Stopwatch naming;
+            stash = renamedStash(std::move(stash), m_suffix, m_listed_ids);
+            m_world.ids_ns += naming.ns();
+            return stash;
         }
 
         void place(Tab &tab)
@@ -854,7 +875,9 @@ namespace {
             poe::StashTab stash = renamed(std::move(**read));
             const qint64 first_item_id = m_world.next_item_id;
             if (stash.items) {
+                const Stopwatch numbering;
                 renumber(*stash.items, m_world.next_item_id);
+                m_world.ids_ns += numbering.ns();
             }
             ItemLocation location;
             if (!isSpecialChild(stash)) {
@@ -895,8 +918,10 @@ namespace {
         std::optional<QString> character(size_t index)
         {
             const Source::Character &entry = m_source.characters()[index];
+            const Stopwatch naming;
             poe::Character listed = entry.listed;
             listed.id += m_suffix;
+            m_world.ids_ns += naming.ns();
             // The place is the one the list entry makes, as in the load.
             const ItemLocation location(listed, entry.realm);
             m_world.places.push_back(location);
@@ -911,11 +936,13 @@ namespace {
                 return std::nullopt;
             }
             poe::Character &character = **read;
+            const Stopwatch numbering;
             for (const auto container : characterContainers()) {
                 if (character.*container) {
                     renumber(*(character.*container), m_world.next_item_id);
                 }
             }
+            m_world.ids_ns += numbering.ns();
             qint64 reserve_ns = 0;
             const Stopwatch building;
             AppendWireItems(m_game_data,
@@ -937,7 +964,7 @@ namespace {
         const GameData &m_game_data;
         World &m_world;
         const QString m_suffix;
-        const QSet<QString> m_listed_ids;
+        QSet<QString> m_listed_ids;
         // By the id a stash has in this pass.
         QHash<QString, Tab> m_tabs;
     };
@@ -1841,6 +1868,8 @@ int main(int argc, char *argv[])
 
     World world;
     const qsizetype target = (asked > 0) ? asked : std::numeric_limits<qsizetype>::max();
+    // One clock over the whole load: its parts are timed inside it.
+    const Stopwatch loading;
     do {
         if (const auto error = Pass(*source, *game_data, world).run(target)) {
             std::fprintf(stderr, "a reply could not be read: %s\n", qPrintable(*error));
@@ -1878,6 +1907,7 @@ int main(int argc, char *argv[])
             }
         }
     } while ((asked > 0) && (static_cast<qsizetype>(world.items.size()) < target));
+    world.total_ns = loading.ns();
 
     const std::optional<qint64> peak = peakBytes();
     const std::optional<qint64> resident_after = residentBytes();
@@ -1900,12 +1930,16 @@ int main(int argc, char *argv[])
                     "replies");
     }
 
-    // One load, not a median: the load is what built the world.
-    const qint64 load_ns = world.read_ns + world.reserve_ns + world.build_ns;
+    // One load, not a median: the load is what built the world. The total
+    // is the time that passed, and the parts with the rest add up to it.
+    const qint64 load_ns = world.total_ns;
+    const qint64 parts_ns = world.read_ns + world.reserve_ns + world.build_ns + world.ids_ns;
     results.add("load.total", toMs(load_ns), "ms", 1);
     results.add("load.read_replies", toMs(world.read_ns), "ms", 1);
     results.add("load.reserve_item_list", toMs(world.reserve_ns), "ms", 1);
     results.add("load.build_items", toMs(world.build_ns), "ms", 1);
+    results.add("load.ids_of_the_copy", toMs(world.ids_ns), "ms", 1);
+    results.add("load.rest", toMs(load_ns - parts_ns), "ms", 1);
     results.add("load.per_item", static_cast<double>(load_ns) / 1e3 / item_count, "us", 2);
 
     results.add("memory.sizeof_item", static_cast<double>(sizeof(Item)), "bytes");

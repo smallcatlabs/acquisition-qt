@@ -895,8 +895,9 @@ optimized build and, for a million items, 7 GB of memory. It builds the
 items with the application's own code, as the start-up load builds them from
 stored replies, and prints one line for each thing it measured:
 
-- the load: reading the replies and building the items, the peak resident
-  memory through it, the resident memory and the allocator's bytes after it,
+- the load: the time that passed, and its parts (reading the replies,
+  building the items, the ids that only this program gives a copy, and the
+  rest, which is what is in no part), the peak resident memory through it, the resident memory and the allocator's bytes after it,
   each per item, and `sizeof(Item)`;
 - the texts an item holds, by kind (name, base type, icon, id, property
   names and values, modifier lines, the keys of the modifier table, and so
