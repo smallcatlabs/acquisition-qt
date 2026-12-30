@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QMenu>
 #include <QRegularExpression>
+#include <QSet>
 #include <QStringList>
 #include <QTextDocumentFragment>
 #include <QVariant>
@@ -103,6 +104,38 @@ namespace {
                 QString("`%1` is not a whole number of 0 or more").arg(kLimitArgument));
         }
         return qsizetype(std::min(limit, 1e9));
+    }
+
+    // The items a call names by its argument `id`: one id, or a list of
+    // them, as a text key of `places` takes one text or a list. None where
+    // the call does not give the argument, which then narrows nothing. A
+    // list that is empty names no item.
+    std::expected<std::optional<QStringList>, QString> IdsAsked(const QJsonObject &arguments)
+    {
+        const QJsonValue given = arguments.value(kIdArgument);
+        if (!IsGiven(given)) {
+            return std::nullopt;
+        }
+        const auto refused = [] {
+            return std::unexpected(
+                QString("`%1` is neither a text nor a list of texts: items takes `%1`, the id of "
+                        "an item as a row of `items` says it, or a list of ids")
+                    .arg(kIdArgument));
+        };
+        if (given.isString()) {
+            return QStringList{given.toString()};
+        }
+        if (!given.isArray()) {
+            return refused();
+        }
+        QStringList ids;
+        for (const QJsonValue id : given.toArray()) {
+            if (!id.isString()) {
+                return refused();
+            }
+            ids << id.toString();
+        }
+        return ids;
     }
 
     // What a column says of an item as a row holds it, by the column's kind
@@ -755,17 +788,52 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     if (!notes) {
         return mcp::Text(notes.error(), true);
     }
-    const Found found = find(*search, selected->places, *limit);
-    return Json({{"matched", found.matched},
-                 {"matched_nothing", selected->matched_nothing},
-                 {"notes", QJsonArray::fromStringList(*notes)},
-                 {"left_out", found.matched - found.rows.size()},
-                 {"items", found.rows}});
+    const auto ids = IdsAsked(arguments);
+    if (!ids) {
+        return mcp::Text(ids.error(), true);
+    }
+    // The items named are those of the ids asked, where the call gives any.
+    // An id can name an item in two places (PriceTarget, applybuyout.h),
+    // each with a price in force of its own, and each is a row.
+    const std::optional<QSet<QString>> named = *ids ? std::optional(QSet<QString>((*ids)->begin(),
+                                                                                  (*ids)->end()))
+                                                    : std::nullopt;
+    const Found found = find(*search, selected->places, *limit, named ? &*named : nullptr);
+    QJsonObject answer{{"matched", found.matched},
+                       {"matched_nothing", selected->matched_nothing},
+                       {"notes", QJsonArray::fromStringList(*notes)},
+                       {"left_out", found.matched - found.rows.size()},
+                       {"items", found.rows}};
+    // An id that no item has is said, and is no refusal: the other items
+    // named are answered. It is one that no item held has, whatever
+    // `places` and `search` select: an item they leave out is not unknown.
+    // The key is there only where there is such an id.
+    if (*ids) {
+        QSet<QString> held;
+        for (const auto &item : m_items_manager.items()) {
+            held.insert(item->id());
+        }
+        // No item has an id that is empty: one the game sends without an id
+        // has none.
+        held.remove(QString());
+        QJsonArray unknown;
+        for (const QString &id : **ids) {
+            if (!held.contains(id)) {
+                held.insert(id);
+                unknown.append(id);
+            }
+        }
+        if (!unknown.isEmpty()) {
+            answer.insert("unknown_ids", unknown);
+        }
+    }
+    return Json(answer);
 }
 
 ControlService::Found ControlService::find(Search &search,
                                            const std::vector<ItemLocation> &in_places,
-                                           qsizetype limit) const
+                                           qsizetype limit,
+                                           const QSet<QString> *named) const
 {
     search.FilterItems(m_items_manager.items());
 
@@ -775,11 +843,14 @@ ControlService::Found ControlService::find(Search &search,
         if (bucket < 0) {
             continue;
         }
-        const Items &held = search.bucket(bucket).items();
-        found.matched += qint64(held.size());
-        for (const auto &item : held) {
-            if (found.rows.size() == limit) {
-                break;
+        for (const auto &item : search.bucket(bucket).items()) {
+            // An item without an id has an empty one, which names nothing.
+            if (named && (item->id().isEmpty() || !named->contains(item->id()))) {
+                continue;
+            }
+            ++found.matched;
+            if (found.rows.size() >= limit) {
+                continue;
             }
             QJsonObject row = ItemRow(search, *item, place);
             // Where the price in force comes from, as `show` says it. Left

@@ -1,0 +1,126 @@
+# The local control's tool `items` (docs/user/local-control.md, #985) takes
+# `id`: the id of an item as a row says it, or a list of ids. The items are
+# those named, and `id` narrows with `places` and `search` as those narrow
+# each other. An id that no item has is no refusal: the answer lists it
+# under `unknown_ids`, a key it has only then.
+setting local_control true
+start
+login
+
+# One id: the row of that item.
+check control items {"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"}
+  | {
+  |     "items": [
+  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A list of ids: the rows are in the order of the places, as ever, and not
+# in that of the list. An id that no item has is said once, and the items
+# that are named are answered all the same.
+check control items {"id": ["a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "0000", "49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159", "0000", "ffff"]}
+  | {
+  |     "items": [
+  |         {"gem_level":19,"id":"49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159","name":"Iron Will Support","place":"KB/CF Champ","place_id":"334e2297b2"},
+  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": [],
+  |     "unknown_ids": [
+  |         "0000",
+  |         "ffff"
+  |     ]
+  | }
+
+# With `places`: the items named that are in the places selected. The gem is
+# an item, in another place, so its id is not unknown.
+check control items {"id": ["a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159"], "places": {"name": "Market"}}
+  | {
+  |     "items": [
+  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# With `search`: the items named that match it.
+check control items {"id": ["a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159"], "search": {"filters": {"misc_filters.ilvl": {"max": 10}}}}
+  | {
+  |     "items": [
+  |         {"gem_level":19,"id":"49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159","name":"Iron Will Support","place":"KB/CF Champ","place_id":"334e2297b2"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# `matched` counts the items named, and `limit` keeps rows back as ever.
+check control items {"id": ["a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159"], "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A list that is empty names no item, as one of `places` means no place. And
+# no item has an id that is empty: an item the game sends without an id has
+# none, and is not named by this.
+check control items {"id": []}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"id": ""}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "notes": [],
+  |     "unknown_ids": [
+  |         ""
+  |     ]
+  | }
+
+# A `null` is as no argument: every item.
+check control items {"id": null, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 7,
+  |     "matched": 7,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# What is neither a text nor a list of texts is refused.
+check control items {"id": 7}
+  | (the tool could not)
+  | `id` is neither a text nor a list of texts: items takes `id`, the id of an item as a row of `items` says it, or a list of ids
+check control items {"id": ["a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", 7]}
+  | (the tool could not)
+  | `id` is neither a text nor a list of texts: items takes `id`, the id of an item as a row of `items` says it, or a list of ids
+check control items {"id": {"min": 1}}
+  | (the tool could not)
+  | `id` is neither a text nor a list of texts: items takes `id`, the id of an item as a row of `items` says it, or a list of ids
+check control items {"ids": ["a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"]}
+  | (the tool could not)
+  | items has no argument `ids`: it takes `id`, `limit`, `places`, `search`
+
+# The tool looked: the window is as it was.
+check dialogs
+check api
+check website

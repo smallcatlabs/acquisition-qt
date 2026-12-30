@@ -177,6 +177,19 @@ namespace {
 
 } // namespace
 
+QString ArgumentType(const ControlArgument &argument)
+{
+    const QJsonValue type = argument.schema.value("type");
+    if (!type.isArray()) {
+        return type.toString();
+    }
+    QStringList types;
+    for (const QJsonValue one : type.toArray()) {
+        types << one.toString();
+    }
+    return types.join(" or ");
+}
+
 QString SearchRefused(const QString &why)
 {
     QStringList keys;
@@ -372,7 +385,28 @@ const std::vector<ControlTool> &ControlTools()
          "ask, or reads differently than the trade site does: the items are those that match "
          "the rest. The items of a place are those of its last refresh, whose time its row of "
          "the tool `places` says as `fetched`: this fetches nothing.",
-         {PlacesArgument(), SearchArgument(), LimitArgument()},
+         {PlacesArgument(),
+          SearchArgument(),
+          {kIdArgument,
+           {{"type", QJsonArray{"string", "array"}},
+            {"items", QJsonObject{{"type", "string"}}},
+            {"description",
+             "The items of these ids alone: one `id` as a row says it, or a list. One that no "
+             "item has is answered under `unknown_ids`."}},
+           false,
+           "The items named: the `id` of one item as a row of `items` says it, or a list of "
+           "ids, for several items in one call. It narrows as `places` and `search` do, and "
+           "with them: the items are those named that are in the places selected and match "
+           "the search. The rows are in the order of the places, not in that of the list. An "
+           "id that no item has is no refusal: the answer lists it under `unknown_ids`, each "
+           "once, and that key is there only then. An id is unknown when no item Acquisition "
+           "holds has it, wherever the item lies and whatever the search asks: an item that "
+           "`places` or `search` leaves out is not in the rows and not unknown. An item can "
+           "lie in two places, which Acquisition can hold until the next refresh once the "
+           "tab the item left was deleted in the game: its id then has two rows, each with "
+           "the price in force where that copy lies. An item whose row has no `id` cannot be "
+           "named. A list that is empty names no item."},
+          LimitArgument()},
          ControlKind::Look},
         {ControlToolId::Show,
          "show",
@@ -593,7 +627,7 @@ namespace {
     {
         return QString("%1 (%2%3): %4")
             .arg(argument.name,
-                 argument.schema.value("type").toString(),
+                 ArgumentType(argument),
                  required ? ", required" : "",
                  argument.detail.isEmpty() ? argument.schema.value("description").toString()
                                            : argument.detail);

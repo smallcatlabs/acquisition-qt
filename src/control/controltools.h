@@ -85,6 +85,10 @@ struct ControlArgument
     QString detail = {};
 };
 
+// The type of an argument as a help prints it: its JSON Schema type, and of
+// one that takes values of two types both, as `string or array`.
+QString ArgumentType(const ControlArgument &argument);
+
 // One tool: `tools/list`, the command line's help, `help` and the refusals
 // are printed from this.
 struct ControlTool
@@ -120,7 +124,8 @@ inline constexpr const char *kListsOnlyArgument = "lists_only";
 // (placeselector.h) says which places are meant.
 inline constexpr const char *kCheckedArgument = "checked";
 
-// The argument of `show` that names the item, by its id.
+// The argument of `items` that names items, each by its id as a row says
+// it: one id, or a list of them. Of `show`, the one item to show.
 inline constexpr const char *kIdArgument = "id";
 
 // The argument of a tool that takes a search, which says what the items must

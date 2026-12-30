@@ -5,6 +5,7 @@
 
 #include <QJsonArray>
 #include <QObject>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -91,14 +92,18 @@ private:
     // What a search of a call's own shows in `in_places`: how many items, and
     // a row for each of the first `limit`, place after place. `search` has
     // its filters set (setSearch, Search::setFilters) and filters the
-    // published items here, once (Search::FilterItems). `items` answers
+    // published items here, once (Search::FilterItems). With `named`, the
+    // items are those of them that have one of these ids. `items` answers
     // this, and `searches` counts a search tab with it.
     struct Found
     {
         qint64 matched = 0;
         QJsonArray rows;
     };
-    Found find(Search &search, const std::vector<ItemLocation> &in_places, qsizetype limit) const;
+    Found find(Search &search,
+               const std::vector<ItemLocation> &in_places,
+               qsizetype limit,
+               const QSet<QString> *named = nullptr) const;
 
     // A search tab of the window as a row of an answer: its name, what it
     // asks, how many items match that now, whether the window shows it, and
