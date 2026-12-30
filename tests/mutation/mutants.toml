@@ -600,17 +600,17 @@ area = "items"
 kind = "logic"
 file = "src/modlist.cpp"
 what = "A reduced line counts as the increased stat above zero"
-old = 'match = ModCatalogue::Match{site_name, -match->value};'
-new = 'match = ModCatalogue::Match{site_name, match->value};'
+old = 'value = -*value;'
+new = 'Q_UNUSED(value);'
 
 [[mutant]]
 id = "ITEM20"
 area = "items"
 kind = "edge"
-file = "src/modlist.cpp"
-what = "A line no mod name fits has the sum of its numbers, not their mean"
-old = 'file(own_text, (count > 0) ? sum / count : 0.0);'
-new = 'file(own_text, (count > 0) ? sum : 0.0);'
+file = "src/modcatalogue.cpp"
+what = "A line has the sum of its numbers, not their mean"
+old = 'return numbers.isEmpty() ? 0.0 : sum / static_cast<double>(numbers.size());'
+new = 'return sum;'
 
 [[mutant]]
 id = "ITEM21"
@@ -1330,8 +1330,8 @@ area = "unreached"
 kind = "edge"
 file = "src/modcatalogue.cpp"
 what = "A line's number is read in the process's locale, so 0.26 is 0 where the decimal point is a comma"
-old = 'sum += mod.sliced(start, pos - start).toDouble();'
-new = 'sum += atof(mod.sliced(start, pos - start).toLatin1().constData());'
+old = 'numbers.append(mod.sliced(start, pos - start).toDouble());'
+new = 'numbers.append(atof(mod.sliced(start, pos - start).toLatin1().constData()));'
 
 
 

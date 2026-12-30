@@ -152,7 +152,8 @@ void ItemTest::matchModGivesNothingOnMismatch()
 
     // #265: a mod with no number has no value to average, and has 0, not the
     // NaN of a division by a zero count.
-    QCOMPARE(ModCatalogue::MatchMod(u"Cannot be Frozen", u"Cannot be Frozen"), 0.0);
+    QCOMPARE(ModCatalogue::MatchMod(u"Cannot be Frozen", u"Cannot be Frozen"), ModNumbers{});
+    QCOMPARE(MeanOf({}), 0.0);
 }
 
 // The hash names the files of the image cache and is stored for the shop last

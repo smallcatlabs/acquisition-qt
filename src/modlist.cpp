@@ -27,17 +27,23 @@ void AddModToTable(const GameData &game_data,
     };
 
     const QString generic_mod = ModCatalogue::generic(raw_mod);
-    auto match = game_data.mods().match(raw_mod, generic_mod);
+    const auto match = game_data.mods().match(raw_mod, generic_mod);
+    // The name and the value the pseudo-mods read the line by.
+    QString summed = generic_mod;
+    std::optional<double> value;
 
     if (match) {
+        summed = match->name;
+        value = MeanOf(match->numbers);
         // The same mod can appear in several sections (implicit and explicit,
         // say); the item's value is the sum of its lines (#262).
-        file(match->name, match->value);
+        file(summed, *value);
         // A line that is the negated form of the trade site's stat is that
         // stat as well, below zero, and feeds the pseudo-mods as that (#780).
         if (const QString site_name = game_data.NegatedNameOf(match->name); !site_name.isEmpty()) {
-            match = ModCatalogue::Match{site_name, -match->value};
-            file(match->name, match->value);
+            summed = site_name;
+            value = -*value;
+            file(summed, *value);
         }
     } else if ((unnamed == UnnamedLine::FiledUnderItsText) && !raw_mod.trimmed().isEmpty()) {
         // The game data did not foresee this line; the item still has it
@@ -45,32 +51,31 @@ void AddModToTable(const GameData &game_data,
         // where it writes one ("-# to ..."). A line without text has no
         // name to be filed under.
         static const QRegularExpression number(R"([0-9]+(?:\.[0-9]+)?)");
-        double sum = 0.0;
-        int count = 0;
+        ModNumbers own_numbers;
         auto numbers = number.globalMatchView(raw_mod);
         while (numbers.hasNext()) {
-            sum += numbers.next().capturedView(0).toDouble();
-            ++count;
+            own_numbers.append(numbers.next().capturedView(0).toDouble());
         }
         QString own_text = raw_mod;
         own_text.replace(number, "#");
-        file(own_text, (count > 0) ? sum / count : 0.0);
+        file(own_text, MeanOf(own_numbers));
     }
 
     // Pseudo-mods sum the mods they name. A line that matched no template
     // still feeds them under its rewritten text, as it always has. They sum
     // every line and have no source.
-    const QString &summed = match ? match->name : generic_mod;
     const PseudoModLookup &lookup = PseudoModsBySummedMod();
     const auto it = lookup.find(summed);
     if (it == lookup.end()) {
         return;
     }
-    const std::optional<double> value = match ? match->value
-                                              : ModCatalogue::MatchMod(generic_mod, raw_mod);
-    if (!value) {
-        // No value can be read, so the line does not count (#265).
-        return;
+    if (!match) {
+        const auto numbers = ModCatalogue::MatchMod(generic_mod, raw_mod);
+        if (!numbers) {
+            // No value can be read, so the line does not count (#265).
+            return;
+        }
+        value = MeanOf(*numbers);
     }
     for (const auto &[pseudo_mod, weight] : it->second) {
         output[pseudo_mod] += *value * weight;
