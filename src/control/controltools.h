@@ -22,11 +22,12 @@
 //
 // Two rules stand for every tool (ruled in #930):
 //
-// 1. An action does what the window's own handler does. Without arguments it
-//    is a named QAction of the window, triggered by name. With arguments it is
-//    a public function of MainWindow that takes them and that the window's
-//    own handler calls too, so what the handler refuses or adds is written
-//    once. No tool calls a manager to act.
+// 1. An action does what the window's own handler does. It is a public
+//    function of MainWindow that the window's own handler calls too, so
+//    what the handler refuses or adds is written once. No tool calls a
+//    manager to act, and none triggers an entry of the window's menus by
+//    its name: a tool that posts the shop or touches the POESESSID is added
+//    only by a ruling (#930).
 // 2. Places are selected in one way. Every tool that takes tabs or characters
 //    takes the same argument, read by one function (placeselector.h): a new
 //    way to select is one key there, and every tool has it.
@@ -40,7 +41,6 @@
 enum class ControlToolId {
     Status,
     Tabs,
-    Menu,
     Refresh,
     Check,
     Items,
@@ -108,15 +108,10 @@ inline bool IsGiven(const QJsonValue &argument)
 // The argument of a tool that answers rows, which says how many at most.
 inline constexpr const char *kLimitArgument = "limit";
 
-// The actions of the window that the tool `menu` serves (rule 1), by their
-// object names (src/ui/mainwindow.ui), in the order of the menu. This is the
-// one list: the tool lists these and triggers these and no other, so serving
-// another entry of the window's menus is adding its name here. An entry of
-// the shop or of the POESESSID is added only by a ruling (#930).
-const QStringList &ControlMenuActions();
-
-// The argument of `menu` that names the action to trigger.
-inline constexpr const char *kActionArgument = "action";
+// The argument of `refresh` that says to fetch the list of the stash tabs
+// and the list of the characters and nothing else, with true. It stands in
+// the place of `places`, which says whose items to fetch.
+inline constexpr const char *kListsOnlyArgument = "lists_only";
 
 // The argument of `check` that says what to write: true checks the places
 // selected, false unchecks them. The selector's key of the same name

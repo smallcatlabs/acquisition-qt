@@ -175,7 +175,7 @@ acquisition control status | more
 the stash tabs, characters and items it stored, which takes some seconds on a
 large account. The tools answer from the login on, and until the load has
 ended `items_loaded` is `false`, `tabs` and `items` list nothing, and
-`refresh` starts nothing. A script that starts with Acquisition waits for
+`refresh` is refused. A script that starts with Acquisition waits for
 `items_loaded` to be `true`.
 
 **What comes back.** A tool that answers prints one JSON object (`help`
@@ -231,7 +231,7 @@ What the client gets:
 
 - **Tools, and nothing else.** The server offers no resources and no prompts.
   Each tool says whether it only reads (`readOnlyHint`): true for the tools
-  that look, false for `menu`, `refresh`, `check`, `open_search` and
+  that look, false for `refresh`, `check`, `open_search` and
   `close_search`. A client can use that to ask you before a tool that acts.
 - **Instructions that name each tool.** Some clients give an agent the
   server's instructions and the names of the tools when a session starts, and
@@ -306,8 +306,7 @@ worth.
 |---|---|---|
 | `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` (a **Fetch tabs list** counts as a refresh here); whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop → Automatically update shop** is ticked (`automatic_shop_update`) |
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
-| `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
-| `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, and says whether a refresh then runs; refused while one is running already |
+| `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `tabs` does |
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each |
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
@@ -359,63 +358,9 @@ The answer is one JSON object, with each row on a line of its own.
   or character has: `{"names": ["Sale 9"]}`. That is not a failure.
 
 Acquisition knows the tabs and characters of the lists it fetched last
-(**Tabs → Fetch tabs list**, or any refresh). The tool does not say when a tab
-was last fetched.
-
-### `menu`
-
-```
-acquisition control menu
-```
-
-```
-{
-    "actions": [
-        {"enabled":true,"name":"actionFetchTabsList","text":"Fetch tabs list"},
-        {"enabled":true,"name":"actionRefreshCheckedTabs","text":"Refresh checked tabs"},
-        {"enabled":true,"name":"actionRefreshAllTabs","text":"Refresh all tabs"}
-    ]
-}
-```
-
-Without an argument the tool lists the menu entries it serves, and does
-nothing else. These three entries of the **Tabs** menu are all of them: no
-entry of the **Shop** menu and none of the POESESSID can be triggered through
-local control.
-
-- A row has the `name` the tool knows the entry by, its `text` in the menu,
-  and whether it is `enabled`.
-
-The argument `action` takes a `name`, and triggers that entry:
-
-```
-acquisition control menu '{"action": "actionRefreshCheckedTabs"}'
-```
-
-```
-{
-    "text": "Refresh checked tabs",
-    "then": "status says what follows",
-    "triggered": "actionRefreshCheckedTabs"
-}
-```
-
-- The entry does what it does when you click it, and you see it happen in the
-  window.
-- The tool answers as soon as it has triggered the entry. It does not wait
-  for a refresh to end, and does not say how it went: `status` says whether a
-  refresh is running, and how the last one ended.
-- While a refresh is running the three entries are not `enabled`, in the
-  window as here: Acquisition runs one refresh at a time. The tool refuses an
-  entry that is not enabled, and says so.
-- A refresh started here [can post your forum shop](#before-you-allow-it), as
-  one you start in the window can. `status` says whether **Shop →
-  Automatically update shop** is ticked, as `automatic_shop_update`, so a
-  script or an agent can know before it refreshes. A session of Path of
-  Exile 2 has no forum shop, and `status` has no `automatic_shop_update`
-  there.
-- A name that is not in the list is refused, and the answer names those that
-  are.
+(**Tabs → Fetch tabs list**, which is [`refresh`](#refresh) with
+`lists_only`, or any refresh). The tool does not say when a tab was last
+fetched.
 
 ### `refresh`
 
@@ -440,19 +385,27 @@ The tool refreshes the stash tabs and characters that `places` selects, as
 **Refresh Selected** does for the rows you have selected in the window. It
 does not touch your selection.
 
-- `places` must be given: a tool that acts is told what it acts on. To
-  refresh every tab and character, say so with `{"places": {}}`.
+- `places` must be given, unless the call says `lists_only` (below): a tool
+  that acts is told what it acts on. To refresh every tab and character, say
+  so with `{"places": {}}`.
+- `{"places": {}}` does what **Tabs → Refresh all tabs** does: it fetches the
+  list of your stash tabs and the list of your characters, and the items of
+  every tab and character they name, also of one that is new in the game.
+  With any key, `places` selects among the tabs and characters Acquisition
+  knows, which `tabs` lists, and no other is refreshed: one that is new is
+  not among them until `{"places": {}}` or `lists_only` has fetched the
+  lists.
 - `refresh_running` says whether a refresh is running now, as the same key
   of `status` does: it is `true` when the tool has started one. `matched`,
   `places`, `left_out`, `matched_nothing` and `limit` are as in `tabs`, and
   say which tabs and characters the refresh is of; a row is as it was before
-  the refresh. `limit` only limits the rows answered: every place selected is
-  refreshed.
+  the refresh, so a tab or character that is new has no row. `limit` only
+  limits the rows answered: every place selected is refreshed.
 - The tool answers as soon as the refresh has started. It does not wait for
   it to end, and does not say how it went: `status` says whether a refresh is
   running, and how the last one ended.
-- If `places` selects nothing, nothing is started, and `refresh_running` is
-  `false`. That is not a failure.
+- If the keys of `places` select nothing, nothing is started, and
+  `refresh_running` is `false`. That is not a failure.
 - `refresh_running` can be `false` although `places` selected something.
   Then no refresh is running and none is to be waited for: Acquisition
   started none, as for a stash tab that the game no longer lists, or the
@@ -461,9 +414,51 @@ does not touch your selection.
   in its `status` line, with `last_refresh` as `failed` where one failed.
 - While a refresh is running, no other is started: the tool is refused and
   says that a refresh is running.
+- While Acquisition still loads what it stored, right after its start, the
+  tool is refused too, and no refresh is kept for later: call it again once
+  `status` says `items_loaded` is `true`.
 - A refresh started here [can post your forum shop](#before-you-allow-it):
   `status` says whether **Shop → Automatically update shop** is ticked, as
   `automatic_shop_update`.
+
+With `lists_only` in the place of `places`, the tool fetches the list of your
+stash tabs and the list of your characters and nothing else, as **Tabs →
+Fetch tabs list** does:
+
+```
+acquisition control refresh '{"lists_only": true}'
+```
+
+```
+{
+    "refresh_running": true,
+    "then": "status says what follows"
+}
+```
+
+- This is how a stash tab or a character that is new in the game comes to be
+  known: `tabs` lists it afterwards. What a row of `tabs` says from the
+  lists, such as a tab's name and its folder, is brought up to date. No
+  tab's or character's items are fetched.
+- The answer has no rows, since the call is of no tab or character. `places`
+  says whose items to fetch, so a call that gives both is refused, also with
+  `{}` for `places`. `"lists_only": false` is as a call without it.
+- Everything else is as above: the tool answers at once, `status` follows it
+  as it follows any refresh, it is refused while a refresh is running or
+  Acquisition still loads what it stored, and it
+  [can post your forum shop](#before-you-allow-it).
+
+So the three entries of the **Tabs** menu that start a refresh are each a
+call of `refresh`:
+
+| Entry of the Tabs menu | Arguments of `refresh` |
+|---|---|
+| Fetch tabs list | `{"lists_only": true}` |
+| Refresh checked tabs | `{"places": {"checked": true}}` |
+| Refresh all tabs | `{"places": {}}` |
+
+No tool triggers an entry of the window's menus by its name: no entry of the
+**Shop** menu and none of the POESESSID can be reached through local control.
 
 ### `check`
 
@@ -932,7 +927,9 @@ The values of one key are alternatives, and the keys narrow each other:
 
 selects the quad tabs and map tabs that are checked. With `{}` every tab and
 character is selected, and so they are without `places` by a tool that looks.
-A tool that acts on them, `refresh` or `check`, is refused without `places`.
+A tool that acts on them, `refresh` or `check`, is refused without `places`;
+`refresh` takes `lists_only` in its place, and then fetches no tab's or
+character's items.
 A list with nothing in it selects nothing. An argument or a key that is
 `null` counts as left out, for `places` as for any other argument.
 

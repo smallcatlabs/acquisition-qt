@@ -1,0 +1,136 @@
+# The local control's tool `refresh` (docs/user/local-control.md, #985) with
+# `lists_only` fetches the list of the stash tabs and the list of the
+# characters and no place's items, as the window's Tabs > Fetch tabs list
+# does: both call MainWindow::OnFetchTabsList. It is how a stash tab that is
+# new in the game comes to be known, as every tab is here.
+setting local_control true
+empty store
+start
+login
+check rows
+  | (Nothing is downloaded yet. Choose Tabs > Refresh all tabs to download your items.)
+
+# The two lists, and no tab's items. The answer has no rows: it is of no
+# place.
+check control refresh {"lists_only": true}
+  | {
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | HEAD /stash/Hardcore
+  | HEAD /character
+  | GET /stash/Hardcore
+  | GET /character
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "items_loaded": true,
+  |     "last_refresh": "clean",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": false,
+  |     "status": "Ready: Received tab lists"
+  | }
+check rows
+  |     #16, "KB/CF Champ"
+  |     #22, "~price 2 chaos" [price 2 chaos]
+  |     #24, "Market"
+check control tabs {"limit": 1}
+  | {
+  |     "left_out": 2,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"334e2297b2","items":0,"locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |     ]
+  | }
+
+# The window's entry asks the game for the same, and so does the tool once
+# the tabs are known.
+refresh Fetch tabs list
+check api
+  | GET /stash/Hardcore
+  | GET /character
+check control refresh {"lists_only": true, "limit": 1}
+  | {
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | GET /stash/Hardcore
+  | GET /character
+check refresh
+  | clean
+  | clean
+  | clean
+
+# `places` says whose items to fetch, and here none are: a call that says
+# both is refused, also with {} for every place.
+check control refresh {"lists_only": true, "places": {}}
+  | (the tool could not)
+  | refresh with `lists_only` takes no `places`: it fetches the list of the stash tabs and the list of the characters and no place's items, so `places` has nothing to select. Leave out `places` for the lists alone, or `lists_only` to refresh the places
+check control refresh {"lists_only": true, "places": {"names": ["Market"]}}
+  | (the tool could not)
+  | refresh with `lists_only` takes no `places`: it fetches the list of the stash tabs and the list of the characters and no place's items, so `places` has nothing to select. Leave out `places` for the lists alone, or `lists_only` to refresh the places
+# It is true or false. False, and `null` from a client that writes it for
+# what it leaves out, are as a call without it, which must say its places.
+check control refresh {"lists_only": "yes"}
+  | (the tool could not)
+  | `lists_only` is neither true nor false
+check control refresh {"lists_only": false}
+  | (the tool could not)
+  | refresh takes `places`, the stash tabs and characters to act on: {"places": {}} means every one, and {"lists_only": true} in its place fetches the lists of them alone
+check control refresh {"lists_only": null}
+  | (the tool could not)
+  | refresh takes `places`, the stash tabs and characters to act on: {"places": {}} means every one, and {"lists_only": true} in its place fetches the lists of them alone
+check control refresh {"lists_only": true, "limit": -1}
+  | (the tool could not)
+  | `limit` is not a whole number of 0 or more
+check api
+check refresh
+check control refresh {"lists_only": false, "places": {"names": ["Market"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"11ecbfa123","items":0,"locked":false,"name":"Market","type":"PremiumStash"}
+  |     ],
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/11ecbfa123
+  | GET /stash/Hardcore/11ecbfa123
+check refresh
+  | clean
+
+# A tab renamed in the game: the lists alone bring its row up to date, and
+# fetch no tab's items.
+serve stash 3 named Renamed in the game
+check control refresh {"lists_only": true}
+  | {
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | GET /stash/Hardcore
+  | GET /character
+check control tabs {"places": {"ids": ["11ecbfa123"]}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Renamed in the game","type":"PremiumStash"}
+  |     ]
+  | }
+check refresh
+  | clean
+check dialogs
+check status
+  | Ready: Received tab lists
+  | Local control on (last call: tabs)

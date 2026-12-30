@@ -1,0 +1,87 @@
+# The local control's tool `refresh` (docs/user/local-control.md, #985) with
+# {} for `places` refreshes every stash tab and character, as the window's
+# Tabs > Refresh all tabs does: both call MainWindow::OnRefreshAllTabs. So it
+# fetches both lists and the items of every place they name, also of a place
+# that Acquisition did not know, which every tab is here: nothing is stored.
+# A selection by a key is of the places known, as Refresh Selected is.
+setting local_control true
+empty store
+start
+login
+check rows
+  | (Nothing is downloaded yet. Choose Tabs > Refresh all tabs to download your items.)
+
+# No place is known, so the rows are none: they are the places as they were
+# before the refresh.
+check control refresh {"places": {}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "places": [],
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | HEAD /stash/Hardcore
+  | HEAD /character
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/334e2297b2
+  | GET /character
+  | GET /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check refresh
+  | clean
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [+] #24, "Market"
+
+# The window's entry asks the game for the same, and so does the tool once
+# the tabs are known. A key of `places` that is `null` is a key left out.
+refresh Refresh all tabs
+check api
+  | GET /stash/Hardcore
+  | GET /character
+  | GET /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check control refresh {"places": {"names": null}, "limit": 0}
+  | {
+  |     "left_out": 3,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [],
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | GET /stash/Hardcore
+  | GET /character
+  | GET /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+
+# A key that every place known answers to selects those places, and no
+# other: the list of the characters is not asked for, since no character is
+# known.
+check control refresh {"places": {"checked": true}, "limit": 0}
+  | {
+  |     "left_out": 3,
+  |     "matched": 3,
+  |     "matched_nothing": {},
+  |     "places": [],
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | GET /stash/Hardcore
+  | GET /stash/Hardcore/334e2297b2
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check refresh
+  | clean
+  | clean
+  | clean
+check dialogs

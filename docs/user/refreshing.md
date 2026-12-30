@@ -108,7 +108,7 @@ minutes.
 
 ## From a script or an AI agent
 
-[Local control](local-control.md) can start a refresh and follow it: its tools
-`refresh` and `menu` do what **Refresh Selected** and the first three entries
-of the **Tabs** menu do, `check` ticks and clears the check boxes, and `status` says
+[Local control](local-control.md) can start a refresh and follow it: its tool
+`refresh` does what **Refresh Selected** and the first three entries of the
+**Tabs** menu do, `check` ticks and clears the check boxes, and `status` says
 whether a refresh is running and how the last one ended.
