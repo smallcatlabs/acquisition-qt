@@ -198,8 +198,8 @@ namespace {
     struct Asked
     {
         QStringList texts = {};
-        std::optional<double> min = {};
-        std::optional<double> max = {};
+        std::optional<double> at_least = {};
+        std::optional<double> at_most = {};
         bool flag = false;
     };
 
@@ -229,23 +229,25 @@ namespace {
             return asked;
         }
         case Kind::Number: {
+            // A bound is a number, and a range has at least one: a range
+            // without one would ask nothing and still count as a key given.
             const QJsonObject bounds = value.toObject();
-            const QJsonValue min = bounds.value("min");
-            const QJsonValue max = bounds.value("max");
-            const bool read = value.isObject() && (IsGiven(min) || IsGiven(max))
-                              && (!IsGiven(min) || min.isDouble())
-                              && (!IsGiven(max) || max.isDouble())
+            const QJsonValue lower = bounds.value("min");
+            const QJsonValue upper = bounds.value("max");
+            const bool read = value.isObject() && (IsGiven(lower) || IsGiven(upper))
+                              && (!IsGiven(lower) || lower.isDouble())
+                              && (!IsGiven(upper) || upper.isDouble())
                               && std::ranges::all_of(bounds.keys(), [](const QString &bound) {
                                      return (bound == "min") || (bound == "max");
                                  });
             if (!read) {
                 return std::unexpected(QString("`%1` is not a range of numbers").arg(field.key));
             }
-            if (IsGiven(min)) {
-                asked.min = min.toDouble();
+            if (IsGiven(lower)) {
+                asked.at_least = lower.toDouble();
             }
-            if (IsGiven(max)) {
-                asked.max = max.toDouble();
+            if (IsGiven(upper)) {
+                asked.at_most = upper.toDouble();
             }
             return asked;
         }
@@ -270,8 +272,8 @@ namespace {
         case Kind::Text:
             return said.isString() && asked.texts.contains(said.toString());
         case Kind::Number:
-            return said.isDouble() && (!asked.min || (said.toDouble() >= *asked.min))
-                   && (!asked.max || (said.toDouble() <= *asked.max));
+            return said.isDouble() && (!asked.at_least || (said.toDouble() >= *asked.at_least))
+                   && (!asked.at_most || (said.toDouble() <= *asked.at_most));
         case Kind::Flag:
             return said.isBool() && (said.toBool() == asked.flag);
         case Kind::Time:
