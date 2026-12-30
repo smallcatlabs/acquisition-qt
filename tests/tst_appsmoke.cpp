@@ -85,10 +85,9 @@ private slots:
     void movedItemIsShownOnceWhereItWent();
     void movedItemIsPostedOnceWhereItWent();
     void movedItemIsShownOnceAtTheNextStart();
-    // Of the local control's tool `menu` (#930), what a scenario file cannot
-    // say: the answer comes before the entry does anything, and an entry
-    // that is disabled, or ticked, is said to be.
-    void theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked();
+    // Of the local control's tool `refresh` (#930), what a scenario file
+    // cannot say: the refresh runs when the tool answers, and none runs
+    // where the worker refuses.
     void theControlsRefreshRunsWhenItAnswers();
     void theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses();
     // Of the local control's tool `show` (#930), what a scenario file cannot
@@ -1174,69 +1173,15 @@ void AppSmokeTest::firstStartUsesTheDefaultSettings()
     QCOMPARE(surprises(fixture), QString());
 }
 
-// The local control's tool `menu` (src/control, #930), where no scenario file
-// reaches. A file looks at a settled application, so it cannot look between
-// the tool's answer and what the entry then does. And nothing the window
-// does today disables an entry the tool serves, or makes one an entry that
-// is ticked: the tool says both of any entry that is added to its list.
-void AppSmokeTest::theControlsMenuAnswersFirstAndSaysWhatIsDisabledOrTicked()
-{
-    AppFixture fixture;
-    QVERIFY(fixture.logInAndLoad());
-    ScreenshotOnFailure screenshot{fixture.window()};
-    ControlService &control = fixture.access().control();
-    const std::vector<mcp::Tool> tools = ControlToolList();
-    const auto menu = std::ranges::find(tools, QString("menu"), &mcp::Tool::name);
-    QVERIFY(menu != tools.end());
-    auto *refresh_all = fixture.window().findChild<QAction *>("actionRefreshAllTabs");
-    auto *fetch_list = fixture.window().findChild<QAction *>("actionFetchTabsList");
-    QVERIFY(refresh_all && fetch_list);
-    const QSignalSpy triggered(refresh_all, &QAction::triggered);
-    const QJsonObject refresh_all_tabs{{"action", "actionRefreshAllTabs"}};
-
-    // The answer is written before the entry is triggered: what the entry
-    // opens, or starts, comes after it.
-    bool answered = false;
-    bool answered_first = false;
-    const auto outcome = fixture.refresh([&] {
-        answered = !control.call(*menu, refresh_all_tabs).failed;
-        answered_first = triggered.isEmpty() && !fixture.access().itemsWorker().isRefreshing();
-    });
-    QVERIFY(answered);
-    QVERIFY(answered_first);
-    QVERIFY(AppFixture::isClean(outcome));
-    QCOMPARE(triggered.count(), 1);
-
-    refresh_all->setEnabled(false);
-    fetch_list->setCheckable(true);
-    fetch_list->setChecked(true);
-    const mcp::Called refused = control.call(*menu, refresh_all_tabs);
-    QVERIFY(refused.failed);
-    QCOMPARE(ControlText(refused),
-             QString("`actionRefreshAllTabs` (Refresh all tabs) is not enabled in the window "
-                     "now, so it was not triggered"));
-    fixture.settle();
-    QCOMPARE(triggered.count(), 1);
-    QCOMPARE(
-        ControlText(control.call(*menu, {})).split('\n'),
-        QStringList({
-            R"({)",
-            R"(    "actions": [)",
-            R"(        {"checked":true,"enabled":true,"name":"actionFetchTabsList","text":"Fetch tabs list"},)",
-            R"(        {"enabled":true,"name":"actionRefreshCheckedTabs","text":"Refresh checked tabs"},)",
-            R"(        {"enabled":false,"name":"actionRefreshAllTabs","text":"Refresh all tabs"})",
-            R"(    ])",
-            R"(})",
-        }));
-    QCOMPARE(surprises(fixture), QString());
-}
-
 // The local control's tool `refresh` (src/control, #930), where no scenario
 // file reaches. A file looks at a settled application, so it cannot tell a
 // refresh the tool has started from one it has left to be started. The tool
-// asks whether a refresh runs and calls the window in one turn, where `menu`
-// queues what it triggers: nothing can start another refresh in between,
-// which the window would refuse in a box in front of the user.
+// asks whether a refresh runs and calls the window in one turn, and queues
+// nothing: nothing can start another refresh in between, which the window
+// would refuse in a box in front of the user, and what the answer says of
+// the refresh is read once it has started. That holds for each function of
+// the window the tool calls: for places selected by a key, for every place
+// and for the lists alone.
 void AppSmokeTest::theControlsRefreshRunsWhenItAnswers()
 {
     AppFixture fixture;
@@ -1247,21 +1192,28 @@ void AppSmokeTest::theControlsRefreshRunsWhenItAnswers()
     const auto refresh = std::ranges::find(tools, QString("refresh"), &mcp::Tool::name);
     QVERIFY(refresh != tools.end());
 
-    // What the answer says of the refresh is what the worker says then.
-    bool answered_running = false;
-    bool running = false;
-    const auto outcome = fixture.refresh([&] {
-        const mcp::Called called = control.call(*refresh, {{"places", QJsonObject{}}});
-        answered_running = !called.failed
-                           && QJsonDocument::fromJson(ControlText(called).toUtf8())
-                                  .object()
-                                  .value("refresh_running")
-                                  .toBool();
-        running = fixture.access().itemsWorker().isRefreshing();
-    });
-    QVERIFY(answered_running);
-    QVERIFY(running);
-    QVERIFY(AppFixture::isClean(outcome));
+    for (const QJsonObject &arguments : {
+             QJsonObject{{"places", QJsonObject{{"checked", true}}}},
+             QJsonObject{{"places", QJsonObject{}}},
+             QJsonObject{{"lists_only", true}},
+         }) {
+        // What the answer says of the refresh is what the worker says then.
+        bool answered_running = false;
+        bool running = false;
+        const auto outcome = fixture.refresh([&] {
+            const mcp::Called called = control.call(*refresh, arguments);
+            answered_running = !called.failed
+                               && QJsonDocument::fromJson(ControlText(called).toUtf8())
+                                      .object()
+                                      .value("refresh_running")
+                                      .toBool();
+            running = fixture.access().itemsWorker().isRefreshing();
+        });
+        const QByteArray asked = QJsonDocument(arguments).toJson(QJsonDocument::Compact);
+        QVERIFY2(answered_running, asked.constData());
+        QVERIFY2(running, asked.constData());
+        QVERIFY2(AppFixture::isClean(outcome), asked.constData());
+    }
     QCOMPARE(surprises(fixture), QString());
 }
 

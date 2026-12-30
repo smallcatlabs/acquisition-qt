@@ -15,8 +15,6 @@
 #include "refreshoutcome.h"
 #include "util/mcpprotocol.h"
 
-class QAction;
-
 class BuyoutManager;
 class ItemsManager;
 class MainWindow;
@@ -48,7 +46,6 @@ private:
     mcp::Called help(const QJsonObject &arguments) const;
     mcp::Called status() const;
     mcp::Called tabs(const QJsonObject &arguments) const;
-    mcp::Called menu(const QJsonObject &arguments);
     mcp::Called refresh(const QJsonObject &arguments);
     mcp::Called check(const QJsonObject &arguments);
     mcp::Called items(const QJsonObject &arguments) const;
@@ -56,10 +53,6 @@ private:
     mcp::Called searches() const;
     mcp::Called openSearch(const QJsonObject &arguments);
     mcp::Called closeSearch(const QJsonObject &arguments);
-
-    // The window's action of that name, where `menu` serves it
-    // (ControlMenuActions); null for any other name.
-    QAction *servedAction(const QString &name) const;
 
     // The places a tool's argument `places` means (placeselector.h), of
     // those published now. Every tool that takes places asks here.

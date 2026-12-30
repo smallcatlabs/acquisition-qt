@@ -231,7 +231,7 @@ What the client gets:
 
 - **Tools, and nothing else.** The server offers no resources and no prompts.
   Each tool says whether it only reads (`readOnlyHint`): true for the tools
-  that look, false for `menu`, `refresh`, `check`, `open_search` and
+  that look, false for `refresh`, `check`, `open_search` and
   `close_search`. A client can use that to ask you before a tool that acts.
 - **Instructions that name each tool.** Some clients give an agent the
   server's instructions and the names of the tools when a session starts, and
@@ -306,7 +306,6 @@ worth.
 |---|---|---|
 | `status` | looks | who is logged in (account, realm, league), what the status bar says, whether a refresh is running, and how the last refresh of this run ended: `clean`, `completed, <n> skipped`, `failed`, or `none` (a **Fetch tabs list** counts as a refresh here); whether Acquisition has loaded what it stored (`items_loaded`); and whether **Shop → Automatically update shop** is ticked (`automatic_shop_update`) |
 | `tabs` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each |
-| `menu` | acts | triggers one of the few entries of the window's menus that it serves, and says that it did; without an argument, lists those entries |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `tabs` does |
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each |
@@ -362,61 +361,6 @@ Acquisition knows the tabs and characters of the lists it fetched last
 (**Tabs → Fetch tabs list**, which is [`refresh`](#refresh) with
 `lists_only`, or any refresh). The tool does not say when a tab was last
 fetched.
-
-### `menu`
-
-```
-acquisition control menu
-```
-
-```
-{
-    "actions": [
-        {"enabled":true,"name":"actionFetchTabsList","text":"Fetch tabs list"},
-        {"enabled":true,"name":"actionRefreshCheckedTabs","text":"Refresh checked tabs"},
-        {"enabled":true,"name":"actionRefreshAllTabs","text":"Refresh all tabs"}
-    ]
-}
-```
-
-Without an argument the tool lists the menu entries it serves, and does
-nothing else. These three entries of the **Tabs** menu are all of them: no
-entry of the **Shop** menu and none of the POESESSID can be triggered through
-local control.
-
-- A row has the `name` the tool knows the entry by, its `text` in the menu,
-  and whether it is `enabled`.
-
-The argument `action` takes a `name`, and triggers that entry:
-
-```
-acquisition control menu '{"action": "actionRefreshCheckedTabs"}'
-```
-
-```
-{
-    "text": "Refresh checked tabs",
-    "then": "status says what follows",
-    "triggered": "actionRefreshCheckedTabs"
-}
-```
-
-- The entry does what it does when you click it, and you see it happen in the
-  window.
-- The tool answers as soon as it has triggered the entry. It does not wait
-  for a refresh to end, and does not say how it went: `status` says whether a
-  refresh is running, and how the last one ended.
-- While a refresh is running the three entries are not `enabled`, in the
-  window as here: Acquisition runs one refresh at a time. The tool refuses an
-  entry that is not enabled, and says so.
-- A refresh started here [can post your forum shop](#before-you-allow-it), as
-  one you start in the window can. `status` says whether **Shop →
-  Automatically update shop** is ticked, as `automatic_shop_update`, so a
-  script or an agent can know before it refreshes. A session of Path of
-  Exile 2 has no forum shop, and `status` has no `automatic_shop_update`
-  there.
-- A name that is not in the list is refused, and the answer names those that
-  are.
 
 ### `refresh`
 
@@ -503,6 +447,18 @@ acquisition control refresh '{"lists_only": true}'
   as it follows any refresh, it is refused while a refresh is running or
   Acquisition still loads what it stored, and it
   [can post your forum shop](#before-you-allow-it).
+
+So the three entries of the **Tabs** menu that start a refresh are each a
+call of `refresh`:
+
+| Entry of the Tabs menu | Arguments of `refresh` |
+|---|---|
+| Fetch tabs list | `{"lists_only": true}` |
+| Refresh checked tabs | `{"places": {"checked": true}}` |
+| Refresh all tabs | `{"places": {}}` |
+
+No tool triggers an entry of the window's menus by its name: no entry of the
+**Shop** menu and none of the POESESSID can be reached through local control.
 
 ### `check`
 

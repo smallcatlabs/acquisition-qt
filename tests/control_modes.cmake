@@ -54,7 +54,6 @@ endif()
 # No tool: the help, from the table of the tools.
 run(0 control)
 expect("${printed}" "\n  status \\(looks\\): " "The help")
-expect("${printed}" "\n  menu \\(acts\\): " "The help")
 expect("${printed}" "\n      id \\(string, required\\): " "The help")
 expect("${printed}" "\n  refresh \\(acts\\): [^\n]*\n      places \\(object\\): [^\n]*\n      lists_only \\(boolean\\): " "The help")
 expect("${printed}" "\n  check \\(acts\\): [^\n]*\n      places \\(object, required\\): " "The help")

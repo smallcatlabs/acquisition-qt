@@ -305,7 +305,6 @@ void ControlTest::theListSaysWhichToolsOnlyRead()
              QStringList({
                  R"(status {"readOnlyHint":true})",
                  R"(tabs {"readOnlyHint":true})",
-                 R"(menu {"readOnlyHint":false})",
                  R"(refresh {"readOnlyHint":false})",
                  R"(check {"readOnlyHint":false})",
                  R"(items {"readOnlyHint":true})",

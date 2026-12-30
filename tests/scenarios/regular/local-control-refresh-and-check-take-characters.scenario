@@ -48,7 +48,9 @@ check refresh
   | clean
 
 # By type: every character's box is cleared, and a refresh of the checked
-# tabs then has nothing to fetch.
+# tabs then has nothing to fetch: not the tool's, which selects no place, and
+# not the window's own, which reads the boxes the tool wrote and says so on
+# the status bar.
 check control check {"places": {"types": ["Character"]}, "checked": false, "limit": 2}
   | {
   |     "left_out": 4,
@@ -66,15 +68,19 @@ check boxes
   | empty: ExampleCharacter6
   | empty: ExampleCharacter7
   | empty: ExampleCharacter8
-check control menu {"action": "actionRefreshCheckedTabs"}
+check control refresh {"places": {"checked": true}}
   | {
-  |     "text": "Refresh checked tabs",
-  |     "then": "status says what follows",
-  |     "triggered": "actionRefreshCheckedTabs"
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {},
+  |     "places": [],
+  |     "refresh_running": false
   | }
+check api
+menu Refresh checked tabs
 check api
 check status
   | Ready: Nothing refreshed: no tab is checked for refresh
-  | Local control on (last call: menu)
+  | Local control on (last call: refresh)
   | Path of Exile 2: characters only, without stash tabs, prices or a forum shop
 check dialogs

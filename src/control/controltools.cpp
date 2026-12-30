@@ -10,16 +10,6 @@
 #include "control/placeselector.h"
 #include "version_defines.h"
 
-const QStringList &ControlMenuActions()
-{
-    static const QStringList served{
-        "actionFetchTabsList",
-        "actionRefreshCheckedTabs",
-        "actionRefreshAllTabs",
-    };
-    return served;
-}
-
 namespace {
 
     // The argument of a tool that answers rows, which says how many at most.
@@ -239,39 +229,6 @@ const std::vector<ControlTool> &ControlTools()
          "place has.",
          {PlacesArgument(), LimitArgument()},
          ControlKind::Look},
-        {ControlToolId::Menu,
-         "menu",
-         "Entries of the window's menus",
-         QString("Triggers an entry of the menus of Acquisition's window, as a click on it "
-                 "does: `%1`. Without `action` it lists them, with whether each is enabled. It "
-                 "answers at once, and `status` says what follows. The user sees what the entry "
-                 "does, and a dialog it opens is the user's to answer. A refresh that ends clean "
-                 "posts the user's forum shop if it has changed, where `status` says "
-                 "`automatic_shop_update` is true.")
-             .arg(ControlMenuActions().join("`, `")),
-         QString(
-             "Triggers an entry of the menus of Acquisition's window, as a click on it does, or "
-             "lists the entries it serves, which are `%1` and no other. Without `action` the "
-             "answer is one JSON object whose `actions` has a row for each entry served: its "
-             "`name`, which is what `action` takes; its `text` in the menu; whether it is "
-             "`enabled`; and, for an entry that can be ticked, whether it is `checked`. With "
-             "`action` that entry is triggered and the answer says so at once, before the entry "
-             "has done anything: call `status` to follow what it does. An entry that is not "
-             "enabled is refused. The user sees what the entry does, and where it asks or says "
-             "something, its dialog opens in front of the user: the tool cannot see or answer "
-             "it. While a refresh runs the entries that start one are not enabled: `status` "
-             "says whether one runs. A "
-             "refresh started here ends as one started in the window does, the automatic shop "
-             "update included: where `status` says `automatic_shop_update` is true, a refresh "
-             "that ends clean posts the user's forum shop if it has changed.")
-             .arg(ControlMenuActions().join("`, `")),
-         {{kActionArgument,
-           {{"type", "string"},
-            {"enum", QJsonArray::fromStringList(ControlMenuActions())},
-            {"description",
-             "The entry to trigger, by its `name` in the list. Without it nothing is triggered "
-             "and the entries are listed."}}}},
-         ControlKind::Act},
         {ControlToolId::Refresh,
          "refresh",
          "Refresh stash tabs and characters",
@@ -339,10 +296,11 @@ const std::vector<ControlTool> &ControlTools()
          "nothing itself.",
          "Checks or unchecks the refresh checkbox of the stash tabs and characters `places` "
          "selects, as Check Selected and Uncheck Selected in Acquisition's window do for the "
-         "rows selected there. A refresh of the checked tabs, which is the entry "
-         "`actionRefreshCheckedTabs` of `menu` and the window's automatic refresh, fetches the "
-         "places that are checked and no other. `places` and `checked` are both required: {} "
-         "for `places` means every stash tab and character. The answer is what `tabs` answers "
+         "rows selected there. A refresh of the checked tabs, which is `refresh` with "
+         "{\"checked\": true} for `places`, Tabs > Refresh checked tabs in the window and the "
+         "window's automatic refresh, fetches the places that are checked and no other. "
+         "`places` and `checked` are both required: {} for `places` means every stash tab and "
+         "character. The answer is what `tabs` answers "
          "for the same places once they are written. A place that is `locked` is always "
          "refreshed, because it or an item in it has a price: it stays `checked` whatever is "
          "asked, and its row says so. Nothing is fetched.",
@@ -699,9 +657,8 @@ mcp::Server ControlServerInfo()
             "that acts does what the window itself does, and the user sees it happen: `refresh` "
             "fetches stash tabs and characters from the game again, or with `lists_only` the "
             "lists of them alone, and can post the user's forum shop; `check` ticks or clears "
-            "their refresh check boxes; `menu` triggers an entry of the Tabs menu; `open_search` "
-            "makes a search tab, or replaces the filters of one for good; `close_search` closes "
-            "a search tab for good. The tools are "
+            "their refresh check boxes; `open_search` makes a search tab, or replaces the "
+            "filters of one for good; `close_search` closes a search tab for good. The tools are "
             "described shortly: `help` says one of them, or an argument, in full, and with the "
             "topic `filters` every filter a search can ask."};
 }

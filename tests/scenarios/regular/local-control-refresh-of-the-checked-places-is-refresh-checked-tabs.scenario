@@ -1,0 +1,86 @@
+# The local control's tool `refresh` (docs/user/local-control.md, #985) with
+# {"checked": true} for `places` fetches what the window's Tabs > Refresh
+# checked tabs fetches: the places whose refresh check box is ticked, and
+# those a price keeps refreshed. The two do not share a function. The entry
+# has the worker read the check boxes of the places it lists
+# (RefreshWorker::Update); the tool selects the places published by the same
+# boxes (placeselector.h) and refreshes them as Refresh Selected does
+# (MainWindow::RefreshTabs). So they are held side by side here, with a box
+# cleared.
+setting local_control true
+start
+login
+check control check {"places": {"names": ["KB/CF Champ"]}, "checked": false, "limit": 0}
+  | {
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": []
+  | }
+check boxes
+  | empty: #16, "KB/CF Champ"
+  | partly filled: #22, "~price 2 chaos" [price 2 chaos]
+  | partly filled: #24, "Market"
+
+# The window's entry: the list of the stash tabs, and the two tabs that a
+# price keeps refreshed. The tab whose box is cleared is not asked for.
+refresh Refresh checked tabs
+check api
+  | HEAD /stash/Hardcore
+  | GET /stash/Hardcore
+  | HEAD /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+
+# The tool asks the game for the same.
+check control refresh {"places": {"checked": true}}
+  | {
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"id":"841d47b994","items":3,"locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"id":"11ecbfa123","items":1,"locked":true,"name":"Market","type":"PremiumStash"}
+  |     ],
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | GET /stash/Hardcore
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check refresh
+  | clean
+  | clean
+
+# With a reply kept back, `status` says that the refresh runs, and of how
+# many tabs it is.
+hold stash 3
+check control refresh {"places": {"checked": true}, "limit": 0}
+  | {
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "places": [],
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check control status
+  | {
+  |     "account": "ExampleAccount#0000",
+  |     "automatic_shop_update": false,
+  |     "items_loaded": true,
+  |     "last_refresh": "clean",
+  |     "league": "Hardcore",
+  |     "realm": "pc",
+  |     "refresh_running": true,
+  |     "status": "Busy: Received 1/2 stash tabs"
+  | }
+release
+check api
+  | GET /stash/Hardcore
+  | GET /stash/Hardcore/841d47b994
+  | GET /stash/Hardcore/11ecbfa123
+check refresh
+  | clean
+check dialogs

@@ -3,7 +3,6 @@
 
 #include "control/controlservice.h"
 
-#include <QAction>
 #include <QApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -270,8 +269,6 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return status();
     case ControlToolId::Tabs:
         return tabs(arguments);
-    case ControlToolId::Menu:
-        return menu(arguments);
     case ControlToolId::Refresh:
         return refresh(arguments);
     case ControlToolId::Check:
@@ -513,53 +510,6 @@ mcp::Called ControlService::tabs(const QJsonObject &arguments) const
     return Json(placesAnswer(*selected, *limit));
 }
 
-QAction *ControlService::servedAction(const QString &name) const
-{
-    return ControlMenuActions().contains(name) ? m_main_window.findChild<QAction *>(name) : nullptr;
-}
-
-mcp::Called ControlService::menu(const QJsonObject &arguments)
-{
-    const QJsonValue given = arguments.value(kActionArgument);
-    if (!IsGiven(given)) {
-        QJsonArray rows;
-        for (const QString &name : ControlMenuActions()) {
-            if (const QAction *action = servedAction(name)) {
-                QJsonObject row{{"name", name},
-                                {"text", action->text()},
-                                {"enabled", action->isEnabled()}};
-                if (action->isCheckable()) {
-                    row.insert("checked", action->isChecked());
-                }
-                rows.append(row);
-            }
-        }
-        return Json({{"actions", rows}});
-    }
-
-    // What is no text is no name, and is said as it was written.
-    const QString name = given.isString() ? given.toString() : Compact(given);
-    QAction *action = servedAction(name);
-    if (!action) {
-        return mcp::Text(QString("menu serves no action `%1`: it serves `%2`")
-                             .arg(name, ControlMenuActions().join("`, `")),
-                         true);
-    }
-    if (!action->isEnabled()) {
-        return mcp::Text(QString("`%1` (%2) is not enabled in the window now, so it was not "
-                                 "triggered")
-                             .arg(name, action->text()),
-                         true);
-    }
-    // Queued, so that the answer goes out before anything the action opens:
-    // an action that asks or says something opens its dialog in front of the
-    // user and returns when the user has answered, and this tool has no way
-    // to answer it.
-    QMetaObject::invokeMethod(action, &QAction::trigger, Qt::QueuedConnection);
-    return Json(
-        {{"triggered", name}, {"text", action->text()}, {"then", "status says what follows"}});
-}
-
 mcp::Called ControlService::refresh(const QJsonObject &arguments)
 {
     const char *places = PlacesArgument().name;
@@ -617,10 +567,10 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     }
     // The rows are the places as they are before anything is fetched.
     QJsonObject answer = lists_only ? QJsonObject() : placesAnswer(*selected, *limit);
-    // Called here and not queued, as `menu` queues what it triggers: nothing
-    // is run between the questions above and this call, so the items are
-    // loaded and no other refresh has started, and both boxes the call
-    // could open are ruled out.
+    // Called here, in the turn of the questions above: nothing is run in
+    // between, so the items are loaded and no other refresh has started,
+    // and both boxes the call could open are ruled out. No other dialog is
+    // opened by what is called here, so the answer waits for nobody.
     //
     // Every place is not the places known: a refresh of the places known
     // (RefreshTabs) fetches a list only where one of them is of its kind,
