@@ -590,11 +590,12 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     // in every case, where "started" would be wrong in the last one here.
     // The window starts none where keys select no place (RefreshTabs). The
     // worker starts none for places of which its own list holds no tab,
-    // which the places published can hold after a refresh that failed (M2
-    // D3): it says so on the status bar, and no RefreshFinished follows. And an
-    // update whose list request is answered inside the call, as that of an
-    // endpoint cooling down after a failed setup is (network-redesign D4),
-    // has failed and is over by now: `status` says `failed`.
+    // which the places published can hold after a refresh that failed
+    // (M2 D3): it says so on the status bar, and no RefreshFinished follows.
+    // And an update whose list request is answered inside the call, as that
+    // of an endpoint cooling down after a failed setup is
+    // (network-redesign D4), has failed and is over by now: `status` says
+    // `failed`.
     const bool running = m_items_worker.isRefreshing();
     answer.insert("refresh_running", running);
     if (running) {
