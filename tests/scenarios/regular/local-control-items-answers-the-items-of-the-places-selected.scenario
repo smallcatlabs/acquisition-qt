@@ -4,6 +4,9 @@
 # what each column of the window's item list says of it, under the column's
 # key, which is a word where the heading is short (#985): a flag as true, a
 # number as a number. A column that says nothing of the item is left out.
+# A row also says the item's rarity and category, in the words the filters
+# Rarity and Category take: a gem has no rarity, and an item whose base type
+# the game data does not have has no category.
 setting local_control true
 start
 login
@@ -25,7 +28,7 @@ check tree
 check control items {"places": {"name": ["Market"]}}
   | {
   |     "items": [
-  |         {"armour":244,"crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20}
+  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,
@@ -38,7 +41,7 @@ check control items {"places": {"name": ["Market"]}}
 check control items {"limit": 2}
   | {
   |     "items": [
-  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20},
+  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20,"rarity":"Rare"},
   |         {"gem_level":19,"id":"49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159","name":"Iron Will Support","place":"KB/CF Champ","place_id":"334e2297b2"}
   |     ],
   |     "left_out": 5,

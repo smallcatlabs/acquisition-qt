@@ -10,6 +10,13 @@ class Item;
 
 bool MatchesAltart(const Item &item);
 
+// The item's rarity in the word the Rarity filter has for it: the choice of
+// RarityChoices() that means this item's frame and no other, `Rare` or
+// `Unique (Foil)`. Empty for an item that has no rarity: a gem, a currency
+// item, a divination card. The filter matches by it, so what it says of an
+// item is a choice that finds the item.
+QString RarityOf(const Item &item);
+
 bool matches(const Item &item, const TextState &state, const TextPayload &payload);
 bool matches(const Item &item, const ComboState &state, const ComboPayload &payload);
 bool matches(const Item &item, const MinMaxState &state, const MinMaxPayload &payload);

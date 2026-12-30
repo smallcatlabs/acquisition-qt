@@ -21,8 +21,8 @@ check rows
 check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}}
   | {
   |     "items": [
-  |         {"id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name"},
-  |         {"id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name"}
+  |         {"id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
   |     ],
   |     "left_out": 0,
   |     "matched": 2,
@@ -35,8 +35,8 @@ check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}}
 check control items {"search": {"filters": {"acquisition.priced": {"choice": false}, "type_filters.rarity": {"value": "rare"}}}}
   | {
   |     "items": [
-  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20},
-  |         {"corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2"}
+  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20,"rarity":"Rare"},
+  |         {"category":"abyss jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
   |     ],
   |     "left_out": 0,
   |     "matched": 2,
@@ -57,7 +57,7 @@ check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"t
 check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"type": "and", "rows": [{"mod": "+#% total to Cold Resistance", "min": 10}]}]}}}, "places": {"name": ["Market"]}}
   | {
   |     "items": [
-  |         {"armour":244,"crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20}
+  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,

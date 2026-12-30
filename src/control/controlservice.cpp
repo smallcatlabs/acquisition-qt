@@ -31,6 +31,7 @@
 #include "control/placeselector.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
+#include "filters/filtermatchers.h"
 #include "item.h"
 #include "itemlegacy/itemlegacy.h"
 #include "itemsmanager.h"
@@ -152,6 +153,18 @@ namespace {
         QJsonObject row{{"place", PlaceName(place)}, {"place_id", place.id()}};
         if (!item.id().isEmpty()) {
             row.insert("id", item.id());
+        }
+        // What the window says by a colour and by nothing: the item's
+        // rarity and its category, each in the word the filter of that name
+        // takes as a choice (`type_filters.rarity`, `type_filters.category`),
+        // so what a row says can be asked of a search. An item without a
+        // rarity, such as a gem, has no `rarity`, and one whose base type
+        // the game data does not have has no `category`.
+        if (const QString rarity = RarityOf(item); !rarity.isEmpty()) {
+            row.insert("rarity", rarity);
+        }
+        if (!item.category().isEmpty()) {
+            row.insert("category", item.category());
         }
         for (const auto &column : search.columns()) {
             if (column->relativeToNow()) {

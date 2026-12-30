@@ -520,8 +520,8 @@ acquisition control items '{"places": {"name": "Sale 1"}, "limit": 2}'
 ```
 {
     "items": [
-        {"armour":244,"crafted":true,"enchanted":true,"id":"a84df7a0…","item_level":46,"name":"Dragon Crown Close Helmet","place":"Sale 1","place_id":"a1b2c3d4e5","price":"b/o 3 chaos","price_from":"item","quality":20},
-        {"gem_level":19,"id":"49c607d9…","name":"Iron Will Support","place":"Sale 1","place_id":"a1b2c3d4e5"}
+        {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a0…","item_level":46,"name":"Dragon Crown Close Helmet","place":"Sale 1","place_id":"a1b2c3d4e5","price":"b/o 3 chaos","price_from":"item","quality":20,"rarity":"Rare"},
+        {"category":"support gems","gem_level":19,"id":"49c607d9…","name":"Iron Will Support","place":"Sale 1","place_id":"a1b2c3d4e5"}
     ],
     "left_out": 29,
     "matched": 31,
@@ -571,6 +571,8 @@ item you moved in the game is where it was until that tab is refreshed.
 | `id` | text | the item's id as the game gives it; left out for an item the game gives none | |
 | `place`, `place_id` | text | the stash tab or character the item is in: its name, and its id as `places` takes it | |
 | `name` | text | the item's name and base type | Name |
+| `rarity` | text | `Normal`, `Magic`, `Rare`, `Unique` or `Unique (Foil)`: the words the filter `type_filters.rarity` takes. Left out for an item that has no rarity, such as a gem or a currency item | the colour of the name |
+| `category` | text | the item's class in lower case, such as `rings` or `body armours`: a word the filter `type_filters.category` takes. Left out for an item whose base type the game data does not have | |
 | `price` | text | the price in force, as above | Price |
 | `price_from` | text | where that price comes from, as [`show`](#show) lists the sources | |
 | `quality` | number | quality | Q |
@@ -588,6 +590,9 @@ item you moved in the game is where it was until that tab is refreshed.
 | `gem_level` | number | a gem's level | Lvl |
 | `item_level` | number | item level | ilvl |
 
+- What a row says as `rarity` or `category` can be asked of a
+  [search](#filters-of-your-own-filters):
+  `{"type_filters.rarity": {"value": "Rare"}}`.
 - A flag is `true`, or the key is not in the row: no row says `false`.
 - A number is a number, as in `"quality":20`. Where what the window shows
   under the column is not wholly a number, the row has that text.
@@ -605,7 +610,7 @@ acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753
 ```
 {
     "items": [
-        {"armour":244,"crafted":true,"enchanted":true,"id":"a84df7a0…","item_level":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"name":"Dragon Crown Close Helmet","place":"Sale 1","place_id":"a1b2c3d4e5","price":"b/o 3 chaos","price_from":"item","quality":20,"text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
+        {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a0…","item_level":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"name":"Dragon Crown Close Helmet","place":"Sale 1","place_id":"a1b2c3d4e5","price":"b/o 3 chaos","price_from":"item","quality":20,"rarity":"Rare","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
     ]
 }
 ```
