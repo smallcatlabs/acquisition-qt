@@ -3,6 +3,8 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalServer>
 #include <QLocalSocket>
@@ -18,6 +20,7 @@
 #include "appsettings.h"
 #include "control/controlclient.h"
 #include "control/controlserver.h"
+#include "control/controltools.h"
 #include "testsuite.h"
 
 // The local control's two ends (src/control, #930) with each other. What a
@@ -36,6 +39,8 @@ private slots:
     void theHelpsExampleIsQuotedForTheShellsOfItsSystem();
     void theHelpSaysWhatEveryExitStatusCovers();
     void aCallTakenAndNotAnsweredEndsWithAStatusOfItsOwn();
+    void theInstructionsNameEveryTool();
+    void theListSaysWhichToolsOnlyRead();
 };
 
 void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
@@ -253,6 +258,63 @@ void ControlTest::aCallTakenAndNotAnsweredEndsWithAStatusOfItsOwn()
                                 dir.path());
     }));
     QCOMPARE(status, kControlUnanswered);
+}
+
+// An agent's client loads the server's instructions and the names of the
+// tools when a session starts, and a tool's description only once the tool
+// is asked for (#985). So the instructions say of each tool, in a clause,
+// what it is for: a tool added to the table and not named there fails here.
+void ControlTest::theInstructionsNameEveryTool()
+{
+    const QString instructions = ControlServerInfo().instructions;
+    QStringList unnamed;
+    for (const ControlTool &tool : ControlTools()) {
+        if (!instructions.contains(QString("`%1`").arg(tool.name))) {
+            unnamed << tool.name;
+        }
+    }
+    QVERIFY2(unnamed.isEmpty(),
+             qPrintable(QString("the instructions do not name `%1`:\n%2")
+                            .arg(unnamed.join("`, `"), instructions)));
+}
+
+// The protocol's annotation of each tool, as the list of the tools gives it
+// to a client, which can ask its user before a tool that acts. It is
+// written from the tool's kind in the table (ControlKind): a tool that
+// looks only reads.
+void ControlTest::theListSaysWhichToolsOnlyRead()
+{
+    mcp::Protocol protocol(ControlServerInfo(),
+                           ControlToolList(),
+                           [](const mcp::Tool &, const QJsonObject &) { return mcp::Text({}); });
+    const QJsonObject meta{{"io.modelcontextprotocol/protocolVersion", "2026-07-28"},
+                           {"io.modelcontextprotocol/clientCapabilities", QJsonObject()}};
+    const auto listed = protocol.message(mcp::Line({{"jsonrpc", "2.0"},
+                                                    {"id", 1},
+                                                    {"method", "tools/list"},
+                                                    {"params", QJsonObject{{"_meta", meta}}}}));
+    QVERIFY(listed);
+    QStringList said;
+    for (const QJsonValue listing : listed->value("result").toObject().value("tools").toArray()) {
+        const QJsonObject tool = listing.toObject();
+        said << tool.value("name").toString() + " "
+                    + QString::fromUtf8(QJsonDocument(tool.value("annotations").toObject())
+                                            .toJson(QJsonDocument::Compact));
+    }
+    QCOMPARE(said,
+             QStringList({
+                 R"(status {"readOnlyHint":true})",
+                 R"(tabs {"readOnlyHint":true})",
+                 R"(menu {"readOnlyHint":false})",
+                 R"(refresh {"readOnlyHint":false})",
+                 R"(check {"readOnlyHint":false})",
+                 R"(items {"readOnlyHint":true})",
+                 R"(show {"readOnlyHint":true})",
+                 R"(searches {"readOnlyHint":true})",
+                 R"(open_search {"readOnlyHint":false})",
+                 R"(close_search {"readOnlyHint":false})",
+                 R"(help {"readOnlyHint":true})",
+             }));
 }
 
 ACQ_TEST_MAIN(ControlTest)

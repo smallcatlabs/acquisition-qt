@@ -41,6 +41,12 @@ middle click closes a tab too. A new name that is empty changes nothing.
 else deletes one. When you close the last tab, an empty search takes its
 place.
 
+A program you have allowed [local control](local-control.md) can open a
+search tab too, replace the filters of one by its name
+([`open_search`](local-control.md#open_search)), and close one
+([`close_search`](local-control.md#close_search)). It is not asked first
+either.
+
 While Acquisition runs, each search remembers the rows you selected in it and
 the row you were on: switch to another search and back, and they are as you
 left them, a row you had unselected still unselected. Which folders and tabs

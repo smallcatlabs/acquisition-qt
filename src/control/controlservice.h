@@ -54,6 +54,8 @@ private:
     mcp::Called items(const QJsonObject &arguments) const;
     mcp::Called show(const QJsonObject &arguments) const;
     mcp::Called searches() const;
+    mcp::Called openSearch(const QJsonObject &arguments);
+    mcp::Called closeSearch(const QJsonObject &arguments);
 
     // The window's action of that name, where `menu` serves it
     // (ControlMenuActions); null for any other name.
@@ -94,6 +96,29 @@ private:
         QJsonArray rows;
     };
     Found find(Search &search, const std::vector<ItemLocation> &places, qsizetype limit) const;
+
+    // A search tab of the window as a row of an answer: its name, what it
+    // asks, how many items match that now, whether the window shows it, and
+    // its search as a trade link. Every tool that answers a search tab
+    // answers this, so a tab has one row. `everywhere` is everyPlace(): a
+    // tab's count is of all the items that match it.
+    QJsonObject searchRow(const Search &tab, const std::vector<ItemLocation> &everywhere) const;
+    std::vector<ItemLocation> everyPlace() const;
+
+    // The window's search tabs named `name`, each by its place in
+    // MainWindow::SearchTabs(). A name is no id: two tabs can have one, and
+    // nothing then says which is meant. So wherever a call names a tab
+    // (`name` of open_search and close_search, `tab` of a search), a name
+    // that two or more have is refused, and this is the one lookup.
+    std::vector<int> searchTabsNamed(const QString &name) const;
+    // The names of the window's search tabs, in their order there.
+    QStringList searchTabNames() const;
+    // The sentence that refuses a name no search tab has, which names those
+    // there are.
+    QString noSearchTabNamed(const QString &name) const;
+    // The sentence that refuses a name `count` search tabs have. `so` says
+    // what was not done for it, and what the caller can do.
+    QString severalSearchTabsNamed(const QString &name, size_t count, const QString &so) const;
 
     const SessionIdentity &m_identity;
     const ItemsManager &m_items_manager;

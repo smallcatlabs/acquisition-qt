@@ -1419,18 +1419,43 @@ void MainWindow::OnTradeLink()
         return;
     }
 
-    // A new search, made as a click on "+" makes one, and then its filters.
-    m_tab_bar->setCurrentIndex(m_tab_bar->count() - 1);
-    CurrentSearch()->setFilters(trade_search->states, trade_search->groups_off);
-    m_search_form->loadFrom(*CurrentSearch());
-    m_delayed_search_form_change.stop();
-    OnSearchFormChange();
-    SaveSearches();
+    OpenSearch({.states = trade_search->states, .groups_off = trade_search->groups_off});
 
     if (!trade_search->notes.isEmpty()) {
         tell("Some of the link is left out of the new search, or is read differently:"
              + ListOfNotes(trade_search->notes));
     }
+}
+
+void MainWindow::OpenSearch(const SearchFilters &filters,
+                            const QString &caption,
+                            std::optional<int> tab)
+{
+    if (tab && ((*tab < 0) || (static_cast<size_t>(*tab) >= m_searches.size()))) {
+        return;
+    }
+    // The tab is shown first. Either line is a change of tab as a click
+    // makes it (OnTabChange), which applies an edit that still waits to the
+    // tab that is left; the first does nothing where the tab is the one
+    // shown.
+    if (tab) {
+        m_tab_bar->setCurrentIndex(*tab);
+    } else {
+        // A new search, made as a click on "+" makes one. Its name is
+        // written on its tab with its count, below.
+        m_tab_bar->setCurrentIndex(m_tab_bar->count() - 1);
+        if (!caption.isEmpty()) {
+            CurrentSearch()->RenameCaption(caption);
+        }
+    }
+    // Then its filters, through the search form. An edit of this tab that
+    // still waited is replaced with what it edited: the form holds the new
+    // filters, and nothing is applied later.
+    CurrentSearch()->setFilters(filters.states, filters.groups_off);
+    m_search_form->loadFrom(*CurrentSearch());
+    m_delayed_search_form_change.stop();
+    OnSearchFormChange();
+    SaveSearches();
 }
 
 std::expected<SearchFilters, QString> MainWindow::ReadSearchFilters(const QString &json) const

@@ -74,7 +74,7 @@ endif()
 # help itself is long, and an agent that mistyped a name reads all it is sent.
 run(2 control nonesuch --data-dir "${data}")
 expect("${said}" "^acquisition: there is no tool `nonesuch`\n" "Standard error of `control nonesuch`")
-expect("${said}" "\nThe tools are `status`, `tabs`, [^\n]*`searches`, `help`\\.[^\n]*\n$"
+expect("${said}" "\nThe tools are `status`, `tabs`, [^\n]*`searches`, [^\n]*`help`\\.[^\n]*\n$"
     "Standard error of `control nonesuch`")
 run(2 control status "not json" --data-dir "${data}")
 expect("${said}" "the arguments are not a JSON object" "Standard error of `control status`")

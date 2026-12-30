@@ -188,6 +188,7 @@ After `start`:
 | `type <text> in <field>`, `clear <field>` | `price`, `<filter> min`, `<filter> max`, or `Type`, the list of the search form that takes text; replaces what the box holds |
 | `press enter` | in the box typed in last |
 | `open group <heading>` | a group of the search form |
+| `name search tab <n> <name>` | renames the nth search tab from the left, as **Rename Tab** of the menu a right-click on the tab opens does |
 | `menu <item>` | a menu item by its text, the tree's context menu included; an item that is off is refused |
 | `answer <text>` | for the dialog the next `menu` or `click` line opens to ask for a text: `answer <a trade link>`, then `click Import Trade Link` |
 | `refresh <menu item>` | the menu item, and a refresh must then end; `menu` where a reply is kept back |

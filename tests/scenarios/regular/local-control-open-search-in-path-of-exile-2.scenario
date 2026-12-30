@@ -1,0 +1,26 @@
+# The local control's `open_search` (docs/user/local-control.md, #985) in a
+# session of Path of Exile 2: the search form is there as in Path of Exile 1,
+# so a search tab is given filters there too. The tab's row has no trade
+# link, which is of the Path of Exile 1 trade site.
+scene poe2
+setting local_control true
+start
+login
+select ExampleCharacter7
+refresh Refresh Selected
+check control open_search {"name": "Belts", "search": {"filters": {"type_filters.category": {"value": "Belts"}}}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"type_filters.category":{"value":"belts"}},"items":1,"name":"Belts"}
+  |     ],
+  |     "tab": "made"
+  | }
+check search tabs
+  |   Search 1 [12]
+  | > Belts [1]
+check rows
+  | [-] ExampleCharacter7
+  |       Linen Belt
+check list Type
+  | Belts of <any>, Any Accessory, Any Flask, Belts, Captured Beasts, Mana Flasks

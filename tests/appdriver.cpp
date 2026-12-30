@@ -383,6 +383,8 @@ public:
             {"press enter", When::Session, false, &Impl::pressEnter, "in the box typed in last"},
             {"open group <heading>", When::Session, false, &Impl::openGroup,
              "a group of the search form"},
+            {"name search tab <n> <name>", When::Session, false, &Impl::nameSearchTab,
+             "renames the nth search tab from the left, as Rename Tab of the tab's menu does"},
             {"menu <item>", When::Session, false, &Impl::menu,
              "a menu item by its text, the tree's context menu included"},
             {"answer <text>", When::Session, false, &Impl::answer,
@@ -1196,6 +1198,28 @@ private:
         }
         m_fixture->openGroup(heading);
         return {};
+    }
+
+    // `name search tab 2 Rings`: what Rename Tab does, of the menu a
+    // right-click on a search tab opens, with the name typed into its
+    // dialog. Two tabs can be given one name.
+    QString nameSearchTab(const QString &rest)
+    {
+        const int tabs = int(m_fixture->window().SearchTabs().size());
+        bool ok = false;
+        const int tab = rest.section(' ', 0, 0).toInt(&ok);
+        const QString name = rest.section(' ', 1).trimmed();
+        if (!ok || name.isEmpty()) {
+            return "name search tab <n> <name>";
+        }
+        if ((tab < 1) || (tab > tabs)) {
+            return QString("the window has %1 search tabs").arg(tabs);
+        }
+        m_did = true;
+        return m_fixture->answerDialog([&] { m_fixture->window().OnRenameTabClicked(tab - 1); },
+                                       name)
+                   ? QString()
+                   : "no dialog took the answer";
     }
 
     QString answer(const QString &text)

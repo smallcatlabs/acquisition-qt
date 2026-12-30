@@ -65,3 +65,13 @@ check search tabs
   |   Search 1 [2]
   | > Search 2 [2]
 check rows changes
+
+# A name that two tabs have is refused, wherever a tab is named: nothing
+# says which of them is meant.
+name search tab 2 Search 1
+check search tabs
+  |   Search 1 [2]
+  | > Search 1 [2]
+check control items {"search": {"tab": "Search 1"}}
+  | (the tool could not)
+  | 2 search tabs are named `Search 1`, and nothing says which is meant, so none was read: have the user rename one of them in the window (a right-click on the tab), or give the filters of the one meant as `filters`, as `searches` lists them

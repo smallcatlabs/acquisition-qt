@@ -122,7 +122,8 @@ public:
     std::unique_ptr<Search> MakeSearch(const QString &caption = {}) const;
     // The window's search tabs, in their order in the tab bar, and the one
     // of them the window shows. For reading: the local control lists them,
-    // and copies the filters of one to a search of its own.
+    // and copies the filters of one to a search of its own. A tab's place
+    // here is what OpenSearch and OnDeleteTabClicked know it by.
     std::vector<const Search *> SearchTabs() const;
     const Search *ShownSearchTab() const { return CurrentSearch(); }
     // What a search asks that is written in the form one is stored in, its
@@ -205,6 +206,29 @@ public:
     void OnClearSearchForm();
     // Asks for a trade site link and opens its search as a new one (#766).
     void OnTradeLink();
+    // Gives a search tab `filters`, shows it filtered, and stores the
+    // searches: the one way a search tab comes to hold filters the search
+    // form did not write. They go through the form, which shows them and
+    // would otherwise write its own state over them at the next change.
+    // The window's handler (OnTradeLink) and the control of #985
+    // (`open_search`) both call it.
+    //
+    // `tab` is the tab that takes them, by its place in SearchTabs(): it
+    // keeps its name, its place and its view, and is shown as a click on
+    // it shows it. A place that is none of SearchTabs() is no tab, and
+    // nothing is done. Without `tab` a new tab takes them, made as a click
+    // on "+" makes one and named `caption`; with no caption it keeps the
+    // name it was made under, as Search 2.
+    //
+    // An edit of the search form that still waits to be applied
+    // (UiDelays::search_form) is the edit of the tab it was made in. Where
+    // another tab comes to be shown, it is applied to its own tab first, as
+    // at every change of tab. Where the filters of the tab it was made in
+    // are replaced, it is replaced with them, as Clear drops it
+    // (OnClearSearchForm): nothing is applied later.
+    void OpenSearch(const SearchFilters &filters,
+                    const QString &caption = {},
+                    std::optional<int> tab = std::nullopt);
     // Copies the current search as a trade site link for the league chosen
     // beside the button (#798).
     void OnExportTradeLink();
@@ -243,6 +267,12 @@ public:
     void OnCheckSelected() { CheckSelected(true); }
     void OnUncheckSelected() { CheckSelected(false); }
     void OnRenameTabClicked(int index);
+    // Closes the search tab at `index`, a place in SearchTabs(), for good
+    // and without a question: its search is stored no more. Where it was
+    // the one shown, the tab before it is shown. The window is never
+    // without a search tab: closing the last one makes a new one first, as
+    // a click on "+" makes one. The tab's menu, a middle click on the tab
+    // and the control of #985 (`close_search`) all call it.
     void OnDeleteTabClicked(int index);
     void OnRefreshSelected();
     void OnUpdateAvailable(bool available);
