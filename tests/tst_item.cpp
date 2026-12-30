@@ -17,6 +17,7 @@
 #include "itemsfromwire.h"
 #include "logcapture.h"
 #include "modcatalogue.h"
+#include "modlinetable.h"
 #include "modlist.h"
 #include "modnamelist.h"
 #include "pseudomods.h"
@@ -36,6 +37,10 @@ private slots:
     // #1003: what a line says, apart from the item it is on.
     void aModLineIsReadForWhatItSays_data();
     void aModLineIsReadForWhatItSays();
+    // #1003: the table that holds each distinct line once.
+    void aModLineIsHeldOnce();
+    void aLineWhoseReadingsDisagreeKeepsBoth();
+    void aNameIsOneKeyWhateverItsCaseOrItsSource();
     void md5OfATextNeverChanges_data();
     void md5OfATextNeverChanges();
     void ignoredFirstFormatStillSubstitutesTheRest();
@@ -159,6 +164,17 @@ void ItemTest::matchModGivesNothingOnMismatch()
     QCOMPARE(MeanOf({}), 0.0);
 }
 
+// What the table of all lines says one of them adds, as an item's table has it.
+static ModTable addedBy(const ModLineTable &lines, ModLineTable::LineId id)
+{
+    ModTable added;
+    lines.read().forEachAddend(id,
+                               [&added](const ModLineTable::Addend &addend, double value, size_t) {
+                                   added[addend.name] += value;
+                               });
+    return added;
+}
+
 // #1003: a line is read into the mod it is of and the numbers it has, and all
 // it adds to a mod table follows from that. The lines are written as the
 // samples of replies have them; which of them the game data does not know is
@@ -246,6 +262,87 @@ void ItemTest::aModLineIsReadForWhatItSays()
     ModTable table;
     AddModToTable(*data, line, table, unnamed);
     QTEST(table, "table");
+
+    // The table of all lines says the same of it.
+    const ModLineTable::LineId id = data->mod_lines()->idOf(*data, line, unnamed);
+    QTEST(addedBy(*data->mod_lines(), id), "table");
+    QCOMPARE(data->mod_lines()->text(id), line);
+}
+
+// A line has one record however often it is seen. One the game data does not
+// know has two: for the items that file it under its own text, and for those
+// that do not. Its text stays where it is while the table grows.
+void ItemTest::aModLineIsHeldOnce()
+{
+    constexpr UnnamedLine filed = UnnamedLine::FiledUnderItsText;
+    constexpr UnnamedLine dropped = UnnamedLine::Dropped;
+    const auto data = realStatTranslations();
+    ModLineTable &lines = *data->mod_lines();
+
+    const auto known = lines.idOf(*data, "+52 to maximum Life", filed);
+    QCOMPARE(lines.idOf(*data, "+52 to maximum Life", filed), known);
+    QCOMPARE(lines.idOf(*data, "+52 to maximum Life", dropped), known);
+    const auto unknown = lines.idOf(*data, "9% reduced Hiring Fee", filed);
+    QCOMPARE(lines.idOf(*data, "9% reduced Hiring Fee", filed), unknown);
+    QVERIFY(lines.idOf(*data, "9% reduced Hiring Fee", dropped) != unknown);
+    QCOMPARE(lines.read().lineCount(), size_t(3));
+
+    const QString *text = &lines.text(known);
+    for (int value = 0; value < 5000; ++value) {
+        const QString line = QString("+%1 to maximum Mana").arg(value);
+        QCOMPARE(lines.text(lines.idOf(*data, line, filed)), line);
+    }
+    QCOMPARE(&lines.text(known), text);
+    QCOMPARE(*text, QString("+52 to maximum Life"));
+    QCOMPARE(lines.read().lineCount(), size_t(5003));
+    // Five thousand lines of one mod have one template.
+    QVERIFY(lines.read().templateCount() < 10);
+}
+
+// The rule for a line's own text and the rule for the totals read this line's
+// number differently, and each keeps its own.
+void ItemTest::aLineWhoseReadingsDisagreeKeepsBoth()
+{
+    const auto data = GameData::Build({});
+    const QString line = "+.5% to Cold Resistance";
+    ModLineTable &lines = *data->mod_lines();
+
+    const ModTable totals = {{"+#% total to Cold Resistance", 0.5},
+                             {"+#% total Elemental Resistance", 0.5},
+                             {"+#% total Resistance", 0.5}};
+    ModTable filed = totals;
+    filed.emplace("+.#% to Cold Resistance", 5.0);
+    QCOMPARE(addedBy(lines, lines.idOf(*data, line, UnnamedLine::FiledUnderItsText)), filed);
+    QCOMPARE(addedBy(lines, lines.idOf(*data, line, UnnamedLine::Dropped)), totals);
+}
+
+// Two spellings of a name are one key, and so are a name that begins with
+// the word of a source and the rest of it under that source. A name no line
+// adds to has none.
+void ItemTest::aNameIsOneKeyWhateverItsCaseOrItsSource()
+{
+    const auto data = GameData::Build({});
+    ModLineTable &lines = *data->mod_lines();
+    const auto key_of = [&lines](const QString &name) {
+        const auto asked = lines.read().find(name);
+        return asked ? std::optional(asked->key) : std::nullopt;
+    };
+    lines.idOf(*data, "9% reduced Hiring Fee", UnnamedLine::FiledUnderItsText);
+    lines.idOf(*data, "9% Reduced hiring fee", UnnamedLine::FiledUnderItsText);
+    lines.idOf(*data, "Implicit Nonsense of Hats", UnnamedLine::FiledUnderItsText);
+
+    QVERIFY(key_of("#% reduced Hiring Fee").has_value());
+    QCOMPARE(key_of("#% REDUCED Hiring Fee"), key_of("#% reduced Hiring Fee"));
+    QVERIFY(key_of("explicit #% reduced Hiring Fee").has_value());
+    QVERIFY(key_of("explicit #% reduced Hiring Fee") != key_of("#% reduced Hiring Fee"));
+    QVERIFY(key_of("crafted #% reduced Hiring Fee") != key_of("explicit #% reduced Hiring Fee"));
+    QVERIFY(key_of("Implicit Nonsense of Hats").has_value());
+    QVERIFY(key_of("Implicit Nonsense of Hats") != key_of("Nonsense of Hats"));
+    const auto sourced = key_of("Implicit Nonsense of Hats");
+    QCOMPARE(lines.read().foldedText(*sourced), QString("implicit nonsense of hats"));
+    QCOMPARE(key_of("#% increased Hiring Fee"), std::nullopt);
+    QCOMPARE(key_of("scourge #% reduced Hiring Fee"), std::nullopt);
+    QCOMPARE(key_of(""), std::nullopt);
 }
 
 // The hash names the files of the image cache and is stored for the shop last

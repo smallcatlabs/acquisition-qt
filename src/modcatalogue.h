@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <optional>
 #include <set>
+#include <span>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -19,7 +20,7 @@ using ModNumbers = std::vector<double>;
 
 // The value of a mod line: the mean of its numbers, added up in their order,
 // or 0 when it has none (#265).
-double MeanOf(const ModNumbers &numbers);
+double MeanOf(std::span<const double> numbers);
 
 // The mod names a line can be filed under, built once from the stat
 // translations and not changed afterwards (GameData holds one).

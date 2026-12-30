@@ -388,6 +388,8 @@ set(ACQ_CORE
     src/locationinventory.h
     src/modcatalogue.cpp
     src/modcatalogue.h
+    src/modlinetable.cpp
+    src/modlinetable.h
     src/modlist.cpp
     src/modlist.h
     src/modnamelist.cpp
