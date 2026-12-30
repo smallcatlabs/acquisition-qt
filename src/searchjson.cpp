@@ -256,7 +256,52 @@ namespace {
         // A state as it is stored, and what of it may be left out or put in
         // its place.
         QString written;
+        // What such a state asks of an item (DescribeFilters).
+        QString asks;
     };
+
+    // How the stats are asked, for DescribeFilters: what a group of each
+    // type asks (MatchesGroup, filters/filtermatchers.cpp), and how a
+    // modifier is named.
+    QString ModsAsk()
+    {
+        // No default: a new type of group does not compile here until it is
+        // said.
+        const auto asks = [](StatGroupType type) -> QString {
+            switch (type) {
+            case StatGroupType::And:
+                return "every row matches";
+            case StatGroupType::Not:
+                return "no row matches";
+            case StatGroupType::If:
+                return "every row whose modifier the item has matches";
+            case StatGroupType::Count:
+                return "the number of rows that match is within the group's `min` and `max`";
+            case StatGroupType::WeightedSum:
+                return "the values of the rows that match, each times its row's `weight`, add "
+                       "up to within the group's `min` and `max`";
+            }
+            return {};
+        };
+        QStringList types;
+        for (const StatGroupType type : {StatGroupType::And,
+                                         StatGroupType::Not,
+                                         StatGroupType::If,
+                                         StatGroupType::Count,
+                                         StatGroupType::WeightedSum}) {
+            types << QString("`%1` (%2)").arg(Stored(type).remove('"'), asks(type));
+        }
+        return QString("An item matches when it matches every group. A row matches when the item "
+                       "has the modifier, with a value within the row's `min` and `max`. A group's "
+                       "`type` is %1. `\"enabled\":false` switches a row or a group off. `mod` is "
+                       "the modifier's name: its line as the game writes it, with `#` for each "
+                       "number (`+#% to Cold Resistance`); a source and a space before that, for "
+                       "the lines of that source alone (`implicit +# to maximum Life`; the sources "
+                       "are %2); or a total that several lines add up to (`+#% total to Cold "
+                       "Resistance`). A name that is no modifier's is refused with the nearest "
+                       "names, so part of a name finds the whole")
+            .arg(types.join(", "), Named(StatSources()));
+    }
 
     // No case for the rest: a new kind of filter does not compile here until
     // it has a name.
@@ -264,25 +309,36 @@ namespace {
     {
         Kind operator()(const TextPayload &) const
         {
-            return {"text", Stored(TextState{.query = "dump"})};
+            return {"text",
+                    Stored(TextState{.query = "dump"}),
+                    "What the filter reads holds the text, case ignored"};
         }
         Kind operator()(const ComboPayload &) const
         {
-            return {"list", Stored(ComboState{.value = "Rare"}) + " with one of its choices"};
+            return {"list",
+                    Stored(ComboState{.value = "Rare"}) + " with one of its choices",
+                    "The choice, written in any case"};
         }
         Kind operator()(const MinMaxPayload &) const
         {
-            return {"range", Stored(MinMaxState{.min = 1, .max = 2}) + " with either or both"};
+            return {"range",
+                    Stored(MinMaxState{.min = 1, .max = 2}) + " with either or both",
+                    "The item's number is within the bounds; an item that has no such number "
+                    "matches no bound"};
         }
         Kind operator()(const BoolPayload &) const
         {
-            return {"flag", Stored(BoolState{.choice = true}) + " or false"};
+            return {"flag",
+                    Stored(BoolState{.choice = true}) + " or false",
+                    "The item has it, or with false has it not"};
         }
         Kind operator()(const SocketsPayload &) const
         {
             return {"sockets",
                     Stored(SocketsState{.r = 1, .g = 1, .b = 1, .w = 1, .min = 4, .max = 6})
-                        + " with any of them"};
+                        + " with any of them",
+                    "At least so many red, green, blue and white sockets, and a number of "
+                    "sockets within `min` and `max`, among those the filter is of"};
         }
         Kind operator()(const ModsPayload &) const
         {
@@ -294,7 +350,8 @@ namespace {
                                                            .weight = 2}},
                                                  .min = 1,
                                                  .max = 2}}})
-                        + ", where a row needs only its `mod` and a group only its `rows`"};
+                        + ", where a row needs only its `mod` and a group only its `rows`",
+                    ModsAsk()};
         }
     };
 
@@ -465,4 +522,57 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
         return std::unexpected(refused);
     }
     return read;
+}
+
+QString DescribeFilters(const FilterCatalog &catalog)
+{
+    QStringList switched;
+    for (const FilterGroup group : SwitchedGroups(catalog)) {
+        switched << GroupName(group);
+    }
+    QStringList lines{
+        QString("`filters` of `search` is what each filter of Acquisition's search form asks, "
+                "as Acquisition stores a search: {\"<id>\": <state>, ...}, with a key for each "
+                "filter that asks something. An item matches when it matches every filter. "
+                "`off`, beside `filters`, lists the groups of filters that are switched off and "
+                "ask nothing, of %1: {\"filters\": {...}, \"off\": [\"%2\"]}. What is not read "
+                "whole is refused, and the sentence names what there is.")
+            .arg(Named(switched), switched.value(0)),
+        QString(),
+        "A state is written by the filter's kind:",
+    };
+
+    // Each kind once, at the first filter of it, and the filters by their
+    // groups, both in the catalogue's order.
+    QStringList kinds;
+    std::vector<std::pair<FilterGroup, QStringList>> groups;
+    for (const FilterSpec &spec : catalog) {
+        const Kind kind = std::visit(KindOf{}, spec.payload);
+        if (!kinds.contains(kind.name)) {
+            kinds << kind.name;
+            lines << QString("  %1: %2. %3.").arg(kind.name, kind.written, kind.asks);
+        }
+        QString line = QString("  %1 (%2): %3").arg(spec.id, spec.caption, kind.name);
+        if (const auto *list = std::get_if<ComboPayload>(&spec.payload)) {
+            QStringList choices = list->choices;
+            choices.removeAll(list->anySentinel);
+            line += ": " + choices.join(", ");
+        } else if (const auto *sockets = std::get_if<SocketsPayload>(&spec.payload)) {
+            line += (sockets->scope == SocketsScope::Item) ? ", of the item"
+                                                           : ", of one group of linked sockets";
+        }
+        if (groups.empty() || (groups.back().first != spec.group)) {
+            groups.push_back({spec.group, {}});
+        }
+        groups.back().second << line;
+    }
+
+    lines << QString()
+          << "The filters, as `id (its name): kind`, and for "
+             "a list its choices, by group:";
+    for (const auto &[group, filters] : groups) {
+        lines << GroupName(group);
+        lines << filters;
+    }
+    return lines.join('\n');
 }

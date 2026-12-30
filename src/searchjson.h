@@ -58,3 +58,12 @@ struct SearchFilters
 std::expected<SearchFilters, QString> ReadFilters(const QString &json,
                                                   const FilterCatalog &catalog,
                                                   const ModNameList &mod_names);
+
+// What ReadFilters reads, said for a caller who has not seen a stored search:
+// how `filters` and `off` are written, how a state of each kind of filter is
+// written and what it asks, and every filter of `catalog` by its group, with
+// its id, its caption, its kind and, for a list, its
+// choices. It is printed from the catalogue and from the states as they are
+// stored, so a filter that is added is in it, and a member that is renamed
+// is renamed in it. Lines of text, for a reader who reads all of it.
+QString DescribeFilters(const FilterCatalog &catalog);

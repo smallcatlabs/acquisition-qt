@@ -55,10 +55,10 @@ check control items {"search": {"tab": "Search 3"}}
 # One search is asked, not two; and a caption is a text.
 check control items {"search": {"tab": "Search 1", "trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}}
   | (the tool could not)
-  | search has both `tab` and `trade`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | search has both `tab` and `trade`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
 check control items {"search": {"tab": 1}}
   | (the tool could not)
-  | `tab` is not a text: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | `tab` is not a text: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
 
 # The tool looked: the window shows the tab it showed, with the rows it had.
 check search tabs

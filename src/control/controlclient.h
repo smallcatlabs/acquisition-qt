@@ -83,6 +83,8 @@ ControlAnswer CallControl(const QDir &data_dir,
 // started later; only a call goes to the running application, each on a
 // connection of its own. Both answer the tool `help` themselves
 // (ControlHelpAnswer): it is the table in full, and needs no application.
+// Its one topic that is not of the table, the filters a search can ask, goes
+// to the application as a call does.
 enum class ControlMode { Control, Mcp };
 std::optional<ControlMode> ControlModeOf(int argc, char *argv[]);
 

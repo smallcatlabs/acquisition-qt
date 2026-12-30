@@ -136,6 +136,15 @@ acquisition control help '{"topic": "items"}'
 acquisition control help '{"topic": "places"}'
 ```
 
+One topic more, `filters`, lists every filter a
+[search](#filters-of-your-own-filters) can ask. That one is answered by the
+Acquisition that is running, since the item types it lists are those of the
+game data Acquisition has loaded:
+
+```
+acquisition control help '{"topic": "filters"}'
+```
+
 **Quoting the arguments.** The examples on this page are written for a shell
 of Linux or macOS, with the JSON in single quotes. On Windows, where the
 help of `acquisition control` shows the same three forms:
@@ -225,7 +234,7 @@ What the client gets:
 - **An answer also when Acquisition is not running.** The list of tools and
   `help` are answered by the server itself. Any other call then answers, as
   a tool's error and not as a failure of the server, that nothing answers
-  for the data directory.
+  for the data directory; so does `help` with the topic `filters`.
 - **The protocol's revisions 2026-07-28 and 2025-11-25.** A client that
   opens with `initialize` is answered in the second.
 
@@ -291,7 +300,7 @@ worth.
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each |
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
 | `searches` | looks | the search tabs of the window: the name of each, how many items match it, which one is shown, and its search as a trade site link |
-| `help` | looks | one tool or one argument in full, named by its argument `topic`; without it, the topics. Answered without Acquisition |
+| `help` | looks | one tool or one argument in full, named by its argument `topic`; without it, the topics. Answered without Acquisition. With the topic `filters`, every filter a search can ask, which the running Acquisition answers |
 
 ### `tabs`
 
@@ -665,6 +674,14 @@ search form.
   `acquisition.` (`acquisition.priced`, `acquisition.tab`,
   `acquisition.legacy`). So this says what a trade link cannot: whether an
   item has a price, which tab it is in, whether it is legacy.
+- `help` with the topic `filters` lists every filter: its id, its name, its
+  kind, and for a list its choices, such as the item types of the *Type*
+  list, which it calls *Category*. It is a text of about 6,500 characters.
+
+  ```
+  acquisition control help '{"topic": "filters"}'
+  ```
+
 - How a filter is written follows its kind:
 
   | Kind | Written | Asks |

@@ -106,6 +106,7 @@ endforeach()
 run(0 control help --data-dir "${data}")
 expect("${printed}" "`items`" "The topics of `control help`")
 expect("${printed}" "`places`" "The topics of `control help`")
+expect("${printed}" "`filters`" "The topics of `control help`")
 run(0 control help "{\"topic\": \"items\"}" --data-dir "${data}")
 expect("${printed}" "^items \\(looks\\): " "`control help` of a tool")
 expect("${printed}" "`matched_nothing` holds" "`control help` of a tool")
@@ -115,6 +116,13 @@ expect("${printed}" "^places \\(object\\): [^\n]*The values of one key are alter
     "`control help` of an argument")
 run(1 control help "{\"topic\": \"nonesuch\"}" --data-dir "${data}")
 expect("${printed}" "there is no topic `nonesuch`: the topics are `status`" "`control help` of no topic")
+# One topic is not of the table: the filters a search can ask are those of
+# the running application, with its game data (#985). So that topic is asked
+# of the application as a tool is, and here nothing answers.
+run(3 control help "{\"topic\": \"filters\"}" --data-dir "${data}")
+expect("${said}" "^Nothing answers for the data directory [^\n]*no-acquisition-runs-here: [^\n]*\n$"
+    "Standard error of `control help` of the filters")
+expect("${printed}" "^$" "Standard output of `control help` of the filters")
 # An argument it does not have is refused here as the application refuses one
 # of any tool, and not taken for a call without a topic.
 run(1 control help "{\"topci\": \"items\"}" --data-dir "${data}")

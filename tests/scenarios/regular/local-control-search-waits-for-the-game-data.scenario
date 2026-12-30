@@ -21,6 +21,10 @@ check control searches
 check control items {"search": {"filters": {"type_filters.category": {"value": "Helmets"}}}}
   | (the tool could not)
   | The game data has not loaded yet. Try again in a moment.
+# And so is the help's list of the filters, which names those choices.
+check control help {"topic": "filters"}
+  | (the tool could not)
+  | The game data has not loaded yet. Try again in a moment.
 release game data
 check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}, "limit": 0}
   | {

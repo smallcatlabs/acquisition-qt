@@ -1441,6 +1441,14 @@ std::expected<SearchFilters, QString> MainWindow::ReadSearchFilters(const QStrin
     return ReadFilters(json, m_filter_catalog, m_mod_names);
 }
 
+std::expected<QString, QString> MainWindow::DescribeSearchFilters() const
+{
+    if (!m_game_data) {
+        return std::unexpected(NO_GAME_DATA);
+    }
+    return DescribeFilters(m_filter_catalog);
+}
+
 std::expected<TradeSearch, QString> MainWindow::ReadTradeSearch(const QString &link) const
 {
     if (!m_game_data) {

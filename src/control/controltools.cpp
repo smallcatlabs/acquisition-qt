@@ -66,7 +66,8 @@ namespace {
         static const std::array keys{
             SearchKey{kFiltersKey,
                       "what each filter of the search form asks, under the filter's id, as "
-                      "{\"misc_filters.ilvl\": {\"min\": 75}}",
+                      "{\"misc_filters.ilvl\": {\"min\": 75}}: `help` with the topic `filters` "
+                      "lists the filters",
                       "what each filter of Acquisition's search form asks, in the form "
                       "Acquisition stores a search in: a JSON object with a key for each filter "
                       "that asks something, which is the filter's id, and under it the filter's "
@@ -85,7 +86,8 @@ namespace {
                       "is not of the filter's kind, how one is written; for a choice a list "
                       "does not have, its choices; for a modifier that no item and no game "
                       "data has, the nearest names. It is refused until the game data has "
-                      "loaded",
+                      "loaded. `help` with the topic `filters` says how a filter of each kind "
+                      "is written, and lists every filter with its id, its kind and its choices",
                       {{"type", "object"}}},
             SearchKey{kTradeKey,
                       "a search link of the Path of Exile 1 trade site, or the id at its end",
@@ -375,20 +377,27 @@ const std::vector<ControlTool> &ControlTools()
          "A tool or an argument in full",
          "Says a tool or an argument in full: every key of a tool's answer and every case, or "
          "all that an argument takes. `topic` is the name of a tool or of an argument "
-         "(`places`, `search`). Without it the topics are listed. It needs no Acquisition "
-         "running.",
+         "(`places`, `search`), or `filters` for every filter a search can ask and how each "
+         "is written. Without it the topics are listed. It needs no Acquisition running, but "
+         "for `filters`.",
          "Says in full what the list of the tools says shortly. With `topic` the name of a "
          "tool, the answer is what the tool does, every key of what it answers, the cases in "
          "which it refuses or answers differently, and each of its arguments in full. With "
-         "`topic` the name of an argument, it is that argument in full. Without `topic` it "
+         "`topic` the name of an argument, it is that argument in full. With the topic "
+         "`filters` it is what `filters` of `search` takes: how a filter of each kind is "
+         "written, and every filter of Acquisition's search form with its id, its name, its "
+         "kind and, for a list, its choices. Without `topic` it "
          "lists the topics. The answer is a text, not JSON. `acquisition control` and "
          "`acquisition mcp` answer it themselves, so it is answered where nothing else is: "
          "while Acquisition is not running, nobody is logged in, or Settings > Allow local "
-         "control is switched off.",
+         "control is switched off. The topic `filters` alone is the running Acquisition's to "
+         "say, since the item types a search can ask for are those of the game data it has "
+         "loaded: it is answered as any other tool is.",
          {{kTopicArgument,
            {{"type", "string"},
             {"description",
-             "The name of a tool or of an argument. Without it the topics are listed."}}}},
+             "The name of a tool or of an argument, or `filters`. Without it the topics are "
+             "listed."}}}},
          ControlKind::Look},
     };
     return table;
@@ -442,7 +451,8 @@ namespace {
                                            : argument.detail);
     }
 
-    // The topics: the tools, then their arguments, each name once.
+    // The topics: the tools, then their arguments, each name once, then the
+    // filters of a search.
     QStringList HelpTopics()
     {
         QStringList topics;
@@ -456,12 +466,13 @@ namespace {
                 }
             }
         }
+        topics << kFiltersTopic;
         return topics;
     }
 
 } // namespace
 
-mcp::Called ControlHelpAnswer(const QJsonObject &arguments)
+std::optional<mcp::Called> ControlHelpAnswer(const QJsonObject &arguments)
 {
     // Refused as mcp::Protocol refuses an argument a tool does not have, in
     // its words: `acquisition control` answers this tool without one.
@@ -482,6 +493,9 @@ mcp::Called ControlHelpAnswer(const QJsonObject &arguments)
         return mcp::Text(QString("`%1` is not a text: %2").arg(kTopicArgument, topics), true);
     }
     const QString topic = given.toString();
+    if (topic == kFiltersTopic) {
+        return std::nullopt;
+    }
     if (const ControlTool *tool = FindControlTool(topic)) {
         QStringList lines{QString("%1 (%2): %3")
                               .arg(tool->name,
@@ -515,5 +529,6 @@ mcp::Server ControlServerInfo()
             "its menu entry Settings > Allow local control is switched on; otherwise each call "
             "says so. A tool that looks changes nothing in the window. A tool that acts does "
             "what the window's own menu does, and the user sees it happen. Begin with status. "
-            "The tools are described shortly: `help` says one of them, or an argument, in full."};
+            "The tools are described shortly: `help` says one of them, or an argument, in full, "
+            "and with the topic `filters` every filter a search can ask."};
 }

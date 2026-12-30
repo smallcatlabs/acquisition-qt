@@ -240,9 +240,20 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
     case ControlToolId::Searches:
         return searches();
     case ControlToolId::Help:
-        return ControlHelpAnswer(arguments);
+        return help(arguments);
     }
     return mcp::Text(QString("the tool `%1` is not done").arg(tool.name), true);
+}
+
+mcp::Called ControlService::help(const QJsonObject &arguments) const
+{
+    if (const auto said = ControlHelpAnswer(arguments)) {
+        return *said;
+    }
+    // The topic that the table of the tools does not hold (kFiltersTopic):
+    // the filters a search can ask, printed from the window's.
+    const auto filters = m_main_window.DescribeSearchFilters();
+    return mcp::Text(filters ? *filters : filters.error(), !filters);
 }
 
 mcp::Called ControlService::status() const

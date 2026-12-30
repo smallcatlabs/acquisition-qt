@@ -114,13 +114,13 @@ check control items {"search": {"trade": "H4sIAAAAAAAA_02NSwrDMAxE7zJrU9pFKOgqIR
 # The argument is refused where it cannot be read, with the keys there are.
 check control items {"search": {"link": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}}
   | (the tool could not)
-  | search has no key `link`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | search has no key `link`: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
 check control items {"search": {"trade": 5}}
   | (the tool could not)
-  | `trade` is not a text: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | `trade` is not a text: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
 check control items {"search": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}
   | (the tool could not)
-  | search is not a JSON object: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
+  | search is not a JSON object: search takes one of `filters` (what each filter of the search form asks, under the filter's id, as {"misc_filters.ilvl": {"min": 75}}: `help` with the topic `filters` lists the filters), `trade` (a search link of the Path of Exile 1 trade site, or the id at its end), `tab` (the name of one of the window's search tabs)
 
 # `null` is as if it were left out, and so is a search that asks nothing.
 check control items {"search": null, "limit": 0}

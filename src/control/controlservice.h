@@ -45,6 +45,7 @@ public:
     mcp::Called call(const mcp::Tool &tool, const QJsonObject &arguments);
 
 private:
+    mcp::Called help(const QJsonObject &arguments) const;
     mcp::Called status() const;
     mcp::Called tabs(const QJsonObject &arguments) const;
     mcp::Called menu(const QJsonObject &arguments);
