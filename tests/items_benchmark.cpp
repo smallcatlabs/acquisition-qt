@@ -36,7 +36,9 @@
 //                 --league narrow what is read. Nothing of it is printed
 //                 but counts and sizes: no name, no note, no id.
 //   --replies <d> A directory of reply files in place of the fixtures; may
-//                 be given several times.
+//                 be given several times. With --fill 1 it is how a real
+//                 account is measured whose store is of another schema: an
+//                 export of the store (tests/export_replies.py).
 //   --fill <k>    The fixtures are cut down to a few items a reply (three,
 //                 on average), where one real account has 40 (664 replies,
 //                 26,000 items: BUILD.md, "The audit"). So a reply of the

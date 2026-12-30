@@ -929,7 +929,11 @@ process, one process at a time, on a machine that does nothing else: the
 load is timed once, being what builds the world, every other timing is the
 median of `--runs` runs (5 unless said), a memory figure is of one run, and
 a build of GCC or Clang that is not optimized says so in its first line
-(MSVC does not tell the program). The
+(MSVC does not tell the program). The runs whose numbers are reported were
+each pinned to one core (`taskset -c <n> ./build/release/tests/items_benchmark
+...`): the program has one thread, and one that the scheduler moves loses
+its caches and, where the cores are of two kinds, changes its speed in the
+middle of a timing. The
 program ends with a sentence, and measures nothing, when the world asked
 for needs more memory than the machine has free. `--out` writes the same
 lines as JSON, with the world they are of, to a new file: a name that exists
@@ -959,6 +963,14 @@ id, and not the values it chose to search for. `--write-store <dir>` writes
 the fixtures into a new user store in an empty directory, to try `--store`
 on a store that is nobody's; it is refused together with `--store` or
 `--replies`, so it copies no account's replies.
+
+`--store` reads the columns of this version's stores, so a store of another
+schema is measured from its export: `--replies <replies-dir> --fill 1`
+reads a directory that `tests/export_replies.py` wrote ("Real replies",
+above) in place of the fixtures, each reply as it is, and may be given
+several times. The searches chosen are then printed, as for the fixtures:
+they are texts of the game, a modifier's name or a category, and say which
+of them the account has most of.
 
 ### Mutation check (hand-run, not a test)
 
