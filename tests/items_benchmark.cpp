@@ -124,20 +124,30 @@
 //
 // The texts: of every text an item holds (its name, type line, base type,
 // icon, category, class, id and note, each property's and requirement's name
-// and value in every form the item keeps it in, each modifier line, each key
-// of the modifier table, and the texts of its place) how many there are, how
+// and value in every form the item keeps it in, each modifier line, and the
+// texts of its place) how many there are, how
 // many buffers hold them, how many are distinct, the bytes as held and the
 // bytes if each distinct text were held once. Qt shares a buffer between
 // copies of a string, so buffers are told apart by their address and a
 // shared one is counted once, under the first kind that has it. A buffer's
 // bytes are its header and its capacity, without the allocator's rounding.
 // A text that was never allocated (a literal of the program) has no buffer.
+// An item holds a modifier line as an id, and the text is in the table of
+// lines the items share (ModLineTable): the count is of the items' lines, and
+// the buffers are the table's.
 // Not reached, since the item has no reader for them: the inventory id and
 // the sort name of the place, and the reasons of the legacy kinds.
 //
+// The table of modifier lines, as modifier_table.*: how many distinct lines
+// it holds, the templates, names, addends and numbers they are made of, and
+// the bytes of its records, by its own gauge (an estimate) and without the
+// texts, which modifier_line counts. It is part of the heap after the load
+// and of what an item is said to take there. It grows with the lines that
+// differ, so in a repeated world it is as small as it can be.
+//
 // A refilter, for each of eleven searches: the matching alone (the loop of
-// Search::FilterItems over every item, MatchesFilter for each filter in
-// force), the whole of Search::FilterItems in the By Tab and in the By Item
+// Search::FilterItems over every item, with the ItemMatcher it makes, whose
+// reading of the table of lines is in it), the whole of Search::FilterItems in the By Tab and in the By Item
 // view, and the sort pass the window makes after it (ItemsModel::sort), which
 // is where the views differ: By Tab it sorts no bucket of a search that
 // filters nothing and every bucket of one that filters, By Item it sorts all
@@ -992,7 +1002,6 @@ namespace {
         RequirementName,
         RequirementValue,
         ModifierLine,
-        ModifierTableKey,
         Place,
     };
     constexpr std::array kTextKinds{"name",
@@ -1008,7 +1017,6 @@ namespace {
                                     "requirement_name",
                                     "requirement_value",
                                     "modifier_line",
-                                    "modifier_table_key",
                                     "place"};
 
     // Every text an item holds that it has a reader for, with its kind: a
@@ -1179,6 +1187,21 @@ namespace {
         results.add("texts.all.held_once_per_item",
                     static_cast<double>(all_once) / item_count,
                     "bytes");
+
+        // The items of one load share one table.
+        const auto lines = items.front()->mod_line_table().read();
+        const auto count = [&results](const char *name, size_t number, const char *unit) {
+            results.add(QString("modifier_table.") + name, static_cast<double>(number), unit);
+        };
+        count("lines", lines.lineCount(), "lines");
+        count("templates", lines.templateCount(), "templates");
+        count("names", lines.nameCount(), "names");
+        count("addends", lines.addendCount(), "addends");
+        count("numbers", lines.numberCount(), "numbers");
+        results.add("modifier_table.records",
+                    static_cast<double>(lines.recordBytes()) / kMegabyte,
+                    "MB",
+                    3);
         return all.held_bytes;
     }
 

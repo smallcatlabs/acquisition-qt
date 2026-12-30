@@ -40,7 +40,8 @@ enum class UnnamedLine; // modlist.h
 //
 // The table does not shrink: the lines of items that have gone stay until
 // the table goes, with the session's game data. That is meant. A line is
-// about a hundred and fifty bytes, and most come back with the next item.
+// about three hundred bytes with its text (items_benchmark says), and most
+// come back with the next item.
 //
 // Threads. A line is never changed once it is in the table, and its text
 // never moves, so a text is read without the lock (text()). Everything else
