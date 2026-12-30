@@ -280,6 +280,10 @@ public:
     // given, nothing is started. The window's handler (OnRefreshSelected)
     // and the control of #930 both call it.
     void RefreshTabs(const std::vector<ItemLocation> &locations);
+    // Fetches the list of the stash tabs and the list of the characters,
+    // and no place's items. The window's entry Tabs > Fetch tabs list and
+    // the control of #985 (`refresh` with `lists_only`) both call it.
+    void OnFetchTabsList();
     // Writes the refresh checkbox of each place given, where the store
     // takes it, and redraws the checkboxes. The window's handlers
     // (OnCheckAll, OnUncheckAll, CheckSelected) and the control of #930
@@ -288,7 +292,6 @@ public:
 
 private slots:
     // Tabs menu actions
-    void OnFetchTabsList();
     void OnRefreshCheckedTabs();
     void OnRefreshAllTabs();
     void OnSetAutomaticTabRefresh();

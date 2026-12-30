@@ -41,7 +41,9 @@ namespace {
 
     // The places of a tool that acts on them (placeselector.h). An act is
     // told what it acts on, so its `places` is required, and every place is
-    // said on purpose, as {}.
+    // said on purpose, as {}. `refresh` is told so too, and refuses a call
+    // that says neither `places` nor `lists_only`: the list of the tools
+    // cannot call an argument required that one call leaves out.
     ControlArgument PlacesToActOn()
     {
         ControlArgument places = PlacesArgument();
@@ -273,19 +275,28 @@ const std::vector<ControlTool> &ControlTools()
         {ControlToolId::Refresh,
          "refresh",
          "Refresh stash tabs and characters",
-         "Fetches the stash tabs and characters `places` selects from the game again. "
-         "`places` is required, and {} means every one. It answers at once with "
-         "`refresh_running` and the rows of the places, and `status` says how the refresh "
-         "ends. It is refused while a refresh runs. A refresh that ends clean posts the user's "
-         "forum shop if it has changed, where `status` says `automatic_shop_update` is true.",
+         "Fetches the stash tabs and characters `places` selects from the game again; {} means "
+         "every one. With `lists_only` in place of `places` it fetches the lists of them alone: "
+         "new ones come to be known, and no items. It answers at once with `refresh_running` "
+         "and the rows of the places, and `status` says how the refresh ends. It is refused "
+         "while a refresh runs. A refresh that ends clean posts the user's forum shop if it has "
+         "changed, where `status` says `automatic_shop_update` is true.",
          "Refreshes the stash tabs and characters `places` selects: Acquisition fetches them "
          "from the game again, as Refresh Selected in its window does for the rows selected "
-         "there. `places` is required: {} means every stash tab and character. The answer is "
+         "there. A call gives `places`, where {} means every stash tab and character, or "
+         "`lists_only`, and is refused with neither and with both. With `lists_only` true it "
+         "fetches the list of the stash tabs and the list of the characters and nothing else, as "
+         "Tabs > Fetch tabs list in the window does: a stash tab or a character that is new in "
+         "the game comes to be known, and `tabs` lists it afterwards; what a row of `tabs` says "
+         "of a place from the lists, such as its name and its folder, is brought up to date; and "
+         "no place's items are fetched. The answer is "
          "one JSON object and comes at once, before anything is fetched. `refresh_running` says "
          "whether a refresh runs now, as the same key of `status` does: true where the tool "
          "has started one. `matched`, `places`, `left_out` and `matched_nothing` say of which "
-         "places, as `tabs` answers them, each row as it was before the refresh. Call `status` "
-         "to follow the refresh and to see how it ended. Where `places` selects nothing, "
+         "places, as `tabs` answers them, each row as it was before the refresh; with "
+         "`lists_only` the answer has none of the four. Call `status` "
+         "to follow the refresh and to see how it ended: fetching the lists alone is a refresh "
+         "there too. Where `places` selects nothing, "
          "nothing is started and `refresh_running` is false. Where places are selected and "
          "`refresh_running` is false all the same, none will end: Acquisition started none, as "
          "for a stash tab that the game no longer lists, or the refresh failed at once, and "
@@ -295,7 +306,21 @@ const std::vector<ControlTool> &ControlTools()
          "later. A refresh started here ends as one started in the window does, "
          "the automatic shop update included: where `status` says `automatic_shop_update` is "
          "true, a refresh that ends clean posts the user's forum shop if it has changed.",
-         {PlacesToActOn(), LimitArgument()},
+         {PlacesArgument(),
+          {kListsOnlyArgument,
+           {{"type", "boolean"},
+            {"description",
+             "True fetches the list of the stash tabs and the list of the characters, and no "
+             "items. `places` is refused with it."}},
+           false,
+           "True fetches the list of the stash tabs and the list of the characters from the "
+           "game and nothing else, as Tabs > Fetch tabs list in Acquisition's window does. It "
+           "is how a stash tab or a character that is new in the game comes to be known, and "
+           "how what the lists say of a place, such as its name and its folder, is brought up "
+           "to date without its items being fetched. `places` says whose items to fetch, and "
+           "here none are: a call that gives both is refused, also with {} for `places`. False "
+           "is as a call without the argument."},
+          LimitArgument()},
          ControlKind::Act},
         {ControlToolId::Check,
          "check",
@@ -664,10 +689,11 @@ mcp::Server ControlServerInfo()
             "characters; `items` lists the items, or those that match a search; `show` says one "
             "item in full; `searches` lists the window's search tabs with their filters. A tool "
             "that acts does what the window itself does, and the user sees it happen: `refresh` "
-            "fetches stash tabs and characters from the game again, which can post the user's "
-            "forum shop; `check` ticks or clears their refresh check boxes; `menu` triggers an "
-            "entry of the Tabs menu; `open_search` makes a search tab, or replaces the filters "
-            "of one for good; `close_search` closes a search tab for good. The tools are "
+            "fetches stash tabs and characters from the game again, or with `lists_only` the "
+            "lists of them alone, and can post the user's forum shop; `check` ticks or clears "
+            "their refresh check boxes; `menu` triggers an entry of the Tabs menu; `open_search` "
+            "makes a search tab, or replaces the filters of one for good; `close_search` closes "
+            "a search tab for good. The tools are "
             "described shortly: `help` says one of them, or an argument, in full, and with the "
             "topic `filters` every filter a search can ask."};
 }

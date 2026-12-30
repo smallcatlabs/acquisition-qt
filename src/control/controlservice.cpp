@@ -562,7 +562,35 @@ mcp::Called ControlService::menu(const QJsonObject &arguments)
 
 mcp::Called ControlService::refresh(const QJsonObject &arguments)
 {
-    const auto selected = selectPlacesToActOn("refresh", arguments);
+    const char *places = PlacesArgument().name;
+    const QJsonValue lists = arguments.value(kListsOnlyArgument);
+    if (IsGiven(lists) && !lists.isBool()) {
+        return mcp::Text(QString("`%1` is neither true nor false").arg(kListsOnlyArgument), true);
+    }
+    const bool lists_only = lists.toBool();
+    const bool places_given = IsGiven(arguments.value(places));
+    // `places` says whose items to fetch. The lists alone are no place's
+    // items, so a call that says both is refused, and not read as either.
+    if (lists_only && places_given) {
+        return mcp::Text(
+            QString("refresh with `%1` takes no `%2`: it fetches the list of the stash tabs and "
+                    "the list of the characters and no place's items, so `%2` has nothing to "
+                    "select. Leave out `%2` for the lists alone, or `%1` to refresh the places")
+                .arg(kListsOnlyArgument, places),
+            true);
+    }
+    // An act is told what it acts on, as `check` is (selectPlacesToActOn).
+    if (!lists_only && !places_given) {
+        return mcp::Text(
+            QString("refresh takes `%1`, the stash tabs and characters to act on: {\"%1\": {}} "
+                    "means every one, and {\"%2\": true} in its place fetches the lists of them "
+                    "alone")
+                .arg(places, kListsOnlyArgument),
+            true);
+    }
+    // No place with `lists_only`: the answer then has no rows.
+    const std::expected<PlaceSelection, QString> selected = lists_only ? PlaceSelection()
+                                                                       : selectPlaces(arguments);
     if (!selected) {
         return mcp::Text(selected.error(), true);
     }
@@ -588,12 +616,16 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
                          true);
     }
     // The rows are the places as they are before anything is fetched.
-    QJsonObject answer = placesAnswer(*selected, *limit);
+    QJsonObject answer = lists_only ? QJsonObject() : placesAnswer(*selected, *limit);
     // Called here and not queued, as `menu` queues what it triggers: nothing
     // is run between the questions above and this call, so the items are
     // loaded and no other refresh has started, and both boxes the call
     // could open are ruled out.
-    m_main_window.RefreshTabs(selected->places);
+    if (lists_only) {
+        m_main_window.OnFetchTabsList();
+    } else {
+        m_main_window.RefreshTabs(selected->places);
+    }
     // Whether a refresh runs is read from the worker, not concluded from the
     // places, and answered under the key `status` has for it: that is true
     // in every case, where "started" would be wrong in the last one here.
@@ -608,7 +640,7 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     answer.insert("refresh_running", running);
     if (running) {
         answer.insert("then", "status says what follows");
-    } else if (!selected->places.empty()) {
+    } else if (lists_only || !selected->places.empty()) {
         answer.insert("then", "no refresh runs: status says why");
     }
     return Json(answer);

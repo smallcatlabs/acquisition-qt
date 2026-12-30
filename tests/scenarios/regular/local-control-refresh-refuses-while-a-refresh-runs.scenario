@@ -37,6 +37,19 @@ check control refresh {"places": {"names": ["KB/CF Champ"]}}
 check control refresh {"places": {"names": ["Sale 9"]}}
   | (the tool could not)
   | a refresh is running, so none was started: `status` says whether one runs, and how the last one ended
+# The lists alone are a refresh too. The window's entry for them is off
+# while a refresh runs, as its other entries that start one are.
+check control refresh {"lists_only": true}
+  | (the tool could not)
+  | a refresh is running, so none was started: `status` says whether one runs, and how the last one ended
+check menu Tabs
+  | Fetch tabs list (off)
+  | Refresh checked tabs (off)
+  | Refresh all tabs (off)
+  | Auto refresh checked tabs
+  | Auto refresh interval...
+  | Get map stashes
+  | Get unique stashes
 check dialogs
 
 # The refresh that ran is the one that was started, and it ends as it would.

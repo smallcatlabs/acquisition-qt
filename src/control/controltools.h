@@ -118,6 +118,11 @@ const QStringList &ControlMenuActions();
 // The argument of `menu` that names the action to trigger.
 inline constexpr const char *kActionArgument = "action";
 
+// The argument of `refresh` that says to fetch the list of the stash tabs
+// and the list of the characters and nothing else, with true. It stands in
+// the place of `places`, which says whose items to fetch.
+inline constexpr const char *kListsOnlyArgument = "lists_only";
+
 // The argument of `check` that says what to write: true checks the places
 // selected, false unchecks them. The selector's key of the same name
 // (placeselector.h) says which places are meant.

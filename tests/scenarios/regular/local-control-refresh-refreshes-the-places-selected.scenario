@@ -64,10 +64,10 @@ check control refresh {"places": {"types": []}}
 # tool that looks takes every place. So is a `places` that cannot be read.
 check control refresh
   | (the tool could not)
-  | refresh takes `places`, the stash tabs and characters to act on: {"places": {}} means every one
+  | refresh takes `places`, the stash tabs and characters to act on: {"places": {}} means every one, and {"lists_only": true} in its place fetches the lists of them alone
 check control refresh {"places": null, "limit": 1}
   | (the tool could not)
-  | refresh takes `places`, the stash tabs and characters to act on: {"places": {}} means every one
+  | refresh takes `places`, the stash tabs and characters to act on: {"places": {}} means every one, and {"lists_only": true} in its place fetches the lists of them alone
 check control refresh {"places": {"name": ["Market"]}}
   | (the tool could not)
   | places has no key `name`: places takes `names` (a list of texts), `types` (a list of texts), `ids` (a list of texts), `checked` (true or false)

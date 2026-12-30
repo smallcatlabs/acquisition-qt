@@ -17,6 +17,9 @@ check control refresh {"places": {}}
 check control refresh {"places": {"names": ["Market"]}}
   | (the tool could not)
   | Acquisition still loads the stash tabs, characters and items it stored, so no refresh was started: `status` says when they are loaded, as `items_loaded`
+check control refresh {"lists_only": true}
+  | (the tool could not)
+  | Acquisition still loads the stash tabs, characters and items it stored, so no refresh was started: `status` says when they are loaded, as `items_loaded`
 check dialogs
 release game data
 check api

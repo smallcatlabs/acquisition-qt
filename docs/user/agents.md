@@ -41,7 +41,9 @@ it happen. Act when the user asked for it, or ask first. In particular:
 - **A refresh costs the user's rate limit.** Path of Exile limits how many
   requests an account may make, and every tool the user runs shares it.
   Refresh the tabs the task needs, not everything, and do not refresh again
-  to check on a refresh.
+  to check on a refresh. To learn of a stash tab or a character that is new
+  in the game, `refresh` with `{"lists_only": true}` fetches the two lists
+  and no items.
 - `refresh` answers when the refresh has started. Ask `status` whether it is
   still running, a few times with a pause, not in a tight loop. A large
   refresh takes minutes.

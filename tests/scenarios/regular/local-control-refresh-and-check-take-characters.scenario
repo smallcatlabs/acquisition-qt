@@ -36,6 +36,17 @@ check control status
   |     "status": "Ready: Received 1 character locations"
   | }
 
+# The lists alone: a realm that serves no stashes has the one list.
+check control refresh {"lists_only": true}
+  | {
+  |     "refresh_running": true,
+  |     "then": "status says what follows"
+  | }
+check api
+  | GET /character/poe2
+check refresh
+  | clean
+
 # By type: every character's box is cleared, and a refresh of the checked
 # tabs then has nothing to fetch.
 check control check {"places": {"types": ["Character"]}, "checked": false, "limit": 2}
