@@ -149,8 +149,21 @@ QString ItemLocation::GetHeader() const
     switch (m_type) {
     case ItemLocationType::STASH:
         return QString("#%1, \"%2\"").arg(m_tab_id + 1).arg(m_tab_label);
-    case ItemLocationType::CHARACTER:
-        return m_character;
+    case ItemLocationType::CHARACTER: {
+        // A character the game's list flags as deleted or expired is listed
+        // all the same, and nobody knows when the game sets either flag, so
+        // it is a place and is shown, with the flag after its name (ruled on
+        // #985). This is the one place the mark is written: the row, the
+        // location line and the Tab filter read the header.
+        QString header = m_character;
+        if (m_listing && m_listing->deleted) {
+            header += " (deleted)";
+        }
+        if (m_listing && m_listing->expired) {
+            header += " (expired)";
+        }
+        return header;
+    }
     default:
         return "";
     }

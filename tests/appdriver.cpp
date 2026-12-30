@@ -399,6 +399,10 @@ public:
              "own reply again"},
             {"serve list without <name>", When::Session, true, &Impl::serveListWithout,
              "the tab, or the character, of that name is deleted in the game: no list holds it"},
+            {"serve list with <name> flagged <flag>", When::Session, true,
+             &Impl::serveListWithFlag,
+             "the character of that name is flagged in the game, as deleted, expired, current or "
+             "ruthless: its entry in every list says so"},
             {"hold newer version <version>", When::BeforeStart, true, &Impl::holdNewerVersion,
              "the list of releases names that version, and is kept back until `release`"},
             {"hold stash <n>", When::Session, true, &Impl::holdStash,
@@ -1338,6 +1342,23 @@ private:
     {
         m_fixture->deleteFromList(name);
         return {};
+    }
+
+    // `serve list with ExampleCharacter2 flagged deleted`: the game's list
+    // says so of the character from now on, as it sends a flag: in the
+    // character's entry, `true`.
+    QString serveListWithFlag(const QString &rest)
+    {
+        static const char *const form
+            = "serve list with <name> flagged <deleted | expired | current | ruthless>";
+        const QStringList said = rest.split(" flagged ");
+        if ((said.size() != 2)
+            || !QStringList{"deleted", "expired", "current", "ruthless"}.contains(said[1])) {
+            return form;
+        }
+        return m_fixture->flagInList(said[0], said[1])
+                   ? QString()
+                   : "the scene's list has no such character: only `scene poe2` has characters";
     }
 
     // `hold newer version 99.0.0`: the answer to the check for updates made

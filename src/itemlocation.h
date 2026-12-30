@@ -72,6 +72,9 @@ public:
     // The location line of an item shown under `row` (the row's current
     // metadata): the row's header, and the container the item is in.
     QString GetItemHeader(const ItemLocation &row) const;
+    // What the place's row shows: a tab's number and name, or a character's
+    // name, and after it `(deleted)` or `(expired)` where the game's list
+    // flags the character so (#985).
     QString GetHeader() const;
     QRectF GetRect() const;
     QString GetForumCode(const QString &realm,

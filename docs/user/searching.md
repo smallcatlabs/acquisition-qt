@@ -264,6 +264,12 @@ A tree of your stash tabs and characters, with their items under them. A stash
 tab's row reads `#16, "Sale 1"`, its position in the stash and its name; a
 character's row is the character's name.
 
+The game can list a character and mark it as deleted or as expired.
+Acquisition shows such a character like any other, since the game still lists
+it, and says the mark after the name: *Name (deleted)*, *Name (expired)*. The
+mark comes with the list of your characters, so it appears, and goes again,
+when that list is fetched: by a refresh, or by **Tabs → Fetch tabs list**.
+
 The **View** selector under the list chooses between two views. *By Tab*
 groups the items under the stash tab or character they came from, and a stash
 folder is a row of its own with the tabs it holds underneath it. *By Item* is

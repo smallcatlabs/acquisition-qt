@@ -959,8 +959,8 @@ a call that does is refused.
 | `level` | a character | number | the character's level |
 | `current` | a character | flag | whether the game's character list marks the character as `current` |
 | `ruthless` | a character | flag | whether the list marks it as `ruthless`, which only Path of Exile 1 does |
-| `expired` | a character | flag | whether the list marks it as `expired` |
-| `deleted` | a character | flag | whether the list marks it as `deleted`. The game lists such a character, so Acquisition shows it and it has a row |
+| `expired` | a character | flag | whether the list marks it as `expired`. The window then writes *(expired)* after the character's name; `name` is the name alone |
+| `deleted` | a character | flag | whether the list marks it as `deleted`. The game lists such a character, so Acquisition [shows it](searching.md#the-item-list), with *(deleted)* after its name, and it has a row; `name` is the name alone |
 | `checked` | both | flag | whether **Refresh checked tabs** fetches it: its check box is ticked, or a price keeps it refreshed |
 | `locked` | both | flag | whether it is [always refreshed](pricing.md#tabs-that-are-always-refreshed), whatever its check box says, because it or an item in it has a price; such a tab is `checked` too |
 | `items` | both | number | how many items of it Acquisition holds |
