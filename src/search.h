@@ -21,6 +21,7 @@
 #include "fetchsourcekey.h"
 #include "filters/filterspec.h"
 #include "filters/filterstate.h"
+#include "filters/itemmatcher.h"
 #include "item.h"
 #include "items_model.h"
 #include "locationinventory.h"
@@ -176,9 +177,12 @@ public:
     // (#268): one state check per such filter.
     bool UsesBuyoutDependentFilter() const;
 
-    // The active-filter membership test the delta path applies to every arrival
-    // (D3).
-    bool MatchesActiveFilters(const Item &item) const;
+    // The filters in force, to ask of the items of one scan: a refilter, a
+    // delta's arrivals or a final snapshot (D3). The scan makes it and drops
+    // it, so a search that is not being matched holds nothing for it, and
+    // every scan reads the mod lines there are by then. It reads this search's
+    // states, which are not changed while it lives.
+    ItemMatcher activeFilters() const;
     // Whether the filter is in force: it is active and its group is not
     // switched off. Every question of what filters this search asks this one.
     bool TakesPart(qsizetype index) const;

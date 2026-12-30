@@ -634,6 +634,12 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
         }
     }
 
+    // Every section is counted, the vestigial one too: the trade site
+    // counts a vestigial line as an implicit stat and in its pseudo totals
+    // (#360; trade-ground-truth T35). So is the crucible one: an allocated
+    // node's line is part of what the item does, so it adds to the same mod
+    // of another section and feeds the pseudo-mods as any line does (#675).
+    //
     // By section, each section's lines in the order they came, in a list
     // with no room to spare.
     std::ranges::stable_sort(lines, {}, &ItemModLine::section);
@@ -645,25 +651,6 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     // still calls it Master Crafted (#680).
     m_crafted = !text_mods(ModSection::Crafted).empty()
                 || std::ranges::any_of(m_mod_lines, &ItemModLine::crafted_too);
-
-    // Every section is counted, the vestigial one too: the trade site
-    // counts a vestigial line as an implicit stat and in its pseudo totals
-    // (#360; trade-ground-truth T35). So is the crucible one: an allocated
-    // node's line is part of what the item does, so it adds to the same mod
-    // of another section and feeds the pseudo-mods as any line does (#675).
-    for (const ItemModLine &line : m_mod_lines) {
-        AddModToTable(game_data,
-                      m_mod_line_table->text(line.id),
-                      m_mod_table,
-                      unnamed_lines(),
-                      SourcesIn(line.sources));
-    }
-
-    for (const auto &[name, value] : m_mod_table) {
-        if (!game_data.IsModName(name)) {
-            m_own_text_mods.push_back(name);
-        }
-    }
 }
 
 std::array<ItemMods, kModSectionCount> Item::text_mods() const

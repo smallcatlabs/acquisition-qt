@@ -21,7 +21,7 @@
 #include "legacyreference.h"
 #include "modcatalogue.h"
 #include "modlinetable.h"
-#include "modtable.h"
+#include "modnamemap.h"
 #include "poe/types/frametype.h"
 #include "poe/types/itemproperty.h"
 
@@ -87,7 +87,7 @@ public:
     // One line for each file that could not be parsed, in the order read.
     const QStringList &errors() const { return m_errors; }
 
-    // Mod matching (modlist.h, AddModToTable).
+    // Mod matching (modlist.h, ReadModLine).
     const ModCatalogue &mods() const { return m_mods; }
 
     // Every mod line an item built from this game data has, held once. The

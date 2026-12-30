@@ -47,6 +47,7 @@
 #include "legacyreference.h"
 #include "logcapture.h"
 #include "modlist.h"
+#include "modtable.h"
 #include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
@@ -334,7 +335,7 @@ namespace corpus {
             out << "requirements: " + parts.join(", ");
         }
 
-        if (const ModTable &table = item.mod_table(); !table.empty()) {
+        if (const ModTable table = modTableOf(item); !table.empty()) {
             out << "mod table:";
             const std::map<QString, double> sorted(table.begin(), table.end());
             for (const auto &[name, value] : sorted) {

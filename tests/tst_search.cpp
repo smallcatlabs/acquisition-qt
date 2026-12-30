@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <variant>
 
 #include "bucket.h"
@@ -17,9 +18,12 @@
 #include "control/controltools.h"
 #include "currency.h"
 #include "filters/filterspec.h"
+#include "filters/modsmatcher.h"
+#include "gamedata.h"
 #include "itemsfromwire.h"
 #include "locationinventory.h"
 #include "modelprobes.h"
+#include "modtable.h"
 #include "search.h"
 #include "sourcekeyeditems.h"
 #include "testfixtures.h"
@@ -72,6 +76,10 @@ private slots:
     // #271: a mods row with no mod chosen leaves the search unfiltered.
     void blankModsRowLeavesSearchUnfiltered();
     void groupThatIsOffTakesNoPart();
+    // #1003: a mod is summed by the ids of an item's lines.
+    void aModIsSummedFromTheLinesOfAnItem_data();
+    void aModIsSummedFromTheLinesOfAnItem();
+    void aLineSeenFirstAfterTheSearchWasSetIsFound();
     // #418: a guardian's items show under their character.
     void containerItemsShowUnderTheirCharacterThroughADelta_data();
     void containerItemsShowUnderTheirCharacterThroughADelta();
@@ -1116,6 +1124,143 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
     QVERIFY(!search.defaultExpanded());
 }
 
+// What an item has of a mod, by the name a row gives it: cases the samples of
+// replies do not have (the rule of corpusrules.h asks those). The game data
+// knows the totals and no other name, so a line that is no total's is filed
+// under its own text, on an item that files such a line.
+void SearchTest::aModIsSummedFromTheLinesOfAnItem_data()
+{
+    QTest::addColumn<QString>("lines");
+    QTest::addColumn<bool>("gem");
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QString>("sum"); // "none" where the item lacks the mod
+
+    const QString rarity = R"json(, "explicitMods": [
+        {"description": "9% increased Rarity of Items found"}])json";
+    QTest::newRow("an unknown line, under its own text")
+        << rarity << false << "#% increased Rarity of Items found" << "9";
+    QTest::newRow("and in a total")
+        << rarity << false << "pseudo #% increased Rarity of Items found" << "9";
+    QTest::newRow("on a gem, which does not file it")
+        << rarity << true << "#% increased Rarity of Items found" << "none";
+    QTest::newRow("nor under its source")
+        << rarity << true << "explicit #% increased Rarity of Items found" << "none";
+    QTest::newRow("and in a total all the same")
+        << rarity << true << "pseudo #% increased Rarity of Items found" << "9";
+
+    // The rule of a line's own text and that of the totals read it otherwise.
+    const QString point = R"json(, "explicitMods": [{"description": "+.5% to Cold Resistance"}])json";
+    QTest::newRow("a number read two ways, by its own text")
+        << point << false << "+.#% to Cold Resistance" << "5";
+    QTest::newRow("a number read two ways, in a total")
+        << point << false << "+#% total to Cold Resistance" << "0.5";
+
+    const QString twins = R"json(, "explicitMods": [
+        {"description": "9% reduced Hiring Fee"}, {"description": "3% Reduced hiring fee"}])json";
+    for (const char *name :
+         {"#% reduced Hiring Fee", "#% Reduced hiring fee", "#% REDUCED HIRING FEE"}) {
+        QTest::newRow(name) << twins << false << name << "12";
+    }
+
+    const QString sources = R"json(, "implicitMods": [{"description": "3% reduced Hiring Fee"}],
+        "explicitMods": [{"description": "10% reduced Hiring Fee"},
+                         {"description": "20% reduced Hiring Fee", "flags": {"crafted": true}}],
+        "scourgeMods": ["40% reduced Hiring Fee"])json";
+    QTest::newRow("of any source") << sources << false << "#% reduced Hiring Fee" << "73";
+    QTest::newRow("implicit") << sources << false << "implicit #% reduced Hiring Fee" << "3";
+    QTest::newRow("explicit") << sources << false << "explicit #% reduced Hiring Fee" << "30";
+    QTest::newRow("crafted") << sources << false << "Crafted #% Reduced Hiring Fee" << "20";
+    QTest::newRow("fractured") << sources << false << "fractured #% reduced Hiring Fee" << "none";
+
+    // Summed by section and the scourge lines last, whatever order they came
+    // in. Any other order ends in another last digit, which no item of the
+    // samples would show.
+    const QString fractions = R"json(, "scourgeMods": ["0.3% reduced Hiring Fee"],
+        "explicitMods": [{"description": "0.1% reduced Hiring Fee"},
+                         {"description": "0.2% reduced Hiring Fee"}])json";
+    QTest::newRow("fractions, in the order of the lines")
+        << fractions << false << "#% reduced Hiring Fee" << "0.60000000000000009";
+
+    const QString flat = R"json(, "explicitMods": [{"description": "Cannot be Hired"}])json";
+    QTest::newRow("a mod without a number is there") << flat << false << "Cannot be Hired" << "0";
+    QTest::newRow("and another is not") << flat << false << "Cannot be Fired" << "none";
+
+    // A name that begins with the word of a source is the name under that
+    // source: the one line is filed under it as its text, the other as an
+    // implicit.
+    const QString word = R"json(, "implicitMods": [{"description": "Fee of 2 Hats"}],
+        "explicitMods": [{"description": "implicit Fee of 5 Hats"}])json";
+    QTest::newRow("a source in the text itself")
+        << word << false << "Implicit Fee of # Hats" << "7";
+    QTest::newRow("the name without it") << word << false << "Fee of # Hats" << "2";
+}
+
+void SearchTest::aModIsSummedFromTheLinesOfAnItem()
+{
+    QFETCH(QString, lines);
+    QFETCH(bool, gem);
+    QFETCH(QString, name);
+    QFETCH(QString, sum);
+    const auto data = GameData::Build({});
+    const QByteArray json = QString(R"json({"baseType": "Hat", "frameType": %1, "h": 1, "icon": "",
+        "id": "hat", "identified": true, "ilvl": 1, "name": "", "typeLine": "Hat",
+        "verified": false, "w": 1%2})json")
+                                .arg(QString::number(gem ? 4 : 2), lines)
+                                .toUtf8();
+    const Item item = makeTestItem(*data, json.constData(), makeTestStashLocation());
+    const auto given = ModSum(name).of(item);
+    QCOMPARE(given ? QString::number(*given, 'g', 17) : QString("none"), sum);
+    // As the item's lines filed one by one have it.
+    const ModTable filed = filedLineByLine(*data, item);
+    const auto entry = filed.find(name);
+    QCOMPARE(given, (entry != filed.end()) ? std::optional(entry->second) : std::nullopt);
+}
+
+// A search is set before a refresh brings a line no item had, and finds the
+// item that has it; so does a sum that is asked for an item built after it
+// was first asked, or for one of other game data.
+void SearchTest::aLineSeenFirstAfterTheSearchWasSetIsFound()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
+    buyoutFixture.manager->SetStashTabLocations({tab});
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const qsizetype modsIndex = findFilterIndex<ModsPayload>(catalog, "Mods");
+    const auto hat = [&tab](const QString &id, const QString &line) {
+        return makeSearchItem(id,
+                              id,
+                              "Hat",
+                              tab,
+                              QString(R"json(, "explicitMods": [{"description": "%1"}])json")
+                                  .arg(line));
+    };
+
+    const QString name = "Grants # Feathers to a late Hat";
+    Search search(*buyoutFixture.manager, "Late", catalog);
+    search.setFilterState(modsIndex,
+                          ModsState{{StatGroup{StatGroupType::And, {ModRow{name, 5.0}}}}});
+    search.FilterItems({hat("early", "Grants a late Hat nothing")});
+    QCOMPARE(search.GetCaption(), "Late [0]");
+    const auto late = hat("late", "Grants 6 Feathers to a late Hat");
+    QVERIFY(search.ApplyTabDelta(tab, {late, hat("less", "Grants 4 Feathers to a late Hat")})
+                .content_changed);
+    QCOMPARE(search.GetCaption(), "Late [1]");
+    QVERIFY(search.visibleItemById("late"));
+
+    ModSum sum(name);
+    QCOMPARE(sum.of(*late), std::optional(6.0));
+    QCOMPARE(sum.of(*hat("later", "Grants 7 Feathers to a late Hat")), std::optional(7.0));
+    const auto other_data = GameData::Build({});
+    const Item other = makeTestItem(*other_data,
+                                    R"json({"baseType": "Hat", "frameType": 2, "h": 1, "icon": "",
+        "id": "other", "identified": true, "ilvl": 1, "name": "", "typeLine": "Hat",
+        "verified": false, "w": 1,
+        "explicitMods": [{"description": "Grants 8 Feathers to a late Hat"}]})json",
+                                    tab);
+    QCOMPARE(sum.of(other), std::optional(8.0));
+    QCOMPARE(sum.of(*late), std::optional(6.0));
+}
+
 // #784: the filters of a group that is off are no filters. A search with no
 // other is unfiltered (M3 D2 rule 5), one with another is filtered by that
 // one, and the states stay.
@@ -1147,7 +1292,7 @@ void SearchTest::groupThatIsOffTakesNoPart()
     QCOMPARE(search.GetCaption(), "Off [2]");
     QCOMPARE(search.buckets().size(), 2);
     QVERIFY(!search.defaultExpanded());
-    QVERIFY(search.MatchesActiveFilters(*items.front()));
+    QVERIFY(search.activeFilters().matches(*items.front()));
     QVERIFY(!search.UsesBuyoutDependentFilter());
     QCOMPARE(std::get<BoolState>(search.filterStateAt(pricedIndex)), BoolState{true});
 
@@ -1156,7 +1301,7 @@ void SearchTest::groupThatIsOffTakesNoPart()
     search.FilterItems(items);
     QCOMPARE(search.GetCaption(), "Off [1]");
     QVERIFY(search.defaultExpanded());
-    QVERIFY(!search.MatchesActiveFilters(*items.back()));
+    QVERIFY(!search.activeFilters().matches(*items.back()));
 
     search.setGroupsOff({});
     search.FilterItems(items);

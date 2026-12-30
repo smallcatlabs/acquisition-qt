@@ -3,12 +3,17 @@
 
 #pragma once
 
+#include <optional>
+
 #include "filters/filterspec.h"
 #include "filters/filterstate.h"
 
 class Item;
 
 bool MatchesAltart(const Item &item);
+
+// Whether a value is in a range either end of which can be open.
+bool Within(double value, const std::optional<double> &min, const std::optional<double> &max);
 
 // The item's rarity in the word the Rarity filter has for it: the choice of
 // RarityChoices() that means this item's frame and no other, `Rare` or
@@ -32,4 +37,6 @@ bool matches(const Item &item, const MinMaxState &state, const MinMaxPayload &pa
 bool matches(const Item &item, const SocketsState &state, const SocketsPayload &payload);
 bool matches(const Item &item, const BoolState &state, const BoolPayload &payload);
 bool matches(const Item &item, const ModsState &state, const ModsPayload &payload);
+// One filter asked of one item. A scan asks an ItemMatcher (itemmatcher.h),
+// which works out once what the mods filter asks and not for every item.
 bool MatchesFilter(const Item &item, const FilterSpec &spec, const FilterState &state);

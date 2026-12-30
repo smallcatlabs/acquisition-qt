@@ -18,8 +18,8 @@ class Item;
 // source (SourcedName), each with the number of loaded items that have it,
 // which orders them (#541). The main window owns one and gives it to the
 // search form, whose rows ask it for the names that match what is typed.
-// Names that differ only in case are one name, as in an item's mod table
-// (ModTable), spelled as the first of them in code-point order. Main thread
+// Names that differ only in case are one name, as they are to a search
+// (ModNameEqual), spelled as the first of them in code-point order. Main thread
 // only.
 class ModNameList
 {
@@ -31,16 +31,17 @@ public:
     // SetNames with the game data's mod names (GameData::mod_names).
     void SetGameData(const GameData &game_data);
 
-    // Adds the items' own-text names (Item::own_text_mods), each once. Names
-    // stay in the list until SetNames.
+    // Adds the names of the items' mods that the game data does not have: a
+    // line's own text, and every name with a source (SourcedName). An item
+    // spells a name as the first of its lines does. Names stay in the list
+    // until SetNames.
     void AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &items);
 
     // Counts, for each name of the list, the items of `items` that have it:
-    // those whose mod table (Item::mod_table) holds the name, which are the
-    // items a Mods row of that name finds. An item counts once for a name,
-    // however many of its lines are filed under it, and counts for each
+    // the items a Mods row of that name finds. An item counts once for a
+    // name, however many of its lines add to it, and counts for each
     // pseudo-mod its lines feed. The count takes the place of the last
-    // one. It is one pass over every item's mod table, so it is made where
+    // one. It is one pass over every item's lines, so it is made where
     // the loaded items are at hand whole (a snapshot), not for each reply
     // of a refresh. A name the list does not hold is not counted.
     void CountItems(const std::vector<std::shared_ptr<Item>> &items);

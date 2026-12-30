@@ -127,7 +127,7 @@ wins.
 - In By-Tab, the active search applies each delta as bucket-scoped row
   operations (`Search::ApplyTabDelta`): remove exactly the rows of the
   delta's `FetchSourceKey`, insert the arrivals that pass
-  `MatchesActiveFilters`. Sibling sources are untouched; there is no
+  `Search::activeFilters`. Sibling sources are untouched; there is no
   item-level diff. A visible bucket merges sorted arrivals into its
   order; a collapsed one appends and clears its flag. (D3)
 - By-Item applies a delta as one source-scoped erase plus a sorted

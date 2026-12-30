@@ -21,6 +21,7 @@
 #include "modlinetable.h"
 #include "modlist.h"
 #include "modnamelist.h"
+#include "modtable.h"
 #include "pseudomods.h"
 #include "testfixtures.h"
 #include "testsuite.h"
@@ -48,7 +49,7 @@ private slots:
     void md5OfATextNeverChanges();
     void ignoredFirstFormatStillSubstitutesTheRest();
     void vestigialAndDesecratedModsAreKept();
-    void itemsShareTheGameDatasNames();
+    void itemsShareTheirLines();
     void pathOfBuildingTakesNoItemOfPathOfExile2();
     void aWordTheGameDoesNotUseStaysInTheName();
     // #669: the tier of such a map.
@@ -167,17 +168,6 @@ void ItemTest::matchModGivesNothingOnMismatch()
     QCOMPARE(MeanOf({}), 0.0);
 }
 
-// What the table of all lines says one of them adds, as an item's table has it.
-static ModTable addedBy(const ModLineTable &lines, ModLineTable::LineId id)
-{
-    ModTable added;
-    lines.read().forEachAddend(id,
-                               [&added](const ModLineTable::Addend &addend, double value, size_t) {
-                                   added[addend.name] += value;
-                               });
-    return added;
-}
-
 // #1003: a line is read into the mod it is of and the numbers it has, and all
 // it adds to a mod table follows from that. The lines are written as the
 // samples of replies have them; which of them the game data does not know is
@@ -268,7 +258,7 @@ void ItemTest::aModLineIsReadForWhatItSays()
 
     // The table of all lines says the same of it.
     const ModLineTable::LineId id = data->mod_lines()->idOf(*data, line, unnamed);
-    QTEST(addedBy(*data->mod_lines(), id), "table");
+    QTEST(modTableOf(*data->mod_lines(), id), "table");
     QCOMPARE(data->mod_lines()->text(id), line);
 }
 
@@ -315,8 +305,8 @@ void ItemTest::aLineWhoseReadingsDisagreeKeepsBoth()
                              {"+#% total Resistance", 0.5}};
     ModTable filed = totals;
     filed.emplace("+.#% to Cold Resistance", 5.0);
-    QCOMPARE(addedBy(lines, lines.idOf(*data, line, UnnamedLine::FiledUnderItsText)), filed);
-    QCOMPARE(addedBy(lines, lines.idOf(*data, line, UnnamedLine::Dropped)), totals);
+    QCOMPARE(modTableOf(lines, lines.idOf(*data, line, UnnamedLine::FiledUnderItsText)), filed);
+    QCOMPARE(modTableOf(lines, lines.idOf(*data, line, UnnamedLine::Dropped)), totals);
 }
 
 // Two spellings of a name are one key, and so are a name that begins with
@@ -382,7 +372,7 @@ void ItemTest::twoThreadsGiveTheItemsOneThreadGives()
             for (const ItemModLine &line : item->mod_lines()) {
                 said << item->mod_line_table().text(line.id)
                             + QString(" | %1 %2").arg(int(line.section)).arg(line.sources);
-                const ModTable added = addedBy(item->mod_line_table(), line.id);
+                const ModTable added = modTableOf(item->mod_line_table(), line.id);
                 for (const auto &[name, value] : std::map(added.begin(), added.end())) {
                     said << QString("  %1 = %2").arg(name).arg(value, 0, 'g', 17);
                 }
@@ -485,7 +475,7 @@ void ItemTest::vestigialAndDesecratedModsAreKept()
                                    "0.26% of Physical Attack Damage Leeched as Life"}));
     QCOMPARE(textsOf(item->text_mods(ModSection::Vestigial)),
              (std::vector<QString>{"+30 to maximum Life", "+5 to maximum Life"}));
-    QCOMPARE(item->mod_table().at("+# to maximum Life"), 127.0);
+    QCOMPARE(modTableOf(*item).at("+# to maximum Life"), 127.0);
 
     const QString copied = item->GameText();
     // The lines go with the implicits, where the game documents the flag,
@@ -511,11 +501,9 @@ static QStringList withEverySource(const QString &name)
             "enchant " + name};
 }
 
-// A hundred thousand items have the same few thousand mod names, so their mod
-// tables hold one string for a name of the game data, not one for each line:
-// whether the line is the name with its numbers written "#", or
-// has a number that is part of the name.
-void ItemTest::itemsShareTheGameDatasNames()
+// A hundred thousand items have the same few thousand lines, so two items
+// with one line hold the same id of it, and its text is one string.
+void ItemTest::itemsShareTheirLines()
 {
     const auto data = realStatTranslations();
     const auto item = [&data](const QString &id) {
@@ -528,16 +516,14 @@ void ItemTest::itemsShareTheGameDatasNames()
     };
     const auto one = item("one");
     const auto other = item("other");
-    const ModTable &one_table = one->mod_table();
-    const ModTable &other_table = other->mod_table();
-    for (const QString &name : {QString("+# to maximum Life"),
-                                QString("#% chance to Trigger Level 20 Animate Weapon on Kill")}) {
-        const auto held = one_table.find(name);
-        const auto same = other_table.find(name);
-        QVERIFY2(held != one_table.end(), qPrintable(name));
-        QVERIFY2(same != other_table.end(), qPrintable(name));
-        QVERIFY2(held->first.constData() == same->first.constData(), qPrintable(name));
+    QCOMPARE(one->mod_lines().size(), size_t(2));
+    QCOMPARE(other->mod_lines().size(), size_t(2));
+    for (size_t n = 0; n < 2; ++n) {
+        QCOMPARE(other->mod_lines()[n].id, one->mod_lines()[n].id);
+        QCOMPARE(&other->text_mods(ModSection::Explicit)[n],
+                 &one->text_mods(ModSection::Explicit)[n]);
     }
+    QVERIFY(one->mod_lines()[0].id != one->mod_lines()[1].id);
 }
 
 // #391: a stat translation that carries the game's [id|text] markup itself.
@@ -683,23 +669,31 @@ static const QStringList kSourcedNames = {
     "implicit #% increased Rarity of Items found",
 };
 
-// #429: the item says which names in its mod table the game data does not
-// have: a line's own text, and a name with a source. A mod name of the game
-// data is not one, and a gem has none.
+// The names an item gives a list that has none, sorted. Each name the tests
+// ask of has an "e".
+static QStringList ownNamesOf(const std::shared_ptr<Item> &item)
+{
+    ModNameList names;
+    names.AddOwnTextNames({item});
+    QStringList own = names.Matches("e", 1000);
+    own.sort();
+    return own;
+}
+
+// #429: an item gives the list of names those its lines add to that the game
+// data does not have: a line's own text, and a name with a source. A mod
+// name of the game data is not one, and a gem has none.
 void ItemTest::ownTextNamesAreKnownToTheItem()
 {
     const auto data = realStatTranslations();
 
     const auto item = makeItemWithUnnamedLines(*data, "own-text");
-    const std::vector<QString> &own = item->own_text_mods();
-    QStringList names(own.begin(), own.end());
-    names.sort();
-    QCOMPARE(names, kOwnTextNames + kSourcedNames);
+    QCOMPARE(ownNamesOf(item), kOwnTextNames + kSourcedNames);
 
     const auto gem = makeItemOfFrame(*data, "own-text-gem", poe::FrameType::Gem, R"json(,
         "explicitMods": [{"description": "Supported Skills deal 39% more Spell Damage"}]
     )json");
-    QVERIFY(gem->own_text_mods().empty());
+    QVERIFY(ownNamesOf(gem).isEmpty());
 }
 
 // #429: the Mods filter's list of names takes the own-text names of the
@@ -977,8 +971,8 @@ void ItemTest::modNameMatchesRankNamesOfMoreItemsFirst()
     const auto regenToo = makeItem(*data, "regen-too", R"json(,
         "explicitMods": [{"description": "Regenerate 7.2 Life per second"}]
     )json");
-    QCOMPARE(lifeTwice->mod_table().at("+# to maximum Life"), 115.0);
-    QVERIFY(regenToo->mod_table().contains("Regenerate # Life per second"));
+    QCOMPARE(modTableOf(*lifeTwice).at("+# to maximum Life"), 115.0);
+    QVERIFY(modTableOf(*regenToo).contains("Regenerate # Life per second"));
 
     names.CountItems({regenAndLife, lifeTwice, regen, regenToo});
     QCOMPARE(names.Matches("life", 50),
@@ -1088,7 +1082,7 @@ void ItemTest::caseTwinLinesAreOneMod()
             {"description": "+5% chance to Block Spell Damage while holding a Shield"}
         ]
     )json");
-    const ModTable &table = item->mod_table();
+    const ModTable table = modTableOf(*item);
     QCOMPARE(table.size(), size_t(2)); // the mod, and the explicit mod
     QCOMPARE(table.at("+#% Chance to Block Spell Damage while holding a Shield"), 12.0);
     QCOMPARE(table.at("+#% chance to Block Spell Damage while holding a Shield"), 12.0);
@@ -1275,14 +1269,14 @@ void ItemTest::scourgeLinesFeedThePseudoMods()
                             {"+#% total to Fire Resistance", 50.0},
                             {"+#% total Elemental Resistance", 50.0},
                             {"+#% total Resistance", 50.0}};
-    QCOMPARE(both->mod_table(), expected);
+    QCOMPARE(modTableOf(*both), expected);
 
     const auto alone = makeItem(*data, "alone", R"json(,
         "scourgeMods": ["-27% to Fire Resistance"],
         "scourged": {"tier": 1}
     )json");
-    QVERIFY(alone->mod_table().contains("+#% total to Fire Resistance"));
-    QCOMPARE(alone->mod_table().at("+#% total to Fire Resistance"), -27.0);
+    QVERIFY(modTableOf(*alone).contains("+#% total to Fire Resistance"));
+    QCOMPARE(modTableOf(*alone).at("+#% total to Fire Resistance"), -27.0);
 }
 
 // Real game data with the affixes (tests/fixtures/repoe): the mods beside
@@ -1498,9 +1492,9 @@ void ItemTest::theModsFilterOffersTheNameOfACrucibleLine()
     const QString support = "Socketed Gems are Supported by Level # Iron Grip Support";
     const auto bow = std::make_shared<Item>(
         makeTestItem(*data, kCrucibleBow, makeTestStashLocation()));
-    QVERIFY(bow->mod_table().contains(support));
-    QCOMPARE(bow->mod_table().at(support), 10.0);
-    QVERIFY(std::ranges::contains(bow->own_text_mods(), support));
+    QVERIFY(modTableOf(*bow).contains(support));
+    QCOMPARE(modTableOf(*bow).at(support), 10.0);
+    QVERIFY(ownNamesOf(bow).contains(support));
 
     ModNameList names;
     names.SetGameData(*data);

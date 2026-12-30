@@ -24,7 +24,6 @@
 #include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
 #include "modlinetable.h"
-#include "modtable.h"
 #include "poe/types/displaymode.h"
 #include "poe/types/item.h"
 #include "poe/types/itemproperty.h"
@@ -247,11 +246,6 @@ public:
     // are the game's description of the item, so they are dropped; on
     // every other item such a line is filed under its own text.
     UnnamedLine unnamed_lines() const;
-    // The names in the mod table that are no mod name of the game data: a
-    // line's own text, and every name with a source (SourcedName). The Mods
-    // filter's list of names takes them from the loaded items
-    // (ModNameList::AddOwnTextNames).
-    const std::vector<QString> &own_text_mods() const { return m_own_text_mods; }
     const QString &icon() const { return m_icon; }
     // Property values as the game displays them ("8.00%", "35-120"), for
     // columns and other display; Quality and Level are stored stripped.
@@ -270,8 +264,9 @@ public:
     // them: the skill is an item of its own, socketed in this one (#645).
     const std::vector<ItemProperty> &granted_skills() const { return m_granted_skills; }
     // What a utility flask or a Path of Exile 2 charm does while it is in
-    // use: the game shows these lines after the properties. They are not in
-    // the mod table, since the item gives them only then (#645).
+    // use: the game shows these lines after the properties. They are not
+    // among mod_lines(), which are summed, since the item gives them only
+    // then (#645).
     const std::vector<QString> &utility_mods() const { return m_utility_mods; }
     // The mods the scourging gave an item, and the tier it was scourged to; a
     // scourged map has the tier alone.
@@ -281,8 +276,8 @@ public:
     // read as text; most sections of an item have no line. The crucible
     // section holds the lines of the allocated nodes of the item's crucible
     // tree, that of a node that gives a support gem among them, and nothing
-    // of a node that is not allocated (#675). The mod table is made of the
-    // lines of all the sections, and of the item's scourge mods, which are in
+    // of a node that is not allocated (#675). What a search sums is the
+    // lines of all the sections, and the item's scourge mods, which are in
     // none of them (#797).
     ItemMods text_mods(ModSection section) const
     {
@@ -338,7 +333,6 @@ public:
     // whose base type the game data does not have.
     const QString &item_class() const { return m_item_class; }
     int count() const { return m_count; }
-    const ModTable &mod_table() const { return m_mod_table; }
     int ilvl() const { return m_ilvl; }
     // The tie-break every order of items ends on, as references: name,
     // then id (M3 D5). Items it leaves equal, such as two of one name that
@@ -445,8 +439,6 @@ private:
     std::vector<ItemCrucibleNode> m_crucible_nodes;
     std::vector<ItemLegacy> m_legacy;
     QString m_note;
-    ModTable m_mod_table;
-    std::vector<QString> m_own_text_mods;
     QString m_uid;
     // Beside m_uid, which every price read touches: a member elsewhere in
     // the item costs every effective read a cache miss (#293 benchmark).

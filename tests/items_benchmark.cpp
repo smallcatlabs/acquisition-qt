@@ -239,6 +239,7 @@
 #include "legacyreference.h"
 #include "locationinventory.h"
 #include "modelprobes.h"
+#include "modtable.h"
 #include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/item.h"
@@ -1061,12 +1062,6 @@ namespace {
         for (const QString &line : item.scourge_mods()) {
             visit(TextKind::ModifierLine, line);
         }
-        for (const auto &[name, value] : item.mod_table()) {
-            visit(TextKind::ModifierTableKey, name);
-        }
-        for (const QString &name : item.own_text_mods()) {
-            visit(TextKind::ModifierTableKey, name);
-        }
         const ItemLocation &place = item.location();
         for (const QString &text : {place.tab_label(),
                                     place.tab_type(),
@@ -1351,7 +1346,7 @@ namespace {
             QHash<QString, int> mods;
             QHash<QString, int> pseudo_mods;
             sample(items, first_pass, [&](const Item &item) {
-                for (const auto &[name, value] : item.mod_table()) {
+                for (const auto &[name, value] : modTableOf(item)) {
                     ++(PseudoMods().contains(name) ? pseudo_mods : mods)[name];
                 }
             });
@@ -1426,13 +1421,6 @@ namespace {
 
         // The matching alone: the loop of Search::FilterItems, without what
         // it does with an item that matched.
-        const FilterCatalog &catalog = search.catalog();
-        std::vector<qsizetype> active;
-        for (qsizetype index = 0; index < search.filterStateCount(); ++index) {
-            if (search.TakesPart(index)) {
-                active.push_back(index);
-            }
-        }
         // Once more than asked: the first pass, which brings the items into
         // the processor's caches, is not kept.
         std::vector<qint64> match_ns;
@@ -1440,15 +1428,9 @@ namespace {
         for (int run = 0; run <= runs; ++run) {
             matched = 0;
             const Stopwatch matching;
+            ItemMatcher filters = search.activeFilters();
             for (const auto &item : items) {
-                bool matches = true;
-                for (const qsizetype index : active) {
-                    if (!MatchesFilter(*item, catalog[index], search.filterStateAt(index))) {
-                        matches = false;
-                        break;
-                    }
-                }
-                matched += matches;
+                matched += filters.matches(*item);
             }
             if (run > 0) {
                 match_ns.push_back(matching.ns());
