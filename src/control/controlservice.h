@@ -106,13 +106,19 @@ private:
     std::vector<ItemLocation> everyPlace() const;
 
     // The window's search tabs named `name`, each by its place in
-    // MainWindow::SearchTabs(). A name is no id: two tabs can have one.
+    // MainWindow::SearchTabs(). A name is no id: two tabs can have one, and
+    // nothing then says which is meant. So wherever a call names a tab
+    // (`name` of open_search and close_search, `tab` of a search), a name
+    // that two or more have is refused, and this is the one lookup.
     std::vector<int> searchTabsNamed(const QString &name) const;
     // The names of the window's search tabs, in their order there.
     QStringList searchTabNames() const;
     // The sentence that refuses a name no search tab has, which names those
     // there are.
     QString noSearchTabNamed(const QString &name) const;
+    // The sentence that refuses a name `tabs` search tabs have. `so` says
+    // what was not done for it, and what the caller can do.
+    QString severalSearchTabsNamed(const QString &name, size_t tabs, const QString &so) const;
 
     const SessionIdentity &m_identity;
     const ItemsManager &m_items_manager;

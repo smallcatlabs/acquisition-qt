@@ -108,10 +108,11 @@ namespace {
             SearchKey{kTabKey,
                       "the name of one of the window's search tabs",
                       "the `name` of one of the search tabs of Acquisition's window, as "
-                      "`searches` lists them: the filters of that tab as they are now. Of two "
-                      "tabs with one name the first is meant. The window takes an edit of its "
-                      "search form after a short pause, and nothing here hurries it: an edit "
-                      "made a moment ago may not be in the tab's filters yet",
+                      "`searches` lists them: the filters of that tab as they are now. A name "
+                      "that two tabs have is refused, since nothing says which is meant. The "
+                      "window takes an edit of its search form after a short pause, and "
+                      "nothing here hurries it: an edit made a moment ago may not be in the "
+                      "tab's filters yet",
                       {{"type", "string"}}},
         };
         return keys;
@@ -161,8 +162,8 @@ namespace {
                 true,
                 "The name of a search tab of Acquisition's window, as `searches` lists it "
                 "and as the tab's label says before the count: exact, capitals included. Two "
-                "tabs can have one name, and a tool that changes or closes a tab then refuses "
-                "the name. `open_search` makes a new tab for a name that no tab has; "
+                "tabs can have one name, and the name is then refused, here as for `tab` of "
+                "`search`. `open_search` makes a new tab for a name that no tab has; "
                 "`close_search` refuses such a name."};
     }
 

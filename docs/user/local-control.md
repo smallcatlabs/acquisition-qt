@@ -896,8 +896,9 @@ answers your items in quad tabs that match the search of the link.
 ### A search tab of the window: `tab`
 
 - `tab` takes a name exactly. A name that no search tab has is refused, and
-  the answer lists the names there are. Of two tabs with the same name the
-  first is meant.
+  the answer lists the names there are. A name that two tabs have is refused
+  too, since nothing says which is meant: rename one of them, or give the
+  filters of the one you mean as `filters`.
 - Acquisition takes what you type into the search form after a short pause,
   and a tool that looks does not hurry it: an edit made a moment ago may not
   be in a tab's filters yet, for `tab` here or for a tab's count in

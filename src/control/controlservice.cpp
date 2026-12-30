@@ -389,13 +389,22 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
     // A search tab of the window: its filters as they are, read and copied.
     // The tab keeps its view and its rows, and is not shown.
     if (IsGiven(tab)) {
-        for (const Search *shown : m_main_window.SearchTabs()) {
-            if (shown->caption() == tab.toString()) {
-                search.setFilters(shown->filterStates(), shown->groupsOff());
-                return QStringList();
-            }
+        const std::vector<int> tabs_named = searchTabsNamed(tab.toString());
+        if (tabs_named.empty()) {
+            return std::unexpected(noSearchTabNamed(tab.toString()));
         }
-        return std::unexpected(noSearchTabNamed(tab.toString()));
+        if (tabs_named.size() > 1) {
+            return std::unexpected(severalSearchTabsNamed(
+                tab.toString(),
+                tabs_named.size(),
+                QString("none was read: have the user rename one of them in the window (a "
+                        "right-click on the tab), or give the filters of the one meant as "
+                        "`%1`, as `searches` lists them")
+                    .arg(kFiltersKey)));
+        }
+        const Search *shown = m_main_window.SearchTabs().at(size_t(tabs_named.front()));
+        search.setFilters(shown->filterStates(), shown->groupsOff());
+        return QStringList();
     }
     return QStringList();
 }
@@ -719,6 +728,15 @@ QString ControlService::noSearchTabNamed(const QString &name) const
         .arg(name, searchTabNames().join("`, `"));
 }
 
+QString ControlService::severalSearchTabsNamed(const QString &name,
+                                               size_t tabs,
+                                               const QString &so) const
+{
+    return QString("%1 search tabs are named `%2`, and nothing says which is meant, so %3")
+        .arg(tabs)
+        .arg(name, so);
+}
+
 mcp::Called ControlService::openSearch(const QJsonObject &arguments)
 {
     // An act is told what it acts on: the tab, and what the tab is to ask.
@@ -738,16 +756,16 @@ mcp::Called ControlService::openSearch(const QJsonObject &arguments)
                              .arg(kSearchArgument),
                          true);
     }
-    // A name is no id. Of two tabs that have it nothing says which is meant,
-    // and the filters of the one not meant would be gone.
+    // Of two tabs that have the name the filters of the one not meant would
+    // be gone.
     const std::vector<int> named = searchTabsNamed(name);
     if (named.size() > 1) {
-        return mcp::Text(QString("%1 search tabs are named `%2`, and nothing says which is "
-                                 "meant, so none was changed: give a name that no tab has, which "
-                                 "makes a new tab, or have the user rename one of them in the "
-                                 "window (a right-click on the tab)")
-                             .arg(named.size())
-                             .arg(name),
+        return mcp::Text(severalSearchTabsNamed(
+                             name,
+                             named.size(),
+                             "none was changed: give a name that no tab has, which makes a new "
+                             "tab, or have the user rename one of them in the window (a "
+                             "right-click on the tab)"),
                          true);
     }
     // The search is read whole before the window is touched, on a search of
@@ -780,18 +798,16 @@ mcp::Called ControlService::closeSearch(const QJsonObject &arguments)
                              .arg(kNameArgument, searchTabNames().join("`, `")),
                          true);
     }
-    // A name is no id, and closing is for good: of two tabs that have the
-    // name nothing says which is meant, so neither is closed.
     const std::vector<int> named = searchTabsNamed(name);
     if (named.empty()) {
         return mcp::Text(noSearchTabNamed(name), true);
     }
     if (named.size() > 1) {
-        return mcp::Text(QString("%1 search tabs are named `%2`, and nothing says which is "
-                                 "meant, so none was closed: have the user rename or close one "
-                                 "of them in the window (a right-click on the tab)")
-                             .arg(named.size())
-                             .arg(name),
+        return mcp::Text(severalSearchTabsNamed(name,
+                                                named.size(),
+                                                "none was closed: have the user rename or close "
+                                                "one of them in the window (a right-click on "
+                                                "the tab)"),
                          true);
     }
     // What Delete Tab of the tab's menu does, and a middle click on the tab.
