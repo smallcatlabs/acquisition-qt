@@ -49,9 +49,16 @@ struct SearchFilters
 // by its key and by its id, is refused. And it may write what the filter
 // asks in the plainest form the filter's kind has: true or false for a flag,
 // the choice for a list, the text for a text, where a state is stored as an
-// object around it. A range and sockets have no plainer form.
+// object around it. A range and sockets have no plainer form. The modifiers
+// have a short one: under the name of each modifier a range, or true for an
+// item that has it, which is one group that asks all of them, the group the
+// search form starts with. It is told from the stored state by its keys,
+// which are names of modifiers where a state has `groups`; what else the
+// stats can ask (another type of group, a weight, a row switched off) is
+// written as it is stored.
 //
-//   {"filters": {"category": "Rings", "corrupted": true, "item_level": {"min": 75}}}
+//   {"filters": {"category": "Rings", "corrupted": true, "item_level": {"min": 75},
+//                "mods": {"+#% total to Cold Resistance": {"min": 30}}}}
 //
 // A plain value is put as the state that is stored for it before anything
 // is read, so there is one reading, and what is refused of a stored state

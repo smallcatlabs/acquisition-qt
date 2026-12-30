@@ -7,6 +7,7 @@
 #include <QStringList>
 
 #include <algorithm>
+#include <expected>
 #include <functional>
 #include <map>
 #include <optional>
@@ -267,7 +268,7 @@ namespace {
     {
         QString name;
         // What a caller writes for a filter of the kind, in the plainest
-        // form the kind has (PlainValue), and what of it may be left out or
+        // form the kind has (StoredOf), and what of it may be left out or
         // put in its place.
         QString plain;
         // A state as it is stored, likewise.
@@ -368,57 +369,128 @@ namespace {
         }
         Kind operator()(const ModsPayload &) const
         {
-            const QString written
-                = Stored(ModsState{
-                      .groups
-                      = {{.type = StatGroupType::Count,
-                          .rows = {{.mod = "+# to maximum Life", .min = 60, .max = 90, .weight = 2}},
-                          .min = 1,
-                          .max = 2}}})
-                  + ", where a row needs only its `mod` and a group only its `rows`";
-            return {"mods", written, written, ModsAsk()};
+            return {"mods",
+                    QString("{%1:%2,%3:true}, a range or true under the name of each modifier")
+                        .arg(Stored(QString("+# to maximum Life")),
+                             Stored(MinMaxState{.min = 60, .max = 90}),
+                             Stored(QString("+#% to Cold Resistance"))),
+                    Stored(ModsState{.groups = {{.type = StatGroupType::Count,
+                                                 .rows = {{.mod = "+# to maximum Life",
+                                                           .min = 60,
+                                                           .max = 90,
+                                                           .weight = 2}},
+                                                 .min = 1,
+                                                 .max = 2}}})
+                        + ", where a row needs only its `mod` and a group only its `rows`",
+                    ModsAsk()};
         }
     };
 
-    // What a caller wrote for a filter in the plain form of its kind, as the
-    // state that is stored for it: true for {"choice":true}, and a text for
-    // {"value":"Rare"} of a list or {"query":"dump"} of a text. So a plain
-    // value is told from a stored state by what it is, a flag or a text
-    // where a state is an object, and is read from there on by the code
-    // that reads a state. Nothing where `written` is not the kind's plain
-    // form: it is then a stored state, or is refused for being neither.
-    struct PlainValue
+    // What was written, read as a `T`; nothing where it is not one.
+    template<typename T>
+    std::optional<T> ReadAs(std::string_view written)
     {
+        T value{};
+        if (glz::read<ReadOptions{}>(value, written)) {
+            return std::nullopt;
+        }
+        return value;
+    }
+
+    // The keys a state of the kind `State` is stored with: those of one
+    // written as any is stored, so a member renamed in
+    // filters/filterstate.h is renamed here.
+    template<typename State>
+    QStringList StoredKeys()
+    {
+        QStringList keys;
+        if (const auto members = ReadAs<std::map<QString, glz::raw_json>>(Write(State{}))) {
+            for (const auto &member : *members) {
+                keys << member.first;
+            }
+        }
+        return keys;
+    }
+
+    // What a caller wrote for a filter, as the state that is stored for it:
+    // a value in the plain form of the filter's kind is put as that state,
+    // and anything else stays as it was written, which is then a stored
+    // state, or is refused by the reading for being neither. So a plain
+    // value is read from here on by the code that reads a state.
+    //
+    // A plain value is told from a state by what it is. A flag is true or
+    // false, for {"choice":true}; a list's is the choice and a text's the
+    // text, for {"value":"Rare"} and {"query":"dump"}: each a flag or a
+    // text where a state is an object. A range and sockets have no plainer
+    // form. The modifiers' short form is an object as their state is, and is
+    // told from it by the keys: a state has its own (StoredKeys), and the
+    // short form has names of modifiers.
+    //
+    // The one thing refused here is of the short form, which has values of
+    // its own: `name` is the filter as the caller named it, for that
+    // sentence.
+    struct StoredOf
+    {
+        const QString &name;
         std::string_view written;
 
-        template<typename T>
-        std::optional<T> as() const
+        using Read = std::expected<std::string, QString>;
+        std::string asWritten() const { return std::string(written); }
+
+        Read operator()(const TextPayload &) const
         {
-            T value{};
-            if (glz::read<ReadOptions{}>(value, written)) {
-                return std::nullopt;
+            const auto text = ReadAs<QString>(written);
+            return text ? Write(TextState{.query = *text}) : asWritten();
+        }
+        Read operator()(const ComboPayload &) const
+        {
+            const auto choice = ReadAs<QString>(written);
+            return choice ? Write(ComboState{.value = *choice}) : asWritten();
+        }
+        Read operator()(const BoolPayload &) const
+        {
+            const auto flag = ReadAs<bool>(written);
+            return flag ? Write(BoolState{.choice = *flag}) : asWritten();
+        }
+        Read operator()(const MinMaxPayload &) const { return asWritten(); }
+        Read operator()(const SocketsPayload &) const { return asWritten(); }
+        // The short form: under the name of each modifier a range, or true
+        // for an item that has it. It is one group that asks all of them,
+        // which is the group the search form starts with for the stats
+        // (ModsState). The names are checked where a row's are (RefusedOf).
+        // An object without a key is the state without one, as before.
+        Read operator()(const ModsPayload &) const
+        {
+            const auto asked = ReadAs<std::map<QString, glz::raw_json>>(written);
+            static const QStringList of_a_state = StoredKeys<ModsState>();
+            if (!asked || asked->empty()
+                || std::ranges::any_of(of_a_state, [&asked](const QString &key) {
+                       return asked->contains(key);
+                   })) {
+                return asWritten();
             }
-            return value;
+            StatGroup all{.type = StatGroupType::And};
+            for (const auto &[mod, value] : *asked) {
+                const auto has = ReadAs<bool>(value.str);
+                const auto range = ReadAs<MinMaxState>(value.str);
+                if (!has.value_or(false) && !range) {
+                    return std::unexpected(
+                        QString("`%1` asks of the modifier `%2` what is not read, %3: a "
+                                "modifier takes %4, or true for an item that has it, and what "
+                                "else the stats ask (an item without it, a count, a weighted "
+                                "sum) is written as it is stored, under `%5`")
+                            .arg(name,
+                                 mod,
+                                 QString::fromStdString(value.str),
+                                 std::visit(KindOf{}, FilterPayload(MinMaxPayload{})).plain,
+                                 of_a_state.join("`, `")));
+                }
+                all.rows.push_back({.mod = mod,
+                                    .min = range ? range->min : std::nullopt,
+                                    .max = range ? range->max : std::nullopt});
+            }
+            return Write(ModsState{.groups = {std::move(all)}});
         }
-        std::optional<std::string> operator()(const TextPayload &) const
-        {
-            const auto text = as<QString>();
-            return text ? std::optional(Write(TextState{.query = *text})) : std::nullopt;
-        }
-        std::optional<std::string> operator()(const ComboPayload &) const
-        {
-            const auto choice = as<QString>();
-            return choice ? std::optional(Write(ComboState{.value = *choice})) : std::nullopt;
-        }
-        std::optional<std::string> operator()(const BoolPayload &) const
-        {
-            const auto flag = as<bool>();
-            return flag ? std::optional(Write(BoolState{.choice = *flag})) : std::nullopt;
-        }
-        // No plainer form than the stored one.
-        std::optional<std::string> operator()(const MinMaxPayload &) const { return std::nullopt; }
-        std::optional<std::string> operator()(const SocketsPayload &) const { return std::nullopt; }
-        std::optional<std::string> operator()(const ModsPayload &) const { return std::nullopt; }
     };
 
     // The name a group is stored under.
@@ -575,7 +647,7 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
     // as it is, and is refused below as an id that no filter has.
     //
     // A value in the plain form of the filter's kind is put as the state
-    // that is stored for it (PlainValue), so one reading reads both.
+    // that is stored for it (StoredOf), so one reading reads both.
     struct Written
     {
         QString name;
@@ -597,7 +669,12 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
                        .arg(first->second.name, name));
             continue;
         }
-        stored[spec.id].str = std::visit(PlainValue{value.str}, spec.payload).value_or(value.str);
+        auto state = std::visit(StoredOf{name, value.str}, spec.payload);
+        if (!state) {
+            refuse(state.error());
+            continue;
+        }
+        stored[spec.id].str = std::move(*state);
     }
     ReadStates(
         stored,
@@ -622,12 +699,16 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
             }
             const Kind kind = std::visit(KindOf{}, filter.spec->payload);
             const Written &as = written.at(filter.id);
-            refuse(QString("`%1` is a filter of the kind %2, written %3: %4 is not read (%5)")
+            // What glaze met is of a state, an object. It is said where an
+            // object was written or is what the kind takes, and not where
+            // it would name a brace that the caller is not to write.
+            const bool of_an_object = as.value.starts_with('{') || kind.plain.startsWith('{');
+            refuse(QString("`%1` is a filter of the kind %2, written %3: %4 is not read%5")
                        .arg(as.name,
                             kind.name,
                             kind.plain,
                             QString::fromUtf8(as.value.data(), qsizetype(as.value.size())),
-                            Met(filter.why)));
+                            of_an_object ? QString(" (%1)").arg(Met(filter.why)) : QString()));
         });
     if (!refused.isEmpty()) {
         return std::unexpected(refused);

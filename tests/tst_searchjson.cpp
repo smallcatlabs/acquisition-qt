@@ -377,6 +377,30 @@ void SearchJsonTest::whatACallerAsksInWordsIsWhatTheStoredFormAsks_data()
     QTest::newRow("the kinds beside each other")
         << R"({"category":"Captured Beasts","corrupted":true,"item_level":{"min":75},"name":"dump"})"
         << R"({"type_filters.category":{"value":"captured beasts"},"misc_filters.corrupted":{"choice":true},"misc_filters.ilvl":{"min":75},"acquisition.name":{"query":"dump"}})";
+    // The modifiers in their short form: a range or true under each name,
+    // for one group that asks all of them, which is the group the search
+    // form starts with.
+    QTest::newRow("a modifier within a range")
+        << R"({"mods":{"+# to maximum Life":{"min":60,"max":90}}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"and","rows":[{"mod":"+# to maximum Life","min":60,"max":90}]}]}})";
+    QTest::newRow("a modifier the item has")
+        << R"({"mods":{"+#% to Cold Resistance":true}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"and","rows":[{"mod":"+#% to Cold Resistance"}]}]}})";
+    QTest::newRow("a modifier with no bound")
+        << R"({"mods":{"+#% to Cold Resistance":{}}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"and","rows":[{"mod":"+#% to Cold Resistance"}]}]}})";
+    QTest::newRow("modifiers, all of which are asked")
+        << R"({"mods":{"+#% to Cold Resistance":true,"+# to maximum Life":{"min":60}}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"and","rows":[{"mod":"+# to maximum Life","min":60},{"mod":"+#% to Cold Resistance"}]}]}})";
+    QTest::newRow("the short form under the id")
+        << R"({"acquisition.stats":{"implicit +# to maximum Life":{"max":40}}})"
+        << R"({"acquisition.stats":{"groups":[{"type":"and","rows":[{"mod":"implicit +# to maximum Life","max":40}]}]}})";
+    QTest::newRow("a modifier with white space around its name")
+        << R"({"mods":{" +# to maximum Life ":true}})"
+        << R"({"acquisition.stats":{"groups":[{"rows":[{"mod":"+# to maximum Life"}]}]}})";
+    QTest::newRow("modifiers beside the other kinds")
+        << R"({"category":"Captured Beasts","mods":{"+#% to Cold Resistance":{"min":30}}})"
+        << R"({"type_filters.category":{"value":"captured beasts"},"acquisition.stats":{"groups":[{"rows":[{"mod":"+#% to Cold Resistance","min":30}]}]}})";
 }
 
 void SearchJsonTest::whatACallerAsksInWordsIsWhatTheStoredFormAsks()
@@ -503,6 +527,42 @@ void SearchJsonTest::whatACallerWritesWronglyIsRefusedWithWhatThereIs_data()
     QTest::newRow("a plain choice the list does not have")
         << R"({"filters":{"rarity":"Rara"}})"
         << QStringList{"`rarity`", "`Rara`", "`Rare`", "`Unique (Foil)`"};
+    // The modifiers in their short form take a range or true under a
+    // name, and a name is refused as a row's of the stored form is.
+    QTest::newRow("a modifier asked for a number")
+        << R"({"filters":{"mods":{"+# to maximum Life":60}}})"
+        << QStringList{"`mods`", "`+# to maximum Life`", "60", R"({"min":1,"max":2})", "true"};
+    QTest::newRow("a modifier asked for false")
+        << R"({"filters":{"mods":{"+# to maximum Life":false}}})"
+        << QStringList{"`mods`", "`+# to maximum Life`", "false", "`groups`"};
+    QTest::newRow("a modifier asked for a range with another key")
+        << R"({"filters":{"mods":{"+# to maximum Life":{"minimum":60}}}})"
+        << QStringList{"`mods`",
+                       "`+# to maximum Life`",
+                       R"({"minimum":60})",
+                       R"({"min":1,"max":2})"};
+    QTest::newRow("a short modifier that is part of a name")
+        << R"({"filters":{"mods":{"cold resistance":true}}})"
+        << QStringList{"`mods`",
+                       "`cold resistance`",
+                       "`+#% to Cold Resistance`",
+                       "`+#% to Fire and Cold Resistances`"};
+    QTest::newRow("a short modifier of no name")
+        << R"({"filters":{"mods":{" ":true}}})" << QStringList{"`mods`", "names no modifier"};
+    // The stored form's own key says which form it is.
+    QTest::newRow("the short form beside the stored one")
+        << R"({"filters":{"mods":{"groups":[],"+# to maximum Life":true}}})"
+        << QStringList{"`mods`", "kind mods", "is not read", "unknown_key"};
+    QTest::newRow("mods that are a text")
+        << R"({"filters":{"mods":"+# to maximum Life"}})"
+        << QStringList{"`mods`",
+                       "kind mods",
+                       R"({"+# to maximum Life":{"min":60,"max":90},"+#% to Cold Resistance":true})",
+                       "is not read"};
+    // As the stored form without a key is: the stats the search form starts
+    // with, one group that has no row.
+    QTest::newRow("mods that name nothing")
+        << R"({"filters":{"mods":{}}})" << QStringList{"`mods`", "`rows`"};
     QTest::newRow("no such group")
         << R"({"off":["graft"]})" << QStringList{"`graft`", "`weapon`", "`misc`"};
     // Neither has a switch in the search form: a search with it off would

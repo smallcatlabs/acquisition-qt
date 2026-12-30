@@ -1,0 +1,190 @@
+# The local control's argument `search` asks each filter under a key in
+# words, with the plainest value the filter's kind has (#998): true or false
+# for a flag, the choice for a list, the text for a text, bounds for a
+# range, and for the modifiers a range or true under each name. Where an
+# item's row says what the filter asks, the key is the row's, so `items`
+# and `search` ask it in the same words. It is read by the reading of the
+# stored form (ReadFilters, src/searchjson.h): a search tab holds the
+# stored form, `searches` answers that, under the filters' ids, and it is
+# read as before.
+setting local_control true
+start
+login
+check search tabs
+  | > Search 1 [7]
+
+# What a row says, asked of the rows and then of the filters, in the same
+# words: a flag and a range.
+check control items {"items": {"corrupted": true, "item_level": {"min": 70}}}
+  | {
+  |     "items": [
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"corrupted": true, "item_level": {"min": 70}}}}
+  | {
+  |     "items": [
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A list by its choice, in any case, and a flag as false: the jewels without
+# a price. `Any Jewel` is a choice of the filter that no row says.
+check control items {"search": {"filters": {"category": "any jewel", "price": false}}}
+  | {
+  |     "items": [
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A text: the filter finds a part of a name, where a row's `name` is exact.
+check control items {"search": {"filters": {"name": "eye jewel"}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 2,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"items": {"name": "eye jewel"}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 0,
+  |     "matched": 0,
+  |     "matched_nothing": {"items":{"name":["eye jewel"]}},
+  |     "notes": []
+  | }
+
+# The modifiers, each under its name: a range, or true for an item that has
+# it. They are one group that asks all of them.
+check control items {"search": {"filters": {"category": "Helmets", "mods": {"+#% total to Cold Resistance": {"min": 10}}}}}
+  | {
+  |     "items": [
+  |         {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"mods":{"+#% total to Cold Resistance":18},"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"mods": {"+# to maximum Life": true, "+#% total to Cold Resistance": true}}}}
+  | {
+  |     "items": [
+  |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"mods":{"+# to maximum Life":124,"+#% total to Cold Resistance":11},"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20,"rarity":"Rare"},
+  |         {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"mods":{"+# to maximum Life":20,"+#% total to Cold Resistance":18},"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"mods": {"+# to maximum Life": {"min": 60}, "+#% total to Cold Resistance": true}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A search tab takes the same words, and holds the stored form: the tab's
+# row has each filter under its id, with its state.
+check control open_search {"name": "In words", "search": {"filters": {"rarity": "Rare", "corrupted": false, "item_level": {"min": 70}, "mods": {"+# to maximum Life": {"min": 60}}}, "off": ["armour"]}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"min":60,"mod":"+# to maximum Life"}],"type":"and"}]},"misc_filters.corrupted":{"choice":false},"misc_filters.ilvl":{"min":70},"type_filters.rarity":{"value":"Rare"}},"items":1,"name":"In words","off":["armour"]}
+  |     ],
+  |     "tab": "made"
+  | }
+check search tabs
+  |   Search 1 [7]
+  | > In words [1]
+check rows
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Sol Buckle Chain Belt | price 2 chaos
+check field Item Level min
+  | 70
+check control searches
+  | {
+  |     "searches": [
+  |         {"current":false,"filters":{},"items":7,"name":"Search 1"},
+  |         {"current":true,"filters":{"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"min":60,"mod":"+# to maximum Life"}],"type":"and"}]},"misc_filters.corrupted":{"choice":false},"misc_filters.ilvl":{"min":70},"type_filters.rarity":{"value":"Rare"}},"items":1,"name":"In words","off":["armour"]}
+  |     ]
+  | }
+
+# What `searches` answers is read as it was, and asks what the tab asks. So
+# is the stored state under a key.
+check control items {"search": {"filters": {"acquisition.stats": {"groups": [{"enabled": true, "rows": [{"enabled": true, "min": 60, "mod": "+# to maximum Life"}], "type": "and"}]}, "misc_filters.corrupted": {"choice": false}, "misc_filters.ilvl": {"min": 70}, "type_filters.rarity": {"value": "Rare"}}, "off": ["armour"]}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"corrupted": {"choice": false}, "item_level": {"min": 70}, "rarity": {"value": "Rare"}, "mods": {"groups": [{"rows": [{"mod": "+# to maximum Life", "min": 60}]}]}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# A key that no filter has is refused with the keys there are.
+check control items {"search": {"filters": {"ilvl": {"min": 75}}}}
+  | (the tool could not)
+  | there is no filter `ilvl`: the filters are `place`, `name`, `category`, `rarity`, `attacks_per_second`, `crit_chance`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `armour`, `evasion`, `energy_shield`, `ward`, `block_chance`, `sockets`, `links`, `required_level`, `required_strength`, `required_dexterity`, `required_intelligence`, `map_tier`, `pack_size`, `item_quantity`, `item_rarity`, `atlas_drops`, `area_level`, `quality`, `item_level`, `gem_level`, `fractured`, `synthesised`, `searing_exarch`, `eater_of_worlds`, `identified`, `corrupted`, `twice_corrupted`, `mirrored`, `split`, `crafted`, `veiled`, `stack_size`, `alternate_art`, `foulborn`, `influenced`, `enchanted`, `price`, `guardian`, `wickerman`, `legacy`, `mods`
+# A value that is not of the filter's kind, with what the kind takes.
+check control items {"search": {"filters": {"corrupted": "yes"}}}
+  | (the tool could not)
+  | `corrupted` is a filter of the kind flag, written true or false: "yes" is not read
+check control items {"search": {"filters": {"category": true}}}
+  | (the tool could not)
+  | `category` is a filter of the kind list, written "Rare" with one of its choices: true is not read
+check control items {"search": {"filters": {"item_level": 75}}}
+  | (the tool could not)
+  | `item_level` is a filter of the kind range, written {"min":1,"max":2} with either or both: 75 is not read (1:1: expected_brace)
+check control items {"search": {"filters": {"mods": ["+# to maximum Life"]}}}
+  | (the tool could not)
+  | `mods` is a filter of the kind mods, written {"+# to maximum Life":{"min":60,"max":90},"+#% to Cold Resistance":true}, a range or true under the name of each modifier: ["+# to maximum Life"] is not read (1:1: expected_brace)
+# A choice the list does not have, with its choices.
+check control items {"search": {"filters": {"rarity": "epic"}}}
+  | (the tool could not)
+  | `rarity` has no choice `epic`: its choices are `Normal`, `Magic`, `Rare`, `Unique`, `Unique (Foil)`, `Any Non-Unique`
+# A modifier asked for what is neither a range nor true, and one that no
+# item and no game data has.
+check control items {"search": {"filters": {"mods": {"+# to maximum Life": 60}}}}
+  | (the tool could not)
+  | `mods` asks of the modifier `+# to maximum Life` what is not read, 60: a modifier takes {"min":1,"max":2} with either or both, or true for an item that has it, and what else the stats ask (an item without it, a count, a weighted sum) is written as it is stored, under `groups`
+check control items {"search": {"filters": {"mods": {"+60 to maximum life": true}}}}
+  | (the tool could not)
+  | `mods` asks for a modifier `+60 to maximum life`, which no item and no game data has: the nearest names are `+# to maximum Life`, `explicit +# to maximum Life`
+# One filter under its key and under its id.
+check control items {"search": {"filters": {"item_level": {"min": 75}, "misc_filters.ilvl": {"max": 80}}}}
+  | (the tool could not)
+  | `item_level` and `misc_filters.ilvl` are one filter, asked twice: a filter is asked once, under its key or under its id
+check control open_search {"name": "In words", "search": {"filters": {"ilvl": {"min": 75}}}}
+  | (the tool could not)
+  | there is no filter `ilvl`: the filters are `place`, `name`, `category`, `rarity`, `attacks_per_second`, `crit_chance`, `dps`, `physical_dps`, `elemental_dps`, `chaos_dps`, `armour`, `evasion`, `energy_shield`, `ward`, `block_chance`, `sockets`, `links`, `required_level`, `required_strength`, `required_dexterity`, `required_intelligence`, `map_tier`, `pack_size`, `item_quantity`, `item_rarity`, `atlas_drops`, `area_level`, `quality`, `item_level`, `gem_level`, `fractured`, `synthesised`, `searing_exarch`, `eater_of_worlds`, `identified`, `corrupted`, `twice_corrupted`, `mirrored`, `split`, `crafted`, `veiled`, `stack_size`, `alternate_art`, `foulborn`, `influenced`, `enchanted`, `price`, `guardian`, `wickerman`, `legacy`, `mods`
+
+# Nothing of the refused calls reached the tab.
+check search tabs
+  |   Search 1 [7]
+  | > In words [1]
+check dialogs
+check api
+check website
