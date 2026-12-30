@@ -32,17 +32,17 @@ check control help {"topic": 5}
 # kind, and for a list its choices, of which the Type list's are the game
 # data's. So this one topic is the running application's to say.
 check control help {"topic": "filters"}
-  | `filters` of `search` is what each filter of Acquisition's search form asks, under the filter's key, which is that of an item's row where a row says the same: {"<key>": <value>, ...}. An item matches when it matches every filter. `off`, beside `filters`, lists the groups of filters switched off, which ask nothing, of `weapon`, `armour`, `sockets`, `requirements`, `map`, `misc`: "off": ["weapon"]. What is not read whole is refused, and the sentence names what there is. `searches` answers each filter under its id with its stored state, and that form is read too.
+  | `filters` of `search` is what each filter of Acquisition's search form asks, under the filter's key, which is that of an item's row where a row says the same: {"<key>": <value>, ...}. An item must match every filter. `off`, beside `filters`, lists the groups of filters switched off, which ask nothing, of `weapon`, `armour`, `sockets`, `requirements`, `map`, `misc`: "off": ["weapon"]. What is not read whole is refused, and the sentence names what there is. `searches` answers each filter under its id with its stored state, and that form is read too.
   |
   | A value is written by the filter's kind:
   |   text: "dump". What the filter reads holds the text, case ignored. Stored: {"query":"dump"}.
-  |   list: "Rare" with one of its choices. Its case is ignored. Stored: {"value":"Rare"}.
-  |   range: {"min":1,"max":2} with either or both. The item's number is within them; an item without that number matches no bound.
-  |   sockets: {"r":1,"g":1,"b":1,"w":1,"min":4,"max":6} with any of them. At least that many red, green, blue and white sockets, and `min` to `max` sockets in all, among those the filter is of.
-  |   flag: true or false. The item has it, or with false has it not. Stored: {"choice":true}.
-  |   mods: {"+# to maximum Life":{"min":60,"max":90},"+#% to Cold Resistance":true}, a range or true under the name of each modifier. The item has every modifier named, within the range. A name is the modifier's line as the game writes it, with `#` for each number; that after a source and a space, for that source's lines alone (`implicit +# to maximum Life`; of `explicit`, `implicit`, `crafted`, `fractured`, `enchant`); or a total of several lines (`+#% total to Cold Resistance`). Stored: {"groups":[{"type":"count","rows":[{"mod":"+# to maximum Life","min":60,"max":90,"weight":2,"enabled":true}],"min":1,"max":2,"enabled":true}]}, where a row needs only its `mod` and a group only its `rows`. An item matches every group, and a row matches when the item has its `mod` within the row's `min` and `max`. By its `type` a group asks: `and`, every row matches; `not`, none does; `if`, every row whose modifier the item has does; `count`, the number that match is within the group's `min` and `max`; `weighted_sum`, so is the sum of the values that match, each times its row's `weight`. `"enabled":false` switches a row or a group off.
+  |   list: "Rare" with one of its choices. Case ignored. Stored: {"value":"Rare"}.
+  |   range: {"min":1,"max":2} with either or both. The item's number is within them; without one it matches no bound, unless its filter says what none is.
+  |   sockets: {"r":1,"g":1,"b":1,"w":1,"min":4,"max":6} with any of them. At least that many red, green, blue and white sockets, and `min` to `max` in all, among those the filter is of.
+  |   flag: true or false. Whether the item has it. Stored: {"choice":true}.
+  |   mods: {"+# to maximum Life":{"min":60,"max":90},"+#% to Cold Resistance":true}, a range or true under the name of each modifier. The item has every modifier named, within the range. A name is the modifier's line as the game writes it, with `#` for each number; that after a source and a space, for that source's lines alone (`implicit +# to maximum Life`; of `explicit`, `implicit`, `crafted`, `fractured`, `enchant`); or a total of several lines (`+#% total to Cold Resistance`). Stored: {"groups":[{"type":"count","rows":[{"mod":"+# to maximum Life","min":60,"max":90,"weight":2,"enabled":true}],"min":1,"max":2,"enabled":true}]}, where a row needs only its `mod` and a group only its `rows`. An item matches every group, and a row matches when the item has its `mod` within the row's `min` and `max`. By its `type` a group asks: `and`, every row matches; `not`, none does; `if`, every row whose modifier the item has does; `count`, the number that match is within the group's `min` and `max`; `weighted_sum`, so is the sum of the values that match, each times its row's `weight`. `"enabled":false` switches either off.
   |
-  | The filters, as `key (id): kind` and a list's choices, by group:
+  | The filters, as `key (id): kind`, by group:
   | top
   |   place (acquisition.tab): text
   |   name (acquisition.name): text
@@ -65,10 +65,10 @@ check control help {"topic": "filters"}
   |   sockets (socket_filters.sockets): sockets, of the item
   |   links (socket_filters.links): sockets, of one linked group
   | requirements
-  |   required_level (req_filters.lvl): range
-  |   required_strength (req_filters.str): range
-  |   required_dexterity (req_filters.dex): range
-  |   required_intelligence (req_filters.int): range
+  |   required_level (req_filters.lvl): range, none is 0
+  |   required_strength (req_filters.str): range, none is 0
+  |   required_dexterity (req_filters.dex): range, none is 0
+  |   required_intelligence (req_filters.int): range, none is 0
   | map
   |   map_tier (map_filters.map_tier): range
   |   pack_size (map_filters.map_packsize): range
@@ -77,7 +77,7 @@ check control help {"topic": "filters"}
   |   atlas_drops (map_filters.map_bonus): range
   |   area_level (map_filters.area_level): range
   | misc
-  |   quality (misc_filters.quality): range
+  |   quality (misc_filters.quality): range, none is 0
   |   item_level (misc_filters.ilvl): range
   |   gem_level (misc_filters.gem_level): range
   |   fractured (misc_filters.fractured_item): flag

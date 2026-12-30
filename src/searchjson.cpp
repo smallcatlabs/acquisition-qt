@@ -253,6 +253,15 @@ namespace {
         return '`' + names.join("`, `") + '`';
     }
 
+    // What a list offers a caller: its choices without the one that asks
+    // nothing.
+    QStringList ChoicesOf(const ComboPayload &list)
+    {
+        QStringList choices = list.choices;
+        choices.removeAll(list.anySentinel);
+        return choices;
+    }
+
     // What glaze says of text it did not read, in a few words: where, by line
     // and column, and what it met there ("1:2: unknown_key").
     QString Met(const std::string &format_error)
@@ -311,7 +320,7 @@ namespace {
         }
         return QString("An item matches every group, and a row matches when the item has its "
                        "`mod` within the row's `min` and `max`. By its `type` a group asks: %1. "
-                       "`\"enabled\":false` switches a row or a group off")
+                       "`\"enabled\":false` switches either off")
             .arg(types.join("; "));
     }
 
@@ -330,7 +339,7 @@ namespace {
         {
             return {.name = "list",
                     .plain = Stored(QString("Rare")) + " with one of its choices",
-                    .asks = "Its case is ignored",
+                    .asks = "Case ignored",
                     .stored = Stored(ComboState{.value = "Rare"})};
         }
         // A range and sockets have no plainer form than the stored one.
@@ -338,14 +347,14 @@ namespace {
         {
             return {.name = "range",
                     .plain = Stored(MinMaxState{.min = 1, .max = 2}) + " with either or both",
-                    .asks = "The item's number is within them; an item without that number "
-                            "matches no bound"};
+                    .asks = "The item's number is within them; without one it matches no "
+                            "bound, unless its filter says what none is"};
         }
         Kind operator()(const BoolPayload &) const
         {
             return {.name = "flag",
                     .plain = "true or false",
-                    .asks = "The item has it, or with false has it not",
+                    .asks = "Whether the item has it",
                     .stored = Stored(BoolState{.choice = true})};
         }
         Kind operator()(const SocketsPayload &) const
@@ -354,7 +363,7 @@ namespace {
                     .plain = Stored(SocketsState{.r = 1, .g = 1, .b = 1, .w = 1, .min = 4, .max = 6})
                              + " with any of them",
                     .asks = "At least that many red, green, blue and white sockets, and `min` "
-                            "to `max` sockets in all, among those the filter is of"};
+                            "to `max` in all, among those the filter is of"};
         }
         Kind operator()(const ModsPayload &) const
         {
@@ -549,8 +558,7 @@ namespace {
                                     ? entry->toLower()
                                     : *entry;
             } else {
-                QStringList choices = list.choices;
-                choices.removeAll(list.anySentinel);
+                const QStringList choices = ChoicesOf(list);
                 const QStringList near = choices.filter(written, Qt::CaseInsensitive);
                 return QString("`%1` has no choice `%2`: %3 %4")
                     .arg(name,
@@ -694,7 +702,16 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
                            .arg(filter.id, Named(keys)));
                 return;
             }
-            const Kind kind = std::visit(KindOf{}, filter.spec->payload);
+            Kind kind = std::visit(KindOf{}, filter.spec->payload);
+            // A list by a choice of its own, and with its choices, as a
+            // choice it does not have is refused (RefusedOf): the kind's
+            // example is another list's.
+            if (const auto *list = std::get_if<ComboPayload>(&filter.spec->payload)) {
+                if (const QStringList choices = ChoicesOf(*list); !choices.isEmpty()) {
+                    kind.plain = QString("%1 with one of its choices, %2")
+                                     .arg(Stored(choices.first()), Named(choices));
+                }
+            }
             const Written &as = written.at(filter.id);
             // What glaze met is of a state, an object. It is said where an
             // object was written or is what the kind takes, and not where
@@ -760,12 +777,13 @@ QString DescribeFilters(const FilterCatalog &catalog)
     }
     QStringList lines{
         QString("`filters` of `search` is what each filter of Acquisition's search form asks, "
-                "under the filter's key, which is that of an item's row where a row says the "
-                "same: {\"<key>\": <value>, ...}. An item matches when it matches every filter. "
-                "`off`, beside `filters`, lists the groups of filters switched off, which ask "
-                "nothing, of %1: \"off\": [\"%2\"]. What is not read whole is refused, and the "
-                "sentence names what there is. `searches` answers each filter under its id "
-                "with its stored state, and that form is read too.")
+                "under the filter's key, which is that of an item's row where a row "
+                "says the same: {\"<key>\": <value>, ...}. An item must match every "
+                "filter. `off`, beside `filters`, lists the groups of filters switched "
+                "off, which ask nothing, of %1: \"off\": [\"%2\"]. What is not read whole "
+                "is refused, and the sentence names what there is. `searches` answers "
+                "each filter under its id with its stored state, and that form is read "
+                "too.")
             .arg(Named(switched), switched.value(0)),
         QString(),
         "A value is written by the filter's kind:",
@@ -791,9 +809,10 @@ QString DescribeFilters(const FilterCatalog &catalog)
         }
         QString line = QString("  %1 (%2): %3").arg(spec.key, spec.id, kind.name);
         if (const auto *list = std::get_if<ComboPayload>(&spec.payload)) {
-            QStringList choices = list->choices;
-            choices.removeAll(list->anySentinel);
-            line += ": " + choices.join(", ");
+            line += ": " + ChoicesOf(*list).join(", ");
+        } else if (const auto *range = std::get_if<MinMaxPayload>(&spec.payload);
+                   range && range->absent) {
+            line += QString(", none is %1").arg(*range->absent);
         } else if (const auto *sockets = std::get_if<SocketsPayload>(&spec.payload)) {
             line += (sockets->scope == SocketsScope::Item) ? ", of the item"
                                                            : ", of one linked group";
@@ -804,7 +823,7 @@ QString DescribeFilters(const FilterCatalog &catalog)
         groups.back().second << line;
     }
 
-    lines << QString() << "The filters, as `key (id): kind` and a list's choices, by group:";
+    lines << QString() << "The filters, as `key (id): kind`, by group:";
     for (const auto &[group, filters] : groups) {
         lines << GroupName(group);
         lines << filters;

@@ -876,7 +876,9 @@ void GoldenTest::theRuleOfASharedKeyCanFail()
                           key,
                           FilterGroup::Misc,
                           RefreshMode::Immediate,
-                          MinMaxPayload{std::move(value), [](const Item &) { return true; }}};
+                          MinMaxPayload{std::move(value),
+                                        [](const Item &) { return true; },
+                                        std::nullopt}};
     };
     const auto flag = [](const char *key, std::function<bool(const Item &)> predicate) {
         return FilterSpec{QString("wrong.") + key,

@@ -137,13 +137,14 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                            const char *caption,
                            FilterGroup group,
                            std::function<double(const Item &)> value,
-                           std::function<bool(const Item &)> present) {
+                           std::function<bool(const Item &)> present,
+                           std::optional<double> absent = std::nullopt) {
         return FilterSpec{id,
                           key,
                           caption,
                           group,
                           Debounced,
-                          MinMaxPayload{std::move(value), std::move(present)}};
+                          MinMaxPayload{std::move(value), std::move(present), absent}};
     };
     const auto simpleProperty = [&minMax](const char *id,
                                           const char *key,
@@ -181,8 +182,12 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                 const auto found = numeric.find(propertyName);
                 return found == numeric.end() ? defaultValue : found->second;
             },
-            [](const Item &) { return true; });
+            [propertyName](const Item &item) {
+                return item.numeric_properties().contains(propertyName);
+            },
+            defaultValue);
     };
+    // An item that requires none of a stat requires 0 of it.
     const auto requiredStat = [&minMax](const char *id,
                                         const char *key,
                                         const char *property,
@@ -199,7 +204,8 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                 const auto found = requirements.find(propertyName);
                 return found == requirements.end() ? 0.0 : static_cast<double>(found->second);
             },
-            [](const Item &) { return true; });
+            [propertyName](const Item &item) { return item.requirements().contains(propertyName); },
+            0.0);
     };
     const auto itemMethod = [&minMax](const char *id,
                                       const char *key,

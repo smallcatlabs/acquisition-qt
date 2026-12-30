@@ -7,6 +7,7 @@
 #include <QStringList>
 
 #include <functional>
+#include <optional>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -43,6 +44,10 @@ struct MinMaxPayload
 {
     std::function<double(const Item &)> value;
     std::function<bool(const Item &)> present;
+    // What an item without the number counts as: an item without quality
+    // is one of quality 0. Without it such an item is within no bound, and
+    // matches only a filter that asks none.
+    std::optional<double> absent;
 };
 
 struct BoolPayload

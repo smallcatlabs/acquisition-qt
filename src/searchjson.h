@@ -103,7 +103,8 @@ QString WriteFilters(const Search &search);
 // how `filters` and `off` are written, what a filter of each kind takes in
 // words and what it asks, how the kind is stored where that is another form
 // (said once, at the kind), and every filter of `catalog` by its group, with
-// its key, its id, its kind and, for a list, its choices. It is printed from
+// its key, its id, its kind and, for a list, its choices, for a range what
+// an item without the number counts as (MinMaxPayload::absent). It is printed from
 // the catalogue and from the states as they are stored, so a filter that is
 // added is in it, and a member that is renamed is renamed in it. Lines of
 // text, for a reader who reads all of it: it is no longer than it was before

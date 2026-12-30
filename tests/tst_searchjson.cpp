@@ -512,9 +512,26 @@ void SearchJsonTest::whatACallerWritesWronglyIsRefusedWithWhatThereIs_data()
     QTest::newRow("a flag that is a number")
         << R"({"filters":{"misc_filters.corrupted":1}})"
         << QStringList{"`misc_filters.corrupted`", "true or false", "1 is not read"};
+    // A list is refused with its own choices, as a choice it does not have
+    // is: `{"legacy": true}` is what a row takes, and what is written here
+    // by whoever has read a row.
     QTest::newRow("a list that is a flag")
         << R"({"filters":{"rarity":true}})"
-        << QStringList{"`rarity`", "list", R"(written "Rare")", "true is not read"};
+        << QStringList{"`rarity`",
+                       "list",
+                       R"(written "Normal")",
+                       "`Normal`, `Magic`, `Rare`, `Unique`, `Unique (Foil)`, `Any Non-Unique`",
+                       "true is not read"};
+    QTest::newRow("another list that is a flag") << R"({"filters":{"legacy":true}})"
+                                                 << QStringList{"`legacy`",
+                                                                "list",
+                                                                R"(written "Any legacy")",
+                                                                "`Any legacy`, `Crucible`",
+                                                                "`Base implicit`",
+                                                                "true is not read"};
+    QTest::newRow("a list that is a state of another kind")
+        << R"({"filters":{"legacy":{"choice":true}}})"
+        << QStringList{"`legacy`", R"(written "Any legacy")", "`Any legacy`, `Crucible`"};
     QTest::newRow("a text that is a number")
         << R"({"filters":{"name":5}})"
         << QStringList{"`name`", "text", R"(written "dump")", "5 is not read"};
