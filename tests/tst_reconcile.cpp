@@ -422,26 +422,26 @@ void ReconcileTest::savedCharacterListFillsEachColumn()
 // #985: a character list that was stored is read back saying what the list
 // said of each character: its class as the game names it, its level, and
 // each of the four flags, which the game sends only where it is true. The
-// list is the one a Path of Exile 2 account was sent, with a second entry of
-// one of its characters as the game sends a character that is gone:
-// `ruthless`, `expired` and `deleted`, which no captured reply has.
+// list is the one a Path of Exile 2 account was sent, with one of its
+// characters flagged as the game flags a character that is gone: `ruthless`,
+// `expired` and `deleted`, which no captured reply has.
 void ReconcileTest::aStoredCharacterListSaysWhatTheListSaid()
 {
     QJsonObject reply = QJsonDocument::fromJson(readScene("poe2-characters-two-leagues.json"))
                             .object();
     QJsonArray entries = reply["characters"].toArray();
+    // Only the flags are not as they were sent: one character gets the three
+    // the reply has of none.
     QJsonObject gone = entries[4].toObject();
-    gone["id"] = QString(64, QChar('0'));
-    gone["name"] = "Gone";
     gone["ruthless"] = true;
     gone["expired"] = true;
     gone["deleted"] = true;
-    entries.append(gone);
+    entries[4] = gone;
     reply["characters"] = entries;
     const auto listed = json::readCharacterListWrapper(
         QJsonDocument(reply).toJson(QJsonDocument::Compact));
     QVERIFY(listed.has_value());
-    QCOMPARE(listed->characters.size(), size_t(9));
+    QCOMPARE(listed->characters.size(), size_t(8));
 
     RepoFixture f;
     QVERIFY(f.characters->saveCharacterList(listed->characters));
@@ -467,8 +467,8 @@ void ReconcileTest::aStoredCharacterListSaysWhatTheListSaid()
     const QStringList lines = said(*stored);
     QVERIFY2(lines.contains("ExampleCharacter4: Warrior, level 19, current"),
              qPrintable(lines.join('\n')));
-    QVERIFY2(lines.contains("ExampleCharacter5: Witch3, level 26"), qPrintable(lines.join('\n')));
-    QVERIFY2(lines.contains("Gone: Witch3, level 26, ruthless, expired, deleted"),
+    QVERIFY2(lines.contains("ExampleCharacter6: Ranger, level 5"), qPrintable(lines.join('\n')));
+    QVERIFY2(lines.contains("ExampleCharacter5: Witch3, level 26, ruthless, expired, deleted"),
              qPrintable(lines.join('\n')));
 }
 

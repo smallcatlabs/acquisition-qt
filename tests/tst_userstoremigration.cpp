@@ -25,7 +25,6 @@
 #include "poe/types/stashtab.h"
 #include "testfixtures.h"
 #include "testsuite.h"
-#include "util/json_readers.h"
 #include "util/json_writers.h"
 
 // Pins for the schema migration ladder: the 1 -> 2 step that introduced
@@ -1429,19 +1428,29 @@ void UserStoreMigrationTest::aStoreOfSchema5KeepsItsListsAndSaysNothingMoreOfACh
 {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
+    // The tab and the character are ones the game sent (the scenes
+    // `stash-priced-by-note.json` and `character-guardian.json`). The reply
+    // stored of each is a stand-in that nothing reads: the test is of the
+    // bytes being kept.
+    const QString tab_id = "11ecbfa123";
+    const QString character_id = "7721635a97e27f4834b70cbd54fd6d0c0e058a46be8096dc86161acbb0e2738b";
     runOnStore(dir,
                kVersion5Tables
                    + QStringList{
-                       "INSERT INTO stashes (id, realm, league, name, type, stash_index,"
-                       " meta_public, meta_folder, meta_colour, listed_at, json_fetched_at,"
-                       " json_data, json_version)"
-                       " VALUES ('tab-a', 'pc', 'Standard', 'Tab A', 'PremiumStash', 3, 1, 0,"
-                       " '7c5436', '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:01.000Z',"
-                       " '{\"id\":\"tab-a\"}', 7)",
-                       "INSERT INTO characters (id, name, realm, league, listed_at,"
-                       " json_fetched_at, json_data, json_version)"
-                       " VALUES ('char-a', 'Alice', 'pc', 'Standard', '2026-12-01T10:00:00.000Z',"
-                       " '2026-12-01T10:00:02.000Z', '{\"id\":\"char-a\"}', 7)",
+                       QString(
+                           "INSERT INTO stashes (id, realm, league, name, type, stash_index,"
+                           " meta_public, meta_folder, meta_colour, listed_at, json_fetched_at,"
+                           " json_data, json_version)"
+                           " VALUES ('%1', 'pc', 'Standard', 'Market', 'PremiumStash', 23, 1, 0,"
+                           " '638000', '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:01.000Z',"
+                           " '{\"id\":\"%1\"}', 7)")
+                           .arg(tab_id),
+                       QString("INSERT INTO characters (id, name, realm, league, listed_at,"
+                               " json_fetched_at, json_data, json_version)"
+                               " VALUES ('%1', 'ExampleCharacter2', 'pc', 'Standard',"
+                               " '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:02.000Z',"
+                               " '{\"id\":\"%1\"}', 7)")
+                           .arg(character_id),
                        "PRAGMA user_version=5",
                    });
     const char *kept = "SELECT id || '|' || name || '|' || realm || '|' || league || '|' ||"
@@ -1454,8 +1463,9 @@ void UserStoreMigrationTest::aStoreOfSchema5KeepsItsListsAndSaysNothingMoreOfACh
     const QString tab_before = row("stashes");
     const QString character_before = row("characters");
     QCOMPARE(character_before,
-             QString("char-a|Alice|pc|Standard|2026-12-01T10:00:00.000Z|2026-12-01T10:00:02.000Z"
-                     "|{\"id\":\"char-a\"}|7"));
+             QString("%1|ExampleCharacter2|pc|Standard|2026-12-01T10:00:00.000Z"
+                     "|2026-12-01T10:00:02.000Z|{\"id\":\"%1\"}|7")
+                 .arg(character_id));
 
     const auto store = openTestUserStore(QDir(dir.path()), kAccount);
     {
@@ -1476,20 +1486,26 @@ void UserStoreMigrationTest::aStoreOfSchema5KeepsItsListsAndSaysNothingMoreOfACh
     // no class: nothing was listed of it but its name.
     const auto stashes = store->stashes().getStashList(kRealm, kLeague).value();
     QCOMPARE(stashes.size(), size_t(1));
-    QCOMPARE(stashes[0].name, QString("Tab A"));
+    QCOMPARE(stashes[0].name, QString("Market"));
     QCOMPARE(stashes[0].metadata.public_, std::optional<bool>(true));
-    QCOMPARE(stashes[0].metadata.colour, std::optional<QString>("7c5436"));
+    QCOMPARE(stashes[0].metadata.colour, std::optional<QString>("638000"));
     auto characters = store->characters().getCharacterList(kRealm, kLeague).value();
     QCOMPARE(characters.size(), size_t(1));
-    QCOMPARE(characters[0].name, QString("Alice"));
+    QCOMPARE(characters[0].name, QString("ExampleCharacter2"));
     QCOMPARE(characters[0].class_, QString());
 
-    // The list fetched again, with the entry as the game sends one.
-    const auto listed = json::readCharacterListWrapper(
-        R"({"characters":[{"id":"char-a","name":"Alice","realm":"pc","class":"Necromancer",)"
-        R"("league":"Standard","level":94,"experience":2718163158,"current":true}]})");
-    QVERIFY(listed.has_value());
-    QVERIFY(store->characters().saveCharacterList(listed->characters));
+    // The list fetched again: what it says of the character, and that it is
+    // the current one.
+    poe::Character listed;
+    listed.id = character_id;
+    listed.name = "ExampleCharacter2";
+    listed.realm = "pc";
+    listed.class_ = "Necromancer";
+    listed.league = "Standard";
+    listed.level = 94;
+    listed.experience = 2718163158u;
+    listed.current = true;
+    QVERIFY(store->characters().saveCharacterList({listed}));
     characters = store->characters().getCharacterList(kRealm, kLeague).value();
     QCOMPARE(characters.size(), size_t(1));
     QCOMPARE(characters[0].class_, QString("Necromancer"));
@@ -1500,7 +1516,7 @@ void UserStoreMigrationTest::aStoreOfSchema5KeepsItsListsAndSaysNothingMoreOfACh
     const auto reply = file.value(
         "SELECT json_fetched_at || '|' || json_data || '|' || json_version FROM characters");
     QCOMPARE(reply.value_or(QVariant()).toString(),
-             QString("2026-12-01T10:00:02.000Z|{\"id\":\"char-a\"}|7"));
+             QString("2026-12-01T10:00:02.000Z|{\"id\":\"%1\"}|7").arg(character_id));
 }
 
 // #536: the step to schema 4, the deletion of the game-set prices and the

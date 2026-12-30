@@ -654,11 +654,11 @@ namespace {
 // the four flags. The lists are read as the refresh reads a reply, stored as
 // it stores them, and loaded as a start loads them.
 //
-// The stash list is made of the replies of two tabs without their items,
-// which is what a list holds of a tab, and of two entries written here for
-// what no captured tab has: a colour of four digits, and none. The character
-// list is the one a Path of Exile 2 account was sent, with one entry written
-// here for the three flags no captured reply has.
+// The stash list is made of the replies of four tabs without their items,
+// which is what a list holds of a tab; two of them have their `metadata`
+// written here, for what no captured tab has: a colour of four digits, and
+// none. The character list is the one a Path of Exile 2 account was sent,
+// with flags put on two of its entries that no captured reply has there.
 void WorkerParseTest::aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid()
 {
     QTemporaryDir dir;
@@ -673,16 +673,14 @@ void WorkerParseTest::aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid()
             entry.remove("items");
             entries.append(entry);
         }
-        QJsonObject old_tab = entries[1].toObject();
-        old_tab["id"] = "0ld0000001";
-        old_tab["name"] = "Old";
-        old_tab["index"] = 30;
+        // Two more tabs, of which only the `metadata` is not as it was sent:
+        // an old tab's colour of four digits, and a tab with none.
+        QJsonObject old_tab = QJsonDocument::fromJson(readScene("stash-one-belt.json")).object();
+        old_tab.remove("items");
         old_tab["metadata"] = QJsonObject{{"colour", "ff00"}};
         entries.append(old_tab);
-        QJsonObject plain = old_tab;
-        plain["id"] = "p1a1n00001";
-        plain["name"] = "Plain";
-        plain["index"] = 31;
+        QJsonObject plain = QJsonDocument::fromJson(readScene("stash-one-helmet.json")).object();
+        plain.remove("items");
         plain["metadata"] = QJsonObject{};
         entries.append(plain);
         const auto listed = json::readStashListWrapper(
@@ -709,8 +707,8 @@ void WorkerParseTest::aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid()
         QCOMPARE(rows, (QStringList{
             R"({"checked":false,"colour":"638000","id":"12f94873f1","index":22,"items":0,"kind":"stash","locked":false,"name":"~price 20 chaos","public":true,"type":"PremiumStash"})",
             R"({"checked":false,"colour":"638000","id":"334e2297b2","index":15,"items":0,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"})",
-            R"({"checked":false,"colour":"ff00","id":"0ld0000001","index":30,"items":0,"kind":"stash","locked":false,"name":"Old","public":false,"type":"PremiumStash"})",
-            R"({"checked":false,"id":"p1a1n00001","index":31,"items":0,"kind":"stash","locked":false,"name":"Plain","public":false,"type":"PremiumStash"})",
+            R"j({"checked":false,"colour":"ff00","id":"2778d557c8","index":25,"items":0,"kind":"stash","locked":false,"name":"Special Gear (Remove-only)","public":false,"type":"PremiumStash"})j",
+            R"j({"checked":false,"id":"f5625b2bc9","index":26,"items":0,"kind":"stash","locked":false,"name":"3.28 KF Totems (Remove-only)","public":false,"type":"PremiumStash"})j",
         }));
         // clang-format on
     }
@@ -721,15 +719,16 @@ void WorkerParseTest::aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid()
         QJsonObject reply = QJsonDocument::fromJson(readScene("poe2-characters-two-leagues.json"))
                                 .object();
         QJsonArray entries = reply["characters"].toArray();
+        // Only the flags are not as they were sent. One character of this
+        // league gets the three the reply has of none, as the game sends
+        // them.
         QJsonObject gone = entries[5].toObject();
-        gone["id"] = QString(64, QChar('0'));
-        gone["name"] = "Gone";
         gone["ruthless"] = true;
         gone["expired"] = true;
         gone["deleted"] = true;
-        entries.append(gone);
+        entries[5] = gone;
         // The one character the reply marks as current is of the other
-        // league: the mark is put on one of this league as the game sends it.
+        // league: the mark is put on one of this league likewise.
         QJsonObject current = entries[1].toObject();
         current["current"] = true;
         entries[1] = current;
@@ -751,7 +750,7 @@ void WorkerParseTest::aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid()
                 from_the_list.push_back(ItemLocation(character, identity.realm()));
             }
         }
-        QCOMPARE(from_the_list.size(), size_t(7));
+        QCOMPARE(from_the_list.size(), size_t(6));
         const CachedItems loaded = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
         QCOMPARE(loaded.status, CachedItems::Status::Complete);
         const QStringList rows = rowsOf(loaded.tabs);
@@ -763,10 +762,10 @@ void WorkerParseTest::aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid()
         // clang-format off
         QCOMPARE(row("ExampleCharacter2"),
                  R"({"checked":false,"class":"Witch","current":true,"deleted":false,"expired":false,"id":"146780d0d096e4c431f20ce957fe28df0ab72034f2143e9c92423155ea073232","items":0,"kind":"character","level":15,"locked":false,"name":"ExampleCharacter2","ruthless":false})");
+        QCOMPARE(row("ExampleCharacter7"),
+                 R"({"checked":false,"class":"Warrior","current":false,"deleted":false,"expired":false,"id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","items":0,"kind":"character","level":4,"locked":false,"name":"ExampleCharacter7","ruthless":false})");
         QCOMPARE(row("ExampleCharacter6"),
-                 R"({"checked":false,"class":"Ranger","current":false,"deleted":false,"expired":false,"id":"6239f68bd4ad26722a5c06bf454018214386143d2d706fbacb3311d2733d692e","items":0,"kind":"character","level":5,"locked":false,"name":"ExampleCharacter6","ruthless":false})");
-        QCOMPARE(row("Gone"),
-                 R"({"checked":false,"class":"Ranger","current":false,"deleted":true,"expired":true,"id":"0000000000000000000000000000000000000000000000000000000000000000","items":0,"kind":"character","level":5,"locked":false,"name":"Gone","ruthless":true})");
+                 R"({"checked":false,"class":"Ranger","current":false,"deleted":true,"expired":true,"id":"6239f68bd4ad26722a5c06bf454018214386143d2d706fbacb3311d2733d692e","items":0,"kind":"character","level":5,"locked":false,"name":"ExampleCharacter6","ruthless":true})");
         // clang-format on
     }
 }

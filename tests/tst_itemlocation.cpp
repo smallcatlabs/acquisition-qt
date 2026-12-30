@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <QColor>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QStringList>
 #include <QTest>
 
@@ -14,7 +11,6 @@
 #include "poe/types/item.h"
 #include "poe/types/stashtab.h"
 #include "testsuite.h"
-#include "util/json_readers.h"
 
 // Pins the fetch-source id contract (items-pipeline M1): the fetch id keys
 // the per-reply atomic item replacement in RefreshWorker, defaults to
@@ -372,26 +368,24 @@ void ItemLocationTest::forumCodeNamesTheRealmItIsHanded()
 
 namespace {
 
-    // A character as the character list has it: the entry the game sends,
-    // read as a list is, with the flags named, each `true`.
-    poe::Character listedCharacter(const QString &name, const QStringList &flags = {})
+    // A character as the character list has it, with the flags named. What
+    // is said of it is what the game sent of one (the scene
+    // `character-guardian.json`).
+    poe::Character listedCharacter(const QStringList &flags = {})
     {
-        QJsonObject entry{{"id", "abcdef0123456789"},
-                          {"name", name},
-                          {"realm", "pc"},
-                          {"class", "Necromancer"},
-                          {"league", "Standard"},
-                          {"level", 94},
-                          {"experience", 0}};
-        for (const QString &flag : flags) {
-            entry.insert(flag, true);
-        }
-        const auto listed = json::readCharacterListWrapper(
-            QJsonDocument(QJsonObject{{"characters", QJsonArray{entry}}}).toJson());
-        if (!listed || (listed->characters.size() != 1)) {
-            qFatal("tst_itemlocation: the entry of %s was not read", qPrintable(name));
-        }
-        return listed->characters.front();
+        poe::Character character;
+        character.id = "7721635a97e27f4834b70cbd54fd6d0c0e058a46be8096dc86161acbb0e2738b";
+        character.name = "ExampleCharacter2";
+        character.realm = "pc";
+        character.class_ = "Necromancer";
+        character.league = "Standard";
+        character.level = 94;
+        character.experience = 2718163158u;
+        character.current = flags.contains("current");
+        character.ruthless = flags.contains("ruthless");
+        character.expired = flags.contains("expired");
+        character.deleted = flags.contains("deleted");
+        return character;
     }
 
 } // namespace
@@ -406,12 +400,13 @@ void ItemLocationTest::aFlaggedCharacterIsMarkedInItsHeader_data()
     QTest::addColumn<QStringList>("flags");
     QTest::addColumn<QString>("header");
 
-    QTest::newRow("no flag") << QStringList{} << "Builder";
-    QTest::newRow("deleted") << QStringList{"deleted"} << "Builder (deleted)";
-    QTest::newRow("expired") << QStringList{"expired"} << "Builder (expired)";
-    QTest::newRow("both") << QStringList{"deleted", "expired"} << "Builder (deleted) (expired)";
+    QTest::newRow("no flag") << QStringList{} << "ExampleCharacter2";
+    QTest::newRow("deleted") << QStringList{"deleted"} << "ExampleCharacter2 (deleted)";
+    QTest::newRow("expired") << QStringList{"expired"} << "ExampleCharacter2 (expired)";
+    QTest::newRow("both") << QStringList{"deleted", "expired"}
+                          << "ExampleCharacter2 (deleted) (expired)";
     QTest::newRow("the other flags are not marked")
-        << QStringList{"current", "ruthless"} << "Builder";
+        << QStringList{"current", "ruthless"} << "ExampleCharacter2";
 }
 
 void ItemLocationTest::aFlaggedCharacterIsMarkedInItsHeader()
@@ -419,11 +414,11 @@ void ItemLocationTest::aFlaggedCharacterIsMarkedInItsHeader()
     QFETCH(QStringList, flags);
     QFETCH(QString, header);
 
-    const ItemLocation row(listedCharacter("Builder", flags));
+    const ItemLocation row(listedCharacter(flags));
     QCOMPARE(row.GetHeader(), header);
     // The name itself is the character's, as a forum code and a posted shop
     // write it.
-    QCOMPARE(row.character(), QString("Builder"));
+    QCOMPARE(row.character(), QString("ExampleCharacter2"));
     // An item on the character's guardian says where it is after the mark.
     const ItemLocation guardian = row.inContainer(ItemLocation::Container::Guardian);
     QCOMPARE(guardian.GetItemHeader(row), header + " (Guardian)");
@@ -435,11 +430,11 @@ void ItemLocationTest::aFlaggedCharacterIsMarkedInItsHeader()
 // takes the flag on with the rest of what the list says.
 void ItemLocationTest::aFlagThatChangesIsAChangeOfTheRow()
 {
-    const ItemLocation before(listedCharacter("Builder"));
-    const ItemLocation after(listedCharacter("Builder", {"deleted"}));
+    const ItemLocation before(listedCharacter());
+    const ItemLocation after(listedCharacter({"deleted"}));
     QVERIFY(!before.RendersSameAs(after));
     QVERIFY(!after.RendersSameAs(before));
-    QVERIFY(before.RendersSameAs(ItemLocation(listedCharacter("Builder", {"current"}))));
+    QVERIFY(before.RendersSameAs(ItemLocation(listedCharacter({"current"}))));
     QVERIFY(before == after);
     QVERIFY(!(before < after));
     QVERIFY(!(after < before));
@@ -447,9 +442,9 @@ void ItemLocationTest::aFlagThatChangesIsAChangeOfTheRow()
     poe::Item item;
     item.inventoryId = "Helm";
     ItemLocation of_an_item = before.getItemLocation(item);
-    QCOMPARE(of_an_item.GetHeader(), QString("Builder"));
+    QCOMPARE(of_an_item.GetHeader(), QString("ExampleCharacter2"));
     of_an_item.rebaseTabMetadata(after);
-    QCOMPARE(of_an_item.GetHeader(), QString("Builder (deleted)"));
+    QCOMPARE(of_an_item.GetHeader(), QString("ExampleCharacter2 (deleted)"));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemLocationTest)

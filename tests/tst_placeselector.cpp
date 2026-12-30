@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
-#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStringList>
@@ -15,7 +14,6 @@
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
 #include "testsuite.h"
-#include "util/json_readers.h"
 
 // The places the control's tools select and the row they answer of one
 // (src/control/placeselector.h, #930, #985), for what the scenario files of
@@ -69,6 +67,12 @@ namespace {
         return ItemLocation(stash, "pc");
     }
 
+    // The ids of two characters, as the game sends one: 64 hexadecimal
+    // digits (those of the scenes `character-guardian.json` and
+    // `character-wickerman.json`).
+    const QString kMaps = "7721635a97e27f4834b70cbd54fd6d0c0e058a46be8096dc86161acbb0e2738b";
+    const QString kGone = "380692c638675c67bd16c769f671a2ab2b1531e4183e119cd5527cf74aacf1bf";
+
     // A character as a store has it that a version before schema 6 wrote,
     // and whose list was not fetched since: its id and name, and nothing of
     // what the character list says besides (CharacterRepo::getCharacterList).
@@ -80,29 +84,26 @@ namespace {
         return ItemLocation(character, "pc");
     }
 
-    // A character as the character list has it: the entry the game sends,
-    // read as a list is. The flags are those the entry has, each `true`.
-    ItemLocation Character(const QString &name,
+    // A character as the character list has it. The flags are those the
+    // entry has, each `true`.
+    ItemLocation Character(const QString &id,
+                           const QString &name,
                            const QString &character_class,
-                           int level,
+                           unsigned level,
                            const QStringList &flags = {})
     {
-        QJsonObject entry{{"id", name.toLower()},
-                          {"name", name},
-                          {"realm", "pc"},
-                          {"class", character_class},
-                          {"league", "Standard"},
-                          {"level", level},
-                          {"experience", 0}};
-        for (const QString &flag : flags) {
-            entry.insert(flag, true);
-        }
-        const auto listed = json::readCharacterListWrapper(
-            QJsonDocument(QJsonObject{{"characters", QJsonArray{entry}}}).toJson());
-        if (!listed || (listed->characters.size() != 1)) {
-            qFatal("tst_placeselector: the entry of %s was not read", qPrintable(name));
-        }
-        return ItemLocation(listed->characters.front(), "pc");
+        poe::Character character;
+        character.id = id;
+        character.name = name;
+        character.realm = "pc";
+        character.class_ = character_class;
+        character.league = "Standard";
+        character.level = level;
+        character.current = flags.contains("current");
+        character.ruthless = flags.contains("ruthless");
+        character.expired = flags.contains("expired");
+        character.deleted = flags.contains("deleted");
+        return ItemLocation(character, "pc");
     }
 
     // An account's places: a folder of two tabs, a folder of none, a tab in
@@ -119,8 +120,8 @@ namespace {
             Tab("a000000003", "Maps", "MapStash", 3),
             Tab("f000000002", "Old", "Folder", 4),
             Tab("a000000004", "Lost", "PremiumStash", 5, "f000000009", "ff00"),
-            Character("Maps", "Necromancer", 94, {"current"}),
-            Character("Gone", "Scion", 3, {"ruthless", "expired", "deleted"}),
+            Character(kMaps, "Maps", "Necromancer", 94, {"current"}),
+            Character(kGone, "Gone", "Scion", 3, {"ruthless", "expired", "deleted"}),
             Character("Zed"),
         });
         return inventory;
@@ -371,11 +372,11 @@ void PlaceSelectorTest::aRowLeavesOutWhatSaysNothingOfThePlace_data()
         << "a000000004"
         << R"({"checked":true,"colour":"ff00","id":"a000000004","index":5,"items":4,"kind":"stash","locked":false,"name":"Lost","public":false,"type":"PremiumStash"})";
     QTest::newRow("a character: what the list says of it, and each flag the entry has not as false")
-        << "maps"
-        << R"({"checked":true,"class":"Necromancer","current":true,"deleted":false,"expired":false,"id":"maps","items":4,"kind":"character","level":94,"locked":true,"name":"Maps","ruthless":false})";
+        << kMaps
+        << R"({"checked":true,"class":"Necromancer","current":true,"deleted":false,"expired":false,"id":"7721635a97e27f4834b70cbd54fd6d0c0e058a46be8096dc86161acbb0e2738b","items":4,"kind":"character","level":94,"locked":true,"name":"Maps","ruthless":false})";
     QTest::newRow("a character the list flags as gone")
-        << "gone"
-        << R"({"checked":true,"class":"Scion","current":false,"deleted":true,"expired":true,"id":"gone","items":4,"kind":"character","level":3,"locked":false,"name":"Gone","ruthless":true})";
+        << kGone
+        << R"({"checked":true,"class":"Scion","current":false,"deleted":true,"expired":true,"id":"380692c638675c67bd16c769f671a2ab2b1531e4183e119cd5527cf74aacf1bf","items":4,"kind":"character","level":3,"locked":false,"name":"Gone","ruthless":true})";
     QTest::newRow("a character an earlier version stored: nothing of what the list says")
         << "zed"
         << R"({"checked":true,"fetched":"2026-12-29T23:02:03Z","id":"zed","items":3,"kind":"character","locked":false,"name":"Zed"})";
