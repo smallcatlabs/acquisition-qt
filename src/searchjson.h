@@ -59,6 +59,11 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
                                                   const FilterCatalog &catalog,
                                                   const ModNameList &mod_names);
 
+// What `search` asks, as ReadFilters reads it: the `filters` of what
+// WriteSearch writes, written by the same code, and `off` beside it, which is
+// empty where no group is switched off.
+QString WriteFilters(const Search &search);
+
 // What ReadFilters reads, said for a caller who has not seen a stored search:
 // how `filters` and `off` are written, how a state of each kind of filter is
 // written and what it asks, and every filter of `catalog` by its group, with

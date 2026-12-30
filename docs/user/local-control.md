@@ -299,7 +299,7 @@ worth.
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `tabs` does |
 | `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each |
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
-| `searches` | looks | the search tabs of the window: the name of each, how many items match it, which one is shown, and its search as a trade site link |
+| `searches` | looks | the search tabs of the window: the name of each, its filters as `search` takes them, how many items match it, which one is shown, and its search as a trade site link |
 | `help` | looks | one tool or one argument in full, named by its argument `topic`; without it, the topics. Answered without Acquisition. With the topic `filters`, every filter a search can ask, which the running Acquisition answers |
 
 ### `tabs`
@@ -597,8 +597,8 @@ acquisition control searches
 ```
 {
     "searches": [
-        {"current":true,"items":212,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…"},
-        {"current":false,"items":3,"name":"Rings","trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…","trade_link_notes":["The site has no filter \"Priced\"."]}
+        {"current":true,"filters":{},"items":212,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…"},
+        {"current":false,"filters":{"acquisition.priced":{"choice":false},"armour_filters.ar":{"min":300},"misc_filters.ilvl":{"min":75},"type_filters.category":{"value":"rings"}},"items":3,"name":"Rings","off":["armour"],"trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…","trade_link_notes":["The site has no filter \"Priced\"."]}
     ]
 }
 ```
@@ -612,6 +612,20 @@ The links are cut short here.
   counts them itself, so a tab has its number here before you have opened it,
   and it is the number `items` answers as `matched` for that tab.
 - `current` is `true` for the tab the window shows.
+- `filters` is what the tab asks, as Acquisition stores a search: a key for
+  each filter that asks something, which is the filter's id, and under it
+  what the filter asks. A tab that asks nothing has `{}`. `off` is in the row
+  when groups of filters are switched off in the tab, and lists them. The
+  two are what [`search`](#filters-of-your-own-filters) takes under the same
+  keys, so a tab's search can be given back, as it is or with a value
+  changed:
+
+  ```
+  acquisition control items '{"search": {"filters": {"acquisition.priced": {"choice": false}, "armour_filters.ar": {"min": 300}, "misc_filters.ilvl": {"min": 80}, "type_filters.category": {"value": "rings"}}, "off": ["armour"]}}'
+  ```
+
+  answers what the tab *Rings* above would match from item level 80. So a
+  search you build in the window shows how one is written.
 - `trade_link` is the tab's search as a link of the Path of Exile trade site:
   the link [**Export Trade Link**](trade-links.md#copying-a-search-as-a-trade-site-link)
   copies for the tab, for the league chosen in the list beside that button.
@@ -677,6 +691,8 @@ search form.
 - `help` with the topic `filters` lists every filter: its id, its name, its
   kind, and for a list its choices, such as the item types of the *Type*
   list, which it calls *Category*. It is a text of about 6,500 characters.
+  For an example, build a search in the window: [`searches`](#searches)
+  answers each tab's `filters` in this form.
 
   ```
   acquisition control help '{"topic": "filters"}'

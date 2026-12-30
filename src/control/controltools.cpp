@@ -87,7 +87,9 @@ namespace {
                       "does not have, its choices; for a modifier that no item and no game "
                       "data has, the nearest names. It is refused until the game data has "
                       "loaded. `help` with the topic `filters` says how a filter of each kind "
-                      "is written, and lists every filter with its id, its kind and its choices",
+                      "is written, and lists every filter with its id, its kind and its "
+                      "choices. `searches` answers the filters of each search tab of the "
+                      "window in this form, which are examples of it",
                       {{"type", "object"}}},
             SearchKey{kTradeKey,
                       "a search link of the Path of Exile 1 trade site, or the id at its end",
@@ -358,13 +360,22 @@ const std::vector<ControlTool> &ControlTools()
          "searches",
          "Search tabs of the window",
          "Lists the search tabs of Acquisition's window: the `name` of each, which `search` of "
-         "`items` takes as `tab`; how many `items` match it now; whether the window shows it "
-         "(`current`); and its search as a `trade_link`. No tab is shown or changed.",
+         "`items` takes as `tab`; its `filters`, and `off` where it switches groups off, as "
+         "`search` takes them, so a tab's search can be given back with a value changed; how "
+         "many `items` match it now; whether the window shows it (`current`); and its search "
+         "as a `trade_link`. No tab is shown or changed.",
          "Lists the search tabs of Acquisition's window, in their order there. The answer is "
          "one JSON object whose `searches` has a row for each tab: its `name`, which is what "
          "`search` of `items` takes as `tab`; how many `items` match its filters now, which "
          "is what `items` counts for that tab; and whether it is the one the window shows "
-         "(`current`). `trade_link` is the tab's search as a link of the Path of Exile 1 "
+         "(`current`). `filters` is what the tab asks, in the form Acquisition stores a "
+         "search in: under the id of each filter that asks something, the filter's state, "
+         "and {} for a tab that asks nothing. `off`, where the row has it, lists the groups "
+         "of filters that are switched off in the tab. Both are what `search` of `items` "
+         "takes under the same keys: {\"search\": {\"filters\": <filters>, \"off\": <off>}} "
+         "matches what the tab matches, and with a value changed it is a search of the "
+         "caller's own. So a search built in the window is an example of how one is "
+         "written. `trade_link` is the tab's search as a link of the Path of Exile 1 "
          "trade site, as the window's Export Trade Link copies it, for the league chosen "
          "beside that button: `search` of `items` takes it as `trade`. `trade_link_notes`, "
          "where the row has it, lists what of the search the link leaves out or the site "

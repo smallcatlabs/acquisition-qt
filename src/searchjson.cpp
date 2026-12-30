@@ -82,13 +82,14 @@ namespace search_json {
         std::map<QString, glz::raw_json> filters;
     };
 
-    // What a caller writes of it (ReadFilters).
+    // What a caller writes of it (ReadFilters), and what is written for one
+    // (WriteFilters).
     struct AskedFilters
     {
+        std::map<QString, glz::raw_json> filters;
         // By the names they are stored under. Which of them a caller can
         // switch off is not the format's to say (SwitchedGroups).
         std::vector<QString> off;
-        std::map<QString, glz::raw_json> filters;
     };
 
 } // namespace search_json
@@ -162,24 +163,32 @@ namespace {
         }
     }
 
+    // What each filter of `search` that is not empty asks, as it is stored,
+    // by the filter's id: the `filters` of every text a search is written as.
+    std::map<QString, glz::raw_json> StoredFilters(const Search &search)
+    {
+        std::map<QString, glz::raw_json> filters;
+        for (qsizetype index = 0; index < search.filterStateCount(); ++index) {
+            const FilterSpec &spec = search.catalog()[index];
+            const FilterState &state = search.filterStateAt(index);
+            // Not only what is active: stats that are all switched off are
+            // kept.
+            if (state != MakeDefaultState(spec)) {
+                filters[spec.id].str = std::visit([](const auto &value) { return Write(value); },
+                                                  state);
+            }
+        }
+        return filters;
+    }
+
 } // namespace
 
 QString WriteSearch(const Search &search)
 {
-    StoredSearch stored{.name = search.caption(),
-                        .view = search.GetViewMode(),
-                        .off = search.groupsOff(),
-                        .filters = {}};
-    for (qsizetype index = 0; index < search.filterStateCount(); ++index) {
-        const FilterSpec &spec = search.catalog()[index];
-        const FilterState &state = search.filterStateAt(index);
-        // Not only what is active: stats that are all switched off are kept.
-        if (state != MakeDefaultState(spec)) {
-            stored.filters[spec.id].str = std::visit([](const auto &value) { return Write(value); },
-                                                     state);
-        }
-    }
-    return QString::fromStdString(Write(stored));
+    return QString::fromStdString(Write(StoredSearch{.name = search.caption(),
+                                                     .view = search.GetViewMode(),
+                                                     .off = search.groupsOff(),
+                                                     .filters = StoredFilters(search)}));
 }
 
 std::expected<void, QString> ReadSearch(const QString &json, Search &search)
@@ -530,6 +539,15 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
         return std::unexpected(refused);
     }
     return read;
+}
+
+QString WriteFilters(const Search &search)
+{
+    AskedFilters asked{.filters = StoredFilters(search), .off = {}};
+    for (const FilterGroup group : search.groupsOff()) {
+        asked.off.push_back(GroupName(group));
+    }
+    return QString::fromStdString(Write(asked));
 }
 
 QString DescribeFilters(const FilterCatalog &catalog)

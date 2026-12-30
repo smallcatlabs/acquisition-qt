@@ -12,7 +12,7 @@ login
 check control searches
   | {
   |     "searches": [
-  |         {"current":true,"items":7,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}
+  |         {"current":true,"filters":{},"items":7,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}
   |     ]
   | }
 
@@ -29,8 +29,8 @@ check search tabs
 check control searches
   | {
   |     "searches": [
-  |         {"current":false,"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
-  |         {"current":true,"items":2,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>"}
+  |         {"current":false,"filters":{"misc_filters.ilvl":{"min":75}},"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
+  |         {"current":true,"filters":{"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"mod":"+#% total to Cold Resistance"}],"type":"and"}]}},"items":2,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>"}
   |     ]
   | }
 
@@ -40,8 +40,8 @@ choose Yes in Priced
 check control searches
   | {
   |     "searches": [
-  |         {"current":false,"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
-  |         {"current":true,"items":1,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>","trade_link_notes":["The site has no filter \"Priced\"."]}
+  |         {"current":false,"filters":{"misc_filters.ilvl":{"min":75}},"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
+  |         {"current":true,"filters":{"acquisition.priced":{"choice":true},"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"mod":"+#% total to Cold Resistance"}],"type":"and"}]}},"items":1,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>","trade_link_notes":["The site has no filter \"Priced\"."]}
   |     ]
   | }
 
@@ -72,8 +72,8 @@ check search tabs
 check control searches
   | {
   |     "searches": [
-  |         {"current":true,"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
-  |         {"current":false,"items":2,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>"}
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":75}},"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
+  |         {"current":false,"filters":{"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"mod":"+#% total to Cold Resistance"}],"type":"and"}]}},"items":2,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>"}
   |     ]
   | }
 check search tabs
