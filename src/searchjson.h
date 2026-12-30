@@ -43,6 +43,11 @@ struct SearchFilters
 //
 //   {"filters": {"misc_filters.ilvl": {"min": 75}}, "off": ["weapon"]}
 //
+// A caller may name a filter by its key in place of its id (FilterSpec::key,
+// #998), a word that is a key of an item's row where a row says what the
+// filter asks: `item_level` for `misc_filters.ilvl`. One filter named twice,
+// by its key and by its id, is refused.
+//
 // A filter is read by the code that reads a stored one. The two readings
 // differ in what becomes of what is not understood: a store leaves it out and
 // goes on, since a search another version stored is the user's all the same,
@@ -53,8 +58,9 @@ struct SearchFilters
 // hold, a row that names none, and a group that has no switch. The error is
 // one sentence that says what is wrong and names what there is: the filters,
 // what a filter of the kind takes, the list's choices, the nearest names
-// (ModNameList::Matches). A choice is read whatever its case, and is held as
-// the search form holds it.
+// (ModNameList::Matches), with the filters by their keys and the filter that
+// is refused by the name the caller gave it. A choice is read whatever its
+// case, and is held as the search form holds it.
 std::expected<SearchFilters, QString> ReadFilters(const QString &json,
                                                   const FilterCatalog &catalog,
                                                   const ModNameList &mod_names);

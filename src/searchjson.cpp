@@ -404,8 +404,11 @@ namespace {
     // What a caller may not ask of a filter and a store may hold: why
     // `state`, which was read, is refused, or nothing. A choice is put as
     // the search form holds it, and a modifier's name without the white
-    // space around it.
-    QString RefusedOf(const FilterSpec &spec, FilterState &state, const ModNameList &mod_names)
+    // space around it. `name` is the filter as the caller named it.
+    QString RefusedOf(const FilterSpec &spec,
+                      const QString &name,
+                      FilterState &state,
+                      const ModNameList &mod_names)
     {
         if (auto *choice = std::get_if<ComboState>(&state)) {
             const auto &list = std::get<ComboPayload>(spec.payload);
@@ -427,7 +430,7 @@ namespace {
                 choices.removeAll(list.anySentinel);
                 const QStringList near = choices.filter(written, Qt::CaseInsensitive);
                 return QString("`%1` has no choice `%2`: %3 %4")
-                    .arg(spec.id,
+                    .arg(name,
                          written,
                          near.isEmpty() ? "its choices are" : "it has",
                          Named(near.isEmpty() ? choices : near));
@@ -440,14 +443,14 @@ namespace {
                 if (group.rows.empty()) {
                     return QString("a group of `%1` has no rows: a group asks what its `rows` "
                                    "name, each a modifier by its `mod`")
-                        .arg(spec.id);
+                        .arg(name);
                 }
                 for (ModRow &row : group.rows) {
                     row.mod = row.mod.trimmed();
                     if (row.mod.isEmpty()) {
                         return QString("a row of `%1` names no modifier: its `mod` is the "
                                        "modifier's name")
-                            .arg(spec.id);
+                            .arg(name);
                     }
                     if (mod_names.contains(row.mod)) {
                         continue;
@@ -455,7 +458,7 @@ namespace {
                     const QStringList near = NearestNames(mod_names, row.mod);
                     return QString("`%1` asks for a modifier `%2`, which no item and no game "
                                    "data has: %3")
-                        .arg(spec.id,
+                        .arg(name,
                              row.mod,
                              near.isEmpty()
                                  ? QString("a modifier's name is its line as the game writes it, "
@@ -480,8 +483,8 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
     if (const auto error = glz::read<ReadOptions{}>(asked, text)) {
         return std::unexpected(
             QString("this is no search (%1): one is written as `filters`, a JSON object with "
-                    "what each filter asks under the filter's id, and beside it `off`, a list of "
-                    "the groups that are switched off")
+                    "what each filter asks under the filter's key, and beside it `off`, a list "
+                    "of the groups that are switched off")
                 .arg(Met(glz::format_error(error, text))));
     }
 
@@ -510,29 +513,54 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
             refused = why;
         }
     };
+
+    // A caller names a filter by its key or by its id. What was asked is
+    // put under the ids here, which is how a search is stored and how
+    // ReadStates reads one, with the name each filter was given, for the
+    // sentence that refuses something of it. A name that is neither stays
+    // as it is, and is refused below as an id that no filter has.
+    std::map<QString, glz::raw_json> stored;
+    std::map<QString, QString> named;
+    for (const auto &[name, value] : asked.filters) {
+        const qsizetype by_key = catalog.indexOfKey(name);
+        const qsizetype index = (by_key < 0) ? catalog.indexOf(name) : by_key;
+        if (index < 0) {
+            stored[name] = value;
+            continue;
+        }
+        const QString &id = catalog[index].id;
+        if (const auto [first, is_new] = named.try_emplace(id, name); !is_new) {
+            refuse(QString("`%1` and `%2` are one filter, asked twice: a filter is asked "
+                           "once, under its key or under its id")
+                       .arg(first->second, name));
+            continue;
+        }
+        stored[id] = value;
+    }
     ReadStates(
-        asked.filters,
+        stored,
         catalog,
         [&](qsizetype index, FilterState state) {
             const FilterSpec &spec = catalog[index];
-            if (const QString why = RefusedOf(spec, state, mod_names); !why.isEmpty()) {
+            if (const QString why = RefusedOf(spec, named.at(spec.id), state, mod_names);
+                !why.isEmpty()) {
                 refuse(why);
             }
             read.states[static_cast<size_t>(index)] = std::move(state);
         },
         [&](const NotRead &filter) {
             if (!filter.spec) {
-                QStringList ids;
+                QStringList keys;
                 for (const FilterSpec &spec : catalog) {
-                    ids << spec.id;
+                    keys << spec.key;
                 }
                 refuse(QString("there is no filter `%1`: the filters are %2")
-                           .arg(filter.id, Named(ids)));
+                           .arg(filter.id, Named(keys)));
                 return;
             }
             const Kind kind = std::visit(KindOf{}, filter.spec->payload);
             refuse(QString("`%1` is a filter of the kind %2, written %3: %4 is not read (%5)")
-                       .arg(filter.id,
+                       .arg(named.at(filter.id),
                             kind.name,
                             kind.written,
                             QString::fromUtf8(filter.asked.data(), qsizetype(filter.asked.size())),
