@@ -12,7 +12,7 @@ refresh Refresh Selected
 check control items {"search": {"filters": {"type_filters.category": {"value": "Belts"}}}}
   | {
   |     "items": [
-  |         {"category":"belts","id":"240fdbbb0d9cb5b246b34fbba32bd7dfc14293ee5a6cf53f35baa8f7939bf0fe","item_level":3,"name":"Linen Belt","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal"}
+  |         {"category":"Belts","id":"240fdbbb0d9cb5b246b34fbba32bd7dfc14293ee5a6cf53f35baa8f7939bf0fe","item_level":3,"name":"Linen Belt","place":"ExampleCharacter7","place_id":"ce28eacdc6b96208c22a868f3c6552a219ad91332db995e55dc83bc68974f896","rarity":"Normal"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,

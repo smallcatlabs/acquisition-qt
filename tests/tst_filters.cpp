@@ -338,6 +338,14 @@ void FiltersTest::categoryChoiceMatchesExactly()
     QCOMPARE(jewel->category(), QString("jewels"));
     QCOMPARE(abyss->category(), QString("abyss jewels"));
 
+    // The category as the list spells its choice, which a row of the local
+    // control says (#985); where the list has no such choice, as the item
+    // has it.
+    QCOMPARE(CategoryOf(*abyss, catalog), QString("Abyss Jewels"));
+    QCOMPARE(CategoryOf(*sword, catalog), QString("One Hand Swords"));
+    QCOMPARE(CategoryOf(*abyss, BuildFilterCatalog(*buyoutFixture.manager, emptyGameData())),
+             QString("abyss jewels"));
+
     // The form lower-cases the chosen text before it reaches the matcher.
     ComboState state{"jewels"};
     QVERIFY(MatchesFilter(*jewel, *category, state));

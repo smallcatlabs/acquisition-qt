@@ -186,6 +186,26 @@ QString RarityOf(const Item &item)
     }
 }
 
+QString CategoryOf(const Item &item, const FilterCatalog &catalog)
+{
+    const QString &category = item.category();
+    if (category.isEmpty()) {
+        return category;
+    }
+    for (const FilterSpec &spec : catalog) {
+        const auto *payload = std::get_if<ComboPayload>(&spec.payload);
+        if (!payload || (payload->matchKind != ComboMatchKind::CategoryContains)) {
+            continue;
+        }
+        for (const QString &choice : payload->choices) {
+            if (choice.compare(category, Qt::CaseInsensitive) == 0) {
+                return choice;
+            }
+        }
+    }
+    return category;
+}
+
 bool matches(const Item &item, const TextState &state, const TextPayload &payload)
 {
     return payload.value(item).toLower().contains(state.query.toLower());

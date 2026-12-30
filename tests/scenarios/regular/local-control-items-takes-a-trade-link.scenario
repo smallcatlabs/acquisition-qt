@@ -27,7 +27,7 @@ check control items {"search": {"trade": "https://www.pathofexile.com/trade/sear
   | {
   |     "items": [
   |         {"armour":644,"crafted":true,"energy_shield":131,"id":"70895d2a191bf741fc55e844ceae8ef64d8df13268c3a628a22600a0c1cb1edc","item_level":69,"mods":{"+#% total to Cold Resistance":11},"name":"Viper Suit Loricated Ringmail","place":"KB/CF Champ","place_id":"334e2297b2","quality":20,"rarity":"Rare"},
-  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"mods":{"+#% total to Cold Resistance":18},"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |         {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"mods":{"+#% total to Cold Resistance":18},"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
   |     ],
   |     "left_out": 0,
   |     "matched": 2,
@@ -42,7 +42,7 @@ check control items {"search": {"trade": "https://www.pathofexile.com/trade/sear
 check control items {"search": {"trade": "H4sIAAAAAAAA_3VOuwoCMRD8l6lTaCXsr8ghIRdxISYhu4pH2H-XyxWmcap5wnSIen0JqKNU5ZJB8HmDuZEI6NqhW43DX-Fw56Sx7cFiyyQ7nizhNumJcnqno5JBl5OZOWjza_zTr41DHAP_AZ3d71x4-CKwHV9qjjV5vQAAAA"}, "limit": 1}
   | {
   |     "items": [
-  |         {"category":"abyss jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare"}
   |     ],
   |     "left_out": 3,
   |     "matched": 4,
@@ -57,7 +57,7 @@ check control items {"search": {"trade": "H4sIAAAAAAAA_3VOuwoCMRD8l6lTaCXsr8ghIR
 check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}, "places": {"name": ["Market"]}}
   | {
   |     "items": [
-  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"mods":{"+#% total to Cold Resistance":18},"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
+  |         {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"mods":{"+#% total to Cold Resistance":18},"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,

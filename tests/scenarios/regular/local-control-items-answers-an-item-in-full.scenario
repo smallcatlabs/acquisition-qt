@@ -28,7 +28,7 @@ check tree
 check control items {"id": "baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150", "detail": "full"}
   | {
   |     "items": [
-  |         {"category":"abyss jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare","text":"Item Class: Abyss Jewels\nRarity: Rare\nHollow Vision\nHypnotic Eye Jewel\n--------\nAbyss\n--------\nRequirements:\nLevel: 28\n--------\nItem Level: 72\n--------\n{ Explicit Modifier }\n+13 to Strength\n{ Explicit Modifier }\n+30 to maximum Life\n{ Explicit Modifier }\n3% chance to Hinder Enemies on Hit with Spells\n--------\nCorrupted"}
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","rarity":"Rare","text":"Item Class: Abyss Jewels\nRarity: Rare\nHollow Vision\nHypnotic Eye Jewel\n--------\nAbyss\n--------\nRequirements:\nLevel: 28\n--------\nItem Level: 72\n--------\n{ Explicit Modifier }\n+13 to Strength\n{ Explicit Modifier }\n+30 to maximum Life\n{ Explicit Modifier }\n3% chance to Hinder Enemies on Hit with Spells\n--------\nCorrupted"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,
@@ -61,7 +61,7 @@ check tree
 check control items {"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "detail": "full"}
   | {
   |     "items": [
-  |         {"armour":244,"category":"helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\nArmour: 244 (augmented)\n--------\nRequirements:\nLevel: 60\nStr: 58\n--------\nSockets: G-R-R \n--------\nItem Level: 46\n--------\n24% increased Firestorm explosion Area of Effect (enchant)\n--------\n{ Explicit Modifier }\n+100 to Accuracy Rating\n{ Explicit Modifier }\n+20 to maximum Life\n{ Explicit Modifier }\n+26% to Fire Resistance\n{ Explicit Modifier }\n+18% to Cold Resistance\n{ Master Crafted Modifier }\n+73 to Armour\n--------\nNote: ~price 3 chaos"}
+  |         {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b","item_level":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"name":"Dragon Crown Close Helmet","place":"Market","place_id":"11ecbfa123","price":"price 3 chaos","price_from":"note","quality":20,"rarity":"Rare","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\nArmour: 244 (augmented)\n--------\nRequirements:\nLevel: 60\nStr: 58\n--------\nSockets: G-R-R \n--------\nItem Level: 46\n--------\n24% increased Firestorm explosion Area of Effect (enchant)\n--------\n{ Explicit Modifier }\n+100 to Accuracy Rating\n{ Explicit Modifier }\n+20 to maximum Life\n{ Explicit Modifier }\n+26% to Fire Resistance\n{ Explicit Modifier }\n+18% to Cold Resistance\n{ Master Crafted Modifier }\n+73 to Armour\n--------\nNote: ~price 3 chaos"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,
@@ -74,7 +74,7 @@ check control items {"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a47
 check control items {"id": "5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527", "detail": "full"}
   | {
   |     "items": [
-  |         {"category":"belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","influences":["Redeemer Item"],"item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare","text":"Item Class: Belts\nRarity: Rare\nSol Buckle\nChain Belt\n--------\nRequirements:\nLevel: 64\n--------\nItem Level: 80\n--------\n{ Implicit Modifier }\n+19 to maximum Energy Shield\n--------\n{ Explicit Modifier }\n+69 to maximum Life\n{ Explicit Modifier }\n+33% to Lightning Resistance\n{ Explicit Modifier }\n19% increased Flask Charges gained\n{ Explicit Modifier }\n33% increased Projectile Attack Damage during any Flask Effect\n--------\nRedeemer Item"}
+  |         {"category":"Belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","influences":["Redeemer Item"],"item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare","text":"Item Class: Belts\nRarity: Rare\nSol Buckle\nChain Belt\n--------\nRequirements:\nLevel: 64\n--------\nItem Level: 80\n--------\n{ Implicit Modifier }\n+19 to maximum Energy Shield\n--------\n{ Explicit Modifier }\n+69 to maximum Life\n{ Explicit Modifier }\n+33% to Lightning Resistance\n{ Explicit Modifier }\n19% increased Flask Charges gained\n{ Explicit Modifier }\n33% increased Projectile Attack Damage during any Flask Effect\n--------\nRedeemer Item"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,
@@ -126,7 +126,7 @@ check control items {"id": "0000", "detail": "full"}
 check control items {"search": {"filters": {"type_filters.category": {"value": "abyss jewels"}}}, "detail": "full", "limit": 1}
   | {
   |     "items": [
-  |         {"category":"abyss jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","price":"b/o 3 chaos","price_from":"tab","rarity":"Rare","text":"Item Class: Abyss Jewels\nRarity: Rare\nHollow Vision\nHypnotic Eye Jewel\n--------\nAbyss\n--------\nRequirements:\nLevel: 28\n--------\nItem Level: 72\n--------\n{ Explicit Modifier }\n+13 to Strength\n{ Explicit Modifier }\n+30 to maximum Life\n{ Explicit Modifier }\n3% chance to Hinder Enemies on Hit with Spells\n--------\nCorrupted"}
+  |         {"category":"Abyss Jewels","corrupted":true,"id":"baa8c9d58f5dda4dad1faa44a694dde93ffb5635b6f40031d57a4f8d2dfaa150","item_level":72,"name":"Hollow Vision Hypnotic Eye Jewel","place":"KB/CF Champ","place_id":"334e2297b2","price":"b/o 3 chaos","price_from":"tab","rarity":"Rare","text":"Item Class: Abyss Jewels\nRarity: Rare\nHollow Vision\nHypnotic Eye Jewel\n--------\nAbyss\n--------\nRequirements:\nLevel: 28\n--------\nItem Level: 72\n--------\n{ Explicit Modifier }\n+13 to Strength\n{ Explicit Modifier }\n+30 to maximum Life\n{ Explicit Modifier }\n3% chance to Hinder Enemies on Hit with Spells\n--------\nCorrupted"}
   |     ],
   |     "left_out": 1,
   |     "matched": 2,
