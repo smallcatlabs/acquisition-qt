@@ -40,7 +40,7 @@ private slots:
     void theHelpSaysWhatEveryExitStatusCovers();
     void aCallTakenAndNotAnsweredEndsWithAStatusOfItsOwn();
     void theInstructionsNameEveryTool();
-    void theListSaysWhichToolsReadAndWhichTakeAway();
+    void theListSaysWhichToolsOnlyRead();
 };
 
 void ControlTest::aCallFromOutsideIsAnsweredWhileItIsAllowed()
@@ -278,14 +278,11 @@ void ControlTest::theInstructionsNameEveryTool()
                             .arg(unnamed.join("`, `"), instructions)));
 }
 
-// The protocol's annotations of each tool, as the list of the tools gives
-// them to a client, which can ask its user before a tool that acts. They
-// are written from the tool's kind in the table (ControlKind). A tool that
-// looks only reads. Of a tool that acts the list says whether it can take
-// something away for good, and the protocol reads a tool that does not say
-// as one that can. `open_search` can: it replaces the filters a search tab
-// had, and nothing keeps them. So can `close_search`, which closes a tab.
-void ControlTest::theListSaysWhichToolsReadAndWhichTakeAway()
+// The protocol's annotation of each tool, as the list of the tools gives it
+// to a client, which can ask its user before a tool that acts. It is
+// written from the tool's kind in the table (ControlKind): a tool that
+// looks only reads.
+void ControlTest::theListSaysWhichToolsOnlyRead()
 {
     mcp::Protocol protocol(ControlServerInfo(),
                            ControlToolList(),
@@ -308,14 +305,14 @@ void ControlTest::theListSaysWhichToolsReadAndWhichTakeAway()
              QStringList({
                  R"(status {"readOnlyHint":true})",
                  R"(tabs {"readOnlyHint":true})",
-                 R"(menu {"destructiveHint":false,"readOnlyHint":false})",
-                 R"(refresh {"destructiveHint":false,"readOnlyHint":false})",
-                 R"(check {"destructiveHint":false,"readOnlyHint":false})",
+                 R"(menu {"readOnlyHint":false})",
+                 R"(refresh {"readOnlyHint":false})",
+                 R"(check {"readOnlyHint":false})",
                  R"(items {"readOnlyHint":true})",
                  R"(show {"readOnlyHint":true})",
                  R"(searches {"readOnlyHint":true})",
-                 R"(open_search {"destructiveHint":true,"readOnlyHint":false})",
-                 R"(close_search {"destructiveHint":true,"readOnlyHint":false})",
+                 R"(open_search {"readOnlyHint":false})",
+                 R"(close_search {"readOnlyHint":false})",
                  R"(help {"readOnlyHint":true})",
              }));
 }

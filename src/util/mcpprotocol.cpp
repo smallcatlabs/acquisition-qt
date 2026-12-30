@@ -209,15 +209,8 @@ namespace mcp {
                               {"title", tool.title},
                               {"description", tool.description},
                               {"inputSchema", tool.input_schema}};
-            QJsonObject annotations;
             if (tool.read_only) {
-                annotations.insert("readOnlyHint", *tool.read_only);
-            }
-            if (tool.destructive) {
-                annotations.insert("destructiveHint", *tool.destructive);
-            }
-            if (!annotations.isEmpty()) {
-                entry.insert("annotations", annotations);
+                entry.insert("annotations", QJsonObject{{"readOnlyHint", *tool.read_only}});
             }
             listed << entry;
         }

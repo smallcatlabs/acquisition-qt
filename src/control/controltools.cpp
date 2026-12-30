@@ -465,7 +465,7 @@ const std::vector<ControlTool> &ControlTools()
          {NameArgument("The tab's name as `searches` lists it, exactly. A name no tab has "
                        "makes a new tab."),
           SearchToOpen()},
-         ControlKind::ActForGood},
+         ControlKind::Act},
         {ControlToolId::CloseSearch,
          "close_search",
          "Close a search tab for good",
@@ -493,7 +493,7 @@ const std::vector<ControlTool> &ControlTools()
          "that is free), and `tabs` and `shown` name that one. What is closed is not stored: "
          "it is not there after a restart. The tool takes no `places`.",
          {NameArgument("The tab's name as `searches` lists it, exactly.")},
-         ControlKind::ActForGood},
+         ControlKind::Act},
         {ControlToolId::Help,
          "help",
          "A tool or an argument in full",
@@ -554,16 +554,8 @@ std::vector<mcp::Tool> ControlToolList()
         if (!required.isEmpty()) {
             schema.insert("required", required);
         }
-        // A tool that acts says whether it can take something away for
-        // good: a client reads one that does not say as one that can.
-        const bool looks = (tool.kind == ControlKind::Look);
         listed.push_back(
-            {tool.name,
-             tool.title,
-             tool.summary,
-             schema,
-             looks,
-             looks ? std::nullopt : std::optional(tool.kind == ControlKind::ActForGood)});
+            {tool.name, tool.title, tool.summary, schema, tool.kind == ControlKind::Look});
     }
     return listed;
 }

@@ -232,11 +232,7 @@ What the client gets:
 - **Tools, and nothing else.** The server offers no resources and no prompts.
   Each tool says whether it only reads (`readOnlyHint`): true for the tools
   that look, false for `menu`, `refresh`, `check`, `open_search` and
-  `close_search`. A tool that acts also says whether it can take something
-  away for good (`destructiveHint`): `open_search` and `close_search` can,
-  since the first replaces the filters a search tab had and the second
-  closes a tab, and the other three cannot. A client can use both to ask you
-  before a tool acts.
+  `close_search`. A client can use that to ask you before a tool that acts.
 - **Instructions that name each tool.** Some clients give an agent the
   server's instructions and the names of the tools when a session starts, and
   a tool's description only once the agent asks for that tool. So the

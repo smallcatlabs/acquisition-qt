@@ -51,18 +51,9 @@ enum class ControlToolId {
     Help
 };
 
-// The protocol's annotations of a tool are written from its kind
-// (ControlToolList).
 enum class ControlKind {
     Look, // reads, and changes nothing
-    // Does something a user could do in the window, which takes nothing of
-    // the user's away: a refresh brings the items up to date, and a check
-    // box can be set back.
-    Act,
-    // Acts, and what it replaces or removes is kept nowhere: nothing brings
-    // it back, and the window asks nothing first. Its summary says so in
-    // plain words.
-    ActForGood,
+    Act,  // does something a user could do in the window
 };
 
 // What is said of a tool and of an argument is said twice, shortly and in

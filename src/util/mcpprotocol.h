@@ -62,10 +62,6 @@ namespace mcp {
         // Whether the tool only looks, as the annotation `readOnlyHint`; none
         // says nothing of it.
         std::optional<bool> read_only = {};
-        // Of a tool that does not only look: whether what it does can take
-        // something away for good, as the annotation `destructiveHint`; none
-        // says nothing of it, which the protocol reads as that it can.
-        std::optional<bool> destructive = {};
     };
 
     // What the server says of itself.
