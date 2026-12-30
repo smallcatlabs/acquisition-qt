@@ -42,6 +42,27 @@ public:
     // same prices: Date, which says how long ago. The local control leaves
     // such a column out of a row (ItemRow, src/control).
     virtual bool relativeToNow() const { return false; }
+    // The column as a value of the item, for whoever reads an item as a row
+    // of named values and not as cells under headings: the local control's
+    // `items` (ItemRow, src/control). Nothing of the window reads these: its
+    // headings, cells and order are name(), value() and key().
+    //
+    // rowKey() is the column's name there, said once, here, beside its
+    // heading: lower case, words joined by `_`, the words a player would use
+    // (`quality` for `Q`). A column added to the list has to say one, and is
+    // then a key of a row. Columns that say one key are one value of the
+    // item, and a row joins what they say: the three columns of an item's
+    // elemental damages.
+    //
+    // rowKind() is how a cell is read. A flag's cell is a mark where the
+    // item has the flag (`C`), and the value is that it has it. A number's
+    // cell is a number as text (`20`), and the value is the number. A cell
+    // that is a number followed by `%` is that number (`5.00%` is 5, `26%`
+    // is 26): the key says what it is a chance of. A cell that is not a
+    // number in either way (`5/40`) stays the text it is.
+    enum class RowKind { Text, Number, Flag };
+    virtual QString rowKey() const = 0;
+    virtual RowKind rowKind() const { return RowKind::Text; }
     // The column's order compared item by item: the oracle the sort keys
     // are tested against (keyedOrderMatchesComparatorOrder). Only tests
     // call it; every sort in the application orders by key.
@@ -82,6 +103,7 @@ class NameColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
     QVariant value(const Item &item) const override;
     QColor color(const Item &item) const override;
 };
@@ -90,6 +112,8 @@ class CorruptedColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
+    RowKind rowKind() const override { return RowKind::Flag; }
     QVariant value(const Item &item) const override;
 };
 
@@ -97,6 +121,8 @@ class CraftedColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
+    RowKind rowKind() const override { return RowKind::Flag; }
     QVariant value(const Item &item) const override;
 };
 
@@ -104,6 +130,8 @@ class EnchantedColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
+    RowKind rowKind() const override { return RowKind::Flag; }
     QVariant value(const Item &item) const override;
 };
 
@@ -111,6 +139,7 @@ class InfluencedColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
     QVariant value(const Item &item) const override;
     QVariant icon(const Item &item) const override;
 
@@ -122,20 +151,30 @@ protected:
 class PropertyColumn : public Column
 {
 public:
-    explicit PropertyColumn(const QString &name);
-    PropertyColumn(const QString &name, const QString &property);
+    // The heading, the name of the property among the item's, and what the
+    // column is in a row (rowKey, rowKind).
+    PropertyColumn(const QString &name,
+                   const QString &property,
+                   const QString &row_key,
+                   RowKind row_kind);
     QString name() const override;
+    QString rowKey() const override;
+    RowKind rowKind() const override { return m_row_kind; }
     QVariant value(const Item &item) const override;
 
 private:
     QString m_name;
     QString m_property;
+    QString m_row_key;
+    RowKind m_row_kind;
 };
 
 class DPSColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
+    RowKind rowKind() const override { return RowKind::Number; }
     QVariant value(const Item &item) const override;
 };
 
@@ -143,6 +182,8 @@ class pDPSColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
+    RowKind rowKind() const override { return RowKind::Number; }
     QVariant value(const Item &item) const override;
 };
 
@@ -150,6 +191,8 @@ class eDPSColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
+    RowKind rowKind() const override { return RowKind::Number; }
     QVariant value(const Item &item) const override;
 };
 
@@ -158,6 +201,7 @@ class ElementalDamageColumn : public Column
 public:
     explicit ElementalDamageColumn(int index);
     QString name() const override;
+    QString rowKey() const override;
     QVariant value(const Item &item) const override;
     QColor color(const Item &item) const override;
 
@@ -169,6 +213,7 @@ class ChaosDamageColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
     QVariant value(const Item &item) const override;
     QColor color(const Item &item) const override;
 };
@@ -177,6 +222,8 @@ class cDPSColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
+    RowKind rowKind() const override { return RowKind::Number; }
     QVariant value(const Item &item) const override;
 };
 
@@ -185,6 +232,7 @@ class PriceColumn : public Column
 public:
     explicit PriceColumn(const BuyoutManager &bo_manager);
     QString name() const override;
+    QString rowKey() const override;
     QVariant value(const Item &item) const override;
     QColor color(const Item &item) const override;
     bool buyoutDependent() const override { return true; }
@@ -210,6 +258,7 @@ public:
     static QString TimeAgoInWords(const QDateTime &then, const QDateTime &now);
 
     QString name() const override;
+    QString rowKey() const override;
     QVariant value(const Item &item) const override;
     bool buyoutDependent() const override { return true; }
     bool relativeToNow() const override { return true; }
@@ -227,5 +276,7 @@ class ItemlevelColumn : public Column
 {
 public:
     QString name() const override;
+    QString rowKey() const override;
+    RowKind rowKind() const override { return RowKind::Number; }
     QVariant value(const Item &item) const override;
 };

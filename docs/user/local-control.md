@@ -282,7 +282,7 @@ window, and how many match in all; `searches` lists those tabs. A row has the
 item's `id`, and
 
 ```
-acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"}'
+acquisition control items '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "detail": "full"}'
 ```
 
 answers that item in full. To bring a tab up to date first:
@@ -311,8 +311,7 @@ worth.
 | `places` | looks | the stash tabs and characters Acquisition knows in the league, or those its argument `places` selects, a row for each, with the keys that argument takes |
 | `refresh` | acts | refreshes the stash tabs and characters its argument `places` selects, or with `lists_only` fetches the lists of them alone, and says whether a refresh then runs; refused while one is running already |
 | `check` | acts | ticks or clears the refresh check box of the stash tabs and characters its argument `places` selects, and answers their rows as `places` does |
-| `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, or those that match what its argument `search` asks, a row for each |
-| `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
+| `items` | looks | the items Acquisition holds in the league, or those in the stash tabs and characters its argument `places` selects, those that match what its argument `search` asks, or those its argument `id` names, a row for each; with `detail`, each with the whole item as text |
 | `searches` | looks | the search tabs of the window: the name of each, its filters as `search` takes them, how many items match it, which one is shown, and its search as a trade site link |
 | `open_search` | acts | gives a search tab of the window the filters its argument `search` asks, and shows it: the tab its argument `name` names, whose earlier filters are then gone, or a new tab of that name |
 | `close_search` | acts | closes the search tab of the window that its argument `name` names, for good, and says which tabs are left |
@@ -363,6 +362,11 @@ The answer is one JSON object, with each row on a line of its own.
   `{"limit": 500}`. `left_out` says how many rows that kept back. `matched`
   counts them all the same, so `{"limit": 0}` only counts. `limit` is a whole
   number of 0 or more; anything else is refused.
+- The argument `offset` passes over that many rows before the first one
+  answered. *New in 0.21.* The rows are in the same order at every call, so
+  an answer whose `left_out` is not 0 is gone on from: `{"offset": 100}`
+  answers the rows after the first hundred, and `left_out` is then how many
+  there are after those. `offset` is a whole number of 0 or more.
 - `matched_nothing` holds the texts you asked for that no tab or character
   has, under the key you asked them by: `{"name": ["Sale 9"]}`. That is not a
   failure.
@@ -520,8 +524,8 @@ acquisition control items '{"places": {"name": "Sale 1"}, "limit": 2}'
 ```
 {
     "items": [
-        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"place":"Sale 1","place_id":"a1b2c3d4e5","price_from":"item"},
-        {"Lvl":"19","Name":"Iron Will Support","id":"49c607d9…","place":"Sale 1","place_id":"a1b2c3d4e5"}
+        {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a0…","item_level":46,"name":"Dragon Crown Close Helmet","place":"Sale 1","place_id":"a1b2c3d4e5","price":"b/o 3 chaos","price_from":"item","quality":20,"rarity":"Rare"},
+        {"category":"Support Gems","gem_level":19,"id":"49c607d9…","name":"Iron Will Support","place":"Sale 1","place_id":"a1b2c3d4e5"}
     ],
     "left_out": 29,
     "matched": 31,
@@ -539,61 +543,124 @@ The ids are cut short here: an item's id is 64 characters long.
 - With the argument [`search`](#saying-what-the-items-must-match-search) the
   items are those that match it, of the places selected. `notes` is for a
   search that is a trade site link, and is empty otherwise.
+- With the argument `id` the items are those named: `{"id": "a84df7a0…"}`
+  for one item, by the `id` its row says, or a list of ids for several,
+  `{"id": ["a84df7a0…", "49c607d9…"]}`. *New in 0.21.* It narrows with
+  `places` and `search`, as those narrow each other. An id that no item has
+  is not a failure: the answer then has `unknown_ids`, which lists each such
+  id once, and the other items are answered. An item that `places` or
+  `search` leaves out is not unknown, only not among the rows.
 - A row has the item's `id`, which is the one the game gives it and what
-  `show` takes; the `place` it is in, by the name of the tab or character;
-  and `place_id`, which means that tab or character alone in `places`. The
-  game gives a few items no id, such as a skill that an item grants in Path
-  of Exile 2: such a row has no `id`, and `show` cannot show the item.
+  `id` takes; the `place` it is in, by the name of the tab or
+  character; and `place_id`, which means that tab or character alone in
+  `places`. The game gives a few items no id, such as a skill that an item
+  grants in Path of Exile 2: such a row has no `id`, and no `id` names the
+  item.
 - The rest of a row is what the window's item list shows for the item, each
-  column under its own heading: `Name`, `Price`, `Q`, `ilvl` and the others
-  of the [item table](searching.md#item-table-columns). A column that shows
-  nothing for the item is not in its row. Up to three elemental damages are
-  in the one `ED`. *Inf* shows only symbols, so no row has it: `show` says
-  them in words, as `influences`. *Last Update* is in no row either: it says
-  how long ago a price was set, so it would differ from one call to the next.
-- `ilvl`, `DPS`, `pDPS`, `eDPS` and `cDPS` are numbers. Every other column
-  is the text the window shows: `"Q":"20"`, `"Crit":"5.00%"`.
-- `Price` is the [price in force](pricing.md), written as the window writes
+  column of the [item table](searching.md#item-table-columns) under a key of
+  its own, [listed below](#the-keys-of-an-items-row): a word where the
+  window's heading is short, such as `quality` for *Q*. In version 0.20 the
+  keys were the headings themselves.
+- A key that says nothing of the item is not in its row: a ring's row has no
+  `armour`, and that of an item that is not corrupted has no `corrupted`.
+- `price` is the [price in force](pricing.md), written as the window writes
   it, with its [type](pricing.md#buyout-types) first: `b/o 5 chaos`,
   `price 3 chaos`, `no price`, `[ignore]`. It is a text, in the currency the
   price names. Acquisition fetches no market rates, so no tool converts
   prices or puts items in the order of their worth.
-- `price_from` says where that price comes from, as [`show`](#show) lists
-  the sources. A row has it where the item has a price in force, or lies
-  where nothing can be listed for sale (`unlistable`).
-- `limit`, `left_out` and `matched_nothing` are as in `places`.
+- `price_from` says where that price comes from: the table below lists the
+  sources. A row has it where the item has a price in force, or lies where
+  nothing can be listed for sale (`unlistable`).
+- `limit`, `offset`, `left_out` and `matched_nothing` are as in `places`:
+  `{"limit": 100, "offset": 100}` answers the second hundred of the items.
+- With `"detail": "full"` each row also has the item as `text`, and `legacy`
+  and `influences` where it has them: see
+  [An item in full](#an-item-in-full-detail). Such an answer has at most 10
+  rows unless `limit` says how many.
 
 The items are those Acquisition fetched last. The tool fetches nothing: an
 item you moved in the game is where it was until that tab is refreshed.
 
-### `show`
+#### The keys of an item's row
+
+| Key | Kind | What it says | Column of the window |
+|---|---|---|---|
+| `id` | text | the item's id as the game gives it; left out for an item the game gives none | |
+| `place`, `place_id` | text | the stash tab or character the item is in: its name, and its id as `places` takes it | |
+| `name` | text | the item's name and base type | Name |
+| `rarity` | text | `Normal`, `Magic`, `Rare`, `Unique` or `Unique (Foil)`: the words the filter `type_filters.rarity` takes. Left out for an item that has no rarity, such as a gem or a currency item | the colour of the name |
+| `category` | text | the item's class, such as `Rings` or `Body Armours`: a choice of the filter `type_filters.category`, as its list spells it. Left out for an item whose base type the game data does not have | |
+| `price` | text | the price in force, as above | Price |
+| `price_from` | text | where that price comes from: `note` (the item's note in the game), `item` (a price you set on the item in Acquisition), `tab name` (the name of its stash tab in the game), `tab` (a price you set on its tab or character in Acquisition), or `unlistable` (the item lies where [nothing can be listed for sale](pricing.md#items-that-cannot-be-priced)). See [Prices set in the game](pricing.md#prices-set-in-the-game). Left out for an item without a price | |
+| `quality` | number | quality | Q |
+| `stack_size` | number | how many are in the stack; for a stack the game writes with its limit, the text, such as `5/40` | Stack |
+| `corrupted` | flag | the item is corrupted | Corr |
+| `crafted` | flag | the item has a crafted modifier | Mast |
+| `enchanted` | flag | the item is enchanted | Ench |
+| `physical_damage`, `chaos_damage` | text | the damage, as `5-9` | PD, CD |
+| `elemental_damage` | text | up to three elemental damages, parted by a comma: `8-14, 3-5` | the three ED |
+| `attacks_per_second` | number | attacks per second | APS |
+| `dps`, `physical_dps`, `elemental_dps`, `chaos_dps` | number | damage per second: in all, physical, elemental and chaos | DPS, pDPS, eDPS, cDPS |
+| `crit_chance` | number | critical strike chance in per cent: `5` where the window shows `5.00%` | Crit |
+| `armour`, `evasion`, `energy_shield` | number | armour, evasion rating and energy shield | Ar, Ev, ES |
+| `block_chance` | number | chance to block in per cent: `26` where the window shows `26%` | B |
+| `gem_level` | number | a gem's level | Lvl |
+| `item_level` | number | item level | ilvl |
+| `mods` | object | for a search that asks for modifiers: under each modifier's name, the number the item has of it. See below | |
+
+- What a row says as `rarity` or `category` can be asked of a
+  [search](#filters-of-your-own-filters):
+  `{"type_filters.rarity": {"value": "Rare"}}`.
+- A flag is `true`, or the key is not in the row: no row says `false`.
+- A number is a number, as in `"quality":20`. A chance the window shows
+  with `%` is the number before it. Where what the window shows under the
+  column is no number, the row has that text.
+- A text is what the window shows.
+- *Inf* shows only symbols, so no row has a key for it: a row
+  [in full](#an-item-in-full-detail) says them in words, as `influences`.
+  *Last Update* is in no row either: it says how long ago a price was set,
+  so it would differ from one call to the next.
+- `mods` is in a row where the search asks for modifiers by name, with the
+  [stat filters](mods-and-pseudomods.md#the-stat-filters) (`acquisition.stats`
+  of `filters`, the stats of a trade link, or those of a search tab):
+
+  ```
+  acquisition control items '{"search": {"filters": {"acquisition.stats": {"groups": [{"rows": [{"mod": "+# to maximum Life", "min": 60}]}]}}}}'
+  ```
+
+  ```
+  {"category":"Belts","id":"5d421bd8…","item_level":80,"mods":{"+# to maximum Life":69},"name":"Sol Buckle Chain Belt","place":"Sale 1","place_id":"a1b2c3d4e5","rarity":"Rare"}
+  ```
+
+  Under the name of each modifier asked for is the number the item has of
+  it, which is the number the filter compared. A modifier is there once,
+  whatever group it is in and whether its row gives a range, so
+  `{"mod": "+# to maximum Life"}` in a group of the type `if` asks for the
+  number and leaves no item out. A modifier the item lacks is not there, and
+  an item with none of them has no `mods`. The window has no column for
+  these. *New in 0.21.*
+
+#### An item in full: `detail`
 
 ```
-acquisition control show '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b"}'
+acquisition control items '{"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "detail": "full"}'
 ```
 
 ```
 {
     "items": [
-        {"Ar":"244","Ench":"En","Mast":"M","Name":"Dragon Crown Close Helmet","Price":"b/o 3 chaos","Q":"20","id":"a84df7a0…","ilvl":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"place":"Sale 1","place_id":"a1b2c3d4e5","price_from":"item","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
-    ]
+        {"armour":244,"category":"Helmets","crafted":true,"enchanted":true,"id":"a84df7a0…","item_level":46,"legacy":["Labyrinth enchantment: has the Labyrinth enchantment \"24% increased Firestorm explosion Area of Effect\""],"name":"Dragon Crown Close Helmet","place":"Sale 1","place_id":"a1b2c3d4e5","price":"b/o 3 chaos","price_from":"item","quality":20,"rarity":"Rare","text":"Item Class: Helmets\nRarity: Rare\nDragon Crown\nClose Helmet\n--------\nQuality: +20% (augmented)\n…"}
+    ],
+    "left_out": 0,
+    "matched": 1,
+    "matched_nothing": {},
+    "notes": []
 }
 ```
 
-The answer is the row `items` gives for the item, and with it:
+*New in 0.21.* `"detail": "full"` adds to each row of the answer what is
+long, and what a plain row leaves out for that reason:
 
-- `price_from` in every case, which says where the price in force
-  [comes from](pricing.md#prices-set-in-the-game): `note` (the item's note in
-  the game), `item` (a price you set on the item in Acquisition), `tab name`
-  (the name of its stash tab in the game), `tab` (a price you set on its tab
-  or character in Acquisition), `unlistable` (the item lies where
-  [nothing can be listed for sale](pricing.md#items-that-cannot-be-priced)),
-  or `none`.
-- `legacy`, for a [legacy item](legacy-items.md): a line for each
-  reason it can no longer be made in the game.
-- `influences`, for an item that has an influence or is synthesised or
-  fractured: each in the game's words, such as `Shaper Item` or
-  `Fractured Item`. It is what the *Inf* column shows as symbols.
 - `text`, the whole item as lines of text, with a line of dashes between its
   sections. For an item that **Copy for PoB** is offered for (equipment,
   flasks and jewels of Path of Exile 1) it is the text that entry copies,
@@ -602,10 +669,29 @@ The answer is the row `items` gives for the item, and with it:
   any item of Path of Exile 2 for one, it is what the window's tooltip says,
   and that does not mark which lines are implicit, crafted or fractured. In
   the answer the lines are parted by `\n`, as JSON writes a line break.
+- `legacy`, for a [legacy item](legacy-items.md): a line for each
+  reason it can no longer be made in the game.
+- `influences`, for an item that has an influence or is synthesised or
+  fractured: each in the game's words, such as `Shaper Item` or
+  `Fractured Item`. It is what the *Inf* column shows as symbols.
 
-An id that no item has is refused. So is a call without `id`.
+`full` is the one value `detail` takes; anything else is refused. It goes
+with whatever selects the items: an `id` or a list of ids, as here, which
+answers those items in full in one call, or `places` and `search`.
 
-The answer's `items` has two rows in one case: Acquisition can hold an item
+A row in full is several times as long as a plain one: about 700 bytes
+where the plain one has 250, for the items of a small account, and more for
+an item with many modifiers. So an answer in full has **at most 10 rows**
+where a plain one has 100, unless `limit` says how many; `left_out` says how
+many rows that kept back.
+
+*Changed in 0.21:* the tool `show`, which answered one item in full, is
+gone. `items` with the item's `id` and `"detail": "full"` answers the same,
+for one item or for several. Two things differ: a row without a price has no
+`price_from` where `show` said `none`, and an id that no item has is listed
+under `unknown_ids` where `show` refused the call.
+
+An `id` has two rows in one case: Acquisition can hold an item
 in [two places](pricing.md#items-you-moved-in-the-game) until the next refresh
 has completed, when the tab it left was deleted in the game. Each row then has
 the price in force where that copy lies.
@@ -619,13 +705,11 @@ acquisition control searches
 ```
 {
     "searches": [
-        {"current":true,"filters":{},"items":212,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…"},
-        {"current":false,"filters":{"acquisition.priced":{"choice":false},"armour_filters.ar":{"min":300},"misc_filters.ilvl":{"min":75},"type_filters.category":{"value":"rings"}},"items":3,"name":"Rings","off":["armour"],"trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…","trade_link_notes":["The site has no filter \"Priced\"."]}
+        {"current":true,"filters":{},"items":212,"name":"Search 1"},
+        {"current":false,"filters":{"acquisition.priced":{"choice":false},"armour_filters.ar":{"min":300},"misc_filters.ilvl":{"min":75},"type_filters.category":{"value":"rings"}},"items":3,"name":"Rings","off":["armour"]}
     ]
 }
 ```
-
-The links are cut short here.
 
 - `searches` has a row for each [search tab](searching.md#search-tabs) of
   the window, in their order there. `name` is the tab's name without the
@@ -656,13 +740,29 @@ The links are cut short here.
   its choices, or a stat's name that none of your items and no game data
   has. The row has it as the tab holds it, and `tab` runs the tab as it is;
   given back as `filters` it is refused, and the answer names what there is.
-- `trade_link` is the tab's search as a link of the Path of Exile trade site:
-  the link [**Export Trade Link**](trade-links.md#copying-a-search-as-a-trade-site-link)
+- With `"detail": "full"` a row also has `trade_link`, the tab's search as a
+  link of the Path of Exile trade site:
+
+  ```
+  acquisition control searches '{"detail": "full"}'
+  ```
+
+  ```
+  {"current":false,"filters":{…},"items":3,"name":"Rings","off":["armour"],"trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…","trade_link_notes":["The site has no filter \"Priced\"."]}
+  ```
+
+  It is the link [**Export Trade Link**](trade-links.md#copying-a-search-as-a-trade-site-link)
   copies for the tab, for the league chosen in the list beside that button.
   `trade_link_notes` is in the row when something of the search is not in the
   link, or means something else on the site, and lists it. A session of Path
   of Exile 2 has neither, since the link is of the Path of Exile 1 trade
   site; and no session has them before the game data has loaded.
+
+  *Changed in 0.21:* in version 0.20 every row had its link. A link is some
+  hundreds of characters that say again what `filters` says, so it is
+  answered where it is asked for: to open the search on the trade site.
+  `full` is the one value of `detail`, as it is in
+  [`items`](#an-item-in-full-detail), and any other is refused.
 
 The tool does not open a tab, and changes none.
 
@@ -676,7 +776,7 @@ acquisition control open_search '{"name": "Unpriced rings", "search": {"filters"
 {
     "notes": [],
     "searches": [
-        {"current":true,"filters":{"acquisition.priced":{"choice":false},"type_filters.category":{"value":"rings"}},"items":3,"name":"Unpriced rings","trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…","trade_link_notes":["The site has no filter \"Priced\"."]}
+        {"current":true,"filters":{"acquisition.priced":{"choice":false},"type_filters.category":{"value":"rings"}},"items":3,"name":"Unpriced rings"}
     ],
     "tab": "made"
 }
@@ -711,7 +811,8 @@ form shows the filters, which you can go on editing.
   then no tab is made or changed.
 - `searches` in the answer has one row: the row the tool
   [`searches`](#searches) answers for the tab, with the filters as the tab
-  now holds them and, as `items`, how many of your items match. `notes` is
+  now holds them and, as `items`, how many of your items match. It has no
+  `trade_link`: `searches` with `"detail": "full"` answers the tab's. `notes` is
   for a search that is a trade site link, and is empty otherwise: a sentence
   for each thing the link asks that the tab does not, where **Import Trade
   Link** shows a message.

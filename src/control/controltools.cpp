@@ -22,11 +22,49 @@ namespace {
                   "The most rows answered: 100 without it, and 0 answers the counts alone. It "
                   "limits the answer, never what a tool acts on."}},
                 false,
-                "The most rows answered: 100 without it. `matched` counts every row there is "
+                "The most rows answered: 100 without it, and 10 where `items` answers its "
+                "rows in full (`detail`). `matched` counts every row there is "
                 "to answer all the same, so 0 answers the count alone. It limits the answer "
                 "only: a tool that acts does so on every place selected, whatever the limit. "
                 "The tool `places` with the same argument `places` says what a selection means "
                 "and changes nothing."};
+    }
+
+    // The argument of a tool that answers rows, which says how much of
+    // each. `adds` is what `full` adds to a row of the tool, and `listed`
+    // and `detail` say the rest of it for the tool, shortly and in full.
+    ControlArgument DetailArgument(const char *adds, const QString &listed, const QString &detail)
+    {
+        return {kDetailArgument,
+                {{"type", "string"},
+                 {"enum", QJsonArray{kFullDetail}},
+                 {"description", QString("`%1` adds to %2. %3").arg(kFullDetail, adds, listed)}},
+                false,
+                QString("How much each row says. Without it a row is what is needed to go on, "
+                        "and short. `%1`, the one value there is, adds to %2. %3 Any other "
+                        "value is refused.")
+                    .arg(kFullDetail, adds, detail)};
+    }
+
+    // The argument of a tool that answers rows, which says how many of them
+    // are passed over.
+    ControlArgument OffsetArgument()
+    {
+        return {kOffsetArgument,
+                {{"type", "integer"},
+                 {"minimum", 0},
+                 {"description",
+                  "How many rows to pass over before the first one answered: for the rows after "
+                  "an answer's, its `offset` plus the rows it had, while `left_out` is not 0."}},
+                false,
+                "How many of the rows there are to answer are passed over before the first one "
+                "answered: 0 without it. The rows are in the same order at every call, so an "
+                "answer is gone on from: where its `left_out` is not 0, the same call with "
+                "`offset` as this call's `offset` plus the number of rows answered gives the "
+                "rows after them. `matched` counts every row all the same, and `left_out` the "
+                "rows after those answered, not those passed over. An `offset` of `matched` or "
+                "more answers no row. Between two calls a refresh can change what there is: "
+                "`matched` then differs."};
     }
 
     // The places of a tool that acts on them (placeselector.h). An act is
@@ -177,6 +215,19 @@ namespace {
 
 } // namespace
 
+QString ArgumentType(const ControlArgument &argument)
+{
+    const QJsonValue type = argument.schema.value("type");
+    if (!type.isArray()) {
+        return type.toString();
+    }
+    QStringList types;
+    for (const QJsonValue one : type.toArray()) {
+        types << one.toString();
+    }
+    return types.join(" or ");
+}
+
 QString SearchRefused(const QString &why)
 {
     QStringList keys;
@@ -227,9 +278,10 @@ const std::vector<ControlTool> &ControlTools()
          "says nothing of the place is left out: the row of a character has no `type`, and "
          "that of a tab in no folder has no `folder`. So what a row says can be asked: its "
          "`id` means this place alone in the argument `places` of any tool. `left_out` says "
-         "how many rows `limit` kept back. `matched_nothing` holds, by key, the texts asked "
+         "how many rows there are after those answered, which `limit` kept back: `offset` "
+         "asks for them. `matched_nothing` holds, by key, the texts asked "
          "for that no place has.",
-         {PlacesArgument(), LimitArgument()},
+         {PlacesArgument(), LimitArgument(), OffsetArgument()},
          ControlKind::Look},
         {ControlToolId::Refresh,
          "refresh",
@@ -324,69 +376,113 @@ const std::vector<ControlTool> &ControlTools()
          "Lists the items Acquisition holds in the league: all of them, those in the places "
          "`places` selects, those that match `search`, or with both those that match in the "
          "places. `matched` counts them, and `items` has a row for each, up to `limit`: the "
-         "item's `id`, which `show` takes; its `place` and `place_id`; what each column of "
-         "the window's item list says of it, under the column's heading (`Name`, `Price`, "
-         "`ilvl`, ...); and where its price comes from (`price_from`). A price is a text such "
-         "as `b/o 5 chaos`, and nothing converts or orders prices. The items are those of the "
-         "last refresh: it fetches nothing.",
+         "item's `id`; its `place` and `place_id`; its `rarity` and "
+         "`category`, in the words the filters of those names take; what each column of "
+         "the window's item list says of it, under a key in words (`name`, `price`, "
+         "`item_level`, `corrupted`, ...), a number as a number and a flag as true; and where "
+         "its price comes from (`price_from`); and under `mods` what it has of each modifier "
+         "`search` asks for. A key that says nothing of the item is left out. A price is a text "
+         "such as `b/o 5 chaos`, and nothing converts or orders "
+         "prices. The items are those of the last refresh: it fetches nothing.",
          "Lists the items Acquisition holds in the league: all of them, or those in the stash "
          "tabs and characters `places` selects, or those that match what `search` asks, or "
          "with both those that match in the places selected. The answer is one JSON object. "
          "`matched` counts the items. `items` has a row for each, place after place in the "
          "order the tool `places` lists "
-         "them. A row has the item's `id`, which is what `show` takes; the game gives some "
-         "items none (a skill that an item grants, in Path of Exile 2), and such a row has no "
-         "`id` and `show` cannot show the item. A row also has the `place` the item "
-         "is in, by its name, and `place_id`, which means that place alone in `places`; and "
+         "them. A row has the item's `id`, which is what the argument `id` takes; the game "
+         "gives some items none (a skill that an item grants, in Path of Exile 2), and such a "
+         "row has no `id`, so no `id` names the item. A row also has the `place` the item "
+         "is in, by its name, and `place_id`, which means that place alone in `places`; its "
+         "`rarity` (`Normal`, `Magic`, `Rare`, `Unique` or `Unique (Foil)`; none for an item "
+         "that has no rarity, such as a gem) and its `category` (its item class, as `Rings` or "
+         "`Body Armours`; none for an item whose base type the game data does not have), each "
+         "as the list of the filter `type_filters.rarity` or `type_filters.category` spells "
+         "the choice, so that "
+         "what a row says can be asked of a search; and "
          "what each column of the item list in Acquisition's window says of the item, under "
-         "the column's heading there: `Name`, `Price` (the price in force, as a text: `b/o 5 "
-         "chaos` asks that much and takes offers, `price 5 chaos` is a fixed price, `no price` "
-         "lists the item without one, and `[ignore]` keeps it out of the shop; the amounts are "
-         "in the currency named and no tool converts or orders them), `Q` (quality), `Stack`, "
-         "`Corr` (corrupted), `Mast` (crafted), `Ench` (enchanted), `PD`, `ED` and `CD` "
-         "(physical, elemental and chaos damage), `APS`, `DPS`, `pDPS`, `eDPS`, `cDPS`, `Crit`, "
-         "`Ar`, `Ev`, `ES`, `B` (block), `Lvl` (a gem's level) and `ilvl`. A column that says "
-         "nothing of the item is not in its row, and neither is the window's `Last Update`, "
+         "a key in words where the window's heading is short: `name`, `price` (the price in "
+         "force, as a text: `b/o 5 chaos` asks that much and takes offers, `price 5 chaos` is "
+         "a fixed price, `no price` lists the item without one, and `[ignore]` keeps it out of "
+         "the shop; the amounts are in the currency named and no tool converts or orders "
+         "them), `quality`, `stack_size`, `corrupted`, `crafted` (it has a crafted modifier: "
+         "the window's `Mast`), `enchanted`, `physical_damage`, `elemental_damage` (up to "
+         "three, parted by a comma), `chaos_damage`, `attacks_per_second`, `dps`, "
+         "`physical_dps`, `elemental_dps`, `chaos_dps`, `crit_chance`, `armour`, `evasion`, "
+         "`energy_shield`, `block_chance`, `gem_level` and `item_level`. `corrupted`, `crafted` "
+         "and `enchanted` are flags: true, or not in the row. `quality`, `stack_size`, "
+         "`attacks_per_second`, the four of damage per second, `crit_chance`, `armour`, "
+         "`evasion`, `energy_shield`, `block_chance`, `gem_level` and `item_level` are numbers, "
+         "as in {\"quality\": 20}: a chance is the number of its per cent, 5 where the window "
+         "shows `5.00%`. One whose text is no number stays that text, as a stack's `5/40` "
+         "does. The others are texts, as the window shows them: a damage is `5-9`. "
+         "A key that says nothing of the item is not in its row. The window's `Inf` shows "
+         "symbols and no text, so no row has its key, `influence`: a row in full says the "
+         "item's `influences`. And no row has the window's `Last Update`, "
          "which says how long ago a price was set and so is another at every call. A row whose "
          "item has a price in force, or lies where nothing can be listed for sale, also has "
-         "`price_from`, which says where that comes from, as `show` describes it. `left_out` "
-         "says how many rows `limit` kept back. `matched_nothing` holds, by key, the texts of "
+         "`price_from`, which says where that comes from: `note` (the item's note, written in "
+         "the game), `item` (set on the item in Acquisition), `tab name` (the name of its stash "
+         "tab, written in the game), `tab` (set on its tab or character in Acquisition) or "
+         "`unlistable` (it lies where nothing can be listed for sale, so it has no price). "
+         "Where the search asks for modifiers by name (`acquisition.stats` of `filters`, the "
+         "stats of a trade link, the stat filters of a tab), a row has `mods`: under the name "
+         "of each modifier asked for that the item has, the number the item has of it, which "
+         "is the number the filter read, as in {\"mods\": {\"+# to maximum Life\": 69}}. A "
+         "modifier is there once, whatever its group and whether its row gives a range; one "
+         "the item lacks is not there, and an item that has none of them has no `mods`. So "
+         "the items a search finds can be put in order by a modifier without their `text`. "
+         "`left_out` "
+         "says how many rows there are after those answered, which `limit` kept back: "
+         "`offset` asks for them. `matched_nothing` holds, by key, the texts of "
          "`places` that no place has. `notes` is empty unless `search` is a trade link, "
          "and then has a sentence for each thing the link asks that the search here does not "
          "ask, or reads differently than the trade site does: the items are those that match "
          "the rest. The items of a place are those of its last refresh, whose time its row of "
          "the tool `places` says as `fetched`: this fetches nothing.",
-         {PlacesArgument(), SearchArgument(), LimitArgument()},
-         ControlKind::Look},
-        {ControlToolId::Show,
-         "show",
-         "One item",
-         "Answers one item in full, named by its `id` as a row of `items` says it: that row, "
-         "where its price comes from (`price_from`), why it is `legacy`, its `influences`, and "
-         "the whole item as `text`.",
-         "Answers one item in full, named by its `id` as a row of `items` says it: where it "
-         "lies, where its price comes from, and the item as text. The answer is one JSON object "
-         "whose `items` has one row: the row `items` "
-         "answers for the item, and with it `legacy`, `influences` and `text`. `price_from` is "
-         "in every row here, and "
-         "says where the price in force comes from: `note` (the item's note, written in the "
-         "game), `item` (set on the item in Acquisition), `tab name` (the name of its stash "
-         "tab, written in the game), `tab` (set on its tab or character in Acquisition), "
-         "`unlistable` (it lies where nothing can be listed for sale, so it has no price), or "
-         "`none`. `legacy` is there for an item that can no longer be made in the game, and "
-         "lists why. `influences` is there for an item that has an influence or is synthesised "
-         "or fractured, and lists them in the game's words: `Shaper Item`, `Fractured Item`. "
-         "`text` is the whole item, its lines parted by line breaks: for equipment, "
-         "flasks and jewels of Path of Exile 1 as the game copies an item to the clipboard, "
-         "which Path of Building reads, and for anything else as Acquisition's window describes "
-         "it, which does not mark the lines that are implicit, crafted or fractured. "
-         "An id that no item has is refused. An item whose row of `items` has no `id` "
-         "cannot be shown. `items` has two rows where Acquisition holds the item in two "
-         "places, which it can until the next refresh once the tab the item left was deleted "
-         "in the game.",
-         {{kIdArgument,
-           {{"type", "string"}, {"description", "The item's `id`, as a row of `items` says it."}},
-           true}},
+         {PlacesArgument(),
+          SearchArgument(),
+          {kIdArgument,
+           {{"type", QJsonArray{"string", "array"}},
+            {"items", QJsonObject{{"type", "string"}}},
+            {"description",
+             "The items of these ids alone: one `id` as a row says it, or a list. One that no "
+             "item has is answered under `unknown_ids`."}},
+           false,
+           "The items named: the `id` of one item as a row of `items` says it, or a list of "
+           "ids, for several items in one call. It narrows as `places` and `search` do, and "
+           "with them: the items are those named that are in the places selected and match "
+           "the search. The rows are in the order of the places, not in that of the list. An "
+           "id that no item has is no refusal: the answer lists it under `unknown_ids`, each "
+           "once, and that key is there only then. An id is unknown when no item Acquisition "
+           "holds has it, wherever the item lies and whatever the search asks: an item that "
+           "`places` or `search` leaves out is not in the rows and not unknown. An item can "
+           "lie in two places, which Acquisition can hold until the next refresh once the "
+           "tab the item left was deleted in the game: its id then has two rows, each with "
+           "the price in force where that copy lies. An item whose row has no `id` cannot be "
+           "named. A list that is empty names no item."},
+          DetailArgument(
+              kFullItems,
+              QString("Then %1 rows are answered without `limit`, not %2.")
+                  .arg(kFullRowsUnlessLimited)
+                  .arg(kRowsUnlessLimited),
+              QString("`text` is the whole item, its lines parted by line breaks: for "
+                      "equipment, flasks and jewels of Path of Exile 1 as the game copies an "
+                      "item to the clipboard, which Path of Building reads, and for anything "
+                      "else as Acquisition's window describes it, which does not mark the "
+                      "lines that are implicit, crafted or fractured. `legacy` is there for an "
+                      "item that can no longer be made in the game, and lists why. "
+                      "`influences` is there for an item that has an influence or is "
+                      "synthesised or fractured, and lists them in the game's words: `Shaper "
+                      "Item`, `Fractured Item`. A row in full is several times a plain one, "
+                      "so without `limit` an answer in full has at most %1 rows, where a plain "
+                      "one has %2; a `limit` given is as given. With `id` it says one item "
+                      "in full, or several in one call. The tool `searches` takes `detail` "
+                      "too, and there `full` adds a tab's `trade_link`: the topic `searches` "
+                      "says it.")
+                  .arg(kFullRowsUnlessLimited)
+                  .arg(kRowsUnlessLimited)),
+          LimitArgument(),
+          OffsetArgument()},
          ControlKind::Look},
         {ControlToolId::Searches,
          "searches",
@@ -394,8 +490,8 @@ const std::vector<ControlTool> &ControlTools()
          "Lists the search tabs of Acquisition's window: the `name` of each, which `search` of "
          "`items` takes as `tab`; its `filters`, and `off` where it switches groups off, as "
          "`search` takes them, so a tab's search can be given back with a value changed; how "
-         "many `items` match it now; whether the window shows it (`current`); and its search "
-         "as a `trade_link`. No tab is shown or changed.",
+         "many `items` match it now; and whether the window shows it (`current`). No tab is "
+         "shown or changed.",
          "Lists the search tabs of Acquisition's window, in their order there. The answer is "
          "one JSON object whose `searches` has a row for each tab: its `name`, which is what "
          "`search` of `items` takes as `tab`; how many `items` match its filters now, which "
@@ -412,15 +508,20 @@ const std::vector<ControlTool> &ControlTools()
          "ask what `search` refuses of a caller, which is text typed into the Type list "
          "that is none of its choices, or a modifier's name that no item and no game data "
          "has now: `filters` has it as the tab holds it, `tab` runs it, and given back as "
-         "`filters` it is refused in the sentence that names what there is. `trade_link` "
-         "is the tab's search as a link of the Path of Exile 1 "
-         "trade site, as the window's Export Trade Link copies it, for the league chosen "
-         "beside that button: `search` of `items` takes it as `trade`. `trade_link_notes`, "
-         "where the row has it, lists what of the search the link leaves out or the site "
-         "reads differently. A session of Path of Exile 2 has no `trade_link`, and neither "
-         "has any session until the game data has loaded. No tab is shown or changed: "
-         "`open_search` is the tool that gives a tab filters.",
-         {},
+         "`filters` it is refused in the sentence that names what there is. With `detail` "
+         "a row also has the tab's search as a link of the trade site. No tab is shown or "
+         "changed: `open_search` is the tool that gives a tab filters.",
+         {DetailArgument(kFullSearches,
+                         "For a link to give the user: `filters` says the same, shorter.",
+                         "`trade_link` is the tab's search as a link of the Path of Exile 1 trade "
+                         "site, as the window's Export Trade Link copies it, for the league "
+                         "chosen beside that button: `search` of `items` takes it as `trade`. "
+                         "`trade_link_notes`, where the row has it, lists what of the search "
+                         "the link leaves out or the site reads differently. A session of Path "
+                         "of Exile 2 has no `trade_link`, and neither has any session until "
+                         "the game data has loaded. A link is long, and says again what "
+                         "`filters` says: it is for the user to open on the trade site, and a "
+                         "search is given back to `items` or `open_search` by its `filters`.")},
          ControlKind::Look},
         {ControlToolId::OpenSearch,
          "open_search",
@@ -452,8 +553,9 @@ const std::vector<ControlTool> &ControlTools()
          "The answer is one JSON object. `tab` is `made` for a new tab and `filters "
          "replaced` for one that was there. `searches` has one row, which is the row the "
          "tool `searches` answers for the tab: its `name`, its `filters` and `off` as they "
-         "now are, how many `items` match them, `current`, which is true, and its "
-         "`trade_link`. `notes` is empty unless `search` is a trade link, and then has a "
+         "now are, how many `items` match them, and `current`, which is true. It has no "
+         "`trade_link`: `searches` with `detail` says a tab's. `notes` is empty unless `search` is "
+         "a trade link, and then has a "
          "sentence for each thing the link asks that the tab does not ask, or reads "
          "differently than the trade site does. The tab is stored with the window's other "
          "search tabs, as one the user made: it is there after a restart. What the user "
@@ -577,7 +679,7 @@ namespace {
     {
         return QString("%1 (%2%3): %4")
             .arg(argument.name,
-                 argument.schema.value("type").toString(),
+                 ArgumentType(argument),
                  required ? ", required" : "",
                  argument.detail.isEmpty() ? argument.schema.value("description").toString()
                                            : argument.detail);
@@ -664,8 +766,9 @@ mcp::Server ControlServerInfo()
             "says so. A tool that looks changes nothing in the window: `status`, to begin with, "
             "says who is logged in and whether a refresh runs; `places` lists the stash tabs and "
             "characters, and is the argument that selects them in any tool by what its rows say; "
-            "`items` lists the items, or those that match a search; `show` says one "
-            "item in full; `searches` lists the window's search tabs with their filters. A tool "
+            "`items` lists the items, those that match a search or those named by `id`, and "
+            "with `detail` each in full; `searches` lists the window's search tabs with their "
+            "filters. A tool "
             "that acts does what the window itself does, and the user sees it happen: `refresh` "
             "fetches stash tabs and characters from the game again, or with `lists_only` the "
             "lists of them alone, and can post the user's forum shop; `check` ticks or clears "

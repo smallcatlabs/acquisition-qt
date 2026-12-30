@@ -1,7 +1,6 @@
 # The local control's `open_search` (docs/user/local-control.md, #985) in a
 # session of Path of Exile 2: the search form is there as in Path of Exile 1,
-# so a search tab is given filters there too. The tab's row has no trade
-# link, which is of the Path of Exile 1 trade site.
+# so a search tab is given filters there too.
 scene poe2
 setting local_control true
 start

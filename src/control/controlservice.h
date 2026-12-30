@@ -5,6 +5,7 @@
 
 #include <QJsonArray>
 #include <QObject>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -24,6 +25,14 @@ class Search;
 class SessionIdentity;
 class Shop;
 class StashRepo;
+
+// Which of the rows there are a tool answers: after `offset` of them, at
+// most `limit`. A call says it by its arguments of those names.
+struct ControlPage
+{
+    qsizetype offset = 0;
+    qsizetype limit = 0;
+};
 
 // What the tools of the control do (controltools.h, which has the rules
 // every tool keeps; #930), in the session they are called on. A tool that
@@ -53,8 +62,7 @@ private:
     mcp::Called refresh(const QJsonObject &arguments);
     mcp::Called check(const QJsonObject &arguments);
     mcp::Called items(const QJsonObject &arguments) const;
-    mcp::Called show(const QJsonObject &arguments) const;
-    mcp::Called searches() const;
+    mcp::Called searches(const QJsonObject &arguments) const;
     mcp::Called openSearch(const QJsonObject &arguments);
     mcp::Called closeSearch(const QJsonObject &arguments);
 
@@ -74,10 +82,10 @@ private:
                                                                const QJsonObject &arguments) const;
 
     // What `places` answers for the places selected: how many there are, a row
-    // for each of the first `limit` (PlaceRow), and what of the argument
-    // matched nothing. Every tool that answers places answers this, so a
+    // for each of those `page` asks for (PlaceRow), how many there are after
+    // them, and what of the argument matched nothing. Every tool that answers places answers this, so a
     // place has one row.
-    QJsonObject placesAnswer(const PlaceSelection &selected, qsizetype limit) const;
+    QJsonObject placesAnswer(const PlaceSelection &selected, const ControlPage &page) const;
 
     // Puts on `search`, which is the call's own, what a tool's argument
     // `search` asks: filters written out, the search of a trade link, or
@@ -88,9 +96,23 @@ private:
     std::expected<QStringList, QString> setSearch(const QJsonObject &arguments,
                                                   Search &search) const;
 
+    // What a call asks of the items it is answered, beside the search and
+    // the places.
+    struct RowsAsked
+    {
+        // Which of the items are rows. Without one, none: the count alone.
+        ControlPage page = {};
+        // The ids of the items meant, of which an item has one; null where
+        // the call names none, and every item is meant.
+        const QSet<QString> *named = nullptr;
+        // Each row in full: with the item's text, why it is legacy, and its
+        // influences (`detail` as `full`).
+        bool full = false;
+    };
+
     // What a search of a call's own shows in `in_places`: how many items, and
-    // a row for each of the first `limit`, place after place. `search` has
-    // its filters set (setSearch, Search::setFilters) and filters the
+    // a row for each of those `asked` says, place after place. `search`
+    // has its filters set (setSearch, Search::setFilters) and filters the
     // published items here, once (Search::FilterItems). `items` answers
     // this, and `searches` counts a search tab with it.
     struct Found
@@ -98,14 +120,19 @@ private:
         qint64 matched = 0;
         QJsonArray rows;
     };
-    Found find(Search &search, const std::vector<ItemLocation> &in_places, qsizetype limit) const;
+    Found find(Search &search,
+               const std::vector<ItemLocation> &in_places,
+               const RowsAsked &asked) const;
 
     // A search tab of the window as a row of an answer: its name, what it
-    // asks, how many items match that now, whether the window shows it, and
-    // its search as a trade link. Every tool that answers a search tab
-    // answers this, so a tab has one row. `everywhere` is everyPlace(): a
-    // tab's count is of all the items that match it.
-    QJsonObject searchRow(const Search &tab, const std::vector<ItemLocation> &everywhere) const;
+    // asks, how many items match that now and whether the window shows it;
+    // in `full`, which `searches` answers where its `detail` asks, also its
+    // search as a trade link. Every tool that answers a search tab answers
+    // this, so a tab has one row. `everywhere` is everyPlace(): a tab's
+    // count is of all the items that match it.
+    QJsonObject searchRow(const Search &tab,
+                          const std::vector<ItemLocation> &everywhere,
+                          bool full) const;
     std::vector<ItemLocation> everyPlace() const;
 
     // The window's search tabs named `name`, each by its place in

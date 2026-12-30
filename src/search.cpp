@@ -33,32 +33,37 @@ Search::Search(BuyoutManager &bo_manager,
     , m_refresh_reason(RefreshReason::Unknown)
 {
     using move_only = std::unique_ptr<Column>;
-    move_only init[] = {std::make_unique<NameColumn>(),
-                        std::make_unique<PriceColumn>(bo_manager),
-                        std::make_unique<DateColumn>(bo_manager),
-                        std::make_unique<PropertyColumn>("Q", "Quality"),
-                        std::make_unique<PropertyColumn>("Stack", "Stack Size"),
-                        std::make_unique<CorruptedColumn>(),
-                        std::make_unique<CraftedColumn>(),
-                        std::make_unique<EnchantedColumn>(),
-                        std::make_unique<InfluencedColumn>(),
-                        std::make_unique<PropertyColumn>("PD", "Physical Damage"),
-                        std::make_unique<ElementalDamageColumn>(0),
-                        std::make_unique<ElementalDamageColumn>(1),
-                        std::make_unique<ElementalDamageColumn>(2),
-                        std::make_unique<ChaosDamageColumn>(),
-                        std::make_unique<PropertyColumn>("APS", "Attacks per Second"),
-                        std::make_unique<DPSColumn>(),
-                        std::make_unique<pDPSColumn>(),
-                        std::make_unique<eDPSColumn>(),
-                        std::make_unique<cDPSColumn>(),
-                        std::make_unique<PropertyColumn>("Crit", "Critical Strike Chance"),
-                        std::make_unique<PropertyColumn>("Ar", "Armour"),
-                        std::make_unique<PropertyColumn>("Ev", "Evasion Rating"),
-                        std::make_unique<PropertyColumn>("ES", "Energy Shield"),
-                        std::make_unique<PropertyColumn>("B", "Chance to Block"),
-                        std::make_unique<PropertyColumn>("Lvl", "Level"),
-                        std::make_unique<ItemlevelColumn>()};
+    // A property's column says beside its heading what it is in a row of
+    // values (Column::rowKey, Column::rowKind).
+    const Column::RowKind text = Column::RowKind::Text;
+    const Column::RowKind number = Column::RowKind::Number;
+    move_only init[] = {
+        std::make_unique<NameColumn>(),
+        std::make_unique<PriceColumn>(bo_manager),
+        std::make_unique<DateColumn>(bo_manager),
+        std::make_unique<PropertyColumn>("Q", "Quality", "quality", number),
+        std::make_unique<PropertyColumn>("Stack", "Stack Size", "stack_size", number),
+        std::make_unique<CorruptedColumn>(),
+        std::make_unique<CraftedColumn>(),
+        std::make_unique<EnchantedColumn>(),
+        std::make_unique<InfluencedColumn>(),
+        std::make_unique<PropertyColumn>("PD", "Physical Damage", "physical_damage", text),
+        std::make_unique<ElementalDamageColumn>(0),
+        std::make_unique<ElementalDamageColumn>(1),
+        std::make_unique<ElementalDamageColumn>(2),
+        std::make_unique<ChaosDamageColumn>(),
+        std::make_unique<PropertyColumn>("APS", "Attacks per Second", "attacks_per_second", number),
+        std::make_unique<DPSColumn>(),
+        std::make_unique<pDPSColumn>(),
+        std::make_unique<eDPSColumn>(),
+        std::make_unique<cDPSColumn>(),
+        std::make_unique<PropertyColumn>("Crit", "Critical Strike Chance", "crit_chance", number),
+        std::make_unique<PropertyColumn>("Ar", "Armour", "armour", number),
+        std::make_unique<PropertyColumn>("Ev", "Evasion Rating", "evasion", number),
+        std::make_unique<PropertyColumn>("ES", "Energy Shield", "energy_shield", number),
+        std::make_unique<PropertyColumn>("B", "Chance to Block", "block_chance", number),
+        std::make_unique<PropertyColumn>("Lvl", "Level", "gem_level", number),
+        std::make_unique<ItemlevelColumn>()};
     m_columns = std::vector<move_only>(std::make_move_iterator(std::begin(init)),
                                        std::make_move_iterator(std::end(init)));
 

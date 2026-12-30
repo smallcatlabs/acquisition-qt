@@ -90,9 +90,10 @@ private slots:
     // where the worker refuses.
     void theControlsRefreshRunsWhenItAnswers();
     void theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses();
-    // Of the local control's tool `show` (#930), what a scenario file cannot
-    // say: an item that is held in two places is answered in both.
-    void theControlShowsAnItemHeldInTwoPlacesInBoth();
+    // Of the local control's tool `items` (#930, #985), what a scenario file
+    // cannot say: an id that names an item held in two places is answered in
+    // both.
+    void theControlAnswersAnItemHeldInTwoPlacesInBoth();
     // Of the local control's tool `places` (#985), what a scenario file
     // cannot reach: the scene a file is served holds no map tab.
     void theControlSaysTheOldestReplyAMapTabsItemsCameFrom_data();
@@ -1358,21 +1359,22 @@ void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom()
     QCOMPARE(surprises(fixture), QString());
 }
 
-// The local control's tool `show` (src/control, #930), where no scenario file
-// reaches. The published items hold one id in two places only once the tab
-// the item left was deleted in the game and no refresh has completed since
-// (M2 D6, "What is left"): a refresh a file can run takes the item from the
-// place it left (#653). So the second copy is handed to the items manager
-// here, as a reply for the third tab that holds the second tab's items.
-void AppSmokeTest::theControlShowsAnItemHeldInTwoPlacesInBoth()
+// The local control's tool `items` with `id` (src/control, #930, #985), where
+// no scenario file reaches. The published items hold one id in two places
+// only once the tab the item left was deleted in the game and no refresh has
+// completed since (M2 D6, "What is left"): a refresh a file can run takes the
+// item from the place it left (#653). So the second copy is handed to the
+// items manager here, as a reply for the third tab that holds the second
+// tab's items. This was the test of the tool `show`, which answered an id.
+void AppSmokeTest::theControlAnswersAnItemHeldInTwoPlacesInBoth()
 {
     AppFixture fixture;
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
     ControlService &control = fixture.access().control();
     const std::vector<mcp::Tool> tools = ControlToolList();
-    const auto show = std::ranges::find(tools, QString("show"), &mcp::Tool::name);
-    QVERIFY(show != tools.end());
+    const auto items = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
+    QVERIFY(items != tools.end());
 
     const SceneTab again = readSceneTab("stash-priced-by-name.json",
                                         emptyGameData(),
@@ -1385,20 +1387,23 @@ void AppSmokeTest::theControlShowsAnItemHeldInTwoPlacesInBoth()
     fixture.access().itemsManager().OnTabRefreshed(again.location, again.items);
     fixture.settle();
 
-    const mcp::Called shown = control.call(*show, {{"id", (*belt)->id()}});
-    QVERIFY2(!shown.failed, qPrintable(ControlText(shown)));
-    // Each copy with the price in force where it lies: the second tab's
-    // name is a price, and the third's is none.
+    const mcp::Called answered = control.call(*items, {{"id", (*belt)->id()}, {"detail", "full"}});
+    QVERIFY2(!answered.failed, qPrintable(ControlText(answered)));
+    // Each copy is a row, with the price in force where it lies: the second
+    // tab's name is a price, and the third's is none, so that row says no
+    // `price_from`.
     QMap<QString, QString> price_from;
-    const QJsonObject answer = QJsonDocument::fromJson(ControlText(shown).toUtf8()).object();
+    const QJsonObject answer = QJsonDocument::fromJson(ControlText(answered).toUtf8()).object();
+    QCOMPARE(answer.value("matched").toInt(), 2);
+    QVERIFY(!answer.contains("unknown_ids"));
     for (const QJsonValue row : answer.value("items").toArray()) {
         QCOMPARE(row["id"].toString(), (*belt)->id());
         QVERIFY(row["text"].toString().contains("Sol Buckle"));
-        price_from.insert(row["place"].toString(), row["price_from"].toString());
+        price_from.insert(row["place"].toString(), row["price_from"].toString("no such key"));
     }
     QCOMPARE(price_from,
              (QMap<QString, QString>{{fixture.tabs[1].name, "tab name"},
-                                     {fixture.tabs[2].name, "none"}}));
+                                     {fixture.tabs[2].name, "no such key"}}));
 }
 
 // The local control's tools that change the window's search tabs,

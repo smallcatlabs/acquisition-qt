@@ -28,7 +28,7 @@ window instead of answering: stop, and say so.
 
 ## Looking is free; acting is the user's decision
 
-A tool that *looks* (`status`, `places`, `items`, `show`, `searches`, `help`)
+A tool that *looks* (`status`, `places`, `items`, `searches`, `help`)
 changes nothing in the window. Use them as you need.
 
 A tool that *acts* (`refresh`, `check`, `open_search`, `close_search`) does
@@ -79,7 +79,10 @@ those: they are the user's.
   refuses: the refusal names what to write.) `search` also takes a search
   tab of the window by name, or a trade site link. A search that is not
   read whole is refused, never run in part: the sentence names what there
-  is, so fix the call from it.
+  is, so fix the call from it. To give the user a link that opens one of
+  their search tabs on the trade site, ask `searches` with
+  `"detail": "full"`: a row then has `trade_link`. Without it no row has
+  one, since a link is long and says what `filters` says.
 - **Leave a search in the window.** `open_search` takes the same `search`
   and puts it on a search tab that the user then sees, with the filters in
   the search form to go on from. Use it when the user wants to look at the
@@ -103,6 +106,20 @@ those: they are the user's.
   the list, and the row then has it.
 - **Ask for the count first.** `items` with `"limit": 0` answers how many
   match without the rows. An account can hold tens of thousands of items.
+  Where an answer's `left_out` is not 0 there are more rows: ask again with
+  `offset` as the rows you have had, or narrow the search.
+- **Read rows first, and whole items only when you need them.** A row of
+  `items` has what the window's columns say, under plain words: `name`,
+  `rarity`, `category`, `price`, `item_level`, `quality`. That is enough to
+  list, count and choose. `"detail": "full"` adds the whole item as `text`,
+  with every modifier, and makes a row several times as long: ask it for the
+  items you have chosen, by `id` (a list of ids answers several in one
+  call), not for a whole tab.
+- **To compare items by a modifier, ask for it in the search.** A search
+  that names modifiers (`acquisition.stats`) gives each row `mods`: the
+  number the item has of each one named. So *which of my rings has the most
+  life* is one call of `items` with a row for `+# to maximum Life`, and no
+  item's `text` has to be read.
 - **Acquisition knows no market prices.** A price is one the user set, in
   Acquisition or in the game. Nothing says what an item is worth, so do not
   give a value as if a tool had.
@@ -150,7 +167,7 @@ searches                                      the window's search tabs, with the
 open_search {"name": "Unpriced rings", "search": {"filters": {"acquisition.priced": {"choice": false}}}}
 items     {"search": {"tab": "Rings"}, "limit": 20}
 items     {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}, "limit": 0}
-show      {"id": "<an item's id from a row>"}
+items     {"id": ["<an item's id from a row>", "<another>"], "detail": "full"}
 help      {"topic": "items"}                  a tool or an argument in full
 help      {"topic": "filters"}                the filters a search can ask
 ```

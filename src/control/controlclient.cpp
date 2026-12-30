@@ -146,7 +146,7 @@ QString ControlHelp(bool windows_shells)
         for (const ControlArgument &argument : tool.arguments) {
             lines << QString("      %1 (%2%3): %4")
                          .arg(argument.name,
-                              argument.schema.value("type").toString(),
+                              ArgumentType(argument),
                               argument.required ? ", required" : "",
                               argument.schema.value("description").toString());
         }

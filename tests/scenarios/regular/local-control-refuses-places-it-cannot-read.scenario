@@ -52,6 +52,9 @@ check control places {"places": "Market"}
 check control places {"limit": -1}
   | (the tool could not)
   | `limit` is not a whole number of 0 or more
+check control places {"offset": 0.5}
+  | (the tool could not)
+  | `offset` is not a whole number of 0 or more
 check control places {"name": ["Market"]}
   | (the tool could not)
-  | places has no argument `name`: it takes `limit`, `places`
+  | places has no argument `name`: it takes `limit`, `offset`, `places`

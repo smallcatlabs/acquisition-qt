@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QMenu>
 #include <QRegularExpression>
+#include <QSet>
 #include <QStringList>
 #include <QTextDocumentFragment>
 #include <QVariant>
@@ -31,6 +32,7 @@
 #include "control/placeselector.h"
 #include "datastore/characterrepo.h"
 #include "datastore/stashrepo.h"
+#include "filters/filtermatchers.h"
 #include "item.h"
 #include "itemlegacy/itemlegacy.h"
 #include "itemsmanager.h"
@@ -88,61 +90,163 @@ namespace {
         return "failed";
     }
 
-    // How many rows a tool answers at most: its argument `limit`, or
-    // `unless_given`.
-    std::expected<qsizetype, QString> Limit(const QJsonObject &arguments, qsizetype unless_given)
+    // An argument that is a whole number of 0 or more, or `unless_given`
+    // where the call does not give it.
+    std::expected<qsizetype, QString> WholeNumber(const QJsonObject &arguments,
+                                                  const char *argument,
+                                                  qsizetype unless_given)
     {
-        const QJsonValue given = arguments.value(kLimitArgument);
+        const QJsonValue given = arguments.value(argument);
         if (!IsGiven(given)) {
             return unless_given;
         }
-        const double limit = given.toDouble(-1);
-        if ((limit < 0) || (limit != std::floor(limit))) {
-            return std::unexpected(
-                QString("`%1` is not a whole number of 0 or more").arg(kLimitArgument));
+        const double number = given.toDouble(-1);
+        if ((number < 0) || (number != std::floor(number))) {
+            return std::unexpected(QString("`%1` is not a whole number of 0 or more").arg(argument));
         }
-        return qsizetype(std::min(limit, 1e9));
+        return qsizetype(std::min(number, 1e9));
     }
 
-    // A column's value as a row holds it. A text or a whole number is the
-    // value itself. A number with a fraction (the DPS columns) is held to
-    // six significant digits, which is how the window's item list shows it:
-    // the list has Qt's default delegate, and that writes a number so
+    // The rows a call asks for, by its arguments `offset` and `limit`: from
+    // the first row, and `limit_unless_given` of them, where it gives
+    // neither. A tool that lists no `offset` is given none
+    // (mcp::Protocol refuses an argument a tool does not have).
+    std::expected<ControlPage, QString> PageAsked(const QJsonObject &arguments,
+                                                  qsizetype limit_unless_given)
+    {
+        const auto offset = WholeNumber(arguments, kOffsetArgument, 0);
+        if (!offset) {
+            return std::unexpected(offset.error());
+        }
+        const auto limit = WholeNumber(arguments, kLimitArgument, limit_unless_given);
+        if (!limit) {
+            return std::unexpected(limit.error());
+        }
+        ControlPage page;
+        page.offset = *offset;
+        page.limit = *limit;
+        return page;
+    }
+
+    // How many rows there are after those answered, of `matched` in all.
+    qint64 LeftOut(qint64 matched, const ControlPage &page, qsizetype answered)
+    {
+        return std::max<qint64>(0, matched - page.offset - answered);
+    }
+
+    // The items a call names by its argument `id`: one id, or a list of
+    // them, as a text key of `places` takes one text or a list. None where
+    // the call does not give the argument, which then narrows nothing. A
+    // list that is empty names no item.
+    std::expected<std::optional<QStringList>, QString> IdsAsked(const QJsonObject &arguments)
+    {
+        const QJsonValue given = arguments.value(kIdArgument);
+        if (!IsGiven(given)) {
+            return std::nullopt;
+        }
+        const auto refused = [] {
+            return std::unexpected(
+                QString("`%1` is neither a text nor a list of texts: items takes `%1`, the id of "
+                        "an item as a row of `items` says it, or a list of ids")
+                    .arg(kIdArgument));
+        };
+        if (given.isString()) {
+            return QStringList{given.toString()};
+        }
+        if (!given.isArray()) {
+            return refused();
+        }
+        QStringList ids;
+        for (const QJsonValue id : given.toArray()) {
+            if (!id.isString()) {
+                return refused();
+            }
+            ids << id.toString();
+        }
+        return ids;
+    }
+
+    // Whether a call asks for its rows in full, by its argument `detail`:
+    // `full`, or the argument left out. Anything else is refused in a
+    // sentence that names `full` and what it adds, which is `adds`.
+    std::expected<bool, QString> FullAsked(const QJsonObject &arguments, const char *adds)
+    {
+        const QJsonValue given = arguments.value(kDetailArgument);
+        if (!IsGiven(given)) {
+            return false;
+        }
+        if (given.toString() != kFullDetail) {
+            return std::unexpected(QString("`%1` is `%2` or left out: `%2` adds to %3")
+                                       .arg(kDetailArgument, kFullDetail, adds));
+        }
+        return true;
+    }
+
+    // What a column says of an item as a row holds it, by the column's kind
+    // (Column::rowKind). A flag's cell holds a mark where the item has the
+    // flag, and the row says true. A number's cell is the number: one with a
+    // fraction (the DPS columns) is held to six significant digits, which is
+    // how the window's item list shows it, since the list has Qt's default
+    // delegate, and that writes a number so
     // (QStyledItemDelegate::displayText). A list given a delegate of its own
     // would show another number than a row says, and this is the line to
-    // change with it.
-    QJsonValue Shown(const QVariant &said)
+    // change with it. A number's cell that holds a text is the number where
+    // the text is wholly one (`20`, `1.40`) or one followed by `%` (`5.00%`,
+    // `26%`), and else stays the text it is (`5/40`). Anything else is the
+    // cell's text.
+    QJsonValue Shown(Column::RowKind kind, const QVariant &said)
     {
-        if (said.typeId() != QMetaType::Double) {
-            return QJsonValue::fromVariant(said);
+        switch (kind) {
+        case Column::RowKind::Flag:
+            return true;
+        case Column::RowKind::Number: {
+            if (said.typeId() == QMetaType::Double) {
+                return QString::number(said.toDouble(), 'g', 6).toDouble();
+            }
+            static const QRegularExpression number("^(-?\\d+(\\.\\d+)?)%?$");
+            const QString text = said.toString();
+            const QRegularExpressionMatch match = number.match(text);
+            return match.hasMatch() ? QJsonValue(match.captured(1).toDouble()) : QJsonValue(text);
         }
-        return QString::number(said.toDouble(), 'g', 6).toDouble();
+        case Column::RowKind::Text:
+            break;
+        }
+        return said.toString();
     }
 
     // An item as a row of an answer: its id, the place it is shown under,
     // and what each column of the window's item list says of it, under the
-    // column's heading. What says nothing is left out, the id too: the game
+    // column's key (Column::rowKey), which is a word where the heading is an
+    // abbreviation. What says nothing is left out, the id too: the game
     // sends some items without one (in Path of Exile 2 a skill an item
-    // grants, and its supports), and such a row has no `id`. The columns are the search's, which are the window's
-    // (Search::columns), so a column added there is a key here and nothing
-    // describes an item a second time. A column that says nothing of the
-    // item is left out. So is a column whose value is measured from the time
-    // of the call (Column::relativeToNow, the date's "3 months ago"): a row
-    // says what the item is, not how long ago something was, and no answer
-    // holds a value that is another at the next call for nothing changed.
+    // grants, and its supports), and such a row has no `id`. The columns are
+    // the search's, which are the window's (Search::columns), so a column
+    // added there is a key here and nothing describes an item a second time.
+    // A column that says nothing of the item is left out. So is a column
+    // whose value is measured from the time of the call
+    // (Column::relativeToNow, the date's "3 months ago"): a row says what
+    // the item is, not how long ago something was, and no answer holds a
+    // value that is another at the next call for nothing changed.
     QJsonObject ItemRow(const Search &search, const Item &item, const ItemLocation &place)
     {
         QJsonObject row{{"place", PlaceName(place)}, {"place_id", place.id()}};
         if (!item.id().isEmpty()) {
             row.insert("id", item.id());
         }
-        QString heading;
+        // What the window says by a colour and by nothing: the item's
+        // rarity and its category, each as the list of the filter of that
+        // name spells the choice (`type_filters.rarity`,
+        // `type_filters.category`), so what a row says can be asked of a
+        // search. An item without a
+        // rarity, such as a gem, has no `rarity`, and one whose base type
+        // the game data does not have has no `category`.
+        if (const QString rarity = RarityOf(item); !rarity.isEmpty()) {
+            row.insert("rarity", rarity);
+        }
+        if (const QString category = CategoryOf(item, search.catalog()); !category.isEmpty()) {
+            row.insert("category", category);
+        }
         for (const auto &column : search.columns()) {
-            // A column without a heading goes on from the one before it:
-            // the second and third of an item's elemental damages.
-            if (const QString name = column->name(); !name.isEmpty()) {
-                heading = name;
-            }
             if (column->relativeToNow()) {
                 continue;
             }
@@ -150,16 +254,20 @@ namespace {
             if (said.toString().isEmpty()) {
                 continue;
             }
-            const auto before = row.constFind(heading);
-            row.insert(heading,
+            // Columns of one key are one thing said of the item, and their
+            // texts are joined: the second and third of an item's elemental
+            // damages.
+            const QString key = column->rowKey();
+            const auto before = row.constFind(key);
+            row.insert(key,
                        (before == row.constEnd())
-                           ? Shown(said)
-                           : QJsonValue(before->toString() + ", " + said.toString()));
+                           ? Shown(column->rowKind(), said)
+                           : QJsonValue(before->toVariant().toString() + ", " + said.toString()));
         }
         return row;
     }
 
-    // Where a price in force comes from, as `show` says it.
+    // Where a price in force comes from, as a row says it (`price_from`).
     QString PriceFrom(PriceSource source)
     {
         switch (source) {
@@ -196,6 +304,68 @@ namespace {
         return QTextDocumentFragment::fromHtml(GenerateItemInfo(item, QString(), false))
             .toPlainText()
             .replace(ruled, "\n--------\n");
+    }
+
+    // The modifiers a search asks for by name: the stat of each row that
+    // takes part in the stat filters, once, in the order asked. None where
+    // those filters are switched off.
+    QStringList ModsAsked(const Search &search)
+    {
+        QStringList mods;
+        for (qsizetype index = 0; index < search.filterStateCount(); ++index) {
+            const auto *state = std::get_if<ModsState>(&search.filterStateAt(index));
+            if (!state || !search.TakesPart(index)) {
+                continue;
+            }
+            for (const StatGroup &group : state->groups) {
+                for (const ModRow &row : group.rows) {
+                    if (group.takesPart() && row.takesPart() && !mods.contains(row.mod)) {
+                        mods.append(row.mod);
+                    }
+                }
+            }
+        }
+        return mods;
+    }
+
+    // What an item has of each of `mods`, under the name asked for: the
+    // number the stat filters read (the matcher of ModsState). One the item
+    // lacks is left out.
+    QJsonObject ModValues(const Item &item, const QStringList &mods)
+    {
+        QJsonObject values;
+        for (const QString &mod : mods) {
+            if (const auto stat = item.mod_table().find(mod); stat != item.mod_table().end()) {
+                values.insert(mod, Shown(Column::RowKind::Number, stat->second));
+            }
+        }
+        return values;
+    }
+
+    // What a row in full has beside the row (`detail` as `full`): why the
+    // item is legacy, its influences, and the item as text. `legacy` is
+    // there for an item that can no longer be made, and `influences` for one
+    // that has any.
+    void AddFull(QJsonObject &row, const Item &item)
+    {
+        QJsonArray legacy;
+        for (const ItemLegacy &kind : item.legacy()) {
+            legacy.append(QString("%1: %2").arg(LegacyKindName(kind.kind), kind.reason));
+        }
+        if (!legacy.isEmpty()) {
+            row.insert("legacy", legacy);
+        }
+        // What the Inf column draws as symbols, in the game's words. A key
+        // of its own, as `legacy` is: the game text says these and the
+        // tooltip's text does not.
+        QJsonArray influences;
+        for (const Item::INFLUENCE_TYPES influence : item.influences()) {
+            influences.append(Item::InfluenceLine(influence));
+        }
+        if (!influences.isEmpty()) {
+            row.insert("influences", influences);
+        }
+        row.insert("text", ItemText(item));
     }
 
     // What the user has open in front of the window, and has to answer or
@@ -283,10 +453,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return check(arguments);
     case ControlToolId::Items:
         return items(arguments);
-    case ControlToolId::Show:
-        return show(arguments);
     case ControlToolId::Searches:
-        return searches();
+        return searches(arguments);
     case ControlToolId::OpenSearch:
         return openSearch(arguments);
     case ControlToolId::CloseSearch:
@@ -553,21 +721,23 @@ std::expected<PlaceSelection, QString> ControlService::selectPlacesToActOn(
     return selectPlaces(arguments);
 }
 
-QJsonObject ControlService::placesAnswer(const PlaceSelection &selected, qsizetype limit) const
+QJsonObject ControlService::placesAnswer(const PlaceSelection &selected,
+                                         const ControlPage &page) const
 {
     // Read now, and not when the places were selected: a tool that acts
     // answers the places as they are once it has written.
     const PlaceFacts facts = placeFacts();
     QJsonArray rows;
-    for (const ItemLocation &place : selected.places) {
-        if (rows.size() == limit) {
+    for (size_t place = size_t(page.offset); place < selected.places.size(); ++place) {
+        if (rows.size() >= page.limit) {
             break;
         }
-        rows.append(PlaceRow(place, facts));
+        rows.append(PlaceRow(selected.places[place], facts));
     }
-    return {{"matched", qint64(selected.places.size())},
+    const qint64 matched = qint64(selected.places.size());
+    return {{"matched", matched},
             {"matched_nothing", selected.matched_nothing},
-            {"left_out", qint64(selected.places.size()) - rows.size()},
+            {"left_out", LeftOut(matched, page, rows.size())},
             {"places", rows}};
 }
 
@@ -577,11 +747,11 @@ mcp::Called ControlService::places(const QJsonObject &arguments) const
     if (!selected) {
         return mcp::Text(selected.error(), true);
     }
-    const auto limit = Limit(arguments, 100);
-    if (!limit) {
-        return mcp::Text(limit.error(), true);
+    const auto page = PageAsked(arguments, kRowsUnlessLimited);
+    if (!page) {
+        return mcp::Text(page.error(), true);
     }
-    return Json(placesAnswer(*selected, *limit));
+    return Json(placesAnswer(*selected, *page));
 }
 
 mcp::Called ControlService::refresh(const QJsonObject &arguments)
@@ -618,9 +788,9 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
     if (!selected) {
         return mcp::Text(selected.error(), true);
     }
-    const auto limit = Limit(arguments, 100);
-    if (!limit) {
-        return mcp::Text(limit.error(), true);
+    const auto page = PageAsked(arguments, kRowsUnlessLimited);
+    if (!page) {
+        return mcp::Text(page.error(), true);
     }
     // The window says two things of a refresh in a message box that waits
     // for the user (RefreshWorker::Update, MainWindow::OnNotifyUser), which
@@ -640,7 +810,7 @@ mcp::Called ControlService::refresh(const QJsonObject &arguments)
                          true);
     }
     // The rows are the places as they are before anything is fetched.
-    QJsonObject answer = lists_only ? QJsonObject() : placesAnswer(*selected, *limit);
+    QJsonObject answer = lists_only ? QJsonObject() : placesAnswer(*selected, *page);
     // Called here, in the turn of the questions above: nothing is run in
     // between, so the items are loaded and no other refresh has started,
     // and both boxes the call could open are ruled out. No other dialog is
@@ -693,15 +863,15 @@ mcp::Called ControlService::check(const QJsonObject &arguments)
                              .arg(kCheckedArgument),
                          true);
     }
-    const auto limit = Limit(arguments, 100);
-    if (!limit) {
-        return mcp::Text(limit.error(), true);
+    const auto page = PageAsked(arguments, kRowsUnlessLimited);
+    if (!page) {
+        return mcp::Text(page.error(), true);
     }
     // The window writes, and redraws its checkboxes. It opens nothing, so it
     // is called here. What it does not write, the checkbox of a place that
     // is always refreshed, is seen in the rows: they are read afterwards.
     m_main_window.SetTabsChecked(selected->places, checked.toBool());
-    return Json(placesAnswer(*selected, *limit));
+    return Json(placesAnswer(*selected, *page));
 }
 
 mcp::Called ControlService::items(const QJsonObject &arguments) const
@@ -710,9 +880,15 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     if (!selected) {
         return mcp::Text(selected.error(), true);
     }
-    const auto limit = Limit(arguments, 100);
-    if (!limit) {
-        return mcp::Text(limit.error(), true);
+    // A row in full is long, so an answer in full has fewer rows unless the
+    // call says how many.
+    const auto full = FullAsked(arguments, kFullItems);
+    if (!full) {
+        return mcp::Text(full.error(), true);
+    }
+    const auto page = PageAsked(arguments, *full ? kFullRowsUnlessLimited : kRowsUnlessLimited);
+    if (!page) {
+        return mcp::Text(page.error(), true);
     }
 
     // A search of the control's own over the published items, built for
@@ -727,19 +903,58 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     if (!notes) {
         return mcp::Text(notes.error(), true);
     }
-    const Found found = find(*search, selected->places, *limit);
-    return Json({{"matched", found.matched},
-                 {"matched_nothing", selected->matched_nothing},
-                 {"notes", QJsonArray::fromStringList(*notes)},
-                 {"left_out", found.matched - found.rows.size()},
-                 {"items", found.rows}});
+    const auto ids = IdsAsked(arguments);
+    if (!ids) {
+        return mcp::Text(ids.error(), true);
+    }
+    // The items named are those of the ids asked, where the call gives any.
+    // An id can name an item in two places (PriceTarget, applybuyout.h),
+    // each with a price in force of its own, and each is a row.
+    const std::optional<QSet<QString>> named = *ids ? std::optional(QSet<QString>((*ids)->begin(),
+                                                                                  (*ids)->end()))
+                                                    : std::nullopt;
+    RowsAsked asked;
+    asked.page = *page;
+    asked.named = named ? &*named : nullptr;
+    asked.full = *full;
+    const Found found = find(*search, selected->places, asked);
+    QJsonObject answer{{"matched", found.matched},
+                       {"matched_nothing", selected->matched_nothing},
+                       {"notes", QJsonArray::fromStringList(*notes)},
+                       {"left_out", LeftOut(found.matched, *page, found.rows.size())},
+                       {"items", found.rows}};
+    // An id that no item has is said, and is no refusal: the other items
+    // named are answered. It is one that no item held has, whatever
+    // `places` and `search` select: an item they leave out is not unknown.
+    // The key is there only where there is such an id.
+    if (*ids) {
+        QSet<QString> held;
+        for (const auto &item : m_items_manager.items()) {
+            held.insert(item->id());
+        }
+        // No item has an id that is empty: one the game sends without an id
+        // has none.
+        held.remove(QString());
+        QJsonArray unknown;
+        for (const QString &id : **ids) {
+            if (!held.contains(id)) {
+                held.insert(id);
+                unknown.append(id);
+            }
+        }
+        if (!unknown.isEmpty()) {
+            answer.insert("unknown_ids", unknown);
+        }
+    }
+    return Json(answer);
 }
 
 ControlService::Found ControlService::find(Search &search,
                                            const std::vector<ItemLocation> &in_places,
-                                           qsizetype limit) const
+                                           const RowsAsked &asked) const
 {
     search.FilterItems(m_items_manager.items());
+    const QStringList mods = ModsAsked(search);
 
     Found found;
     for (const ItemLocation &place : in_places) {
@@ -747,18 +962,31 @@ ControlService::Found ControlService::find(Search &search,
         if (bucket < 0) {
             continue;
         }
-        const Items &held = search.bucket(bucket).items();
-        found.matched += qint64(held.size());
-        for (const auto &item : held) {
-            if (found.rows.size() == limit) {
-                break;
+        for (const auto &item : search.bucket(bucket).items()) {
+            // An item without an id has an empty one, which names nothing.
+            if (asked.named && (item->id().isEmpty() || !asked.named->contains(item->id()))) {
+                continue;
+            }
+            // Counted whether it is answered or not: passed over, or past
+            // the last row asked for.
+            const qint64 at = found.matched++;
+            if ((at < asked.page.offset) || (found.rows.size() >= asked.page.limit)) {
+                continue;
             }
             QJsonObject row = ItemRow(search, *item, place);
-            // Where the price in force comes from, as `show` says it. Left
-            // out where there is none, as a column that says nothing is.
+            // Where the price in force comes from. Left out where there is
+            // none, as a column that says nothing is.
             if (const PriceSource from = m_buyout_manager.Effective(*item).source;
                 from != PriceSource::None) {
                 row.insert("price_from", PriceFrom(from));
+            }
+            // What the item has of the modifiers the search asks for. The
+            // window has no column for these, so no column says them.
+            if (const QJsonObject values = ModValues(*item, mods); !values.isEmpty()) {
+                row.insert("mods", values);
+            }
+            if (asked.full) {
+                AddFull(row, *item);
             }
             found.rows.append(row);
         }
@@ -772,7 +1000,8 @@ std::vector<ItemLocation> ControlService::everyPlace() const
 }
 
 QJsonObject ControlService::searchRow(const Search &tab,
-                                      const std::vector<ItemLocation> &everywhere) const
+                                      const std::vector<ItemLocation> &everywhere,
+                                      bool full) const
 {
     // Counted as `items` counts for {"search": {"tab": <this tab>}}, by the
     // same function, so the two say one number: a search of the call's own
@@ -784,7 +1013,7 @@ QJsonObject ControlService::searchRow(const Search &tab,
     const std::unique_ptr<Search> own = m_main_window.MakeSearch();
     own->setFilters(tab.filterStates(), tab.groupsOff());
     QJsonObject row{{"name", tab.caption()},
-                    {"items", find(*own, everywhere, 0).matched},
+                    {"items", find(*own, everywhere, RowsAsked()).matched},
                     {"current", &tab == m_main_window.ShownSearchTab()}};
     // What the tab asks, under the keys `search` takes it back by, and
     // written by the code that stores a search: so a tab built in the
@@ -797,7 +1026,12 @@ QJsonObject ControlService::searchRow(const Search &tab,
     if (!asked.value(kOffKey).toArray().isEmpty()) {
         row.insert(kOffKey, asked.value(kOffKey));
     }
-    // As Export Trade Link writes it for the tab the window shows.
+    // As Export Trade Link writes it for the tab the window shows. Only
+    // where it is asked for: a link is long, and says again what `filters`
+    // says.
+    if (!full) {
+        return row;
+    }
     if (const auto written = m_main_window.TradeLinkTo(tab)) {
         row.insert("trade_link", written->link);
         if (!written->notes.isEmpty()) {
@@ -807,12 +1041,16 @@ QJsonObject ControlService::searchRow(const Search &tab,
     return row;
 }
 
-mcp::Called ControlService::searches() const
+mcp::Called ControlService::searches(const QJsonObject &arguments) const
 {
+    const auto full = FullAsked(arguments, kFullSearches);
+    if (!full) {
+        return mcp::Text(full.error(), true);
+    }
     const std::vector<ItemLocation> everywhere = everyPlace();
     QJsonArray rows;
     for (const Search *tab : m_main_window.SearchTabs()) {
-        rows.append(searchRow(*tab, everywhere));
+        rows.append(searchRow(*tab, everywhere, *full));
     }
     return Json({{"searches", rows}});
 }
@@ -899,10 +1137,10 @@ mcp::Called ControlService::openSearch(const QJsonObject &arguments)
                              named.empty() ? std::nullopt : std::optional(named.front()));
     // The tab is the one the window now shows. Its row is read afterwards,
     // so it says what the tab holds, which is what the search form took.
-    return Json(
-        {{"tab", named.empty() ? "made" : "filters replaced"},
-         {"notes", QJsonArray::fromStringList(*notes)},
-         {"searches", QJsonArray{searchRow(*m_main_window.ShownSearchTab(), everyPlace())}}});
+    return Json({{"tab", named.empty() ? "made" : "filters replaced"},
+                 {"notes", QJsonArray::fromStringList(*notes)},
+                 {"searches",
+                  QJsonArray{searchRow(*m_main_window.ShownSearchTab(), everyPlace(), false)}}});
 }
 
 mcp::Called ControlService::closeSearch(const QJsonObject &arguments)
@@ -936,54 +1174,4 @@ mcp::Called ControlService::closeSearch(const QJsonObject &arguments)
     return Json({{"closed", name},
                  {"shown", shown ? shown->caption() : QString()},
                  {"tabs", QJsonArray::fromStringList(searchTabNames())}});
-}
-
-mcp::Called ControlService::show(const QJsonObject &arguments) const
-{
-    const QString id = arguments.value(kIdArgument).toString();
-    if (id.isEmpty()) {
-        return mcp::Text(QString("show takes `%1`, the id of an item as a row of `items` says it")
-                             .arg(kIdArgument),
-                         true);
-    }
-
-    // The columns are a search's (ItemRow); this one is given no items. An
-    // id can name an item in two places (PriceTarget, applybuyout.h), each
-    // with a price in force of its own, so every copy is answered.
-    const std::unique_ptr<Search> search = m_main_window.MakeSearch();
-    QJsonArray rows;
-    for (const auto &item : m_items_manager.items()) {
-        if (item->id() != id) {
-            continue;
-        }
-        QJsonObject row = ItemRow(*search,
-                                  *item,
-                                  m_items_manager.locationInventory().Canonical(item->location()));
-        row.insert("price_from", PriceFrom(m_buyout_manager.Effective(*item).source));
-        QJsonArray legacy;
-        for (const ItemLegacy &kind : item->legacy()) {
-            legacy.append(QString("%1: %2").arg(LegacyKindName(kind.kind), kind.reason));
-        }
-        if (!legacy.isEmpty()) {
-            row.insert("legacy", legacy);
-        }
-        // What the Inf column draws as symbols, in the game's words. A key
-        // of its own, as `legacy` is: the game text says these and the
-        // tooltip's text does not.
-        QJsonArray influences;
-        for (const Item::INFLUENCE_TYPES influence : item->influences()) {
-            influences.append(Item::InfluenceLine(influence));
-        }
-        if (!influences.isEmpty()) {
-            row.insert("influences", influences);
-        }
-        row.insert("text", ItemText(*item));
-        rows.append(row);
-    }
-    if (rows.isEmpty()) {
-        return mcp::Text(QString("no item has the id `%1`: `items` lists the items with their ids")
-                             .arg(id),
-                         true);
-    }
-    return Json({{"items", rows}});
 }

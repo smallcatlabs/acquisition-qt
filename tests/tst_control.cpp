@@ -308,7 +308,6 @@ void ControlTest::theListSaysWhichToolsOnlyRead()
                  R"(refresh {"readOnlyHint":false})",
                  R"(check {"readOnlyHint":false})",
                  R"(items {"readOnlyHint":true})",
-                 R"(show {"readOnlyHint":true})",
                  R"(searches {"readOnlyHint":true})",
                  R"(open_search {"readOnlyHint":false})",
                  R"(close_search {"readOnlyHint":false})",

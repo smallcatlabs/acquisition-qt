@@ -16,7 +16,7 @@ check control open_search {"name": "High level", "search": {"filters": {"misc_fi
   | {
   |     "notes": [],
   |     "searches": [
-  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":75}},"items":2,"name":"High level","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"}
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":75}},"items":2,"name":"High level"}
   |     ],
   |     "tab": "made"
   | }
@@ -37,7 +37,7 @@ check control open_search {"name": "High level", "search": {"filters": {"type_fi
   | {
   |     "notes": [],
   |     "searches": [
-  |         {"current":true,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"High level","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"type_filters":{"disabled":false,"filters":{"category":{"option":"armour.helmet"}}}}}>"}
+  |         {"current":true,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"High level"}
   |     ],
   |     "tab": "filters replaced"
   | }
@@ -58,7 +58,7 @@ check control open_search {"name": "Search 1", "search": {"filters": {"type_filt
   | {
   |     "notes": [],
   |     "searches": [
-  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":79},"type_filters.rarity":{"value":"Rare"}},"items":6,"name":"Search 1","off":["misc"],"trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":true,"filters":{"ilvl":{"min":79}}},"type_filters":{"disabled":false,"filters":{"rarity":{"option":"rare"}}}}}>"}
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":79},"type_filters.rarity":{"value":"Rare"}},"items":6,"name":"Search 1","off":["misc"]}
   |     ],
   |     "tab": "filters replaced"
   | }
@@ -88,7 +88,7 @@ check control open_search {"name": "From the site", "search": {"trade": "H4sIAAA
   |         "\"trade_filters.price\" is about a listing on the site and has no meaning here."
   |     ],
   |     "searches": [
-  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":70}},"items":4,"name":"From the site","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":70}}}}}>"}
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"min":70}},"items":4,"name":"From the site"}
   |     ],
   |     "tab": "made"
   | }
@@ -102,7 +102,7 @@ check control open_search {"name": "Helmets", "search": {"tab": "High level"}}
   | {
   |     "notes": [],
   |     "searches": [
-  |         {"current":true,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"Helmets","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"type_filters":{"disabled":false,"filters":{"category":{"option":"armour.helmet"}}}}}>"}
+  |         {"current":true,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"Helmets"}
   |     ],
   |     "tab": "made"
   | }
@@ -117,7 +117,7 @@ check control open_search {"name": "Helmets", "search": {}}
   | {
   |     "notes": [],
   |     "searches": [
-  |         {"current":true,"filters":{},"items":7,"name":"Helmets","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}
+  |         {"current":true,"filters":{},"items":7,"name":"Helmets"}
   |     ],
   |     "tab": "filters replaced"
   | }
@@ -166,7 +166,7 @@ check search tabs
   |   High level [1]
   |   From the site [4]
   | > Helmets [7]
-check control searches
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":false,"filters":{"misc_filters.ilvl":{"min":79},"type_filters.rarity":{"value":"Rare"}},"items":6,"name":"Search 1","off":["misc"],"trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":true,"filters":{"ilvl":{"min":79}}},"type_filters":{"disabled":false,"filters":{"rarity":{"option":"rare"}}}}}>"},
@@ -200,7 +200,7 @@ check search tabs
   |   High level
   |   High level
   |   Helmets
-check control searches
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":true,"filters":{"misc_filters.ilvl":{"min":79},"type_filters.rarity":{"value":"Rare"}},"items":6,"name":"Search 1","off":["misc"],"trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":true,"filters":{"ilvl":{"min":79}}},"type_filters":{"disabled":false,"filters":{"rarity":{"option":"rare"}}}}}>"},

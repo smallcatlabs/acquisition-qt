@@ -46,7 +46,6 @@ enum class ControlToolId {
     Refresh,
     Check,
     Items,
-    Show,
     Searches,
     OpenSearch,
     CloseSearch,
@@ -85,6 +84,10 @@ struct ControlArgument
     QString detail = {};
 };
 
+// The type of an argument as a help prints it: its JSON Schema type, and of
+// one that takes values of two types both, as `string or array`.
+QString ArgumentType(const ControlArgument &argument);
+
 // One tool: `tools/list`, the command line's help, `help` and the refusals
 // are printed from this.
 struct ControlTool
@@ -110,6 +113,11 @@ inline bool IsGiven(const QJsonValue &argument)
 // The argument of a tool that answers rows, which says how many at most.
 inline constexpr const char *kLimitArgument = "limit";
 
+// The argument of a tool that answers rows, which says how many of them to
+// pass over before the first one answered: the next rows of an answer whose
+// `left_out` is not 0.
+inline constexpr const char *kOffsetArgument = "offset";
+
 // The argument of `refresh` that says to fetch the list of the stash tabs
 // and the list of the characters and nothing else, with true. It stands in
 // the place of `places`, which says whose items to fetch.
@@ -120,8 +128,26 @@ inline constexpr const char *kListsOnlyArgument = "lists_only";
 // (placeselector.h) says which places are meant.
 inline constexpr const char *kCheckedArgument = "checked";
 
-// The argument of `show` that names the item, by its id.
+// The argument of `items` that names items, each by its id as a row says
+// it: one id, or a list of them.
 inline constexpr const char *kIdArgument = "id";
+
+// The argument of a tool that answers rows, which says how much of each:
+// without it a row is what is needed to go on, and `full`, its one value,
+// adds what is long. What that is, a tool says in the argument's own words
+// (kFullItems, kFullSearches), which its refusal says too.
+inline constexpr const char *kDetailArgument = "detail";
+inline constexpr const char *kFullDetail = "full";
+inline constexpr const char *kFullItems
+    = "each row of `items` the item's `text`, `legacy` and `influences`";
+inline constexpr const char *kFullSearches
+    = "each row of `searches` its `trade_link`, and `trade_link_notes` where the link leaves "
+      "something out";
+
+// How many rows `items` answers at most where the call gives no `limit`:
+// fewer in full, since a row in full is several times a plain one.
+inline constexpr int kRowsUnlessLimited = 100;
+inline constexpr int kFullRowsUnlessLimited = 10;
 
 // The argument of a tool that takes a search, which says what the items must
 // match, and its keys, of which a call gives one: the filters of a search in

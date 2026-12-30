@@ -1,8 +1,9 @@
 # The local control's tool `searches` (docs/user/local-control.md, #930)
 # lists the window's search tabs: the name of each; how many items match
-# its filters now; which one the window shows; and its search as a link of
-# the trade site, as Export Trade Link copies it, with what the link leaves
-# out.
+# its filters now; and which one the window shows. With `detail` as `full`
+# (#985) a row also has the tab's search as a link of the trade site, as
+# Export Trade Link copies it, with what the link leaves out: a link is
+# long, and says again what `filters` says.
 #
 # The driver prints a trade link with the search it holds, between < and >,
 # in place of the gzipped bytes at its end.
@@ -10,6 +11,12 @@ setting local_control true
 start
 login
 check control searches
+  | {
+  |     "searches": [
+  |         {"current":true,"filters":{},"items":7,"name":"Search 1"}
+  |     ]
+  | }
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":true,"filters":{},"items":7,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}
@@ -26,7 +33,7 @@ click Import Trade Link
 check search tabs
   |   Search 1 [2]
   | > Search 2 [2]
-check control searches
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":false,"filters":{"misc_filters.ilvl":{"min":75}},"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
@@ -37,13 +44,34 @@ check control searches
 # A filter the trade site has none for is left out of the link, and the row
 # says so.
 choose Yes in Priced
-check control searches
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":false,"filters":{"misc_filters.ilvl":{"min":75}},"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
   |         {"current":true,"filters":{"acquisition.priced":{"choice":true},"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"mod":"+#% total to Cold Resistance"}],"type":"and"}]}},"items":1,"name":"Search 2","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[{"id":"pseudo.pseudo_total_cold_resistance"}]}]}>","trade_link_notes":["The site has no filter \"Priced\"."]}
   |     ]
   | }
+
+# Without `detail` a row has neither the link nor what the link leaves out.
+# A `null` is as no argument.
+check control searches {"detail": null}
+  | {
+  |     "searches": [
+  |         {"current":false,"filters":{"misc_filters.ilvl":{"min":75}},"items":2,"name":"Search 1"},
+  |         {"current":true,"filters":{"acquisition.priced":{"choice":true},"acquisition.stats":{"groups":[{"enabled":true,"rows":[{"enabled":true,"mod":"+#% total to Cold Resistance"}],"type":"and"}]}},"items":1,"name":"Search 2"}
+  |     ]
+  | }
+
+# `detail` is `full` or nothing, as it is of `items`.
+check control searches {"detail": "links"}
+  | (the tool could not)
+  | `detail` is `full` or left out: `full` adds to each row of `searches` its `trade_link`, and `trade_link_notes` where the link leaves something out
+check control searches {"detail": false}
+  | (the tool could not)
+  | `detail` is `full` or left out: `full` adds to each row of `searches` its `trade_link`, and `trade_link_notes` where the link leaves something out
+check control searches {"limit": 1}
+  | (the tool could not)
+  | searches has no argument `limit`: it takes `detail`
 
 # A tab's count is what `items` answers as `matched` for the search of that
 # tab: one function finds both.
@@ -69,7 +97,7 @@ login
 check search tabs
   | > Search 1 [2]
   |   Search 2
-check control searches
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":true,"filters":{"misc_filters.ilvl":{"min":75}},"items":2,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":75}}}}}>"},
