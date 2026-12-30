@@ -130,7 +130,7 @@ check control items {"places": {"name": ["Market", "Sale 9"]}, "limit": 0}
   |     "items": [],
   |     "left_out": 1,
   |     "matched": 1,
-  |     "matched_nothing": {"name":["Sale 9"]},
+  |     "matched_nothing": {"places":{"name":["Sale 9"]}},
   |     "notes": []
   | }
 

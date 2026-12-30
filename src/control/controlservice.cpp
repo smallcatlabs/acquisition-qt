@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <cmath>
 #include <expected>
+#include <initializer_list>
 #include <iterator>
 #include <map>
 #include <memory>
@@ -154,6 +155,22 @@ namespace {
     qint64 LeftOut(qint64 matched, const ControlPage &page, qsizetype answered)
     {
         return std::max<qint64>(0, matched - page.offset - answered);
+    }
+
+    // What of a call's arguments matched nothing, as every tool answers it
+    // under `matched_nothing`: by the argument, and under it by the key, the
+    // texts asked that no row has (RowSelector::matchedNothing). An argument
+    // of which every text matched is left out, so the answer is {} where
+    // nothing is to be said.
+    QJsonObject MatchedNothing(std::initializer_list<std::pair<const char *, QJsonObject>> by_key)
+    {
+        QJsonObject by_argument;
+        for (const auto &[argument, nothing] : by_key) {
+            if (!nothing.isEmpty()) {
+                by_argument.insert(argument, nothing);
+            }
+        }
+        return by_argument;
     }
 
     // The items a call names by its argument `id`: one id, or a list of
@@ -846,7 +863,7 @@ QJsonObject ControlService::placesAnswer(const PlaceSelection &selected,
     }
     const qint64 matched = qint64(selected.places.size());
     return {{"matched", matched},
-            {"matched_nothing", selected.matched_nothing},
+            {"matched_nothing", MatchedNothing({{PlacesArgument().name, selected.matched_nothing}})},
             {"left_out", LeftOut(matched, page, rows.size())},
             {"places", rows}};
 }
@@ -1072,7 +1089,8 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
     asked.full = *full;
     const Found found = find(*search, selected->places, asked);
     QJsonObject answer{{"matched", found.matched},
-                       {"matched_nothing", selected->matched_nothing},
+                       {"matched_nothing",
+                        MatchedNothing({{PlacesArgument().name, selected->matched_nothing}})},
                        {"notes", QJsonArray::fromStringList(*notes)},
                        {"left_out", LeftOut(found.matched, *page, found.rows.size())},
                        {"items", found.rows}};

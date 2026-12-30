@@ -56,7 +56,7 @@ check control places {"places": {"name": ["Market", "market", "Sale 9"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {"name":["market","Sale 9"]},
+  |     "matched_nothing": {"places":{"name":["market","Sale 9"]}},
   |     "places": [
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
   |     ]
@@ -68,7 +68,7 @@ check control places {"places": {"id": ["11ecbfa123", "0000000000"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {"id":["0000000000"]},
+  |     "matched_nothing": {"places":{"id":["0000000000"]}},
   |     "places": [
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
   |     ]
@@ -80,7 +80,7 @@ check control places {"places": {"type": ["PremiumStash", "QuadStash"]}, "limit"
   | {
   |     "left_out": 2,
   |     "matched": 3,
-  |     "matched_nothing": {"type":["QuadStash"]},
+  |     "matched_nothing": {"places":{"type":["QuadStash"]}},
   |     "places": [
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"}
   |     ]
@@ -92,7 +92,7 @@ check control places {"places": {"type": ["PremiumStash", "QuadStash"]}, "limit"
   | {
   |     "left_out": 1,
   |     "matched": 3,
-  |     "matched_nothing": {"type":["QuadStash"]},
+  |     "matched_nothing": {"places":{"type":["QuadStash"]}},
   |     "places": [
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","public":false,"type":"PremiumStash"}
   |     ]
@@ -127,7 +127,7 @@ check control places {"places": {"kind": ["character", "Character"]}}
   | {
   |     "left_out": 0,
   |     "matched": 0,
-  |     "matched_nothing": {"kind":["character","Character"]},
+  |     "matched_nothing": {"places":{"kind":["character","Character"]}},
   |     "places": []
   | }
 

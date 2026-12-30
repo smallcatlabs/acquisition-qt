@@ -146,9 +146,10 @@ private:
     std::expected<PlaceSelection, QString> selectPlacesToActOn(const char *tool,
                                                                const QJsonObject &arguments) const;
 
-    // What `places` answers for the places selected: how many there are, a row
-    // for each of those `page` asks for (PlaceRow), how many there are after
-    // them, and what of the argument matched nothing. Every tool that answers places answers this, so a
+    // What `places` answers for the places selected: how many there are, a
+    // row for each of those `page` asks for (PlaceRow), how many there are
+    // after them, and what of the argument matched nothing, under the
+    // argument's name. Every tool that answers places answers this, so a
     // place has one row.
     QJsonObject placesAnswer(const PlaceSelection &selected, const ControlPage &page) const;
 

@@ -17,7 +17,7 @@ check control refresh {"places": {"name": ["Market", "Sale 9"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {"name":["Sale 9"]},
+  |     "matched_nothing": {"places":{"name":["Sale 9"]}},
   |     "places": [
   |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","public":true,"type":"PremiumStash"}
   |     ],
@@ -48,7 +48,7 @@ check control refresh {"places": {"name": ["Sale 9"]}}
   | {
   |     "left_out": 0,
   |     "matched": 0,
-  |     "matched_nothing": {"name":["Sale 9"]},
+  |     "matched_nothing": {"places":{"name":["Sale 9"]}},
   |     "places": [],
   |     "refresh_running": false
   | }

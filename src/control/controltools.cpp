@@ -317,8 +317,9 @@ const std::vector<ControlTool> &ControlTools()
          "that of a tab in no folder has no `folder`. So what a row says can be asked: its "
          "`id` means this place alone in the argument `places` of any tool. `left_out` says "
          "how many rows there are after those answered, which `limit` kept back: `offset` "
-         "asks for them. `matched_nothing` holds, by key, the texts asked "
-         "for that no place has.",
+         "asks for them. `matched_nothing` holds the texts asked for that no place has, by "
+         "argument and key, as in {\"places\": {\"name\": [\"Sale 9\"]}}, and is {} where "
+         "every text matched.",
          {PlacesArgument(), LimitArgument(), OffsetArgument()},
          ControlKind::Look},
         {ControlToolId::Refresh,
@@ -482,8 +483,10 @@ const std::vector<ControlTool> &ControlTools()
          "the items a search finds can be put in order by a modifier without their `text`. "
          "`left_out` "
          "says how many rows there are after those answered, which `limit` kept back: "
-         "`offset` asks for them. `matched_nothing` holds, by key, the texts of "
-         "`places` that no place has. `notes` is empty unless `search` is a trade link, "
+         "`offset` asks for them. `matched_nothing` holds the texts of `places` that no place has, "
+         "by argument "
+         "and key, as in {\"places\": {\"name\": [\"Sale 9\"]}}. `notes` is empty unless `search` "
+         "is a trade link, "
          "and then has a sentence for each thing the link asks that the search here does not "
          "ask, or reads differently than the trade site does: the items are those that match "
          "the rest. The items of a place are those of its last refresh, whose time its row of "

@@ -100,8 +100,8 @@ struct PlaceSelection
     std::vector<ItemLocation> places;
     // The texts of the argument that no place has, by key:
     // {"name": ["Sale 9"]}. It is not an error, and a tool says it in its
-    // answer. A text that a place has is not here, also where another key
-    // leaves that place out.
+    // answer, under the argument's name. A text that a place has is not
+    // here, also where another key leaves that place out.
     QJsonObject matched_nothing;
     // The argument gives no key, as {} does: every place is meant, and not
     // only those of the inventory. `refresh` then refreshes also a place

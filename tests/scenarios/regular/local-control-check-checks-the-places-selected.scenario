@@ -16,7 +16,7 @@ check control check {"places": {"name": ["KB/CF Champ", "Sale 9"]}, "checked": f
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {"name":["Sale 9"]},
+  |     "matched_nothing": {"places":{"name":["Sale 9"]}},
   |     "places": [
   |         {"checked":false,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","public":false,"type":"PremiumStash"}
   |     ]

@@ -37,7 +37,7 @@ check control places {"places": {"class": ["Ranger", "Witch3", "Deadeye"]}}
   | {
   |     "left_out": 0,
   |     "matched": 1,
-  |     "matched_nothing": {"class":["Witch3","Deadeye"]},
+  |     "matched_nothing": {"places":{"class":["Witch3","Deadeye"]}},
   |     "places": [
   |         {"checked":true,"class":"Ranger","current":false,"deleted":false,"expired":false,"id":"6239f68bd4ad26722a5c06bf454018214386143d2d706fbacb3311d2733d692e","items":0,"kind":"character","level":5,"locked":false,"name":"ExampleCharacter6","ruthless":false}
   |     ]
