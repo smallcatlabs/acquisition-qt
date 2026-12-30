@@ -7,15 +7,15 @@ setting local_control true
 start
 login
 check control help
-  | `help` says a tool or an argument in full, named by `topic`: the topics are `status`, `tabs`, `menu`, `refresh`, `check`, `items`, `show`, `searches`, `open_search`, `help`, `places`, `limit`, `action`, `checked`, `search`, `id`, `name`, `topic`, `filters`.
+  | `help` says a tool or an argument in full, named by `topic`: the topics are `status`, `tabs`, `menu`, `refresh`, `check`, `items`, `show`, `searches`, `open_search`, `close_search`, `help`, `places`, `limit`, `action`, `checked`, `search`, `id`, `name`, `topic`, `filters`.
 check control help {"topic": "limit"}
   | limit (integer): The most rows answered: 100 without it. `matched` counts every row there is to answer all the same, so 0 answers the count alone. It limits the answer only: a tool that acts does so on every place selected, whatever the limit. `tabs` with the same `places` says what a selection means and changes nothing.
 check control help {"topic": "nonesuch"}
   | (the tool could not)
-  | there is no topic `nonesuch`: the topics are `status`, `tabs`, `menu`, `refresh`, `check`, `items`, `show`, `searches`, `open_search`, `help`, `places`, `limit`, `action`, `checked`, `search`, `id`, `name`, `topic`, `filters`
+  | there is no topic `nonesuch`: the topics are `status`, `tabs`, `menu`, `refresh`, `check`, `items`, `show`, `searches`, `open_search`, `close_search`, `help`, `places`, `limit`, `action`, `checked`, `search`, `id`, `name`, `topic`, `filters`
 check control help {"topic": 5}
   | (the tool could not)
-  | `topic` is not a text: the topics are `status`, `tabs`, `menu`, `refresh`, `check`, `items`, `show`, `searches`, `open_search`, `help`, `places`, `limit`, `action`, `checked`, `search`, `id`, `name`, `topic`, `filters`
+  | `topic` is not a text: the topics are `status`, `tabs`, `menu`, `refresh`, `check`, `items`, `show`, `searches`, `open_search`, `close_search`, `help`, `places`, `limit`, `action`, `checked`, `search`, `id`, `name`, `topic`, `filters`
 
 # The topic `filters` (#985) is every filter a search can ask, printed from
 # the filters of the search form: the id of each, its caption, its

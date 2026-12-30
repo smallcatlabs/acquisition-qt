@@ -54,11 +54,14 @@ something you could do in the window yourself, and you see it happen.
   it. The tool `status` says whether the entry is ticked, as
   `automatic_shop_update`. No tool posts the shop itself, changes a price or
   touches the POESESSID.
-- **A tool can replace the filters of a search tab.** `open_search` gives a
-  [search tab](searching.md#search-tabs) of the window the filters it is
-  called with. If a tab has the name it is given, that tab's own filters are
-  replaced, and Acquisition keeps the earlier ones nowhere. A name that no
-  tab has makes a new tab and changes no other.
+- **A tool can replace the filters of a search tab, and close one.**
+  `open_search` gives a [search tab](searching.md#search-tabs) of the window
+  the filters it is called with. If a tab has the name it is given, that
+  tab's own filters are replaced; a name that no tab has makes a new tab and
+  changes no other. `close_search` closes the tab it is given the name of.
+  Neither asks you first, as the window does not when you close a tab
+  yourself, and Acquisition keeps the earlier filters and a closed search
+  nowhere.
 - **Only programs that run as you, on this computer, can reach it.**
   Acquisition opens no network port for it.
 
@@ -228,11 +231,12 @@ What the client gets:
 
 - **Tools, and nothing else.** The server offers no resources and no prompts.
   Each tool says whether it only reads (`readOnlyHint`): true for the tools
-  that look, false for `menu`, `refresh`, `check` and `open_search`. A tool
-  that acts also says whether it can take something away for good
-  (`destructiveHint`): `open_search` can, since it replaces the filters a
-  search tab had, and the other three cannot. A client can use both to ask
-  you before a tool acts.
+  that look, false for `menu`, `refresh`, `check`, `open_search` and
+  `close_search`. A tool that acts also says whether it can take something
+  away for good (`destructiveHint`): `open_search` and `close_search` can,
+  since the first replaces the filters a search tab had and the second
+  closes a tab, and the other three cannot. A client can use both to ask you
+  before a tool acts.
 - **Instructions that name each tool.** Some clients give an agent the
   server's instructions and the names of the tools when a session starts, and
   a tool's description only once the agent asks for that tool. So the
@@ -313,6 +317,7 @@ worth.
 | `show` | looks | one item, named by its `id`: its row, where its price comes from, and the whole item as text |
 | `searches` | looks | the search tabs of the window: the name of each, its filters as `search` takes them, how many items match it, which one is shown, and its search as a trade site link |
 | `open_search` | acts | gives a search tab of the window the filters its argument `search` asks, and shows it: the tab its argument `name` names, whose earlier filters are then gone, or a new tab of that name |
+| `close_search` | acts | closes the search tab of the window that its argument `name` names, for good, and says which tabs are left |
 | `help` | looks | one tool or one argument in full, named by its argument `topic`; without it, the topics. Answered without Acquisition. With the topic `filters`, every filter a search can ask, which the running Acquisition answers |
 
 ### `tabs`
@@ -715,6 +720,45 @@ filters, which you can go on editing.
   with them.
 - The tool takes no `places`. A search tab is over all your stash tabs and
   characters.
+
+### `close_search`
+
+```
+acquisition control close_search '{"name": "Unpriced rings"}'
+```
+
+```
+{
+    "closed": "Unpriced rings",
+    "shown": "Search 1",
+    "tabs": [
+        "Search 1",
+        "Rings"
+    ]
+}
+```
+
+*New in 0.21.* The tool closes the [search tab](searching.md#search-tabs) of
+the window that `name` names, as **Delete Tab** in the tab's menu does. You
+see the tab go.
+
+- **The tab is gone for good**, with its filters, its name and its view.
+  Acquisition asks nothing first, as it asks nothing when you close a tab
+  yourself, and keeps a closed search nowhere. `searches` answers a tab's
+  filters beforehand; `open_search` with those filters makes the tab again.
+- `name` must be given, and is exact, capitals included. A name that no tab
+  has is refused, and the answer names the tabs there are.
+- **Two or more tabs have the name:** the call is refused and none is
+  closed, since a name does not say which of them is meant. Rename one of
+  them, or close it yourself.
+- `closed` is the name. `tabs` lists the names of the search tabs the window
+  has now, in their order, and `shown` is the one it shows. If the tab that
+  was closed was the one shown, the window shows the tab before it.
+- **The window always has a search tab.** When the last one is closed, a new
+  search that asks nothing takes its place, as when you close the last tab
+  yourself. It has the name the **+** tab would have given next, such as
+  *Search 2*, and `tabs` and `shown` name it.
+- The closed tab is not saved: it is not there at the next start.
 
 ## Saying what the items must match: `search`
 

@@ -55,6 +55,7 @@ private:
     mcp::Called show(const QJsonObject &arguments) const;
     mcp::Called searches() const;
     mcp::Called openSearch(const QJsonObject &arguments);
+    mcp::Called closeSearch(const QJsonObject &arguments);
 
     // The window's action of that name, where `menu` serves it
     // (ControlMenuActions); null for any other name.
@@ -107,6 +108,11 @@ private:
     // The window's search tabs named `name`, each by its place in
     // MainWindow::SearchTabs(). A name is no id: two tabs can have one.
     std::vector<int> searchTabsNamed(const QString &name) const;
+    // The names of the window's search tabs, in their order there.
+    QStringList searchTabNames() const;
+    // The sentence that refuses a name no search tab has, which names those
+    // there are.
+    QString noSearchTabNamed(const QString &name) const;
 
     const SessionIdentity &m_identity;
     const ItemsManager &m_items_manager;

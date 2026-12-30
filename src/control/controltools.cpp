@@ -151,6 +151,21 @@ namespace {
                 detail};
     }
 
+    // The argument that names a search tab of the window, which a tool that
+    // changes one must be given. `listed` is what the list of the tools
+    // says of it, which is the tool's own sentence.
+    ControlArgument NameArgument(const char *listed)
+    {
+        return {kNameArgument,
+                {{"type", "string"}, {"description", listed}},
+                true,
+                "The name of a search tab of Acquisition's window, as `searches` lists it "
+                "and as the tab's label says before the count: exact, capitals included. Two "
+                "tabs can have one name, and a tool that changes or closes a tab then refuses "
+                "the name. `open_search` makes a new tab for a name that no tab has; "
+                "`close_search` refuses such a name."};
+    }
+
     // The search of `open_search`: the same argument, which the tool must
     // be given. The list of the tools says a search once, for `items`, and
     // shortly here.
@@ -447,16 +462,37 @@ const std::vector<ControlTool> &ControlTools()
          "was typed into before the other is shown. Typed into the tab whose filters are "
          "replaced, it is replaced with them. The tool takes no `places`: a search tab is "
          "of every stash tab and character.",
-         {{kNameArgument,
-           {{"type", "string"},
-            {"description",
-             "The tab's name as `searches` lists it, exactly. A name no tab has makes a new "
-             "tab."}},
-           true,
-           "The tab's name, as `searches` lists it and as its label in the window says "
-           "before the count: exact, capitals included. Two tabs can have one name, and a "
-           "tool that changes a tab then refuses the name."},
+         {NameArgument("The tab's name as `searches` lists it, exactly. A name no tab has "
+                       "makes a new tab."),
           SearchToOpen()},
+         ControlKind::ActForGood},
+        {ControlToolId::CloseSearch,
+         "close_search",
+         "Close a search tab for good",
+         "Closes the search tab `name` of Acquisition's window, as Delete Tab of the tab's "
+         "menu does. The tab and its filters are gone for good, and the window asks nothing "
+         "first: `searches` says the filters beforehand. Refused where no tab has the name, "
+         "or two have. Answers the names of the tabs left (`tabs`) and of the one shown "
+         "(`shown`): where the last tab is closed, the window makes an empty one.",
+         "Closes a search tab of Acquisition's window: the tab that `name` names, exactly, "
+         "capitals included, as `searches` lists it. It does what Delete Tab in the menu of "
+         "the tab does, and a middle click on the tab, and the user sees the tab go. The tab "
+         "is gone for good, with its filters, its name and its view, and the window asks "
+         "nothing first. Acquisition keeps a closed search nowhere: nothing brings it back "
+         "but `open_search` with the same filters, which `searches` answers beforehand. So "
+         "close a tab that the user asked to have closed, or one that `open_search` made for "
+         "the task in hand. A name that no tab has is refused, and the sentence names the "
+         "tabs there are. A name that two or more tabs have is refused too, and none is "
+         "closed, since nothing says which is meant: the user can rename or close one in the "
+         "window, by a right-click on the tab. The answer is one JSON object. `closed` is the "
+         "name. `tabs` lists the names of the search tabs the window has now, in their order "
+         "there, and `shown` is the one of them it shows: where the tab closed was the one "
+         "shown, the window shows the tab before it. The window always has a search tab. "
+         "Where the last one is closed, it makes a new one that asks nothing and matches "
+         "every item, under the name a click on `+` gives (`Search 2`, or the next number "
+         "that is free), and `tabs` and `shown` name that one. What is closed is not stored: "
+         "it is not there after a restart. The tool takes no `places`.",
+         {NameArgument("The tab's name as `searches` lists it, exactly.")},
          ControlKind::ActForGood},
         {ControlToolId::Help,
          "help",
@@ -628,8 +664,8 @@ mcp::Server ControlServerInfo()
             "that acts does what the window itself does, and the user sees it happen: `refresh` "
             "fetches stash tabs and characters from the game again, which can post the user's "
             "forum shop; `check` ticks or clears their refresh check boxes; `menu` triggers an "
-            "entry of the Tabs menu; `open_search` makes a search tab, or replaces the "
-            "filters of one for good. The tools are described shortly: `help` says one of them, "
-            "or an argument, in full, and with the topic `filters` every filter a search can "
-            "ask."};
+            "entry of the Tabs menu; `open_search` makes a search tab, or replaces the filters "
+            "of one for good; `close_search` closes a search tab for good. The tools are "
+            "described shortly: `help` says one of them, or an argument, in full, and with the "
+            "topic `filters` every filter a search can ask."};
 }

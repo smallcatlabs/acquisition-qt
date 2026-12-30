@@ -1,0 +1,173 @@
+# The local control's tool `close_search` (docs/user/local-control.md, #985)
+# closes the search tab of the window that its argument `name` names, as
+# Delete Tab of the tab's menu and a middle click on it do: all call
+# MainWindow::OnDeleteTabClicked. The tab and its filters are gone for good,
+# and the window asks nothing. The answer names the tabs that are left and
+# the one the window shows.
+setting local_control true
+start
+login
+open group Miscellaneous
+type 75 in Item Level min
+check control open_search {"name": "Helmets", "search": {"filters": {"type_filters.category": {"value": "Helmets"}}}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"Helmets","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"type_filters":{"disabled":false,"filters":{"category":{"option":"armour.helmet"}}}}}>"}
+  |     ],
+  |     "tab": "made"
+  | }
+check control open_search {"name": "Rare", "search": {"filters": {"type_filters.rarity": {"value": "Rare"}}}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"type_filters.rarity":{"value":"Rare"}},"items":6,"name":"Rare","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"type_filters":{"disabled":false,"filters":{"rarity":{"option":"rare"}}}}}>"}
+  |     ],
+  |     "tab": "made"
+  | }
+check search tabs
+  |   Search 1 [2]
+  |   Helmets [1]
+  | > Rare [6]
+
+# A tab that is not shown: the window stays on the tab it shows.
+check control close_search {"name": "Helmets"}
+  | {
+  |     "closed": "Helmets",
+  |     "shown": "Rare",
+  |     "tabs": [
+  |         "Search 1",
+  |         "Rare"
+  |     ]
+  | }
+check search tabs
+  |   Search 1 [2]
+  | > Rare [6]
+
+# The tab that is shown: the window shows the one before it, as it does when
+# the user closes a tab, and the search form holds that tab's filters.
+check control close_search {"name": "Rare"}
+  | {
+  |     "closed": "Rare",
+  |     "shown": "Search 1",
+  |     "tabs": [
+  |         "Search 1"
+  |     ]
+  | }
+check search tabs
+  | > Search 1 [2]
+check rows
+  | [-] #22, "~price 2 chaos" [price 2 chaos]
+  |       Sol Buckle Chain Belt | price 2 chaos
+  |       Hypnotic Finger Moonstone Ring | price 2 chaos
+check field Item Level min
+  | 75
+
+# A name that no tab has is refused, and the answer names the tabs there
+# are. So is a call without a name.
+check control close_search {"name": "Helmets"}
+  | (the tool could not)
+  | no search tab is named `Helmets`: the window's are `Search 1`
+check control close_search {"name": "search 1"}
+  | (the tool could not)
+  | no search tab is named `search 1`: the window's are `Search 1`
+check control close_search {}
+  | (the tool could not)
+  | close_search takes `name`, the name of the search tab to close, as a text: the window's are `Search 1`
+check control close_search {"name": ""}
+  | (the tool could not)
+  | close_search takes `name`, the name of the search tab to close, as a text: the window's are `Search 1`
+check control close_search {"name": 1}
+  | (the tool could not)
+  | close_search takes `name`, the name of the search tab to close, as a text: the window's are `Search 1`
+check control close_search {"name": "Search 1", "places": {}}
+  | (the tool could not)
+  | close_search has no argument `places`: it takes `name`
+check search tabs
+  | > Search 1 [2]
+
+# Two tabs of one name: nothing says which is meant, so neither is closed.
+check control open_search {"name": "Twin", "search": {}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{},"items":7,"name":"Twin","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}
+  |     ],
+  |     "tab": "made"
+  | }
+check control open_search {"name": "Other", "search": {"filters": {"misc_filters.ilvl": {"max": 46}}}}
+  | {
+  |     "notes": [],
+  |     "searches": [
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"max":46}},"items":2,"name":"Other","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"max":46}}}}}>"}
+  |     ],
+  |     "tab": "made"
+  | }
+name search tab 3 Twin
+check search tabs
+  |   Search 1 [2]
+  |   Twin [7]
+  | > Twin [2]
+check control close_search {"name": "Twin"}
+  | (the tool could not)
+  | 2 search tabs are named `Twin`, and nothing says which is meant, so none was closed: have the user rename or close one of them in the window (a right-click on the tab)
+check search tabs
+  |   Search 1 [2]
+  |   Twin [7]
+  | > Twin [2]
+# Once they are told apart, each is closed by its name.
+name search tab 3 Other
+check control close_search {"name": "Twin"}
+  | {
+  |     "closed": "Twin",
+  |     "shown": "Other",
+  |     "tabs": [
+  |         "Search 1",
+  |         "Other"
+  |     ]
+  | }
+check control close_search {"name": "Other"}
+  | {
+  |     "closed": "Other",
+  |     "shown": "Search 1",
+  |     "tabs": [
+  |         "Search 1"
+  |     ]
+  | }
+check search tabs
+  | > Search 1 [2]
+
+# The window always has a search tab. Where the last one is closed, a new
+# one that asks nothing takes its place, as it does when the user closes the
+# last tab, under the name the next click on "+" would have given.
+check control close_search {"name": "Search 1"}
+  | {
+  |     "closed": "Search 1",
+  |     "shown": "Search 6",
+  |     "tabs": [
+  |         "Search 6"
+  |     ]
+  | }
+check search tabs
+  | > Search 6 [7]
+check rows
+  | [+] #16, "KB/CF Champ"
+  | [+] #22, "~price 2 chaos" [price 2 chaos]
+  | [+] #24, "Market"
+check field Item Level min
+  |
+
+# What is closed is not stored: the next start has the tab that is left.
+restart
+login
+check search tabs
+  | > Search 6 [7]
+check control searches
+  | {
+  |     "searches": [
+  |         {"current":true,"filters":{},"items":7,"name":"Search 6","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}
+  |     ]
+  | }
+check dialogs
+check api
+check website

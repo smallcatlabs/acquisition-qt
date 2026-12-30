@@ -47,6 +47,7 @@ enum class ControlToolId {
     Show,
     Searches,
     OpenSearch,
+    CloseSearch,
     Help
 };
 
@@ -143,9 +144,9 @@ inline constexpr const char *kOffKey = "off";
 inline constexpr const char *kTradeKey = "trade";
 inline constexpr const char *kTabKey = "tab";
 
-// The argument of `open_search` that names the search tab: its name as
-// `searches` lists it, which is the tab's label in the window without the
-// count behind it.
+// The argument of `open_search` and `close_search` that names the search
+// tab: its name as `searches` lists it, which is the tab's label in the
+// window without the count behind it.
 inline constexpr const char *kNameArgument = "name";
 
 // The argument of `help` that names what to say in full: a tool or an

@@ -241,6 +241,8 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
         return searches();
     case ControlToolId::OpenSearch:
         return openSearch(arguments);
+    case ControlToolId::CloseSearch:
+        return closeSearch(arguments);
     case ControlToolId::Help:
         return help(arguments);
     }
@@ -387,16 +389,13 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
     // A search tab of the window: its filters as they are, read and copied.
     // The tab keeps its view and its rows, and is not shown.
     if (IsGiven(tab)) {
-        QStringList names;
         for (const Search *shown : m_main_window.SearchTabs()) {
             if (shown->caption() == tab.toString()) {
                 search.setFilters(shown->filterStates(), shown->groupsOff());
                 return QStringList();
             }
-            names << shown->caption();
         }
-        return std::unexpected(QString("no search tab is named `%1`: the window's are `%2`")
-                                   .arg(tab.toString(), names.join("`, `")));
+        return std::unexpected(noSearchTabNamed(tab.toString()));
     }
     return QStringList();
 }
@@ -705,6 +704,21 @@ std::vector<int> ControlService::searchTabsNamed(const QString &name) const
     return named;
 }
 
+QStringList ControlService::searchTabNames() const
+{
+    QStringList names;
+    for (const Search *tab : m_main_window.SearchTabs()) {
+        names << tab->caption();
+    }
+    return names;
+}
+
+QString ControlService::noSearchTabNamed(const QString &name) const
+{
+    return QString("no search tab is named `%1`: the window's are `%2`")
+        .arg(name, searchTabNames().join("`, `"));
+}
+
 mcp::Called ControlService::openSearch(const QJsonObject &arguments)
 {
     // An act is told what it acts on: the tab, and what the tab is to ask.
@@ -755,6 +769,41 @@ mcp::Called ControlService::openSearch(const QJsonObject &arguments)
         {{"tab", named.empty() ? "made" : "filters replaced"},
          {"notes", QJsonArray::fromStringList(*notes)},
          {"searches", QJsonArray{searchRow(*m_main_window.ShownSearchTab(), everyPlace())}}});
+}
+
+mcp::Called ControlService::closeSearch(const QJsonObject &arguments)
+{
+    const QString name = arguments.value(kNameArgument).toString();
+    if (name.isEmpty()) {
+        return mcp::Text(QString("close_search takes `%1`, the name of the search tab to close, "
+                                 "as a text: the window's are `%2`")
+                             .arg(kNameArgument, searchTabNames().join("`, `")),
+                         true);
+    }
+    // A name is no id, and closing is for good: of two tabs that have the
+    // name nothing says which is meant, so neither is closed.
+    const std::vector<int> named = searchTabsNamed(name);
+    if (named.empty()) {
+        return mcp::Text(noSearchTabNamed(name), true);
+    }
+    if (named.size() > 1) {
+        return mcp::Text(QString("%1 search tabs are named `%2`, and nothing says which is "
+                                 "meant, so none was closed: have the user rename or close one "
+                                 "of them in the window (a right-click on the tab)")
+                             .arg(named.size())
+                             .arg(name),
+                         true);
+    }
+    // What Delete Tab of the tab's menu does, and a middle click on the tab.
+    // The window asks nothing, so it is called here. It shows the tab
+    // before the one closed where that was shown, and it is never without a
+    // tab: closing the last one makes a new one, which asks nothing. The
+    // answer is read afterwards, and so names it.
+    m_main_window.OnDeleteTabClicked(named.front());
+    const Search *shown = m_main_window.ShownSearchTab();
+    return Json({{"closed", name},
+                 {"shown", shown ? shown->caption() : QString()},
+                 {"tabs", QJsonArray::fromStringList(searchTabNames())}});
 }
 
 mcp::Called ControlService::show(const QJsonObject &arguments) const
