@@ -230,7 +230,7 @@ void GameDataTest::twoValuesFromDifferentFilesAnswerDifferently()
     const auto match = amulets->mods().match(line, ModCatalogue::generic(line));
     QVERIFY(match);
     QCOMPARE(match->name, QString("+# to maximum Life"));
-    QCOMPARE(match->value, 52.0);
+    QCOMPARE(match->numbers, ModNumbers{52.0});
 }
 
 void GameDataTest::aFileThatCannotBeParsedLeavesOnlyItsOwnTablesEmpty()

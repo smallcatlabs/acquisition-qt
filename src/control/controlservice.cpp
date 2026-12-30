@@ -479,8 +479,9 @@ namespace {
     QJsonObject ModValues(const Item &item, const QStringList &mods)
     {
         QJsonObject values;
+        const ModTable &table = item.mod_table();
         for (const QString &mod : mods) {
-            if (const auto stat = item.mod_table().find(mod); stat != item.mod_table().end()) {
+            if (const auto stat = table.find(mod); stat != table.end()) {
                 values.insert(mod, RowValue(Column::RowKind::Number, stat->second));
             }
         }

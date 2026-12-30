@@ -7,6 +7,9 @@
 #include <QStringList>
 #include <QStringView>
 
+#include <optional>
+
+#include "modcatalogue.h"
 #include "modtable.h"
 
 class GameData;
@@ -16,6 +19,27 @@ class GameData;
 // stays in the text) and the value is the mean of the numbers, 0 if there
 // are none. Item::unnamed_lines says which items' lines are filed.
 enum class UnnamedLine { Dropped, FiledUnderItsText };
+
+// What a mod line says, whatever item it is on: the mod it is of and the
+// numbers it has. Its value is their mean (MeanOf). With the game data and
+// the line's sources, all that AddModToTable files follows from it.
+struct ModReading
+{
+    // The mod: a mod name of the game data, or the line's own text with "#"
+    // for its numbers. Nothing for a line that is not filed.
+    std::optional<ModCatalogue::Match> mod;
+    // Whether the mod is one the game data names.
+    bool is_known = false;
+    // Only for a line the game data does not know: the mod the pseudo-mods
+    // count it as, where one of them sums it. The rewrite is not that of its
+    // own text (a run of digits and points is one number here), so the
+    // numbers are not always the same.
+    std::optional<ModCatalogue::Match> summed;
+};
+
+ModReading ReadModLine(const GameData &game_data,
+                       const QString &line,
+                       UnnamedLine unnamed = UnnamedLine::Dropped);
 
 // Adds a mod line to the table under the name the game data gives it, and
 // under that name with each of the line's sources before it (SourcedName).

@@ -334,9 +334,9 @@ namespace corpus {
             out << "requirements: " + parts.join(", ");
         }
 
-        if (!item.mod_table().empty()) {
+        if (const ModTable &table = item.mod_table(); !table.empty()) {
             out << "mod table:";
-            const std::map<QString, double> sorted(item.mod_table().begin(), item.mod_table().end());
+            const std::map<QString, double> sorted(table.begin(), table.end());
             for (const auto &[name, value] : sorted) {
                 out << "  " + oneLine(name) + " = " + number(value);
             }
