@@ -385,7 +385,20 @@ namespace {
     // value is measured from the time of the call (Column::relativeToNow,
     // the date's "3 months ago") is no part of a row: a row says what the
     // item is, not how long ago something was, and no answer holds a value
-    // that is another at the next call for nothing changed.
+    // that is another at the next call for nothing changed. A key is said
+    // once, and the table's field is first: a column whose key a field has
+    // is no part of a row either, since the field says it (`influences`,
+    // which the window's column draws as symbols and the field says in
+    // words).
+    bool ColumnIsAPart(const Column &column)
+    {
+        const QString key = column.rowKey();
+        return !column.relativeToNow()
+               && std::ranges::none_of(kItemFields, [&key](const ItemField &field) {
+                      return key == QLatin1StringView(field.key);
+                  });
+    }
+
     template<typename Wanted>
     ItemRowParts RowParts(const Search &search, Wanted wanted)
     {
@@ -396,7 +409,7 @@ namespace {
             }
         }
         for (const auto &column : search.columns()) {
-            if (!column->relativeToNow() && wanted(column->rowKey(), false)) {
+            if (ColumnIsAPart(*column) && wanted(column->rowKey(), false)) {
                 parts.columns.push_back(column.get());
             }
         }
@@ -415,7 +428,7 @@ namespace {
         for (const auto &column : search.columns()) {
             // Columns of one key are one key.
             if (const QString key = column->rowKey();
-                !column->relativeToNow()
+                ColumnIsAPart(*column)
                 && (std::ranges::find(keys, key, &RowKey::key) == keys.end())) {
                 keys.push_back({key, KindOf(column->rowKind()), QString()});
             }

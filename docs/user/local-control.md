@@ -756,10 +756,11 @@ answers your rings and amulets of item level 80 or more that have no price.
   with `%` is the number before it. Where what the window shows under the
   column is no number, the row has that text.
 - A text is what the window shows.
-- *Inf* shows only symbols, so no row has a key for it: a row
-  [in full](#an-item-in-full-detail) says them in words, as `influences`.
-  *Last Update* is in no row either: it says how long ago a price was set,
-  so it would differ from one call to the next.
+- *Inf* shows only symbols, so a plain row says nothing for it: a row
+  [in full](#an-item-in-full-detail) says them in words, as `influences`,
+  and that is the key the argument `items` asks them by, with or without
+  `detail`. *Last Update* is in no row: it says how long ago a price was
+  set, so it would differ from one call to the next.
 - `mods` is in a row where the search asks for modifiers by name, with the
   [stat filters](mods-and-pseudomods.md#the-stat-filters) (`acquisition.stats`
   of `filters`, the stats of a trade link, or those of a search tab):
