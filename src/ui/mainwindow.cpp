@@ -1427,10 +1427,30 @@ void MainWindow::OnTradeLink()
     }
 }
 
-void MainWindow::OpenSearch(const SearchFilters &filters)
+void MainWindow::OpenSearch(const SearchFilters &filters,
+                            const QString &caption,
+                            std::optional<int> tab)
 {
-    // A new search, made as a click on "+" makes one, and then its filters.
-    m_tab_bar->setCurrentIndex(m_tab_bar->count() - 1);
+    if (tab && ((*tab < 0) || (static_cast<size_t>(*tab) >= m_searches.size()))) {
+        return;
+    }
+    // The tab is shown first. Either line is a change of tab as a click
+    // makes it (OnTabChange), which applies an edit that still waits to the
+    // tab that is left; the first does nothing where the tab is the one
+    // shown.
+    if (tab) {
+        m_tab_bar->setCurrentIndex(*tab);
+    } else {
+        // A new search, made as a click on "+" makes one. Its name is
+        // written on its tab with its count, below.
+        m_tab_bar->setCurrentIndex(m_tab_bar->count() - 1);
+        if (!caption.isEmpty()) {
+            CurrentSearch()->RenameCaption(caption);
+        }
+    }
+    // Then its filters, through the search form. An edit of this tab that
+    // still waited is replaced with what it edited: the form holds the new
+    // filters, and nothing is applied later.
     CurrentSearch()->setFilters(filters.states, filters.groups_off);
     m_search_form->loadFrom(*CurrentSearch());
     m_delayed_search_form_change.stop();

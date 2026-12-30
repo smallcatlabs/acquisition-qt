@@ -205,12 +205,29 @@ public:
     void OnClearSearchForm();
     // Asks for a trade site link and opens its search as a new one (#766).
     void OnTradeLink();
-    // Opens a new search tab that asks `filters`: made as a click on "+"
-    // makes one, then shown, filtered and stored. This is the one way a
-    // search tab comes to hold filters the search form did not write: they
-    // go through the form, which shows them and would otherwise write its
-    // own state over them at the next change.
-    void OpenSearch(const SearchFilters &filters);
+    // Gives a search tab `filters`, shows it filtered, and stores the
+    // searches: the one way a search tab comes to hold filters the search
+    // form did not write. They go through the form, which shows them and
+    // would otherwise write its own state over them at the next change.
+    // The window's handler (OnTradeLink) and the control of #985
+    // (`open_search`) both call it.
+    //
+    // `tab` is the tab that takes them, by its place in SearchTabs(): it
+    // keeps its name, its place and its view, and is shown as a click on
+    // it shows it. A place that is none of SearchTabs() is no tab, and
+    // nothing is done. Without `tab` a new tab takes them, made as a click
+    // on "+" makes one and named `caption`; with no caption it keeps the
+    // name it was made under, as Search 2.
+    //
+    // An edit of the search form that still waits to be applied
+    // (UiDelays::search_form) is the edit of the tab it was made in. Where
+    // another tab comes to be shown, it is applied to its own tab first, as
+    // at every change of tab. Where the filters of the tab it was made in
+    // are replaced, it is replaced with them, as Clear drops it
+    // (OnClearSearchForm): nothing is applied later.
+    void OpenSearch(const SearchFilters &filters,
+                    const QString &caption = {},
+                    std::optional<int> tab = std::nullopt);
     // Copies the current search as a trade site link for the league chosen
     // beside the button (#798).
     void OnExportTradeLink();

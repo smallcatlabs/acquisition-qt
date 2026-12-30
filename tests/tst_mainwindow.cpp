@@ -60,6 +60,7 @@
 #include "modelprobes.h"
 #include "priceeditordriver.h"
 #include "replytimeout.h"
+#include "searchjson.h"
 #include "testsuite.h"
 #include "tradelink.h"
 #include "ui/buyoutpanel.h"
@@ -105,6 +106,8 @@ private slots:
     void clearEmptiesTheFiltersOfTheShownSearch();
     void aTradeLinkOpensAsANewSearch_data();
     void aTradeLinkOpensAsANewSearch();
+    // #985: the function a trade link and the local control open a search by.
+    void openSearchMakesATabOrReplacesTheFiltersOfOne();
     void aGroupThatIsOffFiltersNothing_data();
     void aGroupThatIsOffFiltersNothing();
     void aTradeLinkThatIsRefusedOpensNothing();
@@ -1360,6 +1363,107 @@ void MainWindowTest::searchTabsComeBack()
     tabs->setCurrentIndex(2);
     QCOMPARE(tabTexts(*fixture.window),
              (QStringList{"Search 1 [0]", "My Rings [0]", "Search 2 [0]", "+"}));
+}
+
+// #985: MainWindow::OpenSearch is how a search tab comes to hold filters the
+// search form did not write, for Import Trade Link and for the local
+// control's `open_search`. Without a tab it makes one, under the name given;
+// with one it replaces that tab's filters, and the tab keeps its name, its
+// place and its view. Either way the tab is shown, filtered and stored.
+//
+// An edit of the form that still waits to be applied is the edit of the tab
+// it was typed in. Where another tab is then shown, it is applied to its own
+// tab, as at a click on a tab (pendingEditFollowsOutgoingSearch). Where the
+// filters of the tab it was typed in are replaced, it goes with them, as at
+// Clear: nothing is applied later.
+void MainWindowTest::openSearchMakesATabOrReplacesTheFiltersOfOne()
+{
+    MainWindowFixture fixture;
+    auto *tabs = findSearchTabs(*fixture.window);
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    auto *view = fixture.window->findChild<QComboBox *>("viewComboBox");
+    auto *name = findNameFilter(*fixture.window);
+    QVERIFY(tabs);
+    QVERIFY(tree);
+    QVERIFY(view);
+    QVERIFY(name);
+
+    const ItemLocation alphaTab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    const ItemLocation betaTab = makeTestStashLocation("stash-beta", "Beta Tab", 1);
+    Items items;
+    items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", alphaTab));
+    items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", betaTab));
+    fixture.itemsManager->OnItemsRefreshed(items, {alphaTab, betaTab}, false);
+
+    // A search that asks for a name, as a caller writes one.
+    const auto named = [&fixture](const QString &query) {
+        const auto read = fixture.window->ReadSearchFilters(
+            QString(R"({"filters":{"acquisition.name":{"query":"%1"}}})").arg(query));
+        if (!read) {
+            qFatal("the search is not read: %s", qPrintable(read.error()));
+        }
+        return *read;
+    };
+
+    // A new tab under the name given, after the others. What was typed a
+    // moment ago is applied to the tab it was typed in.
+    QTest::keyClicks(name, "alpha");
+    fixture.window->OpenSearch(named("beta"), "Shields");
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [1]", "Shields [1]", "+"}));
+    QCOMPARE(tabs->currentIndex(), 1);
+    QCOMPARE(name->text(), QString("beta"));
+    QCOMPARE(visibleItemNames(*tree), QStringList({"Beta Shield"}));
+    QCOMPARE(storedSearches(fixture),
+             (QStringList{storedNameSearch("Search 1", "alpha"),
+                          storedNameSearch("Shields", "beta")}));
+
+    // The filters of the tab that is shown are replaced, in the search form
+    // too. The tab keeps its name, its place and its view. What was typed
+    // into it a moment ago is replaced with the rest: nothing waits to be
+    // applied, and nothing is filtered a second time.
+    switchToByItemView(fixture);
+    QTest::keyClicks(name, "x");
+    auto &probes = ModelProbes::instance();
+    probes.reset();
+    probes.enabled = true;
+    const auto stop = qScopeGuard([&probes] { probes.enabled = false; });
+    fixture.window->OpenSearch(named("alpha"), {}, 1);
+    QCOMPARE(probes.refilters, 1);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [1]", "Shields [1]", "+"}));
+    QCOMPARE(tabs->currentIndex(), 1);
+    QCOMPARE(name->text(), QString("alpha"));
+    QCOMPARE(view->currentText(), QString("By Item"));
+    QCOMPARE(visibleItemNames(*tree), QStringList({"Alpha Sword"}));
+    settleEvents();
+    QCOMPARE(probes.refilters, 1);
+    QCOMPARE(name->text(), QString("alpha"));
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [1]", "Shields [1]", "+"}));
+
+    // The filters of a tab that is not shown: it is shown, as a click on it
+    // shows it, so what was typed into the tab that is left is applied to
+    // that one.
+    QTest::keyClicks(name, "z");
+    fixture.window->OpenSearch(named("beta"), {}, 0);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [1]", "Shields [0]", "+"}));
+    QCOMPARE(tabs->currentIndex(), 0);
+    QCOMPARE(name->text(), QString("beta"));
+    QCOMPARE(view->currentText(), QString("By Tab"));
+    QCOMPARE(visibleItemNames(*tree), QStringList({"Beta Shield"}));
+    const QStringList stored = storedSearches(fixture);
+    QCOMPARE(stored.size(), 2);
+    QCOMPARE(stored.at(0), storedNameSearch("Search 1", "beta"));
+    QCOMPARE(stored.at(1), storedNameSearch("Shields", "alphaz").replace("by_tab", "by_item"));
+
+    // A tab that is not one of the window's takes nothing, and none is made.
+    fixture.window->OpenSearch(named("alpha"), "Swords", 2);
+    fixture.window->OpenSearch(named("alpha"), "Swords", -1);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [1]", "Shields [0]", "+"}));
+    QCOMPARE(storedSearches(fixture), stored);
+
+    // The next start has them.
+    fixture.openWindow(fixture.identity, fixture.gameData);
+    QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [1]", "Shields", "+"}));
+    QCOMPARE(findNameFilter(*fixture.window)->text(), QString("beta"));
 }
 
 // A login can come before the game data (#386). A Type and a stat that no
