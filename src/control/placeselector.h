@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QDateTime>
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QString>
@@ -22,13 +23,13 @@ class LocationInventory;
 //
 // What is said of a place is a field, and the fields are one table
 // (placeselector.cpp): a field has its key, its kind (a text, a number, a
-// flag), what it is of (a stash tab, a character, both), and how it is read
-// from a place. From that table are printed a place's row of an answer
+// flag, or a time, which is answered and never asked), what it is of (a
+// stash tab, a character, both), and how it is read from a place. From that table are printed a place's row of an answer
 // (PlaceRow), what the argument `places` asks (SelectPlaces), and the
 // argument as the list of the tools, a refusal and `help` say it
 // (PlacesArgument). So a key of a place's row is a key of `places`, and a
-// field added is one row of the table: it is then answered, listed and
-// selectable, in every tool that takes places.
+// field added is one row of the table: it is then answered, listed and,
+// unless it is a time, selectable, in every tool that takes places.
 //
 // The argument is one JSON object. Each key asks something of what a place's
 // row says under that key; the keys narrow each other, and an object without
@@ -56,8 +57,8 @@ QString PlaceName(const ItemLocation &place);
 
 // What the session knows of a place and the place does not hold: what the
 // fields are read from besides the place. Whoever asks gives all of it. What
-// costs something to know, such as the items counted, is the giver's to work
-// out once, and only when it is asked.
+// costs something to know, such as the items counted or the store read, is
+// the giver's to work out once, and only when it is asked.
 struct PlaceFacts
 {
     // The places known. A tab's folder is looked up among them.
@@ -70,6 +71,9 @@ struct PlaceFacts
     std::function<bool(const ItemLocation &)> locked;
     // How many items are held of the place.
     std::function<int(const ItemLocation &)> items;
+    // When the reply that holds the place's items was fetched; not valid
+    // for a place whose items were never fetched.
+    std::function<QDateTime(const ItemLocation &)> fetched;
 };
 
 // The argument as a tool lists it: its name, `places`, its JSON Schema with

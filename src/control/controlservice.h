@@ -16,12 +16,14 @@
 #include "util/mcpprotocol.h"
 
 class BuyoutManager;
+class CharacterRepo;
 class ItemsManager;
 class MainWindow;
 class RefreshWorker;
 class Search;
 class SessionIdentity;
 class Shop;
+class StashRepo;
 
 // What the tools of the control do (controltools.h, which has the rules
 // every tool keeps; #930), in the session they are called on. A tool that
@@ -36,6 +38,8 @@ public:
                    const BuyoutManager &buyout_manager,
                    const RefreshWorker &items_worker,
                    const Shop &shop,
+                   StashRepo &stashes,
+                   CharacterRepo &characters,
                    MainWindow &main_window,
                    QObject *parent = nullptr);
 
@@ -55,8 +59,9 @@ private:
     mcp::Called closeSearch(const QJsonObject &arguments);
 
     // What the fields of a place are read from besides the place
-    // (placeselector.h): the places published now, the buyout manager and
-    // the items published now.
+    // (placeselector.h): the places published now, the buyout manager, the
+    // items published now, and the store, for when a place's reply was
+    // fetched.
     PlaceFacts placeFacts() const;
 
     // The places a tool's argument `places` means (placeselector.h), of
@@ -123,6 +128,10 @@ private:
     const BuyoutManager &m_buyout_manager;
     const RefreshWorker &m_items_worker;
     const Shop &m_shop;
+    // The session's store of replies, read for when each was fetched and
+    // for nothing else. Not const: a repo's reads are not const functions.
+    StashRepo &m_stashes;
+    CharacterRepo &m_characters;
     // Not const: an act is the window's to do (rule 1).
     MainWindow &m_main_window;
     // How the last refresh of this run ended: `none` before any did.

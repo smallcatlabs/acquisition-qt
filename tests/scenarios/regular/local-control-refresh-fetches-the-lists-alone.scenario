@@ -125,7 +125,7 @@ check control tabs {"places": {"id": ["11ecbfa123"]}}
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Renamed in the game","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Renamed in the game","type":"PremiumStash"}
   |     ]
   | }
 check refresh

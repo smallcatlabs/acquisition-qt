@@ -20,6 +20,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <unordered_map>
 #include <variant>
 
 #include "bucket.h"
@@ -27,6 +28,8 @@
 #include "column.h"
 #include "control/controltools.h"
 #include "control/placeselector.h"
+#include "datastore/characterrepo.h"
+#include "datastore/stashrepo.h"
 #include "item.h"
 #include "itemlegacy/itemlegacy.h"
 #include "itemsmanager.h"
@@ -222,6 +225,8 @@ ControlService::ControlService(const SessionIdentity &identity,
                                const BuyoutManager &buyout_manager,
                                const RefreshWorker &items_worker,
                                const Shop &shop,
+                               StashRepo &stashes,
+                               CharacterRepo &characters,
                                MainWindow &main_window,
                                QObject *parent)
     : QObject(parent)
@@ -230,6 +235,8 @@ ControlService::ControlService(const SessionIdentity &identity,
     , m_buyout_manager(buyout_manager)
     , m_items_worker(items_worker)
     , m_shop(shop)
+    , m_stashes(stashes)
+    , m_characters(characters)
     , m_main_window(main_window)
 {
     connect(&items_manager,
@@ -327,6 +334,19 @@ PlaceFacts ControlService::placeFacts() const
     // answers no row and selects by no count does not count.
     using Held = std::map<LocationInventory::Key, int>;
     const auto held = std::make_shared<std::optional<Held>>();
+    // When a place's reply was fetched is what the store says
+    // (json_fetched_at), and nothing else knows it: a reply is stored as it
+    // is accepted (F62), with the time, so the store says it of a refresh of
+    // this run as of an earlier one. It is read once, at the first place
+    // asked for. A read that fails is logged by the repo, and the rows then
+    // say no time.
+    using Times = std::unordered_map<QString, QDateTime>;
+    struct Fetched
+    {
+        Times stashes;
+        Times characters;
+    };
+    const auto fetched = std::make_shared<std::optional<Fetched>>();
     return {.inventory = m_items_manager.locationInventory(),
             .checked =
                 [this](const ItemLocation &place) {
@@ -346,6 +366,22 @@ PlaceFacts ControlService::placeFacts() const
                     }
                     const auto counted = (*held)->find(LocationInventory::KeyFor(place));
                     return (counted == (*held)->end()) ? 0 : counted->second;
+                },
+            .fetched =
+                [this, fetched](const ItemLocation &place) {
+                    if (!*fetched) {
+                        const QString realm = m_identity.realm();
+                        fetched->emplace(
+                            Fetched{.stashes = m_stashes.getFetchTimes(realm, m_identity.league())
+                                                   .value_or(Times()),
+                                    .characters = m_characters.getFetchTimes(realm).value_or(
+                                        Times())});
+                    }
+                    const auto &times = (place.type() == ItemLocationType::CHARACTER)
+                                            ? (*fetched)->characters
+                                            : (*fetched)->stashes;
+                    const auto at = times.find(place.id());
+                    return (at == times.end()) ? QDateTime() : at->second;
                 }};
 }
 

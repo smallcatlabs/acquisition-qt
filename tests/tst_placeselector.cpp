@@ -88,14 +88,23 @@ namespace {
 
     // What is known of the places besides what they hold. Every place's
     // refresh checkbox is checked but that of "Sale 2"; a price keeps "Maps",
-    // the tab and the character, refreshed; and a place holds as many items
-    // as its name has letters.
+    // the tab and the character, refreshed; a place holds as many items as
+    // its name has letters; and the items of "Sale 1" and of "Zed" were
+    // fetched, at a time the store wrote two hours east of UTC.
     PlaceFacts Facts(const LocationInventory &inventory)
     {
         return {.inventory = inventory,
                 .checked = [](const ItemLocation &place) { return place.tab_label() != "Sale 2"; },
                 .locked = [](const ItemLocation &place) { return PlaceName(place) == "Maps"; },
-                .items = [](const ItemLocation &place) { return int(PlaceName(place).size()); }};
+                .items = [](const ItemLocation &place) { return int(PlaceName(place).size()); },
+                .fetched =
+                    [](const ItemLocation &place) {
+                        const QString name = PlaceName(place);
+                        return ((name == "Sale 1") || (name == "Zed"))
+                                   ? QDateTime::fromString("2026-12-30T01:02:03.456+02:00",
+                                                           Qt::ISODateWithMs)
+                                   : QDateTime();
+                    }};
     }
 
     // A place as the cases below write it: its name, and its type or, for a
@@ -270,10 +279,10 @@ void PlaceSelectorTest::aRowLeavesOutWhatSaysNothingOfThePlace_data()
     QTest::addColumn<QString>("row");
 
     // clang-format off
-    QTest::newRow("a tab in a folder: the folder by its name, the colour as the game sends it")
+    QTest::newRow("a tab in a folder: the folder by its name, the colour as the game sends it, the time in UTC")
         << "a000000001"
-        << R"({"checked":true,"colour":"7c5436","folder":"Sale","id":"a000000001","index":1,"items":6,"kind":"stash","locked":false,"name":"Sale 1","type":"PremiumStash"})";
-    QTest::newRow("a tab in no folder, of which the game sends no colour")
+        << R"({"checked":true,"colour":"7c5436","fetched":"2026-12-29T23:02:03Z","folder":"Sale","id":"a000000001","index":1,"items":6,"kind":"stash","locked":false,"name":"Sale 1","type":"PremiumStash"})";
+    QTest::newRow("a tab in no folder, of which the game sends no colour, never fetched")
         << "a000000003"
         << R"({"checked":true,"colour":"000000","id":"a000000003","index":3,"items":4,"kind":"stash","locked":true,"name":"Maps","type":"MapStash"})";
     QTest::newRow("a tab whose folder the list does not hold")
@@ -281,7 +290,7 @@ void PlaceSelectorTest::aRowLeavesOutWhatSaysNothingOfThePlace_data()
         << R"({"checked":true,"colour":"000000","id":"a000000004","index":5,"items":4,"kind":"stash","locked":false,"name":"Lost","type":"PremiumStash"})";
     QTest::newRow("a character")
         << "zed"
-        << R"({"checked":true,"id":"zed","items":3,"kind":"character","locked":false,"name":"Zed"})";
+        << R"({"checked":true,"fetched":"2026-12-29T23:02:03Z","id":"zed","items":3,"kind":"character","locked":false,"name":"Zed"})";
     // clang-format on
 }
 
@@ -304,7 +313,9 @@ void PlaceSelectorTest::aRowLeavesOutWhatSaysNothingOfThePlace()
 // one table of fields (placeselector.cpp). So every key that a row has is
 // said by `help`, and is one the argument takes: asked for what the row
 // says, it means that place among others, and its own id then means it
-// alone. The list of the tools names it too, with the keys of its kind.
+// alone. The list of the tools names it too, with the keys of its kind. The
+// one key that is answered and not asked is a time, and is refused in a
+// sentence that says so.
 void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
 {
     const LocationInventory inventory = Places();
@@ -315,6 +326,7 @@ void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
     const auto every = SelectPlaces(QJsonValue(), facts);
     QVERIFY2(every.has_value(), qPrintable(every.error_or(QString())));
     QStringList keys;
+    QStringList never_asked;
     for (const ItemLocation &place : every->places) {
         const QJsonObject row = PlaceRow(place, facts);
         for (auto said = row.begin(); said != row.end(); ++said) {
@@ -329,16 +341,22 @@ void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
                                                                   {"max", said.value()}})
                                          : said.value();
             const auto selected = SelectPlaces(QJsonObject{{key, asked}, {"id", place.id()}}, facts);
+            if (!selected && selected.error().contains("is a time, which a row says")) {
+                never_asked << key;
+                continue;
+            }
             QVERIFY2(selected.has_value(), qPrintable(selected.error_or(QString())));
             QCOMPARE(selected->places.size(), size_t(1));
             QCOMPARE(selected->places.front().id(), place.id());
         }
     }
+    never_asked.removeDuplicates();
+    QCOMPARE(never_asked, QStringList{"fetched"});
     // The places hold a tab in a folder and a character, so no key was left
     // untried.
     keys.removeDuplicates();
     keys.sort();
-    QCOMPARE(keys.join(' '), "checked colour folder id index items kind locked name type");
+    QCOMPARE(keys.join(' '), "checked colour fetched folder id index items kind locked name type");
 }
 
 ACQ_TEST_GUILESS_MAIN(PlaceSelectorTest)

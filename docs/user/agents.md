@@ -97,10 +97,12 @@ those: they are the user's.
 - **Acquisition knows no market prices.** A price is one the user set, in
   Acquisition or in the game. Nothing says what an item is worth, so do not
   give a value as if a tool had.
-- **What is shown is as of the last refresh**, and no tool says when that
-  was: an item the user moved in the game is where it was until its tab is
-  refreshed. `status` says how the last refresh of this run ended. When it
-  matters, ask the user, or offer to refresh the tab.
+- **What is shown is as of each tab's last refresh**: an item the user moved
+  in the game is where it was until its tab is refreshed. A row of `tabs`
+  says when the items of the tab or character were fetched (`fetched`, in
+  UTC; left out where they never were), and `status` says how the last
+  refresh of this run ended. When it matters, say how old the items are, or
+  offer to refresh the tab.
 - **Wait for the stored items.** Right after a login `status` can answer
   `"items_loaded": false`; `tabs` and `items` then list nothing. Ask again
   when it is `true`.

@@ -18,7 +18,7 @@ check control check {"places": {"name": ["KB/CF Champ", "Sale 9"]}, "checked": f
   |     "matched": 1,
   |     "matched_nothing": {"name":["Sale 9"]},
   |     "places": [
-  |         {"checked":false,"colour":"638000","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":false,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ]
   | }
 check boxes
@@ -31,7 +31,7 @@ check control check {"places": {"name": ["KB/CF Champ"]}, "checked": true}
   |     "matched": 1,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ]
   | }
 check boxes
@@ -48,9 +48,9 @@ check control check {"places": {"type": ["PremiumStash"]}, "checked": false}
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":false,"colour":"638000","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
-  |         {"checked":true,"colour":"638000","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
-  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":false,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 check boxes
@@ -89,7 +89,7 @@ check control check {"places": {}, "checked": "false"}
   | check takes `checked`, which is true to check the places and false to uncheck them
 check control check {"places": {"tabs": ["Market"]}, "checked": false}
   | (the tool could not)
-  | places has no key `tabs`: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+  | places has no key `tabs`: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false); `fetched` (a time, answered only)
 check boxes
   | ticked: #16, "KB/CF Champ"
   | partly filled: #22, "~price 2 chaos" [price 2 chaos]
@@ -103,9 +103,9 @@ check control check {"places": {}, "checked": false}
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":false,"colour":"638000","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
-  |         {"checked":true,"colour":"638000","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
-  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":false,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"841d47b994","index":21,"items":3,"kind":"stash","locked":true,"name":"~price 2 chaos","type":"PremiumStash"},
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ]
   | }
 refresh Refresh checked tabs

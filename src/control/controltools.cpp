@@ -347,7 +347,8 @@ const std::vector<ControlTool> &ControlTools()
          "`places` that no place has. `notes` is empty unless `search` is a trade link, "
          "and then has a sentence for each thing the link asks that the search here does not "
          "ask, or reads differently than the trade site does: the items are those that match "
-         "the rest. The items are those of the last refresh: this fetches nothing.",
+         "the rest. The items of a place are those of its last refresh, whose time its row of "
+         "`tabs` says as `fetched`: this fetches nothing.",
          {PlacesArgument(), SearchArgument(), LimitArgument()},
          ControlKind::Look},
         {ControlToolId::Show,

@@ -327,7 +327,7 @@ acquisition control tabs '{"places": {"name": "Sale 1"}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"colour":"7c5436","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
     ]
 }
 ```
@@ -342,8 +342,9 @@ The answer is one JSON object, with each row on a line of its own.
   listed below, with the argument `places`, since they are the same: whatever
   a row says, `places` can ask for.
 - A key that says nothing of the tab or character is left out. The row of a
-  character has no `type`, `index` or `colour`, and that of a tab that is in
-  no folder has no `folder`.
+  character has no `type`, `index` or `colour`, that of a tab that is in no
+  folder has no `folder`, and that of a tab or character whose items were
+  never fetched has no `fetched`.
 - A row's `id` is the one the game gives the tab or the character: ten
   characters for a stash tab, sixty-four for a character. Two tabs can have
   one name, and never one id: use it in `places` to mean that tab and no
@@ -358,8 +359,9 @@ The answer is one JSON object, with each row on a line of its own.
 
 Acquisition knows the tabs and characters of the lists it fetched last
 (**Tabs → Fetch tabs list**, which is [`refresh`](#refresh) with
-`lists_only`, or any refresh). The tool does not say when a tab was last
-fetched.
+`lists_only`, or any refresh). A row's `fetched` says when the items of that
+tab or character were fetched, which is how old they are; nothing says when
+the lists were.
 
 ### `refresh`
 
@@ -373,7 +375,7 @@ acquisition control refresh '{"places": {"name": "Sale 1"}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"colour":"7c5436","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
     ],
     "refresh_running": true,
     "then": "status says what follows"
@@ -471,8 +473,8 @@ acquisition control check '{"places": {"type": "PremiumStash"}, "checked": false
     "matched": 2,
     "matched_nothing": {},
     "places": [
-        {"checked":false,"colour":"638000","id":"0f9e8d7c6b","index":2,"items":12,"kind":"stash","locked":false,"name":"Dump","type":"PremiumStash"},
-        {"checked":true,"colour":"7c5436","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
+        {"checked":false,"colour":"638000","fetched":"2026-12-29T18:40:05Z","id":"0f9e8d7c6b","index":2,"items":12,"kind":"stash","locked":false,"name":"Dump","type":"PremiumStash"},
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","type":"PremiumStash"}
     ]
 }
 ```
@@ -926,6 +928,9 @@ other, and how a key is asked depends on its kind:
 | number | `{"min": 1, "max": 9}`, with either or both | those whose number is `min` or more and `max` or less |
 | flag | `true` or `false` | those whose row says so |
 
+One key is a time, `fetched`. A row says it, and `places` cannot ask for it:
+a call that does is refused.
+
 ### What a row says, and `places` asks
 
 | Key | Of | Kind | What it says |
@@ -940,6 +945,7 @@ other, and how a key is asked depends on its kind:
 | `checked` | both | flag | whether **Refresh checked tabs** fetches it: its check box is ticked, or a price keeps it refreshed |
 | `locked` | both | flag | whether it is [always refreshed](pricing.md#tabs-that-are-always-refreshed), whatever its check box says, because it or an item in it has a price; such a tab is `checked` too |
 | `items` | both | number | how many items of it Acquisition holds |
+| `fetched` | both | time | when its items were fetched from the game, in UTC: `2026-12-30T10:11:12Z`. Acquisition keeps the time with the items, so a row says it after a restart too. A tab or character whose items were never fetched has no such key |
 
 A row has no key for what says nothing of the tab or character, and nothing
 asked of that key then selects it. A character has no `type`, so

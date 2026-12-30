@@ -15,9 +15,10 @@
 
 namespace {
 
-    // How a field is asked in the argument, and how a place answers. Nothing
-    // but the table below and the three functions after it knows a kind.
-    enum class Kind { Text, Number, Flag };
+    // How a field is asked in the argument, and how a place answers. A time
+    // is answered in a row and never asked. Nothing but the table below and
+    // the three functions after it knows a kind.
+    enum class Kind { Text, Number, Flag, Time };
 
     // What `help`, a refusal and the list of the tools say of a kind. The
     // keys are listed by kind, in this order.
@@ -43,6 +44,10 @@ namespace {
                  "A number is asked by its bounds, {\"min\": 1, \"max\": 9} with either or both: "
                  "the places whose number is `min` or more and `max` or less"},
         KindSaid{Kind::Flag, "flag", "true or false", "A flag is asked by true or false"},
+        KindSaid{Kind::Time,
+                 "time",
+                 "a time, answered only",
+                 "A time is answered in a row, and no place is selected by one"},
     };
 
     // What a field is of: a row of a place it is not of has no such key.
@@ -74,7 +79,7 @@ namespace {
         Kind kind;
         Of of;
         // What the field says of a place it is of: a text, a number or a
-        // flag, by its kind, or Nothing().
+        // flag, by its kind, and a time as a text, or Nothing().
         QJsonValue (*read)(const ItemLocation &place, const PlaceFacts &facts);
         // What it says, for `help`.
         const char *says;
@@ -165,6 +170,18 @@ namespace {
                        return facts.items(place);
                    },
                    "how many items of the place Acquisition holds"},
+        PlaceField{"fetched",
+                   Kind::Time,
+                   Of::Both,
+                   [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
+                       // ISO 8601 in UTC, to the second: `2026-12-30T10:11:12Z`.
+                       const QDateTime at = facts.fetched(place);
+                       return at.isValid() ? QJsonValue(at.toUTC().toString(Qt::ISODate))
+                                           : Nothing();
+                   },
+                   "when the items of the place were fetched from the game, which is how old "
+                   "its `items` are: a time in UTC, `2026-12-30T10:11:12Z`, also after a "
+                   "restart; nothing for a place whose items were never fetched"},
     };
 
     // What `field` says of `place`: nothing of a place it is not of.
@@ -238,6 +255,9 @@ namespace {
             }
             asked.flag = value.toBool();
             return asked;
+        case Kind::Time:
+            return std::unexpected(
+                QString("`%1` is a time, which a row says and no key asks").arg(field.key));
         }
         return std::unexpected(QString("`%1` cannot be asked").arg(field.key));
     }
@@ -254,6 +274,8 @@ namespace {
                    && (!asked.max || (said.toDouble() <= *asked.max));
         case Kind::Flag:
             return said.isBool() && (said.toBool() == asked.flag);
+        case Kind::Time:
+            break;
         }
         return false;
     }

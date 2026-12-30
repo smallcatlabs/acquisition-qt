@@ -9,6 +9,7 @@
 #include <QAbstractItemModelTester>
 #include <QClipboard>
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -2079,7 +2080,7 @@ private:
         if (!answer) {
             return QStringList{"(refused: " + answer.error() + ")"};
         }
-        QStringList lines = withTradeSearches(ControlText(*answer)).split('\n');
+        QStringList lines = withFetchTimes(withTradeSearches(ControlText(*answer))).split('\n');
         if (answer->failed) {
             lines.prepend("(the tool could not)");
         }
@@ -2102,6 +2103,31 @@ private:
                                          : found.captured(2);
             text.replace(found.capturedStart(2), found.capturedLength(2), shown);
             from = found.capturedStart(2) + shown.size();
+        }
+        return text;
+    }
+
+    // A place's row says when its items were fetched, which is another time
+    // at every run. So an answer is printed with `<just now>` in place of a
+    // time that is written as a row writes one, in UTC to the second, and
+    // lies in the ten minutes before now: the fixture stores its tabs when a
+    // scenario begins, and a refresh of the scenario stores what it fetches.
+    // Any other time, and a time written otherwise, is printed as it is, and
+    // so fails the scenario.
+    static QString withFetchTimes(QString text)
+    {
+        static const QRegularExpression fetched(
+            R"re("fetched":"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)")re");
+        const QDateTime now = QDateTime::currentDateTimeUtc();
+        qsizetype from = 0;
+        for (auto found = fetched.match(text, from); found.hasMatch();
+             found = fetched.match(text, from)) {
+            const QDateTime at = QDateTime::fromString(found.captured(1), Qt::ISODate);
+            const qint64 ago = at.isValid() ? at.secsTo(now) : -1;
+            const QString shown = ((ago >= 0) && (ago <= 600)) ? QString("<just now>")
+                                                               : found.captured(1);
+            text.replace(found.capturedStart(1), found.capturedLength(1), shown);
+            from = found.capturedStart(1) + shown.size();
         }
         return text;
     }

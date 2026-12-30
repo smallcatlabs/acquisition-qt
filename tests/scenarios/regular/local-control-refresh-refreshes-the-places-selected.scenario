@@ -19,7 +19,7 @@ check control refresh {"places": {"name": ["Market", "Sale 9"]}}
   |     "matched": 1,
   |     "matched_nothing": {"name":["Sale 9"]},
   |     "places": [
-  |         {"checked":true,"colour":"638000","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":1,"kind":"stash","locked":true,"name":"Market","type":"PremiumStash"}
   |     ],
   |     "refresh_running": true,
   |     "then": "status says what follows"
@@ -70,7 +70,7 @@ check control refresh {"places": null, "limit": 1}
   | refresh takes `places`, the stash tabs and characters to act on: {"places": {}} means every one, and {"lists_only": true} in its place fetches the lists of them alone
 check control refresh {"places": {"names": ["Market"]}}
   | (the tool could not)
-  | places has no key `names`: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false)
+  | places has no key `names`: places takes `kind`, `id`, `name`, `type`, `folder`, `colour` (one exact text, or a list of alternatives); `index`, `items` ({"min": 1, "max": 9}, with either or both); `checked`, `locked` (true or false); `fetched` (a time, answered only)
 check control refresh {"places": {}, "limit": -1}
   | (the tool could not)
   | `limit` is not a whole number of 0 or more
@@ -87,7 +87,7 @@ check control refresh {"places": {}, "limit": 1}
   |     "matched": 3,
   |     "matched_nothing": {},
   |     "places": [
-  |         {"checked":true,"colour":"638000","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"334e2297b2","index":15,"items":3,"kind":"stash","locked":false,"name":"KB/CF Champ","type":"PremiumStash"}
   |     ],
   |     "refresh_running": true,
   |     "then": "status says what follows"
