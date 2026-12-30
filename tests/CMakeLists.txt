@@ -203,6 +203,19 @@ acq_first_party(gamedata_benchmark)
 _acq_keep_optimization(gamedata_benchmark)
 target_link_libraries(gamedata_benchmark PRIVATE acquisition_core)
 
+# What an item costs in memory and time at 26,000, 260,000 and a million
+# items (#1003): builds a world of items from real replies and measures the
+# load, the texts, a refilter by kind of filter, the sort keys and a delta
+# (items_benchmark.cpp says what and how). A hand-run measurement like
+# gamedata_benchmark above, built explicitly with --target items_benchmark in
+# a Release build. It reads the fixtures of this source tree unless told
+# otherwise, and links the core alone.
+qt_add_executable(items_benchmark EXCLUDE_FROM_ALL items_benchmark.cpp)
+acq_first_party(items_benchmark)
+_acq_keep_optimization(items_benchmark)
+target_link_libraries(items_benchmark PRIVATE acquisition_core)
+target_compile_definitions(items_benchmark PRIVATE ACQ_SOURCE_DIR="${acquisition_SOURCE_DIR}")
+
 # The live capture (#378): builds the real Application on a data directory in
 # which the user has logged in and refreshes one league against the real API.
 # Not a test: ctest never runs it, because it talks to the live API under the
