@@ -94,7 +94,12 @@ namespace {
                       "at its end. The id holds the whole search, so nothing is asked of the "
                       "site, and the league and the realm of the link are not read. The site's "
                       "older, short links hold no search and are refused. What the link asks "
-                      "and this search does not, the answer's `notes` say",
+                      "and this search does not, the answer's `notes` say. A search written as "
+                      "the site's API takes one, as the `query` of an object, is read as that "
+                      "`query`. A search with a key that nothing here reads is refused, and the "
+                      "sentence names the key and shows how a search is written: the site "
+                      "writes no such key, and without it the search would be another than the "
+                      "one written",
                       {{"type", "string"}}},
             SearchKey{kTabKey,
                       "the name of one of the window's search tabs",

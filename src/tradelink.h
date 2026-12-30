@@ -25,6 +25,12 @@ struct TradeSearch
     // The groups the link has switched off, whose filters are in `states`.
     std::set<FilterGroup> groups_off;
     QStringList notes;
+    // The keys of the search that nothing here reads, each by its path in
+    // the search ("filters.misc_filters.filters.ilvl.minimum"), and each
+    // said in `notes` too. The site writes none, so a search that has one
+    // was written by hand, and wrongly: whoever cannot be shown a note
+    // refuses such a search rather than run the rest of it.
+    QStringList unread;
 };
 
 // A search as a link of the trade site, and a sentence for each thing of the
@@ -43,10 +49,17 @@ std::expected<TradeSearch, QString> ReadTradeLink(const QString &link,
                                                   const FilterCatalog &catalog,
                                                   const GameData &gameData);
 
-// The same for the search itself, the JSON the id holds.
+// The same for the search itself, the JSON the id holds. One written as the
+// site's API takes it, as the `query` of an object, is read as that `query`.
+// A key that nothing reads is in the search's `unread` and its `notes`.
 std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
                                                    const FilterCatalog &catalog,
                                                    const GameData &gameData);
+
+// A search as the site writes one, with each key that is read here: for a
+// sentence that says how one is written. It is written from what a search is
+// read into, so it has the keys that are read and no other.
+QByteArray TradeQueryExample();
 
 // Writes what ReadTradeLink reads: a link of the Path of Exile 1 trade site to
 // the search `search` asks for, in `league` of `realm`. The search's own notes

@@ -349,6 +349,24 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
         if (!asked) {
             return std::unexpected(asked.error());
         }
+        // The window opens the search without a key that nothing reads, and
+        // says so in a message. An answer's `notes` come after its rows,
+        // and the rows would be those of another search than the one
+        // written: `filter` for `filters` asks for every item. So such a
+        // search is refused here, as filters written out are (ReadFilters).
+        if (!asked->unread.isEmpty()) {
+            return std::unexpected(
+                QString("the search of this link has %1 that nothing here reads, `%2`, so it is "
+                        "not run: without %3 it is another search than the one written. A search "
+                        "of the trade site is written %4, alone or as the `query` of an object. "
+                        "`%5` of `search` asks the same of Acquisition's own filters, without a "
+                        "link")
+                    .arg(asked->unread.size() == 1 ? "a key" : "keys",
+                         asked->unread.join("`, `"),
+                         asked->unread.size() == 1 ? "it" : "them",
+                         QString::fromUtf8(TradeQueryExample()),
+                         kFiltersKey));
+        }
         search.setFilters(asked->states, asked->groups_off);
         return asked->notes;
     }

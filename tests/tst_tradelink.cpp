@@ -61,7 +61,7 @@ private slots:
 private:
     // What a search asks, a line for each filter in force: the filter's id
     // and its value, after "(off) " when its group is. Then the notes, each
-    // after "* ".
+    // after "* ", and the keys that nothing read, each after "! ".
     QStringList describe(const TradeSearch &search) const;
     // A search that asks only this of these filters, by their ids.
     TradeSearch searchFor(const std::map<QString, FilterState> &asked) const;
@@ -155,6 +155,9 @@ QStringList TradeLinkTest::describe(const TradeSearch &search) const
     }
     for (const QString &note : search.notes) {
         lines << "* " + note;
+    }
+    for (const QString &key : search.unread) {
+        lines << "! " + key;
     }
     return lines;
 }
@@ -358,6 +361,47 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes_data()
         << QStringList{"acquisition.name: kaom",
                        "* What the link asks of an item's name or type could not be read.",
                        "* What the link asks of an item's name or type could not be read."};
+
+    // The shape the site's API takes a search in. What orders the listings
+    // beside it is the site's.
+    QTest::newRow("wrapped as the site's API takes it")
+        << QByteArray(R"({"query":{"status":{"option":"online"},)"
+                      R"("filters":{"misc_filters":{"filters":{"ilvl":{"min":75}}}}},)"
+                      R"("sort":{"price":"asc"}})")
+        << QStringList{"misc_filters.ilvl: 75..",
+                       "* \"sort\" is about the order of the site's listings and has no meaning "
+                       "here."};
+    // A key that nothing reads is said, wherever it is: the search is not
+    // the one that was written (#985).
+    QTest::newRow("a key of no meaning")
+        << QByteArray(R"({"filter":{"misc_filters":{"filters":{"ilvl":{"min":75}}}}})")
+        << QStringList{"* Nothing here reads \"filter\" of the link's search.", "! filter"};
+    QTest::newRow("a key of no meaning in a filter")
+        << filters(R"("misc_filters":{"filters":{"ilvl":{"minimum":75},"quality":{"min":20}}})")
+        << QStringList{"misc_filters.quality: 20..",
+                       "* Nothing here reads \"filters.misc_filters.filters.ilvl.minimum\" of the "
+                       "link's search.",
+                       "! filters.misc_filters.filters.ilvl.minimum"};
+    QTest::newRow("a key of no meaning in a group of filters")
+        << filters(R"("misc_filters":{"filter":{"ilvl":{"min":75}}})")
+        << QStringList{"* Nothing here reads \"filters.misc_filters.filter\" of the link's "
+                       "search.",
+                       "! filters.misc_filters.filter"};
+    QTest::newRow("a key of no meaning in a stat")
+        << stats(R"({"type":"and","filters":[{"id":"explicit.stat_3299347043"},
+                    {"id":"explicit.stat_3372524247","val":{"min":60}}]})")
+        << QStringList{"acquisition.stats: and .. [explicit +# to maximum Life ..; "
+                       "explicit +#% to Fire Resistance ..]",
+                       "* Nothing here reads \"stats[0].filters[1].val\" of the link's search.",
+                       "! stats[0].filters[1].val"};
+    QTest::newRow("a key of no meaning beside a wrapped search")
+        << QByteArray(R"({"query":{"term":"kaom"},"sorted":{"price":"asc"}})")
+        << QStringList{"acquisition.name: kaom",
+                       "* Nothing here reads \"sorted\" of the link's search.",
+                       "! sorted"};
+    // The site writes null for what was emptied, which asks nothing.
+    QTest::newRow("a key of no meaning that is null")
+        << QByteArray(R"({"filter":null,"term":"kaom"})") << QStringList{"acquisition.name: kaom"};
 
     // Each source is a mod name of its own.
     QTest::newRow("a stat from several sources in one group")
@@ -740,7 +784,10 @@ void TradeLinkTest::whatWasReadIsWrittenAndReadAgain()
     QFETCH(QByteArray, query);
     const auto asked = [this](const TradeSearch &search) {
         QStringList lines = describe(search);
-        lines.removeIf([](const QString &line) { return line.startsWith("* "); });
+        // A note is of the reading, and a key that nothing read left
+        // nothing of itself.
+        lines.removeIf(
+            [](const QString &line) { return line.startsWith("* ") || line.startsWith("! "); });
         // A weight that is absent is 1, which is written.
         lines.replaceInStrings(" x1", "");
         // The site's totals that are read as the plain stat are not what that

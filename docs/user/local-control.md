@@ -729,6 +729,16 @@ answers your items in quad tabs that match the search of the link.
   ends in a short id does not hold its search, and a link of the Path of
   Exile 2 trade site is not opened here. A trade link is also refused until
   the game data has loaded.
+- The last part of a link is its search, compressed. A search written by hand
+  and packed the same way is read too, also in the shape the site's own API
+  takes one, `{"query": {…}, "sort": {…}}`: the search is then its `query`,
+  and a note says that `sort` orders the site's listings. If such a search
+  has a key that Acquisition does not read (`filter` for `filters`, `minimum`
+  for `min`), the call is refused and the answer names each such key and
+  shows how a search is written: without the key it would be another search
+  than the one written, and would often match every item. The window's
+  **Import Trade Link** opens the rest of such a search and says so in its
+  message. To write a search yourself, `filters` is the plainer way.
 
 ### A search tab of the window: `tab`
 
