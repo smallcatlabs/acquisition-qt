@@ -11,8 +11,8 @@ login
 check rows
   | (Nothing is downloaded yet. Choose Tabs > Refresh all tabs to download your items.)
 
-# No place is known, so the rows are none: they are the places as they were
-# before the refresh.
+# No place is known, so the rows are none: they are the places as they are
+# when the tool answers, which without `wait` is before anything is fetched.
 check control refresh {"places": {}}
   | {
   |     "left_out": 0,

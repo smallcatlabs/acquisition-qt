@@ -1,15 +1,14 @@
 # The local control's tool `refresh` (docs/user/local-control.md, #985) takes
 # `wait`, as `status` does: the refresh is started, and the answer is held
 # until it has ended, or until that many seconds have passed. The answer is
-# the tool's own, with `refresh_running` read when it is given, and where the
-# refresh has ended, how and when, as `status` says them. So a refresh is
-# asked for and followed in one call.
+# the tool's own, read when it is given: `refresh_running`, the rows of the
+# places, and where the refresh has ended, how and when, as `status` says
+# them. So a refresh is asked for and followed in one call.
 setting local_control true
 start
 login
 
-# The refresh has ended when the tool answers. The row is the place as it was
-# before the refresh.
+# The refresh has ended when the tool answers.
 check control refresh {"places": {"name": ["Market"]}, "wait": 25}
   | {
   |     "last_refresh": "clean",
@@ -112,5 +111,23 @@ check control status {"wait": 25}
   |     "realm": "pc",
   |     "refresh_running": false,
   |     "status": "Ready: Received 1 stash tabs"
+  | }
+
+# The rows are the places as they are when the answer is given. The tab's
+# item is gone in the game: the row of the call that waited has none, which
+# is what the refresh that ended clean has fetched, and the tab is no longer
+# `locked`, since the item was what had a price.
+serve stash 3 without Dragon Crown
+check control refresh {"places": {"name": ["Market"]}, "wait": 25}
+  | {
+  |     "last_refresh": "clean",
+  |     "last_refresh_ended": "<just now>",
+  |     "left_out": 0,
+  |     "matched": 1,
+  |     "matched_nothing": {},
+  |     "places": [
+  |         {"checked":true,"colour":"638000","fetched":"<just now>","id":"11ecbfa123","index":23,"items":0,"kind":"stash","locked":false,"name":"Market","public":true,"type":"PremiumStash"}
+  |     ],
+  |     "refresh_running": false
   | }
 check dialogs

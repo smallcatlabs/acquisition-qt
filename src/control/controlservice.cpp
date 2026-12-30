@@ -881,8 +881,20 @@ void ControlService::refresh(const QJsonObject &arguments, mcp::Protocol::Answer
     // given here.
     answerWhenIdle(
         *wait,
-        [this, begun = *started] {
+        [this, arguments, begun = *started] {
+            // The rows are the places as they are when the answer is given,
+            // as everything else of it is: selected again by the same
+            // argument, so an answer that waited has what the refresh
+            // fetched, and with {} the places it newly listed. The argument
+            // was read when the call came, so it is read here too.
             QJsonObject said = begun.places;
+            if (!arguments.value(kListsOnlyArgument).toBool()) {
+                const auto selected = selectPlaces(arguments);
+                const auto page = PageAsked(arguments, kRowsUnlessLimited);
+                if (selected && page) {
+                    said = placesAnswer(*selected, *page);
+                }
+            }
             // Whether a refresh runs is read from the worker when the answer
             // is given, and answered under the key `status` has for it.
             const bool running = m_items_worker.isRefreshing();
@@ -955,7 +967,8 @@ std::expected<ControlService::Started, QString> ControlService::startRefresh(
         return std::unexpected("a refresh is running, so none was started: `status` says "
                                "whether one runs, and how the last one ended");
     }
-    // The rows are the places as they are before anything is fetched.
+    // The rows as the call found the places, for an answer that cannot
+    // read them again.
     Started started;
     started.places = lists_only ? QJsonObject() : placesAnswer(*selected, *page);
     // Called here, in the turn of the questions above: nothing is run in

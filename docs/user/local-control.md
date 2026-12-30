@@ -427,7 +427,7 @@ acquisition control refresh '{"places": {"name": "Sale 1"}}'
     "matched": 1,
     "matched_nothing": {},
     "places": [
-        {"checked":true,"colour":"7c5436","fetched":"2026-12-30T10:11:12Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":31,"kind":"stash","locked":true,"name":"Sale 1","public":true,"type":"PremiumStash"}
+        {"checked":true,"colour":"7c5436","fetched":"2026-12-29T18:40:05Z","folder":"Shop","id":"a1b2c3d4e5","index":4,"items":29,"kind":"stash","locked":true,"name":"Sale 1","public":true,"type":"PremiumStash"}
     ],
     "refresh_running": true,
     "then": "status with wait answers when the refresh has ended"
@@ -453,11 +453,14 @@ does not touch your selection.
   started one. `matched`,
   `places`, `left_out`, `matched_nothing` and `limit` are as in the tool
   `places`, and
-  say which tabs and characters the refresh is of; a row is as it was before
-  the refresh, so a tab or character that is new has no row. `limit` only
-  limits the rows answered: every place selected is refreshed.
+  say which tabs and characters the refresh is of. A row is the tab or
+  character as it is when the tool answers. `limit` only limits the rows
+  answered: every place selected is refreshed.
 - Without `wait` the tool answers as soon as the refresh has started. It
-  does not wait for it to end, and does not say how it went.
+  does not wait for it to end, and does not say how it went. Nothing is
+  fetched yet, so a row is as it was before the refresh, as in the answer
+  above: `fetched` is the time of the refresh before this one, and a tab or
+  character that is new has no row.
 - With `wait`, a whole number of seconds from 0 to 25, the tool starts the
   refresh and holds its answer until the refresh has ended, or until the
   seconds have passed, whichever is first:
@@ -481,11 +484,13 @@ does not touch your selection.
   ```
 
   Where the refresh has ended, the answer says how and when, as
-  [`status`](#status) does: `last_refresh` and `last_refresh_ended`. The row
-  is still the tab as it was before the refresh: the tool `places` says what
-  it is now. Where the time was up first, `refresh_running` is `true` and
-  `then` says how to go on: call `status` with `wait`, again while its
-  `refresh_running` is `true`. So a refresh is asked for and followed
+  [`status`](#status) does: `last_refresh` and `last_refresh_ended`. The
+  rows are read then too, so a row is the tab as the refresh fetched it,
+  with its new `fetched` and `items`, and `{"places": {}}` has the rows of
+  the tabs and characters the refresh newly listed. Where the time was up
+  first, `refresh_running` is `true`, a row is as far as the refresh had
+  come, and `then` says how to go on: call `status` with `wait`, again while
+  its `refresh_running` is `true`. So a refresh is asked for and followed
   without asking `status` over and over. A refusal comes at once, whatever
   `wait` says.
 - If the keys of `places` select nothing, nothing is started, and

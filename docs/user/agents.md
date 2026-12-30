@@ -46,10 +46,12 @@ the user asked for it, or ask first. In particular:
   and no items.
 - **Follow a refresh with `wait`, not by asking again and again.** `refresh`
   with `{"wait": 25}` answers when the refresh has ended, and says how
-  (`last_refresh`). A large refresh takes minutes, and a call waits 25
-  seconds at most: where the answer says `"refresh_running": true`, call
-  `status` with `{"wait": 25}`, and again while it says so. `status` without
-  `wait` in a loop is never needed.
+  (`last_refresh`); its rows are then the tabs as the refresh fetched them,
+  where without `wait` they are the tabs before anything is fetched. A large
+  refresh takes minutes, and a call waits 25 seconds at most: where the
+  answer says `"refresh_running": true`, call `status` with `{"wait": 25}`,
+  and again while it says so. `status` without `wait` in a loop is never
+  needed.
 
 - **`open_search` replaces the filters of a search tab that has the name you
   give**, and nothing keeps the filters the tab had. The search tabs are the

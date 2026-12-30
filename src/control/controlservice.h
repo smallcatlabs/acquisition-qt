@@ -95,10 +95,11 @@ private:
     void status(const QJsonObject &arguments, mcp::Protocol::Answer answer);
     mcp::Called places(const QJsonObject &arguments) const;
     void refresh(const QJsonObject &arguments, mcp::Protocol::Answer answer);
-    // What `refresh` has started: the rows it answers, which are the places
-    // as they were before anything was fetched; whether a refresh ran when
-    // the window had been asked for it; and whether the call was to start
-    // one, which it is not where its keys select no place.
+    // What `refresh` has started: the rows of the places as the call found
+    // them, which its answer has only where it cannot read them again when
+    // it is given; whether a refresh ran when the window had been asked for
+    // it; and whether the call was to start one, which it is not where its
+    // keys select no place.
     struct Started
     {
         QJsonObject places;
