@@ -1,7 +1,8 @@
 # A trade link is read and written with the game data. Until it has loaded,
 # the local control's `items` (docs/user/local-control.md, #930) refuses a
 # trade link with the sentence the window's Import Trade Link says, and
-# `searches` lists the search tabs without their links.
+# filters written out with the same, and `searches` lists the search tabs
+# without their links.
 setting local_control true
 hold game data
 start
@@ -15,12 +16,25 @@ check control searches
   |         {"current":true,"items":0,"name":"Search 1"}
   |     ]
   | }
+# So are filters written out (#985): the Type list has its choices, and a
+# modifier its name, from the game data.
+check control items {"search": {"filters": {"type_filters.category": {"value": "Helmets"}}}}
+  | (the tool could not)
+  | The game data has not loaded yet. Try again in a moment.
 release game data
 check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}, "limit": 0}
   | {
   |     "items": [],
   |     "left_out": 2,
   |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+check control items {"search": {"filters": {"type_filters.category": {"value": "Helmets"}}}, "limit": 0}
+  | {
+  |     "items": [],
+  |     "left_out": 1,
+  |     "matched": 1,
   |     "matched_nothing": {},
   |     "notes": []
   | }

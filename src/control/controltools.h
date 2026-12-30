@@ -108,11 +108,16 @@ inline constexpr const char *kCheckedArgument = "checked";
 // The argument of `show` that names the item, by its id.
 inline constexpr const char *kIdArgument = "id";
 
-// The argument of `items` that says what the items must match, and its keys,
-// of which a call gives one: a search link of the trade site, or the name of
-// one of the window's search tabs. ControlService reads it, with the window,
-// which has what a link is read with and the search tabs.
+// The argument of a tool that takes a search, which says what the items must
+// match, and its keys, of which a call gives one: the filters of a search in
+// the form Acquisition stores one in (searchjson.h), a search link of the
+// trade site, or the name of one of the window's search tabs. `off` goes
+// with the filters, and lists the groups of them that are switched off.
+// ControlService reads it (setSearch), with the window, which has the
+// filters, what a link is read with and the search tabs.
 inline constexpr const char *kSearchArgument = "search";
+inline constexpr const char *kFiltersKey = "filters";
+inline constexpr const char *kOffKey = "off";
 inline constexpr const char *kTradeKey = "trade";
 inline constexpr const char *kTabKey = "tab";
 

@@ -50,31 +50,63 @@ namespace {
     }
 
     // A key of the argument `search`: what it takes, in a few words for a
-    // refusal and in full for the argument's description.
+    // refusal and in full for the argument's description, and the JSON
+    // Schema of its value.
     struct SearchKey
     {
         const char *name;
         const char *takes;
         const char *description;
+        QJsonObject schema;
     };
 
-    constexpr std::array kSearchKeys{
-        SearchKey{kTradeKey,
-                  "a search link of the Path of Exile 1 trade site, or the id at its end",
-                  "a search link of the Path of Exile 1 trade site, "
-                  "https://www.pathofexile.com/trade/search/<league>/<id>, or only the id at its "
-                  "end. The id holds the whole search, so nothing is asked of the site, and the "
-                  "league and the realm of the link are not read. The site's older, short links "
-                  "hold no search and are refused. What the link asks and this search does not, "
-                  "the answer's `notes` say"},
-        SearchKey{kTabKey,
-                  "the name of one of the window's search tabs",
-                  "the `name` of one of the search tabs of Acquisition's window, as `searches` "
-                  "lists them: the filters of that tab as they are now. Of two tabs with one "
-                  "name the first is meant. The window takes an edit of its search form after a "
-                  "short pause, and nothing here hurries it: an edit made a moment ago may not "
-                  "be in the tab's filters yet"},
-    };
+    // The keys of which a call gives one.
+    const std::array<SearchKey, 3> &SearchKeys()
+    {
+        static const std::array keys{
+            SearchKey{kFiltersKey,
+                      "what each filter of the search form asks, under the filter's id, as "
+                      "{\"misc_filters.ilvl\": {\"min\": 75}}",
+                      "what each filter of Acquisition's search form asks, in the form "
+                      "Acquisition stores a search in: a JSON object with a key for each filter "
+                      "that asks something, which is the filter's id, and under it the filter's "
+                      "state, as in {\"misc_filters.ilvl\": {\"min\": 75}, "
+                      "\"acquisition.priced\": {\"choice\": false}, \"acquisition.stats\": "
+                      "{\"groups\": [{\"type\": \"and\", \"rows\": [{\"mod\": \"+#% to Cold "
+                      "Resistance\", \"min\": 30}]}]}}. An item matches when it matches every "
+                      "filter. It says what a trade link cannot (whether an item has a price, "
+                      "the tab it is in, whether it is legacy), names a modifier by the game's "
+                      "text, and is read in a session of Path of Exile 2 as in one of Path of "
+                      "Exile 1. Beside it, and only with it, `off` lists the groups of filters "
+                      "that are switched off and so ask nothing, as the check box of a group "
+                      "in the search form does: {\"filters\": {...}, \"off\": [\"weapon\"]}. "
+                      "A search that is not read whole is refused, and the sentence names what "
+                      "there is: for an id that no filter has, the filters; for a state that "
+                      "is not of the filter's kind, how one is written; for a choice a list "
+                      "does not have, its choices; for a modifier that no item and no game "
+                      "data has, the nearest names. It is refused until the game data has "
+                      "loaded",
+                      {{"type", "object"}}},
+            SearchKey{kTradeKey,
+                      "a search link of the Path of Exile 1 trade site, or the id at its end",
+                      "a search link of the Path of Exile 1 trade site, "
+                      "https://www.pathofexile.com/trade/search/<league>/<id>, or only the id "
+                      "at its end. The id holds the whole search, so nothing is asked of the "
+                      "site, and the league and the realm of the link are not read. The site's "
+                      "older, short links hold no search and are refused. What the link asks "
+                      "and this search does not, the answer's `notes` say",
+                      {{"type", "string"}}},
+            SearchKey{kTabKey,
+                      "the name of one of the window's search tabs",
+                      "the `name` of one of the search tabs of Acquisition's window, as "
+                      "`searches` lists them: the filters of that tab as they are now. Of two "
+                      "tabs with one name the first is meant. The window takes an edit of its "
+                      "search form after a short pause, and nothing here hurries it: an edit "
+                      "made a moment ago may not be in the tab's filters yet",
+                      {{"type", "string"}}},
+        };
+        return keys;
+    }
 
     // The argument of `items` that says what the items must match.
     ControlArgument SearchArgument()
@@ -82,20 +114,25 @@ namespace {
         QString detail = "What the items must match, as one JSON object with one of these keys.";
         QStringList keys;
         QJsonObject properties;
-        for (const SearchKey &key : kSearchKeys) {
+        for (const SearchKey &key : SearchKeys()) {
             detail += QString(" `%1`: %2.").arg(key.name, key.description);
             keys << QString("`%1`, %2").arg(key.name, key.takes);
-            properties.insert(key.name, QJsonObject{{"type", "string"}});
+            properties.insert(key.name, key.schema);
         }
+        properties.insert(kOffKey,
+                          QJsonObject{{"type", "array"},
+                                      {"items", QJsonObject{{"type", "string"}}}});
         detail += " The search is run for this call alone, on the filters of Acquisition's "
                   "search form: no search tab of the window is added, changed or shown. "
                   "Without the argument, or with {}, every item matches.";
         return {kSearchArgument,
                 {{"type", "object"},
                  {"description",
-                  QString("What the items must match, as one JSON object with one key: %1. The "
-                          "search is run for this call alone, and no search tab of the window "
-                          "changes. `help` with the topic `search` says more.")
+                  QString("What the items must match, as one JSON object with one key: %1. "
+                          "With `filters` goes `off`, the groups of filters that are switched "
+                          "off. A search that is not read whole is refused. The search is run "
+                          "for this call alone, and no search tab of the window changes. `help` "
+                          "with the topic `search` says more.")
                       .arg(keys.join("; or "))},
                  {"properties", properties},
                  {"additionalProperties", false}},
@@ -108,7 +145,7 @@ namespace {
 QString SearchRefused(const QString &why)
 {
     QStringList keys;
-    for (const SearchKey &key : kSearchKeys) {
+    for (const SearchKey &key : SearchKeys()) {
         keys << QString("`%1` (%2)").arg(key.name, key.takes);
     }
     return QString("%1: search takes one of %2").arg(why, keys.join(", "));

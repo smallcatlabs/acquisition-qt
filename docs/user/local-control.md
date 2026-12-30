@@ -272,11 +272,12 @@ acquisition control status
 how (`refresh_running`, `last_refresh`).
 
 With an agent you ask for the same in words: *what is in my tab Sale 1 that
-has no price yet?*, or *which items match my search tab Rings?* The agent
-calls `items` and reads the rows. Two things bound what it can do. A search is
-one of the window's search tabs or a trade site link: a tool takes no filters
-of its own, so set up the search in the window, or give the agent a link. And
-Acquisition fetches no market rates, so no tool says what an item is worth.
+has no price yet?*, or *which of my rings have 30 or more cold resistance?*
+The agent calls `items` with a [search](#saying-what-the-items-must-match-search)
+and reads the rows. The search can be filters the agent writes itself, one of
+the window's search tabs, or a trade site link. One thing bounds what it can
+do: Acquisition fetches no market rates, so no tool says what an item is
+worth.
 
 ## The tools
 
@@ -619,8 +620,88 @@ these keys:
 
 | Key | Value | The items are those that match |
 |---|---|---|
+| `filters` | what each filter of the [search form](searching.md#the-search-form) asks, under the filter's id | those filters; with `off`, a list of groups, those groups are switched off |
 | `trade` | a search link of the Path of Exile 1 trade site, or the last part of one | the search the link holds, as [**Import Trade Link**](trade-links.md#opening-a-trade-site-link) opens it |
 | `tab` | the name of a search tab of the window, as `searches` lists it | the filters of that tab, as they are now |
+
+```
+acquisition control items '{"search": {"filters": {"misc_filters.ilvl": {"min": 75}, "acquisition.priced": {"choice": false}}}, "places": {"types": ["QuadStash"]}}'
+```
+
+answers your items in quad tabs that have item level 75 or more and no price.
+
+- The search is run for this one call, beside the window: no search tab is
+  opened, changed or shown, and what you have typed into the search form
+  stays as it is.
+- A stash tab or character selected that holds no match has no rows; that is
+  not a failure. `matched` counts the items that match in the places
+  selected.
+- One of the three keys is given. A key that is not one of them is refused,
+  and the answer names them. Without `search`, or with `{}`, every item
+  matches.
+
+### Filters of your own: `filters`
+
+`filters` is a search as Acquisition stores one: a JSON object with a key for
+each filter that asks something, which is the filter's id, and under it what
+the filter asks.
+
+```
+{"search": {"filters": {
+    "type_filters.category": {"value": "Rings"},
+    "misc_filters.ilvl": {"min": 75},
+    "acquisition.priced": {"choice": false},
+    "acquisition.stats": {"groups": [{"type": "and",
+        "rows": [{"mod": "+#% to Cold Resistance", "min": 30}]}]}}}}
+```
+
+asks for rings of item level 75 or more that have no price and 30 or more
+cold resistance. An item matches when it passes every filter, as in the
+search form.
+
+- The filters are those of the [search form](searching.md#filters). A filter
+  the trade site has too keeps the site's id (`misc_filters.ilvl`,
+  `type_filters.category`); one that is Acquisition's own begins with
+  `acquisition.` (`acquisition.priced`, `acquisition.tab`,
+  `acquisition.legacy`). So this says what a trade link cannot: whether an
+  item has a price, which tab it is in, whether it is legacy.
+- How a filter is written follows its kind:
+
+  | Kind | Written | Asks |
+  |---|---|---|
+  | text | `{"query": "dump"}` | the text is in what the filter reads, capitals aside |
+  | list | `{"value": "Rare"}` | one of the list's choices, capitals aside |
+  | range | `{"min": 1, "max": 2}` | a number within the bounds; either may be left out |
+  | flag | `{"choice": true}` | `true` for an item that has it, `false` for one that has not |
+  | sockets | `{"r": 1, "g": 1, "b": 1, "w": 1, "min": 4, "max": 6}` | at least that many sockets of each colour, and that many in all; any of the keys |
+  | mods | `{"groups": [{"type": "and", "rows": [{"mod": "+# to maximum Life", "min": 60}]}]}` | the [stat filters](mods-and-pseudomods.md#the-stat-filters): groups of the types `and`, `not`, `if`, `count` and `weighted_sum`, each with rows; a row can have `min`, `max`, `weight` and `"enabled": false`, a group `min`, `max` and `"enabled": false` |
+
+- A modifier is named as the search form names it: its line as the game
+  writes it, with `#` for each number, and if you want only one
+  [source](mods-and-pseudomods.md#sources) of it, that source and a space
+  before it: `+# to maximum Life`, `implicit +# to maximum Life`.
+- `off` goes beside `filters` and lists groups of filters that are switched
+  off, as the check box at a group's heading does: `{"filters": {…}, "off":
+  ["weapon"]}`. The groups are `weapon`, `armour`, `sockets`, `requirements`,
+  `map` and `misc`.
+- It is read in a session of Path of Exile 2 as in one of Path of Exile 1,
+  with the item types and modifiers of that game.
+- **A search that is not read whole is refused**, so that no call answers
+  items for a search other than the one written. The answer says what is
+  wrong and names what there is: for an id that no filter has, the filters;
+  for a filter written as another kind, how its kind is written; for a
+  choice a list does not have, the list's choices; for a modifier that none
+  of your items and no game data has, the nearest names; for a group that
+  cannot be switched off, the groups.
+
+  ```
+  `type_filters.category` has no choice `helm`: it has `Helmets`
+  ```
+
+- `filters` is refused until the game data has loaded, since the item types
+  and the modifiers' names come from it.
+
+### A trade site link: `trade`
 
 ```
 acquisition control items '{"search": {"trade": "https://www.pathofexile.com/trade/search/Standard/H4sI…"}, "places": {"types": ["QuadStash"]}}'
@@ -628,9 +709,6 @@ acquisition control items '{"search": {"trade": "https://www.pathofexile.com/tra
 
 answers your items in quad tabs that match the search of the link.
 
-- The search is run for this one call, beside the window: no search tab is
-  opened, changed or shown, and what you have typed into the search form
-  stays as it is.
 - A trade link is read as **Import Trade Link** reads it, and nothing is sent
   to the trade site or asked of it. Its league and realm are not read: the
   search runs over your items of the league you have open.
@@ -651,6 +729,9 @@ answers your items in quad tabs that match the search of the link.
   ends in a short id does not hold its search, and a link of the Path of
   Exile 2 trade site is not opened here. A trade link is also refused until
   the game data has loaded.
+
+### A search tab of the window: `tab`
+
 - `tab` takes a name exactly. A name that no search tab has is refused, and
   the answer lists the names there are. Of two tabs with the same name the
   first is meant.
@@ -658,12 +739,6 @@ answers your items in quad tabs that match the search of the link.
   and a tool that looks does not hurry it: an edit made a moment ago may not
   be in a tab's filters yet, for `tab` here or for a tab's count in
   `searches`.
-- A stash tab or character selected that holds no match has no rows; that is
-  not a failure. `matched` counts the items that match in the places
-  selected.
-- One of the two keys is given, not both. A key that is not one of them is
-  refused, and the answer names them. Without `search`, or with `{}`, every
-  item matches.
 
 ## Naming stash tabs and characters: `places`
 

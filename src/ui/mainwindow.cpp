@@ -1433,6 +1433,14 @@ void MainWindow::OnTradeLink()
     }
 }
 
+std::expected<SearchFilters, QString> MainWindow::ReadSearchFilters(const QString &json) const
+{
+    if (!m_game_data) {
+        return std::unexpected(NO_GAME_DATA);
+    }
+    return ReadFilters(json, m_filter_catalog, m_mod_names);
+}
+
 std::expected<TradeSearch, QString> MainWindow::ReadTradeSearch(const QString &link) const
 {
     if (!m_game_data) {
