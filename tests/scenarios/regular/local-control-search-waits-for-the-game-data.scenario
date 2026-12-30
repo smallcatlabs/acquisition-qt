@@ -2,7 +2,7 @@
 # the local control's `items` (docs/user/local-control.md, #930) refuses a
 # trade link with the sentence the window's Import Trade Link says, and
 # filters written out with the same, and `searches` lists the search tabs
-# without their links.
+# without their links, also where `detail` asks for them.
 setting local_control true
 hold game data
 start
@@ -10,7 +10,7 @@ login
 check control items {"search": {"trade": "H4sIAAAAAAAAEyXJwQkAIQwF0V7-WbYAW1lERLMgiBETDyL2vqCngXkLokGHwC5w08wVFqFObHNEYN8FnY3OTzD4clHqF3KCRRMaiZ8br6yh-Mgl-U6SRUONhO222z8AvBR9bQAAAA"}}
   | (the tool could not)
   | The game data has not loaded yet. Try again in a moment.
-check control searches
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":true,"filters":{},"items":0,"name":"Search 1"}

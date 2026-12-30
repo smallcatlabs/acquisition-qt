@@ -16,7 +16,7 @@ check search tabs
 check rows
   | [-] #24, "Market"
   |       Dragon Crown Close Helmet | price 3 chaos
-check control searches
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":true,"filters":{"type_filters.category":{"value":"helm"}},"items":1,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>","trade_link_notes":["The site has no type \"helm\"."]}

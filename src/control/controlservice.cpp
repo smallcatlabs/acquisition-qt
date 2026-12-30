@@ -415,7 +415,7 @@ mcp::Called ControlService::call(const mcp::Tool &tool, const QJsonObject &argum
     case ControlToolId::Items:
         return items(arguments);
     case ControlToolId::Searches:
-        return searches();
+        return searches(arguments);
     case ControlToolId::OpenSearch:
         return openSearch(arguments);
     case ControlToolId::CloseSearch:
@@ -955,7 +955,8 @@ std::vector<ItemLocation> ControlService::everyPlace() const
 }
 
 QJsonObject ControlService::searchRow(const Search &tab,
-                                      const std::vector<ItemLocation> &everywhere) const
+                                      const std::vector<ItemLocation> &everywhere,
+                                      bool full) const
 {
     // Counted as `items` counts for {"search": {"tab": <this tab>}}, by the
     // same function, so the two say one number: a search of the call's own
@@ -980,7 +981,12 @@ QJsonObject ControlService::searchRow(const Search &tab,
     if (!asked.value(kOffKey).toArray().isEmpty()) {
         row.insert(kOffKey, asked.value(kOffKey));
     }
-    // As Export Trade Link writes it for the tab the window shows.
+    // As Export Trade Link writes it for the tab the window shows. Only
+    // where it is asked for: a link is long, and says again what `filters`
+    // says.
+    if (!full) {
+        return row;
+    }
     if (const auto written = m_main_window.TradeLinkTo(tab)) {
         row.insert("trade_link", written->link);
         if (!written->notes.isEmpty()) {
@@ -990,12 +996,16 @@ QJsonObject ControlService::searchRow(const Search &tab,
     return row;
 }
 
-mcp::Called ControlService::searches() const
+mcp::Called ControlService::searches(const QJsonObject &arguments) const
 {
+    const auto full = FullAsked(arguments, kFullSearches);
+    if (!full) {
+        return mcp::Text(full.error(), true);
+    }
     const std::vector<ItemLocation> everywhere = everyPlace();
     QJsonArray rows;
     for (const Search *tab : m_main_window.SearchTabs()) {
-        rows.append(searchRow(*tab, everywhere));
+        rows.append(searchRow(*tab, everywhere, *full));
     }
     return Json({{"searches", rows}});
 }
@@ -1082,10 +1092,10 @@ mcp::Called ControlService::openSearch(const QJsonObject &arguments)
                              named.empty() ? std::nullopt : std::optional(named.front()));
     // The tab is the one the window now shows. Its row is read afterwards,
     // so it says what the tab holds, which is what the search form took.
-    return Json(
-        {{"tab", named.empty() ? "made" : "filters replaced"},
-         {"notes", QJsonArray::fromStringList(*notes)},
-         {"searches", QJsonArray{searchRow(*m_main_window.ShownSearchTab(), everyPlace())}}});
+    return Json({{"tab", named.empty() ? "made" : "filters replaced"},
+                 {"notes", QJsonArray::fromStringList(*notes)},
+                 {"searches",
+                  QJsonArray{searchRow(*m_main_window.ShownSearchTab(), everyPlace(), false)}}});
 }
 
 mcp::Called ControlService::closeSearch(const QJsonObject &arguments)

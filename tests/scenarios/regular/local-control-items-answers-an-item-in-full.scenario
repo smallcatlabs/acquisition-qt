@@ -2,12 +2,12 @@
 # an item in full with `detail` as `full`: its row, and with it why it is a
 # legacy item if it is one, its influences, and the item as text. Named by
 # `id`, that is one item, or several in one call; it is what the tool `show`
-# of 0.20 answered, which is gone. The text is the game's own where the window offers "Copy
-# for PoB" for the item, and the tooltip's for any other: in the sandbox's
-# game data a helmet, a jewel and a belt are the first kind, a body armour
-# and a gem the second. An item's influences are a key of their own, since
-# only the game's text says them. A row leaves out what says nothing: an
-# item without a price has no `price_from`.
+# of 0.20 answered, which is gone. The text is the game's own where the
+# window offers "Copy for PoB" for the item, and the tooltip's for any other:
+# in the sandbox's game data a helmet, a jewel and a belt are the first kind,
+# a body armour and a gem the second. An item's influences are a key of their
+# own, since only the game's text says them. A row leaves out what says
+# nothing: an item without a price has no `price_from`.
 setting local_control true
 start
 login

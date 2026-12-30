@@ -79,7 +79,10 @@ those: they are the user's.
   refuses: the refusal names what to write.) `search` also takes a search
   tab of the window by name, or a trade site link. A search that is not
   read whole is refused, never run in part: the sentence names what there
-  is, so fix the call from it.
+  is, so fix the call from it. To give the user a link that opens one of
+  their search tabs on the trade site, ask `searches` with
+  `"detail": "full"`: a row then has `trade_link`. Without it no row has
+  one, since a link is long and says what `filters` says.
 - **Leave a search in the window.** `open_search` takes the same `search`
   and puts it on a search tab that the user then sees, with the filters in
   the search form to go on from. Use it when the user wants to look at the

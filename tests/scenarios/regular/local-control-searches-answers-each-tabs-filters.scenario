@@ -21,7 +21,7 @@ click Import Trade Link
 check search tabs
   |   Search 1 [3]
   | > Search 2 [1]
-check control searches
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":false,"filters":{"acquisition.priced":{"choice":true},"misc_filters.ilvl":{"min":70},"type_filters.rarity":{"value":"Rare"}},"items":3,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"min":70}}},"type_filters":{"disabled":false,"filters":{"rarity":{"option":"rare"}}}}}>","trade_link_notes":["The site has no filter \"Priced\"."]},

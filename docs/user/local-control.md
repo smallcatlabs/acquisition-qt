@@ -684,13 +684,11 @@ acquisition control searches
 ```
 {
     "searches": [
-        {"current":true,"filters":{},"items":212,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…"},
-        {"current":false,"filters":{"acquisition.priced":{"choice":false},"armour_filters.ar":{"min":300},"misc_filters.ilvl":{"min":75},"type_filters.category":{"value":"rings"}},"items":3,"name":"Rings","off":["armour"],"trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…","trade_link_notes":["The site has no filter \"Priced\"."]}
+        {"current":true,"filters":{},"items":212,"name":"Search 1"},
+        {"current":false,"filters":{"acquisition.priced":{"choice":false},"armour_filters.ar":{"min":300},"misc_filters.ilvl":{"min":75},"type_filters.category":{"value":"rings"}},"items":3,"name":"Rings","off":["armour"]}
     ]
 }
 ```
-
-The links are cut short here.
 
 - `searches` has a row for each [search tab](searching.md#search-tabs) of
   the window, in their order there. `name` is the tab's name without the
@@ -721,13 +719,29 @@ The links are cut short here.
   its choices, or a stat's name that none of your items and no game data
   has. The row has it as the tab holds it, and `tab` runs the tab as it is;
   given back as `filters` it is refused, and the answer names what there is.
-- `trade_link` is the tab's search as a link of the Path of Exile trade site:
-  the link [**Export Trade Link**](trade-links.md#copying-a-search-as-a-trade-site-link)
+- With `"detail": "full"` a row also has `trade_link`, the tab's search as a
+  link of the Path of Exile trade site:
+
+  ```
+  acquisition control searches '{"detail": "full"}'
+  ```
+
+  ```
+  {"current":false,"filters":{…},"items":3,"name":"Rings","off":["armour"],"trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…","trade_link_notes":["The site has no filter \"Priced\"."]}
+  ```
+
+  It is the link [**Export Trade Link**](trade-links.md#copying-a-search-as-a-trade-site-link)
   copies for the tab, for the league chosen in the list beside that button.
   `trade_link_notes` is in the row when something of the search is not in the
   link, or means something else on the site, and lists it. A session of Path
   of Exile 2 has neither, since the link is of the Path of Exile 1 trade
   site; and no session has them before the game data has loaded.
+
+  *Changed in 0.21:* in version 0.20 every row had its link. A link is some
+  hundreds of characters that say again what `filters` says, so it is
+  answered where it is asked for: to open the search on the trade site.
+  `full` is the one value of `detail`, as it is in
+  [`items`](#an-item-in-full-detail), and any other is refused.
 
 The tool does not open a tab, and changes none.
 
@@ -741,7 +755,7 @@ acquisition control open_search '{"name": "Unpriced rings", "search": {"filters"
 {
     "notes": [],
     "searches": [
-        {"current":true,"filters":{"acquisition.priced":{"choice":false},"type_filters.category":{"value":"rings"}},"items":3,"name":"Unpriced rings","trade_link":"https://www.pathofexile.com/trade/search/Standard/H4sI…","trade_link_notes":["The site has no filter \"Priced\"."]}
+        {"current":true,"filters":{"acquisition.priced":{"choice":false},"type_filters.category":{"value":"rings"}},"items":3,"name":"Unpriced rings"}
     ],
     "tab": "made"
 }
@@ -776,7 +790,8 @@ form shows the filters, which you can go on editing.
   then no tab is made or changed.
 - `searches` in the answer has one row: the row the tool
   [`searches`](#searches) answers for the tab, with the filters as the tab
-  now holds them and, as `items`, how many of your items match. `notes` is
+  now holds them and, as `items`, how many of your items match. It has no
+  `trade_link`: `searches` with `"detail": "full"` answers the tab's. `notes` is
   for a search that is a trade site link, and is empty otherwise: a sentence
   for each thing the link asks that the tab does not, where **Import Trade
   Link** shows a message.

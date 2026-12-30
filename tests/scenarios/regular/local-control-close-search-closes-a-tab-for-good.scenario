@@ -13,7 +13,7 @@ check control open_search {"name": "Helmets", "search": {"filters": {"type_filte
   | {
   |     "notes": [],
   |     "searches": [
-  |         {"current":true,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"Helmets","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"type_filters":{"disabled":false,"filters":{"category":{"option":"armour.helmet"}}}}}>"}
+  |         {"current":true,"filters":{"type_filters.category":{"value":"helmets"}},"items":1,"name":"Helmets"}
   |     ],
   |     "tab": "made"
   | }
@@ -21,7 +21,7 @@ check control open_search {"name": "Rare", "search": {"filters": {"type_filters.
   | {
   |     "notes": [],
   |     "searches": [
-  |         {"current":true,"filters":{"type_filters.rarity":{"value":"Rare"}},"items":6,"name":"Rare","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"type_filters":{"disabled":false,"filters":{"rarity":{"option":"rare"}}}}}>"}
+  |         {"current":true,"filters":{"type_filters.rarity":{"value":"Rare"}},"items":6,"name":"Rare"}
   |     ],
   |     "tab": "made"
   | }
@@ -91,7 +91,7 @@ check control open_search {"name": "Twin", "search": {}}
   | {
   |     "notes": [],
   |     "searches": [
-  |         {"current":true,"filters":{},"items":7,"name":"Twin","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}
+  |         {"current":true,"filters":{},"items":7,"name":"Twin"}
   |     ],
   |     "tab": "made"
   | }
@@ -99,7 +99,7 @@ check control open_search {"name": "Other", "search": {"filters": {"misc_filters
   | {
   |     "notes": [],
   |     "searches": [
-  |         {"current":true,"filters":{"misc_filters.ilvl":{"max":46}},"items":2,"name":"Other","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}],"filters":{"misc_filters":{"disabled":false,"filters":{"ilvl":{"max":46}}}}}>"}
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"max":46}},"items":2,"name":"Other"}
   |     ],
   |     "tab": "made"
   | }
@@ -162,7 +162,7 @@ restart
 login
 check search tabs
   | > Search 6 [7]
-check control searches
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":true,"filters":{},"items":7,"name":"Search 6","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"}

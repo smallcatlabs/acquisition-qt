@@ -140,6 +140,9 @@ inline constexpr const char *kDetailArgument = "detail";
 inline constexpr const char *kFullDetail = "full";
 inline constexpr const char *kFullItems
     = "each row of `items` the item's `text`, `legacy` and `influences`";
+inline constexpr const char *kFullSearches
+    = "each row of `searches` its `trade_link`, and `trade_link_notes` where the link leaves "
+      "something out";
 
 // How many rows `items` answers at most where the call gives no `limit`:
 // fewer in full, since a row in full is several times a plain one.

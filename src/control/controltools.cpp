@@ -466,7 +466,9 @@ const std::vector<ControlTool> &ControlTools()
                       "Item`, `Fractured Item`. A row in full is several times a plain one, "
                       "so without `limit` an answer in full has at most %1 rows, where a plain "
                       "one has %2; a `limit` given is as given. With `id` it says one item "
-                      "in full, or several in one call.")
+                      "in full, or several in one call. The tool `searches` takes `detail` "
+                      "too, and there `full` adds a tab's `trade_link`: the topic `searches` "
+                      "says it.")
                   .arg(kFullRowsUnlessLimited)
                   .arg(kRowsUnlessLimited)),
           LimitArgument(),
@@ -478,8 +480,8 @@ const std::vector<ControlTool> &ControlTools()
          "Lists the search tabs of Acquisition's window: the `name` of each, which `search` of "
          "`items` takes as `tab`; its `filters`, and `off` where it switches groups off, as "
          "`search` takes them, so a tab's search can be given back with a value changed; how "
-         "many `items` match it now; whether the window shows it (`current`); and its search "
-         "as a `trade_link`. No tab is shown or changed.",
+         "many `items` match it now; and whether the window shows it (`current`). No tab is "
+         "shown or changed.",
          "Lists the search tabs of Acquisition's window, in their order there. The answer is "
          "one JSON object whose `searches` has a row for each tab: its `name`, which is what "
          "`search` of `items` takes as `tab`; how many `items` match its filters now, which "
@@ -496,15 +498,20 @@ const std::vector<ControlTool> &ControlTools()
          "ask what `search` refuses of a caller, which is text typed into the Type list "
          "that is none of its choices, or a modifier's name that no item and no game data "
          "has now: `filters` has it as the tab holds it, `tab` runs it, and given back as "
-         "`filters` it is refused in the sentence that names what there is. `trade_link` "
-         "is the tab's search as a link of the Path of Exile 1 "
-         "trade site, as the window's Export Trade Link copies it, for the league chosen "
-         "beside that button: `search` of `items` takes it as `trade`. `trade_link_notes`, "
-         "where the row has it, lists what of the search the link leaves out or the site "
-         "reads differently. A session of Path of Exile 2 has no `trade_link`, and neither "
-         "has any session until the game data has loaded. No tab is shown or changed: "
-         "`open_search` is the tool that gives a tab filters.",
-         {},
+         "`filters` it is refused in the sentence that names what there is. With `detail` "
+         "a row also has the tab's search as a link of the trade site. No tab is shown or "
+         "changed: `open_search` is the tool that gives a tab filters.",
+         {DetailArgument(kFullSearches,
+                         "For a link to give the user: `filters` says the same, shorter.",
+                         "`trade_link` is the tab's search as a link of the Path of Exile 1 trade "
+                         "site, as the window's Export Trade Link copies it, for the league "
+                         "chosen beside that button: `search` of `items` takes it as `trade`. "
+                         "`trade_link_notes`, where the row has it, lists what of the search "
+                         "the link leaves out or the site reads differently. A session of Path "
+                         "of Exile 2 has no `trade_link`, and neither has any session until "
+                         "the game data has loaded. A link is long, and says again what "
+                         "`filters` says: it is for the user to open on the trade site, and a "
+                         "search is given back to `items` or `open_search` by its `filters`.")},
          ControlKind::Look},
         {ControlToolId::OpenSearch,
          "open_search",
@@ -536,8 +543,9 @@ const std::vector<ControlTool> &ControlTools()
          "The answer is one JSON object. `tab` is `made` for a new tab and `filters "
          "replaced` for one that was there. `searches` has one row, which is the row the "
          "tool `searches` answers for the tab: its `name`, its `filters` and `off` as they "
-         "now are, how many `items` match them, `current`, which is true, and its "
-         "`trade_link`. `notes` is empty unless `search` is a trade link, and then has a "
+         "now are, how many `items` match them, and `current`, which is true. It has no "
+         "`trade_link`: `searches` with `detail` says a tab's. `notes` is empty unless `search` is "
+         "a trade link, and then has a "
          "sentence for each thing the link asks that the tab does not ask, or reads "
          "differently than the trade site does. The tab is stored with the window's other "
          "search tabs, as one the user made: it is there after a restart. What the user "

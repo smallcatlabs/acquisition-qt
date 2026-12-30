@@ -20,7 +20,7 @@ click + Add Stat Group
 check search tabs
   |   Search 1 [7]
   | > Search 2 [2]
-check control searches
+check control searches {"detail": "full"}
   | {
   |     "searches": [
   |         {"current":false,"filters":{},"items":7,"name":"Search 1","trade_link":"https://www.pathofexile.com/trade/search/Hardcore/<{"status":{"option":"any"},"stats":[{"type":"and","filters":[]}]}>"},
