@@ -3,7 +3,7 @@
 # in force comes from, why it is a legacy item if it is one, and the item as
 # text. The text is the game's own where the window offers "Copy for PoB"
 # for the item, and the tooltip's for any other: in the sandbox's game data a
-# helmet and a jewel are the first kind, a belt, a body armour and a gem the
+# helmet, a jewel and a belt are the first kind, a body armour and a gem the
 # second. An item's influences are a key of their own, since only the game's
 # text says them. An id that no item has is refused.
 setting local_control true
@@ -59,12 +59,12 @@ check control show {"id": "a84df7a078daaee8089b209fdb12e99250dad802c54753a23a475
   |     ]
   | }
 
-# Priced by its tab's name in the game. It has the Redeemer's influence, and
-# its text is the tooltip's, which does not say so.
+# Priced by its tab's name in the game. It has the Redeemer's influence,
+# which its text says in its last line and `influences` says in any case.
 check control show {"id": "5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527"}
   | {
   |     "items": [
-  |         {"id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","influences":["Redeemer Item"],"item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare","text":"Sol Buckle Chain Belt\n--------\nRequires Level 64\n--------\n+19 to maximum Energy Shield\n--------\n+69 to maximum Life\n+33% to Lightning Resistance\n19% increased Flask Charges gained\n33% increased Projectile Attack Damage during any Flask Effect"}
+  |         {"category":"belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","influences":["Redeemer Item"],"item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare","text":"Item Class: Belts\nRarity: Rare\nSol Buckle\nChain Belt\n--------\nRequirements:\nLevel: 64\n--------\nItem Level: 80\n--------\n{ Implicit Modifier }\n+19 to maximum Energy Shield\n--------\n{ Explicit Modifier }\n+69 to maximum Life\n{ Explicit Modifier }\n+33% to Lightning Resistance\n{ Explicit Modifier }\n19% increased Flask Charges gained\n{ Explicit Modifier }\n33% increased Projectile Attack Damage during any Flask Effect\n--------\nRedeemer Item"}
   |     ]
   | }
 

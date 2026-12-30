@@ -212,6 +212,17 @@ Labyrinth enchanted too (#837).
 from the excerpt in `../payloads-repoe`, game version 3.30.0.6: the maps named
 without a tier (#920).
 
+`Metadata/Items/Rings/Ring9` (Moonstone Ring), `Metadata/Items/Belts/Belt2`
+(Chain Belt) and `Metadata/Items/Jewels/JewelAbyssRanged` (Searching Eye
+Jewel) were copied on 2026-12-30 from the excerpt in `../scenes-repoe`, game
+version 3.30.0.9.2: the bases of the ring, the belt and the second abyss jewel
+of the scenes a scenario starts with (`stash-priced-by-name.json`), which had
+no category in a scenario's game data, so that a search by the category
+*Rings* or *Belts* found nothing there (#985). The body armour and the
+support gem of those scenes (`stash-two-items.json`: Loricated Ringmail and
+Iron Will Support) still have no entry: an item without a category is a case
+too.
+
 ## `base_items_several_classes.json`
 
 The six entries of `base_items.min.json` for three names the game data

@@ -21,11 +21,27 @@ check rows
 check control items {"search": {"filters": {"misc_filters.ilvl": {"min": 75}}}}
   | {
   |     "items": [
-  |         {"id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
-  |         {"id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |         {"category":"belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"},
+  |         {"category":"rings","id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
   |     ],
   |     "left_out": 0,
   |     "matched": 2,
+  |     "matched_nothing": {},
+  |     "notes": []
+  | }
+
+# What a row says as `category` is a choice of the filter Category, and can
+# be given back to it: the ring's row above says `rings`. The sandbox's game
+# data has the base types of the ring, of the belt and of both jewels
+# (tests/fixtures/repoe/README.md), and not that of the body armour or of
+# the gem, whose rows have no `category`.
+check control items {"search": {"filters": {"type_filters.category": {"value": "rings"}}}}
+  | {
+  |     "items": [
+  |         {"category":"rings","id":"23cb8346df77e39d0a75c73a7a94dd6d9c0fd6499917a0584750bad206f25565","item_level":78,"name":"Hypnotic Finger Moonstone Ring","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |     ],
+  |     "left_out": 0,
+  |     "matched": 1,
   |     "matched_nothing": {},
   |     "notes": []
   | }

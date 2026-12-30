@@ -68,7 +68,7 @@ check control items {"search": {"filters": {"acquisition.name":{"query":"close"}
 check control items {"search": {"filters": {"acquisition.priced":{"choice":true},"misc_filters.ilvl":{"min":79},"type_filters.rarity":{"value":"Rare"}}}}
   | {
   |     "items": [
-  |         {"id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
+  |         {"category":"belts","id":"5d421bd8c47915e416b0037d80ca09a8320f6a3e5fb3fad3334e4806dd166527","item_level":80,"name":"Sol Buckle Chain Belt","place":"~price 2 chaos","place_id":"841d47b994","price":"price 2 chaos","price_from":"tab name","rarity":"Rare"}
   |     ],
   |     "left_out": 0,
   |     "matched": 1,
