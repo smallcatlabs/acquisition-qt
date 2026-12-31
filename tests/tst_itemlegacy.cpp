@@ -686,6 +686,8 @@ void ItemLegacyTest::aUniqueThatCanNoLongerBeObtainedIsDiscontinued_data()
     QTest::newRow("First Snow") << unique("First Snow", "Cobalt Jewel") << gone;
     // The same unique as a foil.
     QTest::newRow("a foil") << unique("Kaltensoul", "Painted Buckler", 10) << gone;
+    // The other frame the API's reference gives a foil; no reply has had it.
+    QTest::newRow("a foil of frame 9") << unique("Kaltensoul", "Painted Buckler", 9) << gone;
     // The notes: uniques Path of Building's lists do not have, and one it
     // has and does not mark.
     QTest::newRow("a unique map") << unique("The Beachhead", "Map (Tier 15)")

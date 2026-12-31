@@ -214,8 +214,8 @@ area = "search"
 kind = "edge"
 file = "src/filters/filtermatchers.cpp"
 what = "The 'any non-unique' rarity choice no longer matches rare items"
-old = 'return (query == choices[3]) || (query == choices[6]);'
-new = 'return (query == choices[3]);'
+old = '|| ((state.value == choices[6]) && (choices.indexOf(rarity) <= 3))'
+new = '|| ((state.value == choices[6]) && (choices.indexOf(rarity) <= 2))'
 
 [[mutant]]
 id = "SRCH04"
@@ -223,8 +223,11 @@ area = "search"
 kind = "edge"
 file = "src/filters/filtermatchers.cpp"
 what = "An item that lacks the property passes a min/max filter on it"
-old = 'return !state.min.has_value() && !state.max.has_value();'
-new = 'return true;'
+old = '''
+return payload.absent ? Within(*payload.absent, state.min, state.max)
+                              : (!state.min.has_value() && !state.max.has_value());'''
+new = '''
+return true;'''
 
 [[mutant]]
 id = "SRCH05"
@@ -334,8 +337,8 @@ area = "search"
 kind = "wiring"
 file = "src/filters/filterspec.cpp"
 what = "The Split filter reads whether an item is mirrored (a flag wired to another flag's accessor)"
-old = '''flag("misc_filters.split", "Split", [](const Item &item) { return item.split(); })'''
-new = '''flag("misc_filters.split", "Split", [](const Item &item) { return item.mirrored(); })'''
+old = 'return item.split();'
+new = 'return item.mirrored();'
 
 [[mutant]]
 id = "SRCH32"
@@ -379,8 +382,12 @@ area = "search"
 kind = "edge"
 file = "src/filters/filterspec.cpp"
 what = "An item without quality has quality -1 for the Quality filter ('at least 0' no longer finds it)"
-old = 'defaultProperty("misc_filters.quality", "Quality", "Quality", FilterGroup::Misc, 0.0));'
-new = 'defaultProperty("misc_filters.quality", "Quality", "Quality", FilterGroup::Misc, -1.0));'
+old = '''
+                                    FilterGroup::Misc,
+                                    0.0));'''
+new = '''
+                                    FilterGroup::Misc,
+                                    -1.0));'''
 
 [[mutant]]
 id = "SRCH37"
@@ -424,9 +431,13 @@ area = "search"
 kind = "edge"
 file = "src/filters/filtermatchers.cpp"
 what = "The rarity choice 'Unique (Foil)' no longer finds a foil"
-old = '''        case poe::FrameType::Foil:
-        case poe::FrameType::SupporterFoil:'''
-new = '''        case poe::FrameType::SupporterFoil:'''
+old = '''
+    case poe::FrameType::Foil:
+    case poe::FrameType::SupporterFoil:
+'''
+new = '''
+    case poe::FrameType::Foil:
+'''
 
 [[mutant]]
 id = "SRCH42"
@@ -685,10 +696,10 @@ new = '{"+#% to All Resistances", 3}'
 id = "ITEM23"
 area = "items"
 kind = "edge"
-file = "src/item.cpp"
-what = "A catalyst's quality takes the place of the item's plain Quality"
-old = 'catalyst = line->number;'
-new = 'return line->number;'
+file = "src/propertytable.cpp"
+what = "A catalyst's quality, and a map's, is not read as Quality"
+old = '''if (name.startsWith("Quality (")) {'''
+new = '''if (name == "Quality (") {'''
 
 [[mutant]]
 id = "ITEM24"
@@ -1303,8 +1314,8 @@ area = "unreached"
 kind = "data"
 file = "src/tradelink.cpp"
 what = "A trade-site link's min and max are read swapped into a min/max filter"
-old = '*bounds = {.min = value.min, .max = value.max};'
-new = '*bounds = {.min = value.max, .max = value.min};'
+old = 'read = {.min = value.min, .max = value.max};'
+new = 'read = {.min = value.max, .max = value.min};'
 
 [[mutant]]
 id = "X13"
