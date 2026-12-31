@@ -1,0 +1,301 @@
+5 item(s)
+
+=== Brimstone Knuckle Hydrascale Gauntlets
+id: 79702f51c50b7c0993dfd1886ff9f789b78ea72a4e4adc76db85ac171c80bb91
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'gloves', item level 86, 2x2, count 1
+flags: identified, crafted, path of building item
+influence: searing exarch, eater of worlds
+sockets: R-B-G A (4 sockets, 3 linked; r1 g1 b1 w0)
+properties:
+  Armour = 261 (number 261)
+  Evasion Rating = 261 (number 261)
+  Quality = 20 (number 20)
+requirements: Dex 98, Int 155, Level 70, Str 98
+mod table:
+  #% increased Armour and Evasion = 96
+  #% increased Attack Speed = 8
+  +# to maximum Life = 107
+  +# total maximum Life = 107
+  +#% total Attack Speed = 8
+  Attacks have #% chance to Maim on Hit = 25
+  Gain # Mana per Enemy Killed = 21
+  Has 1 Abyssal Socket = 0
+  Minions deal #% increased Damage = 19
+  crafted Minions deal #% increased Damage = 19
+  explicit #% increased Armour and Evasion = 96
+  explicit +# to maximum Life = 107
+  explicit Gain # Mana per Enemy Killed = 21
+  explicit Has 1 Abyssal Socket = 0
+  explicit Minions deal #% increased Damage = 19
+  implicit #% increased Attack Speed = 8
+  implicit Attacks have #% chance to Maim on Hit = 25
+path of building:
+  Item Class: Gloves
+  Rarity: Rare
+  Brimstone Knuckle
+  Hydrascale Gauntlets
+  --------
+  Quality: +20% (augmented)
+  Armour: 261 (augmented)
+  Evasion Rating: 261 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Str: 98
+  Dex: 98
+  Int: 155
+  --------
+  Sockets: R-B-G A 
+  --------
+  Item Level: 86
+  --------
+  { Implicit Modifier }
+  Attacks have 25% chance to Maim on Hit
+  { Implicit Modifier }
+  8% increased Attack Speed
+  --------
+  { Explicit Modifier }
+  Has 1 Abyssal Socket
+  { Explicit Modifier }
+  96% increased Armour and Evasion
+  { Explicit Modifier }
+  +107 to maximum Life
+  { Explicit Modifier }
+  Gain 21 Mana per Enemy Killed
+  { Master Crafted Modifier }
+  Minions deal 19% increased Damage
+  Searing Exarch Item
+  Eater of Worlds Item
+tooltip:
+  <center><font color='#fff'>Brimstone Knuckle Hydrascale Gauntlets</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Armour: <font color='#88f'>261</font><br>
+  Evasion Rating: <font color='#88f'>261</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>98</font>, Dex <font color='#fff'>98</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Attacks have 25% chance to Maim on Hit<br>
+  8% increased Attack Speed</font><br>
+  <hr>
+  <font color='#88f'>Has 1 Abyssal Socket<br>
+  96% increased Armour and Evasion<br>
+  +107 to maximum Life<br>
+  Gain 21 Mana per Enemy Killed</font><br>
+  <font color='#b4b4ff'>Minions deal 19% increased Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Brimstone Knuckle Hydrascale Gauntlets
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 261
+  armour_filters.ev = 261
+  socket_filters.sockets: 4 (r1 g1 b1 w0)
+  socket_filters.links: 3 (r1 g1 b1 w0)
+  req_filters.lvl = 70
+  req_filters.str = 98
+  req_filters.dex = 98
+  req_filters.int = 155
+  misc_filters.quality = 20
+  misc_filters.ilvl = 86
+  yes: misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified, misc_filters.crafted
+
+=== Flesh and Stone
+id: 39690e0cdfa596021c64c53a2017f5b832bb340889bd18fdc6e3c91bcc4a97b8
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 2.00 sec
+  Level = 20 (number 20)
+  Reservation = 25% Mana
+requirements: Dex 68, Level 70, Str 98
+mod table:
+  #% increased Cooldown Recovery Rate = 50
+  explicit #% increased Cooldown Recovery Rate = 50
+tooltip:
+  <center><font color='#fff'>Flesh and Stone</font><hr>
+  Spell, Aura, AoE, Stance, Physical<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation: <font color='#fff'>25% Mana</font><br>
+  Cooldown Time: <font color='#fff'>2.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>98</font>, Dex <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Base Aura radius is 2.8 metres<br>
+  50% increased Cooldown Recovery Rate<br>
+  While in Blood Stance, Aura makes Enemies take up to 20% more Physical Damage from Hits<br>
+  While in Sand Stance, Buff makes you take up to 19% less Damage from Enemies in Aura</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Flesh and Stone
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.str = 98
+  req_filters.dex = 68
+  misc_filters.gem_level = 20
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Frostblink
+id: b2251504595c5b418e0b76c17999647176db443fdcdcca5f8fd228742fea5d6e
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 2.60 sec
+  Cost = 22 Mana
+  Critical Strike Chance = 7.50% (number 7.5)
+  Effectiveness of Added Damage = 250% (number 250)
+  Level = 20 (number 20)
+requirements: Int 155, Level 70
+mod table:
+  Deals # to # Cold Damage = 1430
+  explicit Deals # to # Cold Damage = 1430
+tooltip:
+  <center><font color='#fff'>Frostblink</font><hr>
+  Spell, Movement, Duration, Cold, Travel, Blink, AoE<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>22 Mana</font><br>
+  Cooldown Time: <font color='#fff'>2.60 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>250%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Deals 1144 to 1716 Cold Damage<br>
+  Base duration is 3.00 seconds<br>
+  +0.3 metres to radius<br>
+  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area<br>
+  99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area<br>
+  38% increased maximum travel distance</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Frostblink
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 7.5
+  req_filters.lvl = 70
+  req_filters.int = 155
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Unearth
+id: c7d2156dc512407f3a59f774960a92a440bd9adf6605c12de813deda15f6acfd
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.30 sec
+  Cost = 10 Mana
+  Critical Strike Chance = 10.00% (number 10)
+  Effectiveness of Added Damage = 140% (number 140)
+  Level = 20 (number 20)
+requirements: Dex 98, Int 68, Level 70
+mod table:
+  Deals # to # Physical Damage = 759
+  Projectiles Pierce all Targets = 0
+  explicit Deals # to # Physical Damage = 759
+  explicit Projectiles Pierce all Targets = 0
+tooltip:
+  <center><font color='#fff'>Unearth</font><hr>
+  Spell, Projectile, AoE, Physical<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>10 Mana</font><br>
+  Cast Time: <font color='#fff'>0.30 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>10.00%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>140%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>98</font>, Int <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Deals 607 to 911 Physical Damage<br>
+  Projectiles Pierce all Targets<br>
+  Spawned corpses are Level 70<br>
+  Maximum of 10 corpses allowed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Unearth
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 10
+  req_filters.lvl = 70
+  req_filters.dex = 98
+  req_filters.int = 68
+  misc_filters.gem_level = 20
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Hollow Leer Ghastly Eye Jewel
+id: 82c8097ea052267d9764246f2fc6477a59d338eefe6845cb14a94409a0f9406a
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'abyss jewels', item level 83, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 52
+mod table:
+  Minions deal # to # additional Chaos Damage = 19
+  Minions deal # to # additional Cold Damage = 14
+  Minions have #% chance to Poison Enemies on Hit = 15
+  Minions have #% increased Movement Speed = 6
+  explicit Minions deal # to # additional Chaos Damage = 19
+  explicit Minions deal # to # additional Cold Damage = 14
+  explicit Minions have #% chance to Poison Enemies on Hit = 15
+  explicit Minions have #% increased Movement Speed = 6
+path of building:
+  Item Class: Abyss Jewels
+  Rarity: Rare
+  Hollow Leer
+  Ghastly Eye Jewel
+  --------
+  Abyss
+  --------
+  Requirements:
+  Level: 52
+  --------
+  Item Level: 83
+  --------
+  { Explicit Modifier }
+  Minions have 6% increased Movement Speed
+  { Explicit Modifier }
+  Minions have 15% chance to Poison Enemies on Hit
+  { Explicit Modifier }
+  Minions deal 15 to 23 additional Chaos Damage
+  { Explicit Modifier }
+  Minions deal 11 to 17 additional Cold Damage
+tooltip:
+  <center><font color='#fff'>Hollow Leer Ghastly Eye Jewel</font><hr>
+  Abyss<br>
+  <hr>
+  Requires Level <font color='#fff'>52</font><br>
+  <hr>
+  <font color='#88f'>Minions have 6% increased Movement Speed<br>
+  Minions have 15% chance to Poison Enemies on Hit<br>
+  Minions deal 15 to 23 additional Chaos Damage<br>
+  Minions deal 11 to 17 additional Cold Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old modifier value): has "Minions have 6% increased Movement Speed", a value no modifier gives it today</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Hollow Leer Ghastly Eye Jewel
+  type_filters.category: Any Jewel; Abyss Jewels
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 52
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Old modifier value
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

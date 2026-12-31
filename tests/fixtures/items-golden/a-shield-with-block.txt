@@ -1,0 +1,90 @@
+1 item(s)
+
+=== Corruption Fend Steel Kite Shield
+id: 8befa5c01aa128aaf1b04a85c431a31909e5a951a820c1a4ef705e986f318b07
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'shields', item level 72, 2x3, count 1
+flags: identified, path of building item
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+properties:
+  Armour = 166 (number 166)
+  Chance to Block = 26% (number 26)
+  Energy Shield = 34 (number 34)
+  Quality = 14 (number 14)
+requirements: Int 60, Level 48, Str 60
+mod table:
+  # Life Regenerated per Second = 12.6
+  #% of Life Regenerated per Second = 0.83
+  +# to maximum Life = 76
+  +# to maximum Mana = 25
+  +# total maximum Life = 76
+  +# total maximum Mana = 25
+  Regenerate # Life per second = 12.6
+  Regenerate #% of Life per second = 0.83
+  explicit +# to maximum Life = 76
+  explicit +# to maximum Mana = 25
+  explicit Regenerate # Life per second = 12.6
+  explicit Regenerate #% of Life per second = 0.83
+path of building:
+  Item Class: Shields
+  Rarity: Rare
+  Corruption Fend
+  Steel Kite Shield
+  --------
+  Quality: +14% (augmented)
+  Chance to Block: 26%
+  Armour: 166 (augmented)
+  Energy Shield: 34 (augmented)
+  --------
+  Requirements:
+  Level: 48
+  Str: 60
+  Int: 60
+  --------
+  Sockets: B 
+  --------
+  Item Level: 72
+  --------
+  { Explicit Modifier }
+  +76 to maximum Life
+  { Explicit Modifier }
+  Regenerate 12.6 Life per second
+  { Explicit Modifier }
+  +25 to maximum Mana
+  { Explicit Modifier }
+  Regenerate 0.83% of Life per second
+tooltip:
+  <center><font color='#fff'>Corruption Fend Steel Kite Shield</font><hr>
+  Quality: <font color='#88f'>+14%</font><br>
+  Chance to Block: <font color='#fff'>26%</font><br>
+  Armour: <font color='#88f'>166</font><br>
+  Energy Shield: <font color='#88f'>34</font><br>
+  <hr>
+  Requires Level <font color='#fff'>48</font>, Str <font color='#fff'>60</font>, Int <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>+76 to maximum Life<br>
+  Regenerate 12.6 Life per second<br>
+  +25 to maximum Mana<br>
+  Regenerate 0.83% of Life per second</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Corruption Fend Steel Kite Shield
+  type_filters.category: Any Armour; Shields
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 166
+  armour_filters.es = 34
+  armour_filters.block = 26
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.lvl = 48
+  req_filters.str = 60
+  req_filters.int = 60
+  misc_filters.quality = 14
+  misc_filters.ilvl = 72
+  0: req_filters.dex
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

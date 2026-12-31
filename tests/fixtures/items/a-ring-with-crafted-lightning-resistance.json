@@ -1,0 +1,32 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvU2FwcGhpcmVSdWJ5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/7df6d65dfd/SapphireRuby.png",
+ "league": "Standard",
+ "id": "e5875a0579256198860b597b49afb69b3bcec7f58f5523b9a6826d8f3a86d9d4",
+ "name": "Blight Nail",
+ "typeLine": "Two-Stone Ring",
+ "baseType": "Two-Stone Ring",
+ "rarity": "Rare",
+ "ilvl": 55,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["33", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "+13% to Fire and Cold Resistances"}
+ ],
+ "explicitMods": [
+  {"description": "+25 to maximum Energy Shield"},
+  {"description": "19% increased Mana Regeneration Rate"},
+  {"description": "+15% to [PlayerItemRarity|Item Rarity]"},
+  {"description": "+29% to Fire Resistance"},
+  {"description": "+27% to Lightning Resistance", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

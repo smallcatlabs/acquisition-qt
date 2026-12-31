@@ -1,0 +1,99 @@
+1 item(s)
+
+=== Vortex League Crusader Boots
+id: 0275ca4f131a55ea77f0b3a6e564cc611843c47f53055e330cf4e0f956570d2b
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'boots', item level 85, 2x2, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: B R-B G (4 sockets, 2 linked; r1 g1 b2 w0)
+properties:
+  Armour = 189 (number 189)
+  Energy Shield = 38 (number 38)
+requirements: Int 62, Level 64, Str 62
+mod table:
+  #% increased Armour and Energy Shield = 37
+  #% increased Stun and Block Recovery = 15
+  +# to Strength = 33
+  +# to maximum Mana = 70
+  +# total maximum Life = 16.5
+  +# total maximum Mana = 70
+  +# total to Strength = 33
+  +#% to Item Rarity = 14
+  +#% to Lightning Resistance = 13
+  +#% total Elemental Resistance = 13
+  +#% total Resistance = 13
+  +#% total to Lightning Resistance = 13
+  explicit #% increased Armour and Energy Shield = 37
+  explicit #% increased Stun and Block Recovery = 15
+  explicit +# to Strength = 33
+  explicit +# to maximum Mana = 70
+  explicit +#% to Item Rarity = 14
+  explicit +#% to Lightning Resistance = 13
+  fractured +#% to Item Rarity = 14
+  pseudo #% increased Rarity of Items found = 14
+path of building:
+  Item Class: Boots
+  Rarity: Rare
+  Vortex League
+  Crusader Boots
+  --------
+  Armour: 189 (augmented)
+  Energy Shield: 38 (augmented)
+  --------
+  Requirements:
+  Level: 64
+  Str: 62
+  Int: 62
+  --------
+  Sockets: B R-B G 
+  --------
+  Item Level: 85
+  --------
+  { Fractured Modifier }
+  +14% to Item Rarity
+  { Explicit Modifier }
+  +33 to Strength
+  { Explicit Modifier }
+  37% increased Armour and Energy Shield
+  { Explicit Modifier }
+  +70 to maximum Mana
+  { Explicit Modifier }
+  +13% to Lightning Resistance
+  { Explicit Modifier }
+  15% increased Stun and Block Recovery
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Vortex League Crusader Boots</font><hr>
+  Armour: <font color='#88f'>189</font><br>
+  Energy Shield: <font color='#88f'>38</font><br>
+  <hr>
+  Requires Level <font color='#fff'>64</font>, Str <font color='#fff'>62</font>, Int <font color='#fff'>62</font><br>
+  <hr>
+  <font color='#a29162'>+14% to Item Rarity</font><br>
+  <font color='#88f'>+33 to Strength<br>
+  37% increased Armour and Energy Shield<br>
+  +70 to maximum Mana<br>
+  +13% to Lightning Resistance<br>
+  15% increased Stun and Block Recovery</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Vortex League Crusader Boots
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 189
+  armour_filters.es = 38
+  socket_filters.sockets: 4 (r1 g1 b2 w0)
+  socket_filters.links: 2 (r1 g1 b1 w0)
+  req_filters.lvl = 64
+  req_filters.str = 62
+  req_filters.int = 62
+  misc_filters.ilvl = 85
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

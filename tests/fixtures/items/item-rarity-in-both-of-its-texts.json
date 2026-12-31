@@ -1,12 +1,14 @@
 {
  "verified": false,
- "w": 2,
+ "w": 1,
  "h": 1,
  "icon": "https://web.poecdn.com/image/test.png",
+ "league": "Standard",
  "id": "made-up-item-rarity-in-both-of-its-texts",
  "name": "Made Up",
  "typeLine": "Gold Ring",
  "baseType": "Gold Ring",
+ "rarity": "Rare",
  "ilvl": 84,
  "identified": true,
  "explicitMods": [

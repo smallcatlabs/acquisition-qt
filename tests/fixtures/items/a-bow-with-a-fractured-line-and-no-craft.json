@@ -1,25 +1,47 @@
 {
  "verified": false,
- "w": 1,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzkiLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/df72fcbbcf/Bow9.png",
  "league": "Standard",
- "id": "made-up-a-bow-with-a-fractured-line-and-no-craft",
- "name": "Test Item",
- "typeLine": "Spine Bow",
- "baseType": "Spine Bow",
- "rarity": "Rare",
- "ilvl": 84,
- "identified": true,
- "explicitMods": [
-  {"description": "+25 to Strength", "flags": {"fractured": true}},
-  {"description": "+35% to Damage over Time Multiplier"},
-  {"description": "+36% to Lightning Resistance"}
- ],
+ "id": "5a7b255bab1841dcb4920e208698570e472be42ce54b46424adca1acfb03ead0",
  "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Vortex Reach",
+ "typeLine": "Maraketh Bow",
+ "baseType": "Maraketh Bow",
+ "rarity": "Rare",
+ "ilvl": 78,
+ "identified": true,
+ "properties": [
+  {"name": "Bow", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["61-92", 0]], "displayMode": 0, "type": 9},
+  {"name": "Elemental Damage", "values": [["110-236", 4], ["16-28", 5]], "displayMode": 0, "type": 10},
+  {"name": "Critical Strike Chance", "values": [["7.59%", 1]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.40", 0]], "displayMode": 0, "type": 13}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["71", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["222", 0]], "displayMode": 1, "type": 64}
+ ],
+ "implicitMods": [
+  {"description": "10% increased Movement Speed"}
+ ],
+ "explicitMods": [
+  {"description": "35% increased Damage with Poison", "flags": {"fractured": true}},
+  {"description": "25% chance to Poison on Hit", "flags": {"fractured": true}},
+  {"description": "Adds 110 to 236 Fire Damage"},
+  {"description": "Adds 16 to 28 Cold Damage"},
+  {"description": "38% increased Critical Strike Chance"},
+  {"description": "21% increased Stun Duration on Enemies"}
+ ],
  "frameType": 2,
  "frameTypeId": "Rare",
- "inventoryId": "Stash1",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
 }

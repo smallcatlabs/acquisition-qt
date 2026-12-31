@@ -1,0 +1,29 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUmluZzQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/ada62c2eb6/Ring4.png",
+ "league": "Standard",
+ "id": "32de6852a2c391969934a9ebe8cdb04ecf2430fcf8e0a9a7b034c3e6baa3ca59",
+ "fractured": true,
+ "name": "",
+ "typeLine": "Gold Ring of Excavation",
+ "baseType": "Gold Ring",
+ "rarity": "Magic",
+ "ilvl": 80,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["60", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "+15% to [PlayerItemRarity|Item Rarity]"}
+ ],
+ "explicitMods": [
+  {"description": "+24% to [PlayerItemRarity|Item Rarity]", "flags": {"fractured": true}}
+ ],
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

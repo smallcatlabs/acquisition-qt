@@ -1,0 +1,59 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvR2xvdmVzRGV4SW50MyIsInciOjIsImgiOjIsInNjYWxlIjoxLCJzZWFyaW5nIjp0cnVlLCJ0YW5nbGVkIjp0cnVlLCJmcmFjdHVyZWQiOnRydWV9XQ/d75e38f086/GlovesDexInt3.png",
+ "league": "Standard",
+ "id": "4708105be652a0bd35e787c76dcb415f0afb599d383f40fd7b904b2b655e0945",
+ "searing": true,
+ "tangled": true,
+ "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Apocalypse Grasp",
+ "typeLine": "Murder Mitts",
+ "baseType": "Murder Mitts",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Evasion Rating", "values": [["241", 1]], "displayMode": 0, "type": 17},
+  {"name": "Energy Shield", "values": [["64", 1]], "displayMode": 0, "type": 18},
+  {"name": "[Intangibility|Intangibility]", "values": [["9%", 0]], "displayMode": 0, "type": 110}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+  {"name": "Str", "values": [["155", 0]], "displayMode": 1, "type": 63, "suffix": "(gem)"},
+  {"name": "Dex", "values": [["111", 0]], "displayMode": 1, "type": 64, "suffix": "(gem)"},
+  {"name": "Int", "values": [["98", 0]], "displayMode": 1, "type": 65, "suffix": "(gem)"}
+ ],
+ "implicitMods": [
+  {"description": "+7% chance to Suppress Spell Damage"},
+  {"description": "Minions deal 19% increased Damage"}
+ ],
+ "explicitMods": [
+  {"description": "+12% chance to Suppress Spell Damage", "flags": {"fractured": true}},
+  {"description": "+47 to Dexterity"},
+  {"description": "+68 to Evasion Rating"},
+  {"description": "+26 to maximum Energy Shield"},
+  {"description": "+78 to maximum Life"},
+  {"description": "+31% to Chaos Resistance"},
+  {"description": "Minions deal 20% increased Damage", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TaGllbGRDaGFyZ2UiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/6d2723f822/ShieldCharge.png", "support": false, "league": "Standard", "id": "361974094acab877a022ae7ff30d7fc5176155d343b88dc69c69bd22aac544bf", "name": "", "typeLine": "Shield Charge", "baseType": "Shield Charge", "ilvl": 0, "identified": true, "properties": [{"name": "Attack, Melee, AoE, Movement, Travel, Physical", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["10 Mana", 0]], "displayMode": 0}, {"name": "Attack Time", "values": [["0.50 sec", 0]], "displayMode": 0}, {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0}, {"name": "Attack Damage", "values": [["100% of base", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["155", 0]], "displayMode": 1, "type": 63}], "secDescrText": "Charges at a targeted location or enemy, pushing away enemies in your path and repeatedly dealing off-hand damage in a small area in front of you. You deal damage in a larger area when you reach the target. The further you travel, the more damage you deal, and the greater your chance of stunning enemies.", "explicitMods": [{"description": "252 to 378 Base Off Hand Physical Damage"}, {"description": "8 to 12 Added Physical Damage per 15 Armour or Evasion Rating on Shield"}, {"description": "75% increased Stun Threshold reduction on enemies at Maximum charge distance"}, {"description": "100% more Damage with Hits at Maximum Charge Distance"}, {"description": "109% increased Movement Speed"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "S"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0Zhc3RlckF0dGFja3MiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/c3e1544a95/FasterAttacks.png", "support": true, "league": "Standard", "id": "fe9e63a515d20da1956e7c89e9a3c38e572c6b17739b8266203e76878f7b5d16", "name": "", "typeLine": "Faster Attacks Support", "baseType": "Faster Attacks Support", "ilvl": 0, "identified": true, "properties": [{"name": "Attack, Support", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["110%", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+12%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["111", 0]], "displayMode": 1, "type": 64}], "secDescrText": "Supports attack skills.", "explicitMods": [{"description": "Supported Skills have 50% increased Attack Speed"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 1, "colour": "D"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9QdXJpdHkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/0b82235250/Purity.png", "support": false, "league": "Standard", "id": "bea977fb8b659bba7e56a75043b0001eba0a568a5a0277abeab0d5abc4953f5f", "name": "", "typeLine": "Purity of Elements", "baseType": "Purity of Elements", "ilvl": 0, "identified": true, "corrupted": true, "properties": [{"name": "Aura, Spell, AoE", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Reservation", "values": [["50% Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.20 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["68", 0]], "displayMode": 1, "type": 63}, {"name": "Int", "values": [["98", 0]], "displayMode": 1, "type": 65}], "secDescrText": "Casts an aura that grants elemental resistances and elemental ailment immunity to you and your allies.", "explicitMods": [{"description": "+1.9 metres to radius"}, {"description": "You and nearby allies gain +39% to all Elemental Resistances"}, {"description": "You and nearby allies are Immune to all Elemental Ailments"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 2, "colour": "I"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L01vcnRhbENvbnZpY3Rpb24iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/39ae65a638/MortalConviction.png", "support": true, "league": "Standard", "id": "3a0772eec0e3e88379e23bcc170b1e01573a02831ddae9e9d79b6675d5fd3556", "name": "", "typeLine": "Eternal Blessing Support", "baseType": "Eternal Blessing Support", "ilvl": 0, "identified": true, "corrupted": true, "properties": [{"name": "Support, Aura, Blessing", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["111", 0]], "displayMode": 1, "type": 63}], "secDescrText": "Supports aura skills that reserve life or mana to create auras around you.", "explicitMods": [{"description": "Supported Skills have 24% increased Aura effect"}, {"description": "Supported Skills have no Reservation"}, {"description": "Supported Skills also count as Blessing Skills\nYou can only have one Aura on you from your Blessing Skills"}, {"description": "Your Non-Blessing Skills which Reserve Mana are Disabled while you have an Aura from a Supported Skill on you"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 3, "colour": "S"}
+ ]
+}

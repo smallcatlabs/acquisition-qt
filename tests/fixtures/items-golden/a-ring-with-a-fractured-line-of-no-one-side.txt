@@ -1,0 +1,53 @@
+1 item(s)
+
+=== Gold Ring of Excavation
+id: 32de6852a2c391969934a9ebe8cdb04ecf2430fcf8e0a9a7b034c3e6baa3ca59
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'rings', item level 80, 1x1, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+requirements: Level 60
+mod table:
+  +#% to Item Rarity = 39
+  explicit +#% to Item Rarity = 24
+  fractured +#% to Item Rarity = 24
+  implicit +#% to Item Rarity = 15
+  pseudo #% increased Rarity of Items found = 39
+path of building:
+  Item Class: Rings
+  Rarity: Magic
+  Gold Ring of Excavation
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 80
+  --------
+  { Implicit Modifier }
+  +15% to Item Rarity
+  --------
+  { Fractured Modifier }
+  +24% to Item Rarity
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Gold Ring of Excavation</font><hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>+15% to Item Rarity</font><br>
+  <hr>
+  <font color='#a29162'>+24% to Item Rarity</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Gold Ring of Excavation
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 60
+  misc_filters.ilvl = 80
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

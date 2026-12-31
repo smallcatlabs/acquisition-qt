@@ -2,18 +2,23 @@
  "verified": false,
  "w": 2,
  "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-strength-alone",
- "name": "Made Up",
- "typeLine": "Studded Belt",
- "baseType": "Studded Belt",
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmVsdDUiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MX1d/a513a7e6b4/Belt5.png",
+ "league": "Standard",
+ "id": "c3013905be5a0fb6fd532405aa1fc98c2a6e756140264f02a309b833c2efe2cf",
+ "influences": {"elder": true},
+ "elder": true,
+ "name": "",
+ "typeLine": "Heavy Belt",
+ "baseType": "Heavy Belt",
+ "rarity": "Rare",
  "ilvl": 84,
- "identified": true,
- "explicitMods": [
-  {"description": "+31 to Strength"}
+ "identified": false,
+ "implicitMods": [
+  {"description": "+27 to Strength"}
  ],
  "frameType": 2,
  "frameTypeId": "Rare",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1"
 }

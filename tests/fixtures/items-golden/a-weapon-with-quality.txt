@@ -1,0 +1,89 @@
+1 item(s)
+
+=== Miracle Gnash Headsman Axe
+id: 8374bc0771bae89f8d4144ec469509dd550a343fc14e0667b2cc21679f67f6a4
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'two hand axes', item level 45, 2x4, count 1
+flags: identified, path of building item
+sockets: R B-R (3 sockets, 2 linked; r2 g0 b1 w0)
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 120-181
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 195.65 (physical 195.65, elemental 0, chaos 0)
+requirements: Dex 57, Level 45, Str 99
+mod table:
+  #% increased Physical Damage = 64
+  #% increased Stun Duration on Enemies = 30
+  +# to Accuracy Rating = 304
+  +#% total increased Physical Damage = 64
+  explicit #% increased Physical Damage = 64
+  explicit #% increased Stun Duration on Enemies = 30
+  explicit +# to Accuracy Rating = 304
+path of building:
+  Item Class: Two Hand Axes
+  Rarity: Rare
+  Miracle Gnash
+  Headsman Axe
+  --------
+  Two Handed Axe
+  Quality: +20% (augmented)
+  Physical Damage: 120-181 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.30
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 45
+  Str: 99
+  Dex: 57
+  --------
+  Sockets: R B-R 
+  --------
+  Item Level: 45
+  --------
+  { Explicit Modifier }
+  64% increased Physical Damage
+  { Explicit Modifier }
+  30% increased Stun Duration on Enemies
+  { Explicit Modifier }
+  +304 to Accuracy Rating
+tooltip:
+  <center><font color='#fff'>Miracle Gnash Headsman Axe</font><hr>
+  Two Handed Axe<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>120-181</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>45</font>, Str <font color='#fff'>99</font>, Dex <font color='#fff'>57</font><br>
+  <hr>
+  <font color='#88f'>64% increased Physical Damage<br>
+  30% increased Stun Duration on Enemies<br>
+  +304 to Accuracy Rating</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Miracle Gnash Headsman Axe
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Axes
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 5
+  weapon_filters.dps = 195.65
+  weapon_filters.pdps = 195.65
+  socket_filters.sockets: 3 (r2 g0 b1 w0)
+  socket_filters.links: 2 (r1 g0 b1 w0)
+  req_filters.lvl = 45
+  req_filters.str = 99
+  req_filters.dex = 57
+  misc_filters.quality = 20
+  misc_filters.ilvl = 45
+  0: req_filters.int
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

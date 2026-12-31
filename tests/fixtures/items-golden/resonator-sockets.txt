@@ -1,32 +1,31 @@
 1 item(s)
 
-=== Made Up Studded Belt
-id: made-up-resonator-sockets
+=== Powerful Alchemical Resonator
+id: 626ecb32bf3bb6c8f3669dbf4a4f2c83b9a57789f0658563632dda42debab338
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'belts', item level 84, 2x1, count 1
-flags: identified, path of building item
-sockets: D-D D (3 sockets, 2 linked; r0 g0 b0 w0)
-path of building:
-  Item Class: Belts
-  Rarity: Rare
-  Made Up
-  Studded Belt
-  --------
-  Sockets: DV-DV DV 
-  --------
-  Item Level: 84
+frame type 5, category 'delve stackable socketable currency', item level 0, 2x2, count 1
+flags: identified
+sockets: D D D (3 sockets, 1 linked; r0 g0 b0 w0)
+properties:
+  Requires {0} Socketed Fossils = 3 (number 3)
+  Stack Size = 1/10
 tooltip:
-  <center><font color='#fff'>Made Up Studded Belt</font><hr>
-  </center>
+  <center><font color='#fff'>Powerful Alchemical Resonator</font><hr>
+  Stack Size: <font color='#fff'>1/10</font><br>
+  Requires <font color='#d20000'>3</font> Socketed Fossils<br>
+  <hr>
+  <font color='#88f'>Upgrades a normal item to a rare item</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.16.0 (Powerful Alchemical Resonator)</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Studded Belt
-  type_filters.category: Any Accessory; Belts
-  type_filters.rarity: Rare; Any Non-Unique
+  acquisition.name = Powerful Alchemical Resonator
+  type_filters.category: Any Currency; Resonator; Delve Stackable Socketable Currency
   socket_filters.sockets: 3 (r0 g0 b0 w0)
-  socket_filters.links: 2 (r0 g0 b0 w0)
-  misc_filters.ilvl = 84
+  socket_filters.links: 1 (r0 g0 b0 w0)
+  misc_filters.stack_size = 1
+  acquisition.legacy: Any legacy; Discontinued
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 

@@ -3,10 +3,12 @@
  "w": 2,
  "h": 1,
  "icon": "https://web.poecdn.com/image/test.png",
+ "league": "Standard",
  "id": "made-up-a-trigger-of-another-level",
  "name": "Made Up",
  "typeLine": "Rusted Sword",
  "baseType": "Rusted Sword",
+ "rarity": "Rare",
  "ilvl": 84,
  "identified": true,
  "explicitMods": [

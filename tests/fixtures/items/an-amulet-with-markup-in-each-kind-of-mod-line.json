@@ -1,0 +1,33 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9CaXNjb3NDb2xsYXIiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/8aa730c40e/BiscosCollar.png",
+ "league": "Standard",
+ "id": "f790cbce71771c8d975305adb58be15748552b44574d826522b16d672d634c07",
+ "name": "Bisco's Collar",
+ "typeLine": "Gold Amulet",
+ "baseType": "Gold Amulet",
+ "rarity": "Unique",
+ "ilvl": 84,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["30", 0]], "displayMode": 0, "type": 62}
+ ],
+ "enchantMods": [
+  "Allocates [physical_damage_notable1754|Master of Blades]"
+ ],
+ "implicitMods": [
+  {"description": "+20% to [PlayerItemRarity|Item Rarity]"}
+ ],
+ "explicitMods": [
+  {"description": "+124% to [PlayerItemRarity|Rarity] of Items Dropped by Slain Magic Enemies"},
+  {"description": "50% increased Quantity of Items Dropped by Slain Normal Enemies"}
+ ],
+ "flavourText": ["Friendship worth its weight in gold,\r", "a treasure every day.\r", "I thought together we'd grow old,\r", "until fate pulled you away."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

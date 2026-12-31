@@ -1,53 +1,69 @@
 1 item(s)
 
-=== Made Up Studded Belt
-id: made-up-a-mod-on-two-kinds-of-line
+=== Carrion Band Ruby Ring
+id: 634063cb13e023d44637f06b5278f30bfa4f3ec466ae04fa3cba3861e6a071f1
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'belts', item level 84, 2x1, count 1
+frame type 2, category 'rings', item level 17, 1x1, count 1
 flags: identified, path of building item
+requirements: Level 16
 mod table:
-  +# to maximum Life = 110
-  +# total maximum Life = 110
-  +#% to Fire Resistance = 30
-  +#% total Elemental Resistance = 30
-  +#% total Resistance = 30
-  +#% total to Fire Resistance = 30
-  explicit +# to maximum Life = 80
-  explicit +#% to Fire Resistance = 20
-  implicit +# to maximum Life = 30
-  implicit +#% to Fire Resistance = 10
+  +# to Dexterity = 11
+  +# to Strength = 12
+  +# to maximum Energy Shield = 1
+  +# total maximum Energy Shield = 1
+  +# total maximum Life = 6
+  +# total to Dexterity = 11
+  +# total to Strength = 12
+  +#% to Fire Resistance = 40
+  +#% total Elemental Resistance = 40
+  +#% total Resistance = 40
+  +#% total to Fire Resistance = 40
+  explicit +# to Dexterity = 11
+  explicit +# to Strength = 12
+  explicit +# to maximum Energy Shield = 1
+  explicit +#% to Fire Resistance = 14
+  implicit +#% to Fire Resistance = 26
 path of building:
-  Item Class: Belts
+  Item Class: Rings
   Rarity: Rare
-  Made Up
-  Studded Belt
+  Carrion Band
+  Ruby Ring
   --------
-  Item Level: 84
+  Requirements:
+  Level: 16
+  --------
+  Item Level: 17
   --------
   { Implicit Modifier }
-  +30 to maximum Life
-  { Implicit Modifier }
-  +10% to Fire Resistance
+  +26% to Fire Resistance
   --------
   { Explicit Modifier }
-  +80 to maximum Life
+  +12 to Strength
   { Explicit Modifier }
-  +20% to Fire Resistance
+  +11 to Dexterity
+  { Explicit Modifier }
+  +1 to maximum Energy Shield
+  { Explicit Modifier }
+  +14% to Fire Resistance
 tooltip:
-  <center><font color='#fff'>Made Up Studded Belt</font><hr>
-  <font color='#88f'>+30 to maximum Life<br>
-  +10% to Fire Resistance</font><br>
+  <center><font color='#fff'>Carrion Band Ruby Ring</font><hr>
+  Requires Level <font color='#fff'>16</font><br>
   <hr>
-  <font color='#88f'>+80 to maximum Life<br>
-  +20% to Fire Resistance</font></center>
+  <font color='#88f'>+26% to Fire Resistance</font><br>
+  <hr>
+  <font color='#88f'>+12 to Strength<br>
+  +11 to Dexterity<br>
+  +1 to maximum Energy Shield<br>
+  +14% to Fire Resistance</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Studded Belt
-  type_filters.category: Any Accessory; Belts
+  acquisition.name = Carrion Band Ruby Ring
+  type_filters.category: Any Accessory; Rings
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  req_filters.lvl = 16
+  misc_filters.ilvl = 17
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

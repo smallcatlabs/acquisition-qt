@@ -1,44 +1,69 @@
 1 item(s)
 
-=== Made Up Gold Ring
-id: made-up-a-negative-roll-of-lightning-resistance
+=== Ventor's Gamble Gold Ring
+id: 74ad32019a5dce1519f1d2ba5e87e14af999c34a5c4d527933817efaedce46ac
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'rings', item level 84, 2x1, count 1
+frame type 3, category 'rings', item level 72, 1x1, count 1
 flags: identified, path of building item
+requirements: Level 65
 mod table:
-  +#% to Fire and Cold Resistances = 13
-  +#% to Lightning Resistance = -22
-  +#% total Elemental Resistance = 4
-  +#% total Resistance = 4
-  +#% total to Cold Resistance = 13
-  +#% total to Fire Resistance = 13
-  +#% total to Lightning Resistance = -22
-  explicit +#% to Fire and Cold Resistances = 13
-  explicit +#% to Lightning Resistance = -22
+  #% increased Mana Reservation Efficiency of Skills = 14
+  +# to maximum Life = 33
+  +# total maximum Life = 33
+  +#% to Cold Resistance = 16
+  +#% to Item Rarity = 6
+  +#% to Lightning Resistance = -23
+  +#% total Elemental Resistance = -7
+  +#% total Resistance = -7
+  +#% total to Cold Resistance = 16
+  +#% total to Lightning Resistance = -23
+  explicit #% increased Mana Reservation Efficiency of Skills = 14
+  explicit +# to maximum Life = 33
+  explicit +#% to Cold Resistance = 16
+  explicit +#% to Lightning Resistance = -23
+  implicit +#% to Item Rarity = 6
+  pseudo #% increased Rarity of Items found = 6
 path of building:
   Item Class: Rings
-  Rarity: Rare
-  Made Up
+  Rarity: Unique
+  Ventor's Gamble
   Gold Ring
   --------
-  Item Level: 84
+  Requirements:
+  Level: 65
   --------
-  { Explicit Modifier }
-  +13% to Fire and Cold Resistances
-  { Explicit Modifier }
-  -22% to Lightning Resistance
+  Item Level: 72
+  --------
+  { Implicit Modifier }
+  +6% to Item Rarity
+  --------
+  { Unique Modifier }
+  +33 to maximum Life
+  { Unique Modifier }
+  +16% to Cold Resistance
+  { Unique Modifier }
+  -23% to Lightning Resistance
+  { Unique Modifier }
+  14% increased Mana Reservation Efficiency of Skills
 tooltip:
-  <center><font color='#fff'>Made Up Gold Ring</font><hr>
-  <font color='#88f'>+13% to Fire and Cold Resistances<br>
-  -22% to Lightning Resistance</font></center>
+  <center><font color='#fff'>Ventor's Gamble Gold Ring</font><hr>
+  Requires Level <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>+6% to Item Rarity</font><br>
+  <hr>
+  <font color='#88f'>+33 to maximum Life<br>
+  +16% to Cold Resistance<br>
+  -23% to Lightning Resistance<br>
+  14% increased Mana Reservation Efficiency of Skills</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Gold Ring
+  acquisition.name = Ventor's Gamble Gold Ring
   type_filters.category: Any Accessory; Rings
-  type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  type_filters.rarity: Unique
+  req_filters.lvl = 65
+  misc_filters.ilvl = 72
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

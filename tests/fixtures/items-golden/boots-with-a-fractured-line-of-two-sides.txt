@@ -5,7 +5,8 @@ id: made-up-boots-with-a-fractured-line-of-two-sides
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 2, category 'boots', item level 84, 1x1, count 1
-flags: identified, path of building item
+flags: identified, fractured, path of building item
+influence: fractured, fractured
 mod table:
   #% chance to Avoid being Frozen = 80
   explicit #% chance to Avoid being Frozen = 80
@@ -20,6 +21,8 @@ path of building:
   --------
   { Fractured Modifier }
   80% chance to Avoid being Frozen
+  --------
+  Fractured Item
 tooltip:
   <center><font color='#fff'>Test Item Iron Greaves</font><hr>
   <font color='#a29162'>80% chance to Avoid being Frozen</font></center>
@@ -30,7 +33,7 @@ filters:
   type_filters.rarity: Rare; Any Non-Unique
   misc_filters.ilvl = 84
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
-  yes: misc_filters.identified
+  yes: misc_filters.fractured_item, misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

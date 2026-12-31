@@ -1,19 +1,39 @@
 {
  "verified": false,
  "w": 2,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-all-elemental-resistances",
- "name": "Made Up",
- "typeLine": "Studded Belt",
- "baseType": "Studded Belt",
- "ilvl": 84,
- "identified": true,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL1NoaWVsZFN0ckludDIiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/996436dc6d/ShieldStrInt2.png",
+ "league": "Standard",
+ "id": "b7c322369be398ba7b6b7c50011bf456ed9e851959bd16e54d24daa5b3f9f944",
+ "influences": {"shaper": true},
+ "shaper": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 1, "attr": "I", "sColour": "B"}
+ ],
+ "name": "",
+ "typeLine": "Etched Kite Shield",
+ "baseType": "Etched Kite Shield",
+ "rarity": "Rare",
+ "ilvl": 86,
+ "identified": false,
+ "properties": [
+  {"name": "Chance to Block", "values": [["24%", 0]], "displayMode": 0, "type": 15},
+  {"name": "Armour", "values": [["138", 0]], "displayMode": 0, "type": 16},
+  {"name": "Energy Shield", "values": [["29", 0]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Str", "values": [["53", 0]], "displayMode": 1, "type": 63},
+  {"name": "Int", "values": [["53", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "+4% to all Elemental Resistances"}
+ ],
  "frameType": 2,
  "frameTypeId": "Rare",
- "implicitMods": [
-  {"description": "+15% to all Elemental Resistances"}
- ],
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
 }

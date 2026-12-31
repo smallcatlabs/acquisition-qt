@@ -4,7 +4,7 @@
 id: made-up-a-foil-with-no-variation-and-a-note
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 9, category 'belts', item level 84, 1x1, count 1
+frame type 10, category 'belts', item level 84, 1x1, count 1
 flags: identified, path of building item
 note: ~price 1 divine => price 1 divine
 mod table:

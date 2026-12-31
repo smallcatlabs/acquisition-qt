@@ -1,0 +1,43 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9EYXJlc3Nvc0RlZmlhbmNlIiwidyI6MiwiaCI6Mywic2NhbGUiOjF9XQ/2e5802be5f/DaressosDefiance.png",
+ "league": "Standard",
+ "id": "2bdbcb0b3502785b75aaa2174003fc49abb18b49e58ab013414fb8893cb1a954",
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Daresso's Defiance",
+ "typeLine": "Full Dragonscale",
+ "baseType": "Full Dragonscale",
+ "rarity": "Unique",
+ "ilvl": 82,
+ "identified": true,
+ "properties": [
+  {"name": "Armour", "values": [["1659", 1]], "displayMode": 0, "type": 16},
+  {"name": "Evasion Rating", "values": [["1317", 1]], "displayMode": 0, "type": 17}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["63", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["115", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["94", 0]], "displayMode": 1, "type": 64}
+ ],
+ "explicitMods": [
+  {"description": "219% increased Armour and Evasion"},
+  {"description": "+69 to maximum Life"},
+  {"description": "2% of Attack Damage Leeched as Life"},
+  {"description": "You lose all Endurance Charges when Hit"},
+  {"description": "You gain an Endurance Charge on Kill"},
+  {"description": "You gain [Onslaught] for 5 seconds per Endurance Charge when Hit"},
+  {"description": "100% increased Effect of [Onslaught] on you"}
+ ],
+ "flavourText": ["\"When your back is against the wall,\r", "And your opponent is bleeding you dry,\r", "There is only one appropriate response:\r", "Unbridled, overwhelming violence.\"\r", "- Daresso, the Sword King"],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

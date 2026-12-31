@@ -1,0 +1,354 @@
+7 item(s)
+
+=== Decimation Bow of the Panther
+id: ae4450b61c86825004e2f45bdb94f64716c4274dca7fb8f10e37a38110b1b3be
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'bows', item level 66, 2x4, count 1
+flags: identified, path of building item
+sockets: W-W-W W-W-W (6 sockets, 3 linked; r0 g0 b0 w6)
+properties:
+  Attacks per Second = 1.13 (number 1.13)
+  Critical Strike Chance = 7.30% (number 7.3)
+  Physical Damage = 44-116
+elemental damage: 52-77 (type 4)
+dps: 163.285 (physical 90.4, elemental 72.885, chaos 0)
+requirements: Dex 170, Int 69, Level 69, Str 69
+mod table:
+  #% increased Attack Speed = -6
+  #% increased Critical Strike Chance = 46
+  #% reduced Attack Speed = 6
+  +# to Dexterity = 28
+  +# total to Dexterity = 28
+  +#% total Attack Speed = -6
+  Adds # to # Damage to Attacks = 64.5
+  Adds # to # Elemental Damage to Attacks = 64.5
+  Adds # to # Fire Damage = 64.5
+  Allocates Heavy Draw = 0
+  Item sells for an additional Magmatic Ore = 0
+  explicit +# to Dexterity = 28
+  implicit #% increased Critical Strike Chance = 46
+  pseudo Adds # to # Fire Damage to Attacks = 64.5
+path of building:
+  Item Class: Bows
+  Rarity: Magic
+  Decimation Bow of the Panther
+  --------
+  Bow
+  Physical Damage: 44-116
+  Elemental Damage: 52-77 (augmented)
+  Critical Strike Chance: 7.30% (augmented)
+  Attacks per Second: 1.13 (augmented)
+  --------
+  Requirements:
+  Level: 69
+  Str: 69
+  Dex: 170
+  Int: 69
+  --------
+  Sockets: W-W-W W-W-W 
+  --------
+  Item Level: 66
+  --------
+  { Implicit Modifier }
+  46% increased Critical Strike Chance
+  --------
+  { Explicit Modifier }
+  +28 to Dexterity
+  --------
+  { Allocated Crucible Passive Skill (Tier: 4) }
+  Adds 52 to 77 Fire Damage
+  6% reduced Attack Speed
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  Allocates Heavy Draw
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  Item sells for an additional Magmatic Ore
+tooltip:
+  <center><font color='#fff'>Decimation Bow of the Panther</font><hr>
+  Bow<br>
+  Physical Damage: <font color='#fff'>44-116</font><br>
+  Elemental Damage: <font color='#960000'>52-77</font><br>
+  Critical Strike Chance: <font color='#88f'>7.30%</font><br>
+  Attacks per Second: <font color='#88f'>1.13</font><br>
+  <hr>
+  Requires Level <font color='#fff'>69</font>, Str <font color='#fff'>69</font>, Dex <font color='#fff'>170</font>, Int <font color='#fff'>69</font><br>
+  <hr>
+  <font color='#88f'>46% increased Critical Strike Chance</font><br>
+  <hr>
+  <font color='#88f'>+28 to Dexterity</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 52 to 77 Fire Damage<br>
+  6% reduced Attack Speed<br>
+  Allocates Heavy Draw<br>
+  Item sells for an additional Magmatic Ore</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Decimation Bow of the Panther
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Magic; Any Non-Unique
+  weapon_filters.aps = 1.13
+  weapon_filters.crit = 7.3
+  weapon_filters.dps = 163.285
+  weapon_filters.pdps = 90.4
+  weapon_filters.edps = 72.885
+  socket_filters.sockets: 6 (r0 g0 b0 w6)
+  socket_filters.links: 3 (r0 g0 b0 w3)
+  req_filters.lvl = 69
+  req_filters.str = 69
+  req_filters.dex = 170
+  req_filters.int = 69
+  misc_filters.ilvl = 66
+  acquisition.legacy: Any legacy; Crucible
+  0: misc_filters.quality
+  yes: misc_filters.identified
+
+=== Cast when Stunned Support
+id: bc1e07aa90c99aba557550c080a0436c6c72b22770aead46959eb0a267b4e4e5
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cooldown Time = 0.10 sec
+  Level = 19 (number 19)
+  Quality = 20 (number 20)
+requirements: Dex 48, Int 69, Level 69
+tooltip:
+  <center><font color='#fff'>Cast when Stunned Support</font><hr>
+  Support, Spell, Trigger<br>
+  Level: <font color='#fff'>19</font><br>
+  Cooldown Time: <font color='#fff'>0.10 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>69</font>, Dex <font color='#fff'>48</font>, Int <font color='#fff'>69</font><br>
+  <hr>
+  <font color='#88f'>88% chance to Trigger Supported Spells when you are Stunned, or<br>
+  Block a Stunning Hit</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Cast when Stunned Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 69
+  req_filters.dex = 48
+  req_filters.int = 69
+  misc_filters.quality = 20
+  misc_filters.gem_level = 19
+  0: req_filters.str
+  yes: misc_filters.identified
+
+=== Inspiration Support
+id: d32be6330beb4387eaaf570bc693d699c3689a33d5e5436e0a86b42de8d62a7b
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 120% (number 120)
+  Level = 19 (number 19)
+  Quality = 20 (number 20)
+requirements: Int 47, Level 68, Str 68
+tooltip:
+  <center><font color='#fff'>Inspiration Support</font><hr>
+  Critical, Support<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>120%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>68</font>, Int <font color='#fff'>47</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 39% less Mana Cost<br>
+  Gain an Inspiration Charge when you Spend Mana on Upfront<br>
+  Costs or Effects of Supported Skills<br>
+  Lose all Inspiration Charges after Spending a total of 730 Mana on Upfront Costs and Effects of Supported Skills<br>
+  Supported Skills deal 5% more Elemental Damage per Inspiration Charge<br>
+  Supported Skills have 8% increased Critical Strike Chance per Inspiration Charge</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Inspiration Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 68
+  req_filters.str = 68
+  req_filters.int = 47
+  misc_filters.quality = 20
+  misc_filters.gem_level = 19
+  0: req_filters.dex
+  yes: misc_filters.identified
+
+=== Inspiration Support
+id: bcb9c69da42c88de8faa64ce54f65e42cfdb15e8fa134ebb23b131bc00c4b88a
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 120% (number 120)
+  Level = 19 (number 19)
+  Quality = 20 (number 20)
+requirements: Int 47, Level 68, Str 68
+tooltip:
+  <center><font color='#fff'>Inspiration Support</font><hr>
+  Critical, Support<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>120%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>68</font>, Int <font color='#fff'>47</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 39% less Mana Cost<br>
+  Gain an Inspiration Charge when you Spend Mana on Upfront<br>
+  Costs or Effects of Supported Skills<br>
+  Lose all Inspiration Charges after Spending a total of 730 Mana on Upfront Costs and Effects of Supported Skills<br>
+  Supported Skills deal 5% more Elemental Damage per Inspiration Charge<br>
+  Supported Skills have 8% increased Critical Strike Chance per Inspiration Charge</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Inspiration Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 68
+  req_filters.str = 68
+  req_filters.int = 47
+  misc_filters.quality = 20
+  misc_filters.gem_level = 19
+  0: req_filters.dex
+  yes: misc_filters.identified
+
+=== Flicker Strike
+id: 96b49c0fc3abb3b4d18d0573f17a850e3acd7390e089aa2b6fb3507ecdde257e
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Attack Damage = 392.1% of base
+  Attack Speed = 120% of base
+  Cooldown Time = 2.00 sec
+  Cost = 8 Mana
+  Effectiveness of Added Damage = 392% (number 392)
+  Level = 19 (number 19)
+  Quality = 20 (number 20)
+requirements: Dex 151, Level 68
+mod table:
+  #% chance to gain a Frenzy Charge on Hit = 25
+  #% increased Attack Speed per Frenzy Charge = 10
+  explicit #% chance to gain a Frenzy Charge on Hit = 25
+  explicit #% increased Attack Speed per Frenzy Charge = 10
+tooltip:
+  <center><font color='#fff'>Flicker Strike</font><hr>
+  Attack, Melee, Strike, Movement, Duration<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>8 Mana</font><br>
+  Cooldown Time: <font color='#fff'>2.00 sec</font><br>
+  Attack Speed: <font color='#fff'>120% of base</font><br>
+  Attack Damage: <font color='#fff'>392.1% of base</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>392%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Dex <font color='#fff'>151</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 3.00 seconds<br>
+  10% increased Attack Speed per Frenzy Charge<br>
+  25% chance to gain a Frenzy Charge on Hit<br>
+  Buff grants 20% increased Movement Speed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Flicker Strike
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 68
+  req_filters.dex = 151
+  misc_filters.quality = 20
+  misc_filters.gem_level = 19
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.identified
+
+=== Cast when Damage Taken Support
+id: 4b7219a8205df5cc27b26e0f449b73b2be2ee1b53c49d3efb03d30f82a3c03d2
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cooldown Time = 0.25 sec
+  Cost & Reservation Multiplier = 250% (number 250)
+  Level = 19 (number 19)
+  Quality = 23 (number 23)
+requirements: Int 48, Level 69, Str 69
+mod table:
+  This Gem can only Support Skill Gems requiring Level # or lower = 69
+  explicit This Gem can only Support Skill Gems requiring Level # or lower = 69
+tooltip:
+  <center><font color='#fff'>Cast when Damage Taken Support</font><hr>
+  Support, Spell, Trigger<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>250%</font><br>
+  Cooldown Time: <font color='#fff'>0.25 sec</font><br>
+  Quality: <font color='#88f'>+23%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>69</font>, Str <font color='#fff'>69</font>, Int <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>This Gem can only Support Skill Gems requiring Level 69 or lower<br>
+  Supported Skills deal 29% less Damage<br>
+  Trigger Supported Spells when you take 3142 total Damage from Hits<br>
+  Supported Skills require 11% reduced amount of Damage taken to Trigger</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Cast when Damage Taken Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 69
+  req_filters.str = 69
+  req_filters.int = 48
+  misc_filters.quality = 23
+  misc_filters.gem_level = 19
+  0: req_filters.dex
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Inspiration Support
+id: 6cf87cfe40784f104371d1bdee5f38305aca5483d2d1683e488cd657fdbdb4e0
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 120% (number 120)
+  Level = 19 (number 19)
+  Quality = 20 (number 20)
+requirements: Int 47, Level 68, Str 68
+tooltip:
+  <center><font color='#fff'>Inspiration Support</font><hr>
+  Critical, Support<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>120%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>68</font>, Int <font color='#fff'>47</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 39% less Mana Cost<br>
+  Gain an Inspiration Charge when you Spend Mana on Upfront<br>
+  Costs or Effects of Supported Skills<br>
+  Lose all Inspiration Charges after Spending a total of 730 Mana on Upfront Costs and Effects of Supported Skills<br>
+  Supported Skills deal 5% more Elemental Damage per Inspiration Charge<br>
+  Supported Skills have 8% increased Critical Strike Chance per Inspiration Charge</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Inspiration Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 68
+  req_filters.str = 68
+  req_filters.int = 47
+  misc_filters.quality = 20
+  misc_filters.gem_level = 19
+  0: req_filters.dex
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

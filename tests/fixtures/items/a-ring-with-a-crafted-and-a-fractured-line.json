@@ -2,24 +2,32 @@
  "verified": false,
  "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUmluZzYiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/b077725489/Ring6.png",
  "league": "Standard",
- "id": "made-up-a-ring-with-a-crafted-and-a-fractured-line",
- "name": "Test Item",
- "typeLine": "Gold Ring",
- "baseType": "Gold Ring",
- "rarity": "Rare",
- "ilvl": 84,
- "identified": true,
- "explicitMods": [
-  {"description": "+21 to Intelligence", "flags": {"crafted": true}},
-  {"description": "+38 to maximum Life"},
-  {"description": "+20% to Lightning Resistance", "flags": {"fractured": true}}
- ],
+ "id": "0097066523915805de86f08ff573814b9e9e1c7ca858b718ec095929ef4c0aa8",
  "fractured": true,
+ "name": "Torment Grasp",
+ "typeLine": "Sapphire Ring",
+ "baseType": "Sapphire Ring",
+ "rarity": "Rare",
+ "ilvl": 82,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["60", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "+21% to Cold Resistance"}
+ ],
+ "explicitMods": [
+  {"description": "+20% to Lightning Resistance", "flags": {"fractured": true}},
+  {"description": "+414 to Accuracy Rating"},
+  {"description": "+70 to maximum Life"},
+  {"description": "+24% to [PlayerItemRarity|Item Rarity]"},
+  {"description": "+21 to Intelligence", "flags": {"crafted": true}}
+ ],
  "frameType": 2,
  "frameTypeId": "Rare",
- "inventoryId": "Stash1",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1"
 }

@@ -1,21 +1,34 @@
 {
  "verified": false,
- "w": 2,
+ "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-life-strength-and-all-attributes",
- "name": "Made Up",
- "typeLine": "Studded Belt",
- "baseType": "Studded Belt",
- "ilvl": 84,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9BbXVsZXQ3IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/58942b1ab3/Amulet7.png",
+ "league": "Standard",
+ "id": "36183f627e2effebbc94cb65a2d3d6e04259c304dabe477010ed6582606bcc81",
+ "name": "Rift Pendant",
+ "typeLine": "Onyx Amulet",
+ "baseType": "Onyx Amulet",
+ "rarity": "Rare",
+ "ilvl": 78,
  "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["48", 0]], "displayMode": 0, "type": 62}
+ ],
+ "enchantMods": [
+  "Allocates [additional_spectre278|Death Attunement]"
+ ],
+ "implicitMods": [
+  {"description": "+13 to all Attributes"}
+ ],
  "explicitMods": [
-  {"description": "+80 to maximum Life"},
-  {"description": "+31 to Strength"},
-  {"description": "+10 to all Attributes"}
+  {"description": "+35 to Strength"},
+  {"description": "+67 to maximum Life"},
+  {"description": "+25% to Chaos Resistance"},
+  {"description": "Minions have 18% increased Movement Speed", "flags": {"crafted": true}}
  ],
  "frameType": 2,
  "frameTypeId": "Rare",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1"
 }

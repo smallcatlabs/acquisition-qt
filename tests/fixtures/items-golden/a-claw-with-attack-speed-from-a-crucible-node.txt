@@ -1,0 +1,141 @@
+1 item(s)
+
+=== Mortem Morsu Fright Claw
+id: 0275a8488abbf577b9d29d642915daf15b8ffbed90a127e9c78be298edc6791b
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'claws', item level 86, 2x2, count 1
+flags: identified, path of building item
+sockets: B-B (2 sockets, 2 linked; r0 g0 b2 w0)
+properties:
+  Attacks per Second = 1.93 (number 1.93)
+  Critical Strike Chance = 9.37% (number 9.37)
+  Physical Damage = 23-87
+  Weapon Range: {0} metres = 1.4 (number 1.4)
+elemental damage: 1-5 (type 4)
+dps: 111.94 (physical 106.15, elemental 5.79, chaos 0)
+requirements: Dex 61, Int 61, Level 40
+mod table:
+  #% chance to Poison on Hit = 60
+  #% increased Attack Speed = 29
+  #% increased Critical Strike Chance = 25
+  #% increased Implicit Modifier magnitudes = 25
+  #% increased Physical Damage = 89
+  #% of Physical Damage Converted to Chaos Damage = 12
+  #% reduced Enemy Stun Threshold with this Weapon = 25
+  +# metres to Weapon Range = 0.3
+  +#% Global Critical Strike Multiplier = 40
+  +#% to Global Critical Strike Multiplier = 40
+  +#% total Attack Speed = 29
+  +#% total increased Physical Damage = 89
+  Adds # to # Damage to Attacks = 3
+  Adds # to # Elemental Damage to Attacks = 3
+  Adds # to # Fire Damage = 3
+  Grants # Life per Enemy Hit = 25
+  explicit #% chance to Poison on Hit = 60
+  explicit #% increased Attack Speed = 20
+  explicit #% increased Critical Strike Chance = 25
+  explicit #% increased Physical Damage = 89
+  explicit #% of Physical Damage Converted to Chaos Damage = 12
+  explicit #% reduced Enemy Stun Threshold with this Weapon = 25
+  explicit +#% to Global Critical Strike Multiplier = 40
+  implicit Grants # Life per Enemy Hit = 25
+  pseudo Adds # to # Fire Damage to Attacks = 3
+path of building:
+  Item Class: Claws
+  Rarity: Unique
+  Mortem Morsu
+  Fright Claw
+  --------
+  Claw
+  Physical Damage: 23-87 (augmented)
+  Elemental Damage: 1-5 (augmented)
+  Critical Strike Chance: 9.37% (augmented)
+  Attacks per Second: 1.93 (augmented)
+  Weapon Range: 1.4 (augmented) metres
+  --------
+  Requirements:
+  Level: 40
+  Dex: 61
+  Int: 61
+  --------
+  Sockets: B-B 
+  --------
+  Item Level: 86
+  --------
+  { Implicit Modifier }
+  Grants 25 Life per Enemy Hit
+  --------
+  { Unique Modifier }
+  89% increased Physical Damage
+  { Unique Modifier }
+  20% increased Attack Speed
+  { Unique Modifier }
+  25% increased Critical Strike Chance
+  { Unique Modifier }
+  +40% to Global Critical Strike Multiplier
+  { Unique Modifier }
+  12% of Physical Damage Converted to Chaos Damage
+  { Unique Modifier }
+  25% reduced Enemy Stun Threshold with this Weapon
+  { Unique Modifier }
+  60% chance to Poison on Hit
+  --------
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  25% increased Implicit Modifier magnitudes
+  Adds 1 to 5 Fire Damage
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  9% increased Attack Speed
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  +0.3 metres to Weapon Range
+tooltip:
+  <center><font color='#fff'>Mortem Morsu Fright Claw</font><hr>
+  Claw<br>
+  Physical Damage: <font color='#88f'>23-87</font><br>
+  Elemental Damage: <font color='#960000'>1-5</font><br>
+  Critical Strike Chance: <font color='#88f'>9.37%</font><br>
+  Attacks per Second: <font color='#88f'>1.93</font><br>
+  Weapon Range: <font color='#88f'>1.4</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>40</font>, Dex <font color='#fff'>61</font>, Int <font color='#fff'>61</font><br>
+  <hr>
+  <font color='#88f'>Grants 25 Life per Enemy Hit</font><br>
+  <hr>
+  <font color='#88f'>89% increased Physical Damage<br>
+  20% increased Attack Speed<br>
+  25% increased Critical Strike Chance<br>
+  +40% to Global Critical Strike Multiplier<br>
+  12% of Physical Damage Converted to Chaos Damage<br>
+  25% reduced Enemy Stun Threshold with this Weapon<br>
+  60% chance to Poison on Hit</font><br>
+  <hr>
+  <font color='#ff7339'>25% increased Implicit Modifier magnitudes<br>
+  Adds 1 to 5 Fire Damage<br>
+  9% increased Attack Speed<br>
+  +0.3 metres to Weapon Range</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Old variant): has the implicit "Grants 25 Life per Enemy Hit"; Fright Claw now has "Grants 20 Life per Enemy Hit"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Mortem Morsu Fright Claw
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Claws
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.93
+  weapon_filters.crit = 9.37
+  weapon_filters.dps = 111.94
+  weapon_filters.pdps = 106.15
+  weapon_filters.edps = 5.79
+  socket_filters.sockets: 2 (r0 g0 b2 w0)
+  socket_filters.links: 2 (r0 g0 b2 w0)
+  req_filters.lvl = 40
+  req_filters.dex = 61
+  req_filters.int = 61
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Crucible; Old variant
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

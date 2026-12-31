@@ -1,41 +1,86 @@
 1 item(s)
 
-=== Made Up Studded Belt
-id: made-up-all-resistances
+=== Chayula's Grasping Mail of Haunting
+id: 741ccf33e19ede91076ea914d8f35fd35e74ee0d9e0d5ca3601e781271708306
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'belts', item level 84, 2x1, count 1
-flags: identified, path of building item
+frame type 1, category 'body armours', item level 86, 2x3, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: R G (2 sockets, 1 linked; r1 g1 b0 w0)
+properties:
+  Armour = 220 (number 220)
+  Energy Shield = 45 (number 45)
+  Evasion Rating = 220 (number 220)
+requirements: Dex 60, Int 60, Level 70, Str 60
 mod table:
-  +#% to All Resistances = 15
-  +#% total Elemental Resistance = 45
-  +#% total Resistance = 60
-  +#% total to Chaos Resistance = 15
-  +#% total to Cold Resistance = 15
-  +#% total to Fire Resistance = 15
-  +#% total to Lightning Resistance = 15
-  explicit +#% to All Resistances = 15
+  #% increased Global Defences = 50
+  +#% to All Resistances = 13
+  +#% total Elemental Resistance = 39
+  +#% total Resistance = 52
+  +#% total to Chaos Resistance = 13
+  +#% total to Cold Resistance = 13
+  +#% total to Fire Resistance = 13
+  +#% total to Lightning Resistance = 13
+  explicit #% increased Global Defences = 50
+  explicit +#% to All Resistances = 13
+  fractured #% increased Global Defences = 50
+  fractured +#% to All Resistances = 13
 path of building:
-  Item Class: Belts
-  Rarity: Rare
-  Made Up
-  Studded Belt
+  Item Class: Body Armours
+  Rarity: Magic
+  Chayula's Grasping Mail of Haunting
   --------
-  Item Level: 84
+  Armour: 220
+  Evasion Rating: 220
+  Energy Shield: 45
   --------
-  { Explicit Modifier }
-  +15% to All Resistances
+  Requirements:
+  Level: 70
+  Str: 60
+  Dex: 60
+  Int: 60
+  --------
+  Sockets: R G 
+  --------
+  Item Level: 86
+  --------
+  { Fractured Prefix Modifier }
+  50% increased Global Defences
+  { Fractured Modifier }
+  +13% to All Resistances
+  --------
+  Fractured Item
 tooltip:
-  <center><font color='#fff'>Made Up Studded Belt</font><hr>
-  <font color='#88f'>+15% to All Resistances</font></center>
+  <center><font color='#fff'>Chayula's Grasping Mail of Haunting</font><hr>
+  Armour: <font color='#fff'>220</font><br>
+  Evasion Rating: <font color='#fff'>220</font><br>
+  Energy Shield: <font color='#fff'>45</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>60</font>, Dex <font color='#fff'>60</font>, Int <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#a29162'>50% increased Global Defences<br>
+  +13% to All Resistances</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "+13% to All Resistances", which can no longer be added to Body Armours (since 3.25.0)</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Studded Belt
-  type_filters.category: Any Accessory; Belts
-  type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
-  yes: misc_filters.identified
+  acquisition.name = Chayula's Grasping Mail of Haunting
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Magic; Any Non-Unique
+  armour_filters.ar = 220
+  armour_filters.ev = 220
+  armour_filters.es = 45
+  socket_filters.sockets: 2 (r1 g1 b0 w0)
+  socket_filters.links: 1 (r1 g1 b0 w0)
+  req_filters.lvl = 70
+  req_filters.str = 60
+  req_filters.dex = 60
+  req_filters.int = 60
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Retired modifier
+  0: misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

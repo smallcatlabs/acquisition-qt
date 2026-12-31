@@ -3,10 +3,12 @@
  "w": 2,
  "h": 1,
  "icon": "https://web.poecdn.com/image/test.png",
+ "league": "Standard",
  "id": "made-up-a-mod-of-every-kind-the-sites-totals-sum",
  "name": "Made Up",
  "typeLine": "Studded Belt",
  "baseType": "Studded Belt",
+ "rarity": "Rare",
  "ilvl": 84,
  "identified": true,
  "explicitMods": [

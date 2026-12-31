@@ -4,8 +4,9 @@
 id: made-up-fire-resistance-from-every-source
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'rings', item level 84, 2x1, count 1
-flags: identified, crafted, enchanted, path of building item
+frame type 2, category 'rings', item level 84, 1x1, count 1
+flags: identified, crafted, enchanted, fractured, path of building item
+influence: fractured, fractured
 mod table:
   +#% to Fire Resistance = 255
   +#% total Elemental Resistance = 255
@@ -41,6 +42,8 @@ path of building:
   +16% to Fire Resistance
   { Foulborn Unique Modifier }
   +128% to Fire Resistance
+  --------
+  Fractured Item
 tooltip:
   <center><font color='#fff'>Made Up Gold Ring</font><hr>
   <font color='#b4b4ff'>+1% to Fire Resistance</font><br>
@@ -53,15 +56,18 @@ tooltip:
   +64% to Fire Resistance</font><br>
   <font color='#88f'>+8% to Fire Resistance</font><br>
   <font color='#b4b4ff'>+16% to Fire Resistance</font><br>
-  <font color='#cd2285'>+128% to Fire Resistance</font></center>
+  <font color='#cd2285'>+128% to Fire Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "+2% to Fire Resistance"; Gold Ring now has "+(6-15)% to Item Rarity"</font></center>
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring
   type_filters.category: Any Accessory; Rings
   type_filters.rarity: Rare; Any Non-Unique
   misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Base implicit
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
-  yes: misc_filters.identified, misc_filters.crafted, acquisition.enchanted
+  yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.crafted, acquisition.enchanted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

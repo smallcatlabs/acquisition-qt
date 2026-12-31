@@ -1,0 +1,191 @@
+3 item(s)
+
+=== Bramble Span Crusader Boots
+id: 573b0b7318a0dcdfa95eb4bbd4cf03364bd6e2accdb114068bb6ab46518d68af
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'boots', item level 70, 2x2, count 1
+flags: identified, crafted, path of building item
+sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
+properties:
+  Armour = 147 (number 147)
+  Energy Shield = 30 (number 30)
+  Quality = 12 (number 12)
+requirements: Int 151, Level 68, Str 66
+mod table:
+  # Life Regenerated per Second = 45.6
+  #% increased Movement Speed = 30
+  +# to Strength = 25
+  +# to maximum Mana = 35
+  +# total maximum Life = 12.5
+  +# total maximum Mana = 35
+  +# total to Strength = 25
+  +#% to Lightning Resistance = 24
+  +#% total Elemental Resistance = 24
+  +#% total Resistance = 24
+  +#% total to Lightning Resistance = 24
+  Regenerate # Life per second = 45.6
+  crafted +#% to Lightning Resistance = 24
+  explicit #% increased Movement Speed = 30
+  explicit +# to Strength = 25
+  explicit +# to maximum Mana = 35
+  explicit +#% to Lightning Resistance = 24
+  explicit Regenerate # Life per second = 45.6
+path of building:
+  Item Class: Boots
+  Rarity: Rare
+  Bramble Span
+  Crusader Boots
+  --------
+  Quality: +12% (augmented)
+  Armour: 147 (augmented)
+  Energy Shield: 30 (augmented)
+  --------
+  Requirements:
+  Level: 68
+  Str: 66
+  Int: 151
+  --------
+  Sockets: W-W-W 
+  --------
+  Item Level: 70
+  --------
+  { Explicit Modifier }
+  +25 to Strength
+  { Explicit Modifier }
+  Regenerate 45.6 Life per second
+  { Explicit Modifier }
+  +35 to maximum Mana
+  { Explicit Modifier }
+  30% increased Movement Speed
+  { Master Crafted Modifier }
+  +24% to Lightning Resistance
+tooltip:
+  <center><font color='#fff'>Bramble Span Crusader Boots</font><hr>
+  Quality: <font color='#88f'>+12%</font><br>
+  Armour: <font color='#88f'>147</font><br>
+  Energy Shield: <font color='#88f'>30</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>66</font>, Int <font color='#fff'>151</font><br>
+  <hr>
+  <font color='#88f'>+25 to Strength<br>
+  Regenerate 45.6 Life per second<br>
+  +35 to maximum Mana<br>
+  30% increased Movement Speed</font><br>
+  <font color='#b4b4ff'>+24% to Lightning Resistance</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Bramble Span Crusader Boots
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 147
+  armour_filters.es = 30
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 3 (r0 g0 b0 w3)
+  req_filters.lvl = 68
+  req_filters.str = 66
+  req_filters.int = 151
+  misc_filters.quality = 12
+  misc_filters.ilvl = 70
+  0: req_filters.dex
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== Herald of Thunder
+id: 0229ff94019ab738feda2cc526c2460a2a48b229c3b9dda7edc7125a76c33cd6
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.00 sec
+  Level = 19 (number 19)
+  Reservation = 25% Mana
+requirements: Int 151, Level 68
+mod table:
+  Cannot inflict Shock = 0
+  Deals # to # Lightning Damage = 503
+  explicit Cannot inflict Shock = 0
+  explicit Deals # to # Lightning Damage = 503
+tooltip:
+  <center><font color='#fff'>Herald of Thunder</font><hr>
+  Spell, AoE, Duration, Lightning, Herald<br>
+  Level: <font color='#fff'>19</font><br>
+  Reservation: <font color='#fff'>25% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Int <font color='#fff'>151</font><br>
+  <hr>
+  <font color='#88f'>Deals 20 to 986 Lightning Damage<br>
+  Cannot inflict Shock<br>
+  Base duration is 6.00 seconds<br>
+  Storm Hits an Enemy every 0.25 Seconds<br>
+  Creates a storm when you Kill a Shocked Enemy<br>
+  Buff grants 18 to 71 Added Attack Lightning Damage<br>
+  Buff grants 18 to 71 Added Spell Lightning Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Herald of Thunder
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 68
+  req_filters.int = 151
+  misc_filters.gem_level = 19
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Storm Burst of Repulsion
+id: 866931e3eafba34e799a0ba094377644c6e037d7780adfc06872e01aec14d9e2
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.15 sec
+  Cost = 4 Mana
+  Critical Strike Chance = 6.00% (number 6)
+  Effectiveness of Added Damage = 80% (number 80)
+  Level = 19 (number 19)
+  Quality = 4 (number 4)
+requirements: Int 95, Level 68, Str 66
+mod table:
+  #% of Physical Damage Converted to Lightning Damage = 50
+  Deals # to # Physical Damage = 398.5
+  explicit #% of Physical Damage Converted to Lightning Damage = 50
+  explicit Deals # to # Physical Damage = 398.5
+tooltip:
+  <center><font color='#fff'>Storm Burst of Repulsion</font><hr>
+  AoE, Spell, Lightning, Channelling, Duration, Physical<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>4 Mana</font><br>
+  Cast Time: <font color='#fff'>0.15 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>6.00%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>80%</font><br>
+  Quality: <font color='#88f'>+4%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>66</font>, Int <font color='#fff'>95</font><br>
+  <hr>
+  <font color='#88f'>Deals 319 to 478 Physical Damage<br>
+  50% of Physical Damage Converted to Lightning Damage<br>
+  Base duration is 0.88 seconds<br>
+  +0.4 metres to radius<br>
+  Orbs jump every 0.4 seconds<br>
+  Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Storm Burst of Repulsion
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 6
+  req_filters.lvl = 68
+  req_filters.str = 66
+  req_filters.int = 95
+  misc_filters.quality = 4
+  misc_filters.gem_level = 19
+  0: req_filters.dex
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

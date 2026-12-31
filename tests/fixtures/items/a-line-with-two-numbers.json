@@ -1,19 +1,43 @@
 {
  "verified": false,
- "w": 2,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-a-line-with-two-numbers",
- "name": "Made Up",
- "typeLine": "Rusted Sword",
- "baseType": "Rusted Sword",
- "ilvl": 84,
- "identified": true,
- "explicitMods": [
-  {"description": "Adds 10 to 21 Fire Damage"}
+ "w": 1,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9SYXBpZXJzL1JhcGllcjMiLCJ3IjoxLCJoIjo0LCJzY2FsZSI6MX1d/11f4a8b0d0/Rapier3.png",
+ "league": "Standard",
+ "id": "39a3d1cbf7d69167fc8c8e64b7553cd6052d2e45875b76b1f9ffccd063aabda1",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "D", "sColour": "G"}
  ],
- "frameType": 2,
- "frameTypeId": "Rare",
+ "name": "",
+ "typeLine": "Smouldering Battered Foil",
+ "baseType": "Battered Foil",
+ "rarity": "Magic",
+ "ilvl": 13,
+ "identified": true,
+ "properties": [
+  {"name": "One Handed Sword", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["11-20", 0]], "displayMode": 0, "type": 9},
+  {"name": "Elemental Damage", "values": [["10-18", 4]], "displayMode": 0, "type": 10},
+  {"name": "Critical Strike Chance", "values": [["6.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.50", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.4", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["12", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["47", 0]], "displayMode": 1, "type": 64}
+ ],
+ "implicitMods": [
+  {"description": "+25% to Global Critical Strike Multiplier"}
+ ],
+ "explicitMods": [
+  {"description": "Adds 10 to 18 Fire Damage"}
+ ],
+ "frameType": 1,
+ "frameTypeId": "Magic",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
 }

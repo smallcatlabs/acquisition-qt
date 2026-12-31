@@ -1,19 +1,41 @@
 {
  "verified": false,
  "w": 2,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-all-resistances",
- "name": "Made Up",
- "typeLine": "Studded Belt",
- "baseType": "Studded Belt",
- "ilvl": 84,
- "identified": true,
- "explicitMods": [
-  {"description": "+15% to All Resistances"}
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9HcmFzcGluZ01haWwiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/23ebfa29d9/GraspingMail.png",
+ "league": "Standard",
+ "id": "741ccf33e19ede91076ea914d8f35fd35e74ee0d9e0d5ca3601e781271708306",
+ "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 1, "attr": "D", "sColour": "G"}
  ],
- "frameType": 2,
- "frameTypeId": "Rare",
+ "name": "",
+ "typeLine": "Chayula's Grasping Mail of Haunting",
+ "baseType": "Grasping Mail",
+ "rarity": "Magic",
+ "ilvl": 86,
+ "identified": true,
+ "properties": [
+  {"name": "Armour", "values": [["220", 0]], "displayMode": 0, "type": 16},
+  {"name": "Evasion Rating", "values": [["220", 0]], "displayMode": 0, "type": 17},
+  {"name": "Energy Shield", "values": [["45", 0]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["60", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["60", 0]], "displayMode": 1, "type": 64},
+  {"name": "Int", "values": [["60", 0]], "displayMode": 1, "type": 65}
+ ],
+ "explicitMods": [
+  {"description": "50% increased Global Defences", "flags": {"fractured": true}},
+  {"description": "+13% to All Resistances", "flags": {"fractured": true}}
+ ],
+ "flavourText": ["Of ash and avalanche,\r", "in storm and flesh,\r", "we dream of unity.\r", "The time approaches..."],
+ "frameType": 1,
+ "frameTypeId": "Magic",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
 }

@@ -4,7 +4,7 @@
 id: made-up-item-rarity-in-both-of-its-texts
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'rings', item level 84, 2x1, count 1
+frame type 2, category 'rings', item level 84, 1x1, count 1
 flags: identified, path of building item
 mod table:
   #% increased Rarity of Items found = 24
@@ -29,13 +29,16 @@ tooltip:
   <center><font color='#fff'>Made Up Gold Ring</font><hr>
   <font color='#88f'>24% increased Rarity of Items found</font><br>
   <hr>
-  <font color='#88f'>+10% to Item Rarity</font></center>
+  <font color='#88f'>+10% to Item Rarity</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "24% increased Rarity of Items found"; Gold Ring now has "+(6-15)% to Item Rarity"</font></center>
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Gold Ring
   type_filters.category: Any Accessory; Rings
   type_filters.rarity: Rare; Any Non-Unique
   misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Base implicit
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 

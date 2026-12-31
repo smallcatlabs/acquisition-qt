@@ -1,0 +1,51 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzIiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/0fcc51afcd/Bow2.png",
+ "league": "Standard",
+ "id": "59db954c25f0cc108b6999a6371268b5dc989975a0e01fabfbd3a30bf6f1c4f0",
+ "sockets": [
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "G", "sColour": "W"}
+ ],
+ "name": "Chimeric Song",
+ "typeLine": "Thicket Bow",
+ "baseType": "Thicket Bow",
+ "rarity": "Rare",
+ "ilvl": 86,
+ "identified": true,
+ "properties": [
+  {"name": "Bow", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+28%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["32-96", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.71", 1]], "displayMode": 0, "type": 13}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["64", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["179", 0]], "displayMode": 1, "type": 64}
+ ],
+ "enchantMods": [
+  "Quality does not increase Physical Damage",
+  "Grants 1% increased Accuracy per 2% Quality"
+ ],
+ "explicitMods": [
+  {"description": "+1 to Level of Socketed Gems"},
+  {"description": "+2 to Level of Socketed Bow Gems"},
+  {"description": "14% increased Attack Speed"},
+  {"description": "49% increased Elemental Damage with Attack Skills"},
+  {"description": "+20% to Fire Damage over Time Multiplier", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "incubatedItem": {"name": "Unique Map Item", "level": 68, "progress": 648, "total": 7442}
+}

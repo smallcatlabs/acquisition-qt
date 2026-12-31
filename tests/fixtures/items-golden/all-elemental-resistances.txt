@@ -1,40 +1,75 @@
 1 item(s)
 
-=== Made Up Studded Belt
-id: made-up-all-elemental-resistances
+=== Etched Kite Shield
+id: b7c322369be398ba7b6b7c50011bf456ed9e851959bd16e54d24daa5b3f9f944
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'belts', item level 84, 2x1, count 1
-flags: identified, path of building item
+frame type 2, category 'shields', item level 86, 2x3, count 1
+flags: path of building item
+influence: shaper, shaper
+sockets: B-R B (3 sockets, 2 linked; r1 g0 b2 w0)
+properties:
+  Armour = 138 (number 138)
+  Chance to Block = 24% (number 24)
+  Energy Shield = 29 (number 29)
+requirements: Int 53, Str 53
 mod table:
-  +#% to all Elemental Resistances = 15
-  +#% total Elemental Resistance = 45
-  +#% total Resistance = 45
-  +#% total to Cold Resistance = 15
-  +#% total to Fire Resistance = 15
-  +#% total to Lightning Resistance = 15
-  implicit +#% to all Elemental Resistances = 15
+  +#% to all Elemental Resistances = 4
+  +#% total Elemental Resistance = 12
+  +#% total Resistance = 12
+  +#% total to Cold Resistance = 4
+  +#% total to Fire Resistance = 4
+  +#% total to Lightning Resistance = 4
+  implicit +#% to all Elemental Resistances = 4
 path of building:
-  Item Class: Belts
+  Item Class: Shields
   Rarity: Rare
-  Made Up
-  Studded Belt
+  Etched Kite Shield
   --------
-  Item Level: 84
+  Chance to Block: 24%
+  Armour: 138
+  Energy Shield: 29
+  --------
+  Requirements:
+  Str: 53
+  Int: 53
+  --------
+  Sockets: B-R B 
+  --------
+  Item Level: 86
   --------
   { Implicit Modifier }
-  +15% to all Elemental Resistances
+  +4% to all Elemental Resistances
+  --------
+  Unidentified
+  --------
+  Shaper Item
 tooltip:
-  <center><font color='#fff'>Made Up Studded Belt</font><hr>
-  <font color='#88f'>+15% to all Elemental Resistances</font></center>
+  <center><font color='#fff'>Etched Kite Shield</font><hr>
+  Chance to Block: <font color='#fff'>24%</font><br>
+  Armour: <font color='#fff'>138</font><br>
+  Energy Shield: <font color='#fff'>29</font><br>
+  <hr>
+  Requires Str <font color='#fff'>53</font>, Int <font color='#fff'>53</font><br>
+  <hr>
+  <font color='#88f'>+4% to all Elemental Resistances</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Studded Belt
-  type_filters.category: Any Accessory; Belts
+  acquisition.name = Etched Kite Shield
+  type_filters.category: Any Armour; Shields
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
-  yes: misc_filters.identified
+  armour_filters.ar = 138
+  armour_filters.es = 29
+  armour_filters.block = 24
+  socket_filters.sockets: 3 (r1 g0 b2 w0)
+  socket_filters.links: 2 (r1 g0 b1 w0)
+  req_filters.str = 53
+  req_filters.int = 53
+  misc_filters.ilvl = 86
+  0: req_filters.lvl, req_filters.dex, misc_filters.quality
+  yes: acquisition.influenced
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

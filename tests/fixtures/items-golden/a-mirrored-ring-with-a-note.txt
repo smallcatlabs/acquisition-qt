@@ -1,32 +1,42 @@
 1 item(s)
 
-=== Made Up Gold Ring
-id: made-up-a-mirrored-ring-with-a-note
+=== Demon Coil Amethyst Ring
+id: 4f89d8c6bc8b26d3d8610e65892dfbdce59cf837cec1a6867b87e7a3614458af
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'rings', item level 84, 2x1, count 1
+frame type 2, category 'rings', item level 83, 1x1, count 1
 flags: identified, path of building item
-note: ~price 5 chaos => price 5 chaos
+note: ~price 1 divine => price 1 divine
+requirements: Level 48
 mod table:
   +# to Accuracy Rating = -633
   +# to maximum Energy Shield = 60
   +# total maximum Energy Shield = 60
+  +#% to Chaos Resistance = 23
   +#% to Cold Resistance = 64
   +#% total Elemental Resistance = 64
-  +#% total Resistance = 64
+  +#% total Resistance = 87
+  +#% total to Chaos Resistance = 23
   +#% total to Cold Resistance = 64
   Adds # to # Physical Damage to Attacks against you = 9.5
   explicit +# to Accuracy Rating = -633
   explicit +# to maximum Energy Shield = 60
   explicit +#% to Cold Resistance = 64
   explicit Adds # to # Physical Damage to Attacks against you = 9.5
+  implicit +#% to Chaos Resistance = 23
 path of building:
   Item Class: Rings
   Rarity: Rare
-  Made Up
-  Gold Ring
+  Demon Coil
+  Amethyst Ring
   --------
-  Item Level: 84
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  +23% to Chaos Resistance
   --------
   { Explicit Modifier }
   Adds 7 to 12 Physical Damage to Attacks against you
@@ -39,20 +49,28 @@ path of building:
   --------
   Mirrored
   --------
-  Note: ~price 5 chaos
+  Note: ~price 1 divine
 tooltip:
-  <center><font color='#fff'>Made Up Gold Ring</font><hr>
+  <center><font color='#fff'>Demon Coil Amethyst Ring</font><hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>+23% to Chaos Resistance</font><br>
+  <hr>
   <font color='#88f'>Adds 7 to 12 Physical Damage to Attacks against you<br>
   -633 to Accuracy Rating<br>
   +60 to maximum Energy Shield<br>
-  +64% to Cold Resistance</font></center>
+  +64% to Cold Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "+23% to Chaos Resistance"; Amethyst Ring now has "+(13-19)% to Chaos Resistance"</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Gold Ring
+  acquisition.name = Demon Coil Amethyst Ring
   type_filters.category: Any Accessory; Rings
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  req_filters.lvl = 48
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, misc_filters.mirrored, acquisition.priced
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

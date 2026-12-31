@@ -1,15 +1,23 @@
 {
  "verified": false,
- "w": 2,
+ "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-a-mirrored-ring-with-a-note",
- "name": "Made Up",
- "typeLine": "Gold Ring",
- "baseType": "Gold Ring",
- "ilvl": 84,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQW1ldGh5c3RSaW5nIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/804d781735/AmethystRing.png",
+ "league": "Standard",
+ "id": "4f89d8c6bc8b26d3d8610e65892dfbdce59cf837cec1a6867b87e7a3614458af",
+ "name": "Demon Coil",
+ "typeLine": "Amethyst Ring",
+ "baseType": "Amethyst Ring",
+ "rarity": "Rare",
+ "ilvl": 83,
  "identified": true,
  "duplicated": true,
+ "requirements": [
+  {"name": "Level", "values": [["48", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "+23% to Chaos Resistance"}
+ ],
  "explicitMods": [
   {"description": "Adds 7 to 12 Physical Damage to Attacks against you"},
   {"description": "-633 to Accuracy Rating"},
@@ -18,7 +26,8 @@
  ],
  "frameType": 2,
  "frameTypeId": "Rare",
- "note": "~price 5 chaos",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1",
+ "note": "~price 1 divine"
 }

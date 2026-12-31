@@ -1,0 +1,43 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kQXhlcy9Ud29IYW5kQXhlNCIsInciOjIsImgiOjQsInNjYWxlIjoxfV0/24ac93d9cd/TwoHandAxe4.png",
+ "league": "Hardcore",
+ "id": "8374bc0771bae89f8d4144ec469509dd550a343fc14e0667b2cc21679f67f6a4",
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 1, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Miracle Gnash",
+ "typeLine": "Headsman Axe",
+ "baseType": "Headsman Axe",
+ "rarity": "Rare",
+ "ilvl": 45,
+ "identified": true,
+ "properties": [
+  {"name": "Two Handed Axe", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["120-181", 1]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.30", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.3", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["45", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["99", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["57", 0]], "displayMode": 1, "type": 64}
+ ],
+ "explicitMods": [
+  {"description": "64% increased Physical Damage"},
+  {"description": "30% increased Stun Duration on Enemies"},
+  {"description": "+304 to Accuracy Rating"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

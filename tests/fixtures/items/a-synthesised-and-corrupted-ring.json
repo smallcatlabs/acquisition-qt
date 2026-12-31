@@ -1,0 +1,35 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvU3ludGhlc2lzUGh5c2ljYWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwic3ludGhlc2lzZWQiOnRydWV9XQ/91f50b535b/SynthesisPhysical.png",
+ "league": "Standard",
+ "id": "2637b3dab5158e8102cd29f81798ec32ac1dc767dea4a99ba8df2302c80fcf06",
+ "synthesised": true,
+ "name": "Circle of Nostalgia",
+ "typeLine": "Synthesised Amethyst Ring",
+ "baseType": "Amethyst Ring",
+ "rarity": "Unique",
+ "ilvl": 83,
+ "identified": true,
+ "corrupted": true,
+ "requirements": [
+  {"name": "Level", "values": [["52", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "13% increased Global Physical Damage"}
+ ],
+ "explicitMods": [
+  {"description": "+17 to all Attributes"},
+  {"description": "Adds 17 to 28 Chaos Damage"},
+  {"description": "+20% to Chaos Resistance"},
+  {"description": "59% increased Chaos Damage while affected by Herald of Agony"},
+  {"description": "+40% to Chaos Resistance while affected by Herald of Agony"}
+ ],
+ "flavourText": ["I was a happy child, before the cruel truth was revealed to me.\r", "I fight so that the children may remain ignorant."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

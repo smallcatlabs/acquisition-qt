@@ -1,42 +1,42 @@
 1 item(s)
 
 === Blade Trap
-id: made-up-a-gem-the-game-data-calls-unreleased
+id: 8d049d3b4cf7988ff44e8a90ca3509a2282ffad2fd9c22956c096e5a3fcc6386
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 4, category 'skill gems', item level 0, 1x1, count 1
 flags: identified
 properties:
-  Attack Damage = 130.8% of base
-  Cost = 10 Mana
-  Effectiveness of Added Damage = 131% (number 131)
-  Level = 16 (number 16)
-  Quality = 20 (number 20)
-requirements: Dex 138, Level 62
-mod table:
-  #% more Attack Speed per Frenzy Charge = 7
-  explicit #% more Attack Speed per Frenzy Charge = 7
+  Attack Damage = 80.2% of base
+  Cost = 11 Mana
+  Effectiveness of Added Damage = 80% (number 80)
+  Level = 5 (number 5)
+  Quality = 16 (number 16)
+requirements: Dex 64, Level 27
 tooltip:
   <center><font color='#fff'>Blade Trap</font><hr>
-  Attack, Projectile, Bow<br>
-  Level: <font color='#fff'>16</font><br>
-  Cost: <font color='#fff'>10 Mana</font><br>
-  Attack Damage: <font color='#fff'>130.8% of base</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>131%</font><br>
-  Quality: <font color='#88f'>+20%</font><br>
+  Trap, Attack, AoE<br>
+  Level: <font color='#fff'>5</font><br>
+  Cost: <font color='#fff'>11 Mana</font><br>
+  Attack Damage: <font color='#fff'>80.2% of base</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>80%</font><br>
+  Quality: <font color='#88f'>+16%</font><br>
   <hr>
-  Requires Level <font color='#fff'>62</font>, Dex <font color='#fff'>138</font><br>
+  Requires Level <font color='#fff'>27</font>, Dex <font color='#fff'>64</font><br>
   <hr>
-  <font color='#88f'>7% more Attack Damage per Frenzy Charge<br>
-  7% more Attack Speed per Frenzy Charge</font></center>
+  <font color='#88f'>Trap lasts 4.8 seconds<br>
+  Rotates 4.8 times<br>
+  25% increased rotation speed if Dual Wielding<br>
+  Rotates +1 times if Dual Wielding<br>
+  Base radius is 1.7 metres</font></center>
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Blade Trap
   type_filters.category: Any Gem; Skill Gems
-  req_filters.lvl = 62
-  req_filters.dex = 138
-  misc_filters.quality = 20
-  misc_filters.gem_level = 16
+  req_filters.lvl = 27
+  req_filters.dex = 64
+  misc_filters.quality = 16
+  misc_filters.gem_level = 5
   0: req_filters.str, req_filters.int
   yes: misc_filters.identified
 

@@ -1,0 +1,39 @@
+1 item(s)
+
+=== Mirrored Map (Tier 2)
+id: 8b79212176b73096fd22f6f79d3704eb9d0084120c30537d417ccc98f4b86093
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'maps', item level 71, 1x1, count 1
+flags: identified
+properties:
+  Atlas Drops = +10% (number 10)
+  Item Rarity = +6% (number 6)
+  Monster Pack Size = +4% (number 4)
+number without a property: Map Tier = 2
+mod table:
+  Rare Monsters have Elemental Thorns reflecting # Elemental Damage = 13
+  explicit Rare Monsters have Elemental Thorns reflecting # Elemental Damage = 13
+tooltip:
+  <center><font color='#fff'>Mirrored Map (Tier 2)</font><hr>
+  Atlas Drops: <font color='#88f'>+10%</font><br>
+  Item Rarity: <font color='#88f'>+6%</font><br>
+  Monster Pack Size: <font color='#88f'>+4%</font><br>
+  <hr>
+  <font color='#88f'>Rare Monsters have Elemental Thorns reflecting 13 Elemental Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Mirrored Map (Tier 2)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Magic; Any Non-Unique
+  map_filters.map_tier = 2
+  map_filters.map_packsize = 4
+  map_filters.map_iir = 6
+  map_filters.map_bonus = 10
+  misc_filters.ilvl = 71
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

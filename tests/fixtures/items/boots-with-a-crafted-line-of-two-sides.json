@@ -1,22 +1,40 @@
 {
  "verified": false,
- "w": 1,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Cb290c0RleDIiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/37d9d4d590/BootsDex2.png",
  "league": "Standard",
- "id": "made-up-boots-with-a-crafted-line-of-two-sides",
- "name": "Test Item",
- "typeLine": "Iron Greaves",
- "baseType": "Iron Greaves",
+ "id": "8c2bc8481e2d2a18f043fef9fb2456d39321a62ea92953950e3c0e0680e5e67f",
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Gale Urge",
+ "typeLine": "Eelskin Boots",
+ "baseType": "Eelskin Boots",
  "rarity": "Rare",
- "ilvl": 84,
+ "ilvl": 85,
  "identified": true,
+ "properties": [
+  {"name": "Evasion Rating", "values": [["182", 1]], "displayMode": 0, "type": 17}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["57", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["70", 0]], "displayMode": 1, "type": 64}
+ ],
  "explicitMods": [
+  {"description": "+29 to Dexterity"},
+  {"description": "41% increased Evasion Rating"},
+  {"description": "+13% to [PlayerItemRarity|Item Rarity]"},
+  {"description": "+42% to Cold Resistance"},
+  {"description": "30% increased Movement Speed"},
   {"description": "80% chance to Avoid being Frozen", "flags": {"crafted": true}}
  ],
  "frameType": 2,
  "frameTypeId": "Rare",
- "inventoryId": "Stash1",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
 }

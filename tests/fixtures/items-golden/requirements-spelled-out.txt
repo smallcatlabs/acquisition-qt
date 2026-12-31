@@ -1,40 +1,78 @@
 1 item(s)
 
-=== Made Up Studded Belt
-id: made-up-requirements-spelled-out
+=== Demon's Horn
+id: 1b04eed659d4144e4af5ba2c90ed5c94eb0eef46ee0b00c01d09d5446fe9c16e
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'belts', item level 84, 2x1, count 1
-flags: identified, path of building item
-requirements: Dex 98, Int 242, Level 68, Str 111
+frame type 2, category 'wands', item level 85, 1x3, count 1
+flags: path of building item
+influence: shaper, shaper
+sockets: B B (2 sockets, 1 linked; r0 g0 b2 w0)
+properties:
+  Attacks per Second = 1.40 (number 1.4)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 31-57
+dps: 61.6 (physical 61.6, elemental 0, chaos 0)
+requirements: Int 179
+mod table:
+  Adds # to # Damage to Attacks = 40.5
+  Adds # to # Elemental Damage to Attacks = 40.5
+  Adds # to # Fire Damage to Spells and Attacks = 40.5
+  implicit Adds # to # Fire Damage to Spells and Attacks = 40.5
+  pseudo Adds # to # Fire Damage to Attacks = 40.5
 path of building:
-  Item Class: Belts
+  Item Class: Wands
   Rarity: Rare
-  Made Up
-  Studded Belt
+  Demon's Horn
+  --------
+  Wand
+  Physical Damage: 31-57
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.40
   --------
   Requirements:
-  Level: 68
-  Strength: 111
-  Dex: 98
-  Intelligence: 242
+  Intelligence: 179
   --------
-  Item Level: 84
+  Sockets: B B 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  Adds 28 to 53 Fire Damage to Spells and Attacks
+  --------
+  Unidentified
+  --------
+  Shaper Item
 tooltip:
-  <center><font color='#fff'>Made Up Studded Belt</font><hr>
-  Requires Level <font color='#fff'>68</font>, Strength <font color='#fff'>111</font>, Dex <font color='#fff'>98</font>, Intelligence <font color='#fff'>242</font></center>
+  <center><font color='#fff'>Demon's Horn</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>31-57</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.40</font><br>
+  <hr>
+  Requires Intelligence <font color='#fff'>179</font><br>
+  <hr>
+  <font color='#88f'>Adds 28 to 53 Fire Damage to Spells and Attacks</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "Adds 28 to 53 Fire Damage to Spells and Attacks"; Demon's Horn now has "(30-34)% increased Spell Damage"</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Studded Belt
-  type_filters.category: Any Accessory; Belts
+  acquisition.name = Demon's Horn
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
   type_filters.rarity: Rare; Any Non-Unique
-  req_filters.lvl = 68
-  req_filters.str = 111
-  req_filters.dex = 98
-  req_filters.int = 242
-  misc_filters.ilvl = 84
-  0: misc_filters.quality
-  yes: misc_filters.identified
+  weapon_filters.aps = 1.4
+  weapon_filters.crit = 8
+  weapon_filters.dps = 61.6
+  weapon_filters.pdps = 61.6
+  socket_filters.sockets: 2 (r0 g0 b2 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.int = 179
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.lvl, req_filters.str, req_filters.dex, misc_filters.quality
+  yes: acquisition.influenced
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

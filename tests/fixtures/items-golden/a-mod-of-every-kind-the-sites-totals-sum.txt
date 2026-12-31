@@ -120,13 +120,16 @@ tooltip:
   Adds 1 to 3 Lightning Damage to Attacks<br>
   Adds 3 to 5 Chaos Damage to Attacks<br>
   Adds 6 to 10 Cold Damage to Spells and Attacks<br>
-  Adds 1000 to 2000 Fire Damage to Spells</font></center>
+  Adds 1000 to 2000 Fire Damage to Spells</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old modifier value): has "1% increased Cold Damage", a value no modifier gives it today</font></center>
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Made Up Studded Belt
   type_filters.category: Any Accessory; Belts
   type_filters.rarity: Rare; Any Non-Unique
   misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Old modifier value
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 

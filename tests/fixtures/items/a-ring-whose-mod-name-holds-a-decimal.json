@@ -1,0 +1,36 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvV3JpdGhpbmdMb29wIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/1a7a27fef6/WrithingLoop.png",
+ "league": "Standard",
+ "id": "f05b1e3655b0507ee72cc3ca178baf689ca14403c44bd8dc0bf211d15b0bbef9",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Squirming Terror",
+ "typeLine": "Unset Ring",
+ "baseType": "Unset Ring",
+ "rarity": "Unique",
+ "ilvl": 85,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["32", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "Has 1 Socket"}
+ ],
+ "explicitMods": [
+  {"description": "An Enemy Writhing Worm spawns every 2 seconds"},
+  {"description": "20% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown"},
+  {"description": "Lose 17 Life per Enemy Killed"},
+  {"description": "Gain 5 Mana per Enemy Killed"}
+ ],
+ "flavourText": ["Madness crawls under the skin,\r", "bursting forth from the flesh."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

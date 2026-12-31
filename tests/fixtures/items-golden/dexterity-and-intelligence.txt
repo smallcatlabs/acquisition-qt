@@ -1,37 +1,71 @@
 1 item(s)
 
-=== Made Up Studded Belt
-id: made-up-dexterity-and-intelligence
+=== Oblivion Braid Turquoise Amulet
+id: 3e669aa797bde062bb999457f764360b6573a90e4dc8448281833efc10b3c8e8
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'belts', item level 84, 2x1, count 1
+frame type 2, category 'amulets', item level 63, 1x1, count 1
 flags: identified, path of building item
+requirements: Level 17
 mod table:
-  +# to Dexterity and Intelligence = 25
-  +# total maximum Mana = 12.5
-  +# total to Dexterity = 25
-  +# total to Intelligence = 25
-  explicit +# to Dexterity and Intelligence = 25
+  #% increased Cold Spell Damage = 4
+  #% increased Fire Spell Damage = 4
+  #% increased Lightning Spell Damage = 4
+  #% increased Spell Damage = 4
+  +# to Dexterity = 12
+  +# to Dexterity and Intelligence = 18
+  +# to all Attributes = 10
+  +# to maximum Mana = 29
+  +# total maximum Life = 5
+  +# total maximum Mana = 43
+  +# total to Dexterity = 40
+  +# total to Intelligence = 28
+  +# total to Strength = 10
+  explicit #% increased Spell Damage = 4
+  explicit +# to Dexterity = 12
+  explicit +# to all Attributes = 10
+  explicit +# to maximum Mana = 29
+  implicit +# to Dexterity and Intelligence = 18
 path of building:
-  Item Class: Belts
+  Item Class: Amulets
   Rarity: Rare
-  Made Up
-  Studded Belt
+  Oblivion Braid
+  Turquoise Amulet
   --------
-  Item Level: 84
+  Requirements:
+  Level: 17
+  --------
+  Item Level: 63
+  --------
+  { Implicit Modifier }
+  +18 to Dexterity and Intelligence
   --------
   { Explicit Modifier }
-  +25 to Dexterity and Intelligence
+  +10 to all Attributes
+  { Explicit Modifier }
+  +12 to Dexterity
+  { Explicit Modifier }
+  4% increased Spell Damage
+  { Explicit Modifier }
+  +29 to maximum Mana
 tooltip:
-  <center><font color='#fff'>Made Up Studded Belt</font><hr>
-  <font color='#88f'>+25 to Dexterity and Intelligence</font></center>
+  <center><font color='#fff'>Oblivion Braid Turquoise Amulet</font><hr>
+  Requires Level <font color='#fff'>17</font><br>
+  <hr>
+  <font color='#88f'>+18 to Dexterity and Intelligence</font><br>
+  <hr>
+  <font color='#88f'>+10 to all Attributes<br>
+  +12 to Dexterity<br>
+  4% increased Spell Damage<br>
+  +29 to maximum Mana</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Studded Belt
-  type_filters.category: Any Accessory; Belts
+  acquisition.name = Oblivion Braid Turquoise Amulet
+  type_filters.category: Any Accessory; Amulets
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  req_filters.lvl = 17
+  misc_filters.ilvl = 63
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

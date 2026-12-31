@@ -1,0 +1,39 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvR2xvdmVzSW50NCIsInciOjIsImgiOjIsInNjYWxlIjoxLCJmcmFjdHVyZWQiOnRydWV9XQ/b44e9c4309/GlovesInt4.png",
+ "league": "Standard",
+ "id": "92fe070df8496fc7b2be12580d45a2f7330cf367a80e26f724e5f0d53a07ae0f",
+ "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Brood Hand",
+ "typeLine": "Conjurer Gloves",
+ "baseType": "Conjurer Gloves",
+ "rarity": "Rare",
+ "ilvl": 84,
+ "identified": true,
+ "properties": [
+  {"name": "Energy Shield", "values": [["41", 0]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["55", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["79", 0]], "displayMode": 1, "type": 65}
+ ],
+ "explicitMods": [
+  {"description": "+37 to Intelligence", "flags": {"fractured": true}},
+  {"description": "+12 to Dexterity"},
+  {"description": "Adds 1 to 2 Fire Damage to Attacks"},
+  {"description": "+34% to Lightning Resistance"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

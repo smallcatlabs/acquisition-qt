@@ -1,0 +1,33 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0luY3JlYXNlZFF1YWxpdHkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/3419db9edf/IncreasedQuality.png",
+ "support": true,
+ "league": "Standard",
+ "id": "e1f905d3b71392b06fe2c100536ffb4a8162afe56d2a21b03484e623d3ee9bf1",
+ "name": "",
+ "typeLine": "Item Rarity Support",
+ "baseType": "Item Rarity Support",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Support", "values": [], "displayMode": 0},
+  {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5},
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["111", 0]], "displayMode": 1, "type": 65}
+ ],
+ "secDescrText": "Supports any skill that can kill enemies.",
+ "explicitMods": [
+  {"description": "+69% to [PlayerItemRarity|Rarity] of Items Dropped by Enemies Slain from Supported Skills"}
+ ],
+ "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+ "frameType": 4,
+ "frameTypeId": "Gem",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

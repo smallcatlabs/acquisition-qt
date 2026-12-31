@@ -1,0 +1,45 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9Cb2R5U3RyRGV4SW50MUMiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/e6eb42b23a/BodyStrDexInt1C.png",
+ "league": "Standard",
+ "id": "ab689e86258cc6e780960d8c679c178eae076a6a36d247287c44f4bc856f435b",
+ "influences": {"crusader": true, "hunter": true},
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Rapture Wrap",
+ "typeLine": "Vaal Regalia",
+ "baseType": "Vaal Regalia",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Energy Shield", "values": [["205", 1]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["194", 0]], "displayMode": 1, "type": 65}
+ ],
+ "explicitMods": [
+  {"description": "+46 to Intelligence"},
+  {"description": "+26 to maximum Mana"},
+  {"description": "15% chance to gain a Power Charge on Critical Strike"},
+  {"description": "Attacks have +1.32% to Critical Strike Chance"},
+  {"description": "Enemies you Kill Explode, dealing 3% of their Life as Physical Damage"},
+  {"description": "+85 to maximum Life", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

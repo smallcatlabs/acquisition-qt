@@ -1,13 +1,82 @@
-items, with those socketed in others: 80
+items, with those socketed in others: 99
 items without a category: 0
-mod lines read into mod tables: 271
-mod lines that reach no mod name: 4, 1 of them different
-  7% more Attack Damage per Frenzy Charge
-mod lines filed under their own text: 23, 13 of them different
+mod lines read into mod tables: 455
+mod lines that reach no mod name: 80, 67 of them different
+  +0.3 metres to radius
+  +0.4 metres to radius
+  +1.7 metres to radius
+  +1.9 metres to radius
+  +69% to Rarity of Items Dropped by Enemies Slain from Supported Skills
+  10% increased Effect of Offering
+  100% more Damage with Hits at Maximum Charge Distance
+  19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area
+  25% increased rotation speed if Dual Wielding
+  252 to 378 Base Off Hand Physical Damage
+  38% increased maximum travel distance
+  75% increased Stun Threshold reduction on enemies at Maximum charge distance
+  8 to 12 Added Physical Damage per 15 Armour or Evasion Rating on Shield
+  88% chance to Trigger Supported Spells when you are Stunned, or\nBlock a Stunning Hit
+  Additional 1.00 seconds Base Duration per extra corpse Consumed
+  Base Aura radius is 2.8 metres
+  Base duration is 0.88 seconds
+  Base duration is 3.00 seconds
+  Base duration is 3.50 seconds
+  Base duration is 5.00 seconds
+  Base duration is 6.00 seconds
+  Base radius is 1.7 metres
+  Base radius is 2.2 metres
+  Buff grants 18 to 71 Added Attack Lightning Damage
+  Buff grants 18 to 71 Added Spell Lightning Damage
+  Buff grants 20% increased Movement Speed
+  Buff grants 50% less Maximum Energy Shield
+  Creates a storm when you Kill a Shocked Enemy
+  Energy Blades have minimum Lightning Damage equal to 2% of Energy Shield, plus 8\nEnergy Blades have maximum Lightning Damage equal to 40% of Energy Shield, plus 146
+  Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration
+  Fires 12 Shard Projectiles in a Spiral while flying, then ends
+  Gain an Inspiration Charge when you Spend Mana on Upfront\nCosts or Effects of Supported Skills
+  Grants Minions +34% Chance to Block Spell Damage
+  Grants Minions +35% Chance to Block Attack Damage
+  Grants Minions 29% increased Attack Speed
+  Grants Minions 29% increased Cast Speed
+  Grants Minions 29% increased Movement Speed
+  Grants Minions 4% of Life Regenerated per Second if they have Blocked recently
+  Lose all Inspiration Charges after Spending a total of 730 Mana on Upfront Costs and Effects of Supported Skills
+  Maximum of 10 corpses allowed
+  Modifiers to number of Projectiles only apply to the Shards
+  Orbs jump every 0.4 seconds
+  Projectiles continuously gain Damage, up to 4% more Damage by the time they dissipate
+  Rotates +1 times if Dual Wielding
+  Rotates 4.8 times
+  Spawned corpses are Level 70
+  Storm Hits an Enemy every 0.25 Seconds
+  Supported Skills also count as Blessing Skills\nYou can only have one Aura on you from your Blessing Skills
+  Supported Skills deal 29% less Damage
+  Supported Skills deal 5% more Elemental Damage per Inspiration Charge
+  Supported Skills have 24% increased Aura effect
+  Supported Skills have 39% less Mana Cost
+  Supported Skills have 50% increased Attack Speed
+  Supported Skills have 8% increased Critical Strike Chance per Inspiration Charge
+  Supported Skills have no Reservation
+  Supported Skills require 11% reduced amount of Damage taken to Trigger
+  Trap lasts 4 seconds
+  Trap lasts 4.8 seconds
+  Trigger Supported Spells when you take 3142 total Damage from Hits
+  Two Handed Energy Blades have 70% more Lightning Damage
+  Upgrades a normal item to a rare item
+  While in Blood Stance, Aura makes Enemies take up to 20% more Physical Damage from Hits
+  While in Sand Stance, Buff makes you take up to 19% less Damage from Enemies in Aura
+  You and nearby Allies Regenerate 173.3 Life per second
+  You and nearby allies are Immune to all Elemental Ailments
+  You and nearby allies gain +39% to all Elemental Resistances
+  Your Non-Blessing Skills which Reserve Mana are Disabled while you have an Aura from a Supported Skill on you
+mod lines filed under their own text: 22, 16 of them different
   25% chance to Trigger Level 19 Animate Weapon on Kill
   Added Small Passive Skills grant: 12% increased Totem Damage
+  Added Small Passive Skills grant: Minions have 12% increased maximum Life
   Allocates Death Attunement
   Allocates Elementalist if you have the matching modifier on Forbidden Flesh
+  Allocates Heavy Draw
+  Allocates Master of Blades
   Allocates Watchtowers
   Bonded: +20% to Fire Resistance
   Delirium Reward Type: Currency
@@ -17,11 +86,17 @@ mod lines filed under their own text: 23, 13 of them different
   Socketed Gems are Supported by Level 10 Iron Grip Support
   Socketed Gems are Supported by Level 20 Spell Totem Support
   Socketed Gems are Supported by Level 30 Unleash Support
-properties with a value: 114
-properties whose value is not one number: 31
+properties with a value: 217
+properties whose value is not one number: 65
   
   Attack Damage
+  Attack Speed
+  Attack Time
+  Cast Time
+  Cooldown Time
   Cost
   Map Area
   Physical Damage
+  Reservation
   Reward
+  Stack Size (a number on other items)

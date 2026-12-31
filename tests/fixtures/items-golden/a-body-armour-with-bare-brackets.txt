@@ -1,0 +1,94 @@
+1 item(s)
+
+=== Daresso's Defiance Full Dragonscale
+id: 2bdbcb0b3502785b75aaa2174003fc49abb18b49e58ab013414fb8893cb1a954
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'body armours', item level 82, 2x3, count 1
+flags: identified, path of building item
+sockets: R-B (2 sockets, 2 linked; r1 g0 b1 w0)
+properties:
+  Armour = 1659 (number 1659)
+  Evasion Rating = 1317 (number 1317)
+requirements: Dex 94, Level 63, Str 115
+mod table:
+  #% increased Armour and Evasion = 219
+  #% increased Effect of Onslaught on you = 100
+  #% of Attack Damage Leeched as Life = 2
+  +# to maximum Life = 69
+  +# total maximum Life = 69
+  You gain Onslaught for # seconds per Endurance Charge when Hit = 5
+  You gain an Endurance Charge on Kill = 0
+  You lose all Endurance Charges when Hit = 0
+  explicit #% increased Armour and Evasion = 219
+  explicit #% increased Effect of Onslaught on you = 100
+  explicit #% of Attack Damage Leeched as Life = 2
+  explicit +# to maximum Life = 69
+  explicit You gain Onslaught for # seconds per Endurance Charge when Hit = 5
+  explicit You gain an Endurance Charge on Kill = 0
+  explicit You lose all Endurance Charges when Hit = 0
+path of building:
+  Item Class: Body Armours
+  Rarity: Unique
+  Daresso's Defiance
+  Full Dragonscale
+  --------
+  Armour: 1659 (augmented)
+  Evasion Rating: 1317 (augmented)
+  --------
+  Requirements:
+  Level: 63
+  Str: 115
+  Dex: 94
+  --------
+  Sockets: R-B 
+  --------
+  Item Level: 82
+  --------
+  { Unique Modifier }
+  219% increased Armour and Evasion
+  { Unique Modifier }
+  +69 to maximum Life
+  { Unique Modifier }
+  2% of Attack Damage Leeched as Life
+  { Unique Modifier }
+  You lose all Endurance Charges when Hit
+  { Unique Modifier }
+  You gain an Endurance Charge on Kill
+  { Unique Modifier }
+  You gain Onslaught for 5 seconds per Endurance Charge when Hit
+  { Unique Modifier }
+  100% increased Effect of Onslaught on you
+tooltip:
+  <center><font color='#fff'>Daresso's Defiance Full Dragonscale</font><hr>
+  Armour: <font color='#88f'>1659</font><br>
+  Evasion Rating: <font color='#88f'>1317</font><br>
+  <hr>
+  Requires Level <font color='#fff'>63</font>, Str <font color='#fff'>115</font>, Dex <font color='#fff'>94</font><br>
+  <hr>
+  <font color='#88f'>219% increased Armour and Evasion<br>
+  +69 to maximum Life<br>
+  2% of Attack Damage Leeched as Life<br>
+  You lose all Endurance Charges when Hit<br>
+  You gain an Endurance Charge on Kill<br>
+  You gain Onslaught for 5 seconds per Endurance Charge when Hit<br>
+  100% increased Effect of Onslaught on you</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Daresso's Defiance Full Dragonscale
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Unique
+  armour_filters.ar = 1659
+  armour_filters.ev = 1317
+  socket_filters.sockets: 2 (r1 g0 b1 w0)
+  socket_filters.links: 2 (r1 g0 b1 w0)
+  req_filters.lvl = 63
+  req_filters.str = 115
+  req_filters.dex = 94
+  misc_filters.ilvl = 82
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

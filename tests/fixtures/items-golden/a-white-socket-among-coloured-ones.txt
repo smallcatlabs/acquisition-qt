@@ -1,0 +1,134 @@
+1 item(s)
+
+=== Chimeric Song Thicket Bow
+id: 59db954c25f0cc108b6999a6371268b5dc989975a0e01fabfbd3a30bf6f1c4f0
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'bows', item level 86, 2x3, count 1
+flags: identified, crafted, enchanted, path of building item
+sockets: W-R-G-G-B-W (6 sockets, 6 linked; r1 g2 b1 w2)
+properties:
+  Attacks per Second = 1.71 (number 1.71)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 32-96
+  Quality = 28 (number 28)
+dps: 109.44 (physical 109.44, elemental 0, chaos 0)
+requirements: Dex 179, Level 64
+mod table:
+  #% increased Attack Speed = 14
+  #% increased Elemental Damage with Attack Skills = 49
+  +# to Level of Socketed Bow Gems = 2
+  +# to Level of Socketed Gems = 1
+  +# total to Level of Socketed Aura Gems = 1
+  +# total to Level of Socketed Bow Gems = 3
+  +# total to Level of Socketed Chaos Gems = 1
+  +# total to Level of Socketed Cold Gems = 1
+  +# total to Level of Socketed Curse Gems = 1
+  +# total to Level of Socketed Dexterity Gems = 1
+  +# total to Level of Socketed Elemental Gems = 1
+  +# total to Level of Socketed Fire Gems = 1
+  +# total to Level of Socketed Gems = 1
+  +# total to Level of Socketed Golem Gems = 1
+  +# total to Level of Socketed Intelligence Gems = 1
+  +# total to Level of Socketed Lightning Gems = 1
+  +# total to Level of Socketed Melee Gems = 1
+  +# total to Level of Socketed Minion Gems = 1
+  +# total to Level of Socketed Movement Gems = 1
+  +# total to Level of Socketed Projectile Gems = 1
+  +# total to Level of Socketed Skill Gems = 1
+  +# total to Level of Socketed Spell Gems = 1
+  +# total to Level of Socketed Strength Gems = 1
+  +# total to Level of Socketed Support Gems = 1
+  +# total to Level of Socketed Vaal Gems = 1
+  +# total to Level of Socketed Warcry Gems = 1
+  +#% to Fire Damage over Time Multiplier = 20
+  +#% total Attack Speed = 14
+  Grants #% increased Accuracy per 2% Quality = 1
+  Quality does not increase Physical Damage = 0
+  crafted +#% to Fire Damage over Time Multiplier = 20
+  enchant Grants #% increased Accuracy per 2% Quality = 1
+  enchant Quality does not increase Physical Damage = 0
+  explicit #% increased Attack Speed = 14
+  explicit #% increased Elemental Damage with Attack Skills = 49
+  explicit +# to Level of Socketed Bow Gems = 2
+  explicit +# to Level of Socketed Gems = 1
+  explicit +#% to Fire Damage over Time Multiplier = 20
+  pseudo #% increased Cold Damage with Attack Skills = 49
+  pseudo #% increased Elemental Damage with Attack Skills = 49
+  pseudo #% increased Fire Damage with Attack Skills = 49
+  pseudo #% increased Lightning Damage with Attack Skills = 49
+path of building:
+  Item Class: Bows
+  Rarity: Rare
+  Chimeric Song
+  Thicket Bow
+  --------
+  Bow
+  Quality: +28% (augmented)
+  Physical Damage: 32-96
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.71 (augmented)
+  --------
+  Requirements:
+  Level: 64
+  Dex: 179
+  --------
+  Sockets: W-R-G-G-B-W 
+  --------
+  Item Level: 86
+  --------
+  Quality does not increase Physical Damage (enchant)
+  Grants 1% increased Accuracy per 2% Quality (enchant)
+  --------
+  { Explicit Modifier }
+  +1 to Level of Socketed Gems
+  { Explicit Modifier }
+  +2 to Level of Socketed Bow Gems
+  { Explicit Modifier }
+  14% increased Attack Speed
+  { Explicit Modifier }
+  49% increased Elemental Damage with Attack Skills
+  { Master Crafted Modifier }
+  +20% to Fire Damage over Time Multiplier
+tooltip:
+  <center><font color='#fff'>Chimeric Song Thicket Bow</font><hr>
+  Bow<br>
+  Quality: <font color='#88f'>+28%</font><br>
+  Physical Damage: <font color='#fff'>32-96</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.71</font><br>
+  <hr>
+  Requires Level <font color='#fff'>64</font>, Dex <font color='#fff'>179</font><br>
+  <hr>
+  <font color='#b4b4ff'>Quality does not increase Physical Damage<br>
+  Grants 1% increased Accuracy per 2% Quality</font><br>
+  <hr>
+  <font color='#88f'>+1 to Level of Socketed Gems<br>
+  +2 to Level of Socketed Bow Gems<br>
+  14% increased Attack Speed<br>
+  49% increased Elemental Damage with Attack Skills</font><br>
+  <font color='#b4b4ff'>+20% to Fire Damage over Time Multiplier</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Unique Map Item"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Chimeric Song Thicket Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.71
+  weapon_filters.crit = 5
+  weapon_filters.dps = 109.44
+  weapon_filters.pdps = 109.44
+  socket_filters.sockets: 6 (r1 g2 b1 w2)
+  socket_filters.links: 6 (r1 g2 b1 w2)
+  req_filters.lvl = 64
+  req_filters.dex = 179
+  misc_filters.quality = 28
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Incubated
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]
