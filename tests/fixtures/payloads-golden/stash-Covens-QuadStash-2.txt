@@ -8,7 +8,6 @@ frame type 2, category 'body armours', item level 85, 2x3, count 1
 flags: identified, path of building item
 influence: shaper, shaper
 sockets: W-W (2 sockets, 2 linked; r0 g0 b0 w2)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w2
 properties:
   Armour = 1424 (number 1424)
 requirements: Level 78, Str 254
@@ -83,7 +82,6 @@ frame type 2, category 'body armours', item level 85, 2x3, count 1
 flags: identified, path of building item
 influence: elder, elder
 sockets: W-W W (3 sockets, 2 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w2; r0 g0 b0 w1
 properties:
   Energy Shield = 263 (number 263)
 requirements: Int 254, Level 78

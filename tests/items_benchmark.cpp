@@ -762,12 +762,15 @@ namespace {
 
     // Gives each item of a reply an id no other item of the world has: a
     // number in place of the first sixteen characters, so an id keeps its
-    // length. An item the game sent without an id stays without one.
+    // length; and its size, as a reply's texts have: a joined string keeps
+    // spare room, which the item would hold. An item the game sent without an
+    // id stays without one.
     void renumber(std::vector<poe::Item> &items, qint64 &next)
     {
         for (poe::Item &item : items) {
             if (item.id && !item.id->isEmpty()) {
                 *item.id = QString("%1").arg(next++, 16, 16, QChar('0')) + item.id->mid(16);
+                item.id->squeeze();
             }
             if (item.socketedItems) {
                 renumber(*item.socketedItems, next);

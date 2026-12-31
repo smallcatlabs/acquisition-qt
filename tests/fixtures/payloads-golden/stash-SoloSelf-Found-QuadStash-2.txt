@@ -8,7 +8,6 @@ frame type 2, category 'helmets', item level 81, 2x2, count 1
 flags: identified, synthesized, path of building item
 influence: synthesised, synthesised
 sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b1 w0
 properties:
   Energy Shield = 67 (number 67)
 requirements: Int 122, Level 59

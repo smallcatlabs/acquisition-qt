@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="5" realm="pc"]
 frame type 1, category 'helmets', item level 71, 2x2, count 1
 flags: identified, path of building item
 sockets: W-W-W-W (4 sockets, 4 linked; r0 g0 b0 w4)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w4
 properties:
   Energy Shield = 78 (number 78)
 requirements: Int 138, Level 65
@@ -125,7 +124,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="18" realm="pc"]
 frame type 3, category 'shields', item level 80, 2x3, count 1
 flags: identified, corrupted, path of building item
 sockets: W W (2 sockets, 1 linked; r0 g0 b0 w2)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w1; r0 g0 b0 w1
 properties:
   Armour = 504 (number 504)
   Chance to Block = 37% (number 37)
@@ -225,7 +223,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="9" realm="pc"]
 frame type 1, category 'rune daggers', item level 81, 1x3, count 1
 flags: identified, path of building item
 sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
 properties:
   Attacks per Second = 1.40 (number 1.4)
   Critical Strike Chance = 8.50% (number 8.5)

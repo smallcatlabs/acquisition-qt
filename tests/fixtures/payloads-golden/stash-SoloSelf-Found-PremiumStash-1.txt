@@ -8,7 +8,6 @@ frame type 2, category 'gloves', item level 61, 2x2, count 1
 flags: identified, crafted, path of building item
 influence: searing exarch, searing exarch
 sockets: B-R-B-B (4 sockets, 4 linked; r1 g0 b3 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b3 w0
 properties:
   Energy Shield = 23 (number 23)
   Evasion Rating = 108 (number 108)
@@ -109,7 +108,6 @@ frame type 2, category 'boots', item level 73, 2x2, count 1
 flags: identified, crafted, path of building item
 influence: searing exarch, eater of worlds
 sockets: B-R-B-B (4 sockets, 4 linked; r1 g0 b3 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b3 w0
 properties:
   Energy Shield = 88 (number 88)
   Evasion Rating = 285 (number 285)

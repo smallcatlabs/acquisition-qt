@@ -8,7 +8,6 @@ frame type 2, category 'helmets', item level 77, 2x2, count 1
 flags: identified, path of building item
 influence: crusader, crusader
 sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b0 w0
 properties:
   Armour = 500 (number 500)
 requirements: Level 69, Str 138
@@ -154,7 +153,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="4" realm="pc"]
 frame type 3, category 'one hand axes', item level 71, 2x3, count 1
 flags: identified, path of building item
 sockets: R-R R (3 sockets, 2 linked; r3 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r2 g0 b0 w0; r1 g0 b0 w0
 properties:
   Attacks per Second = 1.43 (number 1.43)
   Critical Strike Chance = 5.00% (number 5)

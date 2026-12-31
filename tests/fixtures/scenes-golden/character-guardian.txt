@@ -73,7 +73,6 @@ frame type 2, category 'wands', item level 85, 1x3, count 1
 flags: identified, crafted, fractured, path of building item
 influence: fractured, fractured
 sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
 properties:
   Attacks per Second = 1.50 (number 1.5)
   Critical Strike Chance = 8.00% (number 8)
@@ -562,7 +561,6 @@ forum code: [linkItem location="Belt" character="ExampleCharacter2" x="0" y="0" 
 frame type 3, category 'belts', item level 85, 2x1, count 1
 flags: identified, path of building item
 sockets: A A (2 sockets, 1 linked; r0 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w0; r0 g0 b0 w0
 requirements: Level 67
 mod table:
   #% increased Effect of Socketed Abyss Jewels = 99
@@ -745,7 +743,6 @@ forum code: [linkItem location="Offhand2" character="ExampleCharacter2" x="0" y=
 frame type 0, category 'wands', item level 15, 1x3, count 1
 flags: identified, path of building item
 sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
 properties:
   Attacks per Second = 1.60 (number 1.6)
   Critical Strike Chance = 8.50% (number 8.5)
@@ -905,7 +902,6 @@ forum code: [linkItem location="Weapon2" character="ExampleCharacter2" x="0" y="
 frame type 0, category 'wands', item level 15, 1x3, count 1
 flags: identified, path of building item
 sockets: W-W W (3 sockets, 2 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w2; r0 g0 b0 w1
 properties:
   Attacks per Second = 1.60 (number 1.6)
   Critical Strike Chance = 8.50% (number 8.5)
@@ -1202,7 +1198,6 @@ forum code: [linkItem location="BodyArmour" character="ExampleCharacter2" x="0" 
 frame type 3, category 'body armours', item level 84, 2x3, count 1
 flags: identified, path of building item
 sockets: B-B-B-W-W-W (6 sockets, 6 linked; r0 g0 b3 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b3 w3
 properties:
   Energy Shield = 483 (number 483)
   Quality = 20 (number 20)
@@ -1556,7 +1551,6 @@ forum code: [linkItem location="Offhand" character="ExampleCharacter2" x="0" y="
 frame type 2, category 'shields', item level 85, 2x2, count 1
 flags: identified, crafted, path of building item
 sockets: B-W-W (3 sockets, 3 linked; r0 g0 b1 w2)
-socket groups: r0 g0 b0 w0; r0 g0 b1 w2
 properties:
   Chance to Block = 22% (number 22)
   Energy Shield = 61 (number 61)
@@ -1774,7 +1768,6 @@ frame type 2, category 'boots', item level 85, 2x2, count 1
 flags: identified, crafted, fractured, path of building item
 influence: fractured, searing exarch
 sockets: B-B-B-G (4 sockets, 4 linked; r0 g1 b3 w0)
-socket groups: r0 g0 b0 w0; r0 g1 b3 w0
 properties:
   Energy Shield = 32 (number 32)
   Evasion Rating = 158 (number 158)
@@ -2056,7 +2049,6 @@ frame type 2, category 'helmets', item level 85, 2x2, count 1
 flags: identified, crafted, fractured, path of building item
 influence: fractured, searing exarch
 sockets: B-B-R-B (4 sockets, 4 linked; r1 g0 b3 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b3 w0
 properties:
   Energy Shield = 78 (number 78)
   Evasion Rating = 317 (number 317)
@@ -2330,7 +2322,6 @@ frame type 2, category 'gloves', item level 85, 2x2, count 1
 flags: identified, crafted, fractured, path of building item
 influence: fractured, searing exarch
 sockets: W-G-B-R (4 sockets, 4 linked; r1 g1 b1 w1)
-socket groups: r0 g0 b0 w0; r1 g1 b1 w1
 properties:
   Energy Shield = 64 (number 64)
   Evasion Rating = 241 (number 241)
@@ -3178,7 +3169,6 @@ forum code:
 frame type 3, category 'body armours', item level 85, 2x3, count 1
 flags: identified, path of building item
 sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
 properties:
   Evasion Rating = 1929 (number 1929)
 requirements: Dex 183, Level 68
@@ -3260,7 +3250,6 @@ forum code:
 frame type 3, category 'boots', item level 85, 2x2, count 1
 flags: identified, path of building item
 sockets: W-W (2 sockets, 2 linked; r0 g0 b0 w2)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w2
 properties:
   Armour = 168 (number 168)
 requirements: Level 33, Str 61
@@ -3338,7 +3327,6 @@ forum code:
 frame type 3, category 'gloves', item level 80, 2x2, count 1
 flags: identified, corrupted, path of building item
 sockets: W-W-W-W (4 sockets, 4 linked; r0 g0 b0 w4)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w4
 properties:
   Energy Shield = 25 (number 25)
   Quality = 20 (number 20)
@@ -3443,7 +3431,6 @@ forum code:
 frame type 3, category 'warstaves', item level 83, 2x4, count 1
 flags: identified, corrupted, path of building item
 sockets: W-R-W-W W-W (6 sockets, 4 linked; r1 g0 b0 w5)
-socket groups: r0 g0 b0 w0; r1 g0 b0 w3; r0 g0 b0 w2
 properties:
   Attacks per Second = 1.30 (number 1.3)
   Critical Strike Chance = 7.60% (number 7.6)
@@ -3555,7 +3542,6 @@ forum code:
 frame type 3, category 'helmets', item level 85, 2x2, count 1
 flags: identified, path of building item
 sockets: W (1 sockets, 1 linked; r0 g0 b0 w1)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w1
 properties:
   Energy Shield = 17 (number 17)
   Evasion Rating = 78 (number 78)

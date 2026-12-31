@@ -309,7 +309,6 @@ public:
     int sockets_cnt() const { return m_sockets_cnt; }
     int links_cnt() const { return m_links_cnt; }
     const ItemSocketGroup &sockets() const { return m_sockets; }
-    const std::vector<ItemSocketGroup> &socket_groups() const { return m_socket_groups; }
     const ItemLocation &location() const { return m_location; }
     // Rebase the embedded location onto fresh tab metadata after a tab-list
     // reconciliation.
@@ -411,7 +410,6 @@ private:
     int m_sockets_cnt{0};
     int m_links_cnt{0};
     ItemSocketGroup m_sockets;
-    std::vector<ItemSocketGroup> m_socket_groups;
     std::map<QString, int> m_requirements;
     int m_count{1};
     int m_ilvl{0};

@@ -39,7 +39,9 @@ private slots:
     // #1003: what a line says, apart from the item it is on.
     void aModLineIsReadForWhatItSays_data();
     void aModLineIsReadForWhatItSays();
-    // #1003: the table that holds each distinct line once.
+    // #1003: what many items have in common is held once: their texts, and
+    // in a table of their own their mod lines.
+    void aTextThatItemsRepeatIsHeldOnce();
     void aModLineIsHeldOnce();
     void aLineWhoseReadingsDisagreeKeepsBoth();
     void aNameIsOneKeyWhateverItsCaseOrItsSource();
@@ -1168,6 +1170,24 @@ static std::shared_ptr<const GameData> realItemClasses()
         .item_classes = readRepoeFixture("item_classes.min.json"),
         .base_items = readRepoeFixture("base_items.json"),
     });
+}
+
+// Two items that say the same have the same characters, not equal ones. The
+// reply is read twice, as two replies are.
+void ItemTest::aTextThatItemsRepeatIsHeldOnce()
+{
+    const auto data = realItemClasses();
+    const auto first = readSceneTab("stash-one-belt.json", *data);
+    const auto second = readSceneTab("stash-one-belt.json", *data);
+    const Item one(*data, first.wire.front(), first.location);
+    const Item other(*data, second.wire.front(), second.location);
+
+    for (const auto text :
+         {&Item::name, &Item::typeLine, &Item::baseType, &Item::icon, &Item::category}) {
+        QVERIFY(!(one.*text)().isEmpty());
+        QCOMPARE((other.*text)(), (one.*text)());
+        QCOMPARE((other.*text)().constData(), (one.*text)().constData());
+    }
 }
 
 // Ruled in #644. The game data alone would offer Path of Exile 2's flasks: its

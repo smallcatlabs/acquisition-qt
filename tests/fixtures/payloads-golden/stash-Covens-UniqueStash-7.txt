@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="10" y="0" realm="pc"]
 frame type 3, category 'body armours', item level 72, 2x3, count 1
 flags: identified, mutated, path of building item
 sockets: W-W-W-W (4 sockets, 4 linked; r0 g0 b0 w4)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w4
 properties:
   Armour = 931 (number 931)
   Quality = 18 (number 18)

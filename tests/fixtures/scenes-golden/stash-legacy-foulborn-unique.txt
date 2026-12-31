@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="10" y="4" realm="pc"]
 frame type 3, category 'helmets', item level 83, 2x2, count 1
 flags: identified, mutated, path of building item
 sockets: W-W-W-W (4 sockets, 4 linked; r0 g0 b0 w4)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w4
 properties:
   Energy Shield = 120 (number 120)
 requirements: Int 138, Level 65

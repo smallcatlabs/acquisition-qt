@@ -301,8 +301,6 @@ bool matches(const Item &item, const SocketsState &state, const SocketsPayload &
         return SocketsMatch(state, item.sockets(), item.sockets_cnt());
     }
     // Linked sockets are sent one after the other under one group number.
-    // Item::socket_groups() has only the colours, not how many sockets there
-    // are, and an empty group before the first.
     const auto &sockets = item.text_sockets();
     for (auto first = sockets.begin(); first != sockets.end();) {
         const auto last = std::find_if(first, sockets.end(), [&](const ItemSocket &socket) {

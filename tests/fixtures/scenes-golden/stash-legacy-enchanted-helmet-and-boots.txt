@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
 frame type 2, category 'boots', item level 70, 2x2, count 1
 flags: identified, enchanted, path of building item
 sockets: G (1 sockets, 1 linked; r0 g1 b0 w0)
-socket groups: r0 g0 b0 w0; r0 g1 b0 w0
 properties:
   Evasion Rating = 241 (number 241)
 requirements: Dex 97, Level 60
@@ -95,7 +94,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
 frame type 2, category 'helmets', item level 83, 2x2, count 1
 flags: identified, enchanted, path of building item
 sockets: B-G G (3 sockets, 2 linked; r0 g2 b1 w0)
-socket groups: r0 g0 b0 w0; r0 g1 b1 w0; r0 g1 b0 w0
 properties:
   Energy Shield = 48 (number 48)
   Evasion Rating = 195 (number 195)
@@ -182,7 +180,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
 frame type 1, category 'wands', item level 23, 1x3, count 1
 flags: identified, crafted, path of building item
 sockets: B-B-B (3 sockets, 3 linked; r0 g0 b3 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b3 w0
 properties:
   Attacks per Second = 1.60 (number 1.6)
   Critical Strike Chance = 8.00% (number 8)

@@ -8,7 +8,6 @@ frame type 2, category 'bows', item level 100, 2x4, count 1
 flags: identified, path of building item
 note: ~price 50 chaos => price 50 chaos
 sockets: G-R-G-G-G-G (6 sockets, 6 linked; r1 g5 b0 w0)
-socket groups: r0 g0 b0 w0; r1 g5 b0 w0
 properties:
   Attacks per Second = 1.70 (number 1.7)
   Critical Strike Chance = 5.00% (number 5)

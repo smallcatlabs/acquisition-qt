@@ -8,7 +8,6 @@ frame type 2, category 'helmets', item level 85, 2x2, count 1
 flags: identified, crafted, enchanted, path of building item
 influence: searing exarch, eater of worlds
 sockets: B-B-B-R (4 sockets, 4 linked; r1 g0 b3 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b3 w0
 properties:
   Armour = 752 (number 752)
   Quality = 20 (number 20)

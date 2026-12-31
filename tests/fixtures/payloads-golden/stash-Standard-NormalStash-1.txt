@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 3, category 'shields', item level 85, 2x4, count 1
 flags: identified, path of building item
 sockets: G R (2 sockets, 1 linked; r1 g1 b0 w0)
-socket groups: r0 g0 b0 w0; r0 g1 b0 w0; r1 g0 b0 w0
 properties:
   Armour = 2125 (number 2125)
   Chance to Block = 46% (number 46)
@@ -177,7 +176,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="8" y="0" realm="pc"]
 frame type 3, category 'wands', item level 77, 1x3, count 1
 flags: identified, path of building item
 sockets: G (1 sockets, 1 linked; r0 g1 b0 w0)
-socket groups: r0 g0 b0 w0; r0 g1 b0 w0
 properties:
   Attacks per Second = 1.76 (number 1.76)
   Critical Strike Chance = 10.00% (number 10)

@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="4" y="2" realm="pc"]
 frame type 2, category 'shields', item level 43, 2x2, count 1
 flags: identified, crafted, path of building item
 sockets: R-G-G (3 sockets, 3 linked; r1 g2 b0 w0)
-socket groups: r0 g0 b0 w0; r1 g2 b0 w0
 properties:
   Chance to Block = 30% (number 30)
   Evasion Rating = 297 (number 297)

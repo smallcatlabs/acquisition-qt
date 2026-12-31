@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="1" y="0" realm="pc"]
 frame type 3, category 'body armours', item level 86, 2x3, count 1
 flags: identified, corrupted, path of building item
 sockets: G-R-G-G-G-G (6 sockets, 6 linked; r1 g5 b0 w0)
-socket groups: r0 g0 b0 w0; r1 g5 b0 w0
 properties:
   Armour = 1606 (number 1606)
   Evasion Rating = 2020 (number 2020)

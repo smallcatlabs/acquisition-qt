@@ -8,7 +8,6 @@ frame type 2, category 'two hand axes', item level 85, 2x4, count 1
 flags: identified, crafted, path of building item
 influence: redeemer, redeemer
 sockets: G-R-R-R R R (6 sockets, 4 linked; r5 g1 b0 w0)
-socket groups: r0 g0 b0 w0; r3 g1 b0 w0; r1 g0 b0 w0; r1 g0 b0 w0
 properties:
   Attacks per Second = 1.67 (number 1.67)
   Critical Strike Chance = 5.80% (number 5.8)

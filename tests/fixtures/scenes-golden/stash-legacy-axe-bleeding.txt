@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="4" y="8" realm="pc"]
 frame type 2, category 'two hand axes', item level 84, 2x4, count 1
 flags: identified, enchanted, path of building item
 sockets: R-R-R-R-R (5 sockets, 5 linked; r5 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r5 g0 b0 w0
 properties:
   Attacks per Second = 1.30 (number 1.3)
   Critical Strike Chance = 5.00% (number 5)

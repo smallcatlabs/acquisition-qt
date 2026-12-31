@@ -164,7 +164,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="7" realm="pc"]
 frame type 3, category 'gloves', item level 17, 2x2, count 1
 flags: identified, enchanted, path of building item
 sockets: W-W-W-R (4 sockets, 4 linked; r1 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r1 g0 b0 w3
 properties:
   Evasion Rating = 149 (number 149)
   Quality = 20 (number 20)

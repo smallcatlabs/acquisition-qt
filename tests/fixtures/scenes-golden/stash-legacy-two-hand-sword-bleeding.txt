@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="4" y="0" realm="pc"]
 frame type 1, category 'two hand swords', item level 51, 2x4, count 1
 flags: identified, path of building item
 sockets: R R B (3 sockets, 1 linked; r2 g0 b1 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b0 w0; r1 g0 b0 w0; r0 g0 b1 w0
 properties:
   Attacks per Second = 1.09 (number 1.09)
   Chaos Damage = 4-6

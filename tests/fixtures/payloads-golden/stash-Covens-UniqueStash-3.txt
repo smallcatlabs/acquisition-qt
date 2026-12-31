@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="46" y="0" realm="pc"]
 frame type 3, category 'two hand maces', item level 71, 2x4, count 1
 flags: identified, path of building item
 sockets: R R (2 sockets, 1 linked; r2 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b0 w0; r1 g0 b0 w0
 properties:
   Attacks per Second = 1.43 (number 1.43)
   Critical Strike Chance = 5.00% (number 5)
@@ -110,7 +109,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="70" y="0" realm="pc"]
 frame type 3, category 'sceptres', item level 64, 2x3, count 1
 flags: identified, path of building item
 sockets: W-W W (3 sockets, 2 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w2; r0 g0 b0 w1
 properties:
   Attacks per Second = 1.25 (number 1.25)
   Critical Strike Chance = 8.00% (number 8)
