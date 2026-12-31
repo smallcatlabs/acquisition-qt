@@ -31,7 +31,7 @@ path of building:
   +34 to maximum Energy Shield
   { Explicit Modifier }
   +48 to Intelligence
-  { Master Crafted Modifier }
+  { Master Crafted Prefix Modifier }
   +21 to maximum Energy Shield
 tooltip:
   <center><font color='#fff'>Made Up Gold Ring</font><hr>

@@ -13,6 +13,9 @@ properties:
   Level = 16 (number 16)
   Quality = 20 (number 20)
 requirements: Dex 138, Level 62
+mod table:
+  #% more Attack Speed per Frenzy Charge = 7
+  explicit #% more Attack Speed per Frenzy Charge = 7
 tooltip:
   <center><font color='#fff'>Energy Blade</font><hr>
   Attack, Projectile, Bow<br>

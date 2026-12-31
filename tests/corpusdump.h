@@ -84,6 +84,19 @@ namespace corpus {
         return dir.entryList(names, QDir::Files, QDir::Name);
     }
 
+    // The files of a directory whose every file is one item
+    // (tests/fixtures/items), and the reply that holds the item of one alone.
+    inline QStringList itemFiles(const QDir &dir)
+    {
+        return dir.entryList({"*.json"}, QDir::Files, QDir::Name);
+    }
+    inline QByteArray itemReply(const QByteArray &item)
+    {
+        return R"({"id":"0000000000","name":"One item","type":"PremiumStash","index":0,)"
+               R"("metadata":{"colour":"7c5436"},"items":[)"
+               + item + "]}";
+    }
+
     inline QByteArray readFile(const QString &path)
     {
         QFile file(path);

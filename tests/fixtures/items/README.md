@@ -2,7 +2,7 @@
 
 One item in each file, as the stash API sends one: the cases of "this item
 becomes this". `tst_golden` reads every `*.json` here as the one item of a
-tab of its own, with the game data of `../repoe`, writes out what the item
+tab of its own, with the game data of `../scenes-repoe`, writes out what the item
 becomes (`tests/corpusdump.h`: its fields, mod table, tooltip, Path of
 Building text, and what every search filter reads from it) and compares that
 with the file of the same name in `../items-golden`. It asks the rules of
@@ -17,8 +17,9 @@ test function:
    and account names replaced as the sample has them; an item nobody has
    seen is made up from the shapes the game sends (`AGENTS.md`, "Fixtures use
    what the game actually sends") and has an id that says so.
-2. If it needs an entry of the game data that `../repoe` lacks, add the entry
-   as that directory's `README.md` says.
+2. Cut the game data again, as `../scenes-repoe/README.md` says: the excerpt
+   holds what the scenes and these items use, and the tool fails if they
+   become something else with it than with the whole game data.
 3. `QT_QPA_PLATFORM=offscreen ACQ_UPDATE_GOLDEN=1 ./build/dev/tests/acq_tests tst_golden`
    writes the golden file. Read it: it is the expectation, and nothing but
    the rules checks that it is right.
@@ -35,7 +36,7 @@ Most rows below were test functions of `tst_item` that built one item and
 compared a few of its fields. The item is the file; what the function compared
 is in the golden file, with everything else the item becomes. "Made up" says
 that no reply seen has the item: its fields are in the forms the game sends,
-and its base type is one of `../repoe`, so that it has a class and, where the
+and its base type is one of the game's, so that it has a class and, where the
 row is about the copied text, is an item Path of Building takes. A real item
 given other fields (a crucible tree's nodes, a name) has an id that begins
 `made-up-` too.

@@ -15,13 +15,13 @@ mod table:
   +#% total Elemental Resistance = 30
   +#% total Resistance = 30
   +#% total to Lightning Resistance = 30
-  Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
   crafted +#% to Lightning Resistance = 30
-  crafted Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+  crafted Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
   explicit +# to Intelligence = 21
   explicit +#% to Item Rarity = 11
   explicit +#% to Lightning Resistance = 30
-  explicit Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+  explicit Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
   fractured +# to Intelligence = 21
   fractured +#% to Item Rarity = 11
   pseudo #% increased Rarity of Items found = 11

@@ -8,17 +8,17 @@ frame type 2, category 'rings', item level 84, 2x1, count 1
 flags: identified, path of building item
 note: ~price 5 chaos => price 5 chaos
 mod table:
+  +# to Accuracy Rating = -633
   +# to maximum Energy Shield = 60
   +# total maximum Energy Shield = 60
   +#% to Cold Resistance = 64
   +#% total Elemental Resistance = 64
   +#% total Resistance = 64
   +#% total to Cold Resistance = 64
-  -# to Accuracy Rating = 633
   Adds # to # Physical Damage to Attacks against you = 9.5
+  explicit +# to Accuracy Rating = -633
   explicit +# to maximum Energy Shield = 60
   explicit +#% to Cold Resistance = 64
-  explicit -# to Accuracy Rating = 633
   explicit Adds # to # Physical Damage to Attacks against you = 9.5
 path of building:
   Item Class: Rings

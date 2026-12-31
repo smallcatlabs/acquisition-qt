@@ -79,7 +79,7 @@ path of building:
   21% chance to Blind Enemies on Hit with Attacks
   { Master Crafted Modifier }
   100% increased Physical Damage
-  { Master Crafted Modifier }
+  { Master Crafted Prefix Modifier }
   20% chance to Impale Enemies on Hit with Attacks
   --------
   Redeemer Item

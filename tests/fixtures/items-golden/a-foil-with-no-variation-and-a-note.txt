@@ -8,8 +8,8 @@ frame type 9, category 'belts', item level 84, 1x1, count 1
 flags: identified, path of building item
 note: ~price 1 divine => price 1 divine
 mod table:
-  -# Physical Damage taken from Attack Hits = 2
-  explicit -# Physical Damage taken from Attack Hits = 2
+  +# Physical Damage taken from Attack Hits = -2
+  explicit +# Physical Damage taken from Attack Hits = -2
 path of building:
   Item Class: Belts
   Rarity: Unique

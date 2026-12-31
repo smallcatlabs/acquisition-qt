@@ -7,8 +7,10 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 2, category 'bows', item level 84, 2x1, count 1
 flags: identified, path of building item
 mod table:
+  #% increased Effect of Onslaught on you = -20
   #% reduced Effect of Onslaught on you = 20
   You gain Onslaught for # seconds on Kill = 4
+  explicit #% increased Effect of Onslaught on you = -20
   explicit #% reduced Effect of Onslaught on you = 20
   explicit You gain Onslaught for # seconds on Kill = 4
 path of building:

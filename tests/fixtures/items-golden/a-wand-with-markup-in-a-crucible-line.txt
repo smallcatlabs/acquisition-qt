@@ -18,6 +18,7 @@ mod table:
   #% increased Effect of Onslaught on you = 20
   #% increased Fire Spell Damage = 46
   #% increased Lightning Spell Damage = 46
+  #% increased Projectile Damage = -15
   #% increased Projectile Speed = 25
   #% increased Spell Damage = 46
   #% increased maximum Mana = 10

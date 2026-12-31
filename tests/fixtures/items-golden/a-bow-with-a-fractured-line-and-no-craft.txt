@@ -28,7 +28,7 @@ path of building:
   --------
   Item Level: 84
   --------
-  { Fractured Modifier }
+  { Fractured Suffix Modifier }
   +25 to Strength
   { Explicit Modifier }
   +35% to Damage over Time Multiplier
