@@ -167,7 +167,8 @@ void LegacyOldValueTest::aValueOfTodayIsNot()
 void LegacyOldValueTest::aCraftedOrFracturedLineIsJudgedToo()
 {
     QCOMPARE(legacyOf(gear("Gold Ring", kOldLine, {}, "crafted")), oldValue(kOldLine));
-    QCOMPARE(legacyOf(gear("Gold Ring", kOldLine, {}, "fractured")), oldValue(kOldLine));
+    QCOMPARE(legacyOf(gear("Gold Ring", kOldLine, R"(, "fractured": true)", "fractured")),
+             oldValue(kOldLine));
 }
 
 void LegacyOldValueTest::aCatalystRaisesWhatAModifierCanReach()

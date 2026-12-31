@@ -292,8 +292,8 @@ void SearchTest::backgroundMinMaxRefilterUsesOwnState()
             {
                 "displayMode": 0,
                 "name": "Critical Strike Chance",
-                "type": 6,
-                "values": [["6", 1]]
+                "type": 12,
+                "values": [["6.00%", 1]]
             }
         ])json"));
     items.push_back(makeSearchItem("ordinary-item", "Ordinary Guard", "Copper Shield", secondTab));

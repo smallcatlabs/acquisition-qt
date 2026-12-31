@@ -518,7 +518,7 @@ void ItemTooltipTextTest::scourgeLinesAndTierAreShownWhereTheGameHasThem()
         "typeLine": "Occultist's Vestment", "baseType": "Occultist's Vestment",
         "identified": true, "ilvl": 86, "frameType": 3, "frameTypeId": "Unique",
         "league": "Standard",
-        "enchantMods": [{"description": "Grants +1 to Intelligence per 2% Quality"}],
+        "enchantMods": ["Grants +1 to Intelligence per 2% Quality"],
         "scourgeMods": ["+24 to maximum Energy Shield", "-30% to Lightning Resistance"],
         "implicitMods": [{"description": "+2 to Level of Socketed Warcry Gems"}],
         "explicitMods": [{"description": "+33% to Lightning Resistance"}],

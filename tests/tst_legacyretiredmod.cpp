@@ -399,9 +399,9 @@ void LegacyRetiredModTest::theFirstRetiredLineIsTheReason()
 {
     const QByteArray sword = gear("Rusted Sword",
                                   section("explicitMods",
-                                          {flagged("+28% to Cold Resistance", "crafted"),
-                                           "+32% to Fire Resistance",
-                                           "9% increased Quantity of Items found"}));
+                                          {"+32% to Fire Resistance",
+                                           "9% increased Quantity of Items found",
+                                           flagged("+28% to Cold Resistance", "crafted")}));
     QCOMPARE(
         legacyOf(sword),
         retired(

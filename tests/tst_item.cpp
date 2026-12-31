@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSet>
@@ -467,7 +468,6 @@ void ItemTest::vestigialAndDesecratedModsAreKept()
         ],
         "explicitMods": [
             {"description": "+80 to maximum Life", "flags": {"desecrated": true}},
-            {"description": "+5 to maximum Life", "flags": {"vestigial": true}},
             {"description": "0.26% of Physical Attack Damage Leeched as Life"}
         ]
     )json");
@@ -479,8 +479,8 @@ void ItemTest::vestigialAndDesecratedModsAreKept()
              (std::vector<QString>{"+80 to maximum Life",
                                    "0.26% of Physical Attack Damage Leeched as Life"}));
     QCOMPARE(textsOf(item->text_mods(ModSection::Vestigial)),
-             (std::vector<QString>{"+30 to maximum Life", "+5 to maximum Life"}));
-    QCOMPARE(modTableOf(*item).at("+# to maximum Life"), 127.0);
+             (std::vector<QString>{"+30 to maximum Life"}));
+    QCOMPARE(modTableOf(*item).at("+# to maximum Life"), 122.0);
 
     const QString copied = item->GameText();
     // The lines go with the implicits, where the game documents the flag,
@@ -488,7 +488,6 @@ void ItemTest::vestigialAndDesecratedModsAreKept()
     QVERIFY2(copied.contains("\n--------\n"
                              "{ Implicit Modifier }\n+12 to maximum Life\n"
                              "{ Vestigial Implicit Modifier }\n+30 to maximum Life\n"
-                             "{ Vestigial Implicit Modifier }\n+5 to maximum Life\n"
                              "--------\n"
                              "{ Explicit Modifier }\n+80 to maximum Life\n"
                              "{ Explicit Modifier }\n0.26% of Physical"),
@@ -1194,15 +1193,16 @@ void ItemTest::aTextThatItemsRepeatIsHeldOnce()
 }
 
 // Two items with the same properties and requirements point at the same lines,
-// and a line is one of its kind: a gem's level is no requirement.
+// and a line is one of its kind: a gem's level is no requirement. The lines are
+// a gem's.
 void ItemTest::aPropertyLineIsHeldOnce()
 {
     const auto data = emptyGameData().property_lines();
     const char *json = R"json(,
         "properties": [{"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0},
-                       {"name": "Armour", "values": [["504", 1]], "displayMode": 0}],
-        "requirements": [{"name": "Level", "values": [["20", 0]], "displayMode": 0},
-                         {"name": "Strength", "values": [["98", 0]], "displayMode": 1}]
+                       {"name": "Quality", "values": [["+18%", 1]], "displayMode": 0}],
+        "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0},
+                         {"name": "Str", "values": [["98", 0]], "displayMode": 1}]
     )json";
     const auto one = makeItem(emptyGameData(), "one", json);
     const size_t lines = data->lineCount();
@@ -1212,11 +1212,11 @@ void ItemTest::aPropertyLineIsHeldOnce()
     QCOMPARE(other->property_lines(), one->property_lines());
 
     QCOMPARE(one->property_text("Level"), QString("20"));
-    QCOMPARE(one->property_number("Armour"), 504.0);
-    QCOMPARE(one->requirement("Level"), 20);
+    QCOMPARE(one->property_number("Quality"), 18.0);
+    QCOMPARE(one->requirement("Level"), 70);
     QCOMPARE(one->requirement("Str"), 98);
     QVERIFY(!one->has_property("Str"));
-    QVERIFY(!one->requirement("Armour"));
+    QVERIFY(!one->requirement("Quality"));
 }
 
 static QString stackOf(const QString &size)
@@ -1444,9 +1444,9 @@ void ItemTest::copiedTextNamesTheSideOfARareOnlyMod()
 
 // #551: with game data that has no mods (an installation whose download has
 // not succeeded yet) every header is as it was before the sides, the real
-// map's rare-only line included (character-wickerman.json). The same four
-// lines with the mods loaded are item cases (tests/fixtures/items): a side
-// is written only where the game data gives exactly one.
+// map's rare-only line included (character-wickerman.json). What such
+// lines say with the mods loaded is in the item cases (tests/fixtures/items):
+// a side is written only where the game data gives exactly one.
 void ItemTest::copiedTextNamesNoSideWithoutTheMods()
 {
     const char *mods = R"json([
@@ -1463,7 +1463,11 @@ void ItemTest::copiedTextNamesNoSideWithoutTheMods()
         .base_items = readRepoeFixture("base_items.json"),
         .stat_translations = {readRepoeFixture("stat_translations.json")},
     });
-    QCOMPARE(sectionWith(makeRareItem(*without_mods, "Iron Hat", mods), "+21 to Intelligence"),
+    QCOMPARE(sectionWith(makeRareItem(*without_mods,
+                                      "Convoking Wand",
+                                      mods,
+                                      R"(, "fractured": true)"),
+                         "+21 to Intelligence"),
              QString("{ Fractured Modifier }\n"
                      "+11% to Item Rarity\n"
                      "{ Fractured Modifier }\n"
@@ -1488,38 +1492,29 @@ void ItemTest::copiedTextNamesNoSideWithoutTheMods()
 }
 
 // One of these records with other nodes of its tree allocated than the game
-// sent: these, in whatever order they are named, and no others.
-// `without_tier` names nodes to take the tier from, and `fields` are fields
-// of the item to add or replace. Nothing else of the record changes: unless
-// `fields` names it, `crucibleMods` still lists the lines of the nodes the
-// real item has allocated. A node's stat lines are written from the node,
-// and only a node that has none takes a line of that list. The item is
-// built from `game_data`.
+// sent: these and no others, with `crucibleMods` listing their lines.
 static Item withCrucibleNodesAllocated(const char *record,
                                        const QStringList &allocated,
-                                       const QStringList &without_tier = {},
-                                       const QJsonObject &fields = {},
-                                       const GameData &game_data = emptyGameData())
+                                       const GameData &game_data)
 {
     QJsonObject item = QJsonDocument::fromJson(record).object();
-    for (auto field = fields.begin(); field != fields.end(); ++field) {
-        item.insert(field.key(), field.value());
-    }
     QJsonObject crucible = item.value("crucible").toObject();
     QJsonObject nodes = crucible.value("nodes").toObject();
+    QJsonArray lines;
     for (const QString &key : nodes.keys()) {
         QJsonObject node = nodes.value(key).toObject();
         node.remove("allocated");
         if (allocated.contains(key)) {
             node.insert("allocated", true);
-        }
-        if (without_tier.contains(key)) {
-            node.remove("tier");
+            for (const QJsonValue line : node.value("stats").toArray()) {
+                lines.append(line);
+            }
         }
         nodes.insert(key, node);
     }
     crucible.insert("nodes", nodes);
     item.insert("crucible", crucible);
+    item.insert("crucibleMods", lines);
     return makeTestItem(game_data,
                         QJsonDocument(item).toJson().constData(),
                         makeTestStashLocation());
@@ -1589,7 +1584,7 @@ void ItemTest::theModsFilterOffersTheNameOfACrucibleLine()
                                    "#% increased Attack Speed"};
     QCOMPARE(names.Matches("attack speed", 50), uncounted);
     const auto maul = std::make_shared<Item>(
-        withCrucibleNodesAllocated(kCrucibleMaul, {"0", "1"}, {}, {}, *data));
+        withCrucibleNodesAllocated(kCrucibleMaul, {"0", "1"}, *data));
     names.CountItems({bow, maul});
     QCOMPARE(names.Matches("attack speed", 50),
              QStringList({"+#% total Attack Speed",

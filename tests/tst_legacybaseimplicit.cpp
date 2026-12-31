@@ -41,6 +41,7 @@ private slots:
     void aValueOutsideTodaysRangeIsLegacy();
     void aCatalystRaisesWhatAnImplicitCanReach();
     void anImplicitThatIsNotTheBasesOwnIsLeftAlone_data();
+    void anEldritchImplicitIsNotTheBases();
     void anImplicitThatIsNotTheBasesOwnIsLeftAlone();
     void aLineTheGameAddsToAnyBaseIsNoBasesOwn();
     void anItemOfAnUnknownBaseIsLeftAlone();
@@ -366,13 +367,20 @@ void LegacyBaseImplicitTest::anImplicitThatIsNotTheBasesOwnIsLeftAlone_data()
     QTest::addColumn<QString>("members");
     QTest::addColumn<int>("frame");
     QTest::newRow("corrupted") << R"(, "corrupted": true)" << 2;
-    QTest::newRow("twice corrupted") << R"(, "doubleCorrupted": true)" << 2;
+    QTest::newRow("twice corrupted") << R"(, "corrupted": true, "doubleCorrupted": true)" << 2;
     QTest::newRow("synthesised") << R"(, "synthesised": true)" << 2;
-    QTest::newRow("an implicit of the Searing Exarch") << R"(, "searing": true)" << 2;
-    QTest::newRow("an implicit of the Eater of Worlds") << R"(, "tangled": true)" << 2;
     // A unique has the implicit its own design gives it (String of
     // Servitude, Starforge), and its older forms are another kind (#842).
     QTest::newRow("a unique") << "" << 3;
+}
+
+void LegacyBaseImplicitTest::anEldritchImplicitIsNotTheBases()
+{
+    const QStringList lines{"25% less Accuracy Rating", "+30 to maximum Life"};
+    QVERIFY(!legacyOf(gear("Cloudwhisper Boots", lines)).empty());
+    for (const QString &influence : {R"(, "searing": true)", R"(, "tangled": true)"}) {
+        QCOMPARE(legacyOf(gear("Cloudwhisper Boots", lines, influence)), std::vector<ItemLegacy>());
+    }
 }
 
 void LegacyBaseImplicitTest::anImplicitThatIsNotTheBasesOwnIsLeftAlone()
