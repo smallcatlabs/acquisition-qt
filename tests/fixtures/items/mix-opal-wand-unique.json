@@ -1,0 +1,51 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9UdWxib3JuIiwidyI6MSwiaCI6Mywic2NhbGUiOjEsIm11dGF0ZWQiOnRydWV9XQ/5656701aa1/Tulborn.png",
+ "league": "Standard",
+ "id": "685540d6c0bcb80d8b9013ce102d3c9a4ddbb7c53e501290ded29b8084276b50",
+ "mutated": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Foulborn Tulborn",
+ "typeLine": "Opal Wand",
+ "baseType": "Opal Wand",
+ "rarity": "Unique",
+ "ilvl": 72,
+ "identified": true,
+ "properties": [
+  {"name": "Wand", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["30-56", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["8.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.45", 0]], "displayMode": 0, "type": 13}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+  {"name": "Dex", "values": [["155", 0]], "displayMode": 1, "type": 64, "suffix": "(gem)"},
+  {"name": "Int", "values": [["212", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "Adds 20 to 47 Cold Damage to Spells and Attacks"}
+ ],
+ "explicitMods": [
+  {"description": "Gain a Power Charge on Killing a Frozen Enemy"},
+  {"description": "Cold Exposure you inflict applies an extra -12% to Cold Resistance"},
+  {"description": "+25 Mana gained on Killing a Frozen Enemy"},
+  {"description": "+4 to Level of all Cold Spell Skill Gems", "flags": {"mutated": true}}
+ ],
+ "flavourText": ["We remember the stillness.\r", "Then the great fall.\r", "The pain of separation.\r", "We return once more."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Ta2l0dGVyYm90U2tpbGxHZW0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/253a2d4154/SkitterbotSkillGem.png", "support": false, "league": "Standard", "id": "1dfd7c6fdcb01943a929b6bde2b1ce2c8fa764f4bff509a9761cc834d7c53aa5", "name": "", "typeLine": "Summon Skitterbots", "baseType": "Summon Skitterbots", "ilvl": 0, "identified": true, "properties": [{"name": "Trap, Mine, Spell, Minion, Cold, Lightning, AoE, Aura", "values": [], "displayMode": 0}, {"name": "Level", "values": [["15", 0]], "displayMode": 0, "type": 5}, {"name": "Reservation", "values": [["35% Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.00 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["60", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["59", 0]], "displayMode": 1, "type": 64}, {"name": "Int", "values": [["84", 0]], "displayMode": 1, "type": 65}], "additionalProperties": [{"name": "Experience", "values": [["1072009/7823001", 0]], "displayMode": 2, "progress": 0.14, "type": 20}], "secDescrText": "Summon a Chilling Skitterbot and a Shocking Skitterbot, which will trigger your traps and detonate your mines. Mines detonated by Skitterbots will re-arm and can then be detonated again. The Skitterbots grant you more trap and mine damage, and cannot be targeted or damaged.", "explicitMods": [{"description": "56% increased Minion Movement Speed"}, {"description": "Minions have 14% increased Chill Effect"}, {"description": "Minions have 14% increased Shock Effect"}, {"description": "Maximum 1 Summoned Skitterbot of each type"}, {"description": "Chilling Skitterbot's Aura Chills Enemies near it"}, {"description": "Shocking Skitterbot's Aura Shocks Enemies near it"}, {"description": "Skitterbots grant 10% more Trap and Mine Damage"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "I"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0JvbmVDaGlsbFN1cHBvcnQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/9aa30460fd/BoneChillSupport.png", "support": true, "league": "Standard", "id": "9b6efdacf4ee41d1772284569eecbac00fdcc6a1edf857f34a068e975c05f12a", "name": "", "typeLine": "Bonechill Support", "baseType": "Bonechill Support", "ilvl": 0, "identified": true, "properties": [{"name": "Cold, Support", "values": [], "displayMode": 0}, {"name": "Level", "values": [["13", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["130%", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["62", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["43", 0]], "displayMode": 1, "type": 64}, {"name": "Int", "values": [["62", 0]], "displayMode": 1, "type": 65}], "additionalProperties": [{"name": "Experience", "values": [["208089/4231667", 0]], "displayMode": 2, "progress": 0.05, "type": 20}], "secDescrText": "Supports any skill that can chill enemies or create chilling areas.", "explicitMods": [{"description": "37% increased Effect of Chill inflicted with Supported Skills"}, {"description": "Enemies Chilled by Supported Skills increase Cold Damage taken by Chill Effect"}, {"description": "Enemies in Chilling Areas from Supported Skills increase Cold Damage taken by Chill Effect"}, {"description": "Supported Skills deal 11% more Cold Damage"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 1, "colour": "I"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9IYXN0ZSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/e0a8c148fc/Haste.png", "support": false, "league": "Standard", "id": "9b734080e4159f2e3d35d2e44898b50d2ced1ebc774d516d00775625abd7579f", "name": "", "typeLine": "Haste", "baseType": "Haste", "ilvl": 0, "identified": true, "properties": [{"name": "Aura, Spell, AoE", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Reservation", "values": [["50% Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.20 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["155", 0]], "displayMode": 1, "type": 64}], "secDescrText": "Casts an aura that increases the movement speed, attack speed and cast speed of you and your allies.", "explicitMods": [{"description": "+1.9 metres to radius"}, {"description": "You and nearby allies gain 16% increased Movement Speed"}, {"description": "You and nearby allies gain 24% increased Cast Speed"}, {"description": "You and nearby allies gain 24% increased Attack Speed"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 2, "colour": "D"}
+ ]
+}

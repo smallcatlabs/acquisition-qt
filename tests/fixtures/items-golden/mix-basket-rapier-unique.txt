@@ -1,0 +1,102 @@
+1 item(s)
+
+=== Aurumvorax Basket Rapier
+id: bef60279918bea61b69bde2a5b237b8c69825e481415e46de37811750259cc92
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'thrusting one hand swords', item level 81, 1x4, count 1
+flags: identified, path of building item
+sockets: G (1 sockets, 1 linked; r0 g1 b0 w0)
+properties:
+  Attacks per Second = 1.55 (number 1.55)
+  Critical Strike Chance = 5.50% (number 5.5)
+  Physical Damage = 26-60
+  Weapon Range: {0} metres = 1.4 (number 1.4)
+dps: 66.65 (physical 66.65, elemental 0, chaos 0)
+requirements: Dex 62, Level 17
+mod table:
+  #% increased Physical Damage = 138
+  +#% Global Critical Strike Multiplier = 25
+  +#% to Global Critical Strike Multiplier = 25
+  +#% to Item Rarity = -20
+  +#% to all Elemental Resistances = 48
+  +#% total Elemental Resistance = 144
+  +#% total Resistance = 144
+  +#% total increased Physical Damage = 138
+  +#% total to Cold Resistance = 48
+  +#% total to Fire Resistance = 48
+  +#% total to Lightning Resistance = 48
+  Grants # Life per Enemy Hit = 3
+  explicit #% increased Physical Damage = 138
+  explicit +#% to Item Rarity = -20
+  explicit +#% to all Elemental Resistances = 48
+  explicit Grants # Life per Enemy Hit = 3
+  implicit +#% to Global Critical Strike Multiplier = 25
+  pseudo #% increased Rarity of Items found = -20
+path of building:
+  Item Class: Thrusting One Hand Swords
+  Rarity: Unique
+  Aurumvorax
+  Basket Rapier
+  --------
+  One Handed Sword
+  Physical Damage: 26-60 (augmented)
+  Critical Strike Chance: 5.50%
+  Attacks per Second: 1.55
+  Weapon Range: 1.4 metres
+  --------
+  Requirements:
+  Level: 17
+  Dex: 62
+  --------
+  Sockets: G 
+  --------
+  Item Level: 81
+  --------
+  { Implicit Modifier }
+  +25% to Global Critical Strike Multiplier
+  --------
+  { Unique Modifier }
+  138% increased Physical Damage
+  { Unique Modifier }
+  -20% to Item Rarity
+  { Unique Modifier }
+  +48% to all Elemental Resistances
+  { Unique Modifier }
+  Grants 3 Life per Enemy Hit
+tooltip:
+  <center><font color='#fff'>Aurumvorax Basket Rapier</font><hr>
+  One Handed Sword<br>
+  Physical Damage: <font color='#88f'>26-60</font><br>
+  Critical Strike Chance: <font color='#fff'>5.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.55</font><br>
+  Weapon Range: <font color='#fff'>1.4</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>17</font>, Dex <font color='#fff'>62</font><br>
+  <hr>
+  <font color='#88f'>+25% to Global Critical Strike Multiplier</font><br>
+  <hr>
+  <font color='#88f'>138% increased Physical Damage<br>
+  -20% to Item Rarity<br>
+  +48% to all Elemental Resistances<br>
+  Grants 3 Life per Enemy Hit</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Aurumvorax Basket Rapier
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; Thrusting One Hand Swords
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.55
+  weapon_filters.crit = 5.5
+  weapon_filters.dps = 66.65
+  weapon_filters.pdps = 66.65
+  socket_filters.sockets: 1 (r0 g1 b0 w0)
+  socket_filters.links: 1 (r0 g1 b0 w0)
+  req_filters.lvl = 17
+  req_filters.dex = 62
+  misc_filters.ilvl = 81
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

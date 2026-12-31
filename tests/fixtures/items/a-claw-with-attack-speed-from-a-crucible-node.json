@@ -1,0 +1,57 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9DbGF3cy9DbGF3OHVuaXF1ZSIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/7294efb794/Claw8unique.png",
+ "league": "Standard",
+ "id": "0275a8488abbf577b9d29d642915daf15b8ffbed90a127e9c78be298edc6791b",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Mortem Morsu",
+ "typeLine": "Fright Claw",
+ "baseType": "Fright Claw",
+ "rarity": "Unique",
+ "ilvl": 86,
+ "identified": true,
+ "properties": [
+  {"name": "Claw", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["23-87", 1]], "displayMode": 0, "type": 9},
+  {"name": "Elemental Damage", "values": [["1-5", 4]], "displayMode": 0, "type": 10},
+  {"name": "Critical Strike Chance", "values": [["9.37%", 1]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.93", 1]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.4", 1]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["40", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["61", 0]], "displayMode": 1, "type": 64},
+  {"name": "Int", "values": [["61", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "Grants 25 Life per Enemy Hit"}
+ ],
+ "explicitMods": [
+  {"description": "89% increased Physical Damage"},
+  {"description": "20% increased Attack Speed"},
+  {"description": "25% increased Critical Strike Chance"},
+  {"description": "+40% to Global Critical Strike Multiplier"},
+  {"description": "12% of Physical Damage Converted to Chaos Damage"},
+  {"description": "25% reduced Enemy Stun Threshold with this Weapon"},
+  {"description": "60% chance to Poison on Hit"}
+ ],
+ "crucibleMods": [
+  "25% increased Implicit Modifier magnitudes",
+  "Adds 1 to 5 Fire Damage",
+  "9% increased Attack Speed",
+  "+0.3 metres to Weapon Range"
+ ],
+ "flavourText": ["Fear blisters the heart and thins the blood.\r", "Fear squeezes lungs and sets the guts to fester.\r", "Fear is the wound left untended."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "crucible": {"layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6MTI1NjcsImEiOjE5LCJsIjozMTY2OCwiciI6MTU4MTh9XQ/a70613b6b9/WeaponTree.png", "nodes": {"0": {"orbit": 0, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/lavalash.png", "allocated": true, "stats": ["25% increased Implicit Modifier magnitudes", "Adds 1 to 5 Fire Damage"], "in": [], "out": ["1", "2"], "skill": 37712, "tier": 1}, "1": {"orbit": 1, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/newnewattackspeed.png", "allocated": true, "stats": ["9% increased Attack Speed"], "in": ["0"], "out": ["4"], "skill": 58373, "tier": 2}, "2": {"orbit": 1, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/TrueStriker.png", "stats": ["+1.2% to Critical Strike Chance", "-500 to Accuracy Rating"], "in": ["0"], "out": [], "skill": 42844, "tier": 2}, "4": {"orbit": 2, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/MeleeRange2.png", "allocated": true, "stats": ["+0.3 metres to Weapon Range"], "in": ["1"], "out": ["8"], "skill": 21482, "tier": 2}, "8": {"orbit": 3, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/passives/plusintelligencedexterity.png", "stats": ["4% increased Dexterity", "4% increased Intelligence"], "in": ["4"], "out": ["12", "13"], "skill": 38885, "tier": 1}, "12": {"orbit": 4, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon4Active.png", "isNotable": true, "stats": ["25% chance for Bleeding inflicted with Cobra Lash or Venom Gyre to deal 100% more Damage", "Cobra Lash and Venom Gyre have -60% of Physical Damage Converted to Chaos Damage"], "in": ["8"], "out": [], "skill": 37160, "tier": 1}, "13": {"orbit": 4, "orbitIndex": 3, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon1Active.png", "isNotable": true, "stats": ["Killing Blows from Smite and Static Strike Consume corpses to Recover 5% of Life"], "in": ["8"], "out": [], "skill": 40918, "tier": 1}}}
+}

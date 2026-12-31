@@ -1,0 +1,53 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvU2hhcGVyc0dsb3ZlcyIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/633aead741/ShapersGloves.png",
+ "league": "Standard",
+ "id": "c6f6373f6750c004f9a01e7dd077912c52c0d44e6e11a3035e84a8ff4f22daf5",
+ "influences": {"shaper": true},
+ "shaper": true,
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Shaper's Touch",
+ "typeLine": "Crusader Gloves",
+ "baseType": "Crusader Gloves",
+ "rarity": "Unique",
+ "ilvl": 86,
+ "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Armour", "values": [["299", 1]], "displayMode": 0, "type": 16},
+  {"name": "Energy Shield", "values": [["62", 1]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+  {"name": "Str", "values": [["51", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["155", 0]], "displayMode": 1, "type": 64, "suffix": "(gem)"},
+  {"name": "Int", "values": [["155", 0]], "displayMode": 1, "type": 65, "suffix": "(gem)"}
+ ],
+ "explicitMods": [
+  {"description": "106% increased Armour and Energy Shield"},
+  {"description": "+4 Accuracy Rating per 2 Intelligence"},
+  {"description": "+1 Life per 4 Dexterity"},
+  {"description": "+1 Mana per 4 Strength"},
+  {"description": "1% increased Energy Shield per 10 Strength"},
+  {"description": "2% increased Evasion Rating per 10 Intelligence"},
+  {"description": "2% increased Melee Physical Damage per 10 Dexterity"}
+ ],
+ "flavourText": ["By my hand, the inert is given life.\r", "By my hand, that which rots is reborn.\r", "There is nothing that cannot be changed.\r", "Nothing."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9QaGFzZVJ1biIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/b4c9b05661/PhaseRun.png", "support": false, "league": "Standard", "id": "a558bae4e698532ec5925a5df173f32ce755c54e8943ffdae347da4d423b5e69", "name": "", "typeLine": "Phase Run", "baseType": "Phase Run", "ilvl": 0, "identified": true, "properties": [{"name": "Spell, Duration, Movement, Physical, Travel", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["13 Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["4.00 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["155", 0]], "displayMode": 1, "type": 64}], "secDescrText": "Gain a buff that makes you faster, harder to detect, and grants Phasing, letting you pass through enemies. Performing any skill replaces this buff with one that boosts melee physical damage of skills you use yourself (it will not apply to your melee skills used by totems). Consumes Frenzy Charges to increase duration.", "explicitMods": [{"description": "Base duration is 1.80 seconds"}, {"description": "Base secondary duration is 0.20 seconds"}, {"description": "30% more Melee Physical Damage"}, {"description": "100% increased Skill Duration per Frenzy Charge removed"}, {"description": "Buff grants 100% increased Stealth"}, {"description": "Buff grants Phasing"}, {"description": "Buff grants 39% increased Movement Speed"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "D"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9BY2N1cmFjeWFuZENyaXRpY2FsQ2hhbmNlQXVyYSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/e8f00e99b6/AccuracyandCriticalChanceAura.png", "support": false, "league": "Standard", "id": "4db971c5034f9cba63be7fa86a04aeb35e6e6c2cc6f99f71ae9c9a456ba2fb33", "name": "", "typeLine": "Precision", "baseType": "Precision", "ilvl": 0, "identified": true, "corrupted": true, "properties": [{"name": "Aura, Critical, Spell, AoE", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Reservation", "values": [["186 Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.20 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+23%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["119", 0]], "displayMode": 1, "type": 64}], "secDescrText": "Casts an aura that grants accuracy and critical strike chance to you and your allies.", "explicitMods": [{"description": "+1.9 metres to radius"}, {"description": "46% increased Area of Effect"}, {"description": "You and nearby allies gain 58% increased Critical Strike Chance"}, {"description": "You and nearby allies gain +701 to Accuracy Rating"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 2, "colour": "D"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9GbGFtZURhc2giLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/09b5080831/FlameDash.png", "support": false, "league": "Standard", "id": "eab71cd89392edf290932ade62df9563c69cd27a575156253b5f324e6a5c26a9", "name": "", "typeLine": "Flame Dash", "baseType": "Flame Dash", "ilvl": 0, "identified": true, "properties": [{"name": "Spell, Movement, Duration, Fire, Travel, Blink", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["23 Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["3.50 sec (3 uses)", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["0.80 sec", 0]], "displayMode": 0}, {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0}, {"name": "Effectiveness of Added Damage", "values": [["170%", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Int", "values": [["155", 0]], "displayMode": 1, "type": 65}], "secDescrText": "Teleport to a location, damaging enemies and leaving a trail of burning ground. Shares a cooldown with other Blink skills.", "explicitMods": [{"description": "Deals 1999.3 Base Fire Damage per second"}, {"description": "Base duration is 4.00 seconds"}, {"description": "Deals 659 to 988 Fire Damage"}, {"description": "Modifiers to Spell Damage apply to this Skill's Damage Over Time effect"}, {"description": "19% increased Cooldown Recovery Rate"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 3, "colour": "I"}
+ ]
+}

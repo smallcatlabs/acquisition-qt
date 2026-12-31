@@ -1,0 +1,31 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL0doYXN0bHlFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/df9c2e0860/GhastlyEye.png",
+ "league": "Standard",
+ "id": "e5dad991478fd9d0f615ef80a7798ae7a7de20c7dbf7c0279d2d5f0a23c2390e",
+ "abyssJewel": true,
+ "fractured": true,
+ "name": "Enthralling Sphere",
+ "typeLine": "Ghastly Eye Jewel",
+ "baseType": "Ghastly Eye Jewel",
+ "rarity": "Rare",
+ "ilvl": 82,
+ "identified": true,
+ "properties": [
+  {"name": "Abyss", "values": [], "displayMode": 0}
+ ],
+ "explicitMods": [
+  {"description": "+40 to Armour", "flags": {"fractured": true}},
+  {"description": "+23 to maximum Energy Shield"},
+  {"description": "Minions have 6% increased Attack Speed"},
+  {"description": "Minions have 5% increased Cast Speed"}
+ ],
+ "descrText": "Place into an Abyssal Socket on an Item or into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

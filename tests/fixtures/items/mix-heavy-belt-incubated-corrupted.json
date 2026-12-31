@@ -1,0 +1,39 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvTW90aGVyRHlhZHVzIiwidyI6MiwiaCI6MSwic2NhbGUiOjF9XQ/ca299e5015/MotherDyadus.png",
+ "league": "Standard",
+ "id": "d64c1eed0eb37047c5bfe8009d17e0fe6924e9fd42642d0a07b08ea6a746f055",
+ "name": "Dyadian Dawn",
+ "typeLine": "Heavy Belt",
+ "baseType": "Heavy Belt",
+ "rarity": "Unique",
+ "ilvl": 75,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Quality (Elemental Damage Modifiers)", "values": [["+20%", 1]], "displayMode": 0, "type": 6}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["52", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "+25 to Strength"}
+ ],
+ "explicitMods": [
+  {"description": "+82 to maximum Life"},
+  {"description": "+38% to Fire Resistance"},
+  {"description": "+39% to Cold Resistance"},
+  {"description": "1% of Attack Damage Leeched as Life against Chilled Enemies"},
+  {"description": "Ignites you inflict with Attacks deal Damage 42% [DamageFaster|Faster]"},
+  {"description": "Deal no Physical Damage"}
+ ],
+ "flavourText": ["With her cold resolve\r", "And burning sacrifice\r", "The Eternal twins arose."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "incubatedItem": {"name": "Unique Map Item", "level": 68, "progress": 2482, "total": 7530}
+}

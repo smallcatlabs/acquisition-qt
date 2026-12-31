@@ -1,0 +1,48 @@
+1 item(s)
+
+=== Titan Gauntlets
+id: 5580ecf13b2fc26b74ef9224d8c16810db330b09d762832fbcc182b906d37b43
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'gloves', item level 85, 2x2, count 1
+flags: identified, path of building item
+sockets: R R (2 sockets, 1 linked; r2 g0 b0 w0)
+properties:
+  Armour = 278 (number 278)
+requirements: Level 69, Str 98
+path of building:
+  Item Class: Gloves
+  Rarity: Normal
+  Titan Gauntlets
+  --------
+  Armour: 278
+  --------
+  Requirements:
+  Level: 69
+  Str: 98
+  --------
+  Sockets: R R 
+  --------
+  Item Level: 85
+tooltip:
+  <center><font color='#fff'>Titan Gauntlets</font><hr>
+  Armour: <font color='#fff'>278</font><br>
+  <hr>
+  Requires Level <font color='#fff'>69</font>, Str <font color='#fff'>98</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Titan Gauntlets
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Normal; Any Non-Unique
+  armour_filters.ar = 278
+  socket_filters.sockets: 2 (r2 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 69
+  req_filters.str = 98
+  misc_filters.ilvl = 85
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

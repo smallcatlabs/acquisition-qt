@@ -1,0 +1,78 @@
+1 item(s)
+
+=== Venarius' Astrolabe Astrolabe Amulet
+id: b8edc1c1ef04ea738307097b13b389d6e5726f8bb20e483eebe14d1ea1d693d5
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'amulets', item level 85, 1x1, count 1
+flags: identified, path of building item
+influence: shaper, elder
+requirements: Level 69
+mod table:
+  +# to Level of all Elemental Skill Gems if the stars are aligned = 1
+  +# to Level of all Elemental Support Gems if the stars are aligned = 1
+  Has Elder, Shaper and all Conqueror Influences = 0
+  Implicit Modifiers Cannot Be Changed = 0
+  The stars are aligned if you have 6 Influence types among other Equipped Items = 0
+  You have Elemental Conflux if the stars are aligned = 0
+  explicit +# to Level of all Elemental Skill Gems if the stars are aligned = 1
+  explicit +# to Level of all Elemental Support Gems if the stars are aligned = 1
+  explicit The stars are aligned if you have 6 Influence types among other Equipped Items = 0
+  explicit You have Elemental Conflux if the stars are aligned = 0
+  implicit Has Elder, Shaper and all Conqueror Influences = 0
+  implicit Implicit Modifiers Cannot Be Changed = 0
+path of building:
+  Item Class: Amulets
+  Rarity: Unique
+  Venarius' Astrolabe
+  Astrolabe Amulet
+  --------
+  Requirements:
+  Level: 69
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  Implicit Modifiers Cannot Be Changed
+  { Implicit Modifier }
+  Has Elder, Shaper and all Conqueror Influences
+  --------
+  { Unique Modifier }
+  The stars are aligned if you have 6 Influence types among other Equipped Items
+  { Unique Modifier }
+  You have Elemental Conflux if the stars are aligned
+  { Unique Modifier }
+  +1 to Level of all Elemental Skill Gems if the stars are aligned
+  { Unique Modifier }
+  +1 to Level of all Elemental Support Gems if the stars are aligned
+  --------
+  Shaper Item
+  Elder Item
+  Crusader Item
+  Redeemer Item
+  Hunter Item
+  Warlord Item
+tooltip:
+  <center><font color='#fff'>Venarius' Astrolabe Astrolabe Amulet</font><hr>
+  Requires Level <font color='#fff'>69</font><br>
+  <hr>
+  <font color='#88f'>Implicit Modifiers Cannot Be Changed<br>
+  Has Elder, Shaper and all Conqueror Influences</font><br>
+  <hr>
+  <font color='#88f'>The stars are aligned if you have 6 Influence types among other Equipped Items<br>
+  You have Elemental Conflux if the stars are aligned<br>
+  +1 to Level of all Elemental Skill Gems if the stars are aligned<br>
+  +1 to Level of all Elemental Support Gems if the stars are aligned</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Venarius' Astrolabe Astrolabe Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Unique
+  req_filters.lvl = 69
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

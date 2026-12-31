@@ -1,0 +1,39 @@
+1 item(s)
+
+=== Contract: Bunker of Proximity
+id: 5cf0f11889bd8d02c5fbf6adab4883136160bf9c844708cd2366759e67910e95
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'contracts', item level 79, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Area Level = 79 (number 79)
+  Client = Count Geonor
+  Heist Target: {0} ({1}) = Crest of Ezomyr
+  Requires {1} (Level {0}) = 1 (number 1)
+mod table:
+  No Travel Cost = 0
+  explicit No Travel Cost = 0
+tooltip:
+  <center><font color='#fff'>Contract: Bunker of Proximity</font><hr>
+  Client: <font color='#fff'>Count Geonor</font><br>
+  Heist Target: <font color='#fff'>Crest of Ezomyr</font> (<font color='#fff'>Moderate Value</font>)<br>
+  Area Level: <font color='#fff'>79</font><br>
+  Requires <font color='#fff'>Engineering</font> (Level <font color='#fff'>1</font>)<br>
+  <hr>
+  <font color='#88f'>No Travel Cost</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Contract: Bunker of Proximity
+  type_filters.category: Any Heist Mission; Contracts
+  type_filters.rarity: Magic; Any Non-Unique
+  map_filters.area_level = 79
+  misc_filters.ilvl = 79
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

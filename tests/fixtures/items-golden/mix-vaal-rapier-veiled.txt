@@ -1,0 +1,84 @@
+1 item(s)
+
+=== Paradoxica Vaal Rapier
+id: d209400564b037c5c5adb6c29bcb08f7fd8e93906e217e08813e4dc22b8ccc8f
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'thrusting one hand swords', item level 85, 1x4, count 1
+flags: identified, path of building item
+sockets: B G G (3 sockets, 1 linked; r0 g2 b1 w0)
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 6.50% (number 6.5)
+  Physical Damage = 22-87
+  Weapon Range: {0} metres = 1.4 (number 1.4)
+dps: 70.85 (physical 70.85, elemental 0, chaos 0)
+requirements: Dex 212, Level 66
+mod table:
+  +#% Global Critical Strike Multiplier = 25
+  +#% to Global Critical Strike Multiplier = 25
+  Attacks with this Weapon deal Double Damage = 0
+  explicit Attacks with this Weapon deal Double Damage = 0
+  implicit +#% to Global Critical Strike Multiplier = 25
+path of building:
+  Item Class: Thrusting One Hand Swords
+  Rarity: Unique
+  Paradoxica
+  Vaal Rapier
+  --------
+  One Handed Sword
+  Physical Damage: 22-87
+  Critical Strike Chance: 6.50%
+  Attacks per Second: 1.30
+  Weapon Range: 1.4 metres
+  --------
+  Requirements:
+  Level: 66
+  Dex: 212
+  --------
+  Sockets: B G G 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +25% to Global Critical Strike Multiplier
+  --------
+  { Unique Modifier }
+  Attacks with this Weapon deal Double Damage
+  { Prefix Modifier "Veiled" }
+  Veiled Prefix
+  { Suffix Modifier "of the Veil" }
+  Veiled Suffix
+tooltip:
+  <center><font color='#fff'>Paradoxica Vaal Rapier</font><hr>
+  One Handed Sword<br>
+  Physical Damage: <font color='#fff'>22-87</font><br>
+  Critical Strike Chance: <font color='#fff'>6.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.4</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>66</font>, Dex <font color='#fff'>212</font><br>
+  <hr>
+  <font color='#88f'>+25% to Global Critical Strike Multiplier</font><br>
+  <hr>
+  <font color='#88f'>Attacks with this Weapon deal Double Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Paradoxica Vaal Rapier
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; Thrusting One Hand Swords
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 6.5
+  weapon_filters.dps = 70.85
+  weapon_filters.pdps = 70.85
+  socket_filters.sockets: 3 (r0 g2 b1 w0)
+  socket_filters.links: 1 (r0 g1 b1 w0)
+  req_filters.lvl = 66
+  req_filters.dex = 212
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.veiled
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

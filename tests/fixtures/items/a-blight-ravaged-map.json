@@ -2,27 +2,30 @@
  "verified": false,
  "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9BcmNhZGUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjEwLCJtdCI6MCwibWIiOnRydWV9XQ/8437325448/Arcade.png",
- "league": "Solo Self-Found",
- "id": "made-up-a-blight-ravaged-map",
+ "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9Fc3R1YXJ5IiwidyI6MSwiaCI6MSwic2NhbGUiOjEsIm1uIjoxOSwibXQiOjAsIm11YiI6dHJ1ZX1d/176969efe8/Estuary.png",
+ "league": "Standard",
+ "id": "d7fd64dafc9e5741166671cabe2a5c6aac6ceb88274906b997b4692304143ef6",
  "name": "",
  "typeLine": "Blight-ravaged Map (Tier 16)",
  "baseType": "Blight-ravaged Map (Tier 16)",
  "rarity": "Normal",
- "ilvl": 72,
+ "ilvl": 82,
  "identified": true,
  "properties": [
-  {"name": "Map Area", "values": [["Arcade", 0]], "displayMode": 0, "type": 105}
+  {"name": "Map Area", "values": [["Estuary", 0]], "displayMode": 0, "type": 105}
  ],
- "monsterLevel": 68,
+ "monsterLevel": 85,
  "implicitMods": [
-  {"description": "Area is infested with Fungal Growths\nCan be Anointed up to 3 times"},
+  {"description": "Monster Level: 85"},
+  {"description": "200% more Monster Life"},
+  {"description": "20% increased Monster Movement Speed"},
+  {"description": "Area is infested with Fungal Growths\nCan be Anointed up to 9 times"},
   {"description": "Natural inhabitants of this area have been removed"}
  ],
  "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
  "frameType": 0,
  "frameTypeId": "Normal",
- "x": 18,
+ "x": 0,
  "y": 0,
  "inventoryId": "Stash1"
 }

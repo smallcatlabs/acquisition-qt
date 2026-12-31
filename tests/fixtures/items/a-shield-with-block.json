@@ -1,0 +1,40 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL1NoaWVsZFN0ckludDQiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/8d673b3a1f/ShieldStrInt4.png",
+ "league": "Hardcore",
+ "id": "8befa5c01aa128aaf1b04a85c431a31909e5a951a820c1a4ef705e986f318b07",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Corruption Fend",
+ "typeLine": "Steel Kite Shield",
+ "baseType": "Steel Kite Shield",
+ "rarity": "Rare",
+ "ilvl": 72,
+ "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+14%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Chance to Block", "values": [["26%", 0]], "displayMode": 0, "type": 15},
+  {"name": "Armour", "values": [["166", 1]], "displayMode": 0, "type": 16},
+  {"name": "Energy Shield", "values": [["34", 1]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["48", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["60", 0]], "displayMode": 1, "type": 63},
+  {"name": "Int", "values": [["60", 0]], "displayMode": 1, "type": 65}
+ ],
+ "explicitMods": [
+  {"description": "+76 to maximum Life"},
+  {"description": "Regenerate 12.6 Life per second"},
+  {"description": "+25 to maximum Mana"},
+  {"description": "Regenerate 0.83% of Life per second"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

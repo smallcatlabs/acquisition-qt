@@ -2,38 +2,34 @@
  "verified": false,
  "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9GcmVuenkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/6eaf6bf70d/Frenzy.png",
+ "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdG9ybUJsYWRlR2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/aa45718a55/StormBladeGem.png",
+ "support": false,
  "league": "Standard",
- "id": "made-up-a-gem-named-like-two-swords",
+ "id": "1d12e0f7ab9c180af29bef7f863ad4a413234d97f22d1ccb8b0ced04d96c0852",
  "name": "",
  "typeLine": "Energy Blade",
  "baseType": "Energy Blade",
  "ilvl": 0,
  "identified": true,
- "support": false,
  "properties": [
-  {"name": "Attack, Projectile, Bow", "values": [], "displayMode": 0},
-  {"name": "Level", "values": [["16", 0]], "displayMode": 0, "type": 5},
-  {"name": "Cost", "values": [["10 Mana", 0]], "displayMode": 0},
-  {"name": "Attack Damage", "values": [["130.8% of base", 0]], "displayMode": 0},
-  {"name": "Effectiveness of Added Damage", "values": [["131%", 0]], "displayMode": 0},
-  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}
+  {"name": "Spell, Lightning", "values": [], "displayMode": 0},
+  {"name": "Level", "values": [["13", 0]], "displayMode": 0, "type": 5},
+  {"name": "Cost", "values": [["444 Energy Shield", 0]], "displayMode": 0},
+  {"name": "Cooldown Time", "values": [["1.00 sec", 0]], "displayMode": 0},
+  {"name": "Cast Time", "values": [["1.00 sec", 0]], "displayMode": 0}
  ],
  "requirements": [
-  {"name": "Level", "values": [["62", 0]], "displayMode": 0, "type": 62},
-  {"name": "Dex", "values": [["138", 0]], "displayMode": 1, "type": 64}
+  {"name": "Level", "values": [["56", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["125", 0]], "displayMode": 1, "type": 65}
  ],
  "additionalProperties": [
-  {"name": "Experience", "values": [["15264208/15264208", 0]], "displayMode": 2, "progress": 1, "type": 20}
+  {"name": "Experience", "values": [["971967/3655184", 0]], "displayMode": 2, "progress": 0.27, "type": 20}
  ],
- "nextLevelRequirements": [
-  {"name": "Level", "values": [["64", 0]], "displayMode": 0},
-  {"name": "Dex", "values": [["142", 0]], "displayMode": 1}
- ],
- "secDescrText": "Performs an attack with a ranged weapon that gives the character a frenzy charge if it hits. Frenzy charges increase your attack speed.",
+ "secDescrText": "Grants a buff which significantly lowers your maximum Energy Shield to transform your equipped swords into swords formed from that energy. Casting the spell again removes the buff. This skill cannot be triggered or used with non-sword weapons.",
  "explicitMods": [
-  {"description": "7% more Attack Damage per Frenzy Charge"},
-  {"description": "7% more Attack Speed per Frenzy Charge"}
+  {"description": "Energy Blades have minimum Lightning Damage equal to 2% of Energy Shield, plus 8\nEnergy Blades have maximum Lightning Damage equal to 40% of Energy Shield, plus 146"},
+  {"description": "Two Handed Energy Blades have 70% more Lightning Damage"},
+  {"description": "Buff grants 50% less Maximum Energy Shield"}
  ],
  "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
  "frameType": 4,

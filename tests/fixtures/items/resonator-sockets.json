@@ -1,21 +1,35 @@
 {
  "verified": false,
  "w": 2,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-resonator-sockets",
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvVXBncmFkZTJ4MkEiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/30b32cdb00/Upgrade2x2A.png",
+ "stackSize": 1,
+ "maxStackSize": 10000,
+ "league": "Hardcore",
+ "id": "626ecb32bf3bb6c8f3669dbf4a4f2c83b9a57789f0658563632dda42debab338",
+ "delve": true,
  "sockets": [
-  {"attr": "DV", "group": 0, "sColour": "DV"},
-  {"attr": "DV", "group": 0, "sColour": "DV"},
-  {"attr": "DV", "group": 1, "sColour": "DV"}
+  {"group": 0, "attr": "DV", "sColour": "DV"},
+  {"group": 1, "attr": "DV", "sColour": "DV"},
+  {"group": 2, "attr": "DV", "sColour": "DV"}
  ],
- "name": "Made Up",
- "typeLine": "Studded Belt",
- "baseType": "Studded Belt",
- "ilvl": 84,
+ "name": "",
+ "typeLine": "Powerful Alchemical Resonator",
+ "baseType": "Powerful Alchemical Resonator",
+ "ilvl": 0,
  "identified": true,
- "frameType": 2,
- "frameTypeId": "Rare",
+ "properties": [
+  {"name": "Stack Size", "values": [["1/10", 0]], "displayMode": 0, "type": 32},
+  {"name": "Requires {0} Socketed Fossils", "values": [["3", 2]], "displayMode": 3}
+ ],
+ "explicitMods": [
+  {"description": "Upgrades a normal item to a rare item"}
+ ],
+ "descrText": "All sockets must be filled with Fossils before this item can be used.",
+ "frameType": 5,
+ "frameTypeId": "Currency",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
 }

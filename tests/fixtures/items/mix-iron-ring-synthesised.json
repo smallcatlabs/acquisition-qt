@@ -1,0 +1,36 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvU3ludGhlc2lzUGh5c2ljYWwyIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInN5bnRoZXNpc2VkIjp0cnVlfV0/9345ce30d7/SynthesisPhysical2.png",
+ "league": "Standard",
+ "id": "b0ab08bb8c874f322e7e37ec3c5866ce933b79f6a0c5113092622b8b45576633",
+ "synthesised": true,
+ "name": "Circle of Guilt",
+ "typeLine": "Synthesised Iron Ring",
+ "baseType": "Iron Ring",
+ "rarity": "Unique",
+ "ilvl": 82,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["52", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "+20% to [PlayerItemRarity|Item Rarity]"},
+  {"description": "-1 to Total Mana Cost of Skills"},
+  {"description": "-43 Cold Damage taken from Hits"}
+ ],
+ "explicitMods": [
+  {"description": "+16 to all Attributes"},
+  {"description": "Adds 10 to 14 Physical Damage"},
+  {"description": "+392 to Armour"},
+  {"description": "Herald of Purity has 39% increased Mana Reservation Efficiency"},
+  {"description": "43% increased Physical Damage while affected by Herald of Purity"}
+ ],
+ "flavourText": ["I feel the moral weight of what I must do to protect Wraeclast.\r", "I accept my guilt without shame. It is my gift to humanity."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

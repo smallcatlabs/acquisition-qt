@@ -1,0 +1,28 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vblN0clRhdHR0b29FcXVpcG1lbnQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/b7072892c0/CommonStrTatttooEquipment.png",
+ "stackSize": 1,
+ "maxStackSize": 10,
+ "league": "Standard",
+ "id": "ba7b5f1d444e2e2c8fc3dd91a2ae291ae8999712f44de7848c34636cd36714bf",
+ "name": "",
+ "typeLine": "Tattoo of the Tukohama Shaman",
+ "baseType": "Tattoo of the Tukohama Shaman",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Stack Size", "values": [["1/10", 0]], "displayMode": 0, "type": 32},
+  {"name": "Replaces one {0} Passive Skill", "values": [["Small Strength", 0]], "displayMode": 3}
+ ],
+ "explicitMods": [
+  {"description": "Regenerate 0.3% of Life per second"}
+ ],
+ "descrText": "Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.",
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

@@ -1,0 +1,29 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvV2luZ2VkU29sZSIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/6b844e2bd0/WingedSole.png",
+ "league": "Standard",
+ "id": "b9a52388bea386f7d0237e5b4c0a8fe1a3cd9cfa5c40cdf1cbe1048db0e2461b",
+ "name": "",
+ "typeLine": "Winged Sole",
+ "baseType": "Winged Sole",
+ "rarity": "Normal",
+ "ilvl": 83,
+ "identified": true,
+ "properties": [
+  {"name": "This item can be equipped by:\n{0}", "values": [["Tullina, the Catburglar", 0]], "displayMode": 3}
+ ],
+ "requirements": [
+  {"name": "Level {0} in {1}", "values": [["4", 0], ["Agility", 0]], "displayMode": 3, "type": 44}
+ ],
+ "implicitMods": [
+  {"description": "10% increased Agility speed"}
+ ],
+ "descrText": "Can only be equipped to Heist members.",
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

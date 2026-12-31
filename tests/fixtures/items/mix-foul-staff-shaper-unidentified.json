@@ -1,0 +1,40 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9TdGF2ZXMvU3RhZmY3IiwidyI6MiwiaCI6NCwic2NhbGUiOjF9XQ/c1ded974d5/Staff7.png",
+ "league": "Standard",
+ "id": "dca67bd93e69c4edf6e51854a201110d8ba57618f2a2fc680d2bf310b5bbd9d6",
+ "influences": {"shaper": true},
+ "shaper": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "",
+ "typeLine": "Foul Staff",
+ "baseType": "Foul Staff",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": false,
+ "properties": [
+  {"name": "Warstaff", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["65-121", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["7.50%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.30", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.3", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Str", "values": [["94", 0]], "displayMode": 1, "type": 63},
+  {"name": "Int", "values": [["94", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "+22% Chance to Block Attack Damage"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

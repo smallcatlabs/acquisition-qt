@@ -1,40 +1,40 @@
 1 item(s)
 
 === Blade Trap of Greatswords
-id: made-up-a-transfigured-unreleased-gem
+id: 18bc8b25df9ec1395d45ac2ece090273ceaddda2029e4463eb37d8d5d6b9d327
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 4, category 'skill gems', item level 0, 1x1, count 1
 flags: identified
 properties:
-  Attack Damage = 130.8% of base
-  Cost = 10 Mana
-  Effectiveness of Added Damage = 131% (number 131)
-  Level = 16 (number 16)
-  Quality = 20 (number 20)
-requirements: Dex 138, Level 62
+  Attack Damage = 146.7% of base
+  Cooldown Time = 6.00 sec (3 uses)
+  Cost = 13 Mana
+  Effectiveness of Added Damage = 146% (number 146)
+  Level = 1 (number 1)
+requirements: Dex 33, Level 12
 tooltip:
   <center><font color='#fff'>Blade Trap of Greatswords</font><hr>
-  Attack, Projectile, Bow<br>
-  Level: <font color='#fff'>16</font><br>
-  Cost: <font color='#fff'>10 Mana</font><br>
-  Attack Damage: <font color='#fff'>130.8% of base</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>131%</font><br>
-  Quality: <font color='#88f'>+20%</font><br>
+  Trap, Attack, AoE, Duration<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost: <font color='#fff'>13 Mana</font><br>
+  Cooldown Time: <font color='#fff'>6.00 sec (3 uses)</font><br>
+  Attack Damage: <font color='#fff'>146.7% of base</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>146%</font><br>
   <hr>
-  Requires Level <font color='#fff'>62</font>, Dex <font color='#fff'>138</font><br>
+  Requires Level <font color='#fff'>12</font>, Dex <font color='#fff'>33</font><br>
   <hr>
-  <font color='#88f'>7% more Attack Damage per Frenzy Charge<br>
-  7% more Attack Speed per Frenzy Charge</font></center>
+  <font color='#88f'>Trap lasts 4 seconds<br>
+  Base duration is 3.50 seconds<br>
+  Base radius is 2.2 metres</font></center>
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Blade Trap of Greatswords
   type_filters.category: Any Gem; Skill Gems
-  req_filters.lvl = 62
-  req_filters.dex = 138
-  misc_filters.quality = 20
-  misc_filters.gem_level = 16
-  0: req_filters.str, req_filters.int
+  req_filters.lvl = 12
+  req_filters.dex = 33
+  misc_filters.gem_level = 1
+  0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

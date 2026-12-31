@@ -1,0 +1,27 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmVsdDYiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MX1d/7ae25523b2/Belt6.png",
+ "league": "Standard",
+ "id": "4a673a6a5ab716855a1be967c5a8b63949fbed32d73c37d35fd370edb40ad848",
+ "influences": {"shaper": true},
+ "shaper": true,
+ "name": "",
+ "typeLine": "Studded Belt",
+ "baseType": "Studded Belt",
+ "rarity": "Normal",
+ "ilvl": 77,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["16", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "26% increased Stun Duration on Enemies"}
+ ],
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

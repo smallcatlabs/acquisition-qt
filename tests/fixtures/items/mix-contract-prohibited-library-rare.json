@@ -1,0 +1,39 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvQ29udHJhY3RJdGVtNSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/fd1a9eb91f/ContractItem5.png",
+ "league": "Standard",
+ "id": "d88617d3d9f7be6601fa870141c65ba64141e6ea1d3337461aa4d0ab14662637",
+ "name": "Maelström Scripture",
+ "typeLine": "Contract: Prohibited Library",
+ "baseType": "Contract: Prohibited Library",
+ "rarity": "Rare",
+ "ilvl": 63,
+ "identified": true,
+ "properties": [
+  {"name": "Client", "values": [["Marcine Clavus", 0]], "displayMode": 0},
+  {"name": "Heist Target: {0} ({1})", "values": [["Heart Coil", 0], ["Moderate Value", 0]], "displayMode": 3, "type": 47},
+  {"name": "Area Level", "values": [["63", 0]], "displayMode": 0, "type": 34},
+  {"name": "Requires {1} (Level {0})", "values": [["1", 0], ["Engineering", 0]], "displayMode": 3, "type": 46},
+  {"name": "Item Quantity", "values": [["+46%", 1]], "displayMode": 0, "type": 2},
+  {"name": "Item Rarity", "values": [["+28%", 1]], "displayMode": 0, "type": 3},
+  {"name": "Alert Level Reduction", "values": [["+18%", 1]], "displayMode": 0},
+  {"name": "Time Before Lockdown", "values": [["+18%", 1]], "displayMode": 0},
+  {"name": "Maximum Alive Reinforcements", "values": [["+18%", 1]], "displayMode": 0, "type": 4}
+ ],
+ "explicitMods": [
+  {"description": "+15% Monster Physical Damage Reduction"},
+  {"description": "Monsters have 44% chance to gain a Frenzy Charge on Hit"},
+  {"description": "Monsters cannot be Taunted"},
+  {"description": "Monsters [Blind] on Hit"},
+  {"description": "Monsters' Action Speed cannot be modified to below Base Value\nMonsters' Movement Speed cannot be modified to below Base Value"}
+ ],
+ "descrText": "Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.",
+ "flavourText": ["\"There are very few devices in this world that can act as a heart for a\r", "machine. This one is an ancient remnant of the work of Vaal engineers.\""],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

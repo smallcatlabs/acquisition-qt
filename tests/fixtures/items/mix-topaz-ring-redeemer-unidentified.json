@@ -1,0 +1,23 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUmluZzUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/6f90cd3c4b/Ring5.png",
+ "league": "Standard",
+ "id": "59e777c5d7b9d0d5a95fbc3e29f989357120428fd8fadbef5514d4b76f56e8db",
+ "influences": {"redeemer": true},
+ "name": "",
+ "typeLine": "Topaz Ring",
+ "baseType": "Topaz Ring",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": false,
+ "implicitMods": [
+  {"description": "+20% to Lightning Resistance"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

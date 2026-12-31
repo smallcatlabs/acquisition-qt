@@ -1,19 +1,34 @@
 {
  "verified": false,
  "w": 2,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-a-mod-without-a-number",
- "name": "Made Up",
- "typeLine": "Studded Belt",
- "baseType": "Studded Belt",
- "ilvl": 84,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9XYW5kZXJsdXN0IiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/c83c1c3bdc/Wanderlust.png",
+ "league": "Standard",
+ "id": "e864857b527dedb85608f5156162062b6fedfa38c79f15488af566f250931dfa",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Wanderlust",
+ "typeLine": "Wool Shoes",
+ "baseType": "Wool Shoes",
+ "rarity": "Unique",
+ "ilvl": 74,
  "identified": true,
+ "properties": [
+  {"name": "Energy Shield", "values": [["23", 1]], "displayMode": 0, "type": 18}
+ ],
  "explicitMods": [
+  {"description": "+5 to Dexterity"},
+  {"description": "+18 to maximum Energy Shield"},
+  {"description": "26% increased Mana Regeneration Rate"},
+  {"description": "20% increased Movement Speed"},
   {"description": "Cannot be Frozen"}
  ],
- "frameType": 2,
- "frameTypeId": "Rare",
+ "flavourText": ["All the world is my home."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
 }

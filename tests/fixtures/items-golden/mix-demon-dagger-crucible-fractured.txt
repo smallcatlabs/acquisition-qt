@@ -1,0 +1,126 @@
+1 item(s)
+
+=== Wrath Stinger Demon Dagger
+id: 8022bf469093f441b16a2218edf8c7fe206022d3555523bd65843941af0cd5c6
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rune daggers', item level 75, 1x3, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: W-W W (3 sockets, 2 linked; r0 g0 b0 w3)
+properties:
+  Attacks per Second = 1.20 (number 1.2)
+  Critical Strike Chance = 9.00% (number 9)
+  Physical Damage = 24-97
+  Weapon Range: {0} metre = 1 (number 1)
+elemental damage: 1-17 (type 6)
+dps: 83.4 (physical 72.6, elemental 10.8, chaos 0)
+requirements: Dex 76, Int 149, Level 68
+mod table:
+  #% increased Global Critical Strike Chance = 40
+  +# to Intelligence = 43
+  +# to maximum Mana = 63
+  +# total maximum Mana = 84.5
+  +# total to Intelligence = 43
+  +#% Global Critical Strike Chance = 40
+  +#% to Chaos Resistance = 18
+  +#% to Cold Resistance = 24
+  +#% total Critical Strike Chance for Spells = 40
+  +#% total Elemental Resistance = 24
+  +#% total Resistance = 42
+  +#% total to Chaos Resistance = 18
+  +#% total to Cold Resistance = 24
+  Adds # to # Damage to Attacks = 9
+  Adds # to # Elemental Damage to Attacks = 9
+  Adds # to # Lightning Damage = 9
+  explicit +# to Intelligence = 43
+  explicit +# to maximum Mana = 63
+  explicit +#% to Chaos Resistance = 18
+  explicit +#% to Cold Resistance = 24
+  fractured +# to maximum Mana = 63
+  implicit #% increased Global Critical Strike Chance = 40
+  pseudo Adds # to # Lightning Damage to Attacks = 9
+path of building:
+  Item Class: Rune Daggers
+  Rarity: Rare
+  Wrath Stinger
+  Demon Dagger
+  --------
+  Rune Dagger
+  Physical Damage: 24-97
+  Elemental Damage: 1-17 (augmented)
+  Critical Strike Chance: 9.00%
+  Attacks per Second: 1.20
+  Weapon Range: 1 metre
+  --------
+  Requirements:
+  Level: 68
+  Dex: 76
+  Int: 149
+  --------
+  Sockets: W-W W 
+  --------
+  Item Level: 75
+  --------
+  { Implicit Modifier }
+  40% increased Global Critical Strike Chance
+  --------
+  { Fractured Prefix Modifier }
+  +63 to maximum Mana
+  { Explicit Modifier }
+  +43 to Intelligence
+  { Explicit Modifier }
+  +24% to Cold Resistance
+  { Explicit Modifier }
+  +18% to Chaos Resistance
+  --------
+  Fractured Item
+  --------
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  Adds 1 to 17 Lightning Damage
+tooltip:
+  <center><font color='#fff'>Wrath Stinger Demon Dagger</font><hr>
+  Rune Dagger<br>
+  Physical Damage: <font color='#fff'>24-97</font><br>
+  Elemental Damage: <font color='gold'>1-17</font><br>
+  Critical Strike Chance: <font color='#fff'>9.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.20</font><br>
+  Weapon Range: <font color='#fff'>1</font> metre<br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Dex <font color='#fff'>76</font>, Int <font color='#fff'>149</font><br>
+  <hr>
+  <font color='#88f'>40% increased Global Critical Strike Chance</font><br>
+  <hr>
+  <font color='#a29162'>+63 to maximum Mana</font><br>
+  <font color='#88f'>+43 to Intelligence<br>
+  +24% to Cold Resistance<br>
+  +18% to Chaos Resistance</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 1 to 17 Lightning Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Retired modifier): has "+24% to Cold Resistance", which can no longer be added to Rune Daggers (since 3.26.0)<br>
+  Legacy (Base implicit): has the implicit "40% increased Global Critical Strike Chance"; Demon Dagger now has "(50-55)% increased Global Critical Strike Chance"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Wrath Stinger Demon Dagger
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any Dagger; Rune Daggers
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.2
+  weapon_filters.crit = 9
+  weapon_filters.dps = 83.4
+  weapon_filters.pdps = 72.6
+  weapon_filters.edps = 10.8
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 2 (r0 g0 b0 w2)
+  req_filters.lvl = 68
+  req_filters.dex = 76
+  req_filters.int = 149
+  misc_filters.ilvl = 75
+  acquisition.legacy: Any legacy; Crucible; Retired modifier; Base implicit
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

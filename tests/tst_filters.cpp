@@ -671,11 +671,14 @@ void FiltersTest::itemWithoutColouredSockets()
                                           R"json(,
         "sockets": [
             {"group": 0, "attr": "DV", "sColour": "DV"},
-            {"group": 0, "attr": "DV", "sColour": "DV"}
+            {"group": 1, "attr": "DV", "sColour": "DV"}
         ])json");
+    // Each socket is a group of its own.
+    QVERIFY(MatchesFilter(*resonator, *sockets, SocketsState{.min = 2, .max = 2}));
+    QVERIFY(!MatchesFilter(*resonator, *sockets, SocketsState{.max = 1}));
+    QVERIFY(MatchesFilter(*resonator, *groups, SocketsState{.min = 1, .max = 1}));
+    QVERIFY(!MatchesFilter(*resonator, *groups, SocketsState{.min = 2}));
     for (const auto *spec : {sockets, groups}) {
-        QVERIFY(MatchesFilter(*resonator, *spec, SocketsState{.min = 2, .max = 2}));
-        QVERIFY(!MatchesFilter(*resonator, *spec, SocketsState{.max = 1}));
         QVERIFY(!MatchesFilter(*resonator, *spec, SocketsState{.w = 1}));
     }
 

@@ -1,0 +1,81 @@
+1 item(s)
+
+=== Perandus Blazon Cloth Belt
+id: a8477782b63b59902645e83a56b2e6c71d1c70b3f89effe1e89beeb6797ff72f
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 10, category 'belts', item level 84, 2x1, count 1
+flags: identified, path of building item
+requirements: Level 16
+mod table:
+  #% increased Flask Effect Duration = 20
+  #% increased Stun and Block Recovery = 21
+  +# Physical Damage taken from Attack Hits = -2
+  +# to all Attributes = 30
+  +# total maximum Life = 15
+  +# total maximum Mana = 15
+  +# total to Dexterity = 30
+  +# total to Intelligence = 30
+  +# total to Strength = 30
+  +#% to Fire Resistance = 20
+  +#% to Item Rarity = 11
+  +#% total Elemental Resistance = 20
+  +#% total Resistance = 20
+  +#% total to Fire Resistance = 20
+  explicit #% increased Flask Effect Duration = 20
+  explicit +# Physical Damage taken from Attack Hits = -2
+  explicit +# to all Attributes = 30
+  explicit +#% to Fire Resistance = 20
+  explicit +#% to Item Rarity = 11
+  implicit #% increased Stun and Block Recovery = 21
+  pseudo #% increased Rarity of Items found = 11
+path of building:
+  Item Class: Belts
+  Rarity: Unique
+  Perandus Blazon
+  Cloth Belt
+  --------
+  Requirements:
+  Level: 16
+  --------
+  Item Level: 84
+  --------
+  { Implicit Modifier }
+  21% increased Stun and Block Recovery
+  --------
+  { Unique Modifier }
+  +30 to all Attributes
+  { Unique Modifier }
+  +11% to Item Rarity
+  { Unique Modifier }
+  +20% to Fire Resistance
+  { Unique Modifier }
+  20% increased Flask Effect Duration
+  { Unique Modifier }
+  -2 Physical Damage taken from Attack Hits
+  --------
+  Foil Unique (Celestial Quartz)
+tooltip:
+  <center><font color='#fff'>Perandus Blazon Cloth Belt</font><hr>
+  Requires Level <font color='#fff'>16</font><br>
+  <hr>
+  <font color='#88f'>21% increased Stun and Block Recovery</font><br>
+  <hr>
+  <font color='#88f'>+30 to all Attributes<br>
+  +11% to Item Rarity<br>
+  +20% to Fire Resistance<br>
+  20% increased Flask Effect Duration<br>
+  -2 Physical Damage taken from Attack Hits</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Perandus Blazon Cloth Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Unique (Foil)
+  req_filters.lvl = 16
+  misc_filters.ilvl = 84
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

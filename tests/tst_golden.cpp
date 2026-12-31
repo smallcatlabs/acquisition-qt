@@ -23,7 +23,7 @@
 // So are the Path of Exile 1 scenes, with an excerpt of their own in
 // tests/fixtures/scenes-repoe and tests/fixtures/scenes-golden, and the items
 // of tests/fixtures/items, each a file of one item, with the game data of
-// tests/fixtures/repoe and tests/fixtures/items-golden.
+// tests/fixtures/scenes-repoe and tests/fixtures/items-golden.
 // tests/fixtures/items/README.md says how a fix adds its item there.
 //
 // A golden file says that something changed, not that something is wrong. So
@@ -92,8 +92,7 @@ namespace {
         QStringList files() const
         {
             const QDir dir = fixtureDir(replies);
-            return items ? dir.entryList({"*.json"}, QDir::Files, QDir::Name)
-                         : corpus::payloadFiles(dir, game);
+            return items ? corpus::itemFiles(dir) : corpus::payloadFiles(dir, game);
         }
 
         // What a row, and a line of the known violations, calls a file.
@@ -103,17 +102,13 @@ namespace {
         QByteArray reply(const QString &file) const
         {
             const QByteArray json = corpus::readFile(fixtureDir(replies).filePath(file));
-            return items
-                       ? R"({"id":"0000000000","name":"One item","type":"PremiumStash","index":0,)"
-                         R"("metadata":{"colour":"7c5436"},"items":[)"
-                             + json + "]}"
-                       : json;
+            return items ? corpus::itemReply(json) : json;
         }
     };
 
     constexpr Sample kPoe1{poe::Game::PathOfExile1, "payloads", "payloads-repoe", "payloads-golden"};
     constexpr Sample kScenes{poe::Game::PathOfExile1, "scenes", "scenes-repoe", "scenes-golden"};
-    constexpr Sample kItems{poe::Game::PathOfExile1, "items", "repoe", "items-golden", true};
+    constexpr Sample kItems{poe::Game::PathOfExile1, "items", "scenes-repoe", "items-golden", true};
     constexpr Sample kPoe2{poe::Game::PathOfExile2, "scenes", "poe2-repoe", "poe2-golden"};
     constexpr std::array kSamples{kPoe1, kScenes, kItems, kPoe2};
 

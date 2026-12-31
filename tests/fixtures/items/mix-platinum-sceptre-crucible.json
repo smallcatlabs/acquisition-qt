@@ -1,0 +1,53 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9TY2VwdGVycy9HbG9vbWV5ZSIsInciOjIsImgiOjMsInNjYWxlIjoxfV0/12d7027e18/Gloomeye.png",
+ "league": "Standard",
+ "id": "fac2ba76935e1d74f9f62a5acc8fcbcb11e2ac3b9af9ef1c9fe4e5a2af61f733",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Singularity",
+ "typeLine": "Platinum Sceptre",
+ "baseType": "Platinum Sceptre",
+ "rarity": "Unique",
+ "ilvl": 86,
+ "identified": true,
+ "properties": [
+  {"name": "Sceptre", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["51-76", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["7.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.25", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["62", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["113", 0]], "displayMode": 1, "type": 63},
+  {"name": "Int", "values": [["113", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "30% increased Elemental Damage"}
+ ],
+ "explicitMods": [
+  {"description": "Adds 7 to 176 Lightning Damage to Spells"},
+  {"description": "17% increased Cast Speed"},
+  {"description": "6% reduced Mana Cost of Skills"},
+  {"description": "Enemies within 3.5 metres are Hindered, with 25% reduced Movement Speed"},
+  {"description": "100% increased Damage with Hits and Ailments against Hindered Enemies"}
+ ],
+ "crucibleMods": [
+  "7% increased Spell Damage",
+  "10% increased maximum Mana"
+ ],
+ "flavourText": ["In time, all becomes nothing.\r", "We just expedite the process."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "crucible": {"layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6NDE1LCJhIjoxLCJsIjozMTY2OCwiciI6MTU4MzR9XQ/439c81dd90/WeaponTree.png", "nodes": {"0": {"orbit": 0, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/SavantPath.png", "allocated": true, "stats": ["7% increased Spell Damage", "10% increased maximum Mana"], "in": [], "out": ["1", "2"], "skill": 60047, "tier": 1}, "1": {"orbit": 1, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/GenericSpellBlockNotable.png", "stats": ["12% increased Cost of Skills", "8% more Cast Speed"], "in": ["0"], "out": ["3", "4"], "skill": 53040, "tier": 3}, "2": {"orbit": 1, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/deepthoughts.png", "stats": ["Regenerate 0.7% of Mana per second"], "in": ["0"], "out": ["4"], "skill": 16250, "tier": 3}, "3": {"orbit": 2, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/ImpaleNotable1.png", "stats": ["15% increased Impale Effect", "Attack Hits against you have 20% chance to Impale"], "in": ["1"], "out": ["7"], "skill": 10737, "tier": 2}, "4": {"orbit": 2, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/ElementalFocus.png", "stats": ["10% increased Explicit Elemental Damage Modifier magnitudes"], "in": ["1", "2"], "out": ["7", "8"], "skill": 53122, "tier": 1}, "7": {"orbit": 3, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/Ascendants/SkillPoint.png", "stats": ["20% reduced Attribute Requirements"], "in": ["3", "4"], "out": [], "skill": 9495, "tier": 1}, "8": {"orbit": 3, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/passives/plusintelligence.png", "stats": ["+80 to Intelligence", "Gain no inherent bonuses from Intelligence"], "in": ["4"], "out": [], "skill": 10817, "tier": 2}}}
+}

@@ -1,0 +1,47 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL1N0b3JtY2xvdWQiLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MX1d/003957da0c/Stormcloud.png",
+ "league": "Standard",
+ "id": "0d1b4f871cf6c40167bd4858cbd2ab80ccd38b7218fd2e2913075960ffd23cc9",
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "The Tempest",
+ "typeLine": "Long Bow",
+ "baseType": "Long Bow",
+ "rarity": "Unique",
+ "ilvl": 80,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Bow", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Elemental Damage", "values": [["30-46", 4], ["1-85", 6]], "displayMode": 0, "type": 10},
+  {"name": "Critical Strike Chance", "values": [["6.84%", 1]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.78", 1]], "displayMode": 0, "type": 13}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["32", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["38", 0]], "displayMode": 1, "type": 64}
+ ],
+ "implicitMods": [
+  {"description": "Adds 30 to 46 Fire Damage"},
+  {"description": "14% increased Critical Strike Chance"}
+ ],
+ "explicitMods": [
+  {"description": "No Physical Damage"},
+  {"description": "100% increased Lightning Damage"},
+  {"description": "Adds 1 to 85 Lightning Damage"},
+  {"description": "37% increased Attack Speed"}
+ ],
+ "flavourText": ["Where steel-grey clouds gather and crash together,\r", "a storm is sure to follow."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

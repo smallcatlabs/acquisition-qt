@@ -1,0 +1,44 @@
+1 item(s)
+
+=== Silver Flask
+id: 7d347fbf7d39fa9cb2f6254c6cef5cdf261fbbaee147436f60b4c94b04242b4b
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'utility flasks', item level 85, 1x2, count 1
+flags: path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 40 (number 40)
+  Currently has {0} Charges = 0 (number 0)
+  Lasts {0} Seconds = 6 (number 6)
+path of building:
+  Item Class: Utility Flasks
+  Rarity: Magic
+  Silver Flask
+  --------
+  Lasts 6 Seconds
+  Consumes 40 of 60 Charges on use
+  Currently has 0 Charges
+  Onslaught
+  --------
+  Item Level: 85
+  --------
+  Unidentified
+tooltip:
+  <center><font color='#fff'>Silver Flask</font><hr>
+  Lasts <font color='#fff'>6</font> Seconds<br>
+  Consumes <font color='#fff'>40</font> of <font color='#fff'>60</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <font color='#88f'>Onslaught</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Silver Flask
+  type_filters.category: Any Flask; Utility Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

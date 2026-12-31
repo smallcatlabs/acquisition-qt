@@ -1,0 +1,26 @@
+1 item(s)
+
+=== Frayed Thread
+id: 367d6a29b028b904485d31eeca050eda880601a64d0e6977d5c522c48772eb16
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Stack Size = 1/20
+tooltip:
+  <center><font color='#fff'>Frayed Thread</font><hr>
+  Stack Size: <font color='#fff'>1/20</font><br>
+  <hr>
+  <font color='#88f'>A collection of unknown Threads</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Frayed Thread
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

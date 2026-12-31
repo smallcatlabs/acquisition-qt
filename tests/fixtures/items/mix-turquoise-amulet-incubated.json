@@ -1,0 +1,34 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9NZXRhbW9ycGhvc2lzQW11bGV0IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/f8bdb14091/MetamorphosisAmulet.png",
+ "league": "Standard",
+ "id": "0af04b1343afedce923dc9b5a736fae5bae07de1865ca11eb88d8754b3ea6ef3",
+ "name": "Fury Valve",
+ "typeLine": "Turquoise Amulet",
+ "baseType": "Turquoise Amulet",
+ "rarity": "Unique",
+ "ilvl": 85,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["40", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "+17 to Dexterity and Intelligence"}
+ ],
+ "explicitMods": [
+  {"description": "22% increased Evasion Rating"},
+  {"description": "+18% to all Elemental Resistances"},
+  {"description": "Skills fire 2 additional Projectiles"},
+  {"description": "22% increased Projectile Speed"},
+  {"description": "Modifiers to number of Projectiles instead apply\nto the number of targets Projectiles Split towards"}
+ ],
+ "flavourText": ["A single act of anger travels countless paths of destruction."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "incubatedItem": {"name": "Stacked Decks", "level": 68, "progress": 0, "total": 4530}
+}

@@ -1,0 +1,58 @@
+1 item(s)
+
+=== Foe Covenant Contract: Underbelly
+id: 75ae285b727258a4c0869ef5be716bdd21a74698f3d148498bfce9aac4bafcdf
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'contracts', item level 81, 1x1, count 1
+flags: identified
+properties:
+  Alert Level Reduction = +17% (number 17)
+  Area Level = 81 (number 81)
+  Client = Nishem
+  Heist Target: {0} ({1}) = Tusked Hominid Skull
+  Item Quantity = +58% (number 58)
+  Item Rarity = +34% (number 34)
+  Maximum Alive Reinforcements = +17% (number 17)
+  Requires {1} (Level {0}) = 3 (number 3)
+  Time Before Lockdown = +32% (number 32)
+mod table:
+  #% increased Total Heist Fee = 28
+  +#% Player Lightning Resistance per 25% Alert Level = -5
+  Alert Level increases by #% per second = 0.2
+  Monsters are Hexproof = 0
+  explicit #% increased Total Heist Fee = 28
+  explicit +#% Player Lightning Resistance per 25% Alert Level = -5
+  explicit Alert Level increases by #% per second = 0.2
+  explicit Monsters are Hexproof = 0
+tooltip:
+  <center><font color='#fff'>Foe Covenant Contract: Underbelly</font><hr>
+  Client: <font color='#fff'>Nishem</font><br>
+  Heist Target: <font color='#fff'>Tusked Hominid Skull</font> (<font color='#fff'>Moderate Value</font>)<br>
+  Area Level: <font color='#fff'>81</font><br>
+  Requires <font color='#fff'>Deception</font> (Level <font color='#fff'>3</font>)<br>
+  Item Quantity: <font color='#88f'>+58%</font><br>
+  Item Rarity: <font color='#88f'>+34%</font><br>
+  Alert Level Reduction: <font color='#88f'>+17%</font><br>
+  Time Before Lockdown: <font color='#88f'>+32%</font><br>
+  Maximum Alive Reinforcements: <font color='#88f'>+17%</font><br>
+  <hr>
+  <font color='#88f'>Monsters are Hexproof<br>
+  Alert Level increases by 0.2% per second<br>
+  28% increased Total Heist Fee<br>
+  -5% Player Lightning Resistance per 25% Alert Level</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Foe Covenant Contract: Underbelly
+  type_filters.category: Any Heist Mission; Contracts
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_iiq = 58
+  map_filters.map_iir = 34
+  map_filters.area_level = 81
+  misc_filters.ilvl = 81
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

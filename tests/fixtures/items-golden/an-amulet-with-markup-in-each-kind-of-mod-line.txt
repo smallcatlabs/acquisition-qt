@@ -1,0 +1,65 @@
+1 item(s)
+
+=== Bisco's Collar Gold Amulet
+id: f790cbce71771c8d975305adb58be15748552b44574d826522b16d672d634c07
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'amulets', item level 84, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 30
+mod table:
+  #% increased Quantity of Items Dropped by Slain Normal Enemies = 50
+  +#% to Item Rarity = 20
+  +#% to Rarity of Items Dropped by Slain Magic Enemies = 124
+  Allocates Master of Blades = 0
+  enchant Allocates Master of Blades = 0
+  explicit #% increased Quantity of Items Dropped by Slain Normal Enemies = 50
+  explicit +#% to Rarity of Items Dropped by Slain Magic Enemies = 124
+  implicit +#% to Item Rarity = 20
+  pseudo #% increased Rarity of Items found = 20
+path of building:
+  Item Class: Amulets
+  Rarity: Unique
+  Bisco's Collar
+  Gold Amulet
+  --------
+  Requirements:
+  Level: 30
+  --------
+  Item Level: 84
+  --------
+  Allocates Master of Blades (enchant)
+  --------
+  { Implicit Modifier }
+  +20% to Item Rarity
+  --------
+  { Unique Modifier }
+  +124% to Rarity of Items Dropped by Slain Magic Enemies
+  { Unique Modifier }
+  50% increased Quantity of Items Dropped by Slain Normal Enemies
+tooltip:
+  <center><font color='#fff'>Bisco's Collar Gold Amulet</font><hr>
+  Requires Level <font color='#fff'>30</font><br>
+  <hr>
+  <font color='#b4b4ff'>Allocates Master of Blades</font><br>
+  <hr>
+  <font color='#88f'>+20% to Item Rarity</font><br>
+  <hr>
+  <font color='#88f'>+124% to Rarity of Items Dropped by Slain Magic Enemies<br>
+  50% increased Quantity of Items Dropped by Slain Normal Enemies</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Bisco's Collar Gold Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Unique
+  req_filters.lvl = 30
+  misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

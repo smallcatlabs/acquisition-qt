@@ -1,0 +1,28 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvQW1iZXJFeWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/7579485795/AmberEye.png",
+ "stackSize": 7,
+ "maxStackSize": 10000,
+ "league": "Standard",
+ "id": "2b9cc6ed5f943994b606e69da26f52a4b1ac68b74e3729b5816b07b772da065b",
+ "name": "",
+ "typeLine": "Hollow Fossil",
+ "baseType": "Hollow Fossil",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Stack Size", "values": [["7/10", 0]], "displayMode": 0, "type": 32},
+  {"name": "Applies to", "values": [["Weapons, Helmets, Boots, Gloves, Body Armour", 0]], "displayMode": 0}
+ ],
+ "explicitMods": [
+  {"description": "Has an Abyssal socket"}
+ ],
+ "descrText": "Place in a Resonator to influence item crafting.",
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

@@ -1,34 +1,88 @@
 1 item(s)
 
-=== Made Up Gold Ring
-id: made-up-a-ring-with-catalyst-quality
+=== Pain Turn Amethyst Ring
+id: 95d3d47ea3f05d1389b9bdf67570cbb3ce675a36a3950e831613950c7ec92576
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'rings', item level 84, 2x1, count 1
-flags: identified, path of building item
+frame type 2, category 'rings', item level 84, 1x1, count 1
+flags: identified, crafted, path of building item
 properties:
   Quality = 20 (number 20)
+requirements: Level 65
+mod table:
+  #% faster start of Energy Shield Recharge = 15
+  +# to Dexterity = 63
+  +# to Strength = 63
+  +# to maximum Energy Shield = 46
+  +# total maximum Energy Shield = 46
+  +# total maximum Life = 31.5
+  +# total to Dexterity = 63
+  +# total to Strength = 63
+  +#% to Chaos Resistance = 9
+  +#% to Item Rarity = 14
+  +#% total Resistance = 9
+  +#% total to Chaos Resistance = 9
+  crafted #% faster start of Energy Shield Recharge = 15
+  explicit #% faster start of Energy Shield Recharge = 15
+  explicit +# to Dexterity = 63
+  explicit +# to Strength = 63
+  explicit +# to maximum Energy Shield = 46
+  explicit +#% to Item Rarity = 14
+  implicit +#% to Chaos Resistance = 9
+  pseudo #% increased Rarity of Items found = 14
 path of building:
   Item Class: Rings
   Rarity: Rare
-  Made Up
-  Gold Ring
+  Pain Turn
+  Amethyst Ring
   --------
   Quality (Attribute Modifiers): +20% (augmented)
   --------
+  Requirements:
+  Level: 65
+  --------
   Item Level: 84
+  --------
+  { Implicit Modifier }
+  +9% to Chaos Resistance
+  --------
+  { Explicit Modifier }
+  +63 to Strength
+  { Explicit Modifier }
+  +63 to Dexterity
+  { Explicit Modifier }
+  +46 to maximum Energy Shield
+  { Explicit Modifier }
+  +14% to Item Rarity
+  { Master Crafted Modifier }
+  15% faster start of Energy Shield Recharge
 tooltip:
-  <center><font color='#fff'>Made Up Gold Ring</font><hr>
-  Quality (Attribute Modifiers): <font color='#88f'>+20%</font></center>
+  <center><font color='#fff'>Pain Turn Amethyst Ring</font><hr>
+  Quality (Attribute Modifiers): <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>+9% to Chaos Resistance</font><br>
+  <hr>
+  <font color='#88f'>+63 to Strength<br>
+  +63 to Dexterity<br>
+  +46 to maximum Energy Shield<br>
+  +14% to Item Rarity</font><br>
+  <font color='#b4b4ff'>15% faster start of Energy Shield Recharge</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "15% faster start of Energy Shield Recharge", which can no longer be added to Rings (since 3.16.0)<br>
+  Legacy (Base implicit): has the implicit "+9% to Chaos Resistance"; Amethyst Ring now has "+(13-19)% to Chaos Resistance"</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Gold Ring
+  acquisition.name = Pain Turn Amethyst Ring
   type_filters.category: Any Accessory; Rings
   type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 65
   misc_filters.quality = 20
   misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int
-  yes: misc_filters.identified
+  acquisition.legacy: Any legacy; Retired modifier; Base implicit
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.crafted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

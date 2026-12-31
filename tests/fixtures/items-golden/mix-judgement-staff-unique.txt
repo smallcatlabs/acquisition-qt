@@ -1,0 +1,97 @@
+1 item(s)
+
+=== Pledge of Hands Judgement Staff
+id: 6aa1d691eb74d6ab84bbbcc274377f501c10d66ab06b219543809a4c1054e6e4
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'warstaves', item level 86, 2x4, count 1
+flags: identified, path of building item
+sockets: R-B (2 sockets, 2 linked; r1 g0 b1 w0)
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 73-136
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 135.85 (physical 135.85, elemental 0, chaos 0)
+requirements: Int 113, Level 68, Str 113
+mod table:
+  #% increased Cold Spell Damage = 135
+  #% increased Fire Spell Damage = 135
+  #% increased Lightning Spell Damage = 135
+  #% increased Spell Damage = 135
+  #% increased maximum Mana = 100
+  +#% Chance to Block Spell Damage = 20
+  Socketed Gems are Supported by Level # Greater Spell Echo Support = 1
+  explicit #% increased Spell Damage = 135
+  explicit #% increased maximum Mana = 100
+  explicit Socketed Gems are Supported by Level # Greater Spell Echo Support = 1
+  implicit +#% Chance to Block Spell Damage = 20
+path of building:
+  Item Class: Warstaves
+  Rarity: Unique
+  Pledge of Hands
+  Judgement Staff
+  --------
+  Warstaff
+  Physical Damage: 73-136
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.30
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 68
+  Str: 113
+  Int: 113
+  --------
+  Sockets: R-B 
+  --------
+  Item Level: 86
+  --------
+  { Implicit Modifier }
+  +20% Chance to Block Spell Damage
+  --------
+  { Unique Modifier }
+  Socketed Gems are Supported by Level 1 Greater Spell Echo Support
+  { Unique Modifier }
+  135% increased Spell Damage
+  { Unique Modifier }
+  100% increased maximum Mana
+tooltip:
+  <center><font color='#fff'>Pledge of Hands Judgement Staff</font><hr>
+  Warstaff<br>
+  Physical Damage: <font color='#fff'>73-136</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>113</font>, Int <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>+20% Chance to Block Spell Damage</font><br>
+  <hr>
+  <font color='#88f'>Socketed Gems are Supported by Level 1 Greater Spell Echo Support<br>
+  135% increased Spell Damage<br>
+  100% increased maximum Mana</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): has the implicit "+20% Chance to Block Spell Damage", which the unique had before 3.25.0</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Pledge of Hands Judgement Staff
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Any Staff; Warstaves
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 8
+  weapon_filters.dps = 135.85
+  weapon_filters.pdps = 135.85
+  socket_filters.sockets: 2 (r1 g0 b1 w0)
+  socket_filters.links: 2 (r1 g0 b1 w0)
+  req_filters.lvl = 68
+  req_filters.str = 113
+  req_filters.int = 113
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Old variant
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

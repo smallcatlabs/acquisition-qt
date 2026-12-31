@@ -1,0 +1,51 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL1NoaWVsZFN0ckludDMiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MX1d/23fbb47426/ShieldStrInt3.png",
+ "league": "Standard",
+ "id": "3d933b64d371475294812ee38f8524f04275fd5e988d22f855c0f3f3d2a7167e",
+ "influences": {"warlord": true},
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Cataclysm Bastion",
+ "typeLine": "Mosaic Kite Shield",
+ "baseType": "Mosaic Kite Shield",
+ "rarity": "Rare",
+ "ilvl": 81,
+ "identified": true,
+ "properties": [
+  {"name": "Chance to Block", "values": [["24%", 0]], "displayMode": 0, "type": 15},
+  {"name": "Armour", "values": [["191", 1]], "displayMode": 0, "type": 16},
+  {"name": "Energy Shield", "values": [["38", 1]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+  {"name": "Str", "values": [["85", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["148", 0]], "displayMode": 1, "type": 64, "suffix": "(gem)"},
+  {"name": "Int", "values": [["111", 0]], "displayMode": 1, "type": 65, "suffix": "(gem)"}
+ ],
+ "implicitMods": [
+  {"description": "+8% to all Elemental Resistances"}
+ ],
+ "explicitMods": [
+  {"description": "28% increased Armour and Energy Shield"},
+  {"description": "+28% to Cold Resistance"},
+  {"description": "57 Life gained when you Block"},
+  {"description": "Recover 5% of Life when you Block"},
+  {"description": "+65 to maximum Life", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0Zhc3RlckNhc3QiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/4a65f03270/FasterCast.png", "support": true, "league": "Standard", "id": "ed50b85f5fdc49fbe583145a4edb4d9899d846de4a38798bbc23c43a0be2e482", "name": "", "typeLine": "Faster Casting Support", "baseType": "Faster Casting Support", "ilvl": 0, "identified": true, "corrupted": true, "properties": [{"name": "Support, Spell", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["110%", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+23%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Int", "values": [["111", 0]], "displayMode": 1, "type": 65}], "secDescrText": "Supports non-instant spell skills.", "explicitMods": [{"description": "Supported Skills have 50% increased Cast Speed"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "I"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0xpZmVUYXAiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/9cef38ae47/LifeTap.png", "support": true, "league": "Standard", "id": "832750f91aa08792cc633f67847aff1eb8c417320c3e53ee5efce3af029fbf3c", "name": "", "typeLine": "Lifetap Support", "baseType": "Lifetap Support", "ilvl": 0, "identified": true, "properties": [{"name": "Support, Duration", "values": [], "displayMode": 0}, {"name": "Level", "values": [["1", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["300%", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["8", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["18", 0]], "displayMode": 1, "type": 63}], "additionalProperties": [{"name": "Experience", "values": [["3231/3231", 0]], "displayMode": 2, "progress": 1, "type": 20}], "nextLevelRequirements": [{"name": "Level", "values": [["10", 0]], "displayMode": 0}, {"name": "Str", "values": [["21", 0]], "displayMode": 1}], "secDescrText": "Supports any non-blessing skill. Minions cannot gain the Lifetap buff.", "explicitMods": [{"description": "Supported Skills Cost Life instead of Mana"}, {"description": "Gain Lifetap after Spending a total of 23 Life on Upfront\nCosts and Effects of a Supported Skill"}, {"description": "Supported Skills deal 10% more Damage while you have Lifetap"}, {"description": "Lifetap lasts 4 seconds"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 1, "colour": "S"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Qcm9qZWN0aWxlV2Vha25lc3MiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/92040afb2a/ProjectileWeakness.png", "support": false, "league": "Standard", "id": "19377996edfd0620f96d34f9631ce1a5ac84542a8727fbf7c2837885f2e3d58f", "name": "", "typeLine": "Sniper's Mark", "baseType": "Sniper's Mark", "ilvl": 0, "identified": true, "properties": [{"name": "Spell, Curse, Mark", "values": [], "displayMode": 0}, {"name": "Level", "values": [["19", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["32 Mana", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["0.50 sec", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["67", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["148", 0]], "displayMode": 1, "type": 64}], "additionalProperties": [{"name": "Experience", "values": [["29484667/242081178", 0]], "displayMode": 2, "progress": 0.12, "type": 20}], "secDescrText": "Curses a single enemy, increasing the damage they take from projectiles, and making projectiles split when hitting them, to hit other targets around them. You can only have one Mark at a time.", "explicitMods": [{"description": "Cursed enemies take 28% increased Damage from Projectile Hits"}, {"description": "Projectiles which Hit Cursed Enemies Split towards 2 additional targets"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 2, "colour": "D"}
+ ]
+}

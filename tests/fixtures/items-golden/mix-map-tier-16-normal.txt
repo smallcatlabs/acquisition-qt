@@ -1,0 +1,30 @@
+1 item(s)
+
+=== Map (Tier 16)
+id: b12119fdcd846b79d684854ee9a9726638e951262b0c2e79f4dd7ae79d3a6619
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'maps', item level 84, 1x1, count 1
+flags: identified
+properties:
+  More Divination Cards = +12% (number 12)
+  Quality = 5 (number 5)
+number without a property: Map Tier = 16
+tooltip:
+  <center><font color='#fff'>Map (Tier 16)</font><hr>
+  More Divination Cards: <font color='#88f'>+12%</font><br>
+  Quality (Divination Cards): <font color='#88f'>+5%</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Map (Tier 16)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Normal; Any Non-Unique
+  map_filters.map_tier = 16
+  misc_filters.quality = 5
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,43 +1,96 @@
 1 item(s)
 
-=== Test Item Convoking Wand
-id: made-up-a-wand-with-the-benchs-trigger
+=== Beast Cry Convoking Wand
+id: e3c292f54d227122695eea46c538b1d8e4c5a52f8afbdb64c0dd1f3336e1c25d
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'wands', item level 84, 1x1, count 1
+frame type 2, category 'wands', item level 84, 1x3, count 1
 flags: identified, crafted, path of building item
+sockets: G-B-R (3 sockets, 3 linked; r1 g1 b1 w0)
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 28-52
+dps: 60 (physical 60, elemental 0, chaos 0)
+requirements: Int 242, Level 72
 mod table:
-  +# to maximum Life = 38
-  +# total maximum Life = 38
-  Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
-  crafted Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
-  explicit +# to maximum Life = 38
-  explicit Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+  #% increased Cast Speed = 9
+  #% increased Projectile Speed = 41
+  +# to Level of all Minion Skill Gems = 1
+  +#% total Cast Speed = 9
+  Can roll Minion Modifiers = 0
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  crafted Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  explicit #% increased Cast Speed = 9
+  explicit #% increased Projectile Speed = 41
+  explicit +# to Level of all Minion Skill Gems = 1
+  explicit Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  implicit Can roll Minion Modifiers = 0
 path of building:
   Item Class: Wands
   Rarity: Rare
-  Test Item
+  Beast Cry
   Convoking Wand
+  --------
+  Wand
+  Physical Damage: 28-52
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.50
+  --------
+  Requirements:
+  Level: 72
+  Int: 242
+  --------
+  Sockets: G-B-R 
   --------
   Item Level: 84
   --------
+  { Implicit Modifier }
+  Can roll Minion Modifiers
+  --------
   { Explicit Modifier }
-  +38 to maximum Life
+  9% increased Cast Speed
+  { Explicit Modifier }
+  +1 to Level of all Minion Skill Gems
+  { Explicit Modifier }
+  41% increased Projectile Speed
   { Master Crafted Suffix Modifier }
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown
   Spells Triggered this way have 150% more Cost
 tooltip:
-  <center><font color='#fff'>Test Item Convoking Wand</font><hr>
-  <font color='#88f'>+38 to maximum Life</font><br>
+  <center><font color='#fff'>Beast Cry Convoking Wand</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>28-52</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  <hr>
+  Requires Level <font color='#fff'>72</font>, Int <font color='#fff'>242</font><br>
+  <hr>
+  <font color='#88f'>Can roll Minion Modifiers</font><br>
+  <hr>
+  <font color='#88f'>9% increased Cast Speed<br>
+  +1 to Level of all Minion Skill Gems<br>
+  41% increased Projectile Speed</font><br>
   <font color='#b4b4ff'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown<br>
-  Spells Triggered this way have 150% more Cost</font></center>
+  Spells Triggered this way have 150% more Cost</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "Can roll Minion Modifiers"; Convoking Wand now has "Minions deal (26-30)% increased Damage"</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Test Item Convoking Wand
+  acquisition.name = Beast Cry Convoking Wand
   type_filters.category: Any Weapon; One-Handed Weapon; Wands
   type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 8
+  weapon_filters.dps = 60
+  weapon_filters.pdps = 60
+  socket_filters.sockets: 3 (r1 g1 b1 w0)
+  socket_filters.links: 3 (r1 g1 b1 w0)
+  req_filters.lvl = 72
+  req_filters.int = 242
   misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, misc_filters.crafted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

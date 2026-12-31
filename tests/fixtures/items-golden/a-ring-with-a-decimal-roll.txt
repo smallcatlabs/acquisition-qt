@@ -1,56 +1,75 @@
 1 item(s)
 
-=== Made Up Gold Ring
-id: made-up-a-ring-with-a-decimal-roll
+=== Dread Whorl Breach Ring
+id: 6211adddbb1a6362b26918cb8b319744c0d667c78a3ef38850f48c6ec7b7051f
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'rings', item level 84, 2x1, count 1
-flags: identified, path of building item
+frame type 2, category 'rings', item level 68, 1x1, count 1
+flags: identified, corrupted, path of building item
+requirements: Level 40
 mod table:
-  #% of Physical Attack Damage Leeched as Life = 0.26
-  +# to Strength = 48
-  +# to maximum Life = 107
-  +# total maximum Life = 131
-  +# total to Strength = 48
-  +#% to Fire and Cold Resistances = 13
-  +#% total Elemental Resistance = 26
-  +#% total Resistance = 26
-  +#% total to Cold Resistance = 13
-  +#% total to Fire Resistance = 13
-  explicit #% of Physical Attack Damage Leeched as Life = 0.26
-  explicit +# to Strength = 48
-  explicit +# to maximum Life = 107
-  explicit +#% to Fire and Cold Resistances = 13
+  #% of Physical Attack Damage Leeched as Mana = 0.26
+  +# to maximum Mana = 43
+  +# total maximum Mana = 43
+  +#% to Fire Resistance = 18
+  +#% total Elemental Resistance = 18
+  +#% total Resistance = 18
+  +#% total to Fire Resistance = 18
+  Gain # Mana per Enemy Killed = 2
+  Properties are doubled while in a Breach = 0
+  explicit #% of Physical Attack Damage Leeched as Mana = 0.26
+  explicit +# to maximum Mana = 43
+  explicit +#% to Fire Resistance = 18
+  explicit Gain # Mana per Enemy Killed = 2
+  implicit Properties are doubled while in a Breach = 0
 path of building:
   Item Class: Rings
   Rarity: Rare
-  Made Up
-  Gold Ring
+  Dread Whorl
+  Breach Ring
   --------
-  Item Level: 84
+  Requirements:
+  Level: 40
+  --------
+  Item Level: 68
+  --------
+  { Implicit Modifier }
+  Properties are doubled while in a Breach
   --------
   { Explicit Modifier }
-  +13% to Fire and Cold Resistances
+  +43 to maximum Mana
   { Explicit Modifier }
-  +48 to Strength
+  +18% to Fire Resistance
   { Explicit Modifier }
-  +107 to maximum Life
+  0.26% of Physical Attack Damage Leeched as Mana
   { Explicit Modifier }
-  0.26% of Physical Attack Damage Leeched as Life
+  Gain 2 Mana per Enemy Killed
+  --------
+  Corrupted
 tooltip:
-  <center><font color='#fff'>Made Up Gold Ring</font><hr>
-  <font color='#88f'>+13% to Fire and Cold Resistances<br>
-  +48 to Strength<br>
-  +107 to maximum Life<br>
-  0.26% of Physical Attack Damage Leeched as Life</font></center>
+  <center><font color='#fff'>Dread Whorl Breach Ring</font><hr>
+  Requires Level <font color='#fff'>40</font><br>
+  <hr>
+  <font color='#88f'>Properties are doubled while in a Breach</font><br>
+  <hr>
+  <font color='#88f'>+43 to maximum Mana<br>
+  +18% to Fire Resistance<br>
+  0.26% of Physical Attack Damage Leeched as Mana<br>
+  Gain 2 Mana per Enemy Killed</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old modifier value): has "Gain 2 Mana per Enemy Killed", a value no modifier gives it today</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Gold Ring
+  acquisition.name = Dread Whorl Breach Ring
   type_filters.category: Any Accessory; Rings
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
-  yes: misc_filters.identified
+  req_filters.lvl = 40
+  misc_filters.ilvl = 68
+  acquisition.legacy: Any legacy; Old modifier value
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

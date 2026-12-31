@@ -1,0 +1,31 @@
+1 item(s)
+
+=== Primitive Chaotic Resonator
+id: 73e522cddbd329ec9b16507e9072985a363aef8efa4c2a9f16ac111f53221dc3
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'delve stackable socketable currency', item level 0, 1x1, count 2
+flags: identified
+sockets: D (1 sockets, 1 linked; r0 g0 b0 w0)
+properties:
+  Requires {0} Socketed Fossil = 1 (number 1)
+  Stack Size = 2/10
+tooltip:
+  <center><font color='#fff'>Primitive Chaotic Resonator</font><hr>
+  Stack Size: <font color='#fff'>2/10</font><br>
+  Requires <font color='#d20000'>1</font> Socketed Fossil<br>
+  <hr>
+  <font color='#88f'>Reforges a rare item with new random modifiers</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Primitive Chaotic Resonator
+  type_filters.category: Any Currency; Resonator; Delve Stackable Socketable Currency
+  socket_filters.sockets: 1 (r0 g0 b0 w0)
+  socket_filters.links: 1 (r0 g0 b0 w0)
+  misc_filters.stack_size = 2
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

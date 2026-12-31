@@ -1,0 +1,36 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9WZW5hcml1c0FzdHJvbGFiZSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/c71ea5c55c/VenariusAstrolabe.png",
+ "league": "Standard",
+ "id": "b8edc1c1ef04ea738307097b13b389d6e5726f8bb20e483eebe14d1ea1d693d5",
+ "influences": {"shaper": true, "elder": true, "crusader": true, "redeemer": true, "hunter": true, "warlord": true},
+ "elder": true,
+ "shaper": true,
+ "name": "Venarius' Astrolabe",
+ "typeLine": "Astrolabe Amulet",
+ "baseType": "Astrolabe Amulet",
+ "rarity": "Unique",
+ "ilvl": 85,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["69", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "Implicit Modifiers Cannot Be Changed"},
+  {"description": "Has Elder, Shaper and all Conqueror Influences"}
+ ],
+ "explicitMods": [
+  {"description": "The stars are aligned if you have 6 Influence types among other Equipped Items"},
+  {"description": "You have Elemental Conflux if the stars are aligned"},
+  {"description": "+1 to Level of all Elemental Skill Gems if the stars are aligned"},
+  {"description": "+1 to Level of all Elemental Support Gems if the stars are aligned"}
+ ],
+ "flavourText": ["\"You grew up an orphan, and for that, you blame me.\r", "Fair enough. So... why not let me erase that pain from your mind?\r", "Then we can all stand united against the demons at the door...\""],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

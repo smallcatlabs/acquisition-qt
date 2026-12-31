@@ -1,0 +1,38 @@
+1 item(s)
+
+=== Humming Standard Sharpening Stone
+id: 98ddeabd18a9c10de375da8bbb10050869aaaa6736e395af440fb6301c6598d2
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'heist gear', item level 81, 2x2, count 1
+flags: identified
+properties:
+  Any Heist member can equip this item. = 
+requirements: Level {0} in {1} 3
+mod table:
+  # to # added Lightning Damage\nPlayers and their Minions have # to # added Lightning Damage = 20
+  #% increased Melee Damage = 17
+  explicit # to # added Lightning Damage\nPlayers and their Minions have # to # added Lightning Damage = 20
+  implicit #% increased Melee Damage = 17
+tooltip:
+  <center><font color='#fff'>Humming Standard Sharpening Stone</font><hr>
+  Any Heist member can equip this item.<br>
+  <hr>
+  Requires Level <font color='#fff'>3</font> in <font color='#fff'>Any Job</font><br>
+  <hr>
+  <font color='#88f'>17% increased Melee Damage</font><br>
+  <hr>
+  <font color='#88f'>1 to 39 added Lightning Damage<br>
+  Players and their Minions have 1 to 39 added Lightning Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Humming Standard Sharpening Stone
+  type_filters.category: Any Heist Equipment; Heist Gear
+  type_filters.rarity: Magic; Any Non-Unique
+  misc_filters.ilvl = 81
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,46 @@
+1 item(s)
+
+=== Dark Bargain of Trarthus
+id: 1d17027d885d247a8eee998057bb2d6b00cadd7657f4c76a8d210099e8003f45
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.50 sec
+  Cost = 7 Mana
+  Critical Strike Chance = 10.00% (number 10)
+  Level = 1 (number 1)
+requirements: Int 67, Level 28
+mod table:
+  Deals # to # Chaos Damage = 30
+  explicit Deals # to # Chaos Damage = 30
+tooltip:
+  <center><font color='#fff'>Dark Bargain of Trarthus</font><hr>
+  Spell, AoE, Chaos, Nova<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost: <font color='#fff'>7 Mana</font><br>
+  Cast Time: <font color='#fff'>0.50 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>10.00%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>28</font>, Int <font color='#fff'>67</font><br>
+  <hr>
+  <font color='#88f'>Deals 24 to 36 Chaos Damage<br>
+  50% less Damage with Ailments<br>
+  Gain one Ruin on use<br>
+  Reaching seven Ruin will Sacrifice 50% of your Life to deal<br>
+  600% of Sacrificed Life as Chaos Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Dark Bargain of Trarthus
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 10
+  req_filters.lvl = 28
+  req_filters.int = 67
+  misc_filters.gem_level = 1
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

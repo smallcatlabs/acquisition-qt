@@ -1,40 +1,39 @@
 1 item(s)
 
 === Energy Blade
-id: made-up-a-gem-named-like-two-swords
+id: 1d12e0f7ab9c180af29bef7f863ad4a413234d97f22d1ccb8b0ced04d96c0852
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 4, category 'skill gems', item level 0, 1x1, count 1
 flags: identified
 properties:
-  Attack Damage = 130.8% of base
-  Cost = 10 Mana
-  Effectiveness of Added Damage = 131% (number 131)
-  Level = 16 (number 16)
-  Quality = 20 (number 20)
-requirements: Dex 138, Level 62
+  Cast Time = 1.00 sec
+  Cooldown Time = 1.00 sec
+  Cost = 444 Energy Shield
+  Level = 13 (number 13)
+requirements: Int 125, Level 56
 tooltip:
   <center><font color='#fff'>Energy Blade</font><hr>
-  Attack, Projectile, Bow<br>
-  Level: <font color='#fff'>16</font><br>
-  Cost: <font color='#fff'>10 Mana</font><br>
-  Attack Damage: <font color='#fff'>130.8% of base</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>131%</font><br>
-  Quality: <font color='#88f'>+20%</font><br>
+  Spell, Lightning<br>
+  Level: <font color='#fff'>13</font><br>
+  Cost: <font color='#fff'>444 Energy Shield</font><br>
+  Cooldown Time: <font color='#fff'>1.00 sec</font><br>
+  Cast Time: <font color='#fff'>1.00 sec</font><br>
   <hr>
-  Requires Level <font color='#fff'>62</font>, Dex <font color='#fff'>138</font><br>
+  Requires Level <font color='#fff'>56</font>, Int <font color='#fff'>125</font><br>
   <hr>
-  <font color='#88f'>7% more Attack Damage per Frenzy Charge<br>
-  7% more Attack Speed per Frenzy Charge</font></center>
+  <font color='#88f'>Energy Blades have minimum Lightning Damage equal to 2% of Energy Shield, plus 8<br>
+  Energy Blades have maximum Lightning Damage equal to 40% of Energy Shield, plus 146<br>
+  Two Handed Energy Blades have 70% more Lightning Damage<br>
+  Buff grants 50% less Maximum Energy Shield</font></center>
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Energy Blade
   type_filters.category: Any Gem; Skill Gems
-  req_filters.lvl = 62
-  req_filters.dex = 138
-  misc_filters.quality = 20
-  misc_filters.gem_level = 16
-  0: req_filters.str, req_filters.int
+  req_filters.lvl = 56
+  req_filters.int = 125
+  misc_filters.gem_level = 13
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

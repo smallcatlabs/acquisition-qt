@@ -1,35 +1,71 @@
 1 item(s)
 
-=== Made Up Large Cluster Jewel
-id: made-up-a-cluster-jewels-notable
+=== Chimeric Solace Medium Cluster Jewel
+id: ad5457dcde317b22498604c00dd41715f4e0a2f2accefd6ca4219f26c2d2e48e
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'jewels', item level 84, 2x1, count 1
-flags: identified, path of building item
+frame type 2, category 'jewels', item level 83, 1x1, count 1
+flags: identified, enchanted, path of building item
+requirements: Level 54
 mod table:
   1 Added Passive Skill is Bodyguards = 0
+  1 Added Passive Skill is Life from Death = 0
+  1 Added Passive Skill is a Jewel Socket = 0
+  Added Small Passive Skills also grant: +#% to Chaos Resistance = 4
+  Added Small Passive Skills also grant: +#% to all Elemental Resistances = 3
+  Added Small Passive Skills grant: Minions have #% increased maximum Life = 12
+  Adds # Passive Skills = 4
+  enchant 1 Added Passive Skill is a Jewel Socket = 0
+  enchant Added Small Passive Skills grant: Minions have #% increased maximum Life = 12
+  enchant Adds # Passive Skills = 4
   explicit 1 Added Passive Skill is Bodyguards = 0
+  explicit 1 Added Passive Skill is Life from Death = 0
+  explicit Added Small Passive Skills also grant: +#% to Chaos Resistance = 4
+  explicit Added Small Passive Skills also grant: +#% to all Elemental Resistances = 3
 path of building:
   Item Class: Jewels
   Rarity: Rare
-  Made Up
-  Large Cluster Jewel
+  Chimeric Solace
+  Medium Cluster Jewel
   --------
-  Item Level: 84
+  Requirements:
+  Level: 54
+  --------
+  Item Level: 83
+  --------
+  Adds 4 Passive Skills (enchant)
+  1 Added Passive Skill is a Jewel Socket (enchant)
+  Added Small Passive Skills grant: Minions have 12% increased maximum Life (enchant)
   --------
   { Explicit Modifier }
+  Added Small Passive Skills also grant: +4% to Chaos Resistance
+  { Explicit Modifier }
+  Added Small Passive Skills also grant: +3% to all Elemental Resistances
+  { Explicit Modifier }
   1 Added Passive Skill is Bodyguards
+  { Explicit Modifier }
+  1 Added Passive Skill is Life from Death
 tooltip:
-  <center><font color='#fff'>Made Up Large Cluster Jewel</font><hr>
-  <font color='#88f'>1 Added Passive Skill is Bodyguards</font></center>
+  <center><font color='#fff'>Chimeric Solace Medium Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>54</font><br>
+  <hr>
+  <font color='#b4b4ff'>Adds 4 Passive Skills<br>
+  1 Added Passive Skill is a Jewel Socket<br>
+  Added Small Passive Skills grant: Minions have 12% increased maximum Life</font><br>
+  <hr>
+  <font color='#88f'>Added Small Passive Skills also grant: +4% to Chaos Resistance<br>
+  Added Small Passive Skills also grant: +3% to all Elemental Resistances<br>
+  1 Added Passive Skill is Bodyguards<br>
+  1 Added Passive Skill is Life from Death</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Large Cluster Jewel
+  acquisition.name = Chimeric Solace Medium Cluster Jewel
   type_filters.category: Any Jewel; Jewels
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
-  yes: misc_filters.identified
+  req_filters.lvl = 54
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

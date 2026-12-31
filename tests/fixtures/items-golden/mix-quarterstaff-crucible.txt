@@ -1,0 +1,111 @@
+1 item(s)
+
+=== Quarterstaff
+id: 018581dc1b197cba142075bf7fdd6b9c1aa420161177c0d2ab7a7ab818b812ba
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'staves', item level 47, 2x4, count 1
+flags: identified, path of building item
+sockets: B-R (2 sockets, 2 linked; r1 g0 b1 w0)
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 7.50% (number 7.5)
+  Physical Damage = 51-86
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 89.05 (physical 89.05, elemental 0, chaos 0)
+requirements: Int 78, Level 45, Str 78
+mod table:
+  #% increased Cold Spell Damage = 16
+  #% increased Explicit Physical and Chaos Damage Modifier magnitudes = 10
+  #% increased Fire Spell Damage = 16
+  #% increased Lightning Spell Damage = 16
+  #% increased Mana Cost of Skills = 15
+  #% increased Spell Damage = 16
+  #% increased maximum Energy Shield = 20
+  #% reduced Mana Cost of Skills = -15
+  #% total increased maximum Energy Shield = 20
+  +# to Strength = 120
+  +# total maximum Life = 60
+  +# total to Strength = 120
+  +#% Chance to Block Attack Damage = 18
+  Gain no inherent bonuses from Strength = 0
+  Regenerate #% of Mana per second = 0.6
+  implicit +#% Chance to Block Attack Damage = 18
+path of building:
+  Item Class: Staves
+  Rarity: Normal
+  Quarterstaff
+  --------
+  Staff
+  Physical Damage: 51-86
+  Critical Strike Chance: 7.50%
+  Attacks per Second: 1.30
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 45
+  Str: 78
+  Int: 78
+  --------
+  Sockets: B-R 
+  --------
+  Item Level: 47
+  --------
+  { Implicit Modifier }
+  +18% Chance to Block Attack Damage
+  --------
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  16% increased Spell Damage
+  20% increased maximum Energy Shield
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  Regenerate 0.6% of Mana per second
+  15% increased Mana Cost of Skills
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  +120 to Strength
+  Gain no inherent bonuses from Strength
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  10% increased Explicit Physical and Chaos Damage Modifier magnitudes
+tooltip:
+  <center><font color='#fff'>Quarterstaff</font><hr>
+  Staff<br>
+  Physical Damage: <font color='#fff'>51-86</font><br>
+  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>45</font>, Str <font color='#fff'>78</font>, Int <font color='#fff'>78</font><br>
+  <hr>
+  <font color='#88f'>+18% Chance to Block Attack Damage</font><br>
+  <hr>
+  <font color='#ff7339'>16% increased Spell Damage<br>
+  20% increased maximum Energy Shield<br>
+  Regenerate 0.6% of Mana per second<br>
+  15% increased Mana Cost of Skills<br>
+  +120 to Strength<br>
+  Gain no inherent bonuses from Strength<br>
+  10% increased Explicit Physical and Chaos Damage Modifier magnitudes</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Base implicit): has the implicit "+18% Chance to Block Attack Damage"; Quarterstaff now has "+22% Chance to Block Spell Damage"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Quarterstaff
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Any Staff; Staves
+  type_filters.rarity: Normal; Any Non-Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 7.5
+  weapon_filters.dps = 89.05
+  weapon_filters.pdps = 89.05
+  socket_filters.sockets: 2 (r1 g0 b1 w0)
+  socket_filters.links: 2 (r1 g0 b1 w0)
+  req_filters.lvl = 45
+  req_filters.str = 78
+  req_filters.int = 78
+  misc_filters.ilvl = 47
+  acquisition.legacy: Any legacy; Crucible; Base implicit
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

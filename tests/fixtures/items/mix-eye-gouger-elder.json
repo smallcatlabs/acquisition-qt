@@ -1,0 +1,47 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9DbGF3cy9DbGF3NSIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/1d5586ea56/Claw5.png",
+ "league": "Standard",
+ "id": "64400d1aae8e825868ede580300bab52d0c9e6a515672a12bab4e7a9c1071f48",
+ "influences": {"elder": true},
+ "elder": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Apocalypse Roar",
+ "typeLine": "Eye Gouger",
+ "baseType": "Eye Gouger",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "Claw", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["48-126", 1]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["7.50%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.50", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["64", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["113", 0]], "displayMode": 1, "type": 64},
+  {"name": "Int", "values": [["113", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "Grants 50 Life per Enemy Hit"}
+ ],
+ "explicitMods": [
+  {"description": "86% increased Physical Damage"},
+  {"description": "+21% to Global Critical Strike Multiplier"},
+  {"description": "+53 to maximum Mana"},
+  {"description": "5% chance to [Blind] Enemies on Hit with Attacks"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

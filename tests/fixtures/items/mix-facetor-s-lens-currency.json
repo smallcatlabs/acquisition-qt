@@ -1,0 +1,25 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lHZW1FeHBlcmllbmNlIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/4e718312e1/CurrencyGemExperience.png",
+ "league": "Standard",
+ "id": "bd52c847481be7a0b5450b18d833c4c003ac8971d92abaa01cf67bb6f83cc172",
+ "name": "",
+ "typeLine": "Facetor's Lens",
+ "baseType": "Facetor's Lens",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Stored Experience: {0}", "values": [["350000000", 0]], "displayMode": 3, "type": 31}
+ ],
+ "explicitMods": [
+  {"description": "Adds stored experience to a gem, up to its maximum level"}
+ ],
+ "descrText": "Right click this item then left click a gem to apply it.",
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

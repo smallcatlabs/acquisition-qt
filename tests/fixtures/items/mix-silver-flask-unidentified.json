@@ -1,0 +1,28 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3Mvc2lsdmVyIiwidyI6MSwiaCI6Miwic2NhbGUiOjEsImxldmVsIjoxfV0/a2143b575d/silver.png",
+ "league": "Standard",
+ "id": "7d347fbf7d39fa9cb2f6254c6cef5cdf261fbbaee147436f60b4c94b04242b4b",
+ "name": "",
+ "typeLine": "Silver Flask",
+ "baseType": "Silver Flask",
+ "rarity": "Magic",
+ "ilvl": 85,
+ "identified": false,
+ "properties": [
+  {"name": "Lasts {0} Seconds", "values": [["6", 0]], "displayMode": 3},
+  {"name": "Consumes {0} of {1} Charges on use", "values": [["40", 0], ["60", 0]], "displayMode": 3},
+  {"name": "Currently has {0} Charges", "values": [["0", 0]], "displayMode": 3}
+ ],
+ "utilityMods": [
+  "[Onslaught]"
+ ],
+ "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

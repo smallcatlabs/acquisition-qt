@@ -1,0 +1,37 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Cb290c1N0ckRleDIiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/d5b5430d4c/BootsStrDex2.png",
+ "league": "Standard",
+ "id": "a60201dea094655df687a1c285386dbd141c02342b332ba6ce1625b95749a319",
+ "memoryItem": true,
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "S", "sColour": "R"}
+ ],
+ "name": "",
+ "typeLine": "Hydrascale Boots",
+ "baseType": "Hydrascale Boots",
+ "rarity": "Normal",
+ "ilvl": 73,
+ "identified": true,
+ "properties": [
+  {"name": "Armour", "values": [["108", 0]], "displayMode": 0, "type": 16},
+  {"name": "Evasion Rating", "values": [["108", 0]], "displayMode": 0, "type": 17},
+  {"name": "Memory Strands", "values": [["37", 0]], "displayMode": 0, "type": 99}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["59", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["56", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["56", 0]], "displayMode": 1, "type": 64}
+ ],
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

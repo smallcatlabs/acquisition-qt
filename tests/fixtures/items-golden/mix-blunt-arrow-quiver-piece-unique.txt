@@ -1,0 +1,24 @@
+1 item(s)
+
+=== Third Piece of Directions Blunt Arrow Quiver Piece
+id: bd459cf65fb9e1105a84c863c9033e5f4a5297b5884a60fed1fe1bdd1129ddac
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'pieces', item level 84, 2x1, count 1
+flags: identified
+tooltip:
+  <center><font color='#fff'>Third Piece of Directions Blunt Arrow Quiver Piece</font><hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained since 3.28.0</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Third Piece of Directions Blunt Arrow Quiver Piece
+  type_filters.category: Any Currency; Pieces
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

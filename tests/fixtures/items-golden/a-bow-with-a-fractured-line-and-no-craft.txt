@@ -1,56 +1,115 @@
 1 item(s)
 
-=== Test Item Spine Bow
-id: made-up-a-bow-with-a-fractured-line-and-no-craft
+=== Vortex Reach Maraketh Bow
+id: 5a7b255bab1841dcb4920e208698570e472be42ce54b46424adca1acfb03ead0
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'bows', item level 84, 1x1, count 1
+frame type 2, category 'bows', item level 78, 2x4, count 1
 flags: identified, fractured, path of building item
 influence: fractured, fractured
+sockets: G G (2 sockets, 1 linked; r0 g2 b0 w0)
+properties:
+  Attacks per Second = 1.40 (number 1.4)
+  Critical Strike Chance = 7.59% (number 7.59)
+  Physical Damage = 61-92
+elemental damage: 110-236 (type 4), 16-28 (type 5)
+dps: 380.1 (physical 107.1, elemental 273, chaos 0)
+requirements: Dex 222, Level 71
 mod table:
-  +# to Strength = 25
-  +# total maximum Life = 12.5
-  +# total to Strength = 25
-  +#% to Damage over Time Multiplier = 35
-  +#% to Lightning Resistance = 36
-  +#% total Elemental Resistance = 36
-  +#% total Resistance = 36
-  +#% total to Lightning Resistance = 36
-  explicit +# to Strength = 25
-  explicit +#% to Damage over Time Multiplier = 35
-  explicit +#% to Lightning Resistance = 36
-  fractured +# to Strength = 25
+  #% chance to Poison on Hit = 25
+  #% increased Critical Strike Chance = 38
+  #% increased Damage with Poison = 35
+  #% increased Movement Speed = 10
+  #% increased Stun Duration on Enemies = 21
+  Adds # to # Cold Damage = 22
+  Adds # to # Damage to Attacks = 195
+  Adds # to # Elemental Damage to Attacks = 195
+  Adds # to # Fire Damage = 173
+  explicit #% chance to Poison on Hit = 25
+  explicit #% increased Critical Strike Chance = 38
+  explicit #% increased Damage with Poison = 35
+  explicit #% increased Stun Duration on Enemies = 21
+  explicit Adds # to # Cold Damage = 22
+  explicit Adds # to # Fire Damage = 173
+  fractured #% chance to Poison on Hit = 25
+  fractured #% increased Damage with Poison = 35
+  implicit #% increased Movement Speed = 10
+  pseudo Adds # to # Cold Damage to Attacks = 22
+  pseudo Adds # to # Fire Damage to Attacks = 173
 path of building:
   Item Class: Bows
   Rarity: Rare
-  Test Item
-  Spine Bow
+  Vortex Reach
+  Maraketh Bow
   --------
-  Item Level: 84
+  Bow
+  Physical Damage: 61-92
+  Elemental Damage: 110-236 (augmented), 16-28 (augmented)
+  Critical Strike Chance: 7.59% (augmented)
+  Attacks per Second: 1.40
+  --------
+  Requirements:
+  Level: 71
+  Dex: 222
+  --------
+  Sockets: G G 
+  --------
+  Item Level: 78
+  --------
+  { Implicit Modifier }
+  10% increased Movement Speed
   --------
   { Fractured Modifier }
-  +25 to Strength
+  35% increased Damage with Poison
+  { Fractured Modifier }
+  25% chance to Poison on Hit
   { Explicit Modifier }
-  +35% to Damage over Time Multiplier
+  Adds 110 to 236 Fire Damage
   { Explicit Modifier }
-  +36% to Lightning Resistance
+  Adds 16 to 28 Cold Damage
+  { Explicit Modifier }
+  38% increased Critical Strike Chance
+  { Explicit Modifier }
+  21% increased Stun Duration on Enemies
   --------
   Fractured Item
 tooltip:
-  <center><font color='#fff'>Test Item Spine Bow</font><hr>
-  <font color='#a29162'>+25 to Strength</font><br>
-  <font color='#88f'>+35% to Damage over Time Multiplier<br>
-  +36% to Lightning Resistance</font><br>
+  <center><font color='#fff'>Vortex Reach Maraketh Bow</font><hr>
+  Bow<br>
+  Physical Damage: <font color='#fff'>61-92</font><br>
+  Elemental Damage: <font color='#960000'>110-236</font>, <font color='#366492'>16-28</font><br>
+  Critical Strike Chance: <font color='#88f'>7.59%</font><br>
+  Attacks per Second: <font color='#fff'>1.40</font><br>
   <hr>
-  <font color='#7f7f7f'>Legacy (Retired modifier): has "+36% to Lightning Resistance", which can no longer be added to Bows (since 3.26.0)</font></center>
+  Requires Level <font color='#fff'>71</font>, Dex <font color='#fff'>222</font><br>
+  <hr>
+  <font color='#88f'>10% increased Movement Speed</font><br>
+  <hr>
+  <font color='#a29162'>35% increased Damage with Poison<br>
+  25% chance to Poison on Hit</font><br>
+  <font color='#88f'>Adds 110 to 236 Fire Damage<br>
+  Adds 16 to 28 Cold Damage<br>
+  38% increased Critical Strike Chance<br>
+  21% increased Stun Duration on Enemies</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "35% increased Damage with Poison", which can no longer be added to Bows (since 3.25.0)</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Test Item Spine Bow
+  acquisition.name = Vortex Reach Maraketh Bow
   type_filters.category: Any Weapon; Bows
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
+  weapon_filters.aps = 1.4
+  weapon_filters.crit = 7.59
+  weapon_filters.dps = 380.1
+  weapon_filters.pdps = 107.1
+  weapon_filters.edps = 273
+  socket_filters.sockets: 2 (r0 g2 b0 w0)
+  socket_filters.links: 1 (r0 g1 b0 w0)
+  req_filters.lvl = 71
+  req_filters.dex = 222
+  misc_filters.ilvl = 78
   acquisition.legacy: Any legacy; Retired modifier
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.fractured_item, misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

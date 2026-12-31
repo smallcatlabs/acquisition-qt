@@ -1,0 +1,33 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvR2xvdmVzRGV4MyIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/445d038f1d/GlovesDex3.png",
+ "league": "Standard",
+ "id": "c31a789a675473729a8f5e7a98107d5c7d56a610aa3ab2f0a25f00f8ce23cc4d",
+ "memoryItem": true,
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "D", "sColour": "G"},
+  {"group": 2, "attr": "D", "sColour": "G"}
+ ],
+ "name": "",
+ "typeLine": "Stealth Gloves",
+ "baseType": "Stealth Gloves",
+ "rarity": "Magic",
+ "ilvl": 75,
+ "identified": false,
+ "properties": [
+  {"name": "Evasion Rating", "values": [["244", 0]], "displayMode": 0, "type": 17},
+  {"name": "Memory Strands", "values": [["13", 0]], "displayMode": 0, "type": 99}
+ ],
+ "requirements": [
+  {"name": "Dexterity", "values": [["97", 0]], "displayMode": 1, "type": 64}
+ ],
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

@@ -1,0 +1,60 @@
+1 item(s)
+
+=== Eternal Mana Flask of Quelling
+id: 087f85dbda4ad04cc20f1539cd62c959201d690f3a7cc4cf999e726ca256654b
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'mana flasks', item level 82, 1x2, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+properties:
+  Consumes {0} of {1} Charges on use = 8 (number 8)
+  Currently has {0} Charges = 0 (number 0)
+  Recovers {0} Mana over {1} Seconds = 1800 (number 1800)
+requirements: Level 65
+mod table:
+  Grants Immunity to Ignite for # seconds if used while Ignited\nRemoves all Burning when used = 12
+  explicit Grants Immunity to Ignite for # seconds if used while Ignited\nRemoves all Burning when used = 12
+  fractured Grants Immunity to Ignite for # seconds if used while Ignited\nRemoves all Burning when used = 12
+path of building:
+  Item Class: Mana Flasks
+  Rarity: Magic
+  Eternal Mana Flask of Quelling
+  --------
+  Recovers 1800 Mana over 7 Seconds
+  Consumes 8 of 42 Charges on use
+  Currently has 0 Charges
+  --------
+  Requirements:
+  Level: 65
+  --------
+  Item Level: 82
+  --------
+  { Fractured Suffix Modifier }
+  Grants Immunity to Ignite for 12 seconds if used while Ignited
+  Removes all Burning when used
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Eternal Mana Flask of Quelling</font><hr>
+  Recovers <font color='#fff'>1800</font> Mana over <font color='#fff'>7</font> Seconds<br>
+  Consumes <font color='#fff'>8</font> of <font color='#fff'>42</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#a29162'>Grants Immunity to Ignite for 12 seconds if used while Ignited<br>
+  Removes all Burning when used</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Eternal Mana Flask of Quelling
+  type_filters.category: Any Flask; Mana Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 65
+  misc_filters.ilvl = 82
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

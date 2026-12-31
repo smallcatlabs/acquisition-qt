@@ -1,25 +1,34 @@
 1 item(s)
 
 === Blight-ravaged Map (Tier 16)
-id: made-up-a-blight-ravaged-map
+id: d7fd64dafc9e5741166671cabe2a5c6aac6ceb88274906b997b4692304143ef6
 location: #1, "One item"
-forum code: [linkItem location="Stash1" league="Corpus" x="18" y="0" realm="pc"]
-frame type 0, category 'maps', item level 72, 1x1, count 1
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'maps', item level 82, 1x1, count 1
 flags: identified
 properties:
-  Map Area = Arcade
+  Map Area = Estuary
 number without a property: Map Tier = 16
 mod table:
-  Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  #% increased Monster Movement Speed = 20
+  #% more Monster Life = 200
+  Area is infested with Fungal Growths\nCan be Anointed up to # times = 9
+  Monster Level: # = 85
   Natural inhabitants of this area have been removed = 0
-  implicit Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
+  implicit #% increased Monster Movement Speed = 20
+  implicit #% more Monster Life = 200
+  implicit Area is infested with Fungal Growths\nCan be Anointed up to # times = 9
+  implicit Monster Level: # = 85
   implicit Natural inhabitants of this area have been removed = 0
 tooltip:
   <center><font color='#fff'>Blight-ravaged Map (Tier 16)</font><hr>
-  Map Area: <font color='#fff'>Arcade</font><br>
+  Map Area: <font color='#fff'>Estuary</font><br>
   <hr>
-  <font color='#88f'>Area is infested with Fungal Growths<br>
-  Can be Anointed up to 3 times<br>
+  <font color='#88f'>Monster Level: 85<br>
+  200% more Monster Life<br>
+  20% increased Monster Movement Speed<br>
+  Area is infested with Fungal Growths<br>
+  Can be Anointed up to 9 times<br>
   Natural inhabitants of this area have been removed</font></center>
 filters:
   acquisition.tab = #1, "One item"
@@ -27,10 +36,10 @@ filters:
   type_filters.category: Any Map; Maps
   type_filters.rarity: Normal; Any Non-Unique
   map_filters.map_tier = 16
-  misc_filters.ilvl = 72
+  misc_filters.ilvl = 82
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
-  [linkItem location="Stash1" league="Corpus" x="18" y="0" realm="pc"][/spoiler][/spoiler]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

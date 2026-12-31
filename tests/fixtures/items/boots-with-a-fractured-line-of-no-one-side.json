@@ -1,0 +1,44 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Cb290c1N0ckludDMiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/935e17c8ae/BootsStrInt3.png",
+ "league": "Standard",
+ "id": "0275ca4f131a55ea77f0b3a6e564cc611843c47f53055e330cf4e0f956570d2b",
+ "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "S", "sColour": "R"},
+  {"group": 1, "attr": "I", "sColour": "B"},
+  {"group": 2, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Vortex League",
+ "typeLine": "Crusader Boots",
+ "baseType": "Crusader Boots",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "Armour", "values": [["189", 1]], "displayMode": 0, "type": 16},
+  {"name": "Energy Shield", "values": [["38", 1]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["64", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["62", 0]], "displayMode": 1, "type": 63},
+  {"name": "Int", "values": [["62", 0]], "displayMode": 1, "type": 65}
+ ],
+ "explicitMods": [
+  {"description": "+14% to [PlayerItemRarity|Item Rarity]", "flags": {"fractured": true}},
+  {"description": "+33 to Strength"},
+  {"description": "37% increased Armour and Energy Shield"},
+  {"description": "+70 to maximum Mana"},
+  {"description": "+13% to Lightning Resistance"},
+  {"description": "15% increased Stun and Block Recovery"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

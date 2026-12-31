@@ -1,35 +1,86 @@
 1 item(s)
 
-=== Test Item Iron Greaves
-id: made-up-boots-with-a-crafted-line-of-two-sides
+=== Gale Urge Eelskin Boots
+id: 8c2bc8481e2d2a18f043fef9fb2456d39321a62ea92953950e3c0e0680e5e67f
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'boots', item level 84, 1x1, count 1
+frame type 2, category 'boots', item level 85, 2x2, count 1
 flags: identified, crafted, path of building item
+sockets: G-G G (3 sockets, 2 linked; r0 g3 b0 w0)
+properties:
+  Evasion Rating = 182 (number 182)
+requirements: Dex 70, Level 57
 mod table:
   #% chance to Avoid being Frozen = 80
+  #% increased Evasion Rating = 41
+  #% increased Movement Speed = 30
+  +# to Dexterity = 29
+  +# total to Dexterity = 29
+  +#% to Cold Resistance = 42
+  +#% to Item Rarity = 13
+  +#% total Elemental Resistance = 42
+  +#% total Resistance = 42
+  +#% total to Cold Resistance = 42
   crafted #% chance to Avoid being Frozen = 80
   explicit #% chance to Avoid being Frozen = 80
+  explicit #% increased Evasion Rating = 41
+  explicit #% increased Movement Speed = 30
+  explicit +# to Dexterity = 29
+  explicit +#% to Cold Resistance = 42
+  explicit +#% to Item Rarity = 13
+  pseudo #% increased Rarity of Items found = 13
 path of building:
   Item Class: Boots
   Rarity: Rare
-  Test Item
-  Iron Greaves
+  Gale Urge
+  Eelskin Boots
   --------
-  Item Level: 84
+  Evasion Rating: 182 (augmented)
   --------
+  Requirements:
+  Level: 57
+  Dex: 70
+  --------
+  Sockets: G-G G 
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  +29 to Dexterity
+  { Explicit Modifier }
+  41% increased Evasion Rating
+  { Explicit Modifier }
+  +13% to Item Rarity
+  { Explicit Modifier }
+  +42% to Cold Resistance
+  { Explicit Modifier }
+  30% increased Movement Speed
   { Master Crafted Modifier }
   80% chance to Avoid being Frozen
 tooltip:
-  <center><font color='#fff'>Test Item Iron Greaves</font><hr>
+  <center><font color='#fff'>Gale Urge Eelskin Boots</font><hr>
+  Evasion Rating: <font color='#88f'>182</font><br>
+  <hr>
+  Requires Level <font color='#fff'>57</font>, Dex <font color='#fff'>70</font><br>
+  <hr>
+  <font color='#88f'>+29 to Dexterity<br>
+  41% increased Evasion Rating<br>
+  +13% to Item Rarity<br>
+  +42% to Cold Resistance<br>
+  30% increased Movement Speed</font><br>
   <font color='#b4b4ff'>80% chance to Avoid being Frozen</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Test Item Iron Greaves
+  acquisition.name = Gale Urge Eelskin Boots
   type_filters.category: Any Armour; Boots
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  armour_filters.ev = 182
+  socket_filters.sockets: 3 (r0 g3 b0 w0)
+  socket_filters.links: 2 (r0 g2 b0 w0)
+  req_filters.lvl = 57
+  req_filters.dex = 70
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, misc_filters.crafted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

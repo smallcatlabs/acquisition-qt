@@ -1,0 +1,76 @@
+1 item(s)
+
+=== Empyrean Gyre Sapphire Ring
+id: 14f68d419f52ae42ca1db116df1446f1fea8babd2452348d0a482f4da27bb9b6
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 85, 1x1, count 1
+flags: identified, crafted, path of building item
+influence: crusader, crusader
+requirements: Level 67
+mod table:
+  +# to maximum Life = 49
+  +# total maximum Life = 49
+  +#% to Cold Resistance = 30
+  +#% to Item Rarity = 51
+  +#% to all Elemental Resistances = 11
+  +#% total Elemental Resistance = 63
+  +#% total Resistance = 63
+  +#% total to Cold Resistance = 41
+  +#% total to Fire Resistance = 11
+  +#% total to Lightning Resistance = 11
+  Gain # Life per Enemy Hit with Spells = 14
+  crafted +# to maximum Life = 49
+  explicit +# to maximum Life = 49
+  explicit +#% to Item Rarity = 51
+  explicit +#% to all Elemental Resistances = 11
+  explicit Gain # Life per Enemy Hit with Spells = 14
+  implicit +#% to Cold Resistance = 30
+  pseudo #% increased Rarity of Items found = 51
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Empyrean Gyre
+  Sapphire Ring
+  --------
+  Requirements:
+  Level: 67
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +30% to Cold Resistance
+  --------
+  { Explicit Modifier }
+  +51% to Item Rarity
+  { Explicit Modifier }
+  +11% to all Elemental Resistances
+  { Explicit Modifier }
+  Gain 14 Life per Enemy Hit with Spells
+  { Master Crafted Prefix Modifier }
+  +49 to maximum Life
+  --------
+  Crusader Item
+tooltip:
+  <center><font color='#fff'>Empyrean Gyre Sapphire Ring</font><hr>
+  Requires Level <font color='#fff'>67</font><br>
+  <hr>
+  <font color='#88f'>+30% to Cold Resistance</font><br>
+  <hr>
+  <font color='#88f'>+51% to Item Rarity<br>
+  +11% to all Elemental Resistances<br>
+  Gain 14 Life per Enemy Hit with Spells</font><br>
+  <font color='#b4b4ff'>+49 to maximum Life</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Empyrean Gyre Sapphire Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 67
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

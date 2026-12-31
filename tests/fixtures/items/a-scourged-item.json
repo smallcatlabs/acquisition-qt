@@ -1,0 +1,43 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldEludDEwIiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInNjb3VyZ2VkIjowfV0/ba4a732e80/HelmetInt10.png",
+ "league": "Standard",
+ "id": "dfe798856f565ee23eee99efe7c18758e4f6a00f34a501f74ae34fdce320d583",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Hypnotic Crown",
+ "typeLine": "Mind Cage",
+ "baseType": "Mind Cage",
+ "rarity": "Rare",
+ "ilvl": 70,
+ "identified": true,
+ "properties": [
+  {"name": "Energy Shield", "values": [["79", 0]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["65", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["138", 0]], "displayMode": 1, "type": 65}
+ ],
+ "enchantMods": [
+  "Divine Ire deals 25% increased Damage"
+ ],
+ "explicitMods": [
+  {"description": "19% increased Global Accuracy Rating"},
+  {"description": "24% increased Energy Shield Recharge Rate"},
+  {"description": "+97 to maximum Life"},
+  {"description": "+6% to [PlayerItemRarity|Item Rarity]"},
+  {"description": "15% increased Light Radius"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "scourged": {"tier": 0, "level": 60, "progress": 11558, "total": 24991}
+}

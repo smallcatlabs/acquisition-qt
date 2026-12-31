@@ -1,0 +1,45 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvR2xvdmVzSW50NCIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/484e9bd879/GlovesInt4.png",
+ "league": "Standard",
+ "id": "15b81e532e2cc3c58e5b968cdf2ce9210883f620f45e26bd21ec057eee660eb7",
+ "influences": {"elder": true},
+ "elder": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Damnation Fist",
+ "typeLine": "Conjurer Gloves",
+ "baseType": "Conjurer Gloves",
+ "rarity": "Rare",
+ "ilvl": 81,
+ "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Energy Shield", "values": [["44", 1]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["64", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["79", 0]], "displayMode": 1, "type": 65}
+ ],
+ "explicitMods": [
+  {"description": "Socketed Gems are Supported by Level 18 [SupportChanceToPoison::18|Chance to Poison Support]"},
+  {"description": "+15% to Chaos Damage over Time Multiplier"},
+  {"description": "+56 to maximum Mana"},
+  {"description": "+30% to Cold Resistance"},
+  {"description": "13% increased Poison Duration"},
+  {"description": "+65 to maximum Life", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "incubatedItem": {"name": "Stacked Decks", "level": 66, "progress": 1287, "total": 4116}
+}

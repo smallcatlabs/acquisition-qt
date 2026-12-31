@@ -1,0 +1,26 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ2hheXVsYS9CcmVhY2hGcnVpdDEiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ce4bc605b5/BreachFruit1.png",
+ "league": "Standard",
+ "id": "ed16ae94c344324dba4832efb287274c02be02ce1ff9b33036010b0cbd35a21a",
+ "name": "",
+ "typeLine": "Provisioning Wombgift",
+ "baseType": "Provisioning Wombgift",
+ "ilvl": 69,
+ "identified": true,
+ "properties": [
+  {"name": "Item Level", "values": [["69", 0]], "displayMode": 0, "type": 78},
+  {"name": "Requires {0} Hiveblood", "values": [["257", 0]], "displayMode": 3}
+ ],
+ "explicitMods": [
+  {"description": "Can grow into an Armour or Jewellery item on the Genesis Tree"}
+ ],
+ "descrText": "Place this item into an allocated equipment item womb on the Genesis Tree. Right click to retrieve from the Genesis Tree.",
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

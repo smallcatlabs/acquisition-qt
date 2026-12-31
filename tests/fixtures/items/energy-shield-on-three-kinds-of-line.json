@@ -1,12 +1,14 @@
 {
  "verified": false,
- "w": 2,
+ "w": 1,
  "h": 1,
  "icon": "https://web.poecdn.com/image/test.png",
+ "league": "Standard",
  "id": "made-up-energy-shield-on-three-kinds-of-line",
  "name": "Made Up",
- "typeLine": "Gold Ring",
- "baseType": "Gold Ring",
+ "typeLine": "Moonstone Ring",
+ "baseType": "Moonstone Ring",
+ "rarity": "Rare",
  "ilvl": 84,
  "identified": true,
  "explicitMods": [

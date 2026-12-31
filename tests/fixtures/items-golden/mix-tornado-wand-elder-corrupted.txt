@@ -1,0 +1,115 @@
+1 item(s)
+
+=== Rage Call Tornado Wand
+id: 78621ab219da763d783df410772d2c1aef960e7062c1b933f6f0e26df9528802
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'wands', item level 85, 1x3, count 1
+flags: identified, corrupted, path of building item
+influence: elder, elder
+sockets: R B (2 sockets, 1 linked; r1 g0 b1 w0)
+properties:
+  Attacks per Second = 1.45 (number 1.45)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 22-65
+dps: 63.075 (physical 63.075, elemental 0, chaos 0)
+requirements: Int 212, Level 65
+mod table:
+  #% chance to Freeze = 29
+  #% chance to Ignite = 40
+  #% increased Cold Damage = 29
+  #% increased Cold Spell Damage = 29
+  #% increased Spell Damage per 16 Intelligence = 1
+  +# to maximum Mana = 92
+  +# total maximum Mana = 92
+  Adds # to # Cold Damage to Spells = 13.5
+  Adds # to # Damage to Attacks = 38
+  Adds # to # Elemental Damage to Attacks = 38
+  Adds # to # Lightning Damage to Spells and Attacks = 38
+  explicit #% chance to Freeze = 29
+  explicit #% chance to Ignite = 40
+  explicit #% increased Cold Damage = 29
+  explicit #% increased Spell Damage per 16 Intelligence = 1
+  explicit +# to maximum Mana = 92
+  explicit Adds # to # Cold Damage to Spells = 13.5
+  implicit Adds # to # Lightning Damage to Spells and Attacks = 38
+  pseudo #% increased Cold Damage = 29
+  pseudo #% increased Cold Damage with Attack Skills = 29
+  pseudo Adds # to # Lightning Damage to Attacks = 38
+path of building:
+  Item Class: Wands
+  Rarity: Rare
+  Rage Call
+  Tornado Wand
+  --------
+  Wand
+  Physical Damage: 22-65
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.45
+  --------
+  Requirements:
+  Level: 65
+  Int: 212
+  --------
+  Sockets: R B 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  Adds 5 to 71 Lightning Damage to Spells and Attacks
+  --------
+  { Explicit Modifier }
+  29% increased Cold Damage
+  { Explicit Modifier }
+  Adds 10 to 17 Cold Damage to Spells
+  { Explicit Modifier }
+  +92 to maximum Mana
+  { Explicit Modifier }
+  40% chance to Ignite
+  { Explicit Modifier }
+  29% chance to Freeze
+  { Explicit Modifier }
+  1% increased Spell Damage per 16 Intelligence
+  --------
+  Corrupted
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Rage Call Tornado Wand</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>22-65</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.45</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font>, Int <font color='#fff'>212</font><br>
+  <hr>
+  <font color='#88f'>Adds 5 to 71 Lightning Damage to Spells and Attacks</font><br>
+  <hr>
+  <font color='#88f'>29% increased Cold Damage<br>
+  Adds 10 to 17 Cold Damage to Spells<br>
+  +92 to maximum Mana<br>
+  40% chance to Ignite<br>
+  29% chance to Freeze<br>
+  1% increased Spell Damage per 16 Intelligence</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Rage Call Tornado Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.45
+  weapon_filters.crit = 8
+  weapon_filters.dps = 63.075
+  weapon_filters.pdps = 63.075
+  socket_filters.sockets: 2 (r1 g0 b1 w0)
+  socket_filters.links: 1 (r1 g0 b1 w0)
+  req_filters.lvl = 65
+  req_filters.int = 212
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

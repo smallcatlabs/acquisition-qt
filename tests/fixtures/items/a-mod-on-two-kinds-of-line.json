@@ -1,24 +1,31 @@
 {
  "verified": false,
- "w": 2,
+ "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-a-mod-on-two-kinds-of-line",
- "name": "Made Up",
- "typeLine": "Studded Belt",
- "baseType": "Studded Belt",
- "ilvl": 84,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUmluZzciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/0e04df86a3/Ring7.png",
+ "league": "Hardcore",
+ "id": "634063cb13e023d44637f06b5278f30bfa4f3ec466ae04fa3cba3861e6a071f1",
+ "name": "Carrion Band",
+ "typeLine": "Ruby Ring",
+ "baseType": "Ruby Ring",
+ "rarity": "Rare",
+ "ilvl": 17,
  "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["16", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "+26% to Fire Resistance"}
+ ],
  "explicitMods": [
-  {"description": "+80 to maximum Life"},
-  {"description": "+20% to Fire Resistance"}
+  {"description": "+12 to Strength"},
+  {"description": "+11 to Dexterity"},
+  {"description": "+1 to maximum Energy Shield"},
+  {"description": "+14% to Fire Resistance"}
  ],
  "frameType": 2,
  "frameTypeId": "Rare",
- "implicitMods": [
-  {"description": "+30 to maximum Life"},
-  {"description": "+10% to Fire Resistance"}
- ],
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1"
 }

@@ -1,0 +1,85 @@
+1 item(s)
+
+=== Enduring Hallowed Hybrid Flask of Bloodshed
+id: 777d20e16c3360cf7b20ccbec407e907c2692e345c241426c11fc230e7417c10
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'hybrid flasks', item level 68, 1x2, count 1
+flags: identified, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 20 (number 20)
+  Currently has {0} Charges = 0 (number 0)
+  Quality = 6 (number 6)
+  Recovers {0} Life over {1} Seconds = 1291 (number 1291)
+  Recovers {0} Mana over {1} Seconds = 356 (number 356)
+requirements: Level 60
+mod table:
+  #% increased Amount Recovered = -30
+  #% increased Duration = -30
+  #% of Attack Damage Leeched as Life during Effect = 0.4
+  #% reduced Amount Recovered = 30
+  #% reduced Duration = 30
+  Effect is not removed when Unreserved Mana is Filled\nEffect does not Queue = 0
+  explicit #% increased Amount Recovered = -30
+  explicit #% increased Duration = -30
+  explicit #% of Attack Damage Leeched as Life during Effect = 0.4
+  explicit #% reduced Amount Recovered = 30
+  explicit #% reduced Duration = 30
+  explicit Effect is not removed when Unreserved Mana is Filled\nEffect does not Queue = 0
+path of building:
+  Item Class: Hybrid Flasks
+  Rarity: Magic
+  Enduring Hallowed Hybrid Flask of Bloodshed
+  --------
+  Quality: +6% (augmented)
+  Recovers 1291 (augmented) Life over 3.50 (augmented) Seconds
+  Recovers 356 (augmented) Mana over 3.50 (augmented) Seconds
+  Consumes 20 of 40 Charges on use
+  Currently has 0 Charges
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 68
+  --------
+  { Explicit Modifier }
+  30% reduced Amount Recovered
+  { Explicit Modifier }
+  30% reduced Duration
+  { Explicit Modifier }
+  Effect is not removed when Unreserved Mana is Filled
+  Effect does not Queue
+  { Explicit Modifier }
+  0.4% of Attack Damage Leeched as Life during Effect
+tooltip:
+  <center><font color='#fff'>Enduring Hallowed Hybrid Flask of Bloodshed</font><hr>
+  Quality: <font color='#88f'>+6%</font><br>
+  Recovers <font color='#88f'>1291</font> Life over <font color='#88f'>3.50</font> Seconds<br>
+  Recovers <font color='#88f'>356</font> Mana over <font color='#88f'>3.50</font> Seconds<br>
+  Consumes <font color='#fff'>20</font> of <font color='#fff'>40</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>30% reduced Amount Recovered<br>
+  30% reduced Duration<br>
+  Effect is not removed when Unreserved Mana is Filled<br>
+  Effect does not Queue<br>
+  0.4% of Attack Damage Leeched as Life during Effect</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "0.4% of Attack Damage Leeched as Life during Effect", which can no longer be added to Hybrid Flasks (since 3.16.0)</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Enduring Hallowed Hybrid Flask of Bloodshed
+  type_filters.category: Any Flask; Hybrid Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 60
+  misc_filters.quality = 6
+  misc_filters.ilvl = 68
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

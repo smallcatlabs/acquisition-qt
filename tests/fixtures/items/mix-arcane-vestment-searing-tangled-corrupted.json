@@ -1,0 +1,52 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9Cb2R5SW50MUMiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MSwic2VhcmluZyI6dHJ1ZSwidGFuZ2xlZCI6dHJ1ZX1d/2bf646b25f/BodyInt1C.png",
+ "league": "Standard",
+ "id": "2397bcae9e7667a3c6856105161070df38c90912e0e00b6367f364194e71e1ae",
+ "searing": true,
+ "tangled": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Demon Cloak",
+ "typeLine": "Arcane Vestment",
+ "baseType": "Arcane Vestment",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Energy Shield", "values": [["337", 1]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["73", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["222", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "11% of Physical Damage from Hits taken as Chaos Damage"},
+  {"description": "+1% to maximum Chaos Resistance"}
+ ],
+ "explicitMods": [
+  {"description": "29% increased Energy Shield"},
+  {"description": "+66 to maximum Mana"},
+  {"description": "+43% to Fire Resistance"},
+  {"description": "+44% to Cold Resistance"},
+  {"description": "+45% to Lightning Resistance"},
+  {"description": "12% increased Stun and Block Recovery"},
+  {"description": "Reflects 13 Physical Damage to Melee Attackers"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

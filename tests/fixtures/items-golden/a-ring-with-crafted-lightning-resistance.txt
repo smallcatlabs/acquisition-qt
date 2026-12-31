@@ -1,0 +1,78 @@
+1 item(s)
+
+=== Blight Nail Two-Stone Ring
+id: e5875a0579256198860b597b49afb69b3bcec7f58f5523b9a6826d8f3a86d9d4
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 55, 1x1, count 1
+flags: identified, crafted, path of building item
+requirements: Level 33
+mod table:
+  #% increased Mana Regeneration Rate = 19
+  +# to maximum Energy Shield = 25
+  +# total maximum Energy Shield = 25
+  +#% to Fire Resistance = 29
+  +#% to Fire and Cold Resistances = 13
+  +#% to Item Rarity = 15
+  +#% to Lightning Resistance = 27
+  +#% total Elemental Resistance = 82
+  +#% total Resistance = 82
+  +#% total to Cold Resistance = 13
+  +#% total to Fire Resistance = 42
+  +#% total to Lightning Resistance = 27
+  crafted +#% to Lightning Resistance = 27
+  explicit #% increased Mana Regeneration Rate = 19
+  explicit +# to maximum Energy Shield = 25
+  explicit +#% to Fire Resistance = 29
+  explicit +#% to Item Rarity = 15
+  explicit +#% to Lightning Resistance = 27
+  implicit +#% to Fire and Cold Resistances = 13
+  pseudo #% increased Rarity of Items found = 15
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Blight Nail
+  Two-Stone Ring
+  --------
+  Requirements:
+  Level: 33
+  --------
+  Item Level: 55
+  --------
+  { Implicit Modifier }
+  +13% to Fire and Cold Resistances
+  --------
+  { Explicit Modifier }
+  +25 to maximum Energy Shield
+  { Explicit Modifier }
+  19% increased Mana Regeneration Rate
+  { Explicit Modifier }
+  +15% to Item Rarity
+  { Explicit Modifier }
+  +29% to Fire Resistance
+  { Master Crafted Modifier }
+  +27% to Lightning Resistance
+tooltip:
+  <center><font color='#fff'>Blight Nail Two-Stone Ring</font><hr>
+  Requires Level <font color='#fff'>33</font><br>
+  <hr>
+  <font color='#88f'>+13% to Fire and Cold Resistances</font><br>
+  <hr>
+  <font color='#88f'>+25 to maximum Energy Shield<br>
+  19% increased Mana Regeneration Rate<br>
+  +15% to Item Rarity<br>
+  +29% to Fire Resistance</font><br>
+  <font color='#b4b4ff'>+27% to Lightning Resistance</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Blight Nail Two-Stone Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 33
+  misc_filters.ilvl = 55
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

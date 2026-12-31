@@ -1,0 +1,72 @@
+1 item(s)
+
+=== Squirming Terror Unset Ring
+id: f05b1e3655b0507ee72cc3ca178baf689ca14403c44bd8dc0bf211d15b0bbef9
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'rings', item level 85, 1x1, count 1
+flags: identified, path of building item
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+requirements: Level 32
+mod table:
+  #% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown = 20
+  An Enemy Writhing Worm spawns every 2 seconds = 0
+  Gain # Life per Enemy Killed = -17
+  Gain # Mana per Enemy Killed = 5
+  Has 1 Socket = 0
+  Lose # Life per Enemy Killed = 17
+  explicit #% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown = 20
+  explicit An Enemy Writhing Worm spawns every 2 seconds = 0
+  explicit Gain # Life per Enemy Killed = -17
+  explicit Gain # Mana per Enemy Killed = 5
+  explicit Lose # Life per Enemy Killed = 17
+  implicit Has 1 Socket = 0
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Squirming Terror
+  Unset Ring
+  --------
+  Requirements:
+  Level: 32
+  --------
+  Sockets: B 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  Has 1 Socket
+  --------
+  { Unique Modifier }
+  An Enemy Writhing Worm spawns every 2 seconds
+  { Unique Modifier }
+  20% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown
+  { Unique Modifier }
+  Lose 17 Life per Enemy Killed
+  { Unique Modifier }
+  Gain 5 Mana per Enemy Killed
+tooltip:
+  <center><font color='#fff'>Squirming Terror Unset Ring</font><hr>
+  Requires Level <font color='#fff'>32</font><br>
+  <hr>
+  <font color='#88f'>Has 1 Socket</font><br>
+  <hr>
+  <font color='#88f'>An Enemy Writhing Worm spawns every 2 seconds<br>
+  20% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown<br>
+  Lose 17 Life per Enemy Killed<br>
+  Gain 5 Mana per Enemy Killed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Squirming Terror Unset Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.lvl = 32
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

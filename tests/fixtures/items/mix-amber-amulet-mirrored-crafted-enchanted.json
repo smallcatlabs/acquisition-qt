@@ -1,0 +1,36 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9BbXVsZXQzIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/abb6811fa1/Amulet3.png",
+ "league": "Standard",
+ "id": "fa5eb0aff10b316774719e836c99187b6f3361c0c540e4a452e9208644be9c1c",
+ "name": "Hate Medallion",
+ "typeLine": "Amber Amulet",
+ "baseType": "Amber Amulet",
+ "rarity": "Rare",
+ "ilvl": 81,
+ "identified": true,
+ "duplicated": true,
+ "requirements": [
+  {"name": "Level", "values": [["48", 0]], "displayMode": 0, "type": 62}
+ ],
+ "enchantMods": [
+  "Allocates [endurance_charges_notable2425|Disciple of the Unyielding]"
+ ],
+ "implicitMods": [
+  {"description": "+27 to Strength"}
+ ],
+ "explicitMods": [
+  {"description": "+150 to maximum Life"},
+  {"description": "+30% to all Elemental Resistances"},
+  {"description": "+68% to Cold Resistance"},
+  {"description": "-66% to Lightning Resistance"},
+  {"description": "41% reduced Elemental Damage with Attack Skills", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

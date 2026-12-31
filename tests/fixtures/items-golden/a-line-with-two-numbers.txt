@@ -1,37 +1,84 @@
 1 item(s)
 
-=== Made Up Rusted Sword
-id: made-up-a-line-with-two-numbers
+=== Smouldering Battered Foil
+id: 39a3d1cbf7d69167fc8c8e64b7553cd6052d2e45875b76b1f9ffccd063aabda1
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'one hand swords', item level 84, 2x1, count 1
+frame type 1, category 'thrusting one hand swords', item level 13, 1x4, count 1
 flags: identified, path of building item
+sockets: B G-G (3 sockets, 2 linked; r0 g2 b1 w0)
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 6.00% (number 6)
+  Physical Damage = 11-20
+  Weapon Range: {0} metres = 1.4 (number 1.4)
+elemental damage: 10-18 (type 4)
+dps: 44.25 (physical 23.25, elemental 21, chaos 0)
+requirements: Dex 47, Level 12
 mod table:
-  Adds # to # Damage to Attacks = 15.5
-  Adds # to # Elemental Damage to Attacks = 15.5
-  Adds # to # Fire Damage = 15.5
-  explicit Adds # to # Fire Damage = 15.5
-  pseudo Adds # to # Fire Damage to Attacks = 15.5
+  +#% Global Critical Strike Multiplier = 25
+  +#% to Global Critical Strike Multiplier = 25
+  Adds # to # Damage to Attacks = 14
+  Adds # to # Elemental Damage to Attacks = 14
+  Adds # to # Fire Damage = 14
+  explicit Adds # to # Fire Damage = 14
+  implicit +#% to Global Critical Strike Multiplier = 25
+  pseudo Adds # to # Fire Damage to Attacks = 14
 path of building:
-  Item Class: One Hand Swords
-  Rarity: Rare
-  Made Up
-  Rusted Sword
+  Item Class: Thrusting One Hand Swords
+  Rarity: Magic
+  Smouldering Battered Foil
   --------
-  Item Level: 84
+  One Handed Sword
+  Physical Damage: 11-20
+  Elemental Damage: 10-18 (augmented)
+  Critical Strike Chance: 6.00%
+  Attacks per Second: 1.50
+  Weapon Range: 1.4 metres
+  --------
+  Requirements:
+  Level: 12
+  Dex: 47
+  --------
+  Sockets: B G-G 
+  --------
+  Item Level: 13
+  --------
+  { Implicit Modifier }
+  +25% to Global Critical Strike Multiplier
   --------
   { Explicit Modifier }
-  Adds 10 to 21 Fire Damage
+  Adds 10 to 18 Fire Damage
 tooltip:
-  <center><font color='#fff'>Made Up Rusted Sword</font><hr>
-  <font color='#88f'>Adds 10 to 21 Fire Damage</font></center>
+  <center><font color='#fff'>Smouldering Battered Foil</font><hr>
+  One Handed Sword<br>
+  Physical Damage: <font color='#fff'>11-20</font><br>
+  Elemental Damage: <font color='#960000'>10-18</font><br>
+  Critical Strike Chance: <font color='#fff'>6.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  Weapon Range: <font color='#fff'>1.4</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>12</font>, Dex <font color='#fff'>47</font><br>
+  <hr>
+  <font color='#88f'>+25% to Global Critical Strike Multiplier</font><br>
+  <hr>
+  <font color='#88f'>Adds 10 to 18 Fire Damage</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Rusted Sword
-  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; One Hand Swords
-  type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  acquisition.name = Smouldering Battered Foil
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; Thrusting One Hand Swords
+  type_filters.rarity: Magic; Any Non-Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 6
+  weapon_filters.dps = 44.25
+  weapon_filters.pdps = 23.25
+  weapon_filters.edps = 21
+  socket_filters.sockets: 3 (r0 g2 b1 w0)
+  socket_filters.links: 2 (r0 g2 b1 w0)
+  req_filters.lvl = 12
+  req_filters.dex = 47
+  misc_filters.ilvl = 13
+  0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

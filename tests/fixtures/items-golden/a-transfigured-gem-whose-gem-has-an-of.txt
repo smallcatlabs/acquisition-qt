@@ -1,40 +1,51 @@
 1 item(s)
 
 === Eye of Winter of Transience
-id: made-up-a-transfigured-gem-whose-gem-has-an-of
+id: 072c7c4a6519a35f080d4f26bec8c328a37f9011e871afc5ff30a0199d6aa945
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 4, category 'skill gems', item level 0, 1x1, count 1
 flags: identified
 properties:
-  Attack Damage = 130.8% of base
-  Cost = 10 Mana
-  Effectiveness of Added Damage = 131% (number 131)
-  Level = 16 (number 16)
-  Quality = 20 (number 20)
-requirements: Dex 138, Level 62
+  Cast Time = 0.70 sec
+  Cost = 13 Mana
+  Critical Strike Chance = 7.50% (number 7.5)
+  Effectiveness of Added Damage = 120% (number 120)
+  Level = 1 (number 1)
+  Quality = 6 (number 6)
+requirements: Int 67, Level 28
+mod table:
+  #% more Projectile Speed = 50
+  Deals # to # Cold Damage = 46
+  explicit #% more Projectile Speed = 50
+  explicit Deals # to # Cold Damage = 46
 tooltip:
   <center><font color='#fff'>Eye of Winter of Transience</font><hr>
-  Attack, Projectile, Bow<br>
-  Level: <font color='#fff'>16</font><br>
-  Cost: <font color='#fff'>10 Mana</font><br>
-  Attack Damage: <font color='#fff'>130.8% of base</font><br>
-  Effectiveness of Added Damage: <font color='#fff'>131%</font><br>
-  Quality: <font color='#88f'>+20%</font><br>
+  Spell, Projectile, Cold<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost: <font color='#fff'>13 Mana</font><br>
+  Cast Time: <font color='#fff'>0.70 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>120%</font><br>
+  Quality: <font color='#88f'>+6%</font><br>
   <hr>
-  Requires Level <font color='#fff'>62</font>, Dex <font color='#fff'>138</font><br>
+  Requires Level <font color='#fff'>28</font>, Int <font color='#fff'>67</font><br>
   <hr>
-  <font color='#88f'>7% more Attack Damage per Frenzy Charge<br>
-  7% more Attack Speed per Frenzy Charge</font></center>
+  <font color='#88f'>Deals 37 to 55 Cold Damage<br>
+  Modifiers to number of Projectiles only apply to the Shards<br>
+  Fires 12 Shard Projectiles in a Spiral while flying, then ends<br>
+  50% more Projectile Speed<br>
+  Projectiles continuously gain Damage, up to 4% more Damage by the time they dissipate</font></center>
 filters:
   acquisition.tab = #1, "One item"
   acquisition.name = Eye of Winter of Transience
   type_filters.category: Any Gem; Skill Gems
-  req_filters.lvl = 62
-  req_filters.dex = 138
-  misc_filters.quality = 20
-  misc_filters.gem_level = 16
-  0: req_filters.str, req_filters.int
+  weapon_filters.crit = 7.5
+  req_filters.lvl = 28
+  req_filters.int = 67
+  misc_filters.quality = 6
+  misc_filters.gem_level = 1
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

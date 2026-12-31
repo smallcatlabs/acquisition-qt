@@ -1,0 +1,39 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VbHRpbWF0dW1UcmlhbEJhc2UiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/b65f1edffb/UltimatumTrialBase.png",
+ "league": "Standard",
+ "id": "856c08736ba3a720fbd7df86c70bad61217ab1cd5cad38eccde3f75587fba99e",
+ "name": "",
+ "typeLine": "Inscribed Ultimatum",
+ "baseType": "Inscribed Ultimatum",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Challenge", "values": [["Survive", 0]], "displayMode": 0},
+  {"name": "Area Level", "values": [["83", 0]], "displayMode": 0, "type": 34},
+  {"name": "Requires Sacrifice: {0}", "values": [["Matua Tupuna", 10]], "displayMode": 3, "type": 51},
+  {"name": "Reward: {0}", "values": [["Alpha's Howl", 10]], "displayMode": 3, "type": 52}
+ ],
+ "ultimatumMods": [
+  {"type": "ChokingMiasma", "tier": 3},
+  {"type": "Revenant", "tier": 1},
+  {"type": "Sawblade", "tier": 4},
+  {"type": "OccasionalImpotence", "tier": 1}
+ ],
+ "explicitMods": [
+  {"description": "Choking Miasma III"},
+  {"description": "Stalking Ruin"},
+  {"description": "Razor Dance IV"},
+  {"description": "Occasional Impotence"},
+  {"description": "10% increased Monster Damage"},
+  {"description": "30% more Monster Life"}
+ ],
+ "descrText": "Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.",
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

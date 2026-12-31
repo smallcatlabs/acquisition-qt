@@ -1,0 +1,37 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL0xpZ2h0bmluZ1NoaWVsZCIsInciOjIsImgiOjIsInNjYWxlIjoxLCJzeW50aGVzaXNlZCI6dHJ1ZX1d/05aa542efd/LightningShield.png",
+ "league": "Standard",
+ "id": "997fbd3102277178dc58b40a633e30575212a8084bbdf1185fe194287a3e76fb",
+ "synthesised": true,
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "",
+ "typeLine": "Synthesised Ezomyte Spiked Shield",
+ "baseType": "Ezomyte Spiked Shield",
+ "rarity": "Unique",
+ "ilvl": 82,
+ "identified": false,
+ "properties": [
+  {"name": "Chance to Block", "values": [["25%", 0]], "displayMode": 0, "type": 15},
+  {"name": "Evasion Rating", "values": [["204", 0]], "displayMode": 0, "type": 17},
+  {"name": "Energy Shield", "values": [["42", 0]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Dex", "values": [["85", 0]], "displayMode": 1, "type": 64},
+  {"name": "Int", "values": [["85", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "24% increased Mana Regeneration Rate"}
+ ],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

@@ -1,0 +1,23 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVpdmVycy9RdWl2ZXJGaXJlIiwidyI6MiwiaCI6Mywic2NhbGUiOjF9XQ/0537b8437d/QuiverFire.png",
+ "league": "Standard",
+ "id": "008973a42666a712e543bbf3647fad27bf10c0d19390721f2e7a8d66415dcfbb",
+ "influences": {"hunter": true},
+ "name": "",
+ "typeLine": "Blazing Arrow Quiver",
+ "baseType": "Blazing Arrow Quiver",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": false,
+ "implicitMods": [
+  {"description": "Adds 14 to 26 Fire Damage to Attacks"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

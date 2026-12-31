@@ -2,18 +2,32 @@
  "verified": false,
  "w": 2,
  "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-increased-effect-of-curses",
- "name": "Made Up",
- "typeLine": "Gold Ring",
- "baseType": "Gold Ring",
- "ilvl": 84,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQ293YXJkJ3MgTGVnYWN5IiwidyI6MiwiaCI6MSwic2NhbGUiOjF9XQ/2325fc7213/Coward%27s%20Legacy.png",
+ "league": "Standard",
+ "id": "27f5f4714f6bd2710c84739f5f3799857c136967f3e30c7085249eedac987b6b",
+ "name": "Coward's Legacy",
+ "typeLine": "Chain Belt",
+ "baseType": "Chain Belt",
+ "rarity": "Unique",
+ "ilvl": 75,
  "identified": true,
- "explicitMods": [
-  {"description": "20% increased Effect of Curses on you"}
+ "requirements": [
+  {"name": "Level", "values": [["52", 0]], "displayMode": 0, "type": 62}
  ],
- "frameType": 2,
- "frameTypeId": "Rare",
+ "implicitMods": [
+  {"description": "+20 to maximum Energy Shield"}
+ ],
+ "explicitMods": [
+  {"description": "+18 to all Attributes"},
+  {"description": "6% increased Movement Speed"},
+  {"description": "50% increased Effect of Curses on you"},
+  {"description": "You count as on Low Life while you are Cursed with Vulnerability"},
+  {"description": "You are Cursed with Vulnerability"}
+ ],
+ "flavourText": ["Death is your most important duty.\r", "Face it, or curse your bloodline for all eternity."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1"
 }

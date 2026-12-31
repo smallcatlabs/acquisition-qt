@@ -1,0 +1,42 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Ta2VsZXRhbENoYWlucyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJpbWJ1ZWQiOnRydWV9XQ/35fbfc3b3b/SkeletalChains.png",
+ "support": false,
+ "league": "Standard",
+ "id": "82ba4e026d70c2a0d7e6d239e90a92d80409b9714ac9e282424df289b7e3d243",
+ "name": "",
+ "typeLine": "Dark Bargain",
+ "baseType": "Dark Bargain",
+ "ilvl": 0,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Minion, Spell, AoE, Chaining, Chaos, Nova", "values": [], "displayMode": 0},
+  {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5},
+  {"name": "Cost", "values": [["13 Mana", 0]], "displayMode": 0},
+  {"name": "Cast Time", "values": [["0.50 sec", 0]], "displayMode": 0},
+  {"name": "Critical Strike Chance", "values": [["10.00%", 0]], "displayMode": 0},
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["155", 0]], "displayMode": 1, "type": 65}
+ ],
+ "secDescrText": "This spell removes some life from one of your Skeleton minions near you or the targeted location to deal chaos damage in an area around it. This effect will chain beams to your other nearby skeletons. If you have no skeletons near you or the targeted location, it will [Sacrifice|Sacrifice] your own life to deal damage instead.",
+ "builtInSupport": "Supported by Level 1 [SupportHextouch|Hextouch]",
+ "explicitMods": [
+  {"description": "Deals 241 to 362 Chaos Damage"},
+  {"description": "Chains +2 Times"},
+  {"description": "[Sacrifice|Sacrifices] 14% of Skeleton's Life to deal that much Chaos Damage"},
+  {"description": "Uses your Life if no Skeletons in range"},
+  {"description": "136% more Damage with Hits and Ailments if using your Life"}
+ ],
+ "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+ "frameType": 4,
+ "frameTypeId": "Gem",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

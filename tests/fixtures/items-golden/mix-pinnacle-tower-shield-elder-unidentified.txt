@@ -1,0 +1,66 @@
+1 item(s)
+
+=== Pinnacle Tower Shield
+id: 773907a3f5dfb140ac5cbe29c25d26b88ad03e8a28efc225ae23572682fbbf88
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'shields', item level 85, 2x4, count 1
+flags: path of building item
+influence: elder, elder
+sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
+properties:
+  Armour = 492 (number 492)
+  Chance to Block = 25% (number 25)
+requirements: Str 159
+mod table:
+  +# to maximum Life = 22
+  +# total maximum Life = 22
+  implicit +# to maximum Life = 22
+path of building:
+  Item Class: Shields
+  Rarity: Rare
+  Pinnacle Tower Shield
+  --------
+  Chance to Block: 25%
+  Armour: 492
+  --------
+  Requirements:
+  Strength: 159
+  --------
+  Sockets: R 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +22 to maximum Life
+  --------
+  Unidentified
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Pinnacle Tower Shield</font><hr>
+  Chance to Block: <font color='#fff'>25%</font><br>
+  Armour: <font color='#fff'>492</font><br>
+  <hr>
+  Requires Strength <font color='#fff'>159</font><br>
+  <hr>
+  <font color='#88f'>+22 to maximum Life</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Pinnacle Tower Shield
+  type_filters.category: Any Armour; Shields
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 492
+  armour_filters.block = 25
+  socket_filters.sockets: 1 (r1 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.str = 159
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -4,7 +4,7 @@
 id: made-up-names-where-the-game-data-has-a-placeholder
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'rings', item level 84, 2x1, count 1
+frame type 2, category 'rings', item level 84, 1x1, count 1
 flags: identified, enchanted, path of building item
 mod table:
   Allocates Death Attunement = 0

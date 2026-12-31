@@ -1,0 +1,32 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvbWFuYWZsYXNrMTIiLCJ3IjoxLCJoIjoyLCJzY2FsZSI6MSwibGV2ZWwiOjEsImZyYWN0dXJlZCI6dHJ1ZX1d/fe0d0c32db/manaflask12.png",
+ "league": "Standard",
+ "id": "087f85dbda4ad04cc20f1539cd62c959201d690f3a7cc4cf999e726ca256654b",
+ "fractured": true,
+ "name": "",
+ "typeLine": "Eternal Mana Flask of Quelling",
+ "baseType": "Eternal Mana Flask",
+ "rarity": "Magic",
+ "ilvl": 82,
+ "identified": true,
+ "properties": [
+  {"name": "Recovers {0} Mana over {1} Seconds", "values": [["1800", 0], ["7", 0]], "displayMode": 3},
+  {"name": "Consumes {0} of {1} Charges on use", "values": [["8", 0], ["42", 0]], "displayMode": 3},
+  {"name": "Currently has {0} Charges", "values": [["0", 0]], "displayMode": 3}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["65", 0]], "displayMode": 0, "type": 62}
+ ],
+ "explicitMods": [
+  {"description": "Grants Immunity to Ignite for 12 seconds if used while Ignited\nRemoves all Burning when used", "flags": {"fractured": true}}
+ ],
+ "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

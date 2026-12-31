@@ -1,0 +1,35 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9Cb2R5RGV4MUIiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MSwic3ludGhlc2lzZWQiOnRydWV9XQ/da6cfa9c12/BodyDex1B.png",
+ "league": "Standard",
+ "id": "2421c0a7d128f4346f808a8c951c27b9150a6b4cf3984e636b62c8feeff77cdd",
+ "synthesised": true,
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 1, "attr": "D", "sColour": "G"}
+ ],
+ "name": "",
+ "typeLine": "Synthesised Sharkskin Tunic",
+ "baseType": "Sharkskin Tunic",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": false,
+ "properties": [
+  {"name": "Evasion Rating", "values": [["621", 0]], "displayMode": 0, "type": 17}
+ ],
+ "requirements": [
+  {"name": "Dexterity", "values": [["152", 0]], "displayMode": 1, "type": 64}
+ ],
+ "implicitMods": [
+  {"description": "+7 to Dexterity"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

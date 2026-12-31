@@ -1,0 +1,85 @@
+1 item(s)
+
+=== Brood Hand Conjurer Gloves
+id: 92fe070df8496fc7b2be12580d45a2f7330cf367a80e26f724e5f0d53a07ae0f
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'gloves', item level 84, 2x2, count 1
+flags: identified, fractured, path of building item
+influence: fractured, fractured
+sockets: B-B B (3 sockets, 2 linked; r0 g0 b3 w0)
+properties:
+  Energy Shield = 41 (number 41)
+requirements: Int 79, Level 55
+mod table:
+  +# to Dexterity = 12
+  +# to Intelligence = 37
+  +# total maximum Mana = 18.5
+  +# total to Dexterity = 12
+  +# total to Intelligence = 37
+  +#% to Lightning Resistance = 34
+  +#% total Elemental Resistance = 34
+  +#% total Resistance = 34
+  +#% total to Lightning Resistance = 34
+  Adds # to # Damage to Attacks = 1.5
+  Adds # to # Elemental Damage to Attacks = 1.5
+  Adds # to # Fire Damage to Attacks = 1.5
+  explicit +# to Dexterity = 12
+  explicit +# to Intelligence = 37
+  explicit +#% to Lightning Resistance = 34
+  explicit Adds # to # Fire Damage to Attacks = 1.5
+  fractured +# to Intelligence = 37
+  pseudo Adds # to # Fire Damage to Attacks = 1.5
+path of building:
+  Item Class: Gloves
+  Rarity: Rare
+  Brood Hand
+  Conjurer Gloves
+  --------
+  Energy Shield: 41
+  --------
+  Requirements:
+  Level: 55
+  Int: 79
+  --------
+  Sockets: B-B B 
+  --------
+  Item Level: 84
+  --------
+  { Fractured Suffix Modifier }
+  +37 to Intelligence
+  { Explicit Modifier }
+  +12 to Dexterity
+  { Explicit Modifier }
+  Adds 1 to 2 Fire Damage to Attacks
+  { Explicit Modifier }
+  +34% to Lightning Resistance
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Brood Hand Conjurer Gloves</font><hr>
+  Energy Shield: <font color='#fff'>41</font><br>
+  <hr>
+  Requires Level <font color='#fff'>55</font>, Int <font color='#fff'>79</font><br>
+  <hr>
+  <font color='#a29162'>+37 to Intelligence</font><br>
+  <font color='#88f'>+12 to Dexterity<br>
+  Adds 1 to 2 Fire Damage to Attacks<br>
+  +34% to Lightning Resistance</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Brood Hand Conjurer Gloves
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 41
+  socket_filters.sockets: 3 (r0 g0 b3 w0)
+  socket_filters.links: 2 (r0 g0 b2 w0)
+  req_filters.lvl = 55
+  req_filters.int = 79
+  misc_filters.ilvl = 84
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,97 @@
+1 item(s)
+
+=== Rapture Wrap Vaal Regalia
+id: ab689e86258cc6e780960d8c679c178eae076a6a36d247287c44f4bc856f435b
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'body armours', item level 85, 2x3, count 1
+flags: identified, crafted, path of building item
+influence: crusader, hunter
+sockets: R-B-G-R-B-B (6 sockets, 6 linked; r2 g1 b3 w0)
+properties:
+  Energy Shield = 205 (number 205)
+  Quality = 20 (number 20)
+requirements: Int 194, Level 68
+mod table:
+  #% chance to gain a Power Charge on Critical Strike = 15
+  +# to Intelligence = 46
+  +# to maximum Life = 85
+  +# to maximum Mana = 26
+  +# total maximum Life = 85
+  +# total maximum Mana = 49
+  +# total to Intelligence = 46
+  Attacks have +#% to Critical Strike Chance = 1.32
+  Enemies you Kill Explode, dealing #% of their Life as Physical Damage = 3
+  crafted +# to maximum Life = 85
+  explicit #% chance to gain a Power Charge on Critical Strike = 15
+  explicit +# to Intelligence = 46
+  explicit +# to maximum Life = 85
+  explicit +# to maximum Mana = 26
+  explicit Attacks have +#% to Critical Strike Chance = 1.32
+  explicit Enemies you Kill Explode, dealing #% of their Life as Physical Damage = 3
+path of building:
+  Item Class: Body Armours
+  Rarity: Rare
+  Rapture Wrap
+  Vaal Regalia
+  --------
+  Quality: +20% (augmented)
+  Energy Shield: 205 (augmented)
+  --------
+  Requirements:
+  Level: 68
+  Int: 194
+  --------
+  Sockets: R-B-G-R-B-B 
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  +46 to Intelligence
+  { Explicit Modifier }
+  +26 to maximum Mana
+  { Explicit Modifier }
+  15% chance to gain a Power Charge on Critical Strike
+  { Explicit Modifier }
+  Attacks have +1.32% to Critical Strike Chance
+  { Explicit Modifier }
+  Enemies you Kill Explode, dealing 3% of their Life as Physical Damage
+  { Master Crafted Prefix Modifier }
+  +85 to maximum Life
+  --------
+  Crusader Item
+  Hunter Item
+tooltip:
+  <center><font color='#fff'>Rapture Wrap Vaal Regalia</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Energy Shield: <font color='#88f'>205</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Int <font color='#fff'>194</font><br>
+  <hr>
+  <font color='#88f'>+46 to Intelligence<br>
+  +26 to maximum Mana<br>
+  15% chance to gain a Power Charge on Critical Strike<br>
+  Attacks have +1.32% to Critical Strike Chance<br>
+  Enemies you Kill Explode, dealing 3% of their Life as Physical Damage</font><br>
+  <font color='#b4b4ff'>+85 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Enemies you Kill Explode, dealing 3% of their Life as Physical Damage", which can no longer be added to Body Armours (since 3.14.0)</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Rapture Wrap Vaal Regalia
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 205
+  socket_filters.sockets: 6 (r2 g1 b3 w0)
+  socket_filters.links: 6 (r2 g1 b3 w0)
+  req_filters.lvl = 68
+  req_filters.int = 194
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

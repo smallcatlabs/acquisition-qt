@@ -1,49 +1,235 @@
-1 item(s)
+4 item(s)
 
-=== Test Item Convoking Wand
-id: made-up-668
+=== Gale Needle Convoking Wand
+id: 099d05381bea2b6ced9913df2eb7cd0a293f8fcc0fc207771e1fbd40994fbe2f
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'wands', item level 84, 1x1, count 1
+frame type 2, category 'wands', item level 85, 1x3, count 1
 flags: identified, crafted, fractured, path of building item
 influence: fractured, fractured
+sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 36-67
+  Quality = 28 (number 28)
+elemental damage: 2-25 (type 6)
+dps: 97.5 (physical 77.25, elemental 20.25, chaos 0)
+requirements: Int 242, Level 72, Str 113
 mod table:
-  +# to maximum Life = 38
-  +# total maximum Life = 38
-  Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
-  crafted Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
-  explicit +# to maximum Life = 38
-  explicit Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
-  fractured Trigger a Socketed Spell when you Use a Skill, with a # second Cooldown\nSpells Triggered this way have #% more Cost = 79
+  Adds # to # Damage to Attacks = 13.5
+  Adds # to # Elemental Damage to Attacks = 13.5
+  Adds # to # Lightning Damage = 13.5
+  Can roll Minion Modifiers = 0
+  Gain #% of Fire Damage as Extra Chaos Damage = 8
+  Minions deal #% increased Damage = 66
+  Minions have #% chance to deal Double Damage = 5
+  Minions have #% increased Attack and Cast Speed = 20
+  Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  crafted Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  explicit Adds # to # Lightning Damage = 13.5
+  explicit Gain #% of Fire Damage as Extra Chaos Damage = 8
+  explicit Minions deal #% increased Damage = 66
+  explicit Minions have #% chance to deal Double Damage = 5
+  explicit Minions have #% increased Attack and Cast Speed = 20
+  explicit Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  fractured Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost = 0
+  implicit Can roll Minion Modifiers = 0
+  pseudo Adds # to # Lightning Damage to Attacks = 13.5
 path of building:
   Item Class: Wands
   Rarity: Rare
-  Test Item
+  Gale Needle
   Convoking Wand
   --------
-  Item Level: 84
+  Wand
+  Quality: +28% (augmented)
+  Physical Damage: 36-67 (augmented)
+  Elemental Damage: 2-25 (augmented)
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.50
+  --------
+  Requirements:
+  Level: 72
+  Str: 113
+  Int: 242
+  --------
+  Sockets: W-W-W 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  Can roll Minion Modifiers
   --------
   { Fractured Master Crafted Suffix Modifier }
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown
   Spells Triggered this way have 150% more Cost
   { Explicit Modifier }
-  +38 to maximum Life
+  Adds 2 to 25 Lightning Damage
+  { Explicit Modifier }
+  Gain 8% of Fire Damage as Extra Chaos Damage
+  { Explicit Modifier }
+  Minions deal 66% increased Damage
+  { Explicit Modifier }
+  Minions have 20% increased Attack and Cast Speed
+  { Explicit Modifier }
+  Minions have 5% chance to deal Double Damage
   --------
   Fractured Item
 tooltip:
-  <center><font color='#fff'>Test Item Convoking Wand</font><hr>
+  <center><font color='#fff'>Gale Needle Convoking Wand</font><hr>
+  Wand<br>
+  Quality: <font color='#88f'>+28%</font><br>
+  Physical Damage: <font color='#88f'>36-67</font><br>
+  Elemental Damage: <font color='gold'>2-25</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  <hr>
+  Requires Level <font color='#fff'>72</font>, Str <font color='#fff'>113</font>, Int <font color='#fff'>242</font><br>
+  <hr>
+  <font color='#88f'>Can roll Minion Modifiers</font><br>
+  <hr>
   <font color='#a29162'>Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown<br>
   Spells Triggered this way have 150% more Cost</font><br>
-  <font color='#88f'>+38 to maximum Life</font></center>
+  <font color='#88f'>Adds 2 to 25 Lightning Damage<br>
+  Gain 8% of Fire Damage as Extra Chaos Damage<br>
+  Minions deal 66% increased Damage<br>
+  Minions have 20% increased Attack and Cast Speed<br>
+  Minions have 5% chance to deal Double Damage</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "Can roll Minion Modifiers"; Convoking Wand now has "Minions deal (26-30)% increased Damage"</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Test Item Convoking Wand
+  acquisition.name = Gale Needle Convoking Wand
   type_filters.category: Any Weapon; One-Handed Weapon; Wands
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 8
+  weapon_filters.dps = 97.5
+  weapon_filters.pdps = 77.25
+  weapon_filters.edps = 20.25
+  socket_filters.sockets: 3 (r0 g0 b0 w3)
+  socket_filters.links: 3 (r0 g0 b0 w3)
+  req_filters.lvl = 72
+  req_filters.str = 113
+  req_filters.int = 242
+  misc_filters.quality = 28
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.dex
   yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.crafted
+
+=== Bone Offering
+id: d19b6a4841f2412e3417e190d14f653b5b0616a4d94c77a5c20d507f00338faa
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 1.00 sec
+  Cost = 33 Mana
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Int 155, Level 70
+tooltip:
+  <center><font color='#fff'>Bone Offering</font><hr>
+  Minion, Spell, Duration<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>33 Mana</font><br>
+  Cast Time: <font color='#fff'>1.00 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 5.00 seconds<br>
+  Additional 1.00 seconds Base Duration per extra corpse Consumed<br>
+  Grants Minions +35% Chance to Block Attack Damage<br>
+  Grants Minions +34% Chance to Block Spell Damage<br>
+  10% increased Effect of Offering<br>
+  Grants Minions 4% of Life Regenerated per Second if they have Blocked recently</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Bone Offering
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.int = 155
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.dex
+  yes: misc_filters.identified
+
+=== Vitality
+id: fb8cda580278c5184a71fea335a3d5581a8838e6fb74d2f75e8fcf402cf8c1c6
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 18 (number 18)
+  Reservation = 209 Mana
+requirements: Level 66, Str 113
+tooltip:
+  <center><font color='#fff'>Vitality</font><hr>
+  Aura, Spell, AoE<br>
+  Level: <font color='#fff'>18</font><br>
+  Reservation: <font color='#fff'>209 Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>66</font>, Str <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>+1.7 metres to radius<br>
+  You and nearby Allies Regenerate 173.3 Life per second</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Vitality
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 66
+  req_filters.str = 113
+  misc_filters.gem_level = 18
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Flesh Offering
+id: 78af87357abaf74b509f00b895b4d36d7159257ab0ae7523d2ae3d6548c63bb1
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 1.00 sec
+  Cost = 32 Mana
+  Level = 19 (number 19)
+requirements: Int 151, Level 68
+tooltip:
+  <center><font color='#fff'>Flesh Offering</font><hr>
+  Minion, Spell, Duration<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>32 Mana</font><br>
+  Cast Time: <font color='#fff'>1.00 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Int <font color='#fff'>151</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 5.00 seconds<br>
+  Additional 1.00 seconds Base Duration per extra corpse Consumed<br>
+  Grants Minions 29% increased Movement Speed<br>
+  Grants Minions 29% increased Cast Speed<br>
+  Grants Minions 29% increased Attack Speed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Flesh Offering
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 68
+  req_filters.int = 151
+  misc_filters.gem_level = 19
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
   [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

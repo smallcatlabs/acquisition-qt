@@ -1,33 +1,67 @@
 1 item(s)
 
-=== Made Up Studded Belt
-id: made-up-a-mod-without-a-number
+=== Wanderlust Wool Shoes
+id: e864857b527dedb85608f5156162062b6fedfa38c79f15488af566f250931dfa
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'belts', item level 84, 2x1, count 1
+frame type 3, category 'boots', item level 74, 2x2, count 1
 flags: identified, path of building item
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+properties:
+  Energy Shield = 23 (number 23)
 mod table:
+  #% increased Mana Regeneration Rate = 26
+  #% increased Movement Speed = 20
+  +# to Dexterity = 5
+  +# to maximum Energy Shield = 18
+  +# total maximum Energy Shield = 18
+  +# total to Dexterity = 5
   Cannot be Frozen = 0
+  explicit #% increased Mana Regeneration Rate = 26
+  explicit #% increased Movement Speed = 20
+  explicit +# to Dexterity = 5
+  explicit +# to maximum Energy Shield = 18
   explicit Cannot be Frozen = 0
 path of building:
-  Item Class: Belts
-  Rarity: Rare
-  Made Up
-  Studded Belt
+  Item Class: Boots
+  Rarity: Unique
+  Wanderlust
+  Wool Shoes
   --------
-  Item Level: 84
+  Energy Shield: 23 (augmented)
   --------
-  { Explicit Modifier }
+  Sockets: B 
+  --------
+  Item Level: 74
+  --------
+  { Unique Modifier }
+  +5 to Dexterity
+  { Unique Modifier }
+  +18 to maximum Energy Shield
+  { Unique Modifier }
+  26% increased Mana Regeneration Rate
+  { Unique Modifier }
+  20% increased Movement Speed
+  { Unique Modifier }
   Cannot be Frozen
 tooltip:
-  <center><font color='#fff'>Made Up Studded Belt</font><hr>
-  <font color='#88f'>Cannot be Frozen</font></center>
+  <center><font color='#fff'>Wanderlust Wool Shoes</font><hr>
+  Energy Shield: <font color='#88f'>23</font><br>
+  <hr>
+  <font color='#88f'>+5 to Dexterity<br>
+  +18 to maximum Energy Shield<br>
+  26% increased Mana Regeneration Rate<br>
+  20% increased Movement Speed<br>
+  Cannot be Frozen</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Studded Belt
-  type_filters.category: Any Accessory; Belts
-  type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
+  acquisition.name = Wanderlust Wool Shoes
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Unique
+  armour_filters.es = 23
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  misc_filters.ilvl = 74
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 

@@ -1,0 +1,41 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kU3dvcmRzL1R3b0hhbmRTd29yZDYiLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MX1d/d69254d0a6/TwoHandSword6.png",
+ "league": "Standard",
+ "id": "cbeba376cb9b0e8ef9434971f02c27bb9e701618f010cecbac8de60d6be62a6f",
+ "influences": {"warlord": true},
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "D", "sColour": "G"},
+  {"group": 2, "attr": "D", "sColour": "G"}
+ ],
+ "name": "",
+ "typeLine": "Lion Sword",
+ "baseType": "Lion Sword",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": false,
+ "properties": [
+  {"name": "Two Handed Sword", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["69-115", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.45", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.3", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Str", "values": [["104", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["122", 0]], "displayMode": 1, "type": 64}
+ ],
+ "implicitMods": [
+  {"description": "+50 to Strength and Dexterity"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

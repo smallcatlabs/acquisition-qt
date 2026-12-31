@@ -1,0 +1,28 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvQmxvb2RzdGFpbmVkRm9zc2lsIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/fe0b3edea8/BloodstainedFossil.png",
+ "stackSize": 3,
+ "maxStackSize": 10000,
+ "league": "Standard",
+ "id": "931158657d4db870bc910210a76e22148e231ddb281f05e6933c2f6ebb5310d0",
+ "name": "",
+ "typeLine": "Bloodstained Fossil",
+ "baseType": "Bloodstained Fossil",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Stack Size", "values": [["3/10", 0]], "displayMode": 0, "type": 32},
+  {"name": "Does not apply to", "values": [["Contracts, Blueprints, Heist Equipment", 0]], "displayMode": 0}
+ ],
+ "explicitMods": [
+  {"description": "Corrupted\r\nHas a Corrupted implicit modifier"}
+ ],
+ "descrText": "Place in a Resonator to influence item crafting.",
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

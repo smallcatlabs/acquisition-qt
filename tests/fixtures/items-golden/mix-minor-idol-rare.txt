@@ -1,0 +1,39 @@
+1 item(s)
+
+=== Empyrean Prism Minor Idol
+id: 46f9e2e859c449b688a480bbd4713e050ee4db7accd55809214e3ab1335e55e7
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'idols', item level 70, 1x1, count 1
+flags: identified
+mod table:
+  #% increased Maps found in your Maps = 2
+  #% increased Threads found in your Maps = 6
+  Abyssal Troves in your Maps have #% chance to drop a Rare Item with an Abyssal Socket = 10
+  Items dropped by Rare Monsters have #% chance to be Corrupted = 3
+  Your Maps have +#% chance to contain a Mirror of Delirium = 20
+  explicit #% increased Threads found in your Maps = 6
+  explicit Abyssal Troves in your Maps have #% chance to drop a Rare Item with an Abyssal Socket = 10
+  explicit Items dropped by Rare Monsters have #% chance to be Corrupted = 3
+  explicit Your Maps have +#% chance to contain a Mirror of Delirium = 20
+  implicit #% increased Maps found in your Maps = 2
+tooltip:
+  <center><font color='#fff'>Empyrean Prism Minor Idol</font><hr>
+  <font color='#88f'>2% increased Maps found in your Maps</font><br>
+  <hr>
+  <font color='#88f'>Items dropped by Rare Monsters have 3% chance to be Corrupted<br>
+  Abyssal Troves in your Maps have 10% chance to drop a Rare Item with an Abyssal Socket<br>
+  Your Maps have +20% chance to contain a Mirror of Delirium<br>
+  6% increased Threads found in your Maps</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Empyrean Prism Minor Idol
+  type_filters.category: Idols
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 70
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

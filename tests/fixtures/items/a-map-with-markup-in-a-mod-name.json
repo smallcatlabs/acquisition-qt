@@ -1,0 +1,29 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9QaXQxIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsIm1uIjoxMiwibXQiOjB9XQ/ab58c2a2dc/Pit1.png",
+ "league": "Standard",
+ "id": "8b79212176b73096fd22f6f79d3704eb9d0084120c30537d417ccc98f4b86093",
+ "name": "",
+ "typeLine": "Mirrored Map (Tier 2)",
+ "baseType": "Map (Tier 2)",
+ "rarity": "Magic",
+ "ilvl": 71,
+ "identified": true,
+ "properties": [
+  {"name": "[AtlasDropScaling|Atlas Drops]", "values": [["+10%", 1]], "displayMode": 0, "type": 112},
+  {"name": "Item Rarity", "values": [["+6%", 1]], "displayMode": 0, "type": 3},
+  {"name": "Monster Pack Size", "values": [["+4%", 1]], "displayMode": 0, "type": 4}
+ ],
+ "monsterLevel": 69,
+ "explicitMods": [
+  {"description": "Rare Monsters have [ElementalThorns|Elemental Thorns] reflecting 13 Elemental Damage"}
+ ],
+ "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

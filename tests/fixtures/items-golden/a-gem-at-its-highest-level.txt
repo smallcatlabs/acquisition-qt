@@ -1,0 +1,35 @@
+1 item(s)
+
+=== Item Rarity Support
+id: e1f905d3b71392b06fe2c100536ffb4a8162afe56d2a21b03484e623d3ee9bf1
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Int 111, Level 70
+tooltip:
+  <center><font color='#fff'>Item Rarity Support</font><hr>
+  Support<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>111</font><br>
+  <hr>
+  <font color='#88f'>+69% to Rarity of Items Dropped by Enemies Slain from Supported Skills</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Item Rarity Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.int = 111
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.dex
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

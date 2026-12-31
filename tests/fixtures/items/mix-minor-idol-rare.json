@@ -1,0 +1,30 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmVsaWNzL0F0bGFzUmVsaWMxeDEiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/1fd154d58a/AtlasRelic1x1.png",
+ "league": "Standard",
+ "id": "46f9e2e859c449b688a480bbd4713e050ee4db7accd55809214e3ab1335e55e7",
+ "name": "Empyrean Prism",
+ "typeLine": "Minor Idol",
+ "baseType": "Minor Idol",
+ "rarity": "Rare",
+ "ilvl": 70,
+ "identified": true,
+ "unmodifiable": true,
+ "implicitMods": [
+  {"description": "2% increased Maps found in your Maps"}
+ ],
+ "explicitMods": [
+  {"description": "Items dropped by Rare Monsters have 3% chance to be Corrupted"},
+  {"description": "Abyssal Troves in your Maps have 10% chance to drop a Rare Item with an Abyssal Socket"},
+  {"description": "Your Maps have +20% chance to contain a Mirror of Delirium"},
+  {"description": "6% increased [Thread|Threads] found in your Maps"}
+ ],
+ "descrText": "Place this item into the Idol inventory at a Map Device to affect Maps you open. Idols are not consumed when opening Maps.",
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

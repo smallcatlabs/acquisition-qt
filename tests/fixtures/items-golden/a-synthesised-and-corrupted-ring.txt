@@ -1,0 +1,87 @@
+1 item(s)
+
+=== Circle of Nostalgia Synthesised Amethyst Ring
+id: 2637b3dab5158e8102cd29f81798ec32ac1dc767dea4a99ba8df2302c80fcf06
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'rings', item level 83, 1x1, count 1
+flags: identified, corrupted, synthesized, path of building item
+influence: synthesised, synthesised
+requirements: Level 52
+mod table:
+  #% increased Chaos Damage while affected by Herald of Agony = 59
+  #% increased Global Physical Damage = 13
+  +# to all Attributes = 17
+  +# total maximum Life = 8.5
+  +# total maximum Mana = 8.5
+  +# total to Dexterity = 17
+  +# total to Intelligence = 17
+  +# total to Strength = 17
+  +#% to Chaos Resistance = 20
+  +#% to Chaos Resistance while affected by Herald of Agony = 40
+  +#% total Resistance = 20
+  +#% total increased Physical Damage = 13
+  +#% total to Chaos Resistance = 20
+  Adds # to # Chaos Damage = 22.5
+  Adds # to # Damage to Attacks = 22.5
+  explicit #% increased Chaos Damage while affected by Herald of Agony = 59
+  explicit +# to all Attributes = 17
+  explicit +#% to Chaos Resistance = 20
+  explicit +#% to Chaos Resistance while affected by Herald of Agony = 40
+  explicit Adds # to # Chaos Damage = 22.5
+  implicit #% increased Global Physical Damage = 13
+  pseudo Adds # to # Chaos Damage to Attacks = 22.5
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Circle of Nostalgia
+  Synthesised Amethyst Ring
+  --------
+  Requirements:
+  Level: 52
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  13% increased Global Physical Damage
+  --------
+  { Unique Modifier }
+  +17 to all Attributes
+  { Unique Modifier }
+  Adds 17 to 28 Chaos Damage
+  { Unique Modifier }
+  +20% to Chaos Resistance
+  { Unique Modifier }
+  59% increased Chaos Damage while affected by Herald of Agony
+  { Unique Modifier }
+  +40% to Chaos Resistance while affected by Herald of Agony
+  --------
+  Corrupted
+  --------
+  Synthesised Item
+tooltip:
+  <center><font color='#fff'>Circle of Nostalgia Synthesised Amethyst Ring</font><hr>
+  Requires Level <font color='#fff'>52</font><br>
+  <hr>
+  <font color='#88f'>13% increased Global Physical Damage</font><br>
+  <hr>
+  <font color='#88f'>+17 to all Attributes<br>
+  Adds 17 to 28 Chaos Damage<br>
+  +20% to Chaos Resistance<br>
+  59% increased Chaos Damage while affected by Herald of Agony<br>
+  +40% to Chaos Resistance while affected by Herald of Agony</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Circle of Nostalgia Synthesised Amethyst Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  req_filters.lvl = 52
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.synthesised_item, misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

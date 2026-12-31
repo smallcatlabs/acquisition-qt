@@ -1,0 +1,45 @@
+1 item(s)
+
+=== Topaz Ring
+id: 59e777c5d7b9d0d5a95fbc3e29f989357120428fd8fadbef5514d4b76f56e8db
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'rings', item level 85, 1x1, count 1
+flags: path of building item
+influence: redeemer, redeemer
+mod table:
+  +#% to Lightning Resistance = 20
+  +#% total Elemental Resistance = 20
+  +#% total Resistance = 20
+  +#% total to Lightning Resistance = 20
+  implicit +#% to Lightning Resistance = 20
+path of building:
+  Item Class: Rings
+  Rarity: Rare
+  Topaz Ring
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +20% to Lightning Resistance
+  --------
+  Unidentified
+  --------
+  Redeemer Item
+tooltip:
+  <center><font color='#fff'>Topaz Ring</font><hr>
+  <font color='#88f'>+20% to Lightning Resistance</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Topaz Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,32 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvUmluZzYiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/74a5d719fd/Ring6.png",
+ "league": "Standard",
+ "id": "14f68d419f52ae42ca1db116df1446f1fea8babd2452348d0a482f4da27bb9b6",
+ "influences": {"crusader": true},
+ "name": "Empyrean Gyre",
+ "typeLine": "Sapphire Ring",
+ "baseType": "Sapphire Ring",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["67", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "+30% to Cold Resistance"}
+ ],
+ "explicitMods": [
+  {"description": "+51% to [PlayerItemRarity|Item Rarity]"},
+  {"description": "+11% to all Elemental Resistances"},
+  {"description": "Gain 14 Life per Enemy Hit with Spells"},
+  {"description": "+49 to maximum Life", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

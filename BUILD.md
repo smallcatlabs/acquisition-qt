@@ -662,8 +662,8 @@ And for two more sources: the Path of Exile 1 scenes, with an excerpt of
 their own in `tests/fixtures/scenes-repoe` and the golden files in
 `tests/fixtures/scenes-golden`; and the single items in
 `tests/fixtures/items`, each a file of one item as the stash API sends one,
-read with `tests/fixtures/repoe`, with the golden files in
-`tests/fixtures/items-golden`. A fix for what the application makes of an
+read with the scenes' excerpt, which `corpus_gamedata` cuts for both, with the
+golden files in `tests/fixtures/items-golden`. A fix for what the application makes of an
 item adds the item there, not a test function: nothing is compiled, and the
 golden file's changed lines are the proof (`tests/fixtures/items/README.md`).
 

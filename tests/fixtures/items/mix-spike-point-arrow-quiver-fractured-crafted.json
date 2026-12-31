@@ -1,0 +1,33 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVpdmVycy9RdWl2ZXJTcGlrZS1Qb2ludCIsInciOjIsImgiOjMsInNjYWxlIjoxLCJmcmFjdHVyZWQiOnRydWV9XQ/5ace2c19d4/QuiverSpike-Point.png",
+ "league": "Standard",
+ "id": "049db7cf451ed45b0c8cc06b7e1cdbbedcda83b660eff1e78aa1829986e01258",
+ "fractured": true,
+ "name": "Mind Hail",
+ "typeLine": "Spike-Point Arrow Quiver",
+ "baseType": "Spike-Point Arrow Quiver",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["65", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "25% increased Critical Strike Chance with Bows"}
+ ],
+ "explicitMods": [
+  {"description": "+26% to Damage over Time Multiplier with Attack Skills", "flags": {"fractured": true}},
+  {"description": "Adds 17 to 36 Physical Damage to Attacks"},
+  {"description": "11% increased Attack Speed"},
+  {"description": "39% increased Damage with Bow Skills"},
+  {"description": "+49 to maximum Life", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

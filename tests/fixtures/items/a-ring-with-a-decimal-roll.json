@@ -1,22 +1,32 @@
 {
  "verified": false,
- "w": 2,
+ "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-a-ring-with-a-decimal-roll",
- "name": "Made Up",
- "typeLine": "Gold Ring",
- "baseType": "Gold Ring",
- "ilvl": 84,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQnJlYWNoUmluZyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/c21b912df7/BreachRing.png",
+ "league": "Standard",
+ "id": "6211adddbb1a6362b26918cb8b319744c0d667c78a3ef38850f48c6ec7b7051f",
+ "name": "Dread Whorl",
+ "typeLine": "Breach Ring",
+ "baseType": "Breach Ring",
+ "rarity": "Rare",
+ "ilvl": 68,
  "identified": true,
+ "corrupted": true,
+ "requirements": [
+  {"name": "Level", "values": [["40", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "Properties are doubled while in a Breach"}
+ ],
  "explicitMods": [
-  {"description": "+13% to Fire and Cold Resistances"},
-  {"description": "+48 to Strength"},
-  {"description": "+107 to maximum Life"},
-  {"description": "0.26% of Physical Attack Damage Leeched as Life"}
+  {"description": "+43 to maximum Mana"},
+  {"description": "+18% to Fire Resistance"},
+  {"description": "0.26% of Physical Attack Damage Leeched as Mana"},
+  {"description": "Gain 2 Mana per Enemy Killed"}
  ],
  "frameType": 2,
  "frameTypeId": "Rare",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1"
 }

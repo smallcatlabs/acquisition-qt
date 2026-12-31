@@ -1,0 +1,39 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9FbmR1cmluZ0NyeSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/289ef19ddf/EnduringCry.png",
+ "support": false,
+ "league": "Standard",
+ "id": "ba2dc7bf3d080298027273af96522f6047d3f71e9482a0c9976c33e1cd0f33a8",
+ "name": "",
+ "typeLine": "Enduring Cry",
+ "baseType": "Enduring Cry",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Warcry, AoE, Duration", "values": [], "displayMode": 0},
+  {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5},
+  {"name": "Cost", "values": [["19 Mana", 0]], "displayMode": 0},
+  {"name": "Cooldown Time", "values": [["8.00 sec", 0]], "displayMode": 0},
+  {"name": "Use Time", "values": [["0.80 sec", 0]], "displayMode": 0}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["155", 0]], "displayMode": 1, "type": 63}
+ ],
+ "secDescrText": "Performs a warcry, taunting all nearby enemies to attack the user and granting a buff to the user and nearby allies. The user and allied players also gain endurance charges.",
+ "explicitMods": [
+  {"description": "Base duration is 3.40 seconds"},
+  {"description": "38% increased Warcry Speed"},
+  {"description": "Counts total Power of Enemies in Range"},
+  {"description": "Grants 1 Endurance Charge per 5 Power to you and Allied Players"},
+  {"description": "Buff grants 2% of Life Regenerated per second per\n5 power, counting a maximum of 25 Power"}
+ ],
+ "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+ "frameType": 4,
+ "frameTypeId": "Gem",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

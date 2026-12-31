@@ -1,55 +1,81 @@
 1 item(s)
 
-=== Test Item Gold Ring
-id: made-up-a-ring-with-a-crafted-and-a-fractured-line
+=== Torment Grasp Sapphire Ring
+id: 0097066523915805de86f08ff573814b9e9e1c7ca858b718ec095929ef4c0aa8
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'rings', item level 84, 1x1, count 1
+frame type 2, category 'rings', item level 82, 1x1, count 1
 flags: identified, crafted, fractured, path of building item
 influence: fractured, fractured
+requirements: Level 60
 mod table:
+  +# to Accuracy Rating = 414
   +# to Intelligence = 21
-  +# to maximum Life = 38
-  +# total maximum Life = 38
+  +# to maximum Life = 70
+  +# total maximum Life = 70
   +# total maximum Mana = 10.5
   +# total to Intelligence = 21
+  +#% to Cold Resistance = 21
+  +#% to Item Rarity = 24
   +#% to Lightning Resistance = 20
-  +#% total Elemental Resistance = 20
-  +#% total Resistance = 20
+  +#% total Elemental Resistance = 41
+  +#% total Resistance = 41
+  +#% total to Cold Resistance = 21
   +#% total to Lightning Resistance = 20
   crafted +# to Intelligence = 21
+  explicit +# to Accuracy Rating = 414
   explicit +# to Intelligence = 21
-  explicit +# to maximum Life = 38
+  explicit +# to maximum Life = 70
+  explicit +#% to Item Rarity = 24
   explicit +#% to Lightning Resistance = 20
   fractured +#% to Lightning Resistance = 20
+  implicit +#% to Cold Resistance = 21
+  pseudo #% increased Rarity of Items found = 24
 path of building:
   Item Class: Rings
   Rarity: Rare
-  Test Item
-  Gold Ring
+  Torment Grasp
+  Sapphire Ring
   --------
-  Item Level: 84
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 82
+  --------
+  { Implicit Modifier }
+  +21% to Cold Resistance
   --------
   { Fractured Modifier }
   +20% to Lightning Resistance
   { Explicit Modifier }
-  +38 to maximum Life
+  +414 to Accuracy Rating
+  { Explicit Modifier }
+  +70 to maximum Life
+  { Explicit Modifier }
+  +24% to Item Rarity
   { Master Crafted Suffix Modifier }
   +21 to Intelligence
   --------
   Fractured Item
 tooltip:
-  <center><font color='#fff'>Test Item Gold Ring</font><hr>
+  <center><font color='#fff'>Torment Grasp Sapphire Ring</font><hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#88f'>+21% to Cold Resistance</font><br>
+  <hr>
   <font color='#a29162'>+20% to Lightning Resistance</font><br>
-  <font color='#88f'>+38 to maximum Life</font><br>
+  <font color='#88f'>+414 to Accuracy Rating<br>
+  +70 to maximum Life<br>
+  +24% to Item Rarity</font><br>
   <font color='#b4b4ff'>+21 to Intelligence</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Test Item Gold Ring
+  acquisition.name = Torment Grasp Sapphire Ring
   type_filters.category: Any Accessory; Rings
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  req_filters.lvl = 60
+  misc_filters.ilvl = 82
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.crafted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

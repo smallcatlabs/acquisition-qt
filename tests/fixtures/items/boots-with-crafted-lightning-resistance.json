@@ -1,0 +1,45 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Cb290c1N0ckludDMiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/e75ade3184/BootsStrInt3.png",
+ "league": "Standard",
+ "id": "573b0b7318a0dcdfa95eb4bbd4cf03364bd6e2accdb114068bb6ab46518d68af",
+ "sockets": [
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 0, "attr": "G", "sColour": "W"}
+ ],
+ "name": "Bramble Span",
+ "typeLine": "Crusader Boots",
+ "baseType": "Crusader Boots",
+ "rarity": "Rare",
+ "ilvl": 70,
+ "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+12%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Armour", "values": [["147", 1]], "displayMode": 0, "type": 16},
+  {"name": "Energy Shield", "values": [["30", 1]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+  {"name": "Str", "values": [["66", 0]], "displayMode": 1, "type": 63, "suffix": "(gem)"},
+  {"name": "Int", "values": [["151", 0]], "displayMode": 1, "type": 65, "suffix": "(gem)"}
+ ],
+ "explicitMods": [
+  {"description": "+25 to Strength"},
+  {"description": "Regenerate 45.6 Life per second"},
+  {"description": "+35 to maximum Mana"},
+  {"description": "30% increased Movement Speed"},
+  {"description": "+24% to Lightning Resistance", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9IZXJhbGRvZlRodW5kZXIiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/fcc8e7de1e/HeraldofThunder.png", "support": false, "league": "Standard", "id": "0229ff94019ab738feda2cc526c2460a2a48b229c3b9dda7edc7125a76c33cd6", "name": "", "typeLine": "Herald of Thunder", "baseType": "Herald of Thunder", "ilvl": 0, "identified": true, "properties": [{"name": "Spell, AoE, Duration, Lightning, Herald", "values": [], "displayMode": 0}, {"name": "Level", "values": [["19", 0]], "displayMode": 0, "type": 5}, {"name": "Reservation", "values": [["25% Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.00 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62}, {"name": "Int", "values": [["151", 0]], "displayMode": 1, "type": 65}], "additionalProperties": [{"name": "Experience", "values": [["60503667/212023122", 0]], "displayMode": 2, "progress": 0.29, "type": 20}], "secDescrText": "Grants a buff which adds lightning damage to spells and attacks. If you kill a shocked enemy, this skill will create a storm, causing lightning bolts to strike enemies around you for a duration. The damage inflicted by this skill is not affected by modifiers to spell damage.", "explicitMods": [{"description": "Deals 20 to 986 Lightning Damage"}, {"description": "Cannot inflict Shock"}, {"description": "Base duration is 6.00 seconds"}, {"description": "Storm Hits an Enemy every 0.25 Seconds"}, {"description": "Creates a storm when you Kill a Shocked Enemy"}, {"description": "Buff grants 18 to 71 Added Attack Lightning Damage"}, {"description": "Buff grants 18 to 71 Added Spell Lightning Damage"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "I"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdG9ybUJ1cnN0IiwidyI6MSwiaCI6MSwic2NhbGUiOjEsImdkIjoxM31d/30bffc41f5/StormBurst.png", "support": false, "league": "Standard", "id": "866931e3eafba34e799a0ba094377644c6e037d7780adfc06872e01aec14d9e2", "name": "", "typeLine": "Storm Burst of Repulsion", "baseType": "Storm Burst of Repulsion", "ilvl": 0, "identified": true, "properties": [{"name": "AoE, Spell, Lightning, Channelling, Duration, Physical", "values": [], "displayMode": 0}, {"name": "Level", "values": [["19", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["4 Mana", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["0.15 sec", 0]], "displayMode": 0}, {"name": "Critical Strike Chance", "values": [["6.00%", 0]], "displayMode": 0}, {"name": "Effectiveness of Added Damage", "values": [["80%", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+4%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["66", 0]], "displayMode": 1, "type": 63}, {"name": "Int", "values": [["95", 0]], "displayMode": 1, "type": 65}], "additionalProperties": [{"name": "Experience", "values": [["38298782/212046017", 0]], "displayMode": 2, "progress": 0.18, "type": 20}], "secDescrText": "Unleash orbs of energy while you channel that repeatedly jump away from the targeted location until their duration expires, dealing damage in a small area after each jump. When you stop channelling, all remaining orbs explode, dealing higher damage in a larger area.", "explicitMods": [{"description": "Deals 319 to 478 Physical Damage"}, {"description": "50% of Physical Damage Converted to Lightning Damage"}, {"description": "Base duration is 0.88 seconds"}, {"description": "+0.4 metres to radius"}, {"description": "Orbs jump every 0.4 seconds"}, {"description": "Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 1, "colour": "I"}
+ ]
+}

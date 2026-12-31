@@ -1,0 +1,35 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQnVja2xlZEJlbHRVbmlxdWUyIiwidyI6MiwiaCI6MSwic2NhbGUiOjEsInJlbGljIjo3fV0/c64aa4eaa0/BuckledBeltUnique2.png",
+ "league": "Standard",
+ "id": "a8477782b63b59902645e83a56b2e6c71d1c70b3f89effe1e89beeb6797ff72f",
+ "isRelic": true,
+ "foilVariation": 7,
+ "name": "Perandus Blazon",
+ "typeLine": "Cloth Belt",
+ "baseType": "Cloth Belt",
+ "rarity": "Unique",
+ "ilvl": 84,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["16", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "21% increased Stun and Block Recovery"}
+ ],
+ "explicitMods": [
+  {"description": "+30 to all Attributes"},
+  {"description": "+11% to [PlayerItemRarity|Item Rarity]"},
+  {"description": "+20% to Fire Resistance"},
+  {"description": "20% increased Flask Effect Duration"},
+  {"description": "-2 Physical Damage taken from Attack Hits"}
+ ],
+ "flavourText": ["A large enough debt turns even a friend\r", "into an enemy, and the Perandus family\r", "had more debtors than anyone."],
+ "frameType": 10,
+ "frameTypeId": "SupporterFoil",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

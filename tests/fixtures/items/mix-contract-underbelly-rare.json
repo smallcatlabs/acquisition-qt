@@ -1,0 +1,38 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvQ29udHJhY3RJdGVtNyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/aa8fd5bde5/ContractItem7.png",
+ "league": "Standard",
+ "id": "75ae285b727258a4c0869ef5be716bdd21a74698f3d148498bfce9aac4bafcdf",
+ "name": "Foe Covenant",
+ "typeLine": "Contract: Underbelly",
+ "baseType": "Contract: Underbelly",
+ "rarity": "Rare",
+ "ilvl": 81,
+ "identified": true,
+ "properties": [
+  {"name": "Client", "values": [["Nishem", 0]], "displayMode": 0},
+  {"name": "Heist Target: {0} ({1})", "values": [["Tusked Hominid Skull", 0], ["Moderate Value", 0]], "displayMode": 3, "type": 47},
+  {"name": "Area Level", "values": [["81", 0]], "displayMode": 0, "type": 34},
+  {"name": "Requires {1} (Level {0})", "values": [["3", 0], ["Deception", 0]], "displayMode": 3, "type": 45},
+  {"name": "Item Quantity", "values": [["+58%", 1]], "displayMode": 0, "type": 2},
+  {"name": "Item Rarity", "values": [["+34%", 1]], "displayMode": 0, "type": 3},
+  {"name": "Alert Level Reduction", "values": [["+17%", 1]], "displayMode": 0},
+  {"name": "Time Before Lockdown", "values": [["+32%", 1]], "displayMode": 0},
+  {"name": "Maximum Alive Reinforcements", "values": [["+17%", 1]], "displayMode": 0, "type": 4}
+ ],
+ "explicitMods": [
+  {"description": "Monsters are Hexproof"},
+  {"description": "Alert Level increases by 0.2% per second"},
+  {"description": "28% increased Total Heist Fee"},
+  {"description": "-5% Player Lightning Resistance per 25% Alert Level"}
+ ],
+ "descrText": "Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.",
+ "flavourText": ["\"If the skull is real, and not a forgery, then it may show that my people are not the\r", "abominations others believe us to be. The word 'human' may have a broader meaning.\""],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

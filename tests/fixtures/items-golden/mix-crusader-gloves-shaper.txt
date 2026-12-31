@@ -1,0 +1,237 @@
+4 item(s)
+
+=== Shaper's Touch Crusader Gloves
+id: c6f6373f6750c004f9a01e7dd077912c52c0d44e6e11a3035e84a8ff4f22daf5
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'gloves', item level 86, 2x2, count 1
+flags: identified, path of building item
+influence: shaper, shaper
+sockets: G-R-G-B (4 sockets, 4 linked; r1 g2 b1 w0)
+properties:
+  Armour = 299 (number 299)
+  Energy Shield = 62 (number 62)
+  Quality = 20 (number 20)
+requirements: Dex 155, Int 155, Level 70, Str 51
+mod table:
+  #% increased Armour and Energy Shield = 106
+  #% increased Energy Shield per 10 Strength = 1
+  #% increased Evasion Rating per 10 Intelligence = 2
+  #% increased Melee Physical Damage per 10 Dexterity = 2
+  +# Accuracy Rating per 2 Intelligence = 4
+  +# Life per 4 Dexterity = 1
+  +# Mana per 4 Strength = 1
+  explicit #% increased Armour and Energy Shield = 106
+  explicit #% increased Energy Shield per 10 Strength = 1
+  explicit #% increased Evasion Rating per 10 Intelligence = 2
+  explicit #% increased Melee Physical Damage per 10 Dexterity = 2
+  explicit +# Accuracy Rating per 2 Intelligence = 4
+  explicit +# Life per 4 Dexterity = 1
+  explicit +# Mana per 4 Strength = 1
+path of building:
+  Item Class: Gloves
+  Rarity: Unique
+  Shaper's Touch
+  Crusader Gloves
+  --------
+  Quality: +20% (augmented)
+  Armour: 299 (augmented)
+  Energy Shield: 62 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Str: 51
+  Dex: 155
+  Int: 155
+  --------
+  Sockets: G-R-G-B 
+  --------
+  Item Level: 86
+  --------
+  { Unique Modifier }
+  106% increased Armour and Energy Shield
+  { Unique Modifier }
+  +4 Accuracy Rating per 2 Intelligence
+  { Unique Modifier }
+  +1 Life per 4 Dexterity
+  { Unique Modifier }
+  +1 Mana per 4 Strength
+  { Unique Modifier }
+  1% increased Energy Shield per 10 Strength
+  { Unique Modifier }
+  2% increased Evasion Rating per 10 Intelligence
+  { Unique Modifier }
+  2% increased Melee Physical Damage per 10 Dexterity
+  --------
+  Shaper Item
+tooltip:
+  <center><font color='#fff'>Shaper's Touch Crusader Gloves</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Armour: <font color='#88f'>299</font><br>
+  Energy Shield: <font color='#88f'>62</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>51</font>, Dex <font color='#fff'>155</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>106% increased Armour and Energy Shield<br>
+  +4 Accuracy Rating per 2 Intelligence<br>
+  +1 Life per 4 Dexterity<br>
+  +1 Mana per 4 Strength<br>
+  1% increased Energy Shield per 10 Strength<br>
+  2% increased Evasion Rating per 10 Intelligence<br>
+  2% increased Melee Physical Damage per 10 Dexterity</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): has "+4 Accuracy Rating per 2 Intelligence", a value the unique had before 3.28.0</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Shaper's Touch Crusader Gloves
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Unique
+  armour_filters.ar = 299
+  armour_filters.es = 62
+  socket_filters.sockets: 4 (r1 g2 b1 w0)
+  socket_filters.links: 4 (r1 g2 b1 w0)
+  req_filters.lvl = 70
+  req_filters.str = 51
+  req_filters.dex = 155
+  req_filters.int = 155
+  misc_filters.quality = 20
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Old variant
+  yes: misc_filters.identified, acquisition.influenced
+
+=== Phase Run
+id: a558bae4e698532ec5925a5df173f32ce755c54e8943ffdae347da4d423b5e69
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 4.00 sec
+  Cost = 13 Mana
+  Level = 20 (number 20)
+requirements: Dex 155, Level 70
+tooltip:
+  <center><font color='#fff'>Phase Run</font><hr>
+  Spell, Duration, Movement, Physical, Travel<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>13 Mana</font><br>
+  Cooldown Time: <font color='#fff'>4.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 1.80 seconds<br>
+  Base secondary duration is 0.20 seconds<br>
+  30% more Melee Physical Damage<br>
+  100% increased Skill Duration per Frenzy Charge removed<br>
+  Buff grants 100% increased Stealth<br>
+  Buff grants Phasing<br>
+  Buff grants 39% increased Movement Speed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Phase Run
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.dex = 155
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Precision
+id: 4db971c5034f9cba63be7fa86a04aeb35e6e6c2cc6f99f71ae9c9a456ba2fb33
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 20 (number 20)
+  Quality = 23 (number 23)
+  Reservation = 186 Mana
+requirements: Dex 119, Level 70
+mod table:
+  #% increased Area of Effect = 46
+  explicit #% increased Area of Effect = 46
+tooltip:
+  <center><font color='#fff'>Precision</font><hr>
+  Aura, Critical, Spell, AoE<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation: <font color='#fff'>186 Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Quality: <font color='#88f'>+23%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>119</font><br>
+  <hr>
+  <font color='#88f'>+1.9 metres to radius<br>
+  46% increased Area of Effect<br>
+  You and nearby allies gain 58% increased Critical Strike Chance<br>
+  You and nearby allies gain +701 to Accuracy Rating</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Precision
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.dex = 119
+  misc_filters.quality = 23
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Flame Dash
+id: eab71cd89392edf290932ade62df9563c69cd27a575156253b5f324e6a5c26a9
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.80 sec
+  Cooldown Time = 3.50 sec (3 uses)
+  Cost = 23 Mana
+  Critical Strike Chance = 5.00% (number 5)
+  Effectiveness of Added Damage = 170% (number 170)
+  Level = 20 (number 20)
+requirements: Int 155, Level 70
+mod table:
+  #% increased Cooldown Recovery Rate = 19
+  Deals # to # Fire Damage = 823.5
+  explicit #% increased Cooldown Recovery Rate = 19
+  explicit Deals # to # Fire Damage = 823.5
+tooltip:
+  <center><font color='#fff'>Flame Dash</font><hr>
+  Spell, Movement, Duration, Fire, Travel, Blink<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>23 Mana</font><br>
+  Cooldown Time: <font color='#fff'>3.50 sec (3 uses)</font><br>
+  Cast Time: <font color='#fff'>0.80 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>170%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Deals 1999.3 Base Fire Damage per second<br>
+  Base duration is 4.00 seconds<br>
+  Deals 659 to 988 Fire Damage<br>
+  Modifiers to Spell Damage apply to this Skill's Damage Over Time effect<br>
+  19% increased Cooldown Recovery Rate</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Flame Dash
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 5
+  req_filters.lvl = 70
+  req_filters.int = 155
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,250 @@
+4 item(s)
+
+=== Starkonja's Head Silken Hood
+id: e495bf3590b5e8c29e0257a6250cf2f5cb289fbf496e025210310a120a9dfa88
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'helmets', item level 75, 2x2, count 1
+flags: identified, corrupted, path of building item
+sockets: R-R-G-G (4 sockets, 4 linked; r2 g2 b0 w0)
+properties:
+  Evasion Rating = 1066 (number 1066)
+  Quality = 26 (number 26)
+requirements: Dex 159, Level 72, Str 159
+mod table:
+  #% increased Attack Speed = 10
+  #% increased Damage when on Low Life = -50
+  #% increased Evasion Rating = 122
+  #% increased Global Critical Strike Chance = 25
+  #% increased Global Evasion Rating when on Low Life = 150
+  #% reduced Damage when on Low Life = 50
+  +# to Dexterity = 55
+  +# to maximum Life = 97
+  +# total maximum Life = 97
+  +# total to Dexterity = 55
+  +#% Global Critical Strike Chance = 25
+  +#% to Cold Resistance = 29
+  +#% to Fire Resistance = 29
+  +#% total Attack Speed = 10
+  +#% total Critical Strike Chance for Spells = 25
+  +#% total Elemental Resistance = 58
+  +#% total Resistance = 58
+  +#% total to Cold Resistance = 29
+  +#% total to Fire Resistance = 29
+  Enemies within 6 metres have +#% to Fire Resistance = 9
+  Enemies within 6 metres have +#% to Lightning Resistance = 9
+  explicit #% increased Attack Speed = 10
+  explicit #% increased Damage when on Low Life = -50
+  explicit #% increased Evasion Rating = 122
+  explicit #% increased Global Critical Strike Chance = 25
+  explicit #% increased Global Evasion Rating when on Low Life = 150
+  explicit #% reduced Damage when on Low Life = 50
+  explicit +# to Dexterity = 55
+  explicit +# to maximum Life = 97
+path of building:
+  Item Class: Helmets
+  Rarity: Unique
+  Starkonja's Head
+  Silken Hood
+  --------
+  Quality: +26% (augmented)
+  Evasion Rating: 1066 (augmented)
+  --------
+  Requirements:
+  Level: 72
+  Str: 159
+  Dex: 159
+  --------
+  Sockets: R-R-G-G 
+  --------
+  Item Level: 75
+  --------
+  +29% to Fire Resistance (scourge)
+  +29% to Cold Resistance (scourge)
+  Enemies within 6 metres have +9% to Fire Resistance (scourge)
+  Enemies within 6 metres have +9% to Lightning Resistance (scourge)
+  --------
+  { Unique Modifier }
+  +55 to Dexterity
+  { Unique Modifier }
+  50% reduced Damage when on Low Life
+  { Unique Modifier }
+  10% increased Attack Speed
+  { Unique Modifier }
+  25% increased Global Critical Strike Chance
+  { Unique Modifier }
+  122% increased Evasion Rating
+  { Unique Modifier }
+  +97 to maximum Life
+  { Unique Modifier }
+  150% increased Global Evasion Rating when on Low Life
+  --------
+  Corrupted
+  --------
+  Scourged
+tooltip:
+  <center><font color='#fff'>Starkonja's Head Silken Hood</font><hr>
+  Quality: <font color='#88f'>+26%</font><br>
+  Evasion Rating: <font color='#88f'>1066</font><br>
+  <hr>
+  Requires Level <font color='#fff'>72</font>, Str <font color='#fff'>159</font>, Dex <font color='#fff'>159</font><br>
+  <hr>
+  <font color='#ff6e25'>+29% to Fire Resistance<br>
+  +29% to Cold Resistance<br>
+  Enemies within 6 metres have +9% to Fire Resistance<br>
+  Enemies within 6 metres have +9% to Lightning Resistance</font><br>
+  <hr>
+  <font color='#88f'>+55 to Dexterity<br>
+  50% reduced Damage when on Low Life<br>
+  10% increased Attack Speed<br>
+  25% increased Global Critical Strike Chance<br>
+  122% increased Evasion Rating<br>
+  +97 to maximum Life<br>
+  150% increased Global Evasion Rating when on Low Life</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#ff6e25'>Scourged (Tier 3)</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 3)</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Starkonja's Head Silken Hood
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Unique
+  armour_filters.ev = 1066
+  socket_filters.sockets: 4 (r2 g2 b0 w0)
+  socket_filters.links: 4 (r2 g2 b0 w0)
+  req_filters.lvl = 72
+  req_filters.str = 159
+  req_filters.dex = 159
+  misc_filters.quality = 26
+  misc_filters.ilvl = 75
+  acquisition.legacy: Any legacy; Scourged
+  0: req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Dread Banner
+id: ef3fe33e3cdaab6952089c59d75feb7d629d0179eaff48893a88f80d6ba71fb7
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.00 sec
+  Cost = 20 Mana
+  Level = 21 (number 21)
+  Quality = 20 (number 20)
+requirements: Level 72, Str 159
+tooltip:
+  <center><font color='#fff'>Dread Banner</font><hr>
+  AoE, Spell, Duration, Aura<br>
+  Level: <font color='#fff'>21 (Max)</font><br>
+  Cost: <font color='#fff'>20 Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>72</font>, Str <font color='#fff'>159</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 12.00 seconds<br>
+  Base radius is 2.4 metres<br>
+  While you have no placed Banner, you can gain Valour<br>
+  10% more Area of Effect per Valour consumed<br>
+  10% more Aura effect per Valour consumed<br>
+  Banner grants +4% Chance to Block Attack Damage to You and Allies<br>
+  Banner causes you and Allies to Recover 35 Life when Blocking</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Dread Banner
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 72
+  req_filters.str = 159
+  misc_filters.quality = 20
+  misc_filters.gem_level = 21
+  0: req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Culling Strike Support
+id: 97734800b234e7be79dbb29804d6fdccb973ad07fc89c3db825c338ce2aa2f65
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 110% (number 110)
+  Level = 17 (number 17)
+requirements: Dex 102, Level 64
+tooltip:
+  <center><font color='#fff'>Culling Strike Support</font><hr>
+  Support<br>
+  Level: <font color='#fff'>17</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>110%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>64</font>, Dex <font color='#fff'>102</font><br>
+  <hr>
+  <font color='#88f'>Kill Enemies that have 10% Life or lower when Hit by Supported Skills<br>
+  Supported Skills deal 32% increased Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Culling Strike Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 64
+  req_filters.dex = 102
+  misc_filters.gem_level = 17
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Poacher's Mark
+id: 41f553582ac2b8dde1e51ac4b86a81c57afd3e24e372c530cd272b183b8e75a7
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = 0.50 sec
+  Cost = 34 Mana
+  Level = 21 (number 21)
+  Quality = 20 (number 20)
+requirements: Dex 159, Level 72
+mod table:
+  Cursed Enemies have a #% chance to grant a Frenzy Charge when Hit = 5
+  explicit Cursed Enemies have a #% chance to grant a Frenzy Charge when Hit = 5
+tooltip:
+  <center><font color='#fff'>Poacher's Mark</font><hr>
+  Physical, Spell, Curse, Mark<br>
+  Level: <font color='#fff'>21 (Max)</font><br>
+  Cost: <font color='#fff'>34 Mana</font><br>
+  Cast Time: <font color='#fff'>0.50 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>72</font>, Dex <font color='#fff'>159</font><br>
+  <hr>
+  <font color='#88f'>Cursed enemies have a 100% chance to grant a Frenzy Charge when slain<br>
+  Cursed enemies grant 51 Life when Hit by Attacks<br>
+  Cursed enemies grant 25 Mana when Hit by Attacks<br>
+  Cursed enemies have -20% to Physical Damage Reduction<br>
+  Cursed Enemies have a 5% chance to grant a Frenzy Charge when Hit<br>
+  Adds 32 to 48 Physical Damage to Hits against Cursed Enemies</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Poacher's Mark
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 72
+  req_filters.dex = 159
+  misc_filters.quality = 20
+  misc_filters.gem_level = 21
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,54 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9EYWdnZXJzL0Jpbm9zS2l0Y2hlbktuaWZlIiwidyI6MSwiaCI6Mywic2NhbGUiOjF9XQ/499d39d615/BinosKitchenKnife.png",
+ "league": "Standard",
+ "id": "514f7c101c6ce933cb6a5f79bf68b4b0077b0d913f385f4b3befab50194f3289",
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Bino's Kitchen Knife",
+ "typeLine": "Slaughter Knife",
+ "baseType": "Slaughter Knife",
+ "rarity": "Unique",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "Rune Dagger", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+18%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["177-369", 1]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["12.07%", 1]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.40", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metre", "values": [["1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+  {"name": "Dex", "values": [["151", 0]], "displayMode": 1, "type": 64, "suffix": "(gem)"},
+  {"name": "Int", "values": [["117", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "30% increased Global Critical Strike Chance"}
+ ],
+ "explicitMods": [
+  {"description": "Adds 140 to 227 Physical Damage"},
+  {"description": "42% increased Critical Strike Chance"},
+  {"description": "+21% to Global Critical Strike Multiplier"},
+  {"description": "+8% to Chaos Resistance"},
+  {"description": "On Killing a Poisoned Enemy, Enemies within 3 metres are Poisoned, and you and\nAllies Regenerate 400 Life per second for the Poison's duration if within 3 metres"}
+ ],
+ "flavourText": ["Calling it poison would imply\r", "that it was even edible."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9XaGlybGluZ0JsYWRlcyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/f518fbded3/WhirlingBlades.png", "support": false, "league": "Standard", "id": "38321abdcf0954d4b23f815cc2e999b62aa00f3b233b79abd6987c22dc557348", "name": "", "typeLine": "Whirling Blades", "baseType": "Whirling Blades", "ilvl": 0, "identified": true, "properties": [{"name": "Attack, Melee, Movement, Travel", "values": [], "displayMode": 0}, {"name": "Level", "values": [["19", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["10 Mana", 0]], "displayMode": 0}, {"name": "Attack Damage", "values": [["301.7% of base", 0]], "displayMode": 0}, {"name": "Effectiveness of Added Damage", "values": [["301%", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["95", 0]], "displayMode": 1, "type": 64}, {"name": "Int", "values": [["66", 0]], "displayMode": 1, "type": 65}], "additionalProperties": [{"name": "Experience", "values": [["174043738/212051599", 0]], "displayMode": 2, "progress": 0.82, "type": 20}], "secDescrText": "Dive through enemies, dealing weapon damage. If dual wielding attacks with both weapons, dealing the damage of both in one hit. Only works with Daggers, Claws, and One-Handed Swords.", "explicitMods": [{"description": "When Dual Wielding, Deals 75% Damage from each Weapon combined"}, {"description": "+0.6 seconds to Attack Time"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "D"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0Zhc3RlckF0dGFja3MiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/c3e1544a95/FasterAttacks.png", "support": true, "league": "Standard", "id": "eb3a247bf98fa92365f92243b63d2ecffcb4167d212cfa98cb98edfdc4e4af26", "name": "", "typeLine": "Faster Attacks Support", "baseType": "Faster Attacks Support", "ilvl": 0, "identified": true, "properties": [{"name": "Attack, Support", "values": [], "displayMode": 0}, {"name": "Level", "values": [["19", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["110%", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["67", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["106", 0]], "displayMode": 1, "type": 64}], "additionalProperties": [{"name": "Experience", "values": [["206114253/242078618", 0]], "displayMode": 2, "progress": 0.85, "type": 20}], "secDescrText": "Supports attack skills.", "explicitMods": [{"description": "Supported Skills have 43% increased Attack Speed"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 1, "colour": "D"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9IZXJhbGRPZkFnb255R2VtIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/b67d7e827e/HeraldOfAgonyGem.png", "support": false, "league": "Standard", "id": "90d93bb2b750910672c36c4513c99d330e42ebbdcf4d52d4b2ed9d8dd8731790", "name": "", "typeLine": "Herald of Agony", "baseType": "Herald of Agony", "ilvl": 0, "identified": true, "properties": [{"name": "Spell, Herald, Minion, Chaos, Physical", "values": [], "displayMode": 0}, {"name": "Level", "values": [["19", 0]], "displayMode": 0, "type": 5}, {"name": "Reservation", "values": [["25% Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.00 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["151", 0]], "displayMode": 1, "type": 64}], "additionalProperties": [{"name": "Experience", "values": [["174043738/212023122", 0]], "displayMode": 2, "progress": 0.82, "type": 20}], "secDescrText": "Grants a buff giving more poison damage and a chance to inflict poison. When you poison an enemy while you have this buff, you gain Virulence, and summon an Agony Crawler minion that uses projectile and area attacks. You will lose Virulence over time, at a rate which increases the more Virulence you have. The minion will die when you have no Virulence.", "explicitMods": [{"description": "Maximum 1 Summoned Agony Crawler"}, {"description": "Buff grants 20% chance to Poison on Hit"}, {"description": "Grants Virulence when you Poison an Enemy"}, {"description": "Buff grants 10% more Damage with Poison"}, {"description": "40 Maximum Virulence"}, {"description": "Agony Crawler has 4% increased Attack Speed per Virulence you have"}, {"description": "Agony Crawler deals 9% increased Physical Damage per Virulence you have"}, {"description": "Agony Crawler has 40 to 75 Added Physical Damage per Virulence you have"}, {"description": "Minions cannot Taunt Enemies"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 2, "colour": "D"}
+ ],
+ "incubatedItem": {"name": "[Thread] Item", "level": 68, "progress": 5533, "total": 8822}
+}

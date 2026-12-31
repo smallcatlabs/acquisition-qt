@@ -1,0 +1,26 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmVsaWNzL1JlbGljVW5pcXVlMngyIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/15bd9eec94/RelicUnique2x2.png",
+ "league": "Standard",
+ "id": "103923aaa06f1a0db24dd4f6579bc274e63bba1d890b8c269add5218ce7fc4dc",
+ "name": "The First Crest",
+ "typeLine": "Coffer Relic",
+ "baseType": "Coffer Relic",
+ "rarity": "Unique",
+ "ilvl": 74,
+ "identified": true,
+ "unmodifiable": true,
+ "explicitMods": [
+  {"description": "Aureus Coins are converted to Experience upon defeating the Herald of the Scourge"},
+  {"description": "This item is destroyed when applied to a Sanctum"}
+ ],
+ "descrText": "Place this item on the Relic Altar at the start of each Sanctum run",
+ "flavourText": ["\"In pursuit of divinity, he tried many times to found a religion. Few followed his initial symbols and proverbs. He needed something greater. A symbol none could deny.\" - Lycia, the Heretic"],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

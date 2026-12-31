@@ -1,0 +1,44 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9SYXBpZXJzL0F1cnVtdm9yYXgiLCJ3IjoxLCJoIjo0LCJzY2FsZSI6MX1d/64b63c7413/Aurumvorax.png",
+ "league": "Standard",
+ "id": "bef60279918bea61b69bde2a5b237b8c69825e481415e46de37811750259cc92",
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Aurumvorax",
+ "typeLine": "Basket Rapier",
+ "baseType": "Basket Rapier",
+ "rarity": "Unique",
+ "ilvl": 81,
+ "identified": true,
+ "properties": [
+  {"name": "One Handed Sword", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["26-60", 1]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["5.50%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.55", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.4", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["17", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["62", 0]], "displayMode": 1, "type": 64}
+ ],
+ "implicitMods": [
+  {"description": "+25% to Global Critical Strike Multiplier"}
+ ],
+ "explicitMods": [
+  {"description": "138% increased Physical Damage"},
+  {"description": "-20% to [PlayerItemRarity|Item Rarity]"},
+  {"description": "+48% to all Elemental Resistances"},
+  {"description": "Grants 3 Life per Enemy Hit"}
+ ],
+ "flavourText": ["Many a collector of rarities discovered to his dismay\r", "that the intelligent spirit in this sword\r", "does not like to share its master's attention"],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

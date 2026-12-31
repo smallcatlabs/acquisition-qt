@@ -1,0 +1,42 @@
+1 item(s)
+
+=== Inscribed Ultimatum
+id: 856c08736ba3a720fbd7df86c70bad61217ab1cd5cad38eccde3f75587fba99e
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'misc map items', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Area Level = 83 (number 83)
+  Challenge = Survive
+  Requires Sacrifice: {0} = Matua Tupuna
+  Reward: {0} = Alpha's Howl
+mod table:
+  #% increased Monster Damage = 10
+  #% more Monster Life = 30
+  explicit #% increased Monster Damage = 10
+  explicit #% more Monster Life = 30
+tooltip:
+  <center><font color='#fff'>Inscribed Ultimatum</font><hr>
+  Challenge: <font color='#fff'>Survive</font><br>
+  Area Level: <font color='#fff'>83</font><br>
+  Requires Sacrifice: <font color='#fff'>Matua Tupuna</font><br>
+  Reward: <font color='#fff'>Alpha's Howl</font><br>
+  <hr>
+  <font color='#88f'>Choking Miasma III<br>
+  Stalking Ruin<br>
+  Razor Dance IV<br>
+  Occasional Impotence<br>
+  10% increased Monster Damage<br>
+  30% more Monster Life</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Inscribed Ultimatum
+  type_filters.category: Any Map; Misc Map Items
+  map_filters.area_level = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

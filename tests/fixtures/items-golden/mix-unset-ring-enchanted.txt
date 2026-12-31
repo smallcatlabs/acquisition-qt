@@ -1,0 +1,119 @@
+2 item(s)
+
+=== Essence Worm Unset Ring
+id: 6fa6048599a23f511bf09669f6c5f5618c458a4287dc67fe403c123edf5598b4
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'rings', item level 81, 1x1, count 1
+flags: identified, enchanted, path of building item
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+requirements: Dex 70, Int 100, Level 72
+mod table:
+  #% increased Reservation Efficiency of Skills = -80
+  #% reduced Reservation Efficiency of Skills = 80
+  +# to Level of Socketed Aura Gems = 2
+  +# total to Level of Socketed Aura Gems = 2
+  Has 1 Socket = 0
+  Socketed Gems have no Reservation\nYour Blessing Skills are Disabled = 0
+  Your Empowering Towers have #% increased Effect = 25
+  enchant Your Empowering Towers have #% increased Effect = 25
+  explicit #% increased Reservation Efficiency of Skills = -80
+  explicit #% reduced Reservation Efficiency of Skills = 80
+  explicit +# to Level of Socketed Aura Gems = 2
+  explicit Socketed Gems have no Reservation\nYour Blessing Skills are Disabled = 0
+  implicit Has 1 Socket = 0
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Essence Worm
+  Unset Ring
+  --------
+  Requirements:
+  Level: 72
+  Dex: 70
+  Int: 100
+  --------
+  Sockets: B 
+  --------
+  Item Level: 81
+  --------
+  Your Empowering Towers have 25% increased Effect (enchant)
+  --------
+  { Implicit Modifier }
+  Has 1 Socket
+  --------
+  { Unique Modifier }
+  +2 to Level of Socketed Aura Gems
+  { Unique Modifier }
+  Socketed Gems have no Reservation
+  Your Blessing Skills are Disabled
+  { Unique Modifier }
+  80% reduced Reservation Efficiency of Skills
+tooltip:
+  <center><font color='#fff'>Essence Worm Unset Ring</font><hr>
+  Requires Level <font color='#fff'>72</font>, Dex <font color='#fff'>70</font>, Int <font color='#fff'>100</font><br>
+  <hr>
+  <font color='#b4b4ff'>Your Empowering Towers have 25% increased Effect</font><br>
+  <hr>
+  <font color='#88f'>Has 1 Socket</font><br>
+  <hr>
+  <font color='#88f'>+2 to Level of Socketed Aura Gems<br>
+  Socketed Gems have no Reservation<br>
+  Your Blessing Skills are Disabled<br>
+  80% reduced Reservation Efficiency of Skills</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Essence Worm Unset Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.lvl = 72
+  req_filters.dex = 70
+  req_filters.int = 100
+  misc_filters.ilvl = 81
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== Malevolence
+id: 0bee41e5cc5836c1fafbfef6ee819c9471a113ec215597a162a89e28a7b023b3
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 21 (number 21)
+  Reservation = 50% Mana
+requirements: Dex 70, Int 100, Level 72
+tooltip:
+  <center><font color='#fff'>Malevolence</font><hr>
+  Aura, Spell, AoE<br>
+  Level: <font color='#fff'>21 (Max)</font><br>
+  Reservation: <font color='#fff'>50% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>72</font>, Dex <font color='#fff'>70</font>, Int <font color='#fff'>100</font><br>
+  <hr>
+  <font color='#88f'>+2 metres to radius<br>
+  You and nearby allies deal 20% more Damage over Time<br>
+  You and nearby allies have 20% increased Skill Effect Duration</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Malevolence
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 72
+  req_filters.dex = 70
+  req_filters.int = 100
+  misc_filters.gem_level = 21
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,19 +1,34 @@
 {
  "verified": false,
- "w": 2,
+ "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-a-cluster-jewels-notable",
- "name": "Made Up",
- "typeLine": "Large Cluster Jewel",
- "baseType": "Large Cluster Jewel",
- "ilvl": 84,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UyIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/78f6bf8356/NewGemBase2.png",
+ "league": "Standard",
+ "id": "ad5457dcde317b22498604c00dd41715f4e0a2f2accefd6ca4219f26c2d2e48e",
+ "name": "Chimeric Solace",
+ "typeLine": "Medium Cluster Jewel",
+ "baseType": "Medium Cluster Jewel",
+ "rarity": "Rare",
+ "ilvl": 83,
  "identified": true,
- "explicitMods": [
-  {"description": "1 Added Passive Skill is [affliction_notable_bodyguards|Bodyguards]"}
+ "requirements": [
+  {"name": "Level", "values": [["54", 0]], "displayMode": 0, "type": 62}
  ],
+ "enchantMods": [
+  "Adds 4 Passive Skills",
+  "1 Added Passive Skill is a Jewel Socket",
+  "Added Small Passive Skills grant: Minions have 12% increased maximum Life"
+ ],
+ "explicitMods": [
+  {"description": "Added Small Passive Skills also grant: +4% to Chaos Resistance"},
+  {"description": "Added Small Passive Skills also grant: +3% to all Elemental Resistances"},
+  {"description": "1 Added Passive Skill is [affliction_notable_bodyguards|Bodyguards]"},
+  {"description": "1 Added Passive Skill is [affliction_notable_life_from_death|Life from Death]"}
+ ],
+ "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
  "frameType": 2,
  "frameTypeId": "Rare",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1"
 }

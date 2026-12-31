@@ -1,0 +1,103 @@
+1 item(s)
+
+=== Voidfletcher Primal Arrow Quiver
+id: 3c4b457c32a18573c13c124ef9ab2ca44fb607d4fdeb1f1f5d4b7faee2b61273
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'quivers', item level 86, 2x3, count 1
+flags: identified, path of building item
+influence: shaper, elder
+requirements: Level 66
+mod table:
+  # Maximum Void Charges = 5
+  #% increased Elemental Damage with Attack Skills = 22
+  #% increased Projectile Speed = 30
+  +# to maximum Energy Shield = 95
+  +# total maximum Energy Shield = 95
+  +#% to Cold Resistance = 24
+  +#% total Elemental Resistance = 24
+  +#% total Resistance = 24
+  +#% total to Cold Resistance = 24
+  Adds # to # Cold Damage to Attacks = 67
+  Adds # to # Damage to Attacks = 67
+  Adds # to # Elemental Damage to Attacks = 67
+  Consumes a Void Charge to Trigger Level # Void Shot when you fire Arrows with a Non-Triggered Skill = 20
+  Gain # Mana per Enemy Killed = 37
+  Gain a Void Charge every # seconds = 0.5
+  explicit # Maximum Void Charges = 5
+  explicit #% increased Projectile Speed = 30
+  explicit +# to maximum Energy Shield = 95
+  explicit +#% to Cold Resistance = 24
+  explicit Adds # to # Cold Damage to Attacks = 67
+  explicit Consumes a Void Charge to Trigger Level # Void Shot when you fire Arrows with a Non-Triggered Skill = 20
+  explicit Gain # Mana per Enemy Killed = 37
+  explicit Gain a Void Charge every # seconds = 0.5
+  implicit #% increased Elemental Damage with Attack Skills = 22
+  pseudo #% increased Cold Damage with Attack Skills = 22
+  pseudo #% increased Elemental Damage with Attack Skills = 22
+  pseudo #% increased Fire Damage with Attack Skills = 22
+  pseudo #% increased Lightning Damage with Attack Skills = 22
+  pseudo Adds # to # Cold Damage to Attacks = 67
+path of building:
+  Item Class: Quivers
+  Rarity: Unique
+  Voidfletcher
+  Primal Arrow Quiver
+  --------
+  Requirements:
+  Level: 66
+  --------
+  Item Level: 86
+  --------
+  { Implicit Modifier }
+  22% increased Elemental Damage with Attack Skills
+  --------
+  { Unique Modifier }
+  Consumes a Void Charge to Trigger Level 20 Void Shot when you fire Arrows with a Non-Triggered Skill
+  { Unique Modifier }
+  Adds 38 to 96 Cold Damage to Attacks
+  { Unique Modifier }
+  +95 to maximum Energy Shield
+  { Unique Modifier }
+  +24% to Cold Resistance
+  { Unique Modifier }
+  Gain 37 Mana per Enemy Killed
+  { Unique Modifier }
+  30% increased Projectile Speed
+  { Unique Modifier }
+  5 Maximum Void Charges
+  { Unique Modifier }
+  Gain a Void Charge every 0.5 seconds
+  --------
+  Shaper Item
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Voidfletcher Primal Arrow Quiver</font><hr>
+  Requires Level <font color='#fff'>66</font><br>
+  <hr>
+  <font color='#88f'>22% increased Elemental Damage with Attack Skills</font><br>
+  <hr>
+  <font color='#88f'>Consumes a Void Charge to Trigger Level 20 Void Shot when you fire Arrows with a Non-Triggered Skill<br>
+  Adds 38 to 96 Cold Damage to Attacks<br>
+  +95 to maximum Energy Shield<br>
+  +24% to Cold Resistance<br>
+  Gain 37 Mana per Enemy Killed<br>
+  30% increased Projectile Speed<br>
+  5 Maximum Void Charges<br>
+  Gain a Void Charge every 0.5 seconds</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): has the line "Gain 37 Mana per Enemy Killed", which the unique had before 3.29.0, and 4 more such lines</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Voidfletcher Primal Arrow Quiver
+  type_filters.category: Any Armour; Quivers
+  type_filters.rarity: Unique
+  req_filters.lvl = 66
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Old variant
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

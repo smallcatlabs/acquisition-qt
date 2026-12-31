@@ -1,0 +1,25 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvTHVja0NoYXJtMSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/3641828a4f/LuckCharm1.png",
+ "league": "Standard",
+ "id": "909d4a34b6c25795ce20daf4b4ba1799921fce59d16b3b9867d4c7bd1085176d",
+ "name": "Agony Curio",
+ "typeLine": "Thief's Trinket",
+ "baseType": "Thief's Trinket",
+ "rarity": "Rare",
+ "ilvl": 38,
+ "identified": true,
+ "corrupted": true,
+ "explicitMods": [
+  {"description": "5% chance to receive additional Weapons when opening a Reward Chest in a Heist"},
+  {"description": "15% chance in Heists for Orbs of Scouring to drop as Orbs of Regret instead"},
+  {"description": "4% increased Quantity of Items dropped in Heists"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

@@ -1,0 +1,62 @@
+1 item(s)
+
+=== Mind Deed Blueprint: Laboratory
+id: 6badcb7840fa2a9169c82d219fe1781789c19793f225e0a84585a3be83a2f83c
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'blueprints', item level 81, 1x1, count 1
+flags: identified
+properties:
+  Alert Level Reduction = +22% (number 22)
+  Area Level = 81 (number 81)
+  Escape Routes Revealed = 1/8
+  Item Quantity = +58% (number 58)
+  Item Rarity = +34% (number 34)
+  Maximum Alive Reinforcements = +22% (number 22)
+  Requires {1} (Level {0}) = 3 (number 3)
+  Reward Rooms Revealed = 3/28
+  Time Before Lockdown = +22% (number 22)
+  Wings Revealed = 1/4
+mod table:
+  +#% maximum Player Resistances per 25% Alert Level = -4
+  Monsters gain #% of Maximum Life as Extra Maximum Energy Shield = 42
+  Patrolling Monsters deal #% increased Damage = 30
+  Rare Monsters have Elemental Thorns reflecting # Elemental Damage = 18
+  explicit +#% maximum Player Resistances per 25% Alert Level = -4
+  explicit Monsters gain #% of Maximum Life as Extra Maximum Energy Shield = 42
+  explicit Patrolling Monsters deal #% increased Damage = 30
+  explicit Rare Monsters have Elemental Thorns reflecting # Elemental Damage = 18
+tooltip:
+  <center><font color='#fff'>Mind Deed Blueprint: Laboratory</font><hr>
+  Area Level: <font color='#fff'>81</font><br>
+  Wings Revealed: <font color='#fff'>1/4</font><br>
+  Escape Routes Revealed: <font color='#fff'>1/8</font><br>
+  Reward Rooms Revealed: <font color='#fff'>3/28</font><br>
+  Requires <font color='#fff'>Perception</font> (Level <font color='#fff'>1</font>)<br>
+  Requires <font color='#fff'>Demolition</font> (Level <font color='#fff'>2</font>)<br>
+  Requires <font color='#fff'>Engineering</font> (Level <font color='#fff'>3</font>)<br>
+  Item Quantity: <font color='#88f'>+58%</font><br>
+  Item Rarity: <font color='#88f'>+34%</font><br>
+  Alert Level Reduction: <font color='#88f'>+22%</font><br>
+  Time Before Lockdown: <font color='#88f'>+22%</font><br>
+  Maximum Alive Reinforcements: <font color='#88f'>+22%</font><br>
+  <hr>
+  <font color='#88f'>Rare Monsters have Elemental Thorns reflecting 18 Elemental Damage<br>
+  Patrolling Monsters deal 30% increased Damage<br>
+  -4% maximum Player Resistances per 25% Alert Level<br>
+  Monsters gain 42% of Maximum Life as Extra Maximum Energy Shield</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Mind Deed Blueprint: Laboratory
+  type_filters.category: Any Heist Mission; Blueprints
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_iiq = 58
+  map_filters.map_iir = 34
+  map_filters.area_level = 81
+  misc_filters.ilvl = 81
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

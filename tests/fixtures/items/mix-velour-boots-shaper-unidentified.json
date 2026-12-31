@@ -1,0 +1,31 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Cb290c0RleDQiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/76eb290c9b/BootsDex4.png",
+ "league": "Standard",
+ "id": "5de23ac834c8afa117563bf9238cdfe8847c52916edd68b6f8487ef2c1d51589",
+ "influences": {"shaper": true},
+ "shaper": true,
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"}
+ ],
+ "name": "",
+ "typeLine": "Velour Boots",
+ "baseType": "Velour Boots",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": false,
+ "properties": [
+  {"name": "Evasion Rating", "values": [["361", 0]], "displayMode": 0, "type": 17}
+ ],
+ "requirements": [
+  {"name": "Dexterity", "values": [["177", 0]], "displayMode": 1, "type": 64}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

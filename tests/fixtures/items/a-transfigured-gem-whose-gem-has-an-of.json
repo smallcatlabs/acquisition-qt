@@ -2,38 +2,38 @@
  "verified": false,
  "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9GcmVuenkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/6eaf6bf70d/Frenzy.png",
+ "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Gcm96ZW5TcGhlcmVTa2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxLCJnZCI6MTR9XQ/0da0a5b41b/FrozenSphereSkillGem.png",
+ "support": false,
  "league": "Standard",
- "id": "made-up-a-transfigured-gem-whose-gem-has-an-of",
+ "id": "072c7c4a6519a35f080d4f26bec8c328a37f9011e871afc5ff30a0199d6aa945",
  "name": "",
  "typeLine": "Eye of Winter of Transience",
  "baseType": "Eye of Winter of Transience",
  "ilvl": 0,
  "identified": true,
- "support": false,
  "properties": [
-  {"name": "Attack, Projectile, Bow", "values": [], "displayMode": 0},
-  {"name": "Level", "values": [["16", 0]], "displayMode": 0, "type": 5},
-  {"name": "Cost", "values": [["10 Mana", 0]], "displayMode": 0},
-  {"name": "Attack Damage", "values": [["130.8% of base", 0]], "displayMode": 0},
-  {"name": "Effectiveness of Added Damage", "values": [["131%", 0]], "displayMode": 0},
-  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}
+  {"name": "Spell, Projectile, Cold", "values": [], "displayMode": 0},
+  {"name": "Level", "values": [["1", 0]], "displayMode": 0, "type": 5},
+  {"name": "Cost", "values": [["13 Mana", 0]], "displayMode": 0},
+  {"name": "Cast Time", "values": [["0.70 sec", 0]], "displayMode": 0},
+  {"name": "Critical Strike Chance", "values": [["7.50%", 0]], "displayMode": 0},
+  {"name": "Effectiveness of Added Damage", "values": [["120%", 0]], "displayMode": 0},
+  {"name": "Quality", "values": [["+6%", 1]], "displayMode": 0, "type": 6}
  ],
  "requirements": [
-  {"name": "Level", "values": [["62", 0]], "displayMode": 0, "type": 62},
-  {"name": "Dex", "values": [["138", 0]], "displayMode": 1, "type": 64}
+  {"name": "Level", "values": [["28", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["67", 0]], "displayMode": 1, "type": 65}
  ],
  "additionalProperties": [
-  {"name": "Experience", "values": [["15264208/15264208", 0]], "displayMode": 2, "progress": 1, "type": 20}
+  {"name": "Experience", "values": [["1/199345", 0]], "displayMode": 2, "progress": 0, "type": 20}
  ],
- "nextLevelRequirements": [
-  {"name": "Level", "values": [["64", 0]], "displayMode": 0},
-  {"name": "Dex", "values": [["142", 0]], "displayMode": 1}
- ],
- "secDescrText": "Performs an attack with a ranged weapon that gives the character a frenzy charge if it hits. Frenzy charges increase your attack speed.",
+ "secDescrText": "Fires a single eye projectile which releases a number shard projectiles in a spiral before dissipating. The shards will damage enemies they impact, dealing cold damage. The eye cannot damage enemies.",
  "explicitMods": [
-  {"description": "7% more Attack Damage per Frenzy Charge"},
-  {"description": "7% more Attack Speed per Frenzy Charge"}
+  {"description": "Deals 37 to 55 Cold Damage"},
+  {"description": "Modifiers to number of Projectiles only apply to the Shards"},
+  {"description": "Fires 12 Shard Projectiles in a Spiral while flying, then ends"},
+  {"description": "50% more Projectile Speed"},
+  {"description": "Projectiles continuously gain Damage, up to 4% more Damage by the time they dissipate"}
  ],
  "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
  "frameType": 4,

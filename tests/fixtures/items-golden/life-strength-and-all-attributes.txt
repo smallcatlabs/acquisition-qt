@@ -1,50 +1,78 @@
 1 item(s)
 
-=== Made Up Studded Belt
-id: made-up-life-strength-and-all-attributes
+=== Rift Pendant Onyx Amulet
+id: 36183f627e2effebbc94cb65a2d3d6e04259c304dabe477010ed6582606bcc81
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'belts', item level 84, 2x1, count 1
-flags: identified, path of building item
+frame type 2, category 'amulets', item level 78, 1x1, count 1
+flags: identified, crafted, enchanted, path of building item
+requirements: Level 48
 mod table:
-  +# to Strength = 31
-  +# to all Attributes = 10
-  +# to maximum Life = 80
-  +# total maximum Life = 100.5
-  +# total maximum Mana = 5
-  +# total to Dexterity = 10
-  +# total to Intelligence = 10
-  +# total to Strength = 41
-  explicit +# to Strength = 31
-  explicit +# to all Attributes = 10
-  explicit +# to maximum Life = 80
+  +# to Strength = 35
+  +# to all Attributes = 13
+  +# to maximum Life = 67
+  +# total maximum Life = 91
+  +# total maximum Mana = 6.5
+  +# total to Dexterity = 13
+  +# total to Intelligence = 13
+  +# total to Strength = 48
+  +#% to Chaos Resistance = 25
+  +#% total Resistance = 25
+  +#% total to Chaos Resistance = 25
+  Allocates Death Attunement = 0
+  Minions have #% increased Movement Speed = 18
+  crafted Minions have #% increased Movement Speed = 18
+  enchant Allocates Death Attunement = 0
+  explicit +# to Strength = 35
+  explicit +# to maximum Life = 67
+  explicit +#% to Chaos Resistance = 25
+  explicit Minions have #% increased Movement Speed = 18
+  implicit +# to all Attributes = 13
 path of building:
-  Item Class: Belts
+  Item Class: Amulets
   Rarity: Rare
-  Made Up
-  Studded Belt
+  Rift Pendant
+  Onyx Amulet
   --------
-  Item Level: 84
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 78
+  --------
+  Allocates Death Attunement (enchant)
+  --------
+  { Implicit Modifier }
+  +13 to all Attributes
   --------
   { Explicit Modifier }
-  +80 to maximum Life
+  +35 to Strength
   { Explicit Modifier }
-  +31 to Strength
+  +67 to maximum Life
   { Explicit Modifier }
-  +10 to all Attributes
+  +25% to Chaos Resistance
+  { Master Crafted Suffix Modifier }
+  Minions have 18% increased Movement Speed
 tooltip:
-  <center><font color='#fff'>Made Up Studded Belt</font><hr>
-  <font color='#88f'>+80 to maximum Life<br>
-  +31 to Strength<br>
-  +10 to all Attributes</font></center>
+  <center><font color='#fff'>Rift Pendant Onyx Amulet</font><hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#b4b4ff'>Allocates Death Attunement</font><br>
+  <hr>
+  <font color='#88f'>+13 to all Attributes</font><br>
+  <hr>
+  <font color='#88f'>+35 to Strength<br>
+  +67 to maximum Life<br>
+  +25% to Chaos Resistance</font><br>
+  <font color='#b4b4ff'>Minions have 18% increased Movement Speed</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Studded Belt
-  type_filters.category: Any Accessory; Belts
+  acquisition.name = Rift Pendant Onyx Amulet
+  type_filters.category: Any Accessory; Amulets
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
-  yes: misc_filters.identified
+  req_filters.lvl = 48
+  misc_filters.ilvl = 78
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.enchanted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

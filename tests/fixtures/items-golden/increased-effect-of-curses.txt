@@ -1,36 +1,76 @@
 1 item(s)
 
-=== Made Up Gold Ring
-id: made-up-increased-effect-of-curses
+=== Coward's Legacy Chain Belt
+id: 27f5f4714f6bd2710c84739f5f3799857c136967f3e30c7085249eedac987b6b
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'rings', item level 84, 2x1, count 1
+frame type 3, category 'belts', item level 75, 2x1, count 1
 flags: identified, path of building item
+requirements: Level 52
 mod table:
-  #% increased Effect of Curses on you = 20
-  #% reduced Effect of Curses on you = -20
-  explicit #% increased Effect of Curses on you = 20
-  explicit #% reduced Effect of Curses on you = -20
+  #% increased Effect of Curses on you = 50
+  #% increased Movement Speed = 6
+  #% reduced Effect of Curses on you = -50
+  +# to all Attributes = 18
+  +# to maximum Energy Shield = 20
+  +# total maximum Energy Shield = 20
+  +# total maximum Life = 9
+  +# total maximum Mana = 9
+  +# total to Dexterity = 18
+  +# total to Intelligence = 18
+  +# total to Strength = 18
+  You are Cursed with Vulnerability = 0
+  You count as on Low Life while you are Cursed with Vulnerability = 0
+  explicit #% increased Effect of Curses on you = 50
+  explicit #% increased Movement Speed = 6
+  explicit #% reduced Effect of Curses on you = -50
+  explicit +# to all Attributes = 18
+  explicit You are Cursed with Vulnerability = 0
+  explicit You count as on Low Life while you are Cursed with Vulnerability = 0
+  implicit +# to maximum Energy Shield = 20
 path of building:
-  Item Class: Rings
-  Rarity: Rare
-  Made Up
-  Gold Ring
+  Item Class: Belts
+  Rarity: Unique
+  Coward's Legacy
+  Chain Belt
   --------
-  Item Level: 84
+  Requirements:
+  Level: 52
   --------
-  { Explicit Modifier }
-  20% increased Effect of Curses on you
+  Item Level: 75
+  --------
+  { Implicit Modifier }
+  +20 to maximum Energy Shield
+  --------
+  { Unique Modifier }
+  +18 to all Attributes
+  { Unique Modifier }
+  6% increased Movement Speed
+  { Unique Modifier }
+  50% increased Effect of Curses on you
+  { Unique Modifier }
+  You count as on Low Life while you are Cursed with Vulnerability
+  { Unique Modifier }
+  You are Cursed with Vulnerability
 tooltip:
-  <center><font color='#fff'>Made Up Gold Ring</font><hr>
-  <font color='#88f'>20% increased Effect of Curses on you</font></center>
+  <center><font color='#fff'>Coward's Legacy Chain Belt</font><hr>
+  Requires Level <font color='#fff'>52</font><br>
+  <hr>
+  <font color='#88f'>+20 to maximum Energy Shield</font><br>
+  <hr>
+  <font color='#88f'>+18 to all Attributes<br>
+  6% increased Movement Speed<br>
+  50% increased Effect of Curses on you<br>
+  You count as on Low Life while you are Cursed with Vulnerability<br>
+  You are Cursed with Vulnerability</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Gold Ring
-  type_filters.category: Any Accessory; Rings
-  type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  acquisition.name = Coward's Legacy Chain Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Unique
+  req_filters.lvl = 52
+  misc_filters.ilvl = 75
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

@@ -1,37 +1,43 @@
 1 item(s)
 
-=== Made Up Studded Belt
-id: made-up-strength-alone
+=== Heavy Belt
+id: c3013905be5a0fb6fd532405aa1fc98c2a6e756140264f02a309b833c2efe2cf
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 2, category 'belts', item level 84, 2x1, count 1
-flags: identified, path of building item
+flags: path of building item
+influence: elder, elder
 mod table:
-  +# to Strength = 31
-  +# total maximum Life = 15.5
-  +# total to Strength = 31
-  explicit +# to Strength = 31
+  +# to Strength = 27
+  +# total maximum Life = 13.5
+  +# total to Strength = 27
+  implicit +# to Strength = 27
 path of building:
   Item Class: Belts
   Rarity: Rare
-  Made Up
-  Studded Belt
+  Heavy Belt
   --------
   Item Level: 84
   --------
-  { Explicit Modifier }
-  +31 to Strength
+  { Implicit Modifier }
+  +27 to Strength
+  --------
+  Unidentified
+  --------
+  Elder Item
 tooltip:
-  <center><font color='#fff'>Made Up Studded Belt</font><hr>
-  <font color='#88f'>+31 to Strength</font></center>
+  <center><font color='#fff'>Heavy Belt</font><hr>
+  <font color='#88f'>+27 to Strength</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Studded Belt
+  acquisition.name = Heavy Belt
   type_filters.category: Any Accessory; Belts
   type_filters.rarity: Rare; Any Non-Unique
   misc_filters.ilvl = 84
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
-  yes: misc_filters.identified
+  yes: acquisition.influenced
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

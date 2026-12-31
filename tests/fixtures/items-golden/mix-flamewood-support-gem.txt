@@ -1,0 +1,38 @@
+1 item(s)
+
+=== Flamewood Support
+id: 507418b085f873260b355e1c8bd8361ad66684e2381dc8ed085ad0b68d5e6bb5
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 140% (number 140)
+  Level = 1 (number 1)
+  Quality = 13 (number 13)
+requirements: Level 8
+tooltip:
+  <center><font color='#fff'>Flamewood Support</font><hr>
+  Support, Totem, Spell, AoE, Fire, Projectile, Trigger<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>140%</font><br>
+  Quality: <font color='#88f'>+13%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>8</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 6% increased Totem Life<br>
+  Totems from Supported Skills gain the Avenging Flame<br>
+  Skill and Trigger it when Hit by an Enemy</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Flamewood Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 8
+  misc_filters.quality = 13
+  misc_filters.gem_level = 1
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

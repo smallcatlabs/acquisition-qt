@@ -1,0 +1,93 @@
+1 item(s)
+
+=== Hypnotic Crown Mind Cage
+id: dfe798856f565ee23eee99efe7c18758e4f6a00f34a501f74ae34fdce320d583
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'helmets', item level 70, 2x2, count 1
+flags: identified, enchanted, path of building item
+sockets: B-B B (3 sockets, 2 linked; r0 g0 b3 w0)
+properties:
+  Energy Shield = 79 (number 79)
+requirements: Int 138, Level 65
+mod table:
+  #% increased Energy Shield Recharge Rate = 24
+  #% increased Global Accuracy Rating = 19
+  #% increased Light Radius = 15
+  +# to maximum Life = 97
+  +# total maximum Life = 97
+  +#% to Item Rarity = 6
+  Divine Ire deals #% increased Damage = 25
+  enchant Divine Ire deals #% increased Damage = 25
+  explicit #% increased Energy Shield Recharge Rate = 24
+  explicit #% increased Global Accuracy Rating = 19
+  explicit #% increased Light Radius = 15
+  explicit +# to maximum Life = 97
+  explicit +#% to Item Rarity = 6
+  pseudo #% increased Rarity of Items found = 6
+path of building:
+  Item Class: Helmets
+  Rarity: Rare
+  Hypnotic Crown
+  Mind Cage
+  --------
+  Energy Shield: 79
+  --------
+  Requirements:
+  Level: 65
+  Int: 138
+  --------
+  Sockets: B-B B 
+  --------
+  Item Level: 70
+  --------
+  Divine Ire deals 25% increased Damage (enchant)
+  --------
+  { Explicit Modifier }
+  19% increased Global Accuracy Rating
+  { Explicit Modifier }
+  24% increased Energy Shield Recharge Rate
+  { Explicit Modifier }
+  +97 to maximum Life
+  { Explicit Modifier }
+  +6% to Item Rarity
+  { Explicit Modifier }
+  15% increased Light Radius
+  --------
+  Scourged
+tooltip:
+  <center><font color='#fff'>Hypnotic Crown Mind Cage</font><hr>
+  Energy Shield: <font color='#fff'>79</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font>, Int <font color='#fff'>138</font><br>
+  <hr>
+  <font color='#b4b4ff'>Divine Ire deals 25% increased Damage</font><br>
+  <hr>
+  <font color='#88f'>19% increased Global Accuracy Rating<br>
+  24% increased Energy Shield Recharge Rate<br>
+  +97 to maximum Life<br>
+  +6% to Item Rarity<br>
+  15% increased Light Radius</font><br>
+  <hr>
+  <font color='#ff6e25'>Scourged (Tier 0)</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 0)<br>
+  Legacy (Labyrinth enchantment): has the Labyrinth enchantment "Divine Ire deals 25% increased Damage"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Hypnotic Crown Mind Cage
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 79
+  socket_filters.sockets: 3 (r0 g0 b3 w0)
+  socket_filters.links: 2 (r0 g0 b2 w0)
+  req_filters.lvl = 65
+  req_filters.int = 138
+  misc_filters.ilvl = 70
+  acquisition.legacy: Any legacy; Scourged; Labyrinth enchantment
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

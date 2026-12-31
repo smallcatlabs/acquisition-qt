@@ -1,0 +1,107 @@
+1 item(s)
+
+=== Ghoul Crack Flanged Mace
+id: 680ab69e781eaa4127723669be9cb975cf9b314bd7dd269d1ebc221961368826
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'one hand maces', item level 85, 2x3, count 1
+flags: identified, path of building item
+influence: elder, elder
+sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 38-63
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 65.65 (physical 65.65, elemental 0, chaos 0)
+requirements: Level 64, Str 152
+mod table:
+  #% increased Area of Effect = 15
+  #% increased Elemental Damage with Attack Skills = 33
+  #% reduced Enemy Stun Threshold = 10
+  +#% Global Critical Strike Multiplier = 37
+  +#% to Global Critical Strike Multiplier = 37
+  Gain # Mana per Enemy Killed = 6
+  Socketed Gems are Supported by Level # Ancestral Call Support = 20
+  explicit #% increased Area of Effect = 15
+  explicit #% increased Elemental Damage with Attack Skills = 33
+  explicit +#% to Global Critical Strike Multiplier = 37
+  explicit Gain # Mana per Enemy Killed = 6
+  explicit Socketed Gems are Supported by Level # Ancestral Call Support = 20
+  implicit #% reduced Enemy Stun Threshold = 10
+  pseudo #% increased Cold Damage with Attack Skills = 33
+  pseudo #% increased Elemental Damage with Attack Skills = 33
+  pseudo #% increased Fire Damage with Attack Skills = 33
+  pseudo #% increased Lightning Damage with Attack Skills = 33
+path of building:
+  Item Class: One Hand Maces
+  Rarity: Rare
+  Ghoul Crack
+  Flanged Mace
+  --------
+  One Handed Mace
+  Physical Damage: 38-63
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.30
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 64
+  Str: 152
+  --------
+  Sockets: R 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  10% reduced Enemy Stun Threshold
+  --------
+  { Explicit Modifier }
+  Socketed Gems are Supported by Level 20 Ancestral Call Support
+  { Explicit Modifier }
+  +37% to Global Critical Strike Multiplier
+  { Explicit Modifier }
+  Gain 6 Mana per Enemy Killed
+  { Explicit Modifier }
+  15% increased Area of Effect
+  { Explicit Modifier }
+  33% increased Elemental Damage with Attack Skills
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Ghoul Crack Flanged Mace</font><hr>
+  One Handed Mace<br>
+  Physical Damage: <font color='#fff'>38-63</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>64</font>, Str <font color='#fff'>152</font><br>
+  <hr>
+  <font color='#88f'>10% reduced Enemy Stun Threshold</font><br>
+  <hr>
+  <font color='#88f'>Socketed Gems are Supported by Level 20 Ancestral Call Support<br>
+  +37% to Global Critical Strike Multiplier<br>
+  Gain 6 Mana per Enemy Killed<br>
+  15% increased Area of Effect<br>
+  33% increased Elemental Damage with Attack Skills</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Ghoul Crack Flanged Mace
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Mace; One Hand Maces
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 5
+  weapon_filters.dps = 65.65
+  weapon_filters.pdps = 65.65
+  socket_filters.sockets: 1 (r1 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 64
+  req_filters.str = 152
+  misc_filters.ilvl = 85
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

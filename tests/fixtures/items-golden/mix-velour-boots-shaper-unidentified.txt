@@ -1,0 +1,53 @@
+1 item(s)
+
+=== Velour Boots
+id: 5de23ac834c8afa117563bf9238cdfe8847c52916edd68b6f8487ef2c1d51589
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'boots', item level 85, 2x2, count 1
+flags: path of building item
+influence: shaper, shaper
+sockets: G (1 sockets, 1 linked; r0 g1 b0 w0)
+properties:
+  Evasion Rating = 361 (number 361)
+requirements: Dex 177
+path of building:
+  Item Class: Boots
+  Rarity: Rare
+  Velour Boots
+  --------
+  Evasion Rating: 361
+  --------
+  Requirements:
+  Dexterity: 177
+  --------
+  Sockets: G 
+  --------
+  Item Level: 85
+  --------
+  Unidentified
+  --------
+  Shaper Item
+tooltip:
+  <center><font color='#fff'>Velour Boots</font><hr>
+  Evasion Rating: <font color='#fff'>361</font><br>
+  <hr>
+  Requires Dexterity <font color='#fff'>177</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Velour Boots
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ev = 361
+  socket_filters.sockets: 1 (r0 g1 b0 w0)
+  socket_filters.links: 1 (r0 g1 b0 w0)
+  req_filters.dex = 177
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.int, misc_filters.quality
+  yes: acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

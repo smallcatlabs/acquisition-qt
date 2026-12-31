@@ -1,0 +1,52 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9EYWdnZXJzL0RhZ2dlcjgiLCJ3IjoxLCJoIjozLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/b562228580/Dagger8.png",
+ "league": "Standard",
+ "id": "8022bf469093f441b16a2218edf8c7fe206022d3555523bd65843941af0cd5c6",
+ "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 1, "attr": "G", "sColour": "W"}
+ ],
+ "name": "Wrath Stinger",
+ "typeLine": "Demon Dagger",
+ "baseType": "Demon Dagger",
+ "rarity": "Rare",
+ "ilvl": 75,
+ "identified": true,
+ "properties": [
+  {"name": "Rune Dagger", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["24-97", 0]], "displayMode": 0, "type": 9},
+  {"name": "Elemental Damage", "values": [["1-17", 6]], "displayMode": 0, "type": 10},
+  {"name": "Critical Strike Chance", "values": [["9.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.20", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metre", "values": [["1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["76", 0]], "displayMode": 1, "type": 64},
+  {"name": "Int", "values": [["149", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "40% increased Global Critical Strike Chance"}
+ ],
+ "explicitMods": [
+  {"description": "+63 to maximum Mana", "flags": {"fractured": true}},
+  {"description": "+43 to Intelligence"},
+  {"description": "+24% to Cold Resistance"},
+  {"description": "+18% to Chaos Resistance"}
+ ],
+ "crucibleMods": [
+  "Adds 1 to 17 Lightning Damage"
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "crucible": {"layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6NDQwNSwiYSI6MSwibCI6MzE2NjgsInIiOjE1NTc4fV0/02c4214fbf/WeaponTree.png", "nodes": {"0": {"orbit": 0, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/sparkingattacks.png", "allocated": true, "stats": ["Adds 1 to 17 Lightning Damage"], "in": [], "out": ["2"], "skill": 11676, "tier": 2}, "2": {"orbit": 1, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/TrueStriker.png", "stats": ["-3% to Critical Strike Chance", "+50% to Global Critical Strike Multiplier"], "in": ["0"], "out": ["4", "5"], "skill": 47514, "tier": 2}, "4": {"orbit": 2, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/StunMastery.png", "stats": ["25% reduced Enemy Stun Threshold with this Weapon", "20% chance to gain an Endurance Charge when you Stun an Enemy with a Melee Hit"], "in": ["2"], "out": ["8"], "skill": 37711, "tier": 2}, "5": {"orbit": 2, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png", "stats": ["+60 to Strength", "Gain no inherent bonuses from Strength"], "in": ["2"], "out": [], "skill": 18252, "tier": 1}, "8": {"orbit": 3, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/passives/PhysicalandChaosDamage.png", "stats": ["10% increased Explicit Physical and Chaos Damage Modifier magnitudes"], "in": ["4"], "out": ["12"], "skill": 25650, "tier": 1}, "12": {"orbit": 4, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/CruciblePassives/CruciblePassiveIcon7Active.png", "isNotable": true, "stats": ["All Damage from Shock Nova and Storm Call Hits can Ignite", "15% chance for Ignites inflicted with Shock Nova or Storm Call to deal 100% more Damage"], "in": ["8"], "out": [], "skill": 17605, "tier": 1}}}
+}

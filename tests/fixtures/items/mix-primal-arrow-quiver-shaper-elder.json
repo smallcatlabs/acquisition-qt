@@ -1,0 +1,39 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVpdmVycy9FbGRhclF1aXZlciIsInciOjIsImgiOjMsInNjYWxlIjoxfV0/5b04f2a291/EldarQuiver.png",
+ "league": "Standard",
+ "id": "3c4b457c32a18573c13c124ef9ab2ca44fb607d4fdeb1f1f5d4b7faee2b61273",
+ "influences": {"shaper": true, "elder": true},
+ "elder": true,
+ "shaper": true,
+ "name": "Voidfletcher",
+ "typeLine": "Primal Arrow Quiver",
+ "baseType": "Primal Arrow Quiver",
+ "rarity": "Unique",
+ "ilvl": 86,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["66", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "22% increased Elemental Damage with Attack Skills"}
+ ],
+ "explicitMods": [
+  {"description": "Consumes a Void Charge to Trigger Level 20 [VoidShot::20|Void Shot] when you fire Arrows with a Non-Triggered Skill"},
+  {"description": "Adds 38 to 96 Cold Damage to Attacks"},
+  {"description": "+95 to maximum Energy Shield"},
+  {"description": "+24% to Cold Resistance"},
+  {"description": "Gain 37 Mana per Enemy Killed"},
+  {"description": "30% increased Projectile Speed"},
+  {"description": "5 Maximum Void Charges"},
+  {"description": "Gain a Void Charge every 0.5 seconds"}
+ ],
+ "flavourText": ["Even emptiness may be harnessed."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

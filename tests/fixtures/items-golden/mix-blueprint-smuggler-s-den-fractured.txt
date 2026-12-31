@@ -1,0 +1,61 @@
+1 item(s)
+
+=== Profane Blueprint: Smuggler's Den of Hair-Raising
+id: 84ed255d768294aadb7b77f5c7af6cd2c159450eb211489c1e1cd59eaf8b80d7
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'blueprints', item level 84, 1x1, count 1
+flags: identified, fractured
+influence: fractured, fractured
+properties:
+  Alert Level Reduction = +12% (number 12)
+  Area Level = 83 (number 83)
+  Escape Routes Revealed = 1/8
+  Item Quantity = +32% (number 32)
+  Item Rarity = +18% (number 18)
+  Maximum Alive Reinforcements = +12% (number 12)
+  Requires {1} (Level {0}) = 4 (number 4)
+  Reward Rooms Revealed = 3/28
+  Time Before Lockdown = +12% (number 12)
+  Wings Revealed = 1/4
+mod table:
+  +#% Player Lightning Resistance per 25% Alert Level = -5
+  Monsters Inflict Withered for 2 seconds on Hit = 0
+  Monsters gain #% of their Physical Damage as Extra Chaos Damage = 34
+  explicit +#% Player Lightning Resistance per 25% Alert Level = -5
+  explicit Monsters Inflict Withered for 2 seconds on Hit = 0
+  explicit Monsters gain #% of their Physical Damage as Extra Chaos Damage = 34
+  fractured +#% Player Lightning Resistance per 25% Alert Level = -5
+tooltip:
+  <center><font color='#fff'>Profane Blueprint: Smuggler's Den of Hair-Raising</font><hr>
+  Area Level: <font color='#fff'>83</font><br>
+  Wings Revealed: <font color='#fff'>1/4</font><br>
+  Escape Routes Revealed: <font color='#fff'>1/8</font><br>
+  Reward Rooms Revealed: <font color='#fff'>3/28</font><br>
+  Requires <font color='#fff'>Brute Force</font> (Level <font color='#fff'>3</font>)<br>
+  Requires <font color='#fff'>Perception</font> (Level <font color='#fff'>3</font>)<br>
+  Requires <font color='#fff'>Trap Disarmament</font> (Level <font color='#fff'>4</font>)<br>
+  Item Quantity: <font color='#88f'>+32%</font><br>
+  Item Rarity: <font color='#88f'>+18%</font><br>
+  Alert Level Reduction: <font color='#88f'>+12%</font><br>
+  Time Before Lockdown: <font color='#88f'>+12%</font><br>
+  Maximum Alive Reinforcements: <font color='#88f'>+12%</font><br>
+  <hr>
+  <font color='#a29162'>-5% Player Lightning Resistance per 25% Alert Level</font><br>
+  <font color='#88f'>Monsters gain 34% of their Physical Damage as Extra Chaos Damage<br>
+  Monsters Inflict Withered for 2 seconds on Hit</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Profane Blueprint: Smuggler's Den of Hair-Raising
+  type_filters.category: Any Heist Mission; Blueprints
+  type_filters.rarity: Magic; Any Non-Unique
+  map_filters.map_iiq = 32
+  map_filters.map_iir = 18
+  map_filters.area_level = 83
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

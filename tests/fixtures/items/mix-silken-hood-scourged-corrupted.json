@@ -1,0 +1,57 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0Z1cnJ5aGVhZG9mc3RhcmtvbmphIiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInNjb3VyZ2VkIjozfV0/2d966fc640/Furryheadofstarkonja.png",
+ "league": "Standard",
+ "id": "e495bf3590b5e8c29e0257a6250cf2f5cb289fbf496e025210310a120a9dfa88",
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Starkonja's Head",
+ "typeLine": "Silken Hood",
+ "baseType": "Silken Hood",
+ "rarity": "Unique",
+ "ilvl": 75,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Quality", "values": [["+26%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Evasion Rating", "values": [["1066", 1]], "displayMode": 0, "type": 17}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["72", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+  {"name": "Str", "values": [["159", 0]], "displayMode": 1, "type": 63, "suffix": "(gem)"},
+  {"name": "Dex", "values": [["159", 0]], "displayMode": 1, "type": 64, "suffix": "(gem)"}
+ ],
+ "scourgeMods": [
+  "+29% to Fire Resistance",
+  "+29% to Cold Resistance",
+  "Enemies within 6 metres have +9% to Fire Resistance",
+  "Enemies within 6 metres have +9% to Lightning Resistance"
+ ],
+ "explicitMods": [
+  {"description": "+55 to Dexterity"},
+  {"description": "50% reduced Damage when on Low Life"},
+  {"description": "10% increased Attack Speed"},
+  {"description": "25% increased Global Critical Strike Chance"},
+  {"description": "122% increased Evasion Rating"},
+  {"description": "+97 to maximum Life"},
+  {"description": "150% increased Global Evasion Rating when on Low Life"}
+ ],
+ "flavourText": ["There was no hero made out of Starkonja's death,\r", "but merely a long sleep made eternal."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9EcmVhZEJhbm5lciIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/b2153b8c9a/DreadBanner.png", "support": false, "league": "Standard", "id": "ef3fe33e3cdaab6952089c59d75feb7d629d0179eaff48893a88f80d6ba71fb7", "name": "", "typeLine": "Dread Banner", "baseType": "Dread Banner", "ilvl": 0, "identified": true, "corrupted": true, "properties": [{"name": "AoE, Spell, Duration, Aura", "values": [], "displayMode": 0}, {"name": "Level", "values": [["21 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["20 Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.00 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["72", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["159", 0]], "displayMode": 1, "type": 63}], "secDescrText": "You must gain Valour from melee combat to use this skill, which will consume all Valour to place a banner with an aura. The aura will be larger and more powerful the more Valour was consumed. The banner lasts for a duration, but will end early if you leave the aura, or use the skill again while it's active.", "explicitMods": [{"description": "Base duration is 12.00 seconds"}, {"description": "Base radius is 2.4 metres"}, {"description": "While you have no placed Banner, you can gain Valour"}, {"description": "10% more Area of Effect per Valour consumed"}, {"description": "10% more Aura effect per Valour consumed"}, {"description": "Banner grants +4% Chance to Block Attack Damage to You and Allies"}, {"description": "Banner causes you and Allies to Recover 35 Life when Blocking"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "S"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0N1bGxpbmdTdHJpa2UiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/328a156075/CullingStrike.png", "support": true, "league": "Standard", "id": "97734800b234e7be79dbb29804d6fdccb973ad07fc89c3db825c338ce2aa2f65", "name": "", "typeLine": "Culling Strike Support", "baseType": "Culling Strike Support", "ilvl": 0, "identified": true, "properties": [{"name": "Support", "values": [], "displayMode": 0}, {"name": "Level", "values": [["17", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["110%", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["64", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["102", 0]], "displayMode": 1, "type": 64}], "additionalProperties": [{"name": "Experience", "values": [["16722533/26260555", 0]], "displayMode": 2, "progress": 0.64, "type": 20}], "secDescrText": "Supports any skill that hits enemies. If enemies are left below 10% of maximum life after being hit by these skills, they will be killed.", "explicitMods": [{"description": "Kill Enemies that have 10% Life or lower when Hit by Supported Skills"}, {"description": "Supported Skills deal 32% increased Damage"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 2, "colour": "D"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Qb2FjaGVyc01hcmsiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ab05aa26e0/PoachersMark.png", "support": false, "league": "Standard", "id": "41f553582ac2b8dde1e51ac4b86a81c57afd3e24e372c530cd272b183b8e75a7", "name": "", "typeLine": "Poacher's Mark", "baseType": "Poacher's Mark", "ilvl": 0, "identified": true, "corrupted": true, "properties": [{"name": "Physical, Spell, Curse, Mark", "values": [], "displayMode": 0}, {"name": "Level", "values": [["21 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["34 Mana", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["0.50 sec", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["72", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["159", 0]], "displayMode": 1, "type": 64}], "secDescrText": "Curses a single enemy, lowering their physical damage reduction, and adding physical damage to all hits against them. Attacking the cursed enemy will grant life and mana, and killing them will grant a frenzy charge. You can only have one Mark at a time.", "explicitMods": [{"description": "Cursed enemies have a 100% chance to grant a Frenzy Charge when slain"}, {"description": "Cursed enemies grant 51 Life when Hit by Attacks"}, {"description": "Cursed enemies grant 25 Mana when Hit by Attacks"}, {"description": "Cursed enemies have -20% to Physical Damage Reduction"}, {"description": "Cursed Enemies have a 5% chance to grant a Frenzy Charge when Hit"}, {"description": "Adds 32 to 48 Physical Damage to Hits against Cursed Enemies"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 3, "colour": "D"}
+ ],
+ "scourged": {"tier": 3}
+}

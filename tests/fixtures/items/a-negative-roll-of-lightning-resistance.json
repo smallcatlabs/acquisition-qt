@@ -1,20 +1,32 @@
 {
  "verified": false,
- "w": 2,
+ "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-a-negative-roll-of-lightning-resistance",
- "name": "Made Up",
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvRGllT2ZEZXN0aW55IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/1470dfcdce/DieOfDestiny.png",
+ "league": "Standard",
+ "id": "74ad32019a5dce1519f1d2ba5e87e14af999c34a5c4d527933817efaedce46ac",
+ "name": "Ventor's Gamble",
  "typeLine": "Gold Ring",
  "baseType": "Gold Ring",
- "ilvl": 84,
+ "rarity": "Unique",
+ "ilvl": 72,
  "identified": true,
- "explicitMods": [
-  {"description": "+13% to Fire and Cold Resistances"},
-  {"description": "-22% to Lightning Resistance"}
+ "requirements": [
+  {"name": "Level", "values": [["65", 0]], "displayMode": 0, "type": 62}
  ],
- "frameType": 2,
- "frameTypeId": "Rare",
+ "implicitMods": [
+  {"description": "+6% to [PlayerItemRarity|Item Rarity]"}
+ ],
+ "explicitMods": [
+  {"description": "+33 to maximum Life"},
+  {"description": "+16% to Cold Resistance"},
+  {"description": "-23% to Lightning Resistance"},
+  {"description": "14% increased Mana Reservation Efficiency of Skills"}
+ ],
+ "flavourText": ["In a blaze of glory,\r", "An anomaly defying all odds\r", "The \"unkillable\" beast met the divine\r", "And Ventor met his latest trophy."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1"
 }

@@ -438,7 +438,7 @@ void ItemLegacyTest::aFracturedUniqueIsFracturedUnique()
 }
 
 // An item of two kinds, in the order of LegacyKinds() whatever the order of
-// its members, is an item case: a-scourged-maul-with-a-crucible-tree.json
+// its members, is an item case: a-scourged-item.json
 // (tests/fixtures/items).
 
 // #837. The Labyrinth's font has enchanted nothing since 3.23. A real helmet
@@ -629,7 +629,7 @@ void ItemLegacyTest::anItemOfATypeThatCanNoLongerBeObtainedIsDiscontinued_data()
         << named(5, "", "", "Challenging Delirium Orb", "Challenging Delirium Orb")
         << gone.arg("3.23.0", "Challenging Delirium Orb");
     QTest::newRow("a map item of a league that ended")
-        << named(2, "Rare", "", "Coral Reef Chart", "Coral Reef Chart")
+        << named(2, "Rare", "Rune Song", "Coral Reef Chart", "Coral Reef Chart")
         << gone.arg("3.30.0", "Coral Reef Chart");
     QTest::newRow("a rare wand") << named(2, "Rare", "Rune Song", "Carved Wand", "Carved Wand")
                                  << gone.arg("3.27.0", "Carved Wand");
@@ -685,10 +685,12 @@ void ItemLegacyTest::aUniqueThatCanNoLongerBeObtainedIsDiscontinued_data()
     QTest::newRow("Kaltensoul") << unique("Kaltensoul", "Painted Buckler") << gone;
     QTest::newRow("First Snow") << unique("First Snow", "Cobalt Jewel") << gone;
     // The same unique as a foil.
-    QTest::newRow("a foil") << unique("Kaltensoul", "Painted Buckler", 9) << gone;
+    QTest::newRow("a foil") << unique("Kaltensoul", "Painted Buckler", 10) << gone;
+    // The other frame the API's reference gives a foil; no reply has had it.
+    QTest::newRow("a foil of frame 9") << unique("Kaltensoul", "Painted Buckler", 9) << gone;
     // The notes: uniques Path of Building's lists do not have, and one it
     // has and does not mark.
-    QTest::newRow("a unique map") << unique("The Beachhead", "Harbour Map")
+    QTest::newRow("a unique map") << unique("The Beachhead", "Map (Tier 15)")
                                   << gone + " since 3.28.0";
     QTest::newRow("a Harbinger piece")
         << unique("First Piece of Storms", "Callous Mask Piece") << gone + " since 3.28.0";

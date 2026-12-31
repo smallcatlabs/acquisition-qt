@@ -1,0 +1,36 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0F1cmlmeSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/ac2d013ed8/Aurify.png",
+ "support": true,
+ "league": "Standard",
+ "id": "350437310544751903804c28cbb80b68014f47d971e97c2b909e9f9366b91505",
+ "name": "",
+ "typeLine": "Blasphemy Support",
+ "baseType": "Blasphemy Support",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Support, Hex, Aura", "values": [], "displayMode": 0},
+  {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5},
+  {"name": "Reservation Override", "values": [["35% Mana", 0]], "displayMode": 0},
+  {"name": "Cooldown Time", "values": [["1.20 sec", 0]], "displayMode": 0}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["111", 0]], "displayMode": 1, "type": 65}
+ ],
+ "secDescrText": "Supports hex curse skills, turning them into auras that will apply their effect to all enemies in an area around you.",
+ "explicitMods": [
+  {"description": "Supported Curse Skills apply their Curses as Auras\nSupported Curse Skills also count as Aura Skills"},
+  {"description": "Using Supported Skills is Instant"},
+  {"description": "25% less Effect of Supported Curses"},
+  {"description": "76% increased Area of Effect of Supported Curse Skills"}
+ ],
+ "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+ "frameType": 4,
+ "frameTypeId": "Gem",
+ "socket": 0,
+ "colour": "I"
+}

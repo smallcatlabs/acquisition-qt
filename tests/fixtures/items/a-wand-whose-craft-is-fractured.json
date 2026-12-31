@@ -1,27 +1,54 @@
 {
  "verified": false,
  "w": 1,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9Db252b2tpbmdXYW5kIiwidyI6MSwiaCI6Mywic2NhbGUiOjEsImZyYWN0dXJlZCI6dHJ1ZX1d/28b54e6f65/ConvokingWand.png",
  "league": "Standard",
- "id": "made-up-668",
- "name": "Test Item",
+ "id": "099d05381bea2b6ced9913df2eb7cd0a293f8fcc0fc207771e1fbd40994fbe2f",
+ "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 0, "attr": "G", "sColour": "W"}
+ ],
+ "name": "Gale Needle",
  "typeLine": "Convoking Wand",
  "baseType": "Convoking Wand",
  "rarity": "Rare",
- "ilvl": 84,
+ "ilvl": 85,
  "identified": true,
- "explicitMods": [
-  {"description": "+38 to maximum Life"},
-  {
-   "description": "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost",
-   "flags": {"crafted": true, "fractured": true}
-  }
+ "properties": [
+  {"name": "Wand", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+28%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["36-67", 1]], "displayMode": 0, "type": 9},
+  {"name": "Elemental Damage", "values": [["2-25", 6]], "displayMode": 0, "type": 10},
+  {"name": "Critical Strike Chance", "values": [["8.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.50", 0]], "displayMode": 0, "type": 13}
  ],
- "fractured": true,
+ "requirements": [
+  {"name": "Level", "values": [["72", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["113", 0]], "displayMode": 1, "type": 63, "suffix": "(gem)"},
+  {"name": "Int", "values": [["242", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "Can roll Minion Modifiers"}
+ ],
+ "explicitMods": [
+  {"description": "Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost", "flags": {"fractured": true, "crafted": true}},
+  {"description": "Adds 2 to 25 Lightning Damage"},
+  {"description": "Gain 8% of Fire Damage as Extra Chaos Damage"},
+  {"description": "Minions deal 66% increased Damage"},
+  {"description": "Minions have 20% increased Attack and Cast Speed"},
+  {"description": "Minions have 5% chance to deal Double Damage"}
+ ],
  "frameType": 2,
  "frameTypeId": "Rare",
  "x": 0,
  "y": 0,
- "inventoryId": "Stash1"
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Cb25lT2ZmZXJpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/56bfbd6835/BoneOffering.png", "support": false, "league": "Standard", "id": "d19b6a4841f2412e3417e190d14f653b5b0616a4d94c77a5c20d507f00338faa", "name": "", "typeLine": "Bone Offering", "baseType": "Bone Offering", "ilvl": 0, "identified": true, "properties": [{"name": "Minion, Spell, Duration", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["33 Mana", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["1.00 sec", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Int", "values": [["155", 0]], "displayMode": 1, "type": 65}], "secDescrText": "Consumes a corpse, granting all of your minions the power to block both attacks and spells. The skill consumes other nearby corpses, increasing the duration for each corpse consumed.", "explicitMods": [{"description": "Base duration is 5.00 seconds"}, {"description": "Additional 1.00 seconds Base Duration per extra corpse Consumed"}, {"description": "Grants Minions +35% Chance to Block Attack Damage"}, {"description": "Grants Minions +34% Chance to Block Spell Damage"}, {"description": "10% increased Effect of Offering"}, {"description": "Grants Minions 4% of Life Regenerated per Second if they have Blocked recently"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "I"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9WaXRhbGl0eSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/ce80bbd0af/Vitality.png", "support": false, "league": "Standard", "id": "fb8cda580278c5184a71fea335a3d5581a8838e6fb74d2f75e8fcf402cf8c1c6", "name": "", "typeLine": "Vitality", "baseType": "Vitality", "ilvl": 0, "identified": true, "properties": [{"name": "Aura, Spell, AoE", "values": [], "displayMode": 0}, {"name": "Level", "values": [["18", 0]], "displayMode": 0, "type": 5}, {"name": "Reservation", "values": [["209 Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.20 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["66", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["113", 0]], "displayMode": 1, "type": 63}], "additionalProperties": [{"name": "Experience", "values": [["28790162/62895056", 0]], "displayMode": 2, "progress": 0.46, "type": 20}], "secDescrText": "Casts an aura that grants life regeneration to you and your allies.", "explicitMods": [{"description": "+1.7 metres to radius"}, {"description": "You and nearby Allies Regenerate 173.3 Life per second"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 1, "colour": "S"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9GbGVzaE9mZmVyaW5nIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/bfdcecf055/FleshOffering.png", "support": false, "league": "Standard", "id": "78af87357abaf74b509f00b895b4d36d7159257ab0ae7523d2ae3d6548c63bb1", "name": "", "typeLine": "Flesh Offering", "baseType": "Flesh Offering", "ilvl": 0, "identified": true, "properties": [{"name": "Minion, Spell, Duration", "values": [], "displayMode": 0}, {"name": "Level", "values": [["19", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["32 Mana", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["1.00 sec", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62}, {"name": "Int", "values": [["151", 0]], "displayMode": 1, "type": 65}], "additionalProperties": [{"name": "Experience", "values": [["23546382/212046017", 0]], "displayMode": 2, "progress": 0.11, "type": 20}], "secDescrText": "Consumes a corpse, which temporarily empowers your minions with swiftness. The skill consumes other nearby corpses, increasing the duration for each corpse consumed.", "explicitMods": [{"description": "Base duration is 5.00 seconds"}, {"description": "Additional 1.00 seconds Base Duration per extra corpse Consumed"}, {"description": "Grants Minions 29% increased Movement Speed"}, {"description": "Grants Minions 29% increased Cast Speed"}, {"description": "Grants Minions 29% increased Attack Speed"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 2, "colour": "I"}
+ ]
 }

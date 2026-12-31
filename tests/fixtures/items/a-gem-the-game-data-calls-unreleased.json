@@ -2,38 +2,37 @@
  "verified": false,
  "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9GcmVuenkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/6eaf6bf70d/Frenzy.png",
+ "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9CbGFkZVRyYXBTa2lsbEdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/dee7aad991/BladeTrapSkillGem.png",
+ "support": false,
  "league": "Standard",
- "id": "made-up-a-gem-the-game-data-calls-unreleased",
+ "id": "8d049d3b4cf7988ff44e8a90ca3509a2282ffad2fd9c22956c096e5a3fcc6386",
  "name": "",
  "typeLine": "Blade Trap",
  "baseType": "Blade Trap",
  "ilvl": 0,
  "identified": true,
- "support": false,
  "properties": [
-  {"name": "Attack, Projectile, Bow", "values": [], "displayMode": 0},
-  {"name": "Level", "values": [["16", 0]], "displayMode": 0, "type": 5},
-  {"name": "Cost", "values": [["10 Mana", 0]], "displayMode": 0},
-  {"name": "Attack Damage", "values": [["130.8% of base", 0]], "displayMode": 0},
-  {"name": "Effectiveness of Added Damage", "values": [["131%", 0]], "displayMode": 0},
-  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}
+  {"name": "Trap, Attack, AoE", "values": [], "displayMode": 0},
+  {"name": "Level", "values": [["5", 0]], "displayMode": 0, "type": 5},
+  {"name": "Cost", "values": [["11 Mana", 0]], "displayMode": 0},
+  {"name": "Attack Damage", "values": [["80.2% of base", 0]], "displayMode": 0},
+  {"name": "Effectiveness of Added Damage", "values": [["80%", 0]], "displayMode": 0},
+  {"name": "Quality", "values": [["+16%", 1]], "displayMode": 0, "type": 6}
  ],
  "requirements": [
-  {"name": "Level", "values": [["62", 0]], "displayMode": 0, "type": 62},
-  {"name": "Dex", "values": [["138", 0]], "displayMode": 1, "type": 64}
+  {"name": "Level", "values": [["27", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["64", 0]], "displayMode": 1, "type": 64}
  ],
  "additionalProperties": [
-  {"name": "Experience", "values": [["15264208/15264208", 0]], "displayMode": 2, "progress": 1, "type": 20}
+  {"name": "Experience", "values": [["1/250557", 0]], "displayMode": 2, "progress": 0, "type": 20}
  ],
- "nextLevelRequirements": [
-  {"name": "Level", "values": [["64", 0]], "displayMode": 0},
-  {"name": "Dex", "values": [["142", 0]], "displayMode": 1}
- ],
- "secDescrText": "Performs an attack with a ranged weapon that gives the character a frenzy charge if it hits. Frenzy charges increase your attack speed.",
+ "secDescrText": "Throws a trap which, once triggered, swings two copies of your equipped Dagger, Claw or One Handed Sword around it in circles, each repeatedly damaging enemies it spins through.",
  "explicitMods": [
-  {"description": "7% more Attack Damage per Frenzy Charge"},
-  {"description": "7% more Attack Speed per Frenzy Charge"}
+  {"description": "Trap lasts 4.8 seconds"},
+  {"description": "Rotates 4.8 times"},
+  {"description": "25% increased rotation speed if Dual Wielding"},
+  {"description": "Rotates +1 times if Dual Wielding"},
+  {"description": "Base radius is 1.7 metres"}
  ],
  "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
  "frameType": 4,

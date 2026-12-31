@@ -1,0 +1,25 @@
+1 item(s)
+
+=== Forbidden Tome
+id: db2b318759298180fe4f575ea0cd12e9b8842b405c454cf202f301f7dfabb5f6
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'sanctum research', item level 84, 1x1, count 1
+flags: identified
+properties:
+  Area Level = 83 (number 83)
+tooltip:
+  <center><font color='#fff'>Forbidden Tome</font><hr>
+  Area Level: <font color='#fff'>83</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Forbidden Tome
+  type_filters.category: Sanctum Research
+  map_filters.area_level = 83
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

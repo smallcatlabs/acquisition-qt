@@ -1,0 +1,21 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1B1enpsZVBpZWNlSmV3ZWxfR3JlYXRUYW5nbGUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/9035b9ffd4/PuzzlePieceJewel_GreatTangle.png",
+ "league": "Standard",
+ "id": "a93dcdcf96715770e545db0f9a59256de4463d7cb8469f1fc927818afa6fa27e",
+ "name": "",
+ "typeLine": "Cobalt Jewel",
+ "baseType": "Cobalt Jewel",
+ "rarity": "Unique",
+ "ilvl": 86,
+ "identified": false,
+ "corrupted": true,
+ "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

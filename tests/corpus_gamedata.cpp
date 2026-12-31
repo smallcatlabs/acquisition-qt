@@ -3,11 +3,12 @@
 
 // The game data the payload corpus needs (#246): not a test, run by hand.
 //
-//   corpus_gamedata <repoe-dir> <payloads-dir> <out-dir> [<realm>]
+//   corpus_gamedata <repoe-dir> <payloads-dir> <out-dir> [<realm> [<items-dir>]]
 //
 // <realm> is `pc` unless given. With `poe2` the replies are the
 // poe2-character-*.json of <payloads-dir> and the game data is Path of
-// Exile 2's (#644).
+// Exile 2's (#644). The files of <items-dir> are read too, each one item and
+// not a reply (tests/fixtures/items).
 //
 // <repoe-dir> is a directory of the RePoE files the application downloads,
 // laid out as the application keeps them (the `repoe` directory inside a data
@@ -271,11 +272,23 @@ namespace {
     };
 
     // Build every item of the corpus from this game data.
-    Corpus readCorpus(const GameData &game_data, const QDir &payloads, poe::Game game)
+    Corpus readCorpus(const GameData &game_data,
+                      const QDir &payloads,
+                      poe::Game game,
+                      const std::optional<QDir> &items)
     {
-        Corpus result;
+        std::vector<std::pair<QString, QByteArray>> replies;
         for (const QString &name : corpus::payloadFiles(payloads, game)) {
-            const QByteArray json = corpus::readFile(payloads.filePath(name));
+            replies.emplace_back(name, corpus::readFile(payloads.filePath(name)));
+        }
+        if (items) {
+            for (const QString &name : corpus::itemFiles(*items)) {
+                replies.emplace_back(name,
+                                     corpus::itemReply(corpus::readFile(items->filePath(name))));
+            }
+        }
+        Corpus result;
+        for (const auto &[name, json] : replies) {
             const corpus::Reply reply = corpus::readReply(game_data, name, json);
             result.dump << "##### " + name << reply.dump;
             result.logged << loggedLines(name, reply);
@@ -624,18 +637,21 @@ namespace {
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
-    const auto game = poe::GameOfRealm(argc == 5 ? QString::fromLocal8Bit(argv[4]) : "pc");
-    if ((argc != 4 && argc != 5) || !game) {
+    const auto game = poe::GameOfRealm(argc >= 5 ? QString::fromLocal8Bit(argv[4]) : "pc");
+    if (argc < 4 || argc > 6 || !game) {
         std::fprintf(stderr,
-                     "usage: corpus_gamedata <repoe-dir> <payloads-dir> <out-dir> [<realm>]\n");
+                     "usage: corpus_gamedata <repoe-dir> <payloads-dir> <out-dir> "
+                     "[<realm> [<items-dir>]]\n");
         return 2;
     }
     const QDir repoe(QString::fromLocal8Bit(argv[1]));
     const QDir payloads(QString::fromLocal8Bit(argv[2]));
     const QDir out(QString::fromLocal8Bit(argv[3]));
+    const auto items = argc == 6 ? std::optional(QDir(QString::fromLocal8Bit(argv[5])))
+                                 : std::nullopt;
 
     const auto whole_data = loadWhole(repoe, *game);
-    const Corpus whole = readCorpus(*whole_data, payloads, *game);
+    const Corpus whole = readCorpus(*whole_data, payloads, *game, items);
 
     std::set<QString> pseudo;
     for (const auto &[name, sources] : PseudoMods()) {
@@ -677,7 +693,7 @@ int main(int argc, char *argv[])
                                            domainsOf(repoe.filePath("base_items.min.json")));
 
     const auto excerpt_data = loadWhole(out, *game);
-    const Corpus excerpt = readCorpus(*excerpt_data, payloads, *game);
+    const Corpus excerpt = readCorpus(*excerpt_data, payloads, *game, items);
     const QStringList whole_sides = sidesOf(*whole_data, whole.asked.sided_lines);
     const QStringList excerpt_sides = sidesOf(*excerpt_data, excerpt.asked.sided_lines);
 

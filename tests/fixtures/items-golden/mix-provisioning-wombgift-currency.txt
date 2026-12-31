@@ -1,0 +1,28 @@
+1 item(s)
+
+=== Provisioning Wombgift
+id: ed16ae94c344324dba4832efb287274c02be02ce1ff9b33036010b0cbd35a21a
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'wombgifts', item level 69, 1x1, count 1
+flags: identified
+properties:
+  Item Level = 69 (number 69)
+  Requires {0} Hiveblood = 257 (number 257)
+tooltip:
+  <center><font color='#fff'>Provisioning Wombgift</font><hr>
+  Item Level: <font color='#fff'>69</font><br>
+  Requires <font color='#fff'>257</font> Hiveblood<br>
+  <hr>
+  <font color='#88f'>Can grow into an Armour or Jewellery item on the Genesis Tree</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Provisioning Wombgift
+  type_filters.category: Wombgifts
+  misc_filters.ilvl = 69
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,93 @@
+1 item(s)
+
+=== Superior Tyrant's Sekhem
+id: 92f609e008207a58f8bfce8f8bed49e5268e63141c9de3b5fa5d8fcaf77893b9
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'sceptres', item level 85, 2x3, count 1
+flags: path of building item
+influence: crusader, crusader
+sockets: B-B R (3 sockets, 2 linked; r1 g0 b2 w0)
+properties:
+  Attacks per Second = 1.25 (number 1.25)
+  Critical Strike Chance = 7.00% (number 7)
+  Physical Damage = 47-87
+  Quality = 9 (number 9)
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 83.75 (physical 83.75, elemental 0, chaos 0)
+requirements: Int 99, Str 99
+mod table:
+  #% increased Cold Spell Damage = 26
+  #% increased Elemental Damage = 26
+  #% increased Fire Spell Damage = 26
+  #% increased Lightning Spell Damage = 26
+  implicit #% increased Elemental Damage = 26
+  pseudo #% increased Burning Damage = 26
+  pseudo #% increased Cold Damage = 26
+  pseudo #% increased Cold Damage with Attack Skills = 26
+  pseudo #% increased Elemental Damage with Attack Skills = 26
+  pseudo #% increased Fire Damage = 26
+  pseudo #% increased Fire Damage with Attack Skills = 26
+  pseudo #% increased Lightning Damage = 26
+  pseudo #% increased Lightning Damage with Attack Skills = 26
+path of building:
+  Item Class: Sceptres
+  Rarity: Rare
+  Superior Tyrant's Sekhem
+  --------
+  Sceptre
+  Quality: +9% (augmented)
+  Physical Damage: 47-87 (augmented)
+  Critical Strike Chance: 7.00%
+  Attacks per Second: 1.25
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Str: 99
+  Int: 99
+  --------
+  Sockets: B-B R 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  26% increased Elemental Damage
+  --------
+  Unidentified
+  --------
+  Crusader Item
+tooltip:
+  <center><font color='#fff'>Superior Tyrant's Sekhem</font><hr>
+  Sceptre<br>
+  Quality: <font color='#88f'>+9%</font><br>
+  Physical Damage: <font color='#88f'>47-87</font><br>
+  Critical Strike Chance: <font color='#fff'>7.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.25</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Str <font color='#fff'>99</font>, Int <font color='#fff'>99</font><br>
+  <hr>
+  <font color='#88f'>26% increased Elemental Damage</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Superior Tyrant's Sekhem
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Mace; Sceptres
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.25
+  weapon_filters.crit = 7
+  weapon_filters.dps = 83.75
+  weapon_filters.pdps = 83.75
+  socket_filters.sockets: 3 (r1 g0 b2 w0)
+  socket_filters.links: 2 (r1 g0 b2 w0)
+  req_filters.str = 99
+  req_filters.int = 99
+  misc_filters.quality = 9
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.dex
+  yes: acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

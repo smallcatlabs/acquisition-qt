@@ -1,19 +1,35 @@
 {
  "verified": false,
- "w": 2,
+ "w": 1,
  "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
- "id": "made-up-a-ring-with-catalyst-quality",
- "name": "Made Up",
- "typeLine": "Gold Ring",
- "baseType": "Gold Ring",
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQW1ldGh5c3RSaW5nIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/804d781735/AmethystRing.png",
+ "league": "Standard",
+ "id": "95d3d47ea3f05d1389b9bdf67570cbb3ce675a36a3950e831613950c7ec92576",
+ "name": "Pain Turn",
+ "typeLine": "Amethyst Ring",
+ "baseType": "Amethyst Ring",
+ "rarity": "Rare",
  "ilvl": 84,
  "identified": true,
+ "properties": [
+  {"name": "Quality (Attribute Modifiers)", "values": [["+20%", 1]], "displayMode": 0, "type": 6}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["65", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "+9% to Chaos Resistance"}
+ ],
+ "explicitMods": [
+  {"description": "+63 to Strength"},
+  {"description": "+63 to Dexterity"},
+  {"description": "+46 to maximum Energy Shield"},
+  {"description": "+14% to [PlayerItemRarity|Item Rarity]"},
+  {"description": "15% faster start of Energy Shield Recharge", "flags": {"crafted": true}}
+ ],
  "frameType": 2,
  "frameTypeId": "Rare",
- "properties": [
-  {"displayMode": 0, "name": "Quality (Attribute Modifiers)", "values": [["+20%", 1]]}
- ],
  "x": 0,
- "y": 0
+ "y": 0,
+ "inventoryId": "Stash1"
 }

@@ -1,0 +1,19 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9Db3NtaWNDb3JlU3VwcG9ydGVyVmF1bHRLZXkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/16d2e6b54d/CosmicCoreSupporterVaultKey.png",
+ "league": "Standard",
+ "id": "043b177938f3cddeabfbc327d546a1bed6819e9c1d7efd86fbdf8bfc22626b27",
+ "name": "",
+ "typeLine": "Voidborn Reliquary Key",
+ "baseType": "Voidborn Reliquary Key",
+ "ilvl": 0,
+ "identified": true,
+ "flavourText": ["An heirloom of the champions of Wraeclast\r", "Lies forgotten in an abandoned reliquary\r", "Born of a starry void from which time cannot escape"],
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}
