@@ -378,7 +378,7 @@ void LegacyBaseImplicitTest::anEldritchImplicitIsNotTheBases()
 {
     const QStringList lines{"25% less Accuracy Rating", "+30 to maximum Life"};
     QVERIFY(!legacyOf(gear("Cloudwhisper Boots", lines)).empty());
-    for (const QString &influence : {R"(, "searing": true)", R"(, "tangled": true)"}) {
+    for (const char *influence : {R"(, "searing": true)", R"(, "tangled": true)"}) {
         QCOMPARE(legacyOf(gear("Cloudwhisper Boots", lines, influence)), std::vector<ItemLegacy>());
     }
 }
