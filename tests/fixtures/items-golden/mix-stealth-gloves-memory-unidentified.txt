@@ -1,0 +1,52 @@
+1 item(s)
+
+=== Stealth Gloves
+id: c31a789a675473729a8f5e7a98107d5c7d56a610aa3ab2f0a25f00f8ce23cc4d
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'gloves', item level 75, 2x2, count 1
+flags: path of building item
+sockets: G G G (3 sockets, 1 linked; r0 g3 b0 w0)
+properties:
+  Evasion Rating = 244 (number 244)
+  Memory Strands = 13 (number 13)
+requirements: Dex 97
+path of building:
+  Item Class: Gloves
+  Rarity: Magic
+  Stealth Gloves
+  --------
+  Evasion Rating: 244
+  Memory Strands: 13
+  --------
+  Requirements:
+  Dexterity: 97
+  --------
+  Sockets: G G G 
+  --------
+  Item Level: 75
+  --------
+  Unidentified
+tooltip:
+  <center><font color='#fff'>Stealth Gloves</font><hr>
+  Evasion Rating: <font color='#fff'>244</font><br>
+  Memory Strands: <font color='#fff'>13</font><br>
+  <hr>
+  Requires Dexterity <font color='#fff'>97</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Stealth Gloves
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Magic; Any Non-Unique
+  armour_filters.ev = 244
+  socket_filters.sockets: 3 (r0 g3 b0 w0)
+  socket_filters.links: 1 (r0 g1 b0 w0)
+  req_filters.dex = 97
+  misc_filters.ilvl = 75
+  0: req_filters.lvl, req_filters.str, req_filters.int, misc_filters.quality
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

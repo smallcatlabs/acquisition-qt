@@ -1,0 +1,22 @@
+1 item(s)
+
+=== Incense of Keth
+id: e8c816774337e80d73b6c5fe916a1c3ce38d9e1268cc267fc1a1da53fa543085
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'heist targets', item level 69, 2x2, count 1
+flags: identified
+tooltip:
+  <center><font color='#fff'>Incense of Keth</font><hr>
+  </center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Incense of Keth
+  type_filters.category: Any Currency; Heist Targets
+  misc_filters.ilvl = 69
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

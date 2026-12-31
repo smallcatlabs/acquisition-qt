@@ -1,0 +1,35 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL1NoaWVsZFN0cjciLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MX1d/80f9f1abea/ShieldStr7.png",
+ "league": "Standard",
+ "id": "773907a3f5dfb140ac5cbe29c25d26b88ad03e8a28efc225ae23572682fbbf88",
+ "influences": {"elder": true},
+ "elder": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "",
+ "typeLine": "Pinnacle Tower Shield",
+ "baseType": "Pinnacle Tower Shield",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": false,
+ "properties": [
+  {"name": "Chance to Block", "values": [["25%", 0]], "displayMode": 0, "type": 15},
+  {"name": "Armour", "values": [["492", 0]], "displayMode": 0, "type": 16}
+ ],
+ "requirements": [
+  {"name": "Strength", "values": [["159", 0]], "displayMode": 1, "type": 63}
+ ],
+ "implicitMods": [
+  {"description": "+22 to maximum Life"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

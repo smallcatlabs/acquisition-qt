@@ -1,0 +1,25 @@
+1 item(s)
+
+=== Facetor's Lens
+id: bd52c847481be7a0b5450b18d833c4c003ac8971d92abaa01cf67bb6f83cc172
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Stored Experience: {0} = 350000000 (number 350000000)
+tooltip:
+  <center><font color='#fff'>Facetor's Lens</font><hr>
+  Stored Experience: <font color='#fff'>350000000</font><br>
+  <hr>
+  <font color='#88f'>Adds stored experience to a gem, up to its maximum level</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Facetor's Lens
+  type_filters.category: Any Currency; Stackable Currency
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

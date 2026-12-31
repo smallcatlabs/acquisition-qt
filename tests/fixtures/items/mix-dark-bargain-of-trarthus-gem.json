@@ -1,0 +1,40 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Ta2VsZXRhbENoYWlucyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJndCI6dHJ1ZX1d/c287db047a/SkeletalChains.png",
+ "support": false,
+ "league": "Standard",
+ "id": "1d17027d885d247a8eee998057bb2d6b00cadd7657f4c76a8d210099e8003f45",
+ "name": "",
+ "typeLine": "Dark Bargain of Trarthus",
+ "baseType": "Dark Bargain of Trarthus",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Spell, AoE, Chaos, Nova", "values": [], "displayMode": 0},
+  {"name": "Level", "values": [["1", 0]], "displayMode": 0, "type": 5},
+  {"name": "Cost", "values": [["7 Mana", 0]], "displayMode": 0},
+  {"name": "Cast Time", "values": [["0.50 sec", 0]], "displayMode": 0},
+  {"name": "Critical Strike Chance", "values": [["10.00%", 0]], "displayMode": 0}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["28", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["67", 0]], "displayMode": 1, "type": 65}
+ ],
+ "additionalProperties": [
+  {"name": "Experience", "values": [["1/199345", 0]], "displayMode": 2, "progress": 0, "type": 20}
+ ],
+ "secDescrText": "This spell deals chaos damage in an area around you. Casting this spell will cause you to gain Ruin. If this spell inflicts your seventh Ruin, it will [Sacrifice] a large portion of your life to deal extra chaos damage based on the amount [Sacrifice|Sacrificed], and remove all Ruin from you.",
+ "explicitMods": [
+  {"description": "Deals 24 to 36 Chaos Damage"},
+  {"description": "50% less Damage with Ailments"},
+  {"description": "Gain one Ruin on use\nReaching seven Ruin will [Sacrifice] 50% of your Life to deal\n600% of [Sacrifice|Sacrificed] Life as Chaos Damage"}
+ ],
+ "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.",
+ "frameType": 4,
+ "frameTypeId": "Gem",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

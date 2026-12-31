@@ -1,0 +1,22 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BbmdlckJvc3NNZW1vcnlLZXkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/ae34835f3f/AngerBossMemoryKey.png",
+ "stackSize": 6,
+ "maxStackSize": 10000,
+ "league": "Standard",
+ "id": "d236dc68acd69973a452d9b3eb887b34c4f8bb0f4cc55c47d2afa24c132ad133",
+ "name": "",
+ "typeLine": "Echo of Trauma",
+ "baseType": "Echo of Trauma",
+ "ilvl": 0,
+ "identified": true,
+ "descrText": "Open portals to the Moment of Trauma to face the Incarnation of Fear by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location.",
+ "flavourText": ["A single harsh word can haunt us forever."],
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

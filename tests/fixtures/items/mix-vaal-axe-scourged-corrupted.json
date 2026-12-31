@@ -1,0 +1,65 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kQXhlcy9BdHppcmlzRGlzZmF2b3VyIiwidyI6MiwiaCI6NCwic2NhbGUiOjEsInNjb3VyZ2VkIjozfV0/05c91898c9/AtzirisDisfavour.png",
+ "league": "Standard",
+ "id": "0a068f45b985960e159067e5eec6fa2390cd7c15099a8374085e4472152b38d6",
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Atziri's Disfavour",
+ "typeLine": "Vaal Axe",
+ "baseType": "Vaal Axe",
+ "rarity": "Unique",
+ "ilvl": 72,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Two Handed Axe", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["388-521", 1]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.32", 1]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.5", 1]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["80", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+  {"name": "Str", "values": [["158", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["76", 0]], "displayMode": 1, "type": 64},
+  {"name": "Int", "values": [["47", 0]], "displayMode": 1, "type": 65, "suffix": "(gem)"}
+ ],
+ "scourgeMods": [
+  "9% reduced Enemy Stun Threshold",
+  "Deal no Cold Damage"
+ ],
+ "implicitMods": [
+  {"description": "25% chance to Maim on Hit"}
+ ],
+ "explicitMods": [
+  {"description": "+2 to Level of Socketed Support Gems"},
+  {"description": "Adds 219 to 260 Physical Damage"},
+  {"description": "15% increased Attack Speed"},
+  {"description": "25% chance to cause Bleeding on Hit"},
+  {"description": "+0.2 metres to Weapon Range"}
+ ],
+ "flavourText": ["\"I do not believe in disguising my disappointment.\"\r", "- Atziri, Queen of the Vaal"],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L1N1cHBvcnRQbHVzL0JydXRhbGl0eVBsdXMiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/9553670260/BrutalityPlus.png", "support": true, "league": "Standard", "id": "576d79605f9f2a962f704b7988ff0e954f2d0257345ce0d7c1b82cb8fa99e866", "name": "", "typeLine": "Awakened Brutality Support", "baseType": "Awakened Brutality Support", "ilvl": 0, "identified": true, "corrupted": true, "properties": [{"name": "Physical, Support", "values": [], "displayMode": 0}, {"name": "Level", "values": [["5 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["140%", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["80", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["126", 0]], "displayMode": 1, "type": 63}], "secDescrText": "Supports any skill that deals damage.", "explicitMods": [{"description": "Supported Skills deal 44% more Physical Damage"}, {"description": "Supported Skills deal no Chaos Damage"}, {"description": "Supported Skills have 10% chance to Crush Enemies for 4 seconds on Hit"}, {"description": "Supported Skills deal no Elemental Damage"}, {"description": "Supported Skills deal 10% increased Physical Damage"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 1, "colour": "S"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L011bHRpcGxlVG90ZW1zIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/dc8f032f0b/MultipleTotems.png", "support": true, "league": "Standard", "id": "075c2e69d2eba09ebedec5d65ba7403852d77fcecd5fa9d76d402a20e0c258f0", "name": "", "typeLine": "Multiple Totems Support", "baseType": "Multiple Totems Support", "ilvl": 0, "identified": true, "properties": [{"name": "Totem, Support", "values": [], "displayMode": 0}, {"name": "Level", "values": [["18", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["140%", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["68", 0]], "displayMode": 1, "type": 63}, {"name": "Int", "values": [["47", 0]], "displayMode": 1, "type": 65}], "additionalProperties": [{"name": "Experience", "values": [["39492567/86794448", 0]], "displayMode": 2, "progress": 0.46, "type": 20}], "secDescrText": "Supports skills which summon totems.", "explicitMods": [{"description": "Supported Skills have +2 to maximum number of Summoned Totems"}, {"description": "Supported Skills Summon two Totems instead of one"}, {"description": "Supported Skills deal 23% less Damage"}, {"description": "Supported Skills have 10% increased Totem Placement speed"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 2, "colour": "S"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L2ltcGFsZSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/a974bd1dc1/impale.png", "support": true, "league": "Standard", "id": "1c29bfe75e3a1800f984ad324e627abff3df1769fbac59036a1a6b92d951d04a", "name": "", "typeLine": "Impale Support", "baseType": "Impale Support", "ilvl": 0, "identified": true, "properties": [{"name": "Attack, Physical, Support", "values": [], "displayMode": 0}, {"name": "Level", "values": [["19", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["130%", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["47", 0]], "displayMode": 1, "type": 63}, {"name": "Dex", "values": [["68", 0]], "displayMode": 1, "type": 64}], "additionalProperties": [{"name": "Experience", "values": [["5016102/211508743", 0]], "displayMode": 2, "progress": 0.02, "type": 20}], "secDescrText": "Supports attack skills.", "explicitMods": [{"description": "Supported Attacks have 60% chance to Impale Enemies on Hit"}, {"description": "Supported Attacks have 37% increased Impale Effect"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 3, "colour": "D"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L211bHRpcGxlYXR0YWNrcyIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/49bb71ab5f/multipleattacks.png", "support": true, "league": "Standard", "id": "fbd21d6051f9829d6b42461cea7db8f8775247f5c8d3e0824e6f907d4a7b7127", "name": "", "typeLine": "Multistrike Support", "baseType": "Multistrike Support", "ilvl": 0, "identified": true, "properties": [{"name": "Attack, Melee, Support", "values": [], "displayMode": 0}, {"name": "Level", "values": [["18", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["150%", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["68", 0]], "displayMode": 1, "type": 63}, {"name": "Dex", "values": [["47", 0]], "displayMode": 1, "type": 64}], "additionalProperties": [{"name": "Experience", "values": [["71321595/86794448", 0]], "displayMode": 2, "progress": 0.82, "type": 20}], "secDescrText": "Supports melee attack skills, making them repeat twice when used, targeting a random enemy each time. Cannot support Vaal skills, channelling skills, travel skills, retaliation skills or triggered skills.", "explicitMods": [{"description": "Supported Skills Repeat 2 additional times"}, {"description": "Supported Skills have 43% more Melee Attack Speed"}, {"description": "Supported Skills deal 21% less Attack Damage"}, {"description": "Supported Skills deal 10% increased Melee Damage"}, {"description": "First Repeat of Supported Skills deals 22% more Damage"}, {"description": "Second Repeat of Supported Skills deals 44% more Damage"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 4, "colour": "S"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0luY3JlYXNlZFBoeXNpY2FsRGFtYWdlIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/99e02beaac/IncreasedPhysicalDamage.png", "support": true, "league": "Standard", "id": "8f0cee60c8328f99b234d2565ed515c3594d63299dc60589dfa18e474ca1d02c", "name": "", "typeLine": "Melee Physical Damage Support", "baseType": "Melee Physical Damage Support", "ilvl": 0, "identified": true, "properties": [{"name": "Melee, Physical, Support, Attack", "values": [], "displayMode": 0}, {"name": "Level", "values": [["19", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["130%", 0]], "displayMode": 0}, {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6}], "requirements": [{"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["108", 0]], "displayMode": 1, "type": 63}], "additionalProperties": [{"name": "Experience", "values": [["36369128/212002638", 0]], "displayMode": 2, "progress": 0.17, "type": 20}], "secDescrText": "Supports melee attack skills.", "explicitMods": [{"description": "Supported Skills deal 48% more Melee Physical Damage"}, {"description": "Supported Skills deal 48% more Damage with Bleeding and Poison caused by Melee Hits"}, {"description": "Supported Skills deal 10% increased Melee Physical Damage"}, {"description": "Supported Skills have 10% less Attack Speed"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 5, "colour": "S"}
+ ],
+ "scourged": {"tier": 3}
+}

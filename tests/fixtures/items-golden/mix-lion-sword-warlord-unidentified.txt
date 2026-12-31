@@ -1,0 +1,81 @@
+1 item(s)
+
+=== Lion Sword
+id: cbeba376cb9b0e8ef9434971f02c27bb9e701618f010cecbac8de60d6be62a6f
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'two hand swords', item level 85, 2x4, count 1
+flags: path of building item
+influence: warlord, warlord
+sockets: G G-G G (4 sockets, 2 linked; r0 g4 b0 w0)
+properties:
+  Attacks per Second = 1.45 (number 1.45)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 69-115
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 133.4 (physical 133.4, elemental 0, chaos 0)
+requirements: Dex 122, Str 104
+mod table:
+  +# to Strength and Dexterity = 50
+  +# total maximum Life = 25
+  +# total to Dexterity = 50
+  +# total to Strength = 50
+  implicit +# to Strength and Dexterity = 50
+path of building:
+  Item Class: Two Hand Swords
+  Rarity: Rare
+  Lion Sword
+  --------
+  Two Handed Sword
+  Physical Damage: 69-115
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.45
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Str: 104
+  Dex: 122
+  --------
+  Sockets: G G-G G 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +50 to Strength and Dexterity
+  --------
+  Unidentified
+  --------
+  Warlord Item
+tooltip:
+  <center><font color='#fff'>Lion Sword</font><hr>
+  Two Handed Sword<br>
+  Physical Damage: <font color='#fff'>69-115</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.45</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Str <font color='#fff'>104</font>, Dex <font color='#fff'>122</font><br>
+  <hr>
+  <font color='#88f'>+50 to Strength and Dexterity</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Lion Sword
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Swords
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.45
+  weapon_filters.crit = 5
+  weapon_filters.dps = 133.4
+  weapon_filters.pdps = 133.4
+  socket_filters.sockets: 4 (r0 g4 b0 w0)
+  socket_filters.links: 2 (r0 g2 b0 w0)
+  req_filters.str = 104
+  req_filters.dex = 122
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.int, misc_filters.quality
+  yes: acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

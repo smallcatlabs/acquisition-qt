@@ -1,0 +1,45 @@
+1 item(s)
+
+=== Intruding Hooded Cloak of Efficiency
+id: 8faf8f585c18ae6e1bc026ce2530813734ba2f1769dc30a7f61b676395f8ee57
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'heist cloaks', item level 83, 2x2, count 1
+flags: identified
+properties:
+  Any Heist member can equip this item. = 
+requirements: Level {0} in {1} 4
+mod table:
+  #% increased Movement Speed while area is not in Lockdown\nPlayers have #% increased Movement Speed while area is not in Lockdown = 8
+  #% increased Travel Fee = -7
+  #% increased raising of Alert Level = -4
+  #% reduced Travel Fee = 7
+  #% reduced raising of Alert Level = 4
+  explicit #% increased Movement Speed while area is not in Lockdown\nPlayers have #% increased Movement Speed while area is not in Lockdown = 8
+  explicit #% increased Travel Fee = -7
+  explicit #% reduced Travel Fee = 7
+  implicit #% increased raising of Alert Level = -4
+  implicit #% reduced raising of Alert Level = 4
+tooltip:
+  <center><font color='#fff'>Intruding Hooded Cloak of Efficiency</font><hr>
+  Any Heist member can equip this item.<br>
+  <hr>
+  Requires Level <font color='#fff'>4</font> in <font color='#fff'>Any Job</font><br>
+  <hr>
+  <font color='#88f'>4% reduced raising of Alert Level</font><br>
+  <hr>
+  <font color='#88f'>7% reduced Travel Fee<br>
+  8% increased Movement Speed while area is not in Lockdown<br>
+  Players have 8% increased Movement Speed while area is not in Lockdown</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Intruding Hooded Cloak of Efficiency
+  type_filters.category: Any Heist Equipment; Heist Cloaks
+  type_filters.rarity: Magic; Any Non-Unique
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

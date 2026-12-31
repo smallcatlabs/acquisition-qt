@@ -1,0 +1,28 @@
+1 item(s)
+
+=== Hollow Fossil
+id: 2b9cc6ed5f943994b606e69da26f52a4b1ac68b74e3729b5816b07b772da065b
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 7
+flags: identified
+properties:
+  Applies to = Weapons, Helmets, Boots, Gloves, Body Armour
+  Stack Size = 7/10
+tooltip:
+  <center><font color='#fff'>Hollow Fossil</font><hr>
+  Stack Size: <font color='#fff'>7/10</font><br>
+  Applies to: <font color='#fff'>Weapons, Helmets, Boots, Gloves, Body Armour</font><br>
+  <hr>
+  <font color='#88f'>Has an Abyssal socket</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Hollow Fossil
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 7
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

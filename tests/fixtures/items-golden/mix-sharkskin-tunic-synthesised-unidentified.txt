@@ -1,0 +1,65 @@
+1 item(s)
+
+=== Synthesised Sharkskin Tunic
+id: 2421c0a7d128f4346f808a8c951c27b9150a6b4cf3984e636b62c8feeff77cdd
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'body armours', item level 85, 2x3, count 1
+flags: synthesized, path of building item
+influence: synthesised, synthesised
+sockets: G-R G (3 sockets, 2 linked; r1 g2 b0 w0)
+properties:
+  Evasion Rating = 621 (number 621)
+requirements: Dex 152
+mod table:
+  +# to Dexterity = 7
+  +# total to Dexterity = 7
+  implicit +# to Dexterity = 7
+path of building:
+  Item Class: Body Armours
+  Rarity: Rare
+  Synthesised Sharkskin Tunic
+  --------
+  Evasion Rating: 621
+  --------
+  Requirements:
+  Dexterity: 152
+  --------
+  Sockets: G-R G 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +7 to Dexterity
+  --------
+  Unidentified
+  --------
+  Synthesised Item
+tooltip:
+  <center><font color='#fff'>Synthesised Sharkskin Tunic</font><hr>
+  Evasion Rating: <font color='#fff'>621</font><br>
+  <hr>
+  Requires Dexterity <font color='#fff'>152</font><br>
+  <hr>
+  <font color='#88f'>+7 to Dexterity</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Synthesised Sharkskin Tunic
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ev = 621
+  socket_filters.sockets: 3 (r1 g2 b0 w0)
+  socket_filters.links: 2 (r1 g1 b0 w0)
+  req_filters.dex = 152
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Synthesised
+  0: req_filters.lvl, req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.synthesised_item
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

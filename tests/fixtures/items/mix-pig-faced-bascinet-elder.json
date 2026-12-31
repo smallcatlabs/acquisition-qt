@@ -1,0 +1,46 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL1ViZXJFbGRlckhlbG0iLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/1b4e79354b/UberElderHelm.png",
+ "league": "Standard",
+ "id": "8cec9c70cffbbed61e2fa8738f266569e49445c3555dee3f61c1eb1bd6561060",
+ "influences": {"elder": true},
+ "elder": true,
+ "sockets": [
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "S", "sColour": "R"}
+ ],
+ "name": "The Devourer of Minds",
+ "typeLine": "Pig-Faced Bascinet",
+ "baseType": "Pig-Faced Bascinet",
+ "rarity": "Unique",
+ "ilvl": 87,
+ "identified": true,
+ "properties": [
+  {"name": "Armour", "values": [["452", 1]], "displayMode": 0, "type": 16},
+  {"name": "Evasion Rating", "values": [["314", 1]], "displayMode": 0, "type": 17}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["63", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["85", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["62", 0]], "displayMode": 1, "type": 64}
+ ],
+ "explicitMods": [
+  {"description": "+49 to Intelligence"},
+  {"description": "86% increased Armour and Evasion"},
+  {"description": "+1 to Level of all Minion Skill Gems"},
+  {"description": "25% increased Light Radius"},
+  {"description": "Minions have the same maximum number of Endurance, Frenzy and Power Charges as you"},
+  {"description": "Minions count as having the same number of\nEndurance, Frenzy and Power Charges as you"}
+ ],
+ "flavourText": ["The Decay infects thought itself, leaving nothing\r", "but hollow husks filled with virulent void..."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

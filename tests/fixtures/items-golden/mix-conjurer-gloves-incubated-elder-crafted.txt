@@ -1,0 +1,98 @@
+1 item(s)
+
+=== Damnation Fist Conjurer Gloves
+id: 15b81e532e2cc3c58e5b968cdf2ce9210883f620f45e26bd21ec057eee660eb7
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'gloves', item level 81, 2x2, count 1
+flags: identified, crafted, path of building item
+influence: elder, elder
+sockets: B-B-B-B (4 sockets, 4 linked; r0 g0 b4 w0)
+properties:
+  Energy Shield = 44 (number 44)
+  Quality = 20 (number 20)
+requirements: Int 79, Level 64
+mod table:
+  #% increased Poison Duration = 13
+  +# to maximum Life = 65
+  +# to maximum Mana = 56
+  +# total maximum Life = 65
+  +# total maximum Mana = 56
+  +#% to Chaos Damage over Time Multiplier = 15
+  +#% to Cold Resistance = 30
+  +#% total Elemental Resistance = 30
+  +#% total Resistance = 30
+  +#% total to Cold Resistance = 30
+  Socketed Gems are Supported by Level # Chance to Poison Support = 18
+  crafted +# to maximum Life = 65
+  explicit #% increased Poison Duration = 13
+  explicit +# to maximum Life = 65
+  explicit +# to maximum Mana = 56
+  explicit +#% to Chaos Damage over Time Multiplier = 15
+  explicit +#% to Cold Resistance = 30
+  explicit Socketed Gems are Supported by Level # Chance to Poison Support = 18
+path of building:
+  Item Class: Gloves
+  Rarity: Rare
+  Damnation Fist
+  Conjurer Gloves
+  --------
+  Quality: +20% (augmented)
+  Energy Shield: 44 (augmented)
+  --------
+  Requirements:
+  Level: 64
+  Int: 79
+  --------
+  Sockets: B-B-B-B 
+  --------
+  Item Level: 81
+  --------
+  { Explicit Modifier }
+  Socketed Gems are Supported by Level 18 Chance to Poison Support
+  { Explicit Modifier }
+  +15% to Chaos Damage over Time Multiplier
+  { Explicit Modifier }
+  +56 to maximum Mana
+  { Explicit Modifier }
+  +30% to Cold Resistance
+  { Explicit Modifier }
+  13% increased Poison Duration
+  { Master Crafted Prefix Modifier }
+  +65 to maximum Life
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Damnation Fist Conjurer Gloves</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Energy Shield: <font color='#88f'>44</font><br>
+  <hr>
+  Requires Level <font color='#fff'>64</font>, Int <font color='#fff'>79</font><br>
+  <hr>
+  <font color='#88f'>Socketed Gems are Supported by Level 18 Chance to Poison Support<br>
+  +15% to Chaos Damage over Time Multiplier<br>
+  +56 to maximum Mana<br>
+  +30% to Cold Resistance<br>
+  13% increased Poison Duration</font><br>
+  <font color='#b4b4ff'>+65 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Stacked Decks"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Damnation Fist Conjurer Gloves
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 44
+  socket_filters.sockets: 4 (r0 g0 b4 w0)
+  socket_filters.links: 4 (r0 g0 b4 w0)
+  req_filters.lvl = 64
+  req_filters.int = 79
+  misc_filters.quality = 20
+  misc_filters.ilvl = 81
+  acquisition.legacy: Any legacy; Incubated
+  0: req_filters.str, req_filters.dex
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

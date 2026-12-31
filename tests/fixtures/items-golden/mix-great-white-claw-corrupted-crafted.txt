@@ -1,0 +1,132 @@
+1 item(s)
+
+=== Onslaught Impaler Great White Claw
+id: b7f4ecbb9a3e5a4d8873b1f00d9e93d1549213104d573351f9929f6078b54b67
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'claws', item level 84, 2x2, count 1
+flags: identified, corrupted, crafted, path of building item
+sockets: B-B G (3 sockets, 2 linked; r0 g1 b2 w0)
+properties:
+  Attacks per Second = 1.64 (number 1.64)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 99-241
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 278.8 (physical 278.8, elemental 0, chaos 0)
+requirements: Dex 81, Int 117, Level 64
+mod table:
+  #% chance to Poison on Hit = 44
+  #% increased Attack Speed = 26
+  #% increased Damage with Poison = 35
+  #% increased Physical Damage = 101
+  +# to maximum Mana = 136
+  +# total maximum Mana = 136
+  +#% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres = 39
+  +#% total Attack Speed = 26
+  +#% total increased Physical Damage = 101
+  Adds # to # Damage to Attacks = 16.5
+  Adds # to # Physical Damage = 16.5
+  Grants # Life per Enemy Hit = 46
+  crafted #% chance to Poison on Hit = 19
+  crafted #% increased Physical Damage = 101
+  explicit #% chance to Poison on Hit = 44
+  explicit #% increased Attack Speed = 26
+  explicit #% increased Damage with Poison = 35
+  explicit #% increased Physical Damage = 101
+  explicit +# to maximum Mana = 136
+  explicit +#% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres = 39
+  explicit Adds # to # Physical Damage = 16.5
+  implicit Grants # Life per Enemy Hit = 46
+  pseudo Adds # to # Physical Damage to Attacks = 16.5
+path of building:
+  Item Class: Claws
+  Rarity: Rare
+  Onslaught Impaler
+  Great White Claw
+  --------
+  Claw
+  Quality: +20% (augmented)
+  Physical Damage: 99-241 (augmented)
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.64 (augmented)
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 64
+  Dex: 81
+  Int: 117
+  --------
+  Sockets: B-B G 
+  --------
+  Item Level: 84
+  --------
+  { Implicit Modifier }
+  Grants 46 Life per Enemy Hit
+  --------
+  { Explicit Modifier }
+  Adds 11 to 22 Physical Damage
+  { Explicit Modifier }
+  26% increased Attack Speed
+  { Explicit Modifier }
+  +136 to maximum Mana
+  { Explicit Modifier }
+  35% increased Damage with Poison
+  { Explicit Modifier }
+  +39% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres
+  { Explicit Modifier }
+  25% chance to Poison on Hit
+  { Master Crafted Modifier }
+  101% increased Physical Damage
+  { Master Crafted Modifier }
+  19% chance to Poison on Hit
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Onslaught Impaler Great White Claw</font><hr>
+  Claw<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>99-241</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.64</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>64</font>, Dex <font color='#fff'>81</font>, Int <font color='#fff'>117</font><br>
+  <hr>
+  <font color='#88f'>Grants 46 Life per Enemy Hit</font><br>
+  <hr>
+  <font color='#88f'>Adds 11 to 22 Physical Damage<br>
+  26% increased Attack Speed<br>
+  +136 to maximum Mana<br>
+  35% increased Damage with Poison<br>
+  +39% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres<br>
+  25% chance to Poison on Hit</font><br>
+  <font color='#b4b4ff'>101% increased Physical Damage<br>
+  19% chance to Poison on Hit</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "35% increased Damage with Poison", which can no longer be added to Claws (since 3.25.0)</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Onslaught Impaler Great White Claw
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Claws
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.64
+  weapon_filters.crit = 8
+  weapon_filters.dps = 278.8
+  weapon_filters.pdps = 278.8
+  socket_filters.sockets: 3 (r0 g1 b2 w0)
+  socket_filters.links: 2 (r0 g1 b2 w0)
+  req_filters.lvl = 64
+  req_filters.dex = 81
+  req_filters.int = 117
+  misc_filters.quality = 20
+  misc_filters.ilvl = 84
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str
+  yes: misc_filters.identified, misc_filters.corrupted, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,95 @@
+1 item(s)
+
+=== Doom Torc Onyx Amulet
+id: 65eabdde64a5e572fc9c835ae8e2a62e0e0422436a3f5a5bd4b368c2fa334b42
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'amulets', item level 83, 1x1, count 1
+flags: identified, crafted, enchanted, fractured, path of building item
+influence: fractured, fractured
+requirements: Level 60
+mod table:
+  #% increased Elemental Damage with Attack Skills = 9
+  #% increased Mana Regeneration Rate = 27
+  +# to all Attributes = 13
+  +# to maximum Life = 107
+  +# total maximum Life = 113.5
+  +# total maximum Mana = 6.5
+  +# total to Dexterity = 13
+  +# total to Intelligence = 13
+  +# total to Strength = 13
+  +#% to Damage over Time Multiplier = 20
+  +#% to all Elemental Resistances = 12
+  +#% total Elemental Resistance = 36
+  +#% total Resistance = 36
+  +#% total to Cold Resistance = 12
+  +#% total to Fire Resistance = 12
+  +#% total to Lightning Resistance = 12
+  Allocates Overcharged = 0
+  crafted +#% to all Elemental Resistances = 12
+  enchant Allocates Overcharged = 0
+  explicit #% increased Elemental Damage with Attack Skills = 9
+  explicit #% increased Mana Regeneration Rate = 27
+  explicit +# to maximum Life = 107
+  explicit +#% to Damage over Time Multiplier = 20
+  explicit +#% to all Elemental Resistances = 12
+  fractured +# to maximum Life = 107
+  implicit +# to all Attributes = 13
+  pseudo #% increased Cold Damage with Attack Skills = 9
+  pseudo #% increased Elemental Damage with Attack Skills = 9
+  pseudo #% increased Fire Damage with Attack Skills = 9
+  pseudo #% increased Lightning Damage with Attack Skills = 9
+path of building:
+  Item Class: Amulets
+  Rarity: Rare
+  Doom Torc
+  Onyx Amulet
+  --------
+  Requirements:
+  Level: 60
+  --------
+  Item Level: 83
+  --------
+  Allocates Overcharged (enchant)
+  --------
+  { Implicit Modifier }
+  +13 to all Attributes
+  --------
+  { Fractured Prefix Modifier }
+  +107 to maximum Life
+  { Explicit Modifier }
+  +20% to Damage over Time Multiplier
+  { Explicit Modifier }
+  27% increased Mana Regeneration Rate
+  { Explicit Modifier }
+  9% increased Elemental Damage with Attack Skills
+  { Master Crafted Suffix Modifier }
+  +12% to all Elemental Resistances
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Doom Torc Onyx Amulet</font><hr>
+  Requires Level <font color='#fff'>60</font><br>
+  <hr>
+  <font color='#b4b4ff'>Allocates Overcharged</font><br>
+  <hr>
+  <font color='#88f'>+13 to all Attributes</font><br>
+  <hr>
+  <font color='#a29162'>+107 to maximum Life</font><br>
+  <font color='#88f'>+20% to Damage over Time Multiplier<br>
+  27% increased Mana Regeneration Rate<br>
+  9% increased Elemental Damage with Attack Skills</font><br>
+  <font color='#b4b4ff'>+12% to all Elemental Resistances</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Doom Torc Onyx Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 60
+  misc_filters.ilvl = 83
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.crafted, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

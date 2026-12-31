@@ -1,0 +1,113 @@
+1 item(s)
+
+=== Hiltless Reaver Sword
+id: 7bf01f61c245d4f094dd152d9913d38ddb45265d5ec5b1e9196d8f6098c62076
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'two hand swords', item level 83, 2x4, count 1
+flags: identified, corrupted, path of building item
+sockets: B-G (2 sockets, 2 linked; r0 g1 b1 w0)
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 7.45% (number 7.45)
+  Physical Damage = 195-396
+  Weapon Range: {0} metres = 1.5 (number 1.5)
+dps: 443.25 (physical 443.25, elemental 0, chaos 0)
+requirements: Dex 119, Level 59, Str 82
+mod table:
+  #% increased Area of Effect = 30
+  #% increased Critical Strike Chance = 49
+  #% increased Physical Damage = 11
+  +# metres to Weapon Range = 0.2
+  +#% total increased Physical Damage = 11
+  Adds # to # Damage to Attacks = 183.5
+  Adds # to # Physical Damage = 183.5
+  Enemies you Attack Reflect # Physical Damage to you = 100
+  Socketed Gems are Supported by Level # Lifetap Support = 1
+  explicit #% increased Critical Strike Chance = 49
+  explicit +# metres to Weapon Range = 0.2
+  explicit Adds # to # Physical Damage = 183.5
+  explicit Enemies you Attack Reflect # Physical Damage to you = 100
+  explicit Socketed Gems are Supported by Level # Lifetap Support = 1
+  implicit #% increased Area of Effect = 30
+  implicit #% increased Physical Damage = 11
+  pseudo Adds # to # Physical Damage to Attacks = 183.5
+path of building:
+  Item Class: Two Hand Swords
+  Rarity: Unique
+  Hiltless
+  Reaver Sword
+  --------
+  Two Handed Sword
+  Physical Damage: 195-396 (augmented)
+  Critical Strike Chance: 7.45% (augmented)
+  Attacks per Second: 1.50
+  Weapon Range: 1.5 (augmented) metres
+  --------
+  Requirements:
+  Level: 59
+  Str: 82
+  Dex: 119
+  --------
+  Sockets: B-G 
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  11% increased Physical Damage
+  { Implicit Modifier }
+  30% increased Area of Effect
+  --------
+  { Unique Modifier }
+  Socketed Gems are Supported by Level 1 Lifetap Support
+  { Unique Modifier }
+  Adds 114 to 253 Physical Damage
+  { Unique Modifier }
+  49% increased Critical Strike Chance
+  { Unique Modifier }
+  Enemies you Attack Reflect 100 Physical Damage to you
+  { Unique Modifier }
+  +0.2 metres to Weapon Range
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Hiltless Reaver Sword</font><hr>
+  Two Handed Sword<br>
+  Physical Damage: <font color='#88f'>195-396</font><br>
+  Critical Strike Chance: <font color='#88f'>7.45%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  Weapon Range: <font color='#88f'>1.5</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Str <font color='#fff'>82</font>, Dex <font color='#fff'>119</font><br>
+  <hr>
+  <font color='#88f'>11% increased Physical Damage<br>
+  30% increased Area of Effect</font><br>
+  <hr>
+  <font color='#88f'>Socketed Gems are Supported by Level 1 Lifetap Support<br>
+  Adds 114 to 253 Physical Damage<br>
+  49% increased Critical Strike Chance<br>
+  Enemies you Attack Reflect 100 Physical Damage to you<br>
+  +0.2 metres to Weapon Range</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Hiltless Reaver Sword
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Swords
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 7.45
+  weapon_filters.dps = 443.25
+  weapon_filters.pdps = 443.25
+  socket_filters.sockets: 2 (r0 g1 b1 w0)
+  socket_filters.links: 2 (r0 g1 b1 w0)
+  req_filters.lvl = 59
+  req_filters.str = 82
+  req_filters.dex = 119
+  misc_filters.ilvl = 83
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

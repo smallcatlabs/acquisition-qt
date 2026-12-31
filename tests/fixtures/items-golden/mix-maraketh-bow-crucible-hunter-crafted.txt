@@ -1,0 +1,412 @@
+7 item(s)
+
+=== Mind Fletch Maraketh Bow
+id: 5bed7a2f24573917e04ff71d874099ce10ad128945988c83962e8f438c314350
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'bows', item level 83, 2x4, count 1
+flags: identified, crafted, enchanted, path of building item
+influence: hunter, hunter
+sockets: R-R-G-G-G-G (6 sockets, 6 linked; r2 g4 b0 w0)
+properties:
+  Attacks per Second = 1.40 (number 1.4)
+  Critical Strike Chance = 6.10% (number 6.1)
+  Physical Damage = 61-92
+  Quality = 20 (number 20)
+elemental damage: 24-35 (type 4)
+dps: 148.4 (physical 107.1, elemental 41.3, chaos 0)
+requirements: Dex 222, Int 48, Level 72, Str 159
+mod table:
+  #% increased Chaos Damage over Time = 67
+  #% increased Movement Speed = 10
+  #% increased Totem Life = -25
+  #% increased Totem Placement speed = -25
+  #% reduced Totem Life = 25
+  #% reduced Totem Placement speed = 25
+  +# to Level of Socketed Gems = 1
+  +# to Level of Socketed Support Gems = 2
+  +# total to Level of Socketed Aura Gems = 1
+  +# total to Level of Socketed Bow Gems = 1
+  +# total to Level of Socketed Chaos Gems = 1
+  +# total to Level of Socketed Cold Gems = 1
+  +# total to Level of Socketed Curse Gems = 1
+  +# total to Level of Socketed Dexterity Gems = 1
+  +# total to Level of Socketed Elemental Gems = 1
+  +# total to Level of Socketed Fire Gems = 1
+  +# total to Level of Socketed Gems = 1
+  +# total to Level of Socketed Golem Gems = 1
+  +# total to Level of Socketed Intelligence Gems = 1
+  +# total to Level of Socketed Lightning Gems = 1
+  +# total to Level of Socketed Melee Gems = 1
+  +# total to Level of Socketed Minion Gems = 1
+  +# total to Level of Socketed Movement Gems = 1
+  +# total to Level of Socketed Projectile Gems = 1
+  +# total to Level of Socketed Skill Gems = 1
+  +# total to Level of Socketed Spell Gems = 1
+  +# total to Level of Socketed Strength Gems = 1
+  +# total to Level of Socketed Support Gems = 3
+  +# total to Level of Socketed Vaal Gems = 1
+  +# total to Level of Socketed Warcry Gems = 1
+  +#% to Critical Strike Chance = 0.6
+  Adds # to # Damage to Attacks = 29.5
+  Adds # to # Elemental Damage to Attacks = 29.5
+  Adds # to # Fire Damage = 29.5
+  Can have up to 3 Crafted Modifiers = 0
+  Grants #% increased Area of Effect per 4% Quality = 1
+  Poisons you inflict deal Damage #% Faster = 25
+  Quality does not increase Physical Damage = 0
+  Skills that Summon a Totem have #% chance to Summon two Totems instead of one = 70
+  Totems Explode on Death, dealing #% of their Life as Physical Damage = 30
+  crafted +# to Level of Socketed Support Gems = 2
+  crafted Can have up to 3 Crafted Modifiers = 0
+  enchant Grants #% increased Area of Effect per 4% Quality = 1
+  enchant Quality does not increase Physical Damage = 0
+  explicit #% increased Chaos Damage over Time = 67
+  explicit +# to Level of Socketed Gems = 1
+  explicit +# to Level of Socketed Support Gems = 2
+  explicit Can have up to 3 Crafted Modifiers = 0
+  explicit Poisons you inflict deal Damage #% Faster = 25
+  implicit #% increased Movement Speed = 10
+  pseudo Adds # to # Fire Damage to Attacks = 29.5
+path of building:
+  Item Class: Bows
+  Rarity: Rare
+  Mind Fletch
+  Maraketh Bow
+  --------
+  Bow
+  Quality: +20% (augmented)
+  Physical Damage: 61-92
+  Elemental Damage: 24-35 (augmented)
+  Critical Strike Chance: 6.10% (augmented)
+  Attacks per Second: 1.40
+  --------
+  Requirements:
+  Level: 72
+  Str: 159
+  Dex: 222
+  Int: 48
+  --------
+  Sockets: R-R-G-G-G-G 
+  --------
+  Item Level: 83
+  --------
+  Quality does not increase Physical Damage (enchant)
+  Grants 1% increased Area of Effect per 4% Quality (enchant)
+  --------
+  { Implicit Modifier }
+  10% increased Movement Speed
+  --------
+  { Explicit Modifier }
+  +1 to Level of Socketed Gems
+  { Explicit Modifier }
+  67% increased Chaos Damage over Time
+  { Explicit Modifier }
+  Poisons you inflict deal Damage 25% Faster
+  { Master Crafted Suffix Modifier }
+  Can have up to 3 Crafted Modifiers
+  { Master Crafted Prefix Modifier }
+  +2 to Level of Socketed Support Gems
+  --------
+  Hunter Item
+  --------
+  { Allocated Crucible Passive Skill (Tier: 3) }
+  Adds 24 to 35 Fire Damage
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  +0.6% to Critical Strike Chance
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  25% reduced Totem Life
+  Totems Explode on Death, dealing 30% of their Life as Physical Damage
+  { Allocated Crucible Passive Skill (Tier: 2) }
+  25% reduced Totem Placement speed
+  Skills that Summon a Totem have 70% chance to Summon two Totems instead of one
+tooltip:
+  <center><font color='#fff'>Mind Fletch Maraketh Bow</font><hr>
+  Bow<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#fff'>61-92</font><br>
+  Elemental Damage: <font color='#960000'>24-35</font><br>
+  Critical Strike Chance: <font color='#88f'>6.10%</font><br>
+  Attacks per Second: <font color='#fff'>1.40</font><br>
+  <hr>
+  Requires Level <font color='#fff'>72</font>, Str <font color='#fff'>159</font>, Dex <font color='#fff'>222</font>, Int <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#b4b4ff'>Quality does not increase Physical Damage<br>
+  Grants 1% increased Area of Effect per 4% Quality</font><br>
+  <hr>
+  <font color='#88f'>10% increased Movement Speed</font><br>
+  <hr>
+  <font color='#88f'>+1 to Level of Socketed Gems<br>
+  67% increased Chaos Damage over Time<br>
+  Poisons you inflict deal Damage 25% Faster</font><br>
+  <font color='#b4b4ff'>Can have up to 3 Crafted Modifiers<br>
+  +2 to Level of Socketed Support Gems</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 24 to 35 Fire Damage<br>
+  +0.6% to Critical Strike Chance<br>
+  25% reduced Totem Life<br>
+  Totems Explode on Death, dealing 30% of their Life as Physical Damage<br>
+  25% reduced Totem Placement speed<br>
+  Skills that Summon a Totem have 70% chance to Summon two Totems instead of one</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Mind Fletch Maraketh Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.4
+  weapon_filters.crit = 6.1
+  weapon_filters.dps = 148.4
+  weapon_filters.pdps = 107.1
+  weapon_filters.edps = 41.3
+  socket_filters.sockets: 6 (r2 g4 b0 w0)
+  socket_filters.links: 6 (r2 g4 b0 w0)
+  req_filters.lvl = 72
+  req_filters.str = 159
+  req_filters.dex = 222
+  req_filters.int = 48
+  misc_filters.quality = 20
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Crucible
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced, acquisition.enchanted
+
+=== Devouring Totem
+id: b8544fc69cba9b893b393c9c5318e92d3ae79e844b687a74feb027605ccd7139
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = 1.00 sec
+  Cost = 45 Mana
+  Level = 21 (number 21)
+  Quality = 20 (number 20)
+requirements: Level 72, Str 159
+mod table:
+  #% more Totem Life = 20
+  explicit #% more Totem Life = 20
+tooltip:
+  <center><font color='#fff'>Devouring Totem</font><hr>
+  Totem, Spell<br>
+  Level: <font color='#fff'>21 (Max)</font><br>
+  Cost: <font color='#fff'>45 Mana</font><br>
+  Cast Time: <font color='#fff'>1.00 sec</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>72</font>, Str <font color='#fff'>159</font><br>
+  <hr>
+  <font color='#88f'>Totem lasts 8 seconds<br>
+  Supported Skills have 80% increased Totem Life<br>
+  Summons a Totem which uses this Skill<br>
+  Leeches 325 Life to you for each corpse Consumed<br>
+  Leeches 62 Mana to you for each corpse Consumed<br>
+  20% more Totem Life</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Devouring Totem
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 72
+  req_filters.str = 159
+  misc_filters.quality = 20
+  misc_filters.gem_level = 21
+  0: req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Empower Support
+id: df2a31b44d51be7565f01e12b77abeeb3ad78f275ea740af75bd82db121bf5d2
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cost & Reservation Multiplier = 130% (number 130)
+  Level = 3 (number 3)
+requirements: Level 45, Str 73
+mod table:
+  +# to Level of Supported Skill Gems = 2
+  explicit +# to Level of Supported Skill Gems = 2
+tooltip:
+  <center><font color='#fff'>Empower Support</font><hr>
+  Exceptional, Support<br>
+  Level: <font color='#fff'>3 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>45</font>, Str <font color='#fff'>73</font><br>
+  <hr>
+  <font color='#88f'>+2 to Level of Supported Skill Gems</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Empower Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 45
+  req_filters.str = 73
+  misc_filters.gem_level = 3
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Trap Support
+id: 6904c02eba1733f8162ad38e351386ad5af2cf5ee795602c13dba68ec1b5a5ab
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 120% (number 120)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 70, Int 48, Level 70
+mod table:
+  Supported Attack Skills cannot be used with Melee Weapons = 0
+  explicit Supported Attack Skills cannot be used with Melee Weapons = 0
+tooltip:
+  <center><font color='#fff'>Trap Support</font><hr>
+  Support, Trap<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>120%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>70</font>, Int <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>Supported Attack Skills cannot be used with Melee Weapons<br>
+  Trap lasts 4 seconds<br>
+  Supported Skills deal 6% less Trap Damage<br>
+  Supported Skills have 19% increased Trap Throwing Speed<br>
+  Supported Skills deal 10% increased Trap Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Trap Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.dex = 70
+  req_filters.int = 48
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str
+  yes: misc_filters.identified
+
+=== Multiple Traps Support
+id: 6351a1cee3c3a9d9c86b7bf9e9603b1de5a0f38a6ee8eb7b5610984ab72c9970
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cost & Reservation Multiplier = 140% (number 140)
+  Level = 20 (number 20)
+  Quality = 23 (number 23)
+requirements: Dex 70, Int 48, Level 70
+tooltip:
+  <center><font color='#fff'>Multiple Traps Support</font><hr>
+  Support, Trap<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>140%</font><br>
+  Quality: <font color='#88f'>+23%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>70</font>, Int <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills throw up to 2 additional Traps<br>
+  Supported Skills deal 52% less Damage<br>
+  Supported Skills can have up to 3 additional Traps placed at a time<br>
+  Supported Skills have 23% increased Trap Trigger Area of Effect</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Multiple Traps Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.dex = 70
+  req_filters.int = 48
+  misc_filters.quality = 23
+  misc_filters.gem_level = 20
+  0: req_filters.str
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Cluster Traps Support
+id: 4dd8072dce2744aab97ba498b902e0b641c210d81f9da02dab48d8253a7e7059
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 140% (number 140)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 70, Int 48, Level 70
+tooltip:
+  <center><font color='#fff'>Cluster Traps Support</font><hr>
+  Trap, Support<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>140%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>70</font>, Int <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills throw up to 2 additional Traps<br>
+  Supported Skills throw Traps randomly around targeted location<br>
+  Supported Skills can have up to 5 additional Traps placed at a time<br>
+  Supported Skills deal 55% less Damage<br>
+  Supported Skills have 20% increased Trap Trigger Area of Effect</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Cluster Traps Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.dex = 70
+  req_filters.int = 48
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str
+  yes: misc_filters.identified
+
+=== Charged Traps Support
+id: 9201f6236e66c36ffe88e68e2bfe5ccef4e46ae1ec21469a28a5178386e82af3
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 120% (number 120)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Dex 70, Int 48, Level 70
+tooltip:
+  <center><font color='#fff'>Charged Traps Support</font><hr>
+  Critical, Support, Trap<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>120%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>70</font>, Int <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 30% chance to gain a Power Charge when your Trap is triggered by an Enemy<br>
+  Supported Skills have 30% chance to gain a Frenzy Charge when your Trap is triggered by an Enemy<br>
+  Supported Skills have +15% to Critical Strike Multiplier per Power Charge when used by Traps<br>
+  Supported Skills deal 10% increased Trap Damage<br>
+  Supported Skills have 10% increased Trap Throwing Speed per Frenzy Charge</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Charged Traps Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.dex = 70
+  req_filters.int = 48
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,51 @@
+1 item(s)
+
+=== Cosmic Inscription Writhing Invitation
+id: a1239a207a31ea24ba705af17435ef44783f0cfc8b8ce8a28d3d9e68aee71182
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'quest items', item level 83, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Atlas Drops = +62% (number 62)
+  Item Rarity = +37% (number 37)
+mod table:
+  +#% Monster Chaos Resistance = 25
+  +#% Monster Elemental Resistances = 40
+  Monsters Poison on Hit = 0
+  Monsters have a #% chance to avoid Poison, Impale, and Bleeding = 50
+  Players are Cursed with Elemental Weakness = 0
+  Rare Monsters have Physical Thorns reflecting # Physical Damage = 18
+  explicit +#% Monster Chaos Resistance = 25
+  explicit +#% Monster Elemental Resistances = 40
+  explicit Monsters Poison on Hit = 0
+  explicit Monsters have a #% chance to avoid Poison, Impale, and Bleeding = 50
+  explicit Players are Cursed with Elemental Weakness = 0
+  explicit Rare Monsters have Physical Thorns reflecting # Physical Damage = 18
+tooltip:
+  <center><font color='#fff'>Cosmic Inscription Writhing Invitation</font><hr>
+  Atlas Drops: <font color='#88f'>+62%</font><br>
+  Item Rarity: <font color='#88f'>+37%</font><br>
+  <hr>
+  <font color='#88f'>Players are Cursed with Elemental Weakness<br>
+  Rare Monsters have Physical Thorns reflecting 18 Physical Damage<br>
+  Monsters Poison on Hit<br>
+  +25% Monster Chaos Resistance<br>
+  +40% Monster Elemental Resistances<br>
+  Monsters have a 50% chance to avoid Poison, Impale, and Bleeding</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Cosmic Inscription Writhing Invitation
+  type_filters.category: Quest Items
+  type_filters.rarity: Rare; Any Non-Unique
+  map_filters.map_iir = 37
+  map_filters.map_bonus = 62
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

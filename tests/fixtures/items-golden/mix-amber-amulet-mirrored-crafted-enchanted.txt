@@ -1,0 +1,93 @@
+1 item(s)
+
+=== Hate Medallion Amber Amulet
+id: fa5eb0aff10b316774719e836c99187b6f3361c0c540e4a452e9208644be9c1c
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'amulets', item level 81, 1x1, count 1
+flags: identified, crafted, enchanted, path of building item
+requirements: Level 48
+mod table:
+  #% increased Elemental Damage with Attack Skills = -41
+  #% reduced Elemental Damage with Attack Skills = 41
+  +# to Strength = 27
+  +# to maximum Life = 150
+  +# total maximum Life = 163.5
+  +# total to Strength = 27
+  +#% to Cold Resistance = 68
+  +#% to Lightning Resistance = -66
+  +#% to all Elemental Resistances = 30
+  +#% total Elemental Resistance = 92
+  +#% total Resistance = 92
+  +#% total to Cold Resistance = 98
+  +#% total to Fire Resistance = 30
+  +#% total to Lightning Resistance = -36
+  Allocates Disciple of the Unyielding = 0
+  crafted #% increased Elemental Damage with Attack Skills = -41
+  crafted #% reduced Elemental Damage with Attack Skills = 41
+  enchant Allocates Disciple of the Unyielding = 0
+  explicit #% increased Elemental Damage with Attack Skills = -41
+  explicit #% reduced Elemental Damage with Attack Skills = 41
+  explicit +# to maximum Life = 150
+  explicit +#% to Cold Resistance = 68
+  explicit +#% to Lightning Resistance = -66
+  explicit +#% to all Elemental Resistances = 30
+  implicit +# to Strength = 27
+  pseudo #% increased Cold Damage with Attack Skills = -41
+  pseudo #% increased Elemental Damage with Attack Skills = -41
+  pseudo #% increased Fire Damage with Attack Skills = -41
+  pseudo #% increased Lightning Damage with Attack Skills = -41
+path of building:
+  Item Class: Amulets
+  Rarity: Rare
+  Hate Medallion
+  Amber Amulet
+  --------
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 81
+  --------
+  Allocates Disciple of the Unyielding (enchant)
+  --------
+  { Implicit Modifier }
+  +27 to Strength
+  --------
+  { Explicit Modifier }
+  +150 to maximum Life
+  { Explicit Modifier }
+  +30% to all Elemental Resistances
+  { Explicit Modifier }
+  +68% to Cold Resistance
+  { Explicit Modifier }
+  -66% to Lightning Resistance
+  { Master Crafted Modifier }
+  41% reduced Elemental Damage with Attack Skills
+  --------
+  Mirrored
+tooltip:
+  <center><font color='#fff'>Hate Medallion Amber Amulet</font><hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#b4b4ff'>Allocates Disciple of the Unyielding</font><br>
+  <hr>
+  <font color='#88f'>+27 to Strength</font><br>
+  <hr>
+  <font color='#88f'>+150 to maximum Life<br>
+  +30% to all Elemental Resistances<br>
+  +68% to Cold Resistance<br>
+  -66% to Lightning Resistance</font><br>
+  <font color='#b4b4ff'>41% reduced Elemental Damage with Attack Skills</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Hate Medallion Amber Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 48
+  misc_filters.ilvl = 81
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.mirrored, misc_filters.crafted, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

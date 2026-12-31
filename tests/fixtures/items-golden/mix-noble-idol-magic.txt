@@ -1,0 +1,30 @@
+1 item(s)
+
+=== Noble Idol of the Exarch
+id: d5992025ba25d0606e80025f82c17fa4415a22a5be36aa9a68d547c8c7633405
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'idols', item level 75, 2x1, count 1
+flags: identified
+mod table:
+  #% increased Maps found in your Maps = 4
+  Monsters Influenced by The Searing Exarch in your Maps have #% chance to drop an Item with a Searing Exarch Implicit Modifier = 0.53
+  explicit Monsters Influenced by The Searing Exarch in your Maps have #% chance to drop an Item with a Searing Exarch Implicit Modifier = 0.53
+  implicit #% increased Maps found in your Maps = 4
+tooltip:
+  <center><font color='#fff'>Noble Idol of the Exarch</font><hr>
+  <font color='#88f'>4% increased Maps found in your Maps</font><br>
+  <hr>
+  <font color='#88f'>Monsters Influenced by The Searing Exarch in your Maps have 0.53% chance to drop an Item with a Searing Exarch Implicit Modifier</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Noble Idol of the Exarch
+  type_filters.category: Idols
+  type_filters.rarity: Magic; Any Non-Unique
+  misc_filters.ilvl = 75
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

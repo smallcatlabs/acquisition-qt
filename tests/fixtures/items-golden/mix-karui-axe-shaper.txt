@@ -1,0 +1,112 @@
+1 item(s)
+
+=== Blood Roar Karui Axe
+id: 1564a41c2c1941deb33b97817f12029ec9cbd182fa5691718551e72fc6f20b60
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'one hand axes', item level 85, 2x3, count 1
+flags: identified, path of building item
+influence: shaper, shaper
+sockets: R R (2 sockets, 1 linked; r2 g0 b0 w0)
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 49-77
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+elemental damage: 65-129 (type 4)
+dps: 208 (physical 81.9, elemental 126.1, chaos 0)
+requirements: Dex 62, Level 59, Str 132
+mod table:
+  #% increased Area Damage = 27
+  #% increased Damage with Bleeding = 34
+  Adds # to # Damage to Attacks = 97
+  Adds # to # Elemental Damage to Attacks = 97
+  Adds # to # Fire Damage = 97
+  Attacks have #% chance to cause Bleeding = 25
+  Gain # Mana per Enemy Killed = 4
+  Socketed Gems are Supported by Level # Melee Splash Support = 16
+  explicit #% increased Area Damage = 27
+  explicit #% increased Damage with Bleeding = 34
+  explicit Adds # to # Fire Damage = 97
+  explicit Attacks have #% chance to cause Bleeding = 25
+  explicit Gain # Mana per Enemy Killed = 4
+  explicit Socketed Gems are Supported by Level # Melee Splash Support = 16
+  pseudo Adds # to # Fire Damage to Attacks = 97
+path of building:
+  Item Class: One Hand Axes
+  Rarity: Rare
+  Blood Roar
+  Karui Axe
+  --------
+  One Handed Axe
+  Physical Damage: 49-77
+  Elemental Damage: 65-129 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.30
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 59
+  Str: 132
+  Dex: 62
+  --------
+  Sockets: R R 
+  --------
+  Item Level: 85
+  --------
+  { Explicit Modifier }
+  Socketed Gems are Supported by Level 16 Melee Splash Support
+  { Explicit Modifier }
+  Adds 65 to 129 Fire Damage
+  { Explicit Modifier }
+  Gain 4 Mana per Enemy Killed
+  { Explicit Modifier }
+  27% increased Area Damage
+  { Explicit Modifier }
+  Attacks have 25% chance to cause Bleeding
+  { Explicit Modifier }
+  34% increased Damage with Bleeding
+  --------
+  Shaper Item
+tooltip:
+  <center><font color='#fff'>Blood Roar Karui Axe</font><hr>
+  One Handed Axe<br>
+  Physical Damage: <font color='#fff'>49-77</font><br>
+  Elemental Damage: <font color='#960000'>65-129</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Str <font color='#fff'>132</font>, Dex <font color='#fff'>62</font><br>
+  <hr>
+  <font color='#88f'>Socketed Gems are Supported by Level 16 Melee Splash Support<br>
+  Adds 65 to 129 Fire Damage<br>
+  Gain 4 Mana per Enemy Killed<br>
+  27% increased Area Damage<br>
+  Attacks have 25% chance to cause Bleeding<br>
+  34% increased Damage with Bleeding</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "Attacks have 25% chance to cause Bleeding", which can no longer be added to One Hand Axes (since 3.25.0)</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Blood Roar Karui Axe
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; One Hand Axes
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 5
+  weapon_filters.dps = 208
+  weapon_filters.pdps = 81.9
+  weapon_filters.edps = 126.1
+  socket_filters.sockets: 2 (r2 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 59
+  req_filters.str = 132
+  req_filters.dex = 62
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

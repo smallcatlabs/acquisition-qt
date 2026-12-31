@@ -1,0 +1,104 @@
+1 item(s)
+
+=== Breathstealer Hydrascale Gauntlets
+id: 5d6ff6ab600bc4fd7bab8e76436c8ffd941d8d9c45c80f45e8d889250ca4c50e
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 10, category 'gloves', item level 75, 2x2, count 1
+flags: identified, enchanted, path of building item
+sockets: B-B-R-R (4 sockets, 4 linked; r2 g0 b2 w0)
+properties:
+  Armour = 315 (number 315)
+  Evasion Rating = 315 (number 315)
+  Quality = 20 (number 20)
+requirements: Dex 45, Level 59, Str 45
+mod table:
+  #% increased Armour and Evasion = 141
+  #% increased Attack and Cast Speed = 8
+  +# to maximum Mana = 37
+  +# total maximum Mana = 37
+  +#% to all Elemental Resistances = 15
+  +#% total Elemental Resistance = 45
+  +#% total Resistance = 45
+  +#% total to Cold Resistance = 15
+  +#% total to Fire Resistance = 15
+  +#% total to Lightning Resistance = 15
+  Allocates Wild Hunger = 0
+  Create a Blighted Spore when your Skills or Minions Kill a Rare Monster = 0
+  enchant Allocates Wild Hunger = 0
+  explicit #% increased Armour and Evasion = 141
+  explicit #% increased Attack and Cast Speed = 8
+  explicit +# to maximum Mana = 37
+  explicit +#% to all Elemental Resistances = 15
+  explicit Create a Blighted Spore when your Skills or Minions Kill a Rare Monster = 0
+path of building:
+  Item Class: Gloves
+  Rarity: Unique
+  Breathstealer
+  Hydrascale Gauntlets
+  --------
+  Quality: +20% (augmented)
+  Armour: 315 (augmented)
+  Evasion Rating: 315 (augmented)
+  --------
+  Requirements:
+  Level: 59
+  Str: 45
+  Dex: 45
+  --------
+  Sockets: B-B-R-R 
+  --------
+  Item Level: 75
+  --------
+  Allocates Wild Hunger (enchant)
+  --------
+  { Unique Modifier }
+  141% increased Armour and Evasion
+  { Unique Modifier }
+  +37 to maximum Mana
+  { Unique Modifier }
+  +15% to all Elemental Resistances
+  { Unique Modifier }
+  8% increased Attack and Cast Speed
+  { Unique Modifier }
+  Create a Blighted Spore when your Skills or Minions Kill a Rare Monster
+  --------
+  Foil Unique (Cobalt)
+tooltip:
+  <center><font color='#fff'>Breathstealer Hydrascale Gauntlets</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Armour: <font color='#88f'>315</font><br>
+  Evasion Rating: <font color='#88f'>315</font><br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Str <font color='#fff'>45</font>, Dex <font color='#fff'>45</font><br>
+  <hr>
+  <font color='#b4b4ff'>Allocates Wild Hunger</font><br>
+  <hr>
+  <font color='#88f'>141% increased Armour and Evasion<br>
+  +37 to maximum Mana<br>
+  +15% to all Elemental Resistances<br>
+  8% increased Attack and Cast Speed<br>
+  Create a Blighted Spore when your Skills or Minions Kill a Rare Monster</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "high level Corrupted Gem or Valuable Gem"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Breathstealer Hydrascale Gauntlets
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Unique (Foil)
+  armour_filters.ar = 315
+  armour_filters.ev = 315
+  socket_filters.sockets: 4 (r2 g0 b2 w0)
+  socket_filters.links: 4 (r2 g0 b2 w0)
+  req_filters.lvl = 59
+  req_filters.str = 45
+  req_filters.dex = 45
+  misc_filters.quality = 20
+  misc_filters.ilvl = 75
+  acquisition.legacy: Any legacy; Incubated
+  0: req_filters.int
+  yes: misc_filters.identified, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

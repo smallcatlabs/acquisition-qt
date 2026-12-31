@@ -1,0 +1,33 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvSG9vZGVkQ2xvYWsiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/cc1771375c/HoodedCloak.png",
+ "league": "Standard",
+ "id": "8faf8f585c18ae6e1bc026ce2530813734ba2f1769dc30a7f61b676395f8ee57",
+ "name": "",
+ "typeLine": "Intruding Hooded Cloak of Efficiency",
+ "baseType": "Hooded Cloak",
+ "rarity": "Magic",
+ "ilvl": 83,
+ "identified": true,
+ "properties": [
+  {"name": "Any Heist member can equip this item.", "values": [["", 0]], "displayMode": 3}
+ ],
+ "requirements": [
+  {"name": "Level {0} in {1}", "values": [["4", 0], ["Any Job", 0]], "displayMode": 3}
+ ],
+ "implicitMods": [
+  {"description": "4% reduced raising of Alert Level"}
+ ],
+ "explicitMods": [
+  {"description": "7% reduced Travel Fee"},
+  {"description": "8% increased Movement Speed while area is not in Lockdown\nPlayers have 8% increased Movement Speed while area is not in Lockdown"}
+ ],
+ "descrText": "Can only be equipped to Heist members.",
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

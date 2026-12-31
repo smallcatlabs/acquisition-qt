@@ -1,0 +1,49 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9TdGF2ZXMvU3RhZmYzIiwidyI6MiwiaCI6NCwic2NhbGUiOjF9XQ/9bc79ef01c/Staff3.png",
+ "league": "Standard",
+ "id": "018581dc1b197cba142075bf7fdd6b9c1aa420161177c0d2ab7a7ab818b812ba",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "",
+ "typeLine": "Quarterstaff",
+ "baseType": "Quarterstaff",
+ "rarity": "Normal",
+ "ilvl": 47,
+ "identified": true,
+ "properties": [
+  {"name": "Staff", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["51-86", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["7.50%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.30", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.3", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["45", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["78", 0]], "displayMode": 1, "type": 63},
+  {"name": "Int", "values": [["78", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "+18% Chance to Block Attack Damage"}
+ ],
+ "crucibleMods": [
+  "10% increased Explicit Physical and Chaos Damage Modifier magnitudes",
+  "+120 to Strength",
+  "16% increased Spell Damage",
+  "20% increased maximum Energy Shield",
+  "Regenerate 0.6% of Mana per second",
+  "15% increased Mana Cost of Skills",
+  "Gain no inherent bonuses from Strength"
+ ],
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "crucible": {"layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6MTU1LCJhIjoxNDcsImwiOjMxNjY4LCJyIjoxNTgzNH1d/22bb9d21b6/WeaponTree.png", "nodes": {"0": {"orbit": 0, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/SavantPath.png", "allocated": true, "stats": ["16% increased Spell Damage", "20% increased maximum Energy Shield"], "in": [], "out": ["1"], "skill": 50192, "tier": 2}, "1": {"orbit": 1, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/deepthoughts.png", "allocated": true, "stats": ["Regenerate 0.6% of Mana per second", "15% increased Mana Cost of Skills"], "in": ["0"], "out": ["3", "4"], "skill": 5289, "tier": 2}, "3": {"orbit": 2, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/blastradius.png", "stats": ["24% increased Area of Effect if Intelligence is below 100"], "in": ["1"], "out": ["7"], "skill": 45395, "tier": 1}, "4": {"orbit": 2, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/plusstrength.png", "allocated": true, "stats": ["+120 to Strength", "Gain no inherent bonuses from Strength"], "in": ["1"], "out": ["7"], "skill": 2451, "tier": 2}, "7": {"orbit": 3, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/PhysicalandChaosDamage.png", "allocated": true, "stats": ["10% increased Explicit Physical and Chaos Damage Modifier magnitudes"], "in": ["3", "4"], "out": [], "skill": 25650, "tier": 1}}}
+}

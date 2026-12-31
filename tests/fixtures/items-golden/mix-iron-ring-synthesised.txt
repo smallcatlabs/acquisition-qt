@@ -1,0 +1,91 @@
+1 item(s)
+
+=== Circle of Guilt Synthesised Iron Ring
+id: b0ab08bb8c874f322e7e37ec3c5866ce933b79f6a0c5113092622b8b45576633
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'rings', item level 82, 1x1, count 1
+flags: identified, synthesized, path of building item
+influence: synthesised, synthesised
+requirements: Level 52
+mod table:
+  #% increased Physical Damage while affected by Herald of Purity = 43
+  +# Cold Damage taken from Hits = -43
+  +# to Armour = 392
+  +# to Total Mana Cost of Skills = -1
+  +# to all Attributes = 16
+  +# total maximum Life = 8
+  +# total maximum Mana = 8
+  +# total to Dexterity = 16
+  +# total to Intelligence = 16
+  +# total to Strength = 16
+  +#% to Item Rarity = 20
+  Adds # to # Damage to Attacks = 12
+  Adds # to # Physical Damage = 12
+  Herald of Purity has #% increased Mana Reservation Efficiency = 39
+  explicit #% increased Physical Damage while affected by Herald of Purity = 43
+  explicit +# to Armour = 392
+  explicit +# to all Attributes = 16
+  explicit Adds # to # Physical Damage = 12
+  explicit Herald of Purity has #% increased Mana Reservation Efficiency = 39
+  implicit +# Cold Damage taken from Hits = -43
+  implicit +# to Total Mana Cost of Skills = -1
+  implicit +#% to Item Rarity = 20
+  pseudo #% increased Rarity of Items found = 20
+  pseudo Adds # to # Physical Damage to Attacks = 12
+path of building:
+  Item Class: Rings
+  Rarity: Unique
+  Circle of Guilt
+  Synthesised Iron Ring
+  --------
+  Requirements:
+  Level: 52
+  --------
+  Item Level: 82
+  --------
+  { Implicit Modifier }
+  +20% to Item Rarity
+  { Implicit Modifier }
+  -1 to Total Mana Cost of Skills
+  { Implicit Modifier }
+  -43 Cold Damage taken from Hits
+  --------
+  { Unique Modifier }
+  +16 to all Attributes
+  { Unique Modifier }
+  Adds 10 to 14 Physical Damage
+  { Unique Modifier }
+  +392 to Armour
+  { Unique Modifier }
+  Herald of Purity has 39% increased Mana Reservation Efficiency
+  { Unique Modifier }
+  43% increased Physical Damage while affected by Herald of Purity
+  --------
+  Synthesised Item
+tooltip:
+  <center><font color='#fff'>Circle of Guilt Synthesised Iron Ring</font><hr>
+  Requires Level <font color='#fff'>52</font><br>
+  <hr>
+  <font color='#88f'>+20% to Item Rarity<br>
+  -1 to Total Mana Cost of Skills<br>
+  -43 Cold Damage taken from Hits</font><br>
+  <hr>
+  <font color='#88f'>+16 to all Attributes<br>
+  Adds 10 to 14 Physical Damage<br>
+  +392 to Armour<br>
+  Herald of Purity has 39% increased Mana Reservation Efficiency<br>
+  43% increased Physical Damage while affected by Herald of Purity</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Circle of Guilt Synthesised Iron Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Unique
+  req_filters.lvl = 52
+  misc_filters.ilvl = 82
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.synthesised_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,47 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kQXhlcy9PbmVIYW5kQXhlMiIsInciOjIsImgiOjMsInNjYWxlIjoxfV0/2bb7df0078/OneHandAxe2.png",
+ "league": "Standard",
+ "id": "1564a41c2c1941deb33b97817f12029ec9cbd182fa5691718551e72fc6f20b60",
+ "influences": {"shaper": true},
+ "shaper": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 1, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Blood Roar",
+ "typeLine": "Karui Axe",
+ "baseType": "Karui Axe",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "One Handed Axe", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["49-77", 0]], "displayMode": 0, "type": 9},
+  {"name": "Elemental Damage", "values": [["65-129", 4]], "displayMode": 0, "type": 10},
+  {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.30", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["59", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["132", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["62", 0]], "displayMode": 1, "type": 64}
+ ],
+ "explicitMods": [
+  {"description": "Socketed Gems are Supported by Level 16 [SupportMeleeSplash::16|Melee Splash Support]"},
+  {"description": "Adds 65 to 129 Fire Damage"},
+  {"description": "Gain 4 Mana per Enemy Killed"},
+  {"description": "27% increased Area Damage"},
+  {"description": "Attacks have 25% chance to cause Bleeding"},
+  {"description": "34% increased Damage with Bleeding"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

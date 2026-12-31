@@ -1,0 +1,33 @@
+1 item(s)
+
+=== Silver Brooch
+id: f552dfe575e7a977c1b558adbdbd07489ed8874ae2c1ed7efbebdaf3c9d2ecbb
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'heist brooches', item level 61, 1x1, count 1
+flags: identified
+properties:
+  Any Heist member can equip this item. = 
+requirements: Level {0} in {1} 2
+mod table:
+  #% increased Rarity of Items dropped in Heists = 13
+  implicit #% increased Rarity of Items dropped in Heists = 13
+tooltip:
+  <center><font color='#fff'>Silver Brooch</font><hr>
+  Any Heist member can equip this item.<br>
+  <hr>
+  Requires Level <font color='#fff'>2</font> in <font color='#fff'>Any Job</font><br>
+  <hr>
+  <font color='#88f'>13% increased Rarity of Items dropped in Heists</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Silver Brooch
+  type_filters.category: Any Heist Equipment; Heist Brooches
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.ilvl = 61
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

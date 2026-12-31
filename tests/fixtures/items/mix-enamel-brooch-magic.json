@@ -1,0 +1,32 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvRW5hbWVsQnJvb2NoIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/0d1e9c956e/EnamelBrooch.png",
+ "league": "Standard",
+ "id": "7afde4ff4c1b9dd68aa9608d9448adeda2568278ab31a26367cc483c0ac2d98f",
+ "name": "",
+ "typeLine": "Enamel Brooch of Fragments",
+ "baseType": "Enamel Brooch",
+ "rarity": "Magic",
+ "ilvl": 83,
+ "identified": true,
+ "properties": [
+  {"name": "Any Heist member can equip this item.", "values": [["", 0]], "displayMode": 3}
+ ],
+ "requirements": [
+  {"name": "Level {0} in {1}", "values": [["4", 0], ["Any Job", 0]], "displayMode": 3}
+ ],
+ "implicitMods": [
+  {"description": "21% increased Rarity of Items dropped in Heists"}
+ ],
+ "explicitMods": [
+  {"description": "Heist Chests have a 6% chance to Duplicate contained [Thread|Threads]"}
+ ],
+ "descrText": "Can only be equipped to Heist members.",
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

@@ -1,0 +1,69 @@
+1 item(s)
+
+=== Investigator's Diamond Flask of Craft
+id: e4fd7829fb55cd433ffb16ce310e0b4466f9752341c1ce4d0d50390de95bcfbf
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'utility flasks', item level 77, 1x2, count 1
+flags: identified, crafted, path of building item
+properties:
+  Consumes {0} of {1} Charges on use = 20 (number 20)
+  Currently has {0} Charges = 0 (number 0)
+  Lasts {0} Seconds = 9.90 (number 9.9)
+  Quality = 20 (number 20)
+requirements: Level 48
+mod table:
+  #% increased Critical Strike Chance during Effect = 72
+  #% increased Duration = 38
+  crafted #% increased Critical Strike Chance during Effect = 72
+  explicit #% increased Critical Strike Chance during Effect = 72
+  explicit #% increased Duration = 38
+path of building:
+  Item Class: Utility Flasks
+  Rarity: Magic
+  Investigator's Diamond Flask of Craft
+  --------
+  Quality: +20% (augmented)
+  Lasts 9.90 (augmented) Seconds
+  Consumes 20 of 40 Charges on use
+  Currently has 0 Charges
+  100% increased Global Critical Strike Chance
+  --------
+  Requirements:
+  Level: 48
+  --------
+  Item Level: 77
+  --------
+  { Explicit Modifier }
+  38% increased Duration
+  { Master Crafted Modifier }
+  72% increased Critical Strike Chance during Effect
+tooltip:
+  <center><font color='#fff'>Investigator's Diamond Flask of Craft</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Lasts <font color='#88f'>9.90</font> Seconds<br>
+  Consumes <font color='#fff'>20</font> of <font color='#fff'>40</font> Charges on use<br>
+  Currently has <font color='#fff'>0</font> Charges<br>
+  <font color='#88f'>100% increased Global Critical Strike Chance</font><br>
+  <hr>
+  Requires Level <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>38% increased Duration</font><br>
+  <font color='#b4b4ff'>72% increased Critical Strike Chance during Effect</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "72% increased Critical Strike Chance during Effect", which can no longer be added to Utility Flasks (since 3.16.0)</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Investigator's Diamond Flask of Craft
+  type_filters.category: Any Flask; Utility Flasks
+  type_filters.rarity: Magic; Any Non-Unique
+  req_filters.lvl = 48
+  misc_filters.quality = 20
+  misc_filters.ilvl = 77
+  acquisition.legacy: Any legacy; Retired modifier
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

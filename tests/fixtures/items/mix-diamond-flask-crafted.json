@@ -1,0 +1,36 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvZGlhbW9uZCIsInciOjEsImgiOjIsInNjYWxlIjoxLCJsZXZlbCI6MX1d/98bf48b8dd/diamond.png",
+ "league": "Standard",
+ "id": "e4fd7829fb55cd433ffb16ce310e0b4466f9752341c1ce4d0d50390de95bcfbf",
+ "name": "",
+ "typeLine": "Investigator's Diamond Flask of Craft",
+ "baseType": "Diamond Flask",
+ "rarity": "Magic",
+ "ilvl": 77,
+ "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Lasts {0} Seconds", "values": [["9.90", 1]], "displayMode": 3},
+  {"name": "Consumes {0} of {1} Charges on use", "values": [["20", 0], ["40", 0]], "displayMode": 3},
+  {"name": "Currently has {0} Charges", "values": [["0", 0]], "displayMode": 3}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["48", 0]], "displayMode": 0, "type": 62}
+ ],
+ "utilityMods": [
+  "100% increased Global Critical Strike Chance"
+ ],
+ "explicitMods": [
+  {"description": "38% increased Duration"},
+  {"description": "72% increased Critical Strike Chance during Effect", "flags": {"crafted": true}}
+ ],
+ "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

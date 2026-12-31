@@ -1,0 +1,37 @@
+1 item(s)
+
+=== Enamel Brooch of Fragments
+id: 7afde4ff4c1b9dd68aa9608d9448adeda2568278ab31a26367cc483c0ac2d98f
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'heist brooches', item level 83, 1x1, count 1
+flags: identified
+properties:
+  Any Heist member can equip this item. = 
+requirements: Level {0} in {1} 4
+mod table:
+  #% increased Rarity of Items dropped in Heists = 21
+  Heist Chests have a #% chance to Duplicate contained Threads = 6
+  explicit Heist Chests have a #% chance to Duplicate contained Threads = 6
+  implicit #% increased Rarity of Items dropped in Heists = 21
+tooltip:
+  <center><font color='#fff'>Enamel Brooch of Fragments</font><hr>
+  Any Heist member can equip this item.<br>
+  <hr>
+  Requires Level <font color='#fff'>4</font> in <font color='#fff'>Any Job</font><br>
+  <hr>
+  <font color='#88f'>21% increased Rarity of Items dropped in Heists</font><br>
+  <hr>
+  <font color='#88f'>Heist Chests have a 6% chance to Duplicate contained Threads</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Enamel Brooch of Fragments
+  type_filters.category: Any Heist Equipment; Heist Brooches
+  type_filters.rarity: Magic; Any Non-Unique
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,46 @@
+1 item(s)
+
+=== Enduring Cry
+id: ba2dc7bf3d080298027273af96522f6047d3f71e9482a0c9976c33e1cd0f33a8
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cooldown Time = 8.00 sec
+  Cost = 19 Mana
+  Level = 20 (number 20)
+  Use Time = 0.80 sec
+requirements: Level 70, Str 155
+mod table:
+  #% increased Warcry Speed = 38
+  explicit #% increased Warcry Speed = 38
+tooltip:
+  <center><font color='#fff'>Enduring Cry</font><hr>
+  Warcry, AoE, Duration<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>19 Mana</font><br>
+  Cooldown Time: <font color='#fff'>8.00 sec</font><br>
+  Use Time: <font color='#fff'>0.80 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 3.40 seconds<br>
+  38% increased Warcry Speed<br>
+  Counts total Power of Enemies in Range<br>
+  Grants 1 Endurance Charge per 5 Power to you and Allied Players<br>
+  Buff grants 2% of Life Regenerated per second per<br>
+  5 power, counting a maximum of 25 Power</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Enduring Cry
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.str = 155
+  misc_filters.gem_level = 20
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,47 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9EYWdnZXJzL0RhZ2dlcjQiLCJ3IjoxLCJoIjozLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/3685662ae7/Dagger4.png",
+ "league": "Standard",
+ "id": "7814139a42e7c23f334193feef9471456b59226437bdf92c0f89bf4c9ec18843",
+ "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Empyrean Hunger",
+ "typeLine": "Ambusher",
+ "baseType": "Ambusher",
+ "rarity": "Rare",
+ "ilvl": 75,
+ "identified": true,
+ "properties": [
+  {"name": "Dagger", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["28-110", 1]], "displayMode": 0, "type": 9},
+  {"name": "Elemental Damage", "values": [["1-4", 5]], "displayMode": 0, "type": 10},
+  {"name": "Critical Strike Chance", "values": [["8.30%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.71", 1]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metre", "values": [["1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["60", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["113", 0]], "displayMode": 1, "type": 64},
+  {"name": "Int", "values": [["113", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "30% increased Global Critical Strike Chance"}
+ ],
+ "explicitMods": [
+  {"description": "14% increased Attack Speed", "flags": {"fractured": true}},
+  {"description": "48% increased Physical Damage"},
+  {"description": "Adds 1 to 4 Cold Damage"},
+  {"description": "2.79% of Physical Attack Damage Leeched as Mana"},
+  {"description": "27% increased Elemental Damage with Attack Skills", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

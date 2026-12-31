@@ -1,0 +1,32 @@
+1 item(s)
+
+=== Tattoo of the Tukohama Shaman
+id: ba7b5f1d444e2e2c8fc3dd91a2ae291ae8999712f44de7848c34636cd36714bf
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Replaces one {0} Passive Skill = Small Strength
+  Stack Size = 1/10
+mod table:
+  #% of Life Regenerated per Second = 0.3
+  Regenerate #% of Life per second = 0.3
+  explicit Regenerate #% of Life per second = 0.3
+tooltip:
+  <center><font color='#fff'>Tattoo of the Tukohama Shaman</font><hr>
+  Stack Size: <font color='#fff'>1/10</font><br>
+  Replaces one <font color='#fff'>Small Strength</font> Passive Skill<br>
+  <hr>
+  <font color='#88f'>Regenerate 0.3% of Life per second</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Tattoo of the Tukohama Shaman
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

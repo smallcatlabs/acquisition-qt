@@ -1,0 +1,83 @@
+1 item(s)
+
+=== Fury Valve Turquoise Amulet
+id: 0af04b1343afedce923dc9b5a736fae5bae07de1865ca11eb88d8754b3ea6ef3
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'amulets', item level 85, 1x1, count 1
+flags: identified, path of building item
+requirements: Level 40
+mod table:
+  #% increased Evasion Rating = 22
+  #% increased Projectile Speed = 22
+  +# to Dexterity and Intelligence = 17
+  +# total maximum Mana = 8.5
+  +# total to Dexterity = 17
+  +# total to Intelligence = 17
+  +#% to all Elemental Resistances = 18
+  +#% total Elemental Resistance = 54
+  +#% total Resistance = 54
+  +#% total to Cold Resistance = 18
+  +#% total to Fire Resistance = 18
+  +#% total to Lightning Resistance = 18
+  Modifiers to number of Projectiles instead apply\nto the number of targets Projectiles Split towards = 0
+  Skills fire # additional Projectiles = 2
+  explicit #% increased Evasion Rating = 22
+  explicit #% increased Projectile Speed = 22
+  explicit +#% to all Elemental Resistances = 18
+  explicit Modifiers to number of Projectiles instead apply\nto the number of targets Projectiles Split towards = 0
+  explicit Skills fire # additional Projectiles = 2
+  implicit +# to Dexterity and Intelligence = 17
+path of building:
+  Item Class: Amulets
+  Rarity: Unique
+  Fury Valve
+  Turquoise Amulet
+  --------
+  Requirements:
+  Level: 40
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +17 to Dexterity and Intelligence
+  --------
+  { Unique Modifier }
+  22% increased Evasion Rating
+  { Unique Modifier }
+  +18% to all Elemental Resistances
+  { Unique Modifier }
+  Skills fire 2 additional Projectiles
+  { Unique Modifier }
+  22% increased Projectile Speed
+  { Unique Modifier }
+  Modifiers to number of Projectiles instead apply
+  to the number of targets Projectiles Split towards
+tooltip:
+  <center><font color='#fff'>Fury Valve Turquoise Amulet</font><hr>
+  Requires Level <font color='#fff'>40</font><br>
+  <hr>
+  <font color='#88f'>+17 to Dexterity and Intelligence</font><br>
+  <hr>
+  <font color='#88f'>22% increased Evasion Rating<br>
+  +18% to all Elemental Resistances<br>
+  Skills fire 2 additional Projectiles<br>
+  22% increased Projectile Speed<br>
+  Modifiers to number of Projectiles instead apply<br>
+  to the number of targets Projectiles Split towards</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Stacked Decks"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Fury Valve Turquoise Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Unique
+  req_filters.lvl = 40
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Incubated
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

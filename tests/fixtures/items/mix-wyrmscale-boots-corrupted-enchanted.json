@@ -1,0 +1,52 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9TY29yY2hlZEVhcnRoIiwidyI6MiwiaCI6Miwic2NhbGUiOjF9XQ/fda63f7588/ScorchedEarth.png",
+ "league": "Standard",
+ "id": "ceff0f094561490f9d21f6598fec27cf4f6360b98beb72d0181cf5e9d7641506",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Legacy of Fury",
+ "typeLine": "Wyrmscale Boots",
+ "baseType": "Wyrmscale Boots",
+ "rarity": "Unique",
+ "ilvl": 86,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Armour", "values": [["406", 1]], "displayMode": 0, "type": 16},
+  {"name": "Evasion Rating", "values": [["406", 1]], "displayMode": 0, "type": 17}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["69", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["151", 0]], "displayMode": 1, "type": 63, "suffix": "(gem)"},
+  {"name": "Dex", "values": [["48", 0]], "displayMode": 1, "type": 64},
+  {"name": "Int", "values": [["73", 0]], "displayMode": 1, "type": 65, "suffix": "(gem)"}
+ ],
+ "enchantMods": [
+  "16% increased Attack and Cast Speed if you've Killed Recently"
+ ],
+ "explicitMods": [
+  {"description": "238% increased Armour and Evasion"},
+  {"description": "30% increased Movement Speed"},
+  {"description": "Enemies within 3 metres are Scorched"},
+  {"description": "33% increased Effect of Scorch"},
+  {"description": "39% chance when you Kill a Scorched Enemy to Burn Each surrounding\nEnemy for 4 seconds, dealing 8% of the Killed Enemy's Life as Fire Damage per second"}
+ ],
+ "flavourText": ["All that was loved, all that was hated -\r", "naught remains but ash."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0VubGlnaHRlbiIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/05a949e270/Enlighten.png", "support": true, "league": "Standard", "id": "c9496a642541de4ca41bc4560ffc5b08b0347da87c2542893fdef1e330f74825", "name": "", "typeLine": "Enlighten Support", "baseType": "Enlighten Support", "ilvl": 0, "identified": true, "corrupted": true, "properties": [{"name": "Exceptional, Support", "values": [], "displayMode": 0}, {"name": "Level", "values": [["3 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["92%", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["45", 0]], "displayMode": 0, "type": 62}, {"name": "Int", "values": [["73", 0]], "displayMode": 1, "type": 65}], "secDescrText": "Supports any skill gem. Once this gem reaches level 2 or above, will apply a cost & reservation multiplier to supported gems. Cannot support skills that don't come from gems.", "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "I"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9EZXRlcm1pbmF0aW9uIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/9d35188568/Determination.png", "support": false, "league": "Standard", "id": "995df159e40fae621258f8140b7aa3381650db38276c5f9c738f4e46be01699a", "name": "", "typeLine": "Determination", "baseType": "Determination", "ilvl": 0, "identified": true, "properties": [{"name": "Aura, Spell, AoE, Physical", "values": [], "displayMode": 0}, {"name": "Level", "values": [["19", 0]], "displayMode": 0, "type": 5}, {"name": "Reservation", "values": [["50% Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.20 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["68", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["151", 0]], "displayMode": 1, "type": 63}], "additionalProperties": [{"name": "Experience", "values": [["17641992/211877683", 0]], "displayMode": 2, "progress": 0.08, "type": 20}], "secDescrText": "Casts an aura that grants armour to you and your allies.", "explicitMods": [{"description": "+1.8 metres to radius"}, {"description": "You and nearby allies gain 930 additional Armour"}, {"description": "You and nearby allies gain 49% more Armour"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 3, "colour": "S"}
+ ]
+}

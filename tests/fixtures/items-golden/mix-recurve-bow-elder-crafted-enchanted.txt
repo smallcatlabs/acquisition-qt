@@ -1,0 +1,147 @@
+1 item(s)
+
+=== Loath Wind Recurve Bow
+id: 54c219df0e1af5549a2ad27c23965b95f3fed998c4216dd28b5704d5ed3e64d3
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'bows', item level 86, 2x4, count 1
+flags: identified, crafted, enchanted, path of building item
+influence: elder, elder
+sockets: B-G-W-B-W-R (6 sockets, 6 linked; r1 g1 b2 w2)
+properties:
+  Attacks per Second = 1.25 (number 1.25)
+  Critical Strike Chance = 6.70% (number 6.7)
+  Physical Damage = 15-45
+  Quality = 28 (number 28)
+dps: 37.5 (physical 37.5, elemental 0, chaos 0)
+requirements: Dex 65, Level 65
+mod table:
+  #% chance to deal Double Damage = 10
+  #% increased Cold Spell Damage = 134
+  #% increased Fire Spell Damage = 134
+  #% increased Lightning Spell Damage = 134
+  #% increased Spell Damage = 134
+  +# to Level of Socketed Gems = 1
+  +# to Level of Socketed Support Gems = 2
+  +# total to Level of Socketed Aura Gems = 1
+  +# total to Level of Socketed Bow Gems = 1
+  +# total to Level of Socketed Chaos Gems = 1
+  +# total to Level of Socketed Cold Gems = 1
+  +# total to Level of Socketed Curse Gems = 1
+  +# total to Level of Socketed Dexterity Gems = 1
+  +# total to Level of Socketed Elemental Gems = 1
+  +# total to Level of Socketed Fire Gems = 1
+  +# total to Level of Socketed Gems = 1
+  +# total to Level of Socketed Golem Gems = 1
+  +# total to Level of Socketed Intelligence Gems = 1
+  +# total to Level of Socketed Lightning Gems = 1
+  +# total to Level of Socketed Melee Gems = 1
+  +# total to Level of Socketed Minion Gems = 1
+  +# total to Level of Socketed Movement Gems = 1
+  +# total to Level of Socketed Projectile Gems = 1
+  +# total to Level of Socketed Skill Gems = 1
+  +# total to Level of Socketed Spell Gems = 1
+  +# total to Level of Socketed Strength Gems = 1
+  +# total to Level of Socketed Support Gems = 3
+  +# total to Level of Socketed Vaal Gems = 1
+  +# total to Level of Socketed Warcry Gems = 1
+  +#% Global Critical Strike Multiplier = 25
+  +#% to Global Critical Strike Multiplier = 25
+  Can have up to 3 Crafted Modifiers = 0
+  Grants #% increased Elemental Damage per 2% Quality = 1
+  Grants Level # Aspect of the Spider = 20
+  Quality does not increase Physical Damage = 0
+  crafted #% chance to deal Double Damage = 10
+  crafted +# to Level of Socketed Support Gems = 2
+  crafted Can have up to 3 Crafted Modifiers = 0
+  enchant Grants #% increased Elemental Damage per 2% Quality = 1
+  enchant Quality does not increase Physical Damage = 0
+  explicit #% chance to deal Double Damage = 10
+  explicit #% increased Spell Damage = 134
+  explicit +# to Level of Socketed Gems = 1
+  explicit +# to Level of Socketed Support Gems = 2
+  explicit Can have up to 3 Crafted Modifiers = 0
+  explicit Grants Level # Aspect of the Spider = 20
+  implicit +#% to Global Critical Strike Multiplier = 25
+path of building:
+  Item Class: Bows
+  Rarity: Rare
+  Loath Wind
+  Recurve Bow
+  --------
+  Bow
+  Quality: +28% (augmented)
+  Physical Damage: 15-45
+  Critical Strike Chance: 6.70%
+  Attacks per Second: 1.25
+  --------
+  Requirements:
+  Level: 65
+  Dex: 65
+  --------
+  Sockets: B-G-W-B-W-R 
+  --------
+  Item Level: 86
+  --------
+  Quality does not increase Physical Damage (enchant)
+  Grants 1% increased Elemental Damage per 2% Quality (enchant)
+  --------
+  { Implicit Modifier }
+  +25% to Global Critical Strike Multiplier
+  --------
+  { Explicit Modifier }
+  Grants Level 20 Aspect of the Spider
+  { Explicit Modifier }
+  +1 to Level of Socketed Gems
+  { Explicit Modifier }
+  134% increased Spell Damage
+  { Master Crafted Suffix Modifier }
+  Can have up to 3 Crafted Modifiers
+  { Master Crafted Prefix Modifier }
+  +2 to Level of Socketed Support Gems
+  { Master Crafted Suffix Modifier }
+  10% chance to deal Double Damage
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Loath Wind Recurve Bow</font><hr>
+  Bow<br>
+  Quality: <font color='#88f'>+28%</font><br>
+  Physical Damage: <font color='#fff'>15-45</font><br>
+  Critical Strike Chance: <font color='#fff'>6.70%</font><br>
+  Attacks per Second: <font color='#fff'>1.25</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font>, Dex <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#b4b4ff'>Quality does not increase Physical Damage<br>
+  Grants 1% increased Elemental Damage per 2% Quality</font><br>
+  <hr>
+  <font color='#88f'>+25% to Global Critical Strike Multiplier</font><br>
+  <hr>
+  <font color='#88f'>Grants Level 20 Aspect of the Spider<br>
+  +1 to Level of Socketed Gems<br>
+  134% increased Spell Damage</font><br>
+  <font color='#b4b4ff'>Can have up to 3 Crafted Modifiers<br>
+  +2 to Level of Socketed Support Gems<br>
+  10% chance to deal Double Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Loath Wind Recurve Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.25
+  weapon_filters.crit = 6.7
+  weapon_filters.dps = 37.5
+  weapon_filters.pdps = 37.5
+  socket_filters.sockets: 6 (r1 g1 b2 w2)
+  socket_filters.links: 6 (r1 g1 b2 w2)
+  req_filters.lvl = 65
+  req_filters.dex = 65
+  misc_filters.quality = 28
+  misc_filters.ilvl = 86
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

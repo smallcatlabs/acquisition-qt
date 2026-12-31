@@ -1,0 +1,52 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9Cb2R5RGV4M0MiLCJ3IjoyLCJoIjozLCJzY2FsZSI6MSwic2NvdXJnZWQiOjJ9XQ/d621b45761/BodyDex3C.png",
+ "league": "Standard",
+ "id": "10abb6838fe4f1d26389ae67f316d5d40db4776d1611963373770b4c66518fd1",
+ "influences": {"shaper": true},
+ "shaper": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "S", "sColour": "R"},
+  {"group": 2, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Viper Sanctuary",
+ "typeLine": "Zodiac Leather",
+ "baseType": "Zodiac Leather",
+ "rarity": "Rare",
+ "ilvl": 82,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Evasion Rating", "values": [["1716", 1]], "displayMode": 0, "type": 17}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["65", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["197", 0]], "displayMode": 1, "type": 64}
+ ],
+ "scourgeMods": [
+  "+28 to Dexterity",
+  "-21% to Fire Resistance"
+ ],
+ "explicitMods": [
+  {"description": "+498 to Evasion Rating"},
+  {"description": "+113 to maximum Life"},
+  {"description": "+19% to Lightning Resistance"},
+  {"description": "Recover 3% of Mana on Kill"},
+  {"description": "10% of Physical Damage from Hits taken as Lightning Damage"},
+  {"description": "+9% chance to Suppress Spell Damage", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "scourged": {"tier": 2, "level": 68, "progress": 1065, "total": 396362}
+}

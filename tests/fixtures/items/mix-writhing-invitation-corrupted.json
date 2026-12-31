@@ -1,0 +1,34 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9UYW5nbGVkT3JiUXVlc3QwIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/5dbc2f3ffc/TangledOrbQuest0.png",
+ "league": "Standard",
+ "id": "a1239a207a31ea24ba705af17435ef44783f0cfc8b8ce8a28d3d9e68aee71182",
+ "name": "Cosmic Inscription",
+ "typeLine": "Writhing Invitation",
+ "baseType": "Writhing Invitation",
+ "rarity": "Rare",
+ "ilvl": 83,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "[AtlasDropScaling|Atlas Drops]", "values": [["+62%", 1]], "displayMode": 0, "type": 112},
+  {"name": "Item Rarity", "values": [["+37%", 1]], "displayMode": 0, "type": 3}
+ ],
+ "explicitMods": [
+  {"description": "Players are Cursed with Elemental Weakness"},
+  {"description": "Rare Monsters have [PhysicalThorns|Physical Thorns] reflecting 18 Physical Damage"},
+  {"description": "Monsters Poison on Hit"},
+  {"description": "+25% Monster Chaos Resistance"},
+  {"description": "+40% Monster Elemental Resistances"},
+  {"description": "Monsters have a 50% chance to avoid Poison, Impale, and Bleeding"}
+ ],
+ "descrText": "Open portals to Seething Chyme by using this item in a personal Map Device. While viewing your Atlas, Right-click this item to pinpoint its location.",
+ "flavourText": ["The Infinite Hunger awaits in a cosmic stomach where\r", "whole civilisations are digested - but do not die."],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

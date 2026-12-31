@@ -1,0 +1,29 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvaHlicmlkZmxhc2s0IiwidyI6MSwiaCI6Miwic2NhbGUiOjEsImxldmVsIjoxfV0/541bb93a64/hybridflask4.png",
+ "league": "Standard",
+ "id": "f891a447906be05551f2d2c7bedbfc71a91a7d13cbd51235c06bfa5be17d8315",
+ "name": "",
+ "typeLine": "Hallowed Hybrid Flask",
+ "baseType": "Hallowed Hybrid Flask",
+ "rarity": "Normal",
+ "ilvl": 69,
+ "identified": true,
+ "properties": [
+  {"name": "Recovers {0} Life over {1} Seconds", "values": [["1740", 0], ["5", 0]], "displayMode": 3},
+  {"name": "Recovers {0} Mana over {1} Seconds", "values": [["480", 0], ["5", 0]], "displayMode": 3},
+  {"name": "Consumes {0} of {1} Charges on use", "values": [["20", 0], ["40", 0]], "displayMode": 3},
+  {"name": "Currently has {0} Charges", "values": [["0", 0]], "displayMode": 3}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["60", 0]], "displayMode": 0, "type": 62}
+ ],
+ "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

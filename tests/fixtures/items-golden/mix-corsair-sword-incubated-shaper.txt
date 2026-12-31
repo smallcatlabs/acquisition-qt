@@ -1,0 +1,124 @@
+1 item(s)
+
+=== Blight Needle Corsair Sword
+id: 138dafb8488b45e501e6469f4c2125f09b1bf9ebca35fa609d8c2a967cbdfdd5
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'one hand swords', item level 85, 1x3, count 1
+flags: identified, path of building item
+influence: shaper, shaper
+sockets: R-R-G (3 sockets, 3 linked; r2 g1 b0 w0)
+properties:
+  Attacks per Second = 1.55 (number 1.55)
+  Critical Strike Chance = 6.10% (number 6.1)
+  Physical Damage = 24-96
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+elemental damage: 12-25 (type 5), 11-221 (type 6)
+dps: 301.475 (physical 93, elemental 208.475, chaos 0)
+requirements: Dex 117, Level 60, Str 81
+mod table:
+  #% chance to gain Onslaught for # seconds on Kill = 4.5
+  #% increased Area Damage = 32
+  #% increased Critical Strike Chance = 22
+  #% increased Global Accuracy Rating = 40
+  Adds # to # Cold Damage = 18.5
+  Adds # to # Damage to Attacks = 134.5
+  Adds # to # Elemental Damage to Attacks = 134.5
+  Adds # to # Lightning Damage = 116
+  Socketed Gems are Supported by Level # Melee Splash Support = 18
+  explicit #% chance to gain Onslaught for # seconds on Kill = 4.5
+  explicit #% increased Area Damage = 32
+  explicit #% increased Critical Strike Chance = 22
+  explicit Adds # to # Cold Damage = 18.5
+  explicit Adds # to # Lightning Damage = 116
+  explicit Socketed Gems are Supported by Level # Melee Splash Support = 18
+  implicit #% increased Global Accuracy Rating = 40
+  pseudo Adds # to # Cold Damage to Attacks = 18.5
+  pseudo Adds # to # Lightning Damage to Attacks = 116
+path of building:
+  Item Class: One Hand Swords
+  Rarity: Rare
+  Blight Needle
+  Corsair Sword
+  --------
+  One Handed Sword
+  Quality: +20% (augmented)
+  Physical Damage: 24-96 (augmented)
+  Elemental Damage: 12-25 (augmented), 11-221 (augmented)
+  Critical Strike Chance: 6.10% (augmented)
+  Attacks per Second: 1.55
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 60
+  Str: 81
+  Dex: 117
+  --------
+  Sockets: R-R-G 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  40% increased Global Accuracy Rating
+  --------
+  { Explicit Modifier }
+  Socketed Gems are Supported by Level 18 Melee Splash Support
+  { Explicit Modifier }
+  Adds 12 to 25 Cold Damage
+  { Explicit Modifier }
+  Adds 11 to 221 Lightning Damage
+  { Explicit Modifier }
+  22% increased Critical Strike Chance
+  { Explicit Modifier }
+  32% increased Area Damage
+  { Explicit Modifier }
+  5% chance to gain Onslaught for 4 seconds on Kill
+  --------
+  Shaper Item
+tooltip:
+  <center><font color='#fff'>Blight Needle Corsair Sword</font><hr>
+  One Handed Sword<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>24-96</font><br>
+  Elemental Damage: <font color='#366492'>12-25</font>, <font color='gold'>11-221</font><br>
+  Critical Strike Chance: <font color='#88f'>6.10%</font><br>
+  Attacks per Second: <font color='#fff'>1.55</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font>, Str <font color='#fff'>81</font>, Dex <font color='#fff'>117</font><br>
+  <hr>
+  <font color='#88f'>40% increased Global Accuracy Rating</font><br>
+  <hr>
+  <font color='#88f'>Socketed Gems are Supported by Level 18 Melee Splash Support<br>
+  Adds 12 to 25 Cold Damage<br>
+  Adds 11 to 221 Lightning Damage<br>
+  22% increased Critical Strike Chance<br>
+  32% increased Area Damage<br>
+  5% chance to gain Onslaught for 4 seconds on Kill</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Delirium Item"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Blight Needle Corsair Sword
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; One Hand Swords
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.55
+  weapon_filters.crit = 6.1
+  weapon_filters.dps = 301.475
+  weapon_filters.pdps = 93
+  weapon_filters.edps = 208.475
+  socket_filters.sockets: 3 (r2 g1 b0 w0)
+  socket_filters.links: 3 (r2 g1 b0 w0)
+  req_filters.lvl = 60
+  req_filters.str = 81
+  req_filters.dex = 117
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Incubated
+  0: req_filters.int
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

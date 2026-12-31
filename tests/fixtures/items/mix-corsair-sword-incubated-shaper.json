@@ -1,0 +1,53 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kU3dvcmRzL09uZUhhbmRTd29yZDMiLCJ3IjoxLCJoIjozLCJzY2FsZSI6MX1d/0aa55ff7a1/OneHandSword3.png",
+ "league": "Standard",
+ "id": "138dafb8488b45e501e6469f4c2125f09b1bf9ebca35fa609d8c2a967cbdfdd5",
+ "influences": {"shaper": true},
+ "shaper": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Blight Needle",
+ "typeLine": "Corsair Sword",
+ "baseType": "Corsair Sword",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "One Handed Sword", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["24-96", 1]], "displayMode": 0, "type": 9},
+  {"name": "Elemental Damage", "values": [["12-25", 5], ["11-221", 6]], "displayMode": 0, "type": 10},
+  {"name": "Critical Strike Chance", "values": [["6.10%", 1]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.55", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["60", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["81", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["117", 0]], "displayMode": 1, "type": 64}
+ ],
+ "implicitMods": [
+  {"description": "40% increased Global Accuracy Rating"}
+ ],
+ "explicitMods": [
+  {"description": "Socketed Gems are Supported by Level 18 [SupportMeleeSplash::18|Melee Splash Support]"},
+  {"description": "Adds 12 to 25 Cold Damage"},
+  {"description": "Adds 11 to 221 Lightning Damage"},
+  {"description": "22% increased Critical Strike Chance"},
+  {"description": "32% increased Area Damage"},
+  {"description": "5% chance to gain [Onslaught] for 4 seconds on Kill"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "incubatedItem": {"name": "Delirium Item", "level": 68, "progress": 10767, "total": 12632}
+}

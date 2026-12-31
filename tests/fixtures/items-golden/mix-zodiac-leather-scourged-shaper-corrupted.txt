@@ -1,0 +1,115 @@
+1 item(s)
+
+=== Viper Sanctuary Zodiac Leather
+id: 10abb6838fe4f1d26389ae67f316d5d40db4776d1611963373770b4c66518fd1
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'body armours', item level 82, 2x3, count 1
+flags: identified, corrupted, crafted, path of building item
+influence: shaper, shaper
+sockets: B G-G-G-R B (6 sockets, 4 linked; r1 g3 b2 w0)
+properties:
+  Evasion Rating = 1716 (number 1716)
+  Quality = 20 (number 20)
+requirements: Dex 197, Level 65
+mod table:
+  #% of Physical Damage from Hits taken as Lightning Damage = 10
+  +# to Dexterity = 28
+  +# to Evasion Rating = 498
+  +# to maximum Life = 113
+  +# total maximum Life = 113
+  +# total to Dexterity = 28
+  +#% chance to Suppress Spell Damage = 9
+  +#% to Fire Resistance = -21
+  +#% to Lightning Resistance = 19
+  +#% total Elemental Resistance = -2
+  +#% total Resistance = -2
+  +#% total to Fire Resistance = -21
+  +#% total to Lightning Resistance = 19
+  Recover #% of Mana on Kill = 3
+  crafted +#% chance to Suppress Spell Damage = 9
+  explicit #% of Physical Damage from Hits taken as Lightning Damage = 10
+  explicit +# to Evasion Rating = 498
+  explicit +# to maximum Life = 113
+  explicit +#% chance to Suppress Spell Damage = 9
+  explicit +#% to Lightning Resistance = 19
+  explicit Recover #% of Mana on Kill = 3
+path of building:
+  Item Class: Body Armours
+  Rarity: Rare
+  Viper Sanctuary
+  Zodiac Leather
+  --------
+  Quality: +20% (augmented)
+  Evasion Rating: 1716 (augmented)
+  --------
+  Requirements:
+  Level: 65
+  Dex: 197
+  --------
+  Sockets: B G-G-G-R B 
+  --------
+  Item Level: 82
+  --------
+  +28 to Dexterity (scourge)
+  -21% to Fire Resistance (scourge)
+  --------
+  { Explicit Modifier }
+  +498 to Evasion Rating
+  { Explicit Modifier }
+  +113 to maximum Life
+  { Explicit Modifier }
+  +19% to Lightning Resistance
+  { Explicit Modifier }
+  Recover 3% of Mana on Kill
+  { Explicit Modifier }
+  10% of Physical Damage from Hits taken as Lightning Damage
+  { Master Crafted Modifier }
+  +9% chance to Suppress Spell Damage
+  --------
+  Corrupted
+  --------
+  Scourged
+  --------
+  Shaper Item
+tooltip:
+  <center><font color='#fff'>Viper Sanctuary Zodiac Leather</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Evasion Rating: <font color='#88f'>1716</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font>, Dex <font color='#fff'>197</font><br>
+  <hr>
+  <font color='#ff6e25'>+28 to Dexterity<br>
+  -21% to Fire Resistance</font><br>
+  <hr>
+  <font color='#88f'>+498 to Evasion Rating<br>
+  +113 to maximum Life<br>
+  +19% to Lightning Resistance<br>
+  Recover 3% of Mana on Kill<br>
+  10% of Physical Damage from Hits taken as Lightning Damage</font><br>
+  <font color='#b4b4ff'>+9% chance to Suppress Spell Damage</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#ff6e25'>Scourged (Tier 2)</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 2)</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Viper Sanctuary Zodiac Leather
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ev = 1716
+  socket_filters.sockets: 6 (r1 g3 b2 w0)
+  socket_filters.links: 4 (r1 g3 b1 w0)
+  req_filters.lvl = 65
+  req_filters.dex = 197
+  misc_filters.quality = 20
+  misc_filters.ilvl = 82
+  acquisition.legacy: Any legacy; Scourged
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted, misc_filters.crafted, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

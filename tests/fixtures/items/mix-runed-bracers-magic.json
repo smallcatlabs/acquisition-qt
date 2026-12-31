@@ -1,0 +1,32 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvQnJhY2VyQmFzZVR5cGVfcnVuZWQiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/7fedd82771/BracerBaseType_runed.png",
+ "league": "Standard",
+ "id": "fe221288c25f91934059963afde31d7cf7b5b13dec58a2835017c88bbedcbe88",
+ "name": "",
+ "typeLine": "Capable Runed Bracers",
+ "baseType": "Runed Bracers",
+ "rarity": "Magic",
+ "ilvl": 84,
+ "identified": true,
+ "properties": [
+  {"name": "This item can be equipped by:\n{0}", "values": [["Tibbs, the Giant", 0]], "displayMode": 3}
+ ],
+ "requirements": [
+  {"name": "Level {0} in {1}", "values": [["4", 0], ["Brute Force", 0]], "displayMode": 3, "type": 39}
+ ],
+ "implicitMods": [
+  {"description": "11% increased Brute Force speed"}
+ ],
+ "explicitMods": [
+  {"description": "+1 to Character Level"}
+ ],
+ "descrText": "Can only be equipped to Heist members.",
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

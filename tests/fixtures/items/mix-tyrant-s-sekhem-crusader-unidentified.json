@@ -1,0 +1,41 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9TY2VwdGVycy9zY2VwdGVyMyIsInciOjIsImgiOjMsInNjYWxlIjoxfV0/366212755a/scepter3.png",
+ "league": "Standard",
+ "id": "92f609e008207a58f8bfce8f8bed49e5268e63141c9de3b5fa5d8fcaf77893b9",
+ "influences": {"crusader": true},
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "S", "sColour": "R"}
+ ],
+ "name": "",
+ "typeLine": "Superior Tyrant's Sekhem",
+ "baseType": "Tyrant's Sekhem",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": false,
+ "properties": [
+  {"name": "Sceptre", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+9%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["47-87", 1]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["7.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.25", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Str", "values": [["99", 0]], "displayMode": 1, "type": 63},
+  {"name": "Int", "values": [["99", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "26% increased Elemental Damage"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

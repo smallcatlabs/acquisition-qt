@@ -1,0 +1,40 @@
+1 item(s)
+
+=== Fragility Crimson Jewel
+id: 2466336539a787a91fdd536a631bcad414c868b4291a7953e4a9089a96ba696c
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'jewels', item level 1, 1x1, count 1
+flags: identified, corrupted, path of building item
+mod table:
+  +# to Maximum Endurance Charges = -1
+  explicit +# to Maximum Endurance Charges = -1
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Fragility
+  Crimson Jewel
+  --------
+  Item Level: 1
+  --------
+  { Unique Modifier }
+  -1 to Maximum Endurance Charges
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Fragility Crimson Jewel</font><hr>
+  <font color='#88f'>-1 to Maximum Endurance Charges</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Fragility Crimson Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 1
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

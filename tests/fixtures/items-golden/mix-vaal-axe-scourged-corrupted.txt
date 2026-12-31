@@ -1,0 +1,319 @@
+6 item(s)
+
+=== Atziri's Disfavour Vaal Axe
+id: 0a068f45b985960e159067e5eec6fa2390cd7c15099a8374085e4472152b38d6
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'two hand axes', item level 72, 2x4, count 1
+flags: identified, corrupted, path of building item
+sockets: R-R-R-G-R-R (6 sockets, 6 linked; r5 g1 b0 w0)
+properties:
+  Attacks per Second = 1.32 (number 1.32)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 388-521
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.5 (number 1.5)
+dps: 599.94 (physical 599.94, elemental 0, chaos 0)
+requirements: Dex 76, Int 47, Level 80, Str 158
+mod table:
+  #% chance to Maim on Hit = 25
+  #% chance to cause Bleeding on Hit = 25
+  #% increased Attack Speed = 15
+  #% reduced Enemy Stun Threshold = 9
+  +# metres to Weapon Range = 0.2
+  +# to Level of Socketed Support Gems = 2
+  +# total to Level of Socketed Support Gems = 2
+  +#% total Attack Speed = 15
+  Adds # to # Damage to Attacks = 239.5
+  Adds # to # Physical Damage = 239.5
+  Deal no Cold Damage = 0
+  explicit #% chance to cause Bleeding on Hit = 25
+  explicit #% increased Attack Speed = 15
+  explicit +# metres to Weapon Range = 0.2
+  explicit +# to Level of Socketed Support Gems = 2
+  explicit Adds # to # Physical Damage = 239.5
+  implicit #% chance to Maim on Hit = 25
+  pseudo Adds # to # Physical Damage to Attacks = 239.5
+path of building:
+  Item Class: Two Hand Axes
+  Rarity: Unique
+  Atziri's Disfavour
+  Vaal Axe
+  --------
+  Two Handed Axe
+  Quality: +20% (augmented)
+  Physical Damage: 388-521 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.32 (augmented)
+  Weapon Range: 1.5 (augmented) metres
+  --------
+  Requirements:
+  Level: 80
+  Str: 158
+  Dex: 76
+  Int: 47
+  --------
+  Sockets: R-R-R-G-R-R 
+  --------
+  Item Level: 72
+  --------
+  9% reduced Enemy Stun Threshold (scourge)
+  Deal no Cold Damage (scourge)
+  --------
+  { Implicit Modifier }
+  25% chance to Maim on Hit
+  --------
+  { Unique Modifier }
+  +2 to Level of Socketed Support Gems
+  { Unique Modifier }
+  Adds 219 to 260 Physical Damage
+  { Unique Modifier }
+  15% increased Attack Speed
+  { Unique Modifier }
+  25% chance to cause Bleeding on Hit
+  { Unique Modifier }
+  +0.2 metres to Weapon Range
+  --------
+  Corrupted
+  --------
+  Scourged
+tooltip:
+  <center><font color='#fff'>Atziri's Disfavour Vaal Axe</font><hr>
+  Two Handed Axe<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>388-521</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.32</font><br>
+  Weapon Range: <font color='#88f'>1.5</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>80</font>, Str <font color='#fff'>158</font>, Dex <font color='#fff'>76</font>, Int <font color='#fff'>47</font><br>
+  <hr>
+  <font color='#ff6e25'>9% reduced Enemy Stun Threshold<br>
+  Deal no Cold Damage</font><br>
+  <hr>
+  <font color='#88f'>25% chance to Maim on Hit</font><br>
+  <hr>
+  <font color='#88f'>+2 to Level of Socketed Support Gems<br>
+  Adds 219 to 260 Physical Damage<br>
+  15% increased Attack Speed<br>
+  25% chance to cause Bleeding on Hit<br>
+  +0.2 metres to Weapon Range</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#ff6e25'>Scourged (Tier 3)</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Scourged): is scourged (tier 3)<br>
+  Legacy (Old variant): has the line "+2 to Level of Socketed Support Gems", which the unique had before 3.20.0, and 2 more such lines</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Atziri's Disfavour Vaal Axe
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Axes
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.32
+  weapon_filters.crit = 5
+  weapon_filters.dps = 599.94
+  weapon_filters.pdps = 599.94
+  socket_filters.sockets: 6 (r5 g1 b0 w0)
+  socket_filters.links: 6 (r5 g1 b0 w0)
+  req_filters.lvl = 80
+  req_filters.str = 158
+  req_filters.dex = 76
+  req_filters.int = 47
+  misc_filters.quality = 20
+  misc_filters.ilvl = 72
+  acquisition.legacy: Any legacy; Scourged; Old variant
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Awakened Brutality Support
+id: 576d79605f9f2a962f704b7988ff0e954f2d0257345ce0d7c1b82cb8fa99e866
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cost & Reservation Multiplier = 140% (number 140)
+  Level = 5 (number 5)
+  Quality = 20 (number 20)
+requirements: Level 80, Str 126
+tooltip:
+  <center><font color='#fff'>Awakened Brutality Support</font><hr>
+  Physical, Support<br>
+  Level: <font color='#fff'>5 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>140%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>80</font>, Str <font color='#fff'>126</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills deal 44% more Physical Damage<br>
+  Supported Skills deal no Chaos Damage<br>
+  Supported Skills have 10% chance to Crush Enemies for 4 seconds on Hit<br>
+  Supported Skills deal no Elemental Damage<br>
+  Supported Skills deal 10% increased Physical Damage</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is of a type that can no longer be obtained since 3.28.0 (Awakened Brutality Support)</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Awakened Brutality Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 80
+  req_filters.str = 126
+  misc_filters.quality = 20
+  misc_filters.gem_level = 5
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Multiple Totems Support
+id: 075c2e69d2eba09ebedec5d65ba7403852d77fcecd5fa9d76d402a20e0c258f0
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 140% (number 140)
+  Level = 18 (number 18)
+  Quality = 20 (number 20)
+requirements: Int 47, Level 68, Str 68
+tooltip:
+  <center><font color='#fff'>Multiple Totems Support</font><hr>
+  Totem, Support<br>
+  Level: <font color='#fff'>18</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>140%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>68</font>, Int <font color='#fff'>47</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have +2 to maximum number of Summoned Totems<br>
+  Supported Skills Summon two Totems instead of one<br>
+  Supported Skills deal 23% less Damage<br>
+  Supported Skills have 10% increased Totem Placement speed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Multiple Totems Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 68
+  req_filters.str = 68
+  req_filters.int = 47
+  misc_filters.quality = 20
+  misc_filters.gem_level = 18
+  0: req_filters.dex
+  yes: misc_filters.identified
+
+=== Impale Support
+id: 1c29bfe75e3a1800f984ad324e627abff3df1769fbac59036a1a6b92d951d04a
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 130% (number 130)
+  Level = 19 (number 19)
+  Quality = 20 (number 20)
+requirements: Dex 68, Level 68, Str 47
+tooltip:
+  <center><font color='#fff'>Impale Support</font><hr>
+  Attack, Physical, Support<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>47</font>, Dex <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Supported Attacks have 60% chance to Impale Enemies on Hit<br>
+  Supported Attacks have 37% increased Impale Effect</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Impale Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 68
+  req_filters.str = 47
+  req_filters.dex = 68
+  misc_filters.quality = 20
+  misc_filters.gem_level = 19
+  0: req_filters.int
+  yes: misc_filters.identified
+
+=== Multistrike Support
+id: fbd21d6051f9829d6b42461cea7db8f8775247f5c8d3e0824e6f907d4a7b7127
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 150% (number 150)
+  Level = 18 (number 18)
+  Quality = 20 (number 20)
+requirements: Dex 47, Level 68, Str 68
+tooltip:
+  <center><font color='#fff'>Multistrike Support</font><hr>
+  Attack, Melee, Support<br>
+  Level: <font color='#fff'>18</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>150%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>68</font>, Dex <font color='#fff'>47</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills Repeat 2 additional times<br>
+  Supported Skills have 43% more Melee Attack Speed<br>
+  Supported Skills deal 21% less Attack Damage<br>
+  Supported Skills deal 10% increased Melee Damage<br>
+  First Repeat of Supported Skills deals 22% more Damage<br>
+  Second Repeat of Supported Skills deals 44% more Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Multistrike Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 68
+  req_filters.str = 68
+  req_filters.dex = 47
+  misc_filters.quality = 20
+  misc_filters.gem_level = 18
+  0: req_filters.int
+  yes: misc_filters.identified
+
+=== Melee Physical Damage Support
+id: 8f0cee60c8328f99b234d2565ed515c3594d63299dc60589dfa18e474ca1d02c
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 130% (number 130)
+  Level = 19 (number 19)
+  Quality = 20 (number 20)
+requirements: Level 68, Str 108
+tooltip:
+  <center><font color='#fff'>Melee Physical Damage Support</font><hr>
+  Melee, Physical, Support, Attack<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>108</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills deal 48% more Melee Physical Damage<br>
+  Supported Skills deal 48% more Damage with Bleeding and Poison caused by Melee Hits<br>
+  Supported Skills deal 10% increased Melee Physical Damage<br>
+  Supported Skills have 10% less Attack Speed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Melee Physical Damage Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 68
+  req_filters.str = 108
+  misc_filters.quality = 20
+  misc_filters.gem_level = 19
+  0: req_filters.dex, req_filters.int
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

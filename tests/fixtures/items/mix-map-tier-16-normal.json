@@ -1,0 +1,25 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9Hcm90dG8iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjIxLCJtdCI6MH1d/27f1549055/Grotto.png",
+ "league": "Standard",
+ "id": "b12119fdcd846b79d684854ee9a9726638e951262b0c2e79f4dd7ae79d3a6619",
+ "name": "",
+ "typeLine": "Map (Tier 16)",
+ "baseType": "Map (Tier 16)",
+ "rarity": "Normal",
+ "ilvl": 84,
+ "identified": true,
+ "properties": [
+  {"name": "More Divination Cards", "values": [["+12%", 1]], "displayMode": 0, "type": 91},
+  {"name": "Quality (Divination Cards)", "values": [["+5%", 1]], "displayMode": 0, "type": 6}
+ ],
+ "monsterLevel": 83,
+ "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

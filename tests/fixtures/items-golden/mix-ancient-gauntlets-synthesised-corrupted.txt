@@ -1,0 +1,95 @@
+1 item(s)
+
+=== Blood Hold Synthesised Ancient Gauntlets
+id: 80d8d2cbe591fa030f87df9feb1b5b257c62cbb64c142b433990da88ed9183ed
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'gloves', item level 83, 2x2, count 1
+flags: identified, corrupted, synthesized, path of building item
+influence: synthesised, synthesised
+sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
+properties:
+  Armour = 307 (number 307)
+  Quality = 13 (number 13)
+requirements: Level 54, Str 68
+mod table:
+  #% increased Life Regeneration rate = 16
+  +# to Armour = 109
+  +#% to Lightning Resistance = 23
+  +#% total Elemental Resistance = 23
+  +#% total Resistance = 23
+  +#% total to Lightning Resistance = 23
+  Adds # to # Damage to Attacks = 7
+  Adds # to # Physical Damage to Attacks = 7
+  Curse Enemies with Elemental Weakness on Hit = 0
+  explicit #% increased Life Regeneration rate = 16
+  explicit +# to Armour = 109
+  explicit +#% to Lightning Resistance = 23
+  explicit Adds # to # Physical Damage to Attacks = 7
+  implicit Curse Enemies with Elemental Weakness on Hit = 0
+  pseudo Adds # to # Physical Damage to Attacks = 7
+path of building:
+  Item Class: Gloves
+  Rarity: Rare
+  Blood Hold
+  Synthesised Ancient Gauntlets
+  --------
+  Quality: +13% (augmented)
+  Armour: 307 (augmented)
+  --------
+  Requirements:
+  Level: 54
+  Str: 68
+  --------
+  Sockets: R 
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  Curse Enemies with Elemental Weakness on Hit
+  --------
+  { Explicit Modifier }
+  Adds 4 to 10 Physical Damage to Attacks
+  { Explicit Modifier }
+  +109 to Armour
+  { Explicit Modifier }
+  16% increased Life Regeneration rate
+  { Explicit Modifier }
+  +23% to Lightning Resistance
+  --------
+  Corrupted
+  --------
+  Synthesised Item
+tooltip:
+  <center><font color='#fff'>Blood Hold Synthesised Ancient Gauntlets</font><hr>
+  Quality: <font color='#88f'>+13%</font><br>
+  Armour: <font color='#88f'>307</font><br>
+  <hr>
+  Requires Level <font color='#fff'>54</font>, Str <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Curse Enemies with Elemental Weakness on Hit</font><br>
+  <hr>
+  <font color='#88f'>Adds 4 to 10 Physical Damage to Attacks<br>
+  +109 to Armour<br>
+  16% increased Life Regeneration rate<br>
+  +23% to Lightning Resistance</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Blood Hold Synthesised Ancient Gauntlets
+  type_filters.category: Any Armour; Gloves
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 307
+  socket_filters.sockets: 1 (r1 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 54
+  req_filters.str = 68
+  misc_filters.quality = 13
+  misc_filters.ilvl = 83
+  0: req_filters.dex, req_filters.int
+  yes: misc_filters.synthesised_item, misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

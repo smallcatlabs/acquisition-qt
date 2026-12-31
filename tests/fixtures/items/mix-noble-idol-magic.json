@@ -1,0 +1,27 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmVsaWNzL0F0bGFzUmVsaWMyeDEiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MX1d/ba7c903c29/AtlasRelic2x1.png",
+ "league": "Standard",
+ "id": "d5992025ba25d0606e80025f82c17fa4415a22a5be36aa9a68d547c8c7633405",
+ "name": "",
+ "typeLine": "Noble Idol of the Exarch",
+ "baseType": "Noble Idol",
+ "rarity": "Magic",
+ "ilvl": 75,
+ "identified": true,
+ "unmodifiable": true,
+ "implicitMods": [
+  {"description": "4% increased Maps found in your Maps"}
+ ],
+ "explicitMods": [
+  {"description": "Monsters Influenced by The Searing Exarch in your Maps have 0.53% chance to drop an Item with a Searing Exarch Implicit Modifier"}
+ ],
+ "descrText": "Place this item into the Idol inventory at a Map Device to affect Maps you open. Idols are not consumed when opening Maps.",
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

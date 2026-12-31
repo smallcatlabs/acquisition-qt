@@ -1,0 +1,102 @@
+1 item(s)
+
+=== Apocalypse Roar Eye Gouger
+id: 64400d1aae8e825868ede580300bab52d0c9e6a515672a12bab4e7a9c1071f48
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'claws', item level 85, 2x2, count 1
+flags: identified, path of building item
+influence: elder, elder
+sockets: B-B (2 sockets, 2 linked; r0 g0 b2 w0)
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 7.50% (number 7.5)
+  Physical Damage = 48-126
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 130.5 (physical 130.5, elemental 0, chaos 0)
+requirements: Dex 113, Int 113, Level 64
+mod table:
+  #% chance to Blind Enemies on Hit with Attacks = 5
+  #% increased Physical Damage = 86
+  +# to maximum Mana = 53
+  +# total maximum Mana = 53
+  +#% Global Critical Strike Multiplier = 21
+  +#% to Global Critical Strike Multiplier = 21
+  +#% total increased Physical Damage = 86
+  Grants # Life per Enemy Hit = 50
+  explicit #% chance to Blind Enemies on Hit with Attacks = 5
+  explicit #% increased Physical Damage = 86
+  explicit +# to maximum Mana = 53
+  explicit +#% to Global Critical Strike Multiplier = 21
+  implicit Grants # Life per Enemy Hit = 50
+path of building:
+  Item Class: Claws
+  Rarity: Rare
+  Apocalypse Roar
+  Eye Gouger
+  --------
+  Claw
+  Physical Damage: 48-126 (augmented)
+  Critical Strike Chance: 7.50%
+  Attacks per Second: 1.50
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 64
+  Dex: 113
+  Int: 113
+  --------
+  Sockets: B-B 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  Grants 50 Life per Enemy Hit
+  --------
+  { Explicit Modifier }
+  86% increased Physical Damage
+  { Explicit Modifier }
+  +21% to Global Critical Strike Multiplier
+  { Explicit Modifier }
+  +53 to maximum Mana
+  { Explicit Modifier }
+  5% chance to Blind Enemies on Hit with Attacks
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Apocalypse Roar Eye Gouger</font><hr>
+  Claw<br>
+  Physical Damage: <font color='#88f'>48-126</font><br>
+  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>64</font>, Dex <font color='#fff'>113</font>, Int <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>Grants 50 Life per Enemy Hit</font><br>
+  <hr>
+  <font color='#88f'>86% increased Physical Damage<br>
+  +21% to Global Critical Strike Multiplier<br>
+  +53 to maximum Mana<br>
+  5% chance to Blind Enemies on Hit with Attacks</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Apocalypse Roar Eye Gouger
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Claws
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 7.5
+  weapon_filters.dps = 130.5
+  weapon_filters.pdps = 130.5
+  socket_filters.sockets: 2 (r0 g0 b2 w0)
+  socket_filters.links: 2 (r0 g0 b2 w0)
+  req_filters.lvl = 64
+  req_filters.dex = 113
+  req_filters.int = 113
+  misc_filters.ilvl = 85
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

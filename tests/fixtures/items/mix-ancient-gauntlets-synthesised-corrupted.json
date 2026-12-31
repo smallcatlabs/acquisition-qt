@@ -1,0 +1,42 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvR2xvdmVzU3RyMyIsInciOjIsImgiOjIsInNjYWxlIjoxLCJzeW50aGVzaXNlZCI6dHJ1ZX1d/fc70aa0df2/GlovesStr3.png",
+ "league": "Standard",
+ "id": "80d8d2cbe591fa030f87df9feb1b5b257c62cbb64c142b433990da88ed9183ed",
+ "synthesised": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Blood Hold",
+ "typeLine": "Synthesised Ancient Gauntlets",
+ "baseType": "Ancient Gauntlets",
+ "rarity": "Rare",
+ "ilvl": 83,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Quality", "values": [["+13%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Armour", "values": [["307", 1]], "displayMode": 0, "type": 16}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["54", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["68", 0]], "displayMode": 1, "type": 63}
+ ],
+ "implicitMods": [
+  {"description": "Curse Enemies with Elemental Weakness on Hit"}
+ ],
+ "explicitMods": [
+  {"description": "Adds 4 to 10 Physical Damage to Attacks"},
+  {"description": "+109 to Armour"},
+  {"description": "16% increased Life Regeneration rate"},
+  {"description": "+23% to Lightning Resistance"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

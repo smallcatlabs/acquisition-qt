@@ -1,0 +1,32 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvU3RhbmRhcmRTaGFycGVuaW5nU3RvbmUiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/451be8e369/StandardSharpeningStone.png",
+ "league": "Standard",
+ "id": "98ddeabd18a9c10de375da8bbb10050869aaaa6736e395af440fb6301c6598d2",
+ "name": "",
+ "typeLine": "Humming Standard Sharpening Stone",
+ "baseType": "Standard Sharpening Stone",
+ "rarity": "Magic",
+ "ilvl": 81,
+ "identified": true,
+ "properties": [
+  {"name": "Any Heist member can equip this item.", "values": [["", 0]], "displayMode": 3}
+ ],
+ "requirements": [
+  {"name": "Level {0} in {1}", "values": [["3", 0], ["Any Job", 0]], "displayMode": 3}
+ ],
+ "implicitMods": [
+  {"description": "17% increased Melee Damage"}
+ ],
+ "explicitMods": [
+  {"description": "1 to 39 added Lightning Damage\nPlayers and their Minions have 1 to 39 added Lightning Damage"}
+ ],
+ "descrText": "Can only be equipped to Heist members.",
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

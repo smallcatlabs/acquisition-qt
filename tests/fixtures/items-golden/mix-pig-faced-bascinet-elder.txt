@@ -1,0 +1,95 @@
+1 item(s)
+
+=== The Devourer of Minds Pig-Faced Bascinet
+id: 8cec9c70cffbbed61e2fa8738f266569e49445c3555dee3f61c1eb1bd6561060
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'helmets', item level 87, 2x2, count 1
+flags: identified, path of building item
+influence: elder, elder
+sockets: G-R-G R (4 sockets, 3 linked; r2 g2 b0 w0)
+properties:
+  Armour = 452 (number 452)
+  Evasion Rating = 314 (number 314)
+requirements: Dex 62, Level 63, Str 85
+mod table:
+  #% increased Armour and Evasion = 86
+  #% increased Light Radius = 25
+  +# to Intelligence = 49
+  +# to Level of all Minion Skill Gems = 1
+  +# total maximum Mana = 24.5
+  +# total to Intelligence = 49
+  Minions count as having the same number of\nEndurance, Frenzy and Power Charges as you = 0
+  Minions have the same maximum number of Endurance, Frenzy and Power Charges as you = 0
+  explicit #% increased Armour and Evasion = 86
+  explicit #% increased Light Radius = 25
+  explicit +# to Intelligence = 49
+  explicit +# to Level of all Minion Skill Gems = 1
+  explicit Minions count as having the same number of\nEndurance, Frenzy and Power Charges as you = 0
+  explicit Minions have the same maximum number of Endurance, Frenzy and Power Charges as you = 0
+path of building:
+  Item Class: Helmets
+  Rarity: Unique
+  The Devourer of Minds
+  Pig-Faced Bascinet
+  --------
+  Armour: 452 (augmented)
+  Evasion Rating: 314 (augmented)
+  --------
+  Requirements:
+  Level: 63
+  Str: 85
+  Dex: 62
+  --------
+  Sockets: G-R-G R 
+  --------
+  Item Level: 87
+  --------
+  { Unique Modifier }
+  +49 to Intelligence
+  { Unique Modifier }
+  86% increased Armour and Evasion
+  { Unique Modifier }
+  +1 to Level of all Minion Skill Gems
+  { Unique Modifier }
+  25% increased Light Radius
+  { Unique Modifier }
+  Minions have the same maximum number of Endurance, Frenzy and Power Charges as you
+  { Unique Modifier }
+  Minions count as having the same number of
+  Endurance, Frenzy and Power Charges as you
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>The Devourer of Minds Pig-Faced Bascinet</font><hr>
+  Armour: <font color='#88f'>452</font><br>
+  Evasion Rating: <font color='#88f'>314</font><br>
+  <hr>
+  Requires Level <font color='#fff'>63</font>, Str <font color='#fff'>85</font>, Dex <font color='#fff'>62</font><br>
+  <hr>
+  <font color='#88f'>+49 to Intelligence<br>
+  86% increased Armour and Evasion<br>
+  +1 to Level of all Minion Skill Gems<br>
+  25% increased Light Radius<br>
+  Minions have the same maximum number of Endurance, Frenzy and Power Charges as you<br>
+  Minions count as having the same number of<br>
+  Endurance, Frenzy and Power Charges as you</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = The Devourer of Minds Pig-Faced Bascinet
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Unique
+  armour_filters.ar = 452
+  armour_filters.ev = 314
+  socket_filters.sockets: 4 (r2 g2 b0 w0)
+  socket_filters.links: 3 (r1 g2 b0 w0)
+  req_filters.lvl = 63
+  req_filters.str = 85
+  req_filters.dex = 62
+  misc_filters.ilvl = 87
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

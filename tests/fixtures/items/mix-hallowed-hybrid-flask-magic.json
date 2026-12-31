@@ -1,0 +1,36 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvaHlicmlkZmxhc2s0IiwidyI6MSwiaCI6Miwic2NhbGUiOjEsImxldmVsIjoxfV0/541bb93a64/hybridflask4.png",
+ "league": "Hardcore",
+ "id": "777d20e16c3360cf7b20ccbec407e907c2692e345c241426c11fc230e7417c10",
+ "name": "",
+ "typeLine": "Enduring Hallowed Hybrid Flask of Bloodshed",
+ "baseType": "Hallowed Hybrid Flask",
+ "rarity": "Magic",
+ "ilvl": 68,
+ "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+6%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Recovers {0} Life over {1} Seconds", "values": [["1291", 1], ["3.50", 1]], "displayMode": 3},
+  {"name": "Recovers {0} Mana over {1} Seconds", "values": [["356", 1], ["3.50", 1]], "displayMode": 3},
+  {"name": "Consumes {0} of {1} Charges on use", "values": [["20", 0], ["40", 0]], "displayMode": 3},
+  {"name": "Currently has {0} Charges", "values": [["0", 0]], "displayMode": 3}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["60", 0]], "displayMode": 0, "type": 62}
+ ],
+ "explicitMods": [
+  {"description": "30% reduced Amount Recovered"},
+  {"description": "30% reduced Duration"},
+  {"description": "Effect is not removed when Unreserved Mana is Filled\nEffect does not Queue"},
+  {"description": "0.4% of Attack Damage Leeched as Life during Effect"}
+ ],
+ "descrText": "Right click to drink. Can only hold charges while in belt. Refills as you kill monsters.",
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

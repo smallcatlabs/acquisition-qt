@@ -1,0 +1,23 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2FuY3R1bS9TYW5jdHVtS2V5IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/d0326cac9a/SanctumKey.png",
+ "league": "Standard",
+ "id": "db2b318759298180fe4f575ea0cd12e9b8842b405c454cf202f301f7dfabb5f6",
+ "name": "",
+ "typeLine": "Forbidden Tome",
+ "baseType": "Forbidden Tome",
+ "ilvl": 84,
+ "identified": true,
+ "properties": [
+  {"name": "Area Level", "values": [["83", 0]], "displayMode": 0, "type": 34}
+ ],
+ "descrText": "Take this item to the Relic Altar in the Forbidden Sanctum to enter.",
+ "flavourText": ["Mundus noster cecidit. Daemones ubique sunt. Librum\r", "hunc in sacrarium conicio, ut forte alius viam inveniat..."],
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

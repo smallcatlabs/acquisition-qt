@@ -1,0 +1,36 @@
+1 item(s)
+
+=== Blueprint: Mansion
+id: fc4b34654e19752ba19ebc2dcea199bec225267110a8db62f49bdc2d6324431f
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'blueprints', item level 84, 1x1, count 1
+flags: identified
+properties:
+  Area Level = 83 (number 83)
+  Escape Routes Revealed = 1/8
+  Requires {1} (Level {0}) = 2 (number 2)
+  Reward Rooms Revealed = 3/28
+  Wings Revealed = 1/4
+tooltip:
+  <center><font color='#fff'>Blueprint: Mansion</font><hr>
+  Area Level: <font color='#fff'>83</font><br>
+  Wings Revealed: <font color='#fff'>1/4</font><br>
+  Escape Routes Revealed: <font color='#fff'>1/8</font><br>
+  Reward Rooms Revealed: <font color='#fff'>3/28</font><br>
+  Requires <font color='#fff'>Perception</font> (Level <font color='#fff'>4</font>)<br>
+  Requires <font color='#fff'>Agility</font> (Level <font color='#fff'>1</font>)<br>
+  Requires <font color='#fff'>Deception</font> (Level <font color='#fff'>2</font>)</center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Blueprint: Mansion
+  type_filters.category: Any Heist Mission; Blueprints
+  type_filters.rarity: Normal; Any Non-Unique
+  map_filters.area_level = 83
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

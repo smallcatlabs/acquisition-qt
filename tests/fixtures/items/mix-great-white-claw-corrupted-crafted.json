@@ -1,0 +1,52 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9DbGF3cy9DbGF3MiIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/8b8d9559cd/Claw2.png",
+ "league": "Standard",
+ "id": "b7f4ecbb9a3e5a4d8873b1f00d9e93d1549213104d573351f9929f6078b54b67",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Onslaught Impaler",
+ "typeLine": "Great White Claw",
+ "baseType": "Great White Claw",
+ "rarity": "Rare",
+ "ilvl": 84,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Claw", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["99-241", 1]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["8.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.64", 1]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["64", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["81", 0]], "displayMode": 1, "type": 64},
+  {"name": "Int", "values": [["117", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "Grants 46 Life per Enemy Hit"}
+ ],
+ "explicitMods": [
+  {"description": "Adds 11 to 22 Physical Damage"},
+  {"description": "26% increased Attack Speed"},
+  {"description": "+136 to maximum Mana"},
+  {"description": "35% increased Damage with Poison"},
+  {"description": "+39% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres"},
+  {"description": "25% chance to Poison on Hit"},
+  {"description": "101% increased Physical Damage", "flags": {"crafted": true}},
+  {"description": "19% chance to Poison on Hit", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

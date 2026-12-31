@@ -1,0 +1,93 @@
+1 item(s)
+
+=== The Eternal Struggle Onyx Amulet
+id: e79febe2c2816c23861cee2a72e0774835549b29c0aa5c7c3b88d78049ea409e
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'amulets', item level 85, 1x1, count 1
+flags: identified, path of building item
+influence: searing exarch, eater of worlds
+requirements: Level 61
+mod table:
+  #% increased Cold Spell Damage = 19
+  #% increased Fire Spell Damage = 19
+  #% increased Global Defences = 14
+  #% increased Lightning Damage = 26
+  #% increased Lightning Spell Damage = 45
+  #% increased Spell Damage = 19
+  +# to Dexterity = 33
+  +# to Intelligence = 45
+  +# to Strength = 47
+  +# total maximum Life = 23.5
+  +# total maximum Mana = 22.5
+  +# total to Dexterity = 33
+  +# total to Intelligence = 45
+  +# total to Strength = 47
+  Critical Strikes inflict Malignant Madness if The Eater of Worlds is dominant = 0
+  Kill Enemies that have 15% or lower Life on Hit if The Searing Exarch is dominant = 0
+  explicit #% increased Global Defences = 14
+  explicit +# to Dexterity = 33
+  explicit +# to Intelligence = 45
+  explicit +# to Strength = 47
+  explicit Critical Strikes inflict Malignant Madness if The Eater of Worlds is dominant = 0
+  explicit Kill Enemies that have 15% or lower Life on Hit if The Searing Exarch is dominant = 0
+  implicit #% increased Lightning Damage = 26
+  implicit #% increased Spell Damage = 19
+  pseudo #% increased Lightning Damage = 26
+  pseudo #% increased Lightning Damage with Attack Skills = 26
+path of building:
+  Item Class: Amulets
+  Rarity: Unique
+  The Eternal Struggle
+  Onyx Amulet
+  --------
+  Requirements:
+  Level: 61
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  19% increased Spell Damage
+  { Implicit Modifier }
+  26% increased Lightning Damage
+  --------
+  { Unique Modifier }
+  +47 to Strength
+  { Unique Modifier }
+  +33 to Dexterity
+  { Unique Modifier }
+  +45 to Intelligence
+  { Unique Modifier }
+  14% increased Global Defences
+  { Unique Modifier }
+  Critical Strikes inflict Malignant Madness if The Eater of Worlds is dominant
+  { Unique Modifier }
+  Kill Enemies that have 15% or lower Life on Hit if The Searing Exarch is dominant
+  Searing Exarch Item
+  Eater of Worlds Item
+tooltip:
+  <center><font color='#fff'>The Eternal Struggle Onyx Amulet</font><hr>
+  Requires Level <font color='#fff'>61</font><br>
+  <hr>
+  <font color='#88f'>19% increased Spell Damage<br>
+  26% increased Lightning Damage</font><br>
+  <hr>
+  <font color='#88f'>+47 to Strength<br>
+  +33 to Dexterity<br>
+  +45 to Intelligence<br>
+  14% increased Global Defences<br>
+  Critical Strikes inflict Malignant Madness if The Eater of Worlds is dominant<br>
+  Kill Enemies that have 15% or lower Life on Hit if The Searing Exarch is dominant</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = The Eternal Struggle Onyx Amulet
+  type_filters.category: Any Accessory; Amulets
+  type_filters.rarity: Unique
+  req_filters.lvl = 61
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

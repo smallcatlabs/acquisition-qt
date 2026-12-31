@@ -1,0 +1,38 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0ZsYW1ld29vZCIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/83ebdeea1c/Flamewood.png",
+ "support": true,
+ "league": "Standard",
+ "id": "507418b085f873260b355e1c8bd8361ad66684e2381dc8ed085ad0b68d5e6bb5",
+ "name": "",
+ "typeLine": "Avenging Flame",
+ "baseType": "Flamewood Support",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Support, Totem, Spell, AoE, Fire, Projectile, Trigger", "values": [], "displayMode": 0},
+  {"name": "Level", "values": [["1", 0]], "displayMode": 0, "type": 5},
+  {"name": "Cost & Reservation Multiplier", "values": [["140%", 0]], "displayMode": 0},
+  {"name": "Quality", "values": [["+13%", 1]], "displayMode": 0, "type": 6}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["8", 0]], "displayMode": 0, "type": 62}
+ ],
+ "additionalProperties": [
+  {"name": "Experience", "values": [["1/3231", 0]], "displayMode": 2, "progress": 0, "type": 20}
+ ],
+ "secDescrText": "Supports skills which summon totems. Cannot modify the skills of minions.",
+ "explicitMods": [
+  {"description": "Supported Skills have 6% increased Totem Life"},
+  {"description": "Totems from Supported Skills gain the Avenging Flame\nSkill and Trigger it when Hit by an Enemy"}
+ ],
+ "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.",
+ "frameType": 4,
+ "frameTypeId": "Gem",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "hybrid": {"baseTypeName": "Flamewood Support", "properties": [{"name": "Cooldown Time", "values": [["1.00 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["1.00 sec", 0]], "displayMode": 0}, {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0}], "explicitMods": ["Base radius is 1.3 metres", "Deals base Fire Damage equal to 80% of Totem's Maximum Life", "Totems with this Skill Trigger it when Hit by an Enemy"], "secDescrText": "Launches a fiery projectile high into the air, to drop on a target and deal area damage where it lands."}
+}

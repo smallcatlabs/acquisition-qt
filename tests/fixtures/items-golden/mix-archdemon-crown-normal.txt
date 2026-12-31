@@ -1,0 +1,79 @@
+1 item(s)
+
+=== Superior Archdemon Crown
+id: 8994986a04cec3b349a246d5b1ae3492a5b36ce0ad4a22b87386e565a3c31098
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'helmets', item level 83, 2x2, count 1
+flags: identified, path of building item
+sockets: B-R-R (3 sockets, 3 linked; r2 g0 b1 w0)
+properties:
+  Armour = 254 (number 254)
+  Energy Shield = 52 (number 52)
+  Quality = 20 (number 20)
+requirements: Int 79, Level 75, Str 79
+mod table:
+  +#% to all Elemental Resistances = -10
+  +#% total Elemental Resistance = -30
+  +#% total Resistance = -30
+  +#% total to Cold Resistance = -10
+  +#% total to Fire Resistance = -10
+  +#% total to Lightning Resistance = -10
+  Socketed Skills apply Fire, Cold and Lightning Exposure on Hit = 0
+  implicit +#% to all Elemental Resistances = -10
+  implicit Socketed Skills apply Fire, Cold and Lightning Exposure on Hit = 0
+path of building:
+  Item Class: Helmets
+  Rarity: Normal
+  Superior Archdemon Crown
+  --------
+  Quality: +20% (augmented)
+  Armour: 254 (augmented)
+  Energy Shield: 52 (augmented)
+  --------
+  Requirements:
+  Level: 75
+  Str: 79
+  Int: 79
+  --------
+  Sockets: B-R-R 
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  Socketed Skills apply Fire, Cold and Lightning Exposure on Hit
+  { Implicit Modifier }
+  -10% to all Elemental Resistances
+tooltip:
+  <center><font color='#fff'>Superior Archdemon Crown</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Armour: <font color='#88f'>254</font><br>
+  Energy Shield: <font color='#88f'>52</font><br>
+  <hr>
+  Requires Level <font color='#fff'>75</font>, Str <font color='#fff'>79</font>, Int <font color='#fff'>79</font><br>
+  <hr>
+  <font color='#88f'>Socketed Skills apply Fire, Cold and Lightning Exposure on Hit<br>
+  -10% to all Elemental Resistances</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "Socketed Skills apply Fire, Cold and Lightning Exposure on Hit"; Archdemon Crown now has "+2 to Level of Socketed Skill Gems / -2 to Level of Socketed Support Gems"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Superior Archdemon Crown
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Normal; Any Non-Unique
+  armour_filters.ar = 254
+  armour_filters.es = 52
+  socket_filters.sockets: 3 (r2 g0 b1 w0)
+  socket_filters.links: 3 (r2 g0 b1 w0)
+  req_filters.lvl = 75
+  req_filters.str = 79
+  req_filters.int = 79
+  misc_filters.quality = 20
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.dex
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,57 @@
+1 item(s)
+
+=== Hydrascale Boots
+id: a60201dea094655df687a1c285386dbd141c02342b332ba6ce1625b95749a319
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'boots', item level 73, 2x2, count 1
+flags: identified, path of building item
+sockets: G-G-G R (4 sockets, 3 linked; r1 g3 b0 w0)
+properties:
+  Armour = 108 (number 108)
+  Evasion Rating = 108 (number 108)
+  Memory Strands = 37 (number 37)
+requirements: Dex 56, Level 59, Str 56
+path of building:
+  Item Class: Boots
+  Rarity: Normal
+  Hydrascale Boots
+  --------
+  Armour: 108
+  Evasion Rating: 108
+  Memory Strands: 37
+  --------
+  Requirements:
+  Level: 59
+  Str: 56
+  Dex: 56
+  --------
+  Sockets: G-G-G R 
+  --------
+  Item Level: 73
+tooltip:
+  <center><font color='#fff'>Hydrascale Boots</font><hr>
+  Armour: <font color='#fff'>108</font><br>
+  Evasion Rating: <font color='#fff'>108</font><br>
+  Memory Strands: <font color='#fff'>37</font><br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Str <font color='#fff'>56</font>, Dex <font color='#fff'>56</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Hydrascale Boots
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Normal; Any Non-Unique
+  armour_filters.ar = 108
+  armour_filters.ev = 108
+  socket_filters.sockets: 4 (r1 g3 b0 w0)
+  socket_filters.links: 3 (r1 g3 b0 w0)
+  req_filters.lvl = 59
+  req_filters.str = 56
+  req_filters.dex = 56
+  misc_filters.ilvl = 73
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

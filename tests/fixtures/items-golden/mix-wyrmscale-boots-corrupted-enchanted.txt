@@ -1,0 +1,169 @@
+3 item(s)
+
+=== Legacy of Fury Wyrmscale Boots
+id: ceff0f094561490f9d21f6598fec27cf4f6360b98beb72d0181cf5e9d7641506
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'boots', item level 86, 2x2, count 1
+flags: identified, corrupted, enchanted, path of building item
+sockets: B-G-G-R (4 sockets, 4 linked; r1 g2 b1 w0)
+properties:
+  Armour = 406 (number 406)
+  Evasion Rating = 406 (number 406)
+  Quality = 20 (number 20)
+requirements: Dex 48, Int 73, Level 69, Str 151
+mod table:
+  #% chance when you Kill a Scorched Enemy to Burn Each surrounding\nEnemy for 4 seconds, dealing 8% of the Killed Enemy's Life as Fire Damage per second = 39
+  #% increased Armour and Evasion = 238
+  #% increased Attack and Cast Speed if you've Killed Recently = 16
+  #% increased Effect of Scorch = 33
+  #% increased Movement Speed = 30
+  Enemies within 3 metres are Scorched = 0
+  enchant #% increased Attack and Cast Speed if you've Killed Recently = 16
+  explicit #% chance when you Kill a Scorched Enemy to Burn Each surrounding\nEnemy for 4 seconds, dealing 8% of the Killed Enemy's Life as Fire Damage per second = 39
+  explicit #% increased Armour and Evasion = 238
+  explicit #% increased Effect of Scorch = 33
+  explicit #% increased Movement Speed = 30
+  explicit Enemies within 3 metres are Scorched = 0
+path of building:
+  Item Class: Boots
+  Rarity: Unique
+  Legacy of Fury
+  Wyrmscale Boots
+  --------
+  Quality: +20% (augmented)
+  Armour: 406 (augmented)
+  Evasion Rating: 406 (augmented)
+  --------
+  Requirements:
+  Level: 69
+  Str: 151
+  Dex: 48
+  Int: 73
+  --------
+  Sockets: B-G-G-R 
+  --------
+  Item Level: 86
+  --------
+  16% increased Attack and Cast Speed if you've Killed Recently (enchant)
+  --------
+  { Unique Modifier }
+  238% increased Armour and Evasion
+  { Unique Modifier }
+  30% increased Movement Speed
+  { Unique Modifier }
+  Enemies within 3 metres are Scorched
+  { Unique Modifier }
+  33% increased Effect of Scorch
+  { Unique Modifier }
+  39% chance when you Kill a Scorched Enemy to Burn Each surrounding
+  Enemy for 4 seconds, dealing 8% of the Killed Enemy's Life as Fire Damage per second
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Legacy of Fury Wyrmscale Boots</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Armour: <font color='#88f'>406</font><br>
+  Evasion Rating: <font color='#88f'>406</font><br>
+  <hr>
+  Requires Level <font color='#fff'>69</font>, Str <font color='#fff'>151</font>, Dex <font color='#fff'>48</font>, Int <font color='#fff'>73</font><br>
+  <hr>
+  <font color='#b4b4ff'>16% increased Attack and Cast Speed if you've Killed Recently</font><br>
+  <hr>
+  <font color='#88f'>238% increased Armour and Evasion<br>
+  30% increased Movement Speed<br>
+  Enemies within 3 metres are Scorched<br>
+  33% increased Effect of Scorch<br>
+  39% chance when you Kill a Scorched Enemy to Burn Each surrounding<br>
+  Enemy for 4 seconds, dealing 8% of the Killed Enemy's Life as Fire Damage per second</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "16% increased Attack and Cast Speed if you've Killed Recently"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Legacy of Fury Wyrmscale Boots
+  type_filters.category: Any Armour; Boots
+  type_filters.rarity: Unique
+  armour_filters.ar = 406
+  armour_filters.ev = 406
+  socket_filters.sockets: 4 (r1 g2 b1 w0)
+  socket_filters.links: 4 (r1 g2 b1 w0)
+  req_filters.lvl = 69
+  req_filters.str = 151
+  req_filters.dex = 48
+  req_filters.int = 73
+  misc_filters.quality = 20
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Labyrinth enchantment
+  yes: misc_filters.identified, misc_filters.corrupted, acquisition.enchanted
+
+=== Enlighten Support
+id: c9496a642541de4ca41bc4560ffc5b08b0347da87c2542893fdef1e330f74825
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cost & Reservation Multiplier = 92% (number 92)
+  Level = 3 (number 3)
+requirements: Int 73, Level 45
+tooltip:
+  <center><font color='#fff'>Enlighten Support</font><hr>
+  Exceptional, Support<br>
+  Level: <font color='#fff'>3 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>92%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>45</font>, Int <font color='#fff'>73</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Enlighten Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 45
+  req_filters.int = 73
+  misc_filters.gem_level = 3
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Determination
+id: 995df159e40fae621258f8140b7aa3381650db38276c5f9c738f4e46be01699a
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 19 (number 19)
+  Reservation = 50% Mana
+requirements: Level 68, Str 151
+tooltip:
+  <center><font color='#fff'>Determination</font><hr>
+  Aura, Spell, AoE, Physical<br>
+  Level: <font color='#fff'>19</font><br>
+  Reservation: <font color='#fff'>50% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>151</font><br>
+  <hr>
+  <font color='#88f'>+1.8 metres to radius<br>
+  You and nearby allies gain 930 additional Armour<br>
+  You and nearby allies gain 49% more Armour</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Determination
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 68
+  req_filters.str = 151
+  misc_filters.gem_level = 19
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

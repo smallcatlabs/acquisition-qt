@@ -1,0 +1,22 @@
+1 item(s)
+
+=== Echo of Trauma
+id: d236dc68acd69973a452d9b3eb887b34c4f8bb0f4cc55c47d2afa24c132ad133
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'quest items', item level 0, 1x1, count 1
+flags: identified
+tooltip:
+  <center><font color='#fff'>Echo of Trauma</font><hr>
+  </center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Echo of Trauma
+  type_filters.category: Quest Items
+  type_filters.rarity: Normal; Any Non-Unique
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

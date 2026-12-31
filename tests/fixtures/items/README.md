@@ -32,6 +32,19 @@ something; before the fix the same command shows them wrong.
 An item that needs its reply around it (a character's equipment, a tab's
 name, a parent tab) is a scene.
 
+The files whose names begin with `mix-` have no row. They are 110 real items
+from a user store, there for what goes together and not for one case each
+(#1016): an item class with a rarity, an influence with a craft, a crucible
+tree with a fractured line, a corrupted item nobody has identified. A script
+listed the features of each of the 44,707 items of the permanent leagues, and the pairs
+of them, and chose the fewest items that have every feature and every pair
+found on ten items or more that no real item of the repository had, and then
+twelve with the most of the rarer pairs. The golden file is all that is
+claimed of them. One that shows a defect gets a name and a row of its own.
+
+An item from a user store has an id made from its file's name, no note but one
+that is made up, its place in the tab as 0, 0, and a permanent league.
+
 Most rows below were test functions of `tst_item` that built one item and
 compared a few of its fields. The item is the file; what the function compared
 is in the golden file, with everything else the item becomes. "Made up" says

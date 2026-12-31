@@ -1,0 +1,40 @@
+1 item(s)
+
+=== Blasphemy Support
+id: 350437310544751903804c28cbb80b68014f47d971e97c2b909e9f9366b91505
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cooldown Time = 1.20 sec
+  Level = 20 (number 20)
+  Reservation Override = 35% Mana
+requirements: Int 111, Level 70
+tooltip:
+  <center><font color='#fff'>Blasphemy Support</font><hr>
+  Support, Hex, Aura<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation Override: <font color='#fff'>35% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>111</font><br>
+  <hr>
+  <font color='#88f'>Supported Curse Skills apply their Curses as Auras<br>
+  Supported Curse Skills also count as Aura Skills<br>
+  Using Supported Skills is Instant<br>
+  25% less Effect of Supported Curses<br>
+  76% increased Area of Effect of Supported Curse Skills</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Blasphemy Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.int = 111
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

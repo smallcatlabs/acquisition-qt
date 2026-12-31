@@ -1,0 +1,34 @@
+1 item(s)
+
+=== Winged Sole
+id: b9a52388bea386f7d0237e5b4c0a8fe1a3cd9cfa5c40cdf1cbe1048db0e2461b
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'heist tools', item level 83, 2x2, count 1
+flags: identified
+properties:
+  This item can be equipped by:\n{0} = Tullina, the Catburglar
+requirements: Level {0} in {1} 4
+mod table:
+  #% increased Agility speed = 10
+  implicit #% increased Agility speed = 10
+tooltip:
+  <center><font color='#fff'>Winged Sole</font><hr>
+  This item can be equipped by:<br>
+  <font color='#fff'>Tullina, the Catburglar</font><br>
+  <hr>
+  Requires Level <font color='#fff'>4</font> in <font color='#fff'>Agility</font><br>
+  <hr>
+  <font color='#88f'>10% increased Agility speed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Winged Sole
+  type_filters.category: Any Heist Equipment; Heist Tools
+  type_filters.rarity: Normal; Any Non-Unique
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

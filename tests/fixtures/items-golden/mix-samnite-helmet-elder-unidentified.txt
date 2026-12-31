@@ -1,0 +1,53 @@
+1 item(s)
+
+=== Samnite Helmet
+id: 4cc2ad51248a33799267c79e34517d1f53446bf477c0522d56a5de6679acf5bb
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'helmets', item level 85, 2x2, count 1
+flags: path of building item
+influence: elder, elder
+sockets: R-R (2 sockets, 2 linked; r2 g0 b0 w0)
+properties:
+  Armour = 323 (number 323)
+requirements: Str 114
+path of building:
+  Item Class: Helmets
+  Rarity: Rare
+  Samnite Helmet
+  --------
+  Armour: 323
+  --------
+  Requirements:
+  Strength: 114
+  --------
+  Sockets: R-R 
+  --------
+  Item Level: 85
+  --------
+  Unidentified
+  --------
+  Elder Item
+tooltip:
+  <center><font color='#fff'>Samnite Helmet</font><hr>
+  Armour: <font color='#fff'>323</font><br>
+  <hr>
+  Requires Strength <font color='#fff'>114</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Samnite Helmet
+  type_filters.category: Any Armour; Helmets
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 323
+  socket_filters.sockets: 2 (r2 g0 b0 w0)
+  socket_filters.links: 2 (r2 g0 b0 w0)
+  req_filters.str = 114
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

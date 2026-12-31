@@ -1,0 +1,42 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvRXNzZW5jZVdvcm0iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/4455cc009b/EssenceWorm.png",
+ "league": "Standard",
+ "id": "6fa6048599a23f511bf09669f6c5f5618c458a4287dc67fe403c123edf5598b4",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Essence Worm",
+ "typeLine": "Unset Ring",
+ "baseType": "Unset Ring",
+ "rarity": "Unique",
+ "ilvl": 81,
+ "identified": true,
+ "requirements": [
+  {"name": "Level", "values": [["72", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+  {"name": "Dex", "values": [["70", 0]], "displayMode": 1, "type": 64, "suffix": "(gem)"},
+  {"name": "Int", "values": [["100", 0]], "displayMode": 1, "type": 65, "suffix": "(gem)"}
+ ],
+ "enchantMods": [
+  "Your Empowering Towers have 25% increased Effect"
+ ],
+ "implicitMods": [
+  {"description": "Has 1 Socket"}
+ ],
+ "explicitMods": [
+  {"description": "+2 to Level of Socketed Aura Gems"},
+  {"description": "Socketed Gems have no Reservation\nYour Blessing Skills are Disabled"},
+  {"description": "80% reduced Reservation Efficiency of Skills"}
+ ],
+ "flavourText": ["\"This thing is not a pet. It is a parasite that feeds on the very will of its host.\r", "Like any part of nightmare, it has found a way to make its price... acceptable.\"\r", "- Malachai the Soulless"],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9EZWxpcml1bUdlbSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/86eaac1d34/DeliriumGem.png", "support": false, "league": "Standard", "id": "0bee41e5cc5836c1fafbfef6ee819c9471a113ec215597a162a89e28a7b023b3", "name": "", "typeLine": "Malevolence", "baseType": "Malevolence", "ilvl": 0, "identified": true, "corrupted": true, "properties": [{"name": "Aura, Spell, AoE", "values": [], "displayMode": 0}, {"name": "Level", "values": [["21 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Reservation", "values": [["50% Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.20 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["72", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["70", 0]], "displayMode": 1, "type": 64}, {"name": "Int", "values": [["100", 0]], "displayMode": 1, "type": 65}], "secDescrText": "Casts an aura that multiplies damage over time and increases skill effect duration of you and your allies.", "explicitMods": [{"description": "+2 metres to radius"}, {"description": "You and nearby allies deal 20% more Damage over Time"}, {"description": "You and nearby allies have 20% increased Skill Effect Duration"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "I"}
+ ]
+}

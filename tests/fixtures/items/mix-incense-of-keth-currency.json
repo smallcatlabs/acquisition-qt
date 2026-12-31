@@ -1,0 +1,20 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9IZWlzdC9IZWlzdFByaXplMyIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/11ef4b876e/HeistPrize3.png",
+ "league": "Standard",
+ "id": "e8c816774337e80d73b6c5fe916a1c3ce38d9e1268cc267fc1a1da53fa543085",
+ "name": "",
+ "typeLine": "Incense of Keth",
+ "baseType": "Incense of Keth",
+ "ilvl": 69,
+ "identified": true,
+ "descrText": "Can be exchanged with Faustus, the Fence in The Rogue Harbour",
+ "flavourText": ["\"Sap of the Aturi tree, known only to grow at the meeting point of the seven waters.\r", "Nothing since its disappearance has smelled as wondrous.\""],
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

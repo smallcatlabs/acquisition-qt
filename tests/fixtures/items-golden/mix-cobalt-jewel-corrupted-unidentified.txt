@@ -1,0 +1,34 @@
+1 item(s)
+
+=== Cobalt Jewel
+id: a93dcdcf96715770e545db0f9a59256de4463d7cb8469f1fc927818afa6fa27e
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'jewels', item level 86, 1x1, count 1
+flags: corrupted, path of building item
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Cobalt Jewel
+  --------
+  Item Level: 86
+  --------
+  Unidentified
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Cobalt Jewel</font><hr>
+  <font color='#d20000'>Unidentified<br>
+  Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Cobalt Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 86
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,48 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9XYW5kNSIsInciOjEsImgiOjMsInNjYWxlIjoxfV0/a28035d7c4/Wand5.png",
+ "league": "Standard",
+ "id": "78621ab219da763d783df410772d2c1aef960e7062c1b933f6f0e26df9528802",
+ "influences": {"elder": true},
+ "elder": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 1, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Rage Call",
+ "typeLine": "Tornado Wand",
+ "baseType": "Tornado Wand",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Wand", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["22-65", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["8.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.45", 0]], "displayMode": 0, "type": 13}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["65", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["212", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "Adds 5 to 71 Lightning Damage to Spells and Attacks"}
+ ],
+ "explicitMods": [
+  {"description": "29% increased Cold Damage"},
+  {"description": "Adds 10 to 17 Cold Damage to Spells"},
+  {"description": "+92 to maximum Mana"},
+  {"description": "40% chance to Ignite"},
+  {"description": "29% chance to Freeze"},
+  {"description": "1% increased Spell Damage per 16 Intelligence"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

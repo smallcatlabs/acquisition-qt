@@ -1,0 +1,45 @@
+1 item(s)
+
+=== Hallowed Ground Map (Tier 4)
+id: 6e23185438dfc811fe2909fa027d8b57f512e19815a7c6e4fb89ccdb0fd4ed9c
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'maps', item level 83, 1x1, count 1
+flags: identified
+properties:
+  Atlas Drops = +100% (number 100)
+  Item Rarity = +100% (number 100)
+number without a property: Map Tier = 4
+mod table:
+  # Flask Charges recovered every 3 seconds = 0.5
+  +# to Monster Level of Area = -1
+  Unique Boss drops # additional Maps = 3
+  Unique Boss gives #% increased Experience = 2000
+  explicit # Flask Charges recovered every 3 seconds = 0.5
+  explicit +# to Monster Level of Area = -1
+  explicit Unique Boss drops # additional Maps = 3
+  explicit Unique Boss gives #% increased Experience = 2000
+tooltip:
+  <center><font color='#fff'>Hallowed Ground Map (Tier 4)</font><hr>
+  Atlas Drops: <font color='#88f'>+100%</font><br>
+  Item Rarity: <font color='#88f'>+100%</font><br>
+  <hr>
+  <font color='#88f'>Unique Boss drops 3 additional Maps<br>
+  Unique Boss gives 2000% increased Experience<br>
+  0.5 Flask Charges recovered every 3 seconds<br>
+  -1 to Monster Level of Area</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Hallowed Ground Map (Tier 4)
+  type_filters.category: Any Map; Maps
+  type_filters.rarity: Unique
+  map_filters.map_tier = 4
+  map_filters.map_iir = 100
+  map_filters.map_bonus = 100
+  misc_filters.ilvl = 83
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,48 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9XYW5kMiIsInciOjEsImgiOjMsInNjYWxlIjoxLCJzeW50aGVzaXNlZCI6dHJ1ZX1d/bcdc78e901/Wand2.png",
+ "league": "Standard",
+ "id": "eaf3b5a3bcf0501385333f2babac53cb7e16cfcde212cbc68e3c9eb19737e848",
+ "synthesised": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "I", "sColour": "B"}
+ ],
+ "name": "Loath Weaver",
+ "typeLine": "Synthesised Demon's Horn",
+ "baseType": "Demon's Horn",
+ "rarity": "Rare",
+ "ilvl": 87,
+ "identified": true,
+ "properties": [
+  {"name": "Wand", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["31-57", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["8.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.40", 0]], "displayMode": 0, "type": 13}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["56", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["179", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "24% increased Lightning Damage"},
+  {"description": "Regenerate 0.3% of Mana per second"},
+  {"description": "7% chance to Freeze"}
+ ],
+ "explicitMods": [
+  {"description": "Adds 25 to 42 Fire Damage to Spells"},
+  {"description": "18% increased Spell Critical Strike Chance"},
+  {"description": "0.21% of Physical Attack Damage Leeched as Mana"},
+  {"description": "28% increased Stun Duration on Enemies"},
+  {"description": "+33% to Fire Resistance", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

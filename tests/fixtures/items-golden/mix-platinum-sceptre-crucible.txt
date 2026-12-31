@@ -1,0 +1,126 @@
+1 item(s)
+
+=== Singularity Platinum Sceptre
+id: fac2ba76935e1d74f9f62a5acc8fcbcb11e2ac3b9af9ef1c9fe4e5a2af61f733
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'sceptres', item level 86, 2x3, count 1
+flags: identified, path of building item
+sockets: B-B-R (3 sockets, 3 linked; r1 g0 b2 w0)
+properties:
+  Attacks per Second = 1.25 (number 1.25)
+  Critical Strike Chance = 7.00% (number 7)
+  Physical Damage = 51-76
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 79.375 (physical 79.375, elemental 0, chaos 0)
+requirements: Int 113, Level 62, Str 113
+mod table:
+  #% increased Cast Speed = 17
+  #% increased Cold Spell Damage = 37
+  #% increased Damage with Hits and Ailments against Hindered Enemies = 100
+  #% increased Elemental Damage = 30
+  #% increased Fire Spell Damage = 37
+  #% increased Lightning Spell Damage = 37
+  #% increased Spell Damage = 7
+  #% increased maximum Mana = 10
+  #% reduced Mana Cost of Skills = 6
+  +#% total Cast Speed = 17
+  Adds # to # Lightning Damage to Spells = 91.5
+  Enemies within 3.5 metres are Hindered, with #% reduced Movement Speed = 25
+  explicit #% increased Cast Speed = 17
+  explicit #% increased Damage with Hits and Ailments against Hindered Enemies = 100
+  explicit #% reduced Mana Cost of Skills = 6
+  explicit Adds # to # Lightning Damage to Spells = 91.5
+  explicit Enemies within 3.5 metres are Hindered, with #% reduced Movement Speed = 25
+  implicit #% increased Elemental Damage = 30
+  pseudo #% increased Burning Damage = 30
+  pseudo #% increased Cold Damage = 30
+  pseudo #% increased Cold Damage with Attack Skills = 30
+  pseudo #% increased Elemental Damage with Attack Skills = 30
+  pseudo #% increased Fire Damage = 30
+  pseudo #% increased Fire Damage with Attack Skills = 30
+  pseudo #% increased Lightning Damage = 30
+  pseudo #% increased Lightning Damage with Attack Skills = 30
+path of building:
+  Item Class: Sceptres
+  Rarity: Unique
+  Singularity
+  Platinum Sceptre
+  --------
+  Sceptre
+  Physical Damage: 51-76
+  Critical Strike Chance: 7.00%
+  Attacks per Second: 1.25
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 62
+  Str: 113
+  Int: 113
+  --------
+  Sockets: B-B-R 
+  --------
+  Item Level: 86
+  --------
+  { Implicit Modifier }
+  30% increased Elemental Damage
+  --------
+  { Unique Modifier }
+  Adds 7 to 176 Lightning Damage to Spells
+  { Unique Modifier }
+  17% increased Cast Speed
+  { Unique Modifier }
+  6% reduced Mana Cost of Skills
+  { Unique Modifier }
+  Enemies within 3.5 metres are Hindered, with 25% reduced Movement Speed
+  { Unique Modifier }
+  100% increased Damage with Hits and Ailments against Hindered Enemies
+  --------
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  7% increased Spell Damage
+  10% increased maximum Mana
+tooltip:
+  <center><font color='#fff'>Singularity Platinum Sceptre</font><hr>
+  Sceptre<br>
+  Physical Damage: <font color='#fff'>51-76</font><br>
+  Critical Strike Chance: <font color='#fff'>7.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.25</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>62</font>, Str <font color='#fff'>113</font>, Int <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>30% increased Elemental Damage</font><br>
+  <hr>
+  <font color='#88f'>Adds 7 to 176 Lightning Damage to Spells<br>
+  17% increased Cast Speed<br>
+  6% reduced Mana Cost of Skills<br>
+  Enemies within 3.5 metres are Hindered, with 25% reduced Movement Speed<br>
+  100% increased Damage with Hits and Ailments against Hindered Enemies</font><br>
+  <hr>
+  <font color='#ff7339'>7% increased Spell Damage<br>
+  10% increased maximum Mana</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree<br>
+  Legacy (Old variant): has the line "6% reduced Mana Cost of Skills", which the unique had before 3.29.0</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Singularity Platinum Sceptre
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Mace; Sceptres
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.25
+  weapon_filters.crit = 7
+  weapon_filters.dps = 79.375
+  weapon_filters.pdps = 79.375
+  socket_filters.sockets: 3 (r1 g0 b2 w0)
+  socket_filters.links: 3 (r1 g0 b2 w0)
+  req_filters.lvl = 62
+  req_filters.str = 113
+  req_filters.int = 113
+  misc_filters.ilvl = 86
+  acquisition.legacy: Any legacy; Crucible; Old variant
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

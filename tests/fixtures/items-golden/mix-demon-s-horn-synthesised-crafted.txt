@@ -1,0 +1,122 @@
+1 item(s)
+
+=== Loath Weaver Synthesised Demon's Horn
+id: eaf3b5a3bcf0501385333f2babac53cb7e16cfcde212cbc68e3c9eb19737e848
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'wands', item level 87, 1x3, count 1
+flags: identified, crafted, synthesized, path of building item
+influence: synthesised, synthesised
+sockets: R-R-B (3 sockets, 3 linked; r2 g0 b1 w0)
+properties:
+  Attacks per Second = 1.40 (number 1.4)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 31-57
+dps: 61.6 (physical 61.6, elemental 0, chaos 0)
+requirements: Int 179, Level 56
+mod table:
+  #% chance to Freeze = 7
+  #% increased Lightning Damage = 24
+  #% increased Lightning Spell Damage = 24
+  #% increased Spell Critical Strike Chance = 18
+  #% increased Stun Duration on Enemies = 28
+  #% of Physical Attack Damage Leeched as Mana = 0.21
+  +#% to Fire Resistance = 33
+  +#% total Critical Strike Chance for Spells = 18
+  +#% total Elemental Resistance = 33
+  +#% total Resistance = 33
+  +#% total to Fire Resistance = 33
+  Adds # to # Fire Damage to Spells = 33.5
+  Regenerate #% of Mana per second = 0.3
+  crafted +#% to Fire Resistance = 33
+  explicit #% increased Spell Critical Strike Chance = 18
+  explicit #% increased Stun Duration on Enemies = 28
+  explicit #% of Physical Attack Damage Leeched as Mana = 0.21
+  explicit +#% to Fire Resistance = 33
+  explicit Adds # to # Fire Damage to Spells = 33.5
+  implicit #% chance to Freeze = 7
+  implicit #% increased Lightning Damage = 24
+  implicit Regenerate #% of Mana per second = 0.3
+  pseudo #% increased Lightning Damage = 24
+  pseudo #% increased Lightning Damage with Attack Skills = 24
+path of building:
+  Item Class: Wands
+  Rarity: Rare
+  Loath Weaver
+  Synthesised Demon's Horn
+  --------
+  Wand
+  Physical Damage: 31-57
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.40
+  --------
+  Requirements:
+  Level: 56
+  Int: 179
+  --------
+  Sockets: R-R-B 
+  --------
+  Item Level: 87
+  --------
+  { Implicit Modifier }
+  24% increased Lightning Damage
+  { Implicit Modifier }
+  Regenerate 0.3% of Mana per second
+  { Implicit Modifier }
+  7% chance to Freeze
+  --------
+  { Explicit Modifier }
+  Adds 25 to 42 Fire Damage to Spells
+  { Explicit Modifier }
+  18% increased Spell Critical Strike Chance
+  { Explicit Modifier }
+  0.21% of Physical Attack Damage Leeched as Mana
+  { Explicit Modifier }
+  28% increased Stun Duration on Enemies
+  { Master Crafted Modifier }
+  +33% to Fire Resistance
+  --------
+  Synthesised Item
+tooltip:
+  <center><font color='#fff'>Loath Weaver Synthesised Demon's Horn</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>31-57</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.40</font><br>
+  <hr>
+  Requires Level <font color='#fff'>56</font>, Int <font color='#fff'>179</font><br>
+  <hr>
+  <font color='#88f'>24% increased Lightning Damage<br>
+  Regenerate 0.3% of Mana per second<br>
+  7% chance to Freeze</font><br>
+  <hr>
+  <font color='#88f'>Adds 25 to 42 Fire Damage to Spells<br>
+  18% increased Spell Critical Strike Chance<br>
+  0.21% of Physical Attack Damage Leeched as Mana<br>
+  28% increased Stun Duration on Enemies</font><br>
+  <font color='#b4b4ff'>+33% to Fire Resistance</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Synthesised): is synthesised, and not unique<br>
+  Legacy (Retired modifier): has "28% increased Stun Duration on Enemies", which can no longer be added to Wands (since 3.29.0)<br>
+  Legacy (Old modifier value): has "18% increased Spell Critical Strike Chance", a value no modifier gives it today</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Loath Weaver Synthesised Demon's Horn
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.4
+  weapon_filters.crit = 8
+  weapon_filters.dps = 61.6
+  weapon_filters.pdps = 61.6
+  socket_filters.sockets: 3 (r2 g0 b1 w0)
+  socket_filters.links: 3 (r2 g0 b1 w0)
+  req_filters.lvl = 56
+  req_filters.int = 179
+  misc_filters.ilvl = 87
+  acquisition.legacy: Any legacy; Synthesised; Retired modifier; Old modifier value
+  0: req_filters.str, req_filters.dex, misc_filters.quality
+  yes: misc_filters.synthesised_item, misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

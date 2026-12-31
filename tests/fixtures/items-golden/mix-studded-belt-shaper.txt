@@ -1,0 +1,45 @@
+1 item(s)
+
+=== Studded Belt
+id: 4a673a6a5ab716855a1be967c5a8b63949fbed32d73c37d35fd370edb40ad848
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'belts', item level 77, 2x1, count 1
+flags: identified, path of building item
+influence: shaper, shaper
+requirements: Level 16
+mod table:
+  #% increased Stun Duration on Enemies = 26
+  implicit #% increased Stun Duration on Enemies = 26
+path of building:
+  Item Class: Belts
+  Rarity: Normal
+  Studded Belt
+  --------
+  Requirements:
+  Level: 16
+  --------
+  Item Level: 77
+  --------
+  { Implicit Modifier }
+  26% increased Stun Duration on Enemies
+  --------
+  Shaper Item
+tooltip:
+  <center><font color='#fff'>Studded Belt</font><hr>
+  Requires Level <font color='#fff'>16</font><br>
+  <hr>
+  <font color='#88f'>26% increased Stun Duration on Enemies</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Studded Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Normal; Any Non-Unique
+  req_filters.lvl = 16
+  misc_filters.ilvl = 77
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

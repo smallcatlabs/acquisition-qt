@@ -1,0 +1,231 @@
+4 item(s)
+
+=== Bino's Kitchen Knife Slaughter Knife
+id: 514f7c101c6ce933cb6a5f79bf68b4b0077b0d913f385f4b3befab50194f3289
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'rune daggers', item level 85, 1x3, count 1
+flags: identified, path of building item
+sockets: G-G G (3 sockets, 2 linked; r0 g3 b0 w0)
+properties:
+  Attacks per Second = 1.40 (number 1.4)
+  Critical Strike Chance = 12.07% (number 12.07)
+  Physical Damage = 177-369
+  Quality = 18 (number 18)
+  Weapon Range: {0} metre = 1 (number 1)
+dps: 382.2 (physical 382.2, elemental 0, chaos 0)
+requirements: Dex 151, Int 117, Level 68
+mod table:
+  #% increased Critical Strike Chance = 42
+  #% increased Global Critical Strike Chance = 30
+  +#% Global Critical Strike Chance = 30
+  +#% Global Critical Strike Multiplier = 21
+  +#% to Chaos Resistance = 8
+  +#% to Global Critical Strike Multiplier = 21
+  +#% total Critical Strike Chance for Spells = 30
+  +#% total Resistance = 8
+  +#% total to Chaos Resistance = 8
+  Adds # to # Damage to Attacks = 183.5
+  Adds # to # Physical Damage = 183.5
+  On Killing a Poisoned Enemy, Enemies within 3 metres are Poisoned, and you and\nAllies Regenerate 400 Life per second for the Poison's duration if within 3 metres = 0
+  explicit #% increased Critical Strike Chance = 42
+  explicit +#% to Chaos Resistance = 8
+  explicit +#% to Global Critical Strike Multiplier = 21
+  explicit Adds # to # Physical Damage = 183.5
+  explicit On Killing a Poisoned Enemy, Enemies within 3 metres are Poisoned, and you and\nAllies Regenerate 400 Life per second for the Poison's duration if within 3 metres = 0
+  implicit #% increased Global Critical Strike Chance = 30
+  pseudo Adds # to # Physical Damage to Attacks = 183.5
+path of building:
+  Item Class: Rune Daggers
+  Rarity: Unique
+  Bino's Kitchen Knife
+  Slaughter Knife
+  --------
+  Rune Dagger
+  Quality: +18% (augmented)
+  Physical Damage: 177-369 (augmented)
+  Critical Strike Chance: 12.07% (augmented)
+  Attacks per Second: 1.40
+  Weapon Range: 1 metre
+  --------
+  Requirements:
+  Level: 68
+  Dex: 151
+  Int: 117
+  --------
+  Sockets: G-G G 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  30% increased Global Critical Strike Chance
+  --------
+  { Unique Modifier }
+  Adds 140 to 227 Physical Damage
+  { Unique Modifier }
+  42% increased Critical Strike Chance
+  { Unique Modifier }
+  +21% to Global Critical Strike Multiplier
+  { Unique Modifier }
+  +8% to Chaos Resistance
+  { Unique Modifier }
+  On Killing a Poisoned Enemy, Enemies within 3 metres are Poisoned, and you and
+  Allies Regenerate 400 Life per second for the Poison's duration if within 3 metres
+tooltip:
+  <center><font color='#fff'>Bino's Kitchen Knife Slaughter Knife</font><hr>
+  Rune Dagger<br>
+  Quality: <font color='#88f'>+18%</font><br>
+  Physical Damage: <font color='#88f'>177-369</font><br>
+  Critical Strike Chance: <font color='#88f'>12.07%</font><br>
+  Attacks per Second: <font color='#fff'>1.40</font><br>
+  Weapon Range: <font color='#fff'>1</font> metre<br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Dex <font color='#fff'>151</font>, Int <font color='#fff'>117</font><br>
+  <hr>
+  <font color='#88f'>30% increased Global Critical Strike Chance</font><br>
+  <hr>
+  <font color='#88f'>Adds 140 to 227 Physical Damage<br>
+  42% increased Critical Strike Chance<br>
+  +21% to Global Critical Strike Multiplier<br>
+  +8% to Chaos Resistance<br>
+  On Killing a Poisoned Enemy, Enemies within 3 metres are Poisoned, and you and<br>
+  Allies Regenerate 400 Life per second for the Poison's duration if within 3 metres</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "[Thread] Item"<br>
+  Legacy (Old variant): has "+8% to Chaos Resistance", a value the unique had before 3.28.0, and 1 more such line</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Bino's Kitchen Knife Slaughter Knife
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any Dagger; Rune Daggers
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.4
+  weapon_filters.crit = 12.07
+  weapon_filters.dps = 382.2
+  weapon_filters.pdps = 382.2
+  socket_filters.sockets: 3 (r0 g3 b0 w0)
+  socket_filters.links: 2 (r0 g2 b0 w0)
+  req_filters.lvl = 68
+  req_filters.dex = 151
+  req_filters.int = 117
+  misc_filters.quality = 18
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Incubated; Old variant
+  0: req_filters.str
+  yes: misc_filters.identified
+
+=== Whirling Blades
+id: 38321abdcf0954d4b23f815cc2e999b62aa00f3b233b79abd6987c22dc557348
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Attack Damage = 301.7% of base
+  Cost = 10 Mana
+  Effectiveness of Added Damage = 301% (number 301)
+  Level = 19 (number 19)
+requirements: Dex 95, Int 66, Level 68
+tooltip:
+  <center><font color='#fff'>Whirling Blades</font><hr>
+  Attack, Melee, Movement, Travel<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>10 Mana</font><br>
+  Attack Damage: <font color='#fff'>301.7% of base</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>301%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Dex <font color='#fff'>95</font>, Int <font color='#fff'>66</font><br>
+  <hr>
+  <font color='#88f'>When Dual Wielding, Deals 75% Damage from each Weapon combined<br>
+  +0.6 seconds to Attack Time</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Whirling Blades
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 68
+  req_filters.dex = 95
+  req_filters.int = 66
+  misc_filters.gem_level = 19
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Faster Attacks Support
+id: eb3a247bf98fa92365f92243b63d2ecffcb4167d212cfa98cb98edfdc4e4af26
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 110% (number 110)
+  Level = 19 (number 19)
+requirements: Dex 106, Level 67
+tooltip:
+  <center><font color='#fff'>Faster Attacks Support</font><hr>
+  Attack, Support<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>110%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Dex <font color='#fff'>106</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 43% increased Attack Speed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Faster Attacks Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 67
+  req_filters.dex = 106
+  misc_filters.gem_level = 19
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Herald of Agony
+id: 90d93bb2b750910672c36c4513c99d330e42ebbdcf4d52d4b2ed9d8dd8731790
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.00 sec
+  Level = 19 (number 19)
+  Reservation = 25% Mana
+requirements: Dex 151, Level 68
+mod table:
+  Maximum # Summoned Agony Crawler = 1
+  Minions cannot Taunt Enemies = 0
+  explicit Maximum # Summoned Agony Crawler = 1
+  explicit Minions cannot Taunt Enemies = 0
+tooltip:
+  <center><font color='#fff'>Herald of Agony</font><hr>
+  Spell, Herald, Minion, Chaos, Physical<br>
+  Level: <font color='#fff'>19</font><br>
+  Reservation: <font color='#fff'>25% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Dex <font color='#fff'>151</font><br>
+  <hr>
+  <font color='#88f'>Maximum 1 Summoned Agony Crawler<br>
+  Buff grants 20% chance to Poison on Hit<br>
+  Grants Virulence when you Poison an Enemy<br>
+  Buff grants 10% more Damage with Poison<br>
+  40 Maximum Virulence<br>
+  Agony Crawler has 4% increased Attack Speed per Virulence you have<br>
+  Agony Crawler deals 9% increased Physical Damage per Virulence you have<br>
+  Agony Crawler has 40 to 75 Added Physical Damage per Virulence you have<br>
+  Minions cannot Taunt Enemies</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Herald of Agony
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 68
+  req_filters.dex = 151
+  misc_filters.gem_level = 19
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

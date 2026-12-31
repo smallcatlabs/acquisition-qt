@@ -1,0 +1,211 @@
+4 item(s)
+
+=== Cataclysm Bastion Mosaic Kite Shield
+id: 3d933b64d371475294812ee38f8524f04275fd5e988d22f855c0f3f3d2a7167e
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'shields', item level 81, 2x3, count 1
+flags: identified, crafted, path of building item
+influence: warlord, warlord
+sockets: B-R-G (3 sockets, 3 linked; r1 g1 b1 w0)
+properties:
+  Armour = 191 (number 191)
+  Chance to Block = 24% (number 24)
+  Energy Shield = 38 (number 38)
+requirements: Dex 148, Int 111, Level 70, Str 85
+mod table:
+  # Life gained when you Block = 57
+  #% increased Armour and Energy Shield = 28
+  +# to maximum Life = 65
+  +# total maximum Life = 65
+  +#% to Cold Resistance = 28
+  +#% to all Elemental Resistances = 8
+  +#% total Elemental Resistance = 52
+  +#% total Resistance = 52
+  +#% total to Cold Resistance = 36
+  +#% total to Fire Resistance = 8
+  +#% total to Lightning Resistance = 8
+  Recover #% of Life when you Block = 5
+  crafted +# to maximum Life = 65
+  explicit # Life gained when you Block = 57
+  explicit #% increased Armour and Energy Shield = 28
+  explicit +# to maximum Life = 65
+  explicit +#% to Cold Resistance = 28
+  explicit Recover #% of Life when you Block = 5
+  implicit +#% to all Elemental Resistances = 8
+path of building:
+  Item Class: Shields
+  Rarity: Rare
+  Cataclysm Bastion
+  Mosaic Kite Shield
+  --------
+  Chance to Block: 24%
+  Armour: 191 (augmented)
+  Energy Shield: 38 (augmented)
+  --------
+  Requirements:
+  Level: 70
+  Str: 85
+  Dex: 148
+  Int: 111
+  --------
+  Sockets: B-R-G 
+  --------
+  Item Level: 81
+  --------
+  { Implicit Modifier }
+  +8% to all Elemental Resistances
+  --------
+  { Explicit Modifier }
+  28% increased Armour and Energy Shield
+  { Explicit Modifier }
+  +28% to Cold Resistance
+  { Explicit Modifier }
+  57 Life gained when you Block
+  { Explicit Modifier }
+  Recover 5% of Life when you Block
+  { Master Crafted Prefix Modifier }
+  +65 to maximum Life
+  --------
+  Warlord Item
+tooltip:
+  <center><font color='#fff'>Cataclysm Bastion Mosaic Kite Shield</font><hr>
+  Chance to Block: <font color='#fff'>24%</font><br>
+  Armour: <font color='#88f'>191</font><br>
+  Energy Shield: <font color='#88f'>38</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>85</font>, Dex <font color='#fff'>148</font>, Int <font color='#fff'>111</font><br>
+  <hr>
+  <font color='#88f'>+8% to all Elemental Resistances</font><br>
+  <hr>
+  <font color='#88f'>28% increased Armour and Energy Shield<br>
+  +28% to Cold Resistance<br>
+  57 Life gained when you Block<br>
+  Recover 5% of Life when you Block</font><br>
+  <font color='#b4b4ff'>+65 to maximum Life</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Retired modifier): has "57 Life gained when you Block", which can no longer be added to Shields (since 3.25.0)</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Cataclysm Bastion Mosaic Kite Shield
+  type_filters.category: Any Armour; Shields
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 191
+  armour_filters.es = 38
+  armour_filters.block = 24
+  socket_filters.sockets: 3 (r1 g1 b1 w0)
+  socket_filters.links: 3 (r1 g1 b1 w0)
+  req_filters.lvl = 70
+  req_filters.str = 85
+  req_filters.dex = 148
+  req_filters.int = 111
+  misc_filters.ilvl = 81
+  acquisition.legacy: Any legacy; Retired modifier
+  0: misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted, acquisition.influenced
+
+=== Faster Casting Support
+id: ed50b85f5fdc49fbe583145a4edb4d9899d846de4a38798bbc23c43a0be2e482
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cost & Reservation Multiplier = 110% (number 110)
+  Level = 20 (number 20)
+  Quality = 23 (number 23)
+requirements: Int 111, Level 70
+tooltip:
+  <center><font color='#fff'>Faster Casting Support</font><hr>
+  Support, Spell<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>110%</font><br>
+  Quality: <font color='#88f'>+23%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>111</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 50% increased Cast Speed</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Faster Casting Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.int = 111
+  misc_filters.quality = 23
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.dex
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== Lifetap Support
+id: 832750f91aa08792cc633f67847aff1eb8c417320c3e53ee5efce3af029fbf3c
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 300% (number 300)
+  Level = 1 (number 1)
+requirements: Level 8, Str 18
+tooltip:
+  <center><font color='#fff'>Lifetap Support</font><hr>
+  Support, Duration<br>
+  Level: <font color='#fff'>1</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>300%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>8</font>, Str <font color='#fff'>18</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills Cost Life instead of Mana<br>
+  Gain Lifetap after Spending a total of 23 Life on Upfront<br>
+  Costs and Effects of a Supported Skill<br>
+  Supported Skills deal 10% more Damage while you have Lifetap<br>
+  Lifetap lasts 4 seconds</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Lifetap Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 8
+  req_filters.str = 18
+  misc_filters.gem_level = 1
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Sniper's Mark
+id: 19377996edfd0620f96d34f9631ce1a5ac84542a8727fbf7c2837885f2e3d58f
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 0.50 sec
+  Cost = 32 Mana
+  Level = 19 (number 19)
+requirements: Dex 148, Level 67
+tooltip:
+  <center><font color='#fff'>Sniper's Mark</font><hr>
+  Spell, Curse, Mark<br>
+  Level: <font color='#fff'>19</font><br>
+  Cost: <font color='#fff'>32 Mana</font><br>
+  Cast Time: <font color='#fff'>0.50 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Dex <font color='#fff'>148</font><br>
+  <hr>
+  <font color='#88f'>Cursed enemies take 28% increased Damage from Projectile Hits<br>
+  Projectiles which Hit Cursed Enemies Split towards 2 additional targets</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Sniper's Mark
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 67
+  req_filters.dex = 148
+  misc_filters.gem_level = 19
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

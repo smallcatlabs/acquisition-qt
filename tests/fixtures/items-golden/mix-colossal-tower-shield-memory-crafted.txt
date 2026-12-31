@@ -1,0 +1,221 @@
+4 item(s)
+
+=== Death Ward Colossal Tower Shield
+id: 0259f46bb79e65d6c6c49e3976ce7086e5d2da81ac554dfc09c6562510aef50c
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'shields', item level 85, 2x4, count 1
+flags: identified, crafted, path of building item
+sockets: R W-W (3 sockets, 2 linked; r1 g0 b0 w2)
+properties:
+  Armour = 593 (number 593)
+  Chance to Block = 34% (number 34)
+  Memory Strands = 61 (number 61)
+requirements: Dex 66, Int 82, Level 67, Str 159
+mod table:
+  # Life Regenerated per Second = 133.5
+  #% increased Chance to Block = 49
+  +# to maximum Life = 168
+  +# total maximum Life = 168
+  +#% to Cold Resistance = 43
+  +#% to Lightning Resistance = 42
+  +#% total Elemental Resistance = 85
+  +#% total Resistance = 85
+  +#% total to Cold Resistance = 43
+  +#% total to Lightning Resistance = 42
+  Regenerate # Life per second = 133.5
+  crafted #% increased Chance to Block = 49
+  explicit #% increased Chance to Block = 49
+  explicit +# to maximum Life = 150
+  explicit +#% to Cold Resistance = 43
+  explicit +#% to Lightning Resistance = 42
+  explicit Regenerate # Life per second = 133.5
+  implicit +# to maximum Life = 18
+path of building:
+  Item Class: Shields
+  Rarity: Rare
+  Death Ward
+  Colossal Tower Shield
+  --------
+  Chance to Block: 34% (augmented)
+  Armour: 593
+  Memory Strands: 61
+  --------
+  Requirements:
+  Level: 67
+  Str: 159
+  Dex: 66
+  Int: 82
+  --------
+  Sockets: R W-W 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +18 to maximum Life
+  --------
+  { Explicit Modifier }
+  +150 to maximum Life
+  { Explicit Modifier }
+  Regenerate 133.5 Life per second
+  { Explicit Modifier }
+  +43% to Cold Resistance
+  { Explicit Modifier }
+  +42% to Lightning Resistance
+  { Master Crafted Prefix Modifier }
+  49% increased Chance to Block
+tooltip:
+  <center><font color='#fff'>Death Ward Colossal Tower Shield</font><hr>
+  Chance to Block: <font color='#88f'>34%</font><br>
+  Armour: <font color='#fff'>593</font><br>
+  Memory Strands: <font color='#fff'>61</font><br>
+  <hr>
+  Requires Level <font color='#fff'>67</font>, Str <font color='#fff'>159</font>, Dex <font color='#fff'>66</font>, Int <font color='#fff'>82</font><br>
+  <hr>
+  <font color='#88f'>+18 to maximum Life</font><br>
+  <hr>
+  <font color='#88f'>+150 to maximum Life<br>
+  Regenerate 133.5 Life per second<br>
+  +43% to Cold Resistance<br>
+  +42% to Lightning Resistance</font><br>
+  <font color='#b4b4ff'>49% increased Chance to Block</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Death Ward Colossal Tower Shield
+  type_filters.category: Any Armour; Shields
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.ar = 593
+  armour_filters.block = 34
+  socket_filters.sockets: 3 (r1 g0 b0 w2)
+  socket_filters.links: 2 (r1 g0 b0 w2)
+  req_filters.lvl = 67
+  req_filters.str = 159
+  req_filters.dex = 66
+  req_filters.int = 82
+  misc_filters.ilvl = 85
+  0: misc_filters.quality
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== Tempest Shield
+id: 1af7c3ca4c828480c698321ecaf41bc5ceb42d119f4ccc9393aea8c4f5d7c4ef
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.00 sec
+  Critical Strike Chance = 6.00% (number 6)
+  Effectiveness of Added Damage = 220% (number 220)
+  Level = 14 (number 14)
+  Reservation = 25% Mana
+requirements: Int 82, Level 58, Str 57
+mod table:
+  Deals # to # Lightning Damage = 971.5
+  explicit Deals # to # Lightning Damage = 971.5
+tooltip:
+  <center><font color='#fff'>Tempest Shield</font><hr>
+  Spell, Lightning, Chaining<br>
+  Level: <font color='#fff'>14</font><br>
+  Reservation: <font color='#fff'>25% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  Critical Strike Chance: <font color='#fff'>6.00%</font><br>
+  Effectiveness of Added Damage: <font color='#fff'>220%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>58</font>, Str <font color='#fff'>57</font>, Int <font color='#fff'>82</font><br>
+  <hr>
+  <font color='#88f'>Deals 486 to 1457 Lightning Damage<br>
+  Chains +1 Times<br>
+  Buff grants +23% Chance to Block Spell Damage while holding a Shield<br>
+  Buff grants Immunity to Shock</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Tempest Shield
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 6
+  req_filters.lvl = 58
+  req_filters.str = 57
+  req_filters.int = 82
+  misc_filters.gem_level = 14
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Shield Charge
+id: 8b717d83e8990cee15bf8570490dca7da7a7efb7aef3c885fcd350e5ce95e970
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Attack Damage = 100% of base
+  Attack Time = 0.50 sec
+  Cost = 9 Mana
+  Critical Strike Chance = 5.00% (number 5)
+  Level = 15 (number 15)
+requirements: Level 55, Str 123
+mod table:
+  #% increased Movement Speed = 104
+  explicit #% increased Movement Speed = 104
+tooltip:
+  <center><font color='#fff'>Shield Charge</font><hr>
+  Attack, Melee, AoE, Movement, Travel, Physical<br>
+  Level: <font color='#fff'>15</font><br>
+  Cost: <font color='#fff'>9 Mana</font><br>
+  Attack Time: <font color='#fff'>0.50 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attack Damage: <font color='#fff'>100% of base</font><br>
+  <hr>
+  Requires Level <font color='#fff'>55</font>, Str <font color='#fff'>123</font><br>
+  <hr>
+  <font color='#88f'>142 to 213 Base Off Hand Physical Damage<br>
+  6 to 10 Added Physical Damage per 15 Armour or Evasion Rating on Shield<br>
+  75% increased Stun Threshold reduction on enemies at Maximum charge distance<br>
+  100% more Damage with Hits at Maximum Charge Distance<br>
+  104% increased Movement Speed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Shield Charge
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 5
+  req_filters.lvl = 55
+  req_filters.str = 123
+  misc_filters.gem_level = 15
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Faster Attacks Support
+id: 703f1473dfd804bd73acc1fc828d73c2c61c34c991b0973991ccb33dc9c43e36
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 110% (number 110)
+  Level = 10 (number 10)
+requirements: Dex 66, Level 40
+tooltip:
+  <center><font color='#fff'>Faster Attacks Support</font><hr>
+  Attack, Support<br>
+  Level: <font color='#fff'>10</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>110%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>40</font>, Dex <font color='#fff'>66</font><br>
+  <hr>
+  <font color='#88f'>Supported Skills have 31% increased Attack Speed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Faster Attacks Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 40
+  req_filters.dex = 66
+  misc_filters.gem_level = 10
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,38 @@
+1 item(s)
+
+=== Capable Runed Bracers
+id: fe221288c25f91934059963afde31d7cf7b5b13dec58a2835017c88bbedcbe88
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 1, category 'heist tools', item level 84, 2x2, count 1
+flags: identified
+properties:
+  This item can be equipped by:\n{0} = Tibbs, the Giant
+requirements: Level {0} in {1} 4
+mod table:
+  #% increased Brute Force speed = 11
+  +# to Character Level = 1
+  explicit +# to Character Level = 1
+  implicit #% increased Brute Force speed = 11
+tooltip:
+  <center><font color='#fff'>Capable Runed Bracers</font><hr>
+  This item can be equipped by:<br>
+  <font color='#fff'>Tibbs, the Giant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>4</font> in <font color='#fff'>Brute Force</font><br>
+  <hr>
+  <font color='#88f'>11% increased Brute Force speed</font><br>
+  <hr>
+  <font color='#88f'>+1 to Character Level</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Capable Runed Bracers
+  type_filters.category: Any Heist Equipment; Heist Tools
+  type_filters.rarity: Magic; Any Non-Unique
+  misc_filters.ilvl = 84
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

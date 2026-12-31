@@ -1,0 +1,32 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9IYWxsb3dlZEdyb3VuZCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJtbiI6MTQsIm10IjowfV0/8d44e47bcf/HallowedGround.png",
+ "league": "Standard",
+ "id": "6e23185438dfc811fe2909fa027d8b57f512e19815a7c6e4fb89ccdb0fd4ed9c",
+ "name": "Hallowed Ground",
+ "typeLine": "Map (Tier 4)",
+ "baseType": "Map (Tier 4)",
+ "rarity": "Unique",
+ "ilvl": 83,
+ "identified": true,
+ "properties": [
+  {"name": "[AtlasDropScaling|Atlas Drops]", "values": [["+100%", 1]], "displayMode": 0, "type": 112},
+  {"name": "Item Rarity", "values": [["+100%", 1]], "displayMode": 0, "type": 3}
+ ],
+ "monsterLevel": 70,
+ "explicitMods": [
+  {"description": "Unique Boss drops 3 additional Maps"},
+  {"description": "Unique Boss gives 2000% increased Experience"},
+  {"description": "0.5 Flask Charges recovered every 3 seconds"},
+  {"description": "-1 to Monster Level of Area"}
+ ],
+ "descrText": "Travel to a Map of this tier or lower by using this in a personal Map Device. Maps can only be used once. ",
+ "flavourText": ["Some dead have long envied the living.\r", "When given the chance, they take from us what they can.\r", "So we offer our suffrage.\r", "In return, they give only suffering."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

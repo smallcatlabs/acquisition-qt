@@ -1,0 +1,51 @@
+1 item(s)
+
+=== Dark Bargain
+id: 82ba4e026d70c2a0d7e6d239e90a92d80409b9714ac9e282424df289b7e3d243
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified, corrupted
+properties:
+  Cast Time = 0.50 sec
+  Cost = 13 Mana
+  Critical Strike Chance = 10.00% (number 10)
+  Level = 20 (number 20)
+  Quality = 20 (number 20)
+requirements: Int 155, Level 70
+mod table:
+  Deals # to # Chaos Damage = 301.5
+  explicit Deals # to # Chaos Damage = 301.5
+tooltip:
+  <center><font color='#fff'>Dark Bargain</font><hr>
+  Minion, Spell, AoE, Chaining, Chaos, Nova<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>13 Mana</font><br>
+  Cast Time: <font color='#fff'>0.50 sec</font><br>
+  Critical Strike Chance: <font color='#fff'>10.00%</font><br>
+  Quality: <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Int <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Deals 241 to 362 Chaos Damage<br>
+  Chains +2 Times<br>
+  Sacrifices 14% of Skeleton's Life to deal that much Chaos Damage<br>
+  Uses your Life if no Skeletons in range<br>
+  136% more Damage with Hits and Ailments if using your Life</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Dark Bargain
+  type_filters.category: Any Gem; Skill Gems
+  weapon_filters.crit = 10
+  req_filters.lvl = 70
+  req_filters.int = 155
+  misc_filters.quality = 20
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.dex
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

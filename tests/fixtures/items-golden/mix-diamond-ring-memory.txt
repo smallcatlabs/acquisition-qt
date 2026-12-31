@@ -1,0 +1,50 @@
+1 item(s)
+
+=== Diamond Ring
+id: c9d9dab28a2f9b6663a6c602e48f7ab19c9f546f10416ca01239770e6a90d0ff
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 0, category 'rings', item level 74, 1x1, count 1
+flags: identified, path of building item
+properties:
+  Memory Strands = 16 (number 16)
+requirements: Level 20
+mod table:
+  #% increased Global Critical Strike Chance = 28
+  +#% Global Critical Strike Chance = 28
+  +#% total Critical Strike Chance for Spells = 28
+  implicit #% increased Global Critical Strike Chance = 28
+path of building:
+  Item Class: Rings
+  Rarity: Normal
+  Diamond Ring
+  --------
+  Memory Strands: 16
+  --------
+  Requirements:
+  Level: 20
+  --------
+  Item Level: 74
+  --------
+  { Implicit Modifier }
+  28% increased Global Critical Strike Chance
+tooltip:
+  <center><font color='#fff'>Diamond Ring</font><hr>
+  Memory Strands: <font color='#fff'>16</font><br>
+  <hr>
+  Requires Level <font color='#fff'>20</font><br>
+  <hr>
+  <font color='#88f'>28% increased Global Critical Strike Chance</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Diamond Ring
+  type_filters.category: Any Accessory; Rings
+  type_filters.rarity: Normal; Any Non-Unique
+  req_filters.lvl = 20
+  misc_filters.ilvl = 74
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

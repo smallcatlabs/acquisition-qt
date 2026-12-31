@@ -1,0 +1,29 @@
+1 item(s)
+
+=== The First Crest Coffer Relic
+id: 103923aaa06f1a0db24dd4f6579bc274e63bba1d890b8c269add5218ce7fc4dc
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'relics', item level 74, 2x2, count 1
+flags: identified
+mod table:
+  Aureus Coins are converted to Experience upon defeating the Herald of the Scourge = 0
+  This item is destroyed when applied to a Sanctum = 0
+  explicit Aureus Coins are converted to Experience upon defeating the Herald of the Scourge = 0
+  explicit This item is destroyed when applied to a Sanctum = 0
+tooltip:
+  <center><font color='#fff'>The First Crest Coffer Relic</font><hr>
+  <font color='#88f'>Aureus Coins are converted to Experience upon defeating the Herald of the Scourge<br>
+  This item is destroyed when applied to a Sanctum</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = The First Crest Coffer Relic
+  type_filters.category: Sanctum Relic; Relics
+  type_filters.rarity: Unique
+  misc_filters.ilvl = 74
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

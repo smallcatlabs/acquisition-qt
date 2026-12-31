@@ -1,0 +1,29 @@
+1 item(s)
+
+=== Bloodstained Fossil
+id: 931158657d4db870bc910210a76e22148e231ddb281f05e6933c2f6ebb5310d0
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 5, category 'stackable currency', item level 0, 1x1, count 3
+flags: identified
+properties:
+  Does not apply to = Contracts, Blueprints, Heist Equipment
+  Stack Size = 3/10
+tooltip:
+  <center><font color='#fff'>Bloodstained Fossil</font><hr>
+  Stack Size: <font color='#fff'>3/10</font><br>
+  Does not apply to: <font color='#fff'>Contracts, Blueprints, Heist Equipment</font><br>
+  <hr>
+  <font color='#88f'>Corrupted<br>
+  Has a Corrupted implicit modifier</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Bloodstained Fossil
+  type_filters.category: Any Currency; Stackable Currency
+  misc_filters.stack_size = 3
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

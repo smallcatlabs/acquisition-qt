@@ -1,0 +1,27 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvVGhyZWFkcy9GcmF5ZWRUaHJlYWQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/4fd3659a4d/FrayedThread.png",
+ "stackSize": 1,
+ "maxStackSize": 20,
+ "league": "Standard",
+ "id": "367d6a29b028b904485d31eeca050eda880601a64d0e6977d5c522c48772eb16",
+ "name": "",
+ "typeLine": "Frayed Thread",
+ "baseType": "Frayed Thread",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Stack Size", "values": [["1/20", 0]], "displayMode": 0, "type": 32}
+ ],
+ "explicitMods": [
+  {"description": "A collection of unknown [Thread|Threads]"}
+ ],
+ "descrText": "Right click to reveal a random [Thread].\nHold Ctrl + Right Click to repeatedly move threads into your inventory.",
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

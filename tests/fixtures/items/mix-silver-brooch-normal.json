@@ -1,0 +1,29 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvU2lsdmVyQnJvb2NoIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/6601ca4fe0/SilverBrooch.png",
+ "league": "Standard",
+ "id": "f552dfe575e7a977c1b558adbdbd07489ed8874ae2c1ed7efbebdaf3c9d2ecbb",
+ "name": "",
+ "typeLine": "Silver Brooch",
+ "baseType": "Silver Brooch",
+ "rarity": "Normal",
+ "ilvl": 61,
+ "identified": true,
+ "properties": [
+  {"name": "Any Heist member can equip this item.", "values": [["", 0]], "displayMode": 3}
+ ],
+ "requirements": [
+  {"name": "Level {0} in {1}", "values": [["2", 0], ["Any Job", 0]], "displayMode": 3}
+ ],
+ "implicitMods": [
+  {"description": "13% increased Rarity of Items dropped in Heists"}
+ ],
+ "descrText": "Can only be equipped to Heist members.",
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

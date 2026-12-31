@@ -1,0 +1,223 @@
+4 item(s)
+
+=== Paradoxica Vaal Rapier
+id: c7287b55026dc9469814a4fb131ca05627c9fa3ef1e77f9fc283cb93c9c13063
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'thrusting one hand swords', item level 85, 1x4, count 1
+flags: identified, crafted, path of building item
+sockets: R-R-G (3 sockets, 3 linked; r2 g1 b0 w0)
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 6.50% (number 6.5)
+  Physical Damage = 50-196
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.4 (number 1.4)
+dps: 159.9 (physical 159.9, elemental 0, chaos 0)
+requirements: Dex 212, Int 68, Level 70, Str 155
+mod table:
+  #% chance to Blind Enemies on Hit = 17
+  #% increased Physical Damage = 88
+  +#% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres = 18
+  +#% Global Critical Strike Multiplier = 25
+  +#% to Global Critical Strike Multiplier = 25
+  +#% total increased Physical Damage = 88
+  Attacks with this Weapon deal Double Damage = 0
+  crafted #% chance to Blind Enemies on Hit = 17
+  crafted #% increased Physical Damage = 88
+  crafted +#% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres = 18
+  explicit #% chance to Blind Enemies on Hit = 17
+  explicit #% increased Physical Damage = 88
+  explicit +#% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres = 18
+  explicit Attacks with this Weapon deal Double Damage = 0
+  implicit +#% to Global Critical Strike Multiplier = 25
+path of building:
+  Item Class: Thrusting One Hand Swords
+  Rarity: Unique
+  Paradoxica
+  Vaal Rapier
+  --------
+  One Handed Sword
+  Quality: +20% (augmented)
+  Physical Damage: 50-196 (augmented)
+  Critical Strike Chance: 6.50%
+  Attacks per Second: 1.30
+  Weapon Range: 1.4 metres
+  --------
+  Requirements:
+  Level: 70
+  Str: 155
+  Dex: 212
+  Int: 68
+  --------
+  Sockets: R-R-G 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +25% to Global Critical Strike Multiplier
+  --------
+  { Unique Modifier }
+  Attacks with this Weapon deal Double Damage
+  { Master Crafted Modifier }
+  88% increased Physical Damage
+  { Master Crafted Prefix Modifier }
+  17% chance to Blind Enemies on Hit
+  { Master Crafted Suffix Modifier }
+  +18% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres
+tooltip:
+  <center><font color='#fff'>Paradoxica Vaal Rapier</font><hr>
+  One Handed Sword<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#88f'>50-196</font><br>
+  Critical Strike Chance: <font color='#fff'>6.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.4</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>155</font>, Dex <font color='#fff'>212</font>, Int <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>+25% to Global Critical Strike Multiplier</font><br>
+  <hr>
+  <font color='#88f'>Attacks with this Weapon deal Double Damage</font><br>
+  <font color='#b4b4ff'>88% increased Physical Damage<br>
+  17% chance to Blind Enemies on Hit<br>
+  +18% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Rare Abyss Item"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Paradoxica Vaal Rapier
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; Thrusting One Hand Swords
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 6.5
+  weapon_filters.dps = 159.9
+  weapon_filters.pdps = 159.9
+  socket_filters.sockets: 3 (r2 g1 b0 w0)
+  socket_filters.links: 3 (r2 g1 b0 w0)
+  req_filters.lvl = 70
+  req_filters.str = 155
+  req_filters.dex = 212
+  req_filters.int = 68
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Incubated
+  yes: misc_filters.identified, misc_filters.crafted
+
+=== Molten Shell
+id: 7fc9e3b6041b70b39e718713402f69dab5d71da03c8b2487372a96834f5a1b02
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 4.00 sec
+  Cost = 12 Mana
+  Level = 20 (number 20)
+requirements: Level 70, Str 155
+tooltip:
+  <center><font color='#fff'>Molten Shell</font><hr>
+  Spell, AoE, Duration, Fire, Physical, Guard<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>12 Mana</font><br>
+  Cooldown Time: <font color='#fff'>4.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>Base duration is 3.00 seconds<br>
+  This Skill's Cooldown does not recover during its effect<br>
+  75% of Damage from Hits is taken from the Buff before your Life or Energy Shield<br>
+  Buff can take Damage equal to 10% of your Armour, up to a maximum of 5000<br>
+  Reflects 3000% of Damage taken from Buff as Fire Damage when Buff expires or is depleted<br>
+  Buff grants +858 to Armour</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Molten Shell
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.str = 155
+  misc_filters.gem_level = 20
+  0: req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Cast when Damage Taken Support
+id: b49549bc52f31be0b81969170057039922af4bb87c89c7a09937a7c4ae078ce1
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cooldown Time = 0.25 sec
+  Cost & Reservation Multiplier = 250% (number 250)
+  Level = 20 (number 20)
+requirements: Int 48, Level 70, Str 70
+mod table:
+  This Gem can only Support Skill Gems requiring Level # or lower = 70
+  explicit This Gem can only Support Skill Gems requiring Level # or lower = 70
+tooltip:
+  <center><font color='#fff'>Cast when Damage Taken Support</font><hr>
+  Support, Spell, Trigger<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>250%</font><br>
+  Cooldown Time: <font color='#fff'>0.25 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Str <font color='#fff'>70</font>, Int <font color='#fff'>48</font><br>
+  <hr>
+  <font color='#88f'>This Gem can only Support Skill Gems requiring Level 70 or lower<br>
+  Supported Skills deal 27% less Damage<br>
+  Trigger Supported Spells when you take 3272 total Damage from Hits</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Cast when Damage Taken Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 70
+  req_filters.str = 70
+  req_filters.int = 48
+  misc_filters.gem_level = 20
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Summon Ice Golem
+id: 33a504e36ffbc27d807908c08e85c505a95aebb7a75fe2ef78685ced789f19c9
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = 1.00 sec
+  Cooldown Time = 6.00 sec
+  Cost = 54 Mana
+  Level = 20 (number 20)
+requirements: Dex 98, Int 68, Level 70
+tooltip:
+  <center><font color='#fff'>Summon Ice Golem</font><hr>
+  Critical, Cold, Minion, Spell, Golem<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Cost: <font color='#fff'>54 Mana</font><br>
+  Cooldown Time: <font color='#fff'>6.00 sec</font><br>
+  Cast Time: <font color='#fff'>1.00 sec</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>98</font>, Int <font color='#fff'>68</font><br>
+  <hr>
+  <font color='#88f'>Maximum 1 Summoned Golem<br>
+  Golems grant 40% increased Critical Strike Chance<br>
+  Golems grant +420 to Accuracy Rating</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Summon Ice Golem
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.dex = 98
+  req_filters.int = 68
+  misc_filters.gem_level = 20
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

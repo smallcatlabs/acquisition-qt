@@ -1,0 +1,48 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kU3dvcmRzL1JoeXNibGFkZSIsInciOjIsImgiOjQsInNjYWxlIjoxfV0/3ed974e708/Rhysblade.png",
+ "league": "Standard",
+ "id": "ef7fe2d64c27d739f1b17e6ca4db55d1d5724c9f9323db74f9b6b52db02e831b",
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "The Dancing Dervish",
+ "typeLine": "Reaver Sword",
+ "baseType": "Reaver Sword",
+ "rarity": "Unique",
+ "ilvl": 73,
+ "identified": true,
+ "properties": [
+  {"name": "Two Handed Sword", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["145-243", 1]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.90", 1]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.3", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["59", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["82", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["119", 0]], "displayMode": 1, "type": 64}
+ ],
+ "implicitMods": [
+  {"description": "60% increased Global Accuracy Rating"}
+ ],
+ "explicitMods": [
+  {"description": "134% increased Physical Damage"},
+  {"description": "27% increased Attack Speed"},
+  {"description": "5% increased Movement Speed"},
+  {"description": "Triggers Level 15 [ManifestDancingDervishes::15|Manifest Dancing Dervishes] on Rampage"},
+  {"description": "Manifested Dancing Dervishes disables both weapon slots"},
+  {"description": "Manifested Dancing Dervishes die when Rampage ends"},
+  {"description": "Melee Hits count as Rampage Kills\nRampage"}
+ ],
+ "flavourText": ["Take your partners by the hand,\r", "Keep your steps in time.\r", "Swing together, spin apart,\r", "And dance with death sublime."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

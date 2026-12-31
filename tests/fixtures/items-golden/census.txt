@@ -1,102 +1,284 @@
-items, with those socketed in others: 99
+items, with those socketed in others: 244
 items without a category: 0
-mod lines read into mod tables: 455
-mod lines that reach no mod name: 80, 67 of them different
+mod lines read into mod tables: 1016
+mod lines that reach no mod name: 233, 212 of them different
   +0.3 metres to radius
   +0.4 metres to radius
+  +0.6 seconds to Attack Time
   +1.7 metres to radius
+  +1.8 metres to radius
   +1.9 metres to radius
+  +2 metres to radius
   +69% to Rarity of Items Dropped by Enemies Slain from Supported Skills
   10% increased Effect of Offering
+  10% more Area of Effect per Valour consumed
+  10% more Aura effect per Valour consumed
+  100% increased Skill Duration per Frenzy Charge removed
   100% more Damage with Hits at Maximum Charge Distance
+  136% more Damage with Hits and Ailments if using your Life
+  142 to 213 Base Off Hand Physical Damage
   19% increased Cooldown Recovery Rate for each Normal or Magic Enemy in Area\n99% increased Cooldown Recovery Rate for each Rare or Unique Enemy in Area
   25% increased rotation speed if Dual Wielding
+  25% less Effect of Supported Curses
   252 to 378 Base Off Hand Physical Damage
+  30% more Melee Physical Damage
+  37% increased Effect of Chill inflicted with Supported Skills
   38% increased maximum travel distance
+  40 Maximum Virulence
+  50% less Damage with Ailments
+  56% increased Minion Movement Speed
+  6 to 10 Added Physical Damage per 15 Armour or Evasion Rating on Shield
   75% increased Stun Threshold reduction on enemies at Maximum charge distance
+  75% of Damage from Hits is taken from the Buff before your Life or Energy Shield\nBuff can take Damage equal to 10% of your Armour, up to a maximum of 5000
+  76% increased Area of Effect of Supported Curse Skills
   8 to 12 Added Physical Damage per 15 Armour or Evasion Rating on Shield
   88% chance to Trigger Supported Spells when you are Stunned, or\nBlock a Stunning Hit
+  A collection of unknown Threads
   Additional 1.00 seconds Base Duration per extra corpse Consumed
+  Adds 32 to 48 Physical Damage to Hits against Cursed Enemies
+  Adds stored experience to a gem, up to its maximum level
+  Agony Crawler deals 9% increased Physical Damage per Virulence you have
+  Agony Crawler has 4% increased Attack Speed per Virulence you have
+  Agony Crawler has 40 to 75 Added Physical Damage per Virulence you have
+  Banner causes you and Allies to Recover 35 Life when Blocking
+  Banner grants +4% Chance to Block Attack Damage to You and Allies
   Base Aura radius is 2.8 metres
   Base duration is 0.88 seconds
+  Base duration is 1.80 seconds
+  Base duration is 12.00 seconds
   Base duration is 3.00 seconds
+  Base duration is 3.40 seconds
   Base duration is 3.50 seconds
+  Base duration is 4.00 seconds
   Base duration is 5.00 seconds
   Base duration is 6.00 seconds
   Base radius is 1.7 metres
   Base radius is 2.2 metres
+  Base radius is 2.4 metres
+  Base secondary duration is 0.20 seconds
+  Buff grants +23% Chance to Block Spell Damage while holding a Shield
+  Buff grants +858 to Armour
+  Buff grants 10% more Damage with Poison
+  Buff grants 100% increased Stealth
   Buff grants 18 to 71 Added Attack Lightning Damage
   Buff grants 18 to 71 Added Spell Lightning Damage
+  Buff grants 2% of Life Regenerated per second per\n5 power, counting a maximum of 25 Power
+  Buff grants 20% chance to Poison on Hit
   Buff grants 20% increased Movement Speed
+  Buff grants 39% increased Movement Speed
   Buff grants 50% less Maximum Energy Shield
+  Buff grants Immunity to Shock
+  Buff grants Phasing
+  Can grow into an Armour or Jewellery item on the Genesis Tree
+  Chains +1 Times
+  Chains +2 Times
+  Chilling Skitterbot's Aura Chills Enemies near it
+  Choking Miasma III
+  Corrupted\r\nHas a Corrupted implicit modifier
+  Counts total Power of Enemies in Range
   Creates a storm when you Kill a Shocked Enemy
+  Cursed enemies grant 25 Mana when Hit by Attacks
+  Cursed enemies grant 51 Life when Hit by Attacks
+  Cursed enemies have -20% to Physical Damage Reduction
+  Cursed enemies have a 100% chance to grant a Frenzy Charge when slain
+  Cursed enemies take 28% increased Damage from Projectile Hits
+  Deals 1999.3 Base Fire Damage per second
+  Enemies Chilled by Supported Skills increase Cold Damage taken by Chill Effect
+  Enemies in Chilling Areas from Supported Skills increase Cold Damage taken by Chill Effect
   Energy Blades have minimum Lightning Damage equal to 2% of Energy Shield, plus 8\nEnergy Blades have maximum Lightning Damage equal to 40% of Energy Shield, plus 146
   Exploding Orbs deal 75% of Skill Damage for each 0.4 seconds of remaining Duration
   Fires 12 Shard Projectiles in a Spiral while flying, then ends
+  First Repeat of Supported Skills deals 22% more Damage
+  Gain Lifetap after Spending a total of 23 Life on Upfront\nCosts and Effects of a Supported Skill
   Gain an Inspiration Charge when you Spend Mana on Upfront\nCosts or Effects of Supported Skills
+  Gain one Ruin on use\nReaching seven Ruin will Sacrifice 50% of your Life to deal\n600% of Sacrificed Life as Chaos Damage
+  Golems grant +420 to Accuracy Rating
+  Golems grant 40% increased Critical Strike Chance
+  Grants 1 Endurance Charge per 5 Power to you and Allied Players
   Grants Minions +34% Chance to Block Spell Damage
   Grants Minions +35% Chance to Block Attack Damage
   Grants Minions 29% increased Attack Speed
   Grants Minions 29% increased Cast Speed
   Grants Minions 29% increased Movement Speed
   Grants Minions 4% of Life Regenerated per Second if they have Blocked recently
+  Grants Virulence when you Poison an Enemy
+  Has an Abyssal socket
+  Kill Enemies that have 10% Life or lower when Hit by Supported Skills
+  Leeches 325 Life to you for each corpse Consumed
+  Leeches 62 Mana to you for each corpse Consumed
+  Lifetap lasts 4 seconds
   Lose all Inspiration Charges after Spending a total of 730 Mana on Upfront Costs and Effects of Supported Skills
+  Maximum 1 Summoned Golem
+  Maximum 1 Summoned Skitterbot of each type
   Maximum of 10 corpses allowed
+  Minions have 14% increased Chill Effect
+  Minions have 14% increased Shock Effect
+  Modifiers to Spell Damage apply to this Skill's Damage Over Time effect
   Modifiers to number of Projectiles only apply to the Shards
+  Occasional Impotence
   Orbs jump every 0.4 seconds
   Projectiles continuously gain Damage, up to 4% more Damage by the time they dissipate
+  Projectiles which Hit Cursed Enemies Split towards 2 additional targets
+  Razor Dance IV
+  Reflects 3000% of Damage taken from Buff as Fire Damage when Buff expires or is depleted
+  Reforges a rare item with new random modifiers
   Rotates +1 times if Dual Wielding
   Rotates 4.8 times
+  Sacrifices 14% of Skeleton's Life to deal that much Chaos Damage
+  Second Repeat of Supported Skills deals 44% more Damage
+  Shocking Skitterbot's Aura Shocks Enemies near it
+  Skitterbots grant 10% more Trap and Mine Damage
   Spawned corpses are Level 70
+  Stalking Ruin
   Storm Hits an Enemy every 0.25 Seconds
+  Summons a Totem which uses this Skill
+  Supported Attacks have 37% increased Impale Effect
+  Supported Attacks have 60% chance to Impale Enemies on Hit
+  Supported Curse Skills apply their Curses as Auras\nSupported Curse Skills also count as Aura Skills
+  Supported Skills Cost Life instead of Mana
+  Supported Skills Repeat 2 additional times
+  Supported Skills Summon two Totems instead of one
   Supported Skills also count as Blessing Skills\nYou can only have one Aura on you from your Blessing Skills
+  Supported Skills can have up to 3 additional Traps placed at a time
+  Supported Skills can have up to 5 additional Traps placed at a time
+  Supported Skills deal 10% increased Melee Damage
+  Supported Skills deal 10% increased Melee Physical Damage
+  Supported Skills deal 10% increased Physical Damage
+  Supported Skills deal 10% increased Trap Damage
+  Supported Skills deal 10% more Damage while you have Lifetap
+  Supported Skills deal 11% more Cold Damage
+  Supported Skills deal 21% less Attack Damage
+  Supported Skills deal 23% less Damage
+  Supported Skills deal 27% less Damage
   Supported Skills deal 29% less Damage
+  Supported Skills deal 32% increased Damage
+  Supported Skills deal 44% more Physical Damage
+  Supported Skills deal 48% more Damage with Bleeding and Poison caused by Melee Hits
+  Supported Skills deal 48% more Melee Physical Damage
   Supported Skills deal 5% more Elemental Damage per Inspiration Charge
+  Supported Skills deal 52% less Damage
+  Supported Skills deal 55% less Damage
+  Supported Skills deal 6% less Trap Damage
+  Supported Skills deal no Chaos Damage
+  Supported Skills deal no Elemental Damage
+  Supported Skills have +15% to Critical Strike Multiplier per Power Charge when used by Traps
+  Supported Skills have +2 to maximum number of Summoned Totems
+  Supported Skills have 10% chance to Crush Enemies for 4 seconds on Hit
+  Supported Skills have 10% increased Totem Placement speed
+  Supported Skills have 10% increased Trap Throwing Speed per Frenzy Charge
+  Supported Skills have 10% less Attack Speed
+  Supported Skills have 19% increased Trap Throwing Speed
+  Supported Skills have 20% increased Trap Trigger Area of Effect
+  Supported Skills have 23% increased Trap Trigger Area of Effect
   Supported Skills have 24% increased Aura effect
+  Supported Skills have 30% chance to gain a Frenzy Charge when your Trap is triggered by an Enemy
+  Supported Skills have 30% chance to gain a Power Charge when your Trap is triggered by an Enemy
+  Supported Skills have 31% increased Attack Speed
   Supported Skills have 39% less Mana Cost
+  Supported Skills have 43% increased Attack Speed
+  Supported Skills have 43% more Melee Attack Speed
   Supported Skills have 50% increased Attack Speed
+  Supported Skills have 50% increased Cast Speed
+  Supported Skills have 6% increased Totem Life
   Supported Skills have 8% increased Critical Strike Chance per Inspiration Charge
+  Supported Skills have 80% increased Totem Life
   Supported Skills have no Reservation
   Supported Skills require 11% reduced amount of Damage taken to Trigger
+  Supported Skills throw Traps randomly around targeted location
+  Supported Skills throw up to 2 additional Traps
+  This Skill's Cooldown does not recover during its effect
+  Totem lasts 8 seconds
+  Totems from Supported Skills gain the Avenging Flame\nSkill and Trigger it when Hit by an Enemy
   Trap lasts 4 seconds
   Trap lasts 4.8 seconds
   Trigger Supported Spells when you take 3142 total Damage from Hits
+  Trigger Supported Spells when you take 3272 total Damage from Hits
   Two Handed Energy Blades have 70% more Lightning Damage
   Upgrades a normal item to a rare item
+  Uses your Life if no Skeletons in range
+  Using Supported Skills is Instant
+  When Dual Wielding, Deals 75% Damage from each Weapon combined
   While in Blood Stance, Aura makes Enemies take up to 20% more Physical Damage from Hits
   While in Sand Stance, Buff makes you take up to 19% less Damage from Enemies in Aura
+  While you have no placed Banner, you can gain Valour
   You and nearby Allies Regenerate 173.3 Life per second
   You and nearby allies are Immune to all Elemental Ailments
+  You and nearby allies deal 20% more Damage over Time
   You and nearby allies gain +39% to all Elemental Resistances
+  You and nearby allies gain +701 to Accuracy Rating
+  You and nearby allies gain 16% increased Movement Speed
+  You and nearby allies gain 24% increased Attack Speed
+  You and nearby allies gain 24% increased Cast Speed
+  You and nearby allies gain 49% more Armour
+  You and nearby allies gain 58% increased Critical Strike Chance
+  You and nearby allies gain 930 additional Armour
+  You and nearby allies have 20% increased Skill Effect Duration
   Your Non-Blessing Skills which Reserve Mana are Disabled while you have an Aura from a Supported Skill on you
-mod lines filed under their own text: 22, 16 of them different
+mod lines filed under their own text: 44, 38 of them different
+  +1 to Character Level
+  1 to 39 added Lightning Damage\nPlayers and their Minions have 1 to 39 added Lightning Damage
+  10% increased Agility speed
+  11% increased Brute Force speed
   25% chance to Trigger Level 19 Animate Weapon on Kill
+  6% increased Threads found in your Maps
+  8% increased Movement Speed while area is not in Lockdown\nPlayers have 8% increased Movement Speed while area is not in Lockdown
+  Abyssal Troves in your Maps have 10% chance to drop a Rare Item with an Abyssal Socket
   Added Small Passive Skills grant: 12% increased Totem Damage
   Added Small Passive Skills grant: Minions have 12% increased maximum Life
   Allocates Death Attunement
+  Allocates Disciple of the Unyielding
   Allocates Elementalist if you have the matching modifier on Forbidden Flesh
   Allocates Heavy Draw
   Allocates Master of Blades
+  Allocates Overcharged
   Allocates Watchtowers
+  Allocates Wild Hunger
+  Aureus Coins are converted to Experience upon defeating the Herald of the Scourge
   Bonded: +20% to Fire Resistance
   Delirium Reward Type: Currency
   Delirium Reward Type: Jewellery
+  Grants Level 20 Aspect of the Spider
+  Monsters Influenced by The Searing Exarch in your Maps have 0.53% chance to drop an Item with a Searing Exarch Implicit Modifier
   Players have -10% to all maximum Resistances
   Players have -9% to all maximum Resistances
+  Socketed Gems are Supported by Level 1 Greater Spell Echo Support
+  Socketed Gems are Supported by Level 1 Lifetap Support
   Socketed Gems are Supported by Level 10 Iron Grip Support
+  Socketed Gems are Supported by Level 16 Melee Splash Support
+  Socketed Gems are Supported by Level 18 Chance to Poison Support
+  Socketed Gems are Supported by Level 18 Melee Splash Support
+  Socketed Gems are Supported by Level 20 Ancestral Call Support
   Socketed Gems are Supported by Level 20 Spell Totem Support
   Socketed Gems are Supported by Level 30 Unleash Support
-properties with a value: 217
-properties whose value is not one number: 65
+  Thaumaturgical Lure
+  This item is destroyed when applied to a Sanctum
+  Your Maps have +20% chance to contain a Mirror of Delirium
+properties with a value: 619
+properties whose value is not one number: 182
   
+  Any Heist member can equip this item.
+  Applies to
   Attack Damage
   Attack Speed
   Attack Time
   Cast Time
+  Challenge
+  Client
   Cooldown Time
   Cost
+  Does not apply to
+  Escape Routes Revealed
+  Heist Target: {0} ({1})
   Map Area
   Physical Damage
+  Replaces one {0} Passive Skill
+  Requires Sacrifice: {0}
   Reservation
+  Reservation Override
   Reward
+  Reward Rooms Revealed
+  Reward: {0}
   Stack Size (a number on other items)
+  This item can be equipped by:\n{0}
+  Use Time
+  Wings Revealed

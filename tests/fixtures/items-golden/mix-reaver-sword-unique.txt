@@ -1,0 +1,115 @@
+1 item(s)
+
+=== The Dancing Dervish Reaver Sword
+id: ef7fe2d64c27d739f1b17e6ca4db55d1d5724c9f9323db74f9b6b52db02e831b
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'two hand swords', item level 73, 2x4, count 1
+flags: identified, path of building item
+sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
+properties:
+  Attacks per Second = 1.90 (number 1.9)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 145-243
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 368.6 (physical 368.6, elemental 0, chaos 0)
+requirements: Dex 119, Level 59, Str 82
+mod table:
+  #% increased Attack Speed = 27
+  #% increased Global Accuracy Rating = 60
+  #% increased Movement Speed = 5
+  #% increased Physical Damage = 134
+  +#% total Attack Speed = 27
+  +#% total increased Physical Damage = 134
+  Manifested Dancing Dervishes die when Rampage ends = 0
+  Manifested Dancing Dervishes disables both weapon slots = 0
+  Melee Hits count as Rampage Kills\nRampage = 0
+  Triggers Level # Manifest Dancing Dervishes on Rampage = 15
+  explicit #% increased Attack Speed = 27
+  explicit #% increased Movement Speed = 5
+  explicit #% increased Physical Damage = 134
+  explicit Manifested Dancing Dervishes die when Rampage ends = 0
+  explicit Manifested Dancing Dervishes disables both weapon slots = 0
+  explicit Melee Hits count as Rampage Kills\nRampage = 0
+  explicit Triggers Level # Manifest Dancing Dervishes on Rampage = 15
+  implicit #% increased Global Accuracy Rating = 60
+path of building:
+  Item Class: Two Hand Swords
+  Rarity: Unique
+  The Dancing Dervish
+  Reaver Sword
+  --------
+  Two Handed Sword
+  Physical Damage: 145-243 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.90 (augmented)
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 59
+  Str: 82
+  Dex: 119
+  --------
+  Sockets: R 
+  --------
+  Item Level: 73
+  --------
+  { Implicit Modifier }
+  60% increased Global Accuracy Rating
+  --------
+  { Unique Modifier }
+  134% increased Physical Damage
+  { Unique Modifier }
+  27% increased Attack Speed
+  { Unique Modifier }
+  5% increased Movement Speed
+  { Unique Modifier }
+  Triggers Level 15 Manifest Dancing Dervishes on Rampage
+  { Unique Modifier }
+  Manifested Dancing Dervishes disables both weapon slots
+  { Unique Modifier }
+  Manifested Dancing Dervishes die when Rampage ends
+  { Unique Modifier }
+  Melee Hits count as Rampage Kills
+  Rampage
+tooltip:
+  <center><font color='#fff'>The Dancing Dervish Reaver Sword</font><hr>
+  Two Handed Sword<br>
+  Physical Damage: <font color='#88f'>145-243</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#88f'>1.90</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>59</font>, Str <font color='#fff'>82</font>, Dex <font color='#fff'>119</font><br>
+  <hr>
+  <font color='#88f'>60% increased Global Accuracy Rating</font><br>
+  <hr>
+  <font color='#88f'>134% increased Physical Damage<br>
+  27% increased Attack Speed<br>
+  5% increased Movement Speed<br>
+  Triggers Level 15 Manifest Dancing Dervishes on Rampage<br>
+  Manifested Dancing Dervishes disables both weapon slots<br>
+  Manifested Dancing Dervishes die when Rampage ends<br>
+  Melee Hits count as Rampage Kills<br>
+  Rampage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = The Dancing Dervish Reaver Sword
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Two Hand Swords
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.9
+  weapon_filters.crit = 5
+  weapon_filters.dps = 368.6
+  weapon_filters.pdps = 368.6
+  socket_filters.sockets: 1 (r1 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 59
+  req_filters.str = 82
+  req_filters.dex = 119
+  misc_filters.ilvl = 73
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

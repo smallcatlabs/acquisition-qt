@@ -1,0 +1,29 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvRGlhbW9uZFJpbmciLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/d07e3dfbb6/DiamondRing.png",
+ "league": "Standard",
+ "id": "c9d9dab28a2f9b6663a6c602e48f7ab19c9f546f10416ca01239770e6a90d0ff",
+ "memoryItem": true,
+ "name": "",
+ "typeLine": "Diamond Ring",
+ "baseType": "Diamond Ring",
+ "rarity": "Normal",
+ "ilvl": 74,
+ "identified": true,
+ "properties": [
+  {"name": "Memory Strands", "values": [["16", 0]], "displayMode": 0, "type": 99}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["20", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "28% increased Global Critical Strike Chance"}
+ ],
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

@@ -1,0 +1,51 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL1NoaWVsZFN0cjYiLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MX1d/d883ad1ca2/ShieldStr6.png",
+ "league": "Standard",
+ "id": "0259f46bb79e65d6c6c49e3976ce7086e5d2da81ac554dfc09c6562510aef50c",
+ "memoryItem": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 1, "attr": "G", "sColour": "W"},
+  {"group": 1, "attr": "G", "sColour": "W"}
+ ],
+ "name": "Death Ward",
+ "typeLine": "Colossal Tower Shield",
+ "baseType": "Colossal Tower Shield",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "Chance to Block", "values": [["34%", 1]], "displayMode": 0, "type": 15},
+  {"name": "Armour", "values": [["593", 0]], "displayMode": 0, "type": 16},
+  {"name": "Memory Strands", "values": [["61", 0]], "displayMode": 0, "type": 99}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["67", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["159", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["66", 0]], "displayMode": 1, "type": 64, "suffix": "(gem)"},
+  {"name": "Int", "values": [["82", 0]], "displayMode": 1, "type": 65, "suffix": "(gem)"}
+ ],
+ "implicitMods": [
+  {"description": "+18 to maximum Life"}
+ ],
+ "explicitMods": [
+  {"description": "+150 to maximum Life"},
+  {"description": "Regenerate 133.5 Life per second"},
+  {"description": "+43% to Cold Resistance"},
+  {"description": "+42% to Lightning Resistance"},
+  {"description": "49% increased Chance to Block", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9UZW1wZXN0U2hpZWxkIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/df5de3f529/TempestShield.png", "support": false, "league": "Standard", "id": "1af7c3ca4c828480c698321ecaf41bc5ceb42d119f4ccc9393aea8c4f5d7c4ef", "name": "", "typeLine": "Tempest Shield", "baseType": "Tempest Shield", "ilvl": 0, "identified": true, "properties": [{"name": "Spell, Lightning, Chaining", "values": [], "displayMode": 0}, {"name": "Level", "values": [["14", 0]], "displayMode": 0, "type": 5}, {"name": "Reservation", "values": [["25% Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["1.00 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}, {"name": "Critical Strike Chance", "values": [["6.00%", 0]], "displayMode": 0}, {"name": "Effectiveness of Added Damage", "values": [["220%", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["58", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["57", 0]], "displayMode": 1, "type": 63}, {"name": "Int", "values": [["82", 0]], "displayMode": 1, "type": 65}], "additionalProperties": [{"name": "Experience", "values": [["203307/3017327", 0]], "displayMode": 2, "progress": 0.07, "type": 20}], "secDescrText": "Enchants your shield with the power of storms, which lashes out to deal arcing lightning damage to attackers when you block them.", "explicitMods": [{"description": "Deals 486 to 1457 Lightning Damage"}, {"description": "Chains +1 Times"}, {"description": "Buff grants +23% Chance to Block Spell Damage while holding a Shield"}, {"description": "Buff grants Immunity to Shock"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "I"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TaGllbGRDaGFyZ2UiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/6d2723f822/ShieldCharge.png", "support": false, "league": "Standard", "id": "8b717d83e8990cee15bf8570490dca7da7a7efb7aef3c885fcd350e5ce95e970", "name": "", "typeLine": "Shield Charge", "baseType": "Shield Charge", "ilvl": 0, "identified": true, "properties": [{"name": "Attack, Melee, AoE, Movement, Travel, Physical", "values": [], "displayMode": 0}, {"name": "Level", "values": [["15", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["9 Mana", 0]], "displayMode": 0}, {"name": "Attack Time", "values": [["0.50 sec", 0]], "displayMode": 0}, {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0}, {"name": "Attack Damage", "values": [["100% of base", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["55", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["123", 0]], "displayMode": 1, "type": 63}], "additionalProperties": [{"name": "Experience", "values": [["5696137/7611351", 0]], "displayMode": 2, "progress": 0.75, "type": 20}], "secDescrText": "Charges at a targeted location or enemy, pushing away enemies in your path and repeatedly dealing off-hand damage in a small area in front of you. You deal damage in a larger area when you reach the target. The further you travel, the more damage you deal, and the greater your chance of stunning enemies.", "explicitMods": [{"description": "142 to 213 Base Off Hand Physical Damage"}, {"description": "6 to 10 Added Physical Damage per 15 Armour or Evasion Rating on Shield"}, {"description": "75% increased Stun Threshold reduction on enemies at Maximum charge distance"}, {"description": "100% more Damage with Hits at Maximum Charge Distance"}, {"description": "104% increased Movement Speed"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 1, "colour": "S"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0Zhc3RlckF0dGFja3MiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/c3e1544a95/FasterAttacks.png", "support": true, "league": "Standard", "id": "703f1473dfd804bd73acc1fc828d73c2c61c34c991b0973991ccb33dc9c43e36", "name": "", "typeLine": "Faster Attacks Support", "baseType": "Faster Attacks Support", "ilvl": 0, "identified": true, "properties": [{"name": "Attack, Support", "values": [], "displayMode": 0}, {"name": "Level", "values": [["10", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["110%", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["40", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["66", 0]], "displayMode": 1, "type": 64}], "additionalProperties": [{"name": "Experience", "values": [["755049/755049", 0]], "displayMode": 2, "progress": 1, "type": 20}], "nextLevelRequirements": [{"name": "Level", "values": [["43", 0]], "displayMode": 0}, {"name": "Dex", "values": [["70", 0]], "displayMode": 1}], "secDescrText": "Supports attack skills.", "explicitMods": [{"description": "Supported Skills have 31% increased Attack Speed"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 2, "colour": "D"}
+ ]
+}

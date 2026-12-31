@@ -1,0 +1,54 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9SYXBpZXJzL0Fzc2Fzc2luYXRpb25VbmlxdWUyIiwidyI6MSwiaCI6NCwic2NhbGUiOjF9XQ/b84147fcbd/AssassinationUnique2.png",
+ "league": "Standard",
+ "id": "c7287b55026dc9469814a4fb131ca05627c9fa3ef1e77f9fc283cb93c9c13063",
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Paradoxica",
+ "typeLine": "Vaal Rapier",
+ "baseType": "Vaal Rapier",
+ "rarity": "Unique",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "One Handed Sword", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["50-196", 1]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["6.50%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.30", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.4", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62, "suffix": "(gem)"},
+  {"name": "Str", "values": [["155", 0]], "displayMode": 1, "type": 63, "suffix": "(gem)"},
+  {"name": "Dex", "values": [["212", 0]], "displayMode": 1, "type": 64},
+  {"name": "Int", "values": [["68", 0]], "displayMode": 1, "type": 65, "suffix": "(gem)"}
+ ],
+ "implicitMods": [
+  {"description": "+25% to Global Critical Strike Multiplier"}
+ ],
+ "explicitMods": [
+  {"description": "Attacks with this Weapon deal Double Damage"},
+  {"description": "88% increased Physical Damage", "flags": {"crafted": true}},
+  {"description": "17% chance to [Blind] Enemies on Hit", "flags": {"crafted": true}},
+  {"description": "+18% Critical Strike Multiplier while a Rare or Unique Enemy is within 6 metres", "flags": {"crafted": true}}
+ ],
+ "flavourText": ["What has no siblings but is always a twin?"],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9Nb2x0ZW5TaGVsbCIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/d7b86e4b76/MoltenShell.png", "support": false, "league": "Standard", "id": "7fc9e3b6041b70b39e718713402f69dab5d71da03c8b2487372a96834f5a1b02", "name": "", "typeLine": "Molten Shell", "baseType": "Molten Shell", "ilvl": 0, "identified": true, "properties": [{"name": "Spell, AoE, Duration, Fire, Physical, Guard", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["12 Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["4.00 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["Instant", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["155", 0]], "displayMode": 1, "type": 63}], "secDescrText": "Applies a buff that adds to your armour, and can take some of the damage from hits for you before being depleted. When the buff expires or is depleted, the skill deals reflected damage to enemies around you based on the total damage that was taken from the buff. Shares a cooldown with other Guard skills.", "explicitMods": [{"description": "Base duration is 3.00 seconds"}, {"description": "This Skill's Cooldown does not recover during its effect"}, {"description": "75% of Damage from Hits is taken from the Buff before your Life or Energy Shield\nBuff can take Damage equal to 10% of your Armour, up to a maximum of 5000"}, {"description": "Reflects 3000% of Damage taken from Buff as Fire Damage when Buff expires or is depleted"}, {"description": "Buff grants +858 to Armour"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 0, "colour": "S"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0Nhc3RPbkRtZ1Rha2VuIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/2f075f5964/CastOnDmgTaken.png", "support": true, "league": "Standard", "id": "b49549bc52f31be0b81969170057039922af4bb87c89c7a09937a7c4ae078ce1", "name": "", "typeLine": "Cast when Damage Taken Support", "baseType": "Cast when Damage Taken Support", "ilvl": 0, "identified": true, "properties": [{"name": "Support, Spell, Trigger", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost & Reservation Multiplier", "values": [["250%", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["0.25 sec", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Str", "values": [["70", 0]], "displayMode": 1, "type": 63}, {"name": "Int", "values": [["48", 0]], "displayMode": 1, "type": 65}], "secDescrText": "Each supported spell skill will track damage you take, and be triggered when the total damage taken reaches a threshold. Cannot support skills used by totems, traps, or mines. Vaal skills, channelling skills, and skills with a reservation cannot be triggered.", "explicitMods": [{"description": "This Gem can only Support Skill Gems requiring Level 70 or lower"}, {"description": "Supported Skills deal 27% less Damage"}, {"description": "Trigger Supported Spells when you take 3272 total Damage from Hits"}], "descrText": "This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 1, "colour": "S"},
+  {"verified": false, "w": 1, "h": 1, "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9JY2VFbGVtZW50YWxTdW1tb24iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/d35062fbcd/IceElementalSummon.png", "support": false, "league": "Standard", "id": "33a504e36ffbc27d807908c08e85c505a95aebb7a75fe2ef78685ced789f19c9", "name": "", "typeLine": "Summon Ice Golem", "baseType": "Summon Ice Golem", "ilvl": 0, "identified": true, "properties": [{"name": "Critical, Cold, Minion, Spell, Golem", "values": [], "displayMode": 0}, {"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0, "type": 5}, {"name": "Cost", "values": [["54 Mana", 0]], "displayMode": 0}, {"name": "Cooldown Time", "values": [["6.00 sec", 0]], "displayMode": 0}, {"name": "Cast Time", "values": [["1.00 sec", 0]], "displayMode": 0}], "requirements": [{"name": "Level", "values": [["70", 0]], "displayMode": 0, "type": 62}, {"name": "Dex", "values": [["98", 0]], "displayMode": 1, "type": 64}, {"name": "Int", "values": [["68", 0]], "displayMode": 1, "type": 65}], "secDescrText": "Summons an Ice Golem that grants you increased Critical Strike Chance and Accuracy. The Ice Golem can use an icy barrage spell and a chilling spinning attack in addition to its melee attack.", "explicitMods": [{"description": "Maximum 1 Summoned Golem"}, {"description": "Golems grant 40% increased Critical Strike Chance"}, {"description": "Golems grant +420 to Accuracy Rating"}], "descrText": "Place into an item socket to gain this skill. Right click to remove from a socket.", "frameType": 4, "frameTypeId": "Gem", "socket": 2, "colour": "D"}
+ ],
+ "incubatedItem": {"name": "Rare Abyss Item", "level": 68, "progress": 5315, "total": 8412}
+}

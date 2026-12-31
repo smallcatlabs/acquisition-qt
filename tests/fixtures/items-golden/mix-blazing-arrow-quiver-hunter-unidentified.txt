@@ -1,0 +1,45 @@
+1 item(s)
+
+=== Blazing Arrow Quiver
+id: 008973a42666a712e543bbf3647fad27bf10c0d19390721f2e7a8d66415dcfbb
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'quivers', item level 85, 2x3, count 1
+flags: path of building item
+influence: hunter, hunter
+mod table:
+  Adds # to # Damage to Attacks = 20
+  Adds # to # Elemental Damage to Attacks = 20
+  Adds # to # Fire Damage to Attacks = 20
+  implicit Adds # to # Fire Damage to Attacks = 20
+  pseudo Adds # to # Fire Damage to Attacks = 20
+path of building:
+  Item Class: Quivers
+  Rarity: Rare
+  Blazing Arrow Quiver
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  Adds 14 to 26 Fire Damage to Attacks
+  --------
+  Unidentified
+  --------
+  Hunter Item
+tooltip:
+  <center><font color='#fff'>Blazing Arrow Quiver</font><hr>
+  <font color='#88f'>Adds 14 to 26 Fire Damage to Attacks</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Blazing Arrow Quiver
+  type_filters.category: Any Armour; Quivers
+  type_filters.rarity: Rare; Any Non-Unique
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

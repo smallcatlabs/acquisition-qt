@@ -1,0 +1,32 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL0hlbG1ldFN0cjgiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/8bd91531d0/HelmetStr8.png",
+ "league": "Standard",
+ "id": "4cc2ad51248a33799267c79e34517d1f53446bf477c0522d56a5de6679acf5bb",
+ "influences": {"elder": true},
+ "elder": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "",
+ "typeLine": "Samnite Helmet",
+ "baseType": "Samnite Helmet",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": false,
+ "properties": [
+  {"name": "Armour", "values": [["323", 0]], "displayMode": 0, "type": 16}
+ ],
+ "requirements": [
+  {"name": "Strength", "values": [["114", 0]], "displayMode": 1, "type": 63}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

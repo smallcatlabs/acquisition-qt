@@ -1,0 +1,48 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9SYXBpZXJzL0Fzc2Fzc2luYXRpb25VbmlxdWUyIiwidyI6MSwiaCI6NCwic2NhbGUiOjF9XQ/b84147fcbd/AssassinationUnique2.png",
+ "league": "Standard",
+ "id": "d209400564b037c5c5adb6c29bcb08f7fd8e93906e217e08813e4dc22b8ccc8f",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "D", "sColour": "G"},
+  {"group": 2, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Paradoxica",
+ "typeLine": "Vaal Rapier",
+ "baseType": "Vaal Rapier",
+ "rarity": "Unique",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "One Handed Sword", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["22-87", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["6.50%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.30", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.4", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["66", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["212", 0]], "displayMode": 1, "type": 64}
+ ],
+ "implicitMods": [
+  {"description": "+25% to Global Critical Strike Multiplier"}
+ ],
+ "explicitMods": [
+  {"description": "Attacks with this Weapon deal Double Damage"}
+ ],
+ "veiledMods": [
+  "Prefix04",
+  "Suffix05"
+ ],
+ "veiled": true,
+ "flavourText": ["What has no siblings but is always a twin?"],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

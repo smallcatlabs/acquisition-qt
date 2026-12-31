@@ -1,0 +1,115 @@
+1 item(s)
+
+=== The Tempest Long Bow
+id: 0d1b4f871cf6c40167bd4858cbd2ab80ccd38b7218fd2e2913075960ffd23cc9
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'bows', item level 80, 2x4, count 1
+flags: identified, corrupted, path of building item
+sockets: R-R (2 sockets, 2 linked; r2 g0 b0 w0)
+properties:
+  Attacks per Second = 1.78 (number 1.78)
+  Critical Strike Chance = 6.84% (number 6.84)
+  Quality = 20 (number 20)
+elemental damage: 30-46 (type 4), 1-85 (type 6)
+dps: 144.18 (physical 0, elemental 144.18, chaos 0)
+requirements: Dex 38, Level 32
+mod table:
+  #% increased Attack Speed = 37
+  #% increased Critical Strike Chance = 14
+  #% increased Lightning Damage = 100
+  #% increased Lightning Spell Damage = 100
+  +#% total Attack Speed = 37
+  Adds # to # Damage to Attacks = 81
+  Adds # to # Elemental Damage to Attacks = 81
+  Adds # to # Fire Damage = 38
+  Adds # to # Lightning Damage = 43
+  No Physical Damage = 0
+  explicit #% increased Attack Speed = 37
+  explicit #% increased Lightning Damage = 100
+  explicit Adds # to # Lightning Damage = 43
+  explicit No Physical Damage = 0
+  implicit #% increased Critical Strike Chance = 14
+  implicit Adds # to # Fire Damage = 38
+  pseudo #% increased Lightning Damage = 100
+  pseudo #% increased Lightning Damage with Attack Skills = 100
+  pseudo Adds # to # Fire Damage to Attacks = 38
+  pseudo Adds # to # Lightning Damage to Attacks = 43
+path of building:
+  Item Class: Bows
+  Rarity: Unique
+  The Tempest
+  Long Bow
+  --------
+  Bow
+  Quality: +20% (augmented)
+  Elemental Damage: 30-46 (augmented), 1-85 (augmented)
+  Critical Strike Chance: 6.84% (augmented)
+  Attacks per Second: 1.78 (augmented)
+  --------
+  Requirements:
+  Level: 32
+  Dex: 38
+  --------
+  Sockets: R-R 
+  --------
+  Item Level: 80
+  --------
+  { Implicit Modifier }
+  Adds 30 to 46 Fire Damage
+  { Implicit Modifier }
+  14% increased Critical Strike Chance
+  --------
+  { Unique Modifier }
+  No Physical Damage
+  { Unique Modifier }
+  100% increased Lightning Damage
+  { Unique Modifier }
+  Adds 1 to 85 Lightning Damage
+  { Unique Modifier }
+  37% increased Attack Speed
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>The Tempest Long Bow</font><hr>
+  Bow<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Elemental Damage: <font color='#960000'>30-46</font>, <font color='gold'>1-85</font><br>
+  Critical Strike Chance: <font color='#88f'>6.84%</font><br>
+  Attacks per Second: <font color='#88f'>1.78</font><br>
+  <hr>
+  Requires Level <font color='#fff'>32</font>, Dex <font color='#fff'>38</font><br>
+  <hr>
+  <font color='#88f'>Adds 30 to 46 Fire Damage<br>
+  14% increased Critical Strike Chance</font><br>
+  <hr>
+  <font color='#88f'>No Physical Damage<br>
+  100% increased Lightning Damage<br>
+  Adds 1 to 85 Lightning Damage<br>
+  37% increased Attack Speed</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Discontinued): is a unique that can no longer be obtained</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = The Tempest Long Bow
+  type_filters.category: Any Weapon; Bows
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.78
+  weapon_filters.crit = 6.84
+  weapon_filters.dps = 144.18
+  weapon_filters.edps = 144.18
+  socket_filters.sockets: 2 (r2 g0 b0 w0)
+  socket_filters.links: 2 (r2 g0 b0 w0)
+  req_filters.lvl = 32
+  req_filters.dex = 38
+  misc_filters.quality = 20
+  misc_filters.ilvl = 80
+  acquisition.legacy: Any legacy; Discontinued
+  0: req_filters.str, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

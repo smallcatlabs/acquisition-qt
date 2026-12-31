@@ -1,0 +1,39 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9IZWxtZXRzL01hc2tDcm93biIsInciOjIsImgiOjIsInNjYWxlIjoxfV0/dbad72643e/MaskCrown.png",
+ "league": "Standard",
+ "id": "8994986a04cec3b349a246d5b1ae3492a5b36ce0ad4a22b87386e565a3c31098",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "",
+ "typeLine": "Superior Archdemon Crown",
+ "baseType": "Archdemon Crown",
+ "rarity": "Normal",
+ "ilvl": 83,
+ "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Armour", "values": [["254", 1]], "displayMode": 0, "type": 16},
+  {"name": "Energy Shield", "values": [["52", 1]], "displayMode": 0, "type": 18}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["75", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["79", 0]], "displayMode": 1, "type": 63},
+  {"name": "Int", "values": [["79", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "Socketed Skills apply Fire, Cold and Lightning Exposure on Hit"},
+  {"description": "-10% to all Elemental Resistances"}
+ ],
+ "frameType": 0,
+ "frameTypeId": "Normal",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

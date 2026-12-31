@@ -1,0 +1,116 @@
+1 item(s)
+
+=== Demon Cloak Arcane Vestment
+id: 2397bcae9e7667a3c6856105161070df38c90912e0e00b6367f364194e71e1ae
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'body armours', item level 85, 2x3, count 1
+flags: identified, corrupted, path of building item
+influence: searing exarch, eater of worlds
+sockets: B-B-W-B-R-B (6 sockets, 6 linked; r1 g0 b4 w1)
+properties:
+  Energy Shield = 337 (number 337)
+  Quality = 20 (number 20)
+requirements: Int 222, Level 73
+mod table:
+  #% increased Energy Shield = 29
+  #% increased Stun and Block Recovery = 12
+  #% of Physical Damage from Hits taken as Chaos Damage = 11
+  +# to maximum Mana = 66
+  +# total maximum Mana = 66
+  +#% to Cold Resistance = 44
+  +#% to Fire Resistance = 43
+  +#% to Lightning Resistance = 45
+  +#% to maximum Chaos Resistance = 1
+  +#% total Elemental Resistance = 132
+  +#% total Resistance = 132
+  +#% total to Cold Resistance = 44
+  +#% total to Fire Resistance = 43
+  +#% total to Lightning Resistance = 45
+  Reflects # Physical Damage to Melee Attackers = 13
+  explicit #% increased Energy Shield = 29
+  explicit #% increased Stun and Block Recovery = 12
+  explicit +# to maximum Mana = 66
+  explicit +#% to Cold Resistance = 44
+  explicit +#% to Fire Resistance = 43
+  explicit +#% to Lightning Resistance = 45
+  explicit Reflects # Physical Damage to Melee Attackers = 13
+  implicit #% of Physical Damage from Hits taken as Chaos Damage = 11
+  implicit +#% to maximum Chaos Resistance = 1
+path of building:
+  Item Class: Body Armours
+  Rarity: Rare
+  Demon Cloak
+  Arcane Vestment
+  --------
+  Quality: +20% (augmented)
+  Energy Shield: 337 (augmented)
+  --------
+  Requirements:
+  Level: 73
+  Int: 222
+  --------
+  Sockets: B-B-W-B-R-B 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  11% of Physical Damage from Hits taken as Chaos Damage
+  { Implicit Modifier }
+  +1% to maximum Chaos Resistance
+  --------
+  { Explicit Modifier }
+  29% increased Energy Shield
+  { Explicit Modifier }
+  +66 to maximum Mana
+  { Explicit Modifier }
+  +43% to Fire Resistance
+  { Explicit Modifier }
+  +44% to Cold Resistance
+  { Explicit Modifier }
+  +45% to Lightning Resistance
+  { Explicit Modifier }
+  12% increased Stun and Block Recovery
+  { Explicit Modifier }
+  Reflects 13 Physical Damage to Melee Attackers
+  --------
+  Corrupted
+  Searing Exarch Item
+  Eater of Worlds Item
+tooltip:
+  <center><font color='#fff'>Demon Cloak Arcane Vestment</font><hr>
+  Quality: <font color='#88f'>+20%</font><br>
+  Energy Shield: <font color='#88f'>337</font><br>
+  <hr>
+  Requires Level <font color='#fff'>73</font>, Int <font color='#fff'>222</font><br>
+  <hr>
+  <font color='#88f'>11% of Physical Damage from Hits taken as Chaos Damage<br>
+  +1% to maximum Chaos Resistance</font><br>
+  <hr>
+  <font color='#88f'>29% increased Energy Shield<br>
+  +66 to maximum Mana<br>
+  +43% to Fire Resistance<br>
+  +44% to Cold Resistance<br>
+  +45% to Lightning Resistance<br>
+  12% increased Stun and Block Recovery<br>
+  Reflects 13 Physical Damage to Melee Attackers</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Demon Cloak Arcane Vestment
+  type_filters.category: Any Armour; Body Armours
+  type_filters.rarity: Rare; Any Non-Unique
+  armour_filters.es = 337
+  socket_filters.sockets: 6 (r1 g0 b4 w1)
+  socket_filters.links: 6 (r1 g0 b4 w1)
+  req_filters.lvl = 73
+  req_filters.int = 222
+  misc_filters.quality = 20
+  misc_filters.ilvl = 85
+  0: req_filters.str, req_filters.dex
+  yes: misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

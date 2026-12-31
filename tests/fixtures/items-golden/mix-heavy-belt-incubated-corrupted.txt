@@ -1,0 +1,95 @@
+1 item(s)
+
+=== Dyadian Dawn Heavy Belt
+id: d64c1eed0eb37047c5bfe8009d17e0fe6924e9fd42642d0a07b08ea6a746f055
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'belts', item level 75, 2x1, count 1
+flags: identified, corrupted, path of building item
+properties:
+  Quality = 20 (number 20)
+requirements: Level 52
+mod table:
+  #% of Attack Damage Leeched as Life against Chilled Enemies = 1
+  +# to Strength = 25
+  +# to maximum Life = 82
+  +# total maximum Life = 94.5
+  +# total to Strength = 25
+  +#% to Cold Resistance = 39
+  +#% to Fire Resistance = 38
+  +#% total Elemental Resistance = 77
+  +#% total Resistance = 77
+  +#% total to Cold Resistance = 39
+  +#% total to Fire Resistance = 38
+  Deal no Physical Damage = 0
+  Ignites you inflict with Attacks deal Damage #% Faster = 42
+  explicit #% of Attack Damage Leeched as Life against Chilled Enemies = 1
+  explicit +# to maximum Life = 82
+  explicit +#% to Cold Resistance = 39
+  explicit +#% to Fire Resistance = 38
+  explicit Deal no Physical Damage = 0
+  explicit Ignites you inflict with Attacks deal Damage #% Faster = 42
+  implicit +# to Strength = 25
+path of building:
+  Item Class: Belts
+  Rarity: Unique
+  Dyadian Dawn
+  Heavy Belt
+  --------
+  Quality (Elemental Damage Modifiers): +20% (augmented)
+  --------
+  Requirements:
+  Level: 52
+  --------
+  Item Level: 75
+  --------
+  { Implicit Modifier }
+  +25 to Strength
+  --------
+  { Unique Modifier }
+  +82 to maximum Life
+  { Unique Modifier }
+  +38% to Fire Resistance
+  { Unique Modifier }
+  +39% to Cold Resistance
+  { Unique Modifier }
+  1% of Attack Damage Leeched as Life against Chilled Enemies
+  { Unique Modifier }
+  Ignites you inflict with Attacks deal Damage 42% Faster
+  { Unique Modifier }
+  Deal no Physical Damage
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Dyadian Dawn Heavy Belt</font><hr>
+  Quality (Elemental Damage Modifiers): <font color='#88f'>+20%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>52</font><br>
+  <hr>
+  <font color='#88f'>+25 to Strength</font><br>
+  <hr>
+  <font color='#88f'>+82 to maximum Life<br>
+  +38% to Fire Resistance<br>
+  +39% to Cold Resistance<br>
+  1% of Attack Damage Leeched as Life against Chilled Enemies<br>
+  Ignites you inflict with Attacks deal Damage 42% Faster<br>
+  Deal no Physical Damage</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Incubated): is incubating "Unique Map Item"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Dyadian Dawn Heavy Belt
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Unique
+  req_filters.lvl = 52
+  misc_filters.quality = 20
+  misc_filters.ilvl = 75
+  acquisition.legacy: Any legacy; Incubated
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,25 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1JlZENvcnJ1cHQ2IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/161d0c411c/RedCorrupt6.png",
+ "league": "Standard",
+ "id": "2466336539a787a91fdd536a631bcad414c868b4291a7953e4a9089a96ba696c",
+ "name": "Fragility",
+ "typeLine": "Crimson Jewel",
+ "baseType": "Crimson Jewel",
+ "rarity": "Unique",
+ "ilvl": 1,
+ "identified": true,
+ "corrupted": true,
+ "explicitMods": [
+  {"description": "-1 to Maximum Endurance Charges"}
+ ],
+ "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+ "flavourText": ["\"Your flesh will fail you.\""],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

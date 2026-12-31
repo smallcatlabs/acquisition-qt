@@ -1,0 +1,31 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGVpc3QvQ29udHJhY3RJdGVtIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/8262f2ca0e/ContractItem.png",
+ "league": "Standard",
+ "id": "5cf0f11889bd8d02c5fbf6adab4883136160bf9c844708cd2366759e67910e95",
+ "name": "",
+ "typeLine": "Contract: Bunker of Proximity",
+ "baseType": "Contract: Bunker",
+ "rarity": "Magic",
+ "ilvl": 79,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Client", "values": [["Count Geonor", 0]], "displayMode": 0},
+  {"name": "Heist Target: {0} ({1})", "values": [["Crest of Ezomyr", 0], ["Moderate Value", 0]], "displayMode": 3, "type": 47},
+  {"name": "Area Level", "values": [["79", 0]], "displayMode": 0, "type": 34},
+  {"name": "Requires {1} (Level {0})", "values": [["1", 0], ["Engineering", 0]], "displayMode": 3, "type": 46}
+ ],
+ "explicitMods": [
+  {"description": "No Travel Cost"}
+ ],
+ "descrText": "Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.",
+ "flavourText": ["\"A symbol of my birthright and claim to my fiefdom. \r", "I must have it if I am to return my family to its rightful place.\""],
+ "frameType": 1,
+ "frameTypeId": "Magic",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

@@ -1,0 +1,208 @@
+4 item(s)
+
+=== Foulborn Tulborn Opal Wand
+id: 685540d6c0bcb80d8b9013ce102d3c9a4ddbb7c53e501290ded29b8084276b50
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'wands', item level 72, 1x3, count 1
+flags: identified, mutated, path of building item
+sockets: B-B G (3 sockets, 2 linked; r0 g1 b2 w0)
+properties:
+  Attacks per Second = 1.45 (number 1.45)
+  Critical Strike Chance = 8.00% (number 8)
+  Physical Damage = 30-56
+dps: 62.35 (physical 62.35, elemental 0, chaos 0)
+requirements: Dex 155, Int 212, Level 70
+mod table:
+  +# Mana gained on Killing a Frozen Enemy = 25
+  +# to Level of all Cold Spell Skill Gems = 4
+  Adds # to # Cold Damage to Spells and Attacks = 33.5
+  Adds # to # Damage to Attacks = 33.5
+  Adds # to # Elemental Damage to Attacks = 33.5
+  Cold Exposure you inflict applies an extra +#% to Cold Resistance = -12
+  Gain a Power Charge on Killing a Frozen Enemy = 0
+  explicit +# Mana gained on Killing a Frozen Enemy = 25
+  explicit +# to Level of all Cold Spell Skill Gems = 4
+  explicit Cold Exposure you inflict applies an extra +#% to Cold Resistance = -12
+  explicit Gain a Power Charge on Killing a Frozen Enemy = 0
+  implicit Adds # to # Cold Damage to Spells and Attacks = 33.5
+  pseudo Adds # to # Cold Damage to Attacks = 33.5
+path of building:
+  Item Class: Wands
+  Rarity: Unique
+  Foulborn Tulborn
+  Opal Wand
+  --------
+  Wand
+  Physical Damage: 30-56
+  Critical Strike Chance: 8.00%
+  Attacks per Second: 1.45
+  --------
+  Requirements:
+  Level: 70
+  Dex: 155
+  Int: 212
+  --------
+  Sockets: B-B G 
+  --------
+  Item Level: 72
+  --------
+  { Implicit Modifier }
+  Adds 20 to 47 Cold Damage to Spells and Attacks
+  --------
+  { Unique Modifier }
+  Gain a Power Charge on Killing a Frozen Enemy
+  { Unique Modifier }
+  Cold Exposure you inflict applies an extra -12% to Cold Resistance
+  { Unique Modifier }
+  +25 Mana gained on Killing a Frozen Enemy
+  { Foulborn Unique Modifier }
+  +4 to Level of all Cold Spell Skill Gems
+tooltip:
+  <center><font color='#fff'>Foulborn Tulborn Opal Wand</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>30-56</font><br>
+  Critical Strike Chance: <font color='#fff'>8.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.45</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>155</font>, Int <font color='#fff'>212</font><br>
+  <hr>
+  <font color='#88f'>Adds 20 to 47 Cold Damage to Spells and Attacks</font><br>
+  <hr>
+  <font color='#88f'>Gain a Power Charge on Killing a Frozen Enemy<br>
+  Cold Exposure you inflict applies an extra -12% to Cold Resistance<br>
+  +25 Mana gained on Killing a Frozen Enemy</font><br>
+  <font color='#cd2285'>+4 to Level of all Cold Spell Skill Gems</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Foulborn Tulborn Opal Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.45
+  weapon_filters.crit = 8
+  weapon_filters.dps = 62.35
+  weapon_filters.pdps = 62.35
+  socket_filters.sockets: 3 (r0 g1 b2 w0)
+  socket_filters.links: 2 (r0 g1 b2 w0)
+  req_filters.lvl = 70
+  req_filters.dex = 155
+  req_filters.int = 212
+  misc_filters.ilvl = 72
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.mutated
+
+=== Summon Skitterbots
+id: 1dfd7c6fdcb01943a929b6bde2b1ce2c8fa764f4bff509a9761cc834d7c53aa5
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.00 sec
+  Level = 15 (number 15)
+  Reservation = 35% Mana
+requirements: Dex 59, Int 84, Level 60
+tooltip:
+  <center><font color='#fff'>Summon Skitterbots</font><hr>
+  Trap, Mine, Spell, Minion, Cold, Lightning, AoE, Aura<br>
+  Level: <font color='#fff'>15</font><br>
+  Reservation: <font color='#fff'>35% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.00 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>60</font>, Dex <font color='#fff'>59</font>, Int <font color='#fff'>84</font><br>
+  <hr>
+  <font color='#88f'>56% increased Minion Movement Speed<br>
+  Minions have 14% increased Chill Effect<br>
+  Minions have 14% increased Shock Effect<br>
+  Maximum 1 Summoned Skitterbot of each type<br>
+  Chilling Skitterbot's Aura Chills Enemies near it<br>
+  Shocking Skitterbot's Aura Shocks Enemies near it<br>
+  Skitterbots grant 10% more Trap and Mine Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Summon Skitterbots
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 60
+  req_filters.dex = 59
+  req_filters.int = 84
+  misc_filters.gem_level = 15
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Bonechill Support
+id: 9b6efdacf4ee41d1772284569eecbac00fdcc6a1edf857f34a068e975c05f12a
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'support gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cost & Reservation Multiplier = 130% (number 130)
+  Level = 13 (number 13)
+requirements: Dex 43, Int 62, Level 62
+tooltip:
+  <center><font color='#fff'>Bonechill Support</font><hr>
+  Cold, Support<br>
+  Level: <font color='#fff'>13</font><br>
+  Cost & Reservation Multiplier: <font color='#fff'>130%</font><br>
+  <hr>
+  Requires Level <font color='#fff'>62</font>, Dex <font color='#fff'>43</font>, Int <font color='#fff'>62</font><br>
+  <hr>
+  <font color='#88f'>37% increased Effect of Chill inflicted with Supported Skills<br>
+  Enemies Chilled by Supported Skills increase Cold Damage taken by Chill Effect<br>
+  Enemies in Chilling Areas from Supported Skills increase Cold Damage taken by Chill Effect<br>
+  Supported Skills deal 11% more Cold Damage</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Bonechill Support
+  type_filters.category: Any Gem; Support Gems
+  req_filters.lvl = 62
+  req_filters.dex = 43
+  req_filters.int = 62
+  misc_filters.gem_level = 13
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.identified
+
+=== Haste
+id: 9b734080e4159f2e3d35d2e44898b50d2ced1ebc774d516d00775625abd7579f
+location: #1, "One item" (socketed)
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 4, category 'skill gems', item level 0, 1x1, count 1
+flags: identified
+properties:
+  Cast Time = Instant
+  Cooldown Time = 1.20 sec
+  Level = 20 (number 20)
+  Reservation = 50% Mana
+requirements: Dex 155, Level 70
+tooltip:
+  <center><font color='#fff'>Haste</font><hr>
+  Aura, Spell, AoE<br>
+  Level: <font color='#fff'>20 (Max)</font><br>
+  Reservation: <font color='#fff'>50% Mana</font><br>
+  Cooldown Time: <font color='#fff'>1.20 sec</font><br>
+  Cast Time: <font color='#fff'>Instant</font><br>
+  <hr>
+  Requires Level <font color='#fff'>70</font>, Dex <font color='#fff'>155</font><br>
+  <hr>
+  <font color='#88f'>+1.9 metres to radius<br>
+  You and nearby allies gain 16% increased Movement Speed<br>
+  You and nearby allies gain 24% increased Cast Speed<br>
+  You and nearby allies gain 24% increased Attack Speed</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Haste
+  type_filters.category: Any Gem; Skill Gems
+  req_filters.lvl = 70
+  req_filters.dex = 155
+  misc_filters.gem_level = 20
+  0: req_filters.str, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,0 +1,120 @@
+1 item(s)
+
+=== Prismatic Eclipse Twilight Blade
+id: 7633b45436620a2a7277d07312d0b1a1c24e3e42606d60182430683824a7b2be
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 3, category 'one hand swords', item level 83, 2x3, count 1
+flags: identified, corrupted, path of building item
+sockets: G (1 sockets, 1 linked; r0 g1 b0 w0)
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 5.00% (number 5)
+  Physical Damage = 100-164
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+dps: 171.6 (physical 171.6, elemental 0, chaos 0)
+requirements: Dex 91, Level 53, Str 91
+mod table:
+  #% increased Area of Effect = 15
+  #% increased Global Attack Speed per Green Socket = 12
+  #% increased Global Physical Damage per Red Socket = 25
+  #% of Physical Attack Damage Leeched as Mana per Blue Socket = 0.4
+  +# metres to Melee Strike Range per White Socket = 0.2
+  +#% Chance to Block Attack Damage while Dual Wielding = 8
+  Adds # to # Damage to Attacks = 74
+  Adds # to # Physical Damage = 74
+  Melee Hits have #% chance to Fortify = 12
+  explicit #% increased Global Attack Speed per Green Socket = 12
+  explicit #% increased Global Physical Damage per Red Socket = 25
+  explicit #% of Physical Attack Damage Leeched as Mana per Blue Socket = 0.4
+  explicit +# metres to Melee Strike Range per White Socket = 0.2
+  explicit +#% Chance to Block Attack Damage while Dual Wielding = 8
+  explicit Adds # to # Physical Damage = 74
+  implicit #% increased Area of Effect = 15
+  implicit Melee Hits have #% chance to Fortify = 12
+  pseudo Adds # to # Physical Damage to Attacks = 74
+path of building:
+  Item Class: One Hand Swords
+  Rarity: Unique
+  Prismatic Eclipse
+  Twilight Blade
+  --------
+  One Handed Sword
+  Physical Damage: 100-164 (augmented)
+  Critical Strike Chance: 5.00%
+  Attacks per Second: 1.30
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 53
+  Str: 91
+  Dex: 91
+  --------
+  Sockets: G 
+  --------
+  Item Level: 83
+  --------
+  { Implicit Modifier }
+  15% increased Area of Effect
+  { Implicit Modifier }
+  Melee Hits have 12% chance to Fortify
+  --------
+  { Unique Modifier }
+  +8% Chance to Block Attack Damage while Dual Wielding
+  { Unique Modifier }
+  Adds 70 to 78 Physical Damage
+  { Unique Modifier }
+  25% increased Global Physical Damage per Red Socket
+  { Unique Modifier }
+  12% increased Global Attack Speed per Green Socket
+  { Unique Modifier }
+  0.4% of Physical Attack Damage Leeched as Mana per Blue Socket
+  { Unique Modifier }
+  +0.2 metres to Melee Strike Range per White Socket
+  --------
+  Corrupted
+tooltip:
+  <center><font color='#fff'>Prismatic Eclipse Twilight Blade</font><hr>
+  One Handed Sword<br>
+  Physical Damage: <font color='#88f'>100-164</font><br>
+  Critical Strike Chance: <font color='#fff'>5.00%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>53</font>, Str <font color='#fff'>91</font>, Dex <font color='#fff'>91</font><br>
+  <hr>
+  <font color='#88f'>15% increased Area of Effect<br>
+  Melee Hits have 12% chance to Fortify</font><br>
+  <hr>
+  <font color='#88f'>+8% Chance to Block Attack Damage while Dual Wielding<br>
+  Adds 70 to 78 Physical Damage<br>
+  25% increased Global Physical Damage per Red Socket<br>
+  12% increased Global Attack Speed per Green Socket<br>
+  0.4% of Physical Attack Damage Leeched as Mana per Blue Socket<br>
+  +0.2 metres to Melee Strike Range per White Socket</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Old variant): has "0.4% of Physical Attack Damage Leeched as Mana per Blue Socket", a value the unique had before 3.29.0</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Prismatic Eclipse Twilight Blade
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; One Hand Swords
+  type_filters.rarity: Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 5
+  weapon_filters.dps = 171.6
+  weapon_filters.pdps = 171.6
+  socket_filters.sockets: 1 (r0 g1 b0 w0)
+  socket_filters.links: 1 (r0 g1 b0 w0)
+  req_filters.lvl = 53
+  req_filters.str = 91
+  req_filters.dex = 91
+  misc_filters.ilvl = 83
+  acquisition.legacy: Any legacy; Old variant
+  0: req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

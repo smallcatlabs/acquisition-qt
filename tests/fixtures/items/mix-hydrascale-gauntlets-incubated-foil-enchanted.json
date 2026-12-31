@@ -1,0 +1,50 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvU3VwcG9ydGVyMWdsb3ZlQSIsInciOjIsImgiOjIsInNjYWxlIjoxLCJyZWxpYyI6NH1d/6d17cdad55/Supporter1gloveA.png",
+ "league": "Standard",
+ "id": "5d6ff6ab600bc4fd7bab8e76436c8ffd941d8d9c45c80f45e8d889250ca4c50e",
+ "isRelic": true,
+ "foilVariation": 4,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Breathstealer",
+ "typeLine": "Hydrascale Gauntlets",
+ "baseType": "Hydrascale Gauntlets",
+ "rarity": "Unique",
+ "ilvl": 75,
+ "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Armour", "values": [["315", 1]], "displayMode": 0, "type": 16},
+  {"name": "Evasion Rating", "values": [["315", 1]], "displayMode": 0, "type": 17}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["59", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["45", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["45", 0]], "displayMode": 1, "type": 64}
+ ],
+ "enchantMods": [
+  "Allocates [totem_attack_notable2680|Wild Hunger]"
+ ],
+ "explicitMods": [
+  {"description": "141% increased Armour and Evasion"},
+  {"description": "+37 to maximum Mana"},
+  {"description": "+15% to all Elemental Resistances"},
+  {"description": "8% increased Attack and Cast Speed"},
+  {"description": "Create a Blighted Spore when your Skills or Minions Kill a Rare Monster"}
+ ],
+ "flavourText": ["The last gasp is not always one's final act.\r", "\r", "<default>{This item can be anointed by Cassia}"],
+ "frameType": 10,
+ "frameTypeId": "SupporterFoil",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "incubatedItem": {"name": "high level Corrupted Gem or Valuable Gem", "level": 68, "progress": 0, "total": 14343}
+}

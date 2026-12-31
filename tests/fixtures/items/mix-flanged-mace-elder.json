@@ -1,0 +1,46 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kTWFjZXMvT25lSGFuZE1hY2U2IiwidyI6MiwiaCI6Mywic2NhbGUiOjF9XQ/a2a18837d4/OneHandMace6.png",
+ "league": "Standard",
+ "id": "680ab69e781eaa4127723669be9cb975cf9b314bd7dd269d1ebc221961368826",
+ "influences": {"elder": true},
+ "elder": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Ghoul Crack",
+ "typeLine": "Flanged Mace",
+ "baseType": "Flanged Mace",
+ "rarity": "Rare",
+ "ilvl": 85,
+ "identified": true,
+ "properties": [
+  {"name": "One Handed Mace", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["38-63", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["5.00%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.30", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["64", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["152", 0]], "displayMode": 1, "type": 63}
+ ],
+ "implicitMods": [
+  {"description": "10% reduced Enemy Stun Threshold"}
+ ],
+ "explicitMods": [
+  {"description": "Socketed Gems are Supported by Level 20 [SupportAncestralCall::20|Ancestral Call Support]"},
+  {"description": "+37% to Global Critical Strike Multiplier"},
+  {"description": "Gain 6 Mana per Enemy Killed"},
+  {"description": "15% increased Area of Effect"},
+  {"description": "33% increased Elemental Damage with Attack Skills"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

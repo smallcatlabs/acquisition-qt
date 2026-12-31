@@ -1,0 +1,20 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVpdmVycy9TaGFyZHMvU2hhcmQzIiwidyI6MiwiaCI6MSwic2NhbGUiOjF9XQ/d577e203a5/Shard3.png",
+ "league": "Standard",
+ "id": "bd459cf65fb9e1105a84c863c9033e5f4a5297b5884a60fed1fe1bdd1129ddac",
+ "name": "Third Piece of Directions",
+ "typeLine": "Blunt Arrow Quiver Piece",
+ "baseType": "Blunt Arrow Quiver Piece",
+ "rarity": "Unique",
+ "ilvl": 84,
+ "identified": true,
+ "descrText": "This item will transform when correctly arranged with other items.",
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

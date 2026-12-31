@@ -1,0 +1,124 @@
+1 item(s)
+
+=== Empyrean Hunger Ambusher
+id: 7814139a42e7c23f334193feef9471456b59226437bdf92c0f89bf4c9ec18843
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'daggers', item level 75, 1x3, count 1
+flags: identified, crafted, fractured, path of building item
+influence: fractured, fractured
+sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
+properties:
+  Attacks per Second = 1.71 (number 1.71)
+  Critical Strike Chance = 8.30% (number 8.3)
+  Physical Damage = 28-110
+  Weapon Range: {0} metre = 1 (number 1)
+elemental damage: 1-4 (type 5)
+dps: 122.265 (physical 117.99, elemental 4.275, chaos 0)
+requirements: Dex 113, Int 113, Level 60
+mod table:
+  #% increased Attack Speed = 14
+  #% increased Elemental Damage with Attack Skills = 27
+  #% increased Global Critical Strike Chance = 30
+  #% increased Physical Damage = 48
+  #% of Physical Attack Damage Leeched as Mana = 2.79
+  +#% Global Critical Strike Chance = 30
+  +#% total Attack Speed = 14
+  +#% total Critical Strike Chance for Spells = 30
+  +#% total increased Physical Damage = 48
+  Adds # to # Cold Damage = 2.5
+  Adds # to # Damage to Attacks = 2.5
+  Adds # to # Elemental Damage to Attacks = 2.5
+  crafted #% increased Elemental Damage with Attack Skills = 27
+  explicit #% increased Attack Speed = 14
+  explicit #% increased Elemental Damage with Attack Skills = 27
+  explicit #% increased Physical Damage = 48
+  explicit #% of Physical Attack Damage Leeched as Mana = 2.79
+  explicit Adds # to # Cold Damage = 2.5
+  fractured #% increased Attack Speed = 14
+  implicit #% increased Global Critical Strike Chance = 30
+  pseudo #% increased Cold Damage with Attack Skills = 27
+  pseudo #% increased Elemental Damage with Attack Skills = 27
+  pseudo #% increased Fire Damage with Attack Skills = 27
+  pseudo #% increased Lightning Damage with Attack Skills = 27
+  pseudo Adds # to # Cold Damage to Attacks = 2.5
+path of building:
+  Item Class: Daggers
+  Rarity: Rare
+  Empyrean Hunger
+  Ambusher
+  --------
+  Dagger
+  Physical Damage: 28-110 (augmented)
+  Elemental Damage: 1-4 (augmented)
+  Critical Strike Chance: 8.30%
+  Attacks per Second: 1.71 (augmented)
+  Weapon Range: 1 metre
+  --------
+  Requirements:
+  Level: 60
+  Dex: 113
+  Int: 113
+  --------
+  Sockets: B 
+  --------
+  Item Level: 75
+  --------
+  { Implicit Modifier }
+  30% increased Global Critical Strike Chance
+  --------
+  { Fractured Modifier }
+  14% increased Attack Speed
+  { Explicit Modifier }
+  48% increased Physical Damage
+  { Explicit Modifier }
+  Adds 1 to 4 Cold Damage
+  { Explicit Modifier }
+  2.79% of Physical Attack Damage Leeched as Mana
+  { Master Crafted Prefix Modifier }
+  27% increased Elemental Damage with Attack Skills
+  --------
+  Fractured Item
+tooltip:
+  <center><font color='#fff'>Empyrean Hunger Ambusher</font><hr>
+  Dagger<br>
+  Physical Damage: <font color='#88f'>28-110</font><br>
+  Elemental Damage: <font color='#366492'>1-4</font><br>
+  Critical Strike Chance: <font color='#fff'>8.30%</font><br>
+  Attacks per Second: <font color='#88f'>1.71</font><br>
+  Weapon Range: <font color='#fff'>1</font> metre<br>
+  <hr>
+  Requires Level <font color='#fff'>60</font>, Dex <font color='#fff'>113</font>, Int <font color='#fff'>113</font><br>
+  <hr>
+  <font color='#88f'>30% increased Global Critical Strike Chance</font><br>
+  <hr>
+  <font color='#a29162'>14% increased Attack Speed</font><br>
+  <font color='#88f'>48% increased Physical Damage<br>
+  Adds 1 to 4 Cold Damage<br>
+  2.79% of Physical Attack Damage Leeched as Mana</font><br>
+  <font color='#b4b4ff'>27% increased Elemental Damage with Attack Skills</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Base implicit): has the implicit "30% increased Global Critical Strike Chance"; Ambusher now has "(40-45)% increased Global Critical Strike Chance"</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Empyrean Hunger Ambusher
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any Dagger; Daggers
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.71
+  weapon_filters.crit = 8.3
+  weapon_filters.dps = 122.265
+  weapon_filters.pdps = 117.99
+  weapon_filters.edps = 4.275
+  socket_filters.sockets: 1 (r0 g0 b1 w0)
+  socket_filters.links: 1 (r0 g0 b1 w0)
+  req_filters.lvl = 60
+  req_filters.dex = 113
+  req_filters.int = 113
+  misc_filters.ilvl = 75
+  acquisition.legacy: Any legacy; Base implicit
+  0: req_filters.str, misc_filters.quality
+  yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.crafted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

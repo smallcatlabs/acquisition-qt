@@ -1,0 +1,56 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0JvdzUiLCJ3IjoyLCJoIjo0LCJzY2FsZSI6MX1d/2c90c93faf/Bow5.png",
+ "league": "Standard",
+ "id": "54c219df0e1af5549a2ad27c23965b95f3fed998c4216dd28b5704d5ed3e64d3",
+ "influences": {"elder": true},
+ "elder": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "G", "sColour": "W"},
+  {"group": 0, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Loath Wind",
+ "typeLine": "Recurve Bow",
+ "baseType": "Recurve Bow",
+ "rarity": "Rare",
+ "ilvl": 86,
+ "identified": true,
+ "properties": [
+  {"name": "Bow", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+28%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["15-45", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["6.70%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.25", 0]], "displayMode": 0, "type": 13}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["65", 0]], "displayMode": 0, "type": 62},
+  {"name": "Dex", "values": [["65", 0]], "displayMode": 1, "type": 64}
+ ],
+ "enchantMods": [
+  "Quality does not increase Physical Damage",
+  "Grants 1% increased Elemental Damage per 2% Quality"
+ ],
+ "implicitMods": [
+  {"description": "+25% to Global Critical Strike Multiplier"}
+ ],
+ "explicitMods": [
+  {"description": "Grants Level 20 [AspectOfTheSpider::20|Aspect of the Spider]"},
+  {"description": "+1 to Level of Socketed Gems"},
+  {"description": "134% increased Spell Damage"},
+  {"description": "Can have up to 3 Crafted Modifiers", "flags": {"crafted": true}},
+  {"description": "+2 to Level of Socketed Support Gems", "flags": {"crafted": true}},
+  {"description": "10% chance to deal Double Damage", "flags": {"crafted": true}}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

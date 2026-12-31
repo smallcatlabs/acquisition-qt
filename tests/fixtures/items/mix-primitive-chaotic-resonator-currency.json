@@ -1,0 +1,33 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvUmVyb2xsMXgxQSIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/eea57ec0df/Reroll1x1A.png",
+ "stackSize": 2,
+ "maxStackSize": 10000,
+ "league": "Hardcore",
+ "id": "73e522cddbd329ec9b16507e9072985a363aef8efa4c2a9f16ac111f53221dc3",
+ "delve": true,
+ "sockets": [
+  {"group": 0, "attr": "DV", "sColour": "DV"}
+ ],
+ "name": "",
+ "typeLine": "Primitive Chaotic Resonator",
+ "baseType": "Primitive Chaotic Resonator",
+ "ilvl": 0,
+ "identified": true,
+ "properties": [
+  {"name": "Stack Size", "values": [["2/10", 0]], "displayMode": 0, "type": 32},
+  {"name": "Requires {0} Socketed Fossil", "values": [["1", 2]], "displayMode": 3}
+ ],
+ "explicitMods": [
+  {"description": "Reforges a rare item with new random modifiers"}
+ ],
+ "descrText": "All sockets must be filled with Fossils before this item can be used.",
+ "frameType": 5,
+ "frameTypeId": "Currency",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

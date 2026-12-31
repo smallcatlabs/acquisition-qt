@@ -1,0 +1,49 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 4,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Ud29IYW5kU3dvcmRzL0hpbHRsZXNzIiwidyI6MiwiaCI6NCwic2NhbGUiOjF9XQ/04689b7d41/Hiltless.png",
+ "league": "Standard",
+ "id": "7bf01f61c245d4f094dd152d9913d38ddb45265d5ec5b1e9196d8f6098c62076",
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "D", "sColour": "G"}
+ ],
+ "name": "Hiltless",
+ "typeLine": "Reaver Sword",
+ "baseType": "Reaver Sword",
+ "rarity": "Unique",
+ "ilvl": 83,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "Two Handed Sword", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["195-396", 1]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["7.45%", 1]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.50", 0]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.5", 1]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["59", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["82", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["119", 0]], "displayMode": 1, "type": 64}
+ ],
+ "implicitMods": [
+  {"description": "11% increased Physical Damage"},
+  {"description": "30% increased Area of Effect"}
+ ],
+ "explicitMods": [
+  {"description": "Socketed Gems are Supported by Level 1 [SupportLifetap::1|Lifetap Support]"},
+  {"description": "Adds 114 to 253 Physical Damage"},
+  {"description": "49% increased Critical Strike Chance"},
+  {"description": "Enemies you Attack Reflect 100 Physical Damage to you"},
+  {"description": "+0.2 metres to Weapon Range"}
+ ],
+ "flavourText": ["The cuts on my hands are a small price to pay\r", "for the opportunity to drive my steel\r", "beyond the flesh and into the demon's soul."],
+ "frameType": 3,
+ "frameTypeId": "Unique",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": []
+}

@@ -19,3 +19,9 @@
 payloads/stash-Standard-NormalStash-2.json | e70d82f74b05bbc5894f046fd1e6861cd1508ef7d91c36e0269de3fc77f228cf | requirement | Level {0} in {1}
 payloads/stash-Standard-NormalStash-2.json | fe3f4ec13454526c9dd8a925eab6cde374079f7255f593eaf38669ac936716ef | requirement | Level {0} in {1}
 payloads/stash-Standard-NormalStash-2.json | 5e0c406802c1c5002e7a3fc15a4835b049e3a8c9c8aa4eece06b54e737267540 | requirement | Level {0} in {1}
+items/mix-enamel-brooch-magic.json | 7afde4ff4c1b9dd68aa9608d9448adeda2568278ab31a26367cc483c0ac2d98f | requirement | Level {0} in {1}
+items/mix-hooded-cloak-magic.json | 8faf8f585c18ae6e1bc026ce2530813734ba2f1769dc30a7f61b676395f8ee57 | requirement | Level {0} in {1}
+items/mix-runed-bracers-magic.json | fe221288c25f91934059963afde31d7cf7b5b13dec58a2835017c88bbedcbe88 | requirement | Level {0} in {1}
+items/mix-silver-brooch-normal.json | f552dfe575e7a977c1b558adbdbd07489ed8874ae2c1ed7efbebdaf3c9d2ecbb | requirement | Level {0} in {1}
+items/mix-standard-sharpening-stone-magic.json | 98ddeabd18a9c10de375da8bbb10050869aaaa6736e395af440fb6301c6598d2 | requirement | Level {0} in {1}
+items/mix-winged-sole-normal.json | b9a52388bea386f7d0237e5b4c0a8fe1a3cd9cfa5c40cdf1cbe1048db0e2461b | requirement | Level {0} in {1}

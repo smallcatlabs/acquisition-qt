@@ -1,0 +1,78 @@
+1 item(s)
+
+=== Foul Staff
+id: dca67bd93e69c4edf6e51854a201110d8ba57618f2a2fc680d2bf310b5bbd9d6
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'warstaves', item level 85, 2x4, count 1
+flags: path of building item
+influence: shaper, shaper
+sockets: R-R (2 sockets, 2 linked; r2 g0 b0 w0)
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 7.50% (number 7.5)
+  Physical Damage = 65-121
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 120.9 (physical 120.9, elemental 0, chaos 0)
+requirements: Int 94, Str 94
+mod table:
+  +#% Chance to Block Attack Damage = 22
+  implicit +#% Chance to Block Attack Damage = 22
+path of building:
+  Item Class: Warstaves
+  Rarity: Rare
+  Foul Staff
+  --------
+  Warstaff
+  Physical Damage: 65-121
+  Critical Strike Chance: 7.50%
+  Attacks per Second: 1.30
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Str: 94
+  Int: 94
+  --------
+  Sockets: R-R 
+  --------
+  Item Level: 85
+  --------
+  { Implicit Modifier }
+  +22% Chance to Block Attack Damage
+  --------
+  Unidentified
+  --------
+  Shaper Item
+tooltip:
+  <center><font color='#fff'>Foul Staff</font><hr>
+  Warstaff<br>
+  Physical Damage: <font color='#fff'>65-121</font><br>
+  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Str <font color='#fff'>94</font>, Int <font color='#fff'>94</font><br>
+  <hr>
+  <font color='#88f'>+22% Chance to Block Attack Damage</font><br>
+  <hr>
+  <font color='#d20000'>Unidentified</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Foul Staff
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Any Staff; Warstaves
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 7.5
+  weapon_filters.dps = 120.9
+  weapon_filters.pdps = 120.9
+  socket_filters.sockets: 2 (r2 g0 b0 w0)
+  socket_filters.links: 2 (r2 g0 b0 w0)
+  req_filters.str = 94
+  req_filters.int = 94
+  misc_filters.ilvl = 85
+  0: req_filters.lvl, req_filters.dex, misc_filters.quality
+  yes: acquisition.influenced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]
