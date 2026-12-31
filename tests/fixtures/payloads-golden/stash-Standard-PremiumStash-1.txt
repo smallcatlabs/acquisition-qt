@@ -130,7 +130,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
 frame type 3, category 'staves', item level 77, 2x4, count 1
 flags: identified, path of building item
 sockets: W B-W (3 sockets, 2 linked; r0 g0 b1 w2)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w1; r0 g0 b1 w1
 properties:
   Attacks per Second = 1.15 (number 1.15)
   Critical Strike Chance = 8.50% (number 8.5)
@@ -261,7 +260,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="3" realm="pc"]
 frame type 3, category 'gloves', item level 85, 2x2, count 1
 flags: identified, path of building item
 sockets: W (1 sockets, 1 linked; r0 g0 b0 w1)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w1
 properties:
   Armour = 79 (number 79)
   Energy Shield = 16 (number 16)
@@ -414,7 +412,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="2" y="4" realm="pc"]
 frame type 3, category 'one hand maces', item level 86, 2x3, count 1
 flags: identified, path of building item
 sockets: W-W (2 sockets, 2 linked; r0 g0 b0 w2)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w2
 properties:
   Attacks per Second = 1.30 (number 1.3)
   Chaos Damage = 53-73
@@ -518,7 +515,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="10" y="4" realm="pc"]
 frame type 3, category 'helmets', item level 83, 2x2, count 1
 flags: identified, mutated, path of building item
 sockets: W-W-W-W (4 sockets, 4 linked; r0 g0 b0 w4)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w4
 properties:
   Energy Shield = 120 (number 120)
 requirements: Int 138, Level 65
@@ -755,7 +751,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="4" y="0" realm="pc"]
 frame type 2, category 'two hand axes', item level 38, 2x4, count 1
 flags: identified, crafted, path of building item
 sockets: W-W-W-W (4 sockets, 4 linked; r0 g0 b0 w4)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w4
 properties:
   Attacks per Second = 1.43 (number 1.43)
   Critical Strike Chance = 5.00% (number 5)
@@ -855,7 +850,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="6" y="0" realm="pc"]
 frame type 0, category 'thrusting one hand swords', item level 3, 1x4, count 1
 flags: identified, path of building item
 sockets: W-W (2 sockets, 2 linked; r0 g0 b0 w2)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w2
 properties:
   Attacks per Second = 1.55 (number 1.55)
   Critical Strike Chance = 5.50% (number 5.5)
@@ -921,7 +915,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 2, category 'one hand maces', item level 85, 2x3, count 1
 flags: identified, path of building item
 sockets: R-R-W (3 sockets, 3 linked; r2 g0 b0 w1)
-socket groups: r0 g0 b0 w0; r2 g0 b0 w1
 properties:
   Attacks per Second = 1.80 (number 1.8)
   Critical Strike Chance = 5.00% (number 5)

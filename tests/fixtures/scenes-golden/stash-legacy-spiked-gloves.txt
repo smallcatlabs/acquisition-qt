@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="6" y="7" realm="pc"]
 frame type 2, category 'gloves', item level 81, 2x2, count 1
 flags: identified, crafted, path of building item
 sockets: B-R-R-R (4 sockets, 4 linked; r3 g0 b1 w0)
-socket groups: r0 g0 b0 w0; r3 g0 b1 w0
 properties:
   Armour = 348 (number 348)
   Quality = 20 (number 20)

@@ -8,7 +8,6 @@ frame type 2, category 'wands', item level 85, 1x3, count 1
 flags: path of building item
 influence: shaper, shaper
 sockets: B B (2 sockets, 1 linked; r0 g0 b2 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b1 w0; r0 g0 b1 w0
 properties:
   Attacks per Second = 1.40 (number 1.4)
   Critical Strike Chance = 8.00% (number 8)

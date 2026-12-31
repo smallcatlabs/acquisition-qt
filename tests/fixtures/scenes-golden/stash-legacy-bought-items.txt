@@ -86,7 +86,6 @@ frame type 2, category 'helmets', item level 89, 2x2, count 1
 flags: identified, path of building item
 influence: searing exarch, eater of worlds
 sockets: R-B-B-B (4 sockets, 4 linked; r1 g0 b3 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b3 w0
 properties:
   Energy Shield = 161 (number 161)
   Quality = 20 (number 20)
@@ -438,7 +437,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="6" y="8" realm="pc"]
 frame type 3, category 'body armours', item level 78, 2x3, count 1
 flags: identified, path of building item
 sockets: R-R-B (3 sockets, 3 linked; r2 g0 b1 w0)
-socket groups: r0 g0 b0 w0; r2 g0 b1 w0
 properties:
   Armour = 1190 (number 1190)
 requirements: Level 59, Str 160
@@ -518,7 +516,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="11" y="9" realm="pc"]
 frame type 3, category 'wands', item level 83, 1x3, count 1
 flags: path of building item
 sockets: B B-B (3 sockets, 2 linked; r0 g0 b3 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b1 w0; r0 g0 b2 w0
 properties:
   Attacks per Second = 1.60 (number 1.6)
   Critical Strike Chance = 8.00% (number 8)
@@ -590,7 +587,6 @@ frame type 2, category 'boots', item level 85, 2x2, count 1
 flags: identified, fractured, path of building item
 influence: fractured, fractured
 sockets: G-B (2 sockets, 2 linked; r0 g1 b1 w0)
-socket groups: r0 g0 b0 w0; r0 g1 b1 w0
 properties:
   Armour = 124 (number 124)
   Evasion Rating = 124 (number 124)
@@ -665,7 +661,6 @@ frame type 1, category 'body armours', item level 86, 2x3, count 1
 flags: identified, fractured, path of building item
 influence: fractured, fractured
 sockets: R G (2 sockets, 1 linked; r1 g1 b0 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b0 w0; r0 g1 b0 w0
 properties:
   Armour = 220 (number 220)
   Energy Shield = 45 (number 45)
@@ -828,7 +823,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="4" y="8" realm="pc"]
 frame type 3, category 'body armours', item level 80, 2x3, count 1
 flags: identified, corrupted, path of building item
 sockets: R-B-B-R-G-R (6 sockets, 6 linked; r3 g1 b2 w0)
-socket groups: r0 g0 b0 w0; r3 g1 b2 w0
 properties:
   Quality = 20 (number 20)
 mod table:
@@ -922,7 +916,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
 frame type 10, category 'wands', item level 75, 1x3, count 1
 flags: path of building item
 sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b1 w0
 properties:
   Attacks per Second = 1.60 (number 1.6)
   Critical Strike Chance = 8.00% (number 8)
@@ -997,7 +990,6 @@ frame type 3, category 'shields', item level 86, 2x2, count 1
 flags: identified, corrupted, fractured, path of building item
 influence: fractured, fractured
 sockets: B (1 sockets, 1 linked; r0 g0 b1 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b1 w0
 properties:
   Chance to Block = 25% (number 25)
   Energy Shield = 168 (number 168)

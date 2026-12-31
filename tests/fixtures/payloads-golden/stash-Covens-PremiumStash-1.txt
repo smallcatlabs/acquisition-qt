@@ -74,7 +74,6 @@ frame type 1, category 'boots', item level 82, 2x2, count 1
 flags: identified, fractured, path of building item
 influence: fractured, fractured
 sockets: W-W-R-W (4 sockets, 4 linked; r1 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r1 g0 b0 w3
 properties:
   Armour = 187 (number 187)
   Energy Shield = 38 (number 38)

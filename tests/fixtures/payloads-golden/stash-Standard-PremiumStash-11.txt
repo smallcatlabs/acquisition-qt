@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="5" y="4" realm="pc"]
 frame type 10, category 'body armours', item level 75, 2x3, count 1
 flags: identified, corrupted, path of building item
 sockets: B-B-B-B-B-B (6 sockets, 6 linked; r0 g0 b6 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b6 w0
 properties:
   Armour = 1767 (number 1767)
   Energy Shield = 421 (number 421)

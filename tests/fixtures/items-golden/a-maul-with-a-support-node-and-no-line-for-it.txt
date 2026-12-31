@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="2" y="0" realm="pc"]
 frame type 0, category 'two hand maces', item level 83, 2x4, count 1
 flags: identified, path of building item
 sockets: R-R-R R-R R (6 sockets, 3 linked; r6 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r3 g0 b0 w0; r2 g0 b0 w0; r1 g0 b0 w0
 properties:
   Attacks per Second = 1.25 (number 1.25)
   Critical Strike Chance = 5.00% (number 5)

@@ -73,7 +73,6 @@ frame type 2, category 'wands', item level 85, 1x3, count 1
 flags: identified, crafted, fractured, path of building item
 influence: fractured, fractured
 sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
 properties:
   Attacks per Second = 1.50 (number 1.5)
   Critical Strike Chance = 8.00% (number 8)
@@ -839,7 +838,6 @@ forum code:
 frame type 3, category 'body armours', item level 85, 2x3, count 1
 flags: identified, path of building item
 sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
 properties:
   Evasion Rating = 1929 (number 1929)
 requirements: Dex 183, Level 68
@@ -921,7 +919,6 @@ forum code:
 frame type 3, category 'boots', item level 85, 2x2, count 1
 flags: identified, path of building item
 sockets: W-W (2 sockets, 2 linked; r0 g0 b0 w2)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w2
 properties:
   Armour = 168 (number 168)
 requirements: Level 33, Str 61

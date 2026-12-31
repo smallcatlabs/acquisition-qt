@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="9" y="5" realm="pc"]
 frame type 2, category 'amulets', item level 55, 1x1, count 1
 flags: identified, corrupted, path of building item
 sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b0 w0
 requirements: Level 42
 mod table:
   +# to Strength = 29

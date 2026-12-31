@@ -66,7 +66,6 @@ frame type 2, category 'boots', item level 86, 2x2, count 1
 flags: identified, crafted, path of building item
 influence: elder, elder
 sockets: B-B-G-G (4 sockets, 4 linked; r0 g2 b2 w0)
-socket groups: r0 g0 b0 w0; r0 g2 b2 w0
 properties:
   Armour = 145 (number 145)
   Evasion Rating = 145 (number 145)

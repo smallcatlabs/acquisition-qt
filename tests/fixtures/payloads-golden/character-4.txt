@@ -7,7 +7,6 @@ forum code: [linkItem location="Offhand" character="ExampleCharacter4" x="0" y="
 frame type 3, category 'sceptres', item level 73, 2x3, count 1
 flags: identified, path of building item
 sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
 properties:
   Attacks per Second = 1.20 (number 1.2)
   Critical Strike Chance = 7.00% (number 7)
@@ -207,7 +206,6 @@ forum code: [linkItem location="Offhand2" character="ExampleCharacter4" x="0" y=
 frame type 0, category 'one hand axes', item level 15, 2x3, count 1
 flags: identified, path of building item
 sockets: W-W-W (3 sockets, 3 linked; r0 g0 b0 w3)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w3
 properties:
   Attacks per Second = 1.50 (number 1.5)
   Critical Strike Chance = 5.00% (number 5)

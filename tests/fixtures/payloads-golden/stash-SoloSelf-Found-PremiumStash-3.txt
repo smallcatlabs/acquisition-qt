@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
 frame type 2, category 'helmets', item level 82, 2x2, count 1
 flags: identified, path of building item
 sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b0 w0
 properties:
   Ward = 400 (number 400)
 requirements: Dex 66, Int 66, Level 68, Str 66

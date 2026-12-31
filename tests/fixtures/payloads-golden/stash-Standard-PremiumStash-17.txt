@@ -8,7 +8,6 @@ frame type 2, category 'bows', item level 88, 2x3, count 1
 flags: identified, crafted, fractured, path of building item
 influence: fractured, fractured
 sockets: W-W-W-W-W-W (6 sockets, 6 linked; r0 g0 b0 w6)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w6
 properties:
   Attacks per Second = 1.50 (number 1.5)
   Critical Strike Chance = 5.00% (number 5)

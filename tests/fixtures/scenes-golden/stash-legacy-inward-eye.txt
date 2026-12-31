@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="2" realm="pc"]
 frame type 3, category 'helmets', item level 86, 2x2, count 1
 flags: identified, enchanted, path of building item
 sockets: R-R (2 sockets, 2 linked; r2 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r2 g0 b0 w0
 properties:
   Armour = 1065 (number 1065)
   Energy Shield = 151 (number 151)
@@ -127,7 +126,6 @@ flags: identified, synthesized, path of building item
 influence: synthesised, synthesised
 note: ~price 60 chaos => price 60 chaos
 sockets: G G (2 sockets, 1 linked; r0 g2 b0 w0)
-socket groups: r0 g0 b0 w0; r0 g1 b0 w0; r0 g1 b0 w0
 properties:
   Attacks per Second = 1.25 (number 1.25)
   Critical Strike Chance = 6.70% (number 6.7)

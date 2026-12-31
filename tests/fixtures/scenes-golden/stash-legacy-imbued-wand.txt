@@ -8,7 +8,6 @@ frame type 2, category 'wands', item level 85, 1x3, count 1
 flags: identified, path of building item
 influence: elder, elder
 sockets: B-B-B (3 sockets, 3 linked; r0 g0 b3 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b3 w0
 properties:
   Attacks per Second = 1.60 (number 1.6)
   Critical Strike Chance = 8.00% (number 8)
@@ -173,7 +172,6 @@ frame type 2, category 'two hand maces', item level 83, 2x4, count 1
 flags: identified, fractured, path of building item
 influence: fractured, fractured
 sockets: R G (2 sockets, 1 linked; r1 g1 b0 w0)
-socket groups: r0 g0 b0 w0; r1 g0 b0 w0; r0 g1 b0 w0
 properties:
   Attacks per Second = 1.20 (number 1.2)
   Critical Strike Chance = 5.00% (number 5)

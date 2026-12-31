@@ -285,15 +285,6 @@ namespace corpus {
                        .arg(all.g)
                        .arg(all.b)
                        .arg(all.w);
-            QStringList groups;
-            for (const ItemSocketGroup &group : item.socket_groups()) {
-                groups << QString("r%1 g%2 b%3 w%4")
-                              .arg(group.r)
-                              .arg(group.g)
-                              .arg(group.b)
-                              .arg(group.w);
-            }
-            out << "socket groups: " + groups.join("; ");
         }
 
         if (!item.properties().empty()) {

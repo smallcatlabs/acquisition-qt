@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="6" y="4" realm="pc"]
 frame type 2, category 'boots', item level 80, 2x2, count 1
 flags: identified, crafted, path of building item
 sockets: R-R G-G (4 sockets, 2 linked; r2 g2 b0 w0)
-socket groups: r0 g0 b0 w0; r2 g0 b0 w0; r0 g2 b0 w0
 properties:
   Energy Shield = 31 (number 31)
   Evasion Rating = 151 (number 151)

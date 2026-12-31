@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="5" y="2" realm="pc"]
 frame type 2, category 'body armours', item level 69, 2x3, count 1
 flags: identified, crafted, path of building item
 sockets: B-B-R-B-R-R (6 sockets, 6 linked; r3 g0 b3 w0)
-socket groups: r0 g0 b0 w0; r3 g0 b3 w0
 properties:
   Armour = 644 (number 644)
   Energy Shield = 131 (number 131)

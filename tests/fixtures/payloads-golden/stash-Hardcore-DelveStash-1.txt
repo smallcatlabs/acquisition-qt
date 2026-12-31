@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="27" y="0" realm="pc"]
 frame type 5, category 'delve stackable socketable currency', item level 0, 2x2, count 1
 flags: identified
 sockets: D D D (3 sockets, 1 linked; r0 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w0; r0 g0 b0 w0; r0 g0 b0 w0
 properties:
   Requires {0} Socketed Fossils = 3 (number 3)
   Stack Size = 1/10
@@ -59,7 +58,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="32" y="0" realm="pc"]
 frame type 5, category 'delve stackable socketable currency', item level 0, 1x2, count 1
 flags: identified
 sockets: D D (2 sockets, 1 linked; r0 g0 b0 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b0 w0; r0 g0 b0 w0
 properties:
   Requires {0} Socketed Fossils = 2 (number 2)
   Stack Size = 1/10

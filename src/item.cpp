@@ -851,7 +851,6 @@ static std::optional<SocketKind> socket_kind(const poe::ItemSocket &socket)
 
 void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
 {
-    ItemSocketGroup current_group;
     m_sockets_cnt = static_cast<int>(sockets.size());
     int counter = 0;
     int prev_group = -1;
@@ -865,8 +864,6 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
         m_text_sockets.push_back(current_socket);
         if (prev_group != current_socket.group) {
             counter = 0;
-            m_socket_groups.push_back(current_group);
-            current_group = {};
         }
         prev_group = current_socket.group;
         ++counter;
@@ -876,19 +873,15 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
         switch (*kind) {
         case SocketKind::Red:
             m_sockets.r++;
-            current_group.r++;
             break;
         case SocketKind::Green:
             m_sockets.g++;
-            current_group.g++;
             break;
         case SocketKind::Blue:
             m_sockets.b++;
-            current_group.b++;
             break;
         case SocketKind::White:
             m_sockets.w++;
-            current_group.w++;
             break;
         case SocketKind::Abyss:
         case SocketKind::Resonator:
@@ -896,7 +889,6 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
             break;
         }
     }
-    m_socket_groups.push_back(current_group);
 }
 
 double Item::DPS() const

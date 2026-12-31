@@ -7,7 +7,6 @@ forum code: [linkItem location="Weapon2" character="ExampleCharacter2" x="0" y="
 frame type 0, category 'wands', item level 15, 1x3, count 1
 flags: identified, path of building item
 sockets: B-B B (3 sockets, 2 linked; r0 g0 b3 w0)
-socket groups: r0 g0 b0 w0; r0 g0 b2 w0; r0 g0 b1 w0
 properties:
   Attacks per Second = 1.40 (number 1.4)
   Critical Strike Chance = 8.00% (number 8)

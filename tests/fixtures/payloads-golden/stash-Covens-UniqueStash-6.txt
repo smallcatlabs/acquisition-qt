@@ -7,7 +7,6 @@ forum code: [linkItem location="Stash1" league="Corpus" x="24" y="0" realm="pc"]
 frame type 3, category 'daggers', item level 79, 1x3, count 1
 flags: identified, path of building item
 sockets: B-W W (3 sockets, 2 linked; r0 g0 b1 w2)
-socket groups: r0 g0 b0 w0; r0 g0 b1 w1; r0 g0 b0 w1
 properties:
   Attacks per Second = 1.50 (number 1.5)
   Critical Strike Chance = 8.30% (number 8.3)
