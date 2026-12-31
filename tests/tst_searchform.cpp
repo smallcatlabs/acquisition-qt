@@ -2137,7 +2137,7 @@ void SearchFormTest::formFollowsTheTradeSitesGroupsAndNames()
         "Quality, Item Level, Gem Level, Fractured Item, Synthesised Item, Searing Exarch Item, "
         "Eater of Worlds Item, Identified, Corrupted, Twice Corrupted, Mirrored, Split, Crafted, "
         "Veiled, Stack Size, Alternate Art, Foulborn, Influenced, Enchanted, Priced, Guardian, "
-        "Wickerman, Legacy",
+        "Wickerman, Skill, Legacy",
         "Stat Filters:",
         "",
     };

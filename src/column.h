@@ -29,6 +29,8 @@ public:
 
     virtual QString name() const = 0;
     virtual QVariant value(const Item &item) const = 0;
+    // What the cell shows: the value, and what the list adds to it for the eye.
+    virtual QVariant shown(const Item &item) const { return value(item); }
     // The cell's icon. The default, a valid value that is no icon, draws
     // nothing but makes the view reserve an icon's space, which an invalid
     // QVariant would not: the texts would move left and the rows shrink.
@@ -46,7 +48,7 @@ public:
     // The column as a value of the item, for whoever reads an item as a row
     // of named values and not as cells under headings: the local control's
     // `items` (ItemRow, src/control). Nothing of the window reads these: its
-    // headings, cells and order are name(), value() and sortKey().
+    // headings, cells and order are name(), shown() and sortKey().
     //
     // rowKey() is the column's name there, said once, here, beside its
     // heading: lower case, words joined by `_`, the words a player would use
@@ -75,7 +77,7 @@ public:
     // which is for finding the place of a few items among many.
     bool before(const Item &lhs, const Item &rhs, Qt::SortOrder order) const;
     void sort(Items &items, Qt::SortOrder order) const;
-    // Read from the shown value: a number, with or without a sign or `%`; the
+    // Read from the value: a number, with or without a sign or `%`; the
     // mean of a range (`12-24`); of a stack (`5/40`) the item's name and then
     // the first number; any other text as it is.
     virtual SortKey sortKey(const Item &item) const;
@@ -114,6 +116,9 @@ public:
     QString name() const override;
     QString rowKey() const override;
     QVariant value(const Item &item) const override;
+    QVariant shown(const Item &item) const override;
+    // The tie-break is the order of the names.
+    SortKey sortKey(const Item &) const override { return {}; }
     QColor color(const Item &item) const override;
 };
 

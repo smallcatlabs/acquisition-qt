@@ -44,6 +44,7 @@
 #include "datastore/characterrepo.h"
 #include "datastore/globalstore.h"
 #include "datastore/searchrepo.h"
+#include "itemsfromwire.h"
 #include "liverecord.h"
 #include "poe2capture.h"
 #include "refreshworker.h"
@@ -107,6 +108,8 @@ private slots:
     // And a stack's size as a number (#995): the scene a file is served
     // holds no stack.
     void theControlSaysAStacksSizeAsANumber();
+    void theControlSaysWhereOnACharacterAnItemIs_data();
+    void theControlSaysWhereOnACharacterAnItemIs();
     // Of the local control's tool `places` (#985), what a scenario file
     // cannot reach: the scene a file is served holds no map tab.
     void theControlSaysTheOldestReplyAMapTabsItemsCameFrom_data();
@@ -1667,6 +1670,59 @@ void AppSmokeTest::theControlSaysAStacksSizeAsANumber()
     QCOMPARE(asked({{"max", 9999}}),
              QStringList{"Cartographer's Chisel: 6673, with the text `Stack Size: 6673/20`"});
     QCOMPARE(asked({{"min", 1}}).size(), 2);
+}
+
+// The local control's tool `items` says where on its character an item is that
+// is neither worn nor carried, in a field of its own, and its name without the
+// mark the window draws after it (#1002). The skill gems of Path of Exile 2 are
+// in local-control-items-lists-a-characters-items.scenario.
+void AppSmokeTest::theControlSaysWhereOnACharacterAnItemIs_data()
+{
+    QTest::addColumn<QString>("scene");
+    QTest::addColumn<QString>("container");
+    QTest::addColumn<int>("held");
+    QTest::addColumn<QString>("name");
+    QTest::newRow("guardian") << "character-guardian.json" << "guardian" << 5
+                              << "Leer Cast Festival Mask";
+    QTest::newRow("wickerman") << "character-wickerman.json" << "wickerman" << 2
+                               << "Flaming Furnace";
+}
+
+void AppSmokeTest::theControlSaysWhereOnACharacterAnItemIs()
+{
+    QFETCH(QString, scene);
+    QFETCH(QString, container);
+    QFETCH(int, held);
+    QFETCH(QString, name);
+    AppFixture fixture;
+    QVERIFY(fixture.logInAndLoad());
+    ScreenshotOnFailure screenshot{fixture.window()};
+    ControlService &control = fixture.access().control();
+    const std::vector<mcp::Tool> tools = ControlToolList();
+    const auto tool = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
+    QVERIFY(tool != tools.end());
+
+    const auto character = json::readCharacter(readScene(scene));
+    QVERIFY(character);
+    const ItemLocation location(*character);
+    Items items;
+    AppendWireItems(emptyGameData(), *character, location, items);
+    fixture.access().itemsManager().OnTabRefreshed(location, items);
+    fixture.settle();
+
+    const mcp::Called answered = answerOf(control,
+                                          *tool,
+                                          {{"items", QJsonObject{{"container", container}}}});
+    QVERIFY2(!answered.failed, qPrintable(ControlText(answered)));
+    const QJsonObject answer = QJsonDocument::fromJson(ControlText(answered).toUtf8()).object();
+    QCOMPARE(answer.value("matched").toInt(), held);
+    QStringList names;
+    for (const QJsonValue row : answer.value("items").toArray()) {
+        QCOMPARE(row["container"].toString(), container);
+        QCOMPARE(row["place"].toString(), character->name);
+        names << row["name"].toString();
+    }
+    QVERIFY2(names.contains(name), qPrintable(names.join(", ")));
 }
 
 // The local control's tools that change the window's search tabs,

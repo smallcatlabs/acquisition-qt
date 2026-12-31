@@ -65,8 +65,6 @@ struct PropertyLine
     double damage{0.0};
     // The damage of one element or of several, each a value.
     bool elemental{false};
-    // "Quality (Attribute Modifiers)": a catalyst's.
-    bool catalyst_quality{false};
 };
 
 // The property and requirement lines of all items, each distinct one held

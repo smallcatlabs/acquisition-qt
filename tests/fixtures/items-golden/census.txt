@@ -1,4 +1,4 @@
-items, with those socketed in others: 82
+items, with those socketed in others: 80
 items without a category: 0
 mod lines read into mod tables: 271
 mod lines that reach no mod name: 8, 2 of them different
@@ -77,7 +77,7 @@ mod lines filed under their own text: 120, 72 of them different
   Socketed Gems are Supported by Level 30 Unleash Support
   Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost
   You gain Onslaught for 4 seconds on Kill
-properties with a value: 118
+properties with a value: 114
 properties whose value is not one number: 31
   
   Attack Damage

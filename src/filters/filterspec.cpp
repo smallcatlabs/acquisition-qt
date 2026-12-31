@@ -442,12 +442,16 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         return item.enchanted();
     }));
     specs.push_back(std::move(priced));
-    // Items on a character's guardian or attached to its Wickerman (#418).
+    // Items on a character's guardian or attached to its Wickerman (#418), and
+    // the skill gems of a Path of Exile 2 character (#1002).
     specs.push_back(flag("acquisition.guardian", "guardian", "Guardian", [](const Item &item) {
         return item.location().container() == ItemLocation::Container::Guardian;
     }));
     specs.push_back(flag("acquisition.wickerman", "wickerman", "Wickerman", [](const Item &item) {
         return item.location().container() == ItemLocation::Container::Wickerman;
+    }));
+    specs.push_back(flag("acquisition.skill", "skill", "Skill", [](const Item &item) {
+        return item.location().container() == ItemLocation::Container::Skills;
     }));
     // The kinds of legacy item, one list for all of them (#836). The site
     // has a filter for some kinds and none for the idea; a link is written

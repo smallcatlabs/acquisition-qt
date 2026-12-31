@@ -24,14 +24,6 @@ payloads/stash-Standard-NormalStash-2.json | 5e0c406802c1c5002e7a3fc15a4835b049e
 # key reads are not one thing. Each is what the application does today, and
 # is ruled on in #1003.
 #
-# name (#1002, #1003): the Name column says where an item is after its name,
-# "(Guardian)", "(Wickerman)" or "(Skill)", and the Name filter reads the name
-# without it.
-* | 41 items in 8 replies | shared-key | name: the row says a text, and the filter acquisition.name reads a text that does not hold it
-# quality (#1002, #1003): the Q column reads the property "Quality". The Quality
-# filter reads, where an item has none, the quality of a catalyst too,
-# "Quality (Attribute Modifiers)", and that of a map, "Quality (Quantity)".
-* | 19 items in 17 replies | shared-key | quality: the row says nothing, and the filter misc_filters.quality reads a number
 # item_level (#1003): the ilvl column is empty for an item whose level is 0, as a
 # gem's and a currency item's is. The Item Level filter reads 0 of it, and
 # does not say that an item without the number counts as 0, as the Quality

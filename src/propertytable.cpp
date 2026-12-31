@@ -28,6 +28,12 @@ namespace {
         if (name == "Block chance") {
             return QStringLiteral("Chance to Block");
         }
+        // "Quality (Attribute Modifiers)", a catalyst's, and "Quality
+        // (Quantity)", a map's. An item has one kind of quality at most, and
+        // it is its quality, as on the trade site (#1002).
+        if (name.startsWith("Quality (")) {
+            return QStringLiteral("Quality");
+        }
         return name;
     }
 
@@ -85,7 +91,7 @@ namespace {
         }
         line.key = PropertyKey(name);
         QString text = line.shown.values.front().str;
-        if (name == "Quality") {
+        if (line.key == "Quality") {
             // Quality is sent like "+23%" but we want to use "23".
             if (text.startsWith("+")) {
                 text.removeFirst();
@@ -118,7 +124,6 @@ namespace {
         const double number = numeric.toDouble(&ok);
         if (ok) {
             line.number = number;
-            line.catalyst_quality = name.startsWith("Quality (");
         }
     }
 

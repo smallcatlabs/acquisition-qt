@@ -7,8 +7,7 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
 frame type 2, category 'rings', item level 84, 2x1, count 1
 flags: identified, path of building item
 properties:
-  Quality (Attribute Modifiers) = +20% (number 20)
-number without a property: Quality = 20
+  Quality = 20 (number 20)
 path of building:
   Item Class: Rings
   Rarity: Rare

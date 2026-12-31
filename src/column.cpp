@@ -210,9 +210,15 @@ QString NameColumn::rowKey() const
 
 QVariant NameColumn::value(const Item &item) const
 {
+    return item.PrettyName();
+}
+
+QVariant NameColumn::shown(const Item &item) const
+{
     // An item on a guardian, attached to the Wickerman or among the skills
     // sits in its character's row among what the character wears and carries
-    // (#418, #643), so its name says so.
+    // (#418, #643), so the list says so after its name. It is no part of
+    // the name, which is the game's (#1002).
     switch (item.location().container()) {
     case ItemLocation::Container::None:
         break;

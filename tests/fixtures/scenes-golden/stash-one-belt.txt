@@ -7,8 +7,7 @@ forum code: [linkItem location="Stash1" league="Corpus" x="3" y="1" realm="pc"]
 frame type 2, category 'belts', item level 78, 2x1, count 1
 flags: identified, crafted, enchanted, split, path of building item
 properties:
-  Quality (Prefix Modifiers) = +20% (number 20)
-number without a property: Quality = 20
+  Quality = 20 (number 20)
 requirements: Level 45
 mod table:
   #% reduced Enemy Stun Threshold = 8

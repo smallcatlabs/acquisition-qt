@@ -305,7 +305,7 @@ filters:
   req_filters.str = 9
   misc_filters.gem_level = 2
   0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Rolling Slam
 id: 7738fc39bff121971afe844825fcd2fac2375ca810d5123e6bf3cfa7e497a400
@@ -329,4 +329,4 @@ filters:
   socket_filters.sockets: 2 (r0 g0 b0 w0)
   misc_filters.gem_level = 1
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill

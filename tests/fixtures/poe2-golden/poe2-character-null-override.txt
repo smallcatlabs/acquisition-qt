@@ -619,7 +619,7 @@ filters:
   req_filters.int = 35
   misc_filters.gem_level = 6
   0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Burgeon I
 id: 58ef22df0e63cce432223223a0c8a0328114936a0b7b0d27bc2b9887707d0ba5
@@ -639,7 +639,7 @@ filters:
   acquisition.name = Burgeon I
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Ravenous Swarm
 id: 2bb9f122f2d82643502aa10823f62379724212952ad8f7e1b5278b6489cab550
@@ -666,7 +666,7 @@ filters:
   req_filters.int = 21
   misc_filters.gem_level = 4
   0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Corrosion
 id: eeaf9c36a3fb016182999df7f2d39c76e843b2694f53da2ec733f6e894b7186d
@@ -686,7 +686,7 @@ filters:
   acquisition.name = Corrosion
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Contagion
 id: 3229c0bce3a6ab765f962204e9cd6c097c0158f422644ed2af548844faa55ad2
@@ -715,7 +715,7 @@ filters:
   req_filters.int = 35
   misc_filters.gem_level = 6
   0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Magnified Area I
 id: 887f29a1e228b9b7e7b3a66b2ac053348b8e6d536bc30aa3dbc32f43e3921088
@@ -735,7 +735,7 @@ filters:
   acquisition.name = Magnified Area I
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Unleash
 id: 1436a385f4e18e302b1550ac9b8f70bfef3788e3039ad9ae191c5cd47cd0e2ea
@@ -755,7 +755,7 @@ filters:
   acquisition.name = Unleash
   type_filters.category: Any Gem; Skill Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Essence Drain
 id: 77ed99220cdd5dab15d46eb593622c036001d46fc43b0376baa38ba9826ee3df
@@ -790,7 +790,7 @@ filters:
   misc_filters.quality = 5
   misc_filters.gem_level = 7
   0: req_filters.str, req_filters.dex, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Chain II
 id: cec07c0bc7c2797bd9be3c3bd8684d426d7126ce8d2647c4e98d4ee7171213c9
@@ -808,7 +808,7 @@ filters:
   acquisition.name = Chain II
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Swift Affliction I
 id: 44f7af64978f6db26b1b5dbefc12bb1e321416fe3cbdd8cbb5bcb1298f5da247
@@ -826,4 +826,4 @@ filters:
   acquisition.name = Swift Affliction I
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill

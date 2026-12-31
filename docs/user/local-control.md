@@ -724,12 +724,13 @@ answers your rings and amulets of item level 80 or more that have no price.
 |---|---|---|---|
 | `id` | text | the item's id as the game gives it; left out for an item the game gives none | |
 | `place`, `place_id` | text | the stash tab or character the item is in: its name, and its id as `places` takes it | |
+| `container` | text | where on its character the item is, when it is neither worn nor carried: `guardian`, `wickerman` or `skills` (the skill gems of a Path of Exile 2 character). Left out for every other item | what the window adds after the name, as *(Guardian)* |
 | `name` | text | the item's name and base type | Name |
 | `rarity` | text | `Normal`, `Magic`, `Rare`, `Unique` or `Unique (Foil)`: the words the filter `type_filters.rarity` takes. Left out for an item that has no rarity, such as a gem or a currency item | the colour of the name |
 | `category` | text | the item's class, such as `Rings` or `Body Armours`: a choice of the filter `type_filters.category`, as its list spells it. Left out for an item whose base type the game data does not have | |
 | `price` | text | the price in force, as above | Price |
 | `price_from` | text | where that price comes from: `note` (the item's note in the game), `item` (a price you set on the item in Acquisition), `tab name` (the name of its stash tab in the game), `tab` (a price you set on its tab or character in Acquisition), or `unlistable` (the item lies where [nothing can be listed for sale](pricing.md#items-that-cannot-be-priced)). See [Prices set in the game](pricing.md#prices-set-in-the-game). Left out for an item without a price | |
-| `quality` | number | quality | Q |
+| `quality` | number | quality, of whichever kind the item has: a catalyst's and a map's too | Q |
 | `stack_size` | number | how many are in the stack: `5` where the window shows `5/40`. The size the stack can have is in the item's `text`, with `detail` | Stack |
 | `corrupted` | flag | the item is corrupted | Corr |
 | `crafted` | flag | the item has a crafted modifier | Mast |

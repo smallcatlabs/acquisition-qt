@@ -7,8 +7,7 @@ forum code: [linkItem location="Stash1" league="Corpus" x="5" y="6" realm="pc"]
 frame type 3, category 'belts', item level 80, 2x1, count 1
 flags: identified, path of building item
 properties:
-  Quality (Physical and Chaos Damage Modifiers) = +20% (number 20)
-number without a property: Quality = 20
+  Quality = 20 (number 20)
 requirements: Level 8
 mod table:
   #% increased Flask Life Recovery rate = 25

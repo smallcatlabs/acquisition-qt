@@ -229,16 +229,14 @@ public:
     const QString &icon() const { return m_icon; }
     // The value of a property as the game displays it ("8.00%", "35-120"),
     // for columns and other display; Quality and Level are without what
-    // decorates them. What Path of Exile 2 names "Critical Hit Chance" and
-    // "Block chance" has Path of Exile 1's names here; text_properties() has
-    // the game's own.
+    // decorates them. "Quality (<kind>)" is "Quality" here, and what Path of
+    // Exile 2 names "Critical Hit Chance" and "Block chance" has Path of Exile
+    // 1's names; text_properties() has the game's own.
     std::optional<QString> property_text(const QString &name) const;
     bool has_property(const QString &name) const { return property_line(name) != nullptr; }
     // The value where it is a single number: a leading "+" and a trailing
-    // "%" are dropped. None for a range and for another text. A catalyst's
-    // "Quality (<kind>)" also counts as "Quality" here unless the item
-    // carries a plain Quality property, and a map has its "Map Tier" whether
-    // or not it is a property.
+    // "%" are dropped. None for a range and for another text. A map
+    // has its "Map Tier" whether or not it is a property.
     std::optional<double> property_number(const QString &name) const;
     // The properties and the requirements as the game shows them, put
     // together at each call: for what shows one item.

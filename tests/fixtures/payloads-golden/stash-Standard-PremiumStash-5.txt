@@ -7,8 +7,7 @@ forum code: [linkItem location="Stash1" league="Corpus" x="0" y="6" realm="pc"]
 frame type 3, category 'amulets', item level 85, 1x1, count 1
 flags: identified, mutated, path of building item
 properties:
-  Quality (Elemental Damage Modifiers) = +20% (number 20)
-number without a property: Quality = 20
+  Quality = 20 (number 20)
 requirements: Level 64
 mod table:
   #% increased Cold Damage = 36
@@ -84,8 +83,7 @@ forum code: [linkItem location="Stash1" league="Corpus" x="6" y="7" realm="pc"]
 frame type 3, category 'rings', item level 83, 1x1, count 1
 flags: identified, mutated, path of building item
 properties:
-  Quality (Critical Modifiers) = +20% (number 20)
-number without a property: Quality = 20
+  Quality = 20 (number 20)
 requirements: Level 60
 mod table:
   #% increased Global Critical Strike Chance = 36
@@ -166,8 +164,7 @@ forum code: [linkItem location="Stash1" league="Corpus" x="7" y="7" realm="pc"]
 frame type 3, category 'rings', item level 83, 1x1, count 1
 flags: identified, mutated, path of building item
 properties:
-  Quality (Defence Modifiers) = +20% (number 20)
-number without a property: Quality = 20
+  Quality = 20 (number 20)
 requirements: Level 24
 mod table:
   #% increased Global Defences = 33

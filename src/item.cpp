@@ -744,8 +744,6 @@ std::optional<QString> Item::property_text(const QString &name) const
 
 std::optional<double> Item::property_number(const QString &name) const
 {
-    const bool quality = (name == QLatin1String("Quality"));
-    std::optional<double> catalyst;
     for (const PropertyLine *line : m_property_lines | std::views::reverse) {
         if (line->kind != PropertyKind::Property || !line->number) {
             continue;
@@ -753,14 +751,11 @@ std::optional<double> Item::property_number(const QString &name) const
         if (line->key == name) {
             return line->number;
         }
-        if (quality && line->catalyst_quality && !catalyst) {
-            catalyst = line->number;
-        }
     }
     if (m_map_tier && name == QLatin1String("Map Tier")) {
         return *m_map_tier;
     }
-    return catalyst;
+    return std::nullopt;
 }
 
 std::optional<int> Item::requirement(const QString &name) const
