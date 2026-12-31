@@ -207,16 +207,20 @@ std::map<LocationInventory::Key, Bucket> Search::GroupByTab(const Items &accepte
     // Each bucket renders the canonical location of the first item seen for its
     // key.
     std::map<LocationInventory::Key, Bucket> grouped;
+    // The id is looked up once for each place, not for each item (#1003).
+    std::unordered_map<const void *, Bucket *> bucket_of_place;
     for (const auto &item : accepted) {
         const ItemLocation &location = item->location();
-        auto it = grouped.find(LocationInventory::KeyFor(location));
-        if (it == grouped.end()) {
-            it = grouped
-                     .emplace(LocationInventory::KeyFor(location),
-                              Bucket(canonicalLocation(location)))
-                     .first;
+        Bucket *&bucket = bucket_of_place[location.placeKey()];
+        if (!bucket) {
+            const auto key = LocationInventory::KeyFor(location);
+            auto it = grouped.find(key);
+            if (it == grouped.end()) {
+                it = grouped.emplace(key, Bucket(canonicalLocation(location))).first;
+            }
+            bucket = &it->second;
         }
-        it->second.AddItem(item);
+        bucket->AddItem(item);
     }
 
     // An unfiltered search also shows the empty tabs: the published tab list,

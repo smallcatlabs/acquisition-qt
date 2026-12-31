@@ -1204,8 +1204,8 @@ area = "unreached"
 kind = "logic"
 file = "src/itemlocation.cpp"
 what = "A stash tab's header shows its zero-based index (tab #1 is shown as #0)"
-old = 'return QString("#%1, \"%2\"").arg(m_tab_id + 1).arg(m_tab_label);'
-new = 'return QString("#%1, \"%2\"").arg(m_tab_id).arg(m_tab_label);'
+old = 'return QString("#%1, \"%2\"").arg(m_place->tab_id + 1).arg(m_place->tab_label);'
+new = 'return QString("#%1, \"%2\"").arg(m_place->tab_id).arg(m_place->tab_label);'
 
 [[mutant]]
 id = "X02"

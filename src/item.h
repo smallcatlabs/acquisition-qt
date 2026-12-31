@@ -300,9 +300,10 @@ public:
     int links_cnt() const { return m_links_cnt; }
     const ItemSocketGroup &sockets() const { return m_sockets; }
     const ItemLocation &location() const { return m_location; }
-    // Rebase the embedded location onto fresh tab metadata after a tab-list
-    // reconciliation.
-    void RebaseLocation(const ItemLocation &fresh_tab) { m_location.rebaseTabMetadata(fresh_tab); }
+    // Takes the fresh tab metadata after a tab-list reconciliation: `rebased`
+    // is the location of one item of the source, rebased, and every item of
+    // the source shares its place.
+    void SharePlaceOf(const ItemLocation &rebased) { m_location.sharePlaceOf(rebased); }
     const QString &note() const { return m_note; }
     // The price the note sets, or [Ignore] for "Do not index" (#663), parsed
     // once when the item is built; a null buyout when the note sets neither

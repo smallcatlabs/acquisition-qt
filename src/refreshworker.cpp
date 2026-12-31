@@ -414,8 +414,10 @@ void RefreshWorker::RebaseItemLocations(ItemLocationType type)
         }
         const auto it = fresh_tabs.find(bucket.front()->location().id());
         if (it != fresh_tabs.end()) {
+            ItemLocation rebased = bucket.front()->location();
+            rebased.rebaseTabMetadata(*it->second);
             for (const auto &item : bucket) {
-                item->RebaseLocation(*it->second);
+                item->SharePlaceOf(rebased);
             }
         }
     }

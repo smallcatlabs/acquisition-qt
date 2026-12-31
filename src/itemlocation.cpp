@@ -51,35 +51,56 @@ namespace {
 
 } // namespace
 
-ItemLocation::ItemLocation()
-    : m_type(ItemLocationType::STASH)
+ItemLocation::ItemLocation(const Place &place)
+    : m_place(new Place(place))
 {}
 
+ItemLocation::ItemLocation()
+{
+    static const QExplicitlySharedDataPointer<const Place> nowhere(new Place);
+    m_place = nowhere;
+}
+
 ItemLocation::ItemLocation(const poe::Character &character, const QString &realm)
-    : m_type{ItemLocationType::CHARACTER}
-    , m_unique_id(character.id)
-    , m_fetch_id(character.id)
-    , m_realm{realm}
-    , m_character{character.name}
-    , m_character_sortname{character.name.toLower()}
-    , m_listing{ListingOf(character)}
+    : ItemLocation([&] {
+        Place place;
+        place.type = ItemLocationType::CHARACTER;
+        place.unique_id = character.id;
+        place.fetch_id = character.id;
+        place.realm = realm;
+        place.character = character.name;
+        place.character_sortname = character.name.toLower();
+        place.listing = ListingOf(character);
+        return place;
+    }())
 {}
 
 ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
-    : m_color{GetTabColor(stash)}
-    , m_removeonly{stash.name.endsWith("(Remove-only)")}
-    , m_type{ItemLocationType::STASH}
-    , m_tab_id{int(stash.index.value_or(0))}
-    , m_unique_id{stash.id}
-    , m_fetch_id{stash.id}
-    , m_realm{realm}
-    , m_tab_type{stash.type}
-    , m_tab_label{stash.name}
-    , m_folder_id{stash.folder.value_or(QString())}
-    , m_is_folder{stash.type == "Folder"}
-    , m_public{stash.metadata.public_.value_or(false)}
-    , m_colour_sent{stash.metadata.colour.value_or(QString())}
+    : ItemLocation([&] {
+        Place place;
+        place.type = ItemLocationType::STASH;
+        place.color = GetTabColor(stash);
+        place.removeonly = stash.name.endsWith("(Remove-only)");
+        place.tab_id = int(stash.index.value_or(0));
+        place.unique_id = stash.id;
+        place.fetch_id = stash.id;
+        place.realm = realm;
+        place.tab_type = stash.type;
+        place.tab_label = stash.name;
+        place.folder_id = stash.folder.value_or(QString());
+        place.is_folder = (stash.type == "Folder");
+        place.is_public = stash.metadata.public_.value_or(false);
+        place.colour_sent = stash.metadata.colour.value_or(QString());
+        return place;
+    }())
 {}
+
+void ItemLocation::setFetchId(const QString &id)
+{
+    auto *place = new Place(*m_place);
+    place->fetch_id = id;
+    m_place = QExplicitlySharedDataPointer<const Place>(place);
+}
 
 ItemLocation ItemLocation::getItemLocation(const poe::Item &item) const
 {
@@ -92,7 +113,7 @@ ItemLocation ItemLocation::getItemLocation(const poe::Item &item) const
     }
     item_location.m_w = item.w;
     item_location.m_h = item.h;
-    if (item.inventoryId) {
+    if (item.inventoryId && (type() == ItemLocationType::CHARACTER)) {
         item_location.m_inventory_id = *item.inventoryId;
     }
     if (item.socket) {
@@ -130,36 +151,31 @@ QString ItemLocation::GetItemHeader(const ItemLocation &row) const
 
 void ItemLocation::rebaseTabMetadata(const ItemLocation &fresh)
 {
-    m_color = fresh.m_color;
-    m_removeonly = fresh.m_removeonly;
-    m_tab_id = fresh.m_tab_id;
-    m_tab_type = fresh.m_tab_type;
-    m_tab_label = fresh.m_tab_label;
-    m_character = fresh.m_character;
-    m_character_sortname = fresh.m_character_sortname;
-    m_folder_id = fresh.m_folder_id;
-    m_is_folder = fresh.m_is_folder;
-    m_public = fresh.m_public;
-    m_colour_sent = fresh.m_colour_sent;
-    m_listing = fresh.m_listing;
+    // All that the lists say of a tab, and of this location what they do not.
+    auto *place = new Place(*fresh.m_place);
+    place->type = m_place->type;
+    place->unique_id = m_place->unique_id;
+    place->fetch_id = m_place->fetch_id;
+    place->realm = m_place->realm;
+    m_place = QExplicitlySharedDataPointer<const Place>(place);
 }
 
 QString ItemLocation::GetHeader() const
 {
-    switch (m_type) {
+    switch (m_place->type) {
     case ItemLocationType::STASH:
-        return QString("#%1, \"%2\"").arg(m_tab_id + 1).arg(m_tab_label);
+        return QString("#%1, \"%2\"").arg(m_place->tab_id + 1).arg(m_place->tab_label);
     case ItemLocationType::CHARACTER: {
         // A character the game's list flags as deleted or expired is listed
         // all the same, and nobody knows when the game sets either flag, so
         // it is a place and is shown, with the flag after its name (ruled on
         // #985). This is the one place the mark is written: the row, the
         // location line and the Tab filter read the header.
-        QString header = m_character;
-        if (m_listing && m_listing->deleted) {
+        QString header = m_place->character;
+        if (m_place->listing && m_place->listing->deleted) {
             header += " (deleted)";
         }
-        if (m_listing && m_listing->expired) {
+        if (m_place->listing && m_place->listing->expired) {
             header += " (expired)";
         }
         return header;
@@ -179,7 +195,7 @@ QRectF ItemLocation::GetRect() const
     }
     position itemPos{double(m_x), double(m_y)};
 
-    if ((!m_inventory_id.isEmpty()) && (m_type == ItemLocationType::CHARACTER)) {
+    if ((!m_inventory_id.isEmpty()) && (m_place->type == ItemLocationType::CHARACTER)) {
         auto &map = POS_MAP();
         if (m_inventory_id == "MainInventory") {
             itemPos.y += map.at(m_inventory_id).y;
@@ -194,7 +210,7 @@ QRectF ItemLocation::GetRect() const
     // The number of pixels per slot depends on whether we are looking
     // at a quad stash or not.
     qreal pixels_per_slot = PIXELS_PER_MINIMAP_SLOT;
-    if (0 == m_tab_type.compare("QuadStash")) {
+    if (0 == m_place->tab_type.compare("QuadStash")) {
         pixels_per_slot /= 2.0;
     }
 
@@ -214,7 +230,7 @@ QString ItemLocation::GetForumCode(const QString &realm,
     if (!CanBeListed()) {
         return "";
     }
-    switch (m_type) {
+    switch (m_place->type) {
     case ItemLocationType::STASH:
         return QString(R"([linkItem location="Stash%1" league="%2" x="%3" y="%4" realm="%5"])")
             .arg(QString::number(tab_index + 1),
@@ -224,7 +240,11 @@ QString ItemLocation::GetForumCode(const QString &realm,
                  realm);
     case ItemLocationType::CHARACTER:
         return QString(R"([linkItem location="%1" character="%2" x="%3" y="%4" realm="%5"])")
-            .arg(m_inventory_id, m_character, QString::number(m_x), QString::number(m_y), realm);
+            .arg(m_inventory_id,
+                 m_place->character,
+                 QString::number(m_x),
+                 QString::number(m_y),
+                 realm);
     default:
         return "";
     }
@@ -232,33 +252,35 @@ QString ItemLocation::GetForumCode(const QString &realm,
 
 bool ItemLocation::IsValid() const
 {
-    return !m_unique_id.isEmpty();
+    return !m_place->unique_id.isEmpty();
 }
 
 bool ItemLocation::operator<(const ItemLocation &rhs) const
 {
-    if (m_type == rhs.m_type) {
-        switch (m_type) {
+    if (m_place->type == rhs.m_place->type) {
+        switch (m_place->type) {
         case ItemLocationType::STASH:
-            return m_tab_id < rhs.m_tab_id;
+            return m_place->tab_id < rhs.m_place->tab_id;
         case ItemLocationType::CHARACTER:
-            return (QString::localeAwareCompare(m_character_sortname, rhs.m_character_sortname) < 0);
+            return (QString::localeAwareCompare(m_place->character_sortname,
+                                                rhs.m_place->character_sortname)
+                    < 0);
         default:
-            spdlog::error("Invalid location type: {}", m_type);
+            spdlog::error("Invalid location type: {}", m_place->type);
             return true;
         }
     } else {
         // STASH locations will always be less than CHARACTER locations.
-        return (m_type == ItemLocationType::STASH);
+        return (m_place->type == ItemLocationType::STASH);
     }
 }
 
 bool ItemLocation::operator==(const ItemLocation &other) const
 {
-    return m_unique_id == other.m_unique_id;
+    return m_place->unique_id == other.m_place->unique_id;
 }
 
 bool ItemLocation::RendersSameAs(const ItemLocation &other) const
 {
-    return (GetHeader() == other.GetHeader()) && (m_color == other.m_color);
+    return (GetHeader() == other.GetHeader()) && (m_place->color == other.m_place->color);
 }
