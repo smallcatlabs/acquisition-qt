@@ -7,8 +7,7 @@ forum code: [linkItem location="Stash1" league="Corpus" x="22" y="9" realm="pc"]
 frame type 2, category 'amulets', item level 81, 1x1, count 1
 flags: identified, enchanted, path of building item
 properties:
-  Quality (Resistance Modifiers) = +10% (number 10)
-number without a property: Quality = 10
+  Quality = 10 (number 10)
 requirements: Level 39
 mod table:
   +# to Strength = 25

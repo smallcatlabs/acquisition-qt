@@ -14,13 +14,12 @@ properties:
   Item Quantity = +20% (number 20)
   Map Area = Burial Chambers
   Monster Pack Size = +14% (number 14)
-  Quality (Quantity) = +20% (number 20)
+  Quality = 20 (number 20)
   Reward = Foil Ventor's Gamble
   Shaper Map = 9% (number 9)
   Threads = 22% (number 22)
   Unique Map = 5% (number 5)
 number without a property: Map Tier = 17
-number without a property: Quality = 20
 mod table:
   Area contains The Feared = 0
   Maximum number of Players in Area is one = 0

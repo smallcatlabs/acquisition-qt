@@ -40,9 +40,8 @@ flags: identified
 properties:
   Item Quantity = +5% (number 5)
   Map Area = City Square
-  Quality (Quantity) = +5% (number 5)
+  Quality = 5 (number 5)
 number without a property: Map Tier = 11
-number without a property: Quality = 5
 mod table:
   Area is infested with Fungal Growths\nCan be Anointed up to # times = 3
   Natural inhabitants of this area have been removed = 0

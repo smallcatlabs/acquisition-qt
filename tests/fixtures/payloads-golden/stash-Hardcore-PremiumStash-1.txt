@@ -8,8 +8,7 @@ frame type 2, category 'belts', item level 77, 2x1, count 1
 flags: identified, path of building item
 sockets: A (1 sockets, 1 linked; r0 g0 b0 w0)
 properties:
-  Quality (Life and Mana Modifiers) = +1% (number 1)
-number without a property: Quality = 1
+  Quality = 1 (number 1)
 requirements: Level 43
 mod table:
   # Life Regenerated per Second = 17.6

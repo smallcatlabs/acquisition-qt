@@ -815,6 +815,7 @@ void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
     const QStringList of_a_row_already{"id",
                                        "place",
                                        "place_id",
+                                       "container",
                                        "price_from",
                                        "rarity",
                                        "category",
@@ -988,6 +989,7 @@ void SearchTest::everyFilterHasAKeyInWords()
                  "price | acquisition.priced | flag",
                  "guardian | acquisition.guardian | flag",
                  "wickerman | acquisition.wickerman | flag",
+                 "skill | acquisition.skill | flag",
                  "legacy | acquisition.legacy | list",
                  "mods | acquisition.stats | mods",
              }));

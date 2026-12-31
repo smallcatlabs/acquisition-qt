@@ -211,7 +211,7 @@ QVariant ItemsModel::data(const QModelIndex &index, int role) const
         if (bucket.has_item(item_row)) {
             const Item &item = *bucket.item(item_row);
             if (role == Qt::DisplayRole) {
-                return column->value(item);
+                return column->shown(item);
             } else if (role == Qt::ForegroundRole) {
                 return column->color(item);
             } else if (role == Qt::DecorationRole) {

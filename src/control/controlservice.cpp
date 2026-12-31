@@ -222,6 +222,23 @@ namespace {
         const BuyoutManager &buyouts;
     };
 
+    // Where on its character an item is, as a row says it (`container`): empty
+    // for one that is worn or carried, or in a stash tab.
+    QString ContainerName(ItemLocation::Container container)
+    {
+        switch (container) {
+        case ItemLocation::Container::None:
+            break;
+        case ItemLocation::Container::Guardian:
+            return "guardian";
+        case ItemLocation::Container::Wickerman:
+            return "wickerman";
+        case ItemLocation::Container::Skills:
+            return "skills";
+        }
+        return {};
+    }
+
     // What a row says of an item that it says nothing of.
     QJsonValue Nothing()
     {
@@ -262,6 +279,13 @@ namespace {
                   RowKeyKind::Text,
                   false,
                   [](const ItemRead &of) -> QJsonValue { return of.place.id(); }},
+        ItemField{"container",
+                  RowKeyKind::Text,
+                  false,
+                  [](const ItemRead &of) -> QJsonValue {
+                      const QString name = ContainerName(of.item.location().container());
+                      return name.isEmpty() ? Nothing() : QJsonValue(name);
+                  }},
         // What the window says by a colour and by nothing: the item's
         // rarity and its category, each as the list of the filter of that
         // key spells the choice (FilterSpec::key: `rarity`, `category`), so

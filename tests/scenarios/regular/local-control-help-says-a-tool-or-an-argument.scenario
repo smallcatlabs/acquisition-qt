@@ -99,6 +99,7 @@ check control help {"topic": "filters"}
   |   price (acquisition.priced): flag
   |   guardian (acquisition.guardian): flag
   |   wickerman (acquisition.wickerman): flag
+  |   skill (acquisition.skill): flag
   |   legacy (acquisition.legacy): list: Any legacy, Crucible, Scourged, Synthesised, Fractured unique, Labyrinth enchantment, Incubated, Harvest flask enchantment, Discontinued, Renamed, Old variant, Retired modifier, Old modifier value, Base implicit
   | stats
   |   mods (acquisition.stats): mods

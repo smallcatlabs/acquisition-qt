@@ -137,8 +137,7 @@ forum code: [linkItem location="Stash1" league="Corpus" x="6" y="6" realm="pc"]
 frame type 3, category 'rings', item level 85, 1x1, count 1
 flags: identified, corrupted, path of building item
 properties:
-  Quality (Attack Modifiers) = +115% (number 115)
-number without a property: Quality = 115
+  Quality = 115 (number 115)
 requirements: Level 20
 mod table:
   #% increased Attack and Cast Speed = 17

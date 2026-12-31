@@ -7,8 +7,7 @@ forum code: [linkItem location="Stash1" league="Corpus" x="5" y="5" realm="pc"]
 frame type 3, category 'rings', item level 85, 1x1, count 1
 flags: identified, corrupted, path of building item
 properties:
-  Quality (Elemental Damage Modifiers) = +20% (number 20)
-number without a property: Quality = 20
+  Quality = 20 (number 20)
 requirements: Level 20
 mod table:
   #% increased Lightning Damage = 19

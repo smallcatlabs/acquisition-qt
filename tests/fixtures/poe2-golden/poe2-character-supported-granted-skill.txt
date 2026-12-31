@@ -645,7 +645,7 @@ filters:
   req_filters.int = 41
   misc_filters.gem_level = 7
   0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Flame Wall
 id: 160e98f4a86fa03f9a719864b71f55c44b4a78c273769c51a6c2de13d0ca23e6
@@ -677,7 +677,7 @@ filters:
   req_filters.int = 28
   misc_filters.gem_level = 5
   0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Fortress I
 id: b7b0fbc6665e689c87d5e1836cfea439d137068e0b6b38ad8f08528bdb3c61ef
@@ -695,7 +695,7 @@ filters:
   acquisition.name = Fortress I
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Rapid Casting I
 id: 7cfc98c1b193bdfbfe4a41d3d8be8c7141e5583199196fa53a14683e72deff53
@@ -713,7 +713,7 @@ filters:
   acquisition.name = Rapid Casting I
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Vulnerability
 id: e70057b39780caad124db68ab2719ec277d869b01069842f85362a0495904d09
@@ -742,7 +742,7 @@ filters:
   req_filters.int = 41
   misc_filters.gem_level = 7
   0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Prolonged Duration I
 id: 0e4d0488af770db5bd93fa7fa9b0f9b8438739b95fcc65dda550eb9066c9ecbe
@@ -762,7 +762,7 @@ filters:
   acquisition.name = Prolonged Duration I
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Magnified Area I
 id: cd6acdf0ba2a54f31c20114f9052580ea7ebcb030fa0c2c06bec65f919b8e74e
@@ -782,7 +782,7 @@ filters:
   acquisition.name = Magnified Area I
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Skeletal Arsonist
 id: 5270eedd8737f84ce31df2a21b0a72725988efd00d1cd48cc1592bfce8a385d1
@@ -809,7 +809,7 @@ filters:
   req_filters.int = 48
   misc_filters.gem_level = 8
   0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Multishot I
 id: 822ec3c879b21e548b472cddd41c71cd0d3281f844764bc67851583ee10f6ab4
@@ -827,7 +827,7 @@ filters:
   acquisition.name = Multishot I
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Rapid Attacks I
 id: 855ee37e1782c4630067178dc1cebfa51bce4b29edb9378223a111950aac0e7e
@@ -845,7 +845,7 @@ filters:
   acquisition.name = Rapid Attacks I
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Pain Offering
 id: e7dca3c68fc7fe2c0b9de3a06f66fdfb3e517f5e8008341fcc6585926f99a48c
@@ -872,7 +872,7 @@ filters:
   req_filters.int = 48
   misc_filters.gem_level = 8
   0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Unearth
 id: 78fbe03ebb37738fa16e03827d0f543fe5a9ae0b736dba159f83cdb0d1444fb9
@@ -904,7 +904,7 @@ filters:
   req_filters.int = 35
   misc_filters.gem_level = 6
   0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Brutality I
 id: ef5eaa12b2b60646c5dc2710069049a41526bae0d2ded32116e55eae2db1b5c2
@@ -924,7 +924,7 @@ filters:
   acquisition.name = Brutality I
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Raging Spirits
 id: 6a50ab77cf2cb9cbcbdb0414c4b8c89e3ace5fd07be0d7cc77863cae9a268e05
@@ -951,7 +951,7 @@ filters:
   req_filters.int = 41
   misc_filters.gem_level = 7
   0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Fire Attunement
 id: 5d94ba6be80c689c0149400a68210977b928c92018f23082233ab2c19e63bbf4
@@ -969,7 +969,7 @@ filters:
   acquisition.name = Fire Attunement
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill
 
 === Last Gasp
 id: ecdd3437abdad2c47986320137b0099334b89a04935be2b2b896750f02743cb2
@@ -987,4 +987,4 @@ filters:
   acquisition.name = Last Gasp
   type_filters.category: Any Gem; Support Gems
   0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
-  yes: misc_filters.identified
+  yes: misc_filters.identified, acquisition.skill

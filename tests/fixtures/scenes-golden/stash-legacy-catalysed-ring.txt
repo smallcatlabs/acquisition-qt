@@ -99,8 +99,7 @@ forum code: [linkItem location="Stash1" league="Corpus" x="10" y="9" realm="pc"]
 frame type 2, category 'rings', item level 84, 1x1, count 1
 flags: identified, crafted, path of building item
 properties:
-  Quality (Attribute Modifiers) = +20% (number 20)
-number without a property: Quality = 20
+  Quality = 20 (number 20)
 requirements: Level 65
 mod table:
   #% faster start of Energy Shield Recharge = 15

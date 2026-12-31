@@ -163,7 +163,7 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Pack Size, Item Quantity, Item Rarity | The item's *Monster Pack Size*, *Item Quantity* and *Item Rarity* (on the trade site *Increased Packsize*, *Increased Item Quantity* and *Increased Item Rarity*, too long for the form). Not the modifiers on your gear: search for those with a stat filter |
 | | Atlas Drops | The item's *Atlas Drops*, as a map has it |
 | | Area Level | The item's *Area Level*, as a contract, a blueprint or a chart has one |
-| Miscellaneous | Quality | Quality (unlisted quality counts as 0) |
+| Miscellaneous | Quality | Quality of any kind: a weapon's or armour's, a gem's, a map's, or a catalyst's (unlisted quality counts as 0) |
 | | Item Level | Item level |
 | | Gem Level | Gem level, or the *Level* property on other items |
 | | Fractured Item, Synthesised Item, Searing Exarch Item, Eater of Worlds Item, Identified, Corrupted, Twice Corrupted, Mirrored, Split, Crafted, Veiled | *Yes*: items with that flag |
@@ -172,13 +172,13 @@ pick one. The mouse wheel over a drop-down scrolls the form and picks nothing.
 | | Foulborn | *Yes*: Foulborn unique items |
 | | Influenced, Enchanted | *Yes*: items with that flag |
 | | Priced | *Yes*: items with an active buyout |
-| | Guardian, Wickerman | *Yes*: items on a character's guardian, or attached to its Wickerman |
+| | Guardian, Wickerman, Skill | *Yes*: items on a character's guardian, attached to its Wickerman, or among the skill gems of a Path of Exile 2 character |
 | | Legacy | `<any>`, *Any legacy*, or one kind of legacy item: *Crucible*, *Scourged*, *Synthesised*, *Fractured unique*, *Labyrinth enchantment*, *Incubated*, *Harvest flask enchantment*, *Discontinued*, *Renamed*, *Old variant*, *Retired modifier*, *Old modifier value*, *Base implicit* (see [Legacy items](legacy-items.md)) |
 | Stat Filters | Groups of modifier rows | What the group's type asks: *And* every row, *Not* none, *If* every row whose mod the item has, *Count* a number of rows, *Weighted Sum v2* the rows' values times their weights. Each row and each group can be switched off. See [Stat filters and pseudomods](mods-and-pseudomods.md#the-stat-filters) |
 
 The names are the trade site's where the site has the filter, but for the three
 in *Map Filters* noted above. *Tab*, *Chaos DPS*, *Influenced*, *Enchanted*,
-*Priced*, *Guardian*, *Wickerman* and *Legacy* are not filters of the site's.
+*Priced*, *Guardian*, *Wickerman*, *Skill* and *Legacy* are not filters of the site's.
 
 A min or max asked of something the item does not have:
 
@@ -282,7 +282,9 @@ to its Wickerman. Their names in the list end in *(Guardian)* or
 **Wickerman** filters, in *Miscellaneous*, find them. They cannot be priced
 (see [Items that cannot be priced](pricing.md#items-that-cannot-be-priced)).
 The names of a Path of Exile 2 character's skill gems end in *(Skill)* in the
-same way, and their location line reads *Name (Skills)*.
+same way, their location line reads *Name (Skills)*, and the **Skill** filter
+finds them. These marks are not part of the name: the *Name* filter does not
+read them, and the list is not sorted by them.
 
 ### Open and closed rows
 
@@ -360,7 +362,7 @@ Click a column header to sort by it.
 | Name | The item's name and base type |
 | Price | The [price in force](pricing.md), with its type first: `b/o 5 chaos`. A price the item takes from its tab or character is grey |
 | Last Update | When the price was last changed, as the largest unit of which a whole one has passed (`3 months ago`, `1 day ago`), a month being 30 days and a year 365; *just now* for the first seconds. Empty for a price set in the game |
-| Q | Quality |
+| Q | Quality, of whichever kind the item has: a catalyst's and a map's too |
 | Stack | How many are in the stack |
 | Corr, Mast, Ench | `C` for a corrupted item, `M` for one with a crafted mod, `En` for an enchanted one |
 | Inf | Up to two symbols: the item's influences, and the marks of a synthesised, fractured or eldritch item. It sorts by the six influences only |
