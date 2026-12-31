@@ -75,7 +75,8 @@ def tracked_changes():
 
 FAILED = re.compile(r"^\s*\d+ - (\S+) \((.*)\)\s*$")
 QT_FAIL = re.compile(r"^(?:FAIL!|QFATAL)\s*: (\w+::\w+)\(")
-TOTAL = re.compile(r"tests failed out of (\d+)")
+# CTest 4 says "tests passed out of" where none failed.
+TOTAL = re.compile(r"tests (?:passed|failed) out of (\d+)")
 
 
 def read_ctest(output):
