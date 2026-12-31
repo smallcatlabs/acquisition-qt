@@ -30,6 +30,8 @@ private slots:
     void folderIdComesFromStash();
     void folderTestFollowsTabType();
     void rebaseCopiesFolderId();
+    void copiesShareAPlaceThatNeverChanges();
+    void theSlotIsKeptForACharactersItems();
     void folderIdDoesNotAffectIdentity();
 
     void colourIsReadFromTheTabsHexDigits_data();
@@ -155,6 +157,54 @@ void ItemLocationTest::rebaseCopiesFolderId()
     folder.type = "Folder";
     location.rebaseTabMetadata(ItemLocation(folder));
     QVERIFY(location.IsFolder());
+}
+
+// #1003: the items of a reply are at one place. A copy somebody keeps (the
+// shop's capture, a bucket's old location) says what it said when it was
+// taken, whatever happens to the location it was taken from.
+void ItemLocationTest::copiesShareAPlaceThatNeverChanges()
+{
+    const ItemLocation tab(makeStash("stash00001", "Old Name", 2), "pc");
+    poe::Item wire;
+    wire.x = 3;
+    ItemLocation first = tab.getItemLocation(wire);
+    ItemLocation second = tab.getItemLocation(wire).inContainer(ItemLocation::Container::Guardian);
+    QVERIFY(first.sharesPlaceWith(tab));
+    QVERIFY(second.sharesPlaceWith(tab));
+
+    const ItemLocation kept = first;
+    first.rebaseTabMetadata(ItemLocation(makeStash("stash00001", "New Name", 5)));
+    second.sharePlaceOf(first);
+    QVERIFY(second.sharesPlaceWith(first));
+    QCOMPARE(second.tab_label(), QString("New Name"));
+    QCOMPARE(second.realm(), QString("pc"));
+    QCOMPARE(second.container(), ItemLocation::Container::Guardian);
+    QCOMPARE(kept.tab_label(), QString("Old Name"));
+    QCOMPARE(kept.tab_index(), 2);
+    QVERIFY(!kept.RendersSameAs(first));
+
+    first.setFetchId("child00001");
+    QCOMPARE(second.fetch_id(), QString("stash00001"));
+    QCOMPARE(tab.fetch_id(), QString("stash00001"));
+}
+
+// Two locations of a stash are alike whatever slot the game names; a
+// character's item is posted by its slot.
+void ItemLocationTest::theSlotIsKeptForACharactersItems()
+{
+    poe::Item wire;
+    wire.x = 0;
+    wire.y = 0;
+    wire.inventoryId = "Ring2";
+    poe::Character character;
+    character.id = "abcdef0123456789";
+    character.name = "CharOne";
+    const QString code = ItemLocation(character).getItemLocation(wire).GetForumCode("pc", "Std", 0);
+    QVERIFY2(code.contains(R"(location="Ring2")"), qPrintable(code));
+
+    const ItemLocation tab(makeStash("stash00001", "Tab", 2));
+    const QString in_stash = tab.getItemLocation(wire).GetForumCode("pc", "Std", 2);
+    QVERIFY2(in_stash.contains(R"(location="Stash3")"), qPrintable(in_stash));
 }
 
 void ItemLocationTest::folderIdDoesNotAffectIdentity()

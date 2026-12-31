@@ -1430,7 +1430,8 @@ void WorkerUpdateTest::failedUpdateDoesNotRebasePublishedLocations()
 {
     WorkerFixture f("worker-update-account-6");
 
-    const auto tab_a = json::readStash(stashJson("stashaaaa1", "Old Name", 0, QStringList{"a1"}));
+    const auto tab_a = json::readStash(
+        stashJson("stashaaaa1", "Old Name", 0, QStringList{"a1", "a2"}));
     const auto tab_b = json::readStash(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1"}));
     QVERIFY(tab_a && tab_b);
     {
@@ -1446,12 +1447,18 @@ void WorkerUpdateTest::failedUpdateDoesNotRebasePublishedLocations()
     // Hold the published item the way ItemsManager and the UI do: a
     // shared_ptr into the emitted snapshot.
     std::shared_ptr<Item> item_a;
+    std::shared_ptr<Item> item_a2;
     for (const auto &item : f.last_items) {
         if (item->id() == "a1") {
             item_a = item;
+        } else if (item->id() == "a2") {
+            item_a2 = item;
         }
     }
-    QVERIFY(item_a);
+    QVERIFY(item_a && item_a2);
+    // The two are at one place, and a copy of where they are is kept (#1003).
+    QVERIFY(item_a->location().sharesPlaceWith(item_a2->location()));
+    const ItemLocation captured = item_a->location();
 
     const std::vector<poe::StashTab> fresh_list = stashList(
         {stashJson("stashaaaa1", "New Name", 0), stashJson("stashbbbb1", "Tab B", 1)});
@@ -1479,6 +1486,9 @@ void WorkerUpdateTest::failedUpdateDoesNotRebasePublishedLocations()
                    stashOf(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1-new"})));
     QCOMPARE(f.refresh_count, 2);
     QCOMPARE(item_a->location().tab_label(), QString("New Name"));
+    QCOMPARE(item_a2->location().tab_label(), QString("New Name"));
+    QVERIFY(item_a->location().sharesPlaceWith(item_a2->location()));
+    QCOMPARE(captured.tab_label(), QString("Old Name"));
 }
 
 // A partial refresh fetches only the tabs it was asked to. A tab that was
