@@ -46,7 +46,7 @@ public:
     // The column as a value of the item, for whoever reads an item as a row
     // of named values and not as cells under headings: the local control's
     // `items` (ItemRow, src/control). Nothing of the window reads these: its
-    // headings, cells and order are name(), value() and key().
+    // headings, cells and order are name(), value() and sortKey().
     //
     // rowKey() is the column's name there, said once, here, beside its
     // heading: lower case, words joined by `_`, the words a player would use
@@ -68,40 +68,23 @@ public:
     enum class RowKind { Text, Number, Flag };
     virtual QString rowKey() const = 0;
     virtual RowKind rowKind() const { return RowKind::Text; }
-    // The column's order compared item by item: the oracle the sort keys
-    // are tested against (keyedOrderMatchesComparatorOrder). Only tests
-    // call it; every sort in the application orders by key.
-    virtual bool lt(const Item *lhs, const Item *rhs) const;
-    // The item's sort key (M3 D1), the order every sort in the application
-    // uses: the column's head tuple, then the tie-break. Each family builds
-    // its head from the helper its lt also calls (parts, head), and the
-    // tie-break is Item::tie_break, the one operator< compares; a key
-    // ordering otherwise than lt is a defect the oracle test catches.
-    virtual ItemSortKey key(const Item &item) const;
+    // The order of the column, which every sort in the application uses:
+    // whether `lhs` is shown above `rhs`, and `items` put in that order. They
+    // agree (sortAgreesWithComparingTwoItems). Items that tie keep the order
+    // they had (M3 D5). A sort reads each item once; to compare two reads both,
+    // which is for finding the place of a few items among many.
+    bool before(const Item &lhs, const Item &rhs, Qt::SortOrder order) const;
+    void sort(Items &items, Qt::SortOrder order) const;
+    // Read from the shown value: a number, with or without a sign or `%`; the
+    // mean of a range (`12-24`); of a stack (`5/40`) the item's name and then
+    // the first number; any other text as it is.
+    virtual SortKey sortKey(const Item &item) const;
     virtual ~Column() = default;
 
 protected:
-    // The value lt and key sort by. Defaults to the displayed value; a
+    // The value the column sorts by. Defaults to the displayed value; a
     // column that displays only an icon returns its sortable text here.
     virtual QVariant sortValue(const Item &item) const { return value(item); }
-
-    // The key's tie-break, Item::tie_break copied into owned strings (M3
-    // D5), shared by every key implementation. Takes the already-computed
-    // PrettyName so the caller can share its buffer with the head (M3 D1's
-    // s2/suffix sharing); uid is a CoW copy of the Item's own member.
-    static ItemSortKey::Suffix suffix(const Item &item, const QString &pretty);
-
-private:
-    using sort_tuple = std::tuple<double, QString, double, QString, const Item &>;
-    struct MultivalueParts
-    {
-        double d1 = 0.0;
-        QString s1;
-        double d2 = 0.0;
-        QString s2;
-    };
-    MultivalueParts parts(const Item *item, const QString &pretty) const;
-    sort_tuple multivalue(const Item *item) const;
 };
 
 // What a column's cell says of an item as a row holds it, by the column's
@@ -262,14 +245,9 @@ public:
     QVariant value(const Item &item) const override;
     QColor color(const Item &item) const override;
     bool buyoutDependent() const override { return true; }
-    bool lt(const Item *lhs, const Item *rhs) const override;
-    ItemSortKey key(const Item &item) const override;
+    SortKey sortKey(const Item &item) const override;
 
 private:
-    // The comparator's head tuple, shared by lt (via multivalue) and key
-    // so Price ordering is defined once.
-    ItemSortKey::PriceHead head(const Item &item) const;
-    std::tuple<int, double, const Item &> multivalue(const Item *item) const;
     const BuyoutManager &m_bo_manager;
 };
 
@@ -288,13 +266,9 @@ public:
     QVariant value(const Item &item) const override;
     bool buyoutDependent() const override { return true; }
     bool relativeToNow() const override { return true; }
-    bool lt(const Item *lhs, const Item *rhs) const override;
-    ItemSortKey key(const Item &item) const override;
+    SortKey sortKey(const Item &item) const override;
 
 private:
-    // The comparator's head tuple, shared by lt and key so Date ordering
-    // is defined once.
-    ItemSortKey::DateHead head(const Item &item) const;
     const BuyoutManager &m_bo_manager;
 };
 

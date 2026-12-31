@@ -24,8 +24,7 @@ struct ModelProbes
 {
     bool enabled = false;
 
-    std::int64_t comparator_calls = 0; // Column::lt / PriceColumn::lt / DateColumn::lt entries
-    std::int64_t bucket_sorts = 0;     // Bucket::Sort entries
+    std::int64_t bucket_sorts = 0; // Bucket::Sort entries
     // Bucket::Sort entries keyed by the bucket's stable (type, id) display
     // key; the By-Item flat bucket reports KeyFor(ItemLocation{}).
     std::map<LocationInventory::Key, std::int64_t> bucket_sorts_by_location;
@@ -37,10 +36,6 @@ struct ModelProbes
     std::int64_t scroll_captures = 0;    // TreeViewController::SaveViewScroll
     std::int64_t scroll_restores = 0;    // TreeViewController::RestoreViewScroll
     std::int64_t reselects = 0;          // TreeViewController::ReselectCurrentItem
-
-    std::int64_t key_builds = 0; // key-vector builds, keyed like bucket sorts
-    std::map<LocationInventory::Key, std::int64_t> key_builds_by_location;
-    std::int64_t keyed_compares = 0; // tuple comparisons inside a keyed sort
 
     // Batched reorder/model-update emissions, once per outer buyout batch
     // (MainWindow::OnBuyoutsChanged).
@@ -70,30 +65,17 @@ struct ModelProbes
     // after (TreeViewController).
     std::int64_t selection_restore_steps = 0;
 
-    // A gauge, not a counter: estimated bytes of resident sort keys (D1),
-    // adjusted at hydration, entry rebuild, and eviction (ResidentKeyStore).
-    // Maintained even with probes disabled: it must balance, or enabling probes
-    // while keys are resident would drive it negative at the next eviction. The
-    // cost is O(1) per key build, never per comparison, so measurement windows
-    // stay unperturbed.
-    std::int64_t live_key_bytes = 0;
-
     static ModelProbes &instance()
     {
         static ModelProbes probes;
         return probes;
     }
 
-    // Clears the counters. `enabled` and the live_key_bytes gauge
-    // survive: the gauge tracks live key ownership, so a
-    // test's counter reset must not falsify it — zeroing it while keys
-    // are resident would drive it negative at the next eviction.
+    // Clears the counters; `enabled` stays as it is.
     void reset()
     {
         const bool was_enabled = enabled;
-        const std::int64_t live = live_key_bytes;
         *this = ModelProbes();
         enabled = was_enabled;
-        live_key_bytes = live;
     }
 };

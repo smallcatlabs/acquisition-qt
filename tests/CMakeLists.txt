@@ -208,7 +208,7 @@ target_link_libraries(gamedata_benchmark PRIVATE acquisition_core)
 
 # What an item costs in memory and time at 26,000, 260,000 and a million
 # items (#1003): builds a world of items from real replies and measures the
-# load, the texts, a refilter by kind of filter, the sort keys and a delta
+# load, the texts, a refilter by kind of filter, a sort and a delta
 # (items_benchmark.cpp says what and how). A hand-run measurement like
 # gamedata_benchmark above, built explicitly with --target items_benchmark in
 # a Release build. It reads the fixtures of this source tree unless told

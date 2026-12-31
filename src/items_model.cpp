@@ -395,16 +395,11 @@ void ItemsModel::sort(int column, Qt::SortOrder order)
     }
 
     spdlog::debug("Sorting items model by column {}", column);
-    // M3 D1 rules 2-3: a column switch discards every resident key vector
-    // (keys are derived from the outgoing column); any (column, order)
-    // change invalidates every bucket's order at once. The post-refilter
-    // indicator pass arrives with neither changed and clears nothing —
-    // fresh buckets are already unsorted, and untouched valid buckets
+    // Any (column, order) change invalidates every bucket's order at once. The
+    // post-refilter indicator pass arrives with neither changed and clears
+    // nothing — fresh buckets are already unsorted, and untouched valid buckets
     // (a background search re-activating after a scoped buyout batch)
     // keep their skip.
-    if (column != m_sort_column) {
-        m_search.EvictResidentKeys();
-    }
     if ((column != m_sort_column) || (order != m_sort_order)) {
         m_search.InvalidateAllOrder();
     }
@@ -451,10 +446,7 @@ void ItemsModel::OnBucketExpanded(int row)
         return;
     }
     m_search.MarkBucketExpanded(row);
-    // M3 D2 rule 2: an invalid flag sorts the bucket first (building its keys,
-    // which stay resident); a valid flag does no sort work and builds no keys,
-    // and the bucket stays sorted-but-keyless until something that consumes
-    // keys hydrates it.
+    // M3 D2 rule 2: only an invalid flag sorts the bucket.
     if (!m_search.bucket(row).sorted()) {
         ApplySort(m_sort_column, m_sort_order, row);
     }

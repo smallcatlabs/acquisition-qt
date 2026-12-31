@@ -27,7 +27,8 @@ intent is extended to the other selected rows within their tab (#282 —
 see the marker after R1-3). D5 is amended December 27, 2026: ties keep
 the order they had, and the hash is gone (see the marker in D5). D3 and
 D6 are amended December 30, 2026: nothing indexes the visible items by id
-(#1003 — see the marker in D3).
+(#1003 — see the marker in D3). D1, D2 and D4 are amended the same day: no
+sort key outlives the sort it was made for (#1003 — see the marker in D1).
 Review rounds 1–3 (external; R1-1…R1-8, R2-1…R2-6, and
 R3-1…R3-4, all eighteen verified and accepted) are incorporated
 throughout. Round 1's largest changes: D3's source-scoped
@@ -90,34 +91,25 @@ wins.
 
 **Keys and sorting**
 
-- A sort never calls `Column::lt` per comparison. `Bucket::Sort` and
-  the merges order `ItemSortKey`s built by `Column::key`. A key is the
-  comparator's own tuple plus the `(PrettyName, uid)` suffix.
-  The keys are the order the application uses; the comparators are
-  the oracle the keys are tested against, and only tests call them.
-  The tie-break has one definition, `Item::tie_break`, which both the
-  suffix and `Item::operator<` use (#577). Keys carry no wire or
-  `poe::*` types. (D1, D5)
+- `Column` says the order of a column, in one place: `Column::sort` puts
+  items in it and `Column::before` compares two. Both read
+  `Column::sortKey`, and break ties by name and then id, as
+  `Item::operator<` does. A sort reads each item once and compares numbers: each distinct text is ranked first.
+  A merge finds the place of its few arrivals with `Column::before`.
+  (D1 as amended, D5; `sortAgreesWithComparingTwoItems`)
 - `Item::operator<` ties on `(name, uid)`, and every sort of items is
   stable: items equal in the sorted column, name and id keep the order
   they had. (D5 as amended; `tieBreakOrdersByNameThenId`,
   `tiesKeepTheirOrder`)
-- Key residency and sorted validity are separate. Keys live only for
-  the active search's materialized buckets: an expanded By-Tab bucket
-  or the By-Item flat bucket. Collapse, deactivation
-  (`Search::EvictResidentKeys`) and leaving a view mode evict keys;
-  order and the sorted flag persist. Whatever consumes keys hydrates
-  missing ones first; nothing builds keys ahead of need. (D1, D2)
-- Activation: a dirty search refilters once; a clean By-Item search
-  hydrates its flat bucket's keys (`Search::HydrateFlatBucketKeys`).
-  (D1, D4)
+- No key is kept: collapse, deactivation and leaving a view mode have
+  nothing to give up, and showing a clean search again has nothing to
+  build. The order and the sorted flag persist. (D1 and D2 as amended)
 - Only visible order is paid for. A collapsed bucket keeps arrival
   order with its flag cleared and is sorted on expansion if invalid
   (`ItemsModel::OnBucketExpanded`). The flat bucket is always sorted.
   (D2)
-- A column switch evicts every key vector and clears every flag; a
-  direction flip clears flags and re-sorts materialized buckets on
-  their resident keys (`ItemsModel::sort`). (D1, D2)
+- A switch of the column or a flip of the direction clears every flag and
+  re-sorts the materialized buckets (`ItemsModel::sort`). (D1, D2)
 - A search is filtered when any filter is active. Filtered searches
   are default-expanded and hide empty buckets. (D2 rule 5, amended)
 
@@ -182,8 +174,8 @@ wins.
   one command is one model update. The snapshot's pricing in
   `ItemsManager` runs inside one batch. (D1 rule 4)
 - A buyout batch repaints affected Price and Date cells under any sort
-  column, and reorders only when Price or Date sorts, after rebuilding
-  the affected resident keys (`Search::InvalidateBuyoutOrder`). (D1)
+  column, and reorders only when Price or Date sorts, and then only the
+  affected buckets (`Search::InvalidateBuyoutOrder`). (D1)
 - With a price-dependent filter active, a price change is followed by
   one row-operation reconciliation after the command returns, or at the
   end of a running refresh (`ReconcileAfterPriceChange`). (D1, #268)
@@ -286,6 +278,28 @@ M3's concern is model operations, not pricing).
 ## Decisions
 
 ### D1. The central lever: precomputed, cached sort keys (hold point, lever A)
+
+*(Post-freeze amendment, December 30, 2026, #1003: keys are still built
+once for a sort and compared as plain values, but none is kept after it.
+The residency rules below, the key effects of the invalidation contract, the
+gauge of live key bytes and the memory budget no longer apply; nor do D2's
+and D4's words on keys that stay, leave or are hydrated. Orders, flags and
+what clears them stand unchanged. `Column::lt` and `multivalue`, which only
+tests called, are gone, and so is `Item::tie_break`: the tie-break is
+`Item::operator<`, and the test below holds the sort to it. The order did not change. It is written out in
+`aColumnOrdersNumbersRangesStacksAndTexts`; `sortAgreesWithComparingTwoItems`
+replaces `keyedOrderMatchesComparatorOrder`, and the tests of residency
+(`keyResidencyFollowsMaterialization`, `reexpandedBucketFlipHydratesOnce`,
+`residentKeysScopedToActiveSearch`) gave way to
+`directionFlipSortsExpandedBucketOnce` and
+`reactivatedCleanSearchSortsNothing`. Reason: the kept keys saved only the
+building of them, which the texts items now share made cheap. A sort ranks
+each distinct text once, so that rows compare numbers. By Item, a refilter's
+sort of a million items went from about 1,000 ms to about 330 ms, and the
+keys, about 250 MB, are no longer held. The gain grows with how often names
+repeat: where nearly every item has a name of its own, a first sort takes
+about as long as before, and turning the direction round, which used the
+kept keys, takes longer.)*
 
 Sorting never calls `Column::lt` per comparison. When a bucket sorts,
 a key vector is built for its items and `Bucket::Sort` orders

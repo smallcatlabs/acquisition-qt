@@ -324,16 +324,9 @@ public:
     const QString &item_class() const { return m_item_class; }
     int count() const { return m_count; }
     int ilvl() const { return m_ilvl; }
-    // The tie-break every order of items ends on, as references: name,
-    // then id (M3 D5). Items it leaves equal, such as two of one name that
-    // have no id, keep the order they had: every sort of items is stable.
-    // It is the tie-break's one definition: operator< compares two of
-    // these, and Column::suffix copies one into the sort key. pretty_name is
-    // this item's PrettyName(), which the caller computes once and keeps
-    // alive while the tuple is used; a temporary is refused.
-    using TieBreak = std::tuple<const QString &, const QString &>;
-    TieBreak tie_break(const QString &pretty_name) const { return {pretty_name, m_uid}; }
-    TieBreak tie_break(const QString &&pretty_name) const = delete;
+    // The tie-break every order of items ends on: name, then id (M3 D5).
+    // Items it leaves equal, such as two of one name that have no id, keep the
+    // order they had: every sort of items is stable.
     bool operator<(const Item &other) const;
     // Whether Path of Building imports this item: decided by its item class
     // (GameData::ClassOf) when the item was built.

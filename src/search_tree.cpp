@@ -694,43 +694,32 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
         // cannot establish the bucket's global order when sibling sources' rows
         // interleave under the sort; merging them into the retained rows' order
         // does.
-        bucket.EnsureResidentKeys(*col); // key-consuming op hydrates first
         const Qt::SortOrder order = m_model.GetSortOrder();
-        auto &probes = ModelProbes::instance();
-        const auto less = [&probes, order](const ItemSortKey &lhs, const ItemSortKey &rhs) {
-            if (probes.enabled) {
-                ++probes.keyed_compares;
-            }
-            return (order == Qt::AscendingOrder) ? (lhs < rhs) : (rhs < lhs);
-        };
-        if (probes.enabled) {
-            // The merge is this bucket's order-refresh event: fresh keyed
+        if (auto &probes = ModelProbes::instance(); probes.enabled) {
+            // The merge is this bucket's order-refresh event: fresh
             // order as part of application (staleOrderNeverSurvivesDelta).
             ++probes.bucket_sorts;
             ++probes.bucket_sorts_by_location[LocationInventory::KeyFor(bucket.location())];
         }
 
-        std::vector<std::pair<ItemSortKey, std::shared_ptr<Item>>> arrivals;
-        arrivals.reserve(accepted.size());
-        for (const auto &item : accepted) {
-            arrivals.emplace_back(col->key(*item), item);
-        }
-        std::stable_sort(arrivals.begin(),
-                         arrivals.end(),
-                         [&less](const auto &lhs, const auto &rhs) {
-                             return less(lhs.first, rhs.first);
-                         });
+        Items arrivals = accepted;
+        col->sort(arrivals, order);
 
         // Insertion positions against the retained order, computed before
-        // any insertion mutates the key vector; nondecreasing because the
-        // arrivals are sorted.
-        const auto &retained = bucket.residentKeys();
+        // any insertion changes it; nondecreasing because the arrivals are
+        // sorted.
+        const Items &retained = bucket.items();
         std::vector<int> positions;
         positions.reserve(arrivals.size());
         for (const auto &arrival : arrivals) {
-            positions.push_back(static_cast<int>(
-                std::upper_bound(retained.begin(), retained.end(), arrival.first, less)
-                - retained.begin()));
+            positions.push_back(
+                static_cast<int>(std::upper_bound(retained.begin(),
+                                                  retained.end(),
+                                                  arrival,
+                                                  [col, order](const auto &lhs, const auto &rhs) {
+                                                      return col->before(*lhs, *rhs, order);
+                                                  })
+                                 - retained.begin()));
         }
 
         int offset = 0;
@@ -740,18 +729,11 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
             while ((end < arrivals.size()) && (positions[end] == positions[start])) {
                 ++end;
             }
-            Items run_items;
-            std::vector<ItemSortKey> run_keys;
-            run_items.reserve(end - start);
-            run_keys.reserve(end - start);
-            for (size_t n = start; n < end; ++n) {
-                run_keys.push_back(std::move(arrivals[n].first));
-                run_items.push_back(std::move(arrivals[n].second));
-            }
+            const Items run_items(arrivals.begin() + start, arrivals.begin() + end);
             const int first = positions[start] + offset;
             const int last = first + static_cast<int>(end - start) - 1;
             m_model.BeginInsertItemRows(bucket_row, first, last);
-            bucket.InsertRows(first, run_items, &run_keys);
+            bucket.InsertRows(first, run_items);
             m_model.EndInsertItemRows();
             for (const auto &item : run_items) {
                 m_visible_count += item->count();
@@ -765,7 +747,7 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
         const int first = static_cast<int>(bucket.items().size());
         const int last = first + static_cast<int>(accepted.size()) - 1;
         m_model.BeginInsertItemRows(bucket_row, first, last);
-        bucket.InsertRows(first, accepted, nullptr);
+        bucket.InsertRows(first, accepted);
         m_model.EndInsertItemRows();
         for (const auto &item : accepted) {
             m_visible_count += item->count();

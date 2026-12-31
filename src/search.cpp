@@ -246,31 +246,8 @@ void Search::MarkBucketExpanded(int row)
 void Search::MarkBucketCollapsed(int row)
 {
     if (has_bucket(row)) {
-        Bucket &bucket = active_buckets()[row];
-        bucket.SetExpanded(false);
-        // Collapse is a view event, not a model event (D2 rule 3): the
-        // keys evict, the sorted order and flag persist.
-        bucket.EvictKeys();
-    }
-}
-
-void Search::EvictResidentKeys()
-{
-    for (auto &bucket : m_bucket_by_tab) {
-        bucket.EvictKeys();
-    }
-    for (auto &bucket : m_bucket_by_item) {
-        bucket.EvictKeys();
-    }
-}
-
-void Search::HydrateFlatBucketKeys()
-{
-    if ((m_current_mode != ViewMode::ByItem) || m_bucket_by_item.empty()) {
-        return;
-    }
-    if (const Column *col = columnAt(m_model.GetSortColumn())) {
-        m_bucket_by_item.front().EnsureResidentKeys(*col);
+        // A view event, not a model event: the order persists (D2 rule 3).
+        active_buckets()[row].SetExpanded(false);
     }
 }
 
@@ -303,14 +280,12 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
     // below walks anyway.
     bool every_bucket = changes.everything;
     std::set<LocationInventory::Key> affected_tabs;
-    std::set<QString> ids = changes.item_ids;
     if (!every_bucket && !changes.tab_ids.empty()) {
         if (m_tab_buckets_stale) {
             for (const Bucket &bucket : m_bucket_by_item) {
                 for (const auto &item : bucket.items()) {
                     if (changes.tab_ids.contains(item->location().id())) {
                         affected_tabs.insert(LocationInventory::KeyFor(item->location()));
-                        ids.insert(item->id());
                     }
                 }
             }
@@ -318,9 +293,6 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
             for (const Bucket &bucket : m_bucket_by_tab) {
                 if (changes.tab_ids.contains(bucket.location().id())) {
                     affected_tabs.insert(LocationInventory::KeyFor(bucket.location()));
-                    for (const auto &item : bucket.items()) {
-                        ids.insert(item->id());
-                    }
                 }
             }
         }
@@ -346,7 +318,6 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
                               || affected_tabs.contains(
                                   LocationInventory::KeyFor(bucket.location()));
         if (affected) {
-            bucket.RebuildKeyEntries(*col, ids, every_bucket);
             bucket.InvalidateOrder();
             if (!by_item && bucket.expanded()) {
                 resort_rows.push_back(static_cast<int>(row));
@@ -356,7 +327,6 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
     const bool flat_affected = every_bucket || !affected_tabs.empty();
     for (auto &bucket : m_bucket_by_item) {
         if (flat_affected) {
-            bucket.RebuildKeyEntries(*col, ids, every_bucket);
             bucket.InvalidateOrder();
             if (by_item) {
                 resort_rows.push_back(0);
@@ -637,8 +607,8 @@ Search::DeltaApplication Search::ApplyFlatDelta(const FetchSourceKey &source, co
 
     // Erase the source's rows and merge the accepted arrivals in ONE O(n + d)
     // rebuild (D4 rule 2), notified as contiguous-run removeRows/insertRows
-    // batches — never a per-run vector splice against the collection-sized item
-    // and key vectors.
+    // batches — never a per-run vector splice against the collection-sized
+    // item vector.
     Bucket &flat = m_bucket_by_item.front();
     const Column *merge_column = flat.sorted() ? columnAt(m_model.GetSortColumn()) : nullptr;
     const Items removed_items = flat.ReplaceSourceRows(
@@ -696,8 +666,8 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
             return result; // fail-safe dirty (D3)
         }
         const std::set<FetchSourceKey> allowed(expected.begin(), expected.end());
-        // A replace with no arrivals: order and resident keys survive (the
-        // compaction keeps them aligned), and the erase never splices per run.
+        // A replace with no arrivals: the order survives, and the erase never
+        // splices per run.
         const Items removed_items = m_bucket_by_item.front().ReplaceSourceRows(
             [&parent_key, &allowed](const Item &item) {
                 if (LocationInventory::KeyFor(item.location()) != parent_key) {
@@ -1094,11 +1064,6 @@ void Search::SetViewMode(ViewMode mode)
         return;
     }
     m_model.beginUpdate();
-    // Leaving a mode dematerializes its buckets: keys evict, orders and
-    // flags persist (D1: a view event, like collapse).
-    for (auto &bucket : active_buckets()) {
-        bucket.EvictKeys();
-    }
     m_current_mode = mode;
     // An items-dirty search skips the rebuilds and sort: its whole collection
     // is stale (application was skipped), so working from it would present
@@ -1124,10 +1089,6 @@ void Search::SetViewMode(ViewMode mode)
             if (col && !m_bucket_by_item.empty() && !m_bucket_by_item.front().sorted()) {
                 m_bucket_by_item.front().Sort(*col, m_model.GetSortOrder());
             }
-            // Keys are resident whenever the search is active (D4 rule 1). The
-            // sort above hydrated; a valid flag skipped it, leaving
-            // sorted-but-keyless, so hydrate here.
-            HydrateFlatBucketKeys();
         } else if (m_tab_buckets_stale) {
             // By-Item deltas maintained the flat bucket only: the By-Tab side
             // rebuilds from the maintained collection — membership is

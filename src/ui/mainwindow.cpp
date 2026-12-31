@@ -931,9 +931,7 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
     }
     // The batch response (D1 rule 4), column-gated at the batch boundary:
     // affected Price/Date cells repaint under any sort column; with Price or
-    // Date active, the affected items' entries in every resident key vector
-    // rebuild BEFORE the batch's one reorder, so a re-sort never runs on stale
-    // resident keys, and the per-bucket flags scope that reorder to the
+    // Date active, the per-bucket flags scope the batch's one reorder to the
     // affected materialized buckets alone. The reorder is the tree's to do: it
     // waits while a mouse press is open on the rows (#639).
     for (const auto &search : m_searches) {
@@ -943,10 +941,8 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
         const bool buyout_ordered = sorted_by && sorted_by->buyoutDependent();
         std::vector<int> resort_rows;
         if (buyout_ordered) {
-            // Rebuild resident entries and clear affected flags — for a
-            // background search this touches flags only (its keys were
-            // evicted at deactivation). The returned rows are the
-            // affected materialized buckets: the exact reorder scope.
+            // The returned rows are the affected materialized buckets: the
+            // exact reorder scope.
             resort_rows = search->InvalidateBuyoutOrder(changes, sort_column);
         }
         if (search.get() == CurrentSearch()) {
@@ -1342,11 +1338,6 @@ void MainWindow::RefilterCurrentSearch()
     m_search_form->saveTo(*CurrentSearch());
     CurrentSearch()->FilterItems(m_items_manager.items());
     m_tree->ShowModel();
-    // Dirtiness is decided by here: a dirty search refiltered above and the
-    // indicator pass's sort supplied its keys; a clean By-Item search hydrates
-    // the flat bucket's keys here, so no delta ever meets a keyless flat bucket
-    // (D4 rule 1). No-op in By-Tab mode and when keys are resident.
-    CurrentSearch()->HydrateFlatBucketKeys();
 
     ui->viewComboBox->setCurrentIndex(static_cast<int>(CurrentSearch()->GetViewMode()));
 

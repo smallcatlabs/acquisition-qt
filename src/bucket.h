@@ -6,57 +6,11 @@
 
 #include <cstdint>
 #include <functional>
-#include <set>
 #include <vector>
 
 #include "column.h"
 #include "item.h"
 #include "itemlocation.h"
-#include "sortkey.h"
-
-// The bucket's resident sort keys (M3 D1): index-aligned
-// with the bucket's items, derived from exactly one column. `column` doubles
-// as the residency marker — null means evicted. The store owns its share of
-// the live-key-bytes gauge (ModelProbes::live_key_bytes) and releases it on
-// eviction, move, and destruction, so the gauge balances however a bucket
-// dies (refilter rebuild, search deletion, mode switch).
-struct ResidentKeyStore
-{
-    std::vector<ItemSortKey> keys;
-    const Column *column{nullptr};
-    std::int64_t bytes{0};
-
-    ResidentKeyStore() = default;
-    ResidentKeyStore(const ResidentKeyStore &) = delete;
-    ResidentKeyStore &operator=(const ResidentKeyStore &) = delete;
-    ResidentKeyStore(ResidentKeyStore &&other) noexcept
-        : keys(std::move(other.keys))
-        , column(other.column)
-        , bytes(other.bytes)
-    {
-        other.keys.clear();
-        other.column = nullptr;
-        other.bytes = 0;
-    }
-    ResidentKeyStore &operator=(ResidentKeyStore &&other) noexcept
-    {
-        if (this != &other) {
-            Release();
-            keys = std::move(other.keys);
-            column = other.column;
-            bytes = other.bytes;
-            other.keys.clear();
-            other.column = nullptr;
-            other.bytes = 0;
-        }
-        return *this;
-    }
-    ~ResidentKeyStore() { Release(); }
-
-    bool resident() const { return column != nullptr; }
-    // Evicts the keys and returns their bytes to the gauge.
-    void Release();
-};
 
 // A bucket holds set of filtered items.
 // Items are "bucketed" by their location: stash tab / character.
@@ -106,21 +60,16 @@ public:
     std::uint64_t parentSerial() const { return m_parent_serial; }
     void SetParentSerial(std::uint64_t serial) { m_parent_serial = serial; }
 
-    // Row-level content operations for the delta path (D3). Both keep
-    // the resident key vector index-aligned with the items and the
-    // live-key-bytes gauge balanced. InsertRows takes the arrivals' keys
-    // when the caller merged into a key-resident bucket; passing no keys
-    // into a key-resident bucket evicts (the alignment cannot be kept).
-    // Per-call vector splices: fine for By-Tab buckets (capped at 576
-    // rows), never for the flat bucket — that is ReplaceSourceRows.
+    // Row-level content operations for the delta path (D3). Per-call vector
+    // splices: fine for By-Tab buckets (capped at 576 rows), never for the
+    // flat bucket — that is ReplaceSourceRows.
     void RemoveRows(int first, int count);
-    void InsertRows(int first, const Items &items, const std::vector<ItemSortKey> *keys = nullptr);
+    void InsertRows(int first, const Items &items);
 
     // The flat bucket's replace (D4 rule 2): removes every row matching
-    // `predicate` and inserts `arrivals` — merged into the resident sorted
-    // order when `column` is non-null (hydrating first), appended
-    // arrival-ordered with order invalidated and keys evicted when null. The
-    // item and key vectors are rebuilt in ONE O(n + d) pass, while the
+    // `predicate` and inserts `arrivals` — merged into the sorted order when
+    // `column` is non-null, appended arrival-ordered with order invalidated
+    // when null. The items are rebuilt in ONE O(n + d) pass, while the
     // callbacks are driven with the contiguous-run removeRows/insertRows
     // batches of a run-by-run splice; between each begin/end pair the bucket
     // answers size()/item() through a row translation over the outgoing and
@@ -137,21 +86,12 @@ public:
                             const std::function<void(int, int)> &begin_insert,
                             const std::function<void()> &end_insert);
 
-    // Every operation that consumes keys hydrates missing ones first (D1).
-    // Public because the delta merge consumes keys outside Sort.
-    void EnsureResidentKeys(const Column &column) { HydrateKeys(column); }
-    const std::vector<ItemSortKey> &residentKeys() const { return m_keys.keys; }
-
-    // Sorts unconditionally on this column's keys, hydrating the resident
-    // vector if evicted and reusing it otherwise (D1), and sets the sorted
+    // Sorts unconditionally by this column (Column::sort) and sets the sorted
     // flag. The D2 skip-when-valid lives in the callers (Search, ItemsModel),
     // which own flag validity against the model's current (column, order).
     void Sort(const Column &column, Qt::SortOrder order);
 
-    // D2's per-bucket sorted-validity flag. Sorted-order validity and key
-    // residency are independent axes (D1): sorted-but-keyless is a
-    // legitimate state, entered by expanding with a valid flag or by
-    // collapse/deactivation eviction.
+    // D2's per-bucket sorted-validity flag.
     bool sorted() const { return m_sorted; }
     void InvalidateOrder() { m_sorted = false; }
 
@@ -163,20 +103,7 @@ public:
     bool expanded() const { return m_expanded; }
     void SetExpanded(bool expanded) { m_expanded = expanded; }
 
-    // Collapse/deactivation eviction (D1): keys leave, order and
-    // flag persist.
-    void EvictKeys() { m_keys.Release(); }
-
-    // The buyout key effect (D1 rule 4): rebuild the resident entries of the
-    // affected items — every entry when `everything` — so a batch's
-    // re-sort never runs on stale resident keys. No-op when evicted (a
-    // collapsed bucket's keys stay absent); keys resident for another
-    // column are evicted instead of patched.
-    void RebuildKeyEntries(const Column &column, const std::set<QString> &ids, bool everything);
-
 private:
-    void HydrateKeys(const Column &column);
-
     // Active ReplaceSourceRows notification window (null otherwise):
     // size()/has_item()/item() answer through it. Defined in bucket.cpp;
     // points at a stack object alive for the call's duration.
@@ -184,7 +111,6 @@ private:
 
     Items m_items;
     ItemLocation m_location;
-    ResidentKeyStore m_keys;
     const ReplaceWindow *m_replace_window{nullptr};
     std::uint64_t m_serial{0};
     std::uint64_t m_parent_serial{0};

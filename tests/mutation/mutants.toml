@@ -323,7 +323,7 @@ new = 'std::set<LocationInventory::Key> expanded;'
 id = "SRCH09"
 area = "search"
 kind = "logic"
-file = "src/bucket.cpp"
+file = "src/column.cpp"
 what = "Sorting a column ascending sorts descending and vice versa"
 old = 'if (order == Qt::AscendingOrder) {'
 new = 'if (order == Qt::DescendingOrder) {'

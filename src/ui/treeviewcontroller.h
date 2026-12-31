@@ -54,7 +54,7 @@ public:
     bool refreshOpen() const { return m_refresh_open; }
 
     // Leaves the shown search: its expansion, scroll and current row are
-    // kept in its view state, and its keys evicted (M3 D1).
+    // kept in its view state.
     void LeaveSearch();
     // Shows `incoming`, whose saved current row becomes current. `activate`
     // makes it ready to be shown (and resets its model through ResetModel);

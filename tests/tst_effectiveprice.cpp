@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Tom Holz
 
+#include <limits>
 #include <QApplication>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -167,19 +168,19 @@ namespace {
         const PriceColumn price(manager);
         QCOMPARE(price.value(*item).toString(), e.text);
         QCOMPARE(price.color(*item) == QColor(0xaa, 0xaa, 0xaa), e.grey);
-        const auto head = std::get<ItemSortKey::PriceHead>(price.key(*item).head);
-        QCOMPARE(std::get<0>(head), e.rank);
-        QCOMPARE(std::get<1>(head), e.value);
+        QCOMPARE(price.sortKey(*item).number, static_cast<double>(e.rank));
+        QCOMPARE(price.sortKey(*item).second, e.value);
 
         const DateColumn date(manager);
         QCOMPARE(date.value(*item).isValid(), e.dated);
-        const QDateTime when = std::get<0>(std::get<ItemSortKey::DateHead>(date.key(*item).head));
+        const double when = date.sortKey(*item).number;
         if (e.date_head == "null") {
-            QVERIFY(!when.isValid());
+            QCOMPARE(when, -std::numeric_limits<double>::infinity());
         } else if (e.date_head == "fixed") {
-            QCOMPARE(when, QDateTime::fromSecsSinceEpoch(1));
+            QCOMPARE(when, 1000.0);
         } else {
-            QVERIFY2(when >= start.addSecs(-1), qPrintable(when.toString()));
+            QVERIFY2(when >= static_cast<double>(start.addSecs(-1).toMSecsSinceEpoch()),
+                     qPrintable(QString::number(when)));
         }
 
         const FilterCatalog catalog = BuildFilterCatalog(manager, emptyGameData());
@@ -761,7 +762,7 @@ void EffectivePriceTest::aRatioPricesOnlyAnItemThatStacks()
     QCOMPARE(manager.Effective(*stack).source, PriceSource::Note);
     const PriceColumn column(manager);
     QCOMPARE(column.value(*stack).toString(), QString("price 22/10 chaos"));
-    QCOMPARE(std::get<1>(std::get<ItemSortKey::PriceHead>(column.key(*stack).head)), 2.2);
+    QCOMPARE(column.sortKey(*stack).second, 2.2);
     BuyoutTargets targets;
     targets.items.push_back(stack.get());
     const ApplyBuyoutResult edit = ApplyBuyout(manager, f.items, targets, makeChaosEdit(9));
