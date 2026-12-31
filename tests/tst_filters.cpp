@@ -290,12 +290,12 @@ void FiltersTest::anItemWithoutALevelIsWithinNoBoundOfIt()
     const FilterSpec &level = catalog[catalog.indexOf("misc_filters.ilvl")];
     const auto scrolls = readSceneItem("character-wickerman.json", "Scroll of Wisdom");
     QCOMPARE(scrolls->ilvl(), 0);
-    QVERIFY(!MatchesFilter(*scrolls, level, MinMaxState{.max = 50.0}));
-    QVERIFY(!MatchesFilter(*scrolls, level, MinMaxState{.min = 0.0}));
+    QVERIFY(!MatchesFilter(*scrolls, level, MinMaxState{.min = {}, .max = 50.0}));
+    QVERIFY(!MatchesFilter(*scrolls, level, MinMaxState{.min = 0.0, .max = {}}));
     QVERIFY(MatchesFilter(*scrolls, level, MinMaxState{}));
 
     const auto axe = readSceneItem("character-wickerman.json", "Boarding Axe");
-    QVERIFY(MatchesFilter(*axe, level, MinMaxState{.max = 100.0}));
+    QVERIFY(MatchesFilter(*axe, level, MinMaxState{.min = {}, .max = 100.0}));
 }
 
 void FiltersTest::categoryFilter()
