@@ -168,6 +168,10 @@ public:
     // the per-item fields. Items rebased one by one would each have a place.
     void sharePlaceOf(const ItemLocation &other) { m_place = other.m_place; }
     bool sharesPlaceWith(const ItemLocation &other) const { return m_place == other.m_place; }
+    // Tells places apart without reading them, while the locations live. Two
+    // places can be of one tab (a parent's children, or a tab before and
+    // after a refresh), so this is not the tab's identity.
+    const void *placeKey() const { return m_place.constData(); }
 
 private:
     struct Place : QSharedData
