@@ -55,11 +55,11 @@ struct PropertyLine
     // The name it is looked up by, which is not always the one it shows
     // (Item::property_text, Item::requirement). None for a line that has no
     // value and for the damage of an element.
-    std::optional<QString> key;
+    std::optional<QString> key{};
     // Its first value, without what decorates it: "20" of "+20%" quality.
-    QString text;
+    QString text{};
     // The value, where it is a single number: 8 of "8.00%".
-    std::optional<double> number;
+    std::optional<double> number{};
     // What the damage per second counts of it: the middle of a range, and of
     // the damage of elements the sum of the middles.
     double damage{0.0};
