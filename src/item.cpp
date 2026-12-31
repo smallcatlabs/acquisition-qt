@@ -301,6 +301,8 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
                                                              item.properties);
     m_item_class = item_class.name;
     m_category = item_class.category();
+    // The class's name is the game data's own copy already.
+    game_data.texts().share({&m_name, &m_typeLine, &m_baseType, &m_icon, &m_category});
     m_wearable = item_class.path_of_building
                  && poe::RealmServes(m_location.realm(), poe::RealmService::PathOfBuildingCopy);
 

@@ -421,6 +421,8 @@ set(ACQ_CORE
     src/sourceexclusiveitems.cpp
     src/sourceexclusiveitems.h
     src/sourcekeyeditems.h
+    src/textpool.cpp
+    src/textpool.h
     src/tradelink.cpp
     src/tradelink.h
 )
