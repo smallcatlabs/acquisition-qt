@@ -25,7 +25,9 @@ remap, both chosen and accepted at S4 implementation review
 round 1). A fourth is recorded November 12, 2026: R1-3's selection
 intent is extended to the other selected rows within their tab (#282 —
 see the marker after R1-3). D5 is amended December 27, 2026: ties keep
-the order they had, and the hash is gone (see the marker in D5).
+the order they had, and the hash is gone (see the marker in D5). D3 and
+D6 are amended December 30, 2026: nothing indexes the visible items by id
+(#1003 — see the marker in D3).
 Review rounds 1–3 (external; R1-1…R1-8, R2-1…R2-6, and
 R3-1…R3-4, all eighteen verified and accepted) are incorporated
 throughout. Round 1's largest changes: D3's source-scoped
@@ -146,8 +148,13 @@ wins.
 - After a refresh, the active search reconciles against the published
   state once, by row operations (`Search::ReconcileFinalSnapshot`). (D3)
 - Per delta: in By-Tab, O(delta + affected bucket + log tabs), plus an
-  O(tabs) remap for structural changes; in By-Item, O(n + d). Indexes
-  are kept incrementally. (D3, D4)
+  O(tabs) remap for structural changes; in By-Item, O(n + d). While
+  the current item is gone in a refresh, each delta also looks through
+  the visible items for its id, O(n). (D3 as amended, D4)
+- Nothing indexes the visible items by id. What asks for an id looks
+  through them (`Search::visibleItemById`; a price change, in
+  `Search::InvalidateBuyoutOrder` and `ItemsModel::RepaintBuyoutCells`).
+  Only their count is kept. (D3 as amended)
 - A delta the active search processed leaves it clean; a skipped one
   marks it dirty. Background searches are marked dirty by every delta
   and snapshot, and refilter on activation. (D3)
@@ -676,6 +683,12 @@ fine-grained operations scoped to the affected bucket:
   whole-collection rebuild rides along. (The intersection sets this
   bullet originally also named are deleted — the July 31 amendment
   above.) The full rebuild remains the refilter's job (D6).
+  *(Post-freeze amendment, December 30, 2026, #1003: `m_visible_by_id`
+  is deleted. A refilter of a million items spent most of its time
+  building and releasing it, and it was asked for a few ids at a time.
+  To look for one through a million items takes about 17 ms. The cost
+  accepted: a price change, and each delta while the current item is
+  gone, is O(n) in the visible items.)*
 
 **The D9 throttle is retired for the current search.** Its reason to
 exist — reset-plus-restore too expensive to pay per delta — is gone:

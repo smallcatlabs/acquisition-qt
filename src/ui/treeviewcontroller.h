@@ -274,8 +274,8 @@ private:
                     const RowsApplied &applied);
     // Reconciles the current row with the stable-id intent after row
     // operations: a removed current row lapses but keeps the intent; a visible
-    // item with the intent's id re-adopts the current row through the global
-    // identity index. It never clears or replaces the rest of the selection,
+    // item with the intent's id re-adopts the current row
+    // (Search::visibleItemById). It never clears or replaces the rest of the selection,
     // and selects the row only if it was selected (as `capture` records for a
     // delta) (#282).
     void ReconcileSelectionIntent(const SelectionCapture *capture = nullptr);

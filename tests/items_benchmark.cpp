@@ -152,8 +152,8 @@
 // view, and the sort pass the window makes after it (ItemsModel::sort), which
 // is where the views differ: By Tab it sorts no bucket of a search that
 // filters nothing and every bucket of one that filters, By Item it sorts all
-// that matched. FilterItems less the matching is the bookkeeping: buckets,
-// the visible index, the tree of tabs. A bound is the median of what the
+// that matched. FilterItems less the matching is the bookkeeping: buckets
+// and the tree of tabs. A bound is the median of what the
 // items have, so it takes about half of them, and the share that matched is
 // said with each search; where a value is chosen it is the commonest one.
 //
@@ -224,6 +224,7 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <ranges>
 #include <set>
 #include <utility>
 #include <variant>
@@ -2019,6 +2020,17 @@ int main(int argc, char *argv[])
         measureRefilter(*rig.search, items, asked, runs, results);
     }
     measureSortKeys(rig, items, runs, results);
+    // Again as the first two are after a refresh, which leaves the items
+    // ordered by name (SortFlat in RefreshWorker::FinishUpdate) and so spread
+    // over the memory that the load filled in the order of the places.
+    {
+        Items by_name = items;
+        std::ranges::stable_sort(by_name, [](const auto &a, const auto &b) { return *a < *b; });
+        for (Asked asked : searches | std::views::take(2)) {
+            asked.name = "after_refresh." + asked.name;
+            measureRefilter(*rig.search, by_name, asked, runs, results);
+        }
+    }
     // The delta comes last: it leaves the flat list to be rebuilt. Its
     // filter is the first range, which every world has, and then a row of a
     // modifier.

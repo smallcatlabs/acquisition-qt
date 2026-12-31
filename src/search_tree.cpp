@@ -480,7 +480,7 @@ std::vector<std::uint64_t> Search::InsertTabBucket(const ItemLocation &canonical
         AdoptMembers(rowForSerial(serial));
     } else {
         for (const auto &item : accepted) {
-            m_visible.Insert(item);
+            m_visible_count += item->count();
         }
     }
     return inserted;
@@ -506,7 +506,7 @@ bool Search::RemoveTabBucket(int bucket_row, bool cascade)
     const Bucket &bucket = m_bucket_by_tab[bucket_row];
     const bool had_items = !bucket.items().empty();
     for (const auto &item : bucket.items()) {
-        m_visible.Remove(item);
+        m_visible_count -= item->count();
     }
     RemoveBucketAt(bucket_row);
 
@@ -754,7 +754,7 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
             bucket.InsertRows(first, run_items, &run_keys);
             m_model.EndInsertItemRows();
             for (const auto &item : run_items) {
-                m_visible.Insert(item);
+                m_visible_count += item->count();
             }
             offset += static_cast<int>(end - start);
             start = end;
@@ -768,7 +768,7 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
         bucket.InsertRows(first, accepted, nullptr);
         m_model.EndInsertItemRows();
         for (const auto &item : accepted) {
-            m_visible.Insert(item);
+            m_visible_count += item->count();
         }
         bucket.InvalidateOrder();
     }
