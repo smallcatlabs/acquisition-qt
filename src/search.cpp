@@ -292,13 +292,10 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
         return resort_rows;
     }
 
-    // Resolve the affected buckets through the visible-id index so the
-    // scoped pricing pass stays O(delta + affected bucket); an id the
-    // index cannot fully represent (duplicated across buckets, or the
-    // empty id) forces the every-bucket path, the same fallback shape as
-    // the rule-5 repaint. A changed tab price is a change to the price of
-    // every item that shows it (BuyoutManager::Effective falls back to the
-    // tab's), so a changed tab's items are affected too. They are found
+    // The affected buckets are those that show an affected item, every row
+    // of an id that two tabs hold included. A changed tab price is a change
+    // to the price of every item that shows it (BuyoutManager::Effective
+    // falls back to the tab's), so a changed tab's items are affected too. They are found
     // through the By-Tab buckets while those are maintained. By-Item
     // deltas maintain only the flat bucket and leave the By-Tab buckets stale,
     // missing the items that arrived since; the changed tab's items are then
@@ -328,15 +325,12 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
             }
         }
     }
-    if (!every_bucket) {
-        for (const QString &id : changes.item_ids) {
-            if (visibleIdUnindexed(id)) {
-                every_bucket = true;
-                affected_tabs.clear();
-                break;
-            }
-            if (const auto item = visibleItemById(id)) {
-                affected_tabs.insert(LocationInventory::KeyFor(item->location()));
+    if (!every_bucket && !changes.item_ids.empty()) {
+        for (const Bucket &bucket : active_buckets()) {
+            for (const auto &item : bucket.items()) {
+                if (changes.item_ids.contains(item->id())) {
+                    affected_tabs.insert(LocationInventory::KeyFor(item->location()));
+                }
             }
         }
     }
@@ -392,13 +386,7 @@ void Search::FilterItems(const Items &items)
 
     m_model.beginUpdate();
 
-    // Reset everything before starting to filter items. The visible
-    // indexes are rebuilt from scratch below — the whole-collection
-    // rebuild the index-rebuild probe counts (post-M3, deltas maintain
-    // them incrementally and only this path increments it).
-    if (auto &probes = ModelProbes::instance(); probes.enabled) {
-        ++probes.index_rebuilds;
-    }
+    // Reset everything before starting to filter items.
     // "Filtered" means ANY filter is active (D2 rule 5), not that some item was
     // rejected: the membership decisions hanging off this flag (hidden empty
     // buckets, default expansion) must be stable across deltas, and one delta
@@ -409,7 +397,7 @@ void Search::FilterItems(const Items &items)
     for (qsizetype index = 0; index < filterStateCount(); ++index) {
         m_filtered = m_filtered || TakesPart(index);
     }
-    m_visible.Clear();
+    m_visible_count = 0;
 
     // A single bucket with null location is used to view all items at once.
     m_bucket_by_item.clear();
@@ -423,9 +411,7 @@ void Search::FilterItems(const Items &items)
             // "By Item" bucket.
             m_bucket_by_item.front().AddItem(item);
 
-            // Record the stable identity for reselection and the count; the
-            // shared helper keeps refilter and delta bookkeeping identical.
-            m_visible.Insert(item);
+            m_visible_count += item->count();
         }
     }
 
@@ -463,6 +449,21 @@ void Search::FilterItems(const Items &items)
 
     m_states_dirty = false;
     m_items_dirty = false; // a successful refilter clears its own flag
+}
+
+std::shared_ptr<Item> Search::visibleItemById(const QString &id) const
+{
+    if (id.isEmpty()) {
+        return nullptr;
+    }
+    for (const Bucket &bucket : buckets()) {
+        for (const auto &item : bucket.items()) {
+            if (item->id() == id) {
+                return item;
+            }
+        }
+    }
+    return nullptr;
 }
 
 Items Search::items() const
@@ -509,7 +510,7 @@ bool Search::RemoveBucketRows(int bucket_row, Predicate &&predicate)
     for (auto run = runs.rbegin(); run != runs.rend(); ++run) {
         m_model.BeginRemoveItemRows(bucket_row, run->first, run->last);
         for (int row = run->first; row <= run->last; ++row) {
-            m_visible.Remove(bucket_items[row]);
+            m_visible_count -= bucket_items[row]->count();
         }
         bucket.RemoveRows(run->first, run->last - run->first + 1);
         m_model.EndRemoveItemRows();
@@ -652,10 +653,10 @@ Search::DeltaApplication Search::ApplyFlatDelta(const FetchSourceKey &source, co
         [this](int first, int last) { m_model.BeginInsertItemRows(0, first, last); },
         [this] { m_model.EndInsertItemRows(); });
     for (const auto &item : removed_items) {
-        m_visible.Remove(item);
+        m_visible_count -= item->count();
     }
     for (const auto &item : accepted) {
-        m_visible.Insert(item);
+        m_visible_count += item->count();
     }
 
     if (!removed_items.empty() || !accepted.empty()) {
@@ -712,7 +713,7 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
             [this](int first, int last) { m_model.BeginInsertItemRows(0, first, last); },
             [this] { m_model.EndInsertItemRows(); });
         for (const auto &item : removed_items) {
-            m_visible.Remove(item);
+            m_visible_count -= item->count();
         }
         if (!removed_items.empty()) {
             result.content_changed = true;
@@ -840,10 +841,10 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
             [this](int first, int last) { m_model.BeginInsertItemRows(0, first, last); },
             [this] { m_model.EndInsertItemRows(); });
         for (const auto &item : removed_items) {
-            m_visible.Remove(item);
+            m_visible_count -= item->count();
         }
         for (const auto &item : missing) {
-            m_visible.Insert(item);
+            m_visible_count += item->count();
         }
         if (!removed_items.empty() || !missing.empty()) {
             result.content_changed = true;
@@ -1058,7 +1059,7 @@ QString Search::GetCaption() const
     if (m_bucket_by_item.empty()) {
         return m_caption;
     }
-    return QString("%1 [%2]").arg(m_caption).arg(m_visible.itemCount());
+    return QString("%1 [%2]").arg(m_caption).arg(m_visible_count);
 }
 
 ItemLocation Search::GetTabLocation(const QModelIndex &index) const

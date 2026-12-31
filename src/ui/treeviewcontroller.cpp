@@ -711,7 +711,7 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
     // An item is lapsed only while a refresh is open (LapseCurrentRow,
     // EndRefresh).
     if (const auto *lapsed = std::get_if<LapsedItem>(&Row())) {
-        // Re-adoption through the global identity index: any delta
+        // Re-adoption by id among the visible items: any delta
         // inserting an item with the intent's id — any bucket — restores
         // the current row via the normal selection path. It leaves the
         // rest of the selection alone (#282), and selects the row only if

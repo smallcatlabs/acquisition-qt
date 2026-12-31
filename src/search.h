@@ -26,7 +26,6 @@
 #include "items_model.h"
 #include "locationinventory.h"
 #include "searchviewstate.h"
-#include "visibleindex.h"
 
 class BuyoutManager;
 class ItemsModel;
@@ -70,21 +69,13 @@ public:
     // only by the tree's controller, never here.
     SearchViewState &viewState() { return m_view_state; }
 
-    // Global stable-identity lookup over the visible filtered result:
-    // index-backed, so reselection never scans the model and survives an item
-    // moving to another tab mid-refresh (D6). Returns null for unknown or empty
-    // ids.
-    std::shared_ptr<Item> visibleItemById(const QString &id) const
-    {
-        return m_visible.itemById(id);
-    }
-
-    // True when the id index cannot represent every visible occurrence of this
-    // id: a duplicated id (the index keeps the first occurrence only, because
-    // reselection wants exactly one item) or the empty id shared by id-less
-    // items. The buyout repaint falls back to scanning every bucket for such
-    // ids.
-    bool visibleIdUnindexed(const QString &id) const { return m_visible.unindexed(id); }
+    // The visible item with this id, in whatever tab it is, so that the
+    // selection follows an item that moved to another tab in a refresh (M3 D6).
+    // Null for an unknown id and for the empty one. Of two rows with one id
+    // (M2 D6, "What is left") it is the first shown. It looks through the
+    // visible items: nothing indexes them by id, which cost a refilter more
+    // than all it did besides (#1003).
+    std::shared_ptr<Item> visibleItemById(const QString &id) const;
     bool defaultExpanded() const { return m_filtered || (m_current_mode == ViewMode::ByItem); }
     const std::vector<Bucket> &buckets() const;
     void RenameCaption(const QString &newName);
@@ -360,7 +351,7 @@ private:
     // adopting its members) when absent but known; -1 when unknown.
     int EnsureFolderPresent(const QString &folder_id, std::vector<std::uint64_t> *inserted);
     void AdoptMembers(int folder_row);
-    // folder-tree D7 Remove: unwinds the visible indexes for the bucket's items and
+    // folder-tree D7 Remove: takes the bucket's items off the visible count and
     // removes its row — a folder's members first moved to the top level.
     // With `cascade`, a filtered search also drops the folder the bucket
     // left when it has no present members left. Returns true when item
@@ -396,7 +387,7 @@ private:
                             bool *model_changed = nullptr,
                             std::vector<std::uint64_t> *inserted = nullptr);
     // Removes the bucket rows matching `predicate` as contiguous
-    // removeRows runs, unwinding the visible indexes per removed item.
+    // removeRows runs, each off the visible count.
     // Returns true when anything was removed.
     template<typename Predicate>
     bool RemoveBucketRows(int bucket_row, Predicate &&predicate);
@@ -406,7 +397,7 @@ private:
     // Bucket::ReplaceSourceRows (ApplyFlatDelta).
     void InsertArrivals(int bucket_row, const Items &accepted);
     // The flat bucket's content application (D4): source-scoped erase, then the
-    // sorted merge of the accepted arrivals; visible indexes and staleness
+    // sorted merge of the accepted arrivals; the visible count and staleness
     // marks maintained. The arrivals were already filtered.
     DeltaApplication ApplyFlatDelta(const FetchSourceKey &source, const Items &accepted);
     // Rebuilds the By-Tab display buckets from the maintained flat collection
@@ -434,9 +425,9 @@ private:
     // Items-dirty (see itemsDirty()).
     bool m_items_dirty{false};
 
-    // The visible result by stable item id and the visible item count,
-    // rebuilt by every refilter and maintained per delta.
-    VisibleIndex m_visible;
+    // The visible items' stack sizes, summed, which the caption shows: set by
+    // every refilter and maintained per delta.
+    std::size_t m_visible_count{0};
 
     std::vector<std::unique_ptr<Column>> m_columns;
 

@@ -4680,11 +4680,9 @@ void MainWindowTest::priceCellsRepaintUnderAnySortColumn()
     QVERIFY(bottomRight.column() >= 2);
 }
 
-// The buyout repaint must reach EVERY visible occurrence of an affected id. The
-// id index keeps only the first occurrence of a duplicated id (the published
-// copy can hold one id in two tabs: M2 D6, "What is left") and holds no entry
-// for id-less items, so affected ids the index cannot fully represent fall back
-// to an every-bucket scan.
+// The buyout repaint must reach EVERY visible occurrence of an affected id: the
+// published copy can hold one id in two tabs (M2 D6, "What is left"), and
+// id-less items share the empty one.
 void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
 {
     MainWindowFixture fixture;
@@ -4733,8 +4731,7 @@ void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
         QCOMPARE(bottomRight.row(), expected.row());
     }
 
-    // Editing the id-less item repaints its row through the same fallback:
-    // the empty id has no index entry, only the scan can find it.
+    // Editing the id-less item repaints its row too.
     const QModelIndex ghost = findItemRow(*model, bucketB, "Ghost Sword");
     QVERIFY(ghost.isValid());
     tree->selectionModel()->setCurrentIndex(ghost,
@@ -5456,11 +5453,9 @@ void MainWindowTest::emptyDeltaEmptiesBucketWithoutRemovingIt()
     QCOMPARE(visibleItemNames(*tree), QStringList({"BetaItem Sword"}));
 }
 
-// After a delta, the visible indexes answer as if freshly refiltered with no
-// whole-collection rebuild — observed through the rebuild probe staying at zero
-// while identity-dependent behavior (replacement adoption, cross-tab
-// re-adoption, second-removal adjudication) works against the maintained
-// indexes.
+// After a delta, an item is found by id as if freshly refiltered, with no
+// refilter: replacement adoption, cross-tab re-adoption and second-removal
+// adjudication work against the maintained buckets.
 void MainWindowTest::deltaUpdatesVisibleIndexesIncrementally()
 {
     MainWindowFixture fixture;
@@ -5491,14 +5486,14 @@ void MainWindowTest::deltaUpdatesVisibleIndexesIncrementally()
     QSignalSpy removals(model, &QAbstractItemModel::rowsRemoved);
 
     // Replacement adoption: the same id under a fresh object — selection
-    // follows through the id index (it answered with the new object).
+    // follows by id to the new object.
     fixture.itemsManager->OnTabRefreshed(tabA,
                                          {makeMainWindowItem("item-x", "Mover Two", "Sword", tabA)});
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 1);
     QCOMPARE(tree->selectionModel()->selectedRows().front().data().toString(), "Mover Two Sword");
 
     // Cross-tab move: removal then insertion in another bucket; the
-    // re-adoption walks the maintained id index.
+    // re-adoption looks the id up among the visible items.
     fixture.itemsManager->OnTabRefreshed(tabA, {});
     fixture.itemsManager->OnTabRefreshed(tabB,
                                          {makeMainWindowItem("item-x", "Mover Two", "Sword", tabB),
@@ -5518,7 +5513,6 @@ void MainWindowTest::deltaUpdatesVisibleIndexesIncrementally()
     QCOMPARE(removals.count(), removals_before);
 
     // All of it without a single whole-collection rebuild or refilter.
-    QCOMPARE(probes.index_rebuilds, 0);
     QCOMPARE(probes.refilters, 0);
     QCOMPARE(resets.count(), 0);
     probes.enabled = false;
@@ -6802,7 +6796,7 @@ void MainWindowTest::finalReconciliationRemovesDeletedTabs()
     QVERIFY(!findBucket(*model, tabB.GetHeader()).isValid());
     QCOMPARE(model->rowCount(), 1);
 
-    // Its items left the visible indexes: the maintained count renders,
+    // Its items left the visible result: the maintained count renders,
     // and the closed selection intent cannot resurrect the id when a
     // later refresh reinserts it.
     QCOMPARE(tabs->tabText(0), "Search 1 [1]");

@@ -584,32 +584,7 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
         return;
     }
 
-    // Group the affected item ids by their stable bucket key through the
-    // visible-id index so only affected buckets are scanned: the scoped
-    // pricing pass rides the delta path, which stays O(delta + affected
-    // bucket) (M2 hard constraint). The flat By-Item bucket holds the
-    // whole visible result and is scanned once — the same O(n) shape as
-    // M3 D4's stated merge exception. An affected id the index cannot fully
-    // represent — published in two sources (M2 D6, "What is left"), or the
-    // empty id shared by id-less items — forces the same every-bucket scan, so
-    // every visible occurrence repaints; unique indexed ids (the steady
-    // state) keep the bucket-scoped fast path.
     const bool by_item = (m_search.GetViewMode() == Search::ViewMode::ByItem);
-    bool scan_every_bucket = by_item || changes.everything;
-    std::map<LocationInventory::Key, std::set<QString>> ids_by_bucket;
-    if (!scan_every_bucket) {
-        for (const QString &id : changes.item_ids) {
-            if (m_search.visibleIdUnindexed(id)) {
-                scan_every_bucket = true;
-                ids_by_bucket.clear();
-                break;
-            }
-            if (const auto item = m_search.visibleItemById(id)) {
-                ids_by_bucket[LocationInventory::KeyFor(item->location())].insert(id);
-            }
-        }
-    }
-
     const auto &buckets = m_search.buckets();
     const int bucket_count = static_cast<int>(buckets.size());
     for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
@@ -641,19 +616,13 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
         // runs — O(affected runs) rectangles, never one first-to-last span:
         // with scattered affected ids in the flat bucket, a spanning rectangle
         // cost O(collection) view-side work per priced delta (~43 s at 1m).
-        const std::set<QString> *bucket_ids = nullptr;
-        if (!scan_every_bucket) {
-            const auto it = ids_by_bucket.find(LocationInventory::KeyFor(bucket.location()));
-            if (it == ids_by_bucket.end()) {
-                continue; // fast path: no affected rows in this bucket
-            }
-            bucket_ids = &it->second;
+        // Every bucket is looked through, so every row of an id that two tabs
+        // hold is repainted (M2 D6, "What is left").
+        if (!by_item && changes.item_ids.empty()) {
+            continue;
         }
         const auto affected = [&](int n) {
             const Item &item = *items[n];
-            if (bucket_ids) {
-                return bucket_ids->contains(item.id());
-            }
             if (changes.item_ids.contains(item.id())) {
                 return true;
             }

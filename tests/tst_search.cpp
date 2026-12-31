@@ -82,6 +82,8 @@ private slots:
     void aModIsSummedFromTheLinesOfAnItem();
     void aLineSeenFirstAfterTheSearchWasSetIsFound();
     void aDeltaReadsOnlyTheModLinesItBrought();
+    void anItemIsFoundByItsIdWhereItIsShown();
+    void aPriceReordersEveryTabThatHoldsTheId();
     // #418: a guardian's items show under their character.
     void containerItemsShowUnderTheirCharacterThroughADelta_data();
     void containerItemsShowUnderTheirCharacterThroughADelta();
@@ -371,7 +373,65 @@ void SearchTest::tabChangeRefiltersAfterStateChange()
     QCOMPARE(search.items().size(), 1);
 }
 
-// The probe surface: refilter, index rebuild, model reset (with per-model
+// M3 D6: what the selection follows its item by. Of two rows with one id
+// (M2 D6, "What is left") the first shown is found, and once its tab drops
+// it, the other.
+void SearchTest::anItemIsFoundByItsIdWhereItIsShown()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation first = makeTestStashLocation("stash-a", "Alpha Tab", 0);
+    const ItemLocation second = makeTestStashLocation("stash-b", "Beta Tab", 1);
+    buyoutFixture.manager->SetStashTabLocations({first, second});
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+
+    const auto in_second = makeSearchItem("twice", "Beta Bite", "Vaal Axe", second);
+    const auto in_first = makeSearchItem("twice", "Alpha Bite", "Vaal Axe", first);
+    const auto once = makeSearchItem("once", "Beta Guard", "Copper Shield", second);
+    const auto nameless = makeSearchItem("", "No Id", "Copper Shield", second);
+    Search search(*buyoutFixture.manager, "Found", catalog);
+    search.FilterItems({in_second, in_first, once, nameless});
+
+    QCOMPARE(search.visibleItemById("once"), once);
+    QCOMPARE(search.visibleItemById("twice"), in_first);
+    QVERIFY(!search.visibleItemById("nowhere"));
+    QVERIFY(!search.visibleItemById(""));
+
+    QVERIFY(search.ApplyTabDelta(first, {}).content_changed);
+    QCOMPARE(search.visibleItemById("twice"), in_second);
+    QCOMPARE(search.GetCaption(), "Found [3]");
+}
+
+// A price is an id's, so the order of each tab that shows the id is invalid
+// after it changes, and of no other tab.
+void SearchTest::aPriceReordersEveryTabThatHoldsTheId()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const std::vector<ItemLocation> tabs{makeTestStashLocation("stash-a", "Alpha Tab", 0),
+                                         makeTestStashLocation("stash-b", "Beta Tab", 1),
+                                         makeTestStashLocation("stash-c", "Gamma Tab", 2)};
+    buyoutFixture.manager->SetStashTabLocations(tabs);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    Search search(*buyoutFixture.manager, "Priced", catalog);
+    search.FilterItems({makeSearchItem("twice", "Alpha Bite", "Vaal Axe", tabs[0]),
+                        makeSearchItem("other", "Beta Guard", "Copper Shield", tabs[1]),
+                        makeSearchItem("twice", "Gamma Bite", "Vaal Axe", tabs[2])});
+    int price_column = 0;
+    while (!search.columns().at(price_column)->buyoutDependent()) {
+        ++price_column;
+    }
+    search.model().sort(price_column, Qt::AscendingOrder);
+    for (int row = 0; row < 3; ++row) {
+        search.model().OnBucketExpanded(row);
+        QVERIFY(search.bucket(row).sorted());
+    }
+
+    BuyoutChangeSet changes;
+    changes.item_ids.insert("twice");
+    QCOMPARE(search.InvalidateBuyoutOrder(changes, price_column), std::vector<int>({0, 2}));
+    QVERIFY(search.bucket(1).sorted());
+}
+
+// The probe surface: refilter, model reset (with per-model
 // attribution), bucket sort (with stable (type, id) attribution), and all three
 // comparator implementations. Probes count nothing while disabled.
 void SearchTest::probeCountersTrackRefilterAndSort()
@@ -405,7 +465,6 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     probes.enabled = true;
     search.FilterItems(items);
     QCOMPARE(probes.refilters, 1);
-    QCOMPARE(probes.index_rebuilds, 1);
     QCOMPARE(probes.model_resets, 1);
     QCOMPARE(probes.model_resets_by_model[&search.model()], 1);
     QCOMPARE(probes.bucket_sorts, 0); // FilterItems never sorts
@@ -437,7 +496,6 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     search.SetRefreshReason(Search::RefreshReason::TabChanged);
     search.FilterItems(items);
     QCOMPARE(probes.refilters, 1);
-    QCOMPARE(probes.index_rebuilds, 1);
     QCOMPARE(probes.model_resets, 2);
 
     // The batched-model-update site lives in MainWindow's batch response, which
