@@ -406,7 +406,7 @@ area = "search"
 kind = "edge"
 file = "src/filters/filtermatchers.cpp"
 what = "A text filter minds the case of what is typed ('ALPHA' no longer finds 'Alpha Bite')"
-old = 'return payload.value(item).toLower().contains(state.query.toLower());'
+old = 'return payload.value(item).contains(state.query, Qt::CaseInsensitive);'
 new = 'return payload.value(item).contains(state.query);'
 
 [[mutant]]

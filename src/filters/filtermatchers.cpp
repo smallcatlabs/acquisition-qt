@@ -208,7 +208,7 @@ QString CategoryOf(const Item &item, const FilterCatalog &catalog)
 
 bool matches(const Item &item, const TextState &state, const TextPayload &payload)
 {
-    return payload.value(item).toLower().contains(state.query.toLower());
+    return payload.value(item).contains(state.query, Qt::CaseInsensitive);
 }
 bool matches(const Item &item, const ComboState &state, const ComboPayload &payload)
 {
