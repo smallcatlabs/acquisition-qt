@@ -183,7 +183,7 @@ filters:
   req_filters.int = 55
   misc_filters.quality = 20
   misc_filters.gem_level = 9
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified
 
 === Infused Channelling Support
@@ -217,7 +217,7 @@ filters:
   req_filters.int = 53
   misc_filters.quality = 20
   misc_filters.gem_level = 14
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified
 
 === Desecrate
@@ -261,7 +261,7 @@ filters:
   req_filters.int = 68
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified
 
 === Cyclone
@@ -304,7 +304,7 @@ filters:
   req_filters.dex = 98
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.int, misc_filters.ilvl
+  0: req_filters.int
   yes: misc_filters.identified
 
 === Determination
@@ -339,7 +339,7 @@ filters:
   req_filters.lvl = 68
   req_filters.str = 151
   misc_filters.gem_level = 19
-  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Portal Scroll
@@ -360,7 +360,7 @@ filters:
   acquisition.name = Portal Scroll
   type_filters.category: Any Currency; Stackable Currency
   misc_filters.stack_size = 7
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Brood Ornament Medium Cluster Jewel

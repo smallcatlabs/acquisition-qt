@@ -48,7 +48,7 @@ filters:
   acquisition.name = Blood-filled Vessel
   type_filters.category: Any Map; Map Fragments
   type_filters.rarity: Normal; Any Non-Unique
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

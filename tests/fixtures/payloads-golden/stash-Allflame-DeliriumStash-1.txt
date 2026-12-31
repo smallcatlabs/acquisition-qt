@@ -18,7 +18,7 @@ filters:
   acquisition.name = Jeweller's Delirium Orb
   type_filters.category: Any Currency; Stackable Currency
   misc_filters.stack_size = 1
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Armoursmith's Delirium Orb
@@ -39,7 +39,7 @@ filters:
   acquisition.name = Armoursmith's Delirium Orb
   type_filters.category: Any Currency; Stackable Currency
   misc_filters.stack_size = 3
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

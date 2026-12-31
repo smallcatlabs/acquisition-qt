@@ -137,7 +137,7 @@ filters:
   req_filters.dex = 48
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.int, misc_filters.ilvl
+  0: req_filters.int
   yes: misc_filters.identified
 
 === Awakened Elemental Damage with Attacks Support
@@ -182,7 +182,7 @@ filters:
   misc_filters.quality = 20
   misc_filters.gem_level = 5
   acquisition.legacy: Any legacy; Discontinued
-  0: req_filters.dex, misc_filters.ilvl
+  0: req_filters.dex
   yes: misc_filters.identified
 
 === Trinity Support
@@ -219,7 +219,7 @@ filters:
   req_filters.int = 70
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified
 
 === Vaal Lightning Strike
@@ -263,7 +263,7 @@ filters:
   req_filters.int = 68
   misc_filters.quality = 23
   misc_filters.gem_level = 20
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Nightblade Support
@@ -302,7 +302,7 @@ filters:
   req_filters.int = 48
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified
 
 === Inspiration Support
@@ -340,7 +340,7 @@ filters:
   req_filters.int = 48
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.dex, misc_filters.ilvl
+  0: req_filters.dex
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

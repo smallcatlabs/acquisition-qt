@@ -212,7 +212,7 @@ filters:
   req_filters.dex = 26
   req_filters.int = 18
   misc_filters.gem_level = 1
-  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, misc_filters.quality
   yes: misc_filters.identified
 
 === Bone Offering
@@ -251,7 +251,7 @@ filters:
   req_filters.int = 155
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified
 
 === Summon Stone Golem of Safeguarding
@@ -294,7 +294,7 @@ filters:
   req_filters.dex = 66
   misc_filters.quality = 20
   misc_filters.gem_level = 18
-  0: req_filters.int, misc_filters.ilvl
+  0: req_filters.int
   yes: misc_filters.identified
 
 === Empyrean Nail Bone Ring
@@ -834,7 +834,7 @@ filters:
   req_filters.lvl = 70
   req_filters.int = 155
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Faster Casting Support
@@ -863,7 +863,7 @@ filters:
   req_filters.lvl = 70
   req_filters.int = 111
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Minion Life Support
@@ -892,7 +892,7 @@ filters:
   req_filters.lvl = 70
   req_filters.int = 111
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Somatic Wand
@@ -1011,7 +1011,7 @@ filters:
   req_filters.int = 68
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.dex, misc_filters.ilvl
+  0: req_filters.dex
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Controlled Destruction Support
@@ -1041,7 +1041,7 @@ filters:
   req_filters.lvl = 70
   req_filters.int = 111
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Added Lightning Damage Support
@@ -1070,7 +1070,7 @@ filters:
   req_filters.lvl = 70
   req_filters.int = 111
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Topaz Flask
@@ -1303,7 +1303,7 @@ filters:
   req_filters.int = 111
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified
 
 === Minion Damage Support
@@ -1339,7 +1339,7 @@ filters:
   req_filters.int = 111
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Minion Damage Support
@@ -1369,7 +1369,7 @@ filters:
   req_filters.lvl = 67
   req_filters.int = 106
   misc_filters.gem_level = 19
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Animate Weapon of Ranged Arms
@@ -1416,7 +1416,7 @@ filters:
   req_filters.int = 68
   misc_filters.quality = 23
   misc_filters.gem_level = 20
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Pierce Support
@@ -1452,7 +1452,7 @@ filters:
   req_filters.dex = 111
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  0: req_filters.str, req_filters.int
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Void Manipulation Support
@@ -1489,7 +1489,7 @@ filters:
   req_filters.int = 48
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Sapphire Flask
@@ -1677,7 +1677,7 @@ filters:
   req_filters.int = 111
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Raise Zombie
@@ -1717,7 +1717,7 @@ filters:
   req_filters.int = 159
   misc_filters.quality = 20
   misc_filters.gem_level = 21
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Feeding Frenzy Support
@@ -1757,7 +1757,7 @@ filters:
   req_filters.int = 111
   misc_filters.quality = 23
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Vengeance Goad Assassin's Boots
@@ -1909,7 +1909,7 @@ filters:
   req_filters.lvl = 70
   req_filters.str = 155
   misc_filters.gem_level = 20
-  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Automation
@@ -1944,7 +1944,7 @@ filters:
   req_filters.int = 98
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified
 
 === Convocation
@@ -1990,7 +1990,7 @@ filters:
   req_filters.lvl = 31
   misc_filters.quality = 20
   misc_filters.gem_level = 1
-  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, req_filters.int
   yes: misc_filters.identified
 
 === Bladefall of Trarthus
@@ -2038,7 +2038,7 @@ filters:
   req_filters.lvl = 28
   req_filters.dex = 67
   misc_filters.gem_level = 1
-  0: req_filters.str, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Rune Guardian Deicide Mask
@@ -2197,7 +2197,7 @@ filters:
   req_filters.int = 98
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified
 
 === Raise Spectre
@@ -2237,7 +2237,7 @@ filters:
   req_filters.lvl = 72
   req_filters.int = 159
   misc_filters.gem_level = 21
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Animate Guardian
@@ -2276,7 +2276,7 @@ filters:
   req_filters.str = 100
   req_filters.int = 70
   misc_filters.gem_level = 21
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Minion Life Support
@@ -2311,7 +2311,7 @@ filters:
   req_filters.int = 111
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Apocalypse Grasp Murder Mitts
@@ -2472,7 +2472,7 @@ filters:
   req_filters.lvl = 70
   req_filters.str = 155
   misc_filters.gem_level = 20
-  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Faster Attacks Support
@@ -2504,7 +2504,7 @@ filters:
   req_filters.dex = 111
   misc_filters.quality = 12
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  0: req_filters.str, req_filters.int
   yes: misc_filters.identified
 
 === Purity of Elements
@@ -2545,7 +2545,7 @@ filters:
   req_filters.int = 98
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.dex, misc_filters.ilvl
+  0: req_filters.dex
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Eternal Blessing Support
@@ -2581,7 +2581,7 @@ filters:
   req_filters.str = 111
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.dex, req_filters.int, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Ceremonial Map of Miring (Tier 16)

@@ -136,7 +136,7 @@ filters:
   req_filters.lvl = 68
   req_filters.str = 151
   misc_filters.gem_level = 19
-  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Frostblink
@@ -182,7 +182,7 @@ filters:
   req_filters.lvl = 67
   req_filters.int = 148
   misc_filters.gem_level = 19
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Faster Attacks Support
@@ -211,7 +211,7 @@ filters:
   req_filters.lvl = 67
   req_filters.dex = 106
   misc_filters.gem_level = 19
-  0: req_filters.str, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

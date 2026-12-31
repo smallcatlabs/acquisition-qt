@@ -151,7 +151,7 @@ filters:
   req_filters.int = 155
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified
 
 === Flammability
@@ -190,7 +190,7 @@ filters:
   req_filters.int = 98
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.dex, misc_filters.ilvl
+  0: req_filters.dex
   yes: misc_filters.identified
 
 === Flame Surge
@@ -237,7 +237,7 @@ filters:
   req_filters.int = 33
   misc_filters.quality = 20
   misc_filters.gem_level = 1
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified
 
 === Determination
@@ -274,7 +274,7 @@ filters:
   req_filters.lvl = 70
   req_filters.str = 155
   misc_filters.gem_level = 20
-  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, misc_filters.corrupted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

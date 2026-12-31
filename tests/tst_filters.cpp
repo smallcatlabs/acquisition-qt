@@ -32,6 +32,7 @@ private slots:
     void aTextFilterFindsWhatItsTextHasInIt();
     void aBoundFindsWhatIsWithinIt_data();
     void aBoundFindsWhatIsWithinIt();
+    void anItemWithoutALevelIsWithinNoBoundOfIt();
     void categoryFilter();
     void categoryChoiceMatchesExactly();
     // #779: the trade site's sets of item classes.
@@ -277,6 +278,24 @@ void FiltersTest::aBoundFindsWhatIsWithinIt()
         state.max = max;
     }
     QCOMPARE(MatchesFilter(*axe, catalog[catalog.indexOf(id)], state), found);
+}
+
+// The game sends item level 0 for what has none, such as gems and currency:
+// no bound of Item Level finds it, a max alone neither (#1003). The item is a
+// scene's stack of scrolls.
+void FiltersTest::anItemWithoutALevelIsWithinNoBoundOfIt()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterSpec &level = catalog[catalog.indexOf("misc_filters.ilvl")];
+    const auto scrolls = readSceneItem("character-wickerman.json", "Scroll of Wisdom");
+    QCOMPARE(scrolls->ilvl(), 0);
+    QVERIFY(!MatchesFilter(*scrolls, level, MinMaxState{.min = {}, .max = 50.0}));
+    QVERIFY(!MatchesFilter(*scrolls, level, MinMaxState{.min = 0.0, .max = {}}));
+    QVERIFY(MatchesFilter(*scrolls, level, MinMaxState{}));
+
+    const auto axe = readSceneItem("character-wickerman.json", "Boarding Axe");
+    QVERIFY(MatchesFilter(*axe, level, MinMaxState{.min = {}, .max = 100.0}));
 }
 
 void FiltersTest::categoryFilter()

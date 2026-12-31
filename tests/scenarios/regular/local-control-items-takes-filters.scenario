@@ -10,10 +10,8 @@ login
 open group Miscellaneous
 type 46 in Item Level max
 check search tabs
-  | > Search 1 [2]
+  | > Search 1 [1]
 check rows
-  | [-] #16, "KB/CF Champ"
-  |       Iron Will Support
   | [-] #24, "Market"
   |       Dragon Crown Close Helmet | price 3 chaos
 
@@ -255,7 +253,7 @@ check control items {"search": {"filters": null, "off": null}, "limit": 0}
 # The tool looked: the window is as it was.
 check rows changes
 check search tabs
-  | > Search 1 [2]
+  | > Search 1 [1]
 check field Item Level max
   | 46
 check dialogs

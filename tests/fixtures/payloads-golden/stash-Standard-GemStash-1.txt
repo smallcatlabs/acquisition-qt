@@ -31,7 +31,7 @@ filters:
   req_filters.str = 50
   req_filters.int = 35
   misc_filters.gem_level = 1
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Awakened Added Chaos Damage Support
@@ -67,7 +67,7 @@ filters:
   req_filters.int = 126
   misc_filters.gem_level = 5
   acquisition.legacy: Any legacy; Discontinued
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

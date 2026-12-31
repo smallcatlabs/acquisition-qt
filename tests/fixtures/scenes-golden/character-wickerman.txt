@@ -150,7 +150,7 @@ filters:
   req_filters.str = 95
   req_filters.int = 66
   misc_filters.gem_level = 19
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Frostblink
@@ -196,7 +196,7 @@ filters:
   req_filters.lvl = 67
   req_filters.int = 148
   misc_filters.gem_level = 19
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Crackling Lead Sceptre
@@ -311,7 +311,7 @@ filters:
   req_filters.lvl = 66
   req_filters.int = 105
   misc_filters.gem_level = 18
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Absolution
@@ -357,7 +357,7 @@ filters:
   req_filters.str = 95
   req_filters.int = 66
   misc_filters.gem_level = 19
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Boarding Axe
@@ -764,7 +764,7 @@ filters:
   req_filters.lvl = 66
   req_filters.int = 146
   misc_filters.gem_level = 18
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Eternal Blessing Support
@@ -795,7 +795,7 @@ filters:
   req_filters.lvl = 56
   req_filters.str = 90
   misc_filters.gem_level = 10
-  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Elemental Weakness
@@ -828,7 +828,7 @@ filters:
   req_filters.lvl = 66
   req_filters.int = 146
   misc_filters.gem_level = 18
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Kikazaru Topaz Ring
@@ -1047,7 +1047,7 @@ filters:
   req_filters.lvl = 66
   req_filters.int = 146
   misc_filters.gem_level = 18
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === More Duration Support
@@ -1076,7 +1076,7 @@ filters:
   req_filters.lvl = 56
   req_filters.str = 90
   misc_filters.gem_level = 13
-  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Automation
@@ -1108,7 +1108,7 @@ filters:
   req_filters.dex = 64
   req_filters.int = 92
   misc_filters.gem_level = 18
-  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, misc_filters.quality
   yes: misc_filters.identified
 
 === Soul Mantle Spidersilk Robe
@@ -1237,7 +1237,7 @@ filters:
   req_filters.str = 70
   req_filters.int = 100
   misc_filters.gem_level = 21
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Faster Casting Support
@@ -1266,7 +1266,7 @@ filters:
   req_filters.lvl = 68
   req_filters.int = 108
   misc_filters.gem_level = 19
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Multiple Totems Support
@@ -1298,7 +1298,7 @@ filters:
   req_filters.str = 68
   req_filters.int = 47
   misc_filters.gem_level = 18
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Summon Phantasm Support
@@ -1332,7 +1332,7 @@ filters:
   req_filters.lvl = 67
   req_filters.int = 106
   misc_filters.gem_level = 19
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Phoenix Twine Chain Belt
@@ -1691,7 +1691,7 @@ filters:
   req_filters.lvl = 39
   req_filters.str = 90
   misc_filters.gem_level = 9
-  0: req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Faster Attacks Support
@@ -1720,7 +1720,7 @@ filters:
   req_filters.lvl = 49
   req_filters.dex = 79
   misc_filters.gem_level = 13
-  0: req_filters.str, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Smite
@@ -1766,7 +1766,7 @@ filters:
   req_filters.str = 94
   req_filters.int = 65
   misc_filters.gem_level = 19
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Spirit Caress Conjurer Gloves
@@ -1889,7 +1889,7 @@ filters:
   req_filters.lvl = 1
   misc_filters.quality = 6
   misc_filters.gem_level = 1
-  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, req_filters.int
   yes: misc_filters.identified
 
 === Scroll of Wisdom
@@ -1910,7 +1910,7 @@ filters:
   acquisition.name = Scroll of Wisdom
   type_filters.category: Any Currency; Stackable Currency
   misc_filters.stack_size = 21
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Portal Scroll
@@ -1931,7 +1931,7 @@ filters:
   acquisition.name = Portal Scroll
   type_filters.category: Any Currency; Stackable Currency
   misc_filters.stack_size = 9
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Pain Abyss Map (Tier 6)
@@ -1995,7 +1995,7 @@ filters:
   acquisition.tab = ExampleCharacter1
   acquisition.name = Polaric Invitation
   type_filters.category: Quest Items
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Honour Glimmer Medium Cluster Jewel

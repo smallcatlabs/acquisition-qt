@@ -192,7 +192,7 @@ filters:
   type_filters.category: Augment
   req_filters.lvl = 15
   misc_filters.stack_size = 1
-  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Opaque Giant Mana Flask of the Practitioner
@@ -542,7 +542,7 @@ filters:
   req_filters.lvl = 10
   req_filters.int = 21
   misc_filters.gem_level = 4
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Meat Shield I
@@ -560,7 +560,7 @@ filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Meat Shield I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Viper Veil Cultist Crown
@@ -644,7 +644,7 @@ filters:
   req_filters.lvl = 22
   req_filters.int = 41
   misc_filters.gem_level = 7
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Flame Wall
@@ -676,7 +676,7 @@ filters:
   req_filters.lvl = 14
   req_filters.int = 28
   misc_filters.gem_level = 5
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Fortress I
@@ -694,7 +694,7 @@ filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Fortress I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Rapid Casting I
@@ -712,7 +712,7 @@ filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Rapid Casting I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Vulnerability
@@ -741,7 +741,7 @@ filters:
   req_filters.lvl = 22
   req_filters.int = 41
   misc_filters.gem_level = 7
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Prolonged Duration I
@@ -761,7 +761,7 @@ filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Prolonged Duration I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Magnified Area I
@@ -781,7 +781,7 @@ filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Magnified Area I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Skeletal Arsonist
@@ -808,7 +808,7 @@ filters:
   req_filters.lvl = 26
   req_filters.int = 48
   misc_filters.gem_level = 8
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Multishot I
@@ -826,7 +826,7 @@ filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Multishot I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Rapid Attacks I
@@ -844,7 +844,7 @@ filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Rapid Attacks I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Pain Offering
@@ -871,7 +871,7 @@ filters:
   req_filters.lvl = 26
   req_filters.int = 48
   misc_filters.gem_level = 8
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Unearth
@@ -903,7 +903,7 @@ filters:
   req_filters.lvl = 18
   req_filters.int = 35
   misc_filters.gem_level = 6
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Brutality I
@@ -923,7 +923,7 @@ filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Brutality I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Raging Spirits
@@ -950,7 +950,7 @@ filters:
   req_filters.lvl = 22
   req_filters.int = 41
   misc_filters.gem_level = 7
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Fire Attunement
@@ -968,7 +968,7 @@ filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Fire Attunement
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Last Gasp
@@ -986,5 +986,5 @@ filters:
   acquisition.tab = ExampleCharacter8
   acquisition.name = Last Gasp
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill

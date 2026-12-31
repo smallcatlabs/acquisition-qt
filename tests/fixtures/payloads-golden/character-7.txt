@@ -111,7 +111,7 @@ filters:
   req_filters.str = 95
   req_filters.int = 66
   misc_filters.gem_level = 19
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Exsanguinate
@@ -155,7 +155,7 @@ filters:
   req_filters.str = 95
   req_filters.int = 66
   misc_filters.gem_level = 19
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Seismic Trap
@@ -202,7 +202,7 @@ filters:
   req_filters.dex = 95
   req_filters.int = 66
   misc_filters.gem_level = 19
-  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, misc_filters.quality
   yes: misc_filters.identified
 
 === Driftwood Club
@@ -316,7 +316,7 @@ filters:
   req_filters.str = 95
   req_filters.int = 66
   misc_filters.gem_level = 19
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Seismic Trap
@@ -363,7 +363,7 @@ filters:
   req_filters.dex = 95
   req_filters.int = 66
   misc_filters.gem_level = 19
-  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, misc_filters.quality
   yes: misc_filters.identified
 
 === Seismic Trap
@@ -410,7 +410,7 @@ filters:
   req_filters.dex = 95
   req_filters.int = 66
   misc_filters.gem_level = 19
-  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, misc_filters.quality
   yes: misc_filters.identified
 
 === Portal Scroll
@@ -431,7 +431,7 @@ filters:
   acquisition.name = Portal Scroll
   type_filters.category: Any Currency; Stackable Currency
   misc_filters.stack_size = 39
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Scroll of Wisdom
@@ -452,7 +452,7 @@ filters:
   acquisition.name = Scroll of Wisdom
   type_filters.category: Any Currency; Stackable Currency
   misc_filters.stack_size = 40
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Contract: Isla's Designs
@@ -479,7 +479,7 @@ filters:
   acquisition.name = Contract: Isla's Designs
   type_filters.category: Quest Items
   map_filters.area_level = 68
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Apocalypse Glisten Viridian Jewel

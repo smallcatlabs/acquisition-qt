@@ -26,7 +26,7 @@ filters:
   socket_filters.links: 1 (r0 g0 b0 w0)
   misc_filters.stack_size = 1
   acquisition.legacy: Any legacy; Discontinued
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Serrated Fossil
@@ -48,7 +48,7 @@ filters:
   acquisition.name = Serrated Fossil
   type_filters.category: Any Currency; Stackable Currency
   misc_filters.stack_size = 1
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Potent Chaotic Resonator
@@ -74,7 +74,7 @@ filters:
   socket_filters.sockets: 2 (r0 g0 b0 w0)
   socket_filters.links: 1 (r0 g0 b0 w0)
   misc_filters.stack_size = 1
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
