@@ -196,15 +196,14 @@ private slots:
     void buyoutRepaintCoversEveryVisibleOccurrence();
 
     // Deferred sorting (D2: per-bucket flags, the full transition table) and
-    // key residency (D1: hydration, eviction, the invalidation contract).
+    // the invalidation contract (D1).
     void collapsedBucketsDeferSorting();
     void restoredExpansionSortsRestoredBucketsOnly();
     void filteredSearchSortsAllVisibleBuckets();
     void sortedOrderSurvivesCollapse();
-    void keyResidencyFollowsMaterialization();
-    void reexpandedBucketFlipHydratesOnce();
+    void directionFlipSortsExpandedBucketOnce();
     void sortColumnSwitchResortsVisibleBucketsOnly();
-    void residentKeysScopedToActiveSearch();
+    void reactivatedCleanSearchSortsNothing();
     void buyoutReorderScopedToAffectedMaterializedBuckets();
 
     // Bucket-scoped delta operations, the metadata half, the dirty flag, and
@@ -3750,9 +3749,8 @@ void MainWindowTest::probeCountersTrackCaptureRestore()
 }
 
 // With Price active, user buyout edits — item and tab level, set and clear —
-// reorder affected rows at command end, one model update per command, on
-// resident keys whose entries were rebuilt before the reorder (D1 rule 4). Date
-// is symmetric.
+// reorder affected rows at command end, one model update per command (D1 rule
+// 4). Date is symmetric.
 void MainWindowTest::priceKeysFollowBuyoutEdits()
 {
     {
@@ -3780,13 +3778,6 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
         probes.reset();
         probes.enabled = true;
 
-        // The expanded bucket's Price keys are resident: the assertions below
-        // hold the whole command sequence to "entries rebuild, then one reorder
-        // on the resident vector" — zero full key builds, one bucket sort per
-        // command, never a re-sort on stale keys (the order assertions would
-        // catch one).
-        QVERIFY(probes.live_key_bytes > 0);
-
         // Item-level set: the affected row moves at command end.
         tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucket, "Alpha Sword"),
                                                 QItemSelectionModel::ClearAndSelect
@@ -3795,7 +3786,6 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
         applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "7");
         QCOMPARE(probes.model_updates, 1);
         QCOMPARE(probes.bucket_sorts, 1);
-        QCOMPARE(probes.key_builds, 0);
         QCOMPARE(bucketItemNames(*model, bucket),
                  QStringList({"Bravo Sword", "Charlie Sword", "Alpha Sword"}));
 
@@ -3808,7 +3798,6 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
         probes.reset();
         applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "9");
         QCOMPARE(probes.model_updates, 1);
-        QCOMPARE(probes.key_builds, 0);
         QCOMPARE(bucketItemNames(*model, bucket),
                  QStringList({"Alpha Sword", "Bravo Sword", "Charlie Sword"}));
 
@@ -3819,7 +3808,6 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
         probes.reset();
         applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_INHERIT, Currency::CURRENCY_NONE, "");
         QCOMPARE(probes.model_updates, 1);
-        QCOMPARE(probes.key_builds, 0);
         QCOMPARE(bucketItemNames(*model, bucket),
                  QStringList({"Bravo Sword", "Charlie Sword", "Alpha Sword"}));
 
@@ -3830,7 +3818,6 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
         probes.reset();
         applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_INHERIT, Currency::CURRENCY_NONE, "");
         QCOMPARE(probes.model_updates, 1);
-        QCOMPARE(probes.key_builds, 0);
         QCOMPARE(bucketItemNames(*model, bucket),
                  QStringList({"Alpha Sword", "Bravo Sword", "Charlie Sword"}));
 
@@ -3845,7 +3832,6 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
         probes.reset();
         applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "5");
         QCOMPARE(probes.model_updates, 1);
-        QCOMPARE(probes.key_builds, 0); // the Date keys rebuilt entries, not the vector
         QCOMPARE(bucketItemNames(*model, bucket),
                  QStringList({"Bravo Sword", "Charlie Sword", "Alpha Sword"}));
         probes.enabled = false;
@@ -4748,8 +4734,7 @@ void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
     QCOMPARE(bottomRight.row(), ghost.row());
 }
 
-// D2: an unfiltered By-Tab refilter sorts no collapsed bucket and builds no
-// keys for one; expanding one bucket sorts exactly that bucket, correctly.
+// D2: an unfiltered By-Tab refilter sorts no collapsed bucket; expanding one bucket sorts exactly that bucket, correctly.
 // Unsorted is not unstable — a collapsed bucket keeps arrival order until
 // something changes its contents.
 void MainWindowTest::collapsedBucketsDeferSorting()
@@ -4773,12 +4758,10 @@ void MainWindowTest::collapsedBucketsDeferSorting()
     probes.enabled = true;
 
     // The user refilter of the default-collapsed unfiltered view: the
-    // whole sort/key toll disappears, not merely cheapens.
+    // whole sort toll disappears, not merely cheapens.
     fixture.window->OnSearchFormChange();
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.bucket_sorts, 0);
-    QCOMPARE(probes.key_builds, 0);
-    QCOMPARE(probes.keyed_compares, 0);
 
     // Arrival order, deterministically, until expansion sorts.
     auto *model = tree->model();
@@ -4788,13 +4771,11 @@ void MainWindowTest::collapsedBucketsDeferSorting()
              QStringList({"Alpha Sword", "Charlie Sword", "Bravo Sword"}));
 
     // Expanding sorts exactly the expanded bucket (default indicator:
-    // Name descending), building exactly its keys.
+    // Name descending).
     tree->expand(bucketA);
     QCOMPARE(probes.bucket_sorts, 1);
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabA)], 1);
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabB)], 0);
-    QCOMPARE(probes.key_builds, 1);
-    QCOMPARE(probes.key_builds_by_location[LocationInventory::KeyFor(tabB)], 0);
     probes.enabled = false;
     QCOMPARE(bucketItemNames(*model, bucketA),
              QStringList({"Charlie Sword", "Bravo Sword", "Alpha Sword"}));
@@ -4834,7 +4815,6 @@ void MainWindowTest::restoredExpansionSortsRestoredBucketsOnly()
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabA)], 1);
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabB)], 0);
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabC)], 1);
-    QCOMPARE(probes.key_builds, 2);
     probes.enabled = false;
 
     // The restored buckets are sorted; the collapsed one keeps arrival
@@ -4874,7 +4854,6 @@ void MainWindowTest::filteredSearchSortsAllVisibleBuckets()
     fixture.window->OnSearchFormChange();
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.bucket_sorts, 2);
-    QCOMPARE(probes.key_builds, 2);
     probes.enabled = false;
 
     auto *model = tree->model();
@@ -4889,7 +4868,7 @@ void MainWindowTest::filteredSearchSortsAllVisibleBuckets()
 }
 
 // D2: expand (sort), collapse, re-expand with no intervening invalidation — no
-// key build and no sort runs the second time, and the order is the sorted one.
+// sort runs the second time, and the order is the sorted one.
 // Arrival order is never reconstructed; collapse is a view event, not a model
 // event.
 void MainWindowTest::sortedOrderSurvivesCollapse()
@@ -4918,67 +4897,15 @@ void MainWindowTest::sortedOrderSurvivesCollapse()
     tree->collapse(bucketA);
     tree->expand(bucketA);
     QCOMPARE(probes.bucket_sorts, 0);
-    QCOMPARE(probes.key_builds, 0);
-    QCOMPARE(probes.keyed_compares, 0);
     probes.enabled = false;
     QCOMPARE(bucketItemNames(*model, bucketA),
              QStringList({"Charlie Sword", "Bravo Sword", "Alpha Sword"}));
 }
 
-// D1: an expanded bucket's keys persist across re-sorts and direction flips (no
-// key rebuild on a flip); collapsing evicts its keys (live key bytes drop)
-// while its order and flag persist.
-void MainWindowTest::keyResidencyFollowsMaterialization()
-{
-    MainWindowFixture fixture;
-    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
-    QVERIFY(tree);
-
-    const ItemLocation tabA = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
-    Items items;
-    items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tabA));
-    items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tabA));
-    items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
-
-    auto &probes = ModelProbes::instance();
-    const std::int64_t baseline = probes.live_key_bytes;
-
-    auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    QVERIFY(bucketA.isValid());
-    tree->expand(bucketA);
-    const std::int64_t resident = probes.live_key_bytes;
-    QVERIFY(resident > baseline);
-
-    // The flip re-sorts on the resident keys: no rebuild, bytes steady.
-    probes.reset();
-    probes.enabled = true;
-    tree->header()->setSortIndicator(0, Qt::AscendingOrder);
-    QCOMPARE(probes.bucket_sorts, 1);
-    QCOMPARE(probes.key_builds, 0);
-    QCOMPARE(probes.live_key_bytes, resident);
-    QCOMPARE(bucketItemNames(*model, bucketA),
-             QStringList({"Alpha Sword", "Bravo Sword", "Charlie Sword"}));
-
-    // Collapse evicts the keys and nothing else: the sorted order and
-    // flag persist, so re-expansion does no work and shows the ascending
-    // order.
-    tree->collapse(bucketA);
-    QCOMPARE(probes.live_key_bytes, baseline);
-    tree->expand(bucketA);
-    QCOMPARE(probes.bucket_sorts, 1);
-    QCOMPARE(probes.key_builds, 0);
-    probes.enabled = false;
-    QCOMPARE(bucketItemNames(*model, bucketA),
-             QStringList({"Alpha Sword", "Bravo Sword", "Charlie Sword"}));
-}
-
-// D1: expand (keys built), collapse (keys evicted), re-expand (valid flag: no
-// sort, no key build — sorted-but-keyless): a direction flip then hydrates the
-// bucket's keys exactly once and re-sorts correctly; a second flip rebuilds
-// nothing.
-void MainWindowTest::reexpandedBucketFlipHydratesOnce()
+// D2: flipping the direction sorts an expanded bucket, once for each flip, also
+// one that was collapsed and expanded again since its last sort; collapsing and
+// expanding it keeps the flipped order.
+void MainWindowTest::directionFlipSortsExpandedBucketOnce()
 {
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
@@ -4995,36 +4922,30 @@ void MainWindowTest::reexpandedBucketFlipHydratesOnce()
     const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
     QVERIFY(bucketA.isValid());
     tree->expand(bucketA);
-    tree->collapse(bucketA);
 
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    tree->expand(bucketA);
-    QCOMPARE(probes.bucket_sorts, 0);
-    QCOMPARE(probes.key_builds, 0);
-
-    // The flip is the key-consuming event: one hydration, one sort.
     tree->header()->setSortIndicator(0, Qt::AscendingOrder);
     QCOMPARE(probes.bucket_sorts, 1);
-    QCOMPARE(probes.key_builds, 1);
-    QCOMPARE(bucketItemNames(*model, bucketA),
-             QStringList({"Alpha Sword", "Bravo Sword", "Charlie Sword"}));
+    const QStringList ascending{"Alpha Sword", "Bravo Sword", "Charlie Sword"};
+    QCOMPARE(bucketItemNames(*model, bucketA), ascending);
 
-    // The second flip reuses the now-resident keys.
+    tree->collapse(bucketA);
+    tree->expand(bucketA);
+    QCOMPARE(probes.bucket_sorts, 1);
+    QCOMPARE(bucketItemNames(*model, bucketA), ascending);
+
     tree->header()->setSortIndicator(0, Qt::DescendingOrder);
     QCOMPARE(probes.bucket_sorts, 2);
-    QCOMPARE(probes.key_builds, 1);
     probes.enabled = false;
     QCOMPARE(bucketItemNames(*model, bucketA),
              QStringList({"Charlie Sword", "Bravo Sword", "Alpha Sword"}));
 }
 
-// D1/D2: switching the active column discards resident keys, clears every
-// sorted flag, and re-sorts materialized buckets only (their keys rebuild — the
-// old column's keys cannot order the new one); a direction flip after the
-// switch re-sorts on the resident keys with no rebuild; collapsed buckets sort
-// at their next expansion.
+// D1/D2: switching the active column clears every sorted flag and re-sorts
+// materialized buckets only, and so does a direction flip after the switch;
+// collapsed buckets sort at their next expansion.
 void MainWindowTest::sortColumnSwitchResortsVisibleBucketsOnly()
 {
     MainWindowFixture fixture;
@@ -5047,115 +4968,55 @@ void MainWindowTest::sortColumnSwitchResortsVisibleBucketsOnly()
     tree->expand(findBucket(*model, tabA.GetHeader()));
     tree->expand(findBucket(*model, tabB.GetHeader()));
 
-    // The switch (Name -> Quality): the materialized set rebuilds and
+    // The switch (Name -> Quality): the materialized set
     // re-sorts; the collapsed bucket is untouched.
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
     tree->header()->setSortIndicator(3, Qt::AscendingOrder);
     QCOMPARE(probes.bucket_sorts, 2);
-    QCOMPARE(probes.key_builds, 2);
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabC)], 0);
-    QCOMPARE(probes.key_builds_by_location[LocationInventory::KeyFor(tabC)], 0);
 
-    // The flip after the switch reuses the fresh resident keys.
+    // The flip after the switch sorts the same buckets again.
     tree->header()->setSortIndicator(3, Qt::DescendingOrder);
     QCOMPARE(probes.bucket_sorts, 4);
-    QCOMPARE(probes.key_builds, 2);
 
     // The collapsed bucket pays at its next expansion, under the new
     // column, exactly once.
     tree->expand(findBucket(*model, tabC.GetHeader()));
     QCOMPARE(probes.bucket_sorts, 5);
-    QCOMPARE(probes.key_builds, 3);
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabC)], 1);
-    QCOMPARE(probes.key_builds_by_location[LocationInventory::KeyFor(tabC)], 1);
     probes.enabled = false;
 }
 
-// D1: with several searches, aggregate resident key memory never exceeds one
-// search's worth; deactivating a search evicts its keys, and no refilter runs
-// when the search is not dirty. Reactivation rehydrates a clean By-Tab search
-// lazily, per bucket, and a clean By-Item one at once (D4).
-void MainWindowTest::residentKeysScopedToActiveSearch()
+// A clean By-Tab search left and shown again keeps its expansion and its order:
+// nothing filters or sorts.
+void MainWindowTest::reactivatedCleanSearchSortsNothing()
 {
     MainWindowFixture fixture;
     auto *tabs = findSearchTabs(*fixture.window);
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
-    auto *viewCombo = fixture.window->findChild<QComboBox *>("viewComboBox");
-    QVERIFY(tabs);
-    QVERIFY(tree);
-    QVERIFY(viewCombo);
+    QVERIFY(tabs && tree);
 
     const ItemLocation tabA = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
-    const ItemLocation tabB = makeTestStashLocation("stash-beta", "Beta Tab", 1);
     Items items;
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tabA));
-    items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tabB));
-    items.push_back(makeMainWindowItem("item-d", "Delta", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    tree->expand(findBucket(*tree->model(), tabA.GetHeader()));
+    tabs->setCurrentIndex(1);
 
     auto &probes = ModelProbes::instance();
-    const std::int64_t none = probes.live_key_bytes;
-
-    // Search 1 (By-Tab): one expanded bucket holds the only resident keys.
-    tree->expand(findBucket(*tree->model(), tabA.GetHeader()));
-    QVERIFY(probes.live_key_bytes > none);
-
-    // Creating and switching to Search 2 deactivates Search 1: its keys
-    // evict (background searches hold exactly 0), while its order, flags,
-    // and expansion persist for reactivation.
-    tabs->setCurrentIndex(1);
-    QCOMPARE(probes.live_key_bytes, none);
-
-    // Search 2 goes By-Item: the flat bucket's keys are the aggregate's
-    // entire contents — one search's worth.
-    viewCombo->setCurrentIndex(1);
-    emit viewCombo->activated(1);
-    const std::int64_t one_by_item = probes.live_key_bytes;
-    QVERIFY(one_by_item > none);
-
-    // A second By-Item search: the deactivation eviction keeps the
-    // aggregate at exactly one search's worth — N background By-Item
-    // searches hold none, not one flat bucket each.
-    tabs->setCurrentIndex(2);
-    QCOMPARE(probes.live_key_bytes, none);
-    viewCombo->setCurrentIndex(1);
-    emit viewCombo->activated(1);
-    QCOMPARE(probes.live_key_bytes, one_by_item);
-
-    // Reactivating clean Search 1: no refilter (the search is not
-    // dirty), no eager hydration — the By-Tab expanded bucket stays
-    // sorted-but-keyless until a key-consuming event.
     probes.reset();
     probes.enabled = true;
     tabs->setCurrentIndex(0);
     QCOMPARE(probes.refilters, 0);
     QCOMPARE(probes.bucket_sorts, 0);
-    QCOMPARE(probes.key_builds, 0);
-    QCOMPARE(probes.live_key_bytes, none);
+    probes.enabled = false;
     const QModelIndex bucketA = findBucket(*tree->model(), tabA.GetHeader());
     QVERIFY(bucketA.isValid());
     QVERIFY(tree->isExpanded(bucketA));
     QCOMPARE(bucketItemNames(*tree->model(), bucketA), QStringList({"Bravo Sword", "Alpha Sword"}));
-
-    // The lazy rehydration, per bucket: the flip hydrates exactly the
-    // expanded bucket.
-    tree->header()->setSortIndicator(0, Qt::AscendingOrder);
-    QCOMPARE(probes.key_builds, 1);
-    QCOMPARE(probes.key_builds_by_location[LocationInventory::KeyFor(tabA)], 1);
-    QVERIFY(probes.live_key_bytes > none);
-
-    // The one deliberate exception to lazy hydration (D4): reactivating clean
-    // By-Item Search 2 hydrates its flat bucket's keys at activation, with no
-    // refilter — the aggregate returns to exactly one search's worth.
-    probes.reset();
-    tabs->setCurrentIndex(1);
-    QCOMPARE(probes.refilters, 0);
-    QCOMPARE(probes.key_builds, 1);
-    probes.enabled = false;
-    QCOMPARE(probes.live_key_bytes, one_by_item);
 }
 
 // The buyout batch's layout operation matches its affected MATERIALIZED scope.
@@ -5212,8 +5073,7 @@ void MainWindowTest::buyoutReorderScopedToAffectedMaterializedBuckets()
     QCOMPARE(bucketItemNames(*model, bucketB), QStringList({"Echo Sword", "Delta Sword"}));
 
     // Pricing an item in expanded A: the layout operation scopes to A —
-    // one layoutChanged naming A's subtree, one sort, no key build (the
-    // resident entries rebuilt), and B's sort count is untouched.
+    // one layoutChanged naming A's subtree, one sort, and B's sort count is untouched.
     probes.reset();
     layouts.clear();
     fixture.buyoutFixture.manager->Set(*alpha, makeChaosBuyout(7));
@@ -5221,7 +5081,6 @@ void MainWindowTest::buyoutReorderScopedToAffectedMaterializedBuckets()
     QCOMPARE(probes.bucket_sorts, 1);
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabA)], 1);
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabB)], 0);
-    QCOMPARE(probes.key_builds, 0);
     QCOMPARE(layouts.count(), 1);
     const auto layout_parents = layouts.at(0).at(0).value<QList<QPersistentModelIndex>>();
     QCOMPARE(layout_parents.size(), 1);
@@ -5665,7 +5524,6 @@ void MainWindowTest::collapsedInvalidBucketResortsOnReexpand()
                                           makeMainWindowItem("item-a4", "Bravo", "Sword", tabA),
                                           makeMainWindowItem("item-a5", "Yankee", "Sword", tabA)});
     QCOMPARE(probes.bucket_sorts, 0);
-    QCOMPARE(probes.key_builds, 0);
 
     // Re-expansion sorts exactly that bucket, exactly once, correctly.
     tree->expand(findBucket(*model, tabA.GetHeader()));
@@ -6297,11 +6155,10 @@ void MainWindowTest::byItemRemovalOnlyDeltaErasesInPlace()
     fixture.itemsManager->OnTabRefreshed(tabA, {});
 
     // Three scattered rows leave as three contiguous runs; nothing else
-    // runs — the in-place erase preserved order and keys.
+    // runs — the in-place erase preserved order.
     QCOMPARE(resets.count(), 0);
     QCOMPARE(removals.count(), 3);
     QCOMPARE(probes.bucket_sorts, 0);
-    QCOMPARE(probes.key_builds, 0);
     probes.enabled = false;
     QCOMPARE(visibleItemNames(*tree), QStringList({"Yankee One Shield", "Echo One Shield"}));
 }
@@ -6383,10 +6240,9 @@ void MainWindowTest::byItemSelectionSurvivesMerge()
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
 }
 
-// D4: reactivation decides dirtiness first. A clean By-Item search hydrates its
-// flat bucket's keys eagerly at activation with no refilter, and the first
-// delta then merges without any key build; a dirty one refilters exactly once
-// and that sort supplies the keys — no separate hydration before or after.
+// D4: reactivation decides dirtiness first. A clean By-Item search is shown as
+// it was left, with no refilter and no sort, and the first delta merges into
+// it; a dirty one refilters exactly once and sorts exactly once.
 void MainWindowTest::byItemActivationDecidesDirtinessFirst()
 {
     MainWindowFixture fixture;
@@ -6405,29 +6261,24 @@ void MainWindowTest::byItemActivationDecidesDirtinessFirst()
 
     auto &probes = ModelProbes::instance();
 
-    // Clean reactivation: one key build (the eager hydration), no
-    // refilter.
+    // Clean reactivation: no refilter, no sort.
     probes.reset();
     probes.enabled = true;
     tabs->setCurrentIndex(0);
     QCOMPARE(probes.refilters, 0);
-    QCOMPARE(probes.key_builds, 1);
-    QVERIFY(probes.live_key_bytes > 0);
+    QCOMPARE(probes.bucket_sorts, 0);
 
-    // The first delta merges against the resident keys: zero key builds
-    // during application, and the merge lands immediately.
+    // The first delta merges into the kept order, and lands immediately.
     probes.reset();
     fixture.itemsManager
         ->OnTabRefreshed(tabA,
                          {makeMainWindowItem("item-a1", "Alpha One", "Sword", tabA),
                           makeMainWindowItem("item-a3", "Charlie One", "Sword", tabA)});
     QCOMPARE(probes.refilters, 0);
-    QCOMPARE(probes.key_builds, 0);
     QCOMPARE(visibleItemNames(*tree), QStringList({"Charlie One Sword", "Alpha One Sword"}));
 
     // Dirty reactivation: the background delta marked this search dirty;
-    // activation refilters exactly once and the sort supplies the keys —
-    // one key build total, no separate hydration.
+    // activation refilters exactly once and sorts exactly once.
     tabs->setCurrentIndex(1);
     fixture.itemsManager->OnTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a1", "Alpha One", "Sword", tabA),
@@ -6435,7 +6286,7 @@ void MainWindowTest::byItemActivationDecidesDirtinessFirst()
     probes.reset();
     tabs->setCurrentIndex(0);
     QCOMPARE(probes.refilters, 1);
-    QCOMPARE(probes.key_builds, 1);
+    QCOMPARE(probes.bucket_sorts, 1);
     probes.enabled = false;
     QCOMPARE(visibleItemNames(*tree), QStringList({"Delta One Sword", "Alpha One Sword"}));
 }
@@ -8795,9 +8646,8 @@ void MainWindowTest::noPriceAndIgnoreStoreNoCurrencyAndNoAmount()
     }
     // The row sorts where a row with no price does.
     const PriceColumn column(manager);
-    QVERIFY(!column.lt(r.a.get(), r.b.get()) || !column.lt(r.b.get(), r.a.get()));
-    QCOMPARE(std::get<ItemSortKey::PriceHead>(column.key(*r.a).head),
-             std::get<ItemSortKey::PriceHead>(column.key(*r.b).head));
+    QCOMPARE(column.sortKey(*r.a).number, column.sortKey(*r.b).number);
+    QCOMPARE(column.sortKey(*r.a).second, column.sortKey(*r.b).second);
 
     chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(editor.value->text(), QString());

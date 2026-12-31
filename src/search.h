@@ -102,30 +102,17 @@ public:
     void SortBucket(int row, int column, Qt::SortOrder order);
 
     // The view's materialization marks (D1/D2), driven by the tree's
-    // expand/collapse signals through ItemsModel. Collapse evicts the
-    // bucket's keys; its order and flag persist (D2 rule 3).
+    // expand/collapse signals through ItemsModel. A collapsed bucket's
+    // order and flag persist (D2 rule 3).
     void MarkBucketExpanded(int row);
     void MarkBucketCollapsed(int row);
-
-    // Evicts every resident key vector, both view modes (D1 rule 2). Orders and
-    // flags persist. Runs on deactivation and on a sort-column switch.
-    void EvictResidentKeys();
-
-    // Makes the keys of a By-Item search's flat bucket resident when the search
-    // is activated, so no delta ever meets a flat bucket without keys (D4 rule
-    // 1). Called after activation has decided dirtiness: a dirty search
-    // refilters instead, and its sort supplies the keys. No-op in By-Tab mode
-    // and when keys are already resident.
-    void HydrateFlatBucketKeys();
 
     // D1 rules 2-3: clears every bucket's sorted flag, both view modes —
     // any (column, order) change invalidates every order at once.
     void InvalidateAllOrder();
 
-    // The buyout key effect (D1 rule 4): rebuilds the affected items' entries
-    // in whichever key vectors are resident and clears the affected buckets'
-    // sorted flags, both view modes, so the batch's re-sort never runs on stale
-    // resident keys. Returns the active-mode rows of the affected MATERIALIZED
+    // Clears the sorted flags of the buckets a change of prices affects, both
+    // view modes. Returns the active-mode rows of the affected MATERIALIZED
     // buckets, exactly the set the batch must reorder; an empty return means
     // the batch needs no layout operation at all (collapsed buckets defer to
     // expansion). `column` is the active sort column.
@@ -215,7 +202,7 @@ public:
     // the bucket is visible and appended arrival-ordered when collapsed.
     // By-Item, on the flat bucket (D4): erase the source's rows as contiguous
     // removeRows runs, then merge the filter-accepted arrivals into the
-    // resident sorted order; the By-Tab side is marked stale and rebuilds at
+    // sorted order; the By-Tab side is marked stale and rebuilds at
     // the next mode switch. Visible indexes are maintained incrementally in
     // both.
     DeltaApplication ApplyTabDelta(const ItemLocation &location, const Items &items);

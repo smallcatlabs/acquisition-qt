@@ -7,8 +7,15 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
+#include <limits>
+#include <numeric>
+#include <tuple>
+#include <utility>
+#include <vector>
 #include <QDateTime>
 #include <QGuiApplication>
+#include <QHash>
 #include <QIcon>
 #include <QPalette>
 #include <QRegularExpression>
@@ -18,7 +25,6 @@
 #include "influence.h"
 #include "itemconstants.h"
 #include "itemlocation.h"
-#include "modelprobes.h"
 #include "poe/types/frametype.h"
 
 const double EPS = 1e-6;
@@ -48,62 +54,148 @@ QJsonValue RowValue(Column::RowKind kind, const QVariant &said)
     return said.toString();
 }
 
-Column::MultivalueParts Column::parts(const Item *item, const QString &pretty) const
-{
-    // Transform values into something optimal for sorting
-    // Possibilities: 12, 12.12, 10%, 10.13%, +16%, 12-14, 10/20
-    static const QRegularExpression sort_double_match("^\\+?([\\d.]+)%?$");
-    static const QRegularExpression sort_two_values("^(\\d+)([-/])(\\d+)$");
+namespace {
 
-    MultivalueParts result;
+    bool IsDigit(QChar c)
+    {
+        return (c >= '0') && (c <= '9');
+    }
 
-    QString str = sortValue(*item).toString();
-    QRegularExpressionMatch match;
-
-    if (str.contains(sort_double_match, &match)) {
-        result.d1 = match.captured(1).toDouble();
-    } else if (str.contains(sort_two_values, &match)) {
-        if (match.captured(2).startsWith("-")) {
-            result.d1 = 0.5 * (match.captured(1).toDouble() + match.captured(3).toDouble());
-        } else {
-            result.s1 = pretty;
-            result.d2 = match.captured(1).toDouble();
+    // The distinct texts of one sort. Each is given a number as it is met, and
+    // ranks() says the place of each in their order, so that rows compare
+    // numbers.
+    class TextRanks
+    {
+    public:
+        std::uint32_t add(const QString &text)
+        {
+            const auto [entry,
+                        added] = m_numbers.tryEmplace(text,
+                                                      static_cast<std::uint32_t>(m_texts.size()));
+            if (added) {
+                m_texts.push_back(text);
+            }
+            return *entry;
         }
+
+        std::vector<std::uint32_t> ranks() const
+        {
+            std::vector<std::uint32_t> ordered(m_texts.size());
+            std::iota(ordered.begin(), ordered.end(), 0u);
+            std::ranges::sort(ordered, {}, [this](std::uint32_t number) -> const QString & {
+                return m_texts[number];
+            });
+            std::vector<std::uint32_t> ranks(ordered.size());
+            for (std::uint32_t rank = 0; rank < ordered.size(); ++rank) {
+                ranks[ordered[rank]] = rank;
+            }
+            return ranks;
+        }
+
+    private:
+        QHash<QString, std::uint32_t> m_numbers;
+        std::vector<QString> m_texts;
+    };
+
+} // namespace
+
+SortKey Column::sortKey(const Item &item) const
+{
+    const QVariant value = sortValue(item);
+    if ((value.typeId() == QMetaType::Double) || (value.typeId() == QMetaType::Int)) {
+        return {.number = value.toDouble()};
+    }
+    const QString text = value.toString();
+    QStringView number(text);
+    if (number.startsWith('+')) {
+        number.slice(1);
+    }
+    if (number.endsWith('%')) {
+        number.chop(1);
+    }
+    if (!number.isEmpty()
+        && std::ranges::all_of(number, [](QChar c) { return IsDigit(c) || (c == '.'); })) {
+        return {.number = number.toDouble()};
+    }
+    const auto between = std::ranges::find_if_not(text, IsDigit);
+    if ((between != text.begin()) && (between != text.end())
+        && ((*between == '-') || (*between == '/'))) {
+        const QStringView first(text.begin(), between);
+        const QStringView last(between + 1, text.end());
+        if (!last.isEmpty() && std::ranges::all_of(last, IsDigit)) {
+            if (*between == '-') {
+                return {.number = 0.5 * (first.toDouble() + last.toDouble())};
+            }
+            return {.text = item.PrettyName(), .second = first.toDouble()};
+        }
+    }
+    // The second number puts an empty cell after a zero.
+    return {.text = text, .second = 1.0};
+}
+
+bool Column::before(const Item &lhs, const Item &rhs, Qt::SortOrder order) const
+{
+    if (order == Qt::DescendingOrder) {
+        return before(rhs, lhs, Qt::AscendingOrder);
+    }
+    const SortKey a = sortKey(lhs);
+    const SortKey b = sortKey(rhs);
+    return std::tie(a.number, a.text, a.second, lhs) < std::tie(b.number, b.text, b.second, rhs);
+}
+
+void Column::sort(Items &items, Qt::SortOrder order) const
+{
+    struct Row
+    {
+        double number;
+        double second;
+        std::uint32_t text;
+        std::uint32_t name;
+        std::uint32_t item;
+    };
+    std::vector<Row> rows;
+    rows.reserve(items.size());
+    TextRanks texts;
+    // Items share the texts of their names (TextPool), so a name is put
+    // together once for each two texts. Two that are not shared only cost the
+    // work again.
+    QHash<std::pair<const QChar *, const QChar *>, std::uint32_t> names;
+    for (const auto &item : items) {
+        const SortKey key = sortKey(*item);
+        const auto [name, added] = names.tryEmplace(
+            {item->name().constData(), item->typeLine().constData()});
+        if (added) {
+            *name = texts.add(item->PrettyName());
+        }
+        rows.push_back({key.number,
+                        key.second,
+                        texts.add(key.text),
+                        *name,
+                        static_cast<std::uint32_t>(rows.size())});
+    }
+    const std::vector<std::uint32_t> ranks = texts.ranks();
+    for (Row &row : rows) {
+        row.text = ranks[row.text];
+        row.name = ranks[row.name];
+    }
+    const auto above = [&items](const Row &lhs, const Row &rhs) {
+        const auto a = std::tie(lhs.number, lhs.text, lhs.second, lhs.name);
+        const auto b = std::tie(rhs.number, rhs.text, rhs.second, rhs.name);
+        return (a != b) ? (a < b) : (items[lhs.item]->id() < items[rhs.item]->id());
+    };
+    if (order == Qt::AscendingOrder) {
+        std::ranges::stable_sort(rows, above);
     } else {
-        result.s1 = str;
-        result.s2 = pretty;
+        std::ranges::stable_sort(rows, [&above](const Row &lhs, const Row &rhs) {
+            return above(rhs, lhs);
+        });
     }
-
-    return result;
-}
-
-Column::sort_tuple Column::multivalue(const Item *item) const
-{
-    MultivalueParts p = parts(item, item->PrettyName());
-    return sort_tuple(p.d1, std::move(p.s1), p.d2, std::move(p.s2), *item);
-}
-
-bool Column::lt(const Item *lhs, const Item *rhs) const
-{
-    if (auto &probes = ModelProbes::instance(); probes.enabled) {
-        ++probes.comparator_calls;
+    Items sorted;
+    sorted.reserve(items.size());
+    for (const Row &row : rows) {
+        sorted.push_back(std::move(items[row.item]));
     }
-    return multivalue(lhs) < multivalue(rhs);
-}
-
-ItemSortKey::Suffix Column::suffix(const Item &item, const QString &pretty)
-{
-    return ItemSortKey::Suffix(item.tie_break(pretty));
-}
-
-ItemSortKey Column::key(const Item &item) const
-{
-    // pretty is computed once: the head's s1/s2 and the suffix's first
-    // element share its buffer (D1's measured s2/suffix sharing).
-    const QString pretty = item.PrettyName();
-    MultivalueParts p = parts(&item, pretty);
-    return ItemSortKey{ItemSortKey::BaseHead(p.d1, std::move(p.s1), p.d2, std::move(p.s2)),
-                       suffix(item, pretty)};
+    items = std::move(sorted);
 }
 
 QString NameColumn::name() const
@@ -469,31 +561,10 @@ QColor PriceColumn::color(const Item &item) const
                : QGuiApplication::palette().color(QPalette::WindowText);
 }
 
-ItemSortKey::PriceHead PriceColumn::head(const Item &item) const
+SortKey PriceColumn::sortKey(const Item &item) const
 {
     const Buyout bo = m_bo_manager.Effective(item).buyout;
-    return ItemSortKey::PriceHead(bo.currency.SortKey(), bo.UnitValue());
-}
-
-std::tuple<int, double, const Item &> PriceColumn::multivalue(const Item *item) const
-{
-    const ItemSortKey::PriceHead h = head(*item);
-    // The item reference (rather than a copy or pointer) makes the tuple
-    // comparison tie-break on the item object itself (Item::operator<).
-    return std::tuple<int, double, const Item &>(std::get<0>(h), std::get<1>(h), *item);
-}
-
-bool PriceColumn::lt(const Item *lhs, const Item *rhs) const
-{
-    if (auto &probes = ModelProbes::instance(); probes.enabled) {
-        ++probes.comparator_calls;
-    }
-    return multivalue(lhs) < multivalue(rhs);
-}
-
-ItemSortKey PriceColumn::key(const Item &item) const
-{
-    return ItemSortKey{head(item), suffix(item, item.PrettyName())};
+    return {.number = static_cast<double>(bo.currency.SortKey()), .second = bo.UnitValue()};
 }
 
 DateColumn::DateColumn(const BuyoutManager &bo_manager)
@@ -550,24 +621,12 @@ QVariant DateColumn::value(const Item &item) const
                : QVariant();
 }
 
-ItemSortKey::DateHead DateColumn::head(const Item &item) const
+SortKey DateColumn::sortKey(const Item &item) const
 {
-    return ItemSortKey::DateHead(m_bo_manager.Effective(item).buyout.last_update);
-}
-
-bool DateColumn::lt(const Item *lhs, const Item *rhs) const
-{
-    if (auto &probes = ModelProbes::instance(); probes.enabled) {
-        ++probes.comparator_calls;
-    }
-    const ItemSortKey::DateHead lhs_head = head(*lhs);
-    const ItemSortKey::DateHead rhs_head = head(*rhs);
-    return (std::tie(lhs_head, *lhs) < std::tie(rhs_head, *rhs));
-}
-
-ItemSortKey DateColumn::key(const Item &item) const
-{
-    return ItemSortKey{head(item), suffix(item, item.PrettyName())};
+    // An item without a date is before any that has one.
+    const QDateTime date = m_bo_manager.Effective(item).buyout.last_update;
+    return {.number = date.isValid() ? static_cast<double>(date.toMSecsSinceEpoch())
+                                     : -std::numeric_limits<double>::infinity()};
 }
 
 QString ItemlevelColumn::name() const

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Decisions: M3
 
+#include <random>
+#include <set>
 #include <QRegularExpression>
 #include <QScopeGuard>
 #include <QSignalSpy>
@@ -48,7 +50,7 @@ private slots:
     void tabChangeSkipsRefilterWhenStateIsUnchanged();
     void tabChangeRefiltersAfterStateChange();
     void probeCountersTrackRefilterAndSort();
-    void keyedOrderMatchesComparatorOrder();
+    void sortAgreesWithComparingTwoItems();
     // #577: the tie-break orders by name, then id, in the worker's sort and
     // in a keyed sort alike.
     void tieBreakOrdersByNameThenId();
@@ -57,6 +59,8 @@ private slots:
     void tiesKeepTheirOrder();
     // #269: the Inf column sorts by influence, through both the keyed sort
     // and the comparator, and still displays icons only.
+    void aColumnOrdersNumbersRangesStacksAndTexts();
+    void aReplacedSourceMergesIntoTheOrder();
     void influenceColumnSortsByInfluence();
     // #985: a column has its heading, which is the window's, and beside it
     // its key and kind in a row of the local control's `items`.
@@ -450,12 +454,9 @@ void SearchTest::probeCountersTrackRefilterAndSort()
 
     auto &probes = ModelProbes::instance();
 
-    // Disabled (the production default): sites count nothing. The gauge is the
-    // exception: it tracks live key ownership unconditionally, so this test
-    // asserts its deltas against the entry baseline.
+    // Disabled (the production default): sites count nothing.
     probes.reset();
     QVERIFY(!probes.enabled);
-    const std::int64_t baseline_key_bytes = probes.live_key_bytes;
     search.FilterItems(items);
     QCOMPARE(probes.refilters, 0);
     QCOMPARE(probes.model_resets, 0);
@@ -470,27 +471,11 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     QCOMPARE(probes.bucket_sorts, 0); // FilterItems never sorts
 
     // SetViewMode sorts the active buckets — here the By-Item flat bucket,
-    // which reports the null location's stable key. The sort is keyed (D1): one
-    // key-vector build per bucket, tuple compares instead of comparator calls —
-    // sorting never calls Column::lt.
+    // which reports the null location's stable key.
     search.SetViewMode(Search::ViewMode::ByItem);
     QCOMPARE(probes.bucket_sorts, 1);
     QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(ItemLocation())], 1);
-    QCOMPARE(probes.key_builds, 1);
-    QCOMPARE(probes.key_builds_by_location[LocationInventory::KeyFor(ItemLocation())], 1);
-    QVERIFY(probes.keyed_compares > 0);
-    QCOMPARE(probes.comparator_calls, 0);
     QCOMPARE(probes.model_resets, 2);
-
-    // All three comparator implementations are instrumented: the
-    // Column::lt base and the PriceColumn/DateColumn overrides
-    // (search columns 0/1/2 — search.cpp's column table).
-    const auto &columns = search.columns();
-    for (const size_t column_index : {size_t(0), size_t(1), size_t(2)}) {
-        const std::int64_t before = probes.comparator_calls;
-        columns[column_index]->lt(items[0].get(), items[1].get());
-        QCOMPARE(probes.comparator_calls, before + 1);
-    }
 
     // The TabChanged gate skips clean searches: no refilter, no reset.
     search.SetRefreshReason(Search::RefreshReason::TabChanged);
@@ -502,19 +487,12 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     // this direct harness never reaches.
     QCOMPARE(probes.model_updates, 0);
 
-    // The SetViewMode sort left the flat bucket's keys resident (D1): the gauge
-    // rose above the baseline, and evicting returns it exactly — the store owns
-    // its share of the gauge.
-    QVERIFY(probes.live_key_bytes > baseline_key_bytes);
-    search.EvictResidentKeys();
-    QCOMPARE(probes.live_key_bytes, baseline_key_bytes);
-
     probes.enabled = false;
 }
 
 // Mixed-path item maker for the sort pins. An empty id yields an id-less item
 // (m_uid stays empty); extraJson supplies the properties that steer
-// Column::multivalue down its double / dash-range / slash-range / string paths.
+// Column::sortKey down its double / dash-range / slash-range / string paths.
 static std::shared_ptr<Item> makeKeyedItem(const QString &id,
                                            const QString &name,
                                            const QString &typeLine,
@@ -602,8 +580,8 @@ static Items makeMixedSortItems(const ItemLocation &tab)
 }
 
 // For every column, the keyed Bucket::Sort of the mixed dataset is identical to
-// a direct Column::lt sort (D5), both directions.
-void SearchTest::keyedOrderMatchesComparatorOrder()
+// a direct Column::before sort (D5), both directions.
+void SearchTest::sortAgreesWithComparingTwoItems()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-keys", "Keyed Tab", 0);
@@ -642,11 +620,7 @@ void SearchTest::keyedOrderMatchesComparatorOrder()
             std::stable_sort(expected.begin(),
                              expected.end(),
                              [&column, order](const auto &lhs, const auto &rhs) {
-                                 if (order == Qt::AscendingOrder) {
-                                     return column.lt(lhs.get(), rhs.get());
-                                 } else {
-                                     return column.lt(rhs.get(), lhs.get());
-                                 }
+                                 return column.before(*lhs, *rhs, order);
                              });
 
             const bool same_order = bucket.items() == expected;
@@ -658,6 +632,106 @@ void SearchTest::keyedOrderMatchesComparatorOrder()
             }
             QVERIFY(same_order);
         }
+    }
+}
+
+// What each shape of a cell is sorted by (Column::sortKey), as an order written
+// out here.
+void SearchTest::aColumnOrdersNumbersRangesStacksAndTexts()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation tab = makeTestStashLocation("stash-cells", "Cells", 0);
+    const std::vector<std::pair<QString, QString>> cells{
+        {"9", "nine"},
+        {"100", "hundred"},
+        {"12-24", "range18"},
+        {"17.5", "seventeen"},
+        {"0", "zero"},
+        {"N/A", "text"},
+        {"5/40", "stack5"},
+        {"10/20", "stack10"},
+        {"1,234", "comma"},
+        {"3-", "open"},
+        {"1/2/3", "three"},
+    };
+    Items items;
+    for (const auto &[value, id] : cells) {
+        // The stacks are all of one name, which their order begins with.
+        items.push_back(makeKeyedItem(id, "Mirror", "Card", tab, propertyJson("Armour", value)));
+    }
+    items.push_back(makeKeyedItem("empty", "Mirror", "Card", tab));
+
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    Search search(*buyoutFixture.manager, "Cells", catalog);
+    const auto armour = std::ranges::find(search.columns(), QString("armour"), &Column::rowKey);
+    QVERIFY(armour != search.columns().end());
+
+    (*armour)->sort(items, Qt::AscendingOrder);
+    QStringList ids;
+    for (const auto &item : items) {
+        ids.push_back(item->id());
+    }
+    QCOMPARE(ids,
+             QStringList({"zero",
+                          "empty",
+                          "comma",
+                          "three",
+                          "open",
+                          "stack5",
+                          "stack10",
+                          "text",
+                          "nine",
+                          "seventeen",
+                          "range18",
+                          "hundred"}));
+}
+
+// The By-Item bucket's replace gives what a full sort of the same items gives,
+// wherever the removed rows and the arrivals fall among the others (M3 D4).
+void SearchTest::aReplacedSourceMergesIntoTheOrder()
+{
+    BuyoutManagerFixture buyoutFixture;
+    const ItemLocation tab = makeTestStashLocation("stash-merge", "Merge", 0);
+    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    Search search(*buyoutFixture.manager, "Merge", catalog);
+    const Column &name = *search.columns().front();
+
+    std::mt19937 random(1003);
+    const auto below = [&random](unsigned limit) { return static_cast<int>(random() % limit); };
+    Items all;
+    for (int n = 0; n < 60; ++n) {
+        const QString id = QString("item-%1").arg(n, 2, 10, QChar('0'));
+        all.push_back(makeKeyedItem(id, QString(QChar('A' + below(26))), "Ring", tab));
+    }
+    for (int round = 0; round < 40; ++round) {
+        // Each item is a row that stays, a row that leaves, or an arrival.
+        Items rows;
+        Items arrivals;
+        Items expected;
+        std::set<const Item *> leaving;
+        for (const auto &item : all) {
+            const int part = below(3);
+            (part == 2 ? arrivals : rows).push_back(item);
+            if (part == 1) {
+                leaving.insert(item.get());
+            } else {
+                expected.push_back(item);
+            }
+        }
+        const Qt::SortOrder order = (round % 2) ? Qt::DescendingOrder : Qt::AscendingOrder;
+        Bucket bucket(tab);
+        bucket.AddItems(rows);
+        bucket.Sort(name, order);
+        bucket.ReplaceSourceRows([&leaving](const Item &item) { return leaving.contains(&item); },
+                                 arrivals,
+                                 &name,
+                                 order,
+                                 [](int, int) {},
+                                 [] {},
+                                 [](int, int) {},
+                                 [] {});
+        name.sort(expected, order);
+        QVERIFY2(bucket.items() == expected, qPrintable(QString("round %1").arg(round)));
     }
 }
 
@@ -713,7 +787,7 @@ void SearchTest::influenceColumnSortsByInfluence()
 
     Items byComparator = items;
     std::sort(byComparator.begin(), byComparator.end(), [inf](const auto &lhs, const auto &rhs) {
-        return inf->lt(lhs.get(), rhs.get());
+        return inf->before(*lhs, *rhs, Qt::AscendingOrder);
     });
     QStringList compared;
     for (const auto &item : byComparator) {

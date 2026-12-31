@@ -157,9 +157,9 @@
 // items have, so it takes about half of them, and the share that matched is
 // said with each search; where a value is chosen it is the commonest one.
 //
-// The sort keys of four columns: building the keys of all rows, sorting
-// them, and the bytes the keys take, by the model's own gauge (an estimate)
-// and by the heap. Every second stash has a price for it.
+// A sort of every item by four columns. Every second stash has a price for
+// it. The names of the world repeat far more than those of an account full of
+// rare items, which makes a sort here cheaper than there.
 //
 // A delta: the items of the largest stash of the first pass replaced by the
 // same items built anew, as a refresh of that tab would bring them, with a
@@ -1481,9 +1481,9 @@ namespace {
         }
     }
 
-    // ---- The sort keys ------------------------------------------------------
+    // ---- Sorting by a column -------------------------------------------------
 
-    void measureSortKeys(Rig &rig, const Items &items, int runs, Results &results)
+    void measureSorts(Rig &rig, const Items &items, int runs, Results &results)
     {
         // A price for every second stash, which its items take.
         const Buyout price(10.0,
@@ -1501,7 +1501,7 @@ namespace {
         for (const auto &item : items) {
             priced += rig.prices->Effective(*item).buyout.IsActive();
         }
-        results.add("sort_keys.price.items_priced",
+        results.add("sort.price.items_priced",
                     100.0 * static_cast<double>(priced) / static_cast<double>(items.size()),
                     "%",
                     1);
@@ -1513,45 +1513,17 @@ namespace {
             if (column == rig.search->columns().end()) {
                 qFatal("the item list has no column %s", row_key);
             }
-            std::vector<qint64> build_ns;
             std::vector<qint64> sort_ns;
-            qint64 gauge_bytes = 0;
-            std::optional<qint64> heap_bytes;
             for (int run = 0; run < runs; ++run) {
                 // The flat bucket of a By Item view: every item, in the
                 // order of the world.
                 Bucket bucket{ItemLocation()};
                 bucket.AddItems(items);
-                const std::optional<qint64> heap_before = heapBytes();
-                const qint64 gauge_before = ModelProbes::instance().live_key_bytes;
-                const Stopwatch building;
-                bucket.EnsureResidentKeys(**column);
-                build_ns.push_back(building.ns());
-                gauge_bytes = ModelProbes::instance().live_key_bytes - gauge_before;
-                if (const auto heap_after = heapBytes(); heap_before && heap_after) {
-                    heap_bytes = *heap_after - *heap_before;
-                }
                 const Stopwatch sorting;
                 bucket.Sort(**column, Qt::AscendingOrder);
                 sort_ns.push_back(sorting.ns());
             }
-            const QString name = QString("sort_keys.") + row_key;
-            results.add(name + ".build", toMs(median(build_ns)), "ms", 2);
-            results.add(name + ".sort", toMs(median(sort_ns)), "ms", 2);
-            results.add(name + ".keys_by_gauge",
-                        static_cast<double>(gauge_bytes) / kMegabyte,
-                        "MB",
-                        2);
-            if (heap_bytes) {
-                results.add(name + ".keys_by_heap",
-                            static_cast<double>(*heap_bytes) / kMegabyte,
-                            "MB",
-                            2);
-            }
-            results.add(name + ".keys_per_item",
-                        static_cast<double>(heap_bytes.value_or(gauge_bytes))
-                            / static_cast<double>(items.size()),
-                        "bytes");
+            results.add(QString("sort.") + row_key, toMs(median(sort_ns)), "ms", 2);
         }
     }
 
@@ -1596,11 +1568,9 @@ namespace {
                                std::make_pair("by_item", Search::ViewMode::ByItem)};
         std::vector<qint64> replace_ns;
         for (const auto &[view, mode] : views) {
-            // The search as the window shows it: filtered, sorted, and By
-            // Item with the keys of its rows at hand (M3 D4 rule 1).
+            // The search as the window shows it: filtered and sorted.
             setView(search, mode);
             refilter(search, published.Flat());
-            search.HydrateFlatBucketKeys();
             std::vector<qint64> apply_ns;
             bool applied = true;
             for (int run = 0; run < runs; ++run) {
@@ -2019,7 +1989,7 @@ int main(int argc, char *argv[])
     for (const Asked &asked : searches) {
         measureRefilter(*rig.search, items, asked, runs, results);
     }
-    measureSortKeys(rig, items, runs, results);
+    measureSorts(rig, items, runs, results);
     // Again as the first two are after a refresh, which leaves the items
     // ordered by name (SortFlat in RefreshWorker::FinishUpdate) and so spread
     // over the memory that the load filled in the order of the places.

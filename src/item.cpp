@@ -934,7 +934,7 @@ bool Item::operator<(const Item &rhs) const
 {
     const QString name = PrettyName();
     const QString rhs_name = rhs.PrettyName();
-    return tie_break(name) < rhs.tie_break(rhs_name);
+    return std::tie(name, m_uid) < std::tie(rhs_name, rhs.m_uid);
 }
 
 QString Item::InfluenceLine(INFLUENCE_TYPES influence)

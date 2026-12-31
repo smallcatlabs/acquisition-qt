@@ -51,11 +51,10 @@ public:
     Qt::ItemFlags flags(const QModelIndex &index) const override;
     bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
     // The view-wide sort entry (header clicks, the post-refilter
-    // indicator pass). This is also where D1's invalidation rules 2-3
-    // act: switching the column evicts every resident key vector, and any
-    // (column, order) change clears every bucket's sorted flag — then the
-    // materialized buckets re-establish order (Search::Sort) and collapsed
-    // ones defer to expansion.
+    // indicator pass). This is also where D1's invalidation rules 2-3 act:
+    // any (column, order) change clears every bucket's sorted flag — then
+    // the materialized buckets re-establish order (Search::Sort) and
+    // collapsed ones defer to expansion.
     void sort(int column, Qt::SortOrder order) override;
     // Re-sorts on the current sort indicator unconditionally: a buyout batch
     // changes Price/Date order without touching the indicator, so sort()'s
@@ -79,7 +78,7 @@ public:
     // The view's expand/collapse signals, per bucket row (D2 rules
     // 2-3): expanding marks the bucket materialized and sorts it under
     // the layout-change protocol iff its flag is invalid; collapsing
-    // unmarks it and evicts its keys (By-Item's flat bucket ignores
+    // unmarks it (By-Item's flat bucket ignores
     // collapse — it is materialized by definition). Both are idempotent.
     // A folder bucket holds no items and materializes nothing either way
     // (folder-tree D9).

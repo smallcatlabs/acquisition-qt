@@ -29,10 +29,9 @@ TreeViewController::TreeViewController(QTreeView &view, QObject *parent)
     , m_viewport(view.viewport())
 {
     // The D2 materialization hooks: expanding a bucket sorts it first if its
-    // flag is invalid (keys built then resident — D1); collapsing evicts its
-    // keys while order and flag persist. Programmatic expansion
-    // (RestoreViewExpansion, expandToDepth) emits the same signals, so restored
-    // expansions sort exactly the restored buckets.
+    // flag is invalid; a collapsed one keeps its order and flag. Programmatic
+    // expansion (RestoreViewExpansion, expandToDepth) emits the same signals,
+    // so restored expansions sort exactly the restored buckets.
     //
     // The same signals maintain the search's set of user-collapsed folders
     // (folder-tree D9): programmatic expansion follows the set, so only a
@@ -379,7 +378,7 @@ void TreeViewController::RestoreViewExpansion(Search &search)
             m_view.collapse(index);
             // collapse() emits no signal for an already-collapsed row —
             // the usual state after a reset — so sync the materialization
-            // mark explicitly (idempotent; evicts any stale keys).
+            // mark explicitly (idempotent).
             search.model().OnBucketCollapsed(bucket_row);
         }
     }
@@ -1032,10 +1031,6 @@ void TreeViewController::LeaveSearch()
     // editor.
     disconnect(m_current_item_conn);
     disconnect(m_selection_conn);
-    // Residency is scoped to the active search (D1). Deactivation evicts every
-    // key vector; orders and flags persist, so a clean search reactivates
-    // without a refilter and rehydrates lazily.
-    m_search->EvictResidentKeys();
     m_search->ReleaseMatcher();
 }
 

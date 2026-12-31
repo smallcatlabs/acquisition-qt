@@ -32,8 +32,8 @@ its decision.
   refresh signal. D1–D8 and D10 are live for the worker, manager and
   shop; D9's consumer side was retired by M3.
 - `design/items-pipeline-m3.md` — **frozen** spec for the delta-native
-  items model: bucket-scoped row operations, cached sort keys, the
-  By-Item merge.
+  items model: bucket-scoped row operations, sorting, the By-Item
+  merge.
 - `design/folder-tree.md` — spec for the folder level in the By-Tab tree
   (#234), implemented November 11, 2026. For By-Tab only, it supersedes
   M3's "a bucket is a top-level row".

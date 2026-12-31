@@ -1495,15 +1495,10 @@ void FolderTreeTest::folderExpansionMaterializesNothing()
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    const std::int64_t live = probes.live_key_bytes;
-    QVERIFY(live > 0);
     const QModelIndex folder = headerFor(*h.model, "#1, \"Folder F\"");
     h.tree->collapse(folder);
-    QCOMPARE(probes.live_key_bytes, live);
     h.tree->expand(folder);
     QCOMPARE(probes.bucket_sorts, 0);
-    QCOMPARE(probes.key_builds, 0);
-    QCOMPARE(probes.live_key_bytes, live);
     QVERIFY(h.tree->isExpanded(headerFor(*h.model, "#2, \"Alpha\"")));
     probes.enabled = false;
 }
