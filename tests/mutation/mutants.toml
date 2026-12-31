@@ -593,7 +593,7 @@ old = '''
 new = '''
     if (item.utilityMods) {
         for (const auto &[mod] : *item.utilityMods) {
-            add(ModSection::Explicit, Util::WithoutMarkup(mod.description), AffixSide::Undecided);
+            add(ModSection::Explicit, Util::WithoutMarkup(mod.description));
         }
     }
     if (item.runeMods) {'''
