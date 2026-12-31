@@ -238,7 +238,7 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
         if (!first) {
             text += "<br>";
             if (fancy) {
-                text += "<img src=':/separators/Separator" + key + ".png'><br>";
+                text += "<img src='art:separators/Separator" + key + ".png'><br>";
             } else {
                 text += "<hr>";
             }

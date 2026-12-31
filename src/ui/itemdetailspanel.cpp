@@ -199,6 +199,15 @@ static QString itemImageUrl(const Item &item)
     return icon;
 }
 
+void ItemDetailsPanel::redrawItem()
+{
+    if (m_item) {
+        // Given the text it has, a label keeps the images it drew for it.
+        ui->propertiesLabel->clear();
+        updateCurrentItem();
+    }
+}
+
 void ItemDetailsPanel::updateCurrentItem()
 {
     if (m_item == nullptr) {

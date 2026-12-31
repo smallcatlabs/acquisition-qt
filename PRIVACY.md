@@ -28,6 +28,7 @@ None of this can be switched off, because it is what the program is for. It is s
 
 - Path of Exile (Grinding Gear Games, pathofexile.com). You log in through your browser on Path of Exile's own page, and Acquisition gets a token that lets it read your account's name, leagues, stash tabs and characters. It asks for those when you refresh. If you set up a forum shop, it posts your shop to the threads you name, with the POESESSID cookie you gave it. It downloads the pictures of your items. Every request names Acquisition and its version, as Grinding Gear Games asks of applications.
 - GitHub (github.com). At the start and once a day Acquisition asks for the list of its own releases, to tell you of a new version. After a login it asks for the game data it reads items with, which is kept on GitHub Pages (repoe-fork.github.io). Neither request says anything about you.
+- ggpk.exposed, only when you choose "Settings > Download Path of Exile artwork": Acquisition asks this community service for the game's artwork of item tooltips. The requests say nothing about you.
 - Imgur (imgur.com), only when you click "Upload to imgur" on an item: the picture of that item's tooltip is uploaded there.
 
 Each of these servers sees the Internet address the request comes from, and has a privacy policy of its own.

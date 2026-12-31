@@ -236,13 +236,13 @@ void UiSmallTest::frameTypeStyle()
                                   : QColor(tree_color));
 
     const ItemFrameStyle style = ItemFrameStyleFor(item.frameType(), singleline);
-    QCOMPARE(style.header_prefix, ":/headers/" + header);
+    QCOMPARE(style.header_prefix, "art:headers/" + header);
     QCOMPARE(style.separator_key, separator);
     QCOMPARE(style.color, color);
     for (const char *side : {"Left.png", "Middle.png", "Right.png"}) {
         QVERIFY2(QFile::exists(style.header_prefix + side), qPrintable(style.header_prefix + side));
     }
-    const QString separator_path = ":/separators/Separator" + style.separator_key + ".png";
+    const QString separator_path = "art:separators/Separator" + style.separator_key + ".png";
     QVERIFY2(QFile::exists(separator_path), qPrintable(separator_path));
 }
 

@@ -6,7 +6,6 @@
 #include <QImage>
 #include <QPainter>
 
-#include <map>
 #include <vector>
 
 #include "ui_itemdetailspanel.h"
@@ -31,72 +30,29 @@ constexpr QSize HEADER_SINGLELINE_SIZE(HEADER_SINGLELINE_WIDTH, HEADER_SINGLELIN
 constexpr QSize HEADER_DOUBLELINE_SIZE(HEADER_DOUBLELINE_WIDTH, HEADER_DOUBLELINE_HEIGHT);
 constexpr QSize HEADER_OVERLAY_SIZE(27, 27);
 
-class IMAGES
+static QImage SocketImage(const ItemSocket &socket)
 {
-private:
-    IMAGES() = default;
-
-public:
-    static const IMAGES &instance()
-    {
-        static IMAGES images;
-        return images;
-    }
-
-    QImage getSocketImage(const ItemSocket &socket) const
-    {
-        switch (socket.kind) {
-        case SocketKind::Red:
-            return socket_s;
-        case SocketKind::Green:
-            return socket_d;
-        case SocketKind::Blue:
-            return socket_i;
-        case SocketKind::White:
-            return socket_g;
-        case SocketKind::Abyss:
-            return socket_a;
-        case SocketKind::Resonator:
-            // There is no resonator socket art; draw nothing rather than
-            // another kind's.
-            return {};
-        case SocketKind::Unknown:
-            spdlog::error("ItemTooltip: unrecognised socket attribute");
-            return {};
-        }
+    switch (socket.kind) {
+    case SocketKind::Red:
+        return QImage("art:sockets/Socket_S.png");
+    case SocketKind::Green:
+        return QImage("art:sockets/Socket_D.png");
+    case SocketKind::Blue:
+        return QImage("art:sockets/Socket_I.png");
+    case SocketKind::White:
+        return QImage("art:sockets/Socket_G.png");
+    case SocketKind::Abyss:
+        return QImage("art:sockets/Socket_A.png");
+    case SocketKind::Resonator:
+        // There is no resonator socket art; draw nothing rather than
+        // another kind's.
+        return {};
+    case SocketKind::Unknown:
+        spdlog::error("ItemTooltip: unrecognised socket attribute");
         return {};
     }
-
-    QImage getSymbol(Item::INFLUENCE_TYPES influence) const
-    {
-        const auto found = symbols.find(influence);
-        return found == symbols.end() ? QImage() : found->second;
-    }
-
-    const QImage socket_a{":/sockets/Socket_A.png"};
-    const QImage socket_d{":/sockets/Socket_D.png"};
-    const QImage socket_g{":/sockets/Socket_G.png"};
-    const QImage socket_i{":/sockets/Socket_I.png"};
-    const QImage socket_s{":/sockets/Socket_S.png"};
-    const QImage link_h{":/sockets/Socket_Link_Horizontal.png"};
-    const QImage link_v{":/sockets/Socket_Link_Vertical.png"};
-    const std::map<Item::INFLUENCE_TYPES, QImage> symbols = [] {
-        std::map<Item::INFLUENCE_TYPES, QImage> images;
-        for (const auto influence : {Item::SHAPER,
-                                     Item::ELDER,
-                                     Item::CRUSADER,
-                                     Item::REDEEMER,
-                                     Item::HUNTER,
-                                     Item::WARLORD,
-                                     Item::SYNTHESISED,
-                                     Item::FRACTURED,
-                                     Item::SEARING_EXARCH,
-                                     Item::EATER_OF_WORLDS}) {
-            images.emplace(influence, QImage(InfluenceSymbolPath(influence)));
-        }
-        return images;
-    }();
-};
+    return {};
+}
 
 ItemFrameStyle ItemFrameStyleFor(std::optional<poe::FrameType> frame, bool singleline)
 {
@@ -159,7 +115,7 @@ ItemFrameStyle ItemFrameStyleFor(std::optional<poe::FrameType> frame, bool singl
     const QString header(style.header);
     const bool has_single_line_art = (header == "Rare") || (header == "Unique");
     const QString suffix = (singleline && has_single_line_art) ? "SingleLine" : "";
-    return {":/headers/" + header + suffix, style.separator, style.color};
+    return {"art:headers/" + header + suffix, style.separator, style.color};
 }
 
 QString InfluenceBackgroundFor(const Item &item)
@@ -202,8 +158,6 @@ void GenerateItemHeaderSide(QLabel *itemHeader,
                             bool singleline,
                             Item::INFLUENCE_TYPES base)
 {
-    static const auto &images = IMAGES::instance();
-
     QImage header(header_path_prefix + (leftNotRight ? "Left.png" : "Right.png"));
     QSize header_size = singleline ? HEADER_SINGLELINE_SIZE : HEADER_DOUBLELINE_SIZE;
     header = header.scaled(header_size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
@@ -216,7 +170,7 @@ void GenerateItemHeaderSide(QLabel *itemHeader,
     QImage overlay_image;
 
     if (base != Item::NONE) {
-        overlay_image = images.getSymbol(base);
+        overlay_image = QImage(InfluenceSymbolPath(base));
         overlay_image = overlay_image.scaled(HEADER_OVERLAY_SIZE,
                                              Qt::IgnoreAspectRatio,
                                              Qt::SmoothTransformation);
@@ -280,8 +234,6 @@ QPixmap GenerateItemSockets(const int width,
                             const int height,
                             const std::vector<ItemSocket> &sockets)
 {
-    static const auto &images = IMAGES::instance();
-
     QPixmap pixmap(width * PIXELS_PER_SLOT,
                    height
                        * PIXELS_PER_SLOT); // This will ensure we have enough room to draw the slots
@@ -297,16 +249,16 @@ QPixmap GenerateItemSockets(const int width,
         // Do nothing
     } else if (sockets.size() == 1) {
         auto &socket = sockets.front();
-        QImage socket_image = images.getSocketImage(socket);
+        QImage socket_image = SocketImage(socket);
         painter.drawImage(0, PIXELS_PER_SLOT * i, socket_image);
         socket_rows = 1;
         socket_columns = 1;
     } else {
+        const QImage link_h("art:sockets/Socket_Link_Horizontal.png");
+        const QImage link_v("art:sockets/Socket_Link_Vertical.png");
         for (auto &socket : sockets) {
-            const auto &link_h = images.link_h;
-            const auto &link_v = images.link_v;
             bool link = socket.group == prev.group;
-            QImage socket_image = images.getSocketImage(socket);
+            QImage socket_image = SocketImage(socket);
             if (width == 1) {
                 painter.drawImage(0, PIXELS_PER_SLOT * i, socket_image);
                 if (link) {

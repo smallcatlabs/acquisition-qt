@@ -21,6 +21,7 @@ class ControlServer;
 class ControlService;
 class CurrencyManager;
 class GlobalStore;
+class GameArtwork;
 class ImageCache;
 class ItemsManager;
 class RefreshWorker;
@@ -118,6 +119,7 @@ private:
         std::unique_ptr<OAuthManager> oauth_manager;
         std::unique_ptr<RePoE> repoe;
         std::unique_ptr<ImageCache> image_cache;
+        std::unique_ptr<GameArtwork> game_artwork;
         std::unique_ptr<LoginDialog> login;
     };
 
@@ -166,6 +168,7 @@ private:
     inline OAuthManager &oauth_manager() const { return *core().oauth_manager; }
     inline RePoE &repoe() const { return *core().repoe; }
     inline ImageCache &image_cache() const { return *core().image_cache; }
+    inline GameArtwork &game_artwork() const { return *core().game_artwork; }
     inline LoginDialog &login() const { return *core().login; }
 
     UserSession &session() const;

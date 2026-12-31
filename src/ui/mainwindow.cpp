@@ -45,6 +45,7 @@
 #include "datastore/characterrepo.h"
 #include "datastore/searchrepo.h"
 #include "datastore/stashrepo.h"
+#include "gameartwork.h"
 #include "gamedata.h"
 #include "imagecache.h"
 #include "item.h"
@@ -84,6 +85,7 @@
 // How long a "Price not saved" notice covers the status line (#257).
 constexpr int PRICE_NOT_SAVED_TIMEOUT_MS = 10000;
 constexpr int TRADE_LINK_COPIED_TIMEOUT_MS = 10000;
+constexpr int ARTWORK_RESULT_TIMEOUT_MS = 30000;
 constexpr int LOCAL_CONTROL_PROBLEM_TIMEOUT_MS = 30000;
 
 namespace {
@@ -1973,6 +1975,46 @@ void MainWindow::OpenBackupsFolder()
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(folder))) {
         spdlog::warn("MainWindow: could not open the backups folder '{}'", folder);
     }
+}
+
+void MainWindow::OfferGameArtwork(GameArtwork &game_artwork)
+{
+    // After a change of the artwork: what shows it is drawn again.
+    const auto update = [this, artwork = &game_artwork] {
+        ui->actionRemoveArtwork->setEnabled(artwork->installed());
+        ui->itemDetailsPanel->redrawItem();
+        ui->treeView->viewport()->update();
+    };
+    update();
+    connect(ui->actionDownloadArtwork, &QAction::triggered, this, [this, artwork = &game_artwork] {
+        const auto answer = QMessageBox::question(
+            this,
+            "Path of Exile artwork",
+            "Download the game's own artwork for item tooltips? It is about 20 MB, and comes from "
+            "ggpk.exposed, a community service that is not part of Acquisition or of Grinding Gear "
+            "Games.");
+        if (answer == QMessageBox::Yes) {
+            ui->actionDownloadArtwork->setEnabled(false);
+            // The download would put back what is removed while it runs.
+            ui->actionRemoveArtwork->setEnabled(false);
+            statusBar()->showMessage("Downloading the Path of Exile artwork...");
+            artwork->download();
+        }
+    });
+    connect(ui->actionRemoveArtwork, &QAction::triggered, this, [update, artwork = &game_artwork] {
+        if (!artwork->remove()) {
+            spdlog::warn("MainWindow: some of the Path of Exile artwork was not removed");
+        }
+        update();
+    });
+    connect(&game_artwork, &GameArtwork::finished, this, [this, update](const QString &problem) {
+        ui->actionDownloadArtwork->setEnabled(true);
+        statusBar()->showMessage(problem.isEmpty()
+                                     ? QString("The Path of Exile artwork is installed")
+                                     : "The Path of Exile artwork was not installed: " + problem,
+                                 ARTWORK_RESULT_TIMEOUT_MS);
+        update();
+    });
 }
 
 void MainWindow::ShowBackupNotice(const QString &line)
