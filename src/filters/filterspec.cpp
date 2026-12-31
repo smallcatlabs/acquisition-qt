@@ -159,11 +159,9 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
             group,
             [propertyName](const Item &item) {
                 // Present but not a number reads as 0, as before.
-                const auto &numeric = item.numeric_properties();
-                const auto found = numeric.find(propertyName);
-                return found == numeric.end() ? 0.0 : found->second;
+                return item.property_number(propertyName).value_or(0.0);
             },
-            [propertyName](const Item &item) { return item.properties().count(propertyName); });
+            [propertyName](const Item &item) { return item.has_property(propertyName); });
     };
     const auto defaultProperty = [&minMax](const char *id,
                                            const char *key,
@@ -178,12 +176,10 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
             caption,
             group,
             [propertyName, defaultValue](const Item &item) {
-                const auto &numeric = item.numeric_properties();
-                const auto found = numeric.find(propertyName);
-                return found == numeric.end() ? defaultValue : found->second;
+                return item.property_number(propertyName).value_or(defaultValue);
             },
             [propertyName](const Item &item) {
-                return item.numeric_properties().contains(propertyName);
+                return item.property_number(propertyName).has_value();
             },
             defaultValue);
     };
@@ -200,11 +196,9 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
             caption,
             group,
             [propertyName](const Item &item) {
-                const auto &requirements = item.requirements();
-                const auto found = requirements.find(propertyName);
-                return found == requirements.end() ? 0.0 : static_cast<double>(found->second);
+                return static_cast<double>(item.requirement(propertyName).value_or(0));
             },
-            [propertyName](const Item &item) { return item.requirements().contains(propertyName); },
+            [propertyName](const Item &item) { return item.requirement(propertyName).has_value(); },
             0.0);
     };
     const auto itemMethod = [&minMax](const char *id,
@@ -329,12 +323,10 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         "Map Tier",
         FilterGroup::Map,
         [](const Item &item) {
-            const auto &numeric = item.numeric_properties();
-            const auto found = numeric.find(QStringLiteral("Map Tier"));
-            return found == numeric.end() ? 0.0 : found->second;
+            return item.property_number(QStringLiteral("Map Tier")).value_or(0.0);
         },
         [](const Item &item) {
-            return item.numeric_properties().contains(QStringLiteral("Map Tier"));
+            return item.property_number(QStringLiteral("Map Tier")).has_value();
         }));
     // The site's names for these three begin with "Increased", and two of them
     // are cut to the same text in the form's column.
@@ -428,7 +420,7 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         "Stack Size",
         FilterGroup::Misc,
         [](const Item &item) { return item.count(); },
-        [](const Item &item) { return item.properties().contains(QStringLiteral("Stack Size")); }));
+        [](const Item &item) { return item.has_property(QStringLiteral("Stack Size")); }));
     specs.push_back(
         flag("misc_filters.alternate_art", "alternate_art", "Alternate Art", MatchesAltart));
     // The game's API calls it mutated.

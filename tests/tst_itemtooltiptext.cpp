@@ -5,6 +5,7 @@
 #include <QTest>
 
 #include "cruciblerecords.h"
+#include "propertymaps.h"
 #include "testfixtures.h"
 #include "testsuite.h"
 #include "ui/itemtooltiptext.h"
@@ -226,7 +227,7 @@ void ItemTooltipTextTest::displayMode3Requirement()
                              "</center>";
     QCOMPARE(GenerateItemInfo(item, "Rare", true), expected);
 
-    const auto &requirements = item.requirements();
+    const auto requirements = requirementsOf(item);
     QCOMPARE(requirements.size(), size_t(1));
     QCOMPARE(requirements.at("Level {0} in {1}"), 4);
 }

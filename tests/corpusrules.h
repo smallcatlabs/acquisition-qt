@@ -47,6 +47,7 @@
 #include "item.h"
 #include "modlist.h"
 #include "modtable.h"
+#include "propertymaps.h"
 #include "search.h"
 
 namespace corpus {
@@ -227,7 +228,7 @@ namespace corpus {
             }
 
             QStringList unread;
-            for (const auto &[requirement, value] : item.requirements()) {
+            for (const auto &[requirement, value] : requirementsOf(item)) {
                 const auto filter = std::ranges::find(requirement_filters,
                                                       requirement,
                                                       [](const auto &pair) {

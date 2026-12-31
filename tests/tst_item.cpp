@@ -42,6 +42,9 @@ private slots:
     // #1003: what many items have in common is held once: their texts, and
     // in a table of their own their mod lines.
     void aTextThatItemsRepeatIsHeldOnce();
+    void aPropertyLineIsHeldOnce();
+    void aStacksCountIsTheItemsOwn();
+    void aCountThatWouldNotReadBackStaysAsSent();
     void aModLineIsHeldOnce();
     void aLineWhoseReadingsDisagreeKeepsBoth();
     void aNameIsOneKeyWhateverItsCaseOrItsSource();
@@ -1190,6 +1193,66 @@ void ItemTest::aTextThatItemsRepeatIsHeldOnce()
     }
 }
 
+// Two items with the same properties and requirements point at the same lines,
+// and a line is one of its kind: a gem's level is no requirement.
+void ItemTest::aPropertyLineIsHeldOnce()
+{
+    const auto data = emptyGameData().property_lines();
+    const char *json = R"json(,
+        "properties": [{"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0},
+                       {"name": "Armour", "values": [["504", 1]], "displayMode": 0}],
+        "requirements": [{"name": "Level", "values": [["20", 0]], "displayMode": 0},
+                         {"name": "Strength", "values": [["98", 0]], "displayMode": 1}]
+    )json";
+    const auto one = makeItem(emptyGameData(), "one", json);
+    const size_t lines = data->lineCount();
+    const auto other = makeItem(emptyGameData(), "other", json);
+    QCOMPARE(data->lineCount(), lines);
+    QCOMPARE(one->property_lines().size(), size_t{4});
+    QCOMPARE(other->property_lines(), one->property_lines());
+
+    QCOMPARE(one->property_text("Level"), QString("20"));
+    QCOMPARE(one->property_number("Armour"), 504.0);
+    QCOMPARE(one->requirement("Level"), 20);
+    QCOMPARE(one->requirement("Str"), 98);
+    QVERIFY(!one->has_property("Str"));
+    QVERIFY(!one->requirement("Armour"));
+}
+
+static QString stackOf(const QString &size)
+{
+    return QString(R"json(,
+        "properties": [{"name": "Stack Size", "values": [["%1", 0]], "displayMode": 0}]
+    )json")
+        .arg(size);
+}
+
+// A count differs from stack to stack and from refresh to refresh, so the
+// table, which does not shrink, has none.
+void ItemTest::aStacksCountIsTheItemsOwn()
+{
+    const auto few = makeItem(emptyGameData(), "few", stackOf("7/50000"));
+    const size_t lines = emptyGameData().property_lines()->lineCount();
+    const auto many = makeItem(emptyGameData(), "many", stackOf("13355/50000"));
+    QCOMPARE(emptyGameData().property_lines()->lineCount(), lines);
+
+    QCOMPARE(few->count(), 7);
+    QCOMPARE(few->property_text("Stack Size"), QString("7/50000"));
+    QCOMPARE(many->count(), 13355);
+    QCOMPARE(many->property_text("Stack Size"), QString("13355/50000"));
+    QCOMPARE(many->text_properties().front().values.front().str, QString("13355/50000"));
+}
+
+// No such count has been seen. It is shown as sent all the same.
+void ItemTest::aCountThatWouldNotReadBackStaysAsSent()
+{
+    for (const char *size : {"1,234/5000", "007/10", "12"}) {
+        const auto stack = makeItem(emptyGameData(), "stack", stackOf(size));
+        QCOMPARE(stack->property_text("Stack Size"), QString(size));
+        QCOMPARE(stack->text_properties().front().values.front().str, QString(size));
+    }
+}
+
 // Ruled in #644. The game data alone would offer Path of Exile 2's flasks: its
 // export calls their class what Path of Exile 1's does.
 void ItemTest::pathOfBuildingTakesNoItemOfPathOfExile2()
@@ -1226,9 +1289,7 @@ void ItemTest::aBlightedMapHasTheTierInItsName()
 {
     // An item's map tier; 0 when it has none.
     const auto tier = [](const Item &item) {
-        const auto &numeric = item.numeric_properties();
-        const auto found = numeric.find(QStringLiteral("Map Tier"));
-        return found == numeric.end() ? 0.0 : found->second;
+        return item.property_number(QStringLiteral("Map Tier")).value_or(0.0);
     };
 
     const SceneTab maps = readSceneTab("stash-blighted-maps.json", emptyGameData());

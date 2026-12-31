@@ -441,7 +441,7 @@ new = 'if (item.icon() == needle) {'
 id = "SRCH43"
 area = "search"
 kind = "edge"
-file = "src/item.cpp"
+file = "src/propertytable.cpp"
 what = "A property sent as a percentage, '8.00%', has no number (#229: the Critical Chance and Block filters find nothing)"
 old = 'if (numeric.endsWith("%")) {'
 new = 'if (numeric.endsWith("%%")) {'
@@ -452,8 +452,8 @@ area = "items"
 kind = "data"
 file = "src/item.cpp"
 what = "Stack Size '5/20' is read as the maximum (20) instead of the count (5)"
-old = 'm_count = (n >= 0 ? strval.first(n) : strval).toInt();'
-new = 'm_count = (n >= 0 ? strval.sliced(n + 1) : strval).toInt();'
+old = 'const QString count = (n >= 0) ? size.first(n) : size;'
+new = 'const QString count = (n >= 0) ? size.sliced(n + 1) : size;'
 
 [[mutant]]
 id = "ITEM02"
@@ -494,10 +494,10 @@ new = 'if (!hybrid.isVaalGem.value_or(false)) {'
 id = "ITEM05"
 area = "items"
 kind = "data"
-file = "src/item.cpp"
+file = "src/propertytable.cpp"
 what = "The long requirement name 'Intelligence' is no longer folded onto 'Int' (misspelt key)"
-old = '} else if (name == "Intelligence") {'
-new = '} else if (name == "Inteligence") {'
+old = 'if (name == "Intelligence") {'
+new = 'if (name == "Inteligence") {'
 
 [[mutant]]
 id = "ITEM06"
@@ -592,9 +592,9 @@ id = "ITEM16"
 area = "items"
 kind = "data"
 file = "src/item.cpp"
-what = "A requirement's name keeps the game's markup ('[Intelligence|Int]' is shown, and no filter reads it)"
-old = 'const QString name = Util::WithoutMarkup(req.name);'
-new = 'const QString name = req.name;'
+what = "The name of a property and of a requirement keeps the game's markup ('[Intelligence|Int]' is shown, and no filter reads it)"
+old = 'property.name = Util::WithoutMarkup(prop.name);'
+new = 'property.name = prop.name;'
 
 [[mutant]]
 id = "ITEM17"
@@ -687,8 +687,8 @@ area = "items"
 kind = "edge"
 file = "src/item.cpp"
 what = "A catalyst's quality takes the place of the item's plain Quality"
-old = 'if (!seen_plain_quality) {'
-new = 'if (!seen_plain_quality || number > 0) {'
+old = 'catalyst = line->number;'
+new = 'return line->number;'
 
 [[mutant]]
 id = "ITEM24"

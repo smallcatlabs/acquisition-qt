@@ -299,12 +299,8 @@ QString PropertyColumn::rowKey() const
 
 QVariant PropertyColumn::value(const Item &item) const
 {
-    const auto &properties = item.properties();
-    const auto result = properties.find(m_property);
-    if (result != properties.end()) {
-        return result->second;
-    }
-    return QVariant();
+    const auto text = item.property_text(m_property);
+    return text ? QVariant(*text) : QVariant();
 }
 
 QString DPSColumn::name() const
@@ -385,16 +381,16 @@ QString ElementalDamageColumn::rowKey() const
 
 QVariant ElementalDamageColumn::value(const Item &item) const
 {
-    if (item.elemental_damage().size() > m_index) {
-        return item.elemental_damage().at(m_index).str;
+    if (const ItemPropertyValue *damage = item.elemental_damage(m_index)) {
+        return damage->str;
     }
     return QVariant();
 }
 
 QColor ElementalDamageColumn::color(const Item &item) const
 {
-    if (item.elemental_damage().size() > m_index) {
-        switch (item.elemental_damage().at(m_index).type) {
+    if (const ItemPropertyValue *damage = item.elemental_damage(m_index)) {
+        switch (damage->type) {
         case ElementalDamageType::ED_FIRE:
             return QColor(0xc5, 0x13, 0x13);
         case ElementalDamageType::ED_COLD:
@@ -418,12 +414,8 @@ QString ChaosDamageColumn::rowKey() const
 
 QVariant ChaosDamageColumn::value(const Item &item) const
 {
-    const auto &properties = item.properties();
-    const auto result = properties.find(QStringLiteral("Chaos Damage"));
-    if (result != properties.end()) {
-        return result->second;
-    }
-    return QVariant();
+    const auto text = item.property_text(QStringLiteral("Chaos Damage"));
+    return text ? QVariant(*text) : QVariant();
 }
 
 QColor ChaosDamageColumn::color(const Item &item) const
