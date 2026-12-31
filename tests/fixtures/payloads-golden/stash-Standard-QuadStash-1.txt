@@ -34,7 +34,7 @@ filters:
   req_filters.int = 57
   misc_filters.quality = 20
   misc_filters.gem_level = 10
-  0: req_filters.str, misc_filters.ilvl
+  0: req_filters.str
   yes: misc_filters.identified
 
 === Blade Vortex
@@ -80,7 +80,7 @@ filters:
   req_filters.lvl = 72
   req_filters.dex = 159
   misc_filters.gem_level = 21
-  0: req_filters.str, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, misc_filters.corrupted
 
 === Ring of Blades Viridian Jewel

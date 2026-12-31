@@ -34,7 +34,7 @@ filters:
   req_filters.lvl = 12
   req_filters.dex = 33
   misc_filters.gem_level = 1
-  0: req_filters.str, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Eye of Winter of Transience
@@ -82,7 +82,7 @@ filters:
   req_filters.int = 67
   misc_filters.quality = 6
   misc_filters.gem_level = 1
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

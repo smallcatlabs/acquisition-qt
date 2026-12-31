@@ -37,7 +37,7 @@ filters:
   req_filters.dex = 64
   misc_filters.quality = 16
   misc_filters.gem_level = 5
-  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  0: req_filters.str, req_filters.int
   yes: misc_filters.identified
 
 === Blade Trap
@@ -77,7 +77,7 @@ filters:
   req_filters.dex = 155
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  0: req_filters.str, req_filters.int
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

@@ -176,7 +176,7 @@ filters:
   req_filters.dex = 113
   misc_filters.quality = 20
   misc_filters.gem_level = 18
-  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  0: req_filters.str, req_filters.int
   yes: misc_filters.identified
 
 === Arrogance Support
@@ -209,7 +209,7 @@ filters:
   req_filters.str = 105
   misc_filters.quality = 20
   misc_filters.gem_level = 18
-  0: req_filters.dex, req_filters.int, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int
   yes: misc_filters.identified
 
 === Warlord's Mark
@@ -245,7 +245,7 @@ filters:
   req_filters.str = 62
   req_filters.dex = 43
   misc_filters.gem_level = 9
-  0: req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Cast when Damage Taken Support
@@ -282,7 +282,7 @@ filters:
   req_filters.str = 49
   req_filters.int = 34
   misc_filters.gem_level = 6
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === War Banner
@@ -324,7 +324,7 @@ filters:
   req_filters.str = 148
   misc_filters.quality = 20
   misc_filters.gem_level = 19
-  0: req_filters.dex, req_filters.int, misc_filters.ilvl
+  0: req_filters.dex, req_filters.int
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

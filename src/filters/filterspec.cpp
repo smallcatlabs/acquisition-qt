@@ -201,14 +201,6 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
             [propertyName](const Item &item) { return item.requirement(propertyName).has_value(); },
             0.0);
     };
-    const auto itemMethod = [&minMax](const char *id,
-                                      const char *key,
-                                      const char *caption,
-                                      FilterGroup group,
-                                      std::function<double(const Item &)> value) {
-        return minMax(id, key, caption, group, std::move(value), [](const Item &) { return true; });
-    };
-
     // An item that deals none of the damage has no value to compare (#776).
     const auto damage = [&minMax](const char *id,
                                   const char *key,
@@ -363,11 +355,14 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                                     "Quality",
                                     FilterGroup::Misc,
                                     0.0));
-    specs.push_back(itemMethod("misc_filters.ilvl",
-                               "item_level",
-                               "Item Level",
-                               FilterGroup::Misc,
-                               [](const Item &item) { return item.ilvl(); }));
+    // The game sends level 0 for an item that has none, such as a gem.
+    specs.push_back(minMax(
+        "misc_filters.ilvl",
+        "item_level",
+        "Item Level",
+        FilterGroup::Misc,
+        [](const Item &item) { return item.ilvl(); },
+        [](const Item &item) { return item.ilvl() > 0; }));
     // A gem's level, and the Level property of any other item that has one.
     specs.push_back(simpleProperty("misc_filters.gem_level",
                                    "gem_level",

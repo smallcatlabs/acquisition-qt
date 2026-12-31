@@ -49,7 +49,7 @@ filters:
   req_filters.int = 98
   misc_filters.quality = 20
   misc_filters.gem_level = 20
-  0: req_filters.dex, misc_filters.ilvl
+  0: req_filters.dex
   yes: misc_filters.identified, misc_filters.corrupted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

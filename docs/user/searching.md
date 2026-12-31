@@ -182,10 +182,11 @@ in *Map Filters* noted above. *Tab*, *Chaos DPS*, *Influenced*, *Enchanted*,
 
 A min or max asked of something the item does not have:
 
-- The weapon, armour and map filters, *Gem Level* and *Stack Size* do not find
-  an item that lacks the property, whatever the numbers.
-- *Quality*, *Item Level*, the four *Requirements* and *Sockets* read it as 0,
-  so a max alone finds the item.
+- The weapon, armour and map filters, *Item Level*, *Gem Level* and *Stack Size*
+  do not find an item that lacks the property, whatever the numbers: no item
+  level finds a gem or a currency item.
+- *Quality*, the four *Requirements* and *Sockets* read it as 0, so a max alone
+  finds the item.
 
 To find unidentified items, set *Identified* to *No*.
 

@@ -18,7 +18,7 @@ filters:
   acquisition.name = The Tower
   type_filters.category: Divination Cards
   misc_filters.stack_size = 5
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === The Coming Storm
@@ -39,7 +39,7 @@ filters:
   acquisition.name = The Coming Storm
   type_filters.category: Divination Cards
   misc_filters.stack_size = 2
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === The Wilted Rose
@@ -61,7 +61,7 @@ filters:
   acquisition.name = The Wilted Rose
   type_filters.category: Divination Cards
   misc_filters.stack_size = 2
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

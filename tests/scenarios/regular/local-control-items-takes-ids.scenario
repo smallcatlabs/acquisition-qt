@@ -51,7 +51,7 @@ check control items {"items": {"id": ["a84df7a078daaee8089b209fdb12e99250dad802c
   | }
 
 # With `search`: the items named that match it.
-check control items {"items": {"id": ["a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159"]}, "search": {"filters": {"misc_filters.ilvl": {"max": 10}}}}
+check control items {"items": {"id": ["a84df7a078daaee8089b209fdb12e99250dad802c54753a23a4752655cba550b", "49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159"]}, "search": {"filters": {"misc_filters.gem_level": {"min": 10}}}}
   | {
   |     "items": [
   |         {"gem_level":19,"id":"49c607d98b94266f7b26d29b8e2022c5ae6ddc82ec1729cd2cd0eb1c989c0159","name":"Iron Will Support","place":"KB/CF Champ","place_id":"334e2297b2"}

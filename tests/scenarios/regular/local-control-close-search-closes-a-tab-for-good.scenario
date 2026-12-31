@@ -99,7 +99,7 @@ check control open_search {"name": "Other", "search": {"filters": {"misc_filters
   | {
   |     "notes": [],
   |     "searches": [
-  |         {"current":true,"filters":{"misc_filters.ilvl":{"max":46}},"items":2,"name":"Other"}
+  |         {"current":true,"filters":{"misc_filters.ilvl":{"max":46}},"items":1,"name":"Other"}
   |     ],
   |     "tab": "made"
   | }
@@ -107,14 +107,14 @@ name search tab 3 Twin
 check search tabs
   |   Search 1 [2]
   |   Twin [7]
-  | > Twin [2]
+  | > Twin [1]
 check control close_search {"name": "Twin"}
   | (the tool could not)
   | 2 search tabs are named `Twin`, and nothing says which is meant, so none was closed: have the user rename or close one of them in the window (a right-click on the tab)
 check search tabs
   |   Search 1 [2]
   |   Twin [7]
-  | > Twin [2]
+  | > Twin [1]
 # Once they are told apart, each is closed by its name.
 name search tab 3 Other
 check control close_search {"name": "Twin"}

@@ -22,7 +22,7 @@ filters:
   acquisition.name = Contract: Follow the Paper Trail
   type_filters.category: Quest Items
   map_filters.area_level = 81
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

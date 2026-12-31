@@ -34,7 +34,7 @@ filters:
   req_filters.dex = 138
   misc_filters.quality = 20
   misc_filters.gem_level = 16
-  0: req_filters.str, req_filters.int, misc_filters.ilvl
+  0: req_filters.str, req_filters.int
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

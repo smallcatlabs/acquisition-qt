@@ -150,7 +150,7 @@ filters:
   req_filters.str = 98
   req_filters.int = 68
   misc_filters.gem_level = 20
-  0: req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Frostblink
@@ -196,7 +196,7 @@ filters:
   req_filters.lvl = 70
   req_filters.int = 155
   misc_filters.gem_level = 20
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Boarding Axe
@@ -299,7 +299,7 @@ filters:
   req_filters.dex = 94
   req_filters.int = 65
   misc_filters.gem_level = 19
-  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, misc_filters.quality
   yes: misc_filters.identified
 
 === Animate Weapon
@@ -340,7 +340,7 @@ filters:
   req_filters.dex = 94
   req_filters.int = 65
   misc_filters.gem_level = 19
-  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, misc_filters.quality
   yes: misc_filters.identified
 
 === Animate Weapon
@@ -381,7 +381,7 @@ filters:
   req_filters.dex = 94
   req_filters.int = 65
   misc_filters.gem_level = 19
-  0: req_filters.str, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, misc_filters.quality
   yes: misc_filters.identified
 
 === Scroll of Wisdom
@@ -402,7 +402,7 @@ filters:
   acquisition.name = Scroll of Wisdom
   type_filters.category: Any Currency; Stackable Currency
   misc_filters.stack_size = 39
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Portal Scroll
@@ -423,7 +423,7 @@ filters:
   acquisition.name = Portal Scroll
   type_filters.category: Any Currency; Stackable Currency
   misc_filters.stack_size = 34
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Notable Medium Cluster Jewel of Banishment

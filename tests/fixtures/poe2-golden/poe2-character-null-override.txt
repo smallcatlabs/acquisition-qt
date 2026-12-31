@@ -83,7 +83,7 @@ filters:
   acquisition.name = Lesser Desert Rune
   type_filters.category: Augment
   misc_filters.stack_size = 1
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified
 
 === Tempest Shelter Hooded Mask
@@ -404,7 +404,7 @@ filters:
   req_filters.lvl = 14
   req_filters.int = 28
   misc_filters.gem_level = 5
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === Corpse Chant Engraved Focus
@@ -618,7 +618,7 @@ filters:
   req_filters.lvl = 18
   req_filters.int = 35
   misc_filters.gem_level = 6
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Burgeon I
@@ -638,7 +638,7 @@ filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Burgeon I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Ravenous Swarm
@@ -665,7 +665,7 @@ filters:
   req_filters.lvl = 10
   req_filters.int = 21
   misc_filters.gem_level = 4
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Corrosion
@@ -685,7 +685,7 @@ filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Corrosion
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Contagion
@@ -714,7 +714,7 @@ filters:
   req_filters.lvl = 18
   req_filters.int = 35
   misc_filters.gem_level = 6
-  0: req_filters.str, req_filters.dex, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Magnified Area I
@@ -734,7 +734,7 @@ filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Magnified Area I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Unleash
@@ -754,7 +754,7 @@ filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Unleash
   type_filters.category: Any Gem; Skill Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Essence Drain
@@ -789,7 +789,7 @@ filters:
   req_filters.int = 41
   misc_filters.quality = 5
   misc_filters.gem_level = 7
-  0: req_filters.str, req_filters.dex, misc_filters.ilvl
+  0: req_filters.str, req_filters.dex
   yes: misc_filters.identified, acquisition.skill
 
 === Chain II
@@ -807,7 +807,7 @@ filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Chain II
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
 
 === Swift Affliction I
@@ -825,5 +825,5 @@ filters:
   acquisition.tab = ExampleCharacter5
   acquisition.name = Swift Affliction I
   type_filters.category: Any Gem; Support Gems
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality, misc_filters.ilvl
+  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.identified, acquisition.skill
