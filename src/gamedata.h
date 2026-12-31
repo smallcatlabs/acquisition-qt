@@ -24,6 +24,7 @@
 #include "modnamemap.h"
 #include "poe/types/frametype.h"
 #include "poe/types/itemproperty.h"
+#include "propertytable.h"
 #include "textpool.h"
 
 // The bytes of the game-data files (RePoE) a GameData is built from. A file
@@ -54,11 +55,11 @@ enum class EnchantmentSource : unsigned char { Other, Labyrinth, HarvestFlask };
 // that show them. Immutable once built, so any thread may read one; it is
 // handed around as a shared_ptr to const.
 //
-// Two parts grow, each behind a lock of its own: the table of the mod lines
-// seen so far (mod_lines), which is a memo of what the immutable parts say
-// of a line, and the texts that items share (texts). Each gives any thread
-// the answer it gives every other, and no reader can tell whether a line or
-// a text was in it before.
+// Three parts grow, each behind a lock of its own: the table of the mod
+// lines seen so far (mod_lines), which is a memo of what the immutable parts
+// say of a line, that of the property lines (property_lines), and the texts
+// that items share (texts). Each gives any thread the answer it gives every
+// other, and no reader can tell whether a line or a text was in it before.
 //
 // A default-constructed GameData is the one no file gave anything: Captured
 // Beasts as its only category, and the pseudo-mods as its only mod names.
@@ -95,6 +96,10 @@ public:
     // Every mod line an item built from this game data has, held once. The
     // items share it, and keep it for as long as they live.
     const std::shared_ptr<ModLineTable> &mod_lines() const { return m_mod_lines; }
+
+    // Every property and requirement line of those items, held once. They
+    // share it as they do the mod lines.
+    const std::shared_ptr<PropertyTable> &property_lines() const { return m_property_lines; }
 
     // The texts that items built from this game data have in common, held
     // once. An item does not need the pool to keep them.
@@ -271,6 +276,7 @@ private:
     ModCatalogue m_mods;
     // Made with the mod names, which say what a line is.
     std::shared_ptr<ModLineTable> m_mod_lines;
+    std::shared_ptr<PropertyTable> m_property_lines{std::make_shared<PropertyTable>()};
     std::unique_ptr<TextPool> m_texts{std::make_unique<TextPool>()};
     QStringList m_mod_names;
     bool m_names_mods{false};

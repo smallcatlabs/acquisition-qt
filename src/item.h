@@ -24,10 +24,10 @@
 #include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
 #include "modlinetable.h"
-#include "poe/types/displaymode.h"
 #include "poe/types/item.h"
 #include "poe/types/itemproperty.h"
 #include "poe/types/itemsocket.h"
+#include "propertytable.h"
 
 namespace poe {
 
@@ -42,26 +42,6 @@ struct ItemSocketGroup
     int b{0};
     int w{0};
 };
-
-struct ItemPropertyValue
-{
-    QString str;
-    int type;
-};
-
-struct ItemProperty
-{
-    QString name;
-    std::vector<ItemPropertyValue> values;
-    poe::DisplayMode display_mode;
-};
-
-// A requirement has the shape of a property, in the API too, and at least
-// one value: one the API sends without any is not kept. Most are a name and
-// a value to follow it ("Level", "68"). The name of one with display mode 3
-// is a pattern its values go into: "Level {0} in {1}" with "4" and "Any
-// Job", on heist gear (#677).
-using ItemRequirement = ItemProperty;
 
 // What a socket is, decided once from the game's socket attribute: "S",
 // "D", "I", "G", "A" or "DV" (or the colour "R", "G", "B", "W", "A", "DV").
@@ -247,18 +227,27 @@ public:
     // every other item such a line is filed under its own text.
     UnnamedLine unnamed_lines() const;
     const QString &icon() const { return m_icon; }
-    // Property values as the game displays them ("8.00%", "35-120"), for
-    // columns and other display; Quality and Level are stored stripped.
-    // What Path of Exile 2 names "Critical Hit Chance" and "Block chance" is
-    // under Path of Exile 1's names; text_properties() has the game's own.
-    const std::map<QString, QString> &properties() const { return m_properties; }
-    // The properties whose value is a single number, parsed: a leading "+"
-    // and a trailing "%" are dropped. Ranges and other non-numbers are absent.
-    // A catalyst's "Quality (<kind>)" also counts as "Quality" here unless the
-    // item carries a plain Quality property.
-    const std::map<QString, double> &numeric_properties() const { return m_numeric_properties; }
-    const std::vector<ItemProperty> &text_properties() const { return m_text_properties; }
-    const std::vector<ItemRequirement> &text_requirements() const { return m_text_requirements; }
+    // The value of a property as the game displays it ("8.00%", "35-120"),
+    // for columns and other display; Quality and Level are without what
+    // decorates them. What Path of Exile 2 names "Critical Hit Chance" and
+    // "Block chance" has Path of Exile 1's names here; text_properties() has
+    // the game's own.
+    std::optional<QString> property_text(const QString &name) const;
+    bool has_property(const QString &name) const { return property_line(name) != nullptr; }
+    // The value where it is a single number: a leading "+" and a trailing
+    // "%" are dropped. None for a range and for another text. A catalyst's
+    // "Quality (<kind>)" also counts as "Quality" here unless the item
+    // carries a plain Quality property, and a map has its "Map Tier" whether
+    // or not it is a property.
+    std::optional<double> property_number(const QString &name) const;
+    // The properties and the requirements as the game shows them, put
+    // together at each call: for what shows one item.
+    std::vector<ItemProperty> text_properties() const;
+    std::vector<ItemRequirement> text_requirements() const;
+    // What the above read: the lines of both, the properties first, each
+    // kind in the order the game sent it. The table holds them, for as long
+    // as the item lives.
+    const std::vector<const PropertyLine *> &property_lines() const { return m_property_lines; }
     // The skills a Path of Exile 2 item grants, each a line of the tooltip:
     // "Grants Skill" with the value "Level 1 Raise Shield". No filter reads
     // them: the skill is an item of its own, socketed in this one (#645).
@@ -293,15 +282,16 @@ public:
     // The table the ids are of.
     const std::shared_ptr<const ModLineTable> &mod_line_table() const { return m_mod_line_table; }
     const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
-    // The damage of each element a weapon has, a range ("10-20"). Its type is
-    // the element: an ElementalDamageType (itemconstants.h).
-    const std::vector<ItemPropertyValue> &elemental_damage() const { return m_elemental_damage; }
-    // Requirement values by name, with "Strength", "Dexterity" and
-    // "Intelligence" stored under "Str", "Dex" and "Int". A requirement
-    // whose name is a pattern ("Level {0} in {1}", a level in a heist job)
-    // is under the pattern as sent, with its first value: it is not the
-    // "Level" a character needs, and no filter asks for it (#677).
-    const std::map<QString, int> &requirements() const { return m_requirements; }
+    // The damage of each element a weapon has, a range ("10-20"), by its place
+    // among them; null past the last. Its type is the element: an
+    // ElementalDamageType (itemconstants.h).
+    const ItemPropertyValue *elemental_damage(size_t index) const;
+    // The number of a requirement, with "Strength", "Dexterity" and
+    // "Intelligence" under "Str", "Dex" and "Int". A requirement whose name
+    // is a pattern ("Level {0} in {1}", a level in a heist job) is under the
+    // pattern as sent, with its first value: it is not the "Level" a
+    // character needs, and no filter asks for it (#677).
+    std::optional<int> requirement(const QString &name) const;
     double DPS() const;
     double pDPS() const;
     double eDPS() const;
@@ -368,8 +358,10 @@ private:
         return {lines.begin(), lines.end()};
     }
     void LoadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of);
-    void LoadProperties(const std::vector<poe::ItemProperty> &properties);
-    void LoadRequirements(const std::vector<poe::ItemProperty> &requirements);
+    const PropertyLine *property_line(const QString &name) const;
+    double attacks_per_second() const;
+    void LoadProperties(PropertyTable &table, const std::vector<poe::ItemProperty> &properties);
+    void LoadRequirements(PropertyTable &table, const std::vector<poe::ItemProperty> &requirements);
     void LoadSockets(const std::vector<poe::ItemSocket> &sockets);
 
     QString m_name;
@@ -404,17 +396,16 @@ private:
     std::optional<poe::FrameType> m_frameType;
     int m_foil_variation{0}; // the API's foilVariation; 0 when it sends none
     QString m_icon;
-    std::map<QString, QString> m_properties;
-    std::map<QString, double> m_numeric_properties;
-    std::vector<ItemPropertyValue> m_elemental_damage;
     int m_sockets_cnt{0};
     int m_links_cnt{0};
     ItemSocketGroup m_sockets;
-    std::map<QString, int> m_requirements;
     int m_count{1};
     int m_ilvl{0};
-    std::vector<ItemProperty> m_text_properties;
-    std::vector<ItemRequirement> m_text_requirements;
+    std::vector<const PropertyLine *> m_property_lines;
+    // The table the lines are in, which has to live as long as they do.
+    std::shared_ptr<const PropertyTable> m_property_table;
+    // Of a map without the property: from its base type or its monster level.
+    std::optional<int> m_map_tier;
     std::vector<ItemProperty> m_granted_skills;
     // By section (mod_lines()).
     std::vector<ItemModLine> m_mod_lines;

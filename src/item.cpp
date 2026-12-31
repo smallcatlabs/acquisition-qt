@@ -13,6 +13,7 @@
 #include <array>
 #include <atomic>
 #include <optional>
+#include <ranges>
 #include <set>
 #include <string>
 #include <string_view>
@@ -30,11 +31,13 @@
 #include "util/text.h"
 
 // A property as the tooltip shows it.
-static ItemProperty display_property(const poe::ItemProperty &prop)
+static ItemProperty display_property(
+    const poe::ItemProperty &prop,
+    poe::DisplayMode without_a_mode = poe::DisplayMode::InsertedValues)
 {
     ItemProperty property;
     property.name = Util::WithoutMarkup(prop.name);
-    property.display_mode = prop.displayMode.value_or(poe::DisplayMode::InsertedValues);
+    property.display_mode = prop.displayMode.value_or(without_a_mode);
     for (const auto &[str, type] : prop.values) {
         property.values.emplace_back(Util::WithoutMarkup(str), type);
     }
@@ -323,11 +326,14 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         }
     }
 
+    m_property_table = game_data.property_lines();
+    m_property_lines.reserve((item.properties ? item.properties->size() : 0)
+                             + (item.requirements ? item.requirements->size() : 0));
     if (item.properties) {
-        LoadProperties(*item.properties);
+        LoadProperties(*game_data.property_lines(), *item.properties);
     }
 
-    if (!m_numeric_properties.contains(QStringLiteral("Map Tier"))) {
+    if (!property_number(QStringLiteral("Map Tier"))) {
         // Maps carry their tier in the base type, "Map (Tier 16)", and no
         // "Map Tier" property (#229). A blighted or blight-ravaged map is
         // named after its map, "Blighted Map (Tier 11)" (#669): the two
@@ -338,20 +344,19 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         constexpr int level_below_tier_1 = 67;
         const QRegularExpressionMatch match = map_tier.match(m_baseType);
         if (match.hasMatch()) {
-            m_numeric_properties[QStringLiteral("Map Tier")] = match.captured(1).toInt();
+            m_map_tier = match.captured(1).toInt();
         } else if (item.monsterLevel.value_or(0) > level_below_tier_1) {
             // A map named without a tier ("Nightmare Map", "Valdo Map") has
             // the one its monster level gives, as on the trade site. The name
             // comes first: a blight-ravaged map's monsters are above the
             // level of its tier (trade-ground-truth T49). Only a map is sent
             // with a monster level (the map-tier rule, tests/corpusrules.h).
-            m_numeric_properties[QStringLiteral("Map Tier")] = *item.monsterLevel
-                                                               - level_below_tier_1;
+            m_map_tier = *item.monsterLevel - level_below_tier_1;
         }
     }
 
     if (item.requirements) {
-        LoadRequirements(*item.requirements);
+        LoadRequirements(*game_data.property_lines(), *item.requirements);
     }
 
     if (item.grantedSkills) {
@@ -679,135 +684,133 @@ UnnamedLine Item::unnamed_lines() const
     }
 }
 
-// Path of Exile 1 sends the damage of every element as the values of one
-// property; Path of Exile 2 sends a property for each element (#645).
-static bool is_elemental_damage(const QString &name)
+void Item::LoadProperties(PropertyTable &table, const std::vector<poe::ItemProperty> &properties)
 {
-    return name == "Elemental Damage" || name == "Fire Damage" || name == "Cold Damage"
-           || name == "Lightning Damage";
-}
-
-// The name a property's value is kept under: Path of Exile 1's, where Path of
-// Exile 2 has another for the same thing (#645).
-static QString property_key(const QString &name)
-{
-    if (name == "Critical Hit Chance") {
-        return QStringLiteral("Critical Strike Chance");
-    }
-    if (name == "Block chance") {
-        return QStringLiteral("Chance to Block");
-    }
-    return name;
-}
-
-void Item::LoadProperties(const std::vector<poe::ItemProperty> &properties)
-{
-    bool seen_plain_quality = false;
     for (const auto &prop : properties) {
-        const QString name = Util::WithoutMarkup(prop.name);
-        const auto &values = prop.values;
-
-        if (is_elemental_damage(name)) {
-            for (const auto &[damage, type] : values) {
-                m_elemental_damage.emplace_back(damage, type);
-            }
-        } else if (!values.empty()) {
-            const auto &firstValue = values[0];
-            QString strval = Util::WithoutMarkup(std::get<0>(firstValue));
-            if (name == "Quality") {
-                // Quality is stored like "+23%" but we want to use "23".
-                if (strval.startsWith("+")) {
-                    strval.removeFirst();
-                }
-                if (strval.endsWith("%")) {
-                    strval.chop(1);
-                }
-            } else if (name == "Level") {
-                // Some items like gems at max level have the text "(Max)" after the
-                // level number. This needs to be removed so the search field can be
-                // matched.
-                if (strval.endsWith("(Max)")) {
-                    // Remove "(Max)" and the space before it.
-                    strval.chop(6);
-                }
-            } else if (name == "Stack Size") {
-                // "123/5000": the count is the part before the slash.
-                const auto n = strval.indexOf("/");
-                m_count = (n >= 0 ? strval.first(n) : strval).toInt();
-            }
-            const QString key = property_key(name);
-            m_properties[key] = strval;
-
-            // The filters need numbers, but values arrive in display form:
-            // "8.00%", "+20%". Keep the display string above and store the
-            // number separately when the value is a single number.
-            QString numeric = strval.trimmed();
-            if (numeric.startsWith("+")) {
-                numeric.removeFirst();
-            }
-            if (numeric.endsWith("%")) {
-                numeric.chop(1);
-            }
-            bool ok = false;
-            const double number = numeric.toDouble(&ok);
-            if (ok) {
-                m_numeric_properties[key] = number;
-                if (name.startsWith("Quality (")) {
-                    // Catalyst quality: "Quality (Attribute Modifiers)". It
-                    // counts as Quality unless the item has plain Quality.
-                    if (!seen_plain_quality) {
-                        m_numeric_properties["Quality"] = number;
-                    }
-                } else if (name == "Quality") {
-                    seen_plain_quality = true;
-                }
+        ItemProperty shown = display_property(prop);
+        PropertyKind kind = PropertyKind::Property;
+        if (shown.name == "Stack Size" && !shown.values.empty()) {
+            // "123/5000": the count is the part before the slash. The item
+            // keeps it, and the table has the rest; a count that would not
+            // read back as it was sent stays in the line.
+            QString &size = shown.values.front().str;
+            const auto n = size.indexOf("/");
+            const QString count = (n >= 0) ? size.first(n) : size;
+            m_count = count.toInt();
+            if (n >= 0 && QString::number(m_count) == count) {
+                size.remove(0, n);
+                kind = PropertyKind::StackSize;
             }
         }
-
-        m_text_properties.push_back(display_property(prop));
+        m_property_lines.push_back(table.lineOf(kind, std::move(shown)));
     }
 }
 
-void Item::LoadRequirements(const std::vector<poe::ItemProperty> &requirements)
+void Item::LoadRequirements(PropertyTable &table, const std::vector<poe::ItemProperty> &requirements)
 {
     for (const auto &req : requirements) {
-        const auto &values = req.values;
-        if (values.empty()) {
+        if (req.values.empty()) {
             continue;
         }
-        const QString name = Util::WithoutMarkup(req.name);
-        const auto &[str, type] = values[0];
-        // The game spells stat requirements both ways ("Int" and
-        // "Intelligence"); the numeric map uses the short form. The display
-        // list keeps the name the game shows.
-        QString key = name;
-        if (name == "Strength") {
-            key = QStringLiteral("Str");
-        } else if (name == "Dexterity") {
-            key = QStringLiteral("Dex");
-        } else if (name == "Intelligence") {
-            key = QStringLiteral("Int");
-        }
-        // A requirement whose value is a text is shown and is not a number:
-        // Forbidden Flame's class, sent as "Class:" and "Witch" (#914).
-        bool is_number = false;
-        const int number = str.toInt(&is_number);
-        if (is_number) {
-            m_requirements[key] = number;
-        }
-
-        // The display list keeps every value and the display mode: where
-        // the mode is 3 the name is a pattern, "Level {0} in {1}", and the
-        // values go in its places (#677). A requirement sent without a mode
-        // is shown as one with mode 0 is, the name and then the value.
-        ItemRequirement requirement;
-        requirement.name = name;
-        requirement.display_mode = req.displayMode.value_or(poe::DisplayMode::NameFirst);
-        for (const auto &[value, value_type] : values) {
-            requirement.values.emplace_back(Util::WithoutMarkup(value), value_type);
-        }
-        m_text_requirements.push_back(std::move(requirement));
+        // Every value and the display mode are kept: where the mode is 3 the
+        // name is a pattern, "Level {0} in {1}", and the values go in its
+        // places (#677). A requirement sent without a mode is shown as one
+        // with mode 0 is, the name and then the value.
+        m_property_lines.push_back(table.lineOf(PropertyKind::Requirement,
+                                                display_property(req, poe::DisplayMode::NameFirst)));
     }
+}
+
+const PropertyLine *Item::property_line(const QString &name) const
+{
+    // Of two lines with one name the last counts.
+    for (const PropertyLine *line : m_property_lines | std::views::reverse) {
+        if (line->kind != PropertyKind::Requirement && line->key == name) {
+            return line;
+        }
+    }
+    return nullptr;
+}
+
+std::optional<QString> Item::property_text(const QString &name) const
+{
+    const PropertyLine *line = property_line(name);
+    if (!line) {
+        return std::nullopt;
+    }
+    return (line->kind == PropertyKind::StackSize) ? QString::number(m_count) + line->text
+                                                   : line->text;
+}
+
+std::optional<double> Item::property_number(const QString &name) const
+{
+    const bool quality = (name == QLatin1String("Quality"));
+    std::optional<double> catalyst;
+    for (const PropertyLine *line : m_property_lines | std::views::reverse) {
+        if (line->kind != PropertyKind::Property || !line->number) {
+            continue;
+        }
+        if (line->key == name) {
+            return line->number;
+        }
+        if (quality && line->catalyst_quality && !catalyst) {
+            catalyst = line->number;
+        }
+    }
+    if (m_map_tier && name == QLatin1String("Map Tier")) {
+        return *m_map_tier;
+    }
+    return catalyst;
+}
+
+std::optional<int> Item::requirement(const QString &name) const
+{
+    for (const PropertyLine *line : m_property_lines | std::views::reverse) {
+        if (line->kind == PropertyKind::Requirement && line->number && line->key == name) {
+            return static_cast<int>(*line->number);
+        }
+    }
+    return std::nullopt;
+}
+
+std::vector<ItemProperty> Item::text_properties() const
+{
+    std::vector<ItemProperty> properties;
+    for (const PropertyLine *line : m_property_lines) {
+        if (line->kind == PropertyKind::Requirement) {
+            continue;
+        }
+        ItemProperty &property = properties.emplace_back(line->shown);
+        if (line->kind == PropertyKind::StackSize) {
+            property.values.front().str.prepend(QString::number(m_count));
+        }
+    }
+    return properties;
+}
+
+std::vector<ItemRequirement> Item::text_requirements() const
+{
+    std::vector<ItemRequirement> requirements;
+    for (const PropertyLine *line : m_property_lines) {
+        if (line->kind == PropertyKind::Requirement) {
+            requirements.push_back(line->shown);
+        }
+    }
+    return requirements;
+}
+
+const ItemPropertyValue *Item::elemental_damage(size_t index) const
+{
+    for (const PropertyLine *line : m_property_lines) {
+        if (!line->elemental) {
+            continue;
+        }
+        if (index < line->shown.values.size()) {
+            return &line->shown.values[index];
+        }
+        index -= line->shown.values.size();
+    }
+    return nullptr;
 }
 
 static std::optional<SocketKind> socket_kind(const poe::ItemSocket &socket)
@@ -898,63 +901,33 @@ double Item::DPS() const
     return pDPS() + eDPS() + cDPS();
 }
 
-static double AverageDamage(const QString &s)
+double Item::attacks_per_second() const
 {
-    const QStringList parts = s.split("-");
-    if (parts.size() < 2) {
-        return s.toDouble();
-    } else {
-        return (parts[0].toDouble() + parts[1].toDouble()) / 2;
-    }
+    const PropertyLine *aps = property_line(QStringLiteral("Attacks per Second"));
+    return aps ? aps->damage : 0;
 }
 
 double Item::pDPS() const
 {
-    const auto phys = m_properties.find(QStringLiteral("Physical Damage"));
-    if (phys == m_properties.end()) {
-        return 0;
-    }
-    const auto aps = m_properties.find(QStringLiteral("Attacks per Second"));
-    if (aps == m_properties.end()) {
-        return 0;
-    }
-    const double attacks = aps->second.toDouble();
-    const QString hit = phys->second;
-    return attacks * AverageDamage(hit);
+    const PropertyLine *phys = property_line(QStringLiteral("Physical Damage"));
+    return phys ? attacks_per_second() * phys->damage : 0;
 }
 
 double Item::eDPS() const
 {
-    if (m_elemental_damage.empty()) {
-        return 0;
-    }
-    const auto aps = m_properties.find(QStringLiteral("Attacks per Second"));
-    if (aps == m_properties.end()) {
-        return 0;
-    }
     double damage = 0;
-    for (const ItemPropertyValue &element : m_elemental_damage) {
-        damage += AverageDamage(element.str);
+    for (const PropertyLine *line : m_property_lines) {
+        if (line->elemental) {
+            damage += line->damage;
+        }
     }
-    const double attacks = aps->second.toDouble();
-    return attacks * damage;
+    return (damage != 0) ? attacks_per_second() * damage : 0;
 }
 
 double Item::cDPS() const
 {
-    const auto chaos = m_properties.find(QStringLiteral("Chaos Damage"));
-    if (chaos == m_properties.end()) {
-        return 0;
-    }
-
-    const auto aps = m_properties.find(QStringLiteral("Attacks per Second"));
-    if (aps == m_properties.end()) {
-        return 0;
-    }
-    const double attacks = aps->second.toDouble();
-    const QString hit = chaos->second;
-
-    return attacks * AverageDamage(hit);
+    const PropertyLine *chaos = property_line(QStringLiteral("Chaos Damage"));
+    return chaos ? attacks_per_second() * chaos->damage : 0;
 }
 
 bool Item::operator<(const Item &rhs) const
@@ -1030,7 +1003,7 @@ QString Item::GameText() const
     // so is a damage value in its element's colour: fire 4 and cold 5 as a
     // copy from the game shows, lightning 6 and chaos 7 taken to be alike.
     QStringList properties;
-    for (const auto &property : m_text_properties) {
+    for (const auto &property : text_properties()) {
         const auto value = [](const ItemPropertyValue &v) {
             const bool augmented = v.type == 1 || (v.type >= 4 && v.type <= 7);
             return augmented ? v.str + " (augmented)" : v.str;
@@ -1071,9 +1044,9 @@ QString Item::GameText() const
     // (#586). A name that is a pattern for its values is not filled here:
     // only heist gear has one, which is not copied (#264), and what the
     // game's copy writes for it has not been seen (#677).
-    if (!m_text_requirements.empty()) {
+    if (const auto required = text_requirements(); !required.empty()) {
         QStringList requirements{QStringLiteral("Requirements:")};
-        for (const auto &requirement : m_text_requirements) {
+        for (const auto &requirement : required) {
             const ItemPropertyValue &value = requirement.values.front();
             QString line = requirement.name + ": " + value.str;
             if (value.type == 1) {

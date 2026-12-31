@@ -1024,8 +1024,8 @@ namespace {
                                     "modifier_line",
                                     "place"};
 
-    // Every text an item holds that it has a reader for, with its kind: a
-    // property and a requirement in each of the forms the item keeps.
+    // Every text an item holds that it has a reader for, with its kind, those
+    // of the lines it shares with other items among them.
     template<typename Visit>
     void forEachText(const Item &item, Visit &&visit)
     {
@@ -1037,31 +1037,21 @@ namespace {
         visit(TextKind::ItemClass, item.item_class());
         visit(TextKind::Id, item.id());
         visit(TextKind::Note, item.note());
-        for (const auto &[name, value] : item.properties()) {
-            visit(TextKind::PropertyName, name);
-            visit(TextKind::PropertyValue, value);
-        }
-        for (const auto &[name, value] : item.numeric_properties()) {
-            visit(TextKind::PropertyName, name);
-        }
-        for (const auto *properties : {&item.text_properties(), &item.granted_skills()}) {
-            for (const ItemProperty &property : *properties) {
-                visit(TextKind::PropertyName, property.name);
-                for (const ItemPropertyValue &value : property.values) {
-                    visit(TextKind::PropertyValue, value.str);
-                }
+        for (const PropertyLine *line : item.property_lines()) {
+            const bool required = (line->kind == PropertyKind::Requirement);
+            const TextKind name = required ? TextKind::RequirementName : TextKind::PropertyName;
+            const TextKind value = required ? TextKind::RequirementValue : TextKind::PropertyValue;
+            visit(name, line->shown.name);
+            visit(name, line->key.value_or(QString()));
+            visit(value, line->text);
+            for (const ItemPropertyValue &shown : line->shown.values) {
+                visit(value, shown.str);
             }
         }
-        for (const ItemPropertyValue &value : item.elemental_damage()) {
-            visit(TextKind::PropertyValue, value.str);
-        }
-        for (const auto &[name, value] : item.requirements()) {
-            visit(TextKind::RequirementName, name);
-        }
-        for (const ItemRequirement &requirement : item.text_requirements()) {
-            visit(TextKind::RequirementName, requirement.name);
-            for (const ItemPropertyValue &value : requirement.values) {
-                visit(TextKind::RequirementValue, value.str);
+        for (const ItemProperty &property : item.granted_skills()) {
+            visit(TextKind::PropertyName, property.name);
+            for (const ItemPropertyValue &value : property.values) {
+                visit(TextKind::PropertyValue, value.str);
             }
         }
         for (const ItemMods &section : item.text_mods()) {
@@ -1119,7 +1109,10 @@ namespace {
         qint64 modifier_lines = 0;
         qint64 properties = 0;
         for (const auto &item : items) {
-            properties += static_cast<qint64>(item->text_properties().size());
+            properties += std::ranges::count_if(item->property_lines(),
+                                                [](const PropertyLine *line) {
+                                                    return line->kind != PropertyKind::Requirement;
+                                                });
             forEachText(*item, [&](TextKind kind, const QString &text) {
                 if (text.isEmpty()) {
                     return;

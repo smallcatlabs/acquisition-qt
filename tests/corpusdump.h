@@ -51,6 +51,7 @@
 #include "poe/realm.h"
 #include "poe/types/character.h"
 #include "poe/types/stashtab.h"
+#include "propertymaps.h"
 #include "pseudomods.h"
 #include "shoprender.h"
 #include "ui/itemtooltiptext.h"
@@ -287,27 +288,28 @@ namespace corpus {
                        .arg(all.w);
         }
 
-        if (!item.properties().empty()) {
+        const auto properties = propertyTextsOf(item);
+        const auto numbers = propertyNumbersOf(item);
+        if (!properties.empty()) {
             out << "properties:";
-            for (const auto &[name, value] : item.properties()) {
-                const auto numeric = item.numeric_properties().find(name);
+            for (const auto &[name, value] : properties) {
+                const auto numeric = numbers.find(name);
                 out << "  " + oneLine(name) + " = " + oneLine(value)
-                           + (numeric != item.numeric_properties().end()
-                                  ? " (number " + number(numeric->second) + ")"
-                                  : QString());
+                           + (numeric != numbers.end() ? " (number " + number(numeric->second) + ")"
+                                                       : QString());
             }
         }
         // A number stored under a name that is not a property of its own: a
         // map's tier, a catalyst's quality counted as Quality.
-        for (const auto &[name, value] : item.numeric_properties()) {
-            if (!item.properties().contains(name)) {
+        for (const auto &[name, value] : numbers) {
+            if (!properties.contains(name)) {
                 out << "number without a property: " + oneLine(name) + " = " + number(value);
             }
         }
-        if (!item.elemental_damage().empty()) {
+        if (item.elemental_damage(0)) {
             QStringList parts;
-            for (const auto &[damage, type] : item.elemental_damage()) {
-                parts << QString("%1 (type %2)").arg(damage).arg(type);
+            for (size_t n = 0; const ItemPropertyValue *damage = item.elemental_damage(n); ++n) {
+                parts << QString("%1 (type %2)").arg(damage->str).arg(damage->type);
             }
             out << "elemental damage: " + parts.join(", ");
         }
@@ -318,9 +320,9 @@ namespace corpus {
                             number(item.eDPS()),
                             number(item.cDPS()));
         }
-        if (!item.requirements().empty()) {
+        if (const auto requirements = requirementsOf(item); !requirements.empty()) {
             QStringList parts;
-            for (const auto &[name, value] : item.requirements()) {
+            for (const auto &[name, value] : requirements) {
                 parts << QString("%1 %2").arg(name).arg(value);
             }
             out << "requirements: " + parts.join(", ");
@@ -709,9 +711,9 @@ namespace corpus {
                         }
                     }
                 }
-                for (const auto &[name, value] : item->properties()) {
+                for (const auto &[name, value] : propertyTextsOf(*item)) {
                     ++m_properties;
-                    if (item->numeric_properties().contains(name)) {
+                    if (item->property_number(name)) {
                         m_numeric_names.insert(name);
                     } else {
                         ++m_text_properties;
