@@ -142,13 +142,18 @@ for the change in hand:
   "Formatting"); format with that version (`uv sync`, then
   `uv run clang-format`), respect existing `// clang-format off/on` blocks, and keep
   nearby naming and organization.
-- **Names.** A new class has camelCase member functions, and signals named as
-  the event that happened (`imageRequested`). Types, enumerators and free
-  functions are PascalCase; data members are `m_snake_case`, locals and struct
-  fields `snake_case`. A `slots:` section is only for what is called by name;
-  connect by function pointer. An older class keeps its own style, also for
-  what is added to it, until it is rewritten for another reason: never rename
-  in bulk.
+- **Names.** A new class has camelCase member functions, static ones
+  included, and signals named as the event that happened (`imageRequested`).
+  Types, enumerators and free functions are PascalCase; data members are
+  `m_snake_case`, locals and struct fields `snake_case`. An older class keeps
+  its own style, also for what is added to it, until it is rewritten for
+  another reason: never rename in bulk.
+- **No `slots:` section**, in a new class or an older one, but for what is
+  called by name: a string-based connect, `QMetaObject::invokeMethod`, a
+  `.ui` file's `on_<object>_<signal>`, a Qt Test function. moc writes code
+  for every slot, and a function pointer connects to any member function.
+  Where the grouping helps a reader, a comment on an access label gives it
+  (`private: // reactions to signals`).
 - Prefer existing Qt and local helper patterns over new abstractions.
 - **State is explicit.** When a fix needs edge cases, flags, "tell once"
   bookkeeping or clock checks spread across components, look first for the
