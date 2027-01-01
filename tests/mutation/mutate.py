@@ -30,8 +30,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 COLUMNS = ["id", "area", "kind", "status", "entries", "functions", "abnormal"]
 
-# Which kind of test failed (README.md, "Tiers"). A suite named nowhere here
-# is a unit suite, and an entry that is no suite is a check.
+# Which kind of test failed (README.md, "Reading the result"). A suite named
+# nowhere here is a unit suite, and an entry that is no suite is a check. The
+# suites of the whole application are those built on tests/appfixture.h; the
+# scenario files are of that tier too.
+APP = {"tst_applogin", "tst_appsmoke"}
 WINDOW = {"tst_mainwindow", "tst_foldertree", "tst_treeviewcontroller", "tst_searchform",
           "tst_buyoutpanel", "tst_itemdetailspanel", "tst_uismall", "tst_itemsmodel",
           "tst_shell", "tst_ratelimitdialog"}
@@ -42,7 +45,7 @@ def tier(entry):
     suite = entry.split(".")[0]
     if not suite.startswith(("tst_", "scenario")):
         return "check"
-    if suite.startswith("tst_app") or suite == "scenario":
+    if suite in APP or suite == "scenario":
         return "app"
     return "window" if suite in WINDOW else "data" if suite in DATA else "unit"
 
@@ -141,7 +144,8 @@ def check(mutants, chosen):
     looked for as the tests write it: a suite is a file tests/<suite>.cpp, a
     scenario a file of tests/scenarios/regular, any other entry a test that
     tests/CMakeLists.txt adds by that name, and a test function is defined
-    in a suite as `void <Class>::<function>()`."""
+    in a suite as `void <Class>::<function>()`. The suites the tiers name
+    are looked for in the same way."""
     tests = ROOT / "tests"
     suites = {path.stem: path.read_text(encoding="utf-8") for path in tests.glob("tst_*.cpp")}
     cmake = (tests / "CMakeLists.txt").read_text(encoding="utf-8")
@@ -175,6 +179,10 @@ def check(mutants, chosen):
         if dead:
             lines.append(f"the row of {row['id']} in baseline.tsv names what is not a test of "
                          f"this tree: {' '.join(dead)}. Run it again by id and copy its row in.")
+    renamed = sorted((APP | WINDOW | DATA) - set(suites))
+    if renamed:
+        lines.append(f"the tiers of mutate.py name what is not a suite of this tree: "
+                     f"{' '.join(renamed)}. Name the suite as it is called now, or remove it.")
     return lines
 
 

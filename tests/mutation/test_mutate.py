@@ -13,6 +13,7 @@ a small tree made here, which the check passes, changes one thing and runs
 the copy as it is run by hand.
 """
 
+import importlib.util
 import pathlib
 import shutil
 import subprocess
@@ -21,6 +22,9 @@ import tempfile
 import unittest
 
 TOOL = pathlib.Path(__file__).resolve().parent / "mutate.py"
+spec = importlib.util.spec_from_file_location("mutate", TOOL)
+mutate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mutate)
 
 MUTANTS = """\
 [[mutant]]
@@ -72,6 +76,9 @@ class Check(unittest.TestCase):
         self.tree = pathlib.Path(directory.name)
         self.data = self.tree / "tests" / "mutation"
         self.put("src/shop.cpp", SOURCE)
+        # The suites the tiers name are suites of the tree.
+        for suite in mutate.APP | mutate.WINDOW | mutate.DATA:
+            self.put(f"tests/{suite}.cpp", "")
         for name, text in TESTS.items():
             self.put("tests/" + name, text)
         self.put("tests/mutation/mutants.toml", MUTANTS)
@@ -147,6 +154,19 @@ class Check(unittest.TestCase):
                     "the row of SHOP01 in baseline.tsv names what is not a test of this tree: "
                     f"{now.strip()}."
                 )
+
+    def test_a_tier_that_names_no_suite_of_the_tree_is_refused(self):
+        (self.tree / "tests" / "tst_golden.cpp").unlink()
+        self.refused("the tiers of mutate.py name what is not a suite of this tree: tst_golden.")
+
+    def test_a_suite_is_of_the_whole_application_by_name_and_not_by_prefix(self):
+        tiers = {entry: mutate.tier(entry) for entry in (
+            "scenario.a-shop-is-posted", "tst_appsmoke.shopIsPostedOnce", "tst_applogin.x",
+            "tst_applybuyout", "tst_appsettings", "tst_mainwindow", "tst_golden", "drive_mcp")}
+        self.assertEqual(tiers, {
+            "scenario.a-shop-is-posted": "app", "tst_appsmoke.shopIsPostedOnce": "app",
+            "tst_applogin.x": "app", "tst_applybuyout": "unit", "tst_appsettings": "unit",
+            "tst_mainwindow": "window", "tst_golden": "data", "drive_mcp": "check"})
 
 
 if __name__ == "__main__":

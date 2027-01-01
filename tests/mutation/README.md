@@ -35,10 +35,10 @@ mutant in a file the configuration leaves out (STO08 with
 1. What it prints, which is usually enough: how many were killed, the ids
    that were not, and with `--compare` every mutant whose status changed and
    every mutant still killed, but by no test of a tier that killed it before.
-   The tiers: `app` (the whole application: `tst_app*`, `scenario.*`),
-   `window` and `data` (the suites `mutate.py` names), `unit` (every other
-   suite), `check` (no suite). The exit code is 1 when a mutant killed in the
-   older result is not killed now.
+   The tiers: `app` (the whole application: `scenario.*` and the suites built
+   on `tests/appfixture.h`), `window` and `data`, each with its suites named
+   in `mutate.py`; `unit` (every other suite), `check` (no suite). The exit
+   code is 1 when a mutant killed in the older result is not killed now.
 2. `--verbose`, or the result file (`build/<preset>/mutation/result.tsv`): for
    each mutant, the CTest entries and Qt Test functions that failed, and the
    entries that crashed or timed out.
@@ -61,7 +61,8 @@ them through.
 they do not. It refuses a stale mutant; a mutant with no row in the baseline,
 or with two; a row of a mutant that is gone; and a row that names a CTest
 entry or a test function that `tests/` no longer has, which a comparison
-would count as a test that still fails. Each line it prints says what to do.
+would count as a test that still fails; and a tier of `mutate.py` that names
+a suite `tests/` no longer has. Each line it prints says what to do.
 
 ## The joins nothing notices
 
