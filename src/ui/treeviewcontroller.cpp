@@ -865,13 +865,13 @@ void TreeViewController::onCurrentItemChanged(const QModelIndex &current,
                 setCurrentRow(CurrentItem{bucket.item(item_row), recordedSelection(row())},
                               CurrentRowDraw::WhenSettled);
             } else {
-                spdlog::warn("OnCurrentItemChanged(): parent bucket {} does not have {} rows",
+                spdlog::warn("onCurrentItemChanged(): parent bucket {} does not have {} rows",
                              bucket_row,
                              item_row);
                 lapseCurrentRow();
             }
         } else {
-            spdlog::warn("OnCurrentItemChanged(): parent bucket {} does not exist", bucket_row);
+            spdlog::warn("onCurrentItemChanged(): parent bucket {} does not exist", bucket_row);
             lapseCurrentRow();
         }
     } else {
@@ -914,7 +914,7 @@ void TreeViewController::reselectCurrentItem(QItemSelectionModel::SelectionFlags
     }
     const auto *current = std::get_if<CurrentItem>(&row());
     if (!current) {
-        spdlog::trace("TreeViewController::ReselectCurrentItem() nothing was selected");
+        spdlog::trace("TreeViewController::reselectCurrentItem() nothing was selected");
         return;
     }
 
@@ -950,7 +950,7 @@ void TreeViewController::reselectCurrentItem(QItemSelectionModel::SelectionFlags
     if (!index.isValid()) {
         // The previously selected item is no longer in search results.
         spdlog::trace(
-            "TreeViewController::ReselectCurrentItem() the previously selected item is gone");
+            "TreeViewController::reselectCurrentItem() the previously selected item is gone");
         lapseCurrentRow();
     } else {
         // Reselect the item in the updated layout: the current row again,
@@ -962,7 +962,7 @@ void TreeViewController::reselectCurrentItem(QItemSelectionModel::SelectionFlags
         // click would, which is what keeps the intent the item's id. The
         // pane, asked to draw the object it was just given, draws it once
         // (resetKeepingTheCurrentItemDoesNotDrawItAgain).
-        spdlog::trace("TreeViewController::ReselectCurrentItem() reselecting the previous item");
+        spdlog::trace("TreeViewController::reselectCurrentItem() reselecting the previous item");
         selectWithoutExpanding(index, flags);
     }
 }
@@ -974,7 +974,7 @@ void TreeViewController::reselectCurrentBucket(const ItemLocation &location,
     for (size_t row = 0; row < buckets.size(); ++row) {
         if (buckets[row].location() == location) {
             spdlog::trace(
-                "TreeViewController::ReselectCurrentBucket() reselecting the previous bucket");
+                "TreeViewController::reselectCurrentBucket() reselecting the previous bucket");
             const QModelIndex index = m_search->model().bucketIndex(static_cast<int>(row));
             selectWithoutExpanding(index, flags);
             return;
@@ -982,7 +982,7 @@ void TreeViewController::reselectCurrentBucket(const ItemLocation &location,
     }
     // The previously selected bucket is no longer in the search results.
     spdlog::trace(
-        "TreeViewController::ReselectCurrentBucket() the previously selected bucket is gone");
+        "TreeViewController::reselectCurrentBucket() the previously selected bucket is gone");
     setCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
 }
 

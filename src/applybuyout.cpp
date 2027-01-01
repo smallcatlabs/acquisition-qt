@@ -343,7 +343,7 @@ ApplyBuyoutResult applyBuyout(BuyoutManager &buyouts,
     const QDateTime now = QDateTime::currentDateTime();
     const auto write = [&](const PricePlan::Row &planned, const auto &save, const QString &id) {
         if (planned.plan != RowPlan::Write) {
-            spdlog::trace("ApplyBuyout: {} takes no price: {}", id, reasonFor(planned.plan));
+            spdlog::trace("applyBuyout: {} takes no price: {}", id, reasonFor(planned.plan));
             return;
         }
         Buyout price = planned.price;

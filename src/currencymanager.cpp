@@ -345,7 +345,7 @@ std::expected<void, QString> CurrencyManager::exportCurrency(const QString &file
     // the new one is complete (#295).
     QSaveFile file(QDir::toNativeSeparators(file_name));
     const auto failed = [&file, &file_name] {
-        spdlog::warn("CurrencyManager::ExportCurrency: cannot write {}: {}",
+        spdlog::warn("CurrencyManager::exportCurrency: cannot write {}: {}",
                      file_name,
                      file.errorString());
         return std::unexpected(QString("The currency history could not be exported to %1: %2")

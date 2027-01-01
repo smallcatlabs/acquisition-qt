@@ -394,7 +394,7 @@ std::optional<std::unordered_map<QString, Buyout>> BuyoutRepo::loadLocationBuyou
 
 bool BuyoutRepo::saveItemBuyout(const Buyout &buyout, const Item &item)
 {
-    spdlog::debug("BuyoutRepo: saving item buyout: PrettyName='{}' ({}), buyout='{}'",
+    spdlog::debug("BuyoutRepo: saving item buyout: prettyName='{}' ({}), buyout='{}'",
                   item.prettyName(),
                   item.id(),
                   buyout.asText());
@@ -482,7 +482,7 @@ BuyoutBatchSaveResult BuyoutRepo::saveImportBatch(const std::vector<ItemBuyoutWr
 
 bool BuyoutRepo::removeItemBuyout(const Item &item)
 {
-    spdlog::debug("BuyoutRepo: removing item buyout: PrettyName='{}' ({})",
+    spdlog::debug("BuyoutRepo: removing item buyout: prettyName='{}' ({})",
                   item.prettyName(),
                   item.id());
     return removePrice(m_db, kItems, item.id());

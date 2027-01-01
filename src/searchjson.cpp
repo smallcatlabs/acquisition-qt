@@ -116,7 +116,7 @@ namespace {
     {
         std::string json;
         if (const auto error = glz::write<WriteOptions{}>(value, json)) {
-            spdlog::error("WriteSearch: {}", glz::format_error(error, json));
+            spdlog::error("writeSearch: {}", glz::format_error(error, json));
         }
         return json;
     }
@@ -225,11 +225,11 @@ std::expected<void, QString> readSearch(const QString &json, Search &search)
         [&stored](const NotRead &filter) {
             if (!filter.spec) {
                 spdlog::warn(
-                    "ReadSearch: '{}' has a filter '{}', which there is none of; it is left out",
+                    "readSearch: '{}' has a filter '{}', which there is none of; it is left out",
                     stored.name,
                     filter.id);
             } else {
-                spdlog::warn("ReadSearch: what '{}' asks of '{}' is left out: {}",
+                spdlog::warn("readSearch: what '{}' asks of '{}' is left out: {}",
                              stored.name,
                              filter.id,
                              filter.why);

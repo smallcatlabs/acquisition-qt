@@ -3659,10 +3659,10 @@ void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn_d
 {
     QTest::addColumn<bool>("before_the_count");
     QTest::addColumn<bool>("fetch_threw");
-    QTest::newRow("in a slot of TabRefreshed, before the reply is counted") << true << false;
-    QTest::newRow("in a slot of ChildrenReconciled, before the children are launched")
+    QTest::newRow("in a slot of tabRefreshed, before the reply is counted") << true << false;
+    QTest::newRow("in a slot of childrenReconciled, before the children are launched")
         << false << false;
-    QTest::newRow("a fetch that threw, in a slot of TabRefreshed") << true << true;
+    QTest::newRow("a fetch that threw, in a slot of tabRefreshed") << true << true;
 }
 
 void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn()
@@ -5358,7 +5358,7 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     // The update was over for the fan-out: its slot saw a worker that was no
     // longer updating. The refusal below does not show this, because a worker
     // that is updating refuses in the same words.
-    QVERIFY2(!updating_inside, "RefreshFinished saw a worker still updating");
+    QVERIFY2(!updating_inside, "refreshFinished saw a worker still updating");
 
     // The reentrant update() was refused: nothing submitted, the user
     // notified, and no nested terminal event was delivered.
@@ -5465,7 +5465,7 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
     // updating. The refusals below do not show this, because a worker that is
     // updating refuses in the same words.
     QVERIFY2(!updating_at_status, "the \"Update failed\" status saw a worker still updating");
-    QVERIFY2(!updating_at_terminal, "RefreshFinished saw a worker still updating");
+    QVERIFY2(!updating_at_terminal, "refreshFinished saw a worker still updating");
 
     // From a slot of either, the update() was refused with the notice an
     // active update gives, the tick was dropped quietly (#279), and nothing

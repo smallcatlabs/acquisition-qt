@@ -591,7 +591,7 @@ void Shop::onRefreshFinished(const RefreshOutcome &outcome)
                      completed->skipped.size());
         return;
     }
-    spdlog::trace("Shop::OnRefreshFinished() submitting shops");
+    spdlog::trace("Shop::onRefreshFinished() submitting shops");
     submitAutomaticShop();
 }
 

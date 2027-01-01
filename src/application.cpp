@@ -521,10 +521,10 @@ void Application::onLogin(const SessionIdentity &identity)
         connect(&repoe(), &RePoE::finished, this, start_cache_load, Qt::SingleShotConnection);
     }
 
-    spdlog::trace("Application::OnLogin() closing the login dialog");
+    spdlog::trace("Application::onLogin() closing the login dialog");
     login().close();
 
-    spdlog::trace("Application::OnLogin() showing the main window");
+    spdlog::trace("Application::onLogin() showing the main window");
     showMainWindow(mainWindow());
 }
 
@@ -559,12 +559,12 @@ void Application::setTheme(const QString &theme)
         return;
     }
 
-    spdlog::trace("Application::SetTheme() setting theme: {}", theme);
+    spdlog::trace("Application::setTheme() setting theme: {}", theme);
     settings().theme.set(theme);
 
     QString style_data;
     if (!stylesheet.isEmpty()) {
-        spdlog::trace("Application::SetTheme() loading stylesheet: {}", stylesheet);
+        spdlog::trace("Application::setTheme() loading stylesheet: {}", stylesheet);
         QFile f(stylesheet);
         if (f.exists()) {
             if (!f.open(QFile::ReadOnly | QFile::Text)) {
@@ -578,13 +578,13 @@ void Application::setTheme(const QString &theme)
         }
     }
 
-    spdlog::trace("Application::SetTheme() setting stylesheet");
+    spdlog::trace("Application::setTheme() setting stylesheet");
     qApp->setStyleSheet(style_data);
 }
 
 void Application::onItemsRefreshed(bool initial_refresh)
 {
-    spdlog::trace("Application::OnItemsRefreshed() initial_refresh = {}", initial_refresh);
+    spdlog::trace("Application::onItemsRefreshed() initial_refresh = {}", initial_refresh);
     Q_UNUSED(initial_refresh);
     currencyManager().update();
     // The shop is not told here: Shop::onRefreshFinished submits on a CLEAN

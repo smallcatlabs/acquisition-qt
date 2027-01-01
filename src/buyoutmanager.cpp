@@ -40,7 +40,7 @@ void BuyoutManager::beginBatch()
 void BuyoutManager::endBatch()
 {
     if (m_batch_depth <= 0) {
-        spdlog::error("BuyoutManager: EndBatch() without a matching BeginBatch()");
+        spdlog::error("BuyoutManager: endBatch() without a matching beginBatch()");
         m_batch_depth = 0;
         return;
     }

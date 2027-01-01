@@ -158,7 +158,7 @@ void Bucket::sort(const Column &column, Qt::SortOrder order)
 void Bucket::removeRows(int first, int count)
 {
     if ((first < 0) || (count <= 0) || (first + count > static_cast<int>(m_items.size()))) {
-        fatalError(QString("Bucket::RemoveRows out of bounds: first %1 count %2 size %3")
+        fatalError(QString("Bucket::removeRows out of bounds: first %1 count %2 size %3")
                        .arg(QString::number(first),
                             QString::number(count),
                             QString::number(m_items.size())));
@@ -169,7 +169,7 @@ void Bucket::removeRows(int first, int count)
 void Bucket::insertRows(int first, const Items &items)
 {
     if ((first < 0) || (first > static_cast<int>(m_items.size()))) {
-        fatalError(QString("Bucket::InsertRows out of bounds: first %1 size %2")
+        fatalError(QString("Bucket::insertRows out of bounds: first %1 size %2")
                        .arg(QString::number(first), QString::number(m_items.size())));
     }
     m_items.insert(m_items.begin() + first, items.begin(), items.end());

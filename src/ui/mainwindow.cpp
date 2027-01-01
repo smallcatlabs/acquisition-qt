@@ -716,7 +716,7 @@ void MainWindow::onUncheckAll()
 
 void MainWindow::onRefreshSelected()
 {
-    spdlog::trace("MainWindow::OnRefreshSelected()");
+    spdlog::trace("MainWindow::onRefreshSelected()");
     // Get names of tabs to refresh
     std::vector<ItemLocation> locations;
     const ItemsModel &model = currentSearch()->model();
@@ -1334,7 +1334,7 @@ void MainWindow::resetSearchModel(TreeViewController::LostScrollAnchor lost_anch
 
 void MainWindow::refilterCurrentSearch()
 {
-    spdlog::trace("MainWindow::RefilterCurrentSearch() activating current search");
+    spdlog::trace("MainWindow::refilterCurrentSearch() activating current search");
     m_search_form->saveTo(*currentSearch());
     currentSearch()->filterItems(m_items_manager.items());
     m_tree->showModel();
@@ -1602,10 +1602,10 @@ void MainWindow::newSearch()
         return search->caption() == caption;
     }));
 
-    spdlog::trace("MainWindow::NewSearch() adding tab");
+    spdlog::trace("MainWindow::newSearch() adding tab");
     addSearchTab(caption);
 
-    spdlog::trace("MainWindow::NewSearch() setting current search: {}", caption);
+    spdlog::trace("MainWindow::newSearch() setting current search: {}", caption);
     auto search = makeSearch(caption);
     Search &shown = *search;
     // Nothing is current in a new search: the outgoing search's item is
@@ -1616,11 +1616,11 @@ void MainWindow::newSearch()
 
         // this can't be done in ctor because it'll call onSearchFormChange slot
         // and remove all previous search data
-        spdlog::trace("MainWindow::NewSearch() resetting search form and adding the search");
+        spdlog::trace("MainWindow::newSearch() resetting search form and adding the search");
         m_search_form->reset();
         m_searches.push_back(std::move(search));
 
-        spdlog::trace("MainWindow::NewSearch() triggering model view refresh");
+        spdlog::trace("MainWindow::newSearch() triggering model view refresh");
         modelViewRefresh();
     });
 }

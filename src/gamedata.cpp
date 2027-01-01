@@ -506,7 +506,7 @@ GameData::ItemClass GameData::classOf(
     // A table a file failed to fill is empty, and logs nothing: errors() said
     // once that the file failed, and every item asks.
     if (found == m_base_items.end()) {
-        spdlog::trace("GameData::ClassOf: no base item is named '{}'", base_type);
+        spdlog::trace("GameData::classOf: no base item is named '{}'", base_type);
         return {};
     }
 

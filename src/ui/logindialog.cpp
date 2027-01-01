@@ -292,7 +292,7 @@ void LoginDialog::loadSettings()
     ui->reportCrashesCheckBox->setChecked(report_crashes);
 
     const QString login_tab = m_settings.loginTab.get();
-    spdlog::trace("LoginDialog::LoadSettings() login_tab = {}", login_tab);
+    spdlog::trace("LoginDialog::loadSettings() login_tab = {}", login_tab);
     for (auto i = 0; i < ui->loginTabs->count(); ++i) {
         const QString tab_name = ui->loginTabs->widget(i)->objectName();
         if (0 == login_tab.compare(tab_name, Qt::CaseInsensitive)) {
@@ -367,7 +367,7 @@ void LoginDialog::sendLeagueRequest(LeagueList &list,
                                     const QNetworkRequest &request,
                                     LeagueReader read)
 {
-    spdlog::trace("LoginDialog::SendLeagueRequest() sending request: {}", request.url().toString());
+    spdlog::trace("LoginDialog::sendLeagueRequest() sending request: {}", request.url().toString());
     QNetworkReply *reply = m_network_manager.get(request);
     connect(reply, &QNetworkReply::finished, this, [this, &list, reply, read] {
         enterLeagueList(list, leaguesAnswered(list, reply, read));
@@ -659,7 +659,7 @@ void LoginDialog::onLoginTabChanged(int index)
 // Another realm has its own leagues (#287).
 void LoginDialog::onRealmChanged(const QString &realm)
 {
-    spdlog::trace("LoginDialog::OnRealmChanged() realm {}", realm);
+    spdlog::trace("LoginDialog::onRealmChanged() realm {}", realm);
     chooseRealm();
 }
 
@@ -668,7 +668,7 @@ void LoginDialog::onRealmActivated(int index)
 {
     Q_UNUSED(index);
     if (std::holds_alternative<Failed>(shownLeagueList())) {
-        spdlog::trace("LoginDialog::OnRealmActivated() requesting leagues again");
+        spdlog::trace("LoginDialog::onRealmActivated() requesting leagues again");
         chooseRealm();
     }
 }

@@ -237,11 +237,11 @@ void RefreshWorker::seed(std::shared_ptr<const GameData> game_data, CachedItems 
                                 .arg(QString::number(m_items.size()), QString::number(m_tabs.size()))
                           : QString("Could not read the cached items; see the log"));
     // let ItemManager know that the retrieval of cached items/tabs has been completed (calls ItemsManager::onItemsRefreshed method)
-    spdlog::trace("RefreshWorker::Seed() emitting ItemsRefreshed signal");
+    spdlog::trace("RefreshWorker::seed() emitting itemsRefreshed signal");
     emit itemsRefreshed(m_items.flat(), m_tabs, true);
 
     if (m_updateRequest) {
-        spdlog::trace("RefreshWorker::Seed() triggering requested update");
+        spdlog::trace("RefreshWorker::seed() triggering requested update");
         m_updateRequest = false;
         update(m_type, m_locations);
     }
@@ -332,7 +332,7 @@ void RefreshWorker::update(TabSelection type, const std::vector<ItemLocation> &l
         break;
     case TabSelection::Selected:
         // Use the function argument to determine which tabs were selected.
-        spdlog::trace("RefreshWorker::Update() updating selected tabs");
+        spdlog::trace("RefreshWorker::update() updating selected tabs");
         for (auto const &tab : locations) {
             if (tab.isValid()) {
                 m_tabs_to_update.emplace(tab.id());
@@ -1371,7 +1371,7 @@ void RefreshWorker::checkUpdateFinished()
         return;
     }
 
-    spdlog::trace("RefreshWorker::CheckUpdateFinished() finishing update");
+    spdlog::trace("RefreshWorker::checkUpdateFinished() finishing update");
     finishUpdate();
 }
 
@@ -1426,7 +1426,7 @@ void RefreshWorker::finishUpdate()
         [](const std::shared_ptr<Item> &a, const std::shared_ptr<Item> &b) { return *a < *b; });
 
     // Let everyone know the update is done.
-    spdlog::trace("RefreshWorker::FinishUpdate() emitting ItemsRefreshed");
+    spdlog::trace("RefreshWorker::finishUpdate() emitting itemsRefreshed");
     emit itemsRefreshed(m_items.flat(), m_tabs, false);
     spdlog::debug("Update finished.");
 
@@ -1437,7 +1437,7 @@ void RefreshWorker::finishUpdate()
 
 // What must not compile (F28, F62), checked by every build.
 static_assert(!std::is_default_constructible_v<RefreshWorker::LiveReply>,
-              "F28: only ProcessIfLive makes a LiveReply");
+              "F28: only processIfLive makes a LiveReply");
 static_assert(!std::is_copy_constructible_v<RefreshWorker::LiveReply>
                   && !std::is_move_constructible_v<RefreshWorker::LiveReply>,
               "F28: a LiveReply is not copied or moved out of the gate");

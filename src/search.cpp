@@ -338,7 +338,7 @@ std::vector<int> Search::invalidateBuyoutOrder(const BuyoutChangeSet &changes, i
 
 void Search::filterItems(const Items &items)
 {
-    spdlog::debug("FilterItems: reason({})", m_refresh_reason);
+    spdlog::debug("filterItems: reason({})", m_refresh_reason);
 
     // If we're just changing tabs we don't need to update anything, unless a
     // filter state changed since we last filtered. That happens when a form
@@ -1045,7 +1045,7 @@ ItemLocation Search::getTabLocation(const QModelIndex &index) const
         if (b.hasItem(ref.item_row)) {
             return b.item(ref.item_row)->location();
         } else {
-            spdlog::warn("GetTabLocation(): parent bucket {} does not have {} items",
+            spdlog::warn("getTabLocation(): parent bucket {} does not have {} items",
                          ref.bucket_row,
                          ref.item_row);
         }
@@ -1053,7 +1053,7 @@ ItemLocation Search::getTabLocation(const QModelIndex &index) const
         // Otherwise index represents a tab already, get location from there
         return bucket(ref.bucket_row).location();
     } else {
-        spdlog::warn("GetTabLocation(): index (row {}) resolves to no bucket", index.row());
+        spdlog::warn("getTabLocation(): index (row {}) resolves to no bucket", index.row());
     }
     return ItemLocation();
 }

@@ -1420,7 +1420,7 @@ void GoldenTest::aLineBelowWarningIsNotInTheDump()
         appendWireItems(emptyGameData(), stash, ItemLocation(stash), items);
         const QStringList lines = LogCapture::withLevels(everything.lines());
         QCOMPARE(lines.filter("[debug] StashTab metadata does not have a colour").size(), 1);
-        QCOMPARE(lines.filter("[trace] GameData::ClassOf: no base item is named").size(), 3);
+        QCOMPARE(lines.filter("[trace] GameData::classOf: no base item is named").size(), 3);
         QCOMPARE(lines.size(), 4);
     }
     const corpus::Reply reply = corpus::readReply(emptyGameData(), stash);

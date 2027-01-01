@@ -277,7 +277,7 @@ void RateLimiter::processHeadResponse(const QString &endpoint,
                                       const QNetworkRequest &request,
                                       QNetworkReply *reply)
 {
-    spdlog::trace("RateLimiter::ProcessHeadResponse() endpoint='{}', url='{}'",
+    spdlog::trace("RateLimiter::processHeadResponse() endpoint='{}', url='{}'",
                   endpoint,
                   request.url().toString());
 
@@ -490,8 +490,8 @@ void RateLimiter::logSetupReply(const QNetworkRequest &request, const QNetworkRe
 
 PolicyPump &RateLimiter::getPump(const QString &endpoint, const QString &policy_name)
 {
-    spdlog::trace("RateLimiter::GetPump() endpoint = {}", endpoint);
-    spdlog::trace("RateLimiter::GetPump() policy_name = {}", policy_name);
+    spdlog::trace("RateLimiter::getPump() endpoint = {}", endpoint);
+    spdlog::trace("RateLimiter::getPump() policy_name = {}", policy_name);
 
     auto it = m_pump_by_policy.find(policy_name);
     if (it == m_pump_by_policy.end()) {
@@ -571,7 +571,7 @@ void RateLimiter::sendStatusUpdate()
         return;
     }
 
-    spdlog::trace("RateLimiter::SendStatusUpdate() stopping status updates");
+    spdlog::trace("RateLimiter::sendStatusUpdate() stopping status updates");
     m_update_timer.stop();
     if (m_reporting_pause) {
         // Reported once: nothing is paused any more.

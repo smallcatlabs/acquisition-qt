@@ -193,10 +193,10 @@ void ItemsManager::setAutoUpdate(bool update)
 {
     m_settings.autoupdate.set(update);
     if (update) {
-        spdlog::trace("ItemsManager::SetAutoUpdate() starting automatic updates");
+        spdlog::trace("ItemsManager::setAutoUpdate() starting automatic updates");
         m_auto_update_timer.start();
     } else {
-        spdlog::trace("ItemsManager::SetAutoUpdate() stopping automatic updates");
+        spdlog::trace("ItemsManager::setAutoUpdate() stopping automatic updates");
         m_auto_update_timer.stop();
     }
 }
@@ -209,7 +209,7 @@ int ItemsManager::autoUpdateInterval() const
 
 void ItemsManager::setAutoUpdateInterval(int minutes)
 {
-    spdlog::trace("ItemsManager::SetAutoUpdateInterval() setting interval to {} minutes", minutes);
+    spdlog::trace("ItemsManager::setAutoUpdateInterval() setting interval to {} minutes", minutes);
     m_settings.autoupdateInterval.set(minutes);
     m_auto_update_timer.setInterval(minutes * 60 * 1000);
 }

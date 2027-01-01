@@ -70,7 +70,7 @@ CachedItems loadCachedItems(const GameData &game_data,
     // that opened it. It is read-only (UserStoreReader).
     // A failed read is not an empty cache (#295).
     const auto unreadable = [](const QString &error) {
-        spdlog::error("LoadCachedItems: could not read the cached items: {}", error);
+        spdlog::error("loadCachedItems: could not read the cached items: {}", error);
         return CachedItems{.status = CachedItems::Status::Unreadable};
     };
     // The session opened the store before it began, so this second
@@ -152,7 +152,7 @@ CachedItems loadCachedItems(const GameData &game_data,
                 }
             }
             if (!location.isValid()) {
-                spdlog::error("LoadCachedItems: could not find stash parent");
+                spdlog::error("loadCachedItems: could not find stash parent");
                 continue;
             }
             // The items display under the parent, but they were fetched from
@@ -162,7 +162,7 @@ CachedItems loadCachedItems(const GameData &game_data,
         if (!stash->items || discardFolderItems(*stash)) {
             continue;
         }
-        spdlog::debug("LoadCachedItems: loading {} items from stash # {}: {} ({})",
+        spdlog::debug("loadCachedItems: loading {} items from stash # {}: {} ({})",
                       stash->items->size(),
                       stash->index.value_or(-1),
                       stash->id,
@@ -208,7 +208,7 @@ CachedItems loadCachedItems(const GameData &game_data,
                         result.items,
                         [&](const char *container, size_t count) {
                             result.items.reserve(result.items.size() + count);
-                            spdlog::debug("LoadCachedItems: loading {} items from character {} "
+                            spdlog::debug("loadCachedItems: loading {} items from character {} "
                                           "{} ({})",
                                           count,
                                           container,
