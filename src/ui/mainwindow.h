@@ -298,7 +298,7 @@ public:
     // all call it.
     void SetTabsChecked(const std::vector<ItemLocation> &locations, bool value);
 
-private slots:
+private: // reactions to the menus' signals
     // Tabs menu actions
     void OnRefreshCheckedTabs();
     void OnSetAutomaticTabRefresh();
@@ -317,6 +317,7 @@ private slots:
     void OnListCurrency();
     void OnExportCurrency();
 
+private slots: // called by name: tests use QMetaObject::invokeMethod
     // Buyouts menu actions
 #ifdef ACQ_LEGACY_IMPORT
     void OnImportLegacyBuyouts();
@@ -324,6 +325,7 @@ private slots:
 #endif
     void OnLegacyBuyoutsImported();
 
+private: // reactions to the menus' signals
     // Theme submenu actions
     void OnSetDarkTheme(bool toggle);
     void OnSetLightTheme(bool toggle);
