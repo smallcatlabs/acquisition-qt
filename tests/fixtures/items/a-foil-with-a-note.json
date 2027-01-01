@@ -1,0 +1,35 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1VuaXF1ZUpld2VsQmFzZTIiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVsaWMiOjEyfV0/76854edc3c/UniqueJewelBase2.png",
+ "league": "Standard",
+ "id": "740bb3ee83bddc3d9e92b0741110b40cb49c3be5f2b4d5e85f7447e76867b595",
+ "isRelic": true,
+ "foilVariation": 12,
+ "name": "Megalomaniac",
+ "typeLine": "Medium Cluster Jewel",
+ "baseType": "Medium Cluster Jewel",
+ "rarity": "Unique",
+ "ilvl": 84,
+ "identified": true,
+ "corrupted": true,
+ "requirements": [
+  {"name": "Level", "values": [["54", 0]], "displayMode": 0, "type": 62}
+ ],
+ "explicitMods": [
+  {"description": "Adds 4 Passive Skills"},
+  {"description": "Added Small Passive Skills grant Nothing"},
+  {"description": "1 Added Passive Skill is [affliction_notable_battlefield_dominator|Battlefield Dominator]"},
+  {"description": "1 Added Passive Skill is [affliction_notable_snaring_spirits|Snaring Spirits]"},
+  {"description": "1 Added Passive Skill is [affliction_notable_wasting_affliction|Wasting Affliction]"}
+ ],
+ "descrText": "Place into an allocated Medium or Large Jewel Socket on the Passive Skill Tree. Added passives do not interact with jewel radiuses. Right click to remove from the Socket.",
+ "flavourText": ["If you're going to act like you're better than everyone else, make sure you are."],
+ "frameType": 10,
+ "frameTypeId": "SupporterFoil",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "note": "~price 1 divine"
+}

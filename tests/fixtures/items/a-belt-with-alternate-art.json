@@ -1,0 +1,30 @@
+{
+ "verified": false,
+ "w": 2,
+ "h": 1,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvUnVzdGljU2FzaEFsdDIiLCJ3IjoyLCJoIjoxLCJzY2FsZSI6MX1d/9ad9cf02bc/RusticSashAlt2.png",
+ "league": "Standard",
+ "id": "50bba9be492e60f9da962d64c0c969aa472a65520eb34bf5cbcd5f44f1f23f01",
+ "name": "Wrath Lock",
+ "typeLine": "Rustic Sash",
+ "baseType": "Rustic Sash",
+ "rarity": "Rare",
+ "ilvl": 100,
+ "identified": true,
+ "cisRaceReward": true,
+ "requirements": [
+  {"name": "Level", "values": [["65", 0]], "displayMode": 0, "type": 62}
+ ],
+ "implicitMods": [
+  {"description": "12% increased Global Physical Damage"}
+ ],
+ "explicitMods": [
+  {"description": "+54 to Strength"},
+  {"description": "+41% to Fire Resistance"}
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1"
+}

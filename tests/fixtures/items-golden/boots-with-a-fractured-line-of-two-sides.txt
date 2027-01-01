@@ -1,38 +1,94 @@
 1 item(s)
 
-=== Test Item Iron Greaves
-id: made-up-boots-with-a-fractured-line-of-two-sides
+=== Demon Span Ancient Greaves
+id: c794e6e6d25fe3856ae26f9e8febf8a18462b4c66f719312cf36ecb685e211f7
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'boots', item level 84, 1x1, count 1
+frame type 2, category 'boots', item level 85, 2x2, count 1
 flags: identified, fractured, path of building item
 influence: fractured, fractured
+sockets: R R (2 sockets, 1 linked; r2 g0 b0 w0)
+properties:
+  Armour = 360 (number 360)
+requirements: Level 57, Str 82
 mod table:
-  #% chance to Avoid being Frozen = 80
-  explicit #% chance to Avoid being Frozen = 80
-  fractured #% chance to Avoid being Frozen = 80
+  # Life Regenerated per Second = 2.3
+  #% chance to Avoid being Chilled = 30
+  #% chance to Avoid being Frozen = 100
+  #% increased Armour = 35
+  #% increased Stun and Block Recovery = 21
+  +# to Armour = 102
+  +#% to Cold Resistance = 42
+  +#% total Elemental Resistance = 42
+  +#% total Resistance = 42
+  +#% total to Cold Resistance = 42
+  Regenerate # Life per second = 2.3
+  explicit #% chance to Avoid being Chilled = 30
+  explicit #% chance to Avoid being Frozen = 100
+  explicit #% increased Armour = 35
+  explicit #% increased Stun and Block Recovery = 21
+  explicit +# to Armour = 102
+  explicit +#% to Cold Resistance = 42
+  explicit Regenerate # Life per second = 2.3
+  fractured #% chance to Avoid being Chilled = 30
+  fractured #% chance to Avoid being Frozen = 100
 path of building:
   Item Class: Boots
   Rarity: Rare
-  Test Item
-  Iron Greaves
+  Demon Span
+  Ancient Greaves
   --------
-  Item Level: 84
+  Armour: 360 (augmented)
+  --------
+  Requirements:
+  Level: 57
+  Str: 82
+  --------
+  Sockets: R R 
+  --------
+  Item Level: 85
   --------
   { Fractured Modifier }
-  80% chance to Avoid being Frozen
+  30% chance to Avoid being Chilled
+  { Fractured Modifier }
+  100% chance to Avoid being Frozen
+  { Explicit Modifier }
+  +102 to Armour
+  { Explicit Modifier }
+  35% increased Armour
+  { Explicit Modifier }
+  Regenerate 2.3 Life per second
+  { Explicit Modifier }
+  +42% to Cold Resistance
+  { Explicit Modifier }
+  21% increased Stun and Block Recovery
   --------
   Fractured Item
 tooltip:
-  <center><font color='#fff'>Test Item Iron Greaves</font><hr>
-  <font color='#a29162'>80% chance to Avoid being Frozen</font></center>
+  <center><font color='#fff'>Demon Span Ancient Greaves</font><hr>
+  Armour: <font color='#88f'>360</font><br>
+  <hr>
+  Requires Level <font color='#fff'>57</font>, Str <font color='#fff'>82</font><br>
+  <hr>
+  <font color='#a29162'>30% chance to Avoid being Chilled<br>
+  100% chance to Avoid being Frozen</font><br>
+  <font color='#88f'>+102 to Armour<br>
+  35% increased Armour<br>
+  Regenerate 2.3 Life per second<br>
+  +42% to Cold Resistance<br>
+  21% increased Stun and Block Recovery</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Test Item Iron Greaves
+  acquisition.name = Demon Span Ancient Greaves
   type_filters.category: Any Armour; Boots
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  armour_filters.ar = 360
+  socket_filters.sockets: 2 (r2 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 57
+  req_filters.str = 82
+  misc_filters.ilvl = 85
+  0: req_filters.dex, req_filters.int, misc_filters.quality
   yes: misc_filters.fractured_item, misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

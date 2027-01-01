@@ -1,0 +1,104 @@
+1 item(s)
+
+=== The Annihilating Light Quarterstaff
+id: 72ac9ad6a1ae36e0ac6893ae4cca994645f7ecab55f7e2f51cf1f2532836c7c3
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 9, category 'staves', item level 87, 2x4, count 1
+flags: identified, path of building item
+sockets: R (1 sockets, 1 linked; r1 g0 b0 w0)
+properties:
+  Attacks per Second = 1.30 (number 1.3)
+  Critical Strike Chance = 7.50% (number 7.5)
+  Physical Damage = 51-86
+  Weapon Range: {0} metres = 1.3 (number 1.3)
+dps: 89.05 (physical 89.05, elemental 0, chaos 0)
+requirements: Int 78, Level 68, Str 78
+mod table:
+  #% increased Cold Spell Damage = 21
+  #% increased Fire Spell Damage = 21
+  #% increased Lightning Spell Damage = 21
+  #% increased Spell Damage = 21
+  #% increased maximum Energy Shield = 20
+  #% reduced Elemental Resistances = 61
+  #% total increased maximum Energy Shield = 20
+  +#% Chance to Block Attack Damage = 18
+  Deal Triple Damage with Elemental Skills = 0
+  explicit #% reduced Elemental Resistances = 61
+  explicit Deal Triple Damage with Elemental Skills = 0
+  implicit +#% Chance to Block Attack Damage = 18
+path of building:
+  Item Class: Staves
+  Rarity: Unique
+  The Annihilating Light
+  Quarterstaff
+  --------
+  Staff
+  Physical Damage: 51-86
+  Critical Strike Chance: 7.50%
+  Attacks per Second: 1.30
+  Weapon Range: 1.3 metres
+  --------
+  Requirements:
+  Level: 68
+  Str: 78
+  Int: 78
+  --------
+  Sockets: R 
+  --------
+  Item Level: 87
+  --------
+  { Implicit Modifier }
+  +18% Chance to Block Attack Damage
+  --------
+  { Unique Modifier }
+  61% reduced Elemental Resistances
+  { Unique Modifier }
+  Deal Triple Damage with Elemental Skills
+  --------
+  Foil Unique
+  --------
+  { Allocated Crucible Passive Skill (Tier: 3) }
+  21% increased Spell Damage
+  20% increased maximum Energy Shield
+tooltip:
+  <center><font color='#fff'>The Annihilating Light Quarterstaff</font><hr>
+  Staff<br>
+  Physical Damage: <font color='#fff'>51-86</font><br>
+  Critical Strike Chance: <font color='#fff'>7.50%</font><br>
+  Attacks per Second: <font color='#fff'>1.30</font><br>
+  Weapon Range: <font color='#fff'>1.3</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>68</font>, Str <font color='#fff'>78</font>, Int <font color='#fff'>78</font><br>
+  <hr>
+  <font color='#88f'>+18% Chance to Block Attack Damage</font><br>
+  <hr>
+  <font color='#88f'>61% reduced Elemental Resistances<br>
+  Deal Triple Damage with Elemental Skills</font><br>
+  <hr>
+  <font color='#ff7339'>21% increased Spell Damage<br>
+  20% increased maximum Energy Shield</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = The Annihilating Light Quarterstaff
+  type_filters.category: Any Weapon; Two-Handed Melee Weapon; Any Staff; Staves
+  type_filters.rarity: Unique (Foil)
+  weapon_filters.aps = 1.3
+  weapon_filters.crit = 7.5
+  weapon_filters.dps = 89.05
+  weapon_filters.pdps = 89.05
+  socket_filters.sockets: 1 (r1 g0 b0 w0)
+  socket_filters.links: 1 (r1 g0 b0 w0)
+  req_filters.lvl = 68
+  req_filters.str = 78
+  req_filters.int = 78
+  misc_filters.ilvl = 87
+  acquisition.legacy: Any legacy; Crucible
+  0: req_filters.dex, misc_filters.quality
+  yes: misc_filters.identified
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]
