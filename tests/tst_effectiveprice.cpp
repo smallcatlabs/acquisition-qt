@@ -46,6 +46,8 @@ private slots:
     void partTakenOffTheWickermanWaitsForTheCharacter();
     void priceFollowsAnItemOntoTheGuardianAndBack();
     void aRatioPricesOnlyAnItemThatStacks();
+    void eitherSignOfAGamePriceKeepsItFromThePost_data();
+    void eitherSignOfAGamePriceKeepsItFromThePost();
 
 private:
     QDateTime m_start;
@@ -790,6 +792,47 @@ void EffectivePriceTest::aRatioPricesOnlyAnItemThatStacks()
 
     // What the game prices is not posted; the rest is.
     QCOMPARE(postableIds(manager, f.items.items()), posted);
+}
+
+// AGENTS.md, "Pricing and shop": a price set in the game is never posted to
+// the forum. Such a price carries two signs: where the price in force comes
+// from (a note or a tab's name), and the game's source on its buyout. Each
+// by itself keeps the price from the post. A real price carries both or
+// neither (readersAgree), so only a price put together by hand tells them
+// apart: with one of the two checks gone, no test of real prices fails.
+void EffectivePriceTest::eitherSignOfAGamePriceKeepsItFromThePost_data()
+{
+    QTest::addColumn<PriceSource>("source");
+    QTest::addColumn<bool>("game_buyout");
+    QTest::addColumn<bool>("postable");
+
+    using PS = PriceSource;
+    QTest::newRow("set on the item") << PS::ManualItem << false << true;
+    QTest::newRow("set on the tab") << PS::ManualTab << false << true;
+    QTest::newRow("a note, by where it comes from alone") << PS::Note << false << false;
+    QTest::newRow("a tab's name, by where it comes from alone") << PS::TabName << false << false;
+    QTest::newRow("on the item, by its buyout alone") << PS::ManualItem << true << false;
+    QTest::newRow("on the tab, by its buyout alone") << PS::ManualTab << true << false;
+    QTest::newRow("a note") << PS::Note << true << false;
+    QTest::newRow("a tab's name") << PS::TabName << true << false;
+}
+
+void EffectivePriceTest::eitherSignOfAGamePriceKeepsItFromThePost()
+{
+    QFETCH(PriceSource, source);
+    QFETCH(bool, game_buyout);
+    QFETCH(bool, postable);
+
+    // The same price, as Acquisition stores it and as the game writes it.
+    const Buyout own = makeChaosBuyout(5.0);
+    const Buyout games = parseGamePrice("~b/o 5 chaos");
+    QVERIFY(!own.isGameSet());
+    QVERIFY(games.isGameSet());
+    QCOMPARE(games.amount(), own.amount());
+    QCOMPARE(games.currency, own.currency);
+
+    const EffectivePrice price{.buyout = game_buyout ? games : own, .source = source};
+    QCOMPARE(price.isPostable(), postable);
 }
 
 ACQ_TEST_MAIN(EffectivePriceTest)
