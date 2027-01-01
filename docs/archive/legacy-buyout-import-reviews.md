@@ -66,7 +66,7 @@ nonzero, and split "already present" from "skipped".
 
 `convertBuyout` copies `legacy.inherited` through. Pre-0.16 persisted
 inherited item rows (`IsSavable` filtered only on type). On the next
-refresh `recomputeRefreshLocks` sees `isInherited()` and either overwrites
+refresh `PropagateTabBuyouts` sees `isInherited()` and either overwrites
 the recovered price with the current tab price or — likely, given R1-2/
 R1-3 orphan the tab buyouts — clears it via `set(item, Buyout())`, which
 deletes the row. Recovered prices vanish silently. Decision needed on
@@ -88,7 +88,7 @@ per element, skipping only the bad ones.
 
 ### R1-7. Skip-existing discards manual prices behind auto-generated rows — resolved by design revision
 
-`ApplyAutoItemBuyouts` and `recomputeRefreshLocks` persist rows for every
+`ApplyAutoItemBuyouts` and `PropagateTabBuyouts` persist rows for every
 item with a priced note or under a priced tab, so by import time most
 sellable items already have an `item_buyouts` row. The importer's
 `ON CONFLICT DO NOTHING` then declines the legacy price — including a
@@ -101,7 +101,7 @@ existing rows; everything else keeps skip-existing.
 ### R1-8. The import result never reaches items, shop, or refresh state — agreed
 
 `onImportLegacyBuyouts` only calls `reloadBuyouts()`. Unlike
-`OnBuyoutChange` it never runs `recomputeRefreshLocks` (items under an
+`OnBuyoutChange` it never runs `PropagateTabBuyouts` (items under an
 imported tab price stay blank — `BuyoutManager::get` has no tab
 fallback), never sets refresh locks, and never expires shop data (a shop
 post right after import uses pre-import prices). The user's rational
@@ -213,7 +213,7 @@ was already manual, or re-read and demote conflicting rows to a
 
 ### R2-2. Post-apply propagation destroys imported inherited rows — fixed
 
-`onLegacyBuyoutsImported()` runs `recomputeRefreshLocks()` (per R1-8),
+`onLegacyBuyoutsImported()` runs `PropagateTabBuyouts()` (per R1-8),
 which deletes or overwrites any imported item buyout whose `inherited`
 flag survived — the prefill only *defaults* inherited rows to skip; a
 user can flip one to import and applyPlan writes the flag through. The

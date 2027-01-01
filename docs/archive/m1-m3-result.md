@@ -59,7 +59,7 @@ Every other anchor verified at (or within a line of) its citation:
 | `defaultExpanded()` is `m_filtered \|\| ByItem` | `search.h:86` | exact |
 | M2 signal surface: `tabRefreshed`, `childrenReconciled`, typed `refreshFinished`, final `itemsRefreshed`, `SourceKeyedItems` both sides | — | `itemsmanager.h:74-79/:98`, `itemsmanagerworker.h:115-151/:328` |
 | Scoped per-delta pricing in `ItemsManager` (M2 D7) | — | `onTabRefreshed` `itemsmanager.cpp:160` calls `applyScopedPricing` `:176` (defined `:202`) |
-| Buyout mutation surface: `OnBuyoutChange` `setTab`/`set` per selected row, trailing `recomputeRefreshLocks`; `MigrateItem`; snapshot pricing sequence | `ui/mainwindow.cpp:541-567/:578`, `buyoutmanager.cpp:370`, `itemsmanager.cpp:152-155` | `:541-577` (`set` `:567`) / `:578`; `:370` exact; `:152-155` exact |
+| Buyout mutation surface: `OnBuyoutChange` `setTab`/`set` per selected row, trailing `PropagateTabBuyouts`; `MigrateItem`; snapshot pricing sequence | `ui/mainwindow.cpp:541-567/:578`, `buyoutmanager.cpp:370`, `itemsmanager.cpp:152-155` | `:541-577` (`set` `:567`) / `:578`; `:370` exact; `:152-155` exact |
 | Per-tab caps bound a display bucket at 576 items (quad tab) | — | structural, not an enforced cap in model code: a display bucket aggregates one tab, and a quad stash is 24×24 = 576 slots (`QuadStash` handling `itemlocation.cpp:102-106`; the dataset generator encodes the same cap, `tests/spikedataset.h`) |
 | Initial cached load: the parse thread publishes one snapshot (`itemsRefreshed(..., true)`) | — | `StartParseThread` runs `ParseCachedItems` on a dedicated `QThread` (`itemsmanagerworker.cpp:119-140/:142`); completion emits `itemsRefreshed(..., true)` `:274`; `ItemsManager` re-emits `itemsmanager.cpp:125/:157` |
 

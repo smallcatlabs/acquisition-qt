@@ -50,7 +50,7 @@ One `RefreshWorker::itemsRefreshed` emit triggered (as of July
 1. `ItemsManager::onItemsRefreshed` (`itemsmanager.cpp`): full item-vector
    copy; an O(items) uncategorized-items scan that existed only for debug
    logging (F46); three whole-collection buyout passes
-   (`ApplyAutoTabBuyouts`, `ApplyAutoItemBuyouts`, `recomputeRefreshLocks`).
+   (`ApplyAutoTabBuyouts`, `ApplyAutoItemBuyouts`, `PropagateTabBuyouts`).
 2. `Application::onItemsRefreshed` (`application.cpp`): currency snapshot,
    shop-data expiry, and (when enabled) a forum shop submission.
 3. `MainWindow::onItemsRefreshed` (`ui/mainwindow.cpp`):

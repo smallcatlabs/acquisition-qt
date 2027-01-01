@@ -218,8 +218,8 @@ refresh path has been touched since:
 - **ItemsManager** (`itemsmanager.cpp:121-147`): `onItemsRefreshed`
   copies the vector, runs the debug uncategorized scan (F46), then
   `setStashTabLocations` → `MigrateBuyouts` → `ApplyAutoTabBuyouts` →
-  `ApplyAutoItemBuyouts` → `recomputeRefreshLocks` → re-emits
-  `itemsRefreshed(bool)`. `recomputeRefreshLocks` opens with the global
+  `ApplyAutoItemBuyouts` → `PropagateTabBuyouts` → re-emits
+  `itemsRefreshed(bool)`. `PropagateTabBuyouts` opens with the global
   `ClearRefreshLocks()` (`itemsmanager.cpp:93`).
 - **Application** (`application.cpp:404-414`): currency snapshot, shop
   expiry, and (non-initial, auto-update on) forum shop submission on
@@ -881,14 +881,14 @@ only**:
    per-item rule (including its clear-when-stale branch). Fail-safe
    because it is re-derivable: the price comes from the item's own
    note and the identical rule reproduces it on any later pass.
-2. Tab-inheritance propagation, mirroring `recomputeRefreshLocks`'s
+2. Tab-inheritance propagation, mirroring `PropagateTabBuyouts`'s
    per-item rule, reading the **currently published** tab-buyout
    state (`getTab` as it stands — no fresh-metadata writes to the tab
    table). Fail-safe for the same reason: derived, re-derivable.
 3. **Monotone refresh-lock additions**: if the delta item's buyout or
    its tab's published buyout `requiresRefresh()` (and the tab is not
    remove-only), `SetRefreshLocked` is called — mirroring the lock
-   *setting* half of `recomputeRefreshLocks` only. Locks are never
+   *setting* half of `PropagateTabBuyouts` only. Locks are never
    cleared per delta; `ClearRefreshLocks` remains exclusive to the
    final pass. Monotone additions are fail-safe in the right
    direction: after a failed update the worst case is one redundant

@@ -40,6 +40,10 @@ data member or field was renamed.
 
 A file, a test suite or a log prefix named after a class changed with it.
 
+The third row is more than a rename. `PropagateTabBuyouts` copied a tab's
+price onto the tab's items and recomputed the refresh locks. The copying
+was taken out, and what was left was named for what it still does.
+
 ## What the older documents still have
 
 The frozen specs, the other design documents, the findings register and
@@ -54,3 +58,6 @@ are as they were written:
   English.
 - `network-redesign-reviews.md`, where it says when the name of
   `RateLimitManager` would be chosen.
+- `PropagateTabBuyouts`, wherever a sentence says what it did: the
+  function that copied a tab's price is gone, and the name of the one
+  that is left would make those sentences say what was never true of it.

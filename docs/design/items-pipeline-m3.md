@@ -432,7 +432,7 @@ invalidation observable and bounded:
 - **Nested batches coalesce; only the outermost boundary emits
   (R3-3)**: the two rules above compose, because a command can
   contain a pass — `OnBuyoutChange` ends by calling
-  `recomputeRefreshLocks` (`ui/mainwindow.cpp:578`), a pricing pass
+  `PropagateTabBuyouts` (`ui/mainwindow.cpp:578`), a pricing pass
   in its own right. A pass or command boundary reached while an
   enclosing batch is open emits nothing; its invalidations
   accumulate into the enclosing batch, which emits once at its own
@@ -440,7 +440,7 @@ invalidation observable and bounded:
   triggers propagation.
 - **The snapshot's pricing sequence is one batch (R3-4)**:
   `onItemsRefreshed` runs `MigrateBuyouts` → `ApplyAutoTabBuyouts`
-  → `ApplyAutoItemBuyouts` → `recomputeRefreshLocks` back-to-back
+  → `ApplyAutoItemBuyouts` → `PropagateTabBuyouts` back-to-back
   (`itemsmanager.cpp:152-155`), and nothing observes UI state
   between them. The sequence **must** run inside one outer
   model-invalidation batch — a single model update per snapshot,
@@ -1116,7 +1116,7 @@ Sort-correctness:
   in By-Item, one buyout command over a many-row selection produces
   exactly one reorder / model update at command end (probe:
   model-update count), never one per selected row — **the command's
-  trailing `recomputeRefreshLocks` call included: the propagation
+  trailing `PropagateTabBuyouts` call included: the propagation
   pass's batch nests inside the command batch and emits nothing of
   its own (R3-3)**.
 - `pricingPassYieldsSingleModelUpdate` (R1-6) — a scoped or final
@@ -1125,7 +1125,7 @@ Sort-correctness:
   count), never one per `set`.
 - `snapshotPricingSequenceEmitsOneModelBatch` (R3-4) — one final
   snapshot's `MigrateBuyouts` → `ApplyAutoTabBuyouts` →
-  `ApplyAutoItemBuyouts` → `recomputeRefreshLocks` sequence produces
+  `ApplyAutoItemBuyouts` → `PropagateTabBuyouts` sequence produces
   at most one reorder / model update on the active search (probe:
   model-update count), never one per pass; buyout persistence
   writes still occur.
