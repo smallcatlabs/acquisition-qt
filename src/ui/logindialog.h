@@ -54,10 +54,15 @@ signals:
     // with AcceptLogin or RefuseLogin; until it accepts, nothing is saved
     // and a waiting browser login goes on (#295).
     void LoginRequested(const SessionIdentity &identity);
-private slots:
+
+private: // reactions to signals
     void OnAuthenticateButtonClicked();
     void OnLoginTabChanged(int index);
+
+private slots: // called by name: the login bench uses QMetaObject::invokeMethod
     void OnLoginButtonClicked();
+
+private: // reactions to signals
     void OnRealmChanged(const QString &realm);
     void OnRealmActivated(int index);
     void OnLeagueChanged(const QString &league);

@@ -93,10 +93,11 @@ signals:
     // when none is left.
     void Paused(int seconds, const QString &policy_name);
 
-private slots:
+private slots: // called by name: a test uses QMetaObject::invokeMethod
 
     void SendStatusUpdate();
 
+private: // reactions to the policy pumps' signals
     // Received from individual policy pumps.
     void OnPolicyUpdated(const RateLimitPolicy &policy);
 
