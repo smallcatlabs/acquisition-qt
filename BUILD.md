@@ -1107,8 +1107,7 @@ Then, from any checkout or worktree, build and test what the pull-request job
 does:
 
 ```sh
-davit box run --cpus 8 --memory 14GiB -- \
-  sh -c 'cmake --preset check && cmake --build --preset check --parallel && ctest --preset check --parallel'
+.davit/run.sh --cpus 8 --memory 14GiB
 ```
 
 That is the job's build and tests. Its formatting, licence and workflow checks
@@ -1119,14 +1118,20 @@ runs and stops when it is not used. After a build, run one suite, or copy a
 scenario's pictures back:
 
 ```sh
-davit box run -- ctest --preset check -R '^tst_search$'
-davit box run -e ACQ_SCENARIO_TRACE=/tmp/shots -- ctest --preset check -R '^scenario\.'
+.davit/run.sh -- ctest --preset check -R '^tst_search$'
+.davit/run.sh -e ACQ_SCENARIO_TRACE=/tmp/shots -- ctest --preset check -R '^scenario\.'
 davit box sync --pull /tmp/shots <a directory outside the repository>
 ```
 
-A file deleted or renamed here stays in the box. `davit box rm --yes` removes
-the box, and the next run makes a new one from the image. There is no
-live directory in it, so `live_capture` is not run there.
+`.davit/run.sh` is `davit box run` with one step more: it first deletes from
+the box the files that this checkout does not have, and names them. davit
+only adds and replaces files, so a plain `davit box run` also builds and tests
+what was deleted or renamed here since the box, or the image, was made: a
+scenario of a removed feature fails there, and a removed header is still
+found. `davit box rm --yes` does not help with a file the image holds, since
+the next box starts with it again.
+
+There is no live directory in a box, so `live_capture` is not run there.
 
 The commands of "Sanitizer Builds" run in a box too, but build with
 `cmake --build --preset asan --parallel 3`: with no number, the build ran a

@@ -88,7 +88,8 @@ for the change in hand:
   Its address, user and key are local settings too.
 - **Linux.** Where the user has a davit host (`davit box ls` answers), a box
   builds and tests the working tree as the required check does, without a push:
-  `BUILD.md`, "Linux from another machine".
+  `.davit/run.sh` (`BUILD.md`, "Linux from another machine"). A plain
+  `davit box run` also tests files the checkout no longer has.
 
 ## Working Rules
 
