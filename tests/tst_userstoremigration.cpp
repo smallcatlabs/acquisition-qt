@@ -890,7 +890,11 @@ namespace {
     // Never edit an entry: each is what users' files hold. The step must
     // leave the text a fresh CREATE has: an ALTER TABLE ADD COLUMN does when
     // the CREATE has the new column last; any other change rebuilds the table
-    // (never a buyout table: their rows are the user's).
+    // (never a buyout table: their rows are the user's). A step that adds a
+    // column adds it only where the table lacks it, as the step to 6 does
+    // with hasColumn: an earlier step that makes the table through its repo
+    // (resetRepo, ensureSchema) makes it with the column already, and adding
+    // it a second time fails with "duplicate column name".
 
     // v0.16.0-alpha.1, src/datastore/userstore.cpp; stamped user_version 1.
     const QStringList kAlpha1Tables{
