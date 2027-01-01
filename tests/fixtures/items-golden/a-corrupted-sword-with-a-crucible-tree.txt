@@ -1,0 +1,140 @@
+1 item(s)
+
+=== Horror Thirst Copper Sword
+id: 12d039f7b3f4e861d970d87c80df26aef83ff3b13e9fa2e066023ba0440efe31
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'one hand swords', item level 13, 1x3, count 1
+flags: identified, corrupted, enchanted, fractured, path of building item
+influence: fractured, fractured
+sockets: B G R (3 sockets, 1 linked; r1 g1 b1 w0)
+properties:
+  Attacks per Second = 1.95 (number 1.95)
+  Critical Strike Chance = 7.10% (number 7.1)
+  Physical Damage = 6-14
+  Quality = 20 (number 20)
+  Weapon Range: {0} metres = 1.1 (number 1.1)
+elemental damage: 4-6 (type 5), 1-6 (type 6)
+dps: 36.075 (physical 19.5, elemental 16.575, chaos 0)
+requirements: Level 58
+mod table:
+  #% increased Attack Speed = 30
+  #% increased Critical Strike Chance = 37
+  #% increased Critical Strike Chance per 4% Quality = 1
+  #% less Global Damage = 20
+  #% reduced Enemy Stun Threshold = 7
+  +# to Accuracy Rating = 45
+  +# to Dexterity = 9
+  +# total to Dexterity = 9
+  +#% total Attack Speed = 30
+  Adds # to # Cold Damage = 5
+  Adds # to # Damage to Attacks = 8.5
+  Adds # to # Elemental Damage to Attacks = 8.5
+  Adds # to # Lightning Damage = 3.5
+  Quality does not increase Physical Damage = 0
+  enchant #% increased Critical Strike Chance per 4% Quality = 1
+  enchant Quality does not increase Physical Damage = 0
+  explicit #% increased Critical Strike Chance = 37
+  explicit #% reduced Enemy Stun Threshold = 7
+  explicit +# to Dexterity = 9
+  explicit Adds # to # Lightning Damage = 3.5
+  fractured #% increased Critical Strike Chance = 37
+  implicit +# to Accuracy Rating = 45
+  pseudo Adds # to # Cold Damage to Attacks = 5
+  pseudo Adds # to # Lightning Damage to Attacks = 3.5
+path of building:
+  Item Class: One Hand Swords
+  Rarity: Rare
+  Horror Thirst
+  Copper Sword
+  --------
+  One Handed Sword
+  Quality: +20% (augmented)
+  Physical Damage: 6-14
+  Elemental Damage: 4-6 (augmented), 1-6 (augmented)
+  Critical Strike Chance: 7.10% (augmented)
+  Attacks per Second: 1.95 (augmented)
+  Weapon Range: 1.1 metres
+  --------
+  Requirements:
+  Level: 58
+  --------
+  Sockets: B G R 
+  --------
+  Item Level: 13
+  --------
+  Quality does not increase Physical Damage (enchant)
+  1% increased Critical Strike Chance per 4% Quality (enchant)
+  --------
+  { Implicit Modifier }
+  +45 to Accuracy Rating
+  --------
+  { Fractured Modifier }
+  37% increased Critical Strike Chance
+  { Explicit Modifier }
+  +9 to Dexterity
+  { Explicit Modifier }
+  Adds 1 to 6 Lightning Damage
+  { Explicit Modifier }
+  7% reduced Enemy Stun Threshold
+  --------
+  Corrupted
+  --------
+  Fractured Item
+  --------
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  Adds 4 to 6 Cold Damage
+  { Allocated Crucible Passive Skill (Tier: 1) }
+  30% increased Attack Speed
+  20% less Global Damage
+tooltip:
+  <center><font color='#fff'>Horror Thirst Copper Sword</font><hr>
+  One Handed Sword<br>
+  Quality: <font color='#88f'>+20%</font><br>
+  Physical Damage: <font color='#fff'>6-14</font><br>
+  Elemental Damage: <font color='#366492'>4-6</font>, <font color='gold'>1-6</font><br>
+  Critical Strike Chance: <font color='#88f'>7.10%</font><br>
+  Attacks per Second: <font color='#88f'>1.95</font><br>
+  Weapon Range: <font color='#fff'>1.1</font> metres<br>
+  <hr>
+  Requires Level <font color='#fff'>58</font><br>
+  <hr>
+  <font color='#b4b4ff'>Quality does not increase Physical Damage<br>
+  1% increased Critical Strike Chance per 4% Quality</font><br>
+  <hr>
+  <font color='#88f'>+45 to Accuracy Rating</font><br>
+  <hr>
+  <font color='#a29162'>37% increased Critical Strike Chance</font><br>
+  <font color='#88f'>+9 to Dexterity<br>
+  Adds 1 to 6 Lightning Damage<br>
+  7% reduced Enemy Stun Threshold</font><br>
+  <hr>
+  <font color='#ff7339'>Adds 4 to 6 Cold Damage<br>
+  30% increased Attack Speed<br>
+  20% less Global Damage</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Crucible): has a crucible passive skill tree</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Horror Thirst Copper Sword
+  type_filters.category: Any Weapon; One-Handed Weapon; One-Handed Melee Weapon; Any One-Handed Sword; One Hand Swords
+  type_filters.rarity: Rare; Any Non-Unique
+  weapon_filters.aps = 1.95
+  weapon_filters.crit = 7.1
+  weapon_filters.dps = 36.075
+  weapon_filters.pdps = 19.5
+  weapon_filters.edps = 16.575
+  socket_filters.sockets: 3 (r1 g1 b1 w0)
+  socket_filters.links: 1 (r1 g1 b1 w0)
+  req_filters.lvl = 58
+  misc_filters.quality = 20
+  misc_filters.ilvl = 13
+  acquisition.legacy: Any legacy; Crucible
+  0: req_filters.str, req_filters.dex, req_filters.int
+  yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.corrupted, acquisition.enchanted
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

@@ -1,23 +1,41 @@
 {
  "verified": false,
- "w": 1,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Cb290c1N0cjMiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/b610ebe96e/BootsStr3.png",
  "league": "Standard",
- "id": "made-up-boots-with-a-fractured-line-of-two-sides",
- "name": "Test Item",
- "typeLine": "Iron Greaves",
- "baseType": "Iron Greaves",
+ "id": "c794e6e6d25fe3856ae26f9e8febf8a18462b4c66f719312cf36ecb685e211f7",
+ "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 1, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Demon Span",
+ "typeLine": "Ancient Greaves",
+ "baseType": "Ancient Greaves",
  "rarity": "Rare",
- "ilvl": 84,
+ "ilvl": 85,
  "identified": true,
+ "properties": [
+  {"name": "Armour", "values": [["360", 1]], "displayMode": 0, "type": 16}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["57", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["82", 0]], "displayMode": 1, "type": 63}
+ ],
  "explicitMods": [
-  {"description": "80% chance to Avoid being Frozen", "flags": {"fractured": true}}
+  {"description": "30% chance to Avoid being Chilled", "flags": {"fractured": true}},
+  {"description": "100% chance to Avoid being Frozen", "flags": {"fractured": true}},
+  {"description": "+102 to Armour"},
+  {"description": "35% increased Armour"},
+  {"description": "Regenerate 2.3 Life per second"},
+  {"description": "+42% to Cold Resistance"},
+  {"description": "21% increased Stun and Block Recovery"}
  ],
  "frameType": 2,
  "frameTypeId": "Rare",
- "inventoryId": "Stash1",
  "x": 0,
  "y": 0,
- "fractured": true
+ "inventoryId": "Stash1",
+ "socketedItems": []
 }

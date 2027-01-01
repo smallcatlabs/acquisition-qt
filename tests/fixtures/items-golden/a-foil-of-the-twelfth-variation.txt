@@ -1,41 +1,84 @@
 1 item(s)
 
-=== Made Up Relic Studded Belt
-id: made-up-a-foil-of-the-twelfth-variation
+=== Obliteration Omen Wand
+id: 99ab22a8b688ec108cbef4be4fdf0f7bb20c5c596f365cf8c66fb18c1d864311
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 10, category 'belts', item level 84, 1x1, count 1
+frame type 10, category 'wands', item level 84, 1x3, count 1
 flags: identified, path of building item
+sockets: B W (2 sockets, 1 linked; r0 g0 b1 w1)
+properties:
+  Attacks per Second = 1.50 (number 1.5)
+  Critical Strike Chance = 8.70% (number 8.7)
+  Physical Damage = 24-45
+dps: 51.75 (physical 51.75, elemental 0, chaos 0)
+requirements: Int 200, Level 53
 mod table:
-  +# to all Attributes = 30
-  +# total maximum Life = 15
-  +# total maximum Mana = 15
-  +# total to Dexterity = 30
-  +# total to Intelligence = 30
-  +# total to Strength = 30
-  explicit +# to all Attributes = 30
+  #% increased Cold Spell Damage = 27
+  #% increased Fire Spell Damage = 27
+  #% increased Lightning Spell Damage = 27
+  #% increased Spell Damage = 27
+  Enemies you Kill have a #% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage = 20
+  Gain #% of Physical Damage as Extra Chaos Damage = 33
+  explicit Enemies you Kill have a #% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage = 20
+  explicit Gain #% of Physical Damage as Extra Chaos Damage = 33
+  implicit #% increased Spell Damage = 27
 path of building:
-  Item Class: Belts
+  Item Class: Wands
   Rarity: Unique
-  Made Up Relic
-  Studded Belt
+  Obliteration
+  Omen Wand
+  --------
+  Wand
+  Physical Damage: 24-45
+  Critical Strike Chance: 8.70%
+  Attacks per Second: 1.50
+  --------
+  Requirements:
+  Level: 53
+  Int: 200
+  --------
+  Sockets: B W 
   --------
   Item Level: 84
   --------
+  { Implicit Modifier }
+  27% increased Spell Damage
+  --------
   { Unique Modifier }
-  +30 to all Attributes
+  Gain 33% of Physical Damage as Extra Chaos Damage
+  { Unique Modifier }
+  Enemies you Kill have a 20% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage
   --------
   Foil Unique (Celestial Amethyst)
 tooltip:
-  <center><font color='#fff'>Made Up Relic Studded Belt</font><hr>
-  <font color='#88f'>+30 to all Attributes</font></center>
+  <center><font color='#fff'>Obliteration Omen Wand</font><hr>
+  Wand<br>
+  Physical Damage: <font color='#fff'>24-45</font><br>
+  Critical Strike Chance: <font color='#fff'>8.70%</font><br>
+  Attacks per Second: <font color='#fff'>1.50</font><br>
+  <hr>
+  Requires Level <font color='#fff'>53</font>, Int <font color='#fff'>200</font><br>
+  <hr>
+  <font color='#88f'>27% increased Spell Damage</font><br>
+  <hr>
+  <font color='#88f'>Gain 33% of Physical Damage as Extra Chaos Damage<br>
+  Enemies you Kill have a 20% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Made Up Relic Studded Belt
-  type_filters.category: Any Accessory; Belts
+  acquisition.name = Obliteration Omen Wand
+  type_filters.category: Any Weapon; One-Handed Weapon; Wands
   type_filters.rarity: Unique (Foil)
+  weapon_filters.aps = 1.5
+  weapon_filters.crit = 8.7
+  weapon_filters.dps = 51.75
+  weapon_filters.pdps = 51.75
+  socket_filters.sockets: 2 (r0 g0 b1 w1)
+  socket_filters.links: 1 (r0 g0 b1 w1)
+  req_filters.lvl = 53
+  req_filters.int = 200
   misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  0: req_filters.str, req_filters.dex, misc_filters.quality
   yes: misc_filters.identified
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked

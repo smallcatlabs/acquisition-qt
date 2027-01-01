@@ -1,0 +1,58 @@
+{
+ "verified": false,
+ "w": 1,
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9PbmVIYW5kU3dvcmRzL09uZUhhbmRTd29yZDIiLCJ3IjoxLCJoIjozLCJzY2FsZSI6MSwiZnJhY3R1cmVkIjp0cnVlfV0/af2c2dd471/OneHandSword2.png",
+ "league": "Standard",
+ "id": "12d039f7b3f4e861d970d87c80df26aef83ff3b13e9fa2e066023ba0440efe31",
+ "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "D", "sColour": "G"},
+  {"group": 2, "attr": "S", "sColour": "R"}
+ ],
+ "name": "Horror Thirst",
+ "typeLine": "Copper Sword",
+ "baseType": "Copper Sword",
+ "rarity": "Rare",
+ "ilvl": 13,
+ "identified": true,
+ "corrupted": true,
+ "properties": [
+  {"name": "One Handed Sword", "values": [], "displayMode": 0},
+  {"name": "Quality", "values": [["+20%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Physical Damage", "values": [["6-14", 0]], "displayMode": 0, "type": 9},
+  {"name": "Elemental Damage", "values": [["4-6", 5], ["1-6", 6]], "displayMode": 0, "type": 10},
+  {"name": "Critical Strike Chance", "values": [["7.10%", 1]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.95", 1]], "displayMode": 0, "type": 13},
+  {"name": "Weapon Range: {0} metres", "values": [["1.1", 0]], "displayMode": 3, "type": 14}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["58", 0]], "displayMode": 0, "type": 62}
+ ],
+ "enchantMods": [
+  "Quality does not increase Physical Damage",
+  "1% increased Critical Strike Chance per 4% Quality"
+ ],
+ "implicitMods": [
+  {"description": "+45 to Accuracy Rating"}
+ ],
+ "explicitMods": [
+  {"description": "37% increased Critical Strike Chance", "flags": {"fractured": true}},
+  {"description": "+9 to Dexterity"},
+  {"description": "Adds 1 to 6 Lightning Damage"},
+  {"description": "7% reduced Enemy Stun Threshold"}
+ ],
+ "crucibleMods": [
+  "Adds 4 to 6 Cold Damage",
+  "30% increased Attack Speed",
+  "20% less Global Damage"
+ ],
+ "frameType": 2,
+ "frameTypeId": "Rare",
+ "x": 0,
+ "y": 0,
+ "inventoryId": "Stash1",
+ "socketedItems": [],
+ "crucible": {"layout": "https://web.poecdn.com/gen/image/WzI5LDE0LHsiYiI6NDcsImEiOjUsImwiOjMxNjY4LCJyIjoxNTgzNH1d/fdbcef31f3/WeaponTree.png", "nodes": {"0": {"orbit": 0, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/ColdWeaponDmg.png", "allocated": true, "stats": ["Adds 4 to 6 Cold Damage"], "in": [], "out": ["1", "2"], "skill": 31374, "tier": 1}, "1": {"orbit": 1, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/accuracydex.png", "stats": ["15% increased Evasion Rating", "+80 to Accuracy Rating"], "in": ["0"], "out": ["3"], "skill": 2290, "tier": 1}, "2": {"orbit": 1, "orbitIndex": 1, "icon": "Art/2DArt/SkillIcons/passives/newnewattackspeed.png", "allocated": true, "stats": ["30% increased Attack Speed", "20% less Global Damage"], "in": ["0"], "out": ["5"], "skill": 32823, "tier": 1}, "3": {"orbit": 2, "orbitIndex": 0, "icon": "Art/2DArt/SkillIcons/passives/MartialExperience.png", "stats": ["10% chance to deal Double Damage if Strength is below 100"], "in": ["1"], "out": [], "skill": 19663, "tier": 2}, "5": {"orbit": 2, "orbitIndex": 2, "icon": "Art/2DArt/SkillIcons/passives/quickstep.png", "stats": ["8% increased Movement Speed if Dexterity is below 100"], "in": ["2"], "out": [], "skill": 15586, "tier": 1}}}
+}

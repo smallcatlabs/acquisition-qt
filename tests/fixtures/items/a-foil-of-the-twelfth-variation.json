@@ -1,23 +1,44 @@
 {
  "verified": false,
  "w": 1,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
+ "h": 3,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9XYW5kcy9NYWxlZGljdCIsInciOjEsImgiOjMsInNjYWxlIjoxLCJyZWxpYyI6MTJ9XQ/6d652284df/Maledict.png",
  "league": "Standard",
- "id": "made-up-a-foil-of-the-twelfth-variation",
- "name": "Made Up Relic",
- "typeLine": "Studded Belt",
- "baseType": "Studded Belt",
+ "id": "99ab22a8b688ec108cbef4be4fdf0f7bb20c5c596f365cf8c66fb18c1d864311",
+ "isRelic": true,
+ "foilVariation": 12,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 1, "attr": "G", "sColour": "W"}
+ ],
+ "name": "Obliteration",
+ "typeLine": "Omen Wand",
+ "baseType": "Omen Wand",
  "rarity": "Unique",
  "ilvl": 84,
  "identified": true,
- "explicitMods": [
-  {"description": "+30 to all Attributes"}
+ "properties": [
+  {"name": "Wand", "values": [], "displayMode": 0},
+  {"name": "Physical Damage", "values": [["24-45", 0]], "displayMode": 0, "type": 9},
+  {"name": "Critical Strike Chance", "values": [["8.70%", 0]], "displayMode": 0, "type": 12},
+  {"name": "Attacks per Second", "values": [["1.50", 0]], "displayMode": 0, "type": 13}
  ],
- "foilVariation": 12,
+ "requirements": [
+  {"name": "Level", "values": [["53", 0]], "displayMode": 0, "type": 62},
+  {"name": "Int", "values": [["200", 0]], "displayMode": 1, "type": 65}
+ ],
+ "implicitMods": [
+  {"description": "27% increased Spell Damage"}
+ ],
+ "explicitMods": [
+  {"description": "Gain 33% of Physical Damage as Extra Chaos Damage"},
+  {"description": "Enemies you Kill have a 20% chance to Explode, dealing a quarter of their maximum Life as Chaos Damage"}
+ ],
+ "flavourText": ["We forge order from the world around us\r", "Wielding anarchy and destruction as our tools of genesis."],
  "frameType": 10,
+ "frameTypeId": "SupporterFoil",
  "x": 0,
  "y": 0,
- "frameTypeId": "SupporterFoil",
- "isRelic": true
+ "inventoryId": "Stash1",
+ "socketedItems": []
 }

@@ -1,40 +1,126 @@
 1 item(s)
 
-=== Test Item Iron Greaves
-id: made-up-boots-whose-craft-of-two-sides-is-fractured
+=== Gale Pace Bronzescale Boots
+id: d8a9064845dab414dce9758e1cfbcf2e077531b945a82550209175a7fe055a7c
 location: #1, "One item"
 forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
-frame type 2, category 'boots', item level 84, 1x1, count 1
-flags: identified, crafted, fractured, path of building item
-influence: fractured, fractured
+frame type 2, category 'boots', item level 85, 2x2, count 1
+flags: identified, crafted, enchanted, fractured, path of building item
+influence: fractured, searing exarch
+sockets: B-R-G A (4 sockets, 3 linked; r1 g1 b1 w0)
+properties:
+  Armour = 190 (number 190)
+  Evasion Rating = 164 (number 164)
+  Quality = 26 (number 26)
+requirements: Dex 30, Level 65, Str 30
 mod table:
-  #% chance to Avoid being Frozen = 80
-  crafted #% chance to Avoid being Frozen = 80
-  explicit #% chance to Avoid being Frozen = 80
-  fractured #% chance to Avoid being Frozen = 80
+  #% chance to Avoid being Frozen = 100
+  #% increased Effect of Onslaught on you = 10
+  #% increased Movement Speed if you haven't been Hit Recently = 10
+  +# to Armour = 96
+  +# to Dexterity = 55
+  +# to Evasion Rating = 75
+  +# to maximum Life = 24
+  +# total maximum Life = 24
+  +# total to Dexterity = 55
+  Cannot be Poisoned = 0
+  Has 1 Abyssal Socket = 0
+  While a Unique Enemy is in your Presence, #% increased Cooldown Recovery Rate of Travel Skills = 32
+  crafted #% chance to Avoid being Frozen = 100
+  enchant #% increased Movement Speed if you haven't been Hit Recently = 10
+  explicit #% chance to Avoid being Frozen = 100
+  explicit +# to Armour = 96
+  explicit +# to Dexterity = 55
+  explicit +# to Evasion Rating = 75
+  explicit +# to maximum Life = 24
+  explicit Cannot be Poisoned = 0
+  explicit Has 1 Abyssal Socket = 0
+  fractured #% chance to Avoid being Frozen = 100
+  implicit #% increased Effect of Onslaught on you = 10
+  implicit While a Unique Enemy is in your Presence, #% increased Cooldown Recovery Rate of Travel Skills = 32
 path of building:
   Item Class: Boots
   Rarity: Rare
-  Test Item
-  Iron Greaves
+  Gale Pace
+  Bronzescale Boots
   --------
-  Item Level: 84
+  Quality: +26% (augmented)
+  Armour: 190 (augmented)
+  Evasion Rating: 164 (augmented)
+  --------
+  Requirements:
+  Level: 65
+  Str: 30
+  Dex: 30
+  --------
+  Sockets: B-R-G A 
+  --------
+  Item Level: 85
+  --------
+  10% increased Movement Speed if you haven't been Hit Recently (enchant)
+  --------
+  { Implicit Modifier }
+  While a Unique Enemy is in your Presence, 32% increased Cooldown Recovery Rate of Travel Skills
+  { Implicit Modifier }
+  10% increased Effect of Onslaught on you
   --------
   { Fractured Master Crafted Modifier }
-  80% chance to Avoid being Frozen
+  100% chance to Avoid being Frozen
+  { Explicit Modifier }
+  Has 1 Abyssal Socket
+  { Explicit Modifier }
+  +55 to Dexterity
+  { Explicit Modifier }
+  +96 to Armour
+  { Explicit Modifier }
+  +75 to Evasion Rating
+  { Explicit Modifier }
+  +24 to maximum Life
+  { Explicit Modifier }
+  Cannot be Poisoned
   --------
   Fractured Item
+  Searing Exarch Item
+  Eater of Worlds Item
 tooltip:
-  <center><font color='#fff'>Test Item Iron Greaves</font><hr>
-  <font color='#a29162'>80% chance to Avoid being Frozen</font></center>
+  <center><font color='#fff'>Gale Pace Bronzescale Boots</font><hr>
+  Quality: <font color='#88f'>+26%</font><br>
+  Armour: <font color='#88f'>190</font><br>
+  Evasion Rating: <font color='#88f'>164</font><br>
+  <hr>
+  Requires Level <font color='#fff'>65</font>, Str <font color='#fff'>30</font>, Dex <font color='#fff'>30</font><br>
+  <hr>
+  <font color='#b4b4ff'>10% increased Movement Speed if you haven't been Hit Recently</font><br>
+  <hr>
+  <font color='#88f'>While a Unique Enemy is in your Presence, 32% increased Cooldown Recovery Rate of Travel Skills<br>
+  10% increased Effect of Onslaught on you</font><br>
+  <hr>
+  <font color='#a29162'>100% chance to Avoid being Frozen</font><br>
+  <font color='#88f'>Has 1 Abyssal Socket<br>
+  +55 to Dexterity<br>
+  +96 to Armour<br>
+  +75 to Evasion Rating<br>
+  +24 to maximum Life<br>
+  Cannot be Poisoned</font><br>
+  <hr>
+  <font color='#7f7f7f'>Legacy (Labyrinth enchantment): has the Labyrinth enchantment "10% increased Movement Speed if you haven't been Hit Recently"</font></center>
 filters:
   acquisition.tab = #1, "One item"
-  acquisition.name = Test Item Iron Greaves
+  acquisition.name = Gale Pace Bronzescale Boots
   type_filters.category: Any Armour; Boots
   type_filters.rarity: Rare; Any Non-Unique
-  misc_filters.ilvl = 84
-  0: req_filters.lvl, req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
-  yes: misc_filters.fractured_item, misc_filters.identified, misc_filters.crafted
+  armour_filters.ar = 190
+  armour_filters.ev = 164
+  socket_filters.sockets: 4 (r1 g1 b1 w0)
+  socket_filters.links: 3 (r1 g1 b1 w0)
+  req_filters.lvl = 65
+  req_filters.str = 30
+  req_filters.dex = 30
+  misc_filters.quality = 26
+  misc_filters.ilvl = 85
+  acquisition.legacy: Any legacy; Labyrinth enchantment
+  0: req_filters.int
+  yes: misc_filters.fractured_item, misc_filters.searing_item, misc_filters.tangled_item, misc_filters.identified, misc_filters.crafted, acquisition.enchanted
 
 === forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
 [spoiler][spoiler=" ~b/o 1 chaos"]

@@ -1,0 +1,61 @@
+1 item(s)
+
+=== Wrath Lock Rustic Sash
+id: 50bba9be492e60f9da962d64c0c969aa472a65520eb34bf5cbcd5f44f1f23f01
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 2, category 'belts', item level 100, 2x1, count 1
+flags: identified, path of building item
+requirements: Level 65
+mod table:
+  #% increased Global Physical Damage = 12
+  +# to Strength = 54
+  +# total maximum Life = 27
+  +# total to Strength = 54
+  +#% to Fire Resistance = 41
+  +#% total Elemental Resistance = 41
+  +#% total Resistance = 41
+  +#% total increased Physical Damage = 12
+  +#% total to Fire Resistance = 41
+  explicit +# to Strength = 54
+  explicit +#% to Fire Resistance = 41
+  implicit #% increased Global Physical Damage = 12
+path of building:
+  Item Class: Belts
+  Rarity: Rare
+  Wrath Lock
+  Rustic Sash
+  --------
+  Requirements:
+  Level: 65
+  --------
+  Item Level: 100
+  --------
+  { Implicit Modifier }
+  12% increased Global Physical Damage
+  --------
+  { Explicit Modifier }
+  +54 to Strength
+  { Explicit Modifier }
+  +41% to Fire Resistance
+tooltip:
+  <center><font color='#fff'>Wrath Lock Rustic Sash</font><hr>
+  Requires Level <font color='#fff'>65</font><br>
+  <hr>
+  <font color='#88f'>12% increased Global Physical Damage</font><br>
+  <hr>
+  <font color='#88f'>+54 to Strength<br>
+  +41% to Fire Resistance</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Wrath Lock Rustic Sash
+  type_filters.category: Any Accessory; Belts
+  type_filters.rarity: Rare; Any Non-Unique
+  req_filters.lvl = 65
+  misc_filters.ilvl = 100
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.alternate_art
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

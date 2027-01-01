@@ -1,6 +1,6 @@
-items, with those socketed in others: 245
+items, with those socketed in others: 247
 items without a category: 0
-mod lines read into mod tables: 1024
+mod lines read into mod tables: 1063
 mod lines that reach no mod name: 233, 212 of them different
   +0.3 metres to radius
   +0.4 metres to radius
@@ -214,7 +214,7 @@ mod lines that reach no mod name: 233, 212 of them different
   You and nearby allies gain 930 additional Armour
   You and nearby allies have 20% increased Skill Effect Duration
   Your Non-Blessing Skills which Reserve Mana are Disabled while you have an Aura from a Supported Skill on you
-mod lines filed under their own text: 45, 38 of them different
+mod lines filed under their own text: 46, 39 of them different
   +1 to Character Level
   1 to 39 added Lightning Damage\nPlayers and their Minions have 1 to 39 added Lightning Damage
   10% increased Agility speed
@@ -252,9 +252,10 @@ mod lines filed under their own text: 45, 38 of them different
   Socketed Gems are Supported by Level 30 Unleash Support
   Thaumaturgical Lure
   This item is destroyed when applied to a Sanctum
+  While a Unique Enemy is in your Presence, 32% increased Cooldown Recovery Rate of Travel Skills
   Your Maps have +20% chance to contain a Mirror of Delirium
-properties with a value: 623
-properties whose value is not one number: 183
+properties with a value: 639
+properties whose value is not one number: 186
   
   Any Heist member can equip this item.
   Applies to

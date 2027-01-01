@@ -1,0 +1,72 @@
+1 item(s)
+
+=== Megalomaniac Medium Cluster Jewel
+id: 740bb3ee83bddc3d9e92b0741110b40cb49c3be5f2b4d5e85f7447e76867b595
+location: #1, "One item"
+forum code: [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"]
+frame type 10, category 'jewels', item level 84, 1x1, count 1
+flags: identified, corrupted, path of building item
+note: ~price 1 divine => price 1 divine
+requirements: Level 54
+mod table:
+  1 Added Passive Skill is Battlefield Dominator = 0
+  1 Added Passive Skill is Snaring Spirits = 0
+  1 Added Passive Skill is Wasting Affliction = 0
+  Added Small Passive Skills grant Nothing = 0
+  Adds # Passive Skills = 4
+  explicit 1 Added Passive Skill is Battlefield Dominator = 0
+  explicit 1 Added Passive Skill is Snaring Spirits = 0
+  explicit 1 Added Passive Skill is Wasting Affliction = 0
+  explicit Added Small Passive Skills grant Nothing = 0
+  explicit Adds # Passive Skills = 4
+path of building:
+  Item Class: Jewels
+  Rarity: Unique
+  Megalomaniac
+  Medium Cluster Jewel
+  --------
+  Requirements:
+  Level: 54
+  --------
+  Item Level: 84
+  --------
+  { Unique Modifier }
+  Adds 4 Passive Skills
+  { Unique Modifier }
+  Added Small Passive Skills grant Nothing
+  { Unique Modifier }
+  1 Added Passive Skill is Battlefield Dominator
+  { Unique Modifier }
+  1 Added Passive Skill is Snaring Spirits
+  { Unique Modifier }
+  1 Added Passive Skill is Wasting Affliction
+  --------
+  Corrupted
+  --------
+  Foil Unique (Celestial Amethyst)
+  --------
+  Note: ~price 1 divine
+tooltip:
+  <center><font color='#fff'>Megalomaniac Medium Cluster Jewel</font><hr>
+  Requires Level <font color='#fff'>54</font><br>
+  <hr>
+  <font color='#88f'>Adds 4 Passive Skills<br>
+  Added Small Passive Skills grant Nothing<br>
+  1 Added Passive Skill is Battlefield Dominator<br>
+  1 Added Passive Skill is Snaring Spirits<br>
+  1 Added Passive Skill is Wasting Affliction</font><br>
+  <hr>
+  <font color='#d20000'>Corrupted</font></center>
+filters:
+  acquisition.tab = #1, "One item"
+  acquisition.name = Megalomaniac Medium Cluster Jewel
+  type_filters.category: Any Jewel; Jewels
+  type_filters.rarity: Unique (Foil)
+  req_filters.lvl = 54
+  misc_filters.ilvl = 84
+  0: req_filters.str, req_filters.dex, req_filters.int, misc_filters.quality
+  yes: misc_filters.identified, misc_filters.corrupted, acquisition.priced
+
+=== forum shop with every item at ~b/o 1 chaos: 1 page(s), 0 unlinked
+[spoiler][spoiler=" ~b/o 1 chaos"]
+  [linkItem location="Stash1" league="Corpus" x="0" y="0" realm="pc"][/spoiler][/spoiler]

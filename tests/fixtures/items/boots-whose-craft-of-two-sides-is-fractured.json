@@ -1,23 +1,55 @@
 {
  "verified": false,
- "w": 1,
- "h": 1,
- "icon": "https://web.poecdn.com/image/test.png",
+ "w": 2,
+ "h": 2,
+ "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb290cy9Cb290c1N0ckRleDMiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MSwic2VhcmluZyI6dHJ1ZSwidGFuZ2xlZCI6dHJ1ZSwiZnJhY3R1cmVkIjp0cnVlfV0/c7a518d255/BootsStrDex3.png",
  "league": "Standard",
- "id": "made-up-boots-whose-craft-of-two-sides-is-fractured",
- "name": "Test Item",
- "typeLine": "Iron Greaves",
- "baseType": "Iron Greaves",
+ "id": "d8a9064845dab414dce9758e1cfbcf2e077531b945a82550209175a7fe055a7c",
+ "searing": true,
+ "tangled": true,
+ "fractured": true,
+ "sockets": [
+  {"group": 0, "attr": "I", "sColour": "B"},
+  {"group": 0, "attr": "S", "sColour": "R"},
+  {"group": 0, "attr": "D", "sColour": "G"},
+  {"group": 1, "attr": "A", "sColour": "A"}
+ ],
+ "name": "Gale Pace",
+ "typeLine": "Bronzescale Boots",
+ "baseType": "Bronzescale Boots",
  "rarity": "Rare",
- "ilvl": 84,
+ "ilvl": 85,
  "identified": true,
+ "properties": [
+  {"name": "Quality", "values": [["+26%", 1]], "displayMode": 0, "type": 6},
+  {"name": "Armour", "values": [["190", 1]], "displayMode": 0, "type": 16},
+  {"name": "Evasion Rating", "values": [["164", 1]], "displayMode": 0, "type": 17}
+ ],
+ "requirements": [
+  {"name": "Level", "values": [["65", 0]], "displayMode": 0, "type": 62},
+  {"name": "Str", "values": [["30", 0]], "displayMode": 1, "type": 63},
+  {"name": "Dex", "values": [["30", 0]], "displayMode": 1, "type": 64}
+ ],
+ "enchantMods": [
+  "10% increased Movement Speed if you haven't been Hit Recently"
+ ],
+ "implicitMods": [
+  {"description": "While a Unique Enemy is in your Presence, 32% increased Cooldown Recovery Rate of Travel Skills"},
+  {"description": "10% increased Effect of [Onslaught] on you"}
+ ],
  "explicitMods": [
-  {"description": "80% chance to Avoid being Frozen", "flags": {"crafted": true, "fractured": true}}
+  {"description": "100% chance to Avoid being Frozen", "flags": {"fractured": true, "crafted": true}},
+  {"description": "Has 1 Abyssal Socket"},
+  {"description": "+55 to Dexterity"},
+  {"description": "+96 to Armour"},
+  {"description": "+75 to Evasion Rating"},
+  {"description": "+24 to maximum Life"},
+  {"description": "Cannot be Poisoned"}
  ],
  "frameType": 2,
  "frameTypeId": "Rare",
- "inventoryId": "Stash1",
  "x": 0,
  "y": 0,
- "fractured": true
+ "inventoryId": "Stash1",
+ "socketedItems": []
 }
