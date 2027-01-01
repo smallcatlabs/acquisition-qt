@@ -48,6 +48,8 @@ private slots:
     void aRatioPricesOnlyAnItemThatStacks();
     void eitherSignOfAGamePriceKeepsItFromThePost_data();
     void eitherSignOfAGamePriceKeepsItFromThePost();
+    void onlyAPriceSetInAcquisitionIsPostable_data();
+    void onlyAPriceSetInAcquisitionIsPostable();
 
 private:
     QDateTime m_start;
@@ -833,6 +835,35 @@ void EffectivePriceTest::eitherSignOfAGamePriceKeepsItFromThePost()
 
     const EffectivePrice price{.buyout = game_buyout ? games : own, .source = source};
     QCOMPARE(price.isPostable(), postable);
+}
+
+// The forum carries a price set in Acquisition, on the item or on its tab,
+// and no other: the question is where the price comes from, one row for
+// each answer. BuyoutManager::effective gives "no price" and "cannot be
+// listed" with no buyout beside them, so only a price put together by hand
+// shows that the source alone keeps those two from the post.
+void EffectivePriceTest::onlyAPriceSetInAcquisitionIsPostable_data()
+{
+    QTest::addColumn<PriceSource>("source");
+    QTest::addColumn<bool>("postable");
+
+    using PS = PriceSource;
+    QTest::newRow("no price") << PS::None << false;
+    QTest::newRow("a note") << PS::Note << false;
+    QTest::newRow("set on the item") << PS::ManualItem << true;
+    QTest::newRow("a tab's name") << PS::TabName << false;
+    QTest::newRow("set on the tab") << PS::ManualTab << true;
+    QTest::newRow("cannot be listed") << PS::Unlistable << false;
+}
+
+void EffectivePriceTest::onlyAPriceSetInAcquisitionIsPostable()
+{
+    QFETCH(PriceSource, source);
+    QFETCH(bool, postable);
+
+    const EffectivePrice price{.buyout = makeChaosBuyout(5.0), .source = source};
+    QCOMPARE(price.isPostable(), postable);
+    QCOMPARE(price.postable().has_value(), postable);
 }
 
 ACQ_TEST_MAIN(EffectivePriceTest)

@@ -78,9 +78,15 @@ struct EffectivePrice
     // tab's price shown on an item does not: a price of the item's own wins
     // over its tab's name (T12, #365, #459).
     bool editable() const { return !cannotBeListed() && !(isGameSet() && !buyout.inherited); }
-    // The forum may carry it: set in Acquisition, and a price in a currency
-    // the post can name, or "no price" (Buyout::isPostable).
-    bool isPostable() const { return !isGameSet() && buyout.isPostable(); }
+    // The forum may carry it: set in Acquisition, on the item or on its tab,
+    // and a price in a currency the post can name, or "no price"
+    // (Buyout::isPostable). The sources that are posted are named, so that
+    // another source is not posted until it is added here.
+    bool isPostable() const
+    {
+        return ((source == PriceSource::ManualItem) || (source == PriceSource::ManualTab))
+               && buyout.isPostable();
+    }
     // The price as the forum shop takes it, when it may be posted. This is
     // the one place a PostablePrice is made.
     std::optional<PostablePrice> postable() const;

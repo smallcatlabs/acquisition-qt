@@ -937,8 +937,10 @@ area = "pricing"
 kind = "logic"
 file = "src/buyoutmanager.h"
 what = "Whether a price in force may be posted is no longer decided from where it comes from (a note's or a tab name's price counts as postable unless its buyout says otherwise)"
-old = 'bool isPostable() const { return !isGameSet() && buyout.isPostable(); }'
-new = 'bool isPostable() const { return buyout.isPostable(); }'
+old = '''
+return ((source == PriceSource::ManualItem) || (source == PriceSource::ManualTab))
+               && buyout.isPostable();'''
+new = 'return buyout.isPostable();'
 
 [[mutant]]
 id = "PRC14"
