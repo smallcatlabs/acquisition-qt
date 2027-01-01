@@ -1185,6 +1185,13 @@ commands, and is red when there is a finding. It builds nothing, but it is the
 one job where Clang reads the code: it fails on what Clang refuses and GCC
 accepts.
 
+One check holds a convention and no fault: `readability-identifier-naming`
+is set so that every function is camelCase (`AGENTS.md`, "Names"). It reads a
+function where it is declared, and says nothing of an override of a library's
+function. A function that must have another name, as Qt Test's `<test>_data`
+must, is an alternative of `FunctionIgnoredRegexp` in `.clang-tidy`, with its
+reason in the comment above the option.
+
 A finding is fixed. Where the code is meant, `// NOLINTNEXTLINE(<check>):` and
 the reason say so; a check that needs that in several places is dropped from
 the list instead.
