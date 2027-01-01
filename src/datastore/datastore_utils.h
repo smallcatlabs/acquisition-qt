@@ -34,6 +34,8 @@ namespace ds {
     // Closes a connection and removes it by name, once nothing uses it.
     void removeConnection(QSqlDatabase &db);
 
+    // Logs the error of the statement `q` was last given, with that
+    // statement and the values bound to it.
     void logQueryError(const char *context, const QSqlQuery &q);
 
     // Logs the query's error, as logQueryError does, and returns it as the
