@@ -589,7 +589,9 @@ private:
             login.click();
             refuse = false;
         } else if (line == "press login") {
-            QMetaObject::invokeMethod(dialog.get(), "onLoginButtonClicked", Qt::DirectConnection);
+            // The button's signal, which a click does not send while the
+            // button is disabled.
+            emit child<QPushButton>("loginButton").clicked();
         } else if (verb == "league") {
             auto &box = child<QComboBox>("leagueComboBox");
             const int index = (rest == "none") ? -1 : box.findText(rest);
