@@ -102,53 +102,22 @@ what = "The automatic-refresh gate is inverted: the timer refreshes only when th
 old = 'if (!may()) {'
 new = 'if (may()) {'
 
-# The check after an await (F28): ProcessIfLive, and the four fetches that
-# call it. At a call the bug is the token of the update that is active now in
-# place of the fetch's own: the two are the same token until the fetch's
-# update has ended and another has begun, so only a reply that arrives then
-# tells them apart. A handler called with no gate at all is no mutant here: it
-# leaves out the completion check too, so a refresh that ends on that reply
-# never ends, and that says nothing of the token.
+# The check after an await (F28): ProcessIfLive, and the one fetch coroutine
+# that calls it. At the call the bug is the token of the update that is active
+# now in place of the fetch's own: the two are the same token until the
+# fetch's update has ended and another has begun, so only a reply that arrives
+# then tells them apart. A handler called with no gate at all is no mutant
+# here: it does not compile (RefreshWorker::LiveReply). REF11 to REF13 were
+# this bug at the calls of three coroutines that are gone.
 
 [[mutant]]
 id = "REF10"
 area = "refresh"
 kind = "wiring"
 file = "src/refreshworker.cpp"
-what = "A stash list that arrives after its update has ended is taken as the list of the update that is active then"
-old = 'ProcessIfLive(token, [&](const LiveReply &live) { OnStashListReceived(live, result); });'
-new = 'ProcessIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { OnStashListReceived(live, result); });'
-
-[[mutant]]
-id = "REF11"
-area = "refresh"
-kind = "wiring"
-file = "src/refreshworker.cpp"
-what = "A character list that arrives after its update has ended is taken as the list of the update that is active then"
-old = 'ProcessIfLive(token, [&](const LiveReply &live) { OnCharacterListReceived(live, result); });'
-new = 'ProcessIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { OnCharacterListReceived(live, result); });'
-
-[[mutant]]
-id = "REF12"
-area = "refresh"
-kind = "wiring"
-file = "src/refreshworker.cpp"
-what = "A stash reply that arrives after its update has ended is saved, applied and counted in the update that is active then"
-old = '''
-ProcessIfLive(token,
-                      [&](const LiveReply &live) { OnStashReceived(live, result, location); });'''
-new = 'ProcessIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { OnStashReceived(live, result, location); });'
-
-[[mutant]]
-id = "REF13"
-area = "refresh"
-kind = "wiring"
-file = "src/refreshworker.cpp"
-what = "A character reply that arrives after its update has ended is saved, applied and counted in the update that is active then"
-old = '''
-ProcessIfLive(token,
-                      [&](const LiveReply &live) { OnCharacterReceived(live, result, location); });'''
-new = 'ProcessIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { OnCharacterReceived(live, result, location); });'
+what = "A reply that arrives after its update has ended is taken as a reply of the update that is active then (a list replaces the stored one; a stash or a character is saved, applied and counted)"
+old = 'ProcessIfLive(token, [&](const LiveReply &live) { handle(live, result); });'
+new = 'ProcessIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { handle(live, result); });'
 
 [[mutant]]
 id = "REF14"

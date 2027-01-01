@@ -113,11 +113,11 @@ private slots:
     void tabsOnlyRequestsBothListsButNoContent();                      // P-SELECTION (TabsOnly)
 
     // The update token is the sole identity: a successful straggler from a
-    // failed update must not touch a subsequent active update's state. Every
-    // fetch coroutine asks the post-await gate (ProcessIfLive) itself, and
-    // names the token it asks with, so each has its own pin: one that asked
-    // with the active update's token would pass the others (the mutants
-    // REF10 to REF13).
+    // failed update must not touch a subsequent active update's state. One
+    // coroutine fetches every kind of reply (FetchReply) and asks the
+    // post-await gate (ProcessIfLive) with the token it names: asked with
+    // the active update's token (the mutant REF10), each of these fails, for
+    // what its own kind of reply would do to the next update.
     void oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate();          // W-IDENTITY (stash)
     void oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentUpdate(); // W-IDENTITY (character)
     void oldSuccessfulStashListStragglerDoesNotCorruptASubsequentUpdate(); // W-IDENTITY (stash list)
@@ -2929,9 +2929,9 @@ void WorkerUpdateTest::tabsOnlyRequestsBothListsButNoContent()
 // if it were processed: the new update fetches the same tab, needs exactly that
 // one content fetch, and the straggler carries a different item set. Without
 // the post-await gate in ProcessIfLive the straggler would finalize the new
-// update early with the stale item. Every fetch coroutine routes through that
-// one helper, but each names the token it asks it with: this stash variant
-// covers the stash coroutine's call, and the variants below the other three.
+// update early with the stale item. Every fetch routes through that one
+// helper, and names the token it asks it with: this variant is a stash
+// reply, and the variants below are the other three kinds.
 void WorkerUpdateTest::oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate()
 {
     WorkerFixture f("widentity");
@@ -2999,8 +2999,8 @@ void WorkerUpdateTest::oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate()
 }
 
 // The same proof as the stash variant above, but the straggler is a character
-// content fetch (FetchCharacter), which confirms that the character coroutine
-// gates before touching state too. The stoppedCharacter() fake finder settles
+// content fetch, which confirms that a character reply is gated before it
+// touches state too. The stoppedCharacter() fake finder settles
 // the old character straggler with SUCCESS by identity.
 void WorkerUpdateTest::oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentUpdate()
 {
@@ -3070,7 +3070,7 @@ void WorkerUpdateTest::oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentU
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"c1-new", "c2-old"}));
 }
 
-// The same proof for a list fetch (FetchStashList). A list is a straggler
+// The same proof for a list fetch (the stash list). A list is a straggler
 // when the other list fails first: the character list's failure ends the
 // update with the stash list still in flight. That list then comes back with
 // a value while the next update waits for its own. Taken as that update's
@@ -3127,7 +3127,7 @@ void WorkerUpdateTest::oldSuccessfulStashListStragglerDoesNotCorruptASubsequentU
     QCOMPARE(f.last_tabs.front().id(), helmet.content.id);
 }
 
-// And for the character list (FetchCharacterList): the stash list's failure
+// And for the character list: the stash list's failure
 // ends the update with the character list still in flight, and that list
 // comes back with a value in the next update. Taken as that update's list it
 // would be saved over the stored one, and its character fetched and counted.

@@ -406,13 +406,20 @@ private:
     // lost and the update would never end. A fetch that throws becomes an
     // Internal failure for its handler, and a handler that throws aborts the
     // update. Every handle is kept in m_fetch_tasks.
-    QCoro::Task<> FetchStashList(std::stop_token token);
-    QCoro::Task<> FetchCharacterList(std::stop_token token);
-    QCoro::Task<> FetchStash(ItemLocation location,
-                             QString stash_id,
-                             QString substash_id,
-                             std::stop_token token);
-    QCoro::Task<> FetchCharacter(ItemLocation location, QString name, std::stop_token token);
+    //
+    // One coroutine serves every kind of reply. `ask` makes the facade call
+    // with the fetch's token, and `handle` is the reply's handler, called as
+    // handle(live, result). Both are copied into the frame and outlive the
+    // function that launched the fetch, so they capture by value: a
+    // reference would dangle, and no compiler refuses it.
+    template<typename Reply, typename Ask, typename Handle>
+    QCoro::Task<> FetchReply(std::stop_token token, Ask ask, Handle handle);
+
+    // The one place a fetch is launched. The update's token is taken here,
+    // for the facade call and the gate alike (network-redesign D2), and the
+    // task is kept in m_fetch_tasks (network-redesign D6).
+    template<typename Reply, typename Ask, typename Handle>
+    void LaunchFetch(Ask ask, Handle handle);
 
     // The single, idempotent terminal transition for a failed update: every
     // failure — a list/content error, an exceptional future, or a throw in
