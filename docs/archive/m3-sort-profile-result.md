@@ -57,7 +57,7 @@ spike branch. Reproduce with:
 
 ```
 cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_PREFIX_PATH=/Users/tom/Qt/6.11.1/macos
+      -DCMAKE_PREFIX_PATH=<qt-install>/6.11.1/macos
 cmake --build build-release --target m3_sort_benchmark -j 8
 ./build-release/tests/m3_sort_benchmark --preset 100k   # and --preset 1m
 ```

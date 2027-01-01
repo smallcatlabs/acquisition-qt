@@ -382,7 +382,7 @@ namespace {
     constexpr const char *kEditPageHash
         = "0123456789abcdef0123456789abcdef-fedcba9876543210fedcba9876543210";
     constexpr const char *kEditPageTitleAttribute
-        = "value=\"GERWARIC&#x27;s&#x20;Standard&#x20;Shop\"";
+        = "value=\"ExampleAccount&#x27;s&#x20;Standard&#x20;Shop\"";
 
     // The body of a forum POST as it is sent. QNetworkAccessManager::post(
     // request, QByteArray) wraps it in a QBuffer parented to the reply.
@@ -1870,7 +1870,7 @@ void ShopTest::titleFromTheEditPageIsPostedDecoded()
     QCOMPARE(fixture.networkManager->count(), 2);
 
     const auto form = postedForm(fixture.networkManager->sent(1));
-    QCOMPARE(form.value("title"), QString("GERWARIC's Standard Shop"));
+    QCOMPARE(form.value("title"), QString("ExampleAccount's Standard Shop"));
     QCOMPARE(form.value("hash"), QString(kEditPageHash));
 }
 
