@@ -116,7 +116,6 @@ given other fields (a crucible tree's nodes, a name) has an id that begins
 | `a-belt-with-alternate-art.json` | real, from a user store: a rare Rustic Sash given as a race reward (`cisRaceReward`), whose icon ends in `RusticSashAlt2.png`, a file name of the application's list of alternate art | the Alternate Art filter finds it, and it is the only item of the samples the filter finds |
 | `a-corrupted-sword-with-a-crucible-tree.json` | real, from a user store: a corrupted rare Copper Sword with a fractured line and two crucible nodes allocated | each node's lines stand under its own header, on an item that is corrupted and fractured too |
 | `a-weapon-of-two-elements.json` | made up: a sword with `Cold Damage`, `Lightning Damage` and `Attacks per Second`, the names Path of Exile 2 gives a weapon's elements one by one (#645); no scene has a weapon of two. Read as an item of Path of Exile 1, as every file here is. | each element counts toward the elemental damage per second: 15 and 15 at two attacks a second are 60 |
-
 | `a-synthesised-and-corrupted-ring.json` | real, from a user store: Circle of Nostalgia, corrupted | `Synthesised Item` is a section after `Corrupted` |
 | `gloves-of-both-eldritch-influences.json` | real, from the sample or a scene: Murder Mitts, fractured, of the Searing Exarch and the Eater of Worlds | the eldritch lines are written with the section `Fractured Item` |
 | `a-body-armour-of-two-influences.json` | real, from the sample or a scene: a Vaal Regalia of two influences | the two share a section |
