@@ -621,7 +621,7 @@ namespace {
 
         static Called text(const QString &text, bool failed = false)
         {
-            return mcp::Text(text, failed);
+            return mcp::text(text, failed);
         }
 
         // An argument that must be there: a text of one line, not empty.
@@ -808,7 +808,7 @@ namespace {
     {
         McpServer server(show);
         mcp::Protocol protocol = server.protocol();
-        return mcp::ServeStandardIo(protocol);
+        return mcp::serveStandardIo(protocol);
     }
 
 } // namespace

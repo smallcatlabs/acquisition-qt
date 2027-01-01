@@ -54,14 +54,14 @@ struct CurrencyInfo
     QString written = {};
 
     // The price editor offers it for a new price.
-    bool IsOffered() const { return use == CurrencyUse::Offered; }
+    bool isOffered() const { return use == CurrencyUse::Offered; }
     // The price editor offered it once: a price stored in it is shown by
     // its name and replaced by choosing another currency.
-    bool IsRetired() const { return use == CurrencyUse::Retired; }
+    bool isRetired() const { return use == CurrencyUse::Retired; }
     // It has a row in the currency dialog: every currency a price could
     // ever be set in. The dialog's stored history is positional over those
     // rows, so a retired currency keeps its row.
-    bool InCurrencyDialog() const { return use != CurrencyUse::NoteOnly; }
+    bool inCurrencyDialog() const { return use != CurrencyUse::NoteOnly; }
 };
 
 // The currencies of one game. A table is a value: one per realm could be
@@ -73,7 +73,7 @@ public:
     explicit CurrencyTable(std::vector<CurrencyInfo> rows);
 
     // The Path of Exile 1 table.
-    static const CurrencyTable &Default();
+    static const CurrencyTable &defaultTable();
 
     size_t size() const { return m_rows.size(); }
     const CurrencyInfo &at(size_t row) const { return m_rows.at(row); }
@@ -128,18 +128,18 @@ public:
     CurrencyType type{CurrencyType::CURRENCY_NONE};
 
     // The currency in a row of the default table.
-    static Currency AtRow(size_t row);
+    static Currency atRow(size_t row);
     // A stored tag; an unknown tag is no currency.
-    static Currency FromTag(const QString &tag);
+    static Currency fromTag(const QString &tag);
     // A word from a price note, in any case; an unknown word is no currency.
     // A hyphenated word that is not known is read as its part before the
     // first hyphen ("chaos-each" is chaos), as it was before hyphens were
     // read at all.
-    static Currency FromWord(QStringView word);
+    static Currency fromWord(QStringView word);
 
-    bool IsNone() const { return type == CURRENCY_NONE; }
+    bool isNone() const { return type == CURRENCY_NONE; }
     // The table row; null for no currency.
-    const CurrencyInfo *Info() const;
+    const CurrencyInfo *info() const;
 
     bool operator==(const Currency &rhs) const { return type == rhs.type; }
     bool operator!=(const Currency &rhs) const { return type != rhs.type; }
@@ -147,17 +147,17 @@ public:
     bool operator<(const Currency &rhs) const { return type < rhs.type; }
 
     // Empty for no currency.
-    const QString &AsString() const;
-    const QString &AsTag() const;
+    const QString &asString() const;
+    const QString &asTag() const;
     // The word a price in this currency is written with: in the Price
     // column and in the forum shop. The tag, unless the table gives another.
-    const QString &AsWord() const;
+    const QString &asWord() const;
     // The rank from the table; 0 for no currency.
-    int AsRank() const;
+    int asRank() const;
     // What the Price column sorts on first: by rank, then the currencies
     // with no rank, then the ones no longer in the game, and no currency
     // below all.
-    int SortKey() const;
+    int sortKey() const;
 };
 
 using CurrencyType = Currency::CurrencyType;

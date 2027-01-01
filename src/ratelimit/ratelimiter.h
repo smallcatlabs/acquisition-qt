@@ -70,45 +70,45 @@ public:
     // The future may already be finished when it is returned (a refusal, or
     // the cooldown fail-fast path), which is safe: a continuation attached
     // to a finished future still runs.
-    virtual QFuture<RateLimit::FetchOutcome> SubmitFuture(const QString &endpoint,
+    virtual QFuture<RateLimit::FetchOutcome> submitFuture(const QString &endpoint,
                                                           QNetworkRequest network_request,
                                                           std::stop_token token = {});
 
     // Start recording every rate-limited exchange to a JSONL capture file
     // (see docs/design/network-ground-truth.md). Call before the first
     // submission so no pump is created without the capture hook.
-    void EnableCapture(const QString &file_path);
+    void enableCapture(const QString &file_path);
 
 signals:
     // Emitted when one of the policy pumps has signalled a policy update.
-    void PolicyUpdate(const RateLimitPolicy &policy);
+    void policyUpdate(const RateLimitPolicy &policy);
 
     // Emitted when a request has been added to a queue. Parked traffic is
     // labelled by endpoint until the endpoint is established, then by
     // policy name.
-    void QueueUpdate(const QString &policy_name, int queued_requests);
+    void queueUpdate(const QString &policy_name, int queued_requests);
 
     // The soonest-ending pause of a second or more, in whole seconds rounded
     // up, once a second while one lasts; then 0 (with no policy name) once
     // when none is left.
-    void Paused(int seconds, const QString &policy_name);
+    void paused(int seconds, const QString &policy_name);
 
 private slots: // called by name: a test uses QMetaObject::invokeMethod
 
-    void SendStatusUpdate();
+    void sendStatusUpdate();
 
 private: // reactions to the policy pumps' signals
     // Received from individual policy pumps.
-    void OnPolicyUpdated(const RateLimitPolicy &policy);
+    void onPolicyUpdated(const RateLimitPolicy &policy);
 
     // Received from individual policy pumps.
-    void OnQueueUpdated(const QString &policy_name, int queued_requests);
+    void onQueueUpdated(const QString &policy_name, int queued_requests);
 
     // Received from individual policy pumps: starts the status timer.
-    void OnPumpPaused();
+    void onPumpPaused();
 
     // Received from individual policy pumps.
-    void OnViolation(const QString &policy_name);
+    void onViolation(const QString &policy_name);
 
 private:
     // An entry parked while its endpoint is Probing. The hub owns the entry
@@ -146,10 +146,10 @@ private:
     // The setup coroutine for one endpoint: acquire the gate's exclusive
     // HEAD permit, probe, then establish or fail. Its body is catch-all
     // wrapped (no exception escapes a root coroutine).
-    QCoro::Task<> ProbeEndpoint(QString endpoint, QNetworkRequest request);
+    QCoro::Task<> probeEndpoint(QString endpoint, QNetworkRequest request);
 
     // Classify a landed HEAD reply and transition the endpoint.
-    void ProcessHeadResponse(const QString &endpoint,
+    void processHeadResponse(const QString &endpoint,
                              const QNetworkRequest &request,
                              QNetworkReply *reply);
 
@@ -157,36 +157,36 @@ private:
     // update it from the HEAD reply, and forward the parked entries in
     // submission order. A HEAD 429's hold (a deadline on the scheduler's
     // clock) is applied first (D4).
-    void EstablishEndpoint(const QString &endpoint,
+    void establishEndpoint(const QString &endpoint,
                            QNetworkReply *head_reply,
                            const QString &policy_name,
                            std::optional<std::chrono::milliseconds> hold_until);
 
     // Probing -> Unknown under a cooldown: fail every parked entry with the
     // FetchError the failure's shape describes.
-    void FailSetup(const QString &endpoint, SetupFailure failure);
+    void failSetup(const QString &endpoint, SetupFailure failure);
 
     // Complete a parked entry with the setup failure's FetchError.
-    void CompleteWithFailure(RateLimitedRequest &entry, const SetupFailure &failure);
+    void completeWithFailure(RateLimitedRequest &entry, const SetupFailure &failure);
 
     // Park an entry behind an in-flight (or about to be fired) HEAD probe,
     // installing its cancellation prune.
-    void ParkEntry(const QString &endpoint, std::unique_ptr<RateLimitedRequest> entry);
+    void parkEntry(const QString &endpoint, std::unique_ptr<RateLimitedRequest> entry);
 
     // Drop a parked entry whose token stopped, completing it Canceled.
     // Scheduled, never called from inside request_stop().
-    void PruneParkedEntry(const QString &endpoint, unsigned long id);
+    void pruneParkedEntry(const QString &endpoint, unsigned long id);
 
     // Log extra details about the HEAD request and replies
-    void LogSetupReply(const QNetworkRequest &request, const QNetworkReply *reply);
+    void logSetupReply(const QNetworkRequest &request, const QNetworkReply *reply);
 
     // Get or create the policy pump for the given endpoint.
-    PolicyPump &GetPump(const QString &endpoint, const QString &policy_name);
+    PolicyPump &getPump(const QString &endpoint, const QString &policy_name);
 
     // This function is passed to individual pumps via a bound
     // function so they can send network requests without having
     // to know anything about OAuth.
-    QNetworkReply *SendRequest(const QNetworkRequest &network_request);
+    QNetworkReply *sendRequest(const QNetworkRequest &network_request);
 
     // Reference to the Application's network access manager.
     NetworkManager &m_network_manager;

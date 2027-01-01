@@ -145,7 +145,7 @@ public:
                 if (adds_to.count == 0) {
                     continue;
                 }
-                const double mean = MeanOf(
+                const double mean = meanOf(
                     std::span(m_table.m_numbers).subspan(reading.first_number, reading.numbers));
                 for (size_t n = adds_to.first; n < adds_to.first + adds_to.count; ++n) {
                     const Addend &addend = m_table.m_addends[n];

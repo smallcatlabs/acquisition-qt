@@ -56,7 +56,7 @@ namespace {
 
     // Whether an item of the class has the values of its lines from modifiers
     // that are rolled as the game data says.
-    bool RollsPlainly(const LegacySubject &subject, const GameData::ItemClass &item_class)
+    bool rollsPlainly(const LegacySubject &subject, const GameData::ItemClass &item_class)
     {
         static const std::array<QString, 5> domains{QStringLiteral("item"),
                                                     QStringLiteral("flask"),
@@ -74,7 +74,7 @@ namespace {
         if (subject.reply.crucible) {
             return false;
         }
-        return std::ranges::none_of(subject.item.text_mods(), [](const ItemMods &lines) {
+        return std::ranges::none_of(subject.item.textMods(), [](const ItemMods &lines) {
             return std::ranges::any_of(lines, [](const QString &line) {
                 return line.contains(QStringLiteral("modifier magnitudes"), Qt::CaseInsensitive);
             });
@@ -82,17 +82,17 @@ namespace {
     }
 
     // Whether another modifier shows the line's stat the other way round.
-    bool HasOpposite(const LegacySubject &subject,
+    bool hasOpposite(const LegacySubject &subject,
                      const GameData::ItemClass &item_class,
                      const QString &key)
     {
-        return std::ranges::any_of(AffixTable::OppositesOf(key), [&](const QString &opposite) {
-            return !subject.game_data.AffixesOf(item_class, opposite).empty();
+        return std::ranges::any_of(AffixTable::oppositesOf(key), [&](const QString &opposite) {
+            return !subject.game_data.affixesOf(item_class, opposite).empty();
         });
     }
 
     // Whether no modifier or sum of modifiers of today can give the values.
-    bool IsOutside(const std::vector<std::pair<double, double>> &values,
+    bool isOutside(const std::vector<std::pair<double, double>> &values,
                    const Affixes &affixes,
                    double quality)
     {
@@ -128,7 +128,7 @@ namespace {
 
 } // namespace
 
-std::optional<QString> OldValueLegacy(const LegacySubject &subject)
+std::optional<QString> oldValueLegacy(const LegacySubject &subject)
 {
     const poe::Item &reply = subject.reply;
     using poe::FrameType;
@@ -139,19 +139,19 @@ std::optional<QString> OldValueLegacy(const LegacySubject &subject)
     if (!rolled || subject.item.category().isEmpty()) {
         return std::nullopt;
     }
-    const GameData::ItemClass item_class = subject.game_data.ClassOf(subject.item.baseType(),
+    const GameData::ItemClass item_class = subject.game_data.classOf(subject.item.baseType(),
                                                                      reply.frameType,
                                                                      reply.properties);
-    if (!RollsPlainly(subject, item_class)) {
+    if (!rollsPlainly(subject, item_class)) {
         return std::nullopt;
     }
-    const double quality = CatalystQuality(reply);
+    const double quality = catalystQuality(reply);
 
     for (const ModSection section :
          {ModSection::Fractured, ModSection::Explicit, ModSection::Crafted}) {
-        for (const QString &line : subject.item.text_mods(section)) {
-            const AffixTable::Reading reading = AffixTable::Read(line);
-            const Affixes affixes = subject.game_data.AffixesOf(item_class, reading.key);
+        for (const QString &line : subject.item.textMods(section)) {
+            const AffixTable::Reading reading = AffixTable::read(line);
+            const Affixes affixes = subject.game_data.affixesOf(item_class, reading.key);
             if (reading.values.empty() || affixes.empty()) {
                 continue;
             }
@@ -159,8 +159,8 @@ std::optional<QString> OldValueLegacy(const LegacySubject &subject)
                 return std::ranges::any_of(affix.values,
                                            [](const auto &range) { return range.first < 0; });
             });
-            if (below_zero || !IsOutside(reading.values, affixes, quality)
-                || HasOpposite(subject, item_class, reading.key)) {
+            if (below_zero || !isOutside(reading.values, affixes, quality)
+                || hasOpposite(subject, item_class, reading.key)) {
                 continue;
             }
             return QStringLiteral("has \"%1\", a value no modifier gives it today")

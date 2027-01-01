@@ -60,7 +60,7 @@ namespace {
     // What an item can show of these implicits: each line of a mod's text,
     // and each run of its lines as one, since a reply sends a mod of two
     // lines as one line or as two.
-    std::vector<Shown> ShownBy(const QStringList &implicits)
+    std::vector<Shown> shownBy(const QStringList &implicits)
     {
         std::vector<Shown> shown;
         for (const QString &text : implicits) {
@@ -68,7 +68,7 @@ namespace {
             for (qsizetype first = 0; first < lines.size(); ++first) {
                 for (qsizetype last = first; last < lines.size(); ++last) {
                     shown.push_back(
-                        {AffixTable::Read(lines.mid(first, last - first + 1).join(u'\n')), text});
+                        {AffixTable::read(lines.mid(first, last - first + 1).join(u'\n')), text});
                 }
             }
         }
@@ -78,7 +78,7 @@ namespace {
     // Whether the game puts this line among the implicits of an item
     // whatever its base: it says nothing of the base. One is known, on items
     // of more than 20% quality in a real Standard stash.
-    bool AddedToAnyBase(const QString &line)
+    bool addedToAnyBase(const QString &line)
     {
         return line == QStringLiteral("Item sells for much more to vendors");
     }
@@ -87,7 +87,7 @@ namespace {
     // mod's text of the same key. A catalyst's quality raises the values of
     // the mods it is for; which those are the game data does not say here,
     // so the quality widens every range, away from zero.
-    bool Within(const AffixTable::Reading &line, const AffixTable::Reading &text, double quality)
+    bool within(const AffixTable::Reading &line, const AffixTable::Reading &text, double quality)
     {
         if (line.values.size() != text.values.size()) {
             return false;
@@ -108,7 +108,7 @@ namespace {
 
     // The texts as the reason quotes them: "A", "B" or "C"; a mod of two
     // lines with " / " between them.
-    QString Quoted(QStringList texts)
+    QString quoted(QStringList texts)
     {
         texts.removeDuplicates();
         for (QString &text : texts) {
@@ -123,9 +123,9 @@ namespace {
 
 } // namespace
 
-std::optional<BaseImplicits> BaseImplicitsToday(const LegacySubject &subject)
+std::optional<BaseImplicits> baseImplicitsToday(const LegacySubject &subject)
 {
-    if (subject.item.text_mods(ModSection::Implicit).empty()) {
+    if (subject.item.textMods(ModSection::Implicit).empty()) {
         return std::nullopt;
     }
     const poe::Item &reply = subject.reply;
@@ -133,54 +133,54 @@ std::optional<BaseImplicits> BaseImplicitsToday(const LegacySubject &subject)
         || reply.searing.value_or(false) || reply.tangled.value_or(false)) {
         return std::nullopt;
     }
-    GameData::ItemClass item_class = subject.game_data.ClassOf(subject.item.baseType(),
+    GameData::ItemClass item_class = subject.game_data.classOf(subject.item.baseType(),
                                                                reply.frameType,
                                                                reply.properties);
     if (item_class.domain != QStringLiteral("item")) {
         return std::nullopt;
     }
-    auto texts = subject.game_data.BaseImplicitsOf(item_class);
+    auto texts = subject.game_data.baseImplicitsOf(item_class);
     if (!texts) {
         return std::nullopt;
     }
     return BaseImplicits{std::move(item_class), std::move(*texts)};
 }
 
-bool IsImplicitOf(const BaseImplicits &base, const QString &line)
+bool isImplicitOf(const BaseImplicits &base, const QString &line)
 {
     // Path of Building does not always write a word's case as the game does.
-    const AffixTable::Reading reading = AffixTable::Read(line);
-    return std::ranges::any_of(ShownBy(base.texts), [&](const Shown &shown) {
+    const AffixTable::Reading reading = AffixTable::read(line);
+    return std::ranges::any_of(shownBy(base.texts), [&](const Shown &shown) {
         return (shown.reading.key.compare(reading.key, Qt::CaseInsensitive) == 0)
                && (shown.reading.values == reading.values);
     });
 }
 
-std::optional<QString> OldBaseImplicit(const LegacySubject &subject, const BaseImplicits &base)
+std::optional<QString> oldBaseImplicit(const LegacySubject &subject, const BaseImplicits &base)
 {
-    const std::vector<Shown> shown = ShownBy(base.texts);
-    const double quality = CatalystQuality(subject.reply);
+    const std::vector<Shown> shown = shownBy(base.texts);
+    const double quality = catalystQuality(subject.reply);
 
-    for (const QString &line : subject.item.text_mods(ModSection::Implicit)) {
-        if (AddedToAnyBase(line)) {
+    for (const QString &line : subject.item.textMods(ModSection::Implicit)) {
+        if (addedToAnyBase(line)) {
             continue;
         }
-        const AffixTable::Reading reading = AffixTable::Read(line);
+        const AffixTable::Reading reading = AffixTable::read(line);
         // The mods of the base that show this line, whatever its values.
         QStringList same_line;
         bool fits = false;
         for (const Shown &candidate : shown) {
             if (candidate.reading.key == reading.key) {
                 same_line.append(candidate.mod_text);
-                fits = fits || Within(reading, candidate.reading, quality);
+                fits = fits || within(reading, candidate.reading, quality);
             }
         }
         if (fits) {
             continue;
         }
-        const QString now = !same_line.isEmpty()   ? Quoted(same_line)
+        const QString now = !same_line.isEmpty()   ? quoted(same_line)
                             : base.texts.isEmpty() ? QStringLiteral("no implicit")
-                                                   : Quoted(base.texts);
+                                                   : quoted(base.texts);
         return QStringLiteral("has the implicit \"%1\"; %2 now has %3")
             .arg(QString(line).replace(u'\n', QStringLiteral(" / ")),
                  base.item_class.base_name,
@@ -189,7 +189,7 @@ std::optional<QString> OldBaseImplicit(const LegacySubject &subject, const BaseI
     return std::nullopt;
 }
 
-std::optional<QString> BaseImplicitLegacy(const LegacySubject &subject)
+std::optional<QString> baseImplicitLegacy(const LegacySubject &subject)
 {
     using poe::FrameType;
     const auto frame = subject.reply.frameType;
@@ -199,6 +199,6 @@ std::optional<QString> BaseImplicitLegacy(const LegacySubject &subject)
     if (!plain) {
         return std::nullopt;
     }
-    const auto base = BaseImplicitsToday(subject);
-    return base ? OldBaseImplicit(subject, *base) : std::nullopt;
+    const auto base = baseImplicitsToday(subject);
+    return base ? oldBaseImplicit(subject, *base) : std::nullopt;
 }

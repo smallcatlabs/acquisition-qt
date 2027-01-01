@@ -70,7 +70,7 @@ Search::Search(BuyoutManager &bo_manager,
     m_filter_states.reserve(m_filter_catalog.size());
     for (qsizetype index = 0; index < m_filter_catalog.size(); ++index) {
         const auto &spec = m_filter_catalog[index];
-        FilterState state = MakeDefaultState(spec);
+        FilterState state = makeDefaultState(spec);
         const bool matchingState = std::visit(
             [&state](const auto &payload) {
                 using Payload = std::decay_t<decltype(payload)>;
@@ -109,7 +109,7 @@ void Search::setFilterState(qsizetype index, FilterState state)
     if (current == state) {
         return;
     }
-    ReleaseMatcher();
+    releaseMatcher();
     current = std::move(state);
     m_states_dirty = true;
 }
@@ -119,7 +119,7 @@ void Search::setGroupsOff(std::set<FilterGroup> groups)
     if (m_groups_off == groups) {
         return;
     }
-    ReleaseMatcher();
+    releaseMatcher();
     m_groups_off = std::move(groups);
     m_states_dirty = true;
 }
@@ -133,9 +133,9 @@ void Search::setFilters(const std::vector<FilterState> &states, std::set<FilterG
     setGroupsOff(std::move(groups_off));
 }
 
-bool Search::TakesPart(qsizetype index) const
+bool Search::takesPart(qsizetype index) const
 {
-    return !m_groups_off.contains(m_filter_catalog[index].group) && IsActive(filterStateAt(index));
+    return !m_groups_off.contains(m_filter_catalog[index].group) && isActive(filterStateAt(index));
 }
 
 const std::vector<Bucket> &Search::buckets() const
@@ -143,12 +143,12 @@ const std::vector<Bucket> &Search::buckets() const
     return (m_current_mode == ViewMode::ByItem) ? m_bucket_by_item : m_bucket_by_tab;
 }
 
-std::vector<Bucket> &Search::active_buckets()
+std::vector<Bucket> &Search::activeBuckets()
 {
     return (m_current_mode == ViewMode::ByItem) ? m_bucket_by_item : m_bucket_by_tab;
 }
 
-bool Search::has_bucket(int row) const
+bool Search::hasBucket(int row) const
 {
     return (row >= 0) && (row < static_cast<int>(buckets().size()));
 }
@@ -162,7 +162,7 @@ const Bucket &Search::bucket(int row) const
         const QString message
             = QString("Bucket row out of bounds: %1 bucket size: %2 mode: %3. Program will abort.")
                   .arg(QString::number(row), QString::number(bucket_count), QString::number(mode));
-        FatalError(message);
+        fatalError(message);
     }
     return bucket_list[row];
 }
@@ -178,7 +178,7 @@ QModelIndex Search::index(const std::shared_ptr<Item> &item) const
     // text or position), found through the row lookup (#272).
     const int row = bucketRowFor(*item);
     if (row >= 0) {
-        const QModelIndex parent = m_model.BucketIndex(row);
+        const QModelIndex parent = m_model.bucketIndex(row);
         const auto &items = buckets()[row].items();
         auto &probes = ModelProbes::instance();
         for (size_t n = 0; n < items.size(); ++n) {
@@ -195,7 +195,7 @@ QModelIndex Search::index(const std::shared_ptr<Item> &item) const
     return QModelIndex();
 }
 
-void Search::Sort(int column, Qt::SortOrder order)
+void Search::sort(int column, Qt::SortOrder order)
 {
     const Column *col = columnAt(column);
     if (!col) {
@@ -206,14 +206,14 @@ void Search::Sort(int column, Qt::SortOrder order)
     // expanded. A materialized bucket whose flag is valid skips entirely;
     // collapsed buckets are left as the invalidation events flagged them.
     const bool by_item = (m_current_mode == ViewMode::ByItem);
-    for (auto &bucket : active_buckets()) {
+    for (auto &bucket : activeBuckets()) {
         if ((by_item || bucket.expanded()) && !bucket.sorted()) {
-            bucket.Sort(*col, order);
+            bucket.sort(*col, order);
         }
     }
 }
 
-std::vector<int> Search::InvalidMaterializedRows() const
+std::vector<int> Search::invalidMaterializedRows() const
 {
     // The condition Sort has.
     std::vector<int> rows;
@@ -228,40 +228,40 @@ std::vector<int> Search::InvalidMaterializedRows() const
     return rows;
 }
 
-void Search::SortBucket(int row, int column, Qt::SortOrder order)
+void Search::sortBucket(int row, int column, Qt::SortOrder order)
 {
     const Column *col = columnAt(column);
-    if (col && has_bucket(row)) {
-        active_buckets()[row].Sort(*col, order);
+    if (col && hasBucket(row)) {
+        activeBuckets()[row].sort(*col, order);
     }
 }
 
-void Search::MarkBucketExpanded(int row)
+void Search::markBucketExpanded(int row)
 {
-    if (has_bucket(row)) {
-        active_buckets()[row].SetExpanded(true);
+    if (hasBucket(row)) {
+        activeBuckets()[row].setExpanded(true);
     }
 }
 
-void Search::MarkBucketCollapsed(int row)
+void Search::markBucketCollapsed(int row)
 {
-    if (has_bucket(row)) {
+    if (hasBucket(row)) {
         // A view event, not a model event: the order persists (D2 rule 3).
-        active_buckets()[row].SetExpanded(false);
+        activeBuckets()[row].setExpanded(false);
     }
 }
 
-void Search::InvalidateAllOrder()
+void Search::invalidateAllOrder()
 {
     for (auto &bucket : m_bucket_by_tab) {
-        bucket.InvalidateOrder();
+        bucket.invalidateOrder();
     }
     for (auto &bucket : m_bucket_by_item) {
-        bucket.InvalidateOrder();
+        bucket.invalidateOrder();
     }
 }
 
-std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, int column)
+std::vector<int> Search::invalidateBuyoutOrder(const BuyoutChangeSet &changes, int column)
 {
     std::vector<int> resort_rows;
     const Column *col = columnAt(column);
@@ -285,23 +285,23 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
             for (const Bucket &bucket : m_bucket_by_item) {
                 for (const auto &item : bucket.items()) {
                     if (changes.tab_ids.contains(item->location().id())) {
-                        affected_tabs.insert(LocationInventory::KeyFor(item->location()));
+                        affected_tabs.insert(LocationInventory::keyFor(item->location()));
                     }
                 }
             }
         } else {
             for (const Bucket &bucket : m_bucket_by_tab) {
                 if (changes.tab_ids.contains(bucket.location().id())) {
-                    affected_tabs.insert(LocationInventory::KeyFor(bucket.location()));
+                    affected_tabs.insert(LocationInventory::keyFor(bucket.location()));
                 }
             }
         }
     }
     if (!every_bucket && !changes.item_ids.empty()) {
-        for (const Bucket &bucket : active_buckets()) {
+        for (const Bucket &bucket : activeBuckets()) {
             for (const auto &item : bucket.items()) {
                 if (changes.item_ids.contains(item->id())) {
-                    affected_tabs.insert(LocationInventory::KeyFor(item->location()));
+                    affected_tabs.insert(LocationInventory::keyFor(item->location()));
                 }
             }
         }
@@ -316,9 +316,9 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
         Bucket &bucket = m_bucket_by_tab[row];
         const bool affected = every_bucket
                               || affected_tabs.contains(
-                                  LocationInventory::KeyFor(bucket.location()));
+                                  LocationInventory::keyFor(bucket.location()));
         if (affected) {
-            bucket.InvalidateOrder();
+            bucket.invalidateOrder();
             if (!by_item && bucket.expanded()) {
                 resort_rows.push_back(static_cast<int>(row));
             }
@@ -327,7 +327,7 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
     const bool flat_affected = every_bucket || !affected_tabs.empty();
     for (auto &bucket : m_bucket_by_item) {
         if (flat_affected) {
-            bucket.InvalidateOrder();
+            bucket.invalidateOrder();
             if (by_item) {
                 resort_rows.push_back(0);
             }
@@ -336,7 +336,7 @@ std::vector<int> Search::InvalidateBuyoutOrder(const BuyoutChangeSet &changes, i
     return resort_rows;
 }
 
-void Search::FilterItems(const Items &items)
+void Search::filterItems(const Items &items)
 {
     spdlog::debug("FilterItems: reason({})", m_refresh_reason);
 
@@ -365,7 +365,7 @@ void Search::FilterItems(const Items &items)
     // are full refilters by construction (D6).
     m_filtered = false;
     for (qsizetype index = 0; index < filterStateCount(); ++index) {
-        m_filtered = m_filtered || TakesPart(index);
+        m_filtered = m_filtered || takesPart(index);
     }
     m_visible_count = 0;
 
@@ -376,10 +376,10 @@ void Search::FilterItems(const Items &items)
     // Try to minimize the number of times we have to loop over each item,
     // because some players have hundreds of thousands or millions of items.
     for (const auto &item : items) {
-        if (MatchesActiveFilters(*item)) {
+        if (matchesActiveFilters(*item)) {
             // This item passed through all the filters: add it to the
             // "By Item" bucket.
-            m_bucket_by_item.front().AddItem(item);
+            m_bucket_by_item.front().addItem(item);
 
             m_visible_count += item->count();
         }
@@ -388,12 +388,12 @@ void Search::FilterItems(const Items &items)
     // The "By Tab" buckets, in tree order (folder-tree D3) by their
     // rendered locations — the grouping map is keyed for identity, not
     // display order.
-    InstallTabBuckets(GroupByTab(m_bucket_by_item.front().items()));
+    installTabBuckets(groupByTab(m_bucket_by_item.front().items()));
     // Fresh buckets get fresh identities: the reset invalidates every
     // persistent index, so serial continuity across a refilter would buy
     // nothing.
-    m_bucket_by_item.front().SetSerial(m_next_bucket_serial++);
-    RebuildRowLookups();
+    m_bucket_by_item.front().setSerial(m_next_bucket_serial++);
+    rebuildRowLookups();
     m_flat_bucket_stale = false;
     m_tab_buckets_stale = false;
 
@@ -407,14 +407,14 @@ void Search::FilterItems(const Items &items)
     // (folder-tree D9).
     if ((m_current_mode == ViewMode::ByTab) && m_filtered) {
         for (auto &bucket : m_bucket_by_tab) {
-            if (!bucket.location().IsFolder()) {
-                bucket.SetExpanded(true);
+            if (!bucket.location().isFolder()) {
+                bucket.setExpanded(true);
             }
         }
     }
 
     // Let the model know that current sort order has been invalidated
-    m_model.SetSorted(false);
+    m_model.setSorted(false);
     m_model.endUpdate();
 
     m_states_dirty = false;
@@ -454,11 +454,11 @@ Items Search::items() const
 }
 
 template<typename Predicate>
-bool Search::RemoveBucketRows(int bucket_row, Predicate &&predicate)
+bool Search::removeBucketRows(int bucket_row, Predicate &&predicate)
 {
     // The By-Tab display bucket the delta resolved. By-Item removals never
     // come here: they go through Bucket::ReplaceSourceRows.
-    Bucket &bucket = active_buckets()[bucket_row];
+    Bucket &bucket = activeBuckets()[bucket_row];
     const auto &bucket_items = bucket.items();
     // Contiguous runs, removed back-to-front so earlier runs' rows stay
     // valid — O(runs) model operations (D3).
@@ -478,27 +478,27 @@ bool Search::RemoveBucketRows(int bucket_row, Predicate &&predicate)
         }
     }
     for (auto run = runs.rbegin(); run != runs.rend(); ++run) {
-        m_model.BeginRemoveItemRows(bucket_row, run->first, run->last);
+        m_model.beginRemoveItemRows(bucket_row, run->first, run->last);
         for (int row = run->first; row <= run->last; ++row) {
             m_visible_count -= bucket_items[row]->count();
         }
-        bucket.RemoveRows(run->first, run->last - run->first + 1);
-        m_model.EndRemoveItemRows();
+        bucket.removeRows(run->first, run->last - run->first + 1);
+        m_model.endRemoveItemRows();
     }
     return !runs.empty();
 }
 
-Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, const Items &items)
+Search::DeltaApplication Search::applyTabDelta(const ItemLocation &location, const Items &items)
 {
-    const FetchSourceKey source = FetchSourceKey::ForLocation(location);
-    const auto delta_key = LocationInventory::KeyFor(location);
+    const FetchSourceKey source = FetchSourceKey::forLocation(location);
+    const auto delta_key = LocationInventory::keyFor(location);
     const ItemLocation &canonical = canonicalLocation(location);
 
     // Filter the arrivals once. O(delta).
     Items accepted;
     accepted.reserve(items.size());
     for (const auto &item : items) {
-        if (MatchesActiveFilters(*item)) {
+        if (matchesActiveFilters(*item)) {
             accepted.push_back(item);
         }
     }
@@ -506,7 +506,7 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
     if (m_current_mode == ViewMode::ByItem) {
         // The flat view renders no per-tab metadata; the anchor lands when the
         // By-Tab side rebuilds at the next mode switch (D4).
-        return ApplyFlatDelta(source, accepted);
+        return applyFlatDelta(source, accepted);
     }
 
     DeltaApplication result;
@@ -516,18 +516,18 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
         if (m_structural_ops != ops_before) {
             result.model_changed = true;
         }
-        result.inserted_bucket_rows = InsertedRows(inserted);
+        result.inserted_bucket_rows = insertedRows(inserted);
         result.processed = true;
         return result;
     };
 
-    int bucket_row = FindBucketRow(delta_key);
+    int bucket_row = findBucketRow(delta_key);
     if ((bucket_row >= 0)
-        && (m_bucket_by_tab[bucket_row].location().IsFolder() != canonical.IsFolder())) {
+        && (m_bucket_by_tab[bucket_row].location().isFolder() != canonical.isFolder())) {
         // A kind change (folder <-> tab, unobserved) is a different row
         // kind (folder-tree D5): the old bucket leaves and the delta inserts
         // it anew.
-        if (RemoveTabBucket(bucket_row, true)) {
+        if (removeTabBucket(bucket_row, true)) {
             m_flat_bucket_stale = true;
             result.content_changed = true;
         }
@@ -540,12 +540,12 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
         // are present (folder-tree D2); a filtered search with nothing visible
         // has adjudicated "no visible change".
         const bool wanted = !accepted.empty() || !m_filtered
-                            || (canonical.IsFolder() && HasPresentMembers(canonical.id()));
+                            || (canonical.isFolder() && hasPresentMembers(canonical.id()));
         if (!wanted) {
             return finish();
         }
-        inserted = InsertTabBucket(canonical, accepted);
-        if (!accepted.empty() && !canonical.IsFolder()) {
+        inserted = insertTabBucket(canonical, accepted);
+        if (!accepted.empty() && !canonical.isFolder()) {
             m_flat_bucket_stale = true;
             result.content_changed = true;
         }
@@ -555,18 +555,18 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
     // Metadata half first (D3): the anchor renders whether or not any item
     // passes the filters; the content ops below then target the bucket's
     // settled row.
-    bucket_row = ApplyBucketMetadata(bucket_row, canonical, &result.model_changed, &inserted);
+    bucket_row = applyBucketMetadata(bucket_row, canonical, &result.model_changed, &inserted);
 
     // Content half: a source-scoped replace — remove exactly the rows fetched
     // from this delta's source, then insert the arrivals. A folder holds no
     // item rows (folder-tree D2; the worker discards its items, folder-tree
     // D12).
     if (!isFolderBucket(bucket_row)) {
-        const bool removed = RemoveBucketRows(bucket_row, [&source](const Item &item) {
-            return FetchSourceKey::ForLocation(item.location()) == source;
+        const bool removed = removeBucketRows(bucket_row, [&source](const Item &item) {
+            return FetchSourceKey::forLocation(item.location()) == source;
         });
         if (!accepted.empty()) {
-            InsertArrivals(bucket_row, accepted);
+            insertArrivals(bucket_row, accepted);
         }
 
         if (removed || !accepted.empty()) {
@@ -581,8 +581,8 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
     // folder it was the last present member of (folder-tree D7). Unfiltered
     // searches keep the empty row (emptyDeltaEmptiesBucketWithoutRemovingIt).
     // The one emptiness predicate keeps a folder with members (folder-tree D7).
-    if (m_filtered && IsEmptyForFilter(bucket_row)) {
-        RemoveTabBucket(bucket_row, true);
+    if (m_filtered && isEmptyForFilter(bucket_row)) {
+        removeTabBucket(bucket_row, true);
         return finish();
     }
 
@@ -592,13 +592,13 @@ Search::DeltaApplication Search::ApplyTabDelta(const ItemLocation &location, con
     // covers the expanded-but-invalid corner.
     Bucket &bucket = m_bucket_by_tab[bucket_row];
     if (result.content_changed && bucket.expanded() && !bucket.sorted()) {
-        m_model.ResortBucket(bucket_row);
+        m_model.resortBucket(bucket_row);
     }
 
     return finish();
 }
 
-Search::DeltaApplication Search::ApplyFlatDelta(const FetchSourceKey &source, const Items &accepted)
+Search::DeltaApplication Search::applyFlatDelta(const FetchSourceKey &source, const Items &accepted)
 {
     DeltaApplication result;
     if (m_bucket_by_item.empty()) {
@@ -610,18 +610,18 @@ Search::DeltaApplication Search::ApplyFlatDelta(const FetchSourceKey &source, co
     // batches — never a per-run vector splice against the collection-sized
     // item vector.
     Bucket &flat = m_bucket_by_item.front();
-    const Column *merge_column = flat.sorted() ? columnAt(m_model.GetSortColumn()) : nullptr;
-    const Items removed_items = flat.ReplaceSourceRows(
+    const Column *merge_column = flat.sorted() ? columnAt(m_model.getSortColumn()) : nullptr;
+    const Items removed_items = flat.replaceSourceRows(
         [&source](const Item &item) {
-            return FetchSourceKey::ForLocation(item.location()) == source;
+            return FetchSourceKey::forLocation(item.location()) == source;
         },
         accepted,
         merge_column,
-        m_model.GetSortOrder(),
-        [this](int first, int last) { m_model.BeginRemoveItemRows(0, first, last); },
-        [this] { m_model.EndRemoveItemRows(); },
-        [this](int first, int last) { m_model.BeginInsertItemRows(0, first, last); },
-        [this] { m_model.EndInsertItemRows(); });
+        m_model.getSortOrder(),
+        [this](int first, int last) { m_model.beginRemoveItemRows(0, first, last); },
+        [this] { m_model.endRemoveItemRows(); },
+        [this](int first, int last) { m_model.beginInsertItemRows(0, first, last); },
+        [this] { m_model.endInsertItemRows(); });
     for (const auto &item : removed_items) {
         m_visible_count -= item->count();
     }
@@ -645,18 +645,18 @@ Search::DeltaApplication Search::ApplyFlatDelta(const FetchSourceKey &source, co
     // The merge path preserved sortedness; this covers the invalid corner
     // the append fallback would leave.
     if (result.content_changed && !flat.sorted()) {
-        m_model.ResortBucket(0);
+        m_model.resortBucket(0);
     }
 
     result.processed = true;
     return result;
 }
 
-Search::DeltaApplication Search::ApplyChildReconciliation(
+Search::DeltaApplication Search::applyChildReconciliation(
     const ItemLocation &parent, const std::vector<FetchSourceKey> &expected)
 {
     DeltaApplication result;
-    const auto parent_key = LocationInventory::KeyFor(parent);
+    const auto parent_key = LocationInventory::keyFor(parent);
     if (m_current_mode == ViewMode::ByItem) {
         // The erase becomes row removals scoped to the parent's rows WITHIN the
         // flat bucket — items under the parent's stable key whose fetch source
@@ -668,20 +668,20 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
         const std::set<FetchSourceKey> allowed(expected.begin(), expected.end());
         // A replace with no arrivals: the order survives, and the erase never
         // splices per run.
-        const Items removed_items = m_bucket_by_item.front().ReplaceSourceRows(
+        const Items removed_items = m_bucket_by_item.front().replaceSourceRows(
             [&parent_key, &allowed](const Item &item) {
-                if (LocationInventory::KeyFor(item.location()) != parent_key) {
+                if (LocationInventory::keyFor(item.location()) != parent_key) {
                     return false;
                 }
-                return !allowed.contains(FetchSourceKey::ForLocation(item.location()));
+                return !allowed.contains(FetchSourceKey::forLocation(item.location()));
             },
             Items{},
             nullptr,
-            m_model.GetSortOrder(),
-            [this](int first, int last) { m_model.BeginRemoveItemRows(0, first, last); },
-            [this] { m_model.EndRemoveItemRows(); },
-            [this](int first, int last) { m_model.BeginInsertItemRows(0, first, last); },
-            [this] { m_model.EndInsertItemRows(); });
+            m_model.getSortOrder(),
+            [this](int first, int last) { m_model.beginRemoveItemRows(0, first, last); },
+            [this] { m_model.endRemoveItemRows(); },
+            [this](int first, int last) { m_model.beginInsertItemRows(0, first, last); },
+            [this] { m_model.endInsertItemRows(); });
         for (const auto &item : removed_items) {
             m_visible_count -= item->count();
         }
@@ -694,14 +694,14 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
         return result;
     }
 
-    int bucket_row = FindBucketRow(parent_key);
+    int bucket_row = findBucketRow(parent_key);
     const ItemLocation &canonical = canonicalLocation(parent);
     if ((bucket_row >= 0)
-        && (m_bucket_by_tab[bucket_row].location().IsFolder() != canonical.IsFolder())) {
+        && (m_bucket_by_tab[bucket_row].location().isFolder() != canonical.isFolder())) {
         // A kind change (folder <-> tab) is a different row kind
         // (folder-tree D5): the bucket leaves; a later delta or the snapshot
         // inserts it anew.
-        if (RemoveTabBucket(bucket_row, true)) {
+        if (removeTabBucket(bucket_row, true)) {
             m_flat_bucket_stale = true;
             result.content_changed = true;
         }
@@ -713,8 +713,8 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
         return result;
     }
     std::vector<std::uint64_t> inserted;
-    bucket_row = ApplyBucketMetadata(bucket_row, canonical, &result.model_changed, &inserted);
-    result.inserted_bucket_rows = InsertedRows(inserted);
+    bucket_row = applyBucketMetadata(bucket_row, canonical, &result.model_changed, &inserted);
+    result.inserted_bucket_rows = insertedRows(inserted);
     if (isFolderBucket(bucket_row)) {
         result.processed = true; // a folder holds no item rows (folder-tree D2)
         return result;
@@ -723,8 +723,8 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
     // The erase becomes row removals scoped to the parent's bucket (D3):
     // already source-predicate-shaped — keys outside the expected set.
     const std::set<FetchSourceKey> allowed(expected.begin(), expected.end());
-    const bool removed = RemoveBucketRows(bucket_row, [&allowed](const Item &item) {
-        return !allowed.contains(FetchSourceKey::ForLocation(item.location()));
+    const bool removed = removeBucketRows(bucket_row, [&allowed](const Item &item) {
+        return !allowed.contains(FetchSourceKey::forLocation(item.location()));
     });
     if (removed) {
         m_flat_bucket_stale = true;
@@ -732,16 +732,16 @@ Search::DeltaApplication Search::ApplyChildReconciliation(
         result.model_changed = true;
         // Same filtered-empty convergence as the content delta, through the one
         // emptiness predicate (folder-tree D7).
-        if (m_filtered && IsEmptyForFilter(bucket_row)) {
-            RemoveTabBucket(bucket_row, true);
-            result.inserted_bucket_rows = InsertedRows(inserted);
+        if (m_filtered && isEmptyForFilter(bucket_row)) {
+            removeTabBucket(bucket_row, true);
+            result.inserted_bucket_rows = insertedRows(inserted);
         }
     }
     result.processed = true;
     return result;
 }
 
-Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &published)
+Search::SnapshotReconciliation Search::reconcileFinalSnapshot(const Items &published)
 {
     SnapshotReconciliation result;
     if (auto &probes = ModelProbes::instance(); probes.enabled) {
@@ -764,7 +764,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     Items accepted;
     const bool by_item = (m_current_mode == ViewMode::ByItem);
     for (const auto &item : published) {
-        if (!MatchesActiveFilters(*item)) {
+        if (!matchesActiveFilters(*item)) {
             continue;
         }
         state.emplace(item.get(), kAccepted);
@@ -799,17 +799,17 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
                 missing.push_back(item);
             }
         }
-        const Column *merge_column = flat.sorted() ? columnAt(m_model.GetSortColumn()) : nullptr;
+        const Column *merge_column = flat.sorted() ? columnAt(m_model.getSortColumn()) : nullptr;
         const auto gone = [&state](const Item &item) { return !state.contains(&item); };
-        const Items removed_items = flat.ReplaceSourceRows(
+        const Items removed_items = flat.replaceSourceRows(
             gone,
             missing,
             merge_column,
-            m_model.GetSortOrder(),
-            [this](int first, int last) { m_model.BeginRemoveItemRows(0, first, last); },
-            [this] { m_model.EndRemoveItemRows(); },
-            [this](int first, int last) { m_model.BeginInsertItemRows(0, first, last); },
-            [this] { m_model.EndInsertItemRows(); });
+            m_model.getSortOrder(),
+            [this](int first, int last) { m_model.beginRemoveItemRows(0, first, last); },
+            [this] { m_model.endRemoveItemRows(); },
+            [this](int first, int last) { m_model.beginInsertItemRows(0, first, last); },
+            [this] { m_model.endInsertItemRows(); });
         for (const auto &item : removed_items) {
             m_visible_count -= item->count();
         }
@@ -827,7 +827,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         // Defensive: the flat bucket must never keep stale order past the
         // reconciliation (staleOrderNeverSurvivesDelta's corner).
         if (result.content_changed && !flat.sorted()) {
-            m_model.ResortBucket(0);
+            m_model.resortBucket(0);
         }
         m_items_dirty = false; // authoritative
         return result;
@@ -838,14 +838,14 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     // (filtered searches still hide empty buckets), and the folders
     // present members need (folder-tree D2).
     const std::uint64_t ops_before = m_structural_ops;
-    const std::map<LocationInventory::Key, Bucket> target = GroupByTab(accepted);
+    const std::map<LocationInventory::Key, Bucket> target = groupByTab(accepted);
 
     // A surviving bucket keeps its key and its kind (folder or tab,
     // folder-tree D5); a kind change is a deletion plus a new listing.
     const auto survives = [&target](const Bucket &bucket) {
-        const auto it = target.find(LocationInventory::KeyFor(bucket.location()));
+        const auto it = target.find(LocationInventory::keyFor(bucket.location()));
         return (it != target.end())
-               && (it->second.location().IsFolder() == bucket.location().IsFolder());
+               && (it->second.location().isFolder() == bucket.location().isFolder());
     };
 
     // Deleted tab buckets leave first — rows and bucket as one removal (the
@@ -853,12 +853,12 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     // wait until membership has settled (folder-tree D7).
     for (int row = static_cast<int>(m_bucket_by_tab.size()) - 1; row >= 0; --row) {
         const Bucket &bucket = m_bucket_by_tab[row];
-        if (survives(bucket) || bucket.location().IsFolder()) {
+        if (survives(bucket) || bucket.location().isFolder()) {
             continue;
         }
         // Item rows leave with the bucket; an empty deleted bucket is a
         // model-only change, which must not mark the flat bucket stale.
-        if (RemoveTabBucket(row, false)) {
+        if (removeTabBucket(row, false)) {
             result.content_changed = true;
         }
     }
@@ -871,12 +871,12 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         if (!survives(bucket)) {
             continue;
         }
-        const ItemLocation &canonical = target.at(LocationInventory::KeyFor(bucket.location()))
+        const ItemLocation &canonical = target.at(LocationInventory::keyFor(bucket.location()))
                                             .location();
-        const bool rendered_changed = !bucket.location().RendersSameAs(canonical);
-        bucket.SetLocation(canonical);
+        const bool rendered_changed = !bucket.location().rendersSameAs(canonical);
+        bucket.setLocation(canonical);
         if (rendered_changed) {
-            m_model.EmitBucketMetadataChanged(static_cast<int>(row));
+            m_model.emitBucketMetadataChanged(static_cast<int>(row));
             result.model_changed = true;
         }
     }
@@ -890,7 +890,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         }
     }
     for (const std::uint64_t serial : deleted_folders) {
-        RemoveTabBucket(rowForSerial(serial), false);
+        removeTabBucket(rowForSerial(serial), false);
     }
 
     // Membership and order settled via move ops. bucketDisplayLess is a TOTAL
@@ -898,8 +898,8 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     // needed" is exactly the in-order check: the clean snapshot pays one pass
     // over the tabs, and only a displaced one pays the settle, which is
     // O(tabs²).
-    if (!TabTreeInOrder()) {
-        SettleTabTree();
+    if (!tabTreeInOrder()) {
+        settleTabTree();
     }
 
     // Newly listed buckets, at their tree positions (the vector is in tree
@@ -909,15 +909,15 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     // serials and resolve them to final rows at the end.
     std::vector<std::uint64_t> inserted_serials;
     for (const auto &[key, bucket] : target) {
-        if (FindBucketRow(key) >= 0) {
+        if (findBucketRow(key) >= 0) {
             continue;
         }
         const ItemLocation &canonical = bucket.location();
         const Items &bucket_items = bucket.items();
-        const auto inserted = InsertTabBucket(canonical, bucket_items);
+        const auto inserted = insertTabBucket(canonical, bucket_items);
         inserted_serials.insert(inserted_serials.end(), inserted.begin(), inserted.end());
         result.model_changed = true;
-        if (!bucket_items.empty() && !canonical.IsFolder()) {
+        if (!bucket_items.empty() && !canonical.isFolder()) {
             result.content_changed = true;
         }
     }
@@ -940,7 +940,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
         // One reference throughout: only the bucket's item rows change below.
         const Bucket &bucket = m_bucket_by_tab[row];
         const ItemLocation &bucket_location = bucket.location();
-        bool bucket_changed = RemoveBucketRows(row, [&state, &bucket_location](const Item &item) {
+        bool bucket_changed = removeBucketRows(row, [&state, &bucket_location](const Item &item) {
             if (!state.contains(&item)) {
                 return true;
             }
@@ -948,7 +948,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
             return (location.type() != bucket_location.type())
                    || (location.id() != bucket_location.id());
         });
-        const auto it = target.find(LocationInventory::KeyFor(bucket_location));
+        const auto it = target.find(LocationInventory::keyFor(bucket_location));
         if (it != target.end()) {
             for (const auto &item : bucket.items()) {
                 const auto entry = state.find(item.get());
@@ -963,7 +963,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
                 }
             }
             if (!missing.empty()) {
-                InsertArrivals(row, missing);
+                insertArrivals(row, missing);
                 bucket_changed = true;
             }
         }
@@ -973,7 +973,7 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
             // Defensive, like the delta path: a visible bucket never keeps
             // stale order past the reconciliation.
             if (bucket.expanded() && !bucket.sorted()) {
-                m_model.ResortBucket(row);
+                m_model.resortBucket(row);
             }
         }
     }
@@ -986,26 +986,26 @@ Search::SnapshotReconciliation Search::ReconcileFinalSnapshot(const Items &publi
     if (m_structural_ops != ops_before) {
         result.model_changed = true;
     }
-    result.inserted_bucket_rows = InsertedRows(inserted_serials);
+    result.inserted_bucket_rows = insertedRows(inserted_serials);
     return result;
 }
 
-bool Search::UsesBuyoutDependentFilter() const
+bool Search::usesBuyoutDependentFilter() const
 {
     for (const qsizetype index : m_filter_catalog.buyoutDependentIndices()) {
-        if (TakesPart(index)) {
+        if (takesPart(index)) {
             return true;
         }
     }
     return false;
 }
 
-bool Search::MatchesActiveFilters(const Item &item)
+bool Search::matchesActiveFilters(const Item &item)
 {
     if (!m_matcher) {
         m_matcher.emplace();
         for (qsizetype index = 0; index < filterStateCount(); ++index) {
-            if (TakesPart(index)) {
+            if (takesPart(index)) {
                 m_matcher->add(m_filter_catalog[index], filterStateAt(index));
             }
         }
@@ -1015,15 +1015,15 @@ bool Search::MatchesActiveFilters(const Item &item)
 
 const ItemLocation &Search::canonicalLocation(const ItemLocation &embedded) const
 {
-    return m_location_inventory ? m_location_inventory->Canonical(embedded) : embedded;
+    return m_location_inventory ? m_location_inventory->canonical(embedded) : embedded;
 }
 
-void Search::RenameCaption(const QString &newName)
+void Search::renameCaption(const QString &newName)
 {
     m_caption = newName;
 }
 
-QString Search::GetCaption() const
+QString Search::getCaption() const
 {
     // Until it has filtered once it has no count to show.
     if (m_bucket_by_item.empty()) {
@@ -1032,17 +1032,17 @@ QString Search::GetCaption() const
     return QString("%1 [%2]").arg(m_caption).arg(m_visible_count);
 }
 
-ItemLocation Search::GetTabLocation(const QModelIndex &index) const
+ItemLocation Search::getTabLocation(const QModelIndex &index) const
 {
     if (!index.isValid()) {
         return ItemLocation();
     }
-    const ItemsModel::RowRef ref = m_model.Locate(index);
+    const ItemsModel::RowRef ref = m_model.locate(index);
     if (ref.isItem()) {
         // If index represents an item, get location from item as view may be on 'item' view
         // where bucket location doesn't match items location
         const Bucket &b = bucket(ref.bucket_row);
-        if (b.has_item(ref.item_row)) {
+        if (b.hasItem(ref.item_row)) {
             return b.item(ref.item_row)->location();
         } else {
             spdlog::warn("GetTabLocation(): parent bucket {} does not have {} items",
@@ -1058,7 +1058,7 @@ ItemLocation Search::GetTabLocation(const QModelIndex &index) const
     return ItemLocation();
 }
 
-void Search::SetViewMode(ViewMode mode)
+void Search::setViewMode(ViewMode mode)
 {
     if (mode == m_current_mode) {
         return;
@@ -1077,17 +1077,17 @@ void Search::SetViewMode(ViewMode mode)
             if (m_flat_bucket_stale && !m_bucket_by_item.empty()) {
                 Bucket &flat = m_bucket_by_item.front();
                 Bucket rebuilt{ItemLocation()};
-                rebuilt.SetSerial(flat.serial());
-                rebuilt.AddItems(items());
+                rebuilt.setSerial(flat.serial());
+                rebuilt.addItems(items());
                 flat = std::move(rebuilt);
                 m_flat_bucket_stale = false;
             }
             // The flat bucket is always materialized (D2 rule 6):
             // establish its order now if invalid — the reset leaves
             // nothing else to sort it before it paints.
-            const Column *col = columnAt(m_model.GetSortColumn());
+            const Column *col = columnAt(m_model.getSortColumn());
             if (col && !m_bucket_by_item.empty() && !m_bucket_by_item.front().sorted()) {
-                m_bucket_by_item.front().Sort(*col, m_model.GetSortOrder());
+                m_bucket_by_item.front().sort(*col, m_model.getSortOrder());
             }
         } else if (m_tab_buckets_stale) {
             // By-Item deltas maintained the flat bucket only: the By-Tab side
@@ -1096,24 +1096,24 @@ void Search::SetViewMode(ViewMode mode)
             // Arriving buckets start collapsed with invalid flags; the caller's
             // expansion restore sorts exactly the buckets it expands (D2 rule
             // 2).
-            RebuildTabBucketsFromFlat();
+            rebuildTabBucketsFromFlat();
         }
     }
-    RebuildRowLookups();
+    rebuildRowLookups();
     // Arriving By-Tab buckets start collapsed after the reset; expansion
     // restore sorts the ones whose flags are invalid (D2 rule 2).
-    m_model.SetSorted(true);
+    m_model.setSorted(true);
     m_model.endUpdate();
 }
 
-void Search::RebuildTabBucketsFromFlat()
+void Search::rebuildTabBucketsFromFlat()
 {
     // The same grouping FilterItems performs, minus the filter loop:
     // membership is exactly the flat bucket's contents, rendered against
     // the canonical inventory — so metadata deltas that arrived while
     // By-Item was active land here.
     static const Items no_items;
-    InstallTabBuckets(
-        GroupByTab(m_bucket_by_item.empty() ? no_items : m_bucket_by_item.front().items()));
+    installTabBuckets(
+        groupByTab(m_bucket_by_item.empty() ? no_items : m_bucket_by_item.front().items()));
     m_tab_buckets_stale = false;
 }

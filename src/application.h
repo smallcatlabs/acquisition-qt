@@ -60,11 +60,11 @@ struct OpenedGlobalStore
 // version is then recorded in the store, unless the backup failed: then the
 // next start tries again, and no session may start on the data. A backup
 // that was made is announced, in the log and in what is returned.
-OpenedGlobalStore OpenGlobalStore(const QDir &dataDir, Setting<QString> &version_setting);
+OpenedGlobalStore openGlobalStore(const QDir &dataDir, Setting<QString> &version_setting);
 
 // Gives the application its name and version, whatever the executable is
 // called. Called by main() before anything asks for a standard path.
-void SetApplicationIdentity();
+void setApplicationIdentity();
 
 struct MainWindowDeleter
 {
@@ -90,11 +90,11 @@ public:
     Application(const Application &) = delete;
     Application &operator=(const Application &) = delete;
 
-    void ClearSessionId();
-    void SetSessionId(const QString &poesessid);
-    void SetTheme(const QString &theme);
-    void OnLogin(const SessionIdentity &identity);
-    void OnItemsRefreshed(bool initial_refresh);
+    void clearSessionId();
+    void setSessionId(const QString &poesessid);
+    void setTheme(const QString &theme);
+    void onLogin(const SessionIdentity &identity);
+    void onItemsRefreshed(bool initial_refresh);
 
 private:
     // The single test-only seam into Application (#378), as for the worker:
@@ -163,27 +163,27 @@ private:
     CoreServices &core() const;
 
     inline AppSettings &settings() const { return *core().settings; }
-    inline NetworkManager &network_manager() const { return *core().network_manager; }
-    inline UpdateChecker &update_checker() const { return *core().update_checker; }
-    inline OAuthManager &oauth_manager() const { return *core().oauth_manager; }
+    inline NetworkManager &networkManager() const { return *core().network_manager; }
+    inline UpdateChecker &updateChecker() const { return *core().update_checker; }
+    inline OAuthManager &oauthManager() const { return *core().oauth_manager; }
     inline RePoE &repoe() const { return *core().repoe; }
-    inline ImageCache &image_cache() const { return *core().image_cache; }
-    inline GameArtwork &game_artwork() const { return *core().game_artwork; }
+    inline ImageCache &imageCache() const { return *core().image_cache; }
+    inline GameArtwork &gameArtwork() const { return *core().game_artwork; }
     inline LoginDialog &login() const { return *core().login; }
 
     UserSession &session() const;
 
     inline UserStore &userstore() const { return *session().userstore; }
-    inline RateLimiter &rate_limiter() const { return *session().rate_limiter; }
-    inline BuyoutManager &buyout_manager() const { return *session().buyout_manager; }
-    inline ItemsManager &items_manager() const { return *session().items_manager; }
-    inline RefreshWorker &items_worker() const { return *session().items_worker; }
+    inline RateLimiter &rateLimiter() const { return *session().rate_limiter; }
+    inline BuyoutManager &buyoutManager() const { return *session().buyout_manager; }
+    inline ItemsManager &itemsManager() const { return *session().items_manager; }
+    inline RefreshWorker &itemsWorker() const { return *session().items_worker; }
     inline Shop &shop() const { return *session().shop; }
-    inline CurrencyManager &currency_manager() const { return *session().currency_manager; }
-    inline MainWindow &main_window() const { return *session().main_window; }
+    inline CurrencyManager &currencyManager() const { return *session().currency_manager; }
+    inline MainWindow &mainWindow() const { return *session().main_window; }
 
-    void InitCoreServices(std::unique_ptr<NetworkManager> network_manager);
-    void InitUserSession(const SessionIdentity &identity, std::unique_ptr<UserStore> store);
+    void initCoreServices(std::unique_ptr<NetworkManager> network_manager);
+    void initUserSession(const SessionIdentity &identity, std::unique_ptr<UserStore> store);
 
     // Declared before the session, whose rate limiter and shop hold it.
     std::unique_ptr<RateLimit::Scheduler> m_clock;

@@ -16,14 +16,14 @@
 // one the game data files as the Labyrinth's (GameData::EnchantmentSourceOf)
 // and the item one of the four the font took. Without game data, or on a
 // base it does not know, the rule says nothing.
-std::optional<QString> LabyrinthEnchantmentLegacy(const LegacySubject &subject)
+std::optional<QString> labyrinthEnchantmentLegacy(const LegacySubject &subject)
 {
     static const QStringList categories{"helmets", "gloves", "boots", "belts"};
     if (!categories.contains(subject.item.category())) {
         return std::nullopt;
     }
-    for (const QString &line : subject.item.text_mods(ModSection::Enchant)) {
-        if (subject.game_data.EnchantmentSourceOf(line) == EnchantmentSource::Labyrinth) {
+    for (const QString &line : subject.item.textMods(ModSection::Enchant)) {
+        if (subject.game_data.enchantmentSourceOf(line) == EnchantmentSource::Labyrinth) {
             return QStringLiteral("has the Labyrinth enchantment \"%1\"").arg(line.simplified());
         }
     }

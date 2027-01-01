@@ -178,7 +178,7 @@ namespace {
 
     std::shared_ptr<const GameData> affixData(const QByteArray &mods)
     {
-        const auto data = GameData::Build(affixFiles(mods));
+        const auto data = GameData::build(affixFiles(mods));
         if (!data->errors().isEmpty()) {
             qFatal("affixData: %s", qPrintable(data->errors().join('\n')));
         }
@@ -188,44 +188,44 @@ namespace {
     // The side of a line on a rare item of this base type.
     AffixSide sideOn(const GameData &data, const char *base_type, const char *line)
     {
-        return data.SideOf(data.ClassOf(base_type, poe::FrameType::Rare, std::nullopt), line);
+        return data.sideOf(data.classOf(base_type, poe::FrameType::Rare, std::nullopt), line);
     }
 
     QString aPseudoMod()
     {
-        return PseudoMods().begin()->first;
+        return pseudoMods().begin()->first;
     }
 
 } // namespace
 
 void GameDataTest::twoValuesFromDifferentFilesAnswerDifferently()
 {
-    const auto rings = GameData::Build(ringsFiles());
-    const auto amulets = GameData::Build(amuletsFiles());
+    const auto rings = GameData::build(ringsFiles());
+    const auto amulets = GameData::build(amuletsFiles());
     QVERIFY(rings->errors().isEmpty());
     QVERIFY(amulets->errors().isEmpty());
 
-    QCOMPARE(rings->ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(),
+    QCOMPARE(rings->classOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(),
              QString("rings"));
-    QCOMPARE(amulets->ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(),
+    QCOMPARE(amulets->classOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(),
              QString("amulets"));
     // Captured Beasts is the application's own class (#561).
-    QCOMPARE(rings->item_categories(), QStringList({"Captured Beasts", "Life Flasks", "Rings"}));
-    QCOMPARE(amulets->item_categories(), QStringList({"Amulets", "Captured Beasts"}));
-    QCOMPARE(rings->BaseTypesOfClass("Ring"), QStringList({"Gold Ring"}));
-    QVERIFY(amulets->BaseTypesOfClass("Ring").isEmpty());
+    QCOMPARE(rings->itemCategories(), QStringList({"Captured Beasts", "Life Flasks", "Rings"}));
+    QCOMPARE(amulets->itemCategories(), QStringList({"Amulets", "Captured Beasts"}));
+    QCOMPARE(rings->baseTypesOfClass("Ring"), QStringList({"Gold Ring"}));
+    QVERIFY(amulets->baseTypesOfClass("Ring").isEmpty());
 
-    QVERIFY(rings->ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).path_of_building);
+    QVERIFY(rings->classOf("Gold Ring", poe::FrameType::Rare, std::nullopt).path_of_building);
     QVERIFY(
-        rings->ClassOf("Small Life Flask", poe::FrameType::Normal, std::nullopt).path_of_building);
-    QVERIFY(!amulets->ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).path_of_building);
+        rings->classOf("Small Life Flask", poe::FrameType::Normal, std::nullopt).path_of_building);
+    QVERIFY(!amulets->classOf("Gold Ring", poe::FrameType::Rare, std::nullopt).path_of_building);
 
-    QVERIFY(rings->IsModName("#% increased Rarity of Items found"));
-    QVERIFY(!rings->IsModName("+# to maximum Life"));
-    QVERIFY(amulets->IsModName("+# to maximum Life"));
-    QVERIFY(!amulets->IsModName("#% increased Rarity of Items found"));
-    QVERIFY(rings->mod_names().contains("#% increased Rarity of Items found"));
-    QVERIFY(!amulets->mod_names().contains("#% increased Rarity of Items found"));
+    QVERIFY(rings->isModName("#% increased Rarity of Items found"));
+    QVERIFY(!rings->isModName("+# to maximum Life"));
+    QVERIFY(amulets->isModName("+# to maximum Life"));
+    QVERIFY(!amulets->isModName("#% increased Rarity of Items found"));
+    QVERIFY(rings->modNames().contains("#% increased Rarity of Items found"));
+    QVERIFY(!amulets->modNames().contains("#% increased Rarity of Items found"));
 
     const QString line = "+52 to maximum Life";
     QVERIFY(!rings->mods().match(line, ModCatalogue::generic(line)));
@@ -240,7 +240,7 @@ void GameDataTest::aFileThatCannotBeParsedLeavesOnlyItsOwnTablesEmpty()
     GameDataFiles files = ringsFiles();
     files.item_classes = "{not json";
     files.stat_translations.push_back("[");
-    const auto data = GameData::Build(files);
+    const auto data = GameData::build(files);
 
     QCOMPARE(data->errors().size(), 2);
     QVERIFY(data->errors().at(0).startsWith("Error parsing RePoE item classes: "));
@@ -248,30 +248,30 @@ void GameDataTest::aFileThatCannotBeParsedLeavesOnlyItsOwnTablesEmpty()
 
     // No class names: nothing the game data names has a category, though
     // the base items loaded. The application's own class is still there.
-    QCOMPARE(data->item_categories(), QStringList({"Captured Beasts"}));
-    QCOMPARE(data->ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(), QString());
-    QCOMPARE(data->BaseTypesOfClass("Ring"), QStringList({"Gold Ring"}));
+    QCOMPARE(data->itemCategories(), QStringList({"Captured Beasts"}));
+    QCOMPARE(data->classOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(), QString());
+    QCOMPARE(data->baseTypesOfClass("Ring"), QStringList({"Gold Ring"}));
     // Gear is known by its influence tags, which went with the classes; the
     // flasks are named in the code.
-    QVERIFY(!data->ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).path_of_building);
+    QVERIFY(!data->classOf("Gold Ring", poe::FrameType::Rare, std::nullopt).path_of_building);
     QVERIFY(
-        data->ClassOf("Small Life Flask", poe::FrameType::Normal, std::nullopt).path_of_building);
+        data->classOf("Small Life Flask", poe::FrameType::Normal, std::nullopt).path_of_building);
 
     // The stat translation file that parsed still gives its names.
-    QVERIFY(data->IsModName("#% increased Rarity of Items found"));
-    QVERIFY(data->IsModName(aPseudoMod()));
+    QVERIFY(data->isModName("#% increased Rarity of Items found"));
+    QVERIFY(data->isModName(aPseudoMod()));
 }
 
 void GameDataTest::noFilesGiveOnlyThePseudoMods()
 {
-    const auto data = GameData::Build({});
+    const auto data = GameData::build({});
     // The item classes, the base items and the mods. No stat translation
     // file was given, so none failed.
     QCOMPARE(data->errors().size(), 3);
-    QCOMPARE(data->item_categories(), QStringList({"Captured Beasts"}));
-    QCOMPARE(data->ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(), QString());
-    QCOMPARE(data->mod_names().size(), qsizetype(PseudoMods().size()));
-    QVERIFY(data->IsModName(aPseudoMod()));
+    QCOMPARE(data->itemCategories(), QStringList({"Captured Beasts"}));
+    QCOMPARE(data->classOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(), QString());
+    QCOMPARE(data->modNames().size(), qsizetype(pseudoMods().size()));
+    QVERIFY(data->isModName(aPseudoMod()));
 }
 
 void GameDataTest::aDefaultValueHoldsOnlyThePseudoMods()
@@ -282,11 +282,11 @@ void GameDataTest::aDefaultValueHoldsOnlyThePseudoMods()
     // lines of its own text.
     const GameData data;
     QVERIFY(data.errors().isEmpty());
-    QCOMPARE(data.item_categories(), QStringList({"Captured Beasts"}));
-    QCOMPARE(data.mod_names().size(), qsizetype(PseudoMods().size()));
-    QVERIFY(data.IsModName(aPseudoMod()));
-    QCOMPARE(data.ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(), QString());
-    QVERIFY(!data.ClassOf("Gold Ring", poe::FrameType::Rare, std::nullopt).path_of_building);
+    QCOMPARE(data.itemCategories(), QStringList({"Captured Beasts"}));
+    QCOMPARE(data.modNames().size(), qsizetype(pseudoMods().size()));
+    QVERIFY(data.isModName(aPseudoMod()));
+    QCOMPARE(data.classOf("Gold Ring", poe::FrameType::Rare, std::nullopt).category(), QString());
+    QVERIFY(!data.classOf("Gold Ring", poe::FrameType::Rare, std::nullopt).path_of_building);
 
     const Item item = makeTestItem(data,
                                    R"json({
@@ -310,8 +310,8 @@ void GameDataTest::aDefaultValueHoldsOnlyThePseudoMods()
     QCOMPARE(modTableOf(item).at("+#% total to Cold Resistance"), 15.0);
     // The line itself is filed under its own text; the total it feeds is not.
     ModNameList own;
-    own.AddOwnTextNames({std::make_shared<Item>(item)});
-    QCOMPARE(own.Matches("resistance", 50),
+    own.addOwnTextNames({std::make_shared<Item>(item)});
+    QCOMPARE(own.matches("resistance", 50),
              QStringList({"+#% to Cold Resistance", "explicit +#% to Cold Resistance"}));
 }
 
@@ -319,7 +319,7 @@ void GameDataTest::aFailedStatTranslationFileIsNamedByItsPlace()
 {
     GameDataFiles files = ringsFiles();
     files.stat_translations.push_back("[");
-    const auto data = GameData::Build(files);
+    const auto data = GameData::build(files);
     QCOMPARE(data->errors().size(), 1);
     const QString place = QString::number(files.stat_translations.size());
     QVERIFY2(data->errors().at(0).startsWith("Unable to parse RePoE stat translations (file "
@@ -363,13 +363,13 @@ void GameDataTest::aStatThatShowsANameGivesNoModName()
     QFETCH(QString, handler);
     QFETCH(QString, string);
     QFETCH(bool, named);
-    const auto data = GameData::Build({.stat_translations = {QString(R"json([
+    const auto data = GameData::build({.stat_translations = {QString(R"json([
         {"English":[{"condition":[{}],"format":["#"],"index_handlers":[["%1"]],
                      "string":"%2"}],
          "ids":["a_stat"]}])json")
                                                                  .arg(handler, string)
                                                                  .toUtf8()}});
-    QCOMPARE(data->NamesMods(), named);
+    QCOMPARE(data->namesMods(), named);
 }
 
 // The site has stats this application has no mod for, as a stat that shows a
@@ -378,12 +378,12 @@ void GameDataTest::aStatThatShowsANameGivesNoModName()
 // after it (#798). The entry is the game data's, version 3.30.0.9.2.
 void GameDataTest::noSiteStatHasAnEmptyName()
 {
-    const auto data = GameData::Build({.stat_translations = {QByteArray(R"json([
+    const auto data = GameData::build({.stat_translations = {QByteArray(R"json([
         {"English":[{"condition":[{},{}],"format":["#","#"],"index_handlers":[[],["mod_value_to_item_class"]],"string":"Unique Boss drops {0} additional Rare {1}"}],"ids":["unique_map_boss_number_of_rare_items_to_drop","unique_map_boss_class_of_rare_items_to_drop"],"trade_stats":[{"id":"explicit.stat_2343216207","text":"Unique Boss drops # additional Rare #","type":"explicit"}]}])json")}});
-    const GameData::TradeStat stat = data->TradeStatOf("explicit.stat_2343216207");
+    const GameData::TradeStat stat = data->tradeStatOf("explicit.stat_2343216207");
     QCOMPARE(stat.text, QString("Unique Boss drops # additional Rare #"));
     QCOMPARE(stat.mod_name, QString());
-    QCOMPARE(data->TradeIdsOf(QString()), QStringList());
+    QCOMPARE(data->tradeIdsOf(QString()), QStringList());
 }
 
 // A session runs on whatever game data loaded, even none (RePoE logs each
@@ -392,7 +392,7 @@ void GameDataTest::noSiteStatHasAnEmptyName()
 // every item: tens of thousands in the log panel.
 void GameDataTest::itemsBuiltFromFilesThatFailedLogNothing()
 {
-    const auto data = GameData::Build({});
+    const auto data = GameData::build({});
     QCOMPARE(data->errors().size(), 3);
 
     const ScopedLogCapture log;
@@ -408,25 +408,25 @@ void GameDataTest::itemsBuiltFromFilesThatFailedLogNothing()
 // whose key comes last wins (#390): the two hand sword.
 void GameDataTest::theFrameChoosesAmongTheClassesOfAName()
 {
-    const auto data = GameData::Build(realFiles());
+    const auto data = GameData::build(realFiles());
     QVERIFY(data->errors().isEmpty());
 
-    const GameData::ItemClass gem = data->ClassOf("Energy Blade", poe::FrameType::Gem, std::nullopt);
+    const GameData::ItemClass gem = data->classOf("Energy Blade", poe::FrameType::Gem, std::nullopt);
     QCOMPARE(gem.base_name, QString("Energy Blade"));
     QCOMPARE(gem.name, QString("Skill Gems"));
     QCOMPARE(gem.category(), QString("skill gems"));
     QVERIFY(!gem.path_of_building);
 
-    const GameData::ItemClass sword = data->ClassOf("Energy Blade",
+    const GameData::ItemClass sword = data->classOf("Energy Blade",
                                                     poe::FrameType::Unique,
                                                     std::nullopt);
     QCOMPARE(sword.name, QString("Two Hand Swords"));
     QVERIFY(sword.path_of_building);
-    QCOMPARE(data->ClassOf("Energy Blade", std::nullopt, std::nullopt).name,
+    QCOMPARE(data->classOf("Energy Blade", std::nullopt, std::nullopt).name,
              QString("Two Hand Swords"));
 
     // A frame that fits none of a name's entries chooses nothing.
-    QCOMPARE(data->ClassOf("Gold Ring", poe::FrameType::Gem, std::nullopt).name, QString("Rings"));
+    QCOMPARE(data->classOf("Gold Ring", poe::FrameType::Gem, std::nullopt).name, QString("Rings"));
 }
 
 // #551: the game's reply gives a mod's text and no side; the game's own copy
@@ -439,7 +439,7 @@ void GameDataTest::theFrameChoosesAmongTheClassesOfAName()
 // ring of #551, a Suffix by the game's copy.
 void GameDataTest::aLineHasTheSideEveryModThatCanShowItTakes()
 {
-    const auto data = GameData::Build(realFiles());
+    const auto data = GameData::build(realFiles());
     QVERIFY2(data->errors().isEmpty(), qPrintable(data->errors().join('\n')));
 
     QCOMPARE(sideOn(*data, "Convoking Wand", "Minions have +37% to Critical Strike Multiplier"),
@@ -471,7 +471,7 @@ void GameDataTest::aLineHasTheSideEveryModThatCanShowItTakes()
 // quality by the side it is told.
 void GameDataTest::aLineWhoseModsTakeBothSidesHasNone()
 {
-    const auto data = GameData::Build(realFiles());
+    const auto data = GameData::build(realFiles());
     QCOMPARE(sideOn(*data, "Iron Hat", "+11% to Item Rarity"), AffixSide::Undecided);
     QCOMPARE(sideOn(*data, "Gold Ring", "+11% to Item Rarity"), AffixSide::Undecided);
     // Another line of the same helmet has one.
@@ -486,7 +486,7 @@ void GameDataTest::aLineWhoseModsTakeBothSidesHasNone()
 // and none on a ring either, the ring of #551 included.
 void GameDataTest::aModNoItemRollsTodayIsStillAsked()
 {
-    const auto data = GameData::Build(realFiles());
+    const auto data = GameData::build(realFiles());
     for (const char *base_type : {"Iron Greaves", "Iron Hat", "Bone Ring", "Gold Ring"}) {
         QCOMPARE(sideOn(*data, base_type, "+30% to Lightning Resistance"), AffixSide::Undecided);
     }
@@ -498,7 +498,7 @@ void GameDataTest::aModNoItemRollsTodayIsStillAsked()
 // the fossil's mod is asked on the jewel, and the line has no side.
 void GameDataTest::aFossilsModIsAskedOnAJewel()
 {
-    const auto data = GameData::Build(realFiles());
+    const auto data = GameData::build(realFiles());
     QCOMPARE(sideOn(*data, "Viridian Jewel", "13% increased Chaos Damage"), AffixSide::Undecided);
 }
 
@@ -507,7 +507,7 @@ void GameDataTest::aFossilsModIsAskedOnAJewel()
 // prefix (JunMaster2AvoidFreeze2_) and roll it as a suffix: no side.
 void GameDataTest::aCraftIsAskedForEveryLine()
 {
-    const auto data = GameData::Build(realFiles());
+    const auto data = GameData::build(realFiles());
     QCOMPARE(sideOn(*data, "Iron Greaves", "80% chance to Avoid being Frozen"),
              AffixSide::Undecided);
 }
@@ -519,7 +519,7 @@ void GameDataTest::aCraftIsAskedForEveryLine()
 // no ring is asked it.
 void GameDataTest::aClusterJewelsNotableHasItsSide()
 {
-    const auto data = GameData::Build(realFiles());
+    const auto data = GameData::build(realFiles());
     const char *bodyguards = "1 Added Passive Skill is Bodyguards";
     QCOMPARE(sideOn(*data, "Large Cluster Jewel", bodyguards), AffixSide::Prefix);
     QCOMPARE(sideOn(*data, "Viridian Jewel", bodyguards), AffixSide::Undecided);
@@ -556,7 +556,7 @@ void GameDataTest::aModOfABaseItemsDomainIsOnItemsOfThatDomainOnly()
 
     // No base item is of the relics' domain: their mod is asked everywhere,
     // and gear has no side for the line.
-    const auto without_relics = GameData::Build(files);
+    const auto without_relics = GameData::build(files);
     QVERIFY2(without_relics->errors().isEmpty(), qPrintable(without_relics->errors().join('\n')));
     QCOMPARE(life(*without_relics, "Gold Ring"), AffixSide::Undecided);
     QCOMPARE(life(*without_relics, "Small Life Flask"), AffixSide::Suffix);
@@ -565,7 +565,7 @@ void GameDataTest::aModOfABaseItemsDomainIsOnItemsOfThatDomainOnly()
     files.base_items += R"json(,
         "Metadata/Items/Relics/Unused":{"domain":"sanctum_relic","item_class":"Relic",
             "name":"[UNUSED] Relic","release_state":"unreleased","tags":["default"]}})json";
-    const auto data = GameData::Build(files);
+    const auto data = GameData::build(files);
     QVERIFY2(data->errors().isEmpty(), qPrintable(data->errors().join('\n')));
     QCOMPARE(life(*data, "Gold Ring"), AffixSide::Prefix);
     QCOMPARE(life(*data, "Coral Amulet"), AffixSide::Prefix);
@@ -679,7 +679,7 @@ void GameDataTest::aLineIsAskedOfEveryModWhoseTextShowsIt()
             {"English":[{"condition":[{}],"format":["#"],"index_handlers":[[]],
                 "string":"Grants Immunity to Shock for {0} seconds if used while Shocked"}],
              "ids":["local_flask_shock_immunity_if_shocked_s"]}])json");
-        const auto data = GameData::Build(files);
+        const auto data = GameData::build(files);
         if (!data->errors().isEmpty()) {
             qFatal("%s", qPrintable(data->errors().join('\n')));
         }
@@ -756,7 +756,7 @@ void GameDataTest::aModWithoutTextShowsNoLine()
         {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
             "string":"{0}% to all Elemental Resistances"}],
          "ids":["base_resist_all_elements_%"]}])json");
-    const auto data = GameData::Build(files);
+    const auto data = GameData::build(files);
     QVERIFY2(data->errors().isEmpty(), qPrintable(data->errors().join('\n')));
     QCOMPARE(sideOn(*data, "Gold Ring", "+4% to all Elemental Resistances"), AffixSide::Suffix);
 }
@@ -791,7 +791,7 @@ void GameDataTest::theSignOfANumberIsNoPartOfALine()
             {"English":[{"condition":[{}],"format":["#"],"index_handlers":[[]],
                 "string":"{0}% Chance to Block Attack Damage"}],
              "ids":["monster_base_block_%"]}])json");
-        return GameData::Build(files);
+        return GameData::build(files);
     };
     QCOMPARE(sideOn(*build("{" + staffs + "}"), "Gold Ring", "+8% Chance to Block Attack Damage"),
              AffixSide::Suffix);
@@ -824,17 +824,17 @@ void GameDataTest::aTradeStatIsTheModNameTheSiteWrites()
          "ids":["always_poison"],
          "trade_stats":[{"id":"explicit.stat_3885634897",
                          "text":"#% chance to Poison on Hit (Local)","type":"explicit"}]}])json"};
-    const auto data = GameData::Build(files);
+    const auto data = GameData::build(files);
     QCOMPARE(data->errors(), QStringList());
     for (const char *id : {"crafted.stat_1062208444", "explicit.stat_1062208444"}) {
-        QCOMPARE(data->TradeStatOf(id).mod_name, QString("#% increased Armour"));
-        QCOMPARE(data->TradeStatOf(id).text, QString("#% increased Armour (Local)"));
+        QCOMPARE(data->tradeStatOf(id).mod_name, QString("#% increased Armour"));
+        QCOMPARE(data->tradeStatOf(id).text, QString("#% increased Armour (Local)"));
     }
     // Known to the site, and no mod name here.
-    QCOMPARE(data->TradeStatOf("explicit.stat_3885634897").mod_name, QString());
-    QCOMPARE(data->TradeStatOf("explicit.stat_3885634897").text,
+    QCOMPARE(data->tradeStatOf("explicit.stat_3885634897").mod_name, QString());
+    QCOMPARE(data->tradeStatOf("explicit.stat_3885634897").text,
              QString("#% chance to Poison on Hit (Local)"));
-    QCOMPARE(data->TradeStatOf("explicit.stat_1").text, QString());
+    QCOMPARE(data->tradeStatOf("explicit.stat_1").text, QString());
 }
 
 // The mods file is the one an installation from before #551 does not have
@@ -844,16 +844,16 @@ void GameDataTest::withoutTheModsNoLineHasASide()
 {
     GameDataFiles files = realFiles();
     files.mods.clear();
-    const auto no_mods = GameData::Build(files);
+    const auto no_mods = GameData::build(files);
     QCOMPARE(no_mods->errors().size(), 1);
     QVERIFY2(no_mods->errors().at(0).startsWith("Error parsing RePoE mods: "),
              qPrintable(no_mods->errors().at(0)));
     QCOMPARE(sideOn(*no_mods, "Gold Ring", "+21 to Intelligence"), AffixSide::Undecided);
     QCOMPARE(sideOn(*no_mods, "Map (Tier 6)", "Area contains the Viridian Wildwood"),
              AffixSide::Undecided);
-    QCOMPARE(no_mods->ClassOf("Bone Ring", poe::FrameType::Rare, std::nullopt).name,
+    QCOMPARE(no_mods->classOf("Bone Ring", poe::FrameType::Rare, std::nullopt).name,
              QString("Rings"));
-    QVERIFY(no_mods->IsModName("+#% to Lightning Resistance"));
+    QVERIFY(no_mods->isModName("+#% to Lightning Resistance"));
 }
 
 // A download cut short leaves a mods file that stops in the middle. What
@@ -882,7 +882,7 @@ void GameDataTest::aModsFileThatStopsHalfwayGivesNoSide()
 
     const QByteArray cut = "{" + ring_life + R"json(,
         "OtherRingLife":{"domain":"crafted","generation_ty)json";
-    const auto data = GameData::Build(affixFiles(cut));
+    const auto data = GameData::build(affixFiles(cut));
     QCOMPARE(data->errors().size(), 1);
     QVERIFY2(data->errors().at(0).startsWith("Error parsing RePoE mods: "),
              qPrintable(data->errors().at(0)));
@@ -900,12 +900,12 @@ void GameDataTest::aStatTranslationFileThatFailsLeavesTheSides()
             "spawn_weights":[{"tag":"ring","weight":1000},{"tag":"default","weight":0}],
             "stats":[{"id":"base_maximum_life","max":40,"min":31}],
             "text":"+(31-40) to maximum Life"}})json");
-    QCOMPARE(sideOn(*GameData::Build(files), "Gold Ring", "+35 to maximum Life"), AffixSide::Suffix);
+    QCOMPARE(sideOn(*GameData::build(files), "Gold Ring", "+35 to maximum Life"), AffixSide::Suffix);
 
     files.stat_translations = {"[{\"English\":["};
-    const auto data = GameData::Build(files);
+    const auto data = GameData::build(files);
     QCOMPARE(data->errors().size(), 1);
-    QVERIFY(!data->IsModName("+# to maximum Life"));
+    QVERIFY(!data->isModName("+# to maximum Life"));
     QCOMPARE(sideOn(*data, "Gold Ring", "+35 to maximum Life"), AffixSide::Suffix);
 }
 
@@ -919,10 +919,10 @@ void GameDataTest::withoutTheBaseItemsNoLineHasASide()
             "spawn_weights":[],
             "stats":[{"id":"base_maximum_life","max":40,"min":31}],
             "text":"+(31-40) to maximum Life"}})json");
-    QCOMPARE(sideOn(*GameData::Build(files), "Gold Ring", "+35 to maximum Life"), AffixSide::Suffix);
+    QCOMPARE(sideOn(*GameData::build(files), "Gold Ring", "+35 to maximum Life"), AffixSide::Suffix);
 
     files.base_items.chop(40);
-    const auto data = GameData::Build(files);
+    const auto data = GameData::build(files);
     QCOMPARE(data->errors().size(), 1);
     QVERIFY2(data->errors().at(0).startsWith("Error parsing RePoE base items: "),
              qPrintable(data->errors().at(0)));
@@ -934,9 +934,9 @@ void GameDataTest::withoutTheBaseItemsNoLineHasASide()
 // gave a flask. The entries are real ones (tests/fixtures/repoe/README.md).
 void GameDataTest::anEnchantmentsSourceIsReadFromTheMods()
 {
-    const auto data = GameData::Build(realFiles());
+    const auto data = GameData::build(realFiles());
     QVERIFY2(data->errors().isEmpty(), qPrintable(data->errors().join("; ")));
-    const auto source = [&data](const char *line) { return data->EnchantmentSourceOf(line); };
+    const auto source = [&data](const char *line) { return data->enchantmentSourceOf(line); };
 
     // A mod of the generation type "enchantment", at a value it gives...
     QCOMPARE(source("24% increased Firestorm explosion Area of Effect"),
@@ -978,18 +978,18 @@ void GameDataTest::anEnchantmentsSourceNeedsTheModsWhole()
             "spawn_weights":[{"tag":"helmet","weight":100},{"tag":"default","weight":0}],
             "stats":[{"id":"firestorm_explosion_area_of_effect_+%","max":24,"min":24}],
             "text":"24% increased Firestorm explosion Area of Effect"})json";
-    QCOMPARE(affixData("{" + firestorm + "}")->EnchantmentSourceOf(line),
+    QCOMPARE(affixData("{" + firestorm + "}")->enchantmentSourceOf(line),
              EnchantmentSource::Labyrinth);
 
-    const auto cut = GameData::Build(affixFiles("{" + firestorm + R"json(,
+    const auto cut = GameData::build(affixFiles("{" + firestorm + R"json(,
         "Another":{"domain":"item","generation_ty)json"));
     QCOMPARE(cut->errors().size(), 1);
-    QCOMPARE(cut->EnchantmentSourceOf(line), EnchantmentSource::Other);
+    QCOMPARE(cut->enchantmentSourceOf(line), EnchantmentSource::Other);
 
     GameDataFiles files = realFiles();
     files.mods.clear();
-    QCOMPARE(GameData::Build(files)->EnchantmentSourceOf(line), EnchantmentSource::Other);
-    QCOMPARE(GameData().EnchantmentSourceOf(line), EnchantmentSource::Other);
+    QCOMPARE(GameData::build(files)->enchantmentSourceOf(line), EnchantmentSource::Other);
+    QCOMPARE(GameData().enchantmentSourceOf(line), EnchantmentSource::Other);
 }
 
 ACQ_TEST_GUILESS_MAIN(GameDataTest)

@@ -33,7 +33,7 @@ RateLimitDialog::RateLimitDialog(QWidget *parent, RateLimiter *limiter)
 
     m_queue_flush_timer.setSingleShot(true);
     m_queue_flush_timer.setInterval(kQueueFlushIntervalMsec);
-    connect(&m_queue_flush_timer, &QTimer::timeout, this, &RateLimitDialog::FlushQueueUpdates);
+    connect(&m_queue_flush_timer, &QTimer::timeout, this, &RateLimitDialog::flushQueueUpdates);
 
     // The spaces at the end of the header labels are intentional. Without them,
     // Qt was cutting off the last character or two. I could not figure out how
@@ -76,12 +76,12 @@ RateLimitDialog::RateLimitDialog(QWidget *parent, RateLimiter *limiter)
     setMinimumWidth(600);
     setMinimumHeight(400);
 
-    connect(limiter, &RateLimiter::PolicyUpdate, this, &RateLimitDialog::OnPolicyUpdate);
-    connect(limiter, &RateLimiter::QueueUpdate, this, &RateLimitDialog::OnQueueUpdate);
-    connect(limiter, &RateLimiter::Paused, this, &RateLimitDialog::OnPause);
+    connect(limiter, &RateLimiter::policyUpdate, this, &RateLimitDialog::onPolicyUpdate);
+    connect(limiter, &RateLimiter::queueUpdate, this, &RateLimitDialog::onQueueUpdate);
+    connect(limiter, &RateLimiter::paused, this, &RateLimitDialog::onPause);
 }
 
-void RateLimitDialog::OnPolicyUpdate(const RateLimitPolicy &policy)
+void RateLimitDialog::onPolicyUpdate(const RateLimitPolicy &policy)
 {
     QString queued_state;
 
@@ -109,7 +109,7 @@ void RateLimitDialog::OnPolicyUpdate(const RateLimitPolicy &policy)
             rule_item->setText(2, QString("%1 / %2").arg(state.hits()).arg(limit.hits()));
             rule_item->setText(3, QString::number(limit.period()));
             rule_item->setText(4, QString::number(limit.restriction()));
-            rule_item->setText(5, RateLimit::StatusName(item.status()));
+            rule_item->setText(5, RateLimit::statusName(item.status()));
             rule_item->setExpanded(true);
         }
     }
@@ -124,7 +124,7 @@ void RateLimitDialog::OnPolicyUpdate(const RateLimitPolicy &policy)
     }
 }
 
-void RateLimitDialog::OnQueueUpdate(const QString &policy_name, int queued_requests)
+void RateLimitDialog::onQueueUpdate(const QString &policy_name, int queued_requests)
 {
     m_pending_queue_updates.insert(policy_name, queued_requests);
     // Started only when idle (never restarted): the display is at most one
@@ -134,7 +134,7 @@ void RateLimitDialog::OnQueueUpdate(const QString &policy_name, int queued_reque
     }
 }
 
-void RateLimitDialog::FlushQueueUpdates()
+void RateLimitDialog::flushQueueUpdates()
 {
     // Rows are looked up by name at flush time, not captured at arrival:
     // OnPolicyUpdate replaces the row object wholesale, and a replacement
@@ -155,7 +155,7 @@ void RateLimitDialog::FlushQueueUpdates()
     }
 }
 
-void RateLimitDialog::OnPause(int pause, const QString &policy)
+void RateLimitDialog::onPause(int pause, const QString &policy)
 {
     if (pause <= 0) {
         m_statusLabel->setText("Not rate limited");

@@ -54,7 +54,7 @@ namespace {
         {"name": "two", "shape": "round", "marks": ["new"]}
     ])";
 
-    QJsonValue Json(const QString &text)
+    QJsonValue json(const QString &text)
     {
         return QJsonDocument::fromJson(QString("[%1]").arg(text).toUtf8()).array().at(0);
     }
@@ -136,19 +136,19 @@ void RowSelectorTest::aRowIsSelectedByWhatItSays()
     QFETCH(QString, selected);
     QFETCH(QString, matched_nothing);
 
-    auto asked = RowSelector::Read("things", kKeys, Json(argument));
+    auto asked = RowSelector::read("things", kKeys, json(argument));
     QVERIFY2(asked.has_value(), qPrintable(asked.error_or(QString())));
-    QCOMPARE(asked->asksNothing(), Json(argument).toObject().isEmpty() || argument.contains("null"));
+    QCOMPARE(asked->asksNothing(), json(argument).toObject().isEmpty() || argument.contains("null"));
 
     QStringList names;
-    for (const QJsonValue row : Json(kRows).toArray()) {
+    for (const QJsonValue row : json(kRows).toArray()) {
         asked->sees(row.toObject());
         if (asked->selects(row.toObject())) {
             names << row["name"].toString();
         }
     }
     QCOMPARE(names.join(' '), selected);
-    QCOMPARE(asked->matchedNothing(), Json(matched_nothing).toObject());
+    QCOMPARE(asked->matchedNothing(), json(matched_nothing).toObject());
 }
 
 void RowSelectorTest::whatCannotBeReadIsRefusedWithTheKeysNamed_data()
@@ -186,13 +186,13 @@ void RowSelectorTest::whatCannotBeReadIsRefusedWithTheKeysNamed()
     QFETCH(QString, argument);
     QFETCH(QString, why);
 
-    const auto asked = RowSelector::Read("things", kKeys, Json(argument));
+    const auto asked = RowSelector::read("things", kKeys, json(argument));
     QVERIFY(!asked.has_value());
     // The sentence says what is wrong, then the keys there are by their
     // kind, each kind with what it takes, and then what any key takes.
     QCOMPARE(asked.error(),
              QString("%1: things takes %2. Any key also takes true or false: whether a row says it")
-                 .arg(why, RowKeysListed(kKeys)));
+                 .arg(why, rowKeysListed(kKeys)));
     QVERIFY2(asked.error().contains(
                  "`name`, `shape` (`round` or `square`), `marks` (one exact text, or a "
                  "list of alternatives); `size` ({\"min\": 1, \"max\": 9}, "

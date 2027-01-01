@@ -14,7 +14,7 @@
 #include "itemlegacy/itemlegacy.h"
 #include "itemlocation.h"
 
-const QStringList &RarityChoices()
+const QStringList &rarityChoices()
 {
     static const QStringList choices{kAnyFilterChoice,
                                      "Normal",
@@ -26,12 +26,12 @@ const QStringList &RarityChoices()
     return choices;
 }
 
-const QStringList &LegacyChoices()
+const QStringList &legacyChoices()
 {
     static const QStringList choices = [] {
         QStringList all{kAnyFilterChoice, kAnyLegacyChoice};
-        for (const LegacyKind kind : LegacyKinds()) {
-            all.append(LegacyKindName(kind));
+        for (const LegacyKind kind : legacyKinds()) {
+            all.append(legacyKindName(kind));
         }
         return all;
     }();
@@ -40,12 +40,12 @@ const QStringList &LegacyChoices()
 
 // The sentinel belongs to the filter, not to the item data: it is a choice
 // the form offers, and the matcher never sees it.
-static QStringList CategoryChoices(const GameData &gameData)
+static QStringList categoryChoices(const GameData &gameData)
 {
     QStringList choices{kAnyFilterChoice};
-    const QStringList &classes = gameData.item_categories();
+    const QStringList &classes = gameData.itemCategories();
     // The trade site's sets of classes, when there is a class of the set.
-    for (const ItemCategory &category : ItemCategories()) {
+    for (const ItemCategory &category : itemCategories()) {
         if (std::ranges::any_of(category.classes, [&classes](const QString &name) {
                 return classes.contains(name);
             })) {
@@ -78,12 +78,12 @@ qsizetype FilterCatalog::indexOfKey(const QString &key) const
     return found == m_specs.end() ? -1 : found - m_specs.begin();
 }
 
-void FilterCatalog::SetGameData(const GameData &gameData)
+void FilterCatalog::setGameData(const GameData &gameData)
 {
     for (FilterSpec &spec : m_specs) {
         auto *payload = std::get_if<ComboPayload>(&spec.payload);
         if (payload && (payload->matchKind == ComboMatchKind::CategoryContains)) {
-            payload->choices = CategoryChoices(gameData);
+            payload->choices = categoryChoices(gameData);
         }
     }
 }
@@ -91,7 +91,7 @@ void FilterCatalog::SetGameData(const GameData &gameData)
 // Every filter but the ones that read a price. It is not given the
 // BuyoutManager, so a filter built here cannot read a price; those come in
 // already built and marked (PricedFilter).
-static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gameData)
+static std::vector<FilterSpec> buildSpecs(FilterSpec priced, const GameData &gameData)
 {
     using enum RefreshMode;
 
@@ -159,9 +159,9 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
             group,
             [propertyName](const Item &item) {
                 // Present but not a number reads as 0, as before.
-                return item.property_number(propertyName).value_or(0.0);
+                return item.propertyNumber(propertyName).value_or(0.0);
             },
-            [propertyName](const Item &item) { return item.has_property(propertyName); });
+            [propertyName](const Item &item) { return item.hasProperty(propertyName); });
     };
     const auto defaultProperty = [&minMax](const char *id,
                                            const char *key,
@@ -176,10 +176,10 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
             caption,
             group,
             [propertyName, defaultValue](const Item &item) {
-                return item.property_number(propertyName).value_or(defaultValue);
+                return item.propertyNumber(propertyName).value_or(defaultValue);
             },
             [propertyName](const Item &item) {
-                return item.property_number(propertyName).has_value();
+                return item.propertyNumber(propertyName).has_value();
             },
             defaultValue);
     };
@@ -220,24 +220,24 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
     // character's name.
     specs.push_back(
         text("acquisition.tab", "place", "Tab", FilterGroup::TopForm, [](const Item &item) {
-            return item.location().GetHeader();
+            return item.location().getHeader();
         }));
     specs.push_back(
         text("acquisition.name", "name", "Name", FilterGroup::TopForm, [](const Item &item) {
-            return item.PrettyName();
+            return item.prettyName();
         }));
     specs.push_back(combo("type_filters.category",
                           "category",
                           "Category",
                           FilterGroup::TopForm,
                           ComboMatchKind::CategoryContains,
-                          CategoryChoices(gameData)));
+                          categoryChoices(gameData)));
     specs.push_back(combo("type_filters.rarity",
                           "rarity",
                           "Rarity",
                           FilterGroup::TopForm,
                           ComboMatchKind::Rarity,
-                          RarityChoices()));
+                          rarityChoices()));
     // The groups, the names and the order within a group are the trade
     // site's. A filter the site does not have keeps a name of ours and is
     // last in its group.
@@ -252,7 +252,7 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                                    "Critical Chance",
                                    FilterGroup::Weapon));
     specs.push_back(damage("weapon_filters.dps", "dps", "Damage per Second", [](const Item &item) {
-        return item.DPS();
+        return item.dps();
     }));
     specs.push_back(
         damage("weapon_filters.pdps", "physical_dps", "Physical DPS", [](const Item &item) {
@@ -315,10 +315,10 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         "Map Tier",
         FilterGroup::Map,
         [](const Item &item) {
-            return item.property_number(QStringLiteral("Map Tier")).value_or(0.0);
+            return item.propertyNumber(QStringLiteral("Map Tier")).value_or(0.0);
         },
         [](const Item &item) {
-            return item.property_number(QStringLiteral("Map Tier")).has_value();
+            return item.propertyNumber(QStringLiteral("Map Tier")).has_value();
         }));
     // The site's names for these three begin with "Increased", and two of them
     // are cut to the same text in the form's column.
@@ -415,9 +415,9 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
         "Stack Size",
         FilterGroup::Misc,
         [](const Item &item) { return item.count(); },
-        [](const Item &item) { return item.has_property(QStringLiteral("Stack Size")); }));
+        [](const Item &item) { return item.hasProperty(QStringLiteral("Stack Size")); }));
     specs.push_back(
-        flag("misc_filters.alternate_art", "alternate_art", "Alternate Art", MatchesAltart));
+        flag("misc_filters.alternate_art", "alternate_art", "Alternate Art", matchesAltart));
     // The game's API calls it mutated.
     specs.push_back(flag("misc_filters.mutated", "foulborn", "Foulborn", [](const Item &item) {
         return item.mutated();
@@ -457,14 +457,14 @@ static std::vector<FilterSpec> BuildSpecs(FilterSpec priced, const GameData &gam
                    "Legacy",
                    FilterGroup::Misc,
                    Immediate,
-                   ComboPayload{ComboMatchKind::Legacy, kAnyFilterChoice, LegacyChoices()}});
+                   ComboPayload{ComboMatchKind::Legacy, kAnyFilterChoice, legacyChoices()}});
     specs.push_back(
         FilterSpec{"acquisition.stats", "mods", "Mods", FilterGroup::Mods, Debounced, ModsPayload{}});
     return specs;
 }
 
 // The filters that read a price, each marked buyoutDependent (#268).
-static FilterSpec PricedFilter(const BuyoutManager &buyoutManager)
+static FilterSpec pricedFilter(const BuyoutManager &buyoutManager)
 {
     // Whether the item has a price in force, which is whether its row says
     // `price`.
@@ -474,12 +474,12 @@ static FilterSpec PricedFilter(const BuyoutManager &buyoutManager)
                       FilterGroup::Misc,
                       RefreshMode::Immediate,
                       BoolPayload{[&buyoutManager](const Item &item) {
-                          return buyoutManager.Effective(item).buyout.IsActive();
+                          return buyoutManager.effective(item).buyout.isActive();
                       }},
                       true};
 }
 
-FilterCatalog BuildFilterCatalog(const BuyoutManager &buyoutManager, const GameData &gameData)
+FilterCatalog buildFilterCatalog(const BuyoutManager &buyoutManager, const GameData &gameData)
 {
-    return FilterCatalog(BuildSpecs(PricedFilter(buyoutManager), gameData));
+    return FilterCatalog(buildSpecs(pricedFilter(buyoutManager), gameData));
 }

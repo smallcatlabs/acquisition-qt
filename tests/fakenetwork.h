@@ -91,7 +91,7 @@ public:
         std::shared_ptr<QPromise<RateLimit::FetchOutcome>> promise;
     };
 
-    QFuture<RateLimit::FetchOutcome> SubmitFuture(const QString &endpoint,
+    QFuture<RateLimit::FetchOutcome> submitFuture(const QString &endpoint,
                                                   QNetworkRequest network_request,
                                                   std::stop_token token = {}) override
     {

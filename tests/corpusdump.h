@@ -140,14 +140,14 @@ namespace corpus {
                 translations.push_back(file(name));
             }
         }
-        return GameData::Build({
+        return GameData::build({
             // The item classes are the whole file there too, under its name.
             .item_classes = readFile(dir.filePath("item_classes.min.json")),
             .base_items = file("base_items.min.json"),
             .stat_translations = std::move(translations),
             .mods = file("mods.min.json"),
             .legacy_reference = (game == poe::Game::PathOfExile1)
-                                    ? readFile(LegacyReference::BundledPath())
+                                    ? readFile(LegacyReference::bundledPath())
                                     : QByteArray(),
         });
     }
@@ -218,13 +218,13 @@ namespace corpus {
     // stash index.
     inline bool hasForumShop(const QString &realm)
     {
-        return poe::RealmServes(realm, poe::RealmService::LegacyStashIndex);
+        return poe::realmServes(realm, poe::RealmService::LegacyStashIndex);
     }
 
     // The forum code that links this item in a shop.
     inline QString forumCode(const Item &item)
     {
-        return item.location().GetForumCode(item.location().realm(), kLeague, 0);
+        return item.location().getForumCode(item.location().realm(), kLeague, 0);
     }
 
     // The number of the item's frame as the API sent it, or -1 when it sent
@@ -239,9 +239,9 @@ namespace corpus {
     inline QStringList dumpItem(const Item &item)
     {
         QStringList out;
-        out << "=== " + oneLine(item.PrettyName());
+        out << "=== " + oneLine(item.prettyName());
         out << "id: " + item.id();
-        out << "location: " + item.location().GetHeader()
+        out << "location: " + item.location().getHeader()
                    + (item.location().socketed() ? " (socketed)" : "");
         if (hasForumShop(item.location().realm())) {
             out << "forum code: " + forumCode(item);
@@ -268,7 +268,7 @@ namespace corpus {
         flag(item.split(), "split");
         flag(item.synthesized(), "synthesized");
         flag(item.mutated(), "mutated");
-        flag(item.Wearable(), "path of building item");
+        flag(item.wearable(), "path of building item");
         out << "flags: " + flags.join(", ");
 
         if (item.hasInfluence()) {
@@ -277,24 +277,23 @@ namespace corpus {
         }
         if (!item.note().isEmpty()) {
             out << "note: " + oneLine(item.note())
-                       + (item.HasNotePrice() ? " => " + item.note_price().AsText()
-                                              : " => no price");
+                       + (item.hasNotePrice() ? " => " + item.notePrice().asText() : " => no price");
         }
 
-        if (!item.text_sockets().empty()) {
+        if (!item.textSockets().empty()) {
             QString sockets;
-            for (size_t i = 0; i < item.text_sockets().size(); ++i) {
-                const ItemSocket &socket = item.text_sockets()[i];
+            for (size_t i = 0; i < item.textSockets().size(); ++i) {
+                const ItemSocket &socket = item.textSockets()[i];
                 if (i > 0) {
-                    sockets += (socket.group == item.text_sockets()[i - 1].group) ? "-" : " ";
+                    sockets += (socket.group == item.textSockets()[i - 1].group) ? "-" : " ";
                 }
                 sockets += socketLetter(socket.kind);
             }
             const ItemSocketGroup &all = item.sockets();
             out << QString("sockets: %1 (%2 sockets, %3 linked; r%4 g%5 b%6 w%7)")
                        .arg(sockets)
-                       .arg(item.sockets_cnt())
-                       .arg(item.links_cnt())
+                       .arg(item.socketCount())
+                       .arg(item.linkCount())
                        .arg(all.r)
                        .arg(all.g)
                        .arg(all.b)
@@ -319,16 +318,16 @@ namespace corpus {
                 out << "number without a property: " + oneLine(name) + " = " + number(value);
             }
         }
-        if (item.elemental_damage(0)) {
+        if (item.elementalDamage(0)) {
             QStringList parts;
-            for (size_t n = 0; const ItemPropertyValue *damage = item.elemental_damage(n); ++n) {
+            for (size_t n = 0; const ItemPropertyValue *damage = item.elementalDamage(n); ++n) {
                 parts << QString("%1 (type %2)").arg(damage->str).arg(damage->type);
             }
             out << "elemental damage: " + parts.join(", ");
         }
-        if (item.DPS() != 0.0) {
+        if (item.dps() != 0.0) {
             out << QString("dps: %1 (physical %2, elemental %3, chaos %4)")
-                       .arg(number(item.DPS()),
+                       .arg(number(item.dps()),
                             number(item.pDPS()),
                             number(item.eDPS()),
                             number(item.cDPS()));
@@ -349,15 +348,15 @@ namespace corpus {
             }
         }
 
-        if (item.Wearable()) {
+        if (item.wearable()) {
             out << "path of building:";
-            for (const QString &line : item.GameText().split('\n')) {
+            for (const QString &line : item.gameText().split('\n')) {
                 out << "  " + oneLine(line);
             }
         }
 
         // The tooltip's text, one line for each line break it asks for.
-        QString tooltip = oneLine(GenerateItemInfo(item, QString(), false));
+        QString tooltip = oneLine(generateItemInfo(item, QString(), false));
         tooltip.replace("<br>", "<br>\n");
         tooltip.replace("<hr>", "<hr>\n");
         out << "tooltip:";
@@ -481,10 +480,10 @@ namespace corpus {
                            Currency::CURRENCY_CHAOS_ORB,
                            QDateTime::fromSecsSinceEpoch(1, QTimeZone::UTC));
         for (const auto &item : items) {
-            input.items.push_back({item->PrettyName(), item->location(), price, item->id()});
+            input.items.push_back({item->prettyName(), item->location(), price, item->id()});
             input.tab_index[item->location().id()] = 0;
         }
-        const RenderedShop shop = RenderShop(input);
+        const RenderedShop shop = renderShop(input);
 
         QStringList out;
         out << QString("=== forum shop with every item at ~b/o 1 chaos: %1 page(s), %2 unlinked")
@@ -597,7 +596,7 @@ namespace corpus {
                                       [&reply, &logged_at](const LogCapture::Line &line) {
                                           logged_at[reply.items.size()] << printed(line);
                                       });
-                AppendWireItems(game_data, wire, base, reply.items);
+                appendWireItems(game_data, wire, base, reply.items);
             }
             // With no item: what was logged before the walk, and anything
             // logged after the last item was appended.
@@ -701,18 +700,18 @@ namespace corpus {
                     ++m_uncategorised_items;
                     listed(Listed::NoCategory, at, item->typeLine());
                 }
-                for (const ItemMods &lines : item->text_mods()) {
+                for (const ItemMods &lines : item->textMods()) {
                     for (const QString &line : lines) {
                         ++m_mod_lines;
                         ModTable named;
-                        AddModToTable(game_data, line, named);
+                        addModToTable(game_data, line, named);
                         if (!named.empty()) {
                             continue;
                         }
                         // No mod name of the game data fits. The item
                         // says what becomes of such a line (#429).
                         ModTable filed;
-                        AddModToTable(game_data, line, filed, item->unnamed_lines());
+                        addModToTable(game_data, line, filed, item->unnamedLines());
                         if (filed.empty()) {
                             ++m_unmatched_lines;
                             m_unmatched.insert(oneLine(line));
@@ -726,7 +725,7 @@ namespace corpus {
                 }
                 for (const auto &[name, value] : propertyTextsOf(*item)) {
                     ++m_properties;
-                    if (item->property_number(name)) {
+                    if (item->propertyNumber(name)) {
                         m_numeric_names.insert(name);
                     } else {
                         ++m_text_properties;

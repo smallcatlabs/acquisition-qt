@@ -96,39 +96,39 @@ public:
                         ImageCache &image_cache,
                         const QDir &app_data_dir);
     ~MainWindow();
-    void LoadSettings();
+    void loadSettings();
     // The game data has arrived, before or after the window was built: the
     // search form's category list (#386) and the Mods filter's names are
     // taken from it.
-    void OnGameDataLoaded(std::shared_ptr<const GameData> game_data);
+    void onGameDataLoaded(std::shared_ptr<const GameData> game_data);
     // Newer game data waits for the next start (#644): a note at the right
     // of the status bar says so until then.
-    void OnGameDataUpdateInstalled();
+    void onGameDataUpdateInstalled();
     // The Settings menu downloads and removes the game's own artwork (#982).
-    void OfferGameArtwork(GameArtwork &game_artwork);
+    void offerGameArtwork(GameArtwork &game_artwork);
     // Shows `line`, which says how much space the backups use after this
     // start made one (#292, OpenGlobalStore), at the right of the status
     // bar, where what the status bar says meanwhile does not cover it. A
     // click opens the backups folder, and the line goes.
-    void ShowBackupNotice(const QString &line);
+    void showBackupNotice(const QString &line);
     // The leagues a trade site link can be made for, besides the session's,
     // which is the one chosen (#798).
-    void OfferTradeLeagues(const QStringList &leagues);
+    void offerTradeLeagues(const QStringList &leagues);
     // What the status bar says of the program: its state, and after a colon
     // what it is doing ("Busy: ..."). For the local control's `status`.
-    QString StatusLine() const;
+    QString statusLine() const;
     // A search on the window's filters and its tabs' names, over no items
     // yet. It is no search tab of the window: nothing shows it, keeps it up
     // to date or stores it unless the window adds it to its own (NewSearch,
     // RestoreSearches). The local control builds one for a call and drops
     // it, so what it reads is what a search tab would show.
-    std::unique_ptr<Search> MakeSearch(const QString &caption = {}) const;
+    std::unique_ptr<Search> makeSearch(const QString &caption = {}) const;
     // The window's search tabs, in their order in the tab bar, and the one
     // of them the window shows. For reading: the local control lists them,
     // and copies the filters of one to a search of its own. A tab's place
     // here is what OpenSearch and OnDeleteTabClicked know it by.
-    std::vector<const Search *> SearchTabs() const;
-    const Search *ShownSearchTab() const { return CurrentSearch(); }
+    std::vector<const Search *> searchTabs() const;
+    const Search *shownSearchTab() const { return currentSearch(); }
     // What a search asks that is written in the form one is stored in, its
     // `filters` and `off` (ReadFilters, searchjson.h), read with the window's
     // filters and the mod names its search form offers. The error is one
@@ -136,52 +136,52 @@ public:
     // is, or that the game data has not loaded: until then the Type list has
     // no choices and no modifier has a name. For the local control, which
     // puts it on a search of its own (Search::setFilters).
-    std::expected<SearchFilters, QString> ReadSearchFilters(const QString &json) const;
+    std::expected<SearchFilters, QString> readSearchFilters(const QString &json) const;
     // What ReadSearchFilters reads, said for a caller: every filter of the
     // window with its id, its kind and its choices (DescribeFilters,
     // searchjson.h). The error is the sentence that the game data has not
     // loaded, without which the Type list has no choices to name.
-    std::expected<QString, QString> DescribeSearchFilters() const;
+    std::expected<QString, QString> describeSearchFilters() const;
     // What a search link of the trade site asks (ReadTradeLink, tradelink.h),
     // read with the window's filters and the game data. The error is one
     // sentence that says why there is no search, also while the game data
     // has not loaded. Search::setFilters puts it on a search: the window's
     // button does that with a new search tab (OnTradeLink), the local
     // control with a search of its own.
-    std::expected<TradeSearch, QString> ReadTradeSearch(const QString &link) const;
+    std::expected<TradeSearch, QString> readTradeSearch(const QString &link) const;
     // What `search` asks as a link of the trade site (WriteTradeLink,
     // tradelink.h), for the league chosen beside the button that copies one
     // (OnExportTradeLink). The error is one sentence that says why there is
     // no link: the session is not of Path of Exile 1, or the game data has
     // not loaded.
-    std::expected<TradeLink, QString> TradeLinkTo(const Search &search) const;
+    std::expected<TradeLink, QString> tradeLinkTo(const Search &search) const;
     // The local control (src/control, #930) listens now, or does not, or a
     // tool of it was called: the menu entry is checked while it listens, and
     // a note at the right of the status bar says so and names the tool
     // called last. Where it could not listen, the status bar says for a
     // while why (`problem`).
-    void ShowLocalControl(bool listening, const QString &last_tool, const QString &problem);
+    void showLocalControl(bool listening, const QString &last_tool, const QString &problem);
 
     // Applies an edit the price editor sent to the rows it was entered
     // for, says in the status line what was not applied, and returns what
     // became of the rows: the editor's writer. `last_used` is the currency
     // last used in the editor (PlanPriceEdit).
-    ApplyBuyoutResult OnBuyoutCommitted(const PriceTargets &targets,
+    ApplyBuyoutResult onBuyoutCommitted(const PriceTargets &targets,
                                         const PriceEdit &edit,
                                         const Currency &last_used = Currency());
     // What OnBuyoutCommitted() would do with this edit, and nothing done.
-    PricePlan PlanBuyoutEdit(const PriceTargets &targets,
+    PricePlan planBuyoutEdit(const PriceTargets &targets,
                              const PriceEdit &edit,
                              const Currency &last_used) const;
 
 signals:
-    void UpdateCheckRequested();
-    void SetSessionId(const QString &poesessid);
-    void SetTheme(const QString &theme);
+    void updateCheckRequested();
+    void setSessionId(const QString &poesessid);
+    void setTheme(const QString &theme);
     // The user allows the local control, or no longer does.
-    void SetLocalControl(bool allowed);
+    void setLocalControl(bool allowed);
     // The item details panel wants an image from the image cache.
-    void GetImage(const QString &url);
+    void getImage(const QString &url);
 
 public:
     // Streamed-delta consumers (D3/D4): the active search applies each delta
@@ -189,26 +189,26 @@ public:
     // flat sorted merge in By-Item; every other search is marked items-dirty
     // and refilters when it is next shown. Aggregate reconciliations apply as
     // row removals scoped to the parent's rows.
-    void OnTabRefreshed(const ItemLocation &location, const Items &items);
-    void OnChildrenReconciled(const ItemLocation &parent,
+    void onTabRefreshed(const ItemLocation &location, const Items &items);
+    void onChildrenReconciled(const ItemLocation &parent,
                               const std::vector<FetchSourceKey> &expected);
     // The typed terminal event (M2 D4): closes the selection-intent
     // window on every outcome, terminal failure included (D3).
-    void OnRefreshFinished(const RefreshOutcome &outcome);
+    void onRefreshFinished(const RefreshOutcome &outcome);
     // An update was accepted (RefreshWorker::RefreshStarted). From here to
     // OnRefreshFinished the entries that start a refresh are off: the three
     // of the Tabs menu and Refresh Selected (#930). One refresh runs at a
     // time, and an entry that is off says so before it is chosen, where the
     // worker's refusal said it after, in a box.
-    void OnRefreshStarted();
+    void onRefreshStarted();
 
-    void OnSearchFormChange();
-    void OnDelayedSearchFormChange();
+    void onSearchFormChange();
+    void onDelayedSearchFormChange();
     // Empties every filter of the current search and filters it again at
     // once. The search keeps its name, its view and its tab.
-    void OnClearSearchForm();
+    void onClearSearchForm();
     // Asks for a trade site link and opens its search as a new one (#766).
-    void OnTradeLink();
+    void onTradeLink();
     // Gives a search tab `filters`, shows it filtered, and stores the
     // searches: the one way a search tab comes to hold filters the search
     // form did not write. They go through the form, which shows them and
@@ -229,174 +229,174 @@ public:
     // at every change of tab. Where the filters of the tab it was made in
     // are replaced, it is replaced with them, as Clear drops it
     // (OnClearSearchForm): nothing is applied later.
-    void OpenSearch(const SearchFilters &filters,
+    void openSearch(const SearchFilters &filters,
                     const QString &caption = {},
                     std::optional<int> tab = std::nullopt);
     // Copies the current search as a trade site link for the league chosen
     // beside the button (#798).
-    void OnExportTradeLink();
-    void OnTabChange(int index);
+    void onExportTradeLink();
+    void onTabChange(int index);
     // Passes a fetched image on to the item details panel.
-    void OnImageFetched(const QString &url);
+    void onImageFetched(const QString &url);
     // The final snapshot (M2 D8 signal): background searches are flagged
     // items-dirty and refilter on their own next activation; the active search
     // performs the authoritative row reconciliation (D3), with row operations
     // only, never a reset. Initial population is a reset (D6: nothing to
     // preserve).
-    void OnItemsRefreshed(bool initial_refresh = false);
-    void OnStatusUpdate(ProgramState state, const QString &status);
-    void OnNotifyUser(const QString &message);
-    void OnShopWarning(const QString &message);
+    void onItemsRefreshed(bool initial_refresh = false);
+    void onStatusUpdate(ProgramState state, const QString &status);
+    void onNotifyUser(const QString &message);
+    void onShopWarning(const QString &message);
     // What the login's state means for the user (#500): a note in the status
     // bar whenever it is not Active, and a message when it has ended.
-    void OnLoginStateChanged(OAuthManager::LoginState state);
+    void onLoginStateChanged(OAuthManager::LoginState state);
     // The buyout batch response: one per outer batch boundary
     // (BuyoutManager::BuyoutsChanged).
-    void OnBuyoutsChanged(const BuyoutChangeSet &changes);
-    void ResizeTreeColumns();
-    void ScheduleResizeTreeColumns();
+    void onBuyoutsChanged(const BuyoutChangeSet &changes);
+    void resizeTreeColumns();
+    void scheduleResizeTreeColumns();
     // For the delta path: a non-resetting single-shot debounce, so a refresh
     // burst pays one column resize per interval instead of one per applied
     // delta. Any immediate resize supersedes a pending debounced one
     // (ResizeTreeColumns stops the timer).
-    void ScheduleDeltaResizeTreeColumns();
-    void OnExpandAll();
-    void OnCollapseAll();
+    void scheduleDeltaResizeTreeColumns();
+    void onExpandAll();
+    void onCollapseAll();
     // The context menu's Copy for PoB: the current item, which a
     // right-click makes the clicked row.
-    void OnCopyForPathOfBuilding();
-    void OnCheckAll();
-    void OnUncheckAll();
-    void OnCheckSelected() { CheckSelected(true); }
-    void OnUncheckSelected() { CheckSelected(false); }
-    void OnRenameTabClicked(int index);
+    void onCopyForPathOfBuilding();
+    void onCheckAll();
+    void onUncheckAll();
+    void onCheckSelected() { checkSelected(true); }
+    void onUncheckSelected() { checkSelected(false); }
+    void onRenameTabClicked(int index);
     // Closes the search tab at `index`, a place in SearchTabs(), for good
     // and without a question: its search is stored no more. Where it was
     // the one shown, the tab before it is shown. The window is never
     // without a search tab: closing the last one makes a new one first, as
     // a click on "+" makes one. The tab's menu, a middle click on the tab
     // and the control of #985 (`close_search`) all call it.
-    void OnDeleteTabClicked(int index);
-    void OnRefreshSelected();
-    void OnUpdateAvailable(bool available);
+    void onDeleteTabClicked(int index);
+    void onRefreshSelected();
+    void onUpdateAvailable(bool available);
     // Refreshes the places given, as one update of the selected kind; none
     // given, nothing is started. The window's handler (OnRefreshSelected)
     // and the control of #930 both call it.
-    void RefreshTabs(const std::vector<ItemLocation> &locations);
+    void refreshTabs(const std::vector<ItemLocation> &locations);
     // Fetches the list of the stash tabs and the list of the characters,
     // and no place's items. The window's entry Tabs > Fetch tabs list and
     // the control of #985 (`refresh` with `lists_only`) both call it.
-    void OnFetchTabsList();
+    void onFetchTabsList();
     // Refreshes every stash tab and character: both lists, and the items
     // of every place they name, also of one that was not known. The
     // window's entry Tabs > Refresh all tabs and the control of #985
     // (`refresh` of every place) both call it.
-    void OnRefreshAllTabs();
+    void onRefreshAllTabs();
     // Writes the refresh checkbox of each place given, where the store
     // takes it, and redraws the checkboxes. The window's handlers
     // (OnCheckAll, OnUncheckAll, CheckSelected) and the control of #930
     // all call it.
-    void SetTabsChecked(const std::vector<ItemLocation> &locations, bool value);
+    void setTabsChecked(const std::vector<ItemLocation> &locations, bool value);
 
 private: // reactions to the menus' signals
     // Tabs menu actions
-    void OnRefreshCheckedTabs();
-    void OnSetAutomaticTabRefresh();
-    void OnSetTabRefreshInterval();
+    void onRefreshCheckedTabs();
+    void onSetAutomaticTabRefresh();
+    void onSetTabRefreshInterval();
 
     // Shop menu actions
-    void OnSetShopThreads();
-    void OnEditShopTemplate();
-    void OnCopyShopToClipboard();
-    void OnUpdateShops();
-    void OnShopUpdateHistory();
-    void OnSetAutomaticShopUpdate();
-    void OnShowPOESESSID();
+    void onSetShopThreads();
+    void onEditShopTemplate();
+    void onCopyShopToClipboard();
+    void onUpdateShops();
+    void onShopUpdateHistory();
+    void onSetAutomaticShopUpdate();
+    void onShowPoesessid();
 
     // Currency menu actions
-    void OnListCurrency();
-    void OnExportCurrency();
+    void onListCurrency();
+    void onExportCurrency();
 
 private slots: // called by name: tests use QMetaObject::invokeMethod
     // Buyouts menu actions
 #ifdef ACQ_LEGACY_IMPORT
-    void OnImportLegacyBuyouts();
-    void OnImportLegacyBuyoutPlan();
+    void onImportLegacyBuyouts();
+    void onImportLegacyBuyoutPlan();
 #endif
-    void OnLegacyBuyoutsImported();
+    void onLegacyBuyoutsImported();
 
 private: // reactions to the menus' signals
     // Theme submenu actions
-    void OnSetDarkTheme(bool toggle);
-    void OnSetLightTheme(bool toggle);
-    void OnSetDefaultTheme(bool toggle);
+    void onSetDarkTheme(bool toggle);
+    void onSetLightTheme(bool toggle);
+    void onSetDefaultTheme(bool toggle);
 
     // Logging submenu actions
-    void OnSetLogging(spdlog::level::level_enum level);
+    void onSetLogging(spdlog::level::level_enum level);
 
 private:
     // Opens the backups folder in the system's file manager, making it
     // first if there is none yet (#292).
-    void OpenBackupsFolder();
+    void openBackupsFolder();
     // The window's part of what follows a delta: the caption renders the
     // maintained count, and `model_changed` (any model operation, not just item
     // rows) gates the column resize, so a metadata-only delta or a new empty
     // bucket resizes too.
-    void OnDeltaApplied(bool model_changed);
+    void onDeltaApplied(bool model_changed);
 
     // The entries that start a refresh: OnRefreshStarted, OnRefreshFinished.
-    void SetRefreshEntriesEnabled(bool enabled);
+    void setRefreshEntriesEnabled(bool enabled);
 
     // The current search refilters and is shown (M3 D6), in a
     // ResetSearchModel.
-    void ModelViewRefresh();
+    void modelViewRefresh();
     // Every reset of the shown search's model: prices are saved, and the
     // tree resets the model as TreeViewController::ResetModel says.
-    void ResetSearchModel(TreeViewController::LostScrollAnchor lost_anchor,
+    void resetSearchModel(TreeViewController::LostScrollAnchor lost_anchor,
                           const std::function<void()> &reset);
     // ModelViewRefresh's reset: refilter, show the model, its sort and mode.
-    void RefilterCurrentSearch();
+    void refilterCurrentSearch();
     // The active search re-decides every published item against its
     // filters, as row operations (D3): at the final snapshot, and after a
     // price change with a price-dependent filter active (#268).
-    void ReconcileWithPublishedItems();
+    void reconcileWithPublishedItems();
     // After a price change marked the active search (#268), once the
     // command or pass that changed the price has returned. While a mouse
     // press is open on the rows it waits for the press to end (#639), and
     // the tree has it called again then; while a refresh runs, the
     // refresh's end does it instead.
-    void ReconcileAfterPriceChange();
-    void FlushPendingSearchFormChange();
+    void reconcileAfterPriceChange();
+    void flushPendingSearchFormChange();
     // Shows the price editor the selected rows.
-    void UpdateCurrentBuyout();
+    void updateCurrentBuyout();
     // The selected rows that can take a price.
-    PriceTargets SelectedPriceTargets() const;
-    void NewSearch();
+    PriceTargets selectedPriceTargets() const;
+    void newSearch();
     // The last tab becomes one of `caption`, and a new "+" follows it.
-    void AddSearchTab(const QString &caption);
+    void addSearchTab(const QString &caption);
     // Shows a search that has its tab already, filtered if it needs it.
-    void ActivateSearch(Search &search);
+    void activateSearch(Search &search);
     // The tabs of the last session in this realm, the first of them shown;
     // one new search when there are none.
-    void RestoreSearches();
+    void restoreSearches();
     // Stores every tab's search as it now is. Called when a tab was added,
     // left, renamed or closed, when the view changed, and when the window
     // closes; what is typed in between is stored by the next of these.
-    void SaveSearches();
-    void InitializeRateLimitDialog();
-    void InitializeLogging();
-    void InitializeSearchForm();
-    void InitializeUi();
+    void saveSearches();
+    void initializeRateLimitDialog();
+    void initializeLogging();
+    void initializeSearchForm();
+    void initializeUi();
     // For a session whose realm serves no stashes (poe::RealmServes, #643):
     // takes away what acts on stash tabs, prices or the forum shop, and says
     // so in the status bar.
-    void HideWhatNeedsStashes();
+    void hideWhatNeedsStashes();
     bool eventFilter(QObject *o, QEvent *e) override;
-    void UpdateShopMenu();
+    void updateShopMenu();
     void closeEvent(QCloseEvent *event) override;
-    void CheckSelected(bool value);
+    void checkSelected(bool value);
 #ifdef ACQ_LEGACY_IMPORT
-    LegacyImportContext MakeLegacyImportContext();
+    LegacyImportContext makeLegacyImportContext();
 #endif
 
     AppSettings &m_settings;
@@ -443,10 +443,10 @@ private:
     // stash tab and no character (#971): after a first login, until the
     // first of either arrives. Hidden until the stored items are loaded.
     QLabel *m_empty_list_hint{nullptr};
-    void ShowEmptyListHint();
+    void showEmptyListHint();
     // The search the tree shows; null only while a shown search is being
     // deleted.
-    Search *CurrentSearch() const { return m_tree->search(); }
+    Search *currentSearch() const { return m_tree->search(); }
     QTabBar *m_tab_bar;
     LogPanel *m_log_panel;
     std::unique_ptr<SearchForm> m_search_form;

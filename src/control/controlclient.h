@@ -35,13 +35,13 @@ class QJsonObject;
 //
 // On Windows, where it is a pipe, the name is made from the directory's
 // path, and the pipe's own access option keeps other users out.
-QString ControlSocketName(const QDir &data_dir);
+QString controlSocketName(const QDir &data_dir);
 
 // What a caller is told when nothing listens for `data_dir`, in one sentence.
-QString ControlNotListening(const QDir &data_dir);
+QString controlNotListening(const QDir &data_dir);
 
 // What a tool answered, as text: its texts, one after the other.
-QString ControlText(const mcp::Called &called);
+QString controlText(const mcp::Called &called);
 
 // How a call ended: one of these, and what `control` exits with is read from
 // it (ControlEndingOf).
@@ -66,7 +66,7 @@ struct ControlAnswer
 // Calls `tool` of the Acquisition that holds `data_dir` and waits for its
 // answer, at most `timeout`. Blocks: for a process that is not the
 // application itself.
-ControlAnswer CallControl(const QDir &data_dir,
+ControlAnswer callControl(const QDir &data_dir,
                           const QString &tool,
                           const QJsonObject &arguments,
                           std::chrono::milliseconds timeout = std::chrono::seconds(30));
@@ -89,13 +89,13 @@ ControlAnswer CallControl(const QDir &data_dir,
 // Its one topic that is not of the table, the filters a search can ask, goes
 // to the application as a call does.
 enum class ControlMode { Control, Mcp };
-std::optional<ControlMode> ControlModeOf(int argc, char *argv[]);
+std::optional<ControlMode> controlModeOf(int argc, char *argv[]);
 
 // The help of `control`, for the system it runs on. Its example of a call
 // with arguments is quoted as that system's shells take it, which is what
 // `windows_shells` says: a test asks for both.
-QString ControlHelp();
-QString ControlHelp(bool windows_shells);
+QString controlHelp();
+QString controlHelp(bool windows_shells);
 
 // What `control` exits with.
 constexpr int kControlAnswered = 0;     // the tool answered
@@ -115,8 +115,8 @@ struct ControlEnding
     int status = kControlAnswered;
     bool on_standard_output = true;
 };
-ControlEnding ControlEndingOf(const ControlAnswer &answer);
+ControlEnding controlEndingOf(const ControlAnswer &answer);
 
 // Runs a mode and returns the exit status. `arguments` are the command
 // line's after the mode; `default_data_dir` is the application's own.
-int RunControlMode(ControlMode mode, const QStringList &arguments, const QString &default_data_dir);
+int runControlMode(ControlMode mode, const QStringList &arguments, const QString &default_data_dir);

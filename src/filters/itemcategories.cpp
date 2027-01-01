@@ -5,7 +5,7 @@
 
 #include <QHash>
 
-const std::vector<ItemCategory> &ItemCategories()
+const std::vector<ItemCategory> &itemCategories()
 {
     // The ids, their order and the names of the sets are those of the site's
     // category list; its "Flask" and "Map" are "Any Flask" and "Any Map" here,
@@ -132,11 +132,11 @@ const std::vector<ItemCategory> &ItemCategories()
     return categories;
 }
 
-const QSet<QString> *ClassesOfSet(const QString &name)
+const QSet<QString> *classesOfSet(const QString &name)
 {
     static const QHash<QString, QSet<QString>> sets = [] {
         QHash<QString, QSet<QString>> by_name;
-        for (const ItemCategory &category : ItemCategories()) {
+        for (const ItemCategory &category : itemCategories()) {
             for (const QString &item_class : category.classes) {
                 by_name[category.name.toLower()].insert(item_class.toLower());
             }

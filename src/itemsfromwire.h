@@ -35,13 +35,13 @@ namespace poe {
 // is never named, whatever its id.
 
 // Append the items of one wire array.
-void AppendWireItems(const GameData &game_data,
+void appendWireItems(const GameData &game_data,
                      const std::vector<poe::Item> &items,
                      const ItemLocation &base,
                      Items &out);
 
 // Append a stash's items, if it carries any.
-void AppendWireItems(const GameData &game_data,
+void appendWireItems(const GameData &game_data,
                      const poe::StashTab &stash,
                      const ItemLocation &base,
                      Items &out);
@@ -57,7 +57,7 @@ using CharacterContainerVisitor = std::function<void(const char *name, size_t co
 // place that list is written down. A skill that a piece of equipment grants
 // is sent in that item and again in `skills` (N44): it is appended once, in
 // the item.
-void AppendWireItems(const GameData &game_data,
+void appendWireItems(const GameData &game_data,
                      const poe::Character &character,
                      const ItemLocation &base,
                      Items &out,

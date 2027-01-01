@@ -83,7 +83,7 @@ namespace {
     // true, after telling the user, when the import must not start.
     bool refuseImportWithoutBuyouts(QWidget *parent, const BuyoutManager &buyout_manager)
     {
-        if (buyout_manager.BuyoutsLoaded()) {
+        if (buyout_manager.buyoutsLoaded()) {
             return false;
         }
         QMessageBox::warning(parent,
@@ -123,7 +123,7 @@ namespace {
 
 } // namespace
 
-void RecoverLegacyBuyouts(const LegacyImportContext &context)
+void recoverLegacyBuyouts(const LegacyImportContext &context)
 {
     if (refuseImportWithoutBuyouts(context.parent, context.buyout_manager)) {
         return;
@@ -241,7 +241,7 @@ void RecoverLegacyBuyouts(const LegacyImportContext &context)
     }
 }
 
-void ImportLegacyBuyoutPlan(const LegacyImportContext &context)
+void importLegacyBuyoutPlan(const LegacyImportContext &context)
 {
     if (refuseImportWithoutBuyouts(context.parent, context.buyout_manager)) {
         return;

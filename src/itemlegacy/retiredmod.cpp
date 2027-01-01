@@ -36,11 +36,11 @@
 //
 // The first such line is the reason, in the order the game shows the
 // sections.
-std::optional<QString> RetiredModLegacy(const LegacySubject &subject)
+std::optional<QString> retiredModLegacy(const LegacySubject &subject)
 {
-    const LegacyReference &reference = subject.game_data.legacy_reference();
+    const LegacyReference &reference = subject.game_data.legacyReference();
     const QString &category = subject.item.category();
-    if (reference.retired_mods().empty() || category.isEmpty()) {
+    if (reference.retiredMods().empty() || category.isEmpty()) {
         return std::nullopt;
     }
     const poe::Item &reply = subject.reply;
@@ -62,10 +62,10 @@ std::optional<QString> RetiredModLegacy(const LegacySubject &subject)
         {ModSection::Crafted, QStringLiteral("crafted")},
     }};
     for (const auto &[section, name] : sections) {
-        for (const QString &text : subject.item.text_mods(section)) {
+        for (const QString &text : subject.item.textMods(section)) {
             // A mod of two lines can arrive as one string.
             for (const QString &line : text.split(u'\n', Qt::SkipEmptyParts)) {
-                const auto entries = reference.RetiredModsFor(AffixTable::KeyOf(line),
+                const auto entries = reference.retiredModsFor(AffixTable::keyOf(line),
                                                               category,
                                                               name);
                 for (const LegacyReference::RetiredMod *entry : entries) {

@@ -43,9 +43,9 @@ LogPanel::LogPanel(MainWindow *window, Ui::MainWindow *ui)
     window->statusBar()->addPermanentWidget(m_status_button);
 
     // Get the status label ready.
-    UpdateStatusLabel();
+    updateStatusLabel();
 
-    QObject::connect(m_status_button, &QPushButton::clicked, this, &LogPanel::TogglePanelVisibility);
+    QObject::connect(m_status_button, &QPushButton::clicked, this, &LogPanel::togglePanelVisibility);
 
     ui->mainLayout->addWidget(m_output);
 
@@ -88,7 +88,7 @@ LogPanel::LogPanel(MainWindow *window, Ui::MainWindow *ui)
             // IMPORTANT: queue UI update onto LogPanel's thread (GUI thread)
             // Otherwise calls to spdlog from other threads (e.g. ItemsWorkerManager)
             // will cause exceptions.
-            QMetaObject::invokeMethod(this, [this] { UpdateStatusLabel(); }, Qt::QueuedConnection);
+            QMetaObject::invokeMethod(this, [this] { updateStatusLabel(); }, Qt::QueuedConnection);
         });
 
     m_callback_sink->set_level(spdlog::level::warn);
@@ -99,10 +99,10 @@ LogPanel::LogPanel(MainWindow *window, Ui::MainWindow *ui)
 
 LogPanel::~LogPanel()
 {
-    DetachSinks();
+    detachSinks();
 }
 
-void LogPanel::DetachSinks()
+void LogPanel::detachSinks()
 {
     if (!m_sink_hub) {
         return;
@@ -119,7 +119,7 @@ void LogPanel::DetachSinks()
     }
 }
 
-void LogPanel::UpdateStatusLabel()
+void LogPanel::updateStatusLabel()
 {
     const unsigned int errors = m_num_errors.load(std::memory_order_relaxed);
     const unsigned int warnings = m_num_warnings.load(std::memory_order_relaxed);
@@ -146,7 +146,7 @@ void LogPanel::UpdateStatusLabel()
     m_status_button->setText(label);
 }
 
-void LogPanel::TogglePanelVisibility()
+void LogPanel::togglePanelVisibility()
 {
     if (m_output->isVisible()) {
         m_output->hide();
@@ -156,6 +156,6 @@ void LogPanel::TogglePanelVisibility()
         m_output->show();
         m_num_warnings.store(0, std::memory_order_relaxed);
         m_num_errors.store(0, std::memory_order_relaxed);
-        UpdateStatusLabel();
+        updateStatusLabel();
     }
 }

@@ -19,22 +19,22 @@ public:
     {}
 
     LoginDialog &login() const { return m_app.login(); }
-    OAuthManager &oauth() const { return m_app.oauth_manager(); }
+    OAuthManager &oauth() const { return m_app.oauthManager(); }
 
     // True once the game data (RePoE) has been loaded, or given up on.
-    bool gameDataLoaded() const { return m_app.repoe().IsInitialized(); }
+    bool gameDataLoaded() const { return m_app.repoe().isInitialized(); }
 
     // False until LoginDialog::LoginRequested has built the user session.
     bool hasSession() const { return m_app.m_session != nullptr; }
 
     // Everything below needs a session.
     const SessionIdentity &identity() const { return m_app.session().identity; }
-    ItemsManager &itemsManager() const { return m_app.items_manager(); }
-    RefreshWorker &itemsWorker() const { return m_app.items_worker(); }
+    ItemsManager &itemsManager() const { return m_app.itemsManager(); }
+    RefreshWorker &itemsWorker() const { return m_app.itemsWorker(); }
     Shop &shop() const { return m_app.shop(); }
     // The session's rate limiter: the one way out to the API.
-    RateLimiter &rateLimiter() const { return m_app.rate_limiter(); }
-    MainWindow &mainWindow() const { return m_app.main_window(); }
+    RateLimiter &rateLimiter() const { return m_app.rateLimiter(); }
+    MainWindow &mainWindow() const { return m_app.mainWindow(); }
     // What the local control's tools do (#930), without its socket.
     ControlService &control() const { return *m_app.session().control_service; }
 

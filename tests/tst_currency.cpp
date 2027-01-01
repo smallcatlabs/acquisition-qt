@@ -85,17 +85,17 @@ void CurrencyTest::existingCurrenciesKeepTagsNamesAndOrder()
     for (size_t i = 0; i < existing().size(); ++i) {
         const Existing &row = existing()[i];
         const Currency currency(row.type);
-        QCOMPARE(currency.AsTag(), QString(row.tag));
-        QCOMPARE(currency.AsString(), QString(row.name));
-        QVERIFY(Currency::FromTag(row.tag) == currency);
+        QCOMPARE(currency.asTag(), QString(row.tag));
+        QCOMPARE(currency.asString(), QString(row.name));
+        QVERIFY(Currency::fromTag(row.tag) == currency);
         // Position i in the table, after "no currency".
         QCOMPARE(static_cast<size_t>(row.type), i + 1);
     }
-    QVERIFY(Currency::FromTag("not-a-tag") == Currency::CURRENCY_NONE);
+    QVERIFY(Currency::fromTag("not-a-tag") == Currency::CURRENCY_NONE);
     // "No currency" is stored as an empty tag, never a null one: the column
     // is NOT NULL.
-    QCOMPARE(Currency().AsTag(), QString(""));
-    QVERIFY(!Currency().AsTag().isNull());
+    QCOMPARE(Currency().asTag(), QString(""));
+    QVERIFY(!Currency().asTag().isNull());
 }
 
 // #38: the Price column's order of currencies, most valuable first, as the
@@ -153,7 +153,7 @@ void CurrencyTest::currenciesSortByWorth()
         "Perandus Coin",
         "Cartographer's Chisel",
     };
-    const auto &table = CurrencyTable::Default();
+    const auto &table = CurrencyTable::defaultTable();
     QCOMPARE(static_cast<size_t>(order.size()), table.size());
 
     QStringList sorted;
@@ -163,7 +163,7 @@ void CurrencyTest::currenciesSortByWorth()
     const auto key = [&table](const QString &name) {
         for (size_t row = 0; row < table.size(); ++row) {
             if (table.at(row).name == name) {
-                return Currency::AtRow(row).SortKey();
+                return Currency::atRow(row).sortKey();
             }
         }
         return -1;
@@ -177,7 +177,7 @@ void CurrencyTest::currenciesSortByWorth()
     for (qsizetype i = 1; i < order.size(); ++i) {
         QVERIFY2(key(order[i - 1]) > key(order[i]), qPrintable(order[i]));
     }
-    QVERIFY(key(order.last()) > Currency().SortKey());
+    QVERIFY(key(order.last()) > Currency().sortKey());
 }
 
 // The currency menu says which currency each entry is by its tag, so code
@@ -225,11 +225,11 @@ void CurrencyTest::entriesOfferOnlyTheCurrenciesAPriceCanBeSetIn()
     QVERIFY(!offers("annul"));
     QVERIFY(!offers("facetors"));
     QVERIFY(offers("chaos"));
-    QVERIFY(!Currency::FromWord(u"annul").IsNone());
+    QVERIFY(!Currency::fromWord(u"annul").isNone());
     for (const QString &tag : retired()) {
         QVERIFY2(!offers(tag), qPrintable(tag));
-        QVERIFY2(!Currency::FromTag(tag).IsNone(), qPrintable(tag));
-        QVERIFY2(Currency::FromWord(tag) == Currency::FromTag(tag), qPrintable(tag));
+        QVERIFY2(!Currency::fromTag(tag).isNone(), qPrintable(tag));
+        QVERIFY2(Currency::fromWord(tag) == Currency::fromTag(tag), qPrintable(tag));
     }
 }
 
@@ -290,16 +290,16 @@ void CurrencyTest::gameWordsAreRecognised()
 {
     QFETCH(QString, word);
     QFETCH(QString, name);
-    const Currency currency = Currency::FromWord(word);
+    const Currency currency = Currency::fromWord(word);
     QVERIFY2(!(currency == Currency::CURRENCY_NONE), qPrintable(word));
-    QCOMPARE(currency.AsString(), name);
+    QCOMPARE(currency.asString(), name);
 }
 
 // A note typed by hand may capitalise the word.
 void CurrencyTest::wordsMatchInAnyCase()
 {
-    QVERIFY(Currency::FromWord(u"Chaos") == Currency(Currency::CURRENCY_CHAOS_ORB));
-    QVERIFY(Currency::FromWord(u"DIVINE") == Currency(Currency::CURRENCY_DIVINE_ORB));
+    QVERIFY(Currency::fromWord(u"Chaos") == Currency(Currency::CURRENCY_CHAOS_ORB));
+    QVERIFY(Currency::fromWord(u"DIVINE") == Currency(Currency::CURRENCY_DIVINE_ORB));
 }
 
 // #664. `exal` is no word of the game's dialog (T9): it is typed by hand,
@@ -312,18 +312,18 @@ void CurrencyTest::wordsMatchInAnyCase()
 void CurrencyTest::exalIsReadAsTheExaltedOrbAndNothingElseChanges()
 {
     const Currency exalted(Currency::CURRENCY_EXALTED_ORB);
-    QVERIFY(Currency::FromWord(u"exal") == exalted);
-    QVERIFY(Currency::FromWord(u"Exal") == exalted);
+    QVERIFY(Currency::fromWord(u"exal") == exalted);
+    QVERIFY(Currency::fromWord(u"Exal") == exalted);
     // The words it had, T16's other one among them.
-    QVERIFY(Currency::FromWord(u"exa") == exalted);
-    QVERIFY(Currency::FromWord(u"exalted") == exalted);
-    QVERIFY(Currency::FromWord(u"ex").IsNone());
-    QVERIFY(Currency::FromWord(u"exalt").IsNone());
+    QVERIFY(Currency::fromWord(u"exa") == exalted);
+    QVERIFY(Currency::fromWord(u"exalted") == exalted);
+    QVERIFY(Currency::fromWord(u"ex").isNone());
+    QVERIFY(Currency::fromWord(u"exalt").isNone());
 
-    QCOMPARE(exalted.AsWord(), QString("exa"));
-    QCOMPARE(exalted.AsTag(), QString("exa"));
-    QVERIFY(Currency::FromTag("exal").IsNone());
-    QVERIFY(Currency::FromTag("exa") == exalted);
+    QCOMPARE(exalted.asWord(), QString("exa"));
+    QCOMPARE(exalted.asTag(), QString("exa"));
+    QVERIFY(Currency::fromTag("exal").isNone());
+    QVERIFY(Currency::fromTag("exa") == exalted);
 
     // The price editor offers the currency once, under its tag.
     int offered = 0;
@@ -341,12 +341,12 @@ void CurrencyTest::exalIsReadAsTheExaltedOrbAndNothingElseChanges()
 // the same currency: what the application posts, it can read back.
 void CurrencyTest::aPriceIsWrittenWithAWordANoteReads()
 {
-    const CurrencyTable &table = CurrencyTable::Default();
+    const CurrencyTable &table = CurrencyTable::defaultTable();
     QVERIFY(table.size() >= existing().size());
     for (size_t row = 0; row < table.size(); ++row) {
-        const Currency currency = Currency::AtRow(row);
-        QVERIFY2(!currency.AsWord().isEmpty(), qPrintable(currency.AsString()));
-        QVERIFY2(Currency::FromWord(currency.AsWord()) == currency, qPrintable(currency.AsWord()));
+        const Currency currency = Currency::atRow(row);
+        QVERIFY2(!currency.asWord().isEmpty(), qPrintable(currency.asString()));
+        QVERIFY2(Currency::fromWord(currency.asWord()) == currency, qPrintable(currency.asWord()));
     }
 }
 
@@ -356,15 +356,15 @@ void CurrencyTest::aPriceIsWrittenWithAWordANoteReads()
 void CurrencyTest::onlyJewellersIsWrittenDifferentlyFromItsKey()
 {
     const Currency jewellers(Currency::CURRENCY_JEWELLERS_ORB);
-    QCOMPARE(jewellers.AsWord(), QString("jewellers"));
-    QCOMPARE(jewellers.AsTag(), QString("jew"));
-    QVERIFY(Currency::FromTag("jew") == jewellers);
+    QCOMPARE(jewellers.asWord(), QString("jewellers"));
+    QCOMPARE(jewellers.asTag(), QString("jew"));
+    QVERIFY(Currency::fromTag("jew") == jewellers);
 
-    const CurrencyTable &table = CurrencyTable::Default();
+    const CurrencyTable &table = CurrencyTable::defaultTable();
     for (size_t row = 0; row < table.size(); ++row) {
-        const Currency currency = Currency::AtRow(row);
+        const Currency currency = Currency::atRow(row);
         if (currency != jewellers) {
-            QCOMPARE(currency.AsWord(), currency.AsTag());
+            QCOMPARE(currency.asWord(), currency.asTag());
         }
     }
 }

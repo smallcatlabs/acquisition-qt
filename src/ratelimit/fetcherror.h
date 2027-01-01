@@ -74,7 +74,7 @@ namespace RateLimit {
     };
 
     // A short stable name for a kind, for log messages.
-    constexpr const char *ToString(FetchError::Kind kind)
+    constexpr const char *toString(FetchError::Kind kind)
     {
         switch (kind) {
         case FetchError::Kind::Network:
@@ -99,7 +99,7 @@ namespace RateLimit {
     // the kind and the structured fields only, never from `message` or the
     // request: a Qt error string or an endpoint label can carry a URL, and
     // nothing from the request belongs on screen.
-    inline QString DescribeForUser(const FetchError &error)
+    inline QString describeForUser(const FetchError &error)
     {
         switch (error.kind) {
         case FetchError::Kind::Network:

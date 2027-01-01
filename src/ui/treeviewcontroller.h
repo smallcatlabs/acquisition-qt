@@ -55,18 +55,18 @@ public:
 
     // Leaves the shown search: its expansion, scroll and current row are
     // kept in its view state.
-    void LeaveSearch();
+    void leaveSearch();
     // Shows `incoming`, whose saved current row becomes current. `activate`
     // makes it ready to be shown (and resets its model through ResetModel);
     // the details pane is then drawn at once.
-    void ShowSearch(Search &incoming, const std::function<void()> &activate);
+    void showSearch(Search &incoming, const std::function<void()> &activate);
     // The shown search is being destroyed, and its selection model with it;
     // nothing is shown until the next ShowSearch.
-    void ForgetSearch() { m_search = nullptr; }
+    void forgetSearch() { m_search = nullptr; }
 
     // Gives the view the shown search's model, if it does not show it, with
     // the model's sort indicator: the reset of a search switch.
-    void ShowModel();
+    void showModel();
 
     // Every reset of the shown search's model goes through this: a
     // refilter, a search switch and a view-mode switch (M3 D6). Expansion,
@@ -82,7 +82,7 @@ public:
         // back on screen: a view-mode switch, whose anchor never resolves.
         BringCurrentRowIntoView,
     };
-    void ResetModel(LostScrollAnchor lost_anchor, const std::function<void()> &reset);
+    void resetModel(LostScrollAnchor lost_anchor, const std::function<void()> &reset);
 
     // What the owner does once rows have moved and inserted buckets are
     // expanded, before the selection settles: `model_changed` says whether
@@ -92,24 +92,24 @@ public:
     // opens the intent's window, keeps the selection of the bucket it
     // touches, expands what it inserted, and settles the selection. A delta
     // the search did not process changes nothing here.
-    Search::DeltaApplication ApplyTabDelta(const ItemLocation &location,
+    Search::DeltaApplication applyTabDelta(const ItemLocation &location,
                                            const Items &items,
                                            const RowsApplied &applied);
-    Search::DeltaApplication ApplyChildReconciliation(const ItemLocation &parent,
+    Search::DeltaApplication applyChildReconciliation(const ItemLocation &parent,
                                                       const std::vector<FetchSourceKey> &expected,
                                                       const RowsApplied &applied);
     // The row reconciliation against the published items: the final
     // snapshot, and a price change with a price-dependent filter (#268).
-    Search::SnapshotReconciliation ReconcileFinalSnapshot(const Items &published,
+    Search::SnapshotReconciliation reconcileFinalSnapshot(const Items &published,
                                                           const RowsApplied &applied);
     // Closes the intent's window: the final snapshot (after its reconciliation)
     // or the terminal event. A lapsed item, which the refresh did not show
     // again, is forgotten, so that no later refresh selects it.
-    void EndRefresh();
+    void endRefresh();
 
     // Every bucket header, and never an item row (folder-tree D9).
-    void ExpandAll();
-    void CollapseAll();
+    void expandAll();
+    void collapseAll();
 
     // Whether a mouse press is open on the tree's rows (#639): from a
     // button going down on them until the view has handled the release of
@@ -123,12 +123,12 @@ public:
     //
     // The order (M3 D1 rule 4): `bucket_rows` are the materialized buckets
     // whose order the change invalidated (Search::InvalidateBuyoutOrder).
-    void SortAfterPriceChange(const std::vector<int> &bucket_rows);
+    void sortAfterPriceChange(const std::vector<int> &bucket_rows);
     // The reconciliation with a price-dependent filter (#268), which is the
     // owner's to do: it asks here before it does it. False: it may do it
     // now. True: a press is open and the reconciliation waits, and
     // priceReconciliationDue() says when to ask again.
-    bool HoldPriceReconciliation();
+    bool holdPriceReconciliation();
 
     // Reads the mouse presses on the view's rows, and what ends one, ahead
     // of the view. It takes no event from the view.
@@ -205,7 +205,7 @@ private:
         bool reconcile{false};
     };
     // A button went down on the rows.
-    void OpenPress();
+    void openPress();
     // The press is over: the last button came up on the rows, or the tree
     // can no longer count on being given that release, because a context
     // menu was asked for there (its popup takes the mouse), or the view lost
@@ -213,13 +213,13 @@ private:
     // is done by FinishPress, queued, and not here: the view has not handled
     // the event yet, and rows are not moved from inside whatever a focus
     // change or a hide is part of.
-    void EndPress();
+    void endPress();
     // Lets the rows go, and does what waited: the sort, then the
     // reconciliation. The sort is of the materialized buckets of the shown
     // search whose order is still invalid, in the scope they have
     // (ItemsModel::SortInvalidBuckets): a delta or a reset that came first
     // has sorted its own.
-    void FinishPress();
+    void finishPress();
 
     // One delta's view of the selection (M3 D3 as amended, #282). The current
     // item follows the intent (Row). Every other selected row stays selected
@@ -242,13 +242,13 @@ private:
         // they are.
         std::set<LocationInventory::Key> headers;
     };
-    SelectionCapture CaptureSelection(std::optional<LocationInventory::Key> bucket) const;
+    SelectionCapture captureSelection(std::optional<LocationInventory::Key> bucket) const;
     // The same, from a selection model of the shown search's model that the
     // view may not be using yet.
-    SelectionCapture CaptureSelectionOf(const QItemSelectionModel &selection,
+    SelectionCapture captureSelectionOf(const QItemSelectionModel &selection,
                                         std::optional<LocationInventory::Key> bucket) const;
     // The selected header rows, by stable key.
-    std::set<LocationInventory::Key> CaptureSelectedHeaders(
+    std::set<LocationInventory::Key> captureSelectedHeaders(
         const QItemSelectionModel &selection) const;
     // A search being shown again (ShowSearch): what its selection model held
     // as it was left, read in full only if its model is reset as it is
@@ -259,16 +259,16 @@ private:
         bool reset{false};
     };
     // The search's own selection model, made when it is first shown.
-    QItemSelectionModel &SelectionModelOf(Search &search);
+    QItemSelectionModel &selectionModelOf(Search &search);
     // The bucket a delta for `location` touches: its tab's in By-Tab, the
     // flat bucket in By-Item.
-    LocationInventory::Key TouchedBucket(const ItemLocation &location) const;
+    LocationInventory::Key touchedBucket(const ItemLocation &location) const;
     // Selects again, by one walk of the captured bucket, the captured
     // items it still holds from the same tab.
-    void RestoreSelection(const SelectionCapture &capture);
+    void restoreSelection(const SelectionCapture &capture);
     // What follows a delta's row operations: view-side default-expansion of an
     // inserted bucket, the owner's part, and the selection-intent pass.
-    void FinishRows(bool model_changed,
+    void finishRows(bool model_changed,
                     const std::vector<int> &inserted_bucket_rows,
                     const SelectionCapture &capture,
                     const RowsApplied &applied);
@@ -278,16 +278,16 @@ private:
     // (Search::visibleItemById). It never clears or replaces the rest of the selection,
     // and selects the row only if it was selected (as `capture` records for a
     // delta) (#282).
-    void ReconcileSelectionIntent(const SelectionCapture *capture = nullptr);
+    void reconcileSelectionIntent(const SelectionCapture *capture = nullptr);
     // Leaves the view no current index, as the window's own move.
-    void ClearViewCurrentIndex();
+    void clearViewCurrentIndex();
     // Settles the current row (ReconcileSelectionIntent) and, after a
     // delta, the final snapshot or a search shown again, the selection
     // (RestoreSelection), then shows the price editor the result once. The
     // only caller of both.
-    void SettleSelection(const SelectionCapture *capture);
+    void settleSelection(const SelectionCapture *capture);
     // Records whether the current row is selected, while it is present.
-    void NoteCurrentRowSelection();
+    void noteCurrentRowSelection();
     // What is current in the tree: the shown search's own (its view state),
     // including the selection intent (M3 D3): the lapsed item's stable id, held
     // independently of row existence. During an active refresh (first delta to
@@ -295,56 +295,56 @@ private:
     // it; every RefreshFinished outcome closes the window. A user selection
     // overwrites it at any time. Changed only by SetCurrentRow, and recorded by
     // NoteCurrentRowSelection.
-    CurrentRow &Row();
+    CurrentRow &row();
     // The one place what is current changes (#298). The details pane draws
     // the result as `draw` says; with none, what it shows does not change (a
     // selection recorded, a lapsed intent closed), or a search switch draws
     // it once its reset has settled.
-    void SetCurrentRow(CurrentRow next, std::optional<CurrentRowDraw> draw);
+    void setCurrentRow(CurrentRow next, std::optional<CurrentRowDraw> draw);
     // The current row has left the results. Every such change goes through
     // this: while a refresh is open an item is remembered by its id (the
     // intent); outside a refresh nothing is current (#529).
-    void LapseCurrentRow();
+    void lapseCurrentRow();
     // Makes `index` the current row, applying `flags` to the selection,
     // without the view expanding its collapsed ancestors: a reselection
     // made for the user never undoes the user's collapse (folder-tree D9).
-    void SelectWithoutExpanding(const QModelIndex &index, QItemSelectionModel::SelectionFlags flags);
+    void selectWithoutExpanding(const QModelIndex &index, QItemSelectionModel::SelectionFlags flags);
     // The shown item with `item`'s id in `item`'s own tab, or null.
-    std::shared_ptr<Item> OccurrenceInItsTab(const Item &item) const;
+    std::shared_ptr<Item> occurrenceInItsTab(const Item &item) const;
     // Makes the current row current again after a reset, applying `flags`
     // to the selection.
-    void ReselectCurrentItem(QItemSelectionModel::SelectionFlags flags);
-    void ReselectCurrentBucket(const ItemLocation &location,
+    void reselectCurrentItem(QItemSelectionModel::SelectionFlags flags);
+    void reselectCurrentBucket(const ItemLocation &location,
                                QItemSelectionModel::SelectionFlags flags);
     // Whether the tree's current row is laid out inside the viewport.
-    bool CurrentRowOnScreen() const;
+    bool currentRowOnScreen() const;
     // The view's current-row and selection signals.
-    void OnCurrentItemChanged(const QModelIndex &current, const QModelIndex &previous);
-    void OnSelectionChanged();
+    void onCurrentItemChanged(const QModelIndex &current, const QModelIndex &previous);
+    void onSelectionChanged();
     // The selection is the user's, unless rows are moving or settling.
-    void ShowSelection();
+    void showSelection();
     // Connects the two slots to the view's selection model, after the view
     // was given a model and with it a new selection model.
-    void ConnectSelectionModel();
+    void connectSelectionModel();
 
     // The view-side tail for buckets a delta or the snapshot inserted:
     // folders by the user-collapsed set, tabs by the default-expanded rule.
-    void ExpandInsertedBuckets(const std::vector<int> &bucket_rows);
-    void SaveViewExpansion(Search &search);
-    void RestoreViewExpansion(Search &search);
+    void expandInsertedBuckets(const std::vector<int> &bucket_rows);
+    void saveViewExpansion(Search &search);
+    void restoreViewExpansion(Search &search);
     // Scroll preservation (M3 D6): a top-row anchor (bucket stable key + item
     // stable id) with the raw scrollbar value as the fallback when the anchored
     // row no longer exists after the reset. Restoring returns whether the
     // anchor was found.
-    void SaveViewScroll(Search &search);
-    bool RestoreViewScroll(Search &search);
+    void saveViewScroll(Search &search);
+    bool restoreViewScroll(Search &search);
     // The view's expanded/collapsed signals (folder-tree D9): the
     // materialization hooks for bucket headers, and the user-collapsed
     // folder set of the current search.
-    void OnTreeExpansionChanged(const QModelIndex &index, bool expanded);
+    void onTreeExpansionChanged(const QModelIndex &index, bool expanded);
     // Whether the view shows the search's model: false only in the middle
     // of a search switch (F41).
-    bool ViewShowsSearch() const;
+    bool viewShowsSearch() const;
 
     QTreeView &m_view;
     // The view's viewport, which is given the mouse events of the rows

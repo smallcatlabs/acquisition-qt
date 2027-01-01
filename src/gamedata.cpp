@@ -27,7 +27,7 @@ namespace {
 
     // Parse one file, or say why it cannot be.
     template<typename T>
-    std::optional<QString> Parse(const QByteArray &bytes, T &value)
+    std::optional<QString> parse(const QByteArray &bytes, T &value)
     {
         const std::string_view sv{bytes.constData(), size_t(bytes.size())};
         const auto ec = glz::read<permissive>(value, sv);
@@ -100,7 +100,7 @@ namespace {
 
     // The mod name one text of a stat translation gives; empty when it gives
     // none.
-    QString ModNameOf(const repoe::EnglishTranslation &stat)
+    QString modNameOf(const repoe::EnglishTranslation &stat)
     {
         if (stat.is_markup.value_or(false)) {
             // This was added with the change to process json files inside
@@ -115,7 +115,7 @@ namespace {
         }
         // The game's markup is not part of a mod's name: items hold
         // their lines without it (#391).
-        QString stat_string = Util::WithoutMarkup(stat.string);
+        QString stat_string = Util::withoutMarkup(stat.string);
         if (displaysAName(stat, stat_string)) {
             return {};
         }
@@ -131,12 +131,12 @@ namespace {
     }
 
     // The mod names one stat translation file gives.
-    void AddModNames(const std::vector<repoe::StatTranslation> &translations,
+    void addModNames(const std::vector<repoe::StatTranslation> &translations,
                      std::set<QString> &names)
     {
         for (const auto &translation : translations) {
             for (const auto &stat : translation.English) {
-                const QString name = ModNameOf(stat);
+                const QString name = modNameOf(stat);
                 if (!name.isEmpty()) {
                     names.insert(name);
                 }
@@ -146,7 +146,7 @@ namespace {
 
     // A text of the trade site without what the site adds at its end to tell
     // two stats apart ("+# to Armour (Local)").
-    QString WithoutSuffix(const QString &text)
+    QString withoutSuffix(const QString &text)
     {
         return text.first(std::max(qsizetype{0}, text.lastIndexOf(" (")));
     }
@@ -160,7 +160,7 @@ namespace {
     };
 
     // Nothing when the text displays no number or several.
-    std::optional<ShownNumber> OneNumberOf(const repoe::EnglishTranslation &stat)
+    std::optional<ShownNumber> oneNumberOf(const repoe::EnglishTranslation &stat)
     {
         std::optional<ShownNumber> shown;
         for (size_t i = 0; i < stat.index_handlers.size(); ++i) {
@@ -182,7 +182,7 @@ namespace {
 
     // The names one stat translation file gives that are another name's
     // number negated (GameData::NegatedNameOf).
-    void AddNegatedNames(const std::vector<repoe::StatTranslation> &translations,
+    void addNegatedNames(const std::vector<repoe::StatTranslation> &translations,
                          ModNameMap &negated_names)
     {
         for (const auto &translation : translations) {
@@ -194,18 +194,18 @@ namespace {
                                            [&name](const repoe::TradeStat &stat) {
                                                const ModNameEqual same;
                                                return same(stat.text, name)
-                                                      || same(WithoutSuffix(stat.text), name);
+                                                      || same(withoutSuffix(stat.text), name);
                                            });
             };
             for (const auto &site : translation.English) {
-                const QString site_name = ModNameOf(site);
-                const auto site_number = OneNumberOf(site);
+                const QString site_name = modNameOf(site);
+                const auto site_number = oneNumberOf(site);
                 if (site_name.isEmpty() || !site_number || !is_the_sites(site_name)) {
                     continue;
                 }
                 for (const auto &other : translation.English) {
-                    const QString name = ModNameOf(other);
-                    const auto number = OneNumberOf(other);
+                    const QString name = modNameOf(other);
+                    const auto number = oneNumberOf(other);
                     if (!name.isEmpty() && number && (number->stat == site_number->stat)
                         && (number->negated != site_number->negated) && !is_the_sites(name)) {
                         negated_names.emplace(name, site_name);
@@ -218,7 +218,7 @@ namespace {
     // The side a mod of the game data takes, by its generation type; a mod
     // that is not an affix (a unique's, an implicit, an enchantment) has
     // none.
-    AffixSide SideNamed(const QString &generation_type)
+    AffixSide sideNamed(const QString &generation_type)
     {
         if (generation_type == QLatin1StringView{"prefix"}) {
             return AffixSide::Prefix;
@@ -234,17 +234,17 @@ namespace {
     // suffix only its side, its domain, its groups and its values are kept
     // (AffixTable), under the lines of its own text. A mod the game data gives no text shows no
     // line, and is filed nowhere.
-    AffixTable BuildAffixes(const std::unordered_map<QString, repoe::Mod> &mods,
+    AffixTable buildAffixes(const std::unordered_map<QString, repoe::Mod> &mods,
                             std::set<QString> item_domains)
     {
         AffixTable table(std::move(item_domains));
         for (const auto &[mod_key, mod] : mods) {
-            const AffixSide side = SideNamed(mod.generation_type);
+            const AffixSide side = sideNamed(mod.generation_type);
             if ((side == AffixSide::Undecided) || !mod.text) {
                 continue;
             }
             // Items hold their lines without the game's markup (#391).
-            table.Add(Util::WithoutMarkup(*mod.text), mod.domain, side, mod.groups);
+            table.add(Util::withoutMarkup(*mod.text), mod.domain, side, mod.groups);
         }
         return table;
     }
@@ -254,7 +254,7 @@ namespace {
     // text, as an affix is filed (AffixTable::KeysOf). The game data marks
     // the Labyrinth's by their generation type and the Horticrafting Bench's
     // flask enchantments by their key alone.
-    std::unordered_map<QString, EnchantmentSource> BuildEnchantmentSources(
+    std::unordered_map<QString, EnchantmentSource> buildEnchantmentSources(
         const std::unordered_map<QString, repoe::Mod> &mods)
     {
         std::unordered_map<QString, EnchantmentSource> sources;
@@ -270,7 +270,7 @@ namespace {
             } else {
                 continue;
             }
-            for (const QString &key : AffixTable::KeysOf(Util::WithoutMarkup(*mod.text))) {
+            for (const QString &key : AffixTable::keysOf(Util::withoutMarkup(*mod.text))) {
                 sources.emplace(key, source);
             }
         }
@@ -280,7 +280,7 @@ namespace {
     // The texts of a base item's implicits, from the ids of their mods
     // (GameData::BaseImplicitsOf). Not known when the mods were not read
     // whole, or do not have one of the ids.
-    std::optional<QStringList> ImplicitTexts(const std::optional<QStringList> &ids,
+    std::optional<QStringList> implicitTexts(const std::optional<QStringList> &ids,
                                              const std::unordered_map<QString, repoe::Mod> &mods,
                                              bool mods_read)
     {
@@ -294,7 +294,7 @@ namespace {
                 return std::nullopt;
             }
             if (mod->second.text) {
-                texts.append(Util::WithoutMarkup(*mod->second.text));
+                texts.append(Util::withoutMarkup(*mod->second.text));
             }
         }
         return texts;
@@ -303,7 +303,7 @@ namespace {
     // Whether an item of this frame can be of this item class, as far as the
     // frame says: a gem's frame is the gem classes', and theirs only. A reply
     // that sends no frame says nothing.
-    bool FrameFits(std::optional<poe::FrameType> frame, const QString &class_id)
+    bool frameFits(std::optional<poe::FrameType> frame, const QString &class_id)
     {
         static const QStringList gem_classes{"Active Skill Gem", "Support Skill Gem"};
         return !frame || (*frame == poe::FrameType::Gem) == gem_classes.contains(class_id);
@@ -311,7 +311,7 @@ namespace {
 
     // The application's own item class, for the captured beasts the game
     // data has none for (#561).
-    const QString &CapturedBeastsClassName()
+    const QString &capturedBeastsClassName()
     {
         static const QString name{"Captured Beasts"};
         return name;
@@ -319,7 +319,7 @@ namespace {
 
     // Whether an item is a captured beast: every beast carries its genus,
     // family and group as properties, and no other item does.
-    bool IsCapturedBeast(const std::optional<std::vector<poe::ItemProperty>> &properties)
+    bool isCapturedBeast(const std::optional<std::vector<poe::ItemProperty>> &properties)
     {
         return properties
                && std::ranges::any_of(*properties, [](const poe::ItemProperty &property) {
@@ -328,10 +328,10 @@ namespace {
     }
 
     // The pseudo-mods are mod names whatever the files hold.
-    std::set<QString> PseudoModNames()
+    std::set<QString> pseudoModNames()
     {
         std::set<QString> names;
-        for (const auto &[pseudo_mod, real_mods] : PseudoMods()) {
+        for (const auto &[pseudo_mod, real_mods] : pseudoMods()) {
             names.insert(pseudo_mod);
         }
         return names;
@@ -341,19 +341,19 @@ namespace {
 
 GameData::GameData()
 {
-    SetModNames(PseudoModNames());
-    SetCategories({});
+    setModNames(pseudoModNames());
+    setCategories({});
 }
 
-void GameData::SetCategories(QSet<QString> names)
+void GameData::setCategories(QSet<QString> names)
 {
     // The application's own class is a category whatever the files hold.
-    names.insert(CapturedBeastsClassName());
+    names.insert(capturedBeastsClassName());
     m_categories = names.values();
     m_categories.sort();
 }
 
-void GameData::SetModNames(const std::set<QString> &names)
+void GameData::setModNames(const std::set<QString> &names)
 {
     m_mods = ModCatalogue(names);
     m_mod_lines = std::make_shared<ModLineTable>();
@@ -361,12 +361,12 @@ void GameData::SetModNames(const std::set<QString> &names)
     m_mod_names.sort(Qt::CaseInsensitive);
 }
 
-std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
+std::shared_ptr<const GameData> GameData::build(const GameDataFiles &files)
 {
     auto data = std::make_shared<GameData>();
 
     std::unordered_map<QString, repoe::ItemClass> item_classes;
-    if (const auto error = Parse(files.item_classes, item_classes)) {
+    if (const auto error = parse(files.item_classes, item_classes)) {
         data->m_errors.append("Error parsing RePoE item classes: " + *error);
     } else {
         QSet<QString> categories;
@@ -380,7 +380,7 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
             data->m_class_names[class_key] = class_info.name;
             categories.insert(class_info.name);
         }
-        data->SetCategories(categories);
+        data->setCategories(categories);
     }
 
     // By key, in order: the game data gives some names entries of several
@@ -391,7 +391,7 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     // be (AffixTable): those of every entry, also of one no item is found
     // by.
     std::set<QString> item_domains;
-    if (const auto error = Parse(files.base_items, base_items)) {
+    if (const auto error = parse(files.base_items, base_items)) {
         data->m_errors.append("Error parsing RePoE base items: " + *error);
     } else {
         // An entry marked unreleased is kept: an item in a stash has been
@@ -413,15 +413,15 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     std::set<QString> mod_names;
     for (size_t i = 0; i < files.stat_translations.size(); ++i) {
         std::vector<repoe::StatTranslation> translations;
-        if (const auto error = Parse(files.stat_translations[i], translations)) {
+        if (const auto error = parse(files.stat_translations[i], translations)) {
             // Its place among the files given says which one to replace.
             data->m_errors.append(QString("Unable to parse RePoE stat translations (file %1): %2")
                                       .arg(i + 1)
                                       .arg(*error));
             continue;
         }
-        AddModNames(translations, mod_names);
-        AddNegatedNames(translations, data->m_negated_names);
+        addModNames(translations, mod_names);
+        addNegatedNames(translations, data->m_negated_names);
         for (const auto &translation : translations) {
             if (translation.trade_stats) {
                 for (const auto &stat : *translation.trade_stats) {
@@ -433,8 +433,8 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
             data->m_names_mods = !mod_names.empty();
         }
     }
-    mod_names.merge(PseudoModNames());
-    data->SetModNames(mod_names);
+    mod_names.merge(pseudoModNames());
+    data->setModNames(mod_names);
 
     // The affixes (#551). A line's side is the one every mod that can show
     // it agrees on, so the table answers only when it holds every such mod:
@@ -445,37 +445,37 @@ std::shared_ptr<const GameData> GameData::Build(const GameDataFiles &files)
     // The sources of enchantment lines (#837) are read from the same whole
     // file, and from nothing else.
     std::unordered_map<QString, repoe::Mod> mods;
-    const auto mods_error = Parse(files.mods, mods);
+    const auto mods_error = parse(files.mods, mods);
     if (mods_error) {
         data->m_errors.append("Error parsing RePoE mods: " + *mods_error);
     } else {
-        data->m_affixes = BuildAffixes(mods, std::move(item_domains));
-        data->m_enchantment_sources = BuildEnchantmentSources(mods);
+        data->m_affixes = buildAffixes(mods, std::move(item_domains));
+        data->m_enchantment_sources = buildEnchantmentSources(mods);
     }
     // The base items named their implicits by mod id: the mods have the
     // texts (#838). Without the mods no base item's implicits are known.
     for (auto &[name, entries] : data->m_base_items) {
         for (BaseItem &entry : entries) {
-            entry.implicits = ImplicitTexts(entry.implicits, mods, !mods_error);
+            entry.implicits = implicitTexts(entry.implicits, mods, !mods_error);
         }
     }
 
     // Not RePoE's, and not every game's: no bytes are no error (#840).
-    if (const auto error = LegacyReference::Read(files.legacy_reference, data->m_legacy_reference)) {
+    if (const auto error = LegacyReference::read(files.legacy_reference, data->m_legacy_reference)) {
         data->m_errors.append("Error parsing the legacy reference dataset: " + *error);
     }
 
     return data;
 }
 
-GameData::ItemClass GameData::ClassOf(
+GameData::ItemClass GameData::classOf(
     const QString &base_type,
     std::optional<poe::FrameType> frame,
     const std::optional<std::vector<poe::ItemProperty>> &properties) const
 {
-    if (IsCapturedBeast(properties)) {
+    if (isCapturedBeast(properties)) {
         return {.base_name = {},
-                .name = CapturedBeastsClassName(),
+                .name = capturedBeastsClassName(),
                 .path_of_building = false,
                 .domain = {}};
     }
@@ -513,17 +513,17 @@ GameData::ItemClass GameData::ClassOf(
     const auto &[name, entries] = *found;
     const auto last_first = entries | std::views::reverse;
     const auto by_frame = std::ranges::find_if(last_first, [frame](const BaseItem &entry) {
-        return FrameFits(frame, entry.class_id);
+        return frameFits(frame, entry.class_id);
     });
     const BaseItem &entry = by_frame != last_first.end() ? *by_frame : entries.back();
     const auto class_name = m_class_names.find(entry.class_id);
     return {.base_name = name,
             .name = class_name != m_class_names.end() ? class_name->second : QString(),
-            .path_of_building = IsPathOfBuildingItemClass(entry.class_id),
+            .path_of_building = isPathOfBuildingItemClass(entry.class_id),
             .domain = entry.domain};
 }
 
-std::optional<QStringList> GameData::BaseImplicitsOf(const ItemClass &item_class) const
+std::optional<QStringList> GameData::baseImplicitsOf(const ItemClass &item_class) const
 {
     const auto found = m_base_items.find(item_class.base_name);
     if (item_class.base_name.isEmpty() || (found == m_base_items.end())) {
@@ -546,17 +546,17 @@ std::optional<QStringList> GameData::BaseImplicitsOf(const ItemClass &item_class
     return texts;
 }
 
-QString GameData::NegatedNameOf(const QString &name) const
+QString GameData::negatedNameOf(const QString &name) const
 {
     const auto found = m_negated_names.find(name);
     return found != m_negated_names.end() ? found->second : QString();
 }
 
-GameData::TradeStat GameData::TradeStatOf(const QString &id) const
+GameData::TradeStat GameData::tradeStatOf(const QString &id) const
 {
     // The pseudo-mods first: the game data gives some of the site's totals the
     // mod of the same text, which is not what the site counts.
-    for (const auto &[name, pseudo_mod] : PseudoMods()) {
+    for (const auto &[name, pseudo_mod] : pseudoMods()) {
         if (pseudo_mod.trade_id == id) {
             return {.text = name, .mod_name = name};
         }
@@ -566,14 +566,14 @@ GameData::TradeStat GameData::TradeStatOf(const QString &id) const
         return {};
     }
     const QString &text = found->second;
-    if (IsModName(text)) {
+    if (isModName(text)) {
         return {.text = text, .mod_name = text};
     }
-    const QString shorter = WithoutSuffix(text);
-    return {.text = text, .mod_name = IsModName(shorter) ? shorter : QString()};
+    const QString shorter = withoutSuffix(text);
+    return {.text = text, .mod_name = isModName(shorter) ? shorter : QString()};
 }
 
-QStringList GameData::TradeIdsOf(const QString &name) const
+QStringList GameData::tradeIdsOf(const QString &name) const
 {
     // A stat of the site's that has no mod here has no name, and is not
     // the stat of an empty one.
@@ -582,7 +582,7 @@ QStringList GameData::TradeIdsOf(const QString &name) const
     }
     const ModNameEqual same;
     QStringList ids;
-    for (const auto &[pseudo_name, pseudo_mod] : PseudoMods()) {
+    for (const auto &[pseudo_name, pseudo_mod] : pseudoMods()) {
         if (same(pseudo_name, name)) {
             ids.append(pseudo_mod.trade_id);
         }
@@ -590,31 +590,31 @@ QStringList GameData::TradeIdsOf(const QString &name) const
     for (const auto &[id, text] : m_trade_stats) {
         // The text begins with the name, which spares most stats the rest.
         if (text.startsWith(name, Qt::CaseInsensitive) && !ids.contains(id)
-            && same(TradeStatOf(id).mod_name, name)) {
+            && same(tradeStatOf(id).mod_name, name)) {
             ids.append(id);
         }
     }
     return ids;
 }
 
-EnchantmentSource GameData::EnchantmentSourceOf(const QString &line) const
+EnchantmentSource GameData::enchantmentSourceOf(const QString &line) const
 {
-    const auto found = m_enchantment_sources.find(AffixTable::KeyOf(line));
+    const auto found = m_enchantment_sources.find(AffixTable::keyOf(line));
     return (found == m_enchantment_sources.end()) ? EnchantmentSource::Other : found->second;
 }
 
-AffixSide GameData::SideOf(const ItemClass &item_class, const QString &line) const
+AffixSide GameData::sideOf(const ItemClass &item_class, const QString &line) const
 {
-    return m_affixes.SideOf(line, item_class.domain);
+    return m_affixes.sideOf(line, item_class.domain);
 }
 
-std::vector<AffixTable::Affix> GameData::AffixesOf(const ItemClass &item_class,
+std::vector<AffixTable::Affix> GameData::affixesOf(const ItemClass &item_class,
                                                    const QString &line_key) const
 {
-    return m_affixes.AffixesOf(line_key, item_class.domain);
+    return m_affixes.affixesOf(line_key, item_class.domain);
 }
 
-QStringList GameData::BaseTypesOfClass(const QString &class_id) const
+QStringList GameData::baseTypesOfClass(const QString &class_id) const
 {
     QStringList names;
     for (const auto &[name, entries] : m_base_items) {
@@ -625,13 +625,13 @@ QStringList GameData::BaseTypesOfClass(const QString &class_id) const
     return names;
 }
 
-bool GameData::IsPathOfBuildingItemClass(const QString &class_id) const
+bool GameData::isPathOfBuildingItemClass(const QString &class_id) const
 {
     return m_gear_class_ids.contains(class_id)
-           || PathOfBuildingNonGearClassIds().contains(class_id);
+           || pathOfBuildingNonGearClassIds().contains(class_id);
 }
 
-const QStringList &PathOfBuildingNonGearClassIds()
+const QStringList &pathOfBuildingNonGearClassIds()
 {
     // Tinctures, heist gear, relics and the rest are left out (#264).
     static const QStringList ids{"LifeFlask",

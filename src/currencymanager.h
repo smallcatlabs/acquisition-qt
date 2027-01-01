@@ -49,7 +49,7 @@ struct CurrencyItem
     CurrencyItem(int co, Currency curr, double chaos_ratio, double divine_ratio)
         : count(co)
         , currency(curr)
-        , name(curr.AsString())
+        , name(curr.asString())
         , divine(curr, Currency::CURRENCY_DIVINE_ORB, divine_ratio, 1)
         , chaos(curr, Currency::CURRENCY_CHAOS_ORB, chaos_ratio, 1)
     {}
@@ -63,26 +63,26 @@ public:
                              LeagueSettings &league_settings,
                              ItemsManager &items_manager);
     ~CurrencyManager();
-    void ClearCurrency();
+    void clearCurrency();
     // Called from CurrencyManager::Update.
-    void ParseSingleItem(const Item &item);
+    void parseSingleItem(const Item &item);
     const std::vector<std::shared_ptr<CurrencyItem>> &currencies() const { return m_currencies; }
-    double TotalDivineValue();
-    double TotalChaosValue();
-    int TotalWisdomValue();
-    void Update();
+    double totalDivineValue();
+    double totalChaosValue();
+    int totalWisdomValue();
+    void update();
     // Writes the history to `file_name` as CSV. When the history cannot be
     // read or the file written, nothing is written, and the error says why
     // (#295).
-    std::expected<void, QString> ExportCurrency(const QString &file_name);
+    std::expected<void, QString> exportCurrency(const QString &file_name);
 
 signals:
-    void Updated();
+    void updated();
 
 public:
-    void SaveCurrencyValue();
+    void saveCurrencyValue();
     // Saves the ratios, which the currency dialog edits in place (#285).
-    void SaveCurrencyItems();
+    void saveCurrencyItems();
 
 private:
     AppSettings &m_settings;
@@ -105,19 +105,19 @@ private:
     };
     std::vector<WisdomCount> m_wisdom;
     // A new item per row of the dialog, with the default ratios.
-    void MakeCurrencyItems();
+    void makeCurrencyItems();
     // Used only the first time we launch the app
-    void FirstInitCurrency();
+    void firstInitCurrency();
     //Migrate from old storage (csv-like serializing) to new one (using json)
-    void MigrateCurrency(const QString &currency_base);
-    void InitCurrency(const QString &currency_items);
+    void migrateCurrency(const QString &currency_base);
+    void initCurrency(const QString &currency_items);
     // Reads the ratios stored against the Exalted Orb as Divine ratios (#38).
-    void ConvertExaltedRatios(const QString &currency_items);
+    void convertExaltedRatios(const QString &currency_items);
     // Restates every row's ratio, held against the Exalted Orb, against the
     // Divine Orb. False, with the rows at their defaults, when the rows give
     // no Exalted-to-Divine rate.
-    bool RestateAgainstDivine();
-    QString Serialize(const std::vector<std::shared_ptr<CurrencyItem>> &currencies);
-    void Deserialize(const QString &data, std::vector<std::shared_ptr<CurrencyItem>> &currencies);
-    void Save();
+    bool restateAgainstDivine();
+    QString serialize(const std::vector<std::shared_ptr<CurrencyItem>> &currencies);
+    void deserialize(const QString &data, std::vector<std::shared_ptr<CurrencyItem>> &currencies);
+    void save();
 };

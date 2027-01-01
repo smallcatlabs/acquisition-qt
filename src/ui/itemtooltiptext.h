@@ -12,9 +12,9 @@ enum class ModSection : unsigned char; // item.h
 struct ItemProperty;
 struct ItemPropertyValue;
 
-QString ColorPropertyValue(const ItemPropertyValue &value);
-QString FormatProperty(const ItemProperty &prop);
-QString GenerateRequirements(const Item &item);
+QString colorPropertyValue(const ItemPropertyValue &value);
+QString formatProperty(const ItemProperty &prop);
+QString generateRequirements(const Item &item);
 QString getTextMods(const Item &item, ModSection section, const char *modColor);
-std::vector<QString> GenerateMods(const Item &item);
-QString GenerateItemInfo(const Item &item, const QString &key, bool fancy);
+std::vector<QString> generateMods(const Item &item);
+QString generateItemInfo(const Item &item, const QString &key, bool fancy);

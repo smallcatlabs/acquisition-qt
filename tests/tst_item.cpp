@@ -115,13 +115,13 @@ static QByteArray readRepoeFixture(const char *name)
 
 static std::shared_ptr<const GameData> realStatTranslations()
 {
-    return GameData::Build({.stat_translations = {readRepoeFixture("stat_translations.json")}});
+    return GameData::build({.stat_translations = {readRepoeFixture("stat_translations.json")}});
 }
 
 // Game data of these stat translations alone.
 static std::shared_ptr<const GameData> statTranslations(const char *json)
 {
-    return GameData::Build({.stat_translations = {json}});
+    return GameData::build({.stat_translations = {json}});
 }
 
 // The fixture shape of tst_filters.cpp's makeFilterItem: a minimal wire item
@@ -160,18 +160,18 @@ static std::shared_ptr<Item> makeItem(const QString &id, const QString &extraJso
 // #229: a line that does not fit the template has no value, not a partial one.
 void ItemTest::matchModGivesNothingOnMismatch()
 {
-    QCOMPARE(ModCatalogue::MatchMod(u"+#% to Fire Resistance", u"+12% to Cold Resistance"),
+    QCOMPARE(ModCatalogue::matchMod(u"+#% to Fire Resistance", u"+12% to Cold Resistance"),
              std::nullopt);
     // It fits up to the template's end and then runs on.
-    QCOMPARE(ModCatalogue::MatchMod(u"+# to maximum Life", u"+80 to maximum Life and Mana"),
+    QCOMPARE(ModCatalogue::matchMod(u"+# to maximum Life", u"+80 to maximum Life and Mana"),
              std::nullopt);
     // It ends before the template does.
-    QCOMPARE(ModCatalogue::MatchMod(u"+# to maximum Life", u"+80 to maximum"), std::nullopt);
+    QCOMPARE(ModCatalogue::matchMod(u"+# to maximum Life", u"+80 to maximum"), std::nullopt);
 
     // #265: a mod with no number has no value to average, and has 0, not the
     // NaN of a division by a zero count.
-    QCOMPARE(ModCatalogue::MatchMod(u"Cannot be Frozen", u"Cannot be Frozen"), ModNumbers{});
-    QCOMPARE(MeanOf({}), 0.0);
+    QCOMPARE(ModCatalogue::matchMod(u"Cannot be Frozen", u"Cannot be Frozen"), ModNumbers{});
+    QCOMPARE(meanOf({}), 0.0);
 }
 
 // #1003: a line is read into the mod it is of and the numbers it has, and all
@@ -245,7 +245,7 @@ void ItemTest::aModLineIsReadForWhatItSays()
     const auto data = realStatTranslations();
     const UnnamedLine unnamed = filed ? UnnamedLine::FiledUnderItsText : UnnamedLine::Dropped;
 
-    const ModReading reading = ReadModLine(*data, line, unnamed);
+    const ModReading reading = readModLine(*data, line, unnamed);
     QCOMPARE(reading.mod.has_value(), !mod.isNull());
     if (reading.mod) {
         QCOMPARE(reading.mod->name, mod);
@@ -259,13 +259,13 @@ void ItemTest::aModLineIsReadForWhatItSays()
     }
 
     ModTable table;
-    AddModToTable(*data, line, table, unnamed);
+    addModToTable(*data, line, table, unnamed);
     QTEST(table, "table");
 
     // The table of all lines says the same of it.
-    const ModLineTable::LineId id = data->mod_lines()->idOf(*data, line, unnamed);
-    QTEST(modTableOf(*data->mod_lines(), id), "table");
-    QCOMPARE(data->mod_lines()->text(id), line);
+    const ModLineTable::LineId id = data->modLines()->idOf(*data, line, unnamed);
+    QTEST(modTableOf(*data->modLines(), id), "table");
+    QCOMPARE(data->modLines()->text(id), line);
 }
 
 // A line has one record however often it is seen. One the game data does not
@@ -276,7 +276,7 @@ void ItemTest::aModLineIsHeldOnce()
     constexpr UnnamedLine filed = UnnamedLine::FiledUnderItsText;
     constexpr UnnamedLine dropped = UnnamedLine::Dropped;
     const auto data = realStatTranslations();
-    ModLineTable &lines = *data->mod_lines();
+    ModLineTable &lines = *data->modLines();
 
     const auto known = lines.idOf(*data, "+52 to maximum Life", filed);
     QCOMPARE(lines.idOf(*data, "+52 to maximum Life", filed), known);
@@ -302,9 +302,9 @@ void ItemTest::aModLineIsHeldOnce()
 // number differently, and each keeps its own.
 void ItemTest::aLineWhoseReadingsDisagreeKeepsBoth()
 {
-    const auto data = GameData::Build({});
+    const auto data = GameData::build({});
     const QString line = "+.5% to Cold Resistance";
-    ModLineTable &lines = *data->mod_lines();
+    ModLineTable &lines = *data->modLines();
 
     const ModTable totals = {{"+#% total to Cold Resistance", 0.5},
                              {"+#% total Elemental Resistance", 0.5},
@@ -320,8 +320,8 @@ void ItemTest::aLineWhoseReadingsDisagreeKeepsBoth()
 // adds to has none.
 void ItemTest::aNameIsOneKeyWhateverItsCaseOrItsSource()
 {
-    const auto data = GameData::Build({});
-    ModLineTable &lines = *data->mod_lines();
+    const auto data = GameData::build({});
+    ModLineTable &lines = *data->modLines();
     const auto key_of = [&lines](const QString &name) {
         const auto asked = lines.read().find(name);
         return asked ? std::optional(asked->key) : std::nullopt;
@@ -375,10 +375,10 @@ void ItemTest::twoThreadsGiveTheItemsOneThreadGives()
     const auto said_of = [](const Items &items) {
         QStringList said;
         for (const auto &item : items) {
-            for (const ItemModLine &line : item->mod_lines()) {
-                said << item->mod_line_table()->text(line.id)
+            for (const ItemModLine &line : item->modLines()) {
+                said << item->modLineTable()->text(line.id)
                             + QString(" | %1 %2").arg(int(line.section)).arg(line.sources);
-                const ModTable added = modTableOf(*item->mod_line_table(), line.id);
+                const ModTable added = modTableOf(*item->modLineTable(), line.id);
                 for (const auto &[name, value] : std::map(added.begin(), added.end())) {
                     said << QString("  %1 = %2").arg(name).arg(value, 0, 'g', 17);
                 }
@@ -399,7 +399,7 @@ void ItemTest::twoThreadsGiveTheItemsOneThreadGives()
     }
     QCOMPARE(said_of(one), expected);
     QCOMPARE(said_of(other), expected);
-    QCOMPARE(shared->mod_lines()->read().lineCount(), alone->mod_lines()->read().lineCount());
+    QCOMPARE(shared->modLines()->read().lineCount(), alone->modLines()->read().lineCount());
 }
 
 // An item shares the table its lines are in, so its texts are there when the
@@ -411,7 +411,7 @@ void ItemTest::anItemOutlivesItsGameData()
         "explicitMods": [{"description": "+80 to maximum Life"}]
     )json");
     data.reset();
-    QCOMPARE(textsOf(item->text_mods(ModSection::Explicit)),
+    QCOMPARE(textsOf(item->textMods(ModSection::Explicit)),
              std::vector<QString>{"+80 to maximum Life"});
 }
 
@@ -434,7 +434,7 @@ void ItemTest::md5OfATextNeverChanges_data()
 void ItemTest::md5OfATextNeverChanges()
 {
     QFETCH(QString, text);
-    QTEST(Util::Md5(text), "hash");
+    QTEST(Util::md5(text), "hash");
 }
 
 // #265: a translation whose first stat is not displayed ("ignore") still
@@ -445,7 +445,7 @@ void ItemTest::ignoredFirstFormatStillSubstitutesTheRest()
 {
     const auto data = realStatTranslations();
 
-    const QStringList &names = data->mod_names();
+    const QStringList &names = data->modNames();
     QVERIFY(names.contains("Projectiles have #% chance to Return to you"));
     QVERIFY(!names.contains("Projectiles have {1}% chance to Return to you"));
     QVERIFY(names.contains("Projectiles Return to you"));
@@ -473,16 +473,16 @@ void ItemTest::vestigialAndDesecratedModsAreKept()
     )json");
 
     // Vestigial lines are shown in a section of their own and counted.
-    QCOMPARE(textsOf(item->text_mods(ModSection::Implicit)),
+    QCOMPARE(textsOf(item->textMods(ModSection::Implicit)),
              (std::vector<QString>{"+12 to maximum Life"}));
-    QCOMPARE(textsOf(item->text_mods(ModSection::Explicit)),
+    QCOMPARE(textsOf(item->textMods(ModSection::Explicit)),
              (std::vector<QString>{"+80 to maximum Life",
                                    "0.26% of Physical Attack Damage Leeched as Life"}));
-    QCOMPARE(textsOf(item->text_mods(ModSection::Vestigial)),
+    QCOMPARE(textsOf(item->textMods(ModSection::Vestigial)),
              (std::vector<QString>{"+30 to maximum Life"}));
     QCOMPARE(modTableOf(*item).at("+# to maximum Life"), 122.0);
 
-    const QString copied = item->GameText();
+    const QString copied = item->gameText();
     // The lines go with the implicits, where the game documents the flag,
     // under the game's header for them.
     QVERIFY2(copied.contains("\n--------\n"
@@ -520,14 +520,13 @@ void ItemTest::itemsShareTheirLines()
     };
     const auto one = item("one");
     const auto other = item("other");
-    QCOMPARE(one->mod_lines().size(), size_t(2));
-    QCOMPARE(other->mod_lines().size(), size_t(2));
+    QCOMPARE(one->modLines().size(), size_t(2));
+    QCOMPARE(other->modLines().size(), size_t(2));
     for (size_t n = 0; n < 2; ++n) {
-        QCOMPARE(other->mod_lines()[n].id, one->mod_lines()[n].id);
-        QCOMPARE(&other->text_mods(ModSection::Explicit)[n],
-                 &one->text_mods(ModSection::Explicit)[n]);
+        QCOMPARE(other->modLines()[n].id, one->modLines()[n].id);
+        QCOMPARE(&other->textMods(ModSection::Explicit)[n], &one->textMods(ModSection::Explicit)[n]);
     }
-    QVERIFY(one->mod_lines()[0].id != one->mod_lines()[1].id);
+    QVERIFY(one->modLines()[0].id != one->modLines()[1].id);
 }
 
 // #391: a stat translation that carries the game's [id|text] markup itself.
@@ -538,9 +537,9 @@ void ItemTest::markupInAModNameIsReadAsItsText()
 {
     const auto data = realStatTranslations();
 
-    QVERIFY(data->mod_names().contains(
+    QVERIFY(data->modNames().contains(
         "Rare Monsters have Elemental Thorns reflecting # Elemental Damage"));
-    for (const QString &offered : data->mod_names()) {
+    for (const QString &offered : data->modNames()) {
         QVERIFY2(!offered.contains("|"), qPrintable(offered));
     }
 }
@@ -558,19 +557,19 @@ void ItemTest::bareBracketsAreReadAsTheirWord()
         {"English":[{"format":["#"],"string":"You gain [Onslaught] for {0} seconds on Kill"}]}
     ])json");
 
-    QVERIFY(data->mod_names().contains("You gain Onslaught for # seconds on Kill"));
-    for (const QString &offered : data->mod_names()) {
+    QVERIFY(data->modNames().contains("You gain Onslaught for # seconds on Kill"));
+    for (const QString &offered : data->modNames()) {
         QVERIFY2(!offered.contains("[Onslaught]"), qPrintable(offered));
     }
 
-    QCOMPARE(Util::WithoutMarkup("[DNT] You gain [Onslaught] for {0} seconds on Kill"),
+    QCOMPARE(Util::withoutMarkup("[DNT] You gain [Onslaught] for {0} seconds on Kill"),
              QString("[DNT] You gain Onslaught for {0} seconds on Kill"));
     // No line seen so far has both kinds, so this one is put together from
     // two that were: the bar's markup goes and "[DNT]" stays.
-    QCOMPARE(Util::WithoutMarkup("[DNT] Allocates [additional_spectre278|Death Attunement]"),
+    QCOMPARE(Util::withoutMarkup("[DNT] Allocates [additional_spectre278|Death Attunement]"),
              QString("[DNT] Allocates Death Attunement"));
     // Two in one line, and one whose id has colons in it.
-    QCOMPARE(Util::WithoutMarkup("[ThreadInfoBreach|Threads] of [FeastOfFlesh::15|Feast of Flesh]"),
+    QCOMPARE(Util::withoutMarkup("[ThreadInfoBreach|Threads] of [FeastOfFlesh::15|Feast of Flesh]"),
              QString("Threads of Feast of Flesh"));
 }
 
@@ -611,21 +610,21 @@ void ItemTest::aCardsRewardIsReadWithoutItsTag()
     const auto tower = makeItemOfFrame(*data, "tower", poe::FrameType::DivinationCard, R"json(,
         "explicitMods": [{"description": "<uniqueitem>{Staff}"}]
     )json");
-    QCOMPARE(textsOf(tower->text_mods(ModSection::Explicit)), std::vector<QString>{"Staff"});
+    QCOMPARE(textsOf(tower->textMods(ModSection::Explicit)), std::vector<QString>{"Staff"});
 
     const auto rose = makeItemOfFrame(*data, "rose", poe::FrameType::DivinationCard, R"json(,
         "explicitMods": [{"description": "<gemitem>{Level 21 Aura Gem}\r\n<corrupted>{Corrupted}"}]
     )json");
-    QCOMPARE(textsOf(rose->text_mods(ModSection::Explicit)),
+    QCOMPARE(textsOf(rose->textMods(ModSection::Explicit)),
              std::vector<QString>{"Level 21 Aura Gem\r\nCorrupted"});
 
     // Put together, not seen in a reply: a tag with a number, one in another,
     // and text outside them.
-    QCOMPARE(Util::WithoutTags("<size:27>{<uniqueitem>{Staff}}"), QString("Staff"));
-    QCOMPARE(Util::WithoutTags("<default>{Item Level:} <normal>{100}"), QString("Item Level: 100"));
+    QCOMPARE(Util::withoutTags("<size:27>{<uniqueitem>{Staff}}"), QString("Staff"));
+    QCOMPARE(Util::withoutTags("<default>{Item Level:} <normal>{100}"), QString("Item Level: 100"));
     // Braces without a tag, and a tag without its end, stay as they are.
-    QCOMPARE(Util::WithoutTags("Level {0}"), QString("Level {0}"));
-    QCOMPARE(Util::WithoutTags("<uniqueitem>{Staff"), QString("<uniqueitem>{Staff"));
+    QCOMPARE(Util::withoutTags("Level {0}"), QString("Level {0}"));
+    QCOMPARE(Util::withoutTags("<uniqueitem>{Staff"), QString("<uniqueitem>{Staff"));
 }
 
 // #429: two essences in the payload corpus carry a mod line with no text.
@@ -635,8 +634,8 @@ void ItemTest::aLineWithoutTextHasNoName()
     const auto data = realStatTranslations();
 
     ModTable table;
-    AddModToTable(*data, "", table, UnnamedLine::FiledUnderItsText);
-    AddModToTable(*data, " ", table, UnnamedLine::FiledUnderItsText);
+    addModToTable(*data, "", table, UnnamedLine::FiledUnderItsText);
+    addModToTable(*data, " ", table, UnnamedLine::FiledUnderItsText);
     QVERIFY(table.empty());
 }
 
@@ -678,8 +677,8 @@ static const QStringList kSourcedNames = {
 static QStringList ownNamesOf(const std::shared_ptr<Item> &item)
 {
     ModNameList names;
-    names.AddOwnTextNames({item});
-    QStringList own = names.Matches("e", 1000);
+    names.addOwnTextNames({item});
+    QStringList own = names.matches("e", 1000);
     own.sort();
     return own;
 }
@@ -707,26 +706,26 @@ void ItemTest::ownTextNamesJoinTheModList()
 {
     const auto data = realStatTranslations();
     ModNameList names;
-    names.SetGameData(*data);
+    names.setGameData(*data);
     const qsizetype before = names.size();
-    QCOMPARE(before, data->mod_names().size());
+    QCOMPARE(before, data->modNames().size());
     QVERIFY(names.contains("+#% to Item Rarity"));
     for (const QString &name : kOwnTextNames) {
         QVERIFY2(!names.contains(name), qPrintable(name));
     }
 
     const auto item = makeItemWithUnnamedLines(*data, "joins");
-    names.AddOwnTextNames({item});
+    names.addOwnTextNames({item});
     QCOMPARE(names.size(), before + kOwnTextNames.size() + kSourcedNames.size());
     for (const QString &name : kOwnTextNames) {
         QVERIFY2(names.contains(name), qPrintable(name));
     }
 
     // The same names again, from the same item and from another: nothing new.
-    names.AddOwnTextNames({item, makeItemWithUnnamedLines(*data, "joins-again")});
+    names.addOwnTextNames({item, makeItemWithUnnamedLines(*data, "joins-again")});
     QCOMPARE(names.size(), before + kOwnTextNames.size() + kSourcedNames.size());
 
-    names.SetGameData(*data);
+    names.setGameData(*data);
     QCOMPARE(names.size(), before);
     for (const QString &name : kOwnTextNames) {
         QVERIFY2(!names.contains(name), qPrintable(name));
@@ -743,13 +742,13 @@ void ItemTest::modNameListsAreTheirOwn()
     ])json");
     ModNameList first;
     ModNameList second;
-    first.SetGameData(*real);
-    second.SetGameData(*other);
+    first.setGameData(*real);
+    second.setGameData(*other);
     const qsizetype secondBefore = second.size();
     QVERIFY(second.contains("+# to maximum Life"));
     QVERIFY(!second.contains("+#% to Item Rarity"));
 
-    first.AddOwnTextNames({makeItemWithUnnamedLines(*real, "first-only")});
+    first.addOwnTextNames({makeItemWithUnnamedLines(*real, "first-only")});
     const qsizetype firstAfter = first.size();
     QVERIFY(first.contains("+#% to Item Rarity"));
     for (const QString &name : kOwnTextNames) {
@@ -759,7 +758,7 @@ void ItemTest::modNameListsAreTheirOwn()
     QCOMPARE(second.size(), secondBefore);
 
     // And the other way round: the second list's own-text name stays its own.
-    second.AddOwnTextNames({makeItem(*other, "second-only", R"json(,
+    second.addOwnTextNames({makeItem(*other, "second-only", R"json(,
         "explicitMods": [{"description": "9% reduced Hiring Fee"}]
     )json")});
     QVERIFY(second.contains("#% reduced Hiring Fee"));
@@ -783,18 +782,18 @@ void ItemTest::sourcedNamesComeAfterPlainOnes()
     };
     const Items items{item("one"), item("two")};
     ModNameList names;
-    names.SetNames(
+    names.setNames(
         {"+# to maximum Life", "#% increased maximum Life", "Implicit Modifiers Cannot Be Changed"});
-    names.AddOwnTextNames(items);
-    names.CountItems(items);
+    names.addOwnTextNames(items);
+    names.countItems(items);
 
-    QCOMPARE(names.Matches("maximum life", 50),
+    QCOMPARE(names.matches("maximum life", 50),
              QStringList({"+# to maximum Life",
                           "#% increased maximum Life",
                           "explicit +# to maximum Life",
                           "implicit +# to maximum Life"}));
-    QCOMPARE(names.Matches("~impl max life", 50), QStringList({"implicit +# to maximum Life"}));
-    QCOMPARE(names.Matches("implicit", 50),
+    QCOMPARE(names.matches("~impl max life", 50), QStringList({"implicit +# to maximum Life"}));
+    QCOMPARE(names.matches("implicit", 50),
              QStringList({"Implicit Modifiers Cannot Be Changed",
                           "implicit +# to maximum Life",
                           "implicit Implicit Modifiers Cannot Be Changed"}));
@@ -805,7 +804,7 @@ void ItemTest::sourcedNamesComeAfterPlainOnes()
 void ItemTest::aSourcedNameIsKnownByItsPlainName()
 {
     ModNameList names;
-    names.SetNames({"+# to maximum Life", "Implicit Modifiers Cannot Be Changed"});
+    names.setNames({"+# to maximum Life", "Implicit Modifiers Cannot Be Changed"});
     for (const QString &name : withEverySource("+# to maximum Life")) {
         QVERIFY2(names.contains(name), qPrintable(name));
     }
@@ -822,8 +821,8 @@ void ItemTest::aSourcedNameIsKnownByItsPlainName()
     // A pseudo-mod has no source, and a name has one source, also when the
     // list holds the name with it.
     const auto data = realStatTranslations();
-    names.SetGameData(*data);
-    names.AddOwnTextNames({makeItem(*data, "life", R"json(,
+    names.setGameData(*data);
+    names.addOwnTextNames({makeItem(*data, "life", R"json(,
         "explicitMods": [{"description": "+80 to maximum Life"}]
     )json")});
     QVERIFY(names.contains("+#% total to Fire Resistance"));
@@ -839,27 +838,27 @@ void ItemTest::aSourcedNameIsKnownByItsPlainName()
 void ItemTest::modNameMatchesHoldTheTextOrItsWords()
 {
     ModNameList names;
-    names.SetNames({"+# to maximum Life",
+    names.setNames({"+# to maximum Life",
                     "#% increased maximum Life",
                     "#% less Life",
                     "+# to maximum Mana",
                     "#% increased Lifeforce"});
 
     const QStringList maximumLife = {"+# to maximum Life", "#% increased maximum Life"};
-    QCOMPARE(names.Matches(" maximum LIFE ", 50), maximumLife);
-    QCOMPARE(names.Matches("ifefor", 50), QStringList({"#% increased Lifeforce"}));
-    QCOMPARE(names.Matches("max life", 50), QStringList());
-    QCOMPARE(names.Matches("life maximum", 50), QStringList());
-    QCOMPARE(names.Matches("maximum  life", 50), QStringList());
+    QCOMPARE(names.matches(" maximum LIFE ", 50), maximumLife);
+    QCOMPARE(names.matches("ifefor", 50), QStringList({"#% increased Lifeforce"}));
+    QCOMPARE(names.matches("max life", 50), QStringList());
+    QCOMPARE(names.matches("life maximum", 50), QStringList());
+    QCOMPARE(names.matches("maximum  life", 50), QStringList());
 
-    QCOMPARE(names.Matches("~max LIFE", 50), maximumLife);
-    QCOMPARE(names.Matches("~life max", 50), maximumLife);
-    QCOMPARE(names.Matches("  ~ maximum   mana ", 50), QStringList({"+# to maximum Mana"}));
-    QCOMPARE(names.Matches("~max  life", 50), maximumLife); // an empty term asks nothing
-    QCOMPARE(names.Matches("~max energy", 50), QStringList());
+    QCOMPARE(names.matches("~max LIFE", 50), maximumLife);
+    QCOMPARE(names.matches("~life max", 50), maximumLife);
+    QCOMPARE(names.matches("  ~ maximum   mana ", 50), QStringList({"+# to maximum Mana"}));
+    QCOMPARE(names.matches("~max  life", 50), maximumLife); // an empty term asks nothing
+    QCOMPARE(names.matches("~max energy", 50), QStringList());
 
     for (const char *none : {"", "   ", "~", " ~  "}) {
-        QCOMPARE(names.Matches(none, 50), QStringList());
+        QCOMPARE(names.matches(none, 50), QStringList());
     }
 }
 
@@ -872,21 +871,21 @@ void ItemTest::pseudoModsAreFoundByTheirKind()
         "implicitMods": [{"description": "+30 to maximum Life"}]
     )json");
     ModNameList names;
-    names.SetGameData(*data);
-    names.AddOwnTextNames({item});
+    names.setGameData(*data);
+    names.addOwnTextNames({item});
     const QString total = "+# total maximum Life";
-    QCOMPARE(names.Matches("~pseu max life", 50), QStringList({total}));
-    QVERIFY(names.Matches("~max life", 50).contains(total));
+    QCOMPARE(names.matches("~pseu max life", 50), QStringList({total}));
+    QVERIFY(names.matches("~max life", 50).contains(total));
     QVERIFY(names.contains(total));
     QVERIFY(!names.contains("pseudo " + total));
 
-    const QStringList all = names.Matches("pseudo", names.size());
-    for (const auto &[name, pseudo] : PseudoMods()) {
+    const QStringList all = names.matches("pseudo", names.size());
+    for (const auto &[name, pseudo] : pseudoMods()) {
         QVERIFY2(all.contains(name), qPrintable(name));
     }
     // A name that has the word has it once.
     QVERIFY(names.contains("pseudo #% increased Fire Damage"));
-    QCOMPARE(names.Matches("pseudo pseudo", 50), QStringList());
+    QCOMPARE(names.matches("pseudo pseudo", 50), QStringList());
 }
 
 // #541: names whose every typed word starts a word of theirs come first,
@@ -898,7 +897,7 @@ void ItemTest::pseudoModsAreFoundByTheirKind()
 void ItemTest::modNameMatchesRankWordStartsThenShortNames()
 {
     ModNameList names;
-    names.SetNames({"#% increased Fire Resistance",
+    names.setNames({"#% increased Fire Resistance",
                     "Minions are Aggressive",
                     "+#% to Fire Resistance",
                     "#% more Armour",
@@ -909,19 +908,19 @@ void ItemTest::modNameMatchesRankWordStartsThenShortNames()
                     "#% less Life",
                     "Cannot Leech Life"});
 
-    QCOMPARE(names.Matches("res", 50),
+    QCOMPARE(names.matches("res", 50),
              QStringList({"+#% to Fire Resistance",
                           "#% increased Fire Resistance",
                           "Minions are Aggressive"}));
-    QCOMPARE(names.Matches("armour", 50),
+    QCOMPARE(names.matches("armour", 50),
              QStringList({"+# to Armour", "#% less Armour", "#% more Armour"}));
-    QCOMPARE(names.Matches("life", 50),
+    QCOMPARE(names.matches("life", 50),
              QStringList({"#% less Life",
                           "Cannot Leech Life",
                           "+# to maximum Life",
                           "#% increased Lifeforce"}));
-    QCOMPARE(names.Matches("life", 2), QStringList({"#% less Life", "Cannot Leech Life"}));
-    QCOMPARE(names.Matches("life", 0), QStringList());
+    QCOMPARE(names.matches("life", 2), QStringList({"#% less Life", "Cannot Leech Life"}));
+    QCOMPARE(names.matches("life", 0), QStringList());
 }
 
 // #541, ruled 2026-12-07: names that more of the counted items have come
@@ -948,16 +947,16 @@ void ItemTest::modNameMatchesRankNamesOfMoreItemsFirst()
                                "Cannot Leech Life",
                                "+# to maximum Mana"};
     for (const QString &name : given) {
-        QVERIFY2(data->mod_names().contains(name), qPrintable(name));
+        QVERIFY2(data->modNames().contains(name), qPrintable(name));
     }
     ModNameList names;
-    names.SetNames(given);
+    names.setNames(given);
     // No item counted: the rank by word starts and length alone.
     const QStringList uncounted = {"Cannot Leech Life",
                                    "+# to maximum Life",
                                    "#% increased maximum Life",
                                    "Regenerate # Life per second"};
-    QCOMPARE(names.Matches("life", 50), uncounted);
+    QCOMPARE(names.matches("life", 50), uncounted);
 
     const auto regenAndLife = makeItem(*data, "regen-and-life", R"json(,
         "explicitMods": [{"description": "+92 to maximum Life"},
@@ -978,32 +977,32 @@ void ItemTest::modNameMatchesRankNamesOfMoreItemsFirst()
     QCOMPARE(modTableOf(*lifeTwice).at("+# to maximum Life"), 115.0);
     QVERIFY(modTableOf(*regenToo).contains("Regenerate # Life per second"));
 
-    names.CountItems({regenAndLife, lifeTwice, regen, regenToo});
-    QCOMPARE(names.Matches("life", 50),
+    names.countItems({regenAndLife, lifeTwice, regen, regenToo});
+    QCOMPARE(names.matches("life", 50),
              QStringList({"Regenerate # Life per second",
                           "+# to maximum Life",
                           "#% increased maximum Life",
                           "Cannot Leech Life"}));
     // The limit keeps the first names of that order.
-    QCOMPARE(names.Matches("life", 2),
+    QCOMPARE(names.matches("life", 2),
              QStringList({"Regenerate # Life per second", "+# to maximum Life"}));
     // Every typed word still has to be in the name.
-    QCOMPARE(names.Matches("max", 50),
+    QCOMPARE(names.matches("max", 50),
              QStringList({"+# to maximum Life", "+# to maximum Mana", "#% increased maximum Life"}));
 
     // Counted again, the items of the last count no longer count.
-    names.CountItems({regen});
-    QCOMPARE(names.Matches("life", 50),
+    names.countItems({regen});
+    QCOMPARE(names.matches("life", 50),
              QStringList({"Regenerate # Life per second",
                           "Cannot Leech Life",
                           "+# to maximum Life",
                           "#% increased maximum Life"}));
-    names.CountItems({});
-    QCOMPARE(names.Matches("life", 50), uncounted);
+    names.countItems({});
+    QCOMPARE(names.matches("life", 50), uncounted);
 
-    names.CountItems({regenAndLife, lifeTwice, regen, regenToo});
-    names.SetNames(given);
-    QCOMPARE(names.Matches("life", 50), uncounted);
+    names.countItems({regenAndLife, lifeTwice, regen, regenToo});
+    names.setNames(given);
+    QCOMPARE(names.matches("life", 50), uncounted);
 }
 
 // #541: an item counts for a name whatever the case its line spells it in,
@@ -1015,7 +1014,7 @@ void ItemTest::modNameCountTakesCaseTwinsAsOneName()
 {
     const QString upper = "+#% Chance to Block Spell Damage while holding a Shield";
     const QString shorter = "#% Chance to Block Spell Damage";
-    const auto data = GameData::Build({.stat_translations = {R"json([
+    const auto data = GameData::build({.stat_translations = {R"json([
         {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
                      "string":"{0}% Chance to Block Spell Damage while holding a Shield"}],
          "ids":["shield_spell_block_%"]},
@@ -1027,8 +1026,8 @@ void ItemTest::modNameCountTakesCaseTwinsAsOneName()
          "ids":["base_spell_block_%"]}
     ])json"}});
     ModNameList names;
-    names.SetGameData(*data);
-    QCOMPARE(names.Matches("block spell", 50), QStringList({shorter, upper}));
+    names.setGameData(*data);
+    QCOMPARE(names.matches("block spell", 50), QStringList({shorter, upper}));
 
     const auto shield = [&data](const QString &id, const QString &lines) {
         return makeItem(*data, id, QString(R"json(, "explicitMods": [%1])json").arg(lines));
@@ -1037,14 +1036,14 @@ void ItemTest::modNameCountTakesCaseTwinsAsOneName()
         = R"json({"description": "+7% Chance to Block Spell Damage while holding a Shield"})json";
     const QString lowerLine
         = R"json({"description": "+5% chance to Block Spell Damage while holding a Shield"})json";
-    names.CountItems({
+    names.countItems({
         shield("upper", upperLine),
         shield("lower", lowerLine),
         shield("both", upperLine + "," + lowerLine),
         shield("shorter", R"json({"description": "12% Chance to Block Spell Damage"})json"),
         shield("shorter-too", R"json({"description": "15% Chance to Block Spell Damage"})json"),
     });
-    QCOMPARE(names.Matches("block spell", 50), QStringList({upper, shorter}));
+    QCOMPARE(names.matches("block spell", 50), QStringList({upper, shorter}));
 }
 
 // #541: names that differ only in case are one name, offered once whatever
@@ -1057,11 +1056,11 @@ void ItemTest::modNameListHoldsCaseTwinsOnce()
     for (const QStringList &given : {QStringList{upper, lower, "+# to maximum Life"},
                                      QStringList{"+# to maximum Life", lower, upper}}) {
         ModNameList names;
-        names.SetNames(given);
+        names.setNames(given);
         QCOMPARE(names.size(), 2);
         QVERIFY(names.contains(upper));
         QVERIFY(names.contains(lower));
-        QCOMPARE(names.Matches("~block spell shield", 50), QStringList({upper}));
+        QCOMPARE(names.matches("~block spell shield", 50), QStringList({upper}));
     }
 }
 
@@ -1072,7 +1071,7 @@ void ItemTest::caseTwinLinesAreOneMod()
 {
     // The game data's two entries, of two stats, whose names differ only in
     // case.
-    const auto data = GameData::Build({.stat_translations = {R"json([
+    const auto data = GameData::build({.stat_translations = {R"json([
         {"English":[{"condition":[{}],"format":["+#"],"index_handlers":[[]],
                      "string":"{0}% Chance to Block Spell Damage while holding a Shield"}],
          "ids":["shield_spell_block_%"]},
@@ -1111,7 +1110,7 @@ void ItemTest::placeholderForANameGivesNoModName()
                      "string":"Socketed Gems are Supported by Level {0} {1}"}]},
         {"English":[{"format":["+#"],"index_handlers":[[]],"string":"{0} to maximum Life"}]}
     ])json");
-    const QStringList &named = data->mod_names();
+    const QStringList &named = data->modNames();
     QVERIFY(named.contains("+# to maximum Life"));
     for (const QString &name : {QString("Allocates #"),
                                 QString("Allocates # if you have the matching modifier on "
@@ -1124,12 +1123,12 @@ void ItemTest::placeholderForANameGivesNoModName()
     // the base items, Spell Totem Support among them, give no names.
     const QByteArray base_items = readRepoeFixture("base_items.json");
     QVERIFY(base_items.contains(R"("name":"Spell Totem Support")"));
-    const auto whole = GameData::Build({
+    const auto whole = GameData::build({
         .item_classes = readRepoeFixture("item_classes.min.json"),
         .base_items = base_items,
         .stat_translations = {readRepoeFixture("stat_translations.json")},
     });
-    for (const QString &name : whole->mod_names()) {
+    for (const QString &name : whole->modNames()) {
         QVERIFY2(!name.startsWith("Socketed Gems are Supported by Level #"), qPrintable(name));
     }
 }
@@ -1168,7 +1167,7 @@ static std::shared_ptr<Item> makeItemOfBase(const GameData &gameData,
 
 static std::shared_ptr<const GameData> realItemClasses()
 {
-    return GameData::Build({
+    return GameData::build({
         .item_classes = readRepoeFixture("item_classes.min.json"),
         .base_items = readRepoeFixture("base_items.json"),
     });
@@ -1197,7 +1196,7 @@ void ItemTest::aTextThatItemsRepeatIsHeldOnce()
 // a gem's.
 void ItemTest::aPropertyLineIsHeldOnce()
 {
-    const auto data = emptyGameData().property_lines();
+    const auto data = emptyGameData().propertyLines();
     const char *json = R"json(,
         "properties": [{"name": "Level", "values": [["20 (Max)", 0]], "displayMode": 0},
                        {"name": "Quality", "values": [["+18%", 1]], "displayMode": 0}],
@@ -1208,14 +1207,14 @@ void ItemTest::aPropertyLineIsHeldOnce()
     const size_t lines = data->lineCount();
     const auto other = makeItem(emptyGameData(), "other", json);
     QCOMPARE(data->lineCount(), lines);
-    QCOMPARE(one->property_lines().size(), size_t{4});
-    QCOMPARE(other->property_lines(), one->property_lines());
+    QCOMPARE(one->propertyLines().size(), size_t{4});
+    QCOMPARE(other->propertyLines(), one->propertyLines());
 
-    QCOMPARE(one->property_text("Level"), QString("20"));
-    QCOMPARE(one->property_number("Quality"), 18.0);
+    QCOMPARE(one->propertyText("Level"), QString("20"));
+    QCOMPARE(one->propertyNumber("Quality"), 18.0);
     QCOMPARE(one->requirement("Level"), 70);
     QCOMPARE(one->requirement("Str"), 98);
-    QVERIFY(!one->has_property("Str"));
+    QVERIFY(!one->hasProperty("Str"));
     QVERIFY(!one->requirement("Quality"));
 }
 
@@ -1232,15 +1231,15 @@ static QString stackOf(const QString &size)
 void ItemTest::aStacksCountIsTheItemsOwn()
 {
     const auto few = makeItem(emptyGameData(), "few", stackOf("7/50000"));
-    const size_t lines = emptyGameData().property_lines()->lineCount();
+    const size_t lines = emptyGameData().propertyLines()->lineCount();
     const auto many = makeItem(emptyGameData(), "many", stackOf("13355/50000"));
-    QCOMPARE(emptyGameData().property_lines()->lineCount(), lines);
+    QCOMPARE(emptyGameData().propertyLines()->lineCount(), lines);
 
     QCOMPARE(few->count(), 7);
-    QCOMPARE(few->property_text("Stack Size"), QString("7/50000"));
+    QCOMPARE(few->propertyText("Stack Size"), QString("7/50000"));
     QCOMPARE(many->count(), 13355);
-    QCOMPARE(many->property_text("Stack Size"), QString("13355/50000"));
-    QCOMPARE(many->text_properties().front().values.front().str, QString("13355/50000"));
+    QCOMPARE(many->propertyText("Stack Size"), QString("13355/50000"));
+    QCOMPARE(many->textProperties().front().values.front().str, QString("13355/50000"));
 }
 
 // No such count has been seen. It is shown as sent all the same.
@@ -1248,8 +1247,8 @@ void ItemTest::aCountThatWouldNotReadBackStaysAsSent()
 {
     for (const char *size : {"1,234/5000", "007/10", "12"}) {
         const auto stack = makeItem(emptyGameData(), "stack", stackOf(size));
-        QCOMPARE(stack->property_text("Stack Size"), QString(size));
-        QCOMPARE(stack->text_properties().front().values.front().str, QString(size));
+        QCOMPARE(stack->propertyText("Stack Size"), QString(size));
+        QCOMPARE(stack->textProperties().front().values.front().str, QString(size));
     }
 }
 
@@ -1260,9 +1259,9 @@ void ItemTest::pathOfBuildingTakesNoItemOfPathOfExile2()
     const auto data = realItemClasses();
     for (const char *base : {"Gold Ring", "Small Life Flask", "Cobalt Jewel"}) {
         for (const char *realm : {"pc", "sony", "xbox"}) {
-            QVERIFY2(makeItemOfBase(*data, base, 2, realm)->Wearable(), base);
+            QVERIFY2(makeItemOfBase(*data, base, 2, realm)->wearable(), base);
         }
-        QVERIFY2(!makeItemOfBase(*data, base, 2, "poe2")->Wearable(), base);
+        QVERIFY2(!makeItemOfBase(*data, base, 2, "poe2")->wearable(), base);
     }
 }
 
@@ -1289,7 +1288,7 @@ void ItemTest::aBlightedMapHasTheTierInItsName()
 {
     // An item's map tier; 0 when it has none.
     const auto tier = [](const Item &item) {
-        return item.property_number(QStringLiteral("Map Tier")).value_or(0.0);
+        return item.propertyNumber(QStringLiteral("Map Tier")).value_or(0.0);
     };
 
     const SceneTab maps = readSceneTab("stash-blighted-maps.json", emptyGameData());
@@ -1320,7 +1319,7 @@ void ItemTest::aCapturedBeastIsOfTheApplicationsOwnClass()
     const Item &beast = *tab.items.front();
     QCOMPARE(beast.typeLine(), QString("Farric Lynx Alpha"));
     QCOMPARE(beast.category(), QString("captured beasts"));
-    QVERIFY(!beast.Wearable());
+    QVERIFY(!beast.wearable());
 
     // The same reply without the property is no beast.
     const auto data = realItemClasses();
@@ -1364,7 +1363,7 @@ void ItemTest::scourgeLinesFeedThePseudoMods()
 // the classes, the base items and the stat translations.
 static std::shared_ptr<const GameData> realAffixes()
 {
-    return GameData::Build({
+    return GameData::build({
         .item_classes = readRepoeFixture("item_classes.min.json"),
         .base_items = readRepoeFixture("base_items.json"),
         .stat_translations = {readRepoeFixture("stat_translations.json")},
@@ -1404,7 +1403,7 @@ static Item makeRareItem(const GameData &game_data,
 // The section of the copied text that holds this line.
 static QString sectionWith(const Item &item, const QString &line)
 {
-    for (const QString &section : item.GameText().split("\n--------\n")) {
+    for (const QString &section : item.gameText().split("\n--------\n")) {
         if (section.split('\n').contains(line)) {
             return section;
         }
@@ -1424,7 +1423,7 @@ void ItemTest::copiedTextNamesTheSideOfARareOnlyMod()
     const auto wire = json::readCharacter(readScene("character-wickerman.json"));
     QVERIFY(wire);
     Items items;
-    AppendWireItems(*data, *wire, ItemLocation(*wire), items);
+    appendWireItems(*data, *wire, ItemLocation(*wire), items);
     const auto map = std::ranges::find_if(items, [](const auto &item) {
         return item->name() == "Pain Abyss";
     });
@@ -1458,7 +1457,7 @@ void ItemTest::copiedTextNamesNoSideWithoutTheMods()
     const QString trigger = "Trigger a Socketed Spell when you Use a Skill, with a 8 second "
                             "Cooldown\nSpells Triggered this way have 150% more Cost\n";
 
-    const auto without_mods = GameData::Build({
+    const auto without_mods = GameData::build({
         .item_classes = readRepoeFixture("item_classes.min.json"),
         .base_items = readRepoeFixture("base_items.json"),
         .stat_translations = {readRepoeFixture("stat_translations.json")},
@@ -1480,7 +1479,7 @@ void ItemTest::copiedTextNamesNoSideWithoutTheMods()
     const auto character = json::readCharacter(readScene("character-wickerman.json"));
     QVERIFY(character);
     Items items;
-    AppendWireItems(*without_mods, *character, ItemLocation(*character), items);
+    appendWireItems(*without_mods, *character, ItemLocation(*character), items);
     const auto map = std::ranges::find_if(items, [](const auto &item) {
         return item->name() == "Pain Abyss";
     });
@@ -1573,20 +1572,20 @@ void ItemTest::theModsFilterOffersTheNameOfACrucibleLine()
     QVERIFY(ownNamesOf(bow).contains(support));
 
     ModNameList names;
-    names.SetGameData(*data);
+    names.setGameData(*data);
     QVERIFY(!names.contains(support));
-    names.AddOwnTextNames({bow});
+    names.addOwnTextNames({bow});
     QVERIFY(names.contains(support));
-    QCOMPARE(names.Matches("iron grip", 50), QStringList({support}));
+    QCOMPARE(names.matches("iron grip", 50), QStringList({support}));
 
     const QStringList uncounted = {"+#% total Attack Speed",
                                    "#% reduced Attack Speed",
                                    "#% increased Attack Speed"};
-    QCOMPARE(names.Matches("attack speed", 50), uncounted);
+    QCOMPARE(names.matches("attack speed", 50), uncounted);
     const auto maul = std::make_shared<Item>(
         withCrucibleNodesAllocated(kCrucibleMaul, {"0", "1"}, *data));
-    names.CountItems({bow, maul});
-    QCOMPARE(names.Matches("attack speed", 50),
+    names.countItems({bow, maul});
+    QCOMPARE(names.matches("attack speed", 50),
              QStringList({"+#% total Attack Speed",
                           "#% increased Attack Speed",
                           "#% reduced Attack Speed"}));
@@ -1605,7 +1604,7 @@ void ItemTest::pathOfBuildingClassesMatchGameData()
                                     .object();
     QVERIFY(!classes.isEmpty());
 
-    for (const QString &id : PathOfBuildingNonGearClassIds()) {
+    for (const QString &id : pathOfBuildingNonGearClassIds()) {
         QVERIFY2(classes.contains(id), qPrintable(id));
     }
 
@@ -1639,8 +1638,8 @@ void ItemTest::pathOfBuildingClassesMatchGameData()
             withInfluenceTags.insert(it.key());
         }
         const bool expected = gear.contains(it.key())
-                              || PathOfBuildingNonGearClassIds().contains(it.key());
-        QVERIFY2(data->IsPathOfBuildingItemClass(it.key()) == expected, qPrintable(it.key()));
+                              || pathOfBuildingNonGearClassIds().contains(it.key());
+        QVERIFY2(data->isPathOfBuildingItemClass(it.key()) == expected, qPrintable(it.key()));
     }
     QCOMPARE(withInfluenceTags, gear);
 }
@@ -1652,14 +1651,14 @@ void ItemTest::pathOfBuildingClassesMatchGameData()
 // not a template name; the line's literal "#" makes the read fail.
 void ItemTest::pseudoModNeedsAValue()
 {
-    const auto data = GameData::Build({});
+    const auto data = GameData::build({});
 
     ModTable table;
-    AddModToTable(*data, "+#% to Cold Resistance", table);
+    addModToTable(*data, "+#% to Cold Resistance", table);
     QVERIFY(!table.contains("+#% total to Cold Resistance"));
 
     // The same source with a number still feeds the pseudo-mod.
-    AddModToTable(*data, "+15% to Cold Resistance", table);
+    addModToTable(*data, "+15% to Cold Resistance", table);
     QCOMPARE(table.at("+#% total to Cold Resistance"), 15.0);
 }
 
@@ -1763,7 +1762,7 @@ void ItemTest::copiedTextHasNoRarityForAFrameWithoutOne()
     LogCapture log(spdlog::level::err);
     poe::Item wire = makeTestWireItemWithId("frame");
     const auto copied = [&wire] {
-        return Item(emptyGameData(), wire, makeTestStashLocation()).GameText();
+        return Item(emptyGameData(), wire, makeTestStashLocation()).gameText();
     };
 
     wire.frameType = poe::FrameType::Normal;

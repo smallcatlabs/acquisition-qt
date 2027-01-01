@@ -13,7 +13,7 @@
 namespace {
 
     // The digits the game data and the game write numbers with.
-    bool IsDigit(QChar c)
+    bool isDigit(QChar c)
     {
         return (c >= u'0') && (c <= u'9');
     }
@@ -21,15 +21,15 @@ namespace {
     // Where the number that starts at `at` ends: digits, and decimals after
     // a point. `at` when no number starts there. A point with no digit after
     // it ends a sentence and is left.
-    qsizetype NumberEnd(QStringView text, qsizetype at)
+    qsizetype numberEnd(QStringView text, qsizetype at)
     {
         qsizetype end = at;
-        while ((end < text.size()) && IsDigit(text[end])) {
+        while ((end < text.size()) && isDigit(text[end])) {
             ++end;
         }
-        if ((end > at) && (end + 1 < text.size()) && (text[end] == u'.') && IsDigit(text[end + 1])) {
+        if ((end > at) && (end + 1 < text.size()) && (text[end] == u'.') && isDigit(text[end + 1])) {
             ++end;
-            while ((end < text.size()) && IsDigit(text[end])) {
+            while ((end < text.size()) && isDigit(text[end])) {
                 ++end;
             }
         }
@@ -40,7 +40,7 @@ namespace {
     // minus directly before either number is read as part of it; the game
     // data of 3.30 writes no such range. `at` when no range starts there.
     // The two numbers are given as written, the first and the second.
-    qsizetype RangeEnd(QStringView text, qsizetype at, double &first, double &second)
+    qsizetype rangeEnd(QStringView text, qsizetype at, double &first, double &second)
     {
         if ((at >= text.size()) || (text[at] != u'(')) {
             return at;
@@ -49,7 +49,7 @@ namespace {
         const auto number = [&text, &i](double &value) {
             const qsizetype from = i;
             const qsizetype start = ((i < text.size()) && (text[i] == u'-')) ? i + 1 : i;
-            const qsizetype end = NumberEnd(text, start);
+            const qsizetype end = numberEnd(text, start);
             if (end == start) {
                 return false;
             }
@@ -73,12 +73,12 @@ AffixTable::AffixTable(std::set<QString> item_domains)
     : m_item_domains(std::move(item_domains))
 {}
 
-QString AffixTable::KeyOf(const QString &line)
+QString AffixTable::keyOf(const QString &line)
 {
-    return Read(line).key;
+    return read(line).key;
 }
 
-QStringList AffixTable::OppositesOf(const QString &key)
+QStringList AffixTable::oppositesOf(const QString &key)
 {
     static const std::array<std::pair<QString, QString>, 4> counterparts{{
         {QStringLiteral("increased"), QStringLiteral("reduced")},
@@ -100,7 +100,7 @@ QStringList AffixTable::OppositesOf(const QString &key)
     return opposites;
 }
 
-AffixTable::Reading AffixTable::Read(const QString &line)
+AffixTable::Reading AffixTable::read(const QString &line)
 {
     const QStringView text{line};
     Reading reading;
@@ -114,9 +114,9 @@ AffixTable::Reading AffixTable::Read(const QString &line)
         const qsizetype start = sign ? i + 1 : i;
         double first = 0;
         double second = 0;
-        qsizetype end = RangeEnd(text, start, first, second);
+        qsizetype end = rangeEnd(text, start, first, second);
         if (end == start) {
-            end = NumberEnd(text, start);
+            end = numberEnd(text, start);
             first = second = text.sliced(start, end - start).toDouble();
         }
         if (end > start) {
@@ -136,20 +136,20 @@ AffixTable::Reading AffixTable::Read(const QString &line)
     return reading;
 }
 
-QStringList AffixTable::KeysOf(const QString &mod_text)
+QStringList AffixTable::keysOf(const QString &mod_text)
 {
     QStringList keys;
-    for (const Reading &reading : ReadingsOf(mod_text)) {
+    for (const Reading &reading : readingsOf(mod_text)) {
         keys.push_back(reading.key);
     }
     return keys;
 }
 
-std::vector<AffixTable::Reading> AffixTable::ReadingsOf(const QString &mod_text)
+std::vector<AffixTable::Reading> AffixTable::readingsOf(const QString &mod_text)
 {
     std::vector<Reading> lines;
     for (const QString &line : mod_text.split(u'\n')) {
-        Reading reading = Read(line);
+        Reading reading = read(line);
         if (!reading.key.isEmpty()) {
             lines.push_back(std::move(reading));
         }
@@ -173,12 +173,12 @@ std::vector<AffixTable::Reading> AffixTable::ReadingsOf(const QString &mod_text)
     return readings;
 }
 
-void AffixTable::Add(const QString &mod_text,
+void AffixTable::add(const QString &mod_text,
                      const QString &mod_domain,
                      AffixSide side,
                      const std::vector<QString> &groups)
 {
-    for (Reading &reading : ReadingsOf(mod_text)) {
+    for (Reading &reading : readingsOf(mod_text)) {
         auto &affixes = m_by_line[reading.key];
         Affix affix{mod_domain, side, groups, std::move(reading.values)};
         if (std::ranges::find(affixes, affix) == affixes.end()) {
@@ -187,7 +187,7 @@ void AffixTable::Add(const QString &mod_text,
     }
 }
 
-std::vector<AffixTable::Affix> AffixTable::AffixesOf(const QString &key,
+std::vector<AffixTable::Affix> AffixTable::affixesOf(const QString &key,
                                                      const QString &item_domain) const
 {
     std::vector<Affix> affixes;
@@ -201,11 +201,11 @@ std::vector<AffixTable::Affix> AffixTable::AffixesOf(const QString &key,
     return affixes;
 }
 
-AffixSide AffixTable::SideOf(const QString &line, const QString &item_domain) const
+AffixSide AffixTable::sideOf(const QString &line, const QString &item_domain) const
 {
     bool prefix = false;
     bool suffix = false;
-    for (const Affix &affix : AffixesOf(KeyOf(line), item_domain)) {
+    for (const Affix &affix : affixesOf(keyOf(line), item_domain)) {
         prefix |= (affix.side == AffixSide::Prefix);
         suffix |= (affix.side == AffixSide::Suffix);
     }

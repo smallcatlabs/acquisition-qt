@@ -171,9 +171,9 @@ static qsizetype findModsFilterIndex(const FilterCatalog &catalog)
 // SearchForm materializes its combo models at construction, from the
 // catalog, which takes the category choices from this game data. Declared
 // ahead of the catalog and form so it initializes first.
-static std::shared_ptr<const GameData> SearchFormTestGameData()
+static std::shared_ptr<const GameData> searchFormTestGameData()
 {
-    return GameData::Build({
+    return GameData::build({
         .item_classes = R"json({"TestClass":{"name":"Weapons"}})json",
         .base_items
         = R"json({"Metadata/Items/TestSword":{"item_class":"TestClass","name":"Test Sword","release_state":"released"}})json",
@@ -183,10 +183,10 @@ static std::shared_ptr<const GameData> SearchFormTestGameData()
 struct SearchHarness
 {
     // The Mods filter offers `modNames`; this harness's list, no other's.
-    explicit SearchHarness(const QStringList &modNames = {}) { modNameList.SetNames(modNames); }
+    explicit SearchHarness(const QStringList &modNames = {}) { modNameList.setNames(modNames); }
 
     BuyoutManagerFixture buyoutFixture;
-    const std::shared_ptr<const GameData> gameData = SearchFormTestGameData();
+    const std::shared_ptr<const GameData> gameData = searchFormTestGameData();
     QWidget host;
     QVBoxLayout layout{&host};
     QObject receiver;
@@ -197,7 +197,7 @@ struct SearchHarness
         [this] { ++immediateChanges; },
         [this] { ++delayedChanges; },
     };
-    FilterCatalog catalog{BuildFilterCatalog(*buyoutFixture.manager, *gameData)};
+    FilterCatalog catalog{buildFilterCatalog(*buyoutFixture.manager, *gameData)};
     ModNameList modNameList;
     SearchForm form{layout, catalog, modNameList, callbacks};
 
@@ -436,7 +436,7 @@ void SearchFormTest::backgroundSearchIgnoresCurrentFormState()
     SearchHarness harness;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    harness.buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab});
+    harness.buyoutFixture.manager->setStashTabLocations({firstTab, secondTab});
 
     Items items;
     items.push_back(makeFormItem("alpha-item", "Alpha Bite", firstTab));
@@ -455,9 +455,9 @@ void SearchFormTest::backgroundSearchIgnoresCurrentFormState()
     harness.form.loadFrom(current);
     QCOMPARE(name->text(), "");
 
-    background.FilterItems(items);
+    background.filterItems(items);
 
-    QCOMPARE(background.GetCaption(), "Background [1]");
+    QCOMPARE(background.getCaption(), "Background [1]");
     QCOMPARE(background.items().size(), 1);
     QCOMPARE(background.items().front()->id(), "alpha-item");
 }
@@ -466,7 +466,7 @@ void SearchFormTest::categoryAnySentinelDeactivatesFilter()
 {
     SearchHarness harness;
     const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
-    harness.buyoutFixture.manager->SetStashTabLocations({tab});
+    harness.buyoutFixture.manager->setStashTabLocations({tab});
 
     Items items;
     items.push_back(makeFormItem("alpha-item", "Alpha Bite", tab));
@@ -487,10 +487,10 @@ void SearchFormTest::categoryAnySentinelDeactivatesFilter()
     category->setCurrentIndex(weaponsIndex);
     harness.form.saveTo(search);
     QCOMPARE(std::get<ComboState>(search.filterStateAt(categoryIndex)).value, "weapons");
-    QVERIFY(IsActive(search.filterStateAt(categoryIndex)));
+    QVERIFY(isActive(search.filterStateAt(categoryIndex)));
 
     // Neither test item is a weapon, so an active category filter excludes both.
-    search.FilterItems(items);
+    search.filterItems(items);
     QCOMPARE(search.items().size(), 0);
 
     // <any> saves as an empty string, which is what makes the filter inactive
@@ -500,9 +500,9 @@ void SearchFormTest::categoryAnySentinelDeactivatesFilter()
     category->setCurrentIndex(anyIndex);
     harness.form.saveTo(search);
     QCOMPARE(std::get<ComboState>(search.filterStateAt(categoryIndex)).value, "");
-    QVERIFY(!IsActive(search.filterStateAt(categoryIndex)));
+    QVERIFY(!isActive(search.filterStateAt(categoryIndex)));
 
-    search.FilterItems(items);
+    search.filterItems(items);
     QCOMPARE(search.items().size(), 2);
 }
 
@@ -562,7 +562,7 @@ void SearchFormTest::legacyFormAdapterRoundTrip()
     for (int entry = 0; entry < legacy->count(); ++entry) {
         offered << legacy->itemText(entry);
     }
-    QCOMPARE(offered, LegacyChoices());
+    QCOMPARE(offered, legacyChoices());
     QCOMPARE(legacy->currentText(), "<any>");
     // The closed box is no narrower than a flag's list. It has room for its
     // longest entry only if the cell has (#837: "Harvest flask enchantment"
@@ -580,7 +580,7 @@ void SearchFormTest::legacyFormAdapterRoundTrip()
     Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
     harness.form.saveTo(searchA);
     QCOMPARE(std::get<ComboState>(searchA.filterStateAt(index)), ComboState{});
-    QVERIFY(!IsActive(searchA.filterStateAt(index)));
+    QVERIFY(!isActive(searchA.filterStateAt(index)));
 
     // A pick filters at once, as a flag's does.
     QTest::keyClick(legacy, Qt::Key_Down);
@@ -589,7 +589,7 @@ void SearchFormTest::legacyFormAdapterRoundTrip()
     QCOMPARE(harness.delayedChanges, 0);
     harness.form.saveTo(searchA);
     QCOMPARE(std::get<ComboState>(searchA.filterStateAt(index)), ComboState{"Any legacy"});
-    QVERIFY(IsActive(searchA.filterStateAt(index)));
+    QVERIFY(isActive(searchA.filterStateAt(index)));
     QTest::keyClick(legacy, Qt::Key_Down);
     QCOMPARE(legacy->currentText(), "Crucible");
     QCOMPARE(harness.immediateChanges, 2);
@@ -776,8 +776,8 @@ void SearchFormTest::socketsFormAdapterRoundTrip()
     harness.form.reset();
     Search searchB(*harness.buyoutFixture.manager, "B", harness.catalog);
     harness.form.saveTo(searchB);
-    QVERIFY(!IsActive(searchB.filterStateAt(socketsIndex)));
-    QVERIFY(!IsActive(searchB.filterStateAt(groupsIndex)));
+    QVERIFY(!isActive(searchB.filterStateAt(socketsIndex)));
+    QVERIFY(!isActive(searchB.filterStateAt(groupsIndex)));
 
     harness.form.loadFrom(searchA);
     QCOMPARE(texts(sockets), QStringList({"", "2", "", "1", "3", ""}));
@@ -830,7 +830,7 @@ void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()
 {
     SearchHarness harness(QStringList{"Saved mod"});
     const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
-    harness.buyoutFixture.manager->SetStashTabLocations({tab});
+    harness.buyoutFixture.manager->setStashTabLocations({tab});
 
     Items items;
     items.push_back(makeFormItem("alpha-item", "Alpha Bite", tab));
@@ -842,7 +842,7 @@ void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()
     Search searchA(*harness.buyoutFixture.manager, "A", harness.catalog);
     Search searchB(*harness.buyoutFixture.manager, "B", harness.catalog);
     harness.form.saveTo(searchA);
-    searchA.FilterItems(items);
+    searchA.filterItems(items);
     QCOMPARE(searchA.items().size(), 2);
 
     // Edit a mod row on A. Neither test item carries the mod, so A should end
@@ -860,11 +860,11 @@ void SearchFormTest::modsEditSurvivesTabSwitchBeforeDebouncedRefresh()
     // tab-change path never re-runs the filters on its own.
     harness.form.loadFrom(searchB);
     harness.form.loadFrom(searchA);
-    searchA.SetRefreshReason(Search::RefreshReason::TabChanged);
-    searchA.FilterItems(items);
+    searchA.setRefreshReason(Search::RefreshReason::TabChanged);
+    searchA.filterItems(items);
 
     QCOMPARE(searchA.items().size(), 0);
-    QCOMPARE(searchA.GetCaption(), "A [0]");
+    QCOMPARE(searchA.getCaption(), "A [0]");
 }
 
 // #541: adding a Mods row and typing in it writes nothing at the info level,
@@ -1221,7 +1221,7 @@ void SearchFormTest::typingAModOffersTheNamesOfMoreItemsFirst()
                                    "Regenerate # Life per second"};
     QCOMPARE(offeredNames(box), uncounted);
 
-    harness.modNameList.CountItems({
+    harness.modNameList.countItems({
         makeItemWithExplicits("regen", {"Regenerate 30 Life per second"}),
         makeItemWithExplicits("regen-and-life",
                               {"+92 to maximum Life", "Regenerate 12.5 Life per second"}),
@@ -1269,7 +1269,7 @@ void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
     QTest::keyClicks(box, "Free typed mod");
     QCOMPARE(heldMod(), "Free typed mod");
 
-    harness.modNameList.AddOwnTextNames(
+    harness.modNameList.addOwnTextNames(
         {makeItemWithEnchant("typed", "Allocates [totem_ranged_notable2670|Watchtowers]")});
     QCOMPARE(box->text(), "Free typed mod");
     QCOMPARE(heldMod(), "Free typed mod");
@@ -1277,7 +1277,7 @@ void SearchFormTest::modsRowKeepsWhatItHoldsWhenNamesJoinTheList()
 
     QVERIFY(chooseModName(box, "Saved mod"));
     QCOMPARE(heldMod(), "Saved mod");
-    harness.modNameList.AddOwnTextNames(
+    harness.modNameList.addOwnTextNames(
         {makeItemWithEnchant("chosen",
                              "Added Small Passive Skills grant: 12% increased Totem Damage")});
     QCOMPARE(box->text(), "Saved mod");
@@ -1702,7 +1702,7 @@ void SearchFormTest::statRowCanBeSwitchedOff()
     harness.form.loadFrom(search);
     harness.host.findChild<QPushButton *>("modsAddButton")->click();
     QTest::keyClicks(modNameBox(harness.host), "Some mod");
-    QVERIFY(IsActive(search.filterStateAt(modsIndex)));
+    QVERIFY(isActive(search.filterStateAt(modsIndex)));
 
     auto *enabled = harness.host.findChild<QCheckBox *>("modsRowEnabled");
     QVERIFY(enabled && enabled->isChecked());
@@ -1713,7 +1713,7 @@ void SearchFormTest::statRowCanBeSwitchedOff()
         = std::get<ModsState>(search.filterStateAt(modsIndex)).groups.front().rows.front();
     QVERIFY(!row.enabled);
     QCOMPARE(row.mod, "Some mod");
-    QVERIFY(!IsActive(search.filterStateAt(modsIndex)));
+    QVERIFY(!isActive(search.filterStateAt(modsIndex)));
 }
 
 // #784: a stat group that is off is only its header, and keeps its rows and
@@ -1814,7 +1814,7 @@ void SearchFormTest::statRowThatNamesNoModIsMarked()
 
     load("maximum life");
     QVERIFY(marked());
-    QVERIFY(IsActive(search.filterStateAt(modsIndex)));
+    QVERIFY(isActive(search.filterStateAt(modsIndex)));
     load("");
     QVERIFY(!marked());
     // An empty box says what can be typed (#800).
@@ -1836,7 +1836,7 @@ void SearchFormTest::statRowThatNamesNoModIsMarked()
     QVERIFY(!marked());
 
     // Before the game data loads there are no names to know one by.
-    harness.modNameList.SetNames({});
+    harness.modNameList.setNames({});
     load("maximum life");
     QVERIFY(!marked());
 }
@@ -2233,15 +2233,15 @@ void SearchFormTest::editNeverClosesAGroup()
     armourMin->clear();
     red->clear();
     harness.form.saveTo(valued);
-    QVERIFY(!IsActive(valued.filterStateAt(armourIndex)));
-    QVERIFY(!IsActive(valued.filterStateAt(socketsIndex)));
+    QVERIFY(!isActive(valued.filterStateAt(armourIndex)));
+    QVERIFY(!isActive(valued.filterStateAt(socketsIndex)));
     QVERIFY(harness.shows("Armour"));
     QVERIFY(harness.shows("Sockets"));
 
     // Text that is not a number is no value either, and stays in sight.
     armourMin->setText("5%");
     harness.form.saveTo(valued);
-    QVERIFY(!IsActive(valued.filterStateAt(armourIndex)));
+    QVERIFY(!isActive(valued.filterStateAt(armourIndex)));
     QVERIFY(harness.shows("Armour"));
 
     // A search without the values, which this one now is too.
@@ -2642,7 +2642,7 @@ void SearchFormTest::typeListOffersChoicesForWhatIsTypedOnly()
     SearchHarness harness;
     const qsizetype categoryIndex = findComboFilterIndex(harness.catalog, "Category");
     QVERIFY(categoryIndex >= 0);
-    harness.catalog.SetGameData(*GameData::Build(
+    harness.catalog.setGameData(*GameData::build(
         {.item_classes
          = R"json({"Jewel":{"name":"Jewels"},"AbyssJewel":{"name":"Abyss Jewels"}})json"}));
     harness.form.refreshChoices();
@@ -2713,8 +2713,8 @@ void SearchFormTest::typeThatIsASetComesBackWithItsSearch()
     SearchHarness harness;
     const qsizetype categoryIndex = findComboFilterIndex(harness.catalog, "Category");
     QVERIFY(categoryIndex >= 0);
-    harness.catalog.SetGameData(
-        *GameData::Build({.item_classes = R"json({"Other":{"name":"Amulets"}})json"}));
+    harness.catalog.setGameData(
+        *GameData::build({.item_classes = R"json({"Other":{"name":"Amulets"}})json"}));
     harness.form.refreshChoices();
     auto *category = harness.findByLabel<QComboBox>("Type");
     QVERIFY(category);
@@ -2752,12 +2752,12 @@ void SearchFormTest::typeLoadedBeforeItsChoicesIsKept()
     QCOMPARE(savedType(), "amulets");
 
     // Game data without the class, then with it.
-    harness.catalog.SetGameData(
-        *GameData::Build({.item_classes = R"json({"Other":{"name":"Rings"}})json"}));
+    harness.catalog.setGameData(
+        *GameData::build({.item_classes = R"json({"Other":{"name":"Rings"}})json"}));
     harness.form.refreshChoices();
     QCOMPARE(savedType(), "amulets");
-    harness.catalog.SetGameData(
-        *GameData::Build({.item_classes = R"json({"Other":{"name":"Amulets"}})json"}));
+    harness.catalog.setGameData(
+        *GameData::build({.item_classes = R"json({"Other":{"name":"Amulets"}})json"}));
     harness.form.refreshChoices();
     QCOMPARE(category->currentText(), "Amulets");
     QCOMPARE(category->currentIndex(), category->findText("Amulets"));
@@ -2779,7 +2779,7 @@ void SearchFormTest::refreshedChoicesKeepTheChosenCategory()
     // (#386), and with it the set that class is of (#779): the list grows, the
     // choice is still Weapons, now two places further down, and nothing is
     // filtered again.
-    harness.catalog.SetGameData(*GameData::Build({
+    harness.catalog.setGameData(*GameData::build({
         .item_classes = R"json({"TestClass":{"name":"Weapons"},"Other":{"name":"Amulets"}})json",
     }));
     harness.form.refreshChoices();

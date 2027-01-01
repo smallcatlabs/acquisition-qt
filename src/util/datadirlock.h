@@ -18,8 +18,8 @@ class QDir;
 // refused (DataDirLockRefusal names the file). When the lock cannot be taken for
 // another reason (an unwritable directory), the returned lock is not held and
 // start-up goes on as it did before there was a lock.
-std::unique_ptr<QLockFile> LockDataDirectory(const QDir &dataDir);
+std::unique_ptr<QLockFile> lockDataDirectory(const QDir &dataDir);
 
 // The message shown when LockDataDirectory refused: the directory, what holds
 // the lock when the lock file says so, and the lock file's full path.
-QString DataDirLockRefusal(const QDir &dataDir);
+QString dataDirLockRefusal(const QDir &dataDir);

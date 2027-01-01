@@ -21,7 +21,7 @@ namespace {
     // numbers are finite.
     constexpr double kNothing = std::numeric_limits<double>::quiet_NaN();
 
-    void Add(double &added, double value)
+    void add(double &added, double value)
     {
         added = std::isnan(added) ? value : added + value;
     }
@@ -30,7 +30,7 @@ namespace {
 
 std::optional<double> ModSum::of(const Item &item)
 {
-    if (m_table != item.mod_line_table()) {
+    if (m_table != item.modLineTable()) {
         readNewLines(item); // the first item, or one of other game data (a test's)
     }
     // In the order of the lines, on which a sum of fractions depends in its
@@ -44,7 +44,7 @@ std::optional<double> ModSum::of(const Item &item)
         }
     };
     const std::uint8_t source = m_asked ? m_asked->source : 0;
-    for (const ItemModLine &line : item.mod_lines()) {
+    for (const ItemModLine &line : item.modLines()) {
         if (line.id >= m_line_count) {
             // A line that came since. Now that it is read, so are all the
             // item has, and the sum starts again.
@@ -63,8 +63,8 @@ std::optional<double> ModSum::of(const Item &item)
 
 void ModSum::readNewLines(const Item &item)
 {
-    if (m_table != item.mod_line_table()) {
-        m_table = item.mod_line_table();
+    if (m_table != item.modLineTable()) {
+        m_table = item.modLineTable();
         m_asked.reset();
         m_added.clear();
         m_added_by_source.clear();
@@ -87,7 +87,7 @@ void ModSum::readNewLines(const Item &item)
         if (added.empty()) {
             added.assign(m_line_count, kNothing);
         }
-        Add(added[id], value);
+        add(added[id], value);
     };
     for (std::vector<double> *added : {&m_added, &m_added_by_source}) {
         if (!added->empty()) {
@@ -137,7 +137,7 @@ bool ModsMatcher::matchesGroup(const Item &item, Group &group)
         const std::optional<double> stat = row.sum.of(item);
         if (!stat) {
             ++absent;
-        } else if (Within(*stat, row.asked->min, row.asked->max)) {
+        } else if (within(*stat, row.asked->min, row.asked->max)) {
             ++matched;
             sum += *stat * row.asked->weight.value_or(1);
         }
@@ -153,10 +153,10 @@ bool ModsMatcher::matchesGroup(const Item &item, Group &group)
     case StatGroupType::If:
         return matched + absent == rows;
     case StatGroupType::Count:
-        return Within(matched, asked.min, asked.max);
+        return within(matched, asked.min, asked.max);
     case StatGroupType::WeightedSum:
         // To six decimals: in binary, 12 * 0.1 is a hair more than 1.2.
-        return Within(std::round(sum * 1e6) / 1e6, asked.min, asked.max);
+        return within(std::round(sum * 1e6) / 1e6, asked.min, asked.max);
     }
 
     Q_ASSERT(false);

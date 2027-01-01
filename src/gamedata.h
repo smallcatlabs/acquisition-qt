@@ -81,11 +81,11 @@ public:
     // before an error are never used. The base items say which domains are
     // a base item's, and an item of a base that was not read has no side.
     // The stat translations are not read for the sides.
-    static std::shared_ptr<const GameData> Build(const GameDataFiles &files);
+    static std::shared_ptr<const GameData> build(const GameDataFiles &files);
 
     // The legacy reference dataset. Empty when no file was given, which is
     // no error, and when the file could not be read, which is one.
-    const LegacyReference &legacy_reference() const { return m_legacy_reference; }
+    const LegacyReference &legacyReference() const { return m_legacy_reference; }
 
     // One line for each file that could not be parsed, in the order read.
     const QStringList &errors() const { return m_errors; }
@@ -95,18 +95,18 @@ public:
 
     // Every mod line an item built from this game data has, held once. The
     // items share it, and keep it for as long as they live.
-    const std::shared_ptr<ModLineTable> &mod_lines() const { return m_mod_lines; }
+    const std::shared_ptr<ModLineTable> &modLines() const { return m_mod_lines; }
 
     // Every property and requirement line of those items, held once. They
     // share it as they do the mod lines.
-    const std::shared_ptr<PropertyTable> &property_lines() const { return m_property_lines; }
+    const std::shared_ptr<PropertyTable> &propertyLines() const { return m_property_lines; }
 
     // The texts that items built from this game data have in common, held
     // once. An item does not need the pool to keep them.
     TextPool &texts() const { return *m_texts; }
 
     // Whether the game data, or the pseudo-mods, give this mod name.
-    bool IsModName(const QString &name) const { return m_mods.contains(name); }
+    bool isModName(const QString &name) const { return m_mods.contains(name); }
 
     // A stat of the trade site's searches, by its id there: the site's text
     // for it, and the mod name that is that text, without what the site adds
@@ -117,11 +117,11 @@ public:
         QString text;
         QString mod_name;
     };
-    TradeStat TradeStatOf(const QString &id) const;
+    TradeStat tradeStatOf(const QString &id) const;
 
     // TradeStatOf the other way round: the ids of the site's stats, of every
     // source and in the game data's order, whose mod name is `name`.
-    QStringList TradeIdsOf(const QString &name) const;
+    QStringList tradeIdsOf(const QString &name) const;
 
     // The game writes many stats two ways, by the sign of the value: "10%
     // reduced Movement Speed" is -10 of "#% increased Movement Speed". The
@@ -130,16 +130,16 @@ public:
     // site's, whose value is this name's negated (#780); empty for any other
     // name. The stat translations say which texts are one stat, which of
     // them print it negated, and which is the site's.
-    QString NegatedNameOf(const QString &name) const;
+    QString negatedNameOf(const QString &name) const;
 
     // Whether the first of the stat translations, the main one, gave any mod
     // name. An export can go out with it empty, which is no error in the
     // file (#644).
-    bool NamesMods() const { return m_names_mods; }
+    bool namesMods() const { return m_names_mods; }
 
     // Every mod name, sorted without regard to case: the names the Mods
     // filter offers.
-    const QStringList &mod_names() const { return m_mod_names; }
+    const QStringList &modNames() const { return m_mod_names; }
 
     // What the game data says an item is: the item class of the base item
     // its reply names (ClassOf). Empty when it names none.
@@ -181,7 +181,7 @@ public:
     // class (#562), and the entry whose key comes last wins among those it
     // leaves (#390); among all of them where the frame fits none, or the
     // reply sends no frame.
-    ItemClass ClassOf(const QString &base_type,
+    ItemClass classOf(const QString &base_type,
                       std::optional<poe::FrameType> frame,
                       const std::optional<std::vector<poe::ItemProperty>> &properties) const;
 
@@ -193,12 +193,12 @@ public:
     // (AffixTable says which affixes are asked, and how a line is compared
     // with a mod's text). What the game flags the line, crafted or
     // fractured, changes nothing.
-    AffixSide SideOf(const ItemClass &item_class, const QString &line) const;
+    AffixSide sideOf(const ItemClass &item_class, const QString &line) const;
 
     // The affixes that show a line and can be on an item of the class (#845),
     // each with its groups and its values: the ones SideOf asks. `line_key`
     // is AffixTable::KeyOf the line.
-    std::vector<AffixTable::Affix> AffixesOf(const ItemClass &item_class,
+    std::vector<AffixTable::Affix> affixesOf(const ItemClass &item_class,
                                              const QString &line_key) const;
 
     // The source of an enchantment line (#837): `line` is the line as the
@@ -217,7 +217,7 @@ public:
     //
     // Other when the mods could not be read whole: nothing then says what a
     // line is.
-    EnchantmentSource EnchantmentSourceOf(const QString &line) const;
+    EnchantmentSource enchantmentSourceOf(const QString &line) const;
 
     // The implicits the game data gives the base of an item today (#838):
     // the text of each mod that is one, as the mods write it and without
@@ -234,24 +234,24 @@ public:
     // list, a base without an implicit: for a class that names no base
     // item, when the mods were not read, and when a base item of the name
     // has an implicit the mods do not have.
-    std::optional<QStringList> BaseImplicitsOf(const ItemClass &item_class) const;
+    std::optional<QStringList> baseImplicitsOf(const ItemClass &item_class) const;
 
     // The item classes' names, and Captured Beasts, sorted: the Category
     // filter's choices.
-    const QStringList &item_categories() const { return m_categories; }
+    const QStringList &itemCategories() const { return m_categories; }
 
     // The names of the base items of one item class, by the class's key in
     // the game data ("Support Skill Gem"), in order.
-    QStringList BaseTypesOfClass(const QString &class_id) const;
+    QStringList baseTypesOfClass(const QString &class_id) const;
 
     // Whether Path of Building imports items of this RePoE item class id:
     // gear (a class the game can give influence tags) or one of
     // PathOfBuildingNonGearClassIds().
-    bool IsPathOfBuildingItemClass(const QString &class_id) const;
+    bool isPathOfBuildingItemClass(const QString &class_id) const;
 
 private:
-    void SetModNames(const std::set<QString> &names);
-    void SetCategories(QSet<QString> names);
+    void setModNames(const std::set<QString> &names);
+    void setCategories(QSet<QString> names);
 
     QStringList m_errors;
 
@@ -291,4 +291,4 @@ private:
 
 // The item classes, besides gear, whose items Path of Building imports:
 // the flasks and the jewels, by RePoE item class id.
-const QStringList &PathOfBuildingNonGearClassIds();
+const QStringList &pathOfBuildingNonGearClassIds();

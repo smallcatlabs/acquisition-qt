@@ -151,8 +151,8 @@ class TestLeagueKeys
 {
 public:
     TestLeagueKeys(const QString &store_path, const SessionIdentity &scope);
-    bool Set(const QString &key, const QString &value);
-    QString Get(const QString &key, const QString &default_value = "");
+    bool set(const QString &key, const QString &value);
+    QString get(const QString &key, const QString &default_value = "");
 
 private:
     TestSqliteFile m_file;

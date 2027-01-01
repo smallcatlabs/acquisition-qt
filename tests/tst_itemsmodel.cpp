@@ -69,7 +69,7 @@ void ItemsModelTest::testerSurvivesRebuildModeSwitchAndSort()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, secondTab});
 
     Items items;
     items.push_back(makeModelItem("alpha-2", "Zulu Bite", "Vaal Axe", firstTab));
@@ -79,7 +79,7 @@ void ItemsModelTest::testerSurvivesRebuildModeSwitchAndSort()
     QTreeView view;
     FilterCatalog catalog({});
     Search search(*buyoutFixture.manager, "Model", catalog);
-    search.FilterItems(items);
+    search.filterItems(items);
     view.setModel(&search.model());
 
     auto *model = &search.model();
@@ -89,14 +89,14 @@ void ItemsModelTest::testerSurvivesRebuildModeSwitchAndSort()
 
     QSignalSpy aboutToReset(model, &QAbstractItemModel::modelAboutToBeReset);
     QSignalSpy reset(model, &QAbstractItemModel::modelReset);
-    search.SetRefreshReason(Search::RefreshReason::SearchFormChanged);
-    search.FilterItems(items);
+    search.setRefreshReason(Search::RefreshReason::SearchFormChanged);
+    search.filterItems(items);
     QCOMPARE(aboutToReset.count(), 1);
     QCOMPARE(reset.count(), 1);
 
     QSignalSpy dataChanged(model, &QAbstractItemModel::dataChanged);
     for (const auto &bucket : search.buckets()) {
-        buyoutFixture.manager->SetRefreshChecked(bucket.location(), true);
+        buyoutFixture.manager->setRefreshChecked(bucket.location(), true);
     }
     model->refreshCheckStates();
     QCOMPARE(dataChanged.count(), 1);
@@ -106,7 +106,7 @@ void ItemsModelTest::testerSurvivesRebuildModeSwitchAndSort()
 
     aboutToReset.clear();
     reset.clear();
-    search.SetViewMode(Search::ViewMode::ByItem);
+    search.setViewMode(Search::ViewMode::ByItem);
     QCOMPARE(aboutToReset.count(), 1);
     QCOMPARE(reset.count(), 1);
 
@@ -136,7 +136,7 @@ void ItemsModelTest::selectionSurvivesSort()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
-    buyoutFixture.manager->SetStashTabLocations({firstTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab});
 
     Items items;
     items.push_back(makeModelItem("alpha-2", "Zulu Bite", "Vaal Axe", firstTab));
@@ -148,7 +148,7 @@ void ItemsModelTest::selectionSurvivesSort()
     QTreeView view;
     FilterCatalog catalog({});
     Search search(*buyoutFixture.manager, "Model", catalog);
-    search.FilterItems(items);
+    search.filterItems(items);
     view.setModel(&search.model());
 
     auto *model = &search.model();
@@ -158,7 +158,7 @@ void ItemsModelTest::selectionSurvivesSort()
 
     // Only materialized buckets sort (D2): mark the bucket expanded the way the
     // view's expand signal would, so the view-wide sorts below reach it.
-    model->OnBucketExpanded(0);
+    model->onBucketExpanded(0);
 
     // Sort one way first so the opposite re-sort below is guaranteed to
     // reorder rows regardless of fixture insertion order; a no-op sort would
@@ -199,7 +199,7 @@ void ItemsModelTest::sortDirectionMatchesOrder()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
-    buyoutFixture.manager->SetStashTabLocations({firstTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab});
 
     Items items;
     items.push_back(makeModelItem("alpha-2", "Zulu Bite", "Vaal Axe", firstTab));
@@ -208,14 +208,14 @@ void ItemsModelTest::sortDirectionMatchesOrder()
 
     FilterCatalog catalog({});
     Search search(*buyoutFixture.manager, "Model", catalog);
-    search.FilterItems(items);
+    search.filterItems(items);
     auto *model = &search.model();
     const QModelIndex bucket0 = model->index(0, 0);
     QCOMPARE(model->rowCount(bucket0), 3);
 
     // Only materialized buckets sort (D2): materialize the bucket as the view's
     // expand signal would.
-    model->OnBucketExpanded(0);
+    model->onBucketExpanded(0);
 
     const auto rowNames = [&]() {
         QStringList names;
@@ -246,7 +246,7 @@ void ItemsModelTest::bucketRowConversionsRoundTrip()
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation emptyTab = makeTestStashLocation("stash-e", "Empty Tab", 1);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 2);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, emptyTab, secondTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, emptyTab, secondTab});
 
     Items items;
     items.push_back(makeModelItem("alpha-1", "Alpha Bite", "Copper Sword", firstTab));
@@ -255,7 +255,7 @@ void ItemsModelTest::bucketRowConversionsRoundTrip()
 
     FilterCatalog catalog({});
     Search search(*buyoutFixture.manager, "Model", catalog);
-    search.FilterItems(items);
+    search.filterItems(items);
     auto &model = search.model();
 
     const auto checkMode = [&]() {
@@ -263,19 +263,19 @@ void ItemsModelTest::bucketRowConversionsRoundTrip()
         int rows = 0;
         for (int bucket_row = 0; bucket_row < static_cast<int>(search.buckets().size());
              ++bucket_row) {
-            const QModelIndex header = model.BucketIndex(bucket_row);
+            const QModelIndex header = model.bucketIndex(bucket_row);
             QVERIFY(header.isValid());
             QCOMPARE(header.data().toString(), model.data(header).toString());
-            const auto located = model.Locate(header);
+            const auto located = model.locate(header);
             QCOMPARE(located.bucket_row, bucket_row);
             QCOMPARE(located.item_row, -1);
             QVERIFY(located.isBucket());
-            QCOMPARE(model.BucketIndex(bucket_row, 2).column(), 2);
-            QCOMPARE(model.BucketIndex(bucket_row, 2).row(), header.row());
+            QCOMPARE(model.bucketIndex(bucket_row, 2).column(), 2);
+            QCOMPARE(model.bucketIndex(bucket_row, 2).row(), header.row());
             ++headers;
             for (int item_row = 0; item_row < model.rowCount(header); ++item_row) {
                 const QModelIndex item = model.index(item_row, 1, header);
-                const auto located_item = model.Locate(item);
+                const auto located_item = model.locate(item);
                 QCOMPARE(located_item.bucket_row, bucket_row);
                 QCOMPARE(located_item.item_row, item_row);
                 QVERIFY(located_item.isItem());
@@ -284,24 +284,24 @@ void ItemsModelTest::bucketRowConversionsRoundTrip()
         }
         QCOMPARE(headers, static_cast<int>(search.buckets().size()));
         QCOMPARE(rows, static_cast<int>(search.items().size()));
-        QVERIFY(!model.BucketIndex(-1).isValid());
-        QVERIFY(!model.BucketIndex(static_cast<int>(search.buckets().size())).isValid());
-        QCOMPARE(model.Locate(QModelIndex()).bucket_row, -1);
-        QVERIFY(!model.Locate(QModelIndex()).isBucket());
-        QVERIFY(!model.Locate(QModelIndex()).isItem());
+        QVERIFY(!model.bucketIndex(-1).isValid());
+        QVERIFY(!model.bucketIndex(static_cast<int>(search.buckets().size())).isValid());
+        QCOMPARE(model.locate(QModelIndex()).bucket_row, -1);
+        QVERIFY(!model.locate(QModelIndex()).isBucket());
+        QVERIFY(!model.locate(QModelIndex()).isItem());
     };
     checkMode();
     QCOMPARE(static_cast<int>(search.buckets().size()), 3);
 
-    search.SetViewMode(Search::ViewMode::ByItem);
+    search.setViewMode(Search::ViewMode::ByItem);
     checkMode();
     QCOMPARE(static_cast<int>(search.buckets().size()), 1);
 
     // An index from another model is never located.
     FilterCatalog other_catalog({});
     Search other(*buyoutFixture.manager, "Other", other_catalog);
-    other.FilterItems(items);
-    QCOMPARE(model.Locate(other.model().index(0, 0)).bucket_row, -1);
+    other.filterItems(items);
+    QCOMPARE(model.locate(other.model().index(0, 0)).bucket_row, -1);
 }
 
 // One before the first and one after the last, for columns and for bucket rows:
@@ -310,32 +310,32 @@ void ItemsModelTest::rowsAndColumnsPastTheEdgesAnswerNothing()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
-    buyoutFixture.manager->SetStashTabLocations({tab});
+    buyoutFixture.manager->setStashTabLocations({tab});
 
     FilterCatalog catalog({});
     Search search(*buyoutFixture.manager, "Model", catalog);
-    search.FilterItems({makeModelItem("alpha-1", "Alpha Bite", "Copper Sword", tab)});
+    search.filterItems({makeModelItem("alpha-1", "Alpha Bite", "Copper Sword", tab)});
     auto &model = search.model();
     model.sort(0, Qt::AscendingOrder);
-    search.MarkBucketExpanded(0);
+    search.markBucketExpanded(0);
     BuyoutChangeSet everything;
     everything.everything = true;
 
     const int columns = model.columnCount();
     QVERIFY(model.headerData(columns - 1, Qt::Horizontal, Qt::DisplayRole).isValid());
-    QVERIFY(model.BucketIndex(0, columns - 1).isValid());
+    QVERIFY(model.bucketIndex(0, columns - 1).isValid());
     QSignalSpy layoutChanged(&model, &QAbstractItemModel::layoutChanged);
     for (const int column : {-1, columns}) {
         QVERIFY(!model.headerData(column, Qt::Horizontal, Qt::DisplayRole).isValid());
-        QVERIFY(!model.BucketIndex(0, column).isValid());
+        QVERIFY(!model.bucketIndex(0, column).isValid());
         model.sort(column, Qt::DescendingOrder);
-        QCOMPARE(model.GetSortColumn(), 0);
-        QCOMPARE(model.GetSortOrder(), Qt::AscendingOrder);
-        search.InvalidateAllOrder();
-        search.Sort(column, Qt::AscendingOrder);
-        search.SortBucket(0, column, Qt::AscendingOrder);
+        QCOMPARE(model.getSortColumn(), 0);
+        QCOMPARE(model.getSortOrder(), Qt::AscendingOrder);
+        search.invalidateAllOrder();
+        search.sort(column, Qt::AscendingOrder);
+        search.sortBucket(0, column, Qt::AscendingOrder);
         QVERIFY(!search.bucket(0).sorted());
-        QVERIFY(search.InvalidateBuyoutOrder(everything, column).empty());
+        QVERIFY(search.invalidateBuyoutOrder(everything, column).empty());
     }
     QCOMPARE(layoutChanged.count(), 0);
 
@@ -345,14 +345,14 @@ void ItemsModelTest::rowsAndColumnsPastTheEdgesAnswerNothing()
     QCOMPARE(search.rowInParent(0), 0);
     QCOMPARE(search.childBucketRow(-1, 0), 0);
     for (const int row : {-1, rows}) {
-        QVERIFY(!search.has_bucket(row));
+        QVERIFY(!search.hasBucket(row));
         QVERIFY(!search.isFolderBucket(row));
         QCOMPARE(search.parentBucketRow(row), -1);
         QCOMPARE(search.rowInParent(row), -1);
         QCOMPARE(search.childBucketRow(-1, row), -1);
-        search.SortBucket(row, 0, Qt::AscendingOrder);
-        search.MarkBucketCollapsed(row);
-        search.MarkBucketExpanded(row);
+        search.sortBucket(row, 0, Qt::AscendingOrder);
+        search.markBucketCollapsed(row);
+        search.markBucketExpanded(row);
     }
     // A parent of -1 is the top level.
     QCOMPARE(search.childBucketCount(-1), rows);
@@ -370,7 +370,7 @@ void ItemsModelTest::sortRemapWalksEachBucketOnce()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
-    buyoutFixture.manager->SetStashTabLocations({tab});
+    buyoutFixture.manager->setStashTabLocations({tab});
 
     constexpr int kItems = 200;
     Items items;
@@ -384,10 +384,10 @@ void ItemsModelTest::sortRemapWalksEachBucketOnce()
     QTreeView view;
     FilterCatalog catalog({});
     Search search(*buyoutFixture.manager, "Model", catalog);
-    search.FilterItems(items);
+    search.filterItems(items);
     view.setModel(&search.model());
     auto *model = &search.model();
-    model->OnBucketExpanded(0);
+    model->onBucketExpanded(0);
     model->sort(0, Qt::AscendingOrder);
 
     const QModelIndex bucket = model->index(0, 0);
@@ -430,11 +430,11 @@ void ItemsModelTest::indexLooksInTheItemsBucketOnly()
                                              static_cast<unsigned>(n)));
         items.push_back(makeModelItem(QString("item-%1").arg(n), "Bite", "Vaal Axe", tabs.back()));
     }
-    buyoutFixture.manager->SetStashTabLocations(tabs);
+    buyoutFixture.manager->setStashTabLocations(tabs);
 
     FilterCatalog catalog({});
     Search search(*buyoutFixture.manager, "Model", catalog);
-    search.FilterItems(items);
+    search.filterItems(items);
 
     auto &probes = ModelProbes::instance();
     probes.reset();
@@ -444,7 +444,7 @@ void ItemsModelTest::indexLooksInTheItemsBucketOnly()
 
     QVERIFY(found.isValid());
     QCOMPARE(found.data().toString(), QString("Bite Vaal Axe"));
-    QCOMPARE(found.parent().data().toString(), tabs.back().GetHeader());
+    QCOMPARE(found.parent().data().toString(), tabs.back().getHeader());
     // The item's bucket holds one item.
     QVERIFY2(probes.index_lookup_steps <= 1, qPrintable(QString::number(probes.index_lookup_steps)));
     probes.reset();
@@ -466,11 +466,11 @@ void ItemsModelTest::tabHeaderTextIsReadableOnTheTabsColour()
     };
     const ItemLocation light = coloured("light", 0, "ffd500");
     const ItemLocation dark = coloured("dark", 1, "638000");
-    buyoutFixture.manager->SetStashTabLocations({light, dark});
+    buyoutFixture.manager->setStashTabLocations({light, dark});
 
     FilterCatalog catalog({});
     Search search(*buyoutFixture.manager, "Model", catalog);
-    search.FilterItems({makeModelItem("item-a", "Bite", "Vaal Axe", light),
+    search.filterItems({makeModelItem("item-a", "Bite", "Vaal Axe", light),
                         makeModelItem("item-b", "Bite", "Vaal Axe", dark)});
 
     const auto colours = [&search](int row) {

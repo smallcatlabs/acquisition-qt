@@ -167,14 +167,14 @@ namespace {
     {
         for (int i = 0; i < 10; ++i) {
             drainEvents();
-            scheduler.AdvanceBy(0ms);
+            scheduler.advanceBy(0ms);
         }
         drainEvents();
     }
 
     void advanceAndSettle(FakeScheduler &scheduler, std::chrono::milliseconds delta)
     {
-        scheduler.AdvanceBy(delta);
+        scheduler.advanceBy(delta);
         settle(scheduler);
     }
 
@@ -256,7 +256,7 @@ namespace {
                 recorder = recording.get();
                 api = std::move(recording);
                 // EnableCapture must precede the first submission (hub contract).
-                limiter->EnableCapture(capturePath());
+                limiter->enableCapture(capturePath());
             } else {
                 api = std::make_unique<PoeApiClient>(*limiter);
             }
@@ -267,7 +267,7 @@ namespace {
             WorkerTestAccess(*worker).setSweepObserver(&sweep);
 
             QObject::connect(worker.get(),
-                             &RefreshWorker::ItemsRefreshed,
+                             &RefreshWorker::itemsRefreshed,
                              worker.get(),
                              [this](const Items &items,
                                     const std::vector<ItemLocation> &,
@@ -280,7 +280,7 @@ namespace {
                                  last_item_count = items.size();
                              });
             QObject::connect(worker.get(),
-                             &RefreshWorker::StatusUpdate,
+                             &RefreshWorker::statusUpdate,
                              worker.get(),
                              [this](ProgramState state, const QString &message) {
                                  ++status_updates;
@@ -366,7 +366,7 @@ namespace {
         {
             selections = seedStashTabs(tab_count);
             selection = selections.front();
-            cache_load = StartCacheLoad(*worker,
+            cache_load = startCacheLoad(*worker,
                                         std::make_shared<const GameData>(),
                                         QDir(dataDir()),
                                         makeTestIdentity(account_name, kRealm, kLeague));
@@ -411,7 +411,7 @@ void WorkerIntegrationTest::fullChainStashListSucceeds()
     rig.seedAndReachIdle();
 
     // A Selected update of one stash tab needs the stash list only.
-    rig.worker->Update(TabSelection::Selected, {rig.selection});
+    rig.worker->update(TabSelection::Selected, {rig.selection});
     settle(rig.scheduler);
 
     // The hub parked the list request and fired a HEAD probe for its endpoint.
@@ -450,7 +450,7 @@ namespace {
 
     void driveToCheckpoint(Rig &rig, Checkpoint where)
     {
-        rig.worker->Update(TabSelection::Selected, {rig.selection});
+        rig.worker->update(TabSelection::Selected, {rig.selection});
         settle(rig.scheduler);
         QCOMPARE(rig.network->count(), 1);
         QCOMPARE(rig.network->sent(0).op, QNetworkAccessManager::HeadOperation);
@@ -628,7 +628,7 @@ namespace {
     // submitted first, so its HEAD probe is sent(0). Drive to there.
     void beginTabsOnly(Rig &rig)
     {
-        rig.worker->Update(TabSelection::TabsOnly);
+        rig.worker->update(TabSelection::TabsOnly);
         settle(rig.scheduler);
         QCOMPARE(rig.network->count(), 1);
         QCOMPARE(rig.network->sent(0).op, QNetworkAccessManager::HeadOperation);
@@ -801,7 +801,7 @@ void WorkerIntegrationTest::i_leak_bound()
     QPointer<RateLimiter> limiter_obj = rig.limiter.get();
 
     // Drive the list request into flight (one suspended per-fetch frame).
-    rig.worker->Update(TabSelection::Selected, {rig.selection});
+    rig.worker->update(TabSelection::Selected, {rig.selection});
     settle(rig.scheduler);
     QCOMPARE(rig.network->count(), 1);
     rig.network->sent(0).reply->finish(policyHeaders(), 200);
@@ -843,7 +843,7 @@ void WorkerIntegrationTest::i_retention()
 
     // A Selected update of all seeded tabs: the stash list, then a content batch
     // of kTabs stash fetches.
-    rig.worker->Update(TabSelection::Selected, rig.selections);
+    rig.worker->update(TabSelection::Selected, rig.selections);
     settle(rig.scheduler);
     QCOMPARE(rig.network->count(), 1);
     QCOMPARE(rig.network->sent(0).op, QNetworkAccessManager::HeadOperation);

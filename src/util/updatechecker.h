@@ -29,34 +29,34 @@ public:
         DontAskAgain,  // do not offer these versions again
     };
     // Whether a check has found a version the user has not declined.
-    bool UpdateOffered() const;
+    bool updateOffered() const;
     // What there is to offer, as a few lines for the user.
-    QString UpdateMessage() const;
+    QString updateMessage() const;
     // Records the user's answer to the offer, and acts on it.
-    void ApplyUpdateChoice(UpdateChoice choice);
+    void applyUpdateChoice(UpdateChoice choice);
 
 signals:
     // true when a check finds a version the user has not declined; false
     // once the user declines it with "don't ask again", so nothing is left
     // to offer.
-    void UpdateAvailable(bool available);
+    void updateAvailable(bool available);
 
 public:
-    void CheckForUpdates();
+    void checkForUpdates();
 
 private:
-    void OnUpdateSslErrors(const QList<QSslError> &errors);
-    void OnUpdateReplyReceived(QNetworkReply *reply);
+    void onUpdateSslErrors(const QList<QSslError> &errors);
+    void onUpdateReplyReceived(QNetworkReply *reply);
 
     struct ReleaseTag
     {
         semver::version version;
         bool prerelease{false};
     };
-    std::vector<ReleaseTag> ParseReleaseTags(const QByteArray &bytes);
+    std::vector<ReleaseTag> parseReleaseTags(const QByteArray &bytes);
 
-    bool has_newer_release() const;
-    bool has_newer_prerelease() const;
+    bool hasNewerRelease() const;
+    bool hasNewerPrerelease() const;
 
     AppSettings &m_settings;
     NetworkManager &m_nm;

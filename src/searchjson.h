@@ -21,13 +21,13 @@ class Search;
 // the struct in filters/filterstate.h is, so renaming a member there changes
 // the format (tst_searchjson holds the text). Nothing the search found is in
 // it, nor how it is shown beyond the view.
-QString WriteSearch(const Search &search);
+QString writeSearch(const Search &search);
 
 // Reads what WriteSearch wrote into `search`, which is a new one. A filter
 // that is not in the search's catalogue, or whose state is not of its kind, is
 // left empty, and the log says so. Text that is no search, or one of a later
 // format, is refused with the reason, and `search` is as it was.
-std::expected<void, QString> ReadSearch(const QString &json, Search &search);
+std::expected<void, QString> readSearch(const QString &json, Search &search);
 
 // What a search asks of an item: a state for each filter of the catalogue, in
 // its order, and the groups that are switched off.
@@ -77,7 +77,7 @@ struct SearchFilters
 // (ModNameList::Matches), with the filters by their keys and the filter that
 // is refused by the name the caller gave it. A choice is read whatever its
 // case, and is held as the search form holds it.
-std::expected<SearchFilters, QString> ReadFilters(const QString &json,
+std::expected<SearchFilters, QString> readFilters(const QString &json,
                                                   const FilterCatalog &catalog,
                                                   const ModNameList &mod_names);
 
@@ -97,7 +97,7 @@ std::expected<SearchFilters, QString> ReadFilters(const QString &json,
 // that `mod_names` no longer holds, a name of white space, which the search
 // form stores none of. Leaving it out would write another search.
 // ReadFilters refuses it in the sentence that names what there is.
-QString WriteFilters(const Search &search);
+QString writeFilters(const Search &search);
 
 // What ReadFilters reads, said for a caller who has not seen a stored search:
 // how `filters` and `off` are written, what a filter of each kind takes in
@@ -109,4 +109,4 @@ QString WriteFilters(const Search &search);
 // added is in it, and a member that is renamed is renamed in it. Lines of
 // text, for a reader who reads all of it: it is no longer than it was before
 // the keys (#998), and what is added to it takes the place of something.
-QString DescribeFilters(const FilterCatalog &catalog);
+QString describeFilters(const FilterCatalog &catalog);

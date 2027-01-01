@@ -26,8 +26,8 @@ class CurrencyWidget : public QObject
 {
     Q_OBJECT
 public:
-    void Update();
-    void UpdateVisual(bool show_chaos, bool show_divine);
+    void update();
+    void updateVisual(bool show_chaos, bool show_divine);
 
     CurrencyWidget(std::shared_ptr<CurrencyItem> currency, QWidget *parent);
 
@@ -48,13 +48,13 @@ class CurrencyDialog : public QDialog
 public:
     CurrencyDialog(AppSettings &settings, CurrencyManager &manager, QWidget *parent = nullptr);
     ~CurrencyDialog() override;
-    bool ShowChaos() const;
-    bool ShowDivine() const;
+    bool showChaos() const;
+    bool showDivine() const;
 
-    void Update();
-    void UpdateVisual();
-    void UpdateVisibility(bool show_chaos, bool show_divine);
-    void UpdateTotalValue();
+    void updateValues();
+    void updateVisual();
+    void updateVisibility(bool show_chaos, bool show_divine);
+    void updateTotalValue();
 
 private:
     AppSettings &m_settings;
@@ -68,6 +68,6 @@ private:
     QCheckBox *m_show_chaos;
     QCheckBox *m_show_divine;
     QFrame *m_separator;
-    QVBoxLayout *GenerateLayout(bool show_chaos, bool show_divine);
-    void UpdateTotalWisdomValue();
+    QVBoxLayout *generateLayout(bool show_chaos, bool show_divine);
+    void updateTotalWisdomValue();
 };

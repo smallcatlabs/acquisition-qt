@@ -72,10 +72,10 @@ private:
 // makes the drain's scoped completion guard safe: it can unconditionally
 // complete an abandoned entry without knowing whether the entry's own path
 // already did.
-void CompleteRequest(RateLimitedRequest &entry, RateLimit::FetchOutcome outcome);
+void completeRequest(RateLimitedRequest &entry, RateLimit::FetchOutcome outcome);
 
 // Complete an entry with a FetchError of the given kind, filling in the
 // endpoint and URL from the entry itself.
-void CompleteRequest(RateLimitedRequest &entry,
+void completeRequest(RateLimitedRequest &entry,
                      RateLimit::FetchError::Kind kind,
                      const QString &message);

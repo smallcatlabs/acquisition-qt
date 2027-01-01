@@ -65,7 +65,7 @@ void settleEvents()
 // A session identity for a test; every field must be non-empty.
 SessionIdentity makeTestIdentity(const QString &account, const QString &realm, const QString &league)
 {
-    auto identity = SessionIdentity::Make(account, realm, league);
+    auto identity = SessionIdentity::make(account, realm, league);
     if (!identity) {
         qFatal("makeTestIdentity: every field of a session identity must be set");
     }
@@ -257,7 +257,7 @@ TestLeagueKeys::TestLeagueKeys(const QString &store_path, const SessionIdentity 
     m_file.value("SELECT COUNT(*) FROM league_settings");
 }
 
-bool TestLeagueKeys::Set(const QString &key, const QString &value)
+bool TestLeagueKeys::set(const QString &key, const QString &value)
 {
     QSqlQuery q(m_file.db());
     q.prepare("INSERT OR REPLACE INTO league_settings (realm, league, key, value) "
@@ -273,7 +273,7 @@ bool TestLeagueKeys::Set(const QString &key, const QString &value)
     return true;
 }
 
-QString TestLeagueKeys::Get(const QString &key, const QString &default_value)
+QString TestLeagueKeys::get(const QString &key, const QString &default_value)
 {
     QSqlQuery q(m_file.db());
     q.prepare("SELECT value FROM league_settings "
@@ -555,7 +555,7 @@ std::shared_ptr<Item> readSceneItem(const QString &file,
         qFatal("readSceneItem: %s does not read as a character", qPrintable(file));
     }
     Items items;
-    AppendWireItems(game_data, *character, ItemLocation(*character), items);
+    appendWireItems(game_data, *character, ItemLocation(*character), items);
     std::erase_if(items, [&type_line](const auto &item) { return item->typeLine() != type_line; });
     if (items.size() != 1) {
         qFatal("readSceneItem: %s has %zu items '%s'",

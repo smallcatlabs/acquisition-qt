@@ -119,8 +119,8 @@ public:
             return;
         }
         exchanges.close();
-        m_limiter.EnableCapture(exchanges.fileName());
-        const auto list = poe::MakeCharacterListRequest(kRealm);
+        m_limiter.enableCapture(exchanges.fileName());
+        const auto list = poe::makeCharacterListRequest(kRealm);
         if (!list) {
             refuse("FAILED: no character list can be asked of the realm; nothing was asked");
             return;
@@ -136,7 +136,7 @@ private:
     void submit(const QString &endpoint, const QNetworkRequest &request, Next next)
     {
         // Bound to this object, so neither continuation runs once it is gone.
-        m_limiter.SubmitFuture(endpoint, request, m_stop.get_token())
+        m_limiter.submitFuture(endpoint, request, m_stop.get_token())
             .then(this,
                   [this, next](const RateLimit::FetchOutcome &outcome) {
                       if (outcome) {
@@ -147,7 +147,7 @@ private:
                       // character. The log in the data directory has them.
                       const RateLimit::FetchError &error = outcome.error();
                       finish(QString("%1: FAILED (%2, HTTP status %3)")
-                                 .arg(m_asking, QString(RateLimit::ToString(error.kind)))
+                                 .arg(m_asking, QString(RateLimit::toString(error.kind)))
                                  .arg(error.http_status));
                   })
             .onCanceled(this, [this] { finish(m_asking + ": FAILED (the request was dropped)"); });
@@ -199,7 +199,7 @@ private:
         }
         const QString name = m_names.at(m_asked++);
         m_asking = QString("character %1").arg(m_asked);
-        const auto character = poe::MakeCharacterRequest(kRealm, name);
+        const auto character = poe::makeCharacterRequest(kRealm, name);
         if (!character) {
             finish(m_asking + ": FAILED (no request for it can be built)");
             return;

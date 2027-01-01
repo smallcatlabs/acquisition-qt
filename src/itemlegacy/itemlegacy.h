@@ -60,10 +60,10 @@ struct ItemLegacy
 
 // Every kind, in the order the Legacy filter offers them and an item shows
 // them.
-std::span<const LegacyKind> LegacyKinds();
+std::span<const LegacyKind> legacyKinds();
 
 // The kind as the user reads it: "Crucible".
-const QString &LegacyKindName(LegacyKind kind);
+const QString &legacyKindName(LegacyKind kind);
 
 // What a rule is given: the item as the game sent it, the item built from
 // it, and the game data it was built from. The item is whole but for its
@@ -85,14 +85,14 @@ struct LegacySubject
 // An item has none unless it is in a permanent league of Path of Exile 1,
 // whatever its lines say (LegacyGate): what is in a challenge league was
 // made in the current version of the game.
-std::vector<ItemLegacy> LegacyOf(const LegacySubject &subject);
+std::vector<ItemLegacy> legacyOf(const LegacySubject &subject);
 
 // Whether an item sent with this league under this realm can be a legacy
 // item at all. The realm is the one the item's location was read under
 // (ItemLocation::realm); an item of Path of Exile 2 has no legacy kinds for
 // now (ruled 2026-12-24, #836). A location made by hand in a test has no
 // realm, and is taken as Path of Exile 1's.
-bool LegacyGate(QStringView realm, QStringView league);
+bool legacyGate(QStringView realm, QStringView league);
 
 // Whether the league is one that never ends: Standard, Hardcore, and their
 // Solo Self-Found and Ruthless forms. Those are named with a handful of
@@ -100,4 +100,4 @@ bool LegacyGate(QStringView realm, QStringView league);
 // Ruthless"), and every other league adds a name of its own ("Hardcore
 // Covens", "SSF Covens", a private league's "Covens (PL12345)"). So a league
 // is permanent when its name is made of those words alone.
-bool IsPermanentLeague(QStringView league);
+bool isPermanentLeague(QStringView league);

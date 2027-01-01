@@ -7,12 +7,12 @@
 
 #include <type_traits>
 
-bool IsActive(const FilterState &state)
+bool isActive(const FilterState &state)
 {
     return std::visit([](const auto &value) { return value.isActive(); }, state);
 }
 
-FilterState MakeDefaultState(const FilterSpec &spec)
+FilterState makeDefaultState(const FilterSpec &spec)
 {
     return std::visit(
         [](const auto &payload) -> FilterState {

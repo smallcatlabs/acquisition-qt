@@ -31,7 +31,7 @@ enum class TextWidthId {
 };
 
 // The width of the text a search-form field of this kind holds.
-int TextWidth(TextWidthId id);
+int textWidth(TextWidthId id);
 
 struct FilterCallbacks
 {

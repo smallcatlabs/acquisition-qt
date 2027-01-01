@@ -6,7 +6,7 @@
 // Total number of rate-limited requests that have been created.
 unsigned long RateLimitedRequest::s_request_count = 0;
 
-void CompleteRequest(RateLimitedRequest &entry, RateLimit::FetchOutcome outcome)
+void completeRequest(RateLimitedRequest &entry, RateLimit::FetchOutcome outcome)
 {
     if (entry.completed) {
         return;
@@ -16,7 +16,7 @@ void CompleteRequest(RateLimitedRequest &entry, RateLimit::FetchOutcome outcome)
     entry.promise.finish();
 }
 
-void CompleteRequest(RateLimitedRequest &entry,
+void completeRequest(RateLimitedRequest &entry,
                      RateLimit::FetchError::Kind kind,
                      const QString &message)
 {
@@ -25,5 +25,5 @@ void CompleteRequest(RateLimitedRequest &entry,
     error.endpoint = entry.endpoint;
     error.url = entry.network_request.url();
     error.message = message;
-    CompleteRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
+    completeRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
 }

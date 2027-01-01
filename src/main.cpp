@@ -55,7 +55,7 @@ constexpr const char *SENTRY_DSN
 // A version string is a pre-release exactly when it carries a suffix, and
 // CMakeLists.txt rejects any 'app_version_suffix' that does not start with a
 // hyphen, so a hyphen here is a reliable marker.
-constexpr std::string_view SentryEnvironmentFor(std::string_view version, bool debug_build)
+constexpr std::string_view sentryEnvironmentFor(std::string_view version, bool debug_build)
 {
     if (debug_build) {
         return "development";
@@ -73,15 +73,15 @@ constexpr std::string_view SentryEnvironmentFor(std::string_view version, bool d
     return "pre-release";
 }
 
-static_assert(SentryEnvironmentFor("0.18.10", false) == "production");
-static_assert(SentryEnvironmentFor("0.18.10-beta.1", false) == "pre-release");
-static_assert(SentryEnvironmentFor("0.18.10-rc.2", false) == "pre-release");
-static_assert(SentryEnvironmentFor("0.18.10-dev", false) == "development");
-static_assert(SentryEnvironmentFor("0.18.10-dev.3", false) == "development");
+static_assert(sentryEnvironmentFor("0.18.10", false) == "production");
+static_assert(sentryEnvironmentFor("0.18.10-beta.1", false) == "pre-release");
+static_assert(sentryEnvironmentFor("0.18.10-rc.2", false) == "pre-release");
+static_assert(sentryEnvironmentFor("0.18.10-dev", false) == "development");
+static_assert(sentryEnvironmentFor("0.18.10-dev.3", false) == "development");
 // An identifier that merely starts with "dev" is not the development marker.
-static_assert(SentryEnvironmentFor("0.18.10-device.1", false) == "pre-release");
-static_assert(SentryEnvironmentFor("0.18.10", true) == "development");
-static_assert(SentryEnvironmentFor("0.18.10-beta.1", true) == "development");
+static_assert(sentryEnvironmentFor("0.18.10-device.1", false) == "pre-release");
+static_assert(sentryEnvironmentFor("0.18.10", true) == "development");
+static_assert(sentryEnvironmentFor("0.18.10-beta.1", true) == "development");
 
 #ifdef QT_DEBUG
 constexpr bool DEBUG_BUILD = true;
@@ -90,7 +90,7 @@ constexpr bool DEBUG_BUILD = false;
 #endif
 
 // The view is over a string literal, so data() is null-terminated.
-constexpr const char *SENTRY_ENVIRONMENT = SentryEnvironmentFor(APP_VERSION_STRING, DEBUG_BUILD)
+constexpr const char *SENTRY_ENVIRONMENT = sentryEnvironmentFor(APP_VERSION_STRING, DEBUG_BUILD)
                                                .data();
 
 #ifdef QT_DEBUG
@@ -109,7 +109,7 @@ constexpr const char *CRASHPAD_HANDLER = "crashpad_handler";
 // whether that one can make an encrypted connection. Logged when SSL support is
 // missing, and printed by --check-tls, so a package without a working backend
 // says which part is absent (#370).
-static QString TlsReport()
+static QString tlsReport()
 {
     return QString("TLS backends available: %1\n"
                    "TLS backend active: %2\n"
@@ -125,7 +125,7 @@ static QString TlsReport()
 // runs the application so, with what was chosen there (#960), because only
 // AppSettings writes settings.ini. What is wrong is said on standard error,
 // never in a message box: the installer runs it hidden.
-static int StoreReportCrashes(const QString &choice, const QDir &data_dir)
+static int storeReportCrashes(const QString &choice, const QDir &data_dir)
 {
     if ((choice != "on") && (choice != "off")) {
         std::fputs(qPrintable(QString("acquisition: --report-crashes takes `on` or `off`, "
@@ -158,11 +158,11 @@ int main(int argc, char *argv[])
     // Acquisition that is running, and are none themselves: no window, no
     // lock on the data directory, no settings, no log. Standard output is
     // the answer's alone.
-    if (const std::optional<ControlMode> mode = ControlModeOf(argc, argv)) {
+    if (const std::optional<ControlMode> mode = controlModeOf(argc, argv)) {
         const QCoreApplication client(argc, argv);
-        SetApplicationIdentity();
+        setApplicationIdentity();
         spdlog::set_level(spdlog::level::off);
-        return RunControlMode(*mode,
+        return runControlMode(*mode,
                               QCoreApplication::arguments().mid(2),
                               QStandardPaths::writableLocation(
                                   QStandardPaths::AppLocalDataLocation));
@@ -170,7 +170,7 @@ int main(int argc, char *argv[])
 
     QApplication a(argc, argv);
 
-    SetApplicationIdentity();
+    setApplicationIdentity();
 
     // On Unix, constructing the application adopts the system locale for the
     // C library; number parsing and formatting through it must stay in the C
@@ -241,7 +241,7 @@ int main(int argc, char *argv[])
     // failing at a user's start-up. It answers before the data directory,
     // settings, crash reporting or logging are touched.
     if (parser.isSet(option_check_tls)) {
-        std::fputs(qPrintable(TlsReport() + '\n'), stdout);
+        std::fputs(qPrintable(tlsReport() + '\n'), stdout);
         std::fflush(stdout);
         return QSslSocket::supportsSsl() ? EXIT_SUCCESS : EXIT_FAILURE;
     }
@@ -254,16 +254,16 @@ int main(int argc, char *argv[])
     // nothing, and it stores the choice also beside an Acquisition that is
     // running on the directory, which reads it at its next start.
     if (parser.isSet(option_report_crashes)) {
-        return StoreReportCrashes(parser.value(option_report_crashes), appDataDir);
+        return storeReportCrashes(parser.value(option_report_crashes), appDataDir);
     }
 
     // One instance per data directory: two would refresh with the same stored
     // token, write the same databases and could both post the shop. Taken
     // before settings, Sentry and logging touch the directory, and held until
     // main() returns.
-    const auto dataDirLock = LockDataDirectory(appDataDir);
+    const auto dataDirLock = lockDataDirectory(appDataDir);
     if (!dataDirLock) {
-        QMessageBox::critical(nullptr, "Acquisition", DataDirLockRefusal(appDataDir));
+        QMessageBox::critical(nullptr, "Acquisition", dataDirLockRefusal(appDataDir));
         return EXIT_FAILURE;
     }
 
@@ -328,7 +328,7 @@ int main(int argc, char *argv[])
     // Determine the logging level. The command-line argument takes first priority.
     // If no command line argument is present, Acquisition will check for a logging
     // level in the settings file. Otherwise it will fallback to a default.
-    QString logging_option = to_qstring(DEFAULT_LOGGING_LEVEL);
+    QString logging_option = toQString(DEFAULT_LOGGING_LEVEL);
     if (parser.isSet(option_log_level)) {
         logging_option = parser.value(option_log_level);
     } else if (settings.logLevel.isStored()) {
@@ -369,12 +369,12 @@ int main(int argc, char *argv[])
         const QString message = "SSL support is missing.";
 #endif
         spdlog::critical(message);
-        spdlog::critical("{}", TlsReport());
+        spdlog::critical("{}", tlsReport());
         QMessageBox::critical(nullptr, "Acquisition", message);
         return EXIT_FAILURE;
     }
     spdlog::trace("SSL Library Build Version: {}", QSslSocket::sslLibraryBuildVersionString());
-    spdlog::debug("{}", TlsReport());
+    spdlog::debug("{}", tlsReport());
 
     // Run the main application, starting with the login dialog.
     spdlog::info("Running application...");

@@ -15,7 +15,7 @@
 
 // Define an inline helper function to convert levels into QStrings.
 
-inline QString to_qstring(spdlog::level::level_enum level)
+inline QString toQString(spdlog::level::level_enum level)
 {
     const auto sv = spdlog::level::to_string_view(level);
     return QString::fromUtf8(sv.data(), sv.size());

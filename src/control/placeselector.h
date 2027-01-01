@@ -54,7 +54,7 @@ class LocationInventory;
 
 // What a place answers to under `name`, and is named by: a tab's name or a
 // character's.
-QString PlaceName(const ItemLocation &place);
+QString placeName(const ItemLocation &place);
 
 // What the session knows of a place and the place does not hold: what the
 // fields are read from besides the place. Whoever asks gives all of it. What
@@ -83,11 +83,11 @@ struct PlaceFacts
 // The argument as a tool lists it: its name, `places`, its JSON Schema with
 // the keys by their kind and the rule in a few sentences, and for `help`
 // every field: what it says of a place, and how it is asked.
-const ControlArgument &PlacesArgument();
+const ControlArgument &placesArgument();
 
 // A place as a row of an answer: what each field says of it, under the
 // field's key. A field that says nothing of the place is left out.
-QJsonObject PlaceRow(const ItemLocation &place, const PlaceFacts &facts);
+QJsonObject placeRow(const ItemLocation &place, const PlaceFacts &facts);
 
 struct PlaceSelection
 {
@@ -117,5 +117,5 @@ struct PlaceSelection
 // An argument that cannot be read, for a key that is not known or a value
 // of the wrong kind, selects nothing: the error is the sentence that says
 // what is wrong and names the keys there are, with what each takes.
-std::expected<PlaceSelection, QString> SelectPlaces(const QJsonValue &argument,
+std::expected<PlaceSelection, QString> selectPlaces(const QJsonValue &argument,
                                                     const PlaceFacts &facts);

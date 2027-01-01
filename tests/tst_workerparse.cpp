@@ -75,7 +75,7 @@ void WorkerParseTest::parsesCachedStashItems()
         QVERIFY(saveStashFixture(store->stashes(), stash, realm, league));
     }
 
-    const CachedItems result = LoadCachedItems(emptyGameData(),
+    const CachedItems result = loadCachedItems(emptyGameData(),
                                                QDir(dataDir),
                                                makeTestIdentity(account, realm, league),
                                                {});
@@ -83,13 +83,13 @@ void WorkerParseTest::parsesCachedStashItems()
 
     QCOMPARE(result.tabs.size(), 1);
     QCOMPARE(result.tabs[0].id(), stash.id);
-    QCOMPARE(result.tabs[0].tab_label(), stash.name);
+    QCOMPARE(result.tabs[0].tabLabel(), stash.name);
     QVERIFY(result.tab_id_index.contains(stash.id));
     QCOMPARE(result.items.size(), 1);
     QCOMPARE(result.items[0]->id(), QString("worker-parse-item"));
     QCOMPARE(result.items[0]->location().id(), stash.id);
     // A normal tab's items are fetched by the tab itself (items-pipeline M1).
-    QCOMPARE(result.items[0]->location().fetch_id(), stash.id);
+    QCOMPARE(result.items[0]->location().fetchId(), stash.id);
 }
 
 // Items in children of MapStash/UniqueStash tabs display under the parent
@@ -124,7 +124,7 @@ void WorkerParseTest::specialChildItemsKeyedByChildFetchId()
         QVERIFY(saveStashFixture(store->stashes(), child, realm, league));
     }
 
-    const CachedItems result = LoadCachedItems(emptyGameData(),
+    const CachedItems result = loadCachedItems(emptyGameData(),
                                                QDir(dataDir),
                                                makeTestIdentity(account, realm, league),
                                                {});
@@ -138,7 +138,7 @@ void WorkerParseTest::specialChildItemsKeyedByChildFetchId()
     QCOMPARE(result.items.size(), 1);
     QCOMPARE(result.items[0]->id(), QString("child-item"));
     QCOMPARE(result.items[0]->location().id(), parent.id);
-    QCOMPARE(result.items[0]->location().fetch_id(), child.id);
+    QCOMPARE(result.items[0]->location().fetchId(), child.id);
 }
 
 // #294: a character cached alongside a special stash's child loads as its own
@@ -184,7 +184,7 @@ void WorkerParseTest::characterAlongsideSpecialChildLoads()
         QVERIFY(saveCharacterFixture(store->characters(), character));
     }
 
-    const CachedItems result = LoadCachedItems(emptyGameData(),
+    const CachedItems result = loadCachedItems(emptyGameData(),
                                                QDir(dataDir),
                                                makeTestIdentity(account, realm, league),
                                                {});
@@ -202,11 +202,11 @@ void WorkerParseTest::characterAlongsideSpecialChildLoads()
     QCOMPARE(result.items.size(), 2);
     QCOMPARE(result.items[0]->id(), QString("child-item"));
     QCOMPARE(result.items[0]->location().id(), parent.id);
-    QCOMPARE(result.items[0]->location().fetch_id(), child.id);
+    QCOMPARE(result.items[0]->location().fetchId(), child.id);
     QCOMPARE(result.items[1]->id(), QString("character-item"));
     QCOMPARE(result.items[1]->location().type(), ItemLocationType::CHARACTER);
     QCOMPARE(result.items[1]->location().id(), character.id);
-    QCOMPARE(result.items[1]->location().fetch_id(), character.id);
+    QCOMPARE(result.items[1]->location().fetchId(), character.id);
     QCOMPARE(result.items[1]->location().character(), character.name);
 }
 
@@ -242,7 +242,7 @@ void WorkerParseTest::charactersOfOneNameLoadEachTheirOwnItems()
         QVERIFY(store->characters().saveCharacter(*current_character, current));
     }
 
-    const CachedItems result = LoadCachedItems(emptyGameData(),
+    const CachedItems result = loadCachedItems(emptyGameData(),
                                                QDir(dataDir),
                                                makeTestIdentity(account, realm, league),
                                                {});
@@ -282,7 +282,7 @@ void WorkerParseTest::newerStoreLoadsNothingAndSaysSo()
     }
     QSqlDatabase::removeDatabase("newer-store");
 
-    const CachedItems result = LoadCachedItems(emptyGameData(),
+    const CachedItems result = loadCachedItems(emptyGameData(),
                                                data_dir,
                                                makeTestIdentity(account, "pc", "Standard"),
                                                {});
@@ -342,7 +342,7 @@ void WorkerParseTest::loadStoppedBeforeItStartsSaysSo()
 
     std::stop_source stop;
     stop.request_stop();
-    const CachedItems result = LoadCachedItems(emptyGameData(),
+    const CachedItems result = loadCachedItems(emptyGameData(),
                                                QDir(dataDir),
                                                identity,
                                                stop.get_token());
@@ -363,7 +363,7 @@ void WorkerParseTest::loadStoppedPartWaySaysSo()
 
     std::stop_source stop;
     int reports = 0;
-    const CachedItems result = LoadCachedItems(emptyGameData(),
+    const CachedItems result = loadCachedItems(emptyGameData(),
                                                QDir(dataDir),
                                                identity,
                                                stop.get_token(),
@@ -415,7 +415,7 @@ void WorkerParseTest::unreadableStashListIsNotComplete()
     const SessionIdentity identity = seedTwoStashTabs(dataDir);
     alterStore(dataDir, identity.account(), {"DROP TABLE stashes"});
 
-    const CachedItems result = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+    const CachedItems result = loadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
     QCOMPARE(result.status, CachedItems::Status::Unreadable);
     QVERIFY(result.tabs.empty());
     QVERIFY(result.items.empty());
@@ -472,7 +472,7 @@ void WorkerParseTest::unreadableTabAfterALoadedOneIsNotComplete()
                 " FROM characters_stored"});
 
     QStringList reports;
-    const CachedItems result = LoadCachedItems(emptyGameData(),
+    const CachedItems result = loadCachedItems(emptyGameData(),
                                                QDir(dataDir),
                                                identity,
                                                {},
@@ -522,7 +522,7 @@ void WorkerParseTest::loadReadsPastAnOpenWriteTransaction()
 
         QElapsedTimer timer;
         timer.start();
-        const CachedItems result = LoadCachedItems(emptyGameData(),
+        const CachedItems result = loadCachedItems(emptyGameData(),
                                                    QDir(dataDir),
                                                    makeTestIdentity(account, realm, league),
                                                    {});
@@ -535,7 +535,7 @@ void WorkerParseTest::loadReadsPastAnOpenWriteTransaction()
         QVERIFY2(waited < 2000, qPrintable(QString::number(waited) + " ms"));
         QCOMPARE(result.status, CachedItems::Status::Complete);
         QCOMPARE(result.tabs.size(), size_t(1));
-        QCOMPARE(result.tabs[0].tab_label(), QString("Committed Name"));
+        QCOMPARE(result.tabs[0].tabLabel(), QString("Committed Name"));
         QCOMPARE(result.items.size(), size_t(1));
     }
     QSqlDatabase::removeDatabase(connection);
@@ -586,7 +586,7 @@ void WorkerParseTest::loadSaysWhenEachStoredReplyWasFetched()
     const FetchSourceKey character_source{ItemLocationType::CHARACTER, character->id};
     const SessionIdentity identity = makeTestIdentity(account, realm, league);
     {
-        const CachedItems result = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+        const CachedItems result = loadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
         QCOMPARE(result.status, CachedItems::Status::Complete);
         // The tab, the child of the map tab and the character. The map tab
         // itself is listed and was never fetched.
@@ -609,13 +609,13 @@ void WorkerParseTest::loadSaysWhenEachStoredReplyWasFetched()
                                      " WHERE id = '%1'")
                                  .arg(child->id)}));
     {
-        const CachedItems result = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+        const CachedItems result = loadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
         QCOMPARE(result.status, CachedItems::Status::Complete);
         QCOMPARE(result.fetched_at.size(), size_t(1));
         QVERIFY(result.fetched_at.contains(character_source));
         const auto held = [&result](const FetchSourceKey &source) {
             return std::count_if(result.items.begin(), result.items.end(), [&](const auto &item) {
-                return FetchSourceKey::ForLocation(item->location()) == source;
+                return FetchSourceKey::forLocation(item->location()) == source;
             });
         };
         QVERIFY(held(tab_source) > 0);
@@ -631,7 +631,7 @@ namespace {
     QStringList rowsOf(const std::vector<ItemLocation> &places)
     {
         LocationInventory inventory;
-        inventory.ResetTo(places);
+        inventory.resetTo(places);
         const PlaceFacts facts{.inventory = inventory,
                                .checked = [](const ItemLocation &) { return false; },
                                .locked = [](const ItemLocation &) { return false; },
@@ -640,7 +640,7 @@ namespace {
         QStringList rows;
         for (const ItemLocation &place : places) {
             rows << QString::fromUtf8(
-                QJsonDocument(PlaceRow(place, facts)).toJson(QJsonDocument::Compact));
+                QJsonDocument(placeRow(place, facts)).toJson(QJsonDocument::Compact));
         }
         rows.sort();
         return rows;
@@ -699,7 +699,7 @@ void WorkerParseTest::aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid()
         for (const poe::StashTab &stash : listed->stashes) {
             from_the_list.push_back(ItemLocation(stash, identity.realm()));
         }
-        const CachedItems loaded = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+        const CachedItems loaded = loadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
         QCOMPARE(loaded.status, CachedItems::Status::Complete);
         const QStringList rows = rowsOf(loaded.tabs);
         QCOMPARE(rows, rowsOf(from_the_list));
@@ -751,7 +751,7 @@ void WorkerParseTest::aPlaceFromTheStoreSaysWhatThePlaceFromTheListSaid()
             }
         }
         QCOMPARE(from_the_list.size(), size_t(6));
-        const CachedItems loaded = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+        const CachedItems loaded = loadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
         QCOMPARE(loaded.status, CachedItems::Status::Complete);
         const QStringList rows = rowsOf(loaded.tabs);
         QCOMPARE(rows, rowsOf(from_the_list));
@@ -809,16 +809,16 @@ void WorkerParseTest::aStoredCharactersItemsAreAtThePlaceItsListEntryMade()
         QVERIFY(store->characters().saveCharacter(*character, reply));
     }
 
-    const CachedItems loaded = LoadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
+    const CachedItems loaded = loadCachedItems(emptyGameData(), QDir(dataDir), identity, {});
     QCOMPARE(loaded.status, CachedItems::Status::Complete);
     QCOMPARE(loaded.tabs.size(), size_t(1));
     const QString header = character->name + " (deleted)";
-    QCOMPARE(loaded.tabs[0].GetHeader(), header);
+    QCOMPARE(loaded.tabs[0].getHeader(), header);
     QVERIFY(!loaded.items.empty());
     for (const auto &item : loaded.items) {
-        QCOMPARE(item->location().GetHeader(), header);
+        QCOMPARE(item->location().getHeader(), header);
         QCOMPARE(item->location().id(), character->id);
-        QCOMPARE(item->location().fetch_id(), character->id);
+        QCOMPARE(item->location().fetchId(), character->id);
     }
 }
 

@@ -31,8 +31,8 @@ struct PriceTarget
     std::shared_ptr<const Item> item;
     ItemLocation location;
 
-    static PriceTarget ForItem(std::shared_ptr<const Item> item);
-    static PriceTarget ForLocation(const ItemLocation &location);
+    static PriceTarget forItem(std::shared_ptr<const Item> item);
+    static PriceTarget forLocation(const ItemLocation &location);
     bool isItem() const { return item != nullptr; }
 };
 
@@ -71,7 +71,7 @@ struct PriceEdit
 // A type that asks a currency and an amount, and that a price can still be
 // given: Buyout or Fixed price. The retired Current Offer (#568) asks them
 // too, and is never written.
-bool AsksAnAmount(Buyout::BuyoutType type);
+bool asksAnAmount(Buyout::BuyoutType type);
 
 // Why a row takes no price from an edit.
 enum class PriceRefusal {
@@ -87,7 +87,7 @@ enum class PriceRefusal {
     NoCurrency,
 };
 // The row can be priced, and the edit made no price for it.
-bool LacksAField(PriceRefusal refusal);
+bool lacksAField(PriceRefusal refusal);
 
 // The price `edit` gives a row whose price in force is `row`, or why the
 // row takes none. Each field is the edit's, or else the row's own, which is
@@ -110,7 +110,7 @@ bool LacksAField(PriceRefusal refusal);
 // The price is built from the three fields and never copied from the row's:
 // it is one set in Acquisition, for one item, whatever the row showed. It
 // has no date; the writer gives it one (ApplyBuyout).
-std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row,
+std::expected<Buyout, PriceRefusal> composePrice(const EffectivePrice &row,
                                                  const PriceEdit &edit,
                                                  const Currency &last_used = Currency());
 
@@ -147,7 +147,7 @@ struct HeldPrice
 // row. The rows that can be priced in Acquisition decide: a row the game
 // priced, or one that cannot be listed, is left out. When no row can be
 // priced, every row is read, and nothing of it is edited.
-HeldPrice ReadHeldPrice(const std::vector<EffectivePrice> &rows);
+HeldPrice readHeldPrice(const std::vector<EffectivePrice> &rows);
 
 // What one price edit applies to, resolved to the current objects.
 struct BuyoutTargets
@@ -169,7 +169,7 @@ struct ResolvedTargets
     BuyoutTargets targets;
     int missing{0};
 };
-ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
+ResolvedTargets resolvePriceTargets(const PriceTargets &targets,
                                     const std::vector<std::shared_ptr<Item>> &items,
                                     const LocationInventory &locations);
 
@@ -233,12 +233,12 @@ struct PricePlan
     // and no rows no longer there to be told of (ApplyBuyoutNotice): those
     // are said and logged whatever else the plan holds. More is to be
     // entered before there is something to send.
-    bool NothingToSendYet() const;
+    bool nothingToSendYet() const;
     // Sent, the edit leaves a row that more of a price would have it take:
     // one that lacks a field (ruling 3 of #638). What was entered is kept
     // for it, to go again with what is entered next. No other row left is
     // one that more of a price changes.
-    bool LeavesRowsToComplete() const;
+    bool leavesRowsToComplete() const;
 };
 
 // Plans `edit` for `rows`. Each row's price is composed from the edit and
@@ -247,7 +247,7 @@ struct PricePlan
 // `last_used`, the currency last used in the editor, is given to the rows
 // only where none of them that can be priced has a currency: where the
 // editor shows it. Beside a row that has one, a row with none lacks it.
-PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows,
+PricePlan planPriceEdit(const std::vector<PriceRow> &rows,
                         const PriceEdit &edit,
                         const Currency &last_used = Currency());
 
@@ -282,7 +282,7 @@ struct ApplyBuyoutResult
 
 // The plan of `edit` for the targets as the manager prices them now: the
 // tabs' rows, then the items', each with its price in force.
-PricePlan PlanBuyout(const BuyoutManager &buyouts,
+PricePlan planBuyout(const BuyoutManager &buyouts,
                      const BuyoutTargets &targets,
                      const PriceEdit &edit,
                      const Currency &last_used);
@@ -295,7 +295,7 @@ PricePlan PlanBuyout(const BuyoutManager &buyouts,
 // each composed from what they had. The prices carry one date. The rows left as they are are
 // counted by the reason, and those a refresh or more of a price would
 // change are logged, one warning a reason.
-ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
+ApplyBuyoutResult applyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,
                               const PriceEdit &edit,
@@ -305,4 +305,4 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
 // their price, with how many, or an empty string when every target took
 // it and any earlier notice should go.
 // `buyouts_loaded` is BuyoutManager::BuyoutsLoaded().
-QString ApplyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded);
+QString applyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded);

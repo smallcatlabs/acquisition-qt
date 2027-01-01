@@ -132,7 +132,7 @@ namespace {
             files.mods = readFile(dir.filePath("mods.min.json"));
         }
         const qint64 read = clock.nsecsElapsed();
-        auto data = GameData::Build(files);
+        auto data = GameData::build(files);
         const qint64 total = clock.nsecsElapsed();
         timing.read.push_back(read);
         timing.build.push_back(total - read);
@@ -194,7 +194,7 @@ int main(int argc, char *argv[])
         // One lookup, printed below. With the whole game data Intelligence
         // on a ring is a suffix; an excerpt may not know the ring, and no
         // side is an answer like any other.
-        side = data->SideOf(data->ClassOf("Gold Ring", std::nullopt, std::nullopt),
+        side = data->sideOf(data->classOf("Gold Ring", std::nullopt, std::nullopt),
                             "+21 to Intelligence");
     }
     const double peak_with = peakMegabytes();

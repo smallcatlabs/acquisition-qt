@@ -160,7 +160,7 @@ namespace {
     {
         Items items;
         const LogCapture log(spdlog::level::warn);
-        AppendWireItems(emptyGameData(), wire, ItemLocation(wire), items);
+        appendWireItems(emptyGameData(), wire, ItemLocation(wire), items);
         return {items.size(), LogCapture::withLevels(log.lines())};
     }
 
@@ -196,8 +196,8 @@ void WireTypesTest::veiledModsAreRead()
     QCOMPARE(wire.veiledMods->front().mod.image, std::optional<QString>("Suffix02"));
 
     const Item ring(emptyGameData(), wire, makeTestStashLocation());
-    QCOMPARE(ring.text_mods(ModSection::Explicit).size(), size_t(3));
-    const QString text = ring.GameText();
+    QCOMPARE(ring.textMods(ModSection::Explicit).size(), size_t(3));
+    const QString text = ring.gameText();
     QVERIFY2(text.endsWith("{ Suffix Modifier \"of the Veil\" }\nVeiled Suffix"), qPrintable(text));
     QVERIFY2(!text.contains("Veiled Prefix"), qPrintable(text));
 }
@@ -213,7 +213,7 @@ void WireTypesTest::runeModsAreReadAsTextAndAsMods()
         {"description": "+20 to maximum Mana", "flags": {"crafted": true}}
     ])json");
     QVERIFY(item);
-    QCOMPARE(textsOf(item->text_mods(ModSection::Rune)),
+    QCOMPARE(textsOf(item->textMods(ModSection::Rune)),
              std::vector<QString>(
                  {"+10% to Fire Resistance", "+20 to maximum Life", "+20 to maximum Mana"}));
 }
@@ -240,13 +240,13 @@ void WireTypesTest::listsOfModLinesAreReadAsMods()
 
     const auto as_text = buildItem(fields.arg(R"json("+10% to [Resistances|Fire Resistance]")json"));
     QVERIFY(as_text);
-    QVERIFY2(as_text->GameText().contains("+10% to Fire Resistance"),
-             qPrintable(as_text->GameText()));
+    QVERIFY2(as_text->gameText().contains("+10% to Fire Resistance"),
+             qPrintable(as_text->gameText()));
     const auto as_mod = buildItem(fields.arg(
         R"json({"description": "+10% to [Resistances|Fire Resistance]", "flags": []})json"));
     QVERIFY(as_mod);
-    QCOMPARE(as_mod->GameText(), as_text->GameText());
-    QCOMPARE(textsOf(as_mod->text_mods()), textsOf(as_text->text_mods()));
+    QCOMPARE(as_mod->gameText(), as_text->gameText());
+    QCOMPARE(textsOf(as_mod->textMods()), textsOf(as_text->textMods()));
 }
 
 // #645: one entry that is null does not cost the user the character. No reply
@@ -301,8 +301,8 @@ void WireTypesTest::aMadeUpNullInAModListIsSkipped()
     with_null["equipment"] = equipment;
     const auto item = build(with_null);
     QVERIFY(item);
-    QCOMPARE(textsOf(item->text_mods()), textsOf(as_sent->text_mods()));
-    QCOMPARE(item->GameText(), as_sent->GameText());
+    QCOMPARE(textsOf(item->textMods()), textsOf(as_sent->textMods()));
+    QCOMPARE(item->gameText(), as_sent->gameText());
 }
 
 // The same for the mods of the second skill of a gem that has two.
@@ -325,9 +325,9 @@ void WireTypesTest::rareOnlyAloneDoesNotMoveAnExplicitMod()
     const auto item = buildItem(
         R"json(, "explicitMods": [{"description": "+52 to maximum Life", "flags": {"rareonly": true}}])json");
     QVERIFY(item);
-    QCOMPARE(textsOf(item->text_mods(ModSection::Explicit)),
+    QCOMPARE(textsOf(item->textMods(ModSection::Explicit)),
              std::vector<QString>{"+52 to maximum Life"});
-    QVERIFY(item->text_mods(ModSection::Crafted).empty());
+    QVERIFY(item->textMods(ModSection::Crafted).empty());
     QVERIFY(!item->crafted());
 }
 
@@ -336,9 +336,9 @@ void WireTypesTest::rareOnlyDoesNotOverrideCrafted()
     const auto item = buildItem(
         R"json(, "explicitMods": [{"description": "+25% to Fire Resistance", "flags": {"crafted": true, "rareonly": true}}])json");
     QVERIFY(item);
-    QCOMPARE(textsOf(item->text_mods(ModSection::Crafted)),
+    QCOMPARE(textsOf(item->textMods(ModSection::Crafted)),
              std::vector<QString>{"+25% to Fire Resistance"});
-    QVERIFY(item->text_mods(ModSection::Explicit).empty());
+    QVERIFY(item->textMods(ModSection::Explicit).empty());
     QVERIFY(item->crafted());
 }
 
@@ -417,11 +417,11 @@ void WireTypesTest::guardianAndWickermanItemsAreWalked()
     own.wickerman.reset();
     const ItemLocation base(*character);
     Items without;
-    AppendWireItems(emptyGameData(), own, base, without);
+    appendWireItems(emptyGameData(), own, base, without);
 
     Items items;
     std::vector<QString> visited;
-    AppendWireItems(emptyGameData(), *character, base, items, [&](const char *name, size_t) {
+    appendWireItems(emptyGameData(), *character, base, items, [&](const char *name, size_t) {
         visited.emplace_back(name);
     });
     QCOMPARE(visited.back(), container);
@@ -431,13 +431,13 @@ void WireTypesTest::guardianAndWickermanItemsAreWalked()
     for (size_t i = without.size(); i < items.size(); ++i) {
         const ItemLocation &location = items[i]->location();
         QVERIFY(location == base);
-        QCOMPARE(location.fetch_id(), base.fetch_id());
-        QVERIFY(!location.CanBeListed());
+        QCOMPARE(location.fetchId(), base.fetchId());
+        QVERIFY(!location.canBeListed());
         named = named || (items[i]->typeLine() == typeLine);
     }
     QVERIFY(named);
     for (size_t i = 0; i < without.size(); ++i) {
-        QVERIFY(items[i]->location().CanBeListed());
+        QVERIFY(items[i]->location().canBeListed());
     }
 }
 
@@ -495,7 +495,7 @@ void WireTypesTest::skillsAreWalkedEachOnce()
 
     const ItemLocation base(*character);
     Items items;
-    AppendWireItems(emptyGameData(), *character, base, items);
+    appendWireItems(emptyGameData(), *character, base, items);
     QStringList walked;
     int copies = 0;
     for (const auto &item : items) {
@@ -505,7 +505,7 @@ void WireTypesTest::skillsAreWalkedEachOnce()
             QVERIFY(item->location().container() == ItemLocation::Container::None);
         }
         if (item->location().container() == ItemLocation::Container::Skills) {
-            QVERIFY(!item->location().CanBeListed());
+            QVERIFY(!item->location().canBeListed());
             walked.append(item->typeLine());
         }
     }

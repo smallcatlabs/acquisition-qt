@@ -21,7 +21,7 @@ NetworkCapture::NetworkCapture(const QString &file_path, qint64 max_bytes)
     }
 }
 
-void NetworkCapture::RecordHeadResponse(const QString &endpoint, const QNetworkReply *reply)
+void NetworkCapture::recordHeadResponse(const QString &endpoint, const QNetworkReply *reply)
 {
     QJsonObject record;
     record["kind"] = "head";
@@ -31,11 +31,11 @@ void NetworkCapture::RecordHeadResponse(const QString &endpoint, const QNetworkR
     // serializes with no offset at all, which downstream tooling rejects
     // as an ambiguous clock.
     record["received"] = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs);
-    AddReplyFields(record, reply);
-    Append(std::move(record));
+    addReplyFields(record, reply);
+    append(std::move(record));
 }
 
-void NetworkCapture::RecordReply(const QString &policy_name,
+void NetworkCapture::recordReply(const QString &policy_name,
                                  const RateLimitedRequest &request,
                                  const QNetworkReply *reply,
                                  const QDateTime &received)
@@ -49,11 +49,11 @@ void NetworkCapture::RecordReply(const QString &policy_name,
     record["scheduled"] = request.scheduled_time.toUTC().toString(Qt::ISODateWithMs);
     record["sent"] = request.send_time.toUTC().toString(Qt::ISODateWithMs);
     record["received"] = received.toUTC().toString(Qt::ISODateWithMs);
-    AddReplyFields(record, reply);
-    Append(std::move(record));
+    addReplyFields(record, reply);
+    append(std::move(record));
 }
 
-void NetworkCapture::RecordPumpFailure(const QString &policy_name,
+void NetworkCapture::recordPumpFailure(const QString &policy_name,
                                        const QString &error,
                                        qsizetype dropped)
 {
@@ -63,10 +63,10 @@ void NetworkCapture::RecordPumpFailure(const QString &policy_name,
     record["error"] = error;
     record["dropped"] = static_cast<qint64>(dropped);
     record["time"] = QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs);
-    Append(std::move(record));
+    append(std::move(record));
 }
 
-void NetworkCapture::Append(QJsonObject record)
+void NetworkCapture::append(QJsonObject record)
 {
     if (!m_file.isOpen()) {
         return;
@@ -75,7 +75,7 @@ void NetworkCapture::Append(QJsonObject record)
     QByteArray line = QJsonDocument(record).toJson(QJsonDocument::Compact);
     line.append('\n');
     if (m_file.size() + line.size() > m_max_bytes) {
-        Rotate();
+        rotate();
         if (!m_file.isOpen()) {
             return;
         }
@@ -87,7 +87,7 @@ void NetworkCapture::Append(QJsonObject record)
     m_file.flush();
 }
 
-void NetworkCapture::AddReplyFields(QJsonObject &record, const QNetworkReply *reply)
+void NetworkCapture::addReplyFields(QJsonObject &record, const QNetworkReply *reply)
 {
     record["status"] = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     if (reply->error() != QNetworkReply::NoError) {
@@ -108,7 +108,7 @@ void NetworkCapture::AddReplyFields(QJsonObject &record, const QNetworkReply *re
     record["headers"] = headers;
 }
 
-void NetworkCapture::Rotate()
+void NetworkCapture::rotate()
 {
     const QString path = m_file.fileName();
     const QString backup = path + ".1";

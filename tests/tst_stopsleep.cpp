@@ -47,12 +47,12 @@ namespace {
         std::optional<RateLimit::SleepResult> result;
     };
 
-    QCoro::Task<> Run(Probe &probe,
+    QCoro::Task<> run(Probe &probe,
                       RateLimit::Scheduler &scheduler,
                       std::chrono::milliseconds deadline,
                       std::stop_token token)
     {
-        probe.result = co_await RateLimit::SleepUntil(scheduler, deadline, token);
+        probe.result = co_await RateLimit::sleepUntil(scheduler, deadline, token);
         probe.done = true;
     }
 
@@ -73,18 +73,18 @@ void StopSleepTest::deadlineCompletesExactlyAtDeadline()
     FakeScheduler scheduler;
     std::stop_source stop;
     Probe probe;
-    auto task = Run(probe, scheduler, 5000ms, stop.get_token());
+    auto task = run(probe, scheduler, 5000ms, stop.get_token());
 
     drainEvents();
     QVERIFY(!probe.done);
 
     // One millisecond short of the deadline: still asleep. The injected
     // clock is exact — no ±6% bound needed.
-    scheduler.AdvanceBy(4999ms);
+    scheduler.advanceBy(4999ms);
     drainEvents();
     QVERIFY(!probe.done);
 
-    scheduler.AdvanceBy(1ms);
+    scheduler.advanceBy(1ms);
     drainEvents();
     QVERIFY(probe.done);
     QCOMPARE(*probe.result, RateLimit::SleepResult::Deadline);
@@ -95,7 +95,7 @@ void StopSleepTest::stopWakesPromptlyWithQueuedResume()
     FakeScheduler scheduler;
     std::stop_source stop;
     Probe probe;
-    auto task = Run(probe, scheduler, 3600000ms, stop.get_token());
+    auto task = run(probe, scheduler, 3600000ms, stop.get_token());
 
     drainEvents();
     QVERIFY(!probe.done);
@@ -112,7 +112,7 @@ void StopSleepTest::stopWakesPromptlyWithQueuedResume()
 
     // The clock never moved: the waiter woke without the hour elapsing and
     // the test never slept.
-    QCOMPARE(scheduler.Now(), 0ms);
+    QCOMPARE(scheduler.now(), 0ms);
 }
 
 void StopSleepTest::preStoppedTokenNeverSuspends()
@@ -122,23 +122,23 @@ void StopSleepTest::preStoppedTokenNeverSuspends()
     stop.request_stop();
 
     Probe probe;
-    auto task = Run(probe, scheduler, 3600000ms, stop.get_token());
+    auto task = run(probe, scheduler, 3600000ms, stop.get_token());
 
     // D2 checkpoint shape: completed synchronously, no suspension, no event
     // processing, and nothing was ever scheduled.
     QVERIFY(probe.done);
     QCOMPARE(*probe.result, RateLimit::SleepResult::Stopped);
-    QCOMPARE(scheduler.PendingCount(), 0);
+    QCOMPARE(scheduler.pendingCount(), 0);
 }
 
 void StopSleepTest::pastDeadlineCompletesThroughTheEventLoop()
 {
     FakeScheduler scheduler;
-    scheduler.AdvanceBy(100ms);
+    scheduler.advanceBy(100ms);
 
     std::stop_source stop;
     Probe probe;
-    auto task = Run(probe, scheduler, 50ms, stop.get_token());
+    auto task = run(probe, scheduler, 50ms, stop.get_token());
 
     // Delivery is never synchronous within CallAt, and the fake delivers
     // only from inside an advance.
@@ -146,7 +146,7 @@ void StopSleepTest::pastDeadlineCompletesThroughTheEventLoop()
     drainEvents();
     QVERIFY(!probe.done);
 
-    scheduler.AdvanceBy(0ms);
+    scheduler.advanceBy(0ms);
     drainEvents();
     QVERIFY(probe.done);
     QCOMPARE(*probe.result, RateLimit::SleepResult::Deadline);
@@ -157,9 +157,9 @@ void StopSleepTest::stopAfterDeadlineChangesNothing()
     FakeScheduler scheduler;
     std::stop_source stop;
     Probe probe;
-    auto task = Run(probe, scheduler, 100ms, stop.get_token());
+    auto task = run(probe, scheduler, 100ms, stop.get_token());
 
-    scheduler.AdvanceBy(100ms);
+    scheduler.advanceBy(100ms);
     drainEvents();
     QVERIFY(probe.done);
     QCOMPARE(*probe.result, RateLimit::SleepResult::Deadline);
@@ -180,8 +180,8 @@ void StopSleepTest::twoWaitsOnOneTokenBothWake()
     std::stop_source stop;
     Probe first;
     Probe second;
-    auto task1 = Run(first, scheduler, 3600000ms, stop.get_token());
-    auto task2 = Run(second, scheduler, 7200000ms, stop.get_token());
+    auto task1 = run(first, scheduler, 3600000ms, stop.get_token());
+    auto task2 = run(second, scheduler, 7200000ms, stop.get_token());
 
     drainEvents();
     QVERIFY(!first.done);

@@ -116,14 +116,14 @@ namespace {
     {
         for (int i = 0; i < 10; ++i) {
             drainEvents();
-            scheduler.AdvanceBy(0ms);
+            scheduler.advanceBy(0ms);
         }
         drainEvents();
     }
 
     void advanceAndSettle(FakeScheduler &scheduler, std::chrono::milliseconds delta)
     {
-        scheduler.AdvanceBy(delta);
+        scheduler.advanceBy(delta);
         settle(scheduler);
     }
 
@@ -185,7 +185,7 @@ namespace {
         if (state == EndpointState::Unknown) {
             return;
         }
-        first.attach(rig.limiter.SubmitFuture("ep", request("first"), first.token()));
+        first.attach(rig.limiter.submitFuture("ep", request("first"), first.token()));
         settle(rig.scheduler);
         if (state == EndpointState::Established) {
             rig.network.sent(0).reply->finish(policyHeaders("10:60:60", "0:60:0"), 200);
@@ -264,8 +264,8 @@ void RateLimiterTest::headEstablishesEndpointAndForwardsParkedFifo()
     // when the gate's fast path grants without suspending.
     FutureSubmission s1;
     FutureSubmission s2;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
-    s2.attach(rig.limiter.SubmitFuture("ep", request("two"), s2.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
+    s2.attach(rig.limiter.submitFuture("ep", request("two"), s2.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.count(), 1);
     QCOMPARE(rig.network.sent(0).op, QNetworkAccessManager::HeadOperation);
@@ -307,8 +307,8 @@ void RateLimiterTest::headTransportFailureFailsParkedAndCoolsDown()
 
     FutureSubmission s1;
     FutureSubmission s2;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
-    s2.attach(rig.limiter.SubmitFuture("ep", request("two"), s2.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
+    s2.attach(rig.limiter.submitFuture("ep", request("two"), s2.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.count(), 1);
 
@@ -327,7 +327,7 @@ void RateLimiterTest::headTransportFailureFailsParkedAndCoolsDown()
     // already finished, so the completion lands inside attach — see
     // cooldownFailFastCompletesFutureImmediately for why that is safe.
     FutureSubmission s3;
-    s3.attach(rig.limiter.SubmitFuture("ep", request("three"), s3.token()));
+    s3.attach(rig.limiter.submitFuture("ep", request("three"), s3.token()));
     QCOMPARE(s3.completions, 1);
     QCOMPARE(s3.kind(), RateLimit::FetchError::Kind::Network);
     QCOMPARE(rig.network.count(), 1);
@@ -347,10 +347,10 @@ void RateLimiterTest::resubmitInsideFailureHandlerCannotProvokeProbe()
     bool resubmitted = false;
     // Resubmit from inside s1's own completion, on the same stack.
     s1.on_complete = [&] {
-        s2.attach(rig.limiter.SubmitFuture("ep", request("two"), s2.token()));
+        s2.attach(rig.limiter.submitFuture("ep", request("two"), s2.token()));
         resubmitted = true;
     };
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.headCount(), 1);
 
@@ -375,7 +375,7 @@ void RateLimiterTest::headHttpErrorFailsParked()
     Rig rig;
 
     FutureSubmission s1;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.count(), 1);
 
@@ -397,7 +397,7 @@ void RateLimiterTest::headTruncated2xxIsNetworkFailure()
     Rig rig;
 
     FutureSubmission s1;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.count(), 1);
 
@@ -416,7 +416,7 @@ void RateLimiterTest::headTruncated2xxIsNetworkFailure()
     // A setup failure, not an establishment: the resubmission fail-fasts
     // inside the cooldown with no new probe.
     FutureSubmission s2;
-    s2.attach(rig.limiter.SubmitFuture("ep", request("two"), s2.token()));
+    s2.attach(rig.limiter.submitFuture("ep", request("two"), s2.token()));
     drainEvents();
     QCOMPARE(s2.completions, 1);
     QCOMPARE(rig.network.headCount(), 1);
@@ -427,7 +427,7 @@ void RateLimiterTest::headUnparseable2xxFailsParked()
     Rig rig;
 
     FutureSubmission s1;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.count(), 1);
 
@@ -442,7 +442,7 @@ void RateLimiterTest::headUnparseable2xxFailsParked()
     // And no pump exists for the endpoint: a resubmission inside the
     // cooldown fails fast without any network traffic.
     FutureSubmission s2;
-    s2.attach(rig.limiter.SubmitFuture("ep", request("two"), s2.token()));
+    s2.attach(rig.limiter.submitFuture("ep", request("two"), s2.token()));
     drainEvents();
     QCOMPARE(s2.completions, 1);
     QCOMPARE(rig.network.count(), 1);
@@ -453,7 +453,7 @@ void RateLimiterTest::cooldownExpiryAllowsReprobe()
     Rig rig;
 
     FutureSubmission s1;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
     settle(rig.scheduler);
     rig.network.sent(0).reply->finish({}, 0, QNetworkReply::ConnectionRefusedError);
     drainEvents();
@@ -463,7 +463,7 @@ void RateLimiterTest::cooldownExpiryAllowsReprobe()
     // Once SETUP_RETRY_COOLDOWN passes, a submission probes again.
     advanceAndSettle(rig.scheduler, 60s);
     FutureSubmission s2;
-    s2.attach(rig.limiter.SubmitFuture("ep", request("two"), s2.token()));
+    s2.attach(rig.limiter.submitFuture("ep", request("two"), s2.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.headCount(), 2);
 
@@ -483,7 +483,7 @@ void RateLimiterTest::headFull429WithValidRetryAfterEstablishesWithHold()
     Rig rig;
 
     FutureSubmission s1;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.count(), 1);
 
@@ -519,7 +519,7 @@ void RateLimiterTest::sharedPolicyJoin429HoldsEntriesWaitingAtGate()
 
     // Establish ep-one under the shared policy and complete one request.
     FutureSubmission s1;
-    s1.attach(rig.limiter.SubmitFuture("ep-one", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep-one", request("one"), s1.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.count(), 1);
     rig.network.sent(0).reply->finish(policyHeaders("10:60:60", "0:60:0", "shared-limit"), 200);
@@ -535,8 +535,8 @@ void RateLimiterTest::sharedPolicyJoin429HoldsEntriesWaitingAtGate()
     // the gate behind the writer preference.
     FutureSubmission s2;
     FutureSubmission s3;
-    s2.attach(rig.limiter.SubmitFuture("ep-two", request("two"), s2.token()));
-    s3.attach(rig.limiter.SubmitFuture("ep-one", request("three"), s3.token()));
+    s2.attach(rig.limiter.submitFuture("ep-two", request("two"), s2.token()));
+    s3.attach(rig.limiter.submitFuture("ep-one", request("three"), s3.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.network.count(), 2);
     advanceAndSettle(rig.scheduler, kGateSpacing - std::chrono::milliseconds(kNormalBufferMsec));
@@ -581,7 +581,7 @@ void RateLimiterTest::nonFull429CooldownHonorsRetryAfter()
     Rig rig;
 
     FutureSubmission s1;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
     settle(rig.scheduler);
 
     // A 429 without Full headers is a setup failure whose cooldown honors
@@ -596,7 +596,7 @@ void RateLimiterTest::nonFull429CooldownHonorsRetryAfter()
     // 70s in: still cooling down, no probe.
     advanceAndSettle(rig.scheduler, 70s);
     FutureSubmission s2;
-    s2.attach(rig.limiter.SubmitFuture("ep", request("two"), s2.token()));
+    s2.attach(rig.limiter.submitFuture("ep", request("two"), s2.token()));
     drainEvents();
     QCOMPARE(s2.completions, 1);
     QCOMPARE(rig.network.headCount(), 1);
@@ -604,7 +604,7 @@ void RateLimiterTest::nonFull429CooldownHonorsRetryAfter()
     // 125s in: the window has passed; a new probe goes out.
     advanceAndSettle(rig.scheduler, 55s);
     FutureSubmission s3;
-    s3.attach(rig.limiter.SubmitFuture("ep", request("three"), s3.token()));
+    s3.attach(rig.limiter.submitFuture("ep", request("three"), s3.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.headCount(), 2);
 }
@@ -614,7 +614,7 @@ void RateLimiterTest::establishedEndpointSticksThroughRequestFailures()
     Rig rig;
 
     FutureSubmission s1;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
     settle(rig.scheduler);
     rig.network.sent(0).reply->finish(policyHeaders("10:60:60", "0:60:0"), 200);
     drainEvents();
@@ -631,7 +631,7 @@ void RateLimiterTest::establishedEndpointSticksThroughRequestFailures()
     QCOMPARE(s1.error->network_error, QNetworkReply::TimeoutError);
 
     FutureSubmission s2;
-    s2.attach(rig.limiter.SubmitFuture("ep", request("two"), s2.token()));
+    s2.attach(rig.limiter.submitFuture("ep", request("two"), s2.token()));
     advanceAndSettle(rig.scheduler, kGateSpacing);
     QCOMPARE(rig.network.headCount(), 1); // no re-probe
     QCOMPARE(rig.network.count(), 3);
@@ -650,8 +650,8 @@ void RateLimiterTest::concurrentSetupsSerializeHeadsAtGate()
     // constraint, now a property of the gate).
     FutureSubmission s1;
     FutureSubmission s2;
-    s1.attach(rig.limiter.SubmitFuture("ep-one", request("one"), s1.token()));
-    s2.attach(rig.limiter.SubmitFuture("ep-two", request("two"), s2.token()));
+    s1.attach(rig.limiter.submitFuture("ep-one", request("one"), s1.token()));
+    s2.attach(rig.limiter.submitFuture("ep-two", request("two"), s2.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.count(), 1);
     QCOMPARE(rig.network.sent(0).op, QNetworkAccessManager::HeadOperation);
@@ -723,8 +723,8 @@ void RateLimiterTest::setupFailureKindsSurfaceAsFetchErrors()
 
     FutureSubmission s1;
     FutureSubmission s2;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
-    s2.attach(rig.limiter.SubmitFuture("ep", request("two"), s2.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
+    s2.attach(rig.limiter.submitFuture("ep", request("two"), s2.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.count(), 1);
 
@@ -750,7 +750,7 @@ void RateLimiterTest::cooldownFailFastCompletesFutureImmediately()
     Rig rig;
 
     FutureSubmission s1;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
     settle(rig.scheduler);
     rig.network.sent(0).reply->finish({}, 0, QNetworkReply::ConnectionRefusedError);
     drainEvents();
@@ -759,7 +759,7 @@ void RateLimiterTest::cooldownFailFastCompletesFutureImmediately()
     // Inside the cooldown: the returned future is already finished, and
     // attaching afterwards still delivers.
     FutureSubmission s2;
-    QFuture<RateLimit::FetchOutcome> future = rig.limiter.SubmitFuture("ep",
+    QFuture<RateLimit::FetchOutcome> future = rig.limiter.submitFuture("ep",
                                                                        request("two"),
                                                                        s2.token());
     QVERIFY(future.isFinished());
@@ -779,8 +779,8 @@ void RateLimiterTest::canceledParkedEntryIsPrunedAndProbeContinues()
 
     FutureSubmission victim;
     FutureSubmission survivor;
-    victim.attach(rig.limiter.SubmitFuture("ep", request("one"), victim.token()));
-    survivor.attach(rig.limiter.SubmitFuture("ep", request("two"), survivor.token()));
+    victim.attach(rig.limiter.submitFuture("ep", request("one"), victim.token()));
+    survivor.attach(rig.limiter.submitFuture("ep", request("two"), survivor.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.headCount(), 1);
 
@@ -820,7 +820,7 @@ void RateLimiterTest::cancelingEveryParkedEntryStillEstablishes()
     Rig rig;
 
     FutureSubmission victim;
-    victim.attach(rig.limiter.SubmitFuture("ep", request("one"), victim.token()));
+    victim.attach(rig.limiter.submitFuture("ep", request("one"), victim.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.headCount(), 1);
 
@@ -833,7 +833,7 @@ void RateLimiterTest::cancelingEveryParkedEntryStillEstablishes()
     settle(rig.scheduler);
 
     FutureSubmission after;
-    after.attach(rig.limiter.SubmitFuture("ep", request("two"), after.token()));
+    after.attach(rig.limiter.submitFuture("ep", request("two"), after.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec) + kGateSpacing);
     // Sent by the established pump — no second HEAD, no fail-fast.
     QCOMPARE(rig.network.headCount(), 1);
@@ -863,8 +863,8 @@ void RateLimiterTest::resubmitFromCancellationHandlerIsSafe()
 
     FutureSubmission victim;
     FutureSubmission survivor;
-    victim.attach(rig.limiter.SubmitFuture("ep", request("one"), victim.token()));
-    survivor.attach(rig.limiter.SubmitFuture("ep", request("two"), survivor.token()));
+    victim.attach(rig.limiter.submitFuture("ep", request("one"), victim.token()));
+    survivor.attach(rig.limiter.submitFuture("ep", request("two"), survivor.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.headCount(), 1);
 
@@ -872,7 +872,7 @@ void RateLimiterTest::resubmitFromCancellationHandlerIsSafe()
     FutureSubmission resubmitted;
     bool resubmit_ran = false;
     victim.on_complete = [&] {
-        resubmitted.attach(rig.limiter.SubmitFuture("ep", request("three"), resubmitted.token()));
+        resubmitted.attach(rig.limiter.submitFuture("ep", request("three"), resubmitted.token()));
         resubmit_ran = true;
     };
 
@@ -914,8 +914,8 @@ void RateLimiterTest::cancellationWinsOverAConcurrentSetupFailure()
 
     FutureSubmission victim;
     FutureSubmission bystander;
-    victim.attach(rig.limiter.SubmitFuture("ep", request("one"), victim.token()));
-    bystander.attach(rig.limiter.SubmitFuture("ep", request("two"), bystander.token()));
+    victim.attach(rig.limiter.submitFuture("ep", request("one"), victim.token()));
+    bystander.attach(rig.limiter.submitFuture("ep", request("two"), bystander.token()));
     settle(rig.scheduler);
     QCOMPARE(rig.network.headCount(), 1);
 
@@ -959,13 +959,13 @@ void RateLimiterTest::requestWithoutTransferTimeoutIsRefused()
     FutureSubmission first;
     bringEndpointTo(state, rig, first);
     const int sent_before = rig.network.count();
-    QSignalSpy queued(&rig.limiter, &RateLimiter::QueueUpdate);
+    QSignalSpy queued(&rig.limiter, &RateLimiter::queueUpdate);
     const ErrorLogCapture log;
 
     const QNetworkRequest bare(QUrl("https://api.example.test/bare"));
     QCOMPARE(bare.transferTimeout(), 0);
     FutureSubmission refused;
-    QFuture<RateLimit::FetchOutcome> future = rig.limiter.SubmitFuture("ep", bare, refused.token());
+    QFuture<RateLimit::FetchOutcome> future = rig.limiter.submitFuture("ep", bare, refused.token());
 
     // The future is already finished, with an internal error that names
     // the endpoint and the rule; the log says the same at error.
@@ -1004,13 +1004,13 @@ void RateLimiterTest::submissionFromAnotherThreadIsRefused()
     // (F5; network-redesign D7). One that arrives on another is refused
     // before it reaches that state.
     Rig rig;
-    QSignalSpy queued(&rig.limiter, &RateLimiter::QueueUpdate);
+    QSignalSpy queued(&rig.limiter, &RateLimiter::queueUpdate);
     const ErrorLogCapture log;
 
     // A well-formed request, submitted from a second thread. The thread is
     // joined before anything is read, so nothing here runs concurrently.
     QFuture<RateLimit::FetchOutcome> future;
-    std::thread other([&] { future = rig.limiter.SubmitFuture("ep", request("one")); });
+    std::thread other([&] { future = rig.limiter.submitFuture("ep", request("one")); });
     other.join();
 
     QVERIFY(future.isFinished());
@@ -1049,10 +1049,10 @@ void RateLimiterTest::hubOffTheMainThreadRefusesItsOwnThread()
     std::thread other([&] {
         Rig rig;
         int updates = 0;
-        QObject::connect(&rig.limiter, &RateLimiter::QueueUpdate, &rig.limiter, [&updates] {
+        QObject::connect(&rig.limiter, &RateLimiter::queueUpdate, &rig.limiter, [&updates] {
             ++updates;
         });
-        future = rig.limiter.SubmitFuture("ep", request("one"));
+        future = rig.limiter.submitFuture("ep", request("one"));
         finished_at_once = future.isFinished();
         advanceAndSettle(rig.scheduler, 1s);
         queue_updates = updates;
@@ -1085,7 +1085,7 @@ namespace {
     // pause.
     void holdFirstSend(Rig &rig, FutureSubmission &submission)
     {
-        submission.attach(rig.limiter.SubmitFuture("ep", request("one"), submission.token()));
+        submission.attach(rig.limiter.submitFuture("ep", request("one"), submission.token()));
         settle(rig.scheduler);
         auto headers = policyHeaders("10:60:60", "0:60:0");
         headers.append(QNetworkReply::RawHeaderPair{"Retry-After", "120"});
@@ -1097,7 +1097,7 @@ namespace {
     // values come from the fake clock.
     void tick(RateLimiter &limiter)
     {
-        QVERIFY(QMetaObject::invokeMethod(&limiter, "SendStatusUpdate"));
+        QVERIFY(QMetaObject::invokeMethod(&limiter, "sendStatusUpdate"));
     }
 
     // The real timer behind those ticks: it must run while a pause lasts and
@@ -1116,7 +1116,7 @@ namespace {
 void RateLimiterTest::pausedReportsZeroWhenTheHoldEnds()
 {
     Rig rig;
-    QSignalSpy paused(&rig.limiter, &RateLimiter::Paused);
+    QSignalSpy paused(&rig.limiter, &RateLimiter::paused);
     FutureSubmission s1;
     QVERIFY(!statusTimerRunning(rig.limiter));
     holdFirstSend(rig, s1);
@@ -1146,7 +1146,7 @@ void RateLimiterTest::pausedReportsZeroWhenTheHoldEnds()
 void RateLimiterTest::pausedReportsZeroWhenTheWaitIsCanceled()
 {
     Rig rig;
-    QSignalSpy paused(&rig.limiter, &RateLimiter::Paused);
+    QSignalSpy paused(&rig.limiter, &RateLimiter::paused);
     FutureSubmission s1;
     holdFirstSend(rig, s1);
 
@@ -1168,9 +1168,9 @@ void RateLimiterTest::pausedReportsZeroWhenTheWaitIsCanceled()
 void RateLimiterTest::subSecondPacingIsNotReportedAsAPause()
 {
     Rig rig;
-    QSignalSpy paused(&rig.limiter, &RateLimiter::Paused);
+    QSignalSpy paused(&rig.limiter, &RateLimiter::paused);
     FutureSubmission s1;
-    s1.attach(rig.limiter.SubmitFuture("ep", request("one"), s1.token()));
+    s1.attach(rig.limiter.submitFuture("ep", request("one"), s1.token()));
     settle(rig.scheduler);
     rig.network.sent(0).reply->finish(policyHeaders("10:60:60", "0:60:0"), 200);
     drainEvents();

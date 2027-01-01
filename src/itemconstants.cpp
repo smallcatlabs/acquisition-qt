@@ -3,7 +3,7 @@
 
 #include "itemconstants.h"
 
-const std::map<QString, position> &POS_MAP()
+const std::map<QString, position> &posMap()
 {
     static const std::map<QString, position> map = {{"MainInventory", {0, 7}},
                                                     {"BodyArmour", {5, 2}},

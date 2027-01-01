@@ -29,7 +29,7 @@ static const char *const kScourgeColor = "#ff6e25";
 static std::array kPoEColors
     = {"#fff", "#88f", "#d20000", "#fff", "#960000", "#366492", "gold", "#d02090"};
 
-QString ColorPropertyValue(const ItemPropertyValue &value)
+QString colorPropertyValue(const ItemPropertyValue &value)
 {
     size_t type = value.type;
     if (type >= kPoEColors.size()) {
@@ -39,13 +39,13 @@ QString ColorPropertyValue(const ItemPropertyValue &value)
     return "<font color='" + color + "'>" + value.str + "</font>";
 }
 
-QString FormatProperty(const ItemProperty &prop)
+QString formatProperty(const ItemProperty &prop)
 {
     if (prop.display_mode == poe::DisplayMode::InsertedValues) {
         QString format(prop.name);
         for (size_t i = 0; i < prop.values.size(); ++i) {
             const QString placeholder = QString("{%1}").arg(i);
-            const QString value = ColorPropertyValue(prop.values[i]);
+            const QString value = colorPropertyValue(prop.values[i]);
             format = format.replace(placeholder, value);
         }
         return format;
@@ -61,13 +61,13 @@ QString FormatProperty(const ItemProperty &prop)
                 text += ", ";
             }
             first = false;
-            text += ColorPropertyValue(value);
+            text += colorPropertyValue(value);
         }
     }
     return text;
 }
 
-static QString FormatProperties(const std::vector<ItemProperty> &properties)
+static QString formatProperties(const std::vector<ItemProperty> &properties)
 {
     QString text;
     bool first = true;
@@ -76,25 +76,25 @@ static QString FormatProperties(const std::vector<ItemProperty> &properties)
             text += "<br>";
         }
         first = false;
-        text += FormatProperty(property);
+        text += formatProperty(property);
     }
 
     return text;
 }
 
-QString GenerateRequirements(const Item &item)
+QString generateRequirements(const Item &item)
 {
     QString text;
     bool first = true;
-    for (auto &requirement : item.text_requirements()) {
+    for (auto &requirement : item.textRequirements()) {
         text += first ? "Requires " : ", ";
         first = false;
         if (requirement.display_mode == poe::DisplayMode::InsertedValues) {
             // "Level {0} in {1}", on heist gear: the values go in their
             // places, as a property's do (#677).
-            text += FormatProperty(requirement);
+            text += formatProperty(requirement);
         } else {
-            text += requirement.name + " " + ColorPropertyValue(requirement.values.front());
+            text += requirement.name + " " + colorPropertyValue(requirement.values.front());
         }
     }
     return text;
@@ -102,7 +102,7 @@ QString GenerateRequirements(const Item &item)
 
 // Lines in one colour: a list of texts, or some of an item's mod lines.
 template<typename Lines = QStringList>
-static QString ColorLines(const Lines &lines, const char *color)
+static QString colorLines(const Lines &lines, const char *color)
 {
     return QString("<font color='%1'>%2</font>")
         .arg(color, QStringList(lines.begin(), lines.end()).join("<br>"));
@@ -110,11 +110,11 @@ static QString ColorLines(const Lines &lines, const char *color)
 
 QString getTextMods(const Item &item, ModSection section, const char *modColor)
 {
-    const ItemMods lines = item.text_mods(section);
-    return lines.empty() ? QString() : ColorLines(lines, modColor);
+    const ItemMods lines = item.textMods(section);
+    return lines.empty() ? QString() : colorLines(lines, modColor);
 }
 
-std::vector<QString> GenerateMods(const Item &item)
+std::vector<QString> generateMods(const Item &item)
 {
     // Create colored strings for each mod set.
     const auto enchantMods = getTextMods(item, ModSection::Enchant, "#b4b4ff");
@@ -155,8 +155,8 @@ std::vector<QString> GenerateMods(const Item &item)
     if (!runeMods.isEmpty()) {
         sections.push_back(runeMods);
     }
-    if (!item.scourge_mods().empty()) {
-        sections.push_back(ColorLines(item.scourge_mods(), kScourgeColor));
+    if (!item.scourgeMods().empty()) {
+        sections.push_back(colorLines(item.scourgeMods(), kScourgeColor));
     }
     if (!implicitMods.isEmpty()) {
         sections.push_back(implicitMods);
@@ -176,31 +176,31 @@ std::vector<QString> GenerateMods(const Item &item)
     return sections;
 }
 
-QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
+QString generateItemInfo(const Item &item, const QString &key, bool fancy)
 {
     std::vector<QString> sections;
 
-    QString properties_text = FormatProperties(item.text_properties());
+    QString properties_text = formatProperties(item.textProperties());
     // Where the game's own copy of a flask has them (Item::GameText).
-    if (!item.utility_mods().empty()) {
+    if (!item.utilityMods().empty()) {
         properties_text += (properties_text.isEmpty() ? "" : "<br>")
-                           + ColorLines(item.utility_mods(), "#88f");
+                           + colorLines(item.utilityMods(), "#88f");
     }
     if (properties_text.size() > 0) {
         sections.push_back(properties_text);
     }
 
-    QString requirements_text = GenerateRequirements(item);
+    QString requirements_text = generateRequirements(item);
     if (requirements_text.size() > 0) {
         sections.push_back(requirements_text);
     }
 
-    const QString granted_skills_text = FormatProperties(item.granted_skills());
+    const QString granted_skills_text = formatProperties(item.grantedSkills());
     if (granted_skills_text.size() > 0) {
         sections.push_back(granted_skills_text);
     }
 
-    std::vector<QString> mods = GenerateMods(item);
+    std::vector<QString> mods = generateMods(item);
     sections.insert(sections.end(), mods.begin(), mods.end());
 
     QString unmet;
@@ -211,13 +211,13 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
         unmet += (unmet.isEmpty() ? "" : "<br>") + QString("Corrupted");
     }
     if (!unmet.isEmpty()) {
-        sections.emplace_back(ColorPropertyValue(ItemPropertyValue{unmet, 2}));
+        sections.emplace_back(colorPropertyValue(ItemPropertyValue{unmet, 2}));
     }
 
     // The game ends its tooltip with the tier of a scourged item.
-    if (item.scourge_tier()) {
+    if (item.scourgeTier()) {
         sections.push_back(
-            ColorLines({QString("Scourged (Tier %1)").arg(*item.scourge_tier())}, kScourgeColor));
+            colorLines({QString("Scourged (Tier %1)").arg(*item.scourgeTier())}, kScourgeColor));
     }
 
     // What makes the item a legacy one, a line for each kind (#836). The
@@ -227,9 +227,9 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
         std::vector<QString> lines;
         for (const ItemLegacy &entry : item.legacy()) {
             lines.push_back(
-                QString("Legacy (%1): %2").arg(LegacyKindName(entry.kind), entry.reason));
+                QString("Legacy (%1): %2").arg(legacyKindName(entry.kind), entry.reason));
         }
-        sections.push_back(ColorLines(lines, "#7f7f7f"));
+        sections.push_back(colorLines(lines, "#7f7f7f"));
     }
 
     QString text;
@@ -247,7 +247,7 @@ QString GenerateItemInfo(const Item &item, const QString &key, bool fancy)
         text += s;
     }
     if (!fancy) {
-        text = ColorPropertyValue(ItemPropertyValue{item.PrettyName(), 0}) + "<hr>" + text;
+        text = colorPropertyValue(ItemPropertyValue{item.prettyName(), 0}) + "<hr>" + text;
     }
     // A break the game sent inside a text, of a mod line or of a property, is
     // a new line here too: rich text shows a line break as a space (#858).

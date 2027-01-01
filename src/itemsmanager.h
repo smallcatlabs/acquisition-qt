@@ -29,65 +29,65 @@ class ItemsManager : public QObject
     Q_OBJECT
 public:
     explicit ItemsManager(AppSettings &settings, BuyoutManager &buyout_manager);
-    void Update(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
+    void update(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
     // Minutes between automatic refreshes: the setting, or its default when
     // the file holds less than one, or no number.
-    int AutoUpdateInterval() const;
-    void SetAutoUpdateInterval(int minutes);
-    void SetAutoUpdate(bool update);
+    int autoUpdateInterval() const;
+    void setAutoUpdateInterval(int minutes);
+    void setAutoUpdate(bool update);
     // The published collection as a flat vector, lazily rebuilt from the
     // source-keyed store after a delta (M2 D3): snapshot and
     // tick consumers only — nothing on the per-reply path calls this.
-    const Items &items() const { return m_items.Flat(); }
+    const Items &items() const { return m_items.flat(); }
     // The freshest tab metadata seen per stable display key (M2 D6): fed by
     // every delta's location anchor and reset by every snapshot. Search
     // buckets render through it.
     const LocationInventory &locationInventory() const { return m_location_inventory; }
     // Work out from the prices in force which tabs must stay refreshed, and
     // hand them to the buyout manager, which holds the locks.
-    void RecomputeRefreshLocks();
+    void recomputeRefreshLocks();
 
-    void OnAutoRefreshTimer();
-    void OnStatusUpdate(ProgramState state, const QString &status);
+    void onAutoRefreshTimer();
+    void onStatusUpdate(ProgramState state, const QString &status);
     // A whole snapshot: the start-up cache seed (RefreshWorker::Seed)
     // when `initial_refresh`, otherwise the end of a refresh.
-    void OnItemsRefreshed(const Items &items,
+    void onItemsRefreshed(const Items &items,
                           const std::vector<ItemLocation> &tabs,
                           bool initial_refresh);
     // Streaming delta application (items-pipeline M2, D3/D6): each worker
     // delta replaces its source in the published copy
     // (SourceKeyedItems::ReplaceSource, no whole-collection pass), is
     // priced for the delta's items only (D7), and is re-emitted for the UI.
-    void OnTabRefreshed(const ItemLocation &location, const Items &items);
+    void onTabRefreshed(const ItemLocation &location, const Items &items);
     // An aggregate child reconciliation applies the authoritative expected set
     // to OUR OWN baseline (M2 D3): items under the parent's stable id whose key
     // is outside the set are erased, also where the published copy differs from
     // the worker's memory after a failed update.
-    void OnChildrenReconciled(const ItemLocation &parent,
+    void onChildrenReconciled(const ItemLocation &parent,
                               const std::vector<FetchSourceKey> &expected);
 signals:
     // A refresh the user asked for; the worker may tell them it is refused
     // or queued.
-    void UpdateSignal(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
+    void updateSignal(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
     // A refresh the auto-refresh timer asked for; the worker runs it only
     // when idle and otherwise drops it without a word (#279).
-    void AutoUpdateSignal();
-    void ItemsRefreshed(bool initial_refresh);
-    void TabRefreshed(const ItemLocation &location, const Items &items);
-    void ChildrenReconciled(const ItemLocation &parent, const std::vector<FetchSourceKey> &expected);
+    void autoUpdateSignal();
+    void itemsRefreshed(bool initial_refresh);
+    void tabRefreshed(const ItemLocation &location, const Items &items);
+    void childrenReconciled(const ItemLocation &parent, const std::vector<FetchSourceKey> &expected);
     // The worker's typed terminal event, forwarded verbatim (M2 D4):
     // exactly once per accepted update, after every delta of that update.
-    void RefreshFinished(const RefreshOutcome &outcome);
-    void StatusUpdate(ProgramState state, const QString &status);
+    void refreshFinished(const RefreshOutcome &outcome);
+    void statusUpdate(ProgramState state, const QString &status);
 
 private:
     // Scoped per-delta pricing (M2 D7): item-local, fail-safe on both
     // outcomes, O(delta items). The final whole-collection pass at
     // ItemsRefreshed stays authoritative.
-    void ApplyScopedPricing(const Items &delta_items);
+    void applyScopedPricing(const Items &delta_items);
     // Whether an item's price in force, or its tab's, needs the tab
     // refreshed to stay current (refresh locks).
-    bool PriceRequiresRefresh(const Item &item) const;
+    bool priceRequiresRefresh(const Item &item) const;
 
     AppSettings &m_settings;
     BuyoutManager &m_buyout_manager;
@@ -104,6 +104,6 @@ private:
 // does (#279), and only while `may_refresh_automatically` says so: for the
 // application, while the login is Active (#500). The one place these
 // connections are made, for Application and the tests alike.
-void ConnectRefreshRequests(ItemsManager &manager,
+void connectRefreshRequests(ItemsManager &manager,
                             RefreshWorker &worker,
                             std::function<bool()> may_refresh_automatically);

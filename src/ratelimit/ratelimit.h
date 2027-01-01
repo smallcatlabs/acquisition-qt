@@ -60,7 +60,7 @@ namespace RateLimit {
     Q_ENUM_NS(Status)
 
     // The status as the reports in the log and the rate limit window name it.
-    QString StatusName(Status status);
+    QString statusName(Status status);
 
     // Product-policy cap on Retry-After (network-redesign spec, D3): the
     // grammar accepts any nonnegative integer, but obeying a never-observed
@@ -83,10 +83,10 @@ namespace RateLimit {
     // iff present, an integer, nonnegative, and at or below the cap. 0 is
     // valid (the retry pad and GetNextSafeSend dominate the deadline
     // formula). Anything else is nullopt: the 429 is terminal.
-    std::optional<int> ParseRetryAfter(QNetworkReply *const reply);
+    std::optional<int> parseRetryAfter(QNetworkReply *const reply);
 
-    QByteArray ParseHeader(QNetworkReply *const reply, const QByteArray &name);
-    QByteArray ParseRateLimitPolicy(QNetworkReply *const reply);
-    QDateTime ParseDate(QNetworkReply *const reply);
-    int ParseStatus(QNetworkReply *const reply);
+    QByteArray parseHeader(QNetworkReply *const reply, const QByteArray &name);
+    QByteArray parseRateLimitPolicy(QNetworkReply *const reply);
+    QDateTime parseDate(QNetworkReply *const reply);
+    int parseStatus(QNetworkReply *const reply);
 } // namespace RateLimit

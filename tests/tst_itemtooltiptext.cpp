@@ -88,7 +88,7 @@ void ItemTooltipTextTest::rareWithImplicitAndExplicitMods()
                              "+48% to Lightning Resistance</font><br>"
                              "<font color='#b4b4ff'>+19% to Fire and Cold Resistances</font>"
                              "</center>";
-    QCOMPARE(GenerateItemInfo(item, "Rare", true), expected);
+    QCOMPARE(generateItemInfo(item, "Rare", true), expected);
 }
 
 void ItemTooltipTextTest::corruptedUnidentifiedItem()
@@ -119,7 +119,7 @@ void ItemTooltipTextTest::corruptedUnidentifiedItem()
                              "<br><img src='art:separators/SeparatorRare.png'><br>"
                              "<font color='#d20000'>Unidentified<br>Corrupted</font>"
                              "</center>";
-    QCOMPARE(GenerateItemInfo(item, "Rare", true), expected);
+    QCOMPARE(generateItemInfo(item, "Rare", true), expected);
 }
 
 void ItemTooltipTextTest::displayMode3Property()
@@ -159,7 +159,7 @@ void ItemTooltipTextTest::displayMode3Property()
                              "<font color='#88f'>Adds stored experience to a gem, up to its "
                              "maximum level</font>"
                              "</center>";
-    QCOMPARE(GenerateItemInfo(item, "Currency", true), expected);
+    QCOMPARE(generateItemInfo(item, "Currency", true), expected);
 }
 
 // #677: a heist item's requirement has a pattern for a name and a value for
@@ -225,7 +225,7 @@ void ItemTooltipTextTest::displayMode3Requirement()
                              "contained Essences<br>"
                              "8% increased Job Experience gain</font>"
                              "</center>";
-    QCOMPARE(GenerateItemInfo(item, "Rare", true), expected);
+    QCOMPARE(generateItemInfo(item, "Rare", true), expected);
 
     const auto requirements = requirementsOf(item);
     QCOMPARE(requirements.size(), size_t(1));
@@ -246,7 +246,7 @@ void ItemTooltipTextTest::valuesWithMarkup()
                            "values": [["Level 5 [ChaosBolt|Chaos Bolt]", 25]]}]
     })json",
                                       makeTestStashLocation());
-    const QString made_up_text = GenerateItemInfo(made_up, "Normal", false);
+    const QString made_up_text = generateItemInfo(made_up, "Normal", false);
     QVERIFY2(made_up_text.contains("Level <font color='#fff'>4</font> in "
                                    "<font color='#fff'>Any Job</font>"),
              qPrintable(made_up_text));
@@ -276,7 +276,7 @@ void ItemTooltipTextTest::aBreakTheGameSentIsANewLine()
 
     // Both tabs of the item panel.
     for (const bool fancy : {true, false}) {
-        const QString text = GenerateItemInfo(item, "Normal", fancy);
+        const QString text = generateItemInfo(item, "Normal", fancy);
         QVERIFY2(text.contains("Monsters:<br><font color='#fff'>Warmonger</font>"),
                  qPrintable(text));
         QVERIFY2(text.contains("This item can be equipped by:<br>"
@@ -345,7 +345,7 @@ void ItemTooltipTextTest::talismanRequirements()
                              "<br><img src='art:separators/SeparatorRare.png'><br>"
                              "<font color='#d20000'>Corrupted</font>"
                              "</center>";
-    QCOMPARE(GenerateItemInfo(item, "Rare", true), expected);
+    QCOMPARE(generateItemInfo(item, "Rare", true), expected);
 }
 
 // #266: a desecrated mod is shown in the section it arrived in; a vestigial
@@ -388,7 +388,7 @@ void ItemTooltipTextTest::vestigialAndDesecratedModsAreShown()
                              "<font color='#88f'>+80 to maximum Life<br>"
                              "+48% to Lightning Resistance</font>"
                              "</center>";
-    QCOMPARE(GenerateItemInfo(item, "Rare", true), expected);
+    QCOMPARE(generateItemInfo(item, "Rare", true), expected);
 }
 
 // #675: the lines of the allocated nodes of an item's crucible tree are
@@ -402,7 +402,7 @@ void ItemTooltipTextTest::vestigialAndDesecratedModsAreShown()
 void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
 {
     const Item bow = makeTestItem(kCrucibleBow, makeTestStashLocation());
-    const QString fancy = GenerateItemInfo(bow, "Rare", true);
+    const QString fancy = generateItemInfo(bow, "Rare", true);
     QCOMPARE(fancy,
              QString("<center>"
                      "Bow<br>"
@@ -432,7 +432,7 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
     QVERIFY(!fancy.contains("32% increased Area of Effect if Intelligence is below 100"));
 
     // The plain text has the same section, after a rule.
-    const QString plain = GenerateItemInfo(bow, "Rare", false);
+    const QString plain = generateItemInfo(bow, "Rare", false);
     QVERIFY2(plain.endsWith("53% increased Elemental Damage with Attack Skills</font>"
                             "<br><hr>"
                             "<font color='#ff7339'>Adds 7 to 16 Physical Damage<br>"
@@ -449,7 +449,7 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
     // The staff's one allocated node is one that gives a support gem; three
     // more nodes of its tree give one and are not allocated.
     const Item staff = makeTestItem(kCrucibleStaff, makeTestStashLocation());
-    const QString unique = GenerateItemInfo(staff, "Unique", true);
+    const QString unique = generateItemInfo(staff, "Unique", true);
     QVERIFY2(unique.endsWith(
                  "Has a Crucible Passive Skill Tree with only Support Passive Skills<br>"
                  "Crucible Passive Skill Tree is removed if this Modifier is removed</font>"
@@ -471,7 +471,7 @@ void ItemTooltipTextTest::allocatedCrucibleLinesAreShownInTheirColour()
     record.insert("corrupted", true);
     const Item corrupted = makeTestItem(QJsonDocument(record).toJson().constData(),
                                         makeTestStashLocation());
-    const QString ended = GenerateItemInfo(corrupted, "Unique", true);
+    const QString ended = generateItemInfo(corrupted, "Unique", true);
     QVERIFY2(ended.endsWith("<font color='#ff7339'>"
                             "Socketed Gems are Supported by Level 30 Unleash Support</font>"
                             "<br><img src='art:separators/SeparatorUnique.png'><br>"
@@ -491,7 +491,7 @@ void ItemTooltipTextTest::legacyKindsAreTheLastSection()
     record.insert("scourged", QJsonObject{{"tier", 2}});
     const Item both = makeTestItem(QJsonDocument(record).toJson().constData(),
                                    makeTestStashLocation());
-    const QString text = GenerateItemInfo(both, "Normal", false);
+    const QString text = generateItemInfo(both, "Normal", false);
     QVERIFY2(text.endsWith("<br><hr>"
                            "<font color='#7f7f7f'>"
                            "Legacy (Crucible): has a crucible passive skill tree<br>"
@@ -503,8 +503,8 @@ void ItemTooltipTextTest::legacyKindsAreTheLastSection()
     record.insert("league", "Covens");
     const Item current = makeTestItem(QJsonDocument(record).toJson().constData(),
                                       makeTestStashLocation());
-    QVERIFY(!GenerateItemInfo(current, "Normal", false).contains("Legacy"));
-    QVERIFY(!GenerateItemInfo(current, "Normal", true).contains("Legacy"));
+    QVERIFY(!generateItemInfo(current, "Normal", false).contains("Legacy"));
+    QVERIFY(!generateItemInfo(current, "Normal", true).contains("Legacy"));
 }
 
 // The scourge lines are a section between the enchantments and the implicits,
@@ -528,7 +528,7 @@ void ItemTooltipTextTest::scourgeLinesAndTierAreShownWhereTheGameHasThem()
     const auto shown = [&record] {
         const Item item = makeTestItem(QJsonDocument(record).toJson().constData(),
                                        makeTestStashLocation());
-        return GenerateItemInfo(item, "Unique", false);
+        return generateItemInfo(item, "Unique", false);
     };
     const QString text = shown();
     QVERIFY2(text.contains("Grants +1 to Intelligence per 2% Quality</font><br><hr>"

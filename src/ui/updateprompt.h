@@ -7,4 +7,4 @@ class UpdateChecker;
 
 // Asks the user what to do about the update `checker` has found, and hands
 // the answer to it. Does nothing when nothing is left to offer.
-void AskUserToUpdate(UpdateChecker &checker);
+void askUserToUpdate(UpdateChecker &checker);

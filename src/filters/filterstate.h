@@ -108,5 +108,5 @@ struct ModsState
 using FilterState
     = std::variant<TextState, ComboState, MinMaxState, SocketsState, BoolState, ModsState>;
 
-bool IsActive(const FilterState &state);
-FilterState MakeDefaultState(const FilterSpec &spec);
+bool isActive(const FilterState &state);
+FilterState makeDefaultState(const FilterSpec &spec);

@@ -157,7 +157,7 @@ private:
 
 void CorpusAuditTest::initTestCase()
 {
-    m_game_data = GameData::Build({
+    m_game_data = GameData::build({
         .item_classes = repoe("item_classes.min.json"),
         .base_items = repoe("base_items.json"),
         .stat_translations = {repoe("stat_translations.json")},

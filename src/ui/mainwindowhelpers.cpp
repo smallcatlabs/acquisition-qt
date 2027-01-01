@@ -25,7 +25,7 @@ namespace mainwindowhelpers_detail {
 
 } // namespace mainwindowhelpers_detail
 
-std::expected<QString, QString> ParseImgurUploadReply(const QByteArray &bytes)
+std::expected<QString, QString> parseImgurUploadReply(const QByteArray &bytes)
 {
     mainwindowhelpers_detail::ImgurStatus result;
     constexpr const glz::opts permissive{.error_on_unknown_keys = false};
@@ -45,11 +45,11 @@ std::expected<QString, QString> ParseImgurUploadReply(const QByteArray &bytes)
     return result.data.link;
 }
 
-std::optional<double> ParseBuyoutValue(const QString &text)
+std::optional<double> parseBuyoutValue(const QString &text)
 {
     // A price is a number, as every number field reads one, greater than
     // zero.
-    const std::optional<double> value = ParseFieldNumber(text);
+    const std::optional<double> value = parseFieldNumber(text);
     if (!value || (*value <= 0.0)) {
         return std::nullopt;
     }

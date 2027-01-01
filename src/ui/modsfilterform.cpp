@@ -28,7 +28,7 @@ namespace {
     // Text that is not a number is no bound (#270), never a bound of 0.
     std::optional<double> parse(const QLineEdit *textbox)
     {
-        return ParseFieldNumber(textbox->text());
+        return parseFieldNumber(textbox->text());
     }
 
     // A box for a number, which holds `value`.
@@ -39,10 +39,10 @@ namespace {
         auto *box = new QLineEdit;
         box->setObjectName(name);
         box->setPlaceholderText(placeholder);
-        MarkWhenNotANumber(*box);
+        markWhenNotANumber(*box);
         // A theme's boxes ask for more than the column has for three of them.
-        box->setMinimumWidth(TextWidth(TextWidthId::WIDTH_RGB));
-        box->setText(FieldNumberText(value));
+        box->setMinimumWidth(textWidth(TextWidthId::WIDTH_RGB));
+        box->setText(fieldNumberText(value));
         return box;
     }
 
@@ -153,7 +153,7 @@ public:
         m_completer->setWidget(m_modText);
 
         QObject::connect(m_modText, &QLineEdit::textEdited, m_modText, [this](const QString &text) {
-            m_offered->setStringList(m_modNames.Matches(text, OFFERED_NAMES));
+            m_offered->setStringList(m_modNames.matches(text, OFFERED_NAMES));
             m_completer->complete(); // closes the list when it is empty
             // The first name is what Return takes, and is shown highlighted.
             QAbstractItemView *list = m_completer->popup();
@@ -207,7 +207,7 @@ public:
         const QString name = m_modText->text().trimmed();
         const bool invalid = !name.isEmpty() && (m_modNames.size() > 0)
                              && !m_modNames.contains(name);
-        ShowFieldValidity(
+        showFieldValidity(
             *m_modText,
             invalid,
             "Not a stat's name: type part of one, or ~ and words of it, and choose it from the "
@@ -271,7 +271,7 @@ public:
         m_type->setCurrentIndex(static_cast<int>(state.type));
         // It gives way to the two beside it: with them, the longest name can
         // ask for more than the column has.
-        m_type->setMinimumWidth(TextWidth(TextWidthId::WIDTH_LABEL));
+        m_type->setMinimumWidth(textWidth(TextWidthId::WIDTH_LABEL));
         m_enabled->setObjectName("modsGroupEnabled");
         m_enabled->setToolTip("Use the filters of this group");
         m_delete = deleteButton("modsGroupDelete", "Remove this group");

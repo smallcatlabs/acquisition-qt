@@ -7,7 +7,7 @@
 #include <QImage>
 #include <QPainter>
 
-QString InfluenceSymbolPath(Item::INFLUENCE_TYPES influence)
+QString influenceSymbolPath(Item::INFLUENCE_TYPES influence)
 {
     switch (influence) {
     case Item::SHAPER:

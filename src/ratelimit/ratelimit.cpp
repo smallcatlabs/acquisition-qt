@@ -10,12 +10,12 @@
 
 using namespace RateLimit;
 
-QString RateLimit::StatusName(Status status)
+QString RateLimit::statusName(Status status)
 {
     return QMetaEnum::fromType<Status>().valueToKey(static_cast<int>(status));
 }
 
-std::optional<int> RateLimit::ParseRetryAfter(QNetworkReply *const reply)
+std::optional<int> RateLimit::parseRetryAfter(QNetworkReply *const reply)
 {
     if (!reply->hasRawHeader("Retry-After")) {
         return std::nullopt;
@@ -29,7 +29,7 @@ std::optional<int> RateLimit::ParseRetryAfter(QNetworkReply *const reply)
 }
 
 // Get a header field from an HTTP reply.
-QByteArray RateLimit::ParseHeader(QNetworkReply *const reply, const QByteArray &name)
+QByteArray RateLimit::parseHeader(QNetworkReply *const reply, const QByteArray &name)
 {
     if (!reply->hasRawHeader(name)) {
         spdlog::error("RateLimit: the network reply is missing a header: {}", name);
@@ -38,9 +38,9 @@ QByteArray RateLimit::ParseHeader(QNetworkReply *const reply, const QByteArray &
 }
 
 // Return the name of the policy from a network reply.
-QByteArray RateLimit::ParseRateLimitPolicy(QNetworkReply *const reply)
+QByteArray RateLimit::parseRateLimitPolicy(QNetworkReply *const reply)
 {
-    return ParseHeader(reply, "X-Rate-Limit-Policy");
+    return parseHeader(reply, "X-Rate-Limit-Policy");
 }
 
 // Return the date from the HTTP reply headers, in local time. It is an
@@ -49,12 +49,12 @@ QByteArray RateLimit::ParseRateLimitPolicy(QNetworkReply *const reply)
 // a reply without one (a transport failure has no headers at all) yields an
 // invalid date without logging; only a Date that is present but unparseable
 // is an error.
-QDateTime RateLimit::ParseDate(QNetworkReply *const reply)
+QDateTime RateLimit::parseDate(QNetworkReply *const reply)
 {
     if (!reply->hasRawHeader("Date")) {
         return QDateTime();
     }
-    QByteArray header = ParseHeader(reply, "Date");
+    QByteArray header = parseHeader(reply, "Date");
     if (header.endsWith("GMT")) {
         header.chop(3);
         header += "+0000";
@@ -68,7 +68,7 @@ QDateTime RateLimit::ParseDate(QNetworkReply *const reply)
 }
 
 // Return the HTTP status from the reply headers.
-int RateLimit::ParseStatus(QNetworkReply *const reply)
+int RateLimit::parseStatus(QNetworkReply *const reply)
 {
     return reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 }

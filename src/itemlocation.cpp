@@ -13,7 +13,7 @@
 namespace {
 
     // The colour of a tab; black when it has none or one that cannot be read.
-    QColor GetTabColor(const poe::StashTab &stash)
+    QColor getTabColor(const poe::StashTab &stash)
     {
         if (!stash.metadata.colour) {
             spdlog::debug("StashTab metadata does not have a colour: {} ({})", stash.id, stash.name);
@@ -36,7 +36,7 @@ namespace {
 
     // What the list said of a character; nothing of one without a class
     // (ItemLocation::listing).
-    std::optional<ItemLocation::CharacterListing> ListingOf(const poe::Character &character)
+    std::optional<ItemLocation::CharacterListing> listingOf(const poe::Character &character)
     {
         if (character.class_.isEmpty()) {
             return std::nullopt;
@@ -70,7 +70,7 @@ ItemLocation::ItemLocation(const poe::Character &character, const QString &realm
         place.realm = realm;
         place.character = character.name;
         place.character_sortname = character.name.toLower();
-        place.listing = ListingOf(character);
+        place.listing = listingOf(character);
         return place;
     }())
 {}
@@ -79,7 +79,7 @@ ItemLocation::ItemLocation(const poe::StashTab &stash, const QString &realm)
     : ItemLocation([&] {
         Place place;
         place.type = ItemLocationType::STASH;
-        place.color = GetTabColor(stash);
+        place.color = getTabColor(stash);
         place.removeonly = stash.name.endsWith("(Remove-only)");
         place.tab_id = int(stash.index.value_or(0));
         place.unique_id = stash.id;
@@ -129,24 +129,24 @@ ItemLocation ItemLocation::inContainer(Container container) const
     return location;
 }
 
-bool ItemLocation::CanBeListed() const
+bool ItemLocation::canBeListed() const
 {
     return m_container == Container::None;
 }
 
-QString ItemLocation::GetItemHeader(const ItemLocation &row) const
+QString ItemLocation::getItemHeader(const ItemLocation &row) const
 {
     switch (m_container) {
     case Container::Guardian:
-        return QString("%1 (Guardian)").arg(row.GetHeader());
+        return QString("%1 (Guardian)").arg(row.getHeader());
     case Container::Wickerman:
-        return QString("%1 (Wickerman)").arg(row.GetHeader());
+        return QString("%1 (Wickerman)").arg(row.getHeader());
     case Container::Skills:
-        return QString("%1 (Skills)").arg(row.GetHeader());
+        return QString("%1 (Skills)").arg(row.getHeader());
     case Container::None:
         break;
     }
-    return row.GetHeader();
+    return row.getHeader();
 }
 
 void ItemLocation::rebaseTabMetadata(const ItemLocation &fresh)
@@ -160,7 +160,7 @@ void ItemLocation::rebaseTabMetadata(const ItemLocation &fresh)
     m_place = QExplicitlySharedDataPointer<const Place>(place);
 }
 
-QString ItemLocation::GetHeader() const
+QString ItemLocation::getHeader() const
 {
     switch (m_place->type) {
     case ItemLocationType::STASH:
@@ -185,18 +185,18 @@ QString ItemLocation::GetHeader() const
     }
 }
 
-QRectF ItemLocation::GetRect() const
+QRectF ItemLocation::getRect() const
 {
     QRectF result;
     // A guardian's item names the character's own slot, and a Wickerman part
     // or a skill gem a slot the picture does not have: none is drawn.
-    if (!CanBeListed()) {
+    if (!canBeListed()) {
         return result;
     }
     position itemPos{double(m_x), double(m_y)};
 
     if ((!m_inventory_id.isEmpty()) && (m_place->type == ItemLocationType::CHARACTER)) {
-        auto &map = POS_MAP();
+        auto &map = posMap();
         if (m_inventory_id == "MainInventory") {
             itemPos.y += map.at(m_inventory_id).y;
         } else if (m_inventory_id == "Flask") {
@@ -221,13 +221,13 @@ QRectF ItemLocation::GetRect() const
     return result;
 }
 
-QString ItemLocation::GetForumCode(const QString &realm,
+QString ItemLocation::getForumCode(const QString &realm,
                                    const QString &league,
                                    unsigned int tab_index) const
 {
     // Nothing there can be listed, and a guardian's item names its
     // character's own slot: a code would link the character's item.
-    if (!CanBeListed()) {
+    if (!canBeListed()) {
         return "";
     }
     switch (m_place->type) {
@@ -250,7 +250,7 @@ QString ItemLocation::GetForumCode(const QString &realm,
     }
 }
 
-bool ItemLocation::IsValid() const
+bool ItemLocation::isValid() const
 {
     return !m_place->unique_id.isEmpty();
 }
@@ -280,7 +280,7 @@ bool ItemLocation::operator==(const ItemLocation &other) const
     return m_place->unique_id == other.m_place->unique_id;
 }
 
-bool ItemLocation::RendersSameAs(const ItemLocation &other) const
+bool ItemLocation::rendersSameAs(const ItemLocation &other) const
 {
-    return (GetHeader() == other.GetHeader()) && (m_place->color == other.m_place->color);
+    return (getHeader() == other.getHeader()) && (m_place->color == other.m_place->color);
 }

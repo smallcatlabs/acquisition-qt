@@ -88,7 +88,7 @@ struct ControlArgument
 
 // The type of an argument as a help prints it: its JSON Schema type, and of
 // one that takes values of two types both, as `string or array`.
-QString ArgumentType(const ControlArgument &argument);
+QString argumentType(const ControlArgument &argument);
 
 // One tool: `tools/list`, the command line's help, `help` and the refusals
 // are printed from this.
@@ -107,7 +107,7 @@ struct ControlTool
 
 // Whether a call gives an argument, or a key of one. Some clients write
 // `null` for what they leave out, so a null is as if it were not there.
-inline bool IsGiven(const QJsonValue &argument)
+inline bool isGiven(const QJsonValue &argument)
 {
     return !argument.isUndefined() && !argument.isNull();
 }
@@ -193,13 +193,13 @@ inline constexpr const char *kTopicArgument = "topic";
 inline constexpr const char *kFiltersTopic = "filters";
 
 // Why an argument `search` is refused, and the keys there are.
-QString SearchRefused(const QString &why);
+QString searchRefused(const QString &why);
 
 // The table.
-const std::vector<ControlTool> &ControlTools();
+const std::vector<ControlTool> &controlTools();
 
 // The tool of that name; null where there is none.
-const ControlTool *FindControlTool(const QString &name);
+const ControlTool *findControlTool(const QString &name);
 
 // What `help` answers: the tool or the argument that `topic` names, in full,
 // or without one the topics there are. A name that is a tool's and an
@@ -210,8 +210,8 @@ const ControlTool *FindControlTool(const QString &name);
 // `acquisition mcp` themselves, where no Acquisition runs. Nothing for the
 // one topic that is the running application's to say, kFiltersTopic: whoever
 // is not the application asks it.
-std::optional<mcp::Called> ControlHelpAnswer(const QJsonObject &arguments);
+std::optional<mcp::Called> controlHelpAnswer(const QJsonObject &arguments);
 
 // The table as the protocol lists it, and what the server says of itself.
-std::vector<mcp::Tool> ControlToolList();
-mcp::Server ControlServerInfo();
+std::vector<mcp::Tool> controlToolList();
+mcp::Server controlServerInfo();

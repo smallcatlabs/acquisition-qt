@@ -123,7 +123,7 @@ public:
     // Takes the category choices from the game data, which can arrive after
     // the catalog was built (#386). A form built on the catalog asks for them
     // again (SearchForm::refreshChoices).
-    void SetGameData(const GameData &gameData);
+    void setGameData(const GameData &gameData);
 
     qsizetype size() const { return static_cast<qsizetype>(m_specs.size()); }
     bool empty() const { return m_specs.empty(); }
@@ -145,11 +145,11 @@ private:
     std::vector<qsizetype> m_buyout_dependent_indices;
 };
 
-const QStringList &RarityChoices();
+const QStringList &rarityChoices();
 // The Legacy filter's choice for an item of any kind, and its choices: the
 // sentinel, that one, then the name of each kind (LegacyKindName). A search
 // is stored with the choice's text, so a kind keeps its name.
 inline const QString kAnyLegacyChoice = QStringLiteral("Any legacy");
-const QStringList &LegacyChoices();
+const QStringList &legacyChoices();
 // The category choices are those of `gameData`; SetGameData replaces them.
-FilterCatalog BuildFilterCatalog(const BuyoutManager &buyoutManager, const GameData &gameData);
+FilterCatalog buildFilterCatalog(const BuyoutManager &buyoutManager, const GameData &gameData);

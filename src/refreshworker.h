@@ -94,7 +94,7 @@ public:
                            QObject *parent = nullptr);
     ~RefreshWorker() override;
 
-    void UpdateRequest(TabSelection type, const std::vector<ItemLocation> &locations);
+    void updateRequest(TabSelection type, const std::vector<ItemLocation> &locations);
 
     // The single test-only seam into the worker. Only forward-declared here and
     // DEFINED in a test-only header (tests/workertestaccess.h), so production
@@ -116,7 +116,7 @@ public:
     // refresh the user asked for while it was loading. Called once, on the
     // main thread (StartCacheLoad posts it there). Every item the worker
     // builds from then on is built from `game_data` (#296).
-    void Seed(std::shared_ptr<const GameData> game_data, CachedItems cached);
+    void seed(std::shared_ptr<const GameData> game_data, CachedItems cached);
 
     // An update is under way, its last signals (RefreshFinished) included,
     // so Update() would refuse another. For the local control (#930): its
@@ -130,13 +130,13 @@ public:
     bool isInitialized() const { return m_state != WorkerState::Initializing; }
 
 signals:
-    void ItemsRefreshed(const Items &items,
+    void itemsRefreshed(const Items &items,
                         const std::vector<ItemLocation> &tabs,
                         bool initial_refresh);
-    void StatusUpdate(ProgramState state, const QString &status);
+    void statusUpdate(ProgramState state, const QString &status);
     // Why a refresh the user asked for (Update) was refused or queued.
     // Never emitted for the timer's AutoUpdate (#279).
-    void NotifyUser(const QString &message);
+    void notifyUser(const QString &message);
 
     // Presentation-lane delta signals (items-pipeline M2, D3). Both carry
     // pipeline-native payloads only — never wire bytes or poe::* objects,
@@ -157,7 +157,7 @@ signals:
     // gets a delta all the same, before the reply's own: what it holds
     // without the item, the same Item objects as before. So a delta says
     // what a source holds now, not that the source was fetched.
-    void TabRefreshed(const ItemLocation &location, const Items &items);
+    void tabRefreshed(const ItemLocation &location, const Items &items);
     // ChildrenReconciled: one aggregate child reconciliation per top-level
     // stash reply (fetch_id == id — the same condition as the worker's own
     // ghost erase, NOT the Map/Unique-only condition that gates the
@@ -167,14 +167,14 @@ signals:
     // Consumers erase items under the parent's stable id whose key is not in
     // the set, against their OWN baseline, which can differ from the worker's
     // memory after a failed update (D3).
-    void ChildrenReconciled(const ItemLocation &parent, const std::vector<FetchSourceKey> &expected);
+    void childrenReconciled(const ItemLocation &parent, const std::vector<FetchSourceKey> &expected);
 
     // An update was accepted: once for each, before anything of it is
     // fetched, and so before its RefreshFinished, which is its pair. A
     // refused Update() emits neither. The worker is Updating, so an Update()
     // made from a slot of it is refused. The window turns off what starts a
     // refresh between the two.
-    void RefreshStarted();
+    void refreshStarted();
 
     // The typed terminal event (M2 D4): exactly once per accepted Update(),
     // from a worker that is no longer updating — FinishUpdate sends
@@ -182,7 +182,7 @@ signals:
     // sends FailedRefresh with the update's first terminal error. Update()
     // during this fan-out is refused: an observer that chains a restart queues
     // it.
-    void RefreshFinished(const RefreshOutcome &outcome);
+    void refreshFinished(const RefreshOutcome &outcome);
 
     void characterListReceived(const std::vector<poe::Character> &characters, const QString &realm);
     // The per-fetch persistence signals carry the reply's exact wire bytes
@@ -221,12 +221,12 @@ signals:
                                const QString &league);
 
 public:
-    void Update(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
+    void update(TabSelection type, const std::vector<ItemLocation> &tab_names = {});
     // The auto-refresh timer's entry: refresh the checked tabs if the worker
     // is idle; otherwise do nothing. It never queues and never notifies, so a
     // tick during an update or the cache load cannot open a dialog or replace
     // a refresh the user queued (#279).
-    void AutoUpdate();
+    void autoUpdate();
 
 private:
     // Every handler takes one already-classified result: the transport check,
@@ -255,7 +255,7 @@ private:
     // catch-all, and so does the completion that follows it: a throw from
     // either flows to the per-fetch terminal abort.
     template<typename Handler>
-    void ProcessIfLive(const std::stop_token &token, Handler &&handler);
+    void processIfLive(const std::stop_token &token, Handler &&handler);
 
     // A fetch's wait for its reply's turn (network-redesign D6): the
     // awaitable every per-fetch coroutine awaits between its reply and
@@ -307,15 +307,15 @@ private:
     // discarded if not, and what arrives while it is handled goes behind
     // those already waiting. It gives no turn while a reply is being
     // handled, which is when a fetch whose update is over comes here.
-    void HandleRepliesThatWaited();
+    void handleRepliesThatWaited();
 
-    void OnStashListReceived(const LiveReply &live, const Result<poe::StashListWrapper> &result);
-    void OnStashReceived(const LiveReply &live,
+    void onStashListReceived(const LiveReply &live, const Result<poe::StashListWrapper> &result);
+    void onStashReceived(const LiveReply &live,
                          const Result<poe::StashPayload> &result,
                          const ItemLocation &location);
-    void OnCharacterListReceived(const LiveReply &live,
+    void onCharacterListReceived(const LiveReply &live,
                                  const Result<poe::CharacterListWrapper> &result);
-    void OnCharacterReceived(const LiveReply &live,
+    void onCharacterReceived(const LiveReply &live,
                              const Result<poe::CharacterPayload> &result,
                              const ItemLocation &location);
     // The one way a content reply takes effect, and what "accepted" means
@@ -339,19 +339,19 @@ private:
     // source, so a reply that is not accepted moves nothing: one discarded
     // at the gate, an error, or one whose items could not be built.
     template<typename Payload>
-    void ApplyAcceptedReply(const LiveReply &live,
+    void applyAcceptedReply(const LiveReply &live,
                             const Payload &reply,
                             const ItemLocation &location,
                             const Items &items);
     // The location a delta carries for a source that lost items to another
     // source's reply: the tab as the worker lists it now, keyed for the
     // source.
-    ItemLocation AnchorOf(const SourceExclusiveItems::Loser &loser) const;
+    ItemLocation anchorOf(const SourceExclusiveItems::Loser &loser) const;
     // The persistence signal of a content reply: stashReceived or
     // characterReceived, with the reply's bytes untouched. Only
     // ApplyAcceptedReply calls these.
-    void PersistReply(const LiveReply &live, const poe::StashPayload &reply);
-    void PersistReply(const LiveReply &live, const poe::CharacterPayload &reply);
+    void persistReply(const LiveReply &live, const poe::StashPayload &reply);
+    void persistReply(const LiveReply &live, const poe::CharacterPayload &reply);
 
     // What the worker is doing. One field says all of it:
     //
@@ -375,9 +375,9 @@ private:
     // A reply's handler is running (ProcessIfLive), slots of its signals
     // included. No other reply is handled then (ReplyTurn).
     bool isHandlingReply() const { return m_handling_reply; }
-    void RebaseItemLocations(ItemLocationType type);
-    void SubmitStashListRequest();
-    void SubmitCharacterListRequest();
+    void rebaseItemLocations(ItemLocationType type);
+    void submitStashListRequest();
+    void submitCharacterListRequest();
     // Launch a whole content batch at once (network-redesign D6, F56): no worker-side pacing, no
     // one-at-a-time submission. The batch is a local vector the caller built —
     // one policy lane's worth of fetches (a list's content, or a parent reply's
@@ -386,7 +386,7 @@ private:
     // calls this (`live`), so a fetch of the batch that is ready at once, or
     // fails fast, is handled when that handler has returned (ReplyTurn), and
     // not inside the launch loop.
-    void LaunchContent(const LiveReply &live, std::vector<ItemsRequest> batch);
+    void launchContent(const LiveReply &live, std::vector<ItemsRequest> batch);
 
     // Launches the update's required list(s) and returns; it awaits nothing, so
     // it is an ordinary method and not a coroutine (network-redesign D6). From
@@ -396,7 +396,7 @@ private:
     // throw here aborts the update and does not reach the caller. The
     // m_need_*_list and m_has_*_list flags tell a required list that was empty
     // from one that has not arrived yet, which the counters cannot.
-    void RunUpdate();
+    void runUpdate();
 
     // The fetches (network-redesign D6). Each awaits one reply, then the
     // reply's turn (ReplyTurn), and hands it to its handler through
@@ -413,13 +413,13 @@ private:
     // function that launched the fetch, so they capture by value: a
     // reference would dangle, and no compiler refuses it.
     template<typename Reply, typename Ask, typename Handle>
-    QCoro::Task<> FetchReply(std::stop_token token, Ask ask, Handle handle);
+    QCoro::Task<> fetchReply(std::stop_token token, Ask ask, Handle handle);
 
     // The one place a fetch is launched. The update's token is taken here,
     // for the facade call and the gate alike (network-redesign D2), and the
     // task is kept in m_fetch_tasks (network-redesign D6).
     template<typename Reply, typename Ask, typename Handle>
-    void LaunchFetch(Ask ask, Handle handle);
+    void launchFetch(Ask ask, Handle handle);
 
     // The single, idempotent terminal transition for a failed update: every
     // failure — a list/content error, an exceptional future, or a throw in
@@ -430,7 +430,7 @@ private:
     // counters: success reconciles them in CheckUpdateFinished(), and a failure
     // never rewrites them, because that would move the reported progress
     // backward.
-    void AbortUpdate();
+    void abortUpdate();
 
     // Send the update's last signals (M2 D4), for FinishUpdate and for the
     // first AbortUpdate: a failed update's "Update failed" status, then
@@ -441,7 +441,7 @@ private:
     // event that a throw cut short is not sent again. It is also where the
     // update's token is stopped (network-redesign D6), before those signals:
     // every update ends here, so none ends with its token live.
-    void DeliverTerminal(const RefreshOutcome &outcome);
+    void deliverTerminal(const RefreshOutcome &outcome);
 
     // First-failure stop for the value-level failure branches: record the
     // update's first terminal error (D4 — BEFORE the throwable test fault
@@ -451,16 +451,16 @@ private:
     // its failure bookkeeping and its direct AbortUpdate() — the window in
     // which the update is stopped but still active, which the catch-alls
     // must still recognize as theirs to abort.
-    void StopUpdateForFailure(const RateLimit::FetchError &error);
+    void stopUpdateForFailure(const RateLimit::FetchError &error);
 
     // Store the update's first terminal error; later failures and settling
     // stragglers never overwrite it (D4). The catch-alls use this directly
     // with an Internal-kind error.
-    void RecordFirstError(const RateLimit::FetchError &error);
+    void recordFirstError(const RateLimit::FetchError &error);
 
     // Invoke the test fault hook once if armed (test-only; may throw — that is
     // the point). See SetFaultHook.
-    void FireFaultHook();
+    void fireFaultHook();
 
     // Invoke the item-build fault hook once if armed (test-only; may throw).
     // It stands for a build that fails at its very end: OnStashReceived and
@@ -468,26 +468,26 @@ private:
     // before ApplyAcceptedReply. That is the last point at which the build
     // can fail, so a test that arms it fails if anything earlier in the
     // handler, before, inside or after the build, has saved the reply.
-    void FireItemBuildFaultHook();
+    void fireItemBuildFaultHook();
 
     // Queue a deferred, coalesced reclaim of completed per-fetch handles. Runs
     // outside any completing coroutine (network-redesign D6): the completion
     // that finalizes the update must not destroy the frame it is running in.
     // Only ready (finished) handles are destroyed: destroying a suspended
     // straggler's handle would detach it, not stop it.
-    void ScheduleSweep();
-    void SweepTasks();
+    void scheduleSweep();
+    void sweepTasks();
 
-    void SendStatusUpdate();
+    void sendStatusUpdate();
     // Completes the update if nothing more of it is owed: every required
     // list is in, and every fetch launched has been counted back. No handler
     // calls it: ProcessIfLive does, when a handler has returned, and
     // RunUpdate once the lists are launched. So it is never made while a
     // reply is being handled.
-    void CheckUpdateFinished();
-    void FinishUpdate();
+    void checkUpdateFinished();
+    void finishUpdate();
 
-    void ProcessTab(const poe::StashTab &tab, std::vector<ItemsRequest> &batch);
+    void processTab(const poe::StashTab &tab, std::vector<ItemsRequest> &batch);
 
     AppSettings &m_settings;
     BuyoutManager &m_buyout_manager;
@@ -639,7 +639,7 @@ public:
 private:
     LiveReply() = default;
     template<typename Handler>
-    friend void RefreshWorker::ProcessIfLive(const std::stop_token &token, Handler &&handler);
+    friend void RefreshWorker::processIfLive(const std::stop_token &token, Handler &&handler);
 };
 
 // A function that takes a LiveReply cannot be a coroutine (F28): it would

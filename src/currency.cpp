@@ -35,7 +35,7 @@ CurrencyTable::CurrencyTable(std::vector<CurrencyInfo> rows)
     : m_rows(std::move(rows))
 {}
 
-const CurrencyTable &CurrencyTable::Default()
+const CurrencyTable &CurrencyTable::defaultTable()
 {
     // The first 19 rows are the currencies the application has always had,
     // in their old order, with their stored tags; the history is positional,
@@ -125,20 +125,20 @@ std::optional<size_t> CurrencyTable::findWord(QStringView word) const
     return std::nullopt;
 }
 
-Currency Currency::AtRow(size_t row)
+Currency Currency::atRow(size_t row)
 {
     return Currency(static_cast<CurrencyType>(row + 1));
 }
 
-Currency Currency::FromTag(const QString &tag)
+Currency Currency::fromTag(const QString &tag)
 {
-    const auto row = CurrencyTable::Default().findTag(tag);
-    return row ? AtRow(*row) : Currency();
+    const auto row = CurrencyTable::defaultTable().findTag(tag);
+    return row ? atRow(*row) : Currency();
 }
 
-Currency Currency::FromWord(QStringView word)
+Currency Currency::fromWord(QStringView word)
 {
-    const auto &table = CurrencyTable::Default();
+    const auto &table = CurrencyTable::defaultTable();
     auto row = table.findWord(word);
     if (!row) {
         const qsizetype hyphen = word.indexOf(u'-');
@@ -146,12 +146,12 @@ Currency Currency::FromWord(QStringView word)
             row = table.findWord(word.first(hyphen));
         }
     }
-    return row ? AtRow(*row) : Currency();
+    return row ? atRow(*row) : Currency();
 }
 
-const CurrencyInfo *Currency::Info() const
+const CurrencyInfo *Currency::info() const
 {
-    const auto &table = CurrencyTable::Default();
+    const auto &table = CurrencyTable::defaultTable();
     const int row = static_cast<int>(type) - 1;
     if ((row < 0) || (static_cast<size_t>(row) >= table.size())) {
         return nullptr;
@@ -159,36 +159,36 @@ const CurrencyInfo *Currency::Info() const
     return &table.at(static_cast<size_t>(row));
 }
 
-const QString &Currency::AsString() const
+const QString &Currency::asString() const
 {
-    const CurrencyInfo *info = Info();
+    const CurrencyInfo *info = this->info();
     return info ? info->name : kEmpty;
 }
 
-const QString &Currency::AsTag() const
+const QString &Currency::asTag() const
 {
-    const CurrencyInfo *info = Info();
+    const CurrencyInfo *info = this->info();
     return info ? info->tag : kEmpty;
 }
 
-const QString &Currency::AsWord() const
+const QString &Currency::asWord() const
 {
-    const CurrencyInfo *info = Info();
+    const CurrencyInfo *info = this->info();
     if (!info) {
         return kEmpty;
     }
     return info->written.isEmpty() ? info->tag : info->written;
 }
 
-int Currency::AsRank() const
+int Currency::asRank() const
 {
-    const CurrencyInfo *info = Info();
+    const CurrencyInfo *info = this->info();
     return info ? info->rank : 0;
 }
 
-int Currency::SortKey() const
+int Currency::sortKey() const
 {
-    const CurrencyInfo *info = Info();
+    const CurrencyInfo *info = this->info();
     if (!info) {
         return -1;
     }

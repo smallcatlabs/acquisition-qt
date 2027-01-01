@@ -64,13 +64,13 @@ public:
     // Queue a request and return the future the caller awaits. The drain
     // starts (or is joined) if a policy is installed; entries queued before
     // the first Update() wait for it.
-    QFuture<RateLimit::FetchOutcome> QueueRequest(const QString &endpoint,
+    QFuture<RateLimit::FetchOutcome> queueRequest(const QString &endpoint,
                                                   const QNetworkRequest &request,
                                                   std::stop_token token);
 
     // Adopt an entry whose future was already handed to a caller — the hub's
     // path for forwarding requests parked during endpoint setup.
-    void Enqueue(std::unique_ptr<RateLimitedRequest> entry);
+    void enqueue(std::unique_ptr<RateLimitedRequest> entry);
 
     // What a landed reply's rate-limit headers told us. Separating
     // observation from classification (D8) is what lets the pump keep
@@ -92,7 +92,7 @@ public:
     // creation (D4). Definition changes under the same name are adopted;
     // shape changes also clear request history because it describes a
     // different set of counters.
-    Observation Update(QNetworkReply *reply);
+    Observation update(QNetworkReply *reply);
 
     // The installed policy; null until the first Update() installs one.
     // The hub only establishes a pump by updating it from the HEAD reply
@@ -112,7 +112,7 @@ public:
     // earlier one, never the reverse. A monotonic deadline, not a wall
     // time: it is re-checked after gate waits, so it must not drift against
     // the sleep clock. Sends pace normally once the hold has passed.
-    void HoldUntil(std::chrono::milliseconds until);
+    void holdUntil(std::chrono::milliseconds until);
 
     // Milliseconds until the next scheduled send: the remaining pacing or
     // hold sleep, measured on the injected scheduler; -1 when no send is
@@ -121,16 +121,16 @@ public:
 
 signals:
     // Emitted when the underlying policy has been updated.
-    void PolicyUpdated(const RateLimitPolicy &policy);
+    void policyUpdated(const RateLimitPolicy &policy);
 
     // Emitted when a request has been added to the queue;
-    void QueueUpdated(const QString &policy_name, int queued_requests);
+    void queueUpdated(const QString &policy_name, int queued_requests);
 
     // Emitted when a network request has to wait to be sent.
-    void Paused(const QString &policy_name, const QDateTime &until);
+    void paused(const QString &policy_name, const QDateTime &until);
 
     // Emitted when a rate limit violation has been detected.
-    void Violation(const QString &policy_name);
+    void violation(const QString &policy_name);
 
 private:
     // The drain coroutine: processes entries until the deque is empty, then
@@ -139,31 +139,31 @@ private:
     // catch-all, because no exception may escape a root coroutine: one that is
     // thrown fails the queue and puts the pump in a terminal failed state,
     // loudly (network-redesign.md, "Exception policy").
-    QCoro::Task<> Drain();
+    QCoro::Task<> drain();
 
     // One entry, start to final outcome: up to MAX_ATTEMPTS rounds of
     // pacing sleep, gate-acquire, send and classify, per the D3 attempt
     // table.
-    QCoro::Task<> ProcessEntry(RateLimitedRequest &entry);
+    QCoro::Task<> processEntry(RateLimitedRequest &entry);
 
     // Per-send bookkeeping, always first (D3): every landed reply records
     // its history event and capture record, then is parse-attempted for a
     // policy update (observation precedes classification, D8). Returns
     // what the headers said, which classification then consults.
-    Observation RecordLandedReply(RateLimitedRequest &entry, QNetworkReply *reply);
+    Observation recordLandedReply(RateLimitedRequest &entry, QNetworkReply *reply);
 
     // Build a FetchError pre-filled with everything the entry and its reply
     // know: endpoint, URL, status, and the Qt error. The caller sets the
     // kind, the attempt count, and the message.
-    RateLimit::FetchError MakeError(const RateLimitedRequest &entry,
+    RateLimit::FetchError makeError(const RateLimitedRequest &entry,
                                     QNetworkReply *reply,
                                     int status) const;
 
     // Emit Paused and remember the deadline msecToNextSend() reports.
-    void AnnouncePause(const QDateTime &until, std::chrono::milliseconds deadline);
+    void announcePause(const QDateTime &until, std::chrono::milliseconds deadline);
 
     // Used to print log messages about rate limit violations.
-    void LogPolicyHistory();
+    void logPolicyHistory();
 
     // Function handle used to send network requests.
     const SendFcn m_sender;

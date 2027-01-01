@@ -26,14 +26,14 @@ namespace RateLimit {
         virtual ~Scheduler();
 
         // The current instant. Never decreases.
-        virtual std::chrono::milliseconds Now() const = 0;
+        virtual std::chrono::milliseconds now() const = 0;
 
         // Invoke callback once Now() >= when; a deadline at or before Now()
         // fires as soon as possible. Delivery is never synchronous within
         // CallAt. There is no cancellation: if context is non-null and has
         // been destroyed, the callback is dropped; a callback scheduled with
         // a null context must guard its own lifetime.
-        virtual void CallAt(std::chrono::milliseconds when,
+        virtual void callAt(std::chrono::milliseconds when,
                             QObject *context,
                             std::function<void()> callback) = 0;
     };
@@ -46,8 +46,8 @@ namespace RateLimit {
     public:
         TimerScheduler();
 
-        std::chrono::milliseconds Now() const override;
-        void CallAt(std::chrono::milliseconds when,
+        std::chrono::milliseconds now() const override;
+        void callAt(std::chrono::milliseconds when,
                     QObject *context,
                     std::function<void()> callback) override;
 

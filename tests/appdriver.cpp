@@ -965,7 +965,7 @@ private:
     // A seam too: the slot the automatic refresh's timer is connected to.
     QString autoRefreshIsDue(const QString &)
     {
-        m_fixture->access().itemsManager().OnAutoRefreshTimer();
+        m_fixture->access().itemsManager().onAutoRefreshTimer();
         return {};
     }
 
@@ -1210,7 +1210,7 @@ private:
     // dialog. Two tabs can be given one name.
     QString nameSearchTab(const QString &rest)
     {
-        const int tabs = int(m_fixture->window().SearchTabs().size());
+        const int tabs = int(m_fixture->window().searchTabs().size());
         bool ok = false;
         const int tab = rest.section(' ', 0, 0).toInt(&ok);
         const QString name = rest.section(' ', 1).trimmed();
@@ -1221,7 +1221,7 @@ private:
             return QString("the window has %1 search tabs").arg(tabs);
         }
         m_did = true;
-        return m_fixture->answerDialog([&] { m_fixture->window().OnRenameTabClicked(tab - 1); },
+        return m_fixture->answerDialog([&] { m_fixture->window().onRenameTabClicked(tab - 1); },
                                        name)
                    ? QString()
                    : "no dialog took the answer";
@@ -1756,9 +1756,9 @@ private:
     {
         AppFixture &f = *m_fixture;
         const QDir dir(f.dir.path());
-        QStringList lines = QDir(BackupsFolder(dir))
+        QStringList lines = QDir(backupsFolder(dir))
                                 .entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
-        const QString said = "Backups use " + BackupsSizeText(BackupsSize(dir));
+        const QString said = "Backups use " + backupsSizeText(backupsSize(dir));
         if (f.access().hasSession()) {
             const auto *notice = f.window().statusBar()->findChild<QPushButton *>("backupNotice");
             if (notice && notice->isVisible()) {
@@ -1854,10 +1854,10 @@ private:
     {
         QStringList lines;
         for (const auto &[id, price] : m_fixture->storedItemPrices()) {
-            lines << "item " + nameOf(id) + ": " + price.AsText();
+            lines << "item " + nameOf(id) + ": " + price.asText();
         }
         for (const auto &[id, price] : m_fixture->storedTabPrices()) {
-            lines << "tab " + nameOf(id) + ": " + price.AsText();
+            lines << "tab " + nameOf(id) + ": " + price.asText();
         }
         lines.sort();
         return lines;
@@ -2085,23 +2085,23 @@ private:
         }
         const QDir dir(m_fixture->dir.path());
         QLocalSocket socket;
-        socket.connectToServer(ControlSocketName(dir));
+        socket.connectToServer(controlSocketName(dir));
         waitFor([&] { return socket.state() != QLocalSocket::ConnectingState; });
         if (socket.state() != QLocalSocket::ConnectedState) {
-            return QStringList{ControlNotListening(dir)};
+            return QStringList{controlNotListening(dir)};
         }
-        socket.write(mcp::Line(mcp::CallRequest(rest.section(' ', 0, 0), arguments)));
+        socket.write(mcp::line(mcp::callRequest(rest.section(' ', 0, 0), arguments)));
         waitFor([&] {
             return socket.canReadLine() || (socket.state() != QLocalSocket::ConnectedState);
         });
         if (!socket.canReadLine()) {
             return QStringList{"(no answer)"};
         }
-        const auto answer = mcp::ReadCallAnswer(socket.readLine());
+        const auto answer = mcp::readCallAnswer(socket.readLine());
         if (!answer) {
             return QStringList{"(refused: " + answer.error() + ")"};
         }
-        QStringList lines = withFetchTimes(withTradeSearches(ControlText(*answer))).split('\n');
+        QStringList lines = withFetchTimes(withTradeSearches(controlText(*answer))).split('\n');
         if (answer->failed) {
             lines.prepend("(the tool could not)");
         }
@@ -2118,7 +2118,7 @@ private:
             "(https://www\\.pathofexile\\.com/trade/search/[^\"\\s]*/)([A-Za-z0-9_-]+)");
         qsizetype from = 0;
         for (auto found = link.match(text, from); found.hasMatch(); found = link.match(text, from)) {
-            const auto search = Util::Gunzip(QByteArray::fromBase64(found.captured(2).toLatin1(),
+            const auto search = Util::gunzip(QByteArray::fromBase64(found.captured(2).toLatin1(),
                                                                     QByteArray::Base64UrlEncoding));
             const QString shown = search ? '<' + QString::fromUtf8(*search) + '>'
                                          : found.captured(2);
@@ -2220,7 +2220,7 @@ private:
             // the worker's RefreshStarted to its RefreshFinished, a refresh
             // is on its way.
             items.setProperty("acq_driver_watched", true);
-            QObject::connect(&items, &ItemsManager::ItemsRefreshed, &items, [this](bool initial) {
+            QObject::connect(&items, &ItemsManager::itemsRefreshed, &items, [this](bool initial) {
                 m_loaded |= initial;
             });
             // The pair is the worker's own: once each for an update it
@@ -2230,11 +2230,11 @@ private:
             // so the first filling of the tree, which may reset its model,
             // is inside no refresh.
             QObject::connect(&m_fixture->access().itemsWorker(),
-                             &RefreshWorker::RefreshStarted,
+                             &RefreshWorker::refreshStarted,
                              &items,
                              [this] { m_in_refresh = true; });
             QObject::connect(&items,
-                             &ItemsManager::RefreshFinished,
+                             &ItemsManager::refreshFinished,
                              &items,
                              [this](const RefreshOutcome &outcome) {
                                  m_in_refresh = false;

@@ -53,7 +53,7 @@ namespace {
 
     // The row of a type. Every type has one (the typesKeepTheirTagsAndPrefixes
     // test); without one its texts are null, which no price table stores.
-    TypeInfo InfoOf(BuyoutType type)
+    TypeInfo infoOf(BuyoutType type)
     {
         const auto row = std::ranges::find(kTypes, type, &TypeInfo::type);
         if (row == kTypes.end()) {
@@ -63,7 +63,7 @@ namespace {
         return *row;
     }
 
-    SourceInfo InfoOf(BuyoutSource source)
+    SourceInfo infoOf(BuyoutSource source)
     {
         const auto row = std::ranges::find(kSources, source, &SourceInfo::source);
         if (row == kSources.end()) {
@@ -75,7 +75,7 @@ namespace {
 
 } // namespace
 
-bool Buyout::IsValid() const
+bool Buyout::isValid() const
 {
     switch (type) {
     case BUYOUT_TYPE_IGNORE:
@@ -92,57 +92,57 @@ bool Buyout::IsValid() const
     }
 }
 
-bool Buyout::IsActive() const
+bool Buyout::isActive() const
 {
-    return IsValid() && type != BUYOUT_TYPE_INHERIT;
+    return isValid() && type != BUYOUT_TYPE_INHERIT;
 }
 
-bool Buyout::IsPostable() const
+bool Buyout::isPostable() const
 {
     // A price needs a currency the forum post can name: a stored tag this
     // build does not know is shown as it is but never posted.
     return (source != BUYOUT_SOURCE_GAME)
-           && ((IsPriced() && !currency.IsNone()) || (type == BUYOUT_TYPE_NO_PRICE));
+           && ((isPriced() && !currency.isNone()) || (type == BUYOUT_TYPE_NO_PRICE));
 }
 
-bool Buyout::IsPriced() const
+bool Buyout::isPriced() const
 {
     return (type == BUYOUT_TYPE_BUYOUT || type == BUYOUT_TYPE_FIXED
             || type == BUYOUT_TYPE_CURRENT_OFFER);
 }
 
-bool Buyout::IsGameSet() const
+bool Buyout::isGameSet() const
 {
     return (source == BUYOUT_SOURCE_GAME);
 }
 
-bool Buyout::RequiresRefresh() const
+bool Buyout::requiresRefresh() const
 {
     return !(type == BUYOUT_TYPE_IGNORE || type == BUYOUT_TYPE_INHERIT);
 }
 
-BuyoutSource Buyout::TagAsBuyoutSource(const QString &tag)
+BuyoutSource Buyout::tagAsBuyoutSource(const QString &tag)
 {
     const auto row = std::ranges::find(kSources, tag, &SourceInfo::tag);
     return (row != kSources.end()) ? row->source : BUYOUT_SOURCE_NONE;
 }
 
-BuyoutType Buyout::TagAsBuyoutType(const QString &tag)
+BuyoutType Buyout::tagAsBuyoutType(const QString &tag)
 {
     const auto row = std::ranges::find(kTypes, tag, &TypeInfo::tag);
     return (row != kTypes.end()) ? row->type : BUYOUT_TYPE_INHERIT;
 }
 
-QString Buyout::AsText() const
+QString Buyout::asText() const
 {
-    if (IsPriced()) {
-        return BuyoutTypeAsTag() + " " + AmountAsText() + " " + CurrencyAsWord();
+    if (isPriced()) {
+        return buyoutTypeAsTag() + " " + amountAsText() + " " + currencyAsWord();
     } else {
-        return BuyoutTypeAsTag();
+        return buyoutTypeAsTag();
     }
 }
 
-QString PriceAmount::AsText() const
+QString PriceAmount::asText() const
 {
     // 'g' with wide precision: QString::number(double) defaults to six
     // significant digits, turning large prices into scientific notation.
@@ -150,43 +150,43 @@ QString PriceAmount::AsText() const
     return lot ? number(value) + "/" + number(*lot) : number(value);
 }
 
-double Buyout::UnitValue() const
+double Buyout::unitValue() const
 {
     return m_lot ? value / *m_lot : value;
 }
 
-QString Buyout::BuyoutTypeAsTag() const
+QString Buyout::buyoutTypeAsTag() const
 {
-    return InfoOf(type).tag;
+    return infoOf(type).tag;
 }
 
-QString Buyout::BuyoutTypeAsPrefix() const
+QString Buyout::buyoutTypeAsPrefix() const
 {
-    return InfoOf(type).prefix;
+    return infoOf(type).prefix;
 }
 
-QString Buyout::BuyoutSourceAsTag() const
+QString Buyout::buyoutSourceAsTag() const
 {
-    return InfoOf(source).tag;
+    return infoOf(source).tag;
 }
 
-const QString &Buyout::CurrencyAsTag() const
+const QString &Buyout::currencyAsTag() const
 {
-    return currency.AsTag();
+    return currency.asTag();
 }
 
-const QString &Buyout::CurrencyAsWord() const
+const QString &Buyout::currencyAsWord() const
 {
-    return currency.AsWord();
+    return currency.asWord();
 }
 
 bool Buyout::operator==(const Buyout &o) const
 {
-    return o.Amount() == Amount() && o.type == type && o.currency == currency
+    return o.amount() == amount() && o.type == type && o.currency == currency
            && o.inherited == inherited && o.source == source;
 }
 
-Buyout ParseGamePrice(const QString &text)
+Buyout parseGamePrice(const QString &text)
 {
     // The amount may be a ratio, "22/10" (#563). The currency word may be
     // hyphenated (offer-gift) and is read through the currency table, in any
@@ -228,18 +228,18 @@ Buyout ParseGamePrice(const QString &text)
     if (m.hasCaptured(3)) {
         parsed.m_lot = m.captured(3).toDouble();
     }
-    parsed.currency = Currency::FromWord(m.captured(4));
+    parsed.currency = Currency::fromWord(m.captured(4));
     parsed.source = Buyout::BUYOUT_SOURCE_GAME;
-    return parsed.IsActive() ? parsed : Buyout();
+    return parsed.isActive() ? parsed : Buyout();
 }
 
-Buyout ParseItemNote(const QString &note)
+Buyout parseItemNote(const QString &note)
 {
     // The game writes "~skip ", with a space. Text around it has not been
     // seen; the item is kept out all the same.
     static const QRegularExpression skip("(?:^|\\s)~skip(?:\\s|$)");
-    Buyout parsed = ParseGamePrice(note);
-    if (!parsed.IsActive() && skip.match(note).hasMatch()) {
+    Buyout parsed = parseGamePrice(note);
+    if (!parsed.isActive() && skip.match(note).hasMatch()) {
         parsed.type = Buyout::BUYOUT_TYPE_IGNORE;
         parsed.source = Buyout::BUYOUT_SOURCE_GAME;
     }

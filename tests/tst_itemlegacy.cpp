@@ -128,7 +128,7 @@ namespace {
                 }
                 return file.readAll();
             };
-            return GameData::Build({.item_classes = read("item_classes.min.json"),
+            return GameData::build({.item_classes = read("item_classes.min.json"),
                                     .base_items = read("base_items.json"),
                                     .mods = read("mods.json")});
         }();
@@ -156,11 +156,11 @@ namespace {
     const GameData &referenceData()
     {
         static const std::shared_ptr<const GameData> data = [] {
-            QFile file(LegacyReference::BundledPath());
+            QFile file(LegacyReference::bundledPath());
             if (!file.open(QIODevice::ReadOnly)) {
                 qFatal("the legacy reference dataset is not in the resources");
             }
-            return GameData::Build({.legacy_reference = file.readAll()});
+            return GameData::build({.legacy_reference = file.readAll()});
         }();
         return *data;
     }
@@ -226,21 +226,21 @@ namespace {
 void ItemLegacyTest::everyKindHasANameOfItsOwn()
 {
     QSet<QString> names;
-    for (const LegacyKind kind : LegacyKinds()) {
-        QVERIFY(!LegacyKindName(kind).isEmpty());
-        names.insert(LegacyKindName(kind));
+    for (const LegacyKind kind : legacyKinds()) {
+        QVERIFY(!legacyKindName(kind).isEmpty());
+        names.insert(legacyKindName(kind));
     }
-    QCOMPARE(names.size(), qsizetype(LegacyKinds().size()));
-    QCOMPARE(LegacyKindName(LegacyKind::Crucible), "Crucible");
-    QCOMPARE(LegacyKindName(LegacyKind::Scourged), "Scourged");
-    QCOMPARE(LegacyKindName(LegacyKind::Synthesised), "Synthesised");
-    QCOMPARE(LegacyKindName(LegacyKind::FracturedUnique), "Fractured unique");
-    QCOMPARE(LegacyKindName(LegacyKind::LabyrinthEnchantment), "Labyrinth enchantment");
-    QCOMPARE(LegacyKindName(LegacyKind::Incubated), "Incubated");
-    QCOMPARE(LegacyKindName(LegacyKind::HarvestFlaskEnchantment), "Harvest flask enchantment");
-    QCOMPARE(LegacyKindName(LegacyKind::Discontinued), "Discontinued");
-    QCOMPARE(LegacyKindName(LegacyKind::RenamedUnique), "Renamed");
-    QCOMPARE(LegacyKindName(LegacyKind::BaseImplicit), "Base implicit");
+    QCOMPARE(names.size(), qsizetype(legacyKinds().size()));
+    QCOMPARE(legacyKindName(LegacyKind::Crucible), "Crucible");
+    QCOMPARE(legacyKindName(LegacyKind::Scourged), "Scourged");
+    QCOMPARE(legacyKindName(LegacyKind::Synthesised), "Synthesised");
+    QCOMPARE(legacyKindName(LegacyKind::FracturedUnique), "Fractured unique");
+    QCOMPARE(legacyKindName(LegacyKind::LabyrinthEnchantment), "Labyrinth enchantment");
+    QCOMPARE(legacyKindName(LegacyKind::Incubated), "Incubated");
+    QCOMPARE(legacyKindName(LegacyKind::HarvestFlaskEnchantment), "Harvest flask enchantment");
+    QCOMPARE(legacyKindName(LegacyKind::Discontinued), "Discontinued");
+    QCOMPARE(legacyKindName(LegacyKind::RenamedUnique), "Renamed");
+    QCOMPARE(legacyKindName(LegacyKind::BaseImplicit), "Base implicit");
 }
 
 void ItemLegacyTest::aLeagueNamedWithTheStandingWordsAloneIsPermanent_data()
@@ -276,15 +276,15 @@ void ItemLegacyTest::aLeagueNamedWithTheStandingWordsAloneIsPermanent()
 {
     QFETCH(QString, league);
     QFETCH(bool, permanent);
-    QCOMPARE(IsPermanentLeague(league), permanent);
+    QCOMPARE(isPermanentLeague(league), permanent);
 }
 
 void ItemLegacyTest::anOrdinaryItemIsOfNoKind()
 {
     const Item item = build(belt("Standard"));
     QVERIFY(item.legacy().empty());
-    for (const LegacyKind kind : LegacyKinds()) {
-        QVERIFY(!item.IsLegacy(kind));
+    for (const LegacyKind kind : legacyKinds()) {
+        QVERIFY(!item.isLegacy(kind));
     }
 }
 
@@ -297,8 +297,8 @@ void ItemLegacyTest::anItemWithACrucibleTreeIsCrucible()
         QCOMPARE(item.legacy(),
                  (std::vector<ItemLegacy>{
                      {LegacyKind::Crucible, "has a crucible passive skill tree"}}));
-        QVERIFY(item.IsLegacy(LegacyKind::Crucible));
-        QVERIFY(!item.IsLegacy(LegacyKind::Scourged));
+        QVERIFY(item.isLegacy(LegacyKind::Crucible));
+        QVERIFY(!item.isLegacy(LegacyKind::Scourged));
     }
 }
 
@@ -321,7 +321,7 @@ void ItemLegacyTest::aTreeWithNoNodeAllocatedIsEnough()
     maul.remove("crucibleMods");
 
     const Item item = build(QJsonDocument(maul).toJson());
-    QVERIFY(item.text_mods(ModSection::Crucible).empty());
+    QVERIFY(item.textMods(ModSection::Crucible).empty());
     QCOMPARE(kindsOf(item), std::vector{LegacyKind::Crucible});
 }
 
@@ -345,8 +345,8 @@ void ItemLegacyTest::aScourgedItemIsScourged()
     QFETCH(QString, reason);
     const Item item = build(belt("Standard", members));
     QCOMPARE(item.legacy(), (std::vector<ItemLegacy>{{LegacyKind::Scourged, reason}}));
-    QVERIFY(item.IsLegacy(LegacyKind::Scourged));
-    QVERIFY(!item.IsLegacy(LegacyKind::Crucible));
+    QVERIFY(item.isLegacy(LegacyKind::Scourged));
+    QVERIFY(!item.isLegacy(LegacyKind::Crucible));
 }
 
 // Since 3.29.0 an item that is not unique is synthesised only by corrupting
@@ -500,7 +500,7 @@ void ItemLegacyTest::anEnchantmentTheLabyrinthGaveIsOne()
 void ItemLegacyTest::aLabyrinthEnchantmentIsOnAHelmetGlovesBootsOrABelt()
 {
     const QStringList lines{"40% increased Ice Spear Damage"};
-    QVERIFY(buildReal(enchanted("Iron Hat", lines)).IsLegacy(LegacyKind::LabyrinthEnchantment));
+    QVERIFY(buildReal(enchanted("Iron Hat", lines)).isLegacy(LegacyKind::LabyrinthEnchantment));
     for (const QString base : {"Gold Ring", "Rusted Sword", "Small Life Flask"}) {
         const Item item = buildReal(enchanted(base, lines));
         QVERIFY2(!item.category().isEmpty(), qPrintable(base));
@@ -551,9 +551,9 @@ void ItemLegacyTest::aFlaskEnchantedInTheSacredGroveIsHarvestEnchanted()
 void ItemLegacyTest::aFlaskEnchantedByAnOrbIsNotHarvestEnchanted()
 {
     const auto flask = readSceneItem("character-guardian.json", "Ruby Flask", realGameData());
-    QCOMPARE(textsOf(flask->text_mods(ModSection::Enchant)),
+    QCOMPARE(textsOf(flask->textMods(ModSection::Enchant)),
              (std::vector<QString>{"Used when Charges reach full"}));
-    QVERIFY(!flask->IsLegacy(LegacyKind::HarvestFlaskEnchantment));
+    QVERIFY(!flask->isLegacy(LegacyKind::HarvestFlaskEnchantment));
 
     const Item life = buildReal(enchanted("Small Life Flask", {"Used when Charges reach full"}));
     QVERIFY(life.legacy().empty());
@@ -578,10 +578,10 @@ void ItemLegacyTest::onlyAnItemOfAPermanentLeagueHasKinds()
     QFETCH(bool, legacy);
     const Item scourged = build(belt(league, kScourged));
     QCOMPARE(!scourged.legacy().empty(), legacy);
-    QCOMPARE(scourged.IsLegacy(LegacyKind::Scourged), legacy);
+    QCOMPARE(scourged.isLegacy(LegacyKind::Scourged), legacy);
     if (!league.isNull()) {
         const Item crucible = build(inLeague(kCrucibleWand, league));
-        QCOMPARE(crucible.IsLegacy(LegacyKind::Crucible), legacy);
+        QCOMPARE(crucible.isLegacy(LegacyKind::Crucible), legacy);
     }
 }
 
@@ -668,7 +668,7 @@ void ItemLegacyTest::anItemOfATypeThatCanNoLongerBeObtainedIsDiscontinued()
         QVERIFY(item.legacy().empty());
     } else {
         QCOMPARE(item.legacy(), (std::vector<ItemLegacy>{{LegacyKind::Discontinued, reason}}));
-        QVERIFY(item.IsLegacy(LegacyKind::Discontinued));
+        QVERIFY(item.isLegacy(LegacyKind::Discontinued));
     }
 }
 
@@ -723,8 +723,8 @@ void ItemLegacyTest::aUniqueThatCanNoLongerBeObtainedIsDiscontinued()
 // before. A unique the dataset still has on such a base type is left alone.
 void ItemLegacyTest::aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued()
 {
-    const auto &reference = referenceData().legacy_reference();
-    const auto moonsorrow = reference.UniquesNamed("Moonsorrow");
+    const auto &reference = referenceData().legacyReference();
+    const auto moonsorrow = reference.uniquesNamed("Moonsorrow");
     QCOMPARE(moonsorrow.size(), size_t(1));
     QVERIFY(moonsorrow.front()->obtainable);
 
@@ -742,7 +742,7 @@ void ItemLegacyTest::aUniqueOnABaseTypeItNoLongerDropsOnIsDiscontinued()
     QVERIFY(looked(unique("Moonsorrow", now)).legacy().empty());
 
     // Path of Building has Corpse Rose on the Imbued Wand in its one form.
-    const auto rose = reference.UniquesNamed("Corpse Rose");
+    const auto rose = reference.uniquesNamed("Corpse Rose");
     QCOMPARE(rose.size(), size_t(1));
     QCOMPARE(rose.front()->bases.front().name, QString("Imbued Wand"));
     QVERIFY(looked(unique("Corpse Rose", "Imbued Wand")).legacy().empty());
@@ -839,7 +839,7 @@ void ItemLegacyTest::aUniqueUnderANameNewCopiesDoNotHaveIsARenamedUnique()
              (std::vector<ItemLegacy>{
                  {LegacyKind::RenamedUnique,
                   "has the name it had before 3.17.0; the unique is now Winterweave"}}));
-    QVERIFY(!bloodboil.IsLegacy(LegacyKind::Discontinued));
+    QVERIFY(!bloodboil.isLegacy(LegacyKind::Discontinued));
 
     const Item heart = looked(unique("Iron Heart", "Crusader Plate"));
     QCOMPARE(heart.legacy(),
@@ -857,7 +857,7 @@ void ItemLegacyTest::aDiscontinuedItemOfAChallengeLeagueIsNoLegacyItem()
     const auto coin = [](const QString &league) {
         return named(5, "", "", "Perandus Coin", "Perandus Coin", league);
     };
-    QVERIFY(looked(coin("Hardcore")).IsLegacy(LegacyKind::Discontinued));
+    QVERIFY(looked(coin("Hardcore")).isLegacy(LegacyKind::Discontinued));
     QVERIFY(looked(coin("Covens")).legacy().empty());
 }
 

@@ -11,21 +11,21 @@ namespace {
 
     // The name of a total whose text on the site is a mod's name too: an
     // item's values are kept by name, and the total must not add to the mod's.
-    QString Pseudo(const char *text)
+    QString pseudo(const char *text)
     {
-        return WithPseudo(text);
+        return withPseudo(text);
     }
 
 } // namespace
 
-QString WithPseudo(const QString &name)
+QString withPseudo(const QString &name)
 {
     const auto word = QStringLiteral("pseudo ");
     return name.startsWith(word) ? name : word + name;
 }
 
 // clang-format off
-const PseudoModMap &PseudoMods()
+const PseudoModMap &pseudoMods()
 {
     static const PseudoModMap pseudo_mods = {
     {
@@ -270,28 +270,28 @@ const PseudoModMap &PseudoMods()
         }}
     },
     {
-        Pseudo("#% increased Fire Damage"),
+        pseudo("#% increased Fire Damage"),
         {"pseudo.pseudo_increased_fire_damage", {
             "#% increased Fire Damage",
             "#% increased Elemental Damage"
         }}
     },
     {
-        Pseudo("#% increased Cold Damage"),
+        pseudo("#% increased Cold Damage"),
         {"pseudo.pseudo_increased_cold_damage", {
             "#% increased Cold Damage",
             "#% increased Elemental Damage"
         }}
     },
     {
-        Pseudo("#% increased Lightning Damage"),
+        pseudo("#% increased Lightning Damage"),
         {"pseudo.pseudo_increased_lightning_damage", {
             "#% increased Lightning Damage",
             "#% increased Elemental Damage"
         }}
     },
     {
-        Pseudo("#% increased Burning Damage"),
+        pseudo("#% increased Burning Damage"),
         {"pseudo.pseudo_increased_burning_damage", {
             "#% increased Burning Damage",
             "#% increased Fire Damage",
@@ -299,7 +299,7 @@ const PseudoModMap &PseudoMods()
         }}
     },
     {
-        Pseudo("#% increased Fire Damage with Attack Skills"),
+        pseudo("#% increased Fire Damage with Attack Skills"),
         {"pseudo.pseudo_increased_fire_damage_with_attack_skills", {
             "#% increased Fire Damage with Attack Skills",
             "#% increased Fire Damage",
@@ -308,7 +308,7 @@ const PseudoModMap &PseudoMods()
         }}
     },
     {
-        Pseudo("#% increased Cold Damage with Attack Skills"),
+        pseudo("#% increased Cold Damage with Attack Skills"),
         {"pseudo.pseudo_increased_cold_damage_with_attack_skills", {
             "#% increased Cold Damage with Attack Skills",
             "#% increased Cold Damage",
@@ -317,7 +317,7 @@ const PseudoModMap &PseudoMods()
         }}
     },
     {
-        Pseudo("#% increased Lightning Damage with Attack Skills"),
+        pseudo("#% increased Lightning Damage with Attack Skills"),
         {"pseudo.pseudo_increased_lightning_damage_with_attack_skills", {
             "#% increased Lightning Damage with Attack Skills",
             "#% increased Lightning Damage",
@@ -326,21 +326,21 @@ const PseudoModMap &PseudoMods()
         }}
     },
     {
-        Pseudo("#% increased Elemental Damage with Attack Skills"),
+        pseudo("#% increased Elemental Damage with Attack Skills"),
         {"pseudo.pseudo_increased_elemental_damage_with_attack_skills", {
             "#% increased Elemental Damage with Attack Skills",
             "#% increased Elemental Damage"
         }}
     },
     {
-        Pseudo("Adds # to # Physical Damage to Attacks"),
+        pseudo("Adds # to # Physical Damage to Attacks"),
         {"pseudo.pseudo_adds_physical_damage_to_attacks", {
             "Adds # to # Physical Damage",
             "Adds # to # Physical Damage to Attacks"
         }}
     },
     {
-        Pseudo("Adds # to # Fire Damage to Attacks"),
+        pseudo("Adds # to # Fire Damage to Attacks"),
         {"pseudo.pseudo_adds_fire_damage_to_attacks", {
             "Adds # to # Fire Damage",
             "Adds # to # Fire Damage to Attacks",
@@ -348,7 +348,7 @@ const PseudoModMap &PseudoMods()
         }}
     },
     {
-        Pseudo("Adds # to # Cold Damage to Attacks"),
+        pseudo("Adds # to # Cold Damage to Attacks"),
         {"pseudo.pseudo_adds_cold_damage_to_attacks", {
             "Adds # to # Cold Damage",
             "Adds # to # Cold Damage to Attacks",
@@ -356,7 +356,7 @@ const PseudoModMap &PseudoMods()
         }}
     },
     {
-        Pseudo("Adds # to # Lightning Damage to Attacks"),
+        pseudo("Adds # to # Lightning Damage to Attacks"),
         {"pseudo.pseudo_adds_lightning_damage_to_attacks", {
             "Adds # to # Lightning Damage",
             "Adds # to # Lightning Damage to Attacks",
@@ -364,14 +364,14 @@ const PseudoModMap &PseudoMods()
         }}
     },
     {
-        Pseudo("Adds # to # Chaos Damage to Attacks"),
+        pseudo("Adds # to # Chaos Damage to Attacks"),
         {"pseudo.pseudo_adds_chaos_damage_to_attacks", {
             "Adds # to # Chaos Damage",
             "Adds # to # Chaos Damage to Attacks"
         }}
     },
     {
-        Pseudo("#% increased Rarity of Items found"),
+        pseudo("#% increased Rarity of Items found"),
         {"pseudo.pseudo_increased_rarity", {
             "#% increased Rarity of Items found",
             "+#% to Item Rarity"
@@ -538,11 +538,11 @@ const PseudoModMap &PseudoMods()
 }
 // clang-format on
 
-const PseudoModLookup &PseudoModsBySummedMod()
+const PseudoModLookup &pseudoModsBySummedMod()
 {
     static const PseudoModLookup lookup = [] {
         PseudoModLookup by_mod;
-        for (const auto &[name, pseudo_mod] : PseudoMods()) {
+        for (const auto &[name, pseudo_mod] : pseudoMods()) {
             for (const auto &summed : pseudo_mod.sums) {
                 by_mod[summed.mod].emplace_back(name, summed.weight);
             }

@@ -169,7 +169,7 @@ public:
     const QString &typeLine() const { return m_typeLine; }
     // The base type the item's class was found by (GameData::ClassOf).
     const QString &baseType() const { return m_baseType; }
-    QString PrettyName() const;
+    QString prettyName() const;
     bool identified() const { return m_identified; }
     bool corrupted() const { return m_corrupted; }
     // Such an item is corrupted() too.
@@ -206,13 +206,13 @@ public:
     // synthesised or fractured: "Shaper Item", "Fractured Item". Empty for
     // NONE. It is the one list of these words: the game's copy of an item
     // (GameText) writes them, and the local control's `items` says them.
-    static QString InfluenceLine(INFLUENCE_TYPES influence);
+    static QString influenceLine(INFLUENCE_TYPES influence);
     // The kinds of legacy item this one is, each with what decided it, in
     // the order of LegacyKinds(); none for most items, and none for an item
     // outside a permanent league of Path of Exile 1 (LegacyGate). They are
     // worked out once, when the item is built (#836).
     const std::vector<ItemLegacy> &legacy() const { return m_legacy; }
-    bool IsLegacy(LegacyKind kind) const
+    bool isLegacy(LegacyKind kind) const
     {
         return std::ranges::contains(m_legacy, kind, &ItemLegacy::kind);
     }
@@ -225,40 +225,40 @@ public:
     // (#429). On a gem, a currency item and a divination card the lines
     // are the game's description of the item, so they are dropped; on
     // every other item such a line is filed under its own text.
-    UnnamedLine unnamed_lines() const;
+    UnnamedLine unnamedLines() const;
     const QString &icon() const { return m_icon; }
     // The value of a property as the game displays it ("8.00%", "35-120"),
     // for columns and other display; Quality and Level are without what
     // decorates them. "Quality (<kind>)" is "Quality" here, and what Path of
     // Exile 2 names "Critical Hit Chance" and "Block chance" has Path of Exile
     // 1's names; text_properties() has the game's own.
-    std::optional<QString> property_text(const QString &name) const;
-    bool has_property(const QString &name) const { return property_line(name) != nullptr; }
+    std::optional<QString> propertyText(const QString &name) const;
+    bool hasProperty(const QString &name) const { return propertyLine(name) != nullptr; }
     // The value where it is a single number: a leading "+" and a trailing
     // "%" are dropped. None for a range and for another text. A map
     // has its "Map Tier" whether or not it is a property.
-    std::optional<double> property_number(const QString &name) const;
+    std::optional<double> propertyNumber(const QString &name) const;
     // The properties and the requirements as the game shows them, put
     // together at each call: for what shows one item.
-    std::vector<ItemProperty> text_properties() const;
-    std::vector<ItemRequirement> text_requirements() const;
+    std::vector<ItemProperty> textProperties() const;
+    std::vector<ItemRequirement> textRequirements() const;
     // What the above read: the lines of both, the properties first, each
     // kind in the order the game sent it. The table holds them, for as long
     // as the item lives.
-    const std::vector<const PropertyLine *> &property_lines() const { return m_property_lines; }
+    const std::vector<const PropertyLine *> &propertyLines() const { return m_property_lines; }
     // The skills a Path of Exile 2 item grants, each a line of the tooltip:
     // "Grants Skill" with the value "Level 1 Raise Shield". No filter reads
     // them: the skill is an item of its own, socketed in this one (#645).
-    const std::vector<ItemProperty> &granted_skills() const { return m_granted_skills; }
+    const std::vector<ItemProperty> &grantedSkills() const { return m_granted_skills; }
     // What a utility flask or a Path of Exile 2 charm does while it is in
     // use: the game shows these lines after the properties. They are not
     // among mod_lines(), which are summed, since the item gives them only
     // then (#645).
-    const std::vector<QString> &utility_mods() const { return m_utility_mods; }
+    const std::vector<QString> &utilityMods() const { return m_utility_mods; }
     // The mods the scourging gave an item, and the tier it was scourged to; a
     // scourged map has the tier alone.
-    ItemMods scourge_mods() const { return text_mods(ModSection::Scourge); }
-    std::optional<unsigned> scourge_tier() const { return m_scourge_tier; }
+    ItemMods scourgeMods() const { return textMods(ModSection::Scourge); }
+    std::optional<unsigned> scourgeTier() const { return m_scourge_tier; }
     // The item's mod lines by section, as the game shows them, its markup
     // read as text; most sections of an item have no line. The crucible
     // section holds the lines of the allocated nodes of the item's crucible
@@ -266,60 +266,60 @@ public:
     // of a node that is not allocated (#675). What a search sums is the
     // lines of all the sections, and the item's scourge mods, which are in
     // none of them (#797).
-    ItemMods text_mods(ModSection section) const
+    ItemMods textMods(ModSection section) const
     {
-        return ItemMods(lines_of(section), ModLineText{m_mod_line_table.get()});
+        return ItemMods(linesOf(section), ModLineText{m_mod_line_table.get()});
     }
     // All of them, in the order of ModSection.
-    std::array<ItemMods, kModSectionCount> text_mods() const;
+    std::array<ItemMods, kModSectionCount> textMods() const;
     // Every line that is summed, by id: those of the sections in the order
     // of ModSection, each section's in the order the game sent them, and
     // then the scourge lines. A search reads these, and nothing of the
     // table (ModSum, filters/modsmatcher.h).
-    const std::vector<ItemModLine> &mod_lines() const { return m_mod_lines; }
+    const std::vector<ItemModLine> &modLines() const { return m_mod_lines; }
     // The table the ids are of.
-    const std::shared_ptr<const ModLineTable> &mod_line_table() const { return m_mod_line_table; }
-    const std::vector<ItemSocket> &text_sockets() const { return m_text_sockets; }
+    const std::shared_ptr<const ModLineTable> &modLineTable() const { return m_mod_line_table; }
+    const std::vector<ItemSocket> &textSockets() const { return m_text_sockets; }
     // The damage of each element a weapon has, a range ("10-20"), by its place
     // among them; null past the last. Its type is the element: an
     // ElementalDamageType (itemconstants.h).
-    const ItemPropertyValue *elemental_damage(size_t index) const;
+    const ItemPropertyValue *elementalDamage(size_t index) const;
     // The number of a requirement, with "Strength", "Dexterity" and
     // "Intelligence" under "Str", "Dex" and "Int". A requirement whose name
     // is a pattern ("Level {0} in {1}", a level in a heist job) is under the
     // pattern as sent, with its first value: it is not the "Level" a
     // character needs, and no filter asks for it (#677).
     std::optional<int> requirement(const QString &name) const;
-    double DPS() const;
+    double dps() const;
     double pDPS() const;
     double eDPS() const;
     double cDPS() const;
-    int sockets_cnt() const { return m_sockets_cnt; }
-    int links_cnt() const { return m_links_cnt; }
+    int socketCount() const { return m_socket_count; }
+    int linkCount() const { return m_link_count; }
     const ItemSocketGroup &sockets() const { return m_sockets; }
     const ItemLocation &location() const { return m_location; }
     // Takes the fresh tab metadata after a tab-list reconciliation: `rebased`
     // is the location of one item of the source, rebased, and every item of
     // the source shares its place.
-    void SharePlaceOf(const ItemLocation &rebased) { m_location.sharePlaceOf(rebased); }
+    void sharePlaceOf(const ItemLocation &rebased) { m_location.sharePlaceOf(rebased); }
     const QString &note() const { return m_note; }
     // The price the note sets, or [Ignore] for "Do not index" (#663), parsed
     // once when the item is built; a null buyout when the note sets neither
     // (ParseItemNote returns an active buyout or a null one), so a type other
     // than inherit means the note prices it.
-    const Buyout &note_price() const { return m_note_price; }
+    const Buyout &notePrice() const { return m_note_price; }
     // The reply gave the item a maximum stack size. A ratio prices a lot, so
     // only on such an item is it a price: on any other the trade site lists
     // nothing (trade-ground-truth T19; for a tab's name, T11). The site's
     // own list of what its bulk exchange takes (T33) is on no surface the
     // application may read, and is narrower than this: an item that stacks
     // and is not on it is still read as priced by its ratio (#563).
-    bool Stacks() const { return m_stacks; }
-    bool HasNotePrice() const { return m_note_price.type != Buyout::BUYOUT_TYPE_INHERIT; }
+    bool stacks() const { return m_stacks; }
+    bool hasNotePrice() const { return m_note_price.type != Buyout::BUYOUT_TYPE_INHERIT; }
     const QString &category() const { return m_category; }
     // The item's class as the game writes it ("Belts"); empty for an item
     // whose base type the game data does not have.
-    const QString &item_class() const { return m_item_class; }
+    const QString &itemClass() const { return m_item_class; }
     int count() const { return m_count; }
     int ilvl() const { return m_ilvl; }
     // The tie-break every order of items ends on: name, then id (M3 D5).
@@ -328,7 +328,7 @@ public:
     bool operator<(const Item &other) const;
     // Whether Path of Building imports this item: decided by its item class
     // (GameData::ClassOf) when the item was built.
-    bool Wearable() const { return m_wearable; }
+    bool wearable() const { return m_wearable; }
     // The item as the game's Ctrl+Alt+C copies it, which Path of Building
     // and Awakened PoE Trade both read. The API sends no affix name, tier
     // or roll range, so each mod's header says only what kind of mod it is;
@@ -337,24 +337,24 @@ public:
     // (#551). The allocated nodes of a crucible tree are a section of their
     // own, each node under a header that names its tier; it is the last
     // section but for the note (#666).
-    QString GameText() const;
+    QString gameText() const;
 
 private:
-    void LoadInfluences(const poe::Item &item);
+    void loadInfluences(const poe::Item &item);
     // The side of the affix one of this item's lines shows: the game data's
     // answer for the item's class (GameData::SideOf).
     using SideOf = std::function<AffixSide(const QString &)>;
-    std::span<const ItemModLine> lines_of(ModSection section) const
+    std::span<const ItemModLine> linesOf(ModSection section) const
     {
         const auto lines = std::ranges::equal_range(m_mod_lines, section, {}, &ItemModLine::section);
         return {lines.begin(), lines.end()};
     }
-    void LoadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of);
-    const PropertyLine *property_line(const QString &name) const;
-    double attacks_per_second() const;
-    void LoadProperties(PropertyTable &table, const std::vector<poe::ItemProperty> &properties);
-    void LoadRequirements(PropertyTable &table, const std::vector<poe::ItemProperty> &requirements);
-    void LoadSockets(const std::vector<poe::ItemSocket> &sockets);
+    void loadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of);
+    const PropertyLine *propertyLine(const QString &name) const;
+    double attacksPerSecond() const;
+    void loadProperties(PropertyTable &table, const std::vector<poe::ItemProperty> &properties);
+    void loadRequirements(PropertyTable &table, const std::vector<poe::ItemProperty> &requirements);
+    void loadSockets(const std::vector<poe::ItemSocket> &sockets);
 
     QString m_name;
     ItemLocation m_location;
@@ -388,8 +388,8 @@ private:
     std::optional<poe::FrameType> m_frameType;
     int m_foil_variation{0}; // the API's foilVariation; 0 when it sends none
     QString m_icon;
-    int m_sockets_cnt{0};
-    int m_links_cnt{0};
+    int m_socket_count{0};
+    int m_link_count{0};
     ItemSocketGroup m_sockets;
     int m_count{1};
     int m_ilvl{0};

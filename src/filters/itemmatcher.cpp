@@ -20,6 +20,6 @@ bool ItemMatcher::matches(const Item &item)
 {
     return std::ranges::all_of(m_filters, [&item](Filter &filter) {
         return filter.mods ? filter.mods->matches(item)
-                           : MatchesFilter(item, *filter.spec, *filter.state);
+                           : matchesFilter(item, *filter.spec, *filter.state);
     });
 }

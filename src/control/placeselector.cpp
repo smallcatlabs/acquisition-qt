@@ -15,21 +15,21 @@ namespace {
     enum class Of { Both, Stash, Character };
 
     // What a field says of a place it says nothing of.
-    QJsonValue Nothing()
+    QJsonValue nothing()
     {
         return QJsonValue(QJsonValue::Undefined);
     }
 
     // The folder a tab is in; null where it is in none, or in one that
     // `inventory` does not know.
-    const ItemLocation *Folder(const ItemLocation &place, const LocationInventory &inventory)
+    const ItemLocation *folder(const ItemLocation &place, const LocationInventory &inventory)
     {
-        if (place.folder_id().isEmpty()) {
+        if (place.folderId().isEmpty()) {
             return nullptr;
         }
         const auto &known = inventory.entries();
-        const auto found = known.find({ItemLocationType::STASH, place.folder_id()});
-        return ((found != known.end()) && found->second.IsFolder()) ? &found->second : nullptr;
+        const auto found = known.find({ItemLocationType::STASH, place.folderId()});
+        return ((found != known.end()) && found->second.isFolder()) ? &found->second : nullptr;
     }
 
     // What the character list says of a character under one of its fields
@@ -37,10 +37,10 @@ namespace {
     // field's own type. Nothing of a character the list's fields are not
     // known of.
     template<auto Field>
-    QJsonValue Listed(const ItemLocation &place, const PlaceFacts &)
+    QJsonValue listed(const ItemLocation &place, const PlaceFacts &)
     {
         const auto &listing = place.listing();
-        return listing ? QJsonValue((*listing).*Field) : Nothing();
+        return listing ? QJsonValue((*listing).*Field) : nothing();
     }
 
     // One thing said of a place. A new thing to say of a place, and to
@@ -84,7 +84,7 @@ namespace {
                    RowKeyKind::Text,
                    Of::Both,
                    [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
-                       return PlaceName(place);
+                       return placeName(place);
                    },
                    "the name of the stash tab or of the character; places that share a name are "
                    "all meant"},
@@ -92,7 +92,7 @@ namespace {
                    RowKeyKind::Text,
                    Of::Stash,
                    [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
-                       return place.tab_type();
+                       return place.tabType();
                    },
                    "the type of the stash tab as the game names it: `PremiumStash`, `QuadStash`, "
                    "`MapStash` and so on"},
@@ -100,8 +100,8 @@ namespace {
                    RowKeyKind::Text,
                    Of::Stash,
                    [](const ItemLocation &place, const PlaceFacts &facts) -> QJsonValue {
-                       const ItemLocation *folder = Folder(place, facts.inventory);
-                       return folder ? QJsonValue(PlaceName(*folder)) : Nothing();
+                       const ItemLocation *folder = ::folder(place, facts.inventory);
+                       return folder ? QJsonValue(placeName(*folder)) : nothing();
                    },
                    "the name of the folder the tab is in, and nothing for a tab that is in none. "
                    "A folder is no place and has no row: its name under this key means the tabs "
@@ -110,7 +110,7 @@ namespace {
                    RowKeyKind::Number,
                    Of::Stash,
                    [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
-                       return place.tab_index();
+                       return place.tabIndex();
                    },
                    "the tab's position in the stash as the game counts it, from 0: the window "
                    "writes one more before the tab's name, `#16` for 15"},
@@ -118,8 +118,8 @@ namespace {
                    RowKeyKind::Text,
                    Of::Stash,
                    [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
-                       const QString sent = place.colour_sent();
-                       return sent.isEmpty() ? Nothing() : QJsonValue(sent);
+                       const QString sent = place.colourSent();
+                       return sent.isEmpty() ? nothing() : QJsonValue(sent);
                    },
                    "the tab's colour as the game sends it, hexadecimal digits (`7c5436`): six "
                    "of them, or for some old tabs two or four, which stand for the last digits "
@@ -128,13 +128,13 @@ namespace {
                    RowKeyKind::Flag,
                    Of::Stash,
                    [](const ItemLocation &place, const PlaceFacts &) -> QJsonValue {
-                       return place.is_public();
+                       return place.isPublic();
                    },
                    "true for a tab the game's stash list says is public, false for the others"},
         PlaceField{"class",
                    RowKeyKind::Text,
                    Of::Character,
-                   &Listed<&ItemLocation::CharacterListing::class_name>,
+                   &listed<&ItemLocation::CharacterListing::class_name>,
                    "the character's class as the game names it, verbatim: the ascendancy once "
                    "the character has one (`Necromancer`), and in Path of Exile 2 names such as "
                    "`Witch3`. This and the five keys after it are what the game's character "
@@ -143,29 +143,29 @@ namespace {
         PlaceField{"level",
                    RowKeyKind::Number,
                    Of::Character,
-                   &Listed<&ItemLocation::CharacterListing::level>,
+                   &listed<&ItemLocation::CharacterListing::level>,
                    "the character's level"},
         PlaceField{"current",
                    RowKeyKind::Flag,
                    Of::Character,
-                   &Listed<&ItemLocation::CharacterListing::current>,
+                   &listed<&ItemLocation::CharacterListing::current>,
                    "true for a character the game's list marks as `current`, false for the "
                    "others"},
         PlaceField{"ruthless",
                    RowKeyKind::Flag,
                    Of::Character,
-                   &Listed<&ItemLocation::CharacterListing::ruthless>,
+                   &listed<&ItemLocation::CharacterListing::ruthless>,
                    "true for a character the list marks as `ruthless`, which only Path of Exile "
                    "1 does; false for the others"},
         PlaceField{"expired",
                    RowKeyKind::Flag,
                    Of::Character,
-                   &Listed<&ItemLocation::CharacterListing::expired>,
+                   &listed<&ItemLocation::CharacterListing::expired>,
                    "true for a character the list marks as `expired`, false for the others"},
         PlaceField{"deleted",
                    RowKeyKind::Flag,
                    Of::Character,
-                   &Listed<&ItemLocation::CharacterListing::deleted>,
+                   &listed<&ItemLocation::CharacterListing::deleted>,
                    "true for a character the list marks as `deleted`, false for the others. "
                    "The game lists it, so it is a place like any other"},
         PlaceField{"checked",
@@ -198,7 +198,7 @@ namespace {
                        // ISO 8601 in UTC, to the second: `2026-12-30T10:11:12Z`.
                        const QDateTime at = facts.fetched(place);
                        return at.isValid() ? QJsonValue(at.toUTC().toString(Qt::ISODate))
-                                           : Nothing();
+                                           : nothing();
                    },
                    "when the items of the place were fetched from the game, which is how old "
                    "its `items` are: a time in UTC, `2026-12-30T10:11:12Z`, which Acquisition "
@@ -208,18 +208,18 @@ namespace {
     };
 
     // What `field` says of `place`: nothing of a place it is not of.
-    QJsonValue Said(const PlaceField &field, const ItemLocation &place, const PlaceFacts &facts)
+    QJsonValue said(const PlaceField &field, const ItemLocation &place, const PlaceFacts &facts)
     {
         const bool character = place.type() == ItemLocationType::CHARACTER;
         if ((field.of == Of::Stash && character) || (field.of == Of::Character && !character)) {
-            return Nothing();
+            return nothing();
         }
         return field.read(place, facts);
     }
 
     // The keys of a place's row, which are those of the argument: the table,
     // as the rule that selects rows takes it (rowselector.h).
-    const std::vector<RowKey> &PlaceKeys()
+    const std::vector<RowKey> &placeKeys()
     {
         static const std::vector<RowKey> keys = [] {
             std::vector<RowKey> listed;
@@ -235,14 +235,14 @@ namespace {
     // for the fields `wanted` says. A field that says nothing of the place
     // is left out.
     template<typename Wanted>
-    QJsonObject Row(const ItemLocation &place, const PlaceFacts &facts, Wanted wanted)
+    QJsonObject row(const ItemLocation &place, const PlaceFacts &facts, Wanted wanted)
     {
         QJsonObject row;
         for (const PlaceField &field : kPlaceFields) {
             if (!wanted(field)) {
                 continue;
             }
-            if (const QJsonValue said = Said(field, place, facts); !said.isUndefined()) {
+            if (const QJsonValue said = ::said(field, place, facts); !said.isUndefined()) {
                 row.insert(field.key, said);
             }
         }
@@ -251,12 +251,12 @@ namespace {
 
 } // namespace
 
-QString PlaceName(const ItemLocation &place)
+QString placeName(const ItemLocation &place)
 {
-    return (place.type() == ItemLocationType::CHARACTER) ? place.character() : place.tab_label();
+    return (place.type() == ItemLocationType::CHARACTER) ? place.character() : place.tabLabel();
 }
 
-const ControlArgument &PlacesArgument()
+const ControlArgument &placesArgument()
 {
     static const ControlArgument argument = [] {
         // In full, for `help`; the list of the tools has the keys by their
@@ -279,7 +279,7 @@ const ControlArgument &PlacesArgument()
         for (const PlaceField &field : kPlaceFields) {
             detail += QString(" `%1` (%2%3%4): %5.")
                           .arg(field.key,
-                               RowKindWord(field.kind),
+                               rowKindWord(field.kind),
                                (field.of == Of::Stash)
                                    ? ", of a stash tab"
                                    : ((field.of == Of::Character) ? ", of a character" : ""),
@@ -299,24 +299,24 @@ const ControlArgument &PlacesArgument()
               QString("Which stash tabs and characters are meant, by what their rows of the "
                       "tool `places` say: one JSON object with any of the keys %1. The keys "
                       "narrow each other, and {} means every place.")
-                  .arg(RowKeysListed(PlaceKeys()))}},
+                  .arg(rowKeysListed(placeKeys()))}},
             false,
             detail};
     }();
     return argument;
 }
 
-QJsonObject PlaceRow(const ItemLocation &place, const PlaceFacts &facts)
+QJsonObject placeRow(const ItemLocation &place, const PlaceFacts &facts)
 {
-    return Row(place, facts, [](const PlaceField &) { return true; });
+    return row(place, facts, [](const PlaceField &) { return true; });
 }
 
-std::expected<PlaceSelection, QString> SelectPlaces(const QJsonValue &argument,
+std::expected<PlaceSelection, QString> selectPlaces(const QJsonValue &argument,
                                                     const PlaceFacts &facts)
 {
     // The rule is the one every row is selected by (rowselector.h): what is
     // asked is read there, and a place answers by its row.
-    auto asked = RowSelector::Read(PlacesArgument().name, PlaceKeys(), argument);
+    auto asked = RowSelector::read(placesArgument().name, placeKeys(), argument);
     if (!asked) {
         return std::unexpected(asked.error());
     }
@@ -326,10 +326,10 @@ std::expected<PlaceSelection, QString> SelectPlaces(const QJsonValue &argument,
     PlaceSelection selection;
     selection.every = asked->asksNothing();
     for (const auto &[_, place] : facts.inventory.entries()) {
-        if (!place.IsValid() || place.IsFolder()) {
+        if (!place.isValid() || place.isFolder()) {
             continue;
         }
-        const QJsonObject row = Row(place, facts, [&asked](const PlaceField &field) {
+        const QJsonObject row = ::row(place, facts, [&asked](const PlaceField &field) {
             return asked->asks(field.key);
         });
         asked->sees(row);

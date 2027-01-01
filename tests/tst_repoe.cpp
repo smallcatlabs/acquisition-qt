@@ -213,7 +213,7 @@ namespace {
 
     QString categoryOf(const RePoE &repoe)
     {
-        return repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category();
+        return repoe.game_data()->classOf(kBaseType, poe::FrameType::Rare, std::nullopt).category();
     }
 
     // The side the loaded game data gives the ring's life line, which only
@@ -221,7 +221,7 @@ namespace {
     AffixSide lifeSide(const RePoE &repoe)
     {
         const auto data = repoe.game_data();
-        return data->SideOf(data->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt),
+        return data->sideOf(data->classOf(kBaseType, poe::FrameType::Rare, std::nullopt),
                             "+52 to maximum Life");
     }
 
@@ -237,7 +237,7 @@ void RePoETest::versionFailureLoadsLocalFilesAndFinishes()
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
 
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     QCOMPARE(network.count(), 1);
     QCOMPARE(requestedFile(network.sent(0)), QString("version.txt"));
     // The request carries a transfer timeout.
@@ -246,9 +246,9 @@ void RePoETest::versionFailureLoadsLocalFilesAndFinishes()
     network.sent(0).reply->finish({}, 0, QNetworkReply::HostNotFoundError);
 
     QCOMPARE(finished.count(), 1);
-    QVERIFY(repoe.IsInitialized());
+    QVERIFY(repoe.isInitialized());
     QCOMPARE(network.count(), 1);
-    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
+    QCOMPARE(repoe.game_data()->classOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("local rings"));
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
 }
@@ -266,7 +266,7 @@ void RePoETest::savedFilesAreUsedAtOnceAndANewerExportAtTheNextStart()
         FakeNetworkManager network;
         RePoE repoe(network);
         QSignalSpy finished(&repoe, &RePoE::finished);
-        repoe.Init(temp.path(), poe::Game::PathOfExile1);
+        repoe.init(temp.path(), poe::Game::PathOfExile1);
         QCOMPARE(finished.count(), 1);
         const auto data = repoe.game_data();
         QVERIFY(data);
@@ -284,7 +284,7 @@ void RePoETest::savedFilesAreUsedAtOnceAndANewerExportAtTheNextStart()
 
     FakeNetworkManager network;
     RePoE repoe(network);
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     QVERIFY(repoe.game_data());
     QCOMPARE(categoryOf(repoe), QString("new rings"));
     QCOMPARE(serve(network, "v2", {}), QStringList());
@@ -300,7 +300,7 @@ void RePoETest::closingDuringADownloadLeavesTheSavedFilesUsable()
     {
         FakeNetworkManager network;
         RePoE repoe(network);
-        repoe.Init(temp.path(), poe::Game::PathOfExile1);
+        repoe.init(temp.path(), poe::Game::PathOfExile1);
         network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, "v2");
         network.sent(1).reply->finish({},
                                       200,
@@ -311,7 +311,7 @@ void RePoETest::closingDuringADownloadLeavesTheSavedFilesUsable()
 
     FakeNetworkManager network;
     RePoE repoe(network);
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     QVERIFY(repoe.game_data());
     QCOMPARE(categoryOf(repoe), QString("saved rings"));
     QCOMPARE(serve(network, "v2", dataFiles("New Rings")).size(), kDataFiles.size());
@@ -333,7 +333,7 @@ void RePoETest::filesWithoutARecordedVersionWaitForTheDownload()
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
     QSignalSpy installed(&repoe, &RePoE::updateInstalled);
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     QVERIFY(!repoe.game_data());
     QCOMPARE(serve(network, "v2", dataFiles("New Rings")).size(), kDataFiles.size());
 
@@ -353,7 +353,7 @@ void RePoETest::filesWithoutARecordedVersionAreUsedWhenTheDownloadFails()
     FakeNetworkManager network;
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     QVERIFY(!repoe.game_data());
     // The wait is bounded by the request's own timeout.
     QVERIFY(network.sent(0).request.transferTimeoutAsDuration().count() > 0);
@@ -374,7 +374,7 @@ void RePoETest::version404WritesNothingAndFinishes()
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
 
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     QCOMPARE(network.count(), 1);
     network.sent(0).reply->finish({},
                                   404,
@@ -387,7 +387,7 @@ void RePoETest::version404WritesNothingAndFinishes()
     QCOMPARE(network.count(), 1);
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
     QCOMPARE(repoeTree(temp.path()), expectedTree());
-    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
+    QCOMPARE(repoe.game_data()->classOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("rings before 404"));
 }
 
@@ -405,7 +405,7 @@ void RePoETest::dataFileFailureKeepsOldFilesAndFinishes()
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
 
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, "v2");
 
     // The first data file arrives; the second fails.
@@ -420,7 +420,7 @@ void RePoETest::dataFileFailureKeepsOldFilesAndFinishes()
     network.sent(2).reply->finish({}, 503, QNetworkReply::ServiceUnavailableError, "busy");
 
     QCOMPARE(finished.count(), 1);
-    QVERIFY(repoe.IsInitialized());
+    QVERIFY(repoe.isInitialized());
     QCOMPARE(network.count(), 3);
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
     for (const auto &name : kDataFiles) {
@@ -428,7 +428,7 @@ void RePoETest::dataFileFailureKeepsOldFilesAndFinishes()
     }
     // No partial download is left behind.
     QCOMPARE(repoeTree(temp.path()), expectedTree());
-    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
+    QCOMPARE(repoe.game_data()->classOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("old rings"));
 }
 
@@ -441,7 +441,7 @@ void RePoETest::successfulUpdateWritesFilesAndVersion()
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
 
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, "v3");
 
     const auto fresh = dataFiles("Fresh Rings");
@@ -460,13 +460,13 @@ void RePoETest::successfulUpdateWritesFilesAndVersion()
     QCOMPARE(requested, expected_requests);
 
     QCOMPARE(finished.count(), 1);
-    QVERIFY(repoe.IsInitialized());
+    QVERIFY(repoe.isInitialized());
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v3"));
     for (const auto &[name, data] : fresh) {
         QCOMPARE(readFile(temp.filePath("repoe/" + name)), data);
     }
     QCOMPARE(repoeTree(temp.path()), expectedTree());
-    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
+    QCOMPARE(repoe.game_data()->classOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("fresh rings"));
     // The mods were downloaded and read with the rest.
     QCOMPARE(lifeSide(repoe), AffixSide::Prefix);
@@ -489,7 +489,7 @@ void RePoETest::anInstallationWithoutTheModsDownloadsThem()
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
 
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, "v1");
 
     const auto fresh = dataFiles("Rings After The Upgrade");
@@ -508,7 +508,7 @@ void RePoETest::anInstallationWithoutTheModsDownloadsThem()
     QCOMPARE(finished.count(), 1);
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
     QCOMPARE(repoeTree(temp.path()), expectedTree());
-    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
+    QCOMPARE(repoe.game_data()->classOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("rings after the upgrade"));
     QCOMPARE(lifeSide(repoe), AffixSide::Prefix);
 }
@@ -529,16 +529,16 @@ void RePoETest::withoutTheModsAndWithoutTheNetworkItRunsOn()
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
 
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     network.sent(0).reply->finish({}, 0, QNetworkReply::HostNotFoundError);
 
     QCOMPARE(finished.count(), 1);
-    QVERIFY(repoe.IsInitialized());
+    QVERIFY(repoe.isInitialized());
     QCOMPARE(network.count(), 1);
     QCOMPARE(repoeTree(temp.path()), before);
-    QCOMPARE(repoe.game_data()->ClassOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
+    QCOMPARE(repoe.game_data()->classOf(kBaseType, poe::FrameType::Rare, std::nullopt).category(),
              QString("rings before the upgrade"));
-    QVERIFY(repoe.game_data()->IsModName("+# to maximum Life"));
+    QVERIFY(repoe.game_data()->isModName("+# to maximum Life"));
     QCOMPARE(lifeSide(repoe), AffixSide::Undecided);
 }
 
@@ -571,12 +571,12 @@ void RePoETest::aBadExportIsNotKept()
     FakeNetworkManager network;
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     QCOMPARE(serve(network, "v2", bad).size(), kDataFiles.size());
 
     QCOMPARE(finished.count(), 1);
     QCOMPARE(categoryOf(repoe), QString("good rings"));
-    QVERIFY(repoe.game_data()->IsModName("+# to maximum Life"));
+    QVERIFY(repoe.game_data()->isModName("+# to maximum Life"));
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("v1"));
     for (const auto &[name, data] : dataFiles("Good Rings")) {
         QCOMPARE(readFile(temp.filePath("repoe/" + name)), data);
@@ -597,7 +597,7 @@ void RePoETest::aBadExportSavedByAnEarlierVersionIsReplaced()
 
     FakeNetworkManager network;
     RePoE repoe(network);
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     QCOMPARE(serve(network, "v1", dataFiles("Filled Rings")).size(), kDataFiles.size());
     QCOMPARE(categoryOf(repoe), QString("filled rings"));
 }
@@ -612,21 +612,21 @@ void RePoETest::theSameVersionWithItsNamesFilledIsTaken()
     {
         FakeNetworkManager network;
         RePoE repoe(network);
-        repoe.Init(temp.path(), poe::Game::PathOfExile1);
+        repoe.init(temp.path(), poe::Game::PathOfExile1);
         serve(network, "1.0.0.5.3", withoutNames(dataFiles("Nameless Rings")));
-        QVERIFY(repoe.IsInitialized());
-        QVERIFY(!repoe.game_data()->IsModName("+# to maximum Life"));
+        QVERIFY(repoe.isInitialized());
+        QVERIFY(!repoe.game_data()->isModName("+# to maximum Life"));
     }
 
     FakeNetworkManager network;
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     QCOMPARE(serve(network, "1.0.0.5.3", dataFiles("Filled Rings")).size(), kDataFiles.size());
 
     QCOMPARE(finished.count(), 1);
     QCOMPARE(categoryOf(repoe), QString("filled rings"));
-    QVERIFY(repoe.game_data()->IsModName("+# to maximum Life"));
+    QVERIFY(repoe.game_data()->isModName("+# to maximum Life"));
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("1.0.0.5.3"));
     QCOMPARE(repoeTree(temp.path()), expectedTree());
 }
@@ -647,7 +647,7 @@ void RePoETest::withNoGoodFilesAnExportWithoutNamesIsUsedButNotRecorded()
     FakeNetworkManager network;
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     serve(network, "v1", withoutNames(dataFiles("Nameless Rings")));
 
     QCOMPARE(finished.count(), 1);
@@ -670,7 +670,7 @@ void RePoETest::pathOfExile2sFilesAreItsOwn()
     FakeNetworkManager network;
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
-    repoe.Init(temp.path(), poe::Game::PathOfExile2);
+    repoe.init(temp.path(), poe::Game::PathOfExile2);
     QCOMPARE(requestedFile(network.sent(0)), QString("poe2/version.txt"));
     const auto files = poe2DataFiles("Second Game Rings");
     QStringList expected_requests;
@@ -682,7 +682,7 @@ void RePoETest::pathOfExile2sFilesAreItsOwn()
 
     QCOMPARE(finished.count(), 1);
     QCOMPARE(categoryOf(repoe), QString("second game rings"));
-    QVERIFY(repoe.game_data()->IsModName("+# to maximum Life"));
+    QVERIFY(repoe.game_data()->isModName("+# to maximum Life"));
 
     QCOMPARE(readFile(temp.filePath("repoe/version.txt")), QByteArray("3.30"));
     for (const auto &[name, data] : dataFiles("First Game Rings")) {
@@ -715,10 +715,10 @@ void RePoETest::pathOfExile1sFilesAreUsedAsTheyAreBesidePathOfExile2s()
     const auto load = [&](poe::Game game, const QByteArray &version, int &requests) {
         FakeNetworkManager network;
         RePoE repoe(network);
-        repoe.Init(temp.path(), game);
+        repoe.init(temp.path(), game);
         network.sent(0).reply->finish({}, 200, QNetworkReply::NoError, version);
         requests = network.count();
-        return repoe.IsInitialized() ? categoryOf(repoe) : QString("(not loaded)");
+        return repoe.isInitialized() ? categoryOf(repoe) : QString("(not loaded)");
     };
     int requests = 0;
     QCOMPARE(load(poe::Game::PathOfExile1, "3.30", requests), QString("first game rings"));
@@ -738,10 +738,10 @@ void RePoETest::anExportOfPathOfExile2ThatNamesNoModsIsNotKept()
     const auto start = [&](const QByteArray &version, const std::map<QString, QByteArray> &files) {
         FakeNetworkManager network;
         RePoE repoe(network);
-        repoe.Init(temp.path(), poe::Game::PathOfExile2);
+        repoe.init(temp.path(), poe::Game::PathOfExile2);
         serve(network, version, files);
         return QString("%1, %2 requests, recorded: %3")
-            .arg(repoe.IsInitialized() ? categoryOf(repoe) : QString("(not loaded)"))
+            .arg(repoe.isInitialized() ? categoryOf(repoe) : QString("(not loaded)"))
             .arg(network.count())
             .arg(QString::fromUtf8(readFile(temp.filePath("repoe/poe2/version.txt"))));
     };
@@ -767,13 +767,13 @@ void RePoETest::pathOfExile1sGameDataHasTheLegacyReferenceWithoutADownload()
     FakeNetworkManager network;
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
-    repoe.Init(temp.path(), poe::Game::PathOfExile1);
+    repoe.init(temp.path(), poe::Game::PathOfExile1);
     network.sent(0).reply->finish({}, 0, QNetworkReply::HostNotFoundError);
 
     QCOMPARE(finished.count(), 1);
     QCOMPARE(network.count(), 1);
     QVERIFY(repoe.game_data()->errors().isEmpty());
-    QCOMPARE(repoe.game_data()->legacy_reference().UniquesNamed("Kaom's Heart").size(), size_t(1));
+    QCOMPARE(repoe.game_data()->legacyReference().uniquesNamed("Kaom's Heart").size(), size_t(1));
     QCOMPARE(repoeTree(temp.path()), expectedTree());
 }
 
@@ -787,12 +787,12 @@ void RePoETest::pathOfExile2sGameDataHasNoLegacyReference()
     FakeNetworkManager network;
     RePoE repoe(network);
     QSignalSpy finished(&repoe, &RePoE::finished);
-    repoe.Init(temp.path(), poe::Game::PathOfExile2);
+    repoe.init(temp.path(), poe::Game::PathOfExile2);
     serve(network, "1.0", poe2DataFiles("Second Game Rings"));
 
     QCOMPARE(finished.count(), 1);
     QVERIFY(repoe.game_data()->errors().isEmpty());
-    QVERIFY(repoe.game_data()->legacy_reference().uniques().empty());
+    QVERIFY(repoe.game_data()->legacyReference().uniques().empty());
 }
 
 ACQ_TEST_GUILESS_MAIN(RePoETest)

@@ -16,7 +16,7 @@
 class SessionIdentity
 {
 public:
-    static std::optional<SessionIdentity> Make(QString account, QString realm, QString league)
+    static std::optional<SessionIdentity> make(QString account, QString realm, QString league)
     {
         if (account.isEmpty() || realm.isEmpty() || league.isEmpty()) {
             return std::nullopt;

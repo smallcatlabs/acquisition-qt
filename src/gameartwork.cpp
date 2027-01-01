@@ -36,7 +36,7 @@ namespace {
     constexpr int SOCKET_MARGIN = 6;
 
     // The game's name of each image, by the application's file.
-    std::map<QString, QString> GameNames()
+    std::map<QString, QString> gameNames()
     {
         std::map<QString, QString> names{
             {"sockets/Socket_S.png", "ItemsSocketRed"},
@@ -72,7 +72,7 @@ namespace {
         QRect rect;
     };
 
-    std::map<QString, Place> ReadIndex(const QByteArray &index)
+    std::map<QString, Place> readIndex(const QByteArray &index)
     {
         std::map<QString, Place> places;
         for (const QByteArray &line : index.split('\n')) {
@@ -97,7 +97,7 @@ namespace {
 
     // The game's image as the tooltip draws `file`: as large as the
     // application's own, and turned where that one stands upright.
-    QImage Fitted(QImage image, const QString &file)
+    QImage fitted(QImage image, const QString &file)
     {
         const QSize size = QImageReader(":/" + file).size();
         if ((image.width() > image.height()) && (size.width() < size.height())) {
@@ -162,9 +162,9 @@ QCoro::Task<std::expected<GameArtwork::Images, QString>> GameArtwork::fetchImage
     if (!index) {
         co_return std::unexpected(index.error());
     }
-    const std::map<QString, Place> places = ReadIndex(*index);
+    const std::map<QString, Place> places = readIndex(*index);
     std::map<QString, std::vector<std::pair<QString, QRect>>> files_by_sheet;
-    for (const auto &[file, name] : GameNames()) {
+    for (const auto &[file, name] : gameNames()) {
         const auto place = places.find(name);
         if (place == places.end()) {
             co_return std::unexpected("the game's index has no " + name);
@@ -183,7 +183,7 @@ QCoro::Task<std::expected<GameArtwork::Images, QString>> GameArtwork::fetchImage
             if (rect.isEmpty() || !sheet.rect().contains(rect)) {
                 co_return std::unexpected(sheet_name + " does not hold " + file);
             }
-            images.emplace(file, Fitted(sheet.copy(rect), file));
+            images.emplace(file, fitted(sheet.copy(rect), file));
         }
     }
     co_return images;

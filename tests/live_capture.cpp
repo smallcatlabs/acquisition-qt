@@ -188,10 +188,10 @@ namespace {
                 fail("login was refused: " + error->text());
                 return;
             }
-            const QString refusal = LiveSessionRefusal(m_access.identity().account(),
+            const QString refusal = liveSessionRefusal(m_access.identity().account(),
                                                        m_account,
                                                        m_access.shop().threads(),
-                                                       m_access.shop().auto_update());
+                                                       m_access.shop().autoUpdate());
             if (!refusal.isEmpty()) {
                 fail(refusal);
                 return;
@@ -219,7 +219,7 @@ namespace {
                 return;
             }
             connect(&m_access.itemsManager(),
-                    &ItemsManager::RefreshFinished,
+                    &ItemsManager::refreshFinished,
                     this,
                     &Capture::onRefreshFinished);
             say("Logged in to '" + m_league + "'; refreshing every tab.");
@@ -275,7 +275,7 @@ namespace {
                 m_succeeded = false;
                 say("FAILED: the main window has no item tree to write down");
             } else if (!m_out.isEmpty()) {
-                const QString problem = WriteLiveRecord(m_access.mainWindow(), *tree, QDir(m_out));
+                const QString problem = writeLiveRecord(m_access.mainWindow(), *tree, QDir(m_out));
                 m_succeeded = m_succeeded && problem.isEmpty();
                 // Where they are, not what they hold: the rows name the
                 // user's tabs and characters.
@@ -333,8 +333,8 @@ int main(int argc, char *argv[])
     parser.process(a);
     // The directory and the account are local settings: given here, or set
     // once in the environment so that they are not typed into commands.
-    const QString dir_given = LiveSetting(parser.value(option_data_dir), "ACQ_LIVE_DIR");
-    const QString account = LiveSetting(parser.value(option_account), "ACQ_LIVE_ACCOUNT");
+    const QString dir_given = liveSetting(parser.value(option_data_dir), "ACQ_LIVE_DIR");
+    const QString account = liveSetting(parser.value(option_account), "ACQ_LIVE_ACCOUNT");
     if (dir_given.isEmpty() || account.isEmpty() || !parser.isSet(option_league)) {
         say("FAILED: --league is required, and so are --data-dir and --account unless "
             "ACQ_LIVE_DIR and ACQ_LIVE_ACCOUNT are set");
@@ -347,32 +347,32 @@ int main(int argc, char *argv[])
     }
 
     const QDir dir(dir_given);
-    const QString refusal = LiveDirectoryRefusal(dir, account, PlatformDataRoots());
+    const QString refusal = liveDirectoryRefusal(dir, account, platformDataRoots());
     if (!refusal.isEmpty()) {
         say("FAILED: " + refusal);
         return EXIT_FAILURE;
     }
     // The source tree this program was built from, as it is now.
-    const QString branch_refusal = LiveBranchRefusal(QDir(ACQ_SOURCE_DIR));
+    const QString branch_refusal = liveBranchRefusal(QDir(ACQ_SOURCE_DIR));
     if (!branch_refusal.isEmpty()) {
         say("FAILED: " + branch_refusal);
         return EXIT_FAILURE;
     }
     if (parser.isSet(option_poe2)) {
-        const QString refresh_refusal = LiveAutoRefreshRefusal(dir);
+        const QString refresh_refusal = liveAutoRefreshRefusal(dir);
         if (!refresh_refusal.isEmpty()) {
             say("FAILED: " + refresh_refusal);
             return EXIT_FAILURE;
         }
     }
     if (parser.isSet(option_out)) {
-        QStringList forbidden = PlatformDataRoots() << ACQ_SOURCE_DIR;
+        QStringList forbidden = platformDataRoots() << ACQ_SOURCE_DIR;
         // The replies of a Path of Exile 2 capture are stored nowhere in the
         // live directory.
         if (parser.isSet(option_poe2)) {
             forbidden << dir.absolutePath();
         }
-        const QString out_refusal = LiveOutputRefusal(QDir(parser.value(option_out)), forbidden);
+        const QString out_refusal = liveOutputRefusal(QDir(parser.value(option_out)), forbidden);
         if (!out_refusal.isEmpty()) {
             say("FAILED: " + out_refusal);
             return EXIT_FAILURE;
@@ -384,9 +384,9 @@ int main(int argc, char *argv[])
     }
 
     // One instance per data directory, as in src/main.cpp.
-    const auto lock = LockDataDirectory(dir);
+    const auto lock = lockDataDirectory(dir);
     if (!lock) {
-        say("FAILED: " + DataDirLockRefusal(dir));
+        say("FAILED: " + dataDirLockRefusal(dir));
         return EXIT_FAILURE;
     }
 

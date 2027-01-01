@@ -25,8 +25,8 @@ area = "refresh"
 kind = "logic"
 file = "src/refreshworker.cpp"
 what = "Refresh Checked selects the tabs that are NOT checked"
-old = 'if (tab.IsValid() && !tab.IsFolder() && m_buyout_manager.GetRefreshChecked(tab)) {'
-new = 'if (tab.IsValid() && !tab.IsFolder() && !m_buyout_manager.GetRefreshChecked(tab)) {'
+old = 'if (tab.isValid() && !tab.isFolder() && m_buyout_manager.getRefreshChecked(tab)) {'
+new = 'if (tab.isValid() && !tab.isFolder() && !m_buyout_manager.getRefreshChecked(tab)) {'
 
 [[mutant]]
 id = "REF02"
@@ -44,9 +44,9 @@ kind = "edge"
 file = "src/refreshworker.cpp"
 what = "A stash whose payload fails to parse is skipped but not counted as received (the refresh never finishes)"
 old = '''
-SkippedSource{FetchSourceKey::ForLocation(location), result.error()});
+SkippedSource{FetchSourceKey::forLocation(location), result.error()});
             ++m_stashes_received;'''
-new = 'SkippedSource{FetchSourceKey::ForLocation(location), result.error()});'
+new = 'SkippedSource{FetchSourceKey::forLocation(location), result.error()});'
 
 [[mutant]]
 id = "REF04"
@@ -54,7 +54,7 @@ area = "refresh"
 kind = "wiring"
 file = "src/refreshworker.cpp"
 what = "An accepted stash/character reply is no longer handed to the persistence lane (refreshed items are lost on restart)"
-old = 'PersistReply(live, reply);'
+old = 'persistReply(live, reply);'
 new = 'Q_UNUSED(live); Q_UNUSED(reply);'
 
 [[mutant]]
@@ -71,8 +71,8 @@ id = "REF06"
 area = "refresh"
 kind = "wiring"
 file = "src/itemsmanager.cpp"
-what = "ItemsManager applies a tab delta but does not re-emit TabRefreshed (the window is not told of refreshed tabs until the end)"
-old = 'emit TabRefreshed(location, items);'
+what = "ItemsManager applies a tab delta but does not re-emit tabRefreshed (the window is not told of refreshed tabs until the end)"
+old = 'emit tabRefreshed(location, items);'
 new = ''
 
 [[mutant]]
@@ -90,7 +90,7 @@ area = "refresh"
 kind = "edge"
 file = "src/refreshworker.cpp"
 what = "After a refresh, surviving stash items are not rebased onto fresh tab metadata (a renamed tab keeps its old name on unrefreshed items)"
-old = 'RebaseItemLocations(ItemLocationType::STASH);'
+old = 'rebaseItemLocations(ItemLocationType::STASH);'
 new = ''
 
 [[mutant]]
@@ -102,7 +102,7 @@ what = "The automatic-refresh gate is inverted: the timer refreshes only when th
 old = 'if (!may()) {'
 new = 'if (may()) {'
 
-# The check after an await (F28): ProcessIfLive, and the one fetch coroutine
+# The check after an await (F28): processIfLive, and the one fetch coroutine
 # that calls it. At the call the bug is the token of the update that is active
 # now in place of the fetch's own: the two are the same token until the
 # fetch's update has ended and another has begun, so only a reply that arrives
@@ -116,8 +116,8 @@ area = "refresh"
 kind = "wiring"
 file = "src/refreshworker.cpp"
 what = "A reply that arrives after its update has ended is taken as a reply of the update that is active then (a list replaces the stored one; a stash or a character is saved, applied and counted)"
-old = 'ProcessIfLive(token, [&](const LiveReply &live) { handle(live, result); });'
-new = 'ProcessIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { handle(live, result); });'
+old = 'processIfLive(token, [&](const LiveReply &live) { handle(live, result); });'
+new = 'processIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { handle(live, result); });'
 
 [[mutant]]
 id = "REF14"
@@ -168,8 +168,8 @@ area = "network"
 kind = "wiring"
 file = "src/util/networkmanager.cpp"
 what = "A 401 on a bearer request no longer raises bearerRejected (an expired token is never renewed on rejection)"
-old = 'if (RateLimit::ParseStatus(reply) == 401) {'
-new = 'if (RateLimit::ParseStatus(reply) == 403) {'
+old = 'if (RateLimit::parseStatus(reply) == 401) {'
+new = 'if (RateLimit::parseStatus(reply) == 403) {'
 
 [[mutant]]
 id = "NET05"
@@ -178,7 +178,7 @@ kind = "logic"
 file = "src/ratelimit/policypump.cpp"
 what = "After a 429 the policy is not held until Retry-After (the retry goes out immediately)"
 old = '''
-HoldUntil(m_scheduler.Now()
+holdUntil(m_scheduler.now()
                           + std::chrono::seconds(*retry_after + RETRY_BUCKET_PAD_SECS
                                                  + RETRY_BUFFER_SECS));'''
 new = ''
@@ -189,8 +189,8 @@ area = "network"
 kind = "edge"
 file = "src/ratelimit/ratelimiter.cpp"
 what = "The endpoint-setup cooldown comparison is inverted (fails fast after the cooldown, re-probes during it)"
-old = 'if (m_scheduler.Now() < cooldown->second.cooldown_until) {'
-new = 'if (m_scheduler.Now() > cooldown->second.cooldown_until) {'
+old = 'if (m_scheduler.now() < cooldown->second.cooldown_until) {'
+new = 'if (m_scheduler.now() > cooldown->second.cooldown_until) {'
 
 [[mutant]]
 id = "NET07"
@@ -253,7 +253,7 @@ kind = "edge"
 file = "src/filters/filtermatchers.cpp"
 what = "An item that lacks the property passes a min/max filter on it"
 old = '''
-return payload.absent ? Within(*payload.absent, state.min, state.max)
+return payload.absent ? within(*payload.absent, state.min, state.max)
                               : (!state.min.has_value() && !state.max.has_value());'''
 new = '''
 return true;'''
@@ -283,7 +283,7 @@ kind = "edge"
 file = "src/search.cpp"
 what = "Filters that take no part are asked of the items all the same (switched-off groups still apply)"
 old = '''
-            if (TakesPart(index)) {
+            if (takesPart(index)) {
                 m_matcher->add('''
 new = '''
             if (index >= 0) {
@@ -296,7 +296,7 @@ kind = "logic"
 file = "src/filters/modsmatcher.cpp"
 what = "A delta that brings a new mod line has the whole table of lines read again (a refresh of many tabs slows down with all the session has seen)"
 old = '''
-    if (m_table != item.mod_line_table()) {
+    if (m_table != item.modLineTable()) {
         m_table ='''
 new = '''
     if (true) {
@@ -308,7 +308,7 @@ area = "search"
 kind = "wiring"
 file = "src/ui/treeviewcontroller.cpp"
 what = "A search that is no longer shown keeps what its Mods filter worked out for every mod line"
-old = 'm_search->ReleaseMatcher();'
+old = 'm_search->releaseMatcher();'
 new = ''
 
 [[mutant]]
@@ -326,8 +326,8 @@ area = "search"
 kind = "logic"
 file = "src/filters/filterspec.cpp"
 what = "The Priced filter looks only at the price set in Acquisition (what the game prices does not count as priced)"
-old = 'return buyoutManager.Effective(item).buyout.IsActive();'
-new = 'return buyoutManager.Get(item).IsActive();'
+old = 'return buyoutManager.effective(item).buyout.isActive();'
+new = 'return buyoutManager.get(item).isActive();'
 
 [[mutant]]
 id = "SRCH12"
@@ -451,7 +451,7 @@ area = "search"
 kind = "wiring"
 file = "src/filters/filterspec.cpp"
 what = "The Name filter reads the type line alone, without the name of a rare or unique item"
-old = 'return item.PrettyName();'
+old = 'return item.prettyName();'
 new = 'return item.typeLine();'
 
 [[mutant]]
@@ -554,8 +554,8 @@ area = "items"
 kind = "wiring"
 file = "src/itemsfromwire.cpp"
 what = "A character's guardian/wickerman items are built with the plain location (they become listable and lose their container mark)"
-old = 'AppendWireItems(game_data, **items, base.inContainer(container), out);'
-new = 'AppendWireItems(game_data, **items, base, out);'
+old = 'appendWireItems(game_data, **items, base.inContainer(container), out);'
+new = 'appendWireItems(game_data, **items, base, out);'
 
 [[mutant]]
 id = "ITEM08"
@@ -572,8 +572,8 @@ area = "items"
 kind = "wiring"
 file = "src/item.cpp"
 what = "The item's class is looked up by its type line instead of its base type (magic items lose their class and category)"
-old = 'const GameData::ItemClass item_class = game_data.ClassOf(m_baseType,'
-new = 'const GameData::ItemClass item_class = game_data.ClassOf(m_typeLine,'
+old = 'const GameData::ItemClass item_class = game_data.classOf(m_baseType,'
+new = 'const GameData::ItemClass item_class = game_data.classOf(m_typeLine,'
 
 [[mutant]]
 id = "ITEM11"
@@ -599,7 +599,7 @@ area = "items"
 kind = "wiring"
 file = "src/item.cpp"
 what = "What a rune gives a Path of Exile 2 item is dropped (its lines are neither shown nor counted)"
-old = 'add(ModSection::Rune, Util::WithoutMarkup(mod.description));'
+old = 'add(ModSection::Rune, Util::withoutMarkup(mod.description));'
 new = 'Q_UNUSED(mod);'
 
 [[mutant]]
@@ -608,7 +608,7 @@ area = "items"
 kind = "wiring"
 file = "src/item.cpp"
 what = "What a flask or a charm does is not kept (the tooltip and the copied text leave it out)"
-old = 'm_utility_mods.push_back(Util::WithoutMarkup(mod.description));'
+old = 'm_utility_mods.push_back(Util::withoutMarkup(mod.description));'
 new = 'Q_UNUSED(mod);'
 
 [[mutant]]
@@ -622,7 +622,7 @@ old = '''
 new = '''
     if (item.utilityMods) {
         for (const auto &[mod] : *item.utilityMods) {
-            add(ModSection::Explicit, Util::WithoutMarkup(mod.description));
+            add(ModSection::Explicit, Util::withoutMarkup(mod.description));
         }
     }
     if (item.runeMods) {'''
@@ -633,7 +633,7 @@ area = "items"
 kind = "data"
 file = "src/item.cpp"
 what = "The name of a property and of a requirement keeps the game's markup ('[Intelligence|Int]' is shown, and no filter reads it)"
-old = 'property.name = Util::WithoutMarkup(prop.name);'
+old = 'property.name = Util::withoutMarkup(prop.name);'
 new = 'property.name = prop.name;'
 
 [[mutant]]
@@ -642,7 +642,7 @@ area = "items"
 kind = "data"
 file = "src/item.cpp"
 what = "A fractured line is not filed under the source 'fractured' (a search for a fractured stat finds nothing)"
-old = 'sources |= SourceBit(ModSource::Fractured);'
+old = 'sources |= sourceBit(ModSource::Fractured);'
 new = ''
 
 [[mutant]]
@@ -811,8 +811,8 @@ area = "pricing"
 kind = "logic"
 file = "src/buyoutmanager.cpp"
 what = "A stored manual price takes precedence over the item's note price (wrong price source precedence)"
-old = 'if (item.HasNotePrice()) {'
-new = 'if (item.HasNotePrice() && Get(item).IsNull()) {'
+old = 'if (item.hasNotePrice()) {'
+new = 'if (item.hasNotePrice() && get(item).isNull()) {'
 
 [[mutant]]
 id = "PRC02"
@@ -849,7 +849,7 @@ file = "src/buyoutmanager.cpp"
 what = "Saving an item price does not record the change (no change signal: the view is not repainted or re-sorted)"
 old = '''
 m_buyouts[item.id()] = buyout;
-    RecordChange(ChangeScope::Item, item.id());'''
+    recordChange(ChangeScope::Item, item.id());'''
 new = 'm_buyouts[item.id()] = buyout;'
 
 [[mutant]]
@@ -876,7 +876,7 @@ area = "pricing"
 kind = "edge"
 file = "src/applybuyout.cpp"
 what = "Editing only the amount of a priced row replaces its currency with the last used one"
-old = 'currency = own.IsPriced() ? own.currency : last_used;'
+old = 'currency = own.isPriced() ? own.currency : last_used;'
 new = 'currency = last_used;'
 
 [[mutant]]
@@ -885,7 +885,7 @@ area = "pricing"
 kind = "wiring"
 file = "src/applybuyout.cpp"
 what = "Applying a price no longer recomputes the refresh locks (a newly priced tab is not locked into refreshes)"
-old = 'items.RecomputeRefreshLocks();'
+old = 'items.recomputeRefreshLocks();'
 new = 'Q_UNUSED(items);'
 
 [[mutant]]
@@ -894,8 +894,8 @@ area = "pricing"
 kind = "logic"
 file = "src/buyoutmanager.cpp"
 what = "A price set on a tab in Acquisition takes precedence over the price in the tab's name (wrong price source precedence)"
-old = 'if (prices.named && (by_the_lot || !prices.named->IsRatio())) {'
-new = 'if (prices.named && !prices.manual && (by_the_lot || !prices.named->IsRatio())) {'
+old = 'if (prices.named && (by_the_lot || !prices.named->isRatio())) {'
+new = 'if (prices.named && !prices.manual && (by_the_lot || !prices.named->isRatio())) {'
 
 [[mutant]]
 id = "PRC11"
@@ -903,8 +903,8 @@ area = "pricing"
 kind = "logic"
 file = "src/shop.cpp"
 what = "The post an earlier session left is not read at the start (the first update says nothing of what it dropped, #521)"
-old = 'm_last_post = ReadShopPost(m_league_settings.shopLastPost());'
-new = 'm_last_post = ReadShopPost(QString());'
+old = 'm_last_post = readShopPost(m_league_settings.shopLastPost());'
+new = 'm_last_post = readShopPost(QString());'
 
 [[mutant]]
 id = "STO01"
@@ -998,8 +998,8 @@ id = "SHL02"
 area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
-what = "RefreshFinished is not connected to the shop (the automatic shop update never runs)"
-old = 'connect(item_mgr, &ItemsManager::RefreshFinished, &shop(), &Shop::OnRefreshFinished);'
+what = "refreshFinished is not connected to the shop (the automatic shop update never runs)"
+old = 'connect(item_mgr, &ItemsManager::refreshFinished, &shop(), &Shop::onRefreshFinished);'
 new = ''
 
 [[mutant]]
@@ -1075,20 +1075,20 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "Every session loads Path of Exile 1's game data, whatever its realm"
-old = 'repoe().Init(m_data_dir.absolutePath(), *game);'
-new = 'repoe().Init(m_data_dir.absolutePath(), poe::Game::PathOfExile1);'
+old = 'repoe().init(m_data_dir.absolutePath(), *game);'
+new = 'repoe().init(m_data_dir.absolutePath(), poe::Game::PathOfExile1);'
 
 [[mutant]]
 id = "UI01"
 area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow_bridge.cpp"
-what = "ItemsManager::TabRefreshed is not connected to the main window (refreshed tabs do not appear until the refresh ends)"
+what = "ItemsManager::tabRefreshed is not connected to the main window (refreshed tabs do not appear until the refresh ends)"
 old = '''
 QObject::connect(&items_manager,
-                     &ItemsManager::TabRefreshed,
+                     &ItemsManager::tabRefreshed,
                      &main_window,
-                     &MainWindow::OnTabRefreshed);'''
+                     &MainWindow::onTabRefreshed);'''
 new = ''
 
 [[mutant]]
@@ -1097,8 +1097,8 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow.cpp"
 what = "The Refresh All Tabs action asks for a refresh of the checked tabs only"
-old = 'm_items_manager.Update(TabSelection::All);'
-new = 'm_items_manager.Update(TabSelection::Checked);'
+old = 'm_items_manager.update(TabSelection::All);'
+new = 'm_items_manager.update(TabSelection::Checked);'
 
 [[mutant]]
 id = "UI03"
@@ -1106,8 +1106,8 @@ area = "ui"
 kind = "logic"
 file = "src/ui/mainwindow.cpp"
 what = "Uncheck All checks every tab"
-old = 'SetTabsChecked(locations, false);'
-new = 'SetTabsChecked(locations, true);'
+old = 'setTabsChecked(locations, false);'
+new = 'setTabsChecked(locations, true);'
 
 [[mutant]]
 id = "UI04"
@@ -1133,8 +1133,8 @@ area = "ui"
 kind = "edge"
 file = "src/ui/mainwindow.cpp"
 what = "Refresh Selected on a folder refreshes its unchecked member tabs instead of the checked ones"
-old = 'if (m_buyout_manager.GetRefreshChecked(member)) {'
-new = 'if (!m_buyout_manager.GetRefreshChecked(member)) {'
+old = 'if (m_buyout_manager.getRefreshChecked(member)) {'
+new = 'if (!m_buyout_manager.getRefreshChecked(member)) {'
 
 [[mutant]]
 id = "UI07"
@@ -1151,8 +1151,8 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow.cpp"
 what = "The manual Update Shops action does not force the post (an unchanged shop is not re-posted on demand)"
-old = 'm_shop.SubmitShopToForum(true);'
-new = 'm_shop.SubmitShopToForum(false);'
+old = 'm_shop.submitShopToForum(true);'
+new = 'm_shop.submitShopToForum(false);'
 
 [[mutant]]
 id = "UI09"
@@ -1169,8 +1169,8 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow.cpp"
 what = "Refresh Selected asks for a refresh of every tab"
-old = 'm_items_manager.Update(TabSelection::Selected, locations);'
-new = 'm_items_manager.Update(TabSelection::All, locations);'
+old = 'm_items_manager.update(TabSelection::Selected, locations);'
+new = 'm_items_manager.update(TabSelection::All, locations);'
 
 [[mutant]]
 id = "UI11"
@@ -1205,7 +1205,7 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow_bridge.cpp"
 what = "The window is not told when the game data arrives (the Type list never gets the item classes, #386)"
-old = '[&main_window, &repoe] { main_window.OnGameDataLoaded(repoe.game_data()); },'
+old = '[&main_window, &repoe] { main_window.onGameDataLoaded(repoe.game_data()); },'
 new = '[] {},'
 
 [[mutant]]
@@ -1316,7 +1316,7 @@ area = "unreached"
 kind = "wiring"
 file = "src/searchjson.cpp"
 what = "A stored search's view mode is not restored (a By Item search comes back By Tab)"
-old = 'search.SetViewMode(stored.view);'
+old = 'search.setViewMode(stored.view);'
 new = ''
 
 [[mutant]]
@@ -1454,8 +1454,8 @@ area = "search"
 kind = "logic"
 file = "src/filters/filtermatchers.cpp"
 what = "A kind chosen in the Legacy filter finds the legacy items of every other kind and not its own"
-old = 'return LegacyKindName(entry.kind) == state.value;'
-new = 'return LegacyKindName(entry.kind) != state.value;'
+old = 'return legacyKindName(entry.kind) == state.value;'
+new = 'return legacyKindName(entry.kind) != state.value;'
 
 [[mutant]]
 id = "LEG04"
@@ -1463,8 +1463,8 @@ area = "ui"
 kind = "data"
 file = "src/ui/itemtooltiptext.cpp"
 what = "The tooltip's legacy line has the kind and what decided it the other way round"
-old = 'QString("Legacy (%1): %2").arg(LegacyKindName(entry.kind), entry.reason));'
-new = 'QString("Legacy (%1): %2").arg(entry.reason, LegacyKindName(entry.kind)));'
+old = 'QString("Legacy (%1): %2").arg(legacyKindName(entry.kind), entry.reason));'
+new = 'QString("Legacy (%1): %2").arg(entry.reason, legacyKindName(entry.kind)));'
 
 [[mutant]]
 id = "LEG05"
@@ -1472,8 +1472,8 @@ area = "search"
 kind = "data"
 file = "src/tradelink.cpp"
 what = "A link for scourged items asks the site for a scourge tier of at most 1, not at least 1"
-old = 'Put("misc_filters.scourge_tier", FilterValue{.min = 1}, off, groups);'
-new = 'Put("misc_filters.scourge_tier", FilterValue{.max = 1}, off, groups);'
+old = 'put("misc_filters.scourge_tier", FilterValue{.min = 1}, off, groups);'
+new = 'put("misc_filters.scourge_tier", FilterValue{.max = 1}, off, groups);'
 
 [[mutant]]
 id = "LEG06"
@@ -1689,9 +1689,9 @@ file = "src/ui/logindialog.cpp"
 what = "Login is offered whatever the login's state, as soon as the league list is in (#577)"
 old = '''
 ui->loginButton->setEnabled((m_oauth_manager.state() == OAuthManager::LoginState::Active)
-                                && std::holds_alternative<Have>(ShownLeagueList()));'''
+                                && std::holds_alternative<Have>(shownLeagueList()));'''
 new = '''
-ui->loginButton->setEnabled(std::holds_alternative<Have>(ShownLeagueList()));'''
+ui->loginButton->setEnabled(std::holds_alternative<Have>(shownLeagueList()));'''
 
 [[mutant]]
 id = "LGN10"
@@ -1699,7 +1699,7 @@ area = "shell"
 kind = "edge"
 file = "src/ui/logindialog.cpp"
 what = "The realm chosen again after its league list could not be had asks nothing"
-old = 'if (std::holds_alternative<Failed>(ShownLeagueList())) {'
+old = 'if (std::holds_alternative<Failed>(shownLeagueList())) {'
 new = 'if (false) {'
 
 [[mutant]]
@@ -1708,8 +1708,8 @@ area = "shell"
 kind = "edge"
 file = "src/ui/logindialog.cpp"
 what = "After a 429 the characters are asked for again without the margin the rate limiter adds to the server's wait"
-old = 'return WaitForCharacters(std::min(told, RETRY_AFTER_MOST) + RETRY_PAD,'
-new = 'return WaitForCharacters(std::min(told, RETRY_AFTER_MOST),'
+old = 'return waitForCharacters(std::min(told, RETRY_AFTER_MOST) + RETRY_PAD,'
+new = 'return waitForCharacters(std::min(told, RETRY_AFTER_MOST),'
 
 [[mutant]]
 id = "LGN12"
@@ -1726,7 +1726,7 @@ area = "shell"
 kind = "logic"
 file = "src/ui/logindialog.cpp"
 what = "The league list's error is not shown: Login is withheld and nothing says why (#480)"
-old = 'for (const QString &error : {login_state, m_login_error, LeagueListError(ShownLeagueList())}) {'
+old = 'for (const QString &error : {login_state, m_login_error, leagueListError(shownLeagueList())}) {'
 new = 'for (const QString &error : {login_state, m_login_error}) {'
 
 [[mutant]]
@@ -1797,13 +1797,13 @@ kind = "logic"
 file = "src/ui/logindialog.cpp"
 what = "A Login the store refuses ends a browser login that is waiting (#295)"
 old = '''
-void LoginDialog::RefuseLogin(const QString &reason)
+void LoginDialog::refuseLogin(const QString &reason)
 {
-    DisplayError(reason);'''
+    displayError(reason);'''
 new = '''
-void LoginDialog::RefuseLogin(const QString &reason)
+void LoginDialog::refuseLogin(const QString &reason)
 {
-    DisplayError(reason);
+    displayError(reason);
     m_oauth_manager.endLogin();'''
 
 # The joins: one mutant for each place where two components are connected or
@@ -1819,7 +1819,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "An update found while the login window is shown asks nothing of the user"
-old = 'AskUserToUpdate(update_checker());'
+old = 'askUserToUpdate(updateChecker());'
 new = 'Q_UNUSED(this);'
 
 [[mutant]]
@@ -1827,8 +1827,8 @@ id = "CON02"
 area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
-what = "The login window's theme list changes nothing (ChangeTheme is not connected)"
-old = 'connect(&login(), &LoginDialog::ChangeTheme, this, &Application::SetTheme);'
+what = "The login window's theme list changes nothing (changeTheme is not connected)"
+old = 'connect(&login(), &LoginDialog::changeTheme, this, &Application::setTheme);'
 new = ''
 
 [[mutant]]
@@ -1837,7 +1837,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "Login does nothing: the login window's request is not connected to the application"
-old = 'connect(&login(), &LoginDialog::LoginRequested, this, &Application::OnLogin);'
+old = 'connect(&login(), &LoginDialog::loginRequested, this, &Application::onLogin);'
 new = ''
 
 [[mutant]]
@@ -1846,7 +1846,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The theme saved by the last run is not applied at the start"
-old = 'SetTheme(settings().theme.get());'
+old = 'setTheme(settings().theme.get());'
 new = ''
 
 [[mutant]]
@@ -1855,7 +1855,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "No check for a newer version is made at the start"
-old = 'update_checker().CheckForUpdates();'
+old = 'updateChecker().checkForUpdates();'
 new = ''
 
 [[mutant]]
@@ -1864,7 +1864,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The worker's progress lines do not reach the items manager (the status bar says nothing of a refresh)"
-old = 'connect(worker, &RefreshWorker::StatusUpdate, item_mgr, &ItemsManager::OnStatusUpdate);'
+old = 'connect(worker, &RefreshWorker::statusUpdate, item_mgr, &ItemsManager::onStatusUpdate);'
 new = ''
 
 [[mutant]]
@@ -1873,7 +1873,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The worker's finished set of items does not reach the items manager (stored and refreshed items are never published)"
-old = 'connect(worker, &RefreshWorker::ItemsRefreshed, item_mgr, &ItemsManager::OnItemsRefreshed);'
+old = 'connect(worker, &RefreshWorker::itemsRefreshed, item_mgr, &ItemsManager::onItemsRefreshed);'
 new = ''
 
 [[mutant]]
@@ -1882,7 +1882,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The worker's tab deltas do not reach the items manager (nothing is streamed during a refresh)"
-old = 'connect(worker, &RefreshWorker::TabRefreshed, item_mgr, &ItemsManager::OnTabRefreshed);'
+old = 'connect(worker, &RefreshWorker::tabRefreshed, item_mgr, &ItemsManager::onTabRefreshed);'
 new = ''
 
 [[mutant]]
@@ -1893,9 +1893,9 @@ file = "src/application.cpp"
 what = "The worker's reconciled children do not reach the items manager (a sub-tab gone from the game stays until the refresh ends)"
 old = '''
 connect(worker,
-            &RefreshWorker::ChildrenReconciled,
+            &RefreshWorker::childrenReconciled,
             item_mgr,
-            &ItemsManager::OnChildrenReconciled);'''
+            &ItemsManager::onChildrenReconciled);'''
 new = ''
 
 [[mutant]]
@@ -1904,7 +1904,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The end of a refresh is not forwarded from the worker to the items manager (nothing after it learns how it ended)"
-old = 'connect(worker, &RefreshWorker::RefreshFinished, item_mgr, &ItemsManager::RefreshFinished);'
+old = 'connect(worker, &RefreshWorker::refreshFinished, item_mgr, &ItemsManager::refreshFinished);'
 new = ''
 
 [[mutant]]
@@ -1913,7 +1913,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The application is not told that the items were refreshed (the currency overview is never brought up to date)"
-old = 'connect(item_mgr, &ItemsManager::ItemsRefreshed, this, &Application::OnItemsRefreshed);'
+old = 'connect(item_mgr, &ItemsManager::itemsRefreshed, this, &Application::onItemsRefreshed);'
 new = ''
 
 [[mutant]]
@@ -1922,7 +1922,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "A POESESSID the website rejected is not cleared (the shop's signal is not connected)"
-old = 'connect(&shop(), &Shop::PoeSessionRejected, this, &Application::ClearSessionId);'
+old = 'connect(&shop(), &Shop::poeSessionRejected, this, &Application::clearSessionId);'
 new = ''
 
 [[mutant]]
@@ -1997,7 +1997,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "After a login an update that is found still opens the question of the login window, beside the window's button"
-old = 'disconnect(updater, &UpdateChecker::UpdateAvailable, nullptr, nullptr);'
+old = 'disconnect(updater, &UpdateChecker::updateAvailable, nullptr, nullptr);'
 new = ''
 
 [[mutant]]
@@ -2015,7 +2015,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "A user store that cannot be opened refuses the login without the login window saying why"
-old = 'login().RefuseLogin(store.error().message());'
+old = 'login().refuseLogin(store.error().message());'
 new = ''
 
 [[mutant]]
@@ -2024,7 +2024,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "An accepted login is not handed back to the login window (it is not saved for the next start)"
-old = 'login().AcceptLogin(identity);'
+old = 'login().acceptLogin(identity);'
 new = ''
 
 [[mutant]]
@@ -2033,7 +2033,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The window is not given the leagues the login read (the trade league list offers the session's league alone)"
-old = 'OfferTradeLeagues(main_window(), login().Leagues());'
+old = 'offerTradeLeagues(mainWindow(), login().leagues());'
 new = ''
 
 [[mutant]]
@@ -2069,7 +2069,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The main window is never shown after a login"
-old = 'ShowMainWindow(main_window());'
+old = 'showMainWindow(mainWindow());'
 new = ''
 
 [[mutant]]
@@ -2078,7 +2078,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "A POESESSID the user gives is saved but not handed to the network manager (it is sent from the next start only)"
-old = 'network_manager().setPoeSessionId(poesessid);'
+old = 'networkManager().setPoeSessionId(poesessid);'
 new = ''
 
 [[mutant]]
@@ -2096,7 +2096,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "A POESESSID cleared or rejected stays in the cookie jar until the next start"
-old = 'network_manager().clearPoeSessionId();'
+old = 'networkManager().clearPoeSessionId();'
 new = ''
 
 [[mutant]]
@@ -2114,7 +2114,7 @@ area = "shell"
 kind = "wiring"
 file = "src/application.cpp"
 what = "The network capture setting is read and nothing is captured"
-old = 'rate_limiter->EnableCapture(dir.filePath(capture_name));'
+old = 'rate_limiter->enableCapture(dir.filePath(capture_name));'
 new = 'Q_UNUSED(capture_name);'
 
 [[mutant]]
@@ -2138,9 +2138,9 @@ file = "src/ui/mainwindow_bridge.cpp"
 what = "A POESESSID typed in the window does not reach the application (it is neither sent nor saved)"
 old = '''
 QObject::connect(&main_window,
-                     &MainWindow::SetSessionId,
+                     &MainWindow::setSessionId,
                      &application,
-                     &Application::SetSessionId);'''
+                     &Application::setSessionId);'''
 new = ''
 
 [[mutant]]
@@ -2149,7 +2149,7 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow_bridge.cpp"
 what = "The window's Theme menu changes nothing"
-old = 'QObject::connect(&main_window, &MainWindow::SetTheme, &application, &Application::SetTheme);'
+old = 'QObject::connect(&main_window, &MainWindow::setTheme, &application, &Application::setTheme);'
 new = ''
 
 [[mutant]]
@@ -2158,7 +2158,7 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow_bridge.cpp"
 what = "A click on the window's Update available button asks nothing"
-old = '[&update_checker] { AskUserToUpdate(update_checker); });'
+old = '[&update_checker] { askUserToUpdate(update_checker); });'
 new = '[] {});'
 
 [[mutant]]
@@ -2169,9 +2169,9 @@ file = "src/ui/mainwindow_bridge.cpp"
 what = "The window is not told of a newer version (its Update available button never shows)"
 old = '''
 QObject::connect(&update_checker,
-                     &UpdateChecker::UpdateAvailable,
+                     &UpdateChecker::updateAvailable,
                      &main_window,
-                     &MainWindow::OnUpdateAvailable);'''
+                     &MainWindow::onUpdateAvailable);'''
 new = ''
 
 [[mutant]]
@@ -2182,9 +2182,9 @@ file = "src/ui/mainwindow_bridge.cpp"
 what = "The window is not told that the items were refreshed (stored items never show, and a refresh's end is not taken up)"
 old = '''
 QObject::connect(&items_manager,
-                     &ItemsManager::ItemsRefreshed,
+                     &ItemsManager::itemsRefreshed,
                      &main_window,
-                     &MainWindow::OnItemsRefreshed);'''
+                     &MainWindow::onItemsRefreshed);'''
 new = ''
 
 [[mutant]]
@@ -2195,9 +2195,9 @@ file = "src/ui/mainwindow_bridge.cpp"
 what = "The window is not told of reconciled children (a sub-tab gone from the game stays in the tree until the refresh ends)"
 old = '''
 QObject::connect(&items_manager,
-                     &ItemsManager::ChildrenReconciled,
+                     &ItemsManager::childrenReconciled,
                      &main_window,
-                     &MainWindow::OnChildrenReconciled);'''
+                     &MainWindow::onChildrenReconciled);'''
 new = ''
 
 [[mutant]]
@@ -2208,9 +2208,9 @@ file = "src/ui/mainwindow_bridge.cpp"
 what = "The window is not told how a refresh ended"
 old = '''
 QObject::connect(&items_manager,
-                     &ItemsManager::RefreshFinished,
+                     &ItemsManager::refreshFinished,
                      &main_window,
-                     &MainWindow::OnRefreshFinished);'''
+                     &MainWindow::onRefreshFinished);'''
 new = ''
 
 [[mutant]]
@@ -2221,9 +2221,9 @@ file = "src/ui/mainwindow_bridge.cpp"
 what = "The status bar says nothing of a refresh (the items manager's status is not connected to the window)"
 old = '''
 QObject::connect(&items_manager,
-                     &ItemsManager::StatusUpdate,
+                     &ItemsManager::statusUpdate,
                      &main_window,
-                     &MainWindow::OnStatusUpdate);'''
+                     &MainWindow::onStatusUpdate);'''
 new = ''
 
 [[mutant]]
@@ -2234,9 +2234,9 @@ file = "src/ui/mainwindow_bridge.cpp"
 what = "What the worker has to tell the user is not shown (a refresh asked for during another says nothing)"
 old = '''
 QObject::connect(&items_worker,
-                     &RefreshWorker::NotifyUser,
+                     &RefreshWorker::notifyUser,
                      &main_window,
-                     &MainWindow::OnNotifyUser);'''
+                     &MainWindow::onNotifyUser);'''
 new = 'Q_UNUSED(items_worker);'
 
 [[mutant]]
@@ -2245,7 +2245,7 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow_bridge.cpp"
 what = "No item picture is ever fetched (the window's request does not reach the image cache)"
-old = 'QObject::connect(&main_window, &MainWindow::GetImage, &image_cache, &ImageCache::fetch);'
+old = 'QObject::connect(&main_window, &MainWindow::getImage, &image_cache, &ImageCache::fetch);'
 new = ''
 
 [[mutant]]
@@ -2258,7 +2258,7 @@ old = '''
 QObject::connect(&image_cache,
                      &ImageCache::imageReady,
                      &main_window,
-                     &MainWindow::OnImageFetched);'''
+                     &MainWindow::onImageFetched);'''
 new = ''
 
 [[mutant]]
@@ -2267,7 +2267,7 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow_bridge.cpp"
 what = "The status bar says nothing of a shop update (the shop's status is not connected to the window)"
-old = 'QObject::connect(&shop, &Shop::StatusUpdate, &main_window, &MainWindow::OnStatusUpdate);'
+old = 'QObject::connect(&shop, &Shop::statusUpdate, &main_window, &MainWindow::onStatusUpdate);'
 new = ''
 
 [[mutant]]
@@ -2280,7 +2280,7 @@ old = '''
 QObject::connect(&oauth_manager,
                      &OAuthManager::stateChanged,
                      &main_window,
-                     &MainWindow::OnLoginStateChanged);'''
+                     &MainWindow::onLoginStateChanged);'''
 new = ''
 
 [[mutant]]
@@ -2289,7 +2289,7 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow_bridge.cpp"
 what = "The window is not told the login's state when it is built (a session started logged out does not say so)"
-old = 'main_window.OnLoginStateChanged(oauth_manager.state());'
+old = 'main_window.onLoginStateChanged(oauth_manager.state());'
 new = ''
 
 [[mutant]]
@@ -2300,9 +2300,9 @@ file = "src/ui/mainwindow_bridge.cpp"
 what = "The shop's warnings are not shown to the user"
 old = '''
 QObject::connect(&shop,
-                     &Shop::UserWarning,
+                     &Shop::userWarning,
                      &main_window,
-                     &MainWindow::OnShopWarning,
+                     &MainWindow::onShopWarning,
                      Qt::QueuedConnection);'''
 new = ''
 
@@ -2316,7 +2316,7 @@ old = '''
 QObject::connect(&repoe,
                      &RePoE::updateInstalled,
                      &main_window,
-                     &MainWindow::OnGameDataUpdateInstalled);'''
+                     &MainWindow::onGameDataUpdateInstalled);'''
 new = ''
 
 [[mutant]]
@@ -2325,7 +2325,7 @@ area = "refresh"
 kind = "wiring"
 file = "src/itemsmanager.cpp"
 what = "A refresh asked of the items manager never reaches the worker (no refresh starts)"
-old = 'QObject::connect(&manager, &ItemsManager::UpdateSignal, &worker, &RefreshWorker::Update);'
+old = 'QObject::connect(&manager, &ItemsManager::updateSignal, &worker, &RefreshWorker::update);'
 new = ''
 
 [[mutant]]
@@ -2334,7 +2334,7 @@ area = "refresh"
 kind = "wiring"
 file = "src/itemsmanager.cpp"
 what = "The automatic refresh never reaches the worker, login or no login"
-old = 'worker.AutoUpdate();'
+old = 'worker.autoUpdate();'
 new = 'Q_UNUSED(worker);'
 
 [[mutant]]
@@ -2356,7 +2356,7 @@ area = "shell"
 kind = "wiring"
 file = "src/ui/logindialog.cpp"
 what = "The login window is not told that access was granted"
-old = 'connect(&m_oauth_manager, &OAuthManager::grantAccess, this, &LoginDialog::OnOAuthAccessGranted);'
+old = 'connect(&m_oauth_manager, &OAuthManager::grantAccess, this, &LoginDialog::onOAuthAccessGranted);'
 new = ''
 
 [[mutant]]
@@ -2365,7 +2365,7 @@ area = "shell"
 kind = "wiring"
 file = "src/ui/logindialog.cpp"
 what = "The login window is not told that a login failed"
-old = 'connect(&m_oauth_manager, &OAuthManager::loginFailed, this, &LoginDialog::OnOAuthLoginFailed);'
+old = 'connect(&m_oauth_manager, &OAuthManager::loginFailed, this, &LoginDialog::onOAuthLoginFailed);'
 new = ''
 
 [[mutant]]
@@ -2374,7 +2374,7 @@ area = "shell"
 kind = "wiring"
 file = "src/ui/logindialog.cpp"
 what = "The login window does not follow the login's state"
-old = 'connect(&m_oauth_manager, &OAuthManager::stateChanged, this, &LoginDialog::ShowLogin);'
+old = 'connect(&m_oauth_manager, &OAuthManager::stateChanged, this, &LoginDialog::showLogin);'
 new = ''
 
 [[mutant]]
@@ -2383,7 +2383,7 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow.cpp"
 what = "The window is not told that prices changed (the tree shows the old price until something else redraws it)"
-old = 'connect(&m_buyout_manager, &BuyoutManager::BuyoutsChanged, this, &MainWindow::OnBuyoutsChanged);'
+old = 'connect(&m_buyout_manager, &BuyoutManager::buyoutsChanged, this, &MainWindow::onBuyoutsChanged);'
 new = ''
 
 [[mutant]]
@@ -2392,9 +2392,9 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow.cpp"
 what = "The window's rate limit button never says that requests are paused"
-old = 'connect(&m_rate_limiter, &RateLimiter::Paused, this, [button](int pause) {'
+old = 'connect(&m_rate_limiter, &RateLimiter::paused, this, [button](int pause) {'
 new = '''
-connect(&m_rate_limiter, &RateLimiter::Paused, this, [button](int pause) {
+connect(&m_rate_limiter, &RateLimiter::paused, this, [button](int pause) {
         if (pause >= 0) {
             return;
         }
@@ -2408,7 +2408,7 @@ file = "src/ui/mainwindow.cpp"
 what = "The Automatically update shop item stays ticked when the shop turns automatic updates off"
 old = '''
 connect(&m_shop,
-            &Shop::AutoUpdateChanged,
+            &Shop::autoUpdateChanged,
             ui->actionSetAutomaticallyShopUpdate,
             &QAction::setChecked);'''
 new = ''
@@ -2419,7 +2419,7 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/shophistorydialog.cpp"
 what = "An update made while the update history is open is not added to it"
-old = 'connect(&m_shop, &Shop::UpdateRecorded, this, &ShopHistoryDialog::Prepend);'
+old = 'connect(&m_shop, &Shop::updateRecorded, this, &ShopHistoryDialog::prepend);'
 new = ''
 
 [[mutant]]
@@ -2428,7 +2428,7 @@ area = "network"
 kind = "wiring"
 file = "src/ratelimit/ratelimitdialog.cpp"
 what = "The rate limit window never lists a policy"
-old = 'connect(limiter, &RateLimiter::PolicyUpdate, this, &RateLimitDialog::OnPolicyUpdate);'
+old = 'connect(limiter, &RateLimiter::policyUpdate, this, &RateLimitDialog::onPolicyUpdate);'
 new = ''
 
 [[mutant]]
@@ -2437,7 +2437,7 @@ area = "network"
 kind = "wiring"
 file = "src/ratelimit/ratelimitdialog.cpp"
 what = "The rate limit window never lists what is queued"
-old = 'connect(limiter, &RateLimiter::QueueUpdate, this, &RateLimitDialog::OnQueueUpdate);'
+old = 'connect(limiter, &RateLimiter::queueUpdate, this, &RateLimitDialog::onQueueUpdate);'
 new = ''
 
 [[mutant]]
@@ -2446,7 +2446,7 @@ area = "network"
 kind = "wiring"
 file = "src/ratelimit/ratelimitdialog.cpp"
 what = "The rate limit window never says that requests are paused"
-old = 'connect(limiter, &RateLimiter::Paused, this, &RateLimitDialog::OnPause);'
+old = 'connect(limiter, &RateLimiter::paused, this, &RateLimitDialog::onPause);'
 new = ''
 
 [[mutant]]
@@ -2455,5 +2455,5 @@ area = "ui"
 kind = "wiring"
 file = "src/ui/mainwindow_bridge.cpp"
 what = "The application's window is not connected to the check for updates (no Update available button, whatever is found)"
-old = 'ConnectUpdateChecker(main_window, update_checker);'
+old = 'connectUpdateChecker(main_window, update_checker);'
 new = 'Q_UNUSED(update_checker);'

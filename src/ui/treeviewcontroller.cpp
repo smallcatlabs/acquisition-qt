@@ -37,10 +37,10 @@ TreeViewController::TreeViewController(QTreeView &view, QObject *parent)
     // (folder-tree D9): programmatic expansion follows the set, so only a
     // user's collapse or expand changes it.
     connect(&m_view, &QTreeView::expanded, this, [this](const QModelIndex &index) {
-        OnTreeExpansionChanged(index, true);
+        onTreeExpansionChanged(index, true);
     });
     connect(&m_view, &QTreeView::collapsed, this, [this](const QModelIndex &index) {
-        OnTreeExpansionChanged(index, false);
+        onTreeExpansionChanged(index, false);
     });
     // The press on the rows (#639): mouse events go to the viewport, focus
     // and visibility to the view.
@@ -56,16 +56,16 @@ bool TreeViewController::eventFilter(QObject *watched, QEvent *event)
         switch (event->type()) {
         case QEvent::MouseButtonPress:
         case QEvent::MouseButtonDblClick:
-            OpenPress();
+            openPress();
             break;
         case QEvent::MouseButtonRelease:
             // With two buttons down, the press lasts until the second is up.
             if (static_cast<QMouseEvent *>(event)->buttons() == Qt::NoButton) {
-                EndPress();
+                endPress();
             }
             break;
         case QEvent::ContextMenu:
-            EndPress();
+            endPress();
             break;
         default:
             break;
@@ -75,7 +75,7 @@ bool TreeViewController::eventFilter(QObject *watched, QEvent *event)
         case QEvent::FocusOut:
         case QEvent::WindowDeactivate:
         case QEvent::Hide:
-            EndPress();
+            endPress();
             break;
         default:
             break;
@@ -84,24 +84,24 @@ bool TreeViewController::eventFilter(QObject *watched, QEvent *event)
     return QObject::eventFilter(watched, event);
 }
 
-void TreeViewController::OpenPress()
+void TreeViewController::openPress()
 {
     // An earlier press that is over has had its release handled by the view
     // by now: it does not hold the rows into this one.
-    FinishPress();
+    finishPress();
     m_press = Press::Down;
 }
 
-void TreeViewController::EndPress()
+void TreeViewController::endPress()
 {
     if (m_press != Press::Down) {
         return;
     }
     m_press = Press::Ending;
-    QMetaObject::invokeMethod(this, &TreeViewController::FinishPress, Qt::QueuedConnection);
+    QMetaObject::invokeMethod(this, &TreeViewController::finishPress, Qt::QueuedConnection);
 }
 
-void TreeViewController::FinishPress()
+void TreeViewController::finishPress()
 {
     if (m_press != Press::Ending) {
         return; // no press is over: a queued call that a new press overtook
@@ -112,14 +112,14 @@ void TreeViewController::FinishPress()
     const PriceWork waited = std::exchange(m_waiting, PriceWork{});
     m_press = Press::None;
     if (waited.sort && m_search) {
-        m_search->model().SortInvalidBuckets();
+        m_search->model().sortInvalidBuckets();
     }
     if (waited.reconcile) {
         emit priceReconciliationDue();
     }
 }
 
-void TreeViewController::SortAfterPriceChange(const std::vector<int> &bucket_rows)
+void TreeViewController::sortAfterPriceChange(const std::vector<int> &bucket_rows)
 {
     if (!m_search || bucket_rows.empty()) {
         return; // no search is shown, or no visible order changed
@@ -132,20 +132,20 @@ void TreeViewController::SortAfterPriceChange(const std::vector<int> &bucket_row
         // sorts first finds them, a delta, a reset or FinishPress, which
         // sorts the ones still marked.
         m_waiting.sort = true;
-        model.SetSorted(false);
+        model.setSorted(false);
         return;
     }
     // The layout operation matches the affected scope: one bucket, and the
     // whole dance scopes to it; several, and one view-wide pass beats
     // per-bucket signal storms.
     if (bucket_rows.size() == 1) {
-        model.ResortBucket(bucket_rows.front());
+        model.resortBucket(bucket_rows.front());
     } else {
-        model.Resort();
+        model.resort();
     }
 }
 
-bool TreeViewController::HoldPriceReconciliation()
+bool TreeViewController::holdPriceReconciliation()
 {
     if (!pressOpen()) {
         return false;
@@ -154,7 +154,7 @@ bool TreeViewController::HoldPriceReconciliation()
     return true;
 }
 
-QItemSelectionModel &TreeViewController::SelectionModelOf(Search &search)
+QItemSelectionModel &TreeViewController::selectionModelOf(Search &search)
 {
     auto &selection = search.viewState().selection;
     if (!selection) {
@@ -163,7 +163,7 @@ QItemSelectionModel &TreeViewController::SelectionModelOf(Search &search)
     return *selection;
 }
 
-CurrentRow &TreeViewController::Row()
+CurrentRow &TreeViewController::row()
 {
     return m_search->viewState().current_row;
 }
@@ -174,34 +174,34 @@ const CurrentRow &TreeViewController::currentRow() const
     return m_search ? m_search->viewState().current_row : nothing;
 }
 
-bool TreeViewController::ViewShowsSearch() const
+bool TreeViewController::viewShowsSearch() const
 {
     return m_search && (m_view.model() == &m_search->model());
 }
 
-void TreeViewController::OnTreeExpansionChanged(const QModelIndex &index, bool expanded)
+void TreeViewController::onTreeExpansionChanged(const QModelIndex &index, bool expanded)
 {
     auto *model = qobject_cast<ItemsModel *>(m_view.model());
     if (!model) {
         return;
     }
-    const ItemsModel::RowRef ref = model->Locate(index);
+    const ItemsModel::RowRef ref = model->locate(index);
     if (!ref.isBucket()) {
         return;
     }
-    if (ViewShowsSearch() && m_search->isFolderBucket(ref.bucket_row)) {
-        m_search->viewState().setFolderCollapsed(LocationInventory::KeyFor(
+    if (viewShowsSearch() && m_search->isFolderBucket(ref.bucket_row)) {
+        m_search->viewState().setFolderCollapsed(LocationInventory::keyFor(
                                                      m_search->bucket(ref.bucket_row).location()),
                                                  !expanded);
     }
     if (expanded) {
-        model->OnBucketExpanded(ref.bucket_row);
+        model->onBucketExpanded(ref.bucket_row);
     } else {
-        model->OnBucketCollapsed(ref.bucket_row);
+        model->onBucketCollapsed(ref.bucket_row);
     }
 }
 
-void TreeViewController::ExpandInsertedBuckets(const std::vector<int> &bucket_rows)
+void TreeViewController::expandInsertedBuckets(const std::vector<int> &bucket_rows)
 {
     // A folder inserted into any search expands unless its user collapsed it
     // (folder-tree D9); a tab bucket inserted into a default-expanded search
@@ -210,16 +210,16 @@ void TreeViewController::ExpandInsertedBuckets(const std::vector<int> &bucket_ro
     for (const int row : bucket_rows) {
         if (m_search->isFolderBucket(row)) {
             if (!m_search->viewState().folderCollapsed(
-                    LocationInventory::KeyFor(m_search->bucket(row).location()))) {
-                m_view.expand(model.BucketIndex(row));
+                    LocationInventory::keyFor(m_search->bucket(row).location()))) {
+                m_view.expand(model.bucketIndex(row));
             }
         } else if (m_search->defaultExpanded()) {
-            m_view.expand(model.BucketIndex(row));
+            m_view.expand(model.bucketIndex(row));
         }
     }
 }
 
-void TreeViewController::ExpandAll()
+void TreeViewController::expandAll()
 {
     if (!m_search) {
         return; // no search is shown
@@ -240,7 +240,7 @@ void TreeViewController::ExpandAll()
     // single deferred column resize. Folders leave the user-collapsed set.
     ItemsModel &model = m_search->model();
     const int bucket_count = static_cast<int>(m_search->buckets().size());
-    if (m_search->GetViewMode() == Search::ViewMode::ByTab) {
+    if (m_search->getViewMode() == Search::ViewMode::ByTab) {
         // Every tab is about to be materialized, so mark them all and
         // establish their order in one pass first (as FilterItems does for
         // a default-expanded search): the expansions below then find valid
@@ -250,27 +250,27 @@ void TreeViewController::ExpandAll()
         bool unsorted = false;
         for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
             if (!m_search->isFolderBucket(bucket_row)) {
-                m_search->MarkBucketExpanded(bucket_row);
+                m_search->markBucketExpanded(bucket_row);
                 unsorted = unsorted || !m_search->bucket(bucket_row).sorted();
             }
         }
         if (unsorted) {
-            model.Resort();
+            model.resort();
         }
     }
     m_view.expandToDepth(0);
     for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
         if (m_search->isFolderBucket(bucket_row)) {
-            m_search->viewState().setFolderCollapsed(LocationInventory::KeyFor(
+            m_search->viewState().setFolderCollapsed(LocationInventory::keyFor(
                                                          m_search->bucket(bucket_row).location()),
                                                      false);
         } else if (m_search->parentBucketRow(bucket_row) >= 0) {
-            m_view.expand(model.BucketIndex(bucket_row));
+            m_view.expand(model.bucketIndex(bucket_row));
         }
     }
 }
 
-void TreeViewController::CollapseAll()
+void TreeViewController::collapseAll()
 {
     if (!m_search) {
         return; // no search is shown
@@ -291,18 +291,18 @@ void TreeViewController::CollapseAll()
     ItemsModel &model = m_search->model();
     const int bucket_count = static_cast<int>(m_search->buckets().size());
     for (int bucket_row = bucket_count - 1; bucket_row >= 0; --bucket_row) {
-        m_view.collapse(model.BucketIndex(bucket_row));
+        m_view.collapse(model.bucketIndex(bucket_row));
         if (m_search->isFolderBucket(bucket_row)) {
-            m_search->viewState().setFolderCollapsed(LocationInventory::KeyFor(
+            m_search->viewState().setFolderCollapsed(LocationInventory::keyFor(
                                                          m_search->bucket(bucket_row).location()),
                                                      true);
         } else {
-            model.OnBucketCollapsed(bucket_row);
+            model.onBucketCollapsed(bucket_row);
         }
     }
 }
 
-void TreeViewController::SaveViewExpansion(Search &search)
+void TreeViewController::saveViewExpansion(Search &search)
 {
     ++ModelProbes::instance().expansion_captures;
     // Expansion is keyed by the stable (type, id) display key (D6): header text
@@ -321,15 +321,15 @@ void TreeViewController::SaveViewExpansion(Search &search)
     std::set<LocationInventory::Key> expanded;
     const int bucket_count = static_cast<int>(search.buckets().size());
     for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
-        const QModelIndex index = search.model().BucketIndex(bucket_row);
+        const QModelIndex index = search.model().bucketIndex(bucket_row);
         if (index.isValid() && !search.isFolderBucket(bucket_row) && m_view.isExpanded(index)) {
-            expanded.emplace(LocationInventory::KeyFor(search.bucket(bucket_row).location()));
+            expanded.emplace(LocationInventory::keyFor(search.bucket(bucket_row).location()));
         }
     }
     search.viewState().expanded_keys = std::move(expanded);
 }
 
-void TreeViewController::RestoreViewExpansion(Search &search)
+void TreeViewController::restoreViewExpansion(Search &search)
 {
     ++ModelProbes::instance().expansion_restores;
     // Folders follow the user-collapsed set (folder-tree D9); tab buckets are
@@ -349,10 +349,10 @@ void TreeViewController::RestoreViewExpansion(Search &search)
         m_view.expandToDepth(0);
         search.viewState().collapsed_folder_keys = collapsed;
         for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
-            const QModelIndex index = search.model().BucketIndex(bucket_row);
+            const QModelIndex index = search.model().bucketIndex(bucket_row);
             if (search.isFolderBucket(bucket_row)) {
                 if (search.viewState().folderCollapsed(
-                        LocationInventory::KeyFor(search.bucket(bucket_row).location()))) {
+                        LocationInventory::keyFor(search.bucket(bucket_row).location()))) {
                     m_view.collapse(index);
                 }
             } else if (search.parentBucketRow(bucket_row) >= 0) {
@@ -362,8 +362,8 @@ void TreeViewController::RestoreViewExpansion(Search &search)
         return;
     }
     for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
-        const QModelIndex index = search.model().BucketIndex(bucket_row);
-        const auto key = LocationInventory::KeyFor(search.bucket(bucket_row).location());
+        const QModelIndex index = search.model().bucketIndex(bucket_row);
+        const auto key = LocationInventory::keyFor(search.bucket(bucket_row).location());
         if (search.isFolderBucket(bucket_row)) {
             if (search.viewState().folderCollapsed(key)) {
                 m_view.collapse(index);
@@ -379,34 +379,34 @@ void TreeViewController::RestoreViewExpansion(Search &search)
             // collapse() emits no signal for an already-collapsed row —
             // the usual state after a reset — so sync the materialization
             // mark explicitly (idempotent).
-            search.model().OnBucketCollapsed(bucket_row);
+            search.model().onBucketCollapsed(bucket_row);
         }
     }
 }
 
-void TreeViewController::SaveViewScroll(Search &search)
+void TreeViewController::saveViewScroll(Search &search)
 {
     ++ModelProbes::instance().scroll_captures;
     SearchViewState::ScrollAnchor anchor;
     anchor.scrollbar_value = m_view.verticalScrollBar()->value();
     const QModelIndex top = m_view.indexAt(QPoint(0, 0));
-    const ItemsModel::RowRef ref = search.model().Locate(top);
+    const ItemsModel::RowRef ref = search.model().locate(top);
     if (ref.isItem()) {
         // The top row is an item: anchor on its bucket key and stable
         // item id so the same item returns to the top after the reset.
         const Bucket &bucket = search.bucket(ref.bucket_row);
-        anchor.bucket_key = LocationInventory::KeyFor(bucket.location());
-        if (bucket.has_item(ref.item_row)) {
+        anchor.bucket_key = LocationInventory::keyFor(bucket.location());
+        if (bucket.hasItem(ref.item_row)) {
             anchor.item_id = bucket.item(ref.item_row)->id();
         }
     } else if (ref.isBucket()) {
         // The top row is a bucket header; an empty item_id records that.
-        anchor.bucket_key = LocationInventory::KeyFor(search.bucket(ref.bucket_row).location());
+        anchor.bucket_key = LocationInventory::keyFor(search.bucket(ref.bucket_row).location());
     }
     search.viewState().scroll_anchor = std::move(anchor);
 }
 
-bool TreeViewController::RestoreViewScroll(Search &search)
+bool TreeViewController::restoreViewScroll(Search &search)
 {
     ++ModelProbes::instance().scroll_restores;
     const SearchViewState::ScrollAnchor &anchor = search.viewState().scroll_anchor;
@@ -414,10 +414,10 @@ bool TreeViewController::RestoreViewScroll(Search &search)
         const auto &buckets = search.buckets();
         for (size_t row = 0; row < buckets.size(); ++row) {
             const Bucket &bucket = buckets[row];
-            if (LocationInventory::KeyFor(bucket.location()) != *anchor.bucket_key) {
+            if (LocationInventory::keyFor(bucket.location()) != *anchor.bucket_key) {
                 continue;
             }
-            const QModelIndex bucket_index = search.model().BucketIndex(static_cast<int>(row));
+            const QModelIndex bucket_index = search.model().bucketIndex(static_cast<int>(row));
             if (anchor.item_id.isEmpty()) {
                 // The anchor was the bucket header itself.
                 m_view.scrollTo(bucket_index, QAbstractItemView::PositionAtTop);
@@ -440,7 +440,7 @@ bool TreeViewController::RestoreViewScroll(Search &search)
     return false;
 }
 
-void TreeViewController::SettleSelection(const SelectionCapture *capture)
+void TreeViewController::settleSelection(const SelectionCapture *capture)
 {
     // The price editor is shown the selection once, after the current row
     // and the selection are both settled — not the lapse, the re-adoption
@@ -449,32 +449,32 @@ void TreeViewController::SettleSelection(const SelectionCapture *capture)
     // between waits for it.
     {
         const QScopedValueRollback settling(m_phase, TreePhase::Settling);
-        ReconcileSelectionIntent(capture);
+        reconcileSelectionIntent(capture);
         if (capture) {
-            RestoreSelection(*capture);
+            restoreSelection(*capture);
         }
     }
-    ShowSelection();
+    showSelection();
 }
 
-LocationInventory::Key TreeViewController::TouchedBucket(const ItemLocation &location) const
+LocationInventory::Key TreeViewController::touchedBucket(const ItemLocation &location) const
 {
-    return LocationInventory::KeyFor(
-        (m_search->GetViewMode() == Search::ViewMode::ByItem) ? ItemLocation() : location);
+    return LocationInventory::keyFor(
+        (m_search->getViewMode() == Search::ViewMode::ByItem) ? ItemLocation() : location);
 }
 
-TreeViewController::SelectionCapture TreeViewController::CaptureSelection(
+TreeViewController::SelectionCapture TreeViewController::captureSelection(
     std::optional<LocationInventory::Key> bucket) const
 {
-    if (!ViewShowsSearch()) {
+    if (!viewShowsSearch()) {
         SelectionCapture capture;
         capture.bucket = bucket;
         return capture;
     }
-    return CaptureSelectionOf(*m_view.selectionModel(), bucket);
+    return captureSelectionOf(*m_view.selectionModel(), bucket);
 }
 
-TreeViewController::SelectionCapture TreeViewController::CaptureSelectionOf(
+TreeViewController::SelectionCapture TreeViewController::captureSelectionOf(
     const QItemSelectionModel &selection, std::optional<LocationInventory::Key> bucket) const
 {
     SelectionCapture capture;
@@ -487,7 +487,7 @@ TreeViewController::SelectionCapture TreeViewController::CaptureSelectionOf(
         if (bucket_row < 0) {
             return capture; // the bucket is not shown, so nothing in it is selected
         }
-        only_parent = model.BucketIndex(bucket_row);
+        only_parent = model.bucketIndex(bucket_row);
     }
     // The selected rows of the delta's bucket, from the selection's ranges.
     // Rows selected in other buckets are not read; the ranges themselves
@@ -497,7 +497,7 @@ TreeViewController::SelectionCapture TreeViewController::CaptureSelectionOf(
         if (bucket && (range.parent() != only_parent)) {
             continue;
         }
-        const ItemsModel::RowRef ref = model.Locate(range.parent());
+        const ItemsModel::RowRef ref = model.locate(range.parent());
         if (!ref.isBucket()) {
             continue; // header rows
         }
@@ -506,16 +506,16 @@ TreeViewController::SelectionCapture TreeViewController::CaptureSelectionOf(
             if (probes.enabled) {
                 ++probes.selection_restore_steps;
             }
-            if (parent.has_item(row) && !parent.item(row)->id().isEmpty()) {
+            if (parent.hasItem(row) && !parent.item(row)->id().isEmpty()) {
                 const Item &item = *parent.item(row);
-                capture.items.emplace(item.id(), LocationInventory::KeyFor(item.location()));
+                capture.items.emplace(item.id(), LocationInventory::keyFor(item.location()));
             }
         }
     }
     return capture;
 }
 
-std::set<LocationInventory::Key> TreeViewController::CaptureSelectedHeaders(
+std::set<LocationInventory::Key> TreeViewController::captureSelectedHeaders(
     const QItemSelectionModel &selection) const
 {
     // Header rows are at the top level, or under a folder; the ranges under
@@ -523,24 +523,24 @@ std::set<LocationInventory::Key> TreeViewController::CaptureSelectedHeaders(
     std::set<LocationInventory::Key> headers;
     const ItemsModel &model = m_search->model();
     for (const QItemSelectionRange &range : selection.selection()) {
-        const ItemsModel::RowRef parent = model.Locate(range.parent());
+        const ItemsModel::RowRef parent = model.locate(range.parent());
         if (parent.isBucket() && !m_search->isFolderBucket(parent.bucket_row)) {
             continue;
         }
         for (int row = range.top(); row <= range.bottom(); ++row) {
-            const ItemsModel::RowRef ref = model.Locate(model.index(row, 0, range.parent()));
+            const ItemsModel::RowRef ref = model.locate(model.index(row, 0, range.parent()));
             if (ref.isBucket()) {
                 headers.insert(
-                    LocationInventory::KeyFor(m_search->bucket(ref.bucket_row).location()));
+                    LocationInventory::keyFor(m_search->bucket(ref.bucket_row).location()));
             }
         }
     }
     return headers;
 }
 
-void TreeViewController::RestoreSelection(const SelectionCapture &capture)
+void TreeViewController::restoreSelection(const SelectionCapture &capture)
 {
-    if ((capture.items.empty() && capture.headers.empty()) || !ViewShowsSearch()) {
+    if ((capture.items.empty() && capture.headers.empty()) || !viewShowsSearch()) {
         return;
     }
     std::vector<int> bucket_rows;
@@ -563,14 +563,14 @@ void TreeViewController::RestoreSelection(const SelectionCapture &capture)
         bucket_rows.clear();
     }
     for (const int bucket_row : bucket_rows) {
-        const QModelIndex parent = model.BucketIndex(bucket_row);
+        const QModelIndex parent = model.bucketIndex(bucket_row);
         const Items &items = m_search->bucket(bucket_row).items();
         for (size_t row = 0; row < items.size(); ++row) {
             if (probes.enabled) {
                 ++probes.selection_restore_steps;
             }
             const Item &item = *items[row];
-            if (!capture.items.contains({item.id(), LocationInventory::KeyFor(item.location())})) {
+            if (!capture.items.contains({item.id(), LocationInventory::keyFor(item.location())})) {
                 continue;
             }
             const QModelIndex index = model.index(static_cast<int>(row), 0, parent);
@@ -583,7 +583,7 @@ void TreeViewController::RestoreSelection(const SelectionCapture &capture)
     // reset, #298): those still shown are selected again.
     for (const LocationInventory::Key &key : capture.headers) {
         if (const int bucket_row = m_search->rowForKey(key); bucket_row >= 0) {
-            const QModelIndex index = model.BucketIndex(bucket_row);
+            const QModelIndex index = model.bucketIndex(bucket_row);
             if (!selection.isSelected(index)) {
                 rows.select(index, index);
             }
@@ -594,7 +594,7 @@ void TreeViewController::RestoreSelection(const SelectionCapture &capture)
     }
 }
 
-void TreeViewController::SelectWithoutExpanding(const QModelIndex &index,
+void TreeViewController::selectWithoutExpanding(const QModelIndex &index,
                                                 QItemSelectionModel::SelectionFlags flags)
 {
     // Making a row current has the view scroll to it, and QTreeView's
@@ -613,7 +613,7 @@ void TreeViewController::SelectWithoutExpanding(const QModelIndex &index,
     m_view.setItemsExpandable(expandable);
 }
 
-void TreeViewController::NoteCurrentRowSelection()
+void TreeViewController::noteCurrentRowSelection()
 {
     // Called before every pass that can remove the current row (a delta,
     // the final snapshot, a refilter): while the row is present, the flag
@@ -622,45 +622,45 @@ void TreeViewController::NoteCurrentRowSelection()
     //
     // The same item stays current and nothing is drawn, so the record is
     // made in place, not by setting the row again.
-    auto *current = std::get_if<CurrentItem>(&Row());
-    if (current && ViewShowsSearch()) {
+    auto *current = std::get_if<CurrentItem>(&row());
+    if (current && viewShowsSearch()) {
         const QItemSelectionModel &selection = *m_view.selectionModel();
         current->selected = selection.isSelected(selection.currentIndex());
     }
 }
 
-void TreeViewController::SetCurrentRow(CurrentRow next, std::optional<CurrentRowDraw> draw)
+void TreeViewController::setCurrentRow(CurrentRow next, std::optional<CurrentRowDraw> draw)
 {
-    Row() = std::move(next);
+    row() = std::move(next);
     if (draw) {
-        emit currentRowChanged(Row(), *draw);
+        emit currentRowChanged(row(), *draw);
     }
 }
 
-void TreeViewController::LapseCurrentRow()
+void TreeViewController::lapseCurrentRow()
 {
     // The intent belongs to a refresh (D3): while one is open, an item is
     // remembered by its id, to be made current again where a delta shows it.
     // Outside a refresh a row that leaves is forgotten at once, so nothing
     // waits for the next refresh to select it (#529).
-    SetCurrentRow(m_refresh_open ? Lapse(Row()) : NothingCurrent{}, CurrentRowDraw::WhenSettled);
+    setCurrentRow(m_refresh_open ? lapse(row()) : NothingCurrent{}, CurrentRowDraw::WhenSettled);
 }
 
-void TreeViewController::ClearViewCurrentIndex()
+void TreeViewController::clearViewCurrentIndex()
 {
     // Not a selection: the slots ignore it.
     const QScopedValueRollback moving(m_phase, TreePhase::MovingRows);
     m_view.selectionModel()->setCurrentIndex(QModelIndex(), QItemSelectionModel::NoUpdate);
 }
 
-void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *capture)
+void TreeViewController::reconcileSelectionIntent(const SelectionCapture *capture)
 {
     // Only ever settling (SettleSelection): the price editor is shown the
     // result afterwards, so nothing here shows it.
     if (!m_search) {
         return;
     }
-    if (const auto *current = std::get_if<CurrentItem>(&Row())) {
+    if (const auto *current = std::get_if<CurrentItem>(&row())) {
         const QModelIndex index = m_search->index(current->item);
         if (index.isValid()) {
             // The row survived (possibly moved). Qt's selection model can
@@ -671,13 +671,13 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
             // deselected the current row).
             if (!m_view.selectionModel()->isSelected(index)
                 && (!capture || capture->current_selected)) {
-                SelectWithoutExpanding(index,
+                selectWithoutExpanding(index,
                                        QItemSelectionModel::Select | QItemSelectionModel::Rows);
             }
             // A metadata delta can rename the selected item's tab without
             // replacing the item, so the details pane's location line, which
             // renders canonical metadata, is refreshed here.
-            emit currentRowChanged(Row(), CurrentRowDraw::LocationLine);
+            emit currentRowChanged(row(), CurrentRowDraw::LocationLine);
         } else {
             // The selected row left. Mid-refresh the intent stays alive and the
             // visual selection lapses; outside a refresh nothing is current
@@ -685,31 +685,31 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
             // row was removed — clear that under the guard so it cannot
             // overwrite the intent. The other selected rows keep their
             // selection (#282).
-            ClearViewCurrentIndex();
-            LapseCurrentRow();
+            clearViewCurrentIndex();
+            lapseCurrentRow();
         }
     }
-    if (const auto *bucket = std::get_if<CurrentBucket>(&Row())) {
+    if (const auto *bucket = std::get_if<CurrentBucket>(&row())) {
         // A selected bucket header follows its stable key: a metadata delta
         // renames/moves/recolors it in place, so the stored location and the
         // details pane refresh here. A bucket the filtered-empty convergence
         // removed is no longer current.
-        const auto key = LocationInventory::KeyFor(bucket->location);
+        const auto key = LocationInventory::keyFor(bucket->location);
         const int bucket_row = m_search->rowForKey(key);
         if (bucket_row >= 0) {
             const ItemLocation &fresh = m_search->bucket(bucket_row).location();
-            const bool rendered_changed = !fresh.RendersSameAs(bucket->location);
+            const bool rendered_changed = !fresh.rendersSameAs(bucket->location);
             if (rendered_changed) {
-                SetCurrentRow(CurrentBucket{fresh}, CurrentRowDraw::WhenSettled);
+                setCurrentRow(CurrentBucket{fresh}, CurrentRowDraw::WhenSettled);
             }
         } else {
-            ClearViewCurrentIndex();
-            SetCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
+            clearViewCurrentIndex();
+            setCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
         }
     }
     // An item is lapsed only while a refresh is open (LapseCurrentRow,
     // EndRefresh).
-    if (const auto *lapsed = std::get_if<LapsedItem>(&Row())) {
+    if (const auto *lapsed = std::get_if<LapsedItem>(&row())) {
         // Re-adoption by id among the visible items: any delta
         // inserting an item with the intent's id — any bucket — restores
         // the current row via the normal selection path. It leaves the
@@ -725,7 +725,7 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
         if (const auto adopted = m_search->visibleItemById(lapsed->id)) {
             const QModelIndex index = m_search->index(adopted);
             if (index.isValid()) {
-                SelectWithoutExpanding(index,
+                selectWithoutExpanding(index,
                                        was_selected ? (QItemSelectionModel::Select
                                                        | QItemSelectionModel::Rows)
                                                     : QItemSelectionModel::NoUpdate);
@@ -734,7 +734,7 @@ void TreeViewController::ReconcileSelectionIntent(const SelectionCapture *captur
     }
 }
 
-void TreeViewController::EndRefresh()
+void TreeViewController::endRefresh()
 {
     m_refresh_open = false;
     // The intent's window is closed, and a lapsed item is forgotten with it.
@@ -742,12 +742,12 @@ void TreeViewController::EndRefresh()
     // it current, so one still lapsed is not shown; and whatever shows it after
     // this is not this refresh's to select. The pane shows nothing for either
     // state, so it is not drawn.
-    if (m_search && std::holds_alternative<LapsedItem>(Row())) {
-        SetCurrentRow(NothingCurrent{}, std::nullopt);
+    if (m_search && std::holds_alternative<LapsedItem>(row())) {
+        setCurrentRow(NothingCurrent{}, std::nullopt);
     }
 }
 
-void TreeViewController::ResetModel(LostScrollAnchor lost_anchor, const std::function<void()> &reset)
+void TreeViewController::resetModel(LostScrollAnchor lost_anchor, const std::function<void()> &reset)
 {
     if (!m_search) {
         return; // no search is shown
@@ -764,16 +764,16 @@ void TreeViewController::ResetModel(LostScrollAnchor lost_anchor, const std::fun
         // view is actually showing this search's model: during a tab switch it
         // still shows the outgoing search, whose state LeaveSearch already
         // saved.
-        if (ViewShowsSearch()) {
-            SaveViewExpansion(*m_search);
-            SaveViewScroll(*m_search);
-            current_on_screen = CurrentRowOnScreen();
+        if (viewShowsSearch()) {
+            saveViewExpansion(*m_search);
+            saveViewScroll(*m_search);
+            current_on_screen = currentRowOnScreen();
         }
-        NoteCurrentRowSelection();
+        noteCurrentRowSelection();
 
         reset();
 
-        RestoreViewExpansion(*m_search);
+        restoreViewExpansion(*m_search);
         emit expansionRestored();
     }
 
@@ -791,14 +791,14 @@ void TreeViewController::ResetModel(LostScrollAnchor lost_anchor, const std::fun
         const QItemSelectionModel::SelectionFlags reselect = QItemSelectionModel::Select
                                                              | QItemSelectionModel::Rows;
         if (!m_switch) {
-            ReselectCurrentItem(reselect);
+            reselectCurrentItem(reselect);
         } else if (m_switch->reset) {
-            ReselectCurrentItem(m_switch->kept.current_selected ? reselect
+            reselectCurrentItem(m_switch->kept.current_selected ? reselect
                                                                 : QItemSelectionModel::NoUpdate);
         }
-        if (!RestoreViewScroll(*m_search)
+        if (!restoreViewScroll(*m_search)
             && (lost_anchor == LostScrollAnchor::BringCurrentRowIntoView) && current_on_screen
-            && !CurrentRowOnScreen()) {
+            && !currentRowOnScreen()) {
             // The top row the scroll position was kept by is gone — always so
             // across a view-mode switch, whose rows share no bucket — and the
             // scroll bar's old value has moved the row the user is on off
@@ -815,13 +815,13 @@ void TreeViewController::ResetModel(LostScrollAnchor lost_anchor, const std::fun
         // covers the delta path and the refilter alike. A search shown again
         // whose model was reset selects again the rows it kept that are still
         // shown in their tab, as after a refresh (#298).
-        SettleSelection(m_switch ? &m_switch->kept : nullptr);
+        settleSelection(m_switch ? &m_switch->kept : nullptr);
     }
     // The price editor is shown what is selected now, once.
-    ShowSelection();
+    showSelection();
 }
 
-bool TreeViewController::CurrentRowOnScreen() const
+bool TreeViewController::currentRowOnScreen() const
 {
     // By where the row is top to bottom: scrolled sideways, its current
     // cell can be off an edge while the row is in view. A row under a
@@ -832,7 +832,7 @@ bool TreeViewController::CurrentRowOnScreen() const
            && (row.top() < m_view.viewport()->height());
 }
 
-void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
+void TreeViewController::onCurrentItemChanged(const QModelIndex &current,
                                               const QModelIndex &previous)
 {
     Q_UNUSED(previous);
@@ -849,7 +849,7 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
         return;
     }
 
-    const ItemsModel::RowRef ref = m_search->model().Locate(current);
+    const ItemsModel::RowRef ref = m_search->model().locate(current);
     if (!ref.isBucket()) {
         // Clicked on an item. The warning branches drop the stored item or
         // bucket, so the panel clears rather than rendering stale state
@@ -858,61 +858,61 @@ void TreeViewController::OnCurrentItemChanged(const QModelIndex &current,
         if (ref.isItem()) {
             const Bucket &bucket = m_search->bucket(bucket_row);
             const int item_row = ref.item_row;
-            if (bucket.has_item(item_row)) {
+            if (bucket.hasItem(item_row)) {
                 // A selection wins at any time (D3): the intent follows
                 // the selected item's stable id. What was recorded of the
                 // selection stays until the next pass records it again.
-                SetCurrentRow(CurrentItem{bucket.item(item_row), RecordedSelection(Row())},
+                setCurrentRow(CurrentItem{bucket.item(item_row), recordedSelection(row())},
                               CurrentRowDraw::WhenSettled);
             } else {
                 spdlog::warn("OnCurrentItemChanged(): parent bucket {} does not have {} rows",
                              bucket_row,
                              item_row);
-                LapseCurrentRow();
+                lapseCurrentRow();
             }
         } else {
             spdlog::warn("OnCurrentItemChanged(): parent bucket {} does not exist", bucket_row);
-            LapseCurrentRow();
+            lapseCurrentRow();
         }
     } else {
         // Clicked on a bucket
-        SetCurrentRow(CurrentBucket{m_search->bucket(ref.bucket_row).location()},
+        setCurrentRow(CurrentBucket{m_search->bucket(ref.bucket_row).location()},
                       CurrentRowDraw::WhenSettled);
     }
-    ShowSelection();
+    showSelection();
 }
 
-std::shared_ptr<Item> TreeViewController::OccurrenceInItsTab(const Item &item) const
+std::shared_ptr<Item> TreeViewController::occurrenceInItsTab(const Item &item) const
 {
     if (item.id().isEmpty()) {
         return nullptr;
     }
-    const int bucket_row = m_search->rowForKey(TouchedBucket(item.location()));
+    const int bucket_row = m_search->rowForKey(touchedBucket(item.location()));
     if (bucket_row < 0) {
         return nullptr;
     }
-    const auto tab = LocationInventory::KeyFor(item.location());
+    const auto tab = LocationInventory::keyFor(item.location());
     for (const auto &candidate : m_search->bucket(bucket_row).items()) {
         if ((candidate->id() == item.id())
-            && (LocationInventory::KeyFor(candidate->location()) == tab)) {
+            && (LocationInventory::keyFor(candidate->location()) == tab)) {
             return candidate;
         }
     }
     return nullptr;
 }
 
-void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags flags)
+void TreeViewController::reselectCurrentItem(QItemSelectionModel::SelectionFlags flags)
 {
     ++ModelProbes::instance().reselects;
 
     // A bucket (stash tab header row) can be the current selection too (F43).
-    if (const auto *bucket = std::get_if<CurrentBucket>(&Row())) {
+    if (const auto *bucket = std::get_if<CurrentBucket>(&row())) {
         // A copy: reselecting it changes what is current.
         const ItemLocation location = bucket->location;
-        ReselectCurrentBucket(location, flags);
+        reselectCurrentBucket(location, flags);
         return;
     }
-    const auto *current = std::get_if<CurrentItem>(&Row());
+    const auto *current = std::get_if<CurrentItem>(&row());
     if (!current) {
         spdlog::trace("TreeViewController::ReselectCurrentItem() nothing was selected");
         return;
@@ -931,7 +931,7 @@ void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags
     // occurrence in the item's own tab is preferred, as the
     // selection restored after it is kept by (id, tab), so that the two
     // are one row; the id is looked up across tabs only if it has left.
-    std::shared_ptr<Item> adopted = m_switch ? OccurrenceInItsTab(*item) : nullptr;
+    std::shared_ptr<Item> adopted = m_switch ? occurrenceInItsTab(*item) : nullptr;
     if (!adopted) {
         adopted = m_search->visibleItemById(item->id());
     }
@@ -940,7 +940,7 @@ void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags
             item = adopted;
             // Re-render the details panel from the replacement object, the
             // same deferred path a user selection takes.
-            SetCurrentRow(CurrentItem{item, current->selected}, CurrentRowDraw::WhenSettled);
+            setCurrentRow(CurrentItem{item, current->selected}, CurrentRowDraw::WhenSettled);
         }
     }
 
@@ -951,7 +951,7 @@ void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags
         // The previously selected item is no longer in search results.
         spdlog::trace(
             "TreeViewController::ReselectCurrentItem() the previously selected item is gone");
-        LapseCurrentRow();
+        lapseCurrentRow();
     } else {
         // Reselect the item in the updated layout: the current row again,
         // selected as `flags` says (#298), where it is.
@@ -963,11 +963,11 @@ void TreeViewController::ReselectCurrentItem(QItemSelectionModel::SelectionFlags
         // pane, asked to draw the object it was just given, draws it once
         // (resetKeepingTheCurrentItemDoesNotDrawItAgain).
         spdlog::trace("TreeViewController::ReselectCurrentItem() reselecting the previous item");
-        SelectWithoutExpanding(index, flags);
+        selectWithoutExpanding(index, flags);
     }
 }
 
-void TreeViewController::ReselectCurrentBucket(const ItemLocation &location,
+void TreeViewController::reselectCurrentBucket(const ItemLocation &location,
                                                QItemSelectionModel::SelectionFlags flags)
 {
     const auto &buckets = m_search->buckets();
@@ -975,25 +975,25 @@ void TreeViewController::ReselectCurrentBucket(const ItemLocation &location,
         if (buckets[row].location() == location) {
             spdlog::trace(
                 "TreeViewController::ReselectCurrentBucket() reselecting the previous bucket");
-            const QModelIndex index = m_search->model().BucketIndex(static_cast<int>(row));
-            SelectWithoutExpanding(index, flags);
+            const QModelIndex index = m_search->model().bucketIndex(static_cast<int>(row));
+            selectWithoutExpanding(index, flags);
             return;
         }
     }
     // The previously selected bucket is no longer in the search results.
     spdlog::trace(
         "TreeViewController::ReselectCurrentBucket() the previously selected bucket is gone");
-    SetCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
+    setCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
 }
 
-void TreeViewController::OnSelectionChanged()
+void TreeViewController::onSelectionChanged()
 {
     // Row operations shuffle the selection mid-delta; the reconcile pass
     // settles it and shows it afterwards.
-    ShowSelection();
+    showSelection();
 }
 
-void TreeViewController::ConnectSelectionModel()
+void TreeViewController::connectSelectionModel()
 {
     disconnect(m_current_item_conn);
     disconnect(m_selection_conn);
@@ -1001,50 +1001,50 @@ void TreeViewController::ConnectSelectionModel()
     m_current_item_conn = connect(m_view.selectionModel(),
                                   &QItemSelectionModel::currentChanged,
                                   this,
-                                  &TreeViewController::OnCurrentItemChanged);
+                                  &TreeViewController::onCurrentItemChanged);
     // The price editor shows the selected rows; a selection can change
     // without the current row changing (a ctrl-click on it).
     m_selection_conn = connect(m_view.selectionModel(),
                                &QItemSelectionModel::selectionChanged,
                                this,
-                               &TreeViewController::OnSelectionChanged);
+                               &TreeViewController::onSelectionChanged);
 }
 
-void TreeViewController::LeaveSearch()
+void TreeViewController::leaveSearch()
 {
     if (!m_search) {
         return; // no search is shown
     }
-    SaveViewExpansion(*m_search);
+    saveViewExpansion(*m_search);
     // Scroll is captured here too: this is the last moment the view still shows
     // the outgoing search's model. When the dirty search is reactivated,
     // ResetModel's capture gate correctly skips it (the view shows the other
     // search), so THIS save is what its restore replays.
-    SaveViewScroll(*m_search);
+    saveViewScroll(*m_search);
     // The search keeps its current row and its selection, in its own
     // selection model (#298). An intent belongs to the refresh window of
     // the shown search and is not kept.
-    if (std::holds_alternative<LapsedItem>(Row())) {
-        Row() = NothingCurrent{};
+    if (std::holds_alternative<LapsedItem>(row())) {
+        row() = NothingCurrent{};
     }
     // Its selection model no longer drives the details pane or the price
     // editor.
     disconnect(m_current_item_conn);
     disconnect(m_selection_conn);
-    m_search->ReleaseMatcher();
+    m_search->releaseMatcher();
 }
 
-void TreeViewController::ShowSearch(Search &incoming, const std::function<void()> &activate)
+void TreeViewController::showSearch(Search &incoming, const std::function<void()> &activate)
 {
     // What is current is the incoming search's own, and so are its
     // current index and selection, in its selection model (#298). It is
     // drawn once the reset below has settled.
     m_search = &incoming;
-    const QItemSelectionModel &selection = SelectionModelOf(incoming);
+    const QItemSelectionModel &selection = selectionModelOf(incoming);
     SearchSwitch shown;
     shown.kept.current_selected = selection.isSelected(selection.currentIndex());
     // Recorded as NoteCurrentRowSelection records it, for a lapse.
-    if (auto *current = std::get_if<CurrentItem>(&Row())) {
+    if (auto *current = std::get_if<CurrentItem>(&row())) {
         current->selected = shown.kept.current_selected;
     }
     // A search that changed in the background refilters when it is shown
@@ -1058,8 +1058,8 @@ void TreeViewController::ShowSearch(Search &incoming, const std::function<void()
                                  [this, &selection, &shown] {
                                      if (!shown.reset) {
                                          const bool current_selected = shown.kept.current_selected;
-                                         shown.kept = CaptureSelectionOf(selection, std::nullopt);
-                                         shown.kept.headers = CaptureSelectedHeaders(selection);
+                                         shown.kept = captureSelectionOf(selection, std::nullopt);
+                                         shown.kept.headers = captureSelectedHeaders(selection);
                                          shown.kept.current_selected = current_selected;
                                          shown.reset = true;
                                      }
@@ -1073,21 +1073,21 @@ void TreeViewController::ShowSearch(Search &incoming, const std::function<void()
         m_switch = nullptr;
     }
     disconnect(capture);
-    ShowSelection();
+    showSelection();
     // A current item is drawn now rather than after the pane's delay
     // (superseding any deferred draw a reselection started), and with
     // nothing current the outgoing search's item is cleared.
-    emit currentRowChanged(Row(), CurrentRowDraw::Now);
+    emit currentRowChanged(row(), CurrentRowDraw::Now);
 }
 
-void TreeViewController::ShowModel()
+void TreeViewController::showModel()
 {
     if (!m_search) {
         return; // no search is shown
     }
     ItemsModel &model = m_search->model();
     m_view.setSortingEnabled(false);
-    if (!ViewShowsSearch()) {
+    if (!viewShowsSearch()) {
         // setModel() makes the view a selection model of its own, which it
         // never deletes (QAbstractItemView docs). The search's own replaces
         // it at once, and it is deleted; the outgoing search's stays with
@@ -1100,18 +1100,18 @@ void TreeViewController::ShowModel()
         // folder comes back where it is (folder-tree D9).
         const bool expandable = m_view.itemsExpandable();
         m_view.setItemsExpandable(false);
-        m_view.setSelectionModel(&SelectionModelOf(*m_search));
+        m_view.setSelectionModel(&selectionModelOf(*m_search));
         m_view.setItemsExpandable(expandable);
         if (made && (made != m_view.selectionModel())) {
             delete made;
         }
     }
-    ConnectSelectionModel();
-    m_view.header()->setSortIndicator(model.GetSortColumn(), model.GetSortOrder());
+    connectSelectionModel();
+    m_view.header()->setSortIndicator(model.getSortColumn(), model.getSortOrder());
     m_view.setSortingEnabled(true);
 }
 
-Search::DeltaApplication TreeViewController::ApplyTabDelta(const ItemLocation &location,
+Search::DeltaApplication TreeViewController::applyTabDelta(const ItemLocation &location,
                                                            const Items &items,
                                                            const RowsApplied &applied)
 {
@@ -1120,21 +1120,21 @@ Search::DeltaApplication TreeViewController::ApplyTabDelta(const ItemLocation &l
     }
     // The first delta opens the selection-intent window (D3).
     m_refresh_open = true;
-    NoteCurrentRowSelection();
-    const SelectionCapture capture = CaptureSelection(TouchedBucket(location));
+    noteCurrentRowSelection();
+    const SelectionCapture capture = captureSelection(touchedBucket(location));
     // Bucket-scoped row operations in By-Tab (D3), the flat sorted merge in
     // By-Item (D4).
     const auto result = [&] {
         const QScopedValueRollback moving(m_phase, TreePhase::MovingRows);
-        return m_search->ApplyTabDelta(location, items);
+        return m_search->applyTabDelta(location, items);
     }();
     if (result.processed) {
-        FinishRows(result.model_changed, result.inserted_bucket_rows, capture, applied);
+        finishRows(result.model_changed, result.inserted_bucket_rows, capture, applied);
     }
     return result;
 }
 
-Search::DeltaApplication TreeViewController::ApplyChildReconciliation(
+Search::DeltaApplication TreeViewController::applyChildReconciliation(
     const ItemLocation &parent,
     const std::vector<FetchSourceKey> &expected,
     const RowsApplied &applied)
@@ -1143,47 +1143,47 @@ Search::DeltaApplication TreeViewController::ApplyChildReconciliation(
         return {}; // no search is shown
     }
     m_refresh_open = true; // the intent window covers every delta form
-    NoteCurrentRowSelection();
-    const SelectionCapture capture = CaptureSelection(TouchedBucket(parent));
+    noteCurrentRowSelection();
+    const SelectionCapture capture = captureSelection(touchedBucket(parent));
     const auto result = [&] {
         const QScopedValueRollback moving(m_phase, TreePhase::MovingRows);
-        return m_search->ApplyChildReconciliation(parent, expected);
+        return m_search->applyChildReconciliation(parent, expected);
     }();
     if (result.processed) {
-        FinishRows(result.model_changed, result.inserted_bucket_rows, capture, applied);
+        finishRows(result.model_changed, result.inserted_bucket_rows, capture, applied);
     }
     return result;
 }
 
-Search::SnapshotReconciliation TreeViewController::ReconcileFinalSnapshot(const Items &published,
+Search::SnapshotReconciliation TreeViewController::reconcileFinalSnapshot(const Items &published,
                                                                           const RowsApplied &applied)
 {
     if (!m_search) {
         return {}; // no search is shown
     }
-    NoteCurrentRowSelection();
-    const SelectionCapture capture = CaptureSelection(std::nullopt);
+    noteCurrentRowSelection();
+    const SelectionCapture capture = captureSelection(std::nullopt);
     const auto result = [&] {
         const QScopedValueRollback moving(m_phase, TreePhase::MovingRows);
-        return m_search->ReconcileFinalSnapshot(published);
+        return m_search->reconcileFinalSnapshot(published);
     }();
     // Buckets the reconciliation inserted expand by the same rules as a
     // delta's inserted buckets.
-    FinishRows(result.model_changed, result.inserted_bucket_rows, capture, applied);
+    finishRows(result.model_changed, result.inserted_bucket_rows, capture, applied);
     return result;
 }
 
-void TreeViewController::FinishRows(bool model_changed,
+void TreeViewController::finishRows(bool model_changed,
                                     const std::vector<int> &inserted_bucket_rows,
                                     const SelectionCapture &capture,
                                     const RowsApplied &applied)
 {
-    ExpandInsertedBuckets(inserted_bucket_rows);
+    expandInsertedBuckets(inserted_bucket_rows);
     applied(model_changed);
-    SettleSelection(&capture);
+    settleSelection(&capture);
 }
 
-void TreeViewController::ShowSelection()
+void TreeViewController::showSelection()
 {
     // The editor is shown the selected rows when the selection is the
     // user's: rows that are moving are not shown to it, and settling shows

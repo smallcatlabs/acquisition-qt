@@ -25,9 +25,9 @@ public:
 private:
     // Lists the updates so far, the newest selected; then adds the row of
     // each update announced, at the top.
-    void Fill();
-    void Prepend(const ShopUpdate &update);
-    void ShowSelected();
+    void fill();
+    void prepend(const ShopUpdate &update);
+    void showSelected();
 
     const Shop &m_shop;
     QTreeWidget *m_rows;

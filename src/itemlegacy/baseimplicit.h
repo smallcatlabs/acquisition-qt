@@ -29,13 +29,13 @@ struct BaseImplicits
 // or a synthesised item or one with an eldritch implicit, whose lines may not
 // be the base's; for what is not gear; and where the game data does not know
 // the base.
-std::optional<BaseImplicits> BaseImplicitsToday(const LegacySubject &subject);
+std::optional<BaseImplicits> baseImplicitsToday(const LegacySubject &subject);
 
 // Whether a line, with its rolls as ranges, is one of these implicits, range
 // and all: "(7-10)% increased Cast Speed" of a Moonstone Ring.
-bool IsImplicitOf(const BaseImplicits &base, const QString &line);
+bool isImplicitOf(const BaseImplicits &base, const QString &line);
 
 // Why the item has an implicit its base does not have today, or has it at a
 // value outside today's range; nothing where every line is one the base can
 // have.
-std::optional<QString> OldBaseImplicit(const LegacySubject &subject, const BaseImplicits &base);
+std::optional<QString> oldBaseImplicit(const LegacySubject &subject, const BaseImplicits &base);

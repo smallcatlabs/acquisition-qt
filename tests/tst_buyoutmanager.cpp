@@ -194,44 +194,44 @@ namespace {
 
 void BuyoutManagerTest::stringToBuyout()
 {
-    const Buyout chaos = ParseGamePrice("~b/o 5 chaos");
+    const Buyout chaos = parseGamePrice("~b/o 5 chaos");
     QCOMPARE(chaos.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(chaos.value, 5.0);
     QCOMPARE(chaos.currency, Currency::CURRENCY_CHAOS_ORB);
     QCOMPARE(chaos.source, Buyout::BUYOUT_SOURCE_GAME);
-    QVERIFY(chaos.IsActive());
+    QVERIFY(chaos.isActive());
 
-    const Buyout exalted = ParseGamePrice("~price 1.5 exalted");
+    const Buyout exalted = parseGamePrice("~price 1.5 exalted");
     QCOMPARE(exalted.type, Buyout::BUYOUT_TYPE_FIXED);
     QCOMPARE(exalted.value, 1.5);
     QCOMPARE(exalted.currency, Currency::CURRENCY_EXALTED_ORB);
 
-    const Buyout fusing = ParseGamePrice("~gb/o 20 fusing");
+    const Buyout fusing = parseGamePrice("~gb/o 20 fusing");
     QCOMPARE(fusing.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(fusing.value, 20.0);
     QCOMPARE(fusing.currency, Currency::CURRENCY_ORB_OF_FUSING);
 
-    QVERIFY(ParseGamePrice("not a buyout").IsNull());
+    QVERIFY(parseGamePrice("not a buyout").isNull());
     // A type word the trade site does not know: no price, and a null one,
     // which Item::HasNotePrice relies on.
-    const Buyout unknown_type = ParseGamePrice("~level 5 chaos");
-    QVERIFY(unknown_type.IsNull());
+    const Buyout unknown_type = parseGamePrice("~level 5 chaos");
+    QVERIFY(unknown_type.isNull());
     QCOMPARE(unknown_type.type, Buyout::BUYOUT_TYPE_INHERIT);
     // Nor is it text written as a price: a zero in it is not an error.
     {
         const LogCapture log(spdlog::level::err);
-        QVERIFY(ParseGamePrice("~level 0 gems").IsNull());
+        QVERIFY(parseGamePrice("~level 0 gems").isNull());
         QCOMPARE(log.text(), QString());
     }
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-unknown-word", "Dump", 0);
     const auto item = makeNotedItem("unknown-word-item", tab, "~level 5 chaos");
-    QVERIFY(!item->HasNotePrice());
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->Set(*item, makeChaosBuyout(7.0)));
-    QCOMPARE(fixture.buyouts.manager->Effective(*item).source, PriceSource::ManualItem);
+    QVERIFY(!item->hasNotePrice());
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->set(*item, makeChaosBuyout(7.0)));
+    QCOMPARE(fixture.buyouts.manager->effective(*item).source, PriceSource::ManualItem);
 
-    const Buyout tolerant = ParseGamePrice("prefix ~b/o 7 chaos suffix");
+    const Buyout tolerant = parseGamePrice("prefix ~b/o 7 chaos suffix");
     QCOMPARE(tolerant.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(tolerant.value, 7.0);
     QCOMPARE(tolerant.currency, Currency::CURRENCY_CHAOS_ORB);
@@ -239,17 +239,17 @@ void BuyoutManagerTest::stringToBuyout()
 
 void BuyoutManagerTest::notesReadHyphenatedAndCapitalisedWords()
 {
-    const Buyout gift = ParseGamePrice("~price 3 offer-gift");
-    QVERIFY(gift.IsActive());
+    const Buyout gift = parseGamePrice("~price 3 offer-gift");
+    QVERIFY(gift.isActive());
     QCOMPARE(gift.value, 3.0);
-    QCOMPARE(gift.currency.AsString(), QString("Gift to the Goddess"));
+    QCOMPARE(gift.currency.asString(), QString("Gift to the Goddess"));
 
-    const Buyout orb = ParseGamePrice("~price 1 infused-engineers-orb");
-    QVERIFY(orb.IsActive());
-    QCOMPARE(orb.currency.AsString(), QString("Infused Engineer's Orb"));
+    const Buyout orb = parseGamePrice("~price 1 infused-engineers-orb");
+    QVERIFY(orb.isActive());
+    QCOMPARE(orb.currency.asString(), QString("Infused Engineer's Orb"));
 
-    const Buyout capitalised = ParseGamePrice("~b/o 5 Chaos");
-    QVERIFY(capitalised.IsActive());
+    const Buyout capitalised = parseGamePrice("~b/o 5 Chaos");
+    QVERIFY(capitalised.isActive());
     QCOMPARE(capitalised.currency, Currency::CURRENCY_CHAOS_ORB);
 }
 
@@ -258,13 +258,13 @@ void BuyoutManagerTest::notesReadHyphenatedAndCapitalisedWords()
 // hyphenated word the game writes is read whole.
 void BuyoutManagerTest::wordBeforeAHyphenStillReads()
 {
-    const Buyout each = ParseGamePrice("~price 5 chaos-each");
-    QVERIFY(each.IsActive());
+    const Buyout each = parseGamePrice("~price 5 chaos-each");
+    QVERIFY(each.isActive());
     QCOMPARE(each.currency, Currency::CURRENCY_CHAOS_ORB);
     QCOMPARE(each.value, 5.0);
 
-    const Buyout gift = ParseGamePrice("~price 3 offer-gift");
-    QCOMPARE(gift.currency.AsString(), QString("Gift to the Goddess"));
+    const Buyout gift = parseGamePrice("~price 3 offer-gift");
+    QCOMPARE(gift.currency.asString(), QString("Gift to the Goddess"));
 }
 
 // #563: a ratio is a price, its two numbers kept as the game wrote them:
@@ -272,24 +272,24 @@ void BuyoutManagerTest::wordBeforeAHyphenStillReads()
 // never reduced (trade-ground-truth T2). Both texts are from a real store.
 void BuyoutManagerTest::ratioIsReadAsWritten()
 {
-    const Buyout note = ParseGamePrice("~price 22/10 chaos");
-    QVERIFY(note.IsActive());
+    const Buyout note = parseGamePrice("~price 22/10 chaos");
+    QVERIFY(note.isActive());
     QCOMPARE(note.type, Buyout::BUYOUT_TYPE_FIXED);
     QCOMPARE(note.value, 22.0);
     QCOMPARE(note.currency, Currency::CURRENCY_CHAOS_ORB);
     QCOMPARE(note.source, Buyout::BUYOUT_SOURCE_GAME);
-    QCOMPARE(note.AsText(), QString("price 22/10 chaos"));
+    QCOMPARE(note.asText(), QString("price 22/10 chaos"));
 
-    const Buyout name = ParseGamePrice("~b/o 5000/2 chaos");
-    QVERIFY(name.IsActive());
+    const Buyout name = parseGamePrice("~b/o 5000/2 chaos");
+    QVERIFY(name.isActive());
     QCOMPARE(name.type, Buyout::BUYOUT_TYPE_BUYOUT);
-    QCOMPARE(name.AsText(), QString("b/o 5000/2 chaos"));
+    QCOMPARE(name.asText(), QString("b/o 5000/2 chaos"));
 
     // The lot is part of the price: a tab renamed from one lot to another
     // has a new price, and 3 for a lot of 1 is not 3 (T2).
-    QVERIFY(name != ParseGamePrice("~b/o 5000/4 chaos"));
-    QVERIFY(ParseGamePrice("~price 3/1 chaos") != ParseGamePrice("~price 3 chaos"));
-    QCOMPARE(ParseGamePrice("~price 3/1 chaos").AsText(), QString("price 3/1 chaos"));
+    QVERIFY(name != parseGamePrice("~b/o 5000/4 chaos"));
+    QVERIFY(parseGamePrice("~price 3/1 chaos") != parseGamePrice("~price 3 chaos"));
+    QCOMPARE(parseGamePrice("~price 3/1 chaos").asText(), QString("price 3/1 chaos"));
 }
 
 // #568: "~c/o" is a tag the trade site ignores (trade-ground-truth T18:
@@ -316,7 +316,7 @@ void BuyoutManagerTest::textTheGameDoesNotPriceByIsNoPrice()
     QString logged;
     {
         const LogCapture log(spdlog::level::err);
-        QVERIFY(ParseGamePrice(text).IsNull());
+        QVERIFY(parseGamePrice(text).isNull());
         logged = log.text();
     }
     QVERIFY2(logged.contains(text), qPrintable(logged));
@@ -327,11 +327,11 @@ void BuyoutManagerTest::textTheGameDoesNotPriceByIsNoPrice()
     QVERIFY(!scene.wire.empty());
     scene.wire.front().note = text;
     const auto item = std::make_shared<Item>(emptyGameData(), scene.wire.front(), scene.location);
-    QVERIFY(!item->HasNotePrice());
-    fixture.items.OnItemsRefreshed({item}, {scene.location}, false);
-    QVERIFY(manager.Set(*item, makeChaosBuyout(7.0)));
-    QCOMPARE(manager.Effective(*item).source, PriceSource::ManualItem);
-    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t(1));
+    QVERIFY(!item->hasNotePrice());
+    fixture.items.onItemsRefreshed({item}, {scene.location}, false);
+    QVERIFY(manager.set(*item, makeChaosBuyout(7.0)));
+    QCOMPARE(manager.effective(*item).source, PriceSource::ManualItem);
+    QCOMPARE(manager.postablePrices(fixture.items.items()).size(), size_t(1));
 }
 
 // A row whose currency tag this build does not know (written by a newer
@@ -350,19 +350,19 @@ void BuyoutManagerTest::unknownStoredCurrencyIsShownButNotPosted()
                       "inherited, last_update, source, type, value) VALUES ('item-chaos', "
                       "'stash-unknown-currency', 'stash', 'chaos', 0, 1, 'manual', 'b/o', 6)"));
     QVERIFY(q.exec());
-    fixture.manager->ReloadBuyouts();
+    fixture.manager->reloadBuyouts();
 
     const Item unknown = makeTestItem("item-zorkmid");
     const Item chaos = makeTestItem("item-chaos");
-    const Buyout stored = fixture.manager->Get(unknown);
-    QVERIFY(stored.IsPriced());
+    const Buyout stored = fixture.manager->get(unknown);
+    QVERIFY(stored.isPriced());
     QCOMPARE(stored.value, 5.0);
-    QVERIFY(stored.currency.IsNone());
-    QVERIFY(!stored.IsPostable());
-    QVERIFY(fixture.manager->Get(chaos).IsPostable());
+    QVERIFY(stored.currency.isNone());
+    QVERIFY(!stored.isPostable());
+    QVERIFY(fixture.manager->get(chaos).isPostable());
     // The shop's capture reads the price in force: the same rule.
-    QVERIFY(!fixture.manager->Effective(unknown).IsPostable());
-    QVERIFY(fixture.manager->Effective(chaos).IsPostable());
+    QVERIFY(!fixture.manager->effective(unknown).isPostable());
+    QVERIFY(fixture.manager->effective(chaos).isPostable());
 
     ShopRenderInput input;
     input.shop_template = kShopTemplateItems;
@@ -372,11 +372,11 @@ void BuyoutManagerTest::unknownStoredCurrencyIsShownButNotPosted()
                                   .id = unknown.id()},
                    ShopRenderItem{.pretty_name = "Chaos",
                                   .location = tab,
-                                  .buyout = fixture.manager->Get(chaos),
+                                  .buyout = fixture.manager->get(chaos),
                                   .id = chaos.id()}};
     // The index is keyed by the tab's id as the item's location carries it.
     input.tab_index[tab.id()] = 0;
-    const QString pages = RenderShop(input).pages.join('\n');
+    const QString pages = renderShop(input).pages.join('\n');
     QVERIFY2(pages.contains(" 6 chaos\"]") && pages.contains("[linkItem"), qPrintable(pages));
     QVERIFY2(!pages.contains(" 5"), qPrintable(pages));
 }
@@ -391,9 +391,9 @@ void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
     const ItemLocation tab = makeTestStashLocation("stash-current-offer", "Offers", 0);
     {
         // A store with none says nothing of the type.
-        QVERIFY(fixture.manager->Set(makeTestItem("item-priced"), makeChaosBuyout(5.0)));
+        QVERIFY(fixture.manager->set(makeTestItem("item-priced"), makeChaosBuyout(5.0)));
         const LogCapture log(spdlog::level::warn);
-        fixture.manager->ReloadBuyouts();
+        fixture.manager->reloadBuyouts();
         QCOMPARE(log.text(), QString());
     }
     QSqlQuery q(*fixture.db);
@@ -405,7 +405,7 @@ void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
                    "'stash', 'divine', 0, 1, 'manual', 'c/o', 2)"));
     {
         const LogCapture log(spdlog::level::warn);
-        fixture.manager->ReloadBuyouts();
+        fixture.manager->reloadBuyouts();
         const QString said = log.text();
         QCOMPARE(said.count('\n'), 1);
         QVERIFY2(said.contains("the trade site probably lists such an item with no price"),
@@ -419,15 +419,15 @@ void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
     {
         const LogCapture log(spdlog::level::warn);
         for (int read = 0; read < 3; ++read) {
-            QCOMPARE(fixture.manager->Get(item).AsText(), QString("c/o 5 chaos"));
-            QCOMPARE(fixture.manager->GetTab(tab).AsText(), QString("c/o 2 divine"));
-            const EffectivePrice own = fixture.manager->Effective(item);
+            QCOMPARE(fixture.manager->get(item).asText(), QString("c/o 5 chaos"));
+            QCOMPARE(fixture.manager->getTab(tab).asText(), QString("c/o 2 divine"));
+            const EffectivePrice own = fixture.manager->effective(item);
             QCOMPARE(own.source, PriceSource::ManualItem);
-            QVERIFY(own.Editable());
-            QVERIFY(own.IsPostable());
-            const EffectivePrice tabs = fixture.manager->EffectiveTab(tab);
+            QVERIFY(own.editable());
+            QVERIFY(own.isPostable());
+            const EffectivePrice tabs = fixture.manager->effectiveTab(tab);
             QCOMPARE(tabs.source, PriceSource::ManualTab);
-            QVERIFY(tabs.IsPostable());
+            QVERIFY(tabs.isPostable());
         }
         QCOMPARE(log.text(), QString());
     }
@@ -437,21 +437,21 @@ void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
         // store, and nothing is posted from it.
         QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
         const LogCapture failed(spdlog::level::warn);
-        fixture.manager->ReloadBuyouts();
-        QVERIFY(!fixture.manager->BuyoutsLoaded());
+        fixture.manager->reloadBuyouts();
+        QVERIFY(!fixture.manager->buyoutsLoaded());
         QVERIFY2(!failed.text().contains("Current Offer"), qPrintable(failed.text()));
     }
     QVERIFY(q.exec("ALTER TABLE item_buyouts_hidden RENAME TO item_buyouts"));
-    fixture.manager->ReloadBuyouts();
+    fixture.manager->reloadBuyouts();
 
     ShopRenderInput input;
     input.shop_template = kShopTemplateItems;
     input.items = {ShopRenderItem{.pretty_name = "Offer",
                                   .location = tab,
-                                  .buyout = fixture.manager->Get(item),
+                                  .buyout = fixture.manager->get(item),
                                   .id = item.id()}};
     input.tab_index[tab.id()] = 0;
-    const QString pages = RenderShop(input).pages.join('\n');
+    const QString pages = renderShop(input).pages.join('\n');
     QVERIFY2(pages.contains("[spoiler=\" ~c/o 5 chaos\"]"), qPrintable(pages));
 }
 
@@ -468,13 +468,13 @@ void BuyoutManagerTest::storedRetiredCurrencyStaysInForceAndIsSaidOnceAtLoad()
     {
         // A store with none says nothing of them; nor does a row with no
         // price stored with one.
-        QVERIFY(fixture.manager->Set(makeTestItem("item-priced"), makeChaosBuyout(5.0)));
+        QVERIFY(fixture.manager->set(makeTestItem("item-priced"), makeChaosBuyout(5.0)));
         QVERIFY(q.exec("INSERT INTO item_buyouts (item_id, location_id, location_type, "
                        "currency, inherited, last_update, source, type, value) VALUES "
                        "('item-unpriced', 'stash-elsewhere', 'stash', 'coin', 0, 1, 'manual', "
                        "'no price', 0)"));
         const LogCapture log(spdlog::level::warn);
-        fixture.manager->ReloadBuyouts();
+        fixture.manager->reloadBuyouts();
         QCOMPARE(log.text(), QString());
     }
     QVERIFY(q.exec("INSERT INTO item_buyouts (item_id, location_id, location_type, currency, "
@@ -488,7 +488,7 @@ void BuyoutManagerTest::storedRetiredCurrencyStaysInForceAndIsSaidOnceAtLoad()
                    "('stash-retired-currency', 'stash', 'silver', 0, 1, 'manual', 'b/o', 2)"));
     {
         const LogCapture log(spdlog::level::warn);
-        fixture.manager->ReloadBuyouts();
+        fixture.manager->reloadBuyouts();
         const QString said = log.text();
         QCOMPARE(said.count('\n'), 1);
         QVERIFY2(said.contains("2 on items") && said.contains("1 on tabs")
@@ -501,14 +501,14 @@ void BuyoutManagerTest::storedRetiredCurrencyStaysInForceAndIsSaidOnceAtLoad()
     {
         const LogCapture log(spdlog::level::warn);
         for (int read = 0; read < 3; ++read) {
-            QCOMPARE(fixture.manager->Get(item).AsText(), QString("b/o 5 chisel"));
-            QCOMPARE(fixture.manager->GetTab(tab).AsText(), QString("b/o 2 silver"));
-            const EffectivePrice own = fixture.manager->Effective(item);
+            QCOMPARE(fixture.manager->get(item).asText(), QString("b/o 5 chisel"));
+            QCOMPARE(fixture.manager->getTab(tab).asText(), QString("b/o 2 silver"));
+            const EffectivePrice own = fixture.manager->effective(item);
             QCOMPARE(own.source, PriceSource::ManualItem);
-            QVERIFY(own.IsPostable());
-            const EffectivePrice tabs = fixture.manager->EffectiveTab(tab);
+            QVERIFY(own.isPostable());
+            const EffectivePrice tabs = fixture.manager->effectiveTab(tab);
             QCOMPARE(tabs.source, PriceSource::ManualTab);
-            QVERIFY(tabs.IsPostable());
+            QVERIFY(tabs.isPostable());
         }
         QCOMPARE(log.text(), QString());
     }
@@ -517,8 +517,8 @@ void BuyoutManagerTest::storedRetiredCurrencyStaysInForceAndIsSaidOnceAtLoad()
         // A load that failed says nothing of them.
         QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
         const LogCapture failed(spdlog::level::warn);
-        fixture.manager->ReloadBuyouts();
-        QVERIFY(!fixture.manager->BuyoutsLoaded());
+        fixture.manager->reloadBuyouts();
+        QVERIFY(!fixture.manager->buyoutsLoaded());
         QVERIFY2(!failed.text().contains("no longer in the game"), qPrintable(failed.text()));
     }
     QVERIFY(q.exec("ALTER TABLE item_buyouts_hidden RENAME TO item_buyouts"));
@@ -533,11 +533,11 @@ void BuyoutManagerTest::tabPriceWritesOneRow()
     const auto a = makeNotedItem("one-row-a", tab);
     const auto b = makeNotedItem("one-row-b", tab);
     const auto c = makeNotedItem("one-row-c", tab);
-    fixture.items.OnItemsRefreshed({a, b, c}, {tab}, false);
+    fixture.items.onItemsRefreshed({a, b, c}, {tab}, false);
 
     BuyoutTargets targets;
     targets.tabs = {tab};
-    const ApplyBuyoutResult result = ApplyBuyout(*fixture.buyouts.manager,
+    const ApplyBuyoutResult result = applyBuyout(*fixture.buyouts.manager,
                                                  fixture.items,
                                                  targets,
                                                  makeChaosEdit(4.0));
@@ -546,7 +546,7 @@ void BuyoutManagerTest::tabPriceWritesOneRow()
     QCOMPARE(fixture.buyouts.repo->loadItemBuyouts().value().size(), size_t(0));
     QCOMPARE(fixture.buyouts.repo->loadLocationBuyouts().value().size(), size_t(1));
     for (const auto &item : {a, b, c}) {
-        const EffectivePrice price = fixture.buyouts.manager->Effective(*item);
+        const EffectivePrice price = fixture.buyouts.manager->effective(*item);
         QCOMPARE(price.source, PriceSource::ManualTab);
         QCOMPARE(price.buyout.value, 4.0);
     }
@@ -563,11 +563,11 @@ void BuyoutManagerTest::inheritedRowIsIgnoredOnLoad()
     copy.inherited = true;
     QVERIFY(
         fixture.repo->saveItemBuyout(copy, item.id(), item.location().id(), item.location().type()));
-    fixture.manager->ReloadBuyouts();
-    QVERIFY(fixture.manager->BuyoutsLoaded());
+    fixture.manager->reloadBuyouts();
+    QVERIFY(fixture.manager->buyoutsLoaded());
 
-    QVERIFY(fixture.manager->Get(item).IsNull());
-    QCOMPARE(fixture.manager->Effective(item).source, PriceSource::None);
+    QVERIFY(fixture.manager->get(item).isNull());
+    QCOMPARE(fixture.manager->effective(item).source, PriceSource::None);
 }
 
 // The Date column for an item that shows its tab's price shows the tab
@@ -579,14 +579,14 @@ void BuyoutManagerTest::inheritedDateIsTheTabPricesDate()
     const ItemLocation tab = makeTestStashLocation("stash-date", "Dump", 0);
     const auto item = makeNotedItem("date-item", tab);
     const QDateTime set_at = QDateTime::fromSecsSinceEpoch(1000);
-    QVERIFY(fixture.buyouts.manager->SetTab(tab,
+    QVERIFY(fixture.buyouts.manager->setTab(tab,
                                             Buyout(4.0,
                                                    Buyout::BUYOUT_TYPE_BUYOUT,
                                                    Currency::CURRENCY_CHAOS_ORB,
                                                    set_at)));
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
 
-    QCOMPARE(fixture.buyouts.manager->Effective(*item).buyout.last_update, set_at);
+    QCOMPARE(fixture.buyouts.manager->effective(*item).buyout.last_update, set_at);
 }
 
 // The price-loss sequence for an item: a price set in Acquisition, then a
@@ -599,19 +599,19 @@ void BuyoutManagerTest::manualItemPriceSurvivesANote()
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-loss-item", "Dump", 0);
     const auto plain = makeNotedItem("loss-item", tab);
-    fixture.items.OnItemsRefreshed({plain}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->Set(*plain, makeChaosBuyout(7.0)));
+    fixture.items.onItemsRefreshed({plain}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->set(*plain, makeChaosBuyout(7.0)));
 
     const auto noted = makeNotedItem("loss-item", tab, "~b/o 5 chaos");
-    fixture.items.OnItemsRefreshed({noted}, {tab}, false);
-    QCOMPARE(fixture.buyouts.manager->Effective(*noted).source, PriceSource::Note);
-    QCOMPARE(fixture.buyouts.manager->Effective(*noted).buyout.value, 5.0);
+    fixture.items.onItemsRefreshed({noted}, {tab}, false);
+    QCOMPARE(fixture.buyouts.manager->effective(*noted).source, PriceSource::Note);
+    QCOMPARE(fixture.buyouts.manager->effective(*noted).buyout.value, 5.0);
     QCOMPARE(fixture.buyouts.repo->loadItemBuyouts().value().at("loss-item").value, 7.0);
 
     const auto cleared = makeNotedItem("loss-item", tab);
-    fixture.items.OnItemsRefreshed({cleared}, {tab}, false);
-    QCOMPARE(fixture.buyouts.manager->Effective(*cleared).source, PriceSource::ManualItem);
-    QCOMPARE(fixture.buyouts.manager->Effective(*cleared).buyout.value, 7.0);
+    fixture.items.onItemsRefreshed({cleared}, {tab}, false);
+    QCOMPARE(fixture.buyouts.manager->effective(*cleared).source, PriceSource::ManualItem);
+    QCOMPARE(fixture.buyouts.manager->effective(*cleared).buyout.value, 7.0);
 }
 
 // The same for a tab: a price set in Acquisition, then the tab renamed to a
@@ -620,18 +620,18 @@ void BuyoutManagerTest::manualTabPriceSurvivesAPricedName()
 {
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-loss-tab", "Dump", 0);
-    fixture.items.OnItemsRefreshed({}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->SetTab(tab, makeChaosBuyout(3.0)));
+    fixture.items.onItemsRefreshed({}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->setTab(tab, makeChaosBuyout(3.0)));
 
     const ItemLocation named = makeTestStashLocation("stash-loss-tab", "~price 2 chaos", 0);
-    fixture.items.OnItemsRefreshed({}, {named}, false);
-    QCOMPARE(fixture.buyouts.manager->EffectiveTab(named).source, PriceSource::TabName);
-    QCOMPARE(fixture.buyouts.manager->EffectiveTab(named).buyout.value, 2.0);
+    fixture.items.onItemsRefreshed({}, {named}, false);
+    QCOMPARE(fixture.buyouts.manager->effectiveTab(named).source, PriceSource::TabName);
+    QCOMPARE(fixture.buyouts.manager->effectiveTab(named).buyout.value, 2.0);
     QCOMPARE(fixture.buyouts.repo->loadLocationBuyouts().value().at("stash-loss-tab").value, 3.0);
 
-    fixture.items.OnItemsRefreshed({}, {tab}, false);
-    QCOMPARE(fixture.buyouts.manager->EffectiveTab(tab).source, PriceSource::ManualTab);
-    QCOMPARE(fixture.buyouts.manager->EffectiveTab(tab).buyout.value, 3.0);
+    fixture.items.onItemsRefreshed({}, {tab}, false);
+    QCOMPARE(fixture.buyouts.manager->effectiveTab(tab).source, PriceSource::ManualTab);
+    QCOMPARE(fixture.buyouts.manager->effectiveTab(tab).buyout.value, 3.0);
 }
 
 // A tab's two prices share one entry: the one its name gives and the one
@@ -644,30 +644,30 @@ void BuyoutManagerTest::tabEntryKeepsEachPriceAcrossChanges()
     auto &manager = *fixture.buyouts.manager;
     const ItemLocation named = makeTestStashLocation("stash-entry", "~price 2 chaos", 0);
     const ItemLocation plain = makeTestStashLocation("stash-entry", "Dump", 0);
-    fixture.items.OnItemsRefreshed({}, {named}, false);
-    QVERIFY(manager.SetTab(named, makeChaosBuyout(3.0)));
-    QCOMPARE(manager.EffectiveTab(named).source, PriceSource::TabName);
-    QCOMPARE(manager.EffectiveTab(named).buyout.value, 2.0);
-    QCOMPARE(manager.GetTab(named).value, 3.0);
+    fixture.items.onItemsRefreshed({}, {named}, false);
+    QVERIFY(manager.setTab(named, makeChaosBuyout(3.0)));
+    QCOMPARE(manager.effectiveTab(named).source, PriceSource::TabName);
+    QCOMPARE(manager.effectiveTab(named).buyout.value, 2.0);
+    QCOMPARE(manager.getTab(named).value, 3.0);
 
-    manager.ReloadBuyouts();
-    QCOMPARE(manager.EffectiveTab(named).source, PriceSource::TabName);
-    QCOMPARE(manager.GetTab(named).value, 3.0);
+    manager.reloadBuyouts();
+    QCOMPARE(manager.effectiveTab(named).source, PriceSource::TabName);
+    QCOMPARE(manager.getTab(named).value, 3.0);
 
-    QVERIFY(manager.SetTab(named, Buyout()));
-    QCOMPARE(manager.EffectiveTab(named).source, PriceSource::TabName);
-    QCOMPARE(manager.EffectiveTab(named).buyout.value, 2.0);
-    QVERIFY(manager.GetTab(named).IsNull());
+    QVERIFY(manager.setTab(named, Buyout()));
+    QCOMPARE(manager.effectiveTab(named).source, PriceSource::TabName);
+    QCOMPARE(manager.effectiveTab(named).buyout.value, 2.0);
+    QVERIFY(manager.getTab(named).isNull());
 
-    QVERIFY(manager.SetTab(named, makeChaosBuyout(3.0)));
-    fixture.items.OnItemsRefreshed({}, {plain}, false);
-    QCOMPARE(manager.EffectiveTab(plain).source, PriceSource::ManualTab);
-    QCOMPARE(manager.EffectiveTab(plain).buyout.value, 3.0);
+    QVERIFY(manager.setTab(named, makeChaosBuyout(3.0)));
+    fixture.items.onItemsRefreshed({}, {plain}, false);
+    QCOMPARE(manager.effectiveTab(plain).source, PriceSource::ManualTab);
+    QCOMPARE(manager.effectiveTab(plain).buyout.value, 3.0);
 
-    fixture.items.OnItemsRefreshed({}, {named}, false);
-    fixture.items.OnItemsRefreshed({}, {}, false);
-    QCOMPARE(manager.EffectiveTab(named).source, PriceSource::ManualTab);
-    QCOMPARE(manager.GetTab(named).value, 3.0);
+    fixture.items.onItemsRefreshed({}, {named}, false);
+    fixture.items.onItemsRefreshed({}, {}, false);
+    QCOMPARE(manager.effectiveTab(named).source, PriceSource::ManualTab);
+    QCOMPARE(manager.getTab(named).value, 3.0);
 }
 
 // The published items can hold two copies of one id: an item moved from
@@ -686,19 +686,19 @@ void BuyoutManagerTest::movedItemIsNotPostableWhileANotePricesIt()
     const ItemLocation from = makeTestStashLocation("stash-move-from", "Dump", 0);
     const ItemLocation to = makeTestStashLocation("stash-move-to", "Shelf", 1);
     const auto before = makeNotedItem("moved-item", from);
-    fixture.items.OnItemsRefreshed({before}, {from, to}, false);
-    QVERIFY(manager.Set(*before, makeChaosBuyout(7.0)));
-    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t{1});
+    fixture.items.onItemsRefreshed({before}, {from, to}, false);
+    QVERIFY(manager.set(*before, makeChaosBuyout(7.0)));
+    QCOMPARE(manager.postablePrices(fixture.items.items()).size(), size_t{1});
 
     const auto after = makeNotedItem("moved-item", to, "~b/o 5 chaos");
-    fixture.items.OnTabRefreshed(to, {after});
+    fixture.items.onTabRefreshed(to, {after});
     QCOMPARE(fixture.items.items().size(), size_t{2});
-    QVERIFY(manager.PostablePrices(fixture.items.items()).empty());
+    QVERIFY(manager.postablePrices(fixture.items.items()).empty());
 
     // The old tab's delta arrives: one copy, priced by its note.
-    fixture.items.OnTabRefreshed(from, {});
+    fixture.items.onTabRefreshed(from, {});
     QCOMPARE(fixture.items.items().size(), size_t{1});
-    QVERIFY(manager.PostablePrices(fixture.items.items()).empty());
+    QVERIFY(manager.postablePrices(fixture.items.items()).empty());
 }
 
 // The same case without a note. Which copy is old is not known here, and a
@@ -712,27 +712,27 @@ void BuyoutManagerTest::itemInTwoTabsIsNotPostable()
     const ItemLocation to = makeTestStashLocation("stash-move-to", "Shelf", 1);
     const auto before = makeNotedItem("moved-item", from);
     const auto other = makeNotedItem("other-item", from);
-    fixture.items.OnItemsRefreshed({before, other}, {from, to}, false);
-    QVERIFY(manager.Set(*before, makeChaosBuyout(7.0)));
-    QVERIFY(manager.Set(*other, makeChaosBuyout(3.0)));
-    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t{2});
+    fixture.items.onItemsRefreshed({before, other}, {from, to}, false);
+    QVERIFY(manager.set(*before, makeChaosBuyout(7.0)));
+    QVERIFY(manager.set(*other, makeChaosBuyout(3.0)));
+    QCOMPARE(manager.postablePrices(fixture.items.items()).size(), size_t{2});
 
     const auto after = makeNotedItem("moved-item", to);
-    fixture.items.OnTabRefreshed(to, {after});
-    const auto postable = manager.PostablePrices(fixture.items.items());
+    fixture.items.onTabRefreshed(to, {after});
+    const auto postable = manager.postablePrices(fixture.items.items());
     QCOMPARE(postable.size(), size_t{1});
     QCOMPARE(postable.front().first->id(), QString("other-item"));
 
-    fixture.items.OnTabRefreshed(from, {other});
-    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t{2});
+    fixture.items.onTabRefreshed(from, {other});
+    QCOMPARE(manager.postablePrices(fixture.items.items()).size(), size_t{2});
 
     // A price of one tab alone reaches one copy alone, and that copy may be
     // the old one.
-    QVERIFY(manager.Set(*after, Buyout()));
-    QVERIFY(manager.SetTab(from, makeChaosBuyout(2.0)));
-    QCOMPARE(manager.PostablePrices({after}).size(), size_t{0});
-    QCOMPARE(manager.PostablePrices({before}).size(), size_t{1});
-    QCOMPARE(manager.PostablePrices({before, after}).size(), size_t{0});
+    QVERIFY(manager.set(*after, Buyout()));
+    QVERIFY(manager.setTab(from, makeChaosBuyout(2.0)));
+    QCOMPARE(manager.postablePrices({after}).size(), size_t{0});
+    QCOMPARE(manager.postablePrices({before}).size(), size_t{1});
+    QCOMPARE(manager.postablePrices({before, after}).size(), size_t{0});
 }
 
 void BuyoutManagerTest::skipNoteKeepsAPricedItemOut_data()
@@ -757,18 +757,18 @@ void BuyoutManagerTest::skipNoteKeepsAPricedItemOut()
     auto &manager = *fixture.buyouts.manager;
     const ItemLocation tab = makeTestStashLocation("stash-skip", "Shelf", 0);
     const auto marked = makeNotedItem("skip-item", tab, note);
-    fixture.items.OnItemsRefreshed({marked}, {tab}, false);
-    QVERIFY(on_the_tab ? manager.SetTab(tab, makeChaosBuyout(7.0))
-                       : manager.Set(*marked, makeChaosBuyout(7.0)));
+    fixture.items.onItemsRefreshed({marked}, {tab}, false);
+    QVERIFY(on_the_tab ? manager.setTab(tab, makeChaosBuyout(7.0))
+                       : manager.set(*marked, makeChaosBuyout(7.0)));
 
-    QVERIFY(manager.PostablePrices(fixture.items.items()).empty());
-    const EffectivePrice price = manager.Effective(*marked);
+    QVERIFY(manager.postablePrices(fixture.items.items()).empty());
+    const EffectivePrice price = manager.effective(*marked);
     QCOMPARE(price.source, PriceSource::Note);
-    QCOMPARE(price.buyout.AsText(), QString("[ignore]"));
-    QVERIFY(!price.Editable());
+    QCOMPARE(price.buyout.asText(), QString("[ignore]"));
+    QVERIFY(!price.editable());
 
-    fixture.items.OnTabRefreshed(tab, {makeNotedItem("skip-item", tab)});
-    const auto postable = manager.PostablePrices(fixture.items.items());
+    fixture.items.onTabRefreshed(tab, {makeNotedItem("skip-item", tab)});
+    const auto postable = manager.postablePrices(fixture.items.items());
     QCOMPARE(postable.size(), size_t{1});
     QCOMPARE(postable.front().second.value, 7.0);
 }
@@ -781,10 +781,10 @@ void BuyoutManagerTest::tabNamedSkipIsNoSetting()
     auto &manager = *fixture.buyouts.manager;
     const ItemLocation tab = makeTestStashLocation("stash-named-skip", "~skip ", 0);
     const auto item = makeNotedItem("in-named-skip", tab);
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
-    QCOMPARE(manager.EffectiveTab(tab).source, PriceSource::None);
-    QVERIFY(manager.Set(*item, makeChaosBuyout(7.0)));
-    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t{1});
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
+    QCOMPARE(manager.effectiveTab(tab).source, PriceSource::None);
+    QVERIFY(manager.set(*item, makeChaosBuyout(7.0)));
+    QCOMPARE(manager.postablePrices(fixture.items.items()).size(), size_t{1});
 }
 
 // What brings the item back is its tab's refresh after the note is cleared
@@ -799,19 +799,19 @@ void BuyoutManagerTest::skipNoteOverAPriceKeepsItsTabRefreshed()
     const ItemLocation dump = makeTestStashLocation("stash-skip-dump", "Dump", 1);
     const auto priced = makeNotedItem("skip-priced", shelf, "~skip ");
     const auto unpriced = makeNotedItem("skip-unpriced", dump, "~skip ");
-    QVERIFY(manager.Set(*priced, makeChaosBuyout(7.0)));
-    QVERIFY(manager.SetRefreshChecked(shelf, false));
-    QVERIFY(manager.SetRefreshChecked(dump, false));
+    QVERIFY(manager.set(*priced, makeChaosBuyout(7.0)));
+    QVERIFY(manager.setRefreshChecked(shelf, false));
+    QVERIFY(manager.setRefreshChecked(dump, false));
 
     // The whole pass, and the one after a single reply.
-    fixture.items.OnItemsRefreshed({priced, unpriced}, {shelf, dump}, false);
-    QVERIFY(manager.GetRefreshChecked(shelf));
-    QVERIFY(!manager.GetRefreshChecked(dump));
-    manager.SetRefreshLocks({});
-    fixture.items.OnTabRefreshed(shelf, {priced});
-    fixture.items.OnTabRefreshed(dump, {unpriced});
-    QVERIFY(manager.GetRefreshChecked(shelf));
-    QVERIFY(!manager.GetRefreshChecked(dump));
+    fixture.items.onItemsRefreshed({priced, unpriced}, {shelf, dump}, false);
+    QVERIFY(manager.getRefreshChecked(shelf));
+    QVERIFY(!manager.getRefreshChecked(dump));
+    manager.setRefreshLocks({});
+    fixture.items.onTabRefreshed(shelf, {priced});
+    fixture.items.onTabRefreshed(dump, {unpriced});
+    QVERIFY(manager.getRefreshChecked(shelf));
+    QVERIFY(!manager.getRefreshChecked(dump));
 }
 
 // Two items the game sent without an id (#655) are two items.
@@ -820,9 +820,9 @@ void BuyoutManagerTest::itemsWithoutAnIdAreNoCopiesOfEachOther()
     PricingFixture fixture;
     auto &manager = *fixture.buyouts.manager;
     const ItemLocation tab = makeTestStashLocation("stash-no-ids", "Shelf", 0);
-    QVERIFY(manager.SetTab(tab, makeChaosBuyout(2.0)));
+    QVERIFY(manager.setTab(tab, makeChaosBuyout(2.0)));
     const Items items{makeNotedItem("", tab), makeNotedItem("", tab)};
-    QCOMPARE(manager.PostablePrices(items).size(), size_t{2});
+    QCOMPARE(manager.postablePrices(items).size(), size_t{2});
 }
 
 // Nothing writes a price the game set (#293): the repository refuses one
@@ -834,17 +834,17 @@ void BuyoutManagerTest::repositoryStoresNoGamePrice()
     auto &repo = *fixture.buyouts.repo;
     const ItemLocation tab = makeTestStashLocation("stash-no-game", "Dump", 0);
     const auto item = makeNotedItem("no-game-item", tab);
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
     // Dated, as older builds stored it: an undated row would be refused by
     // the table's NOT NULL constraint, which says nothing about the source.
-    Buyout game = ParseGamePrice("~b/o 5 chaos");
+    Buyout game = parseGamePrice("~b/o 5 chaos");
     game.last_update = QDateTime::currentDateTime();
-    QVERIFY(game.IsGameSet());
+    QVERIFY(game.isGameSet());
 
     QVERIFY(!repo.saveItemBuyout(game, item->id(), tab.id(), tab.type()));
     QVERIFY(!repo.saveLocationBuyout(game, tab.id(), tab.type()));
-    QVERIFY(!fixture.buyouts.manager->Set(*item, game));
-    QVERIFY(!fixture.buyouts.manager->SetTab(tab, game));
+    QVERIFY(!fixture.buyouts.manager->set(*item, game));
+    QVERIFY(!fixture.buyouts.manager->setTab(tab, game));
     const ItemBuyoutWrite item_write{.buyout = game,
                                      .item_id = item->id(),
                                      .location_id = tab.id(),
@@ -1100,20 +1100,20 @@ void BuyoutManagerTest::noteInAGameWordPricesTheItem()
     auto &manager = *fixture.buyouts.manager;
     const ItemLocation tab = makeTestStashLocation("stash-273", "Dump", 0);
     const auto item = makeNotedItem("item-273", tab, "~b/o 5 jewellers");
-    QVERIFY(manager.SetTab(tab, makeChaosBuyout(2.0)));
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
+    QVERIFY(manager.setTab(tab, makeChaosBuyout(2.0)));
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
 
-    const EffectivePrice price = manager.Effective(*item);
+    const EffectivePrice price = manager.effective(*item);
     QCOMPARE(price.source, PriceSource::Note);
-    QVERIFY(price.buyout.IsGameSet());
+    QVERIFY(price.buyout.isGameSet());
     QVERIFY(!price.buyout.inherited);
     QCOMPARE(price.buyout.value, 5.0);
-    QCOMPARE(price.buyout.currency.AsTag(), QString("jew"));
-    QVERIFY(!price.IsPostable());
+    QCOMPARE(price.buyout.currency.asTag(), QString("jew"));
+    QVERIFY(!price.isPostable());
 
     BuyoutTargets targets;
     targets.items.push_back(item.get());
-    QCOMPARE(ApplyBuyout(manager, fixture.items, targets, makeChaosEdit(9.0)).locked, 1);
+    QCOMPARE(applyBuyout(manager, fixture.items, targets, makeChaosEdit(9.0)).locked, 1);
 }
 
 // A price set in Acquisition on such an item stays stored under the note
@@ -1124,19 +1124,19 @@ void BuyoutManagerTest::manualPriceSurvivesANoteInAGameWord()
     auto &manager = *fixture.buyouts.manager;
     const ItemLocation tab = makeTestStashLocation("stash-273-manual", "Dump", 0);
     const auto plain = makeNotedItem("item-273-manual", tab);
-    fixture.items.OnItemsRefreshed({plain}, {tab}, false);
-    QVERIFY(manager.Set(*plain, makeChaosBuyout(7.0)));
+    fixture.items.onItemsRefreshed({plain}, {tab}, false);
+    QVERIFY(manager.set(*plain, makeChaosBuyout(7.0)));
 
     const auto noted = makeNotedItem("item-273-manual", tab, "~b/o 5 jewellers");
-    fixture.items.OnTabRefreshed(tab, {noted});
-    QCOMPARE(manager.Effective(*noted).source, PriceSource::Note);
-    QCOMPARE(manager.Effective(*noted).buyout.value, 5.0);
-    QCOMPARE(manager.Get(*noted).value, 7.0);
+    fixture.items.onTabRefreshed(tab, {noted});
+    QCOMPARE(manager.effective(*noted).source, PriceSource::Note);
+    QCOMPARE(manager.effective(*noted).buyout.value, 5.0);
+    QCOMPARE(manager.get(*noted).value, 7.0);
 
     const auto cleared = makeNotedItem("item-273-manual", tab);
-    fixture.items.OnTabRefreshed(tab, {cleared});
-    QCOMPARE(manager.Effective(*cleared).source, PriceSource::ManualItem);
-    QCOMPARE(manager.Effective(*cleared).buyout.value, 7.0);
+    fixture.items.onTabRefreshed(tab, {cleared});
+    QCOMPARE(manager.effective(*cleared).source, PriceSource::ManualItem);
+    QCOMPARE(manager.effective(*cleared).buyout.value, 7.0);
 }
 
 // A currency read only from notes (Gift to the Goddess) prices the item,
@@ -1148,13 +1148,13 @@ void BuyoutManagerTest::noteOnlyCurrencyIsNeverPosted()
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-note-only", "Dump", 0);
     const auto item = makeNotedItem("item-note-only", tab, "~price 3 offer-gift");
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
-    const EffectivePrice price = fixture.buyouts.manager->Effective(*item);
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
+    const EffectivePrice price = fixture.buyouts.manager->effective(*item);
     QCOMPARE(price.source, PriceSource::Note);
-    QCOMPARE(price.buyout.currency.AsString(), QString("Gift to the Goddess"));
-    QCOMPARE(price.buyout.currency.Info()->use, CurrencyUse::NoteOnly);
-    QVERIFY(!price.IsPostable());
-    QVERIFY(fixture.buyouts.manager->PostablePrices(fixture.items.items()).empty());
+    QCOMPARE(price.buyout.currency.asString(), QString("Gift to the Goddess"));
+    QCOMPARE(price.buyout.currency.info()->use, CurrencyUse::NoteOnly);
+    QVERIFY(!price.isPostable());
+    QVERIFY(fixture.buyouts.manager->postablePrices(fixture.items.items()).empty());
 }
 
 // #664. `exal` is a word the trade site reads: it lists `~price 5 exal` at
@@ -1170,35 +1170,35 @@ void BuyoutManagerTest::aNoteInExalIsAGamePriceInExaltedOrbs()
     auto &manager = *fixture.buyouts.manager;
     const ItemLocation tab = makeTestStashLocation("stash-664", "Dump", 0);
     const auto plain = makeNotedItem("item-664", tab);
-    fixture.items.OnItemsRefreshed({plain}, {tab}, false);
-    QVERIFY(manager.Set(*plain, makeChaosBuyout(7.0)));
-    QCOMPARE(manager.PostablePrices(fixture.items.items()).size(), size_t(1));
+    fixture.items.onItemsRefreshed({plain}, {tab}, false);
+    QVERIFY(manager.set(*plain, makeChaosBuyout(7.0)));
+    QCOMPARE(manager.postablePrices(fixture.items.items()).size(), size_t(1));
 
     const auto noted = makeNotedItem("item-664", tab, "~price 5 exal");
-    fixture.items.OnTabRefreshed(tab, {noted});
-    const EffectivePrice price = manager.Effective(*noted);
+    fixture.items.onTabRefreshed(tab, {noted});
+    const EffectivePrice price = manager.effective(*noted);
     QCOMPARE(price.source, PriceSource::Note);
-    QVERIFY(price.buyout.IsGameSet());
+    QVERIFY(price.buyout.isGameSet());
     QCOMPARE(price.buyout.type, Buyout::BUYOUT_TYPE_FIXED);
     QCOMPARE(price.buyout.value, 5.0);
     QCOMPARE(price.buyout.currency, Currency::CURRENCY_EXALTED_ORB);
     // Shown with the word a price in Exalted Orbs is always written with,
     // not the note's.
-    QCOMPARE(price.buyout.AsText(), QString("price 5 exa"));
-    QVERIFY(!price.IsPostable());
-    QVERIFY(manager.PostablePrices(fixture.items.items()).empty());
+    QCOMPARE(price.buyout.asText(), QString("price 5 exa"));
+    QVERIFY(!price.isPostable());
+    QVERIFY(manager.postablePrices(fixture.items.items()).empty());
 
     BuyoutTargets targets;
     targets.items.push_back(noted.get());
-    QCOMPARE(ApplyBuyout(manager, fixture.items, targets, makeChaosEdit(9.0)).locked, 1);
-    QCOMPARE(manager.Get(*noted).AsText(), QString("b/o 7 chaos"));
+    QCOMPARE(applyBuyout(manager, fixture.items, targets, makeChaosEdit(9.0)).locked, 1);
+    QCOMPARE(manager.get(*noted).asText(), QString("b/o 7 chaos"));
 
     // A tab's name is read by the same words.
     const ItemLocation named = makeTestStashLocation("stash-664-named", "~b/o 2 exal", 1);
-    fixture.items.OnItemsRefreshed({noted}, {tab, named}, false);
-    const EffectivePrice tabs = manager.EffectiveTab(named);
+    fixture.items.onItemsRefreshed({noted}, {tab, named}, false);
+    const EffectivePrice tabs = manager.effectiveTab(named);
     QCOMPARE(tabs.source, PriceSource::TabName);
-    QCOMPARE(tabs.buyout.AsText(), QString("b/o 2 exa"));
+    QCOMPARE(tabs.buyout.asText(), QString("b/o 2 exa"));
 }
 
 // From the currency-table review: once the parser reads more words (the
@@ -1211,19 +1211,19 @@ void BuyoutManagerTest::manualPriceSurvivesAReadableNote()
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-readable", "Dump", 0);
     const auto plain = makeNotedItem("readable-item", tab);
-    fixture.items.OnItemsRefreshed({plain}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->Set(*plain, makeChaosBuyout(7.0)));
+    fixture.items.onItemsRefreshed({plain}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->set(*plain, makeChaosBuyout(7.0)));
 
     const auto noted = makeNotedItem("readable-item", tab, "~price 4 divine");
-    fixture.items.OnTabRefreshed(tab, {noted});
-    QCOMPARE(fixture.buyouts.manager->Effective(*noted).source, PriceSource::Note);
+    fixture.items.onTabRefreshed(tab, {noted});
+    QCOMPARE(fixture.buyouts.manager->effective(*noted).source, PriceSource::Note);
     const auto stored = fixture.buyouts.repo->loadItemBuyouts().value();
     QCOMPARE(stored.at("readable-item").value, 7.0);
     QCOMPARE(stored.at("readable-item").source, Buyout::BUYOUT_SOURCE_MANUAL);
 
-    fixture.items.OnTabRefreshed(tab, {plain});
-    QCOMPARE(fixture.buyouts.manager->Effective(*plain).buyout.value, 7.0);
-    QCOMPARE(fixture.buyouts.manager->Effective(*plain).source, PriceSource::ManualItem);
+    fixture.items.onTabRefreshed(tab, {plain});
+    QCOMPARE(fixture.buyouts.manager->effective(*plain).buyout.value, 7.0);
+    QCOMPARE(fixture.buyouts.manager->effective(*plain).source, PriceSource::ManualItem);
 }
 
 void BuyoutManagerTest::itemBuyoutRoundTrip()
@@ -1232,9 +1232,9 @@ void BuyoutManagerTest::itemBuyoutRoundTrip()
     const Item item = makeTestItem("item-round-trip");
     const Buyout buyout = makeChaosBuyout(9.0);
 
-    fixture.manager->Set(item, buyout);
+    fixture.manager->set(item, buyout);
 
-    QCOMPARE(fixture.manager->Get(item), buyout);
+    QCOMPARE(fixture.manager->get(item), buyout);
 }
 
 // #426. `jew` stays the key a Jeweller's price is stored under, whatever
@@ -1248,17 +1248,17 @@ void BuyoutManagerTest::aJewellersPriceIsStoredUnderItsOldKey()
                         Buyout::BUYOUT_TYPE_BUYOUT,
                         Currency::CURRENCY_JEWELLERS_ORB,
                         QDateTime::fromSecsSinceEpoch(1));
-    fixture.manager->Set(item, buyout);
-    fixture.manager->Save();
+    fixture.manager->set(item, buyout);
+    fixture.manager->save();
 
     QSqlQuery q(*fixture.db);
     QVERIFY(q.exec("SELECT currency FROM item_buyouts WHERE item_id = 'item-jewellers'"));
     QVERIFY(q.next());
     QCOMPARE(q.value(0).toString(), QString("jew"));
 
-    fixture.manager->ReloadBuyouts();
-    QCOMPARE(fixture.manager->Get(item), buyout);
-    QCOMPARE(fixture.manager->Get(item).AsText(), QString("b/o 5 jewellers"));
+    fixture.manager->reloadBuyouts();
+    QCOMPARE(fixture.manager->get(item), buyout);
+    QCOMPARE(fixture.manager->get(item).asText(), QString("b/o 5 jewellers"));
 }
 
 void BuyoutManagerTest::tabBuyoutRoundTrip()
@@ -1267,9 +1267,9 @@ void BuyoutManagerTest::tabBuyoutRoundTrip()
     const ItemLocation location = makeTestStashLocation();
     const Buyout buyout = makeChaosBuyout(11.0);
 
-    fixture.manager->SetTab(location, buyout);
+    fixture.manager->setTab(location, buyout);
 
-    QCOMPARE(fixture.manager->GetTab(location), buyout);
+    QCOMPARE(fixture.manager->getTab(location), buyout);
 }
 
 // A price is not written again when it is the one stored. "The one
@@ -1283,20 +1283,20 @@ void BuyoutManagerTest::aPriceAMillionthFromTheStoredOneIsStored()
     BuyoutManager &manager = *fixture.manager;
     const Item item = makeTestItem("item-nearly");
     const ItemLocation tab = makeTestStashLocation();
-    QVERIFY(manager.Set(item, makeChaosBuyout(1.0000005)));
-    QVERIFY(manager.SetTab(tab, makeChaosBuyout(1.0000005)));
+    QVERIFY(manager.set(item, makeChaosBuyout(1.0000005)));
+    QVERIFY(manager.setTab(tab, makeChaosBuyout(1.0000005)));
     int changes = 0;
-    QObject::connect(&manager, &BuyoutManager::BuyoutsChanged, &manager, [&changes] { ++changes; });
+    QObject::connect(&manager, &BuyoutManager::buyoutsChanged, &manager, [&changes] { ++changes; });
 
-    QVERIFY(manager.Set(item, makeChaosBuyout(1.0)));
-    QVERIFY2(manager.Get(item).value == 1.0, qPrintable(manager.Get(item).AmountAsText()));
-    QVERIFY(manager.SetTab(tab, makeChaosBuyout(1.0)));
-    QVERIFY2(manager.GetTab(tab).value == 1.0, qPrintable(manager.GetTab(tab).AmountAsText()));
+    QVERIFY(manager.set(item, makeChaosBuyout(1.0)));
+    QVERIFY2(manager.get(item).value == 1.0, qPrintable(manager.get(item).amountAsText()));
+    QVERIFY(manager.setTab(tab, makeChaosBuyout(1.0)));
+    QVERIFY2(manager.getTab(tab).value == 1.0, qPrintable(manager.getTab(tab).amountAsText()));
     QCOMPARE(changes, 2);
 
     // The same price again is still no write.
-    QVERIFY(manager.Set(item, makeChaosBuyout(1.0)));
-    QVERIFY(manager.SetTab(tab, makeChaosBuyout(1.0)));
+    QVERIFY(manager.set(item, makeChaosBuyout(1.0)));
+    QVERIFY(manager.setTab(tab, makeChaosBuyout(1.0)));
     QCOMPARE(changes, 2);
 }
 
@@ -1310,25 +1310,25 @@ void BuyoutManagerTest::aTabRenamedToAPriceAMillionthOffHasTheNewPrice()
     BuyoutManager &manager = *fixture.manager;
     const ItemLocation nearly = makeTestStashLocation("stash-nearly", "~price 1.0000005 chaos", 0);
     const ItemLocation one = makeTestStashLocation("stash-nearly", "~price 1 chaos", 0);
-    manager.SetStashTabLocations({nearly});
-    QVERIFY2(manager.EffectiveTab(nearly).buyout.value == 1.0000005,
-             qPrintable(manager.EffectiveTab(nearly).buyout.AmountAsText()));
+    manager.setStashTabLocations({nearly});
+    QVERIFY2(manager.effectiveTab(nearly).buyout.value == 1.0000005,
+             qPrintable(manager.effectiveTab(nearly).buyout.amountAsText()));
     std::set<QString> reported;
     QObject::connect(&manager,
-                     &BuyoutManager::BuyoutsChanged,
+                     &BuyoutManager::buyoutsChanged,
                      &manager,
                      [&](const BuyoutChangeSet &c) {
                          reported.insert(c.tab_ids.begin(), c.tab_ids.end());
                      });
 
-    manager.SetStashTabLocations({one});
-    QVERIFY2(manager.EffectiveTab(one).buyout.value == 1.0,
-             qPrintable(manager.EffectiveTab(one).buyout.AmountAsText()));
+    manager.setStashTabLocations({one});
+    QVERIFY2(manager.effectiveTab(one).buyout.value == 1.0,
+             qPrintable(manager.effectiveTab(one).buyout.amountAsText()));
     QCOMPARE(reported, std::set<QString>{"stash-nearly"});
 
     // The same name again is still no change.
     reported.clear();
-    manager.SetStashTabLocations({one});
+    manager.setStashTabLocations({one});
     QVERIFY(reported.empty());
 }
 
@@ -1339,18 +1339,18 @@ void BuyoutManagerTest::itemShowsItsTabsPrice()
 {
     BuyoutManagerFixture activeFixture;
     const Item activeItem = makeTestItem("propagated-item");
-    activeFixture.manager->SetTab(activeItem.location(), makeChaosBuyout(12.0));
+    activeFixture.manager->setTab(activeItem.location(), makeChaosBuyout(12.0));
 
-    const Buyout shown = activeFixture.manager->Effective(activeItem).buyout;
-    QVERIFY(shown.IsActive());
-    QVERIFY(shown.IsInherited());
+    const Buyout shown = activeFixture.manager->effective(activeItem).buyout;
+    QVERIFY(shown.isActive());
+    QVERIFY(shown.isInherited());
     QCOMPARE(shown.value, 12.0);
     QCOMPARE(shown.currency, Currency::CURRENCY_CHAOS_ORB);
-    QVERIFY(activeFixture.manager->Get(activeItem).IsNull());
+    QVERIFY(activeFixture.manager->get(activeItem).isNull());
 
     BuyoutManagerFixture inactiveFixture;
     const Item inactiveItem = makeTestItem("cleared-inherited-item");
-    QCOMPARE(inactiveFixture.manager->Effective(inactiveItem).source, PriceSource::None);
+    QCOMPARE(inactiveFixture.manager->effective(inactiveItem).source, PriceSource::None);
 }
 
 void BuyoutManagerTest::clearingItemBuyoutRemovesInMemoryValue()
@@ -1358,12 +1358,12 @@ void BuyoutManagerTest::clearingItemBuyoutRemovesInMemoryValue()
     BuyoutManagerFixture fixture;
     const Item item = makeTestItem("f14-item");
 
-    fixture.manager->Set(item, makeChaosBuyout(14.0));
-    QVERIFY(fixture.manager->Get(item).IsActive());
+    fixture.manager->set(item, makeChaosBuyout(14.0));
+    QVERIFY(fixture.manager->get(item).isActive());
 
-    fixture.manager->Set(item, Buyout());
+    fixture.manager->set(item, Buyout());
 
-    QVERIFY(fixture.manager->Get(item).IsNull());
+    QVERIFY(fixture.manager->get(item).isNull());
 }
 
 void BuyoutManagerTest::clearingTabBuyoutRemovesInMemoryValue()
@@ -1371,12 +1371,12 @@ void BuyoutManagerTest::clearingTabBuyoutRemovesInMemoryValue()
     BuyoutManagerFixture fixture;
     const ItemLocation location = makeTestStashLocation("f14-tab");
 
-    fixture.manager->SetTab(location, makeChaosBuyout(14.0));
-    QVERIFY(fixture.manager->GetTab(location).IsActive());
+    fixture.manager->setTab(location, makeChaosBuyout(14.0));
+    QVERIFY(fixture.manager->getTab(location).isActive());
 
-    fixture.manager->SetTab(location, Buyout());
+    fixture.manager->setTab(location, Buyout());
 
-    QVERIFY(fixture.manager->GetTab(location).IsNull());
+    QVERIFY(fixture.manager->getTab(location).isNull());
 }
 
 // The F52 guard must not weaken the F14 behavior: clearing a buyout that
@@ -1386,10 +1386,10 @@ void BuyoutManagerTest::clearingItemBuyoutRemovesRepoRow()
     BuyoutManagerFixture fixture;
     const Item item = makeTestItem("f52-item");
 
-    fixture.manager->Set(item, makeChaosBuyout(52.0));
+    fixture.manager->set(item, makeChaosBuyout(52.0));
     QVERIFY(fixture.repo->loadItemBuyouts().value().contains(item.id()));
 
-    fixture.manager->Set(item, Buyout());
+    fixture.manager->set(item, Buyout());
 
     QVERIFY(!fixture.repo->loadItemBuyouts().value().contains(item.id()));
 }
@@ -1399,10 +1399,10 @@ void BuyoutManagerTest::clearingTabBuyoutRemovesRepoRow()
     BuyoutManagerFixture fixture;
     const ItemLocation location = makeTestStashLocation("f52-tab");
 
-    fixture.manager->SetTab(location, makeChaosBuyout(52.0));
+    fixture.manager->setTab(location, makeChaosBuyout(52.0));
     QVERIFY(fixture.repo->loadLocationBuyouts().value().contains(location.id()));
 
-    fixture.manager->SetTab(location, Buyout());
+    fixture.manager->setTab(location, Buyout());
 
     QVERIFY(!fixture.repo->loadLocationBuyouts().value().contains(location.id()));
 }
@@ -1418,9 +1418,9 @@ void BuyoutManagerTest::clearingAbsentBuyoutSkipsRepo()
     const Item item = makeTestItem("f52-desynced-item");
 
     fixture.repo->saveItemBuyout(makeChaosBuyout(52.0), item);
-    QVERIFY(fixture.manager->Get(item).IsNull());
+    QVERIFY(fixture.manager->get(item).isNull());
 
-    fixture.manager->Set(item, Buyout());
+    fixture.manager->set(item, Buyout());
 
     QVERIFY(fixture.repo->loadItemBuyouts().value().contains(item.id()));
 }
@@ -1432,9 +1432,9 @@ void BuyoutManagerTest::clearingAbsentTabBuyoutSkipsRepo()
     const ItemLocation location = makeTestStashLocation("f52-desynced-tab");
 
     fixture.repo->saveLocationBuyout(makeChaosBuyout(52.0), location);
-    QVERIFY(fixture.manager->GetTab(location).IsNull());
+    QVERIFY(fixture.manager->getTab(location).isNull());
 
-    fixture.manager->SetTab(location, Buyout());
+    fixture.manager->setTab(location, Buyout());
 
     QVERIFY(fixture.repo->loadLocationBuyouts().value().contains(location.id()));
 }
@@ -1449,20 +1449,20 @@ void BuyoutManagerTest::failedDeleteKeepsEntryForRetry()
     BuyoutManagerFixture fixture;
     const Item item = makeTestItem("f52-failed-delete-item");
 
-    fixture.manager->Set(item, makeChaosBuyout(52.0));
+    fixture.manager->set(item, makeChaosBuyout(52.0));
 
     QSqlQuery q(*fixture.db);
     QVERIFY(q.exec("CREATE TRIGGER f52_block_delete BEFORE DELETE ON item_buyouts "
                    "BEGIN SELECT RAISE(FAIL, 'f52 test: delete blocked'); END"));
 
-    fixture.manager->Set(item, Buyout());
-    QVERIFY(fixture.manager->Get(item).IsActive());
+    fixture.manager->set(item, Buyout());
+    QVERIFY(fixture.manager->get(item).isActive());
     QVERIFY(fixture.repo->loadItemBuyouts().value().contains(item.id()));
 
     QVERIFY(q.exec("DROP TRIGGER f52_block_delete"));
 
-    fixture.manager->Set(item, Buyout());
-    QVERIFY(fixture.manager->Get(item).IsNull());
+    fixture.manager->set(item, Buyout());
+    QVERIFY(fixture.manager->get(item).isNull());
     QVERIFY(!fixture.repo->loadItemBuyouts().value().contains(item.id()));
 }
 
@@ -1473,8 +1473,8 @@ void BuyoutManagerTest::failedSaveLeavesEntryUnchanged()
     BuyoutManagerFixture fixture;
     const Item item = makeTestItem("failed-save-item");
     const ItemLocation location = makeTestStashLocation("failed-save-tab");
-    fixture.manager->Set(item, makeChaosBuyout(1.0));
-    fixture.manager->SetTab(location, makeChaosBuyout(2.0));
+    fixture.manager->set(item, makeChaosBuyout(1.0));
+    fixture.manager->setTab(location, makeChaosBuyout(2.0));
 
     QSqlQuery q(*fixture.db);
     QVERIFY(q.exec("CREATE TRIGGER block_item_update BEFORE UPDATE ON item_buyouts "
@@ -1484,14 +1484,14 @@ void BuyoutManagerTest::failedSaveLeavesEntryUnchanged()
 
     int changes = 0;
     QObject::connect(fixture.manager.get(),
-                     &BuyoutManager::BuyoutsChanged,
+                     &BuyoutManager::buyoutsChanged,
                      fixture.manager.get(),
                      [&changes](const BuyoutChangeSet &) { ++changes; });
-    fixture.manager->Set(item, makeChaosBuyout(5.0));
-    fixture.manager->SetTab(location, makeChaosBuyout(6.0));
+    fixture.manager->set(item, makeChaosBuyout(5.0));
+    fixture.manager->setTab(location, makeChaosBuyout(6.0));
 
-    QCOMPARE(fixture.manager->Get(item).value, 1.0);
-    QCOMPARE(fixture.manager->GetTab(location).value, 2.0);
+    QCOMPARE(fixture.manager->get(item).value, 1.0);
+    QCOMPARE(fixture.manager->getTab(location).value, 2.0);
     QCOMPARE(changes, 0);
 }
 
@@ -1504,29 +1504,29 @@ void BuyoutManagerTest::unbatchedTabListEmitsOnceAfterErase()
     const ItemLocation keep = makeTestStashLocation("s2-keep-tab", "~price 1 chaos", 0);
     const ItemLocation goneOne = makeTestStashLocation("s2-gone-one", "~price 2 chaos", 1);
     const ItemLocation goneTwo = makeTestStashLocation("s2-gone-two", "~price 3 chaos", 2);
-    fixture.manager->SetStashTabLocations({keep, goneOne, goneTwo});
+    fixture.manager->setStashTabLocations({keep, goneOne, goneTwo});
 
     int emissions = 0;
     bool observedPostEraseState = false;
     std::set<QString> reportedTabs;
     QObject::connect(fixture.manager.get(),
-                     &BuyoutManager::BuyoutsChanged,
+                     &BuyoutManager::buyoutsChanged,
                      fixture.manager.get(),
                      [&](const BuyoutChangeSet &changes) {
                          ++emissions;
                          reportedTabs = changes.tab_ids;
-                         observedPostEraseState = (fixture.manager->EffectiveTab(goneOne).source
+                         observedPostEraseState = (fixture.manager->effectiveTab(goneOne).source
                                                    == PriceSource::None)
-                                                  && (fixture.manager->EffectiveTab(goneTwo).source
+                                                  && (fixture.manager->effectiveTab(goneTwo).source
                                                       == PriceSource::None);
                      });
-    fixture.manager->SetStashTabLocations({keep});
+    fixture.manager->setStashTabLocations({keep});
 
     QCOMPARE(emissions, 1);
     QVERIFY(observedPostEraseState);
     const std::set<QString> expected{"s2-gone-one", "s2-gone-two"};
     QCOMPARE(reportedTabs, expected);
-    QCOMPARE(fixture.manager->EffectiveTab(keep).source, PriceSource::TabName);
+    QCOMPARE(fixture.manager->effectiveTab(keep).source, PriceSource::TabName);
 }
 
 // #295: a price set on a tab in Acquisition stays in memory, and in force,
@@ -1538,22 +1538,22 @@ void BuyoutManagerTest::snapshotWithoutATabKeepsItsManualPrice()
     auto &manager = *fixture.buyouts.manager;
     const ItemLocation listed = makeTestStashLocation("stash-listed", "Listed", 0);
     const ItemLocation unlisted = makeTestStashLocation("stash-unlisted", "Unlisted", 1);
-    QVERIFY(manager.SetTab(listed, makeChaosBuyout(1.0)));
-    QVERIFY(manager.SetTab(unlisted, makeChaosBuyout(2.0)));
+    QVERIFY(manager.setTab(listed, makeChaosBuyout(1.0)));
+    QVERIFY(manager.setTab(unlisted, makeChaosBuyout(2.0)));
 
     std::set<QString> reportedTabs;
     QObject::connect(&manager,
-                     &BuyoutManager::BuyoutsChanged,
+                     &BuyoutManager::buyoutsChanged,
                      &manager,
                      [&](const BuyoutChangeSet &c) {
                          reportedTabs.insert(c.tab_ids.begin(), c.tab_ids.end());
                      });
-    fixture.items.OnItemsRefreshed({}, {listed}, false);
-    fixture.items.OnItemsRefreshed({}, {}, true);
+    fixture.items.onItemsRefreshed({}, {listed}, false);
+    fixture.items.onItemsRefreshed({}, {}, true);
 
-    QCOMPARE(manager.GetTab(unlisted).value, 2.0);
-    QCOMPARE(manager.EffectiveTab(unlisted).source, PriceSource::ManualTab);
-    QCOMPARE(manager.GetTab(listed).value, 1.0);
+    QCOMPARE(manager.getTab(unlisted).value, 2.0);
+    QCOMPARE(manager.effectiveTab(unlisted).source, PriceSource::ManualTab);
+    QCOMPARE(manager.getTab(listed).value, 1.0);
     QVERIFY(!reportedTabs.contains("stash-unlisted"));
 }
 
@@ -1566,14 +1566,14 @@ void BuyoutManagerTest::removedNoteClearsGamePriceOnSnapshot()
     const ItemLocation tab = makeTestStashLocation("stash-251a", "Dump", 0);
 
     const auto priced = makeNotedItem("item-251a", tab, "~b/o 5 chaos");
-    fixture.items.OnItemsRefreshed({priced}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->Effective(*priced).buyout.IsGameSet());
-    QCOMPARE(fixture.buyouts.manager->Effective(*priced).buyout.value, 5.0);
+    fixture.items.onItemsRefreshed({priced}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->effective(*priced).buyout.isGameSet());
+    QCOMPARE(fixture.buyouts.manager->effective(*priced).buyout.value, 5.0);
 
     const auto unnoted = makeNotedItem("item-251a", tab);
-    fixture.items.OnItemsRefreshed({unnoted}, {tab}, false);
+    fixture.items.onItemsRefreshed({unnoted}, {tab}, false);
 
-    QVERIFY(fixture.buyouts.manager->Effective(*unnoted).buyout.IsNull());
+    QVERIFY(fixture.buyouts.manager->effective(*unnoted).buyout.isNull());
     QVERIFY(!fixture.buyouts.repo->loadItemBuyouts().value().contains("item-251a"));
 }
 
@@ -1584,13 +1584,13 @@ void BuyoutManagerTest::removedNoteClearsGamePriceOnDelta()
     const ItemLocation tab = makeTestStashLocation("stash-251b", "Dump", 0);
 
     const auto priced = makeNotedItem("item-251b", tab, "~b/o 5 chaos");
-    fixture.items.OnItemsRefreshed({priced}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->Effective(*priced).buyout.IsGameSet());
+    fixture.items.onItemsRefreshed({priced}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->effective(*priced).buyout.isGameSet());
 
     const auto unnoted = makeNotedItem("item-251b", tab);
-    fixture.items.OnTabRefreshed(tab, {unnoted});
+    fixture.items.onTabRefreshed(tab, {unnoted});
 
-    QVERIFY(fixture.buyouts.manager->Effective(*unnoted).buyout.IsNull());
+    QVERIFY(fixture.buyouts.manager->effective(*unnoted).buyout.isNull());
     QVERIFY(!fixture.buyouts.repo->loadItemBuyouts().value().contains("item-251b"));
 }
 
@@ -1601,16 +1601,16 @@ void BuyoutManagerTest::renamedTabClearsGameTabPrice()
     PricingFixture fixture;
     const ItemLocation priced_tab = makeTestStashLocation("stash-251c", "~price 5 chaos", 0);
     const auto item = makeNotedItem("item-251c", priced_tab);
-    fixture.items.OnItemsRefreshed({item}, {priced_tab}, false);
-    QVERIFY(fixture.buyouts.manager->EffectiveTab(priced_tab).IsGameSet());
-    QVERIFY(fixture.buyouts.manager->Effective(*item).buyout.IsActive());
+    fixture.items.onItemsRefreshed({item}, {priced_tab}, false);
+    QVERIFY(fixture.buyouts.manager->effectiveTab(priced_tab).isGameSet());
+    QVERIFY(fixture.buyouts.manager->effective(*item).buyout.isActive());
 
     const ItemLocation renamed_tab = makeTestStashLocation("stash-251c", "Dump", 0);
     const auto moved = makeNotedItem("item-251c", renamed_tab);
-    fixture.items.OnItemsRefreshed({moved}, {renamed_tab}, false);
+    fixture.items.onItemsRefreshed({moved}, {renamed_tab}, false);
 
-    QVERIFY(fixture.buyouts.manager->EffectiveTab(renamed_tab).buyout.IsNull());
-    QVERIFY(fixture.buyouts.manager->Effective(*moved).buyout.IsNull());
+    QVERIFY(fixture.buyouts.manager->effectiveTab(renamed_tab).buyout.isNull());
+    QVERIFY(fixture.buyouts.manager->effective(*moved).buyout.isNull());
     QVERIFY(!fixture.buyouts.repo->loadLocationBuyouts().value().contains("stash-251c"));
     QVERIFY(!fixture.buyouts.repo->loadItemBuyouts().value().contains("item-251c"));
 }
@@ -1625,22 +1625,22 @@ void BuyoutManagerTest::unknownCurrencyClearsGamePrice()
 
     const auto first = makeNotedItem("item-251d", tab, "~b/o 5 chaos");
     const auto second = makeNotedItem("item-251e", tab, "~b/o 3 chaos");
-    fixture.items.OnItemsRefreshed({first, second}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->Effective(*first).buyout.IsGameSet());
-    QVERIFY(fixture.buyouts.manager->Effective(*second).buyout.IsGameSet());
+    fixture.items.onItemsRefreshed({first, second}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->effective(*first).buyout.isGameSet());
+    QVERIFY(fixture.buyouts.manager->effective(*second).buyout.isGameSet());
 
     // A word in no currency table, typed by hand.
     const auto first_unknown = makeNotedItem("item-251d", tab, "~b/o 5 tablespoons");
     const auto second_unknown = makeNotedItem("item-251e", tab, "~b/o 3 tablespoons");
 
     // Delta path first, for the first item only.
-    fixture.items.OnTabRefreshed(tab, {first_unknown, second});
-    QVERIFY(fixture.buyouts.manager->Effective(*first_unknown).buyout.IsNull());
-    QVERIFY(fixture.buyouts.manager->Effective(*second).buyout.IsGameSet());
+    fixture.items.onTabRefreshed(tab, {first_unknown, second});
+    QVERIFY(fixture.buyouts.manager->effective(*first_unknown).buyout.isNull());
+    QVERIFY(fixture.buyouts.manager->effective(*second).buyout.isGameSet());
 
     // Then the snapshot path for the second.
-    fixture.items.OnItemsRefreshed({first_unknown, second_unknown}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->Effective(*second_unknown).buyout.IsNull());
+    fixture.items.onItemsRefreshed({first_unknown, second_unknown}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->effective(*second_unknown).buyout.isNull());
     QVERIFY(fixture.buyouts.repo->loadItemBuyouts().value().empty());
 }
 
@@ -1650,19 +1650,19 @@ void BuyoutManagerTest::manualPriceWithEmptyNoteIsUntouched()
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-251f", "~price 2 chaos", 0);
     const auto item = makeNotedItem("item-251f", tab);
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
 
     const Buyout manual = makeChaosBuyout(9.0);
-    fixture.buyouts.manager->Set(*item, manual);
+    fixture.buyouts.manager->set(*item, manual);
 
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
-    fixture.items.OnTabRefreshed(tab, {item});
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
+    fixture.items.onTabRefreshed(tab, {item});
     const ItemLocation renamed = makeTestStashLocation("stash-251f", "Dump", 0);
     const auto moved = makeNotedItem("item-251f", renamed);
-    fixture.items.OnItemsRefreshed({moved}, {renamed}, false);
+    fixture.items.onItemsRefreshed({moved}, {renamed}, false);
 
-    QCOMPARE(fixture.buyouts.manager->Get(*moved), manual);
-    QCOMPARE(fixture.buyouts.manager->Get(*moved).source, Buyout::BUYOUT_SOURCE_MANUAL);
+    QCOMPARE(fixture.buyouts.manager->get(*moved), manual);
+    QCOMPARE(fixture.buyouts.manager->get(*moved).source, Buyout::BUYOUT_SOURCE_MANUAL);
     QVERIFY(fixture.buyouts.repo->loadItemBuyouts().value().contains("item-251f"));
 }
 
@@ -1674,8 +1674,8 @@ void BuyoutManagerTest::inheritedGameTabPriceIsNotRewritten()
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-251g", "~price 5 chaos", 0);
     const auto item = makeNotedItem("item-251g", tab);
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->Effective(*item).buyout.inherited);
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->effective(*item).buyout.inherited);
 
     // Rows written through the fixture's connection, counted by SQLite.
     const auto total_changes = [&fixture] {
@@ -1685,15 +1685,15 @@ void BuyoutManagerTest::inheritedGameTabPriceIsNotRewritten()
     const qint64 changes_before = total_changes();
     int changes = 0;
     QObject::connect(fixture.buyouts.manager.get(),
-                     &BuyoutManager::BuyoutsChanged,
+                     &BuyoutManager::buyoutsChanged,
                      fixture.buyouts.manager.get(),
                      [&changes](const BuyoutChangeSet &) { ++changes; });
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
-    fixture.items.OnTabRefreshed(tab, {item});
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
+    fixture.items.onTabRefreshed(tab, {item});
 
     QCOMPARE(total_changes(), changes_before);
     QCOMPARE(changes, 0);
-    QVERIFY(fixture.buyouts.manager->Effective(*item).buyout.IsActive());
+    QVERIFY(fixture.buyouts.manager->effective(*item).buyout.isActive());
 }
 
 // The per-league data file is the one the legacy importer reads, and the
@@ -1707,12 +1707,12 @@ void BuyoutManagerTest::snapshotWritesNoDbVersion()
         = makeNotedItem("4d3a9f0c2b8e7d6a5f4e3d2c1b0a99887766554433221100ffeeddccbbaa9988",
                         tab,
                         "~b/o 5 chaos");
-    QVERIFY(fixture.buyouts.data->Get("db_version").isEmpty());
+    QVERIFY(fixture.buyouts.data->get("db_version").isEmpty());
 
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
 
-    QCOMPARE(fixture.buyouts.manager->Effective(*item).buyout.value, 5.0);
-    QCOMPARE(fixture.buyouts.data->Get("db_version"), QString());
+    QCOMPARE(fixture.buyouts.manager->effective(*item).buyout.value, 5.0);
+    QCOMPARE(fixture.buyouts.data->get("db_version"), QString());
 }
 
 // #257: a failed item read leaves the manager without the user's item
@@ -1734,12 +1734,12 @@ void BuyoutManagerTest::failedItemReadKeepsManualRowThroughRefresh()
 
     QSqlQuery q(*fixture.buyouts.db);
     QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
-    fixture.buyouts.manager->ReloadBuyouts();
+    fixture.buyouts.manager->reloadBuyouts();
     QVERIFY(q.exec("ALTER TABLE item_buyouts_hidden RENAME TO item_buyouts"));
-    QVERIFY(!fixture.buyouts.manager->BuyoutsLoaded());
-    QVERIFY(fixture.buyouts.manager->GetTab(tab).IsActive());
+    QVERIFY(!fixture.buyouts.manager->buyoutsLoaded());
+    QVERIFY(fixture.buyouts.manager->getTab(tab).isActive());
 
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
 
     const auto rows = fixture.buyouts.repo->loadItemBuyouts();
     QVERIFY(rows);
@@ -1755,11 +1755,11 @@ void BuyoutManagerTest::gamePricedEmptyTabIsLocked()
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-148a", "~price 5 chaos", 0);
 
-    fixture.items.OnItemsRefreshed({}, {tab}, false);
+    fixture.items.onItemsRefreshed({}, {tab}, false);
 
-    QVERIFY(fixture.buyouts.manager->EffectiveTab(tab).IsGameSet());
-    QVERIFY(fixture.buyouts.manager->GetRefreshLocked(tab));
-    QVERIFY(fixture.buyouts.manager->GetRefreshChecked(tab));
+    QVERIFY(fixture.buyouts.manager->effectiveTab(tab).isGameSet());
+    QVERIFY(fixture.buyouts.manager->getRefreshLocked(tab));
+    QVERIFY(fixture.buyouts.manager->getRefreshChecked(tab));
 }
 
 // #148: the same for a price set on the tab by hand.
@@ -1767,13 +1767,13 @@ void BuyoutManagerTest::manuallyPricedEmptyTabIsLocked()
 {
     PricingFixture fixture;
     const ItemLocation tab = makeTestStashLocation("stash-148b", "Dump", 0);
-    QVERIFY(fixture.buyouts.manager->SetTab(tab, makeChaosBuyout(5.0)));
-    fixture.buyouts.manager->SetRefreshChecked(tab, false);
+    QVERIFY(fixture.buyouts.manager->setTab(tab, makeChaosBuyout(5.0)));
+    fixture.buyouts.manager->setRefreshChecked(tab, false);
 
-    fixture.items.OnItemsRefreshed({}, {tab}, false);
+    fixture.items.onItemsRefreshed({}, {tab}, false);
 
-    QVERIFY(fixture.buyouts.manager->GetRefreshLocked(tab));
-    QVERIFY(fixture.buyouts.manager->GetRefreshChecked(tab));
+    QVERIFY(fixture.buyouts.manager->getRefreshLocked(tab));
+    QVERIFY(fixture.buyouts.manager->getRefreshChecked(tab));
 }
 
 // #148: a remove-only tab's items can be posted, so a priced remove-only
@@ -1787,23 +1787,23 @@ void BuyoutManagerTest::removeOnlyPricedTabIsLocked()
     const auto item = makeNotedItem("item-148c", tab);
 
     // Priced by its name, empty or not yet fetched.
-    fixture.items.OnItemsRefreshed({}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->GetRefreshLocked(tab));
+    fixture.items.onItemsRefreshed({}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->getRefreshLocked(tab));
 
-    fixture.items.OnItemsRefreshed({item}, {tab}, false);
-    QVERIFY(fixture.buyouts.manager->Effective(*item).buyout.IsActive());
-    QVERIFY(fixture.buyouts.manager->GetRefreshLocked(tab));
+    fixture.items.onItemsRefreshed({item}, {tab}, false);
+    QVERIFY(fixture.buyouts.manager->effective(*item).buyout.isActive());
+    QVERIFY(fixture.buyouts.manager->getRefreshLocked(tab));
 
     // An item priced by its note in an unpriced remove-only tab.
     const ItemLocation plain = makeTestStashLocation("stash-148e", "Dump (Remove-only)", 1);
     QVERIFY(plain.removeonly());
     const auto noted = makeNotedItem("item-148e", plain, "~b/o 3 chaos");
-    fixture.items.OnItemsRefreshed({}, {tab, plain}, false);
-    QVERIFY(!fixture.buyouts.manager->GetRefreshLocked(plain));
-    fixture.items.OnTabRefreshed(plain, {noted});
-    QVERIFY(fixture.buyouts.manager->GetRefreshLocked(plain));
-    fixture.items.OnItemsRefreshed({noted}, {tab, plain}, false);
-    QVERIFY(fixture.buyouts.manager->GetRefreshLocked(plain));
+    fixture.items.onItemsRefreshed({}, {tab, plain}, false);
+    QVERIFY(!fixture.buyouts.manager->getRefreshLocked(plain));
+    fixture.items.onTabRefreshed(plain, {noted});
+    QVERIFY(fixture.buyouts.manager->getRefreshLocked(plain));
+    fixture.items.onItemsRefreshed({noted}, {tab, plain}, false);
+    QVERIFY(fixture.buyouts.manager->getRefreshLocked(plain));
 }
 
 // A folder can be named with a price in game, which lists nothing at that
@@ -1817,11 +1817,11 @@ void BuyoutManagerTest::priceNamedFolderStaysUnlocked()
     stash.type = "Folder";
     stash.index = 0;
     const ItemLocation folder(stash);
-    QVERIFY(folder.IsFolder());
+    QVERIFY(folder.isFolder());
 
-    fixture.items.OnItemsRefreshed({}, {folder}, false);
+    fixture.items.onItemsRefreshed({}, {folder}, false);
 
-    QVERIFY(!fixture.buyouts.manager->GetRefreshLocked(folder));
+    QVERIFY(!fixture.buyouts.manager->getRefreshLocked(folder));
 }
 
 // #295: a stored check state that is present but cannot be parsed is
@@ -1830,14 +1830,14 @@ void BuyoutManagerTest::unparseableRefreshChecksAreReplaced()
 {
     BuyoutManagerFixture fixture;
     const QString stored = R"({"stash-295c": "no"})";
-    QVERIFY(fixture.data->Set("refresh_checked_state", stored));
+    QVERIFY(fixture.data->set("refresh_checked_state", stored));
     {
         const auto settings = fixture.openSettings();
         BuyoutManager manager(*settings, *fixture.repo);
-        QVERIFY(manager.SetRefreshChecked(makeTestStashLocation("stash-295d", "D", 0), false));
-        manager.Save();
+        QVERIFY(manager.setRefreshChecked(makeTestStashLocation("stash-295d", "D", 0), false));
+        manager.save();
     }
-    QCOMPARE(fixture.data->Get("refresh_checked_state"), QString(R"({"stash-295d":false})"));
+    QCOMPARE(fixture.data->get("refresh_checked_state"), QString(R"({"stash-295d":false})"));
 }
 
 // #458: a save whose write failed was taken for done, so the check-box
@@ -1846,7 +1846,7 @@ void BuyoutManagerTest::failedSaveOfRefreshChecksIsRetried()
 {
     BuyoutManagerFixture fixture;
     const ItemLocation unchecked = makeTestStashLocation("stash-458a", "Unchecked", 0);
-    QVERIFY(fixture.manager->SetRefreshChecked(unchecked, false));
+    QVERIFY(fixture.manager->setRefreshChecked(unchecked, false));
 
     // A second connection blocks writes to the table for one save.
     const QString connection = "refresh-checks-458";
@@ -1861,14 +1861,14 @@ void BuyoutManagerTest::failedSaveOfRefreshChecksIsRetried()
     };
     exec("CREATE TRIGGER block_data BEFORE INSERT ON league_settings "
          "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END");
-    fixture.manager->Save();
-    QCOMPARE(fixture.data->Get("refresh_checked_state"), QString());
+    fixture.manager->save();
+    QCOMPARE(fixture.data->get("refresh_checked_state"), QString());
     exec("DROP TRIGGER block_data");
     QSqlDatabase::database(connection).close();
     QSqlDatabase::removeDatabase(connection);
 
-    fixture.manager->Save();
-    QVERIFY(fixture.data->Get("refresh_checked_state").contains("stash-458a"));
+    fixture.manager->save();
+    QVERIFY(fixture.data->get("refresh_checked_state").contains("stash-458a"));
 }
 
 // #148, #295: a tab locked or unlocked for refresh changes its checkbox,
@@ -1882,7 +1882,7 @@ void BuyoutManagerTest::importedPricesSurviveAReload()
 {
     BuyoutManagerFixture fixture;
     BuyoutManager &manager = *fixture.manager;
-    QVERIFY(manager.BuyoutsLoaded());
+    QVERIFY(manager.buyoutsLoaded());
 
     Buyout price = makeChaosBuyout(7.0);
     price.source = Buyout::BUYOUT_SOURCE_MANUAL;
@@ -1890,23 +1890,21 @@ void BuyoutManagerTest::importedPricesSurviveAReload()
     const ItemLocation tab = makeTestStashLocation("stash00001");
     const Item item = makeTestItem("item-1");
 
-    const BuyoutImportResult result = manager.Import({ItemBuyoutWrite{.buyout = price,
-                                                                      .item_id = item.id(),
-                                                                      .location_id = tab.id()}},
-                                                     {LocationBuyoutWrite{.buyout = price,
-                                                                          .location_id = tab.id()}});
+    const BuyoutImportResult result = manager.importBuyouts(
+        {ItemBuyoutWrite{.buyout = price, .item_id = item.id(), .location_id = tab.id()}},
+        {LocationBuyoutWrite{.buyout = price, .location_id = tab.id()}});
     QCOMPARE(result.status, BuyoutImportResult::Status::Imported);
 
-    const Buyout item_before = manager.Get(item);
-    const Buyout tab_before = manager.GetTab(tab);
+    const Buyout item_before = manager.get(item);
+    const Buyout tab_before = manager.getTab(tab);
     QVERIFY(!item_before.inherited);
     QVERIFY(!tab_before.inherited);
     QCOMPARE(item_before.value, 7.0);
 
-    manager.ReloadBuyouts();
-    QVERIFY(manager.BuyoutsLoaded());
-    QCOMPARE(manager.Get(item), item_before);
-    QCOMPARE(manager.GetTab(tab), tab_before);
+    manager.reloadBuyouts();
+    QVERIFY(manager.buyoutsLoaded());
+    QCOMPARE(manager.get(item), item_before);
+    QCOMPARE(manager.getTab(tab), tab_before);
 }
 
 void BuyoutManagerTest::refreshLockChangesAreReportedWithTheBatch()
@@ -1915,32 +1913,32 @@ void BuyoutManagerTest::refreshLockChangesAreReportedWithTheBatch()
     BuyoutManager &manager = *fixture.manager;
     std::vector<BuyoutChangeSet> batches;
     QObject::connect(&manager,
-                     &BuyoutManager::BuyoutsChanged,
+                     &BuyoutManager::buyoutsChanged,
                      &manager,
                      [&batches](const BuyoutChangeSet &changes) { batches.push_back(changes); });
 
-    manager.AddRefreshLocks({"kept", "dropped"});
-    manager.AddRefreshLocks({"kept"});
+    manager.addRefreshLocks({"kept", "dropped"});
+    manager.addRefreshLocks({"kept"});
     QCOMPARE(batches.size(), std::size_t(1));
     QCOMPARE(batches.front().refresh_lock_ids, (std::set<QString>{"kept", "dropped"}));
-    QVERIFY(!batches.front().PricesChanged());
+    QVERIFY(!batches.front().pricesChanged());
 
     batches.clear();
-    manager.SetRefreshLocks({"kept", "added"});
+    manager.setRefreshLocks({"kept", "added"});
     QCOMPARE(batches.size(), std::size_t(1));
     QCOMPARE(batches.front().refresh_lock_ids, (std::set<QString>{"dropped", "added"}));
-    QVERIFY(manager.GetRefreshLocked(makeTestStashLocation("added", "Added", 0)));
-    QVERIFY(!manager.GetRefreshLocked(makeTestStashLocation("dropped", "Dropped", 1)));
+    QVERIFY(manager.getRefreshLocked(makeTestStashLocation("added", "Added", 0)));
+    QVERIFY(!manager.getRefreshLocked(makeTestStashLocation("dropped", "Dropped", 1)));
 
     batches.clear();
-    manager.SetRefreshLocks({"kept", "added"});
+    manager.setRefreshLocks({"kept", "added"});
     QVERIFY(batches.empty());
 
     // Inside a caller's batch the change rides that batch's one emission.
     {
         const BuyoutBatch batch(manager);
-        manager.SetRefreshLocks({});
-        manager.AddRefreshLocks({"kept"});
+        manager.setRefreshLocks({});
+        manager.addRefreshLocks({"kept"});
         QVERIFY(batches.empty());
     }
     QCOMPARE(batches.size(), std::size_t(1));
@@ -1952,8 +1950,8 @@ void BuyoutManagerTest::refreshLockChangesAreReportedWithTheBatch()
 void BuyoutManagerTest::storedRefreshChecksAreUnchanged()
 {
     BuyoutManagerFixture fixture;
-    QVERIFY(fixture.manager->SetRefreshChecked(makeTestStashLocation("stash-bytes", "A", 0), false));
-    fixture.manager->Save();
+    QVERIFY(fixture.manager->setRefreshChecked(makeTestStashLocation("stash-bytes", "A", 0), false));
+    fixture.manager->save();
     QCOMPARE(dumpStoredSettings(fixture.settingsPath(), fixture.identity),
              QStringList{R"(refresh_checked_state='{"stash-bytes":false}')"});
 }

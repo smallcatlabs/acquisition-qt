@@ -15,7 +15,7 @@
 // So a corrupted rare item says nothing here. Its base type would tell the
 // old ones, those on a base no Synthesis unique has, but no source lists
 // those uniques.
-std::optional<QString> SynthesisedLegacy(const LegacySubject &subject)
+std::optional<QString> synthesisedLegacy(const LegacySubject &subject)
 {
     using enum poe::FrameType;
     const poe::Item &reply = subject.reply;

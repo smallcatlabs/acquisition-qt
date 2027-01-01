@@ -183,28 +183,28 @@ namespace {
                      qPrintable(QString::number(when)));
         }
 
-        const FilterCatalog catalog = BuildFilterCatalog(manager, emptyGameData());
+        const FilterCatalog catalog = buildFilterCatalog(manager, emptyGameData());
         const auto &payload = std::get<BoolPayload>(pricedFilter(catalog).payload);
         QCOMPARE(payload.predicate(*item), e.priced);
 
-        QCOMPARE(manager.GetRefreshLocked(tab), e.refreshed);
+        QCOMPARE(manager.getRefreshLocked(tab), e.refreshed);
 
-        const EffectivePrice effective = manager.Effective(*item);
+        const EffectivePrice effective = manager.effective(*item);
         QCOMPARE(effective.source, e.source);
-        QCOMPARE(effective.IsPostable(), e.postable);
+        QCOMPARE(effective.isPostable(), e.postable);
         // One invariant: a price the game set carries the game's source.
-        QCOMPARE(effective.buyout.IsGameSet(), effective.IsGameSet());
+        QCOMPARE(effective.buyout.isGameSet(), effective.isGameSet());
 
         BuyoutTargets targets;
         targets.items.push_back(item.get());
-        const ApplyBuyoutResult result = ApplyBuyout(manager, f.items, targets, makeChaosEdit(9.0));
+        const ApplyBuyoutResult result = applyBuyout(manager, f.items, targets, makeChaosEdit(9.0));
         QCOMPARE(result.locked == 1, e.locked);
         // The edit rule is one predicate: the edit is made exactly when the
         // price in force says it may be (#459).
-        QCOMPARE(result.applied == 1, effective.Editable());
+        QCOMPARE(result.applied == 1, effective.editable());
         // An edit made is the price in force: the item's own (#459).
         if (result.applied == 1) {
-            const EffectivePrice edited = manager.Effective(*item);
+            const EffectivePrice edited = manager.effective(*item);
             QCOMPARE(edited.source, PriceSource::ManualItem);
             QCOMPARE(edited.buyout.value, 9.0);
         }
@@ -229,8 +229,8 @@ void EffectivePriceTest::readersAgree_data()
 
     // The Price column's sort key: the currency's (SortKey), and below
     // every currency for none.
-    const int chaos = Currency(Currency::CURRENCY_CHAOS_ORB).SortKey();
-    const int nokey = Currency().SortKey();
+    const int chaos = Currency(Currency::CURRENCY_CHAOS_ORB).sortKey();
+    const int nokey = Currency().sortKey();
     const int none = -1;
     const int bo = Buyout::BUYOUT_TYPE_BUYOUT;
     using PS = PriceSource;
@@ -309,19 +309,19 @@ void EffectivePriceTest::readersAgree()
     const ItemLocation tab = makeTestStashLocation("stash-matrix", tab_name, 0);
     const auto item = makeItem(tab, note);
     if (tab_manual > 0) {
-        QVERIFY(manager.SetTab(tab, makeChaosBuyout(tab_manual)));
+        QVERIFY(manager.setTab(tab, makeChaosBuyout(tab_manual)));
     }
-    f.items.OnItemsRefreshed({item}, {tab}, false);
+    f.items.onItemsRefreshed({item}, {tab}, false);
     if (item_manual >= 0) {
         const auto type = static_cast<Buyout::BuyoutType>(item_manual);
         QVERIFY(
-            manager.Set(*item,
+            manager.set(*item,
                         type == Buyout::BUYOUT_TYPE_BUYOUT ? makeChaosBuyout(7.0) : typed(type)));
     }
     if (delta) {
-        f.items.OnTabRefreshed(tab, {item});
+        f.items.onTabRefreshed(tab, {item});
     } else {
-        f.items.OnItemsRefreshed({item}, {tab}, false);
+        f.items.onItemsRefreshed({item}, {tab}, false);
     }
     checkReaders(f, item, tab, e, m_start);
 }
@@ -332,7 +332,7 @@ void EffectivePriceTest::readersAgree()
 // tab was cleared).
 void EffectivePriceTest::seededRowsReadAsBefore_data()
 {
-    const int nokey = Currency().SortKey();
+    const int nokey = Currency().sortKey();
     QTest::addColumn<QString>("type");
     QTest::addColumn<QString>("row_source");
     QTest::addColumn<bool>("inherited");
@@ -376,8 +376,8 @@ void EffectivePriceTest::seededRowsReadAsBefore()
     q.bindValue(":type", type);
     q.bindValue(":value", row_value);
     QVERIFY2(q.exec(), qPrintable(q.lastError().text()));
-    f.buyouts.manager->ReloadBuyouts();
-    QVERIFY(f.buyouts.manager->BuyoutsLoaded());
+    f.buyouts.manager->reloadBuyouts();
+    QVERIFY(f.buyouts.manager->buyoutsLoaded());
 
     checkReaders(f, item, tab, e, m_start);
 }
@@ -413,7 +413,7 @@ void EffectivePriceTest::upgradeKeepsTheTabPrice()
     const ItemLocation tab = makeTestStashLocation("stash-upgrade", "Dump", 0);
     const auto item = makeItem(tab, QString());
     const QDateTime tab_date = QDateTime::fromSecsSinceEpoch(1000);
-    QVERIFY(manager.SetTab(tab,
+    QVERIFY(manager.setTab(tab,
                            Buyout(3.0,
                                   Buyout::BUYOUT_TYPE_BUYOUT,
                                   Currency::CURRENCY_CHAOS_ORB,
@@ -429,22 +429,22 @@ void EffectivePriceTest::upgradeKeepsTheTabPrice()
     q.bindValue(":source", row_source);
     q.bindValue(":type", type);
     QVERIFY2(q.exec(), qPrintable(q.lastError().text()));
-    manager.ReloadBuyouts();
-    QVERIFY(manager.BuyoutsLoaded());
+    manager.reloadBuyouts();
+    QVERIFY(manager.buyoutsLoaded());
 
     const auto shows_tab_price = [&] {
-        const EffectivePrice price = manager.Effective(*item);
+        const EffectivePrice price = manager.effective(*item);
         return (price.source == PriceSource::ManualTab) && (price.buyout.value == 3.0)
                && (price.buyout.last_update == tab_date) && price.buyout.inherited;
     };
     QCOMPARE(shows_tab_price(), !hidden_before_refresh);
 
-    f.items.OnItemsRefreshed({item}, {tab}, false);
+    f.items.onItemsRefreshed({item}, {tab}, false);
     QVERIFY(shows_tab_price());
-    const auto postable = manager.PostablePrices(f.items.items());
+    const auto postable = manager.postablePrices(f.items.items());
     QCOMPARE(postable.size(), size_t(1));
     QCOMPARE(postable.front().second.value, 3.0);
-    QVERIFY(manager.GetRefreshLocked(tab));
+    QVERIFY(manager.getRefreshLocked(tab));
 }
 
 // A tab whose own price requires a refresh is locked from the tab list even
@@ -454,10 +454,10 @@ void EffectivePriceTest::emptyPricedTabIsRefreshLocked()
     Fixture f;
     const ItemLocation named = makeTestStashLocation("stash-empty-named", "~price 2 chaos", 0);
     const ItemLocation manual = makeTestStashLocation("stash-empty-manual", "Dump", 1);
-    QVERIFY(f.buyouts.manager->SetTab(manual, makeChaosBuyout(3.0)));
-    f.items.OnItemsRefreshed({}, {named, manual}, false);
-    QVERIFY(f.buyouts.manager->GetRefreshLocked(named));
-    QVERIFY(f.buyouts.manager->GetRefreshLocked(manual));
+    QVERIFY(f.buyouts.manager->setTab(manual, makeChaosBuyout(3.0)));
+    f.items.onItemsRefreshed({}, {named, manual}, false);
+    QVERIFY(f.buyouts.manager->getRefreshLocked(named));
+    QVERIFY(f.buyouts.manager->getRefreshLocked(manual));
 }
 
 // A price edit on a tab: refused for a tab named with a price, applied to
@@ -468,19 +468,19 @@ void EffectivePriceTest::tabTargetsAreLockedAsBefore()
     const ItemLocation named = makeTestStashLocation("stash-t-named", "~price 2 chaos", 0);
     const ItemLocation manual = makeTestStashLocation("stash-t-manual", "Dump", 1);
     const ItemLocation plain = makeTestStashLocation("stash-t-plain", "Plain", 2);
-    QVERIFY(f.buyouts.manager->SetTab(manual, makeChaosBuyout(3.0)));
-    f.items.OnItemsRefreshed({}, {named, manual, plain}, false);
+    QVERIFY(f.buyouts.manager->setTab(manual, makeChaosBuyout(3.0)));
+    f.items.onItemsRefreshed({}, {named, manual, plain}, false);
 
     BuyoutTargets targets;
     targets.tabs = {named, manual, plain};
-    const ApplyBuyoutResult result = ApplyBuyout(*f.buyouts.manager,
+    const ApplyBuyoutResult result = applyBuyout(*f.buyouts.manager,
                                                  f.items,
                                                  targets,
                                                  makeChaosEdit(9.0));
     QCOMPARE(result.locked, 1);
     QCOMPARE(result.applied, 2);
-    QCOMPARE(f.buyouts.manager->EffectiveTab(named).buyout.value, 2.0);
-    QCOMPARE(f.buyouts.manager->GetTab(manual).value, 9.0);
+    QCOMPARE(f.buyouts.manager->effectiveTab(named).buyout.value, 2.0);
+    QCOMPARE(f.buyouts.manager->getTab(manual).value, 9.0);
 }
 
 // A store as the previous release leaves it: an active price read from the
@@ -507,17 +507,17 @@ void EffectivePriceTest::activeGameRowsAreIgnoredAndReplaced()
     q.bindValue(":location", tab.id());
     q.bindValue(":when", QDateTime::fromSecsSinceEpoch(5));
     QVERIFY2(q.exec(), qPrintable(q.lastError().text()));
-    manager.ReloadBuyouts();
-    QVERIFY(manager.BuyoutsLoaded());
+    manager.reloadBuyouts();
+    QVERIFY(manager.buyoutsLoaded());
 
-    f.items.OnItemsRefreshed({item}, {tab}, false);
-    QCOMPARE(manager.Effective(*item).source, PriceSource::None);
-    QCOMPARE(manager.EffectiveTab(tab).source, PriceSource::None);
-    QVERIFY(!manager.GetRefreshLocked(tab));
-    QVERIFY(manager.PostablePrices(f.items.items()).empty());
+    f.items.onItemsRefreshed({item}, {tab}, false);
+    QCOMPARE(manager.effective(*item).source, PriceSource::None);
+    QCOMPARE(manager.effectiveTab(tab).source, PriceSource::None);
+    QVERIFY(!manager.getRefreshLocked(tab));
+    QVERIFY(manager.postablePrices(f.items.items()).empty());
 
-    QVERIFY(manager.Set(*item, makeChaosBuyout(3.0)));
-    QVERIFY(manager.SetTab(tab, makeChaosBuyout(2.0)));
+    QVERIFY(manager.set(*item, makeChaosBuyout(3.0)));
+    QVERIFY(manager.setTab(tab, makeChaosBuyout(2.0)));
     QVERIFY(q.exec("SELECT source, value FROM item_buyouts"));
     QVERIFY(q.next());
     QCOMPARE(q.value(0).toString(), QString("manual"));
@@ -529,11 +529,11 @@ void EffectivePriceTest::activeGameRowsAreIgnoredAndReplaced()
     QCOMPARE(q.value(1).toDouble(), 2.0);
     QVERIFY(!q.next());
 
-    manager.ReloadBuyouts();
-    QCOMPARE(manager.Effective(*item).source, PriceSource::ManualItem);
-    QCOMPARE(manager.Effective(*item).buyout.value, 3.0);
-    QCOMPARE(manager.EffectiveTab(tab).source, PriceSource::ManualTab);
-    QCOMPARE(manager.EffectiveTab(tab).buyout.value, 2.0);
+    manager.reloadBuyouts();
+    QCOMPARE(manager.effective(*item).source, PriceSource::ManualItem);
+    QCOMPARE(manager.effective(*item).buyout.value, 3.0);
+    QCOMPARE(manager.effectiveTab(tab).source, PriceSource::ManualTab);
+    QCOMPARE(manager.effectiveTab(tab).buyout.value, 2.0);
 }
 
 // #418, F63: an item on a character's guardian cannot be listed for sale
@@ -555,53 +555,53 @@ void EffectivePriceTest::itemThatCannotBeListedHasNoPrice()
     const ItemLocation stash = makeTestStashLocation();
 
     const auto in_stash = makeItem(stash, "");
-    QVERIFY(manager.Set(*in_stash, makeChaosBuyout(5.0)));
-    QCOMPARE(manager.Effective(*in_stash).source, PriceSource::ManualItem);
+    QVERIFY(manager.set(*in_stash, makeChaosBuyout(5.0)));
+    QCOMPARE(manager.effective(*in_stash).source, PriceSource::ManualItem);
 
     // Moved onto the guardian, with a price in its note, and its character
     // priced too.
-    QVERIFY(manager.SetTab(self, makeChaosBuyout(7.0)));
+    QVERIFY(manager.setTab(self, makeChaosBuyout(7.0)));
     const auto in_guardian = makeItem(guardian, "~b/o 3 chaos");
-    QVERIFY(in_guardian->HasNotePrice());
-    const EffectivePrice price = manager.Effective(*in_guardian);
+    QVERIFY(in_guardian->hasNotePrice());
+    const EffectivePrice price = manager.effective(*in_guardian);
     QCOMPARE(price.source, PriceSource::Unlistable);
-    QVERIFY(price.CannotBeListed());
-    QVERIFY(!price.Editable());
-    QVERIFY(price.buyout.IsNull());
-    QVERIFY(!price.IsGameSet());
-    QVERIFY(!price.IsPostable());
-    QCOMPARE(manager.EffectiveTab(self).source, PriceSource::ManualTab);
-    QCOMPARE(manager.Get(*in_guardian).value, 5.0);
+    QVERIFY(price.cannotBeListed());
+    QVERIFY(!price.editable());
+    QVERIFY(price.buyout.isNull());
+    QVERIFY(!price.isGameSet());
+    QVERIFY(!price.isPostable());
+    QCOMPARE(manager.effectiveTab(self).source, PriceSource::ManualTab);
+    QCOMPARE(manager.get(*in_guardian).value, 5.0);
 
-    QVERIFY(manager.PostablePrices({in_guardian}).empty());
-    QVERIFY(manager.PostablePrices({in_stash, in_guardian}).empty());
-    QCOMPARE(manager.PostablePrices({in_stash}).size(), size_t(1));
+    QVERIFY(manager.postablePrices({in_guardian}).empty());
+    QVERIFY(manager.postablePrices({in_stash, in_guardian}).empty());
+    QCOMPARE(manager.postablePrices({in_stash}).size(), size_t(1));
 
     // A selection of the guardian's item and an ordinary one, as the price
     // editor resolves and applies it.
     const auto ordinary = std::make_shared<Item>(makeTestItem("ordinary-418"));
     LocationInventory locations;
-    locations.ResetTo({self, stash});
+    locations.resetTo({self, stash});
     PriceTargets rows;
-    rows.rows.push_back(PriceTarget::ForItem(in_guardian));
-    rows.rows.push_back(PriceTarget::ForItem(ordinary));
-    const ResolvedTargets resolved = ResolvePriceTargets(rows, {in_guardian, ordinary}, locations);
+    rows.rows.push_back(PriceTarget::forItem(in_guardian));
+    rows.rows.push_back(PriceTarget::forItem(ordinary));
+    const ResolvedTargets resolved = resolvePriceTargets(rows, {in_guardian, ordinary}, locations);
     QCOMPARE(resolved.missing, 0);
     QCOMPARE(resolved.targets.items.size(), size_t(2));
-    const ApplyBuyoutResult result = ApplyBuyout(manager,
+    const ApplyBuyoutResult result = applyBuyout(manager,
                                                  f.items,
                                                  resolved.targets,
                                                  makeChaosEdit(9.0));
     QCOMPARE(result.unlistable, 1);
     QCOMPARE(result.applied, 1);
     QCOMPARE(result.locked, 0);
-    QVERIFY(ApplyBuyoutNotice(result, true).contains("cannot be listed"));
-    QCOMPARE(manager.Get(*in_guardian).value, 5.0);
-    QCOMPARE(manager.Get(*ordinary).value, 9.0);
+    QVERIFY(applyBuyoutNotice(result, true).contains("cannot be listed"));
+    QCOMPARE(manager.get(*in_guardian).value, 5.0);
+    QCOMPARE(manager.get(*ordinary).value, 9.0);
 
     const auto taken_out = makeItem(stash, "");
-    QCOMPARE(manager.Effective(*taken_out).source, PriceSource::ManualItem);
-    QCOMPARE(manager.Effective(*taken_out).buyout.value, 5.0);
+    QCOMPARE(manager.effective(*taken_out).source, PriceSource::ManualItem);
+    QCOMPARE(manager.effective(*taken_out).buyout.value, 5.0);
 }
 
 namespace {
@@ -618,7 +618,7 @@ namespace {
     std::set<QString> postableIds(const BuyoutManager &manager, const Items &items)
     {
         std::set<QString> ids;
-        for (const auto &[item, buyout] : manager.PostablePrices(items)) {
+        for (const auto &[item, buyout] : manager.postablePrices(items)) {
             ids.insert(item->id());
         }
         return ids;
@@ -642,22 +642,22 @@ void EffectivePriceTest::partTakenOffTheWickermanWaitsForTheCharacter()
     const ItemLocation stash = makeTestStashLocation();
 
     Items published;
-    AppendWireItems(emptyGameData(), character, location, published);
-    f.items.OnItemsRefreshed(published, {location, stash}, false);
+    appendWireItems(emptyGameData(), character, location, published);
+    f.items.onItemsRefreshed(published, {location, stash}, false);
 
     Items in_stash;
-    AppendWireItems(emptyGameData(), {character.wickerman->front()}, stash, in_stash);
+    appendWireItems(emptyGameData(), {character.wickerman->front()}, stash, in_stash);
     const QString part = in_stash.front()->id();
-    f.items.OnTabRefreshed(stash, in_stash);
-    QVERIFY(manager.Set(*in_stash.front(), makeChaosBuyout(4.0)));
-    QCOMPARE(manager.Effective(*in_stash.front()).source, PriceSource::ManualItem);
+    f.items.onTabRefreshed(stash, in_stash);
+    QVERIFY(manager.set(*in_stash.front(), makeChaosBuyout(4.0)));
+    QCOMPARE(manager.effective(*in_stash.front()).source, PriceSource::ManualItem);
     QVERIFY(!postableIds(manager, f.items.items()).contains(part));
 
     poe::Character fetched = character;
     fetched.wickerman->erase(fetched.wickerman->begin());
     Items replaced;
-    AppendWireItems(emptyGameData(), fetched, location, replaced);
-    f.items.OnTabRefreshed(location, replaced);
+    appendWireItems(emptyGameData(), fetched, location, replaced);
+    f.items.onTabRefreshed(location, replaced);
     QVERIFY(postableIds(manager, f.items.items()).contains(part));
 }
 
@@ -690,19 +690,19 @@ void EffectivePriceTest::priceFollowsAnItemOntoTheGuardianAndBack()
     };
 
     Items first;
-    AppendWireItems(emptyGameData(), off_guardian, location, first);
-    QVERIFY(manager.Set(*find(first), makeChaosBuyout(6.0)));
-    QCOMPARE(manager.Effective(*find(first)).source, PriceSource::ManualItem);
+    appendWireItems(emptyGameData(), off_guardian, location, first);
+    QVERIFY(manager.set(*find(first), makeChaosBuyout(6.0)));
+    QCOMPARE(manager.effective(*find(first)).source, PriceSource::ManualItem);
 
     Items second;
-    AppendWireItems(emptyGameData(), on_guardian, location, second);
-    QCOMPARE(manager.Effective(*find(second)).source, PriceSource::Unlistable);
-    QCOMPARE(manager.Get(*find(second)).value, 6.0);
+    appendWireItems(emptyGameData(), on_guardian, location, second);
+    QCOMPARE(manager.effective(*find(second)).source, PriceSource::Unlistable);
+    QCOMPARE(manager.get(*find(second)).value, 6.0);
 
     Items third;
-    AppendWireItems(emptyGameData(), off_guardian, location, third);
-    QCOMPARE(manager.Effective(*find(third)).source, PriceSource::ManualItem);
-    QCOMPARE(manager.Effective(*find(third)).buyout.value, 6.0);
+    appendWireItems(emptyGameData(), off_guardian, location, third);
+    QCOMPARE(manager.effective(*find(third)).source, PriceSource::ManualItem);
+    QCOMPARE(manager.effective(*find(third)).buyout.value, 6.0);
 }
 
 // #563: a ratio asks a price for a lot of the item, "22 chaos for 10", so it
@@ -736,7 +736,7 @@ void EffectivePriceTest::aRatioPricesOnlyAnItemThatStacks()
         item.id = id;
         item.note = "~price 22/10 chaos";
         Items out;
-        AppendWireItems(emptyGameData(), {item}, plain.location, out);
+        appendWireItems(emptyGameData(), {item}, plain.location, out);
         return out.front();
     };
     const auto stack = noted(*scrolls, "noted-stack");
@@ -745,45 +745,45 @@ void EffectivePriceTest::aRatioPricesOnlyAnItemThatStacks()
     poe::Item unnoted = *scrolls;
     unnoted.id = "stack-in-the-named-tab";
     Items in_named = named.items;
-    AppendWireItems(emptyGameData(), {unnoted}, named.location, in_named);
+    appendWireItems(emptyGameData(), {unnoted}, named.location, in_named);
     const auto named_stack = in_named.back();
 
     Items items = in_named;
     items.push_back(stack);
     items.push_back(helmet);
-    f.items.OnItemsRefreshed(items, {plain.location, named.location}, false);
-    QVERIFY(manager.Set(*stack, makeChaosBuyout(7)));
-    QVERIFY(manager.Set(*helmet, makeChaosBuyout(7)));
-    QVERIFY(manager.SetTab(named.location, makeChaosBuyout(3)));
+    f.items.onItemsRefreshed(items, {plain.location, named.location}, false);
+    QVERIFY(manager.set(*stack, makeChaosBuyout(7)));
+    QVERIFY(manager.set(*helmet, makeChaosBuyout(7)));
+    QVERIFY(manager.setTab(named.location, makeChaosBuyout(3)));
 
     // The note on the stack is the game's price, shown as written, sorted by
     // what one scroll costs, and it locks the item.
-    QVERIFY(stack->HasNotePrice());
-    QCOMPARE(manager.Effective(*stack).source, PriceSource::Note);
+    QVERIFY(stack->hasNotePrice());
+    QCOMPARE(manager.effective(*stack).source, PriceSource::Note);
     const PriceColumn column(manager);
     QCOMPARE(column.value(*stack).toString(), QString("price 22/10 chaos"));
     QCOMPARE(column.sortKey(*stack).second, 2.2);
     BuyoutTargets targets;
     targets.items.push_back(stack.get());
-    const ApplyBuyoutResult edit = ApplyBuyout(manager, f.items, targets, makeChaosEdit(9));
+    const ApplyBuyoutResult edit = applyBuyout(manager, f.items, targets, makeChaosEdit(9));
     QCOMPARE(edit.locked, 1);
     QCOMPARE(edit.applied, 0);
-    QCOMPARE(manager.Get(*stack).AsText(), QString("b/o 7 chaos"));
+    QCOMPARE(manager.get(*stack).asText(), QString("b/o 7 chaos"));
 
     // The same note on the helmet prices nothing.
-    QVERIFY(!helmet->HasNotePrice());
-    QCOMPARE(manager.Effective(*helmet).source, PriceSource::ManualItem);
+    QVERIFY(!helmet->hasNotePrice());
+    QCOMPARE(manager.effective(*helmet).source, PriceSource::ManualItem);
     QCOMPARE(column.value(*helmet).toString(), QString("b/o 7 chaos"));
 
     // The tab's name prices the tab and the stack in it. The tab's other
     // items have the price set on the tab in Acquisition, as in a tab with
     // no name price.
-    QCOMPARE(manager.EffectiveTab(named.location).source, PriceSource::TabName);
-    QCOMPARE(manager.Effective(*named_stack).source, PriceSource::TabName);
+    QCOMPARE(manager.effectiveTab(named.location).source, PriceSource::TabName);
+    QCOMPARE(manager.effective(*named_stack).source, PriceSource::TabName);
     QCOMPARE(column.value(*named_stack).toString(), QString("b/o 5000/2 chaos"));
     std::set<QString> posted{helmet->id()};
     for (const auto &item : named.items) {
-        QCOMPARE(manager.Effective(*item).source, PriceSource::ManualTab);
+        QCOMPARE(manager.effective(*item).source, PriceSource::ManualTab);
         QCOMPARE(column.value(*item).toString(), QString("b/o 3 chaos"));
         posted.insert(item->id());
     }

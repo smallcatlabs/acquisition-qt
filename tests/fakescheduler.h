@@ -25,9 +25,9 @@
 class FakeScheduler : public RateLimit::Scheduler
 {
 public:
-    std::chrono::milliseconds Now() const override { return m_now; }
+    std::chrono::milliseconds now() const override { return m_now; }
 
-    void CallAt(std::chrono::milliseconds when,
+    void callAt(std::chrono::milliseconds when,
                 QObject *context,
                 std::function<void()> callback) override
     {
@@ -38,9 +38,9 @@ public:
                                     std::move(callback)});
     }
 
-    void AdvanceBy(std::chrono::milliseconds delta) { AdvanceTo(m_now + delta); }
+    void advanceBy(std::chrono::milliseconds delta) { advanceTo(m_now + delta); }
 
-    void AdvanceTo(std::chrono::milliseconds t)
+    void advanceTo(std::chrono::milliseconds t)
     {
         // Now() is a monotonic clock (Scheduler contract): time never moves
         // backward, and a negative AdvanceBy() is a test bug. Unconditional
@@ -82,7 +82,7 @@ public:
         m_now = t;
     }
 
-    int PendingCount() const { return static_cast<int>(m_pending.size()); }
+    int pendingCount() const { return static_cast<int>(m_pending.size()); }
 
 private:
     struct Pending

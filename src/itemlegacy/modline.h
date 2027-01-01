@@ -27,9 +27,9 @@ struct ModLine
     // The least and the most of each number, in the line's order.
     std::vector<std::pair<double, double>> numbers;
 
-    static ModLine Read(QStringView text);
+    static ModLine read(QStringView text);
 
     // Whether this line has the words of `range` and each of its numbers
     // within the range there.
-    bool FitsWithin(const ModLine &range) const;
+    bool fitsWithin(const ModLine &range) const;
 };

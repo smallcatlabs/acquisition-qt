@@ -27,68 +27,68 @@ private slots:
 void BuyoutTest::nullSemantics()
 {
     const Buyout nullBuyout;
-    QVERIFY(nullBuyout.IsNull());
+    QVERIFY(nullBuyout.isNull());
 
     Buyout changedValue;
     changedValue.value = 1.0;
-    QVERIFY(!changedValue.IsNull());
+    QVERIFY(!changedValue.isNull());
 
     Buyout changedType;
     changedType.type = Buyout::BUYOUT_TYPE_BUYOUT;
-    QVERIFY(!changedType.IsNull());
+    QVERIFY(!changedType.isNull());
 
     Buyout changedSource;
     changedSource.source = Buyout::BUYOUT_SOURCE_GAME;
-    QVERIFY(!changedSource.IsNull());
+    QVERIFY(!changedSource.isNull());
 
     Buyout changedCurrency;
     changedCurrency.currency = Currency::CURRENCY_CHAOS_ORB;
-    QVERIFY(!changedCurrency.IsNull());
+    QVERIFY(!changedCurrency.isNull());
 
     Buyout changedLastUpdate;
     changedLastUpdate.last_update = QDateTime::fromSecsSinceEpoch(1);
-    QVERIFY(!changedLastUpdate.IsNull());
+    QVERIFY(!changedLastUpdate.isNull());
 
     Buyout changedInherited;
     changedInherited.inherited = true;
-    QVERIFY(!changedInherited.IsNull());
+    QVERIFY(!changedInherited.isNull());
 }
 
 void BuyoutTest::statePredicates()
 {
     const Buyout nullBuyout;
-    QVERIFY(nullBuyout.IsInherited());
-    QVERIFY(!nullBuyout.IsActive());
-    QVERIFY(!nullBuyout.RequiresRefresh());
+    QVERIFY(nullBuyout.isInherited());
+    QVERIFY(!nullBuyout.isActive());
+    QVERIFY(!nullBuyout.requiresRefresh());
 
     Buyout inheritedPrice(5.0,
                           Buyout::BUYOUT_TYPE_BUYOUT,
                           Currency::CURRENCY_CHAOS_ORB,
                           QDateTime::fromSecsSinceEpoch(1));
     inheritedPrice.inherited = true;
-    QVERIFY(inheritedPrice.IsInherited());
-    QVERIFY(inheritedPrice.IsActive());
-    QVERIFY(inheritedPrice.RequiresRefresh());
+    QVERIFY(inheritedPrice.isInherited());
+    QVERIFY(inheritedPrice.isActive());
+    QVERIFY(inheritedPrice.requiresRefresh());
 
     Buyout priced(5.0,
                   Buyout::BUYOUT_TYPE_BUYOUT,
                   Currency::CURRENCY_CHAOS_ORB,
                   QDateTime::fromSecsSinceEpoch(1));
-    QVERIFY(!priced.IsInherited());
-    QVERIFY(priced.IsActive());
-    QVERIFY(priced.RequiresRefresh());
+    QVERIFY(!priced.isInherited());
+    QVERIFY(priced.isActive());
+    QVERIFY(priced.requiresRefresh());
 
     Buyout ignored;
     ignored.type = Buyout::BUYOUT_TYPE_IGNORE;
-    QVERIFY(!ignored.IsInherited());
-    QVERIFY(ignored.IsActive());
-    QVERIFY(!ignored.RequiresRefresh());
+    QVERIFY(!ignored.isInherited());
+    QVERIFY(ignored.isActive());
+    QVERIFY(!ignored.requiresRefresh());
 
     Buyout noPrice;
     noPrice.type = Buyout::BUYOUT_TYPE_NO_PRICE;
-    QVERIFY(!noPrice.IsInherited());
-    QVERIFY(noPrice.IsActive());
-    QVERIFY(noPrice.RequiresRefresh());
+    QVERIFY(!noPrice.isInherited());
+    QVERIFY(noPrice.isActive());
+    QVERIFY(noPrice.requiresRefresh());
 }
 
 // #672. Two prices are equal when they are the same price, to the number.
@@ -115,11 +115,11 @@ void BuyoutTest::aPriceIsWrittenWithItsCurrencysWord()
 {
     const QDateTime when = QDateTime::fromSecsSinceEpoch(1);
     const Buyout jewellers(5, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_JEWELLERS_ORB, when);
-    QCOMPARE(jewellers.AsText(), QString("b/o 5 jewellers"));
-    QCOMPARE(jewellers.CurrencyAsTag(), QString("jew"));
+    QCOMPARE(jewellers.asText(), QString("b/o 5 jewellers"));
+    QCOMPARE(jewellers.currencyAsTag(), QString("jew"));
 
     const Buyout chaos(5, Buyout::BUYOUT_TYPE_FIXED, Currency::CURRENCY_CHAOS_ORB, when);
-    QCOMPARE(chaos.AsText(), QString("price 5 chaos"));
+    QCOMPARE(chaos.asText(), QString("price 5 chaos"));
 }
 
 // The tags are stored in both price tables, and the prefixes are in every
@@ -146,14 +146,14 @@ void BuyoutTest::typesKeepTheirTagsAndPrefixes()
     for (const Row &row : rows) {
         Buyout buyout;
         buyout.type = row.type;
-        QCOMPARE(buyout.BuyoutTypeAsTag(), QString(row.tag));
-        QVERIFY(!buyout.BuyoutTypeAsTag().isNull());
-        QCOMPARE(buyout.BuyoutTypeAsPrefix(), QString(row.prefix));
-        QCOMPARE(Buyout::TagAsBuyoutType(row.tag), row.type);
+        QCOMPARE(buyout.buyoutTypeAsTag(), QString(row.tag));
+        QVERIFY(!buyout.buyoutTypeAsTag().isNull());
+        QCOMPARE(buyout.buyoutTypeAsPrefix(), QString(row.prefix));
+        QCOMPARE(Buyout::tagAsBuyoutType(row.tag), row.type);
     }
-    QCOMPARE(Buyout::TagAsBuyoutType("bid"), Buyout::BUYOUT_TYPE_INHERIT);
-    QCOMPARE(Buyout::TagAsBuyoutType("B/O"), Buyout::BUYOUT_TYPE_INHERIT);
-    QCOMPARE(Buyout::TagAsBuyoutType(QString()), Buyout::BUYOUT_TYPE_INHERIT);
+    QCOMPARE(Buyout::tagAsBuyoutType("bid"), Buyout::BUYOUT_TYPE_INHERIT);
+    QCOMPARE(Buyout::tagAsBuyoutType("B/O"), Buyout::BUYOUT_TYPE_INHERIT);
+    QCOMPARE(Buyout::tagAsBuyoutType(QString()), Buyout::BUYOUT_TYPE_INHERIT);
 }
 
 // The sources' tags are stored beside the types' and keep the same rules; one
@@ -175,13 +175,13 @@ void BuyoutTest::sourcesKeepTheirTags()
     for (const Row &row : rows) {
         Buyout buyout;
         buyout.source = row.source;
-        QCOMPARE(buyout.BuyoutSourceAsTag(), QString(row.tag));
-        QVERIFY(!buyout.BuyoutSourceAsTag().isNull());
-        QCOMPARE(Buyout::TagAsBuyoutSource(row.tag), row.source);
+        QCOMPARE(buyout.buyoutSourceAsTag(), QString(row.tag));
+        QVERIFY(!buyout.buyoutSourceAsTag().isNull());
+        QCOMPARE(Buyout::tagAsBuyoutSource(row.tag), row.source);
     }
-    QCOMPARE(Buyout::TagAsBuyoutSource("import"), Buyout::BUYOUT_SOURCE_NONE);
-    QCOMPARE(Buyout::TagAsBuyoutSource("Manual"), Buyout::BUYOUT_SOURCE_NONE);
-    QCOMPARE(Buyout::TagAsBuyoutSource(QString()), Buyout::BUYOUT_SOURCE_NONE);
+    QCOMPARE(Buyout::tagAsBuyoutSource("import"), Buyout::BUYOUT_SOURCE_NONE);
+    QCOMPARE(Buyout::tagAsBuyoutSource("Manual"), Buyout::BUYOUT_SOURCE_NONE);
+    QCOMPARE(Buyout::tagAsBuyoutSource(QString()), Buyout::BUYOUT_SOURCE_NONE);
 }
 
 // The Last Update column's text: the largest unit of which at least one
@@ -216,7 +216,7 @@ void BuyoutTest::lastUpdateCountsWholeUnits()
     QFETCH(QString, text);
 
     const QDateTime now = QDateTime::fromSecsSinceEpoch(1'700'000'000);
-    QCOMPARE(DateColumn::TimeAgoInWords(now.addSecs(-secondsAgo), now), text);
+    QCOMPARE(DateColumn::timeAgoInWords(now.addSecs(-secondsAgo), now), text);
 }
 
 ACQ_TEST_GUILESS_MAIN(BuyoutTest)

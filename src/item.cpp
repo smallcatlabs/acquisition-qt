@@ -31,21 +31,21 @@
 #include "util/text.h"
 
 // A property as the tooltip shows it.
-static ItemProperty display_property(
+static ItemProperty displayProperty(
     const poe::ItemProperty &prop,
     poe::DisplayMode without_a_mode = poe::DisplayMode::InsertedValues)
 {
     ItemProperty property;
-    property.name = Util::WithoutMarkup(prop.name);
+    property.name = Util::withoutMarkup(prop.name);
     property.display_mode = prop.displayMode.value_or(without_a_mode);
     for (const auto &[str, type] : prop.values) {
-        property.values.emplace_back(Util::WithoutMarkup(str), type);
+        property.values.emplace_back(Util::withoutMarkup(str), type);
     }
     return property;
 }
 
 // Fix up names, remove all <<set:X>> modifiers
-static QString fixup_name(const QString &name)
+static QString fixupName(const QString &name)
 {
     const auto k = name.lastIndexOf(">>");
     if (k >= 0) {
@@ -81,7 +81,7 @@ static QString fixup_name(const QString &name)
 // Item is constructed on the cache-load thread (src/cacheload.cpp) and on the
 // main thread during a refresh, so the lock is not optional. It is only ever
 // reached on the anomalous path.
-static bool first_report_of(std::string_view message)
+static bool firstReportOf(std::string_view message)
 {
     static QMutex mutex;
     static std::set<std::string, std::less<>> seen;
@@ -115,12 +115,12 @@ namespace {
     // While every occurrence is reported, first_report_of is neither asked
     // nor told: the next report after that is the first or a repeat as it
     // would have been.
-    Occurrence occurrence_of(std::string_view message)
+    Occurrence occurrenceOf(std::string_view message)
     {
         if (every_occurrence_scopes.load() > 0) {
             return Occurrence::Every;
         }
-        return first_report_of(message) ? Occurrence::First : Occurrence::Repeat;
+        return firstReportOf(message) ? Occurrence::First : Occurrence::Repeat;
     }
 
     // One allocated node of a crucible tree: its tier, when the API sends
@@ -153,7 +153,7 @@ namespace {
     // that no line is left for is left out, since nothing would stand under
     // its header, and a line that no node is left for is not kept, since
     // nothing says whose it is.
-    std::vector<AllocatedCrucibleNode> allocated_crucible_nodes(
+    std::vector<AllocatedCrucibleNode> allocatedCrucibleNodes(
         const poe::Item::CrucibleInfo &crucible,
         const std::optional<std::vector<poe::ItemModOrText>> &crucible_mods)
     {
@@ -178,7 +178,7 @@ namespace {
         std::vector<QString> left_over;
         if (crucible_mods) {
             for (const auto &[mod] : *crucible_mods) {
-                left_over.push_back(Util::WithoutMarkup(mod.description));
+                left_over.push_back(Util::withoutMarkup(mod.description));
             }
         }
         std::vector<AllocatedCrucibleNode> nodes;
@@ -186,7 +186,7 @@ namespace {
             AllocatedCrucibleNode node{numbered.node->tier, {}};
             if (numbered.node->stats) {
                 for (const QString &stat : *numbered.node->stats) {
-                    QString line = Util::WithoutMarkup(stat);
+                    QString line = Util::withoutMarkup(stat);
                     const auto accounted_for = std::ranges::find(left_over, line);
                     if (accounted_for != left_over.end()) {
                         left_over.erase(accounted_for);
@@ -211,7 +211,7 @@ namespace {
 
 Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation &base_location)
 {
-    m_name = fixup_name(item.name);
+    m_name = fixupName(item.name);
     m_location = base_location.getItemLocation(item);
 
     if (item.hybrid) {
@@ -226,8 +226,8 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     } else {
         m_typeLine = item.typeLine;
     }
-    m_typeLine = fixup_name(m_typeLine);
-    m_baseType = fixup_name(item.baseType);
+    m_typeLine = fixupName(m_typeLine);
+    m_baseType = fixupName(item.baseType);
     m_identified = item.identified;
 
     if (item.corrupted) {
@@ -246,7 +246,7 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     m_foil_variation = item.foilVariation.value_or(0);
     if (item.utilityMods) {
         for (const auto &[mod] : *item.utilityMods) {
-            m_utility_mods.push_back(Util::WithoutMarkup(mod.description));
+            m_utility_mods.push_back(Util::withoutMarkup(mod.description));
         }
     }
     if (item.fractured) {
@@ -262,7 +262,7 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         m_mutated = *item.mutated;
     }
 
-    LoadInfluences(item);
+    loadInfluences(item);
 
     if (item.veiledMods) {
         // Each names the side: the image is an identifier such as Suffix02, and
@@ -299,7 +299,7 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     // quad stashes, currency stashes, etc
     m_icon.replace("scaleIndex=", "scaleIndex=0&");
 
-    const GameData::ItemClass item_class = game_data.ClassOf(m_baseType,
+    const GameData::ItemClass item_class = game_data.classOf(m_baseType,
                                                              item.frameType,
                                                              item.properties);
     m_item_class = item_class.name;
@@ -307,11 +307,11 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     // The class's name is the game data's own copy already.
     game_data.texts().share({&m_name, &m_typeLine, &m_baseType, &m_icon, &m_category});
     m_wearable = item_class.path_of_building
-                 && poe::RealmServes(m_location.realm(), poe::RealmService::PathOfBuildingCopy);
+                 && poe::realmServes(m_location.realm(), poe::RealmService::PathOfBuildingCopy);
 
     // The item's class says which affixes can be on it.
-    LoadModifiers(game_data, item, [&game_data, &item_class](const QString &line) {
-        return game_data.SideOf(item_class, line);
+    loadModifiers(game_data, item, [&game_data, &item_class](const QString &line) {
+        return game_data.sideOf(item_class, line);
     });
 
     if (item.id) {
@@ -320,20 +320,20 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     m_stacks = item.maxStackSize.has_value();
     if (item.note) {
         m_note = *item.note;
-        const Buyout noted = ParseItemNote(m_note);
-        if (!noted.IsRatio() || m_stacks) {
+        const Buyout noted = parseItemNote(m_note);
+        if (!noted.isRatio() || m_stacks) {
             m_note_price = noted;
         }
     }
 
-    m_property_table = game_data.property_lines();
+    m_property_table = game_data.propertyLines();
     m_property_lines.reserve((item.properties ? item.properties->size() : 0)
                              + (item.requirements ? item.requirements->size() : 0));
     if (item.properties) {
-        LoadProperties(*game_data.property_lines(), *item.properties);
+        loadProperties(*game_data.propertyLines(), *item.properties);
     }
 
-    if (!property_number(QStringLiteral("Map Tier"))) {
+    if (!propertyNumber(QStringLiteral("Map Tier"))) {
         // Maps carry their tier in the base type, "Map (Tier 16)", and no
         // "Map Tier" property (#229). A blighted or blight-ravaged map is
         // named after its map, "Blighted Map (Tier 11)" (#669): the two
@@ -356,28 +356,28 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
     }
 
     if (item.requirements) {
-        LoadRequirements(*game_data.property_lines(), *item.requirements);
+        loadRequirements(*game_data.propertyLines(), *item.requirements);
     }
 
     if (item.grantedSkills) {
         for (const auto &skill : *item.grantedSkills) {
-            m_granted_skills.push_back(display_property(skill));
+            m_granted_skills.push_back(displayProperty(skill));
         }
     }
 
     if (item.sockets) {
-        LoadSockets(*item.sockets);
+        loadSockets(*item.sockets);
     }
 
     m_ilvl = item.ilvl;
 
     // Last: a rule reads the item as it has been built.
-    if (LegacyGate(m_location.realm(), item.league.value_or(QString()))) {
-        m_legacy = LegacyOf({item, *this, game_data});
+    if (legacyGate(m_location.realm(), item.league.value_or(QString()))) {
+        m_legacy = legacyOf({item, *this, game_data});
     }
 }
 
-QString Item::PrettyName() const
+QString Item::prettyName() const
 {
     if (!m_name.isEmpty()) {
         return m_name + " " + m_typeLine;
@@ -386,7 +386,7 @@ QString Item::PrettyName() const
     }
 }
 
-void Item::LoadInfluences(const poe::Item &item)
+void Item::loadInfluences(const poe::Item &item)
 {
     if (item.influences) {
         if (item.influences->shaper.value_or(false)) {
@@ -431,7 +431,7 @@ namespace {
     // what it is. A line both fractured and crafted is a fractured line: the
     // game's copy of an item puts it where it puts one, and only the header
     // above it names both kinds (crafted_and_fractured, #668).
-    ModSection route_mod(ModSection arrived_in, const poe::ItemMod::Flags &flags)
+    ModSection routeMod(ModSection arrived_in, const poe::ItemMod::Flags &flags)
     {
         if (flags.fractured.value_or(false)) {
             return ModSection::Fractured;
@@ -452,17 +452,17 @@ namespace {
     // the explicit mods has. An explicit stat takes every line of the
     // explicit mods, the fractured, the crafted and the mutated ones too
     // (trade-ground-truth T39 to T41); a vestigial line is an implicit (T35).
-    std::uint8_t sources_of(ModSection arrived_in, const poe::ItemMod::Flags &flags)
+    std::uint8_t sourcesOf(ModSection arrived_in, const poe::ItemMod::Flags &flags)
     {
         if (arrived_in == ModSection::Implicit) {
-            return SourceBit(ModSource::Implicit);
+            return sourceBit(ModSource::Implicit);
         }
-        std::uint8_t sources = SourceBit(ModSource::Explicit);
+        std::uint8_t sources = sourceBit(ModSource::Explicit);
         if (flags.crafted.value_or(false)) {
-            sources |= SourceBit(ModSource::Crafted);
+            sources |= sourceBit(ModSource::Crafted);
         }
         if (flags.fractured.value_or(false)) {
-            sources |= SourceBit(ModSource::Fractured);
+            sources |= sourceBit(ModSource::Fractured);
         }
         return sources;
     }
@@ -474,7 +474,7 @@ namespace {
     // fractured is filed as fractured (route_mod) and has the side it would
     // have with either flag alone, under a header that names both kinds
     // (#668).
-    bool side_asked(ModSection arrived_in, ModSection routed_to, const poe::ItemMod::Flags &flags)
+    bool sideAsked(ModSection arrived_in, ModSection routed_to, const poe::ItemMod::Flags &flags)
     {
         if (arrived_in != ModSection::Explicit) {
             return false;
@@ -500,7 +500,7 @@ namespace {
     // Whether the game flags a line fractured and crafted, whatever else it
     // flags it: Item::GameText then writes the header the game's copy has
     // for such a line, which names both kinds (#668).
-    bool crafted_and_fractured(const poe::ItemMod::Flags &flags)
+    bool craftedAndFractured(const poe::ItemMod::Flags &flags)
     {
         return flags.fractured.value_or(false) && flags.crafted.value_or(false);
     }
@@ -515,10 +515,10 @@ namespace {
     // its own for it, which GameText writes (#668): nothing is assumed about
     // it that a report could show to be wrong. With a third kind, or on an
     // implicit, the line is reported as before.
-    void probe_flags(const poe::Item &item,
-                     const poe::ItemMod &mod,
-                     const poe::ItemMod::Flags &flags,
-                     ModSection arrived_in)
+    void probeFlags(const poe::Item &item,
+                    const poe::ItemMod &mod,
+                    const poe::ItemMod::Flags &flags,
+                    ModSection arrived_in)
     {
         const std::array<std::pair<const char *, bool>, 5> set{{
             {"fractured", flags.fractured.value_or(false)},
@@ -536,7 +536,7 @@ namespace {
             }
         }
         const bool implicit = (arrived_in == ModSection::Implicit);
-        const bool known_pair = (count == 2) && crafted_and_fractured(flags);
+        const bool known_pair = (count == 2) && craftedAndFractured(flags);
         const bool unexpected = ((count > 1) && !known_pair)
                                 || (implicit && (count > 0) && !flags.vestigial.value_or(false))
                                 || (!implicit && flags.vestigial.value_or(false));
@@ -544,7 +544,7 @@ namespace {
             return;
         }
         const std::string message = (implicit ? "implicit " : "explicit ") + names;
-        switch (occurrence_of(message)) {
+        switch (occurrenceOf(message)) {
         case Occurrence::First:
             spdlog::warn("Modifier on {} is {}: {} (further occurrences at debug)",
                          item.name,
@@ -562,9 +562,9 @@ namespace {
 
 } // namespace
 
-void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of)
+void Item::loadModifiers(const GameData &game_data, const poe::Item &item, const SideOf &side_of)
 {
-    m_mod_line_table = game_data.mod_lines();
+    m_mod_line_table = game_data.modLines();
     // The lines as they arrive. Those of a rune, of a crucible node and of
     // the scourging have none of the sources searched for here.
     std::vector<ItemModLine> lines;
@@ -573,7 +573,7 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
                                                 std::uint8_t sources = 0,
                                                 AffixSide side = AffixSide::Undecided,
                                                 bool crafted_too = false) {
-        lines.push_back({.id = game_data.mod_lines()->idOf(game_data, line, unnamed_lines()),
+        lines.push_back({.id = game_data.modLines()->idOf(game_data, line, unnamedLines()),
                          .section = section,
                          .sources = sources,
                          .side = side,
@@ -583,8 +583,8 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     if (item.enchantMods) {
         for (const auto &[mod] : *item.enchantMods) {
             add(ModSection::Enchant,
-                Util::WithoutMarkup(mod.description),
-                SourceBit(ModSource::Enchant));
+                Util::withoutMarkup(mod.description),
+                sourceBit(ModSource::Enchant));
         }
     }
 
@@ -592,7 +592,7 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     // class only; the word stays in it, so it adds to no other mod (#645).
     if (item.runeMods) {
         for (const auto &[mod] : *item.runeMods) {
-            add(ModSection::Rune, Util::WithoutMarkup(mod.description));
+            add(ModSection::Rune, Util::withoutMarkup(mod.description));
         }
     }
 
@@ -604,16 +604,16 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
             }
             for (const auto &mod : *mods) {
                 const poe::ItemMod::Flags flags = mod.flags.value_or(poe::ItemMod::Flags{});
-                probe_flags(item, mod, flags, arrived_in);
-                const ModSection section = route_mod(arrived_in, flags);
-                const QString line = Util::WithoutTags(Util::WithoutMarkup(mod.description));
+                probeFlags(item, mod, flags, arrived_in);
+                const ModSection section = routeMod(arrived_in, flags);
+                const QString line = Util::withoutTags(Util::withoutMarkup(mod.description));
                 // One that is crafted and fractured is among the fractured
                 // lines, where route_mod sent it.
                 add(section,
                     line,
-                    sources_of(arrived_in, flags),
-                    side_asked(arrived_in, section, flags) ? side_of(line) : AffixSide::Undecided,
-                    crafted_and_fractured(flags));
+                    sourcesOf(arrived_in, flags),
+                    sideAsked(arrived_in, section, flags) ? side_of(line) : AffixSide::Undecided,
+                    craftedAndFractured(flags));
             }
         };
     addArray(item.implicitMods, ModSection::Implicit);
@@ -625,7 +625,7 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     // writes over its lines is kept (#666).
     if (item.crucible) {
         for (const AllocatedCrucibleNode &node :
-             allocated_crucible_nodes(*item.crucible, item.crucibleMods)) {
+             allocatedCrucibleNodes(*item.crucible, item.crucibleMods)) {
             m_crucible_nodes.push_back({node.tier, node.stats.size()});
             for (const QString &line : node.stats) {
                 add(ModSection::Crucible, line);
@@ -637,7 +637,7 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     // trade-ground-truth T48), so they are summed with the others.
     if (item.scourgeMods) {
         for (const auto &[mod] : *item.scourgeMods) {
-            add(ModSection::Scourge, Util::WithoutMarkup(mod.description));
+            add(ModSection::Scourge, Util::withoutMarkup(mod.description));
         }
     }
 
@@ -656,20 +656,20 @@ void Item::LoadModifiers(const GameData &game_data, const poe::Item &item, const
     // A crafted line makes the item crafted, also one that is fractured as
     // well and so filed among the fractured lines (route_mod): the game
     // still calls it Master Crafted (#680).
-    m_crafted = !text_mods(ModSection::Crafted).empty()
+    m_crafted = !textMods(ModSection::Crafted).empty()
                 || std::ranges::any_of(m_mod_lines, &ItemModLine::crafted_too);
 }
 
-std::array<ItemMods, kModSectionCount> Item::text_mods() const
+std::array<ItemMods, kModSectionCount> Item::textMods() const
 {
     std::array<ItemMods, kModSectionCount> sections;
     for (size_t index = 0; index < kModSectionCount; ++index) {
-        sections[index] = text_mods(static_cast<ModSection>(index));
+        sections[index] = textMods(static_cast<ModSection>(index));
     }
     return sections;
 }
 
-UnnamedLine Item::unnamed_lines() const
+UnnamedLine Item::unnamedLines() const
 {
     if (!m_frameType) {
         return UnnamedLine::FiledUnderItsText;
@@ -684,10 +684,10 @@ UnnamedLine Item::unnamed_lines() const
     }
 }
 
-void Item::LoadProperties(PropertyTable &table, const std::vector<poe::ItemProperty> &properties)
+void Item::loadProperties(PropertyTable &table, const std::vector<poe::ItemProperty> &properties)
 {
     for (const auto &prop : properties) {
-        ItemProperty shown = display_property(prop);
+        ItemProperty shown = displayProperty(prop);
         PropertyKind kind = PropertyKind::Property;
         if (shown.name == "Stack Size" && !shown.values.empty()) {
             // "123/5000": the count is the part before the slash. The item
@@ -706,7 +706,7 @@ void Item::LoadProperties(PropertyTable &table, const std::vector<poe::ItemPrope
     }
 }
 
-void Item::LoadRequirements(PropertyTable &table, const std::vector<poe::ItemProperty> &requirements)
+void Item::loadRequirements(PropertyTable &table, const std::vector<poe::ItemProperty> &requirements)
 {
     for (const auto &req : requirements) {
         if (req.values.empty()) {
@@ -717,11 +717,11 @@ void Item::LoadRequirements(PropertyTable &table, const std::vector<poe::ItemPro
         // places (#677). A requirement sent without a mode is shown as one
         // with mode 0 is, the name and then the value.
         m_property_lines.push_back(table.lineOf(PropertyKind::Requirement,
-                                                display_property(req, poe::DisplayMode::NameFirst)));
+                                                displayProperty(req, poe::DisplayMode::NameFirst)));
     }
 }
 
-const PropertyLine *Item::property_line(const QString &name) const
+const PropertyLine *Item::propertyLine(const QString &name) const
 {
     // Of two lines with one name the last counts.
     for (const PropertyLine *line : m_property_lines | std::views::reverse) {
@@ -732,9 +732,9 @@ const PropertyLine *Item::property_line(const QString &name) const
     return nullptr;
 }
 
-std::optional<QString> Item::property_text(const QString &name) const
+std::optional<QString> Item::propertyText(const QString &name) const
 {
-    const PropertyLine *line = property_line(name);
+    const PropertyLine *line = propertyLine(name);
     if (!line) {
         return std::nullopt;
     }
@@ -742,7 +742,7 @@ std::optional<QString> Item::property_text(const QString &name) const
                                                    : line->text;
 }
 
-std::optional<double> Item::property_number(const QString &name) const
+std::optional<double> Item::propertyNumber(const QString &name) const
 {
     for (const PropertyLine *line : m_property_lines | std::views::reverse) {
         if (line->kind != PropertyKind::Property || !line->number) {
@@ -768,7 +768,7 @@ std::optional<int> Item::requirement(const QString &name) const
     return std::nullopt;
 }
 
-std::vector<ItemProperty> Item::text_properties() const
+std::vector<ItemProperty> Item::textProperties() const
 {
     std::vector<ItemProperty> properties;
     for (const PropertyLine *line : m_property_lines) {
@@ -783,7 +783,7 @@ std::vector<ItemProperty> Item::text_properties() const
     return properties;
 }
 
-std::vector<ItemRequirement> Item::text_requirements() const
+std::vector<ItemRequirement> Item::textRequirements() const
 {
     std::vector<ItemRequirement> requirements;
     for (const PropertyLine *line : m_property_lines) {
@@ -794,7 +794,7 @@ std::vector<ItemRequirement> Item::text_requirements() const
     return requirements;
 }
 
-const ItemPropertyValue *Item::elemental_damage(size_t index) const
+const ItemPropertyValue *Item::elementalDamage(size_t index) const
 {
     for (const PropertyLine *line : m_property_lines) {
         if (!line->elemental) {
@@ -808,7 +808,7 @@ const ItemPropertyValue *Item::elemental_damage(size_t index) const
     return nullptr;
 }
 
-static std::optional<SocketKind> socket_kind(const poe::ItemSocket &socket)
+static std::optional<SocketKind> socketKind(const poe::ItemSocket &socket)
 {
     // The attribute and the colour name the same thing in two alphabets; PoE2
     // sockets carry neither.
@@ -849,13 +849,13 @@ static std::optional<SocketKind> socket_kind(const poe::ItemSocket &socket)
     return std::nullopt;
 }
 
-void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
+void Item::loadSockets(const std::vector<poe::ItemSocket> &sockets)
 {
-    m_sockets_cnt = static_cast<int>(sockets.size());
+    m_socket_count = static_cast<int>(sockets.size());
     int counter = 0;
     int prev_group = -1;
     for (const auto &socket : sockets) {
-        const auto kind = socket_kind(socket);
+        const auto kind = socketKind(socket);
         if (!kind) {
             continue;
         }
@@ -867,7 +867,7 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
         }
         prev_group = current_socket.group;
         ++counter;
-        m_links_cnt = std::max(m_links_cnt, counter);
+        m_link_count = std::max(m_link_count, counter);
         // Abyss and resonator sockets count as sockets and links, with no
         // colour.
         switch (*kind) {
@@ -891,21 +891,21 @@ void Item::LoadSockets(const std::vector<poe::ItemSocket> &sockets)
     }
 }
 
-double Item::DPS() const
+double Item::dps() const
 {
     return pDPS() + eDPS() + cDPS();
 }
 
-double Item::attacks_per_second() const
+double Item::attacksPerSecond() const
 {
-    const PropertyLine *aps = property_line(QStringLiteral("Attacks per Second"));
+    const PropertyLine *aps = propertyLine(QStringLiteral("Attacks per Second"));
     return aps ? aps->damage : 0;
 }
 
 double Item::pDPS() const
 {
-    const PropertyLine *phys = property_line(QStringLiteral("Physical Damage"));
-    return phys ? attacks_per_second() * phys->damage : 0;
+    const PropertyLine *phys = propertyLine(QStringLiteral("Physical Damage"));
+    return phys ? attacksPerSecond() * phys->damage : 0;
 }
 
 double Item::eDPS() const
@@ -916,23 +916,23 @@ double Item::eDPS() const
             damage += line->damage;
         }
     }
-    return (damage != 0) ? attacks_per_second() * damage : 0;
+    return (damage != 0) ? attacksPerSecond() * damage : 0;
 }
 
 double Item::cDPS() const
 {
-    const PropertyLine *chaos = property_line(QStringLiteral("Chaos Damage"));
-    return chaos ? attacks_per_second() * chaos->damage : 0;
+    const PropertyLine *chaos = propertyLine(QStringLiteral("Chaos Damage"));
+    return chaos ? attacksPerSecond() * chaos->damage : 0;
 }
 
 bool Item::operator<(const Item &rhs) const
 {
-    const QString name = PrettyName();
-    const QString rhs_name = rhs.PrettyName();
+    const QString name = prettyName();
+    const QString rhs_name = rhs.prettyName();
     return std::tie(name, m_uid) < std::tie(rhs_name, rhs.m_uid);
 }
 
-QString Item::InfluenceLine(INFLUENCE_TYPES influence)
+QString Item::influenceLine(INFLUENCE_TYPES influence)
 {
     switch (influence) {
     case SHAPER:
@@ -961,7 +961,7 @@ QString Item::InfluenceLine(INFLUENCE_TYPES influence)
     return {};
 }
 
-QString Item::GameText() const
+QString Item::gameText() const
 {
     // The game's text is sections of lines, a line of dashes between them.
     std::vector<QStringList> sections;
@@ -998,7 +998,7 @@ QString Item::GameText() const
     // so is a damage value in its element's colour: fire 4 and cold 5 as a
     // copy from the game shows, lightning 6 and chaos 7 taken to be alike.
     QStringList properties;
-    for (const auto &property : text_properties()) {
+    for (const auto &property : textProperties()) {
         const auto value = [](const ItemPropertyValue &v) {
             const bool augmented = v.type == 1 || (v.type >= 4 && v.type <= 7);
             return augmented ? v.str + " (augmented)" : v.str;
@@ -1039,7 +1039,7 @@ QString Item::GameText() const
     // (#586). A name that is a pattern for its values is not filled here:
     // only heist gear has one, which is not copied (#264), and what the
     // game's copy writes for it has not been seen (#677).
-    if (const auto required = text_requirements(); !required.empty()) {
+    if (const auto required = textRequirements(); !required.empty()) {
         QStringList requirements{QStringLiteral("Requirements:")};
         for (const auto &requirement : required) {
             const ItemPropertyValue &value = requirement.values.front();
@@ -1096,7 +1096,7 @@ QString Item::GameText() const
     // The game also writes a scourge mod's reminder text, which the API
     // does not send.
     QStringList scourge;
-    for (const QString &mod : scourge_mods()) {
+    for (const QString &mod : scourgeMods()) {
         scourge << mod + " (scourge)";
     }
     if (!scourge.isEmpty()) {
@@ -1120,7 +1120,7 @@ QString Item::GameText() const
     const auto modLines =
         [this](ModSection section, const QString &header, const QString &sided = {}) {
             QStringList lines;
-            for (const ItemModLine &line : lines_of(section)) {
+            for (const ItemModLine &line : linesOf(section)) {
                 const QString kinds = line.crafted_too ? sided + " Master Crafted" : sided;
                 switch (line.side) {
                 case AffixSide::Undecided:
@@ -1139,7 +1139,7 @@ QString Item::GameText() const
         };
 
     QStringList enchants;
-    for (const QString &mod : text_mods(ModSection::Enchant)) {
+    for (const QString &mod : textMods(ModSection::Enchant)) {
         enchants << mod + " (enchant)";
     }
     if (!enchants.isEmpty()) {
@@ -1206,11 +1206,11 @@ QString Item::GameText() const
         case REDEEMER:
         case HUNTER:
         case WARLORD:
-            influences << InfluenceLine(influence);
+            influences << influenceLine(influence);
             break;
         case SEARING_EXARCH:
         case EATER_OF_WORLDS:
-            eldritch << InfluenceLine(influence);
+            eldritch << influenceLine(influence);
             break;
         case NONE:
         case SYNTHESISED: // m_synthesized
@@ -1222,10 +1222,10 @@ QString Item::GameText() const
         sections.push_back(influences);
     }
     if (m_synthesized) {
-        sections.push_back({InfluenceLine(SYNTHESISED)});
+        sections.push_back({influenceLine(SYNTHESISED)});
     }
     if (m_fractured) {
-        sections.push_back({InfluenceLine(FRACTURED)});
+        sections.push_back({influenceLine(FRACTURED)});
     }
     sections.back() << eldritch;
 
@@ -1264,7 +1264,7 @@ QString Item::GameText() const
     // note after it. It is pushed after the eldritch lines are appended, so
     // they are never appended to it.
     QStringList crucible;
-    const ItemMods crucible_lines = text_mods(ModSection::Crucible);
+    const ItemMods crucible_lines = textMods(ModSection::Crucible);
     auto next_line = crucible_lines.begin();
     for (const ItemCrucibleNode &node : m_crucible_nodes) {
         crucible << (node.tier

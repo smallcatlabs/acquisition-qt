@@ -24,8 +24,8 @@ struct ItemCategory
 };
 
 // In the site's order.
-const std::vector<ItemCategory> &ItemCategories();
+const std::vector<ItemCategory> &itemCategories();
 
 // The classes of the set with this name, or null when no set has it. In lower
 // case, as the Type filter and an item hold them.
-const QSet<QString> *ClassesOfSet(const QString &name);
+const QSet<QString> *classesOfSet(const QString &name);

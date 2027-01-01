@@ -45,7 +45,7 @@ struct TradeLink
 // end. The id holds the whole search (T36), so nothing is asked of the site.
 // The league and the realm of the link are not read. The error is one sentence
 // that says why there is no search.
-std::expected<TradeSearch, QString> ReadTradeLink(const QString &link,
+std::expected<TradeSearch, QString> readTradeLink(const QString &link,
                                                   const FilterCatalog &catalog,
                                                   const GameData &gameData);
 
@@ -54,19 +54,19 @@ std::expected<TradeSearch, QString> ReadTradeLink(const QString &link,
 // A key that nothing reads is in the search's `unread` and its `notes`,
 // wherever it is, also in a name or a type that is written as an object.
 // The text is one JSON object and nothing else, or it is no search.
-std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
+std::expected<TradeSearch, QString> readTradeQuery(const QByteArray &json,
                                                    const FilterCatalog &catalog,
                                                    const GameData &gameData);
 
 // A search as the site writes one, with each key that is read here: for a
 // sentence that says how one is written. It is written from what a search is
 // read into, so it has the keys that are read and no other.
-QByteArray TradeQueryExample();
+QByteArray tradeQueryExample();
 
 // Writes what ReadTradeLink reads: a link of the Path of Exile 1 trade site to
 // the search `search` asks for, in `league` of `realm`. The search's own notes
 // are not read.
-TradeLink WriteTradeLink(const TradeSearch &search,
+TradeLink writeTradeLink(const TradeSearch &search,
                          const FilterCatalog &catalog,
                          const GameData &gameData,
                          const QString &realm,
@@ -74,7 +74,7 @@ TradeLink WriteTradeLink(const TradeSearch &search,
 
 // The search itself, the JSON the id of the link holds. What has to be said of
 // it is added to `notes`.
-QByteArray WriteTradeQuery(const TradeSearch &search,
+QByteArray writeTradeQuery(const TradeSearch &search,
                            const FilterCatalog &catalog,
                            const GameData &gameData,
                            QStringList &notes);

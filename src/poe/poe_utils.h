@@ -25,27 +25,27 @@ namespace poe {
     // sends the character list of `poe2` itself, without the limiter (#643).
     using LabelledRequest = std::pair<const QString &, QNetworkRequest>;
 
-    std::optional<LabelledRequest> MakeStashListRequest(const QString &realm, const QString &league);
+    std::optional<LabelledRequest> makeStashListRequest(const QString &realm, const QString &league);
 
-    std::optional<LabelledRequest> MakeStashRequest(const QString &realm,
+    std::optional<LabelledRequest> makeStashRequest(const QString &realm,
                                                     const QString &league,
                                                     const QString &stash_id,
                                                     const QString &substash_id = {});
 
-    std::optional<LabelledRequest> MakeCharacterListRequest(const QString &realm);
+    std::optional<LabelledRequest> makeCharacterListRequest(const QString &realm);
 
-    std::optional<LabelledRequest> MakeCharacterRequest(const QString &realm, const QString &name);
+    std::optional<LabelledRequest> makeCharacterRequest(const QString &realm, const QString &name);
 
     // The website's stash index, which the forum shop reads. It is not an
     // OAuth endpoint. Its label is the address without the query: the query
     // varies with the account and must not split what the limiter keeps for
     // the endpoint.
-    std::optional<LabelledRequest> MakeLegacyStashIndexRequest(const QString &account,
+    std::optional<LabelledRequest> makeLegacyStashIndexRequest(const QString &account,
                                                                const QString &realm,
                                                                const QString &league);
 
     // The list of leagues the login offers for a realm. The login sends it
     // itself, outside the rate limiter, so it has no label.
-    std::optional<QNetworkRequest> MakeLeagueListRequest(const QString &realm);
+    std::optional<QNetworkRequest> makeLeagueListRequest(const QString &realm);
 
 } // namespace poe

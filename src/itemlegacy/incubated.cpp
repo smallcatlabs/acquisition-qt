@@ -9,7 +9,7 @@
 // kills. Since 3.29 no incubator can be obtained; those that existed, and
 // the items they were on, were left as they were. The game sends what the
 // item is incubating, and nothing once the reward has dropped.
-std::optional<QString> IncubatedLegacy(const LegacySubject &subject)
+std::optional<QString> incubatedLegacy(const LegacySubject &subject)
 {
     if (!subject.reply.incubatedItem) {
         return std::nullopt;

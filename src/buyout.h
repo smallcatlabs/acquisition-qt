@@ -23,7 +23,7 @@ struct PriceAmount
 
     bool operator==(const PriceAmount &) const = default;
     // As it is written: "5", "1.5", or a ratio, "22/10".
-    QString AsText() const;
+    QString asText() const;
 };
 
 struct Buyout
@@ -76,39 +76,39 @@ public:
     // Amounts within a millionth of each other were once called equal
     // (#672).
     bool operator==(const Buyout &o) const;
-    bool IsNull() const
+    bool isNull() const
     {
         return (value == 0.0) && !m_lot && (type == BuyoutType::BUYOUT_TYPE_INHERIT)
                && (source == BUYOUT_SOURCE_MANUAL) && (currency == CurrencyType::CURRENCY_NONE)
                && last_update.isNull() && (inherited == false);
     }
-    bool IsValid() const;
-    bool IsActive() const;
-    bool IsInherited() const { return inherited || type == BuyoutType::BUYOUT_TYPE_INHERIT; }
-    bool IsPostable() const;
-    bool IsPriced() const;
-    bool IsGameSet() const;
-    bool RequiresRefresh() const;
+    bool isValid() const;
+    bool isActive() const;
+    bool isInherited() const { return inherited || type == BuyoutType::BUYOUT_TYPE_INHERIT; }
+    bool isPostable() const;
+    bool isPriced() const;
+    bool isGameSet() const;
+    bool requiresRefresh() const;
 
     // What a stored tag names. One this build does not know is a price
     // inherited, and no source.
-    static BuyoutType TagAsBuyoutType(const QString &tag);
-    static BuyoutSource TagAsBuyoutSource(const QString &tag);
+    static BuyoutType tagAsBuyoutType(const QString &tag);
+    static BuyoutSource tagAsBuyoutSource(const QString &tag);
 
-    QString AsText() const;
-    PriceAmount Amount() const { return PriceAmount{.value = value, .lot = m_lot}; }
+    QString asText() const;
+    PriceAmount amount() const { return PriceAmount{.value = value, .lot = m_lot}; }
     // The amount as it is written: "5", "1.5", or a ratio, "22/10".
-    QString AmountAsText() const { return Amount().AsText(); }
+    QString amountAsText() const { return amount().asText(); }
     // What one item costs: the value, or for a ratio the value over its lot.
-    double UnitValue() const;
+    double unitValue() const;
     // The price is a ratio, for a lot of the item. Such a price is one only
     // of an item that stacks (Item::Stacks).
-    bool IsRatio() const { return m_lot.has_value(); }
-    QString BuyoutTypeAsTag() const;
-    QString BuyoutTypeAsPrefix() const;
-    QString BuyoutSourceAsTag() const;
-    const QString &CurrencyAsTag() const;
-    const QString &CurrencyAsWord() const;
+    bool isRatio() const { return m_lot.has_value(); }
+    QString buyoutTypeAsTag() const;
+    QString buyoutTypeAsPrefix() const;
+    QString buyoutSourceAsTag() const;
+    const QString &currencyAsTag() const;
+    const QString &currencyAsWord() const;
 
 private:
     // The lot a ratio prices: "~price 22/10 chaos" asks 22 chaos (value) for
@@ -116,7 +116,7 @@ private:
     // (trade-ground-truth T2). Only the game writes one (ParseGamePrice); a
     // price set in Acquisition is for one item and has none (#25).
     std::optional<double> m_lot;
-    friend Buyout ParseGamePrice(const QString &text);
+    friend Buyout parseGamePrice(const QString &text);
 };
 
 // The price a game note or a tab's name sets: "~b/o 5 chaos", "~price 1.5
@@ -126,13 +126,13 @@ private:
 // names no price this build can read. "~c/o", which the trade site ignores
 // (trade-ground-truth T18), and an amount of zero are no price either, and
 // each is an error in the log (#568).
-Buyout ParseGamePrice(const QString &text);
+Buyout parseGamePrice(const QString &text);
 
 // What an item's note sets: a price (ParseGamePrice), or for "~skip", which
 // the game writes for "Do not index" (trade-ground-truth T10), an [Ignore]
 // with the game's source (#663). It is known only as an item's note, so a
 // tab's name is not read for it.
-Buyout ParseItemNote(const QString &note);
+Buyout parseItemNote(const QString &note);
 
 using BuyoutType = Buyout::BuyoutType;
 using BuyoutSource = Buyout::BuyoutSource;

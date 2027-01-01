@@ -104,19 +104,19 @@ public:
     // Read-only views of the worker's item collection, for m2m2_benchmark's
     // component attribution (it mirrors the store outside its timed regions and
     // measures the production bucket ops on the mirror).
-    const Items &items() const { return m_worker.m_items.Flat(); }
+    const Items &items() const { return m_worker.m_items.flat(); }
     const SourceKeyedItems &store() const { return m_worker.m_items.store(); }
     // The worker's index from item id to the source holding it (M2 D6 as
     // amended, #653): the fetch id of the source holding `id`, empty when
     // none does, and how many ids the index holds.
     QString sourceOf(const QString &id) const
     {
-        const FetchSourceKey *source = m_worker.m_items.SourceOf(id);
+        const FetchSourceKey *source = m_worker.m_items.sourceOf(id);
         return source ? source->fetch_id : QString();
     }
-    size_t indexedIds() const { return m_worker.m_items.IndexSize(); }
+    size_t indexedIds() const { return m_worker.m_items.indexSize(); }
     // Changes only when the whole index is laid out again.
-    size_t indexBuckets() const { return m_worker.m_items.IndexBuckets(); }
+    size_t indexBuckets() const { return m_worker.m_items.indexBuckets(); }
 
 private:
     RefreshWorker &m_worker;

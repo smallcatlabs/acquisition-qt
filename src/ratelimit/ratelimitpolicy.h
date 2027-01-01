@@ -68,7 +68,7 @@ class RateLimitItem
 {
 public:
     RateLimitItem(const RateLimitData &limit, const RateLimitData &state);
-    bool Check(const RateLimitItem &other) const;
+    bool check(const RateLimitItem &other) const;
     const RateLimitData &limit() const { return m_limit; }
     const RateLimitData &state() const { return m_state; }
     RateLimit::Status status() const { return m_status; }
@@ -83,7 +83,7 @@ class RateLimitRule
 {
 public:
     RateLimitRule(const QString &name, std::vector<RateLimitItem> items);
-    bool Check(const RateLimitRule &other) const;
+    bool check(const RateLimitRule &other) const;
     const QString &name() const { return m_name; }
     const std::vector<RateLimitItem> &items() const { return m_items; }
 
@@ -104,32 +104,32 @@ public:
     // each state period matching its limit period. The error is a
     // human-readable description of the first failure, for logging and
     // capture.
-    static std::expected<RateLimitPolicy, QString> Parse(QNetworkReply *const reply);
+    static std::expected<RateLimitPolicy, QString> parse(QNetworkReply *const reply);
 
     // Whether two definitions describe the same set of counters. A shape
     // change makes locally-recorded request history inapplicable to the new
     // definition, even when the policy name stays the same.
-    bool HasSameShape(const RateLimitPolicy &other) const;
-    bool Check(const RateLimitPolicy &other) const;
+    bool hasSameShape(const RateLimitPolicy &other) const;
+    bool check(const RateLimitPolicy &other) const;
     const QString &name() const { return m_name; }
     const std::vector<RateLimitRule> &rules() const { return m_rules; }
     RateLimit::Status status() const { return m_status; }
-    int maximum_hits() const { return m_maximum_hits; }
+    int maximumHits() const { return m_maximum_hits; }
     // When the next request can go. `reported_at` is when the reply with this
     // state came. `history` is newest first, and its first `unreported` events
     // came later without a usable state: the server may have counted them.
     // `now` is the time of day the answer is worked out from, and the answer
     // when nothing has to be waited for. A caller that goes on to take a
     // difference from the answer gives the time it takes it from (#979).
-    QDateTime GetNextSafeSend(const QDateTime &reported_at,
+    QDateTime getNextSafeSend(const QDateTime &reported_at,
                               const std::deque<RateLimit::Event> &history,
                               size_t unreported,
                               const QDateTime &now = QDateTime::currentDateTime());
 
     // Report generators for logging.
-    QString GetPolicyReport() const;
-    QString GetHistoryReport(const std::deque<RateLimit::Event> &history) const;
-    QString GetBorderlineReport() const { return m_report; }
+    QString getPolicyReport() const;
+    QString getHistoryReport(const std::deque<RateLimit::Event> &history) const;
+    QString getBorderlineReport() const { return m_report; }
 
 private:
     RateLimitPolicy(const QString &name, std::vector<RateLimitRule> rules);
@@ -145,5 +145,5 @@ private:
     QString m_report;
 
     // Internal helper for format dates for logging.
-    static QString Timestamp(const QDateTime &t);
+    static QString timestamp(const QDateTime &t);
 };

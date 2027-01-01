@@ -51,7 +51,7 @@ namespace {
 
 } // namespace
 
-bool CopyBackupFile(const QString &from, const QString &to)
+bool copyBackupFile(const QString &from, const QString &to)
 {
     QFile file(from);
     if (file.copy(to)) {
@@ -61,7 +61,7 @@ bool CopyBackupFile(const QString &from, const QString &to)
     return false;
 }
 
-BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
+BackupOutcome backupDataOnNewVersion(const QDir &app_data_dir,
                                      const QString &previous_version,
                                      const QString &current_version,
                                      bool (*copy_file)(const QString &, const QString &))
@@ -158,15 +158,15 @@ BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
     return BackupMade{dst_path};
 }
 
-QString BackupsFolder(const QDir &app_data_dir)
+QString backupsFolder(const QDir &app_data_dir)
 {
     return app_data_dir.absoluteFilePath(kBackupsName);
 }
 
-qint64 BackupsSize(const QDir &app_data_dir)
+qint64 backupsSize(const QDir &app_data_dir)
 {
     qint64 bytes = 0;
-    QDirIterator it(BackupsFolder(app_data_dir),
+    QDirIterator it(backupsFolder(app_data_dir),
                     QDir::Files | QDir::Hidden | QDir::System | QDir::NoSymLinks,
                     QDirIterator::Subdirectories);
     while (it.hasNext()) {
@@ -175,7 +175,7 @@ qint64 BackupsSize(const QDir &app_data_dir)
     return bytes;
 }
 
-QString BackupsSizeText(qint64 bytes)
+QString backupsSizeText(qint64 bytes)
 {
     return QLocale::c().formattedDataSize(bytes, 1, QLocale::DataSizeSIFormat);
 }

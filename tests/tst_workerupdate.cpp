@@ -577,7 +577,7 @@ namespace {
             worker = std::make_unique<RefreshWorker>(appSettings, identity, *bm.manager, api);
             access().setSweepObserver(&sweep);
             QObject::connect(worker.get(),
-                             &RefreshWorker::ItemsRefreshed,
+                             &RefreshWorker::itemsRefreshed,
                              worker.get(),
                              [this](const Items &items,
                                     const std::vector<ItemLocation> &tabs,
@@ -591,14 +591,14 @@ namespace {
             // emission, so a test can pin monotonic progress and the single
             // terminal Ready/failure transition.
             QObject::connect(worker.get(),
-                             &RefreshWorker::StatusUpdate,
+                             &RefreshWorker::statusUpdate,
                              worker.get(),
                              [this](ProgramState state, const QString &message) {
                                  status_updates.push_back(
                                      {state, message, access().progressCounters()});
                              });
             QObject::connect(worker.get(),
-                             &RefreshWorker::NotifyUser,
+                             &RefreshWorker::notifyUser,
                              worker.get(),
                              [this](const QString &message) { notify_messages.append(message); });
             QObject::connect(worker.get(),
@@ -640,7 +640,7 @@ namespace {
             // before the terminal emit" without racing the handler. A shared
             // sequence number orders the two signals against each other.
             QObject::connect(worker.get(),
-                             &RefreshWorker::TabRefreshed,
+                             &RefreshWorker::tabRefreshed,
                              worker.get(),
                              [this](const ItemLocation &location, const Items &items) {
                                  deltas.push_back({location,
@@ -650,7 +650,7 @@ namespace {
                                                    signal_seq++});
                              });
             QObject::connect(worker.get(),
-                             &RefreshWorker::ChildrenReconciled,
+                             &RefreshWorker::childrenReconciled,
                              worker.get(),
                              [this](const ItemLocation &parent,
                                     const std::vector<FetchSourceKey> &expected) {
@@ -659,12 +659,12 @@ namespace {
             // The typed terminal event (M2 D4), recorded in the same signal
             // sequence as the deltas so ordering pins are direct.
             QObject::connect(worker.get(),
-                             &RefreshWorker::RefreshFinished,
+                             &RefreshWorker::refreshFinished,
                              worker.get(),
                              [this](const RefreshOutcome &outcome) {
                                  terminals.push_back({outcome, refresh_count, signal_seq++});
                              });
-            cache_load = StartCacheLoad(*worker,
+            cache_load = startCacheLoad(*worker,
                                         std::make_shared<const GameData>(),
                                         QDir(dataDir()),
                                         identity);
@@ -679,27 +679,27 @@ namespace {
         {
             manager = std::make_unique<ItemsManager>(appSettings, *bm.manager);
             QObject::connect(worker.get(),
-                             &RefreshWorker::ItemsRefreshed,
+                             &RefreshWorker::itemsRefreshed,
                              manager.get(),
-                             &ItemsManager::OnItemsRefreshed);
+                             &ItemsManager::onItemsRefreshed);
             if (connect_deltas) {
                 QObject::connect(worker.get(),
-                                 &RefreshWorker::TabRefreshed,
+                                 &RefreshWorker::tabRefreshed,
                                  manager.get(),
-                                 &ItemsManager::OnTabRefreshed);
+                                 &ItemsManager::onTabRefreshed);
                 QObject::connect(worker.get(),
-                                 &RefreshWorker::ChildrenReconciled,
+                                 &RefreshWorker::childrenReconciled,
                                  manager.get(),
-                                 &ItemsManager::OnChildrenReconciled);
+                                 &ItemsManager::onChildrenReconciled);
             }
             QObject::connect(manager.get(),
-                             &ItemsManager::TabRefreshed,
+                             &ItemsManager::tabRefreshed,
                              manager.get(),
                              [this](const ItemLocation &, const Items &) {
                                  ++manager_delta_reemits;
                              });
             QObject::connect(manager.get(),
-                             &ItemsManager::ChildrenReconciled,
+                             &ItemsManager::childrenReconciled,
                              manager.get(),
                              [this](const ItemLocation &, const std::vector<FetchSourceKey> &) {
                                  ++manager_reconcile_reemits;
@@ -711,7 +711,7 @@ namespace {
         // Call after attachManager().
         void connectRefreshRequests()
         {
-            ConnectRefreshRequests(*manager, *worker, [this] { return login_active; });
+            ::connectRefreshRequests(*manager, *worker, [this] { return login_active; });
         }
         bool login_active = true;
 
@@ -811,9 +811,9 @@ namespace {
             listed.items.reset();
             listed.children.reset();
             if (selection == TabSelection::Checked) {
-                bm.manager->SetRefreshChecked(ItemLocation(listed), true);
+                bm.manager->setRefreshChecked(ItemLocation(listed), true);
             }
-            worker->Update(selection, {ItemLocation(listed)});
+            worker->update(selection, {ItemLocation(listed)});
             deliverStashList({listed});
             if (selection == TabSelection::All) {
                 deliverCharacterList({});
@@ -1072,7 +1072,7 @@ void WorkerUpdateTest::failedUpdateKeepsItemsIntact()
 
     // A full update launches both lists at once (network-redesign D6): neither is held behind
     // the other.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(2));
     QVERIFY(f.hasPendingStashList());
     QVERIFY(f.hasPendingCharacterList());
@@ -1101,7 +1101,7 @@ void WorkerUpdateTest::failedUpdateKeepsItemsIntact()
 
     // A follow-up update of tab A alone succeeds and shows that the failed
     // update lost nothing: tab B's cached item is still present.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*tab_a)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*tab_a)});
     QCOMPARE(f.callCount(), size_t(5));
     f.deliverStashList(fresh_list);
 
@@ -1146,7 +1146,7 @@ void WorkerUpdateTest::failedUpdateDoesNotLeakIntoTheNext()
     const std::vector<poe::StashTab> fresh_list = stashList({stashJson("stashaaaa1", "Tab A", 0)});
 
     // Update 1: the item fetch for tab A fails, terminating the update.
-    f.worker->Update(TabSelection::Selected, {loc_a});
+    f.worker->update(TabSelection::Selected, {loc_a});
     QCOMPARE(f.callCount(), size_t(1));
     f.deliverStashList(fresh_list);
     QCOMPARE(f.callCount(), size_t(2));
@@ -1161,7 +1161,7 @@ void WorkerUpdateTest::failedUpdateDoesNotLeakIntoTheNext()
 
     // Update 2 starts clean: update 1's failure must not carry over and abort
     // update 2.
-    f.worker->Update(TabSelection::Selected, {loc_a});
+    f.worker->update(TabSelection::Selected, {loc_a});
     QCOMPARE(f.callCount(), size_t(3));
     f.deliverStashList(fresh_list);
     QCOMPARE(f.callCount(), size_t(4));
@@ -1199,7 +1199,7 @@ void WorkerUpdateTest::partialUpdateDoesNotDuplicateCharacters()
 
     // Refresh only CharOne. The fresh list mentions both characters, with
     // CharTwo renamed in-game (same id, new name).
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*char_1)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*char_1)});
     QCOMPARE(f.callCount(), size_t(1));
     QVERIFY(f.hasPendingCharacterList());
     f.deliverCharacterList(characterList(
@@ -1267,7 +1267,7 @@ void WorkerUpdateTest::containerOnlyCharacterKeepsItsItemsAcrossACharacterList()
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
     QCOMPARE(f.last_items.size(), 1 + guardian_items);
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*char_1)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*char_1)});
     QVERIFY(f.hasPendingCharacterList());
     f.deliverCharacterList(characterList(
         {characterJson("charid0001", "CharOne"), characterJson("charid0002", "CharTwo")}));
@@ -1297,9 +1297,9 @@ void WorkerUpdateTest::refreshSelectedOnAGuardianItemFetchesTheCharacter()
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
     QCOMPARE(f.last_items.size(), guardian_items);
     const ItemLocation selected = f.last_items.front()->location();
-    QVERIFY(!selected.CanBeListed());
+    QVERIFY(!selected.canBeListed());
 
-    f.worker->Update(TabSelection::Selected, {selected});
+    f.worker->update(TabSelection::Selected, {selected});
     QVERIFY(f.hasPendingCharacterList());
     f.deliverCharacterList(characterList({characterJson("charid0002", "CharTwo")}));
     QVERIFY(f.hasPendingCharacter("CharTwo"));
@@ -1337,7 +1337,7 @@ void WorkerUpdateTest::renamedTabMetadataRefreshesWithoutFetch()
 
     // Refresh only tab B; the fresh list shows tab A renamed and moved
     // in-game (index 0 -> 2).
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*tab_b)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*tab_b)});
     QCOMPARE(f.callCount(), size_t(1));
     f.deliverStashList(
         stashList({stashJson("stashbbbb1", "Tab B", 1), stashJson("stashaaaa1", "New Name", 2)}));
@@ -1357,8 +1357,8 @@ void WorkerUpdateTest::renamedTabMetadataRefreshesWithoutFetch()
                                           return tab.id() == "stashaaaa1";
                                       });
     QVERIFY(renamed != f.last_tabs.cend());
-    QCOMPARE(renamed->tab_label(), QString("New Name"));
-    QCOMPARE(renamed->tab_index(), 2);
+    QCOMPARE(renamed->tabLabel(), QString("New Name"));
+    QCOMPARE(renamed->tabIndex(), 2);
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1", "b1-new"}));
 
     // The surviving item's embedded location was rebased to match.
@@ -1368,8 +1368,8 @@ void WorkerUpdateTest::renamedTabMetadataRefreshesWithoutFetch()
                                          return item->id() == "a1";
                                      });
     QVERIFY(item_a != f.last_items.cend());
-    QCOMPARE((*item_a)->location().tab_label(), QString("New Name"));
-    QCOMPARE((*item_a)->location().tab_index(), 2);
+    QCOMPARE((*item_a)->location().tabLabel(), QString("New Name"));
+    QCOMPARE((*item_a)->location().tabIndex(), 2);
 }
 
 // A parent's reply is authoritative for its children: cached items fetched
@@ -1405,7 +1405,7 @@ void WorkerUpdateTest::vanishedMapChildItemsAreRemovedOnParentRefresh()
 
     // Refresh the map stash. Its reply lists a different child: the old
     // child's cached item must go, the new child's contents arrive.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*parent_tab)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*parent_tab)});
     QCOMPARE(f.callCount(), size_t(1));
     f.deliverStashList(stashList({stashJson("mapstash01", "Maps", 0, {}, "MapStash")}));
 
@@ -1440,7 +1440,7 @@ void WorkerUpdateTest::vanishedMapChildItemsAreRemovedOnParentRefresh()
                                       });
     QVERIFY(item_m2 != f.last_items.cend());
     QCOMPARE((*item_m2)->location().id(), QString("mapstash01"));
-    QCOMPARE((*item_m2)->location().fetch_id(), QString("mapchild02"));
+    QCOMPARE((*item_m2)->location().fetchId(), QString("mapchild02"));
 }
 
 // The emitted Items share Item objects with ItemsManager and the UI, so
@@ -1488,7 +1488,7 @@ void WorkerUpdateTest::failedUpdateDoesNotRebasePublishedLocations()
 
     // Refresh only tab B; the fresh list renames tab A, then tab B's fetch
     // dies, terminating the update without an emit.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*tab_b)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*tab_b)});
     QCOMPARE(f.callCount(), size_t(1));
     f.deliverStashList(fresh_list);
     QCOMPARE(f.callCount(), size_t(2));
@@ -1497,21 +1497,21 @@ void WorkerUpdateTest::failedUpdateDoesNotRebasePublishedLocations()
     QCOMPARE(f.refresh_count, 1);
 
     // The published snapshot is untouched by the failed update.
-    QCOMPARE(item_a->location().tab_label(), QString("Old Name"));
+    QCOMPARE(item_a->location().tabLabel(), QString("Old Name"));
 
     // A subsequent successful update applies the rename to the same shared
     // object the UI holds.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*tab_b)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*tab_b)});
     QCOMPARE(f.callCount(), size_t(3));
     f.deliverStashList(fresh_list);
     QCOMPARE(f.callCount(), size_t(4));
     f.deliverStash("stashbbbb1",
                    stashOf(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1-new"})));
     QCOMPARE(f.refresh_count, 2);
-    QCOMPARE(item_a->location().tab_label(), QString("New Name"));
-    QCOMPARE(item_a2->location().tab_label(), QString("New Name"));
+    QCOMPARE(item_a->location().tabLabel(), QString("New Name"));
+    QCOMPARE(item_a2->location().tabLabel(), QString("New Name"));
     QVERIFY(item_a->location().sharesPlaceWith(item_a2->location()));
-    QCOMPARE(captured.tab_label(), QString("Old Name"));
+    QCOMPARE(captured.tabLabel(), QString("Old Name"));
 }
 
 // A partial refresh fetches only the tabs it was asked to. A tab that was
@@ -1542,7 +1542,7 @@ void WorkerUpdateTest::partialRefreshSkipsNeverFetchedTabs()
 
     // Refresh only tab A: tab N is left alone even though its contents were
     // never fetched — a partial refresh touches only its selection.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*tab_a)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*tab_a)});
     QCOMPARE(f.callCount(), size_t(1));
     f.deliverStashList(stash_list);
     // Only tab A is fetched; the never-fetched tab N is not pulled in.
@@ -1555,7 +1555,7 @@ void WorkerUpdateTest::partialRefreshSkipsNeverFetchedTabs()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1"}));
 
     // A full refresh does fetch the never-fetched tab.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(4)); // + stash list + character list
     QVERIFY(f.hasPendingStashList());
     f.deliverStashList(stash_list);
@@ -1605,7 +1605,7 @@ void WorkerUpdateTest::partialRefreshFetchesChildrenOfSelectedMapParent()
                   {stashJson("mapchild01", "Tier 1", 0, {}, "MapStash", "mapstash01")}));
 
     // Select only the Map parent.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*map_parent)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*map_parent)});
     QCOMPARE(f.callCount(), size_t(1));
     f.deliverStashList(stash_list);
     // Only the selected Map parent is fetched; the known, unselected tab A is not.
@@ -1675,21 +1675,21 @@ void WorkerUpdateTest::savedSubTabsStayWhenTheirOptionIsOff()
     QVERIFY(!f.hasPendingStash(parent.id, child.id));
     QCOMPARE(f.refresh_count, 2);
     QCOMPARE(sortedItemIds(f.last_items), child_items);
-    QCOMPARE(f.last_items.front()->location().tab_label(), QString("Renamed"));
-    QCOMPARE(f.last_items.front()->location().fetch_id(), child.id);
+    QCOMPARE(f.last_items.front()->location().tabLabel(), QString("Renamed"));
+    QCOMPARE(f.last_items.front()->location().fetchId(), child.id);
     QCOMPARE(sortedItemIds(f.manager->items()), child_items);
 
     QStringList stored{parent.id, child.id};
     stored.sort();
     QCOMPARE(storedStashIds(*store), stored);
 
-    const CachedItems restarted = LoadCachedItems(emptyGameData(),
+    const CachedItems restarted = loadCachedItems(emptyGameData(),
                                                   QDir(f.dataDir()),
                                                   makeTestIdentity(account, kRealm, kLeague),
                                                   {});
     QCOMPARE(sortedItemIds(restarted.items), child_items);
-    QCOMPARE(restarted.items.front()->location().tab_label(), QString("Renamed"));
-    QCOMPARE(restarted.items.front()->location().fetch_id(), child.id);
+    QCOMPARE(restarted.items.front()->location().tabLabel(), QString("Renamed"));
+    QCOMPARE(restarted.items.front()->location().fetchId(), child.id);
 }
 
 // A sub-tab the parent's reply no longer names is gone from the game, and is
@@ -1757,7 +1757,7 @@ void WorkerUpdateTest::subTabGoneFromTheGameIsRemovedWhateverTheOption()
     QCOMPARE(sortedItemIds(f.last_items), items);
     QCOMPARE(sortedItemIds(f.manager->items()), items);
     QCOMPARE(storedStashIds(*store), stored);
-    const CachedItems restarted = LoadCachedItems(emptyGameData(),
+    const CachedItems restarted = loadCachedItems(emptyGameData(),
                                                   QDir(f.dataDir()),
                                                   makeTestIdentity(account, kRealm, kLeague),
                                                   {});
@@ -1797,7 +1797,7 @@ void WorkerUpdateTest::datastoreFollowsServerDeletions()
     connectPersistence(f.worker.get(), *store);
 
     // Server-side, Tab B was deleted; the fresh list omits it.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(2)); // both lists
     f.deliverStashList(stashList(
         {stashJson("stashaaaa1", "Tab A", 0), stashJson("mapstash01", "Maps", 1, {}, "MapStash")}));
@@ -1865,7 +1865,7 @@ void WorkerUpdateTest::datastoreFollowsCharacterDeletions()
     connectPersistence(f.worker.get(), *store);
 
     // Server-side, CharTwo was deleted; the fresh list omits it.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*char_1)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*char_1)});
     QCOMPARE(f.callCount(), size_t(1));
     f.deliverCharacterList(characterList({characterJson("charid0001", "CharOne")}));
 
@@ -2012,7 +2012,7 @@ void WorkerUpdateTest::everyCallInAnUpdateSharesOneTokenAndTheNextUpdateGetsAFre
 
     const auto s1 = stashJson("stok1", "Tab S1", 0);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     // Both lists are issued up front under one update token that can be stopped
     // (non-default) and has not been stopped yet. Addressed by identity.
     QCOMPARE(f.callCount(), size_t(2));
@@ -2038,7 +2038,7 @@ void WorkerUpdateTest::everyCallInAnUpdateSharesOneTokenAndTheNextUpdateGetsAFre
     // The next update gets a fresh source: its token can still be stopped, has
     // not been, and is a different token from the stopped one — and both its
     // lists share that new token.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(5));
     const std::stop_token token2 = f.api.tokenForStashList(kRealm, kLeague);
     QVERIFY(token2.stop_possible());
@@ -2069,7 +2069,7 @@ void WorkerUpdateTest::readyFirstListRunsInlineWithoutCorruptingCounters()
     // Arm the stash list to come back already-finished with one tab.
     f.api.preresolveStashList(stashList({stashJson("sready1", "Tab R1", 0)}));
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     // The ready stash list ran inline during launch: it processed its tab and
     // launched that tab's content batch immediately (network-redesign D6, not held behind the
     // character list), then RunUpdate issued the character list. The needed
@@ -2102,7 +2102,7 @@ void WorkerUpdateTest::readyFirstListErrorAbortsLeavingTheSecondListAStraggler()
 
     f.api.prerejectStashList(RateLimit::FetchError::Kind::Network);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     // Both lists were launched. The stash list failed inline and stopped the
     // shared token before the update went idle; the character list still went
     // out and now carries that stopped token — a straggler, not deliverable. No
@@ -2121,7 +2121,7 @@ void WorkerUpdateTest::readyFirstListErrorAbortsLeavingTheSecondListAStraggler()
     // The worker returned to idle: a fresh update is accepted and completes,
     // proving the inline failure did not wedge anything.
     const auto s1 = stashJson("sready1", "Tab R1", 0);
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({s1}));
     f.deliverCharacterList({});
     f.deliverStash("sready1", stashOf(stashJson("sready1", "Tab R1", 0, QStringList{"r1"})));
@@ -2140,7 +2140,7 @@ void WorkerUpdateTest::exceptionalFetchIsCaughtAndAbortsTheUpdate()
 
     const auto s1 = stashJson("sthrow1", "Tab T1", 0);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({s1}));
     f.deliverCharacterList({});
     QCOMPARE(f.callCount(), size_t(3));
@@ -2162,7 +2162,7 @@ void WorkerUpdateTest::exceptionalFetchIsCaughtAndAbortsTheUpdate()
     QCOMPARE(f.access().progressCounters().stashes_received, size_t(0));
 
     // Not wedged: the worker is idle again and a fresh update completes.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({s1}));
     f.deliverCharacterList({});
     f.deliverStash("sthrow1", stashOf(stashJson("sthrow1", "Tab T1", 0, QStringList{"t1"})));
@@ -2192,7 +2192,7 @@ void WorkerUpdateTest::handlerExceptionAbortsToIdleInsteadOfWedging()
     // Drive to the content stage with the hook unarmed (so RunUpdate does not
     // consume it), then arm it: the content failure's handler stops the token
     // and hits the fault site before setting its completion flags.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({s1}));
     f.deliverCharacterList({});
     QVERIFY(f.hasPendingStash("shthrow1"));
@@ -2208,7 +2208,7 @@ void WorkerUpdateTest::handlerExceptionAbortsToIdleInsteadOfWedging()
     QCOMPARE(f.terminals.size(), size_t(1));
 
     // Recovery reaches Idle: a fresh update is accepted and completes.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({s1}));
     f.deliverCharacterList({});
     f.deliverStash("shthrow1", stashOf(stashJson("shthrow1", "Tab H1", 0, QStringList{"h1"})));
@@ -2229,7 +2229,7 @@ void WorkerUpdateTest::rootOrchestrationExceptionAbortsToIdle()
     // Armed before Update(): RunUpdate() hits the root fault site at the top of
     // its body, before launching any list.
     f.access().setFaultHook([] { throw std::runtime_error("orchestration exploded"); });
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
 
     // Aborted before any request was issued, and it did not escape or wedge.
     QCOMPARE(f.callCount(), size_t(0));
@@ -2241,7 +2241,7 @@ void WorkerUpdateTest::rootOrchestrationExceptionAbortsToIdle()
 
     // Recovery reaches Idle.
     const auto s1 = stashJson("srthrow1", "Tab R1", 0);
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({s1}));
     f.deliverCharacterList({});
     f.deliverStash("srthrow1", stashOf(stashJson("srthrow1", "Tab R1", 0, QStringList{"r1"})));
@@ -2264,7 +2264,7 @@ void WorkerUpdateTest::completionsScheduleADeferredSweepThatReclaimsFinishedHand
 
     const auto s1 = stashJson("ssweep1", "Tab W1", 0);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
 
     // The stash-list completion launches its content batch and schedules one
     // deferred sweep. That sweep destroys the finished stash-list handle but
@@ -2333,7 +2333,7 @@ void WorkerUpdateTest::stagedBatchesRunConcurrentlyPreservingLaneOrder()
         {characterJson("zedid00001", "Zed"), characterJson("annid00001", "Ann")});
 
     // A full update issues both lists at once.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(2));
     QVERIFY(f.hasPendingStashList());
     QVERIFY(f.hasPendingCharacterList());
@@ -2464,7 +2464,7 @@ void WorkerUpdateTest::stoppedSiblingResumesCanceledAndMutatesNothing()
     const std::vector<poe::StashTab> fresh = stashList(
         {stashJson("stashaaaa1", "Tab A", 0), stashJson("stashbbbb1", "Tab B", 1)});
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(2));
     f.deliverStashList(fresh);
     // Both tab contents are in flight at once under the same update token.
@@ -2493,7 +2493,7 @@ void WorkerUpdateTest::stoppedSiblingResumesCanceledAndMutatesNothing()
 
     // The straggler carried no failure or corruption into the next update, which
     // completes cleanly.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(fresh);
     f.deliverCharacterList({});
     f.deliverStash("stashaaaa1",
@@ -2529,7 +2529,7 @@ void WorkerUpdateTest::listFailureWithSiblingContentInFlightTerminatesCleanly()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(2));
     // The character list arrives first and launches its content while the stash
     // list is still in flight.
@@ -2546,7 +2546,7 @@ void WorkerUpdateTest::listFailureWithSiblingContentInFlightTerminatesCleanly()
     QCOMPARE(f.settleStragglers(), size_t(1));
 
     // Not wedged: a fresh update is accepted and completes.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(5)); // + both lists of the recovery update
     f.deliverStashList({});
     f.deliverCharacterList(characterList({characterJson("charid0001", "CharOne")}));
@@ -2577,13 +2577,13 @@ void WorkerUpdateTest::readyContentBatchWaitsForTheHandlerThatLaunchedIt()
     // How many fetches the update had launched when each tab's delta went out.
     QList<size_t> calls_at_delta;
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::TabRefreshed,
+                     &RefreshWorker::tabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &, const Items &) {
                          calls_at_delta.append(f.callCount());
                      });
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(2));
     f.deliverCharacterList({}); // both lists done before the ready batch launches
     f.deliverStashList(stashList({stashJson("sc_a", "Tab A", 0), stashJson("sc_b", "Tab B", 1)}));
@@ -2615,11 +2615,11 @@ void WorkerUpdateTest::readyContentErrorStillLaunchesTheRestOfTheBatch()
     // How many fetches the update had launched when its terminal event went out.
     size_t calls_at_terminal = 0;
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::RefreshFinished,
+                     &RefreshWorker::refreshFinished,
                      f.worker.get(),
                      [&](const RefreshOutcome &) { calls_at_terminal = f.callCount(); });
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     f.deliverStashList(stashList({stashJson("sc_a", "Tab A", 0), stashJson("sc_b", "Tab B", 1)}));
 
@@ -2639,7 +2639,7 @@ void WorkerUpdateTest::readyContentErrorStillLaunchesTheRestOfTheBatch()
     QCOMPARE(f.api.pendingCount(), size_t(0));
 
     // Recovery: the ready failure did not wedge the worker.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({stashJson("sc_a", "Tab A", 0), stashJson("sc_b", "Tab B", 1)}));
     f.deliverCharacterList({});
     f.deliverStash("sc_a", stashOf(stashJson("sc_a", "Tab A", 0, QStringList{"a1"})));
@@ -2669,7 +2669,7 @@ void WorkerUpdateTest::readyChildWaitsForItsParentsHandler()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList(
         {stashJson("stashaaaa1", "Tab A", 0), stashJson("map01", "Maps", 1, {}, "MapStash")}));
     f.deliverCharacterList({});
@@ -2679,10 +2679,10 @@ void WorkerUpdateTest::readyChildWaitsForItsParentsHandler()
     // went out.
     size_t calls_at_child_delta = 0;
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::TabRefreshed,
+                     &RefreshWorker::tabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &location, const Items &) {
-                         if (location.fetch_id() == "mc1") {
+                         if (location.fetchId() == "mc1") {
                              calls_at_child_delta = f.callCount();
                          }
                      });
@@ -2756,7 +2756,7 @@ void WorkerUpdateTest::readyChildErrorStillLaunchesTheRestAndParentStaysRetryabl
                   {stashJson("mc1", "Tier 1", 0, {}, "MapStash", "map01"),
                    stashJson("mc2", "Tier 2", 1, {}, "MapStash", "map01")}));
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stash_list);
     f.deliverCharacterList({});
     f.deliverStash("stashaaaa1", stashOf(stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"})));
@@ -2764,7 +2764,7 @@ void WorkerUpdateTest::readyChildErrorStillLaunchesTheRestAndParentStaysRetryabl
     // How many fetches the update had launched when its terminal event went out.
     size_t calls_at_terminal = 0;
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::RefreshFinished,
+                     &RefreshWorker::refreshFinished,
                      f.worker.get(),
                      [&](const RefreshOutcome &) { calls_at_terminal = f.callCount(); });
     const size_t calls_before = f.callCount();
@@ -2793,7 +2793,7 @@ void WorkerUpdateTest::readyChildErrorStillLaunchesTheRestAndParentStaysRetryabl
     // children now succeed.
     const auto map_parent = json::readStash(stashJson("map01", "Maps", 1, {}, "MapStash"));
     QVERIFY(map_parent);
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*tab_a), ItemLocation(*map_parent)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*tab_a), ItemLocation(*map_parent)});
     f.deliverStashList(stash_list);
     QVERIFY(f.hasPendingStash("stashaaaa1"));
     QVERIFY(f.hasPendingStash("map01"));
@@ -2841,7 +2841,7 @@ void WorkerUpdateTest::failureKeepsProgressMonotonicWithOneTerminalTransition()
                                                         stashJson("stashcccc1", "Tab C", 2)});
 
     const size_t mark = f.status_updates.size();
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(fresh); // needed = 3, the whole batch launches
     f.deliverCharacterList({});
     f.deliverStash("stashaaaa1", stashOf(stashJson("stashaaaa1", "Tab A", 0, QStringList{"a1"})));
@@ -2894,7 +2894,7 @@ void WorkerUpdateTest::tabsOnlyRequestsBothListsButNoContent()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::TabsOnly);
+    f.worker->update(TabSelection::TabsOnly);
     // Both lists are requested, exactly as a full update.
     QCOMPARE(f.callCount(), size_t(2));
     QVERIFY(f.hasPendingStashList());
@@ -2914,7 +2914,7 @@ void WorkerUpdateTest::tabsOnlyRequestsBothListsButNoContent()
                                           return tab.id() == "stashaaaa1";
                                       });
     QVERIFY(renamed != f.last_tabs.cend());
-    QCOMPARE(renamed->tab_label(), QString("New Name"));
+    QCOMPARE(renamed->tabLabel(), QString("New Name"));
     // The cached items survived untouched (no content refetch).
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"a1", "c1"}));
 }
@@ -2956,7 +2956,7 @@ void WorkerUpdateTest::oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate()
     // Update 1 (All): both tab contents go in flight under token1; then tab B
     // fails. First-failure stops token1 and the worker goes idle at once, leaving
     // tab A's fetch as a stopped straggler that still owes a settlement.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(fresh);
     f.deliverCharacterList({});
     QVERIFY(f.hasPendingStash("stashaaaa1"));
@@ -2970,7 +2970,7 @@ void WorkerUpdateTest::oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate()
     // Update 2 (Selected tab A): a fresh, unstopped token2. Only tab A is
     // fetched — tab B is a known tab and unselected, so nothing needs its
     // content. The stash list carries both tabs; its content batch is just A.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*tab_a)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*tab_a)});
     f.deliverStashList(fresh);
     QVERIFY(f.hasPendingStash("stashaaaa1")); // the NEW A fetch (token2), deliverable
     const std::stop_token token2 = f.api.tokenForStash("stashaaaa1");
@@ -3028,7 +3028,7 @@ void WorkerUpdateTest::oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentU
     // Update 1 (All): both character contents go in flight under token1; then
     // CharTwo fails. First-failure stops token1 and the worker goes idle at once,
     // leaving CharOne's fetch a stopped straggler.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({});
     f.deliverCharacterList(fresh);
     QVERIFY(f.hasPendingCharacter("CharOne"));
@@ -3042,7 +3042,7 @@ void WorkerUpdateTest::oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentU
 
     // Update 2 (Selected CharOne): a fresh, unstopped token2. Only CharOne is
     // fetched — CharTwo is a known character and unselected.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*char_1)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*char_1)});
     f.deliverCharacterList(fresh);
     QVERIFY(f.hasPendingCharacter("CharOne")); // the NEW fetch (token2), deliverable
     const std::stop_token token2 = f.api.tokenForCharacter("CharOne");
@@ -3088,7 +3088,7 @@ void WorkerUpdateTest::oldSuccessfulStashListStragglerDoesNotCorruptASubsequentU
     // Update 1 (All): both lists are in flight under token1 when the character
     // list fails. First-failure stops token1 and the worker goes idle at once,
     // leaving the stash list a stopped straggler.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     const std::stop_token token1 = f.api.tokenForStashList(kRealm, kLeague);
     f.api.reject(f.api.pendingCharacterList(kRealm), RateLimit::FetchError::Kind::Network);
     QVERIFY(WorkerFixture::drainUntilIdle());
@@ -3098,7 +3098,7 @@ void WorkerUpdateTest::oldSuccessfulStashListStragglerDoesNotCorruptASubsequentU
 
     // Update 2 (All): its own two lists, under a fresh, unstopped token2. Two
     // ListStashes calls now coexist: the stopped straggler and the new one.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     const std::stop_token token2 = f.api.tokenForStashList(kRealm, kLeague);
     QVERIFY(token2 != token1);
     QVERIFY(!token2.stop_requested());
@@ -3142,7 +3142,7 @@ void WorkerUpdateTest::oldSuccessfulCharacterListStragglerDoesNotCorruptASubsequ
 
     // Update 1 (All): both lists are in flight under token1 when the stash
     // list fails, leaving the character list a stopped straggler.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     const std::stop_token token1 = f.api.tokenForCharacterList(kRealm);
     f.failStashList();
     QVERIFY(token1.stop_requested());
@@ -3150,7 +3150,7 @@ void WorkerUpdateTest::oldSuccessfulCharacterListStragglerDoesNotCorruptASubsequ
     QCOMPARE(f.api.stoppedStragglerCount(), size_t(1)); // the character list
 
     // Update 2 (All): its own two lists, under a fresh, unstopped token2.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     const std::stop_token token2 = f.api.tokenForCharacterList(kRealm);
     QVERIFY(token2 != token1);
     QVERIFY(!token2.stop_requested());
@@ -3245,7 +3245,7 @@ void WorkerUpdateTest::replyThatArrivesWhileAnotherIsBeingHandledWaitsForIt()
                          const QString &,
                          const QString &) { saved.append(stash.id); });
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     f.deliverStashList({listedWithoutChildren(*parent), belt.listed});
     QVERIFY(f.hasPendingStash(parent->id));
@@ -3257,7 +3257,7 @@ void WorkerUpdateTest::replyThatArrivesWhileAnotherIsBeingHandledWaitsForIt()
     // went out.
     size_t calls_at_belt_delta = 0;
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::TabRefreshed,
+                     &RefreshWorker::tabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &location, const Items &) {
                          if (location.id() == belt.content.id) {
@@ -3278,7 +3278,7 @@ void WorkerUpdateTest::replyThatArrivesWhileAnotherIsBeingHandledWaitsForIt()
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &RefreshWorker::TabRefreshed,
+                            &RefreshWorker::tabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3368,7 +3368,7 @@ void WorkerUpdateTest::replyThatWaitedCannotCompleteTheUpdateBeforeTheChildrenAr
     QVERIFY(child->items->front().id);
     const QString child_item = *child->items->front().id;
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({listedWithoutChildren(*parent)});
     QVERIFY(f.hasPendingStash(parent->id));
     QVERIFY(f.hasPendingCharacterList());
@@ -3396,7 +3396,7 @@ void WorkerUpdateTest::replyThatWaitedCannotCompleteTheUpdateBeforeTheChildrenAr
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &RefreshWorker::ChildrenReconciled,
+                            &RefreshWorker::childrenReconciled,
                             f.worker.get(),
                             [&](const ItemLocation &, const std::vector<FetchSourceKey> &) {
                                 QObject::disconnect(once);
@@ -3471,7 +3471,7 @@ void WorkerUpdateTest::updateCompletesOnceAfterTheReplyThatWaited()
     QVERIFY(belt.content.items->front().id);
     const QString belt_item = *belt.content.items->front().id;
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({belt.listed});
     QVERIFY(f.hasPendingStash(belt.content.id));
     QVERIFY(f.hasPendingCharacterList());
@@ -3499,7 +3499,7 @@ void WorkerUpdateTest::updateCompletesOnceAfterTheReplyThatWaited()
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &RefreshWorker::TabRefreshed,
+                            &RefreshWorker::tabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3558,7 +3558,7 @@ void WorkerUpdateTest::repliesThatWaitedAreHandledInTheOrderTheyArrived()
     // the first signal of its handler.
     QStringList handled;
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::TabRefreshed,
+                     &RefreshWorker::tabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &location, const Items &) {
                          handled.append(location.id());
@@ -3570,7 +3570,7 @@ void WorkerUpdateTest::repliesThatWaitedAreHandledInTheOrderTheyArrived()
                          handled.append("the character list");
                      });
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({first.listed, second.listed, third.listed, fourth.listed});
     QCOMPARE(f.api.stashFetchOrder(),
              QStringList(
@@ -3587,7 +3587,7 @@ void WorkerUpdateTest::repliesThatWaitedAreHandledInTheOrderTheyArrived()
     bool list_delivered = false;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &RefreshWorker::TabRefreshed,
+                            &RefreshWorker::tabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3603,7 +3603,7 @@ void WorkerUpdateTest::repliesThatWaitedAreHandledInTheOrderTheyArrived()
                                 handled_behind_the_first = handled;
                             });
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::TabRefreshed,
+                     &RefreshWorker::tabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &location, const Items &) {
                          if ((location.id() != fourth.content.id) || list_delivered) {
@@ -3679,7 +3679,7 @@ void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn()
     QCOMPARE(parent->children->size(), size_t(3));
     const poe::StashTab listed = listedWithoutChildren(*parent);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({listed});
     QVERIFY(f.hasPendingStash(parent->id));
     QVERIFY(f.hasPendingCharacterList());
@@ -3709,17 +3709,17 @@ void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn()
         in_slot.token_live = !token.stop_requested();
         const size_t calls = f.callCount();
         const qsizetype notices = f.notify_messages.size();
-        f.worker->Update(TabSelection::TabsOnly);
-        f.worker->AutoUpdate();
+        f.worker->update(TabSelection::TabsOnly);
+        f.worker->autoUpdate();
         runEventLoopInSlot([] { return true; });
         in_slot.notices = f.notify_messages.mid(notices);
         in_slot.calls_made = f.callCount() - calls;
     };
     if (before_the_count) {
-        once = QObject::connect(f.worker.get(), &RefreshWorker::TabRefreshed, f.worker.get(), slot);
+        once = QObject::connect(f.worker.get(), &RefreshWorker::tabRefreshed, f.worker.get(), slot);
     } else {
         once = QObject::connect(f.worker.get(),
-                                &RefreshWorker::ChildrenReconciled,
+                                &RefreshWorker::childrenReconciled,
                                 f.worker.get(),
                                 slot);
     }
@@ -3733,7 +3733,7 @@ void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn()
     const size_t settled = f.settleStragglers();
 
     // The next update, the tab lists only, started when all of that is over.
-    f.worker->Update(TabSelection::TabsOnly);
+    f.worker->update(TabSelection::TabsOnly);
     const bool next_accepted = f.access().isUpdating();
     f.deliverStashList({listed});
     f.deliverCharacterList({});
@@ -3812,7 +3812,7 @@ void WorkerUpdateTest::replyWhoseTurnComesAfterItsUpdateFailedIsDiscarded()
                          const QString &,
                          const QString &) { saved.append(stash.id); });
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({belt.listed, helmet.listed});
     QVERIFY(f.hasPendingStash(belt.content.id));
     QVERIFY(f.hasPendingCharacterList());
@@ -3829,7 +3829,7 @@ void WorkerUpdateTest::replyWhoseTurnComesAfterItsUpdateFailedIsDiscarded()
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &RefreshWorker::TabRefreshed,
+                            &RefreshWorker::tabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3897,7 +3897,7 @@ void WorkerUpdateTest::replyOfAnUpdateThatIsOverDoesNotWait()
 
     // The first update fails on one tab and leaves the other's fetch
     // outstanding, its token stopped.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     f.deliverStashList({belt.listed, helmet.listed});
     const size_t left_outstanding = f.api.pendingStash(belt.content.id);
@@ -3908,7 +3908,7 @@ void WorkerUpdateTest::replyOfAnUpdateThatIsOverDoesNotWait()
     QCOMPARE(f.api.stoppedStragglerCount(), size_t(1));
 
     // The next update fetches both tabs again.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     f.deliverStashList({belt.listed, helmet.listed});
     QVERIFY(f.hasPendingStash(belt.content.id));
@@ -3924,7 +3924,7 @@ void WorkerUpdateTest::replyOfAnUpdateThatIsOverDoesNotWait()
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &RefreshWorker::TabRefreshed,
+                            &RefreshWorker::tabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -3992,7 +3992,7 @@ void WorkerUpdateTest::replyThatWaitedAndCannotBeBuiltEndsTheUpdateAndTheRestAre
                          const QString &,
                          const QString &) { saved.append(stash.id); });
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     f.deliverStashList({belt.listed, helmet.listed, two.listed});
     const size_t helmet_call = f.api.pendingStash(helmet.content.id);
@@ -4005,7 +4005,7 @@ void WorkerUpdateTest::replyThatWaitedAndCannotBeBuiltEndsTheUpdateAndTheRestAre
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &RefreshWorker::TabRefreshed,
+                            &RefreshWorker::tabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -4026,7 +4026,7 @@ void WorkerUpdateTest::replyThatWaitedAndCannotBeBuiltEndsTheUpdateAndTheRestAre
     const size_t tasks_after = f.access().outstandingFetchTasks();
 
     // The next update is accepted and completes.
-    f.worker->Update(TabSelection::TabsOnly);
+    f.worker->update(TabSelection::TabsOnly);
     f.deliverStashList({belt.listed, helmet.listed, two.listed});
     f.deliverCharacterList({});
 
@@ -4067,7 +4067,7 @@ void WorkerUpdateTest::updateAskedForWhileRepliesWaitIsRefused()
     const QString belt_item = *belt.content.items->front().id;
     const QString helmet_item = *helmet.content.items->front().id;
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     f.deliverStashList({belt.listed, helmet.listed});
     const std::stop_token token = f.api.tokenForStash(helmet.content.id);
@@ -4083,7 +4083,7 @@ void WorkerUpdateTest::updateAskedForWhileRepliesWaitIsRefused()
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &RefreshWorker::TabRefreshed,
+                            &RefreshWorker::tabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &, const Items &) {
                                 QObject::disconnect(once);
@@ -4093,8 +4093,8 @@ void WorkerUpdateTest::updateAskedForWhileRepliesWaitIsRefused()
                                 in_slot.waiting = f.access().repliesWaiting();
                                 const size_t calls = f.callCount();
                                 const qsizetype notices = f.notify_messages.size();
-                                f.worker->Update(TabSelection::All);
-                                f.worker->AutoUpdate();
+                                f.worker->update(TabSelection::All);
+                                f.worker->autoUpdate();
                                 runEventLoopInSlot([] { return true; });
                                 in_slot.notices = f.notify_messages.mid(notices);
                                 in_slot.calls_made = f.callCount() - calls;
@@ -4145,7 +4145,7 @@ void WorkerUpdateTest::updateDuringActiveUpdateRefusesWithoutDisturbingIt()
     const std::vector<poe::StashTab> fresh = stashList({stashJson("stashaaaa1", "Tab A", 0)});
 
     // Update 1 goes active with tab A's content in flight under a live token.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(fresh);
     f.deliverCharacterList({});
     QVERIFY(f.hasPendingStash("stashaaaa1"));
@@ -4155,7 +4155,7 @@ void WorkerUpdateTest::updateDuringActiveUpdateRefusesWithoutDisturbingIt()
 
     // A second Update() while the first is active is refused: notify, submit
     // nothing, do not stop or replace the active token/update.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QVERIFY(WorkerFixture::drainUntilIdle());
     QCOMPARE(f.notify_messages.size(), notifies_before + 1);
     QVERIFY(f.notify_messages.last().contains("in progress"));
@@ -4184,7 +4184,7 @@ void WorkerUpdateTest::failedOrStoppedListEmitsNoListSignals()
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
     // Update All launches both lists under one shared token.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.callCount(), size_t(2));
     QVERIFY(f.hasPendingStashList());
     QVERIFY(f.hasPendingCharacterList());
@@ -4224,7 +4224,7 @@ void WorkerUpdateTest::folderReplyChildrenAreFetchedButNotReconciled()
 
     // Update All. The stash list carries a single Folder tab (no list children);
     // the folder's reply then defensively carries a child.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     f.deliverStashList(stashList({stashJson("folder0001", "Folder", 0, {}, "Folder")}));
     QVERIFY(f.hasPendingStash("folder0001"));
@@ -4270,7 +4270,7 @@ void WorkerUpdateTest::uniqueReplyChildrenAreFetchedAndReconciled()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     f.deliverStashList(stashList({stashJson("unique0001", "Uniques", 0, {}, "UniqueStash")}));
     QVERIFY(f.hasPendingStash("unique0001"));
@@ -4339,7 +4339,7 @@ void WorkerUpdateTest::appliedReplySurvivesLaterFailureInMemoryAndDatastore()
     // Update 1 (All): both tab contents go in flight. Tab A lands and is applied
     // — to memory and, through the connected stashReceived slot, to the
     // datastore. Then tab B fails, terminating the update with no emit.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(fresh);
     f.deliverCharacterList({});
     f.deliverStash("stashaaaa1",
@@ -4370,7 +4370,7 @@ void WorkerUpdateTest::appliedReplySurvivesLaterFailureInMemoryAndDatastore()
     // if the abort had cleared A's applied items, they would be absent from the
     // emit.
     const size_t calls_before = f.callCount();
-    f.worker->Update(TabSelection::TabsOnly);
+    f.worker->update(TabSelection::TabsOnly);
     f.deliverStashList(fresh);
     f.deliverCharacterList({});
     QCOMPARE(f.callCount(), calls_before + 2); // only the two lists — no content refetch
@@ -4485,7 +4485,7 @@ void WorkerUpdateTest::stashReplyWhoseItemsCannotBeBuiltIsNotPersisted()
 
     // The tab's fetch is the update's only content fetch. Its reply arrives
     // as a value, and the build of its items throws at its end.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({asListed(*reply)});
     f.deliverCharacterList({});
     QVERIFY(f.hasPendingStash(id));
@@ -4507,7 +4507,7 @@ void WorkerUpdateTest::stashReplyWhoseItemsCannotBeBuiltIsNotPersisted()
 
     // Nor does memory hold anything of it: a TabsOnly update publishes the
     // worker's items without fetching the tab again.
-    f.worker->Update(TabSelection::TabsOnly);
+    f.worker->update(TabSelection::TabsOnly);
     f.deliverStashList({asListed(*reply)});
     f.deliverCharacterList({});
     QCOMPARE(f.refresh_count, 2);
@@ -4515,7 +4515,7 @@ void WorkerUpdateTest::stashReplyWhoseItemsCannotBeBuiltIsNotPersisted()
 
     // The fault is spent. The same reply's items are built in the next
     // update, so it is accepted: saved, applied and presented.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({asListed(*reply)});
     f.deliverCharacterList({});
     f.deliverStash(id, *reply);
@@ -4557,7 +4557,7 @@ void WorkerUpdateTest::characterReplyWhoseItemsCannotBeBuiltIsNotPersisted()
     const auto store = openTestUserStore(QDir(f.dataDir()), "f62-character-build");
     connectPersistence(f.worker.get(), *store);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({});
     f.deliverCharacterList({asListed(reply)});
     QVERIFY(f.hasPendingCharacter(name));
@@ -4576,14 +4576,14 @@ void WorkerUpdateTest::characterReplyWhoseItemsCannotBeBuiltIsNotPersisted()
     QCOMPARE(storedInventoryItemIds(*store, id), earlier_ids);
 
     // Memory, published without fetching the character again.
-    f.worker->Update(TabSelection::TabsOnly);
+    f.worker->update(TabSelection::TabsOnly);
     f.deliverStashList({});
     f.deliverCharacterList({asListed(reply)});
     QCOMPARE(f.refresh_count, 2);
     QCOMPARE(sortedItemIds(f.last_items), earlier_in_memory);
 
     // The next update's reply is accepted: saved, applied and presented.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({});
     f.deliverCharacterList({asListed(reply)});
     f.deliverCharacter(name, reply);
@@ -4618,7 +4618,7 @@ void WorkerUpdateTest::acceptedReplyIsPersistedBeforeItsDelta()
     // What the store holds of a source at the moment its delta arrives.
     QList<QStringList> stored_at_delta;
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::TabRefreshed,
+                     &RefreshWorker::tabRefreshed,
                      f.worker.get(),
                      [&](const ItemLocation &location, const Items &) {
                          stored_at_delta.append((location.type() == ItemLocationType::STASH)
@@ -4626,7 +4626,7 @@ void WorkerUpdateTest::acceptedReplyIsPersistedBeforeItsDelta()
                                                     : storedInventoryItemIds(*store, location.id()));
                      });
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({asListed(*stash)});
     f.deliverCharacterList({asListed(character)});
     f.deliverStash(stash->id, *stash);
@@ -4660,7 +4660,7 @@ void WorkerUpdateTest::folderReplyIsPersistedThoughItsItemsAreNotKept()
     const auto store = openTestUserStore(QDir(f.dataDir()), "f62-folder");
     connectPersistence(f.worker.get(), *store);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({asListed(*folder)});
     f.deliverCharacterList({});
     QVERIFY(f.hasPendingStash(folder->id));
@@ -4713,7 +4713,7 @@ void WorkerUpdateTest::deltaMatchesAppliedReplacement()
     QCOMPARE(f.reconciles.size(), size_t(0));
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"a-old", "b-old", "c-old"}));
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(
         stashList({stashJson("stashaaaa1", "Tab A", 0), stashJson("stashbbbb1", "Tab B", 1)}));
     f.deliverCharacterList(characterList({characterJson("charaaaa01", "TestChar")}));
@@ -4727,7 +4727,7 @@ void WorkerUpdateTest::deltaMatchesAppliedReplacement()
     {
         const auto &delta = f.deltas.back();
         QCOMPARE(delta.location.type(), ItemLocationType::STASH);
-        QCOMPARE(delta.location.fetch_id(), QString("stashaaaa1"));
+        QCOMPARE(delta.location.fetchId(), QString("stashaaaa1"));
         QCOMPARE(sortedItemIds(delta.items), QStringList({"a1", "a2"}));
         // Before the counter increment (D3's emit point)...
         QCOMPARE(delta.counters_at_emit.stashes_received, size_t(0));
@@ -4756,7 +4756,7 @@ void WorkerUpdateTest::deltaMatchesAppliedReplacement()
     // An empty reply still emits its delta: an emptied fetch source.
     f.deliverStash("stashbbbb1", stashOf(stashJson("stashbbbb1", "Tab B", 1, QStringList{})));
     QCOMPARE(f.deltas.size(), size_t(2));
-    QCOMPARE(f.deltas.back().location.fetch_id(), QString("stashbbbb1"));
+    QCOMPARE(f.deltas.back().location.fetchId(), QString("stashbbbb1"));
     QVERIFY(f.deltas.back().items.empty());
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"a1", "a2", "c-old"}));
 
@@ -4767,7 +4767,7 @@ void WorkerUpdateTest::deltaMatchesAppliedReplacement()
     {
         const auto &delta = f.deltas.back();
         QCOMPARE(delta.location.type(), ItemLocationType::CHARACTER);
-        QCOMPARE(delta.location.fetch_id(), QString("charaaaa01"));
+        QCOMPARE(delta.location.fetchId(), QString("charaaaa01"));
         QCOMPARE(sortedItemIds(delta.items), QStringList({"c1"}));
         QCOMPARE(delta.counters_at_emit.characters_received, size_t(0));
         QCOMPARE(delta.refresh_count_at_emit, 1);
@@ -4820,7 +4820,7 @@ void WorkerUpdateTest::parentReplyReconcilesChildrenAgainstExpectedSet()
     QCOMPARE(sortedItemIds(f.last_items), QStringList({"m1", "p1"}));
 
     // The parent's reply drops mapchild01 and lists mapchild02 instead.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*parent_tab)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*parent_tab)});
     f.deliverStashList(stashList({stashJson("mapstash01", "Maps", 0, {}, "MapStash")}));
     f.deliverStash(
         "mapstash01",
@@ -4835,7 +4835,7 @@ void WorkerUpdateTest::parentReplyReconcilesChildrenAgainstExpectedSet()
     // The primary delta first, then exactly one reconciliation whose
     // expected set is the parent plus its listed children.
     QCOMPARE(f.deltas.size(), size_t(1));
-    QCOMPARE(f.deltas.back().location.fetch_id(), QString("mapstash01"));
+    QCOMPARE(f.deltas.back().location.fetchId(), QString("mapstash01"));
     QCOMPARE(sortedItemIds(f.deltas.back().items), QStringList({"p1-new"}));
     QCOMPARE(f.reconciles.size(), size_t(1));
     {
@@ -4859,7 +4859,7 @@ void WorkerUpdateTest::parentReplyReconcilesChildrenAgainstExpectedSet()
         stashOf(stashJson("mapchild02", "Tier 2", 0, QStringList{"m2"}, "MapStash", "mapstash01")));
     QCOMPARE(f.deltas.size(), size_t(2));
     QCOMPARE(f.deltas.back().location.id(), QString("mapstash01"));
-    QCOMPARE(f.deltas.back().location.fetch_id(), QString("mapchild02"));
+    QCOMPARE(f.deltas.back().location.fetchId(), QString("mapchild02"));
     QCOMPARE(f.reconciles.size(), size_t(1));
 
     // The worker's own erase ran against the same expected set: the vanished
@@ -4896,7 +4896,7 @@ void WorkerUpdateTest::publishedStateIsSnapshotPlusAppliedDeltas()
     const std::vector<poe::StashTab> fresh = stashList(
         {stashJson("stashaaaa1", "Tab A", 0), stashJson("stashbbbb1", "Tab B", 1)});
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(fresh);
     f.deliverCharacterList({});
     // Lists produce no deltas: the published copy is still the snapshot.
@@ -4935,9 +4935,9 @@ void WorkerUpdateTest::emptyDeltaEmptiesFetchSourceOnly()
     f.attachManager();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"a1", "a2", "b1"}));
-    QCOMPARE(f.bm.manager->GetStashTabLocations().size(), size_t(2));
+    QCOMPARE(f.bm.manager->getStashTabLocations().size(), size_t(2));
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(
         stashList({stashJson("stashaaaa1", "Tab A", 0), stashJson("stashbbbb1", "Tab B", 1)}));
     f.deliverCharacterList({});
@@ -4946,12 +4946,12 @@ void WorkerUpdateTest::emptyDeltaEmptiesFetchSourceOnly()
     f.deliverStash("stashaaaa1", stashOf(stashJson("stashaaaa1", "Tab A", 0, QStringList{})));
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"b1"}));
     // ...and the published tab list still holds both tabs mid-refresh.
-    QCOMPARE(f.bm.manager->GetStashTabLocations().size(), size_t(2));
+    QCOMPARE(f.bm.manager->getStashTabLocations().size(), size_t(2));
 
     f.deliverStash("stashbbbb1", stashOf(stashJson("stashbbbb1", "Tab B", 1, QStringList{"b1"})));
     QCOMPARE(f.refresh_count, 2);
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"b1"}));
-    QCOMPARE(f.bm.manager->GetStashTabLocations().size(), size_t(2));
+    QCOMPARE(f.bm.manager->getStashTabLocations().size(), size_t(2));
 }
 
 // D3: the expected set reconciles the PUBLISHED baseline, not worker memory.
@@ -4987,7 +4987,7 @@ void WorkerUpdateTest::reconcileErasesGhostsAcrossFailedUpdates()
     // Update N: the fresh list no longer holds P — worker memory drops P's
     // and the child's items at list arrival — and then B's fetch dies, so
     // nothing reaches the published copy.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({stashJson("stashbbbb1", "Tab B", 1)}));
     f.deliverCharacterList({});
     QVERIFY(f.hasPendingStash("stashbbbb1"));
@@ -4998,7 +4998,7 @@ void WorkerUpdateTest::reconcileErasesGhostsAcrossFailedUpdates()
     // Update N+1: P is listed again, and its reply lists no children. The
     // reconciliation's expected set is {P}, and applying it to the published
     // baseline erases the child ghost m1 the worker itself no longer held.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList(
         {stashJson("mapstash01", "Maps", 0, {}, "MapStash"), stashJson("stashbbbb1", "Tab B", 1)}));
     f.deliverCharacterList({});
@@ -5037,9 +5037,9 @@ void WorkerUpdateTest::scopedPricingConvergesToFinalPass()
         // A manual tab buyout for A, set before the update, that streamed
         // items must inherit; the fresh list renames B to a price-bearing
         // label, which only the final pass may turn into a tab buyout.
-        f.bm.manager->SetTab(ItemLocation(*tab_a), makeChaosBuyout(3));
+        f.bm.manager->setTab(ItemLocation(*tab_a), makeChaosBuyout(3));
 
-        f.worker->Update(TabSelection::All);
+        f.worker->update(TabSelection::All);
         f.deliverStashList(stashList(
             {stashJson("stashaaaa1", "Tab A", 0), stashJson("stashbbbb1", "~b/o 2 chaos", 1)}));
         f.deliverCharacterList({});
@@ -5075,13 +5075,13 @@ void WorkerUpdateTest::scopedPricingConvergesToFinalPass()
                                             return candidate->id() == item->id();
                                         });
         QVERIFY(other != final_only.manager->items().cend());
-        QVERIFY(streamed.bm.manager->Get(*item) == final_only.bm.manager->Get(**other));
+        QVERIFY(streamed.bm.manager->get(*item) == final_only.bm.manager->get(**other));
     }
     // ...and identical tab buyouts and refresh locks per tab.
-    for (const auto &loc : streamed.bm.manager->GetStashTabLocations()) {
-        QVERIFY(streamed.bm.manager->GetTab(loc) == final_only.bm.manager->GetTab(loc));
-        QCOMPARE(streamed.bm.manager->GetRefreshLocked(loc),
-                 final_only.bm.manager->GetRefreshLocked(loc));
+    for (const auto &loc : streamed.bm.manager->getStashTabLocations()) {
+        QVERIFY(streamed.bm.manager->getTab(loc) == final_only.bm.manager->getTab(loc));
+        QCOMPARE(streamed.bm.manager->getRefreshLocked(loc),
+                 final_only.bm.manager->getRefreshLocked(loc));
     }
 }
 
@@ -5110,14 +5110,14 @@ void WorkerUpdateTest::scopedPricingIsFailSafeAcrossFailedUpdate()
 
     const ItemLocation loc_a = ItemLocation(*tab_a);
     const ItemLocation loc_b = ItemLocation(*tab_b);
-    const Buyout pre_tab_a = f.bm.manager->GetTab(loc_a);
-    const Buyout pre_tab_b = f.bm.manager->GetTab(loc_b);
+    const Buyout pre_tab_a = f.bm.manager->getTab(loc_a);
+    const Buyout pre_tab_b = f.bm.manager->getTab(loc_b);
     // A pre-existing lock the scoped pass must not clear.
-    f.bm.manager->AddRefreshLocks({loc_b.id()});
+    f.bm.manager->addRefreshLocks({loc_b.id()});
 
     // The update's fresh list renames A to a price-bearing label; A's delta
     // carries a note-priced item; then B dies, so no final pass ever runs.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList(
         {stashJson("stashaaaa1", "~b/o 9 chaos", 0), stashJson("stashbbbb1", "Tab B", 1)}));
     f.deliverCharacterList({});
@@ -5133,18 +5133,18 @@ void WorkerUpdateTest::scopedPricingIsFailSafeAcrossFailedUpdate()
     // Every published item whose buyout requires a refresh has its tab locked
     // (D7).
     for (const auto &item : f.manager->items()) {
-        if (f.bm.manager->Get(*item).RequiresRefresh() && !item->location().removeonly()) {
-            QVERIFY(f.bm.manager->GetRefreshLocked(item->location()));
+        if (f.bm.manager->get(*item).requiresRefresh() && !item->location().removeonly()) {
+            QVERIFY(f.bm.manager->getRefreshLocked(item->location()));
         }
     }
     // The note-priced delta item locked its tab in particular...
-    QVERIFY(f.bm.manager->GetRefreshLocked(loc_a));
+    QVERIFY(f.bm.manager->getRefreshLocked(loc_a));
     // ...the pre-existing lock survived...
-    QVERIFY(f.bm.manager->GetRefreshLocked(loc_b));
+    QVERIFY(f.bm.manager->getRefreshLocked(loc_b));
     // ...and the tab-buyout table is unchanged: no auto-tab leak from the
     // rename, no other tab-level mutation.
-    QVERIFY(f.bm.manager->GetTab(loc_a) == pre_tab_a);
-    QVERIFY(f.bm.manager->GetTab(loc_b) == pre_tab_b);
+    QVERIFY(f.bm.manager->getTab(loc_a) == pre_tab_a);
+    QVERIFY(f.bm.manager->getTab(loc_b) == pre_tab_b);
 }
 
 // D2: documented-behavior pin, not a bug tripwire — a Map parent's display tab
@@ -5177,7 +5177,7 @@ void WorkerUpdateTest::parentBucketMayMixChildGenerationsMidRefresh()
 
     // The parent reply still lists both children; child 1's fresh contents
     // arrive, child 2's have not yet.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*parent_tab)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*parent_tab)});
     f.deliverStashList(stashList({stashJson("mapstash01", "Maps", 0, {}, "MapStash")}));
     f.deliverStash(
         "mapstash01",
@@ -5231,12 +5231,12 @@ void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
     // RefreshStarted is the terminal event's pair: once for each accepted
     // update, before its terminal event, and never for a refused one.
     int started = 0;
-    QObject::connect(f.worker.get(), &RefreshWorker::RefreshStarted, f.worker.get(), [&started] {
+    QObject::connect(f.worker.get(), &RefreshWorker::refreshStarted, f.worker.get(), [&started] {
         ++started;
     });
 
     // Update 1 succeeds.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(started, 1);
     QCOMPARE(f.terminals.size(), size_t(0));
     f.deliverStashList(stashList({stashJson("stashaaaa1", "Tab A", 0)}));
@@ -5253,12 +5253,12 @@ void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
 
     // Update 2 fails on its stash list; the sibling character list becomes a
     // stopped straggler whose settlement must not emit a second terminal.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     const size_t calls_during = f.callCount();
     QCOMPARE(started, 2);
 
     // A refused Update() (already updating) emits nothing.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QVERIFY(WorkerFixture::drainUntilIdle());
     QCOMPARE(f.callCount(), calls_during);
     QCOMPARE(f.terminals.size(), size_t(1));
@@ -5288,7 +5288,7 @@ void WorkerUpdateTest::deltasNeverFollowTerminalEvent()
 
     // Three tabs: A delivers (delta + reconcile), B fails (terminal), C is
     // abandoned in flight as the stopped straggler.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({stashJson("stashaaaa1", "Tab A", 0),
                                   stashJson("stashbbbb1", "Tab B", 1),
                                   stashJson("stashcccc1", "Tab C", 2)}));
@@ -5336,20 +5336,20 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     size_t calls_after_tick = 0;
     int notifies_after_tick = 0;
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::RefreshFinished,
+                     &RefreshWorker::refreshFinished,
                      f.worker.get(),
                      [&](const RefreshOutcome &) {
                          updating_inside = f.access().isUpdating();
-                         f.worker->Update(TabSelection::All);
+                         f.worker->update(TabSelection::All);
                          calls_inside = f.callCount();
                          notifies_inside = int(f.notify_messages.size());
                          // The timer's entry, from the same place.
-                         f.worker->AutoUpdate();
+                         f.worker->autoUpdate();
                          calls_after_tick = f.callCount();
                          notifies_after_tick = int(f.notify_messages.size());
                      });
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({stashJson("stashaaaa1", "Tab A", 0)}));
     f.deliverCharacterList({});
     const size_t calls_before_terminal = f.callCount();
@@ -5377,7 +5377,7 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     // worker and is accepted normally.
     QVERIFY(WorkerFixture::drainUntilIdle());
     const size_t calls_after = f.callCount();
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QVERIFY(WorkerFixture::drainUntilIdle());
     QVERIFY(f.callCount() > calls_after);
     QVERIFY(f.hasPendingStashList());
@@ -5412,10 +5412,10 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
         Attempt attempt;
         const size_t calls = f.callCount();
         const auto notices = f.notify_messages.size();
-        f.worker->Update(TabSelection::All);
+        f.worker->update(TabSelection::All);
         attempt.notices_from_update = f.notify_messages.mid(notices);
         const auto notices_after_update = f.notify_messages.size();
-        f.worker->AutoUpdate();
+        f.worker->autoUpdate();
         attempt.notices_from_tick = f.notify_messages.mid(notices_after_update);
         attempt.calls_submitted = f.callCount() - calls;
         return attempt;
@@ -5425,7 +5425,7 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
     size_t terminals_at_status = 0;
     bool updating_at_status = true;
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::StatusUpdate,
+                     &RefreshWorker::statusUpdate,
                      f.worker.get(),
                      [&](ProgramState, const QString &message) {
                          if (message.startsWith("Update failed")) {
@@ -5438,7 +5438,7 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
     QString last_status_at_terminal;
     bool updating_at_terminal = true;
     QObject::connect(f.worker.get(),
-                     &RefreshWorker::RefreshFinished,
+                     &RefreshWorker::refreshFinished,
                      f.worker.get(),
                      [&](const RefreshOutcome &) {
                          last_status_at_terminal = f.status_updates.back().message;
@@ -5446,7 +5446,7 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
                          in_terminal = tryToRestart();
                      });
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({tab.listed});
     f.deliverCharacterList({});
     const size_t statuses_before = f.status_updates.size();
@@ -5478,7 +5478,7 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
 
     // Once those signals have ended the worker is Idle and takes an update.
     const auto notices = f.notify_messages.size();
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.notify_messages.size(), notices);
     QVERIFY(f.hasPendingStashList());
 
@@ -5506,7 +5506,7 @@ void WorkerUpdateTest::throwOutOfCompletedDeliveryLeavesTheWorkerIdle()
     // Drive to the last reply with the hook unarmed, so that RunUpdate's site
     // does not consume it, then arm it. The reply completes the update, and
     // the next fault site reached is the delivery FinishUpdate asks for.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({tab.listed});
     f.deliverCharacterList({});
     QVERIFY(f.hasPendingStash(id));
@@ -5534,7 +5534,7 @@ void WorkerUpdateTest::throwOutOfCompletedDeliveryLeavesTheWorkerIdle()
 
     // The next update is accepted, not refused as already in progress, and
     // runs to its own terminal event.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.notify_messages.join("; "), QString());
     QVERIFY(f.hasPendingStashList());
     f.deliverStashList({tab.listed});
@@ -5560,7 +5560,7 @@ void WorkerUpdateTest::throwOutOfFailedDeliveryLeavesTheWorkerIdle()
     const SceneStash tab = sceneStash("stash-two-items.json");
     const QString id = tab.content.id;
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({tab.listed});
     f.deliverCharacterList({});
     QVERIFY(f.hasPendingStash(id));
@@ -5580,7 +5580,7 @@ void WorkerUpdateTest::throwOutOfFailedDeliveryLeavesTheWorkerIdle()
     f.access().setFaultHook({});
 
     // The next update is accepted, not refused as already in progress.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QCOMPARE(f.notify_messages.join("; "), QString());
     QVERIFY(f.hasPendingStashList());
 
@@ -5623,7 +5623,7 @@ void WorkerUpdateTest::parseFailureSkipsTabAndUpdateCompletes()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(
         stashList({stashJson("stashaaaa1", "Tab A", 0), stashJson("stashbbbb1", "Tab B", 1)}));
     f.deliverCharacterList({});
@@ -5654,7 +5654,7 @@ void WorkerUpdateTest::parseFailureSkipsTabAndUpdateCompletes()
 
     // A LIST Parse failure stays terminal — the update cannot even define
     // its batches without lists.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.failStashList(RateLimit::FetchError::Kind::Parse);
     QCOMPARE(f.terminals.size(), size_t(2));
     QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[1].outcome));
@@ -5672,7 +5672,7 @@ void WorkerUpdateTest::missingStashWrapperSkipsTab()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({stashJson("stashaaaa1", "Tab A", 0)}));
     f.deliverCharacterList({});
     f.failStash("stashaaaa1", {}, RateLimit::FetchError::Kind::Parse);
@@ -5693,7 +5693,7 @@ void WorkerUpdateTest::missingCharacterWrapperSkipsTab()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({});
     f.deliverCharacterList(characterList({characterJson("charid0001", "CharOne")}));
     QVERIFY(f.hasPendingCharacter("CharOne"));
@@ -5743,7 +5743,7 @@ void WorkerUpdateTest::folderItemsAreDiscardedWithWarning()
 
     // Live reply.
     ScopedLogCapture log;
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     auto list = stashList({stashJson("folder0001", "Loot Folder", 0, {}, "Folder"),
                            stashJson("stashmmmm1", "Member", 1)});
@@ -5788,7 +5788,7 @@ void WorkerUpdateTest::misfiledFolderChildWarns()
     folder.children = std::vector<poe::StashTab>{good, missing, other};
 
     ScopedLogCapture log;
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     f.deliverStashList({folder});
 
@@ -5818,7 +5818,7 @@ void WorkerUpdateTest::folderReplyChildDisplaysUnderItsOwnTab()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverCharacterList({});
     f.deliverStashList(stashList({stashJson("folder0001", "Folder", 0, {}, "Folder")}));
     f.deliverStash("folder0001",
@@ -5842,8 +5842,8 @@ void WorkerUpdateTest::folderReplyChildDisplaysUnderItsOwnTab()
     QCOMPARE(f.last_items.size(), size_t(1));
     const ItemLocation &location = f.last_items.front()->location();
     QCOMPARE(location.id(), QString("folderchild1"));
-    QCOMPARE(location.fetch_id(), QString("folderchild1"));
-    QVERIFY(!location.IsFolder());
+    QCOMPARE(location.fetchId(), QString("folderchild1"));
+    QVERIFY(!location.isFolder());
     // The child's own tab is made here, of the session's realm (#641).
     QCOMPARE(location.realm(), QString(kRealm));
     QCOMPARE(f.deltas.back().location.id(), QString("folderchild1"));
@@ -5875,13 +5875,13 @@ void WorkerUpdateTest::checkedSelectionIncludesFoldersOfCheckedMembers()
     // F's member is checked though F's own stored flag says no; every
     // member of G is unchecked though G's own stored flag says yes.
     auto &buyouts = *f.bm.manager;
-    buyouts.SetRefreshChecked(ItemLocation(*folder_f), false);
-    buyouts.SetRefreshChecked(ItemLocation(*member_a), true);
-    buyouts.SetRefreshChecked(ItemLocation(*folder_g), true);
-    buyouts.SetRefreshChecked(ItemLocation(*member_c), false);
-    buyouts.SetRefreshChecked(ItemLocation(*loose_d), false);
+    buyouts.setRefreshChecked(ItemLocation(*folder_f), false);
+    buyouts.setRefreshChecked(ItemLocation(*member_a), true);
+    buyouts.setRefreshChecked(ItemLocation(*folder_g), true);
+    buyouts.setRefreshChecked(ItemLocation(*member_c), false);
+    buyouts.setRefreshChecked(ItemLocation(*loose_d), false);
 
-    f.worker->Update(TabSelection::Checked);
+    f.worker->update(TabSelection::Checked);
     f.deliverStashList(listed);
     QVERIFY(f.hasPendingStash("folderffff"));
     QVERIFY(f.hasPendingStash("stashaaaa1"));
@@ -5892,8 +5892,8 @@ void WorkerUpdateTest::checkedSelectionIncludesFoldersOfCheckedMembers()
     f.deliverStash("stashaaaa1", *member_a);
     QCOMPARE(f.refresh_count, 2);
     // Neither folder's stored flag was written.
-    QVERIFY(!buyouts.GetRefreshChecked(ItemLocation(*folder_f)));
-    QVERIFY(buyouts.GetRefreshChecked(ItemLocation(*folder_g)));
+    QVERIFY(!buyouts.getRefreshChecked(ItemLocation(*folder_f)));
+    QVERIFY(buyouts.getRefreshChecked(ItemLocation(*folder_g)));
 }
 
 namespace {
@@ -5968,11 +5968,11 @@ namespace {
         QStringList placements;
         for (const auto &item : items) {
             const ItemLocation &location = item->location();
-            const QRectF rect = location.GetRect();
+            const QRectF rect = location.getRect();
             placements.append(QString("%1 | %2 | %3 | %4,%5 %6x%7 | socketed=%8")
                                   .arg(item->id(),
-                                       location.GetHeader(),
-                                       location.fetch_id(),
+                                       location.getHeader(),
+                                       location.fetchId(),
                                        QString::number(rect.x()),
                                        QString::number(rect.y()),
                                        QString::number(rect.width()),
@@ -6043,7 +6043,7 @@ void WorkerUpdateTest::cacheLoadAndLiveRefreshBuildTheSameItems()
     const QStringList cached = itemPlacements(f.last_items);
 
     // A live refresh of the same payloads.
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({stashJson("stashaaaa1", "Gems", 0)}));
     f.deliverCharacterList(characterList({characterJson("charid0001", "Gemmer")}));
     f.deliverStash("stashaaaa1", stash);
@@ -6128,20 +6128,20 @@ namespace {
         int initial = 0;
         QStringList ready;
         QObject::connect(&worker,
-                         &RefreshWorker::ItemsRefreshed,
+                         &RefreshWorker::itemsRefreshed,
                          &worker,
                          [&](const Items &, const std::vector<ItemLocation> &, bool first) {
                              initial += first ? 1 : 0;
                          });
         QObject::connect(&worker,
-                         &RefreshWorker::StatusUpdate,
+                         &RefreshWorker::statusUpdate,
                          &worker,
                          [&](ProgramState state, const QString &message) {
                              if (state == ProgramState::Ready) {
                                  ready.append(message);
                              }
                          });
-        const std::jthread cache_load = StartCacheLoad(worker,
+        const std::jthread cache_load = startCacheLoad(worker,
                                                        std::make_shared<const GameData>(),
                                                        QDir(bm.tempDir.filePath("data")),
                                                        identity);
@@ -6154,11 +6154,11 @@ namespace {
             for (int i = 0; i < 10; ++i) {
                 QCoreApplication::processEvents();
                 QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-                scheduler.AdvanceBy(0ms);
+                scheduler.advanceBy(0ms);
             }
         };
 
-        worker.Update(TabSelection::Selected, {ItemLocation(stash)});
+        worker.update(TabSelection::Selected, {ItemLocation(stash)});
         settle();
         if (failure.fail_head) {
             network.sent(0).reply->finish(failure.headers, failure.status, failure.error);
@@ -6167,9 +6167,9 @@ namespace {
             settle();
             // Past the pacing deadline and the gate's spacing floor: the GET
             // is sent.
-            scheduler.AdvanceBy(100ms);
+            scheduler.advanceBy(100ms);
             settle();
-            scheduler.AdvanceBy(RateLimit::Gate::MIN_SEND_SPACING);
+            scheduler.advanceBy(RateLimit::Gate::MIN_SEND_SPACING);
             settle();
             if (network.count() != 2) {
                 qFatal("readyMessagesForFailure: the list GET was not sent");
@@ -6270,7 +6270,7 @@ void WorkerUpdateTest::timerTickDuringUpdateIsDroppedQuietly()
     f.connectRefreshRequests();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList(stashList({stashJson("stashaaaa1", "Tab A", 0)}));
     f.deliverCharacterList({});
     QVERIFY(f.hasPendingStash("stashaaaa1"));
@@ -6278,7 +6278,7 @@ void WorkerUpdateTest::timerTickDuringUpdateIsDroppedQuietly()
     const size_t calls_before = f.callCount();
     const auto notifies_before = f.notify_messages.size();
 
-    f.manager->OnAutoRefreshTimer();
+    f.manager->onAutoRefreshTimer();
     QVERIFY(WorkerFixture::drainUntilIdle());
     QCOMPARE(f.notify_messages.size(), notifies_before);
     QCOMPARE(f.callCount(), calls_before);
@@ -6302,9 +6302,9 @@ void WorkerUpdateTest::timerTickWhileInitializingKeepsTheUsersQueuedRequest()
     QCOMPARE(f.refresh_count, 0);
 
     // The user's request takes the manager's path, as a menu action does.
-    f.manager->Update(TabSelection::All);
+    f.manager->update(TabSelection::All);
     QCOMPARE(f.notify_messages.size(), 1); // the user is told it is queued
-    f.manager->OnAutoRefreshTimer();
+    f.manager->onAutoRefreshTimer();
     QCOMPARE(f.notify_messages.size(), 1);
 
     // The queued run is the user's "All": both lists are requested.
@@ -6335,7 +6335,7 @@ void WorkerUpdateTest::timerTickWhenIdleRefreshesCheckedTabs()
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
     // A tab is checked unless it was unchecked.
-    f.manager->OnAutoRefreshTimer();
+    f.manager->onAutoRefreshTimer();
     QVERIFY(WorkerFixture::drainUntilIdle());
     QVERIFY(f.hasPendingStashList());
     f.deliverStashList({*tab_a});
@@ -6363,12 +6363,12 @@ void WorkerUpdateTest::timerTickWithoutAnActiveLoginIsDropped()
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
     f.login_active = false;
-    f.manager->OnAutoRefreshTimer();
+    f.manager->onAutoRefreshTimer();
     QVERIFY(WorkerFixture::drainUntilIdle());
     QCOMPARE(f.callCount(), size_t(0));
     QVERIFY(f.notify_messages.isEmpty());
 
-    f.manager->Update(TabSelection::Checked);
+    f.manager->update(TabSelection::Checked);
     QVERIFY(WorkerFixture::drainUntilIdle());
     QVERIFY(f.hasPendingStashList());
     f.deliverStashList({*tab_a});
@@ -6413,23 +6413,23 @@ void WorkerUpdateTest::refreshCheckedWithNothingCheckedIsRefused()
     f.connectRefreshRequests();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
     QVERIFY(WorkerFixture::drainUntilIdle());
-    f.bm.manager->SetRefreshChecked(ItemLocation(*tab_a), false);
+    f.bm.manager->setRefreshChecked(ItemLocation(*tab_a), false);
 
     // The menu's Refresh Checked.
     size_t statuses_before = f.status_updates.size();
-    f.manager->Update(TabSelection::Checked);
+    f.manager->update(TabSelection::Checked);
     QVERIFY(WorkerFixture::drainUntilIdle());
     verifyRefusedWithStatus(f, statuses_before, "no tab is checked");
 
     // The auto-refresh timer.
     statuses_before = f.status_updates.size();
-    f.manager->OnAutoRefreshTimer();
+    f.manager->onAutoRefreshTimer();
     QVERIFY(WorkerFixture::drainUntilIdle());
     verifyRefusedWithStatus(f, statuses_before, "no tab is checked");
 
     // The refusal left the worker idle: once a tab is checked, it refreshes.
-    f.bm.manager->SetRefreshChecked(ItemLocation(*tab_a), true);
-    f.manager->Update(TabSelection::Checked);
+    f.bm.manager->setRefreshChecked(ItemLocation(*tab_a), true);
+    f.manager->update(TabSelection::Checked);
     QVERIFY(WorkerFixture::drainUntilIdle());
     f.deliverStashList({*tab_a});
     f.deliverStash("stashaaaa1", *tab_a);
@@ -6456,12 +6456,12 @@ void WorkerUpdateTest::refreshSelectedOfAnUnlistedTabIsRefused()
     QVERIFY(WorkerFixture::drainUntilIdle());
 
     const size_t statuses_before = f.status_updates.size();
-    f.manager->Update(TabSelection::Selected, {ItemLocation(*gone)});
+    f.manager->update(TabSelection::Selected, {ItemLocation(*gone)});
     QVERIFY(WorkerFixture::drainUntilIdle());
     verifyRefusedWithStatus(f, statuses_before, "no longer listed");
 
     // A listed tab beside it is still refreshed.
-    f.manager->Update(TabSelection::Selected, {ItemLocation(*gone), ItemLocation(*tab_a)});
+    f.manager->update(TabSelection::Selected, {ItemLocation(*gone), ItemLocation(*tab_a)});
     QVERIFY(WorkerFixture::drainUntilIdle());
     f.deliverStashList({*tab_a});
     QCOMPARE(f.api.pendingCount(), size_t(1));
@@ -6480,7 +6480,7 @@ void WorkerUpdateTest::updateUsesTheSessionIdentity()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     QVERIFY(WorkerFixture::drainUntilIdle());
     QVERIFY(f.hasPendingStashList());     // kRealm, kLeague
     QVERIFY(f.hasPendingCharacterList()); // kRealm
@@ -6503,13 +6503,13 @@ namespace {
             , worker(appSettings, identity, *bm.manager, api)
         {
             QObject::connect(&worker,
-                             &RefreshWorker::ItemsRefreshed,
+                             &RefreshWorker::itemsRefreshed,
                              &worker,
                              [this](const Items &, const std::vector<ItemLocation> &, bool first) {
                                  initial_refreshes += first ? 1 : 0;
                              });
             QObject::connect(&worker,
-                             &RefreshWorker::StatusUpdate,
+                             &RefreshWorker::statusUpdate,
                              &worker,
                              [this](ProgramState state, const QString &message) {
                                  if (state == ProgramState::Ready) {
@@ -6541,11 +6541,11 @@ void WorkerUpdateTest::seedRefusesASecondLoad()
     BareWorker b;
     CachedItems first;
     first.status = CachedItems::Status::Complete;
-    b.worker.Seed(std::make_shared<const GameData>(), first);
+    b.worker.seed(std::make_shared<const GameData>(), first);
     QCOMPARE(b.initial_refreshes, 1);
     QCOMPARE(b.ready, QStringList{"Parsed 0 items from 0 tabs"});
 
-    b.worker.Seed(std::make_shared<const GameData>(), CachedItems{});
+    b.worker.seed(std::make_shared<const GameData>(), CachedItems{});
     QCOMPARE(b.initial_refreshes, 1);
     QCOMPARE(b.ready.size(), 1);
 }
@@ -6569,7 +6569,7 @@ void WorkerUpdateTest::stoppedLoadSeedsNothing()
     std::atomic<int> progress{0};
     QObject::connect(
         &b.worker,
-        &RefreshWorker::StatusUpdate,
+        &RefreshWorker::statusUpdate,
         &b.worker,
         [&](ProgramState state, const QString &) {
             if (state == ProgramState::Initializing) {
@@ -6581,7 +6581,7 @@ void WorkerUpdateTest::stoppedLoadSeedsNothing()
             }
         },
         Qt::DirectConnection);
-    load = StartCacheLoad(b.worker,
+    load = startCacheLoad(b.worker,
                           std::make_shared<const GameData>(),
                           QDir(b.dataDir()),
                           b.identity);
@@ -6611,12 +6611,12 @@ void WorkerUpdateTest::refreshWithNoTabsKnownSaysToRefreshAll()
     QVERIFY(tab_a);
 
     size_t statuses_before = f.status_updates.size();
-    f.manager->Update(TabSelection::Checked);
+    f.manager->update(TabSelection::Checked);
     QVERIFY(WorkerFixture::drainUntilIdle());
     verifyRefusedWithStatus(f, statuses_before, "refresh all tabs");
 
     statuses_before = f.status_updates.size();
-    f.manager->Update(TabSelection::Selected, {ItemLocation(*tab_a)});
+    f.manager->update(TabSelection::Selected, {ItemLocation(*tab_a)});
     QVERIFY(WorkerFixture::drainUntilIdle());
     verifyRefusedWithStatus(f, statuses_before, "refresh all tabs");
 }
@@ -6636,17 +6636,17 @@ void WorkerUpdateTest::uncheckedPricedTabIsStillRefreshed()
     }
     // Both unchecked before the tab's price is known: a locked tab's flag
     // cannot be written (#353).
-    f.bm.manager->SetRefreshChecked(ItemLocation(*priced), false);
-    f.bm.manager->SetRefreshChecked(ItemLocation(*plain), false);
+    f.bm.manager->setRefreshChecked(ItemLocation(*priced), false);
+    f.bm.manager->setRefreshChecked(ItemLocation(*plain), false);
     f.start();
     f.attachManager();
     f.connectRefreshRequests();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
     QVERIFY(WorkerFixture::drainUntilIdle());
-    QVERIFY(f.bm.manager->GetRefreshLocked(ItemLocation(*priced)));
-    QVERIFY(!f.bm.manager->GetRefreshChecked(ItemLocation(*plain)));
+    QVERIFY(f.bm.manager->getRefreshLocked(ItemLocation(*priced)));
+    QVERIFY(!f.bm.manager->getRefreshChecked(ItemLocation(*plain)));
 
-    f.manager->Update(TabSelection::Checked);
+    f.manager->update(TabSelection::Checked);
     QVERIFY(WorkerFixture::drainUntilIdle());
     QVERIFY(f.hasPendingStashList());
     f.deliverStashList({*priced, *plain});
@@ -6703,7 +6703,7 @@ void WorkerUpdateTest::unloadedSeedKeepsManualTabPrices()
     QSqlDatabase::removeDatabase(connection);
 
     const Buyout price = makeChaosBuyout(7.0);
-    QVERIFY(f.bm.manager->SetTab(tab, price));
+    QVERIFY(f.bm.manager->setTab(tab, price));
 
     f.start();
     f.attachManager();
@@ -6713,17 +6713,17 @@ void WorkerUpdateTest::unloadedSeedKeepsManualTabPrices()
     QVERIFY(!f.status_updates.empty());
     QCOMPARE(f.status_updates.back().message, ready);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({stashOf(tab_json)});
     f.deliverCharacterList({});
     f.deliverStash("stashaaaa1", stashOf(tab_json));
     QCOMPARE(f.refresh_count, 2);
     QCOMPARE(f.manager->items().size(), size_t(1));
 
-    QCOMPARE(f.bm.manager->GetTab(tab), price);
-    const EffectivePrice effective = f.bm.manager->EffectiveTab(tab);
+    QCOMPARE(f.bm.manager->getTab(tab), price);
+    const EffectivePrice effective = f.bm.manager->effectiveTab(tab);
     QCOMPARE(effective.source, PriceSource::ManualTab);
-    const auto postable = f.bm.manager->PostablePrices(f.manager->items());
+    const auto postable = f.bm.manager->postablePrices(f.manager->items());
     QCOMPARE(postable.size(), size_t(1));
     QCOMPARE(postable.front().first->id(), QString("a1"));
     QVERIFY(postable.front().second.value == price.value);
@@ -6746,7 +6746,7 @@ void WorkerUpdateTest::refreshOfOneListKeepsManualPricesOfTheOther()
         QVERIFY(saveCharacterFixture(store->characters(), characterOf(character_json)));
     }
     const Buyout price = makeChaosBuyout(7.0);
-    QVERIFY(f.bm.manager->SetTab(stash_tab, price));
+    QVERIFY(f.bm.manager->setTab(stash_tab, price));
 
     f.start();
     f.attachManager();
@@ -6754,7 +6754,7 @@ void WorkerUpdateTest::refreshOfOneListKeepsManualPricesOfTheOther()
     QCOMPARE(f.last_tabs.size(), size_t(1));
 
     // Refresh the character alone: only the character list is fetched.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(characterOf(character_json))});
+    f.worker->update(TabSelection::Selected, {ItemLocation(characterOf(character_json))});
     QVERIFY(f.hasPendingCharacterList());
     QVERIFY(!f.hasPendingStashList());
     f.deliverCharacterList({characterOf(character_json)});
@@ -6762,17 +6762,17 @@ void WorkerUpdateTest::refreshOfOneListKeepsManualPricesOfTheOther()
     QCOMPARE(f.refresh_count, 2);
     QVERIFY(!f.last_initial);
 
-    f.worker->Update(TabSelection::All);
+    f.worker->update(TabSelection::All);
     f.deliverStashList({stashOf(stash_json)});
     f.deliverCharacterList({characterOf(character_json)});
     f.deliverStash("stashaaaa1", stashOf(stash_json));
     f.deliverCharacter("CharOne", characterOf(character_json));
     QCOMPARE(f.refresh_count, 3);
 
-    QCOMPARE(f.bm.manager->GetTab(stash_tab), price);
-    QCOMPARE(f.bm.manager->EffectiveTab(stash_tab).source, PriceSource::ManualTab);
+    QCOMPARE(f.bm.manager->getTab(stash_tab), price);
+    QCOMPARE(f.bm.manager->effectiveTab(stash_tab).source, PriceSource::ManualTab);
     bool posted = false;
-    for (const auto &[item, buyout] : f.bm.manager->PostablePrices(f.manager->items())) {
+    for (const auto &[item, buyout] : f.bm.manager->postablePrices(f.manager->items())) {
         if (item->id() == "a1") {
             posted = (buyout.value == price.value);
         }
@@ -6854,7 +6854,7 @@ namespace {
         QStringList sources;
         for (const auto &item : items) {
             if (item->id() == id) {
-                sources.append(item->location().fetch_id());
+                sources.append(item->location().fetchId());
             }
         }
         sources.sort();
@@ -6866,7 +6866,7 @@ namespace {
     {
         return static_cast<size_t>(
             std::count_if(items.begin(), items.end(), [&fetch_id](const auto &item) {
-                return item->location().fetch_id() == fetch_id;
+                return item->location().fetchId() == fetch_id;
             }));
     }
 
@@ -6927,9 +6927,9 @@ namespace {
                 continue;
             }
             ids.insert(item->id());
-            if (access.sourceOf(item->id()) != item->location().fetch_id()) {
+            if (access.sourceOf(item->id()) != item->location().fetchId()) {
                 return QString("item %1 is held by '%2' and indexed under '%3'")
-                    .arg(item->id(), item->location().fetch_id(), access.sourceOf(item->id()));
+                    .arg(item->id(), item->location().fetchId(), access.sourceOf(item->id()));
             }
         }
         if (access.indexedIds() != ids.size()) {
@@ -6956,7 +6956,7 @@ void WorkerUpdateTest::movedItemIsPublishedOnceUnderTheTabItWentTo()
     QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.from.id});
     const size_t items_before = f.last_items.size();
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.to)});
     f.deliverStashList({asListed(scene.from), asListed(scene.to)});
     // The selected tab is the only one fetched.
     QCOMPARE(f.callCount(), size_t(2));
@@ -6993,7 +6993,7 @@ void WorkerUpdateTest::sourceThatLosesAnItemGetsItsOwnDelta()
     // What the first tab holds besides the jewel: the objects themselves.
     Items staying;
     for (const auto &item : f.last_items) {
-        if ((item->location().fetch_id() == scene.from.id) && (item->id() != scene.jewel_id)) {
+        if ((item->location().fetchId() == scene.from.id) && (item->id() != scene.jewel_id)) {
             staying.push_back(item);
         }
     }
@@ -7004,7 +7004,7 @@ void WorkerUpdateTest::sourceThatLosesAnItemGetsItsOwnDelta()
     // manager passes on.
     QList<QStringList> published_at_delta;
     QObject::connect(f.manager.get(),
-                     &ItemsManager::TabRefreshed,
+                     &ItemsManager::tabRefreshed,
                      f.manager.get(),
                      [&](const ItemLocation &, const Items &) {
                          published_at_delta.append(
@@ -7014,7 +7014,7 @@ void WorkerUpdateTest::sourceThatLosesAnItemGetsItsOwnDelta()
     // The second tab alone is refreshed. The list renames the first.
     poe::StashTab renamed = asListed(scene.from);
     renamed.name = "Renamed In The Game";
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.to)});
     f.deliverStashList({renamed, asListed(scene.to)});
     f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
     QCOMPARE(f.refresh_count, 2);
@@ -7028,14 +7028,14 @@ void WorkerUpdateTest::sourceThatLosesAnItemGetsItsOwnDelta()
     QCOMPARE(left.refresh_count_at_emit, 1);
     QCOMPARE(went.refresh_count_at_emit, 1);
 
-    QVERIFY(FetchSourceKey::ForLocation(left.location) == stashSource(scene.from.id));
+    QVERIFY(FetchSourceKey::forLocation(left.location) == stashSource(scene.from.id));
     QCOMPARE(left.location.id(), scene.from.id);
-    QCOMPARE(left.location.tab_label(), QString("Renamed In The Game"));
+    QCOMPARE(left.location.tabLabel(), QString("Renamed In The Game"));
     Items left_items = left.items;
     std::sort(left_items.begin(), left_items.end());
     QVERIFY(left_items == staying);
 
-    QVERIFY(FetchSourceKey::ForLocation(went.location) == stashSource(scene.to.id));
+    QVERIFY(FetchSourceKey::forLocation(went.location) == stashSource(scene.to.id));
     QCOMPARE(went.items.size(), size_t(4));
     QCOMPARE(sourcesHolding(went.items, scene.jewel_id), QStringList{scene.to.id});
 
@@ -7074,7 +7074,7 @@ void WorkerUpdateTest::itemMovesFromATabToACharacterAndBack()
     carried.x = 11;
     carried.y = 4;
     carrying.inventory->push_back(carried);
-    f.worker->Update(TabSelection::Selected, {ItemLocation(character)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(character)});
     QVERIFY(!f.hasPendingStashList());
     f.deliverCharacterList({asListed(character)});
     QVERIFY(f.hasPendingCharacter(character.name));
@@ -7083,12 +7083,12 @@ void WorkerUpdateTest::itemMovesFromATabToACharacterAndBack()
     QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{character.id});
     QCOMPARE(f.last_items.size(), items_before);
     QCOMPARE(f.deltas.size(), size_t(2));
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(scene.from.id));
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[0].location) == stashSource(scene.from.id));
     QCOMPARE(f.deltas[0].items.size(), size_t(2));
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[1].location) == character_source);
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[1].location) == character_source);
 
     // And back into the tab, as the tab's own reply has it.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.from)});
     QVERIFY(!f.hasPendingCharacterList());
     f.deliverStashList({asListed(scene.from)});
     f.deliverStash(scene.from.id, scene.from);
@@ -7096,10 +7096,10 @@ void WorkerUpdateTest::itemMovesFromATabToACharacterAndBack()
     QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.from.id});
     QCOMPARE(f.last_items.size(), items_before);
     QCOMPARE(f.deltas.size(), size_t(4));
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[2].location) == character_source);
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[2].location) == character_source);
     QCOMPARE(f.deltas[2].location.character(), character.name);
     QCOMPARE(sourcesHolding(f.deltas[2].items, scene.jewel_id), QStringList{});
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[3].location) == stashSource(scene.from.id));
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[3].location) == stashSource(scene.from.id));
     QCOMPARE(indexFault(f.access()), QString());
 }
 
@@ -7130,7 +7130,7 @@ void WorkerUpdateTest::itemsLeavingTwoTabsInOneReplyLeaveBoth()
     QCOMPARE(heldBy(f.last_items, scene.to.id), size_t(3));
     const size_t items_before = f.last_items.size();
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*third)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*third)});
     f.deliverStashList({asListed(scene.from), asListed(scene.to), asListed(*third)});
     QCOMPARE(f.callCount(), size_t(2));
     f.deliverStash(third->id,
@@ -7147,10 +7147,10 @@ void WorkerUpdateTest::itemsLeavingTwoTabsInOneReplyLeaveBoth()
 
     // Three deltas: the two tabs that lost items, then the reply's own.
     QCOMPARE(f.deltas.size(), size_t(3));
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[2].location) == stashSource(third->id));
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[2].location) == stashSource(third->id));
     const auto deltaFor = [&f](const QString &id) -> const WorkerFixture::DeltaRecord * {
         for (size_t i = 0; i < 2; ++i) {
-            if (FetchSourceKey::ForLocation(f.deltas[i].location) == stashSource(id)) {
+            if (FetchSourceKey::forLocation(f.deltas[i].location) == stashSource(id)) {
                 return &f.deltas[i];
             }
         }
@@ -7160,7 +7160,7 @@ void WorkerUpdateTest::itemsLeavingTwoTabsInOneReplyLeaveBoth()
     const auto *lessened = deltaFor(scene.to.id);
     QVERIFY(emptied && lessened);
     QVERIFY(emptied->items.empty());
-    QCOMPARE(emptied->location.tab_label(), scene.from.name);
+    QCOMPARE(emptied->location.tabLabel(), scene.from.name);
     QCOMPARE(lessened->items.size(), size_t(2));
     QCOMPARE(sourcesHolding(lessened->items, belt_id), QStringList{});
 
@@ -7192,7 +7192,7 @@ void WorkerUpdateTest::itemLeavingAMapChildGetsItsDeltaUnderTheMapTab()
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
     QCOMPARE(sourcesHolding(f.last_items, *map.id), QStringList{child->id});
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(*tab)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(*tab)});
     f.deliverStashList({listed_parent, asListed(*tab)});
     QCOMPARE(f.callCount(), size_t(2));
     f.deliverStash(tab->id, holding(*tab, map, 0, 0));
@@ -7200,11 +7200,11 @@ void WorkerUpdateTest::itemLeavingAMapChildGetsItsDeltaUnderTheMapTab()
     QCOMPARE(sourcesHolding(f.last_items, *map.id), QStringList{tab->id});
 
     QCOMPARE(f.deltas.size(), size_t(2));
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(child->id));
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[0].location) == stashSource(child->id));
     QCOMPARE(f.deltas[0].location.id(), parent->id);
-    QCOMPARE(f.deltas[0].location.tab_label(), parent->name);
+    QCOMPARE(f.deltas[0].location.tabLabel(), parent->name);
     QVERIFY(f.deltas[0].items.empty());
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[1].location) == stashSource(tab->id));
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[1].location) == stashSource(tab->id));
     // A reply of an ordinary tab reconciles no children of the map tab.
     QCOMPARE(f.reconciles.size(), size_t(1));
     QCOMPARE(f.reconciles[0].parent.id(), tab->id);
@@ -7238,14 +7238,14 @@ void WorkerUpdateTest::movedItemIsNeverPublishedTwiceWhenBothItsTabsAreFetched()
 
     QList<QStringList> published_at_delta;
     QObject::connect(f.manager.get(),
-                     &ItemsManager::TabRefreshed,
+                     &ItemsManager::tabRefreshed,
                      f.manager.get(),
                      [&](const ItemLocation &, const Items &) {
                          published_at_delta.append(
                              sourcesHolding(f.manager->items(), scene.jewel_id));
                      });
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
     f.deliverStashList({asListed(scene.from), asListed(scene.to)});
     QVERIFY(f.hasPendingStash(scene.from.id));
     QVERIFY(f.hasPendingStash(scene.to.id));
@@ -7289,7 +7289,7 @@ void WorkerUpdateTest::itemInTwoRepliesOfOneUpdateIsWhereTheLaterReplyHasIt()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
     f.deliverStashList({asListed(scene.from), asListed(scene.to)});
     const poe::StashTab second_with_it = holding(scene.to, scene.jewel, 0, 0);
     if (second_tab_answers_last) {
@@ -7321,7 +7321,7 @@ void WorkerUpdateTest::failedUpdateKeepsTheMoveItsAcceptedReplyMade()
     f.attachManager();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
     f.deliverStashList({asListed(scene.from), asListed(scene.to)});
     f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
     f.failStash(scene.from.id);
@@ -7425,13 +7425,13 @@ void WorkerUpdateTest::replyThatIsNotAcceptedMovesNothing()
 
     const poe::StashTab went = holding(scene.to, scene.jewel, 0, 0);
     if (update_is_over) {
-        f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
+        f.worker->update(TabSelection::Selected, {ItemLocation(scene.from), ItemLocation(scene.to)});
         f.deliverStashList({asListed(scene.from), asListed(scene.to)});
         f.failStash(scene.from.id);
         QCOMPARE(f.api.stoppedStragglerCount(), size_t(1));
         f.resolveStragglerStash(scene.to.id, went);
     } else {
-        f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+        f.worker->update(TabSelection::Selected, {ItemLocation(scene.to)});
         f.deliverStashList({asListed(scene.from), asListed(scene.to)});
         f.access().setItemBuildFaultHook(
             [] { throw std::runtime_error("the item build exploded"); });
@@ -7471,7 +7471,7 @@ void WorkerUpdateTest::itemWithoutAnIdStaysInBothSources()
     QCOMPARE(f.access().indexedIds(), size_t(5));
     QCOMPARE(f.access().sourceOf(QString()), QString());
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(second)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(second)});
     f.deliverStashList({asListed(first), asListed(second)});
     f.deliverStash(second.id, second);
     QCOMPARE(f.refresh_count, 2);
@@ -7479,10 +7479,10 @@ void WorkerUpdateTest::itemWithoutAnIdStaysInBothSources()
     QCOMPARE(sourcesHolding(f.last_items, QString()), (QStringList{first.id, second.id}));
     QCOMPARE(f.last_items.size(), size_t(7));
     QCOMPARE(f.deltas.size(), size_t(1));
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(second.id));
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[0].location) == stashSource(second.id));
     QCOMPARE(f.access().sourceOf(QString()), QString());
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(first)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(first)});
     f.deliverStashList({asListed(first), asListed(second)});
     f.deliverStash(first.id, first);
     QCOMPARE(f.refresh_count, 3);
@@ -7490,7 +7490,7 @@ void WorkerUpdateTest::itemWithoutAnIdStaysInBothSources()
     QCOMPARE(sourcesHolding(f.last_items, QString()), (QStringList{first.id, second.id}));
     QCOMPARE(f.last_items.size(), size_t(7));
     QCOMPARE(f.deltas.size(), size_t(2));
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[1].location) == stashSource(first.id));
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[1].location) == stashSource(first.id));
     QCOMPARE(f.access().sourceOf(QString()), QString());
     QCOMPARE(indexFault(f.access()), QString());
 }
@@ -7514,20 +7514,20 @@ void WorkerUpdateTest::itemOfADeletedTabIsPublishedTwiceUntilTheSnapshot()
 
     QList<QStringList> published_at_delta;
     QObject::connect(f.manager.get(),
-                     &ItemsManager::TabRefreshed,
+                     &ItemsManager::tabRefreshed,
                      f.manager.get(),
                      [&](const ItemLocation &, const Items &) {
                          published_at_delta.append(
                              sourcesHolding(f.manager->items(), scene.jewel_id));
                      });
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.to)});
     f.deliverStashList({asListed(scene.to)});
     f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
     QCOMPARE(f.refresh_count, 2);
 
     QCOMPARE(f.deltas.size(), size_t(1));
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(scene.to.id));
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[0].location) == stashSource(scene.to.id));
     QCOMPARE(published_at_delta, (QList<QStringList>{{scene.from.id, scene.to.id}}));
 
     QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
@@ -7585,17 +7585,17 @@ void WorkerUpdateTest::
     // the manager passes on.
     QStringList published;
     QObject::connect(f.manager.get(),
-                     &ItemsManager::TabRefreshed,
+                     &ItemsManager::tabRefreshed,
                      f.manager.get(),
                      [&](const ItemLocation &location, const Items &) {
                          published.append(
                              QString("%1: jewel in %2, belt in %3")
-                                 .arg(location.fetch_id())
+                                 .arg(location.fetchId())
                                  .arg(sourcesHolding(f.manager->items(), scene.jewel_id).size())
                                  .arg(sourcesHolding(f.manager->items(), belt_id).size()));
                      });
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to), ItemLocation(*third)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.to), ItemLocation(*third)});
     f.deliverStashList({asListed(scene.from), asListed(scene.to), asListed(*third)});
     QVERIFY(f.hasPendingStash(scene.to.id));
     QVERIFY(f.hasPendingStash(third->id));
@@ -7610,11 +7610,11 @@ void WorkerUpdateTest::
     } in_slot;
     QMetaObject::Connection once;
     once = QObject::connect(f.worker.get(),
-                            &RefreshWorker::TabRefreshed,
+                            &RefreshWorker::tabRefreshed,
                             f.worker.get(),
                             [&](const ItemLocation &location, const Items &) {
                                 QObject::disconnect(once);
-                                if (location.fetch_id() != scene.from.id) {
+                                if (location.fetchId() != scene.from.id) {
                                     return;
                                 }
                                 f.api.resolveStash(f.api.pendingStash(third->id),
@@ -7683,7 +7683,7 @@ void WorkerUpdateTest::failureAfterTheDeltaOfATabThatLostAnItemLeavesTheWorkersI
     f.attachManager();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.to)});
     f.deliverStashList({asListed(scene.from), asListed(scene.to)});
     f.access().setFaultHook([] { throw std::runtime_error("a slot of the delta exploded"); });
     f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
@@ -7693,7 +7693,7 @@ void WorkerUpdateTest::failureAfterTheDeltaOfATabThatLostAnItemLeavesTheWorkersI
     QVERIFY(std::holds_alternative<FailedRefresh>(f.terminals[0].outcome));
     QCOMPARE(f.refresh_count, 1);
     QCOMPARE(f.deltas.size(), size_t(1));
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas[0].location) == stashSource(scene.from.id));
+    QVERIFY(FetchSourceKey::forLocation(f.deltas[0].location) == stashSource(scene.from.id));
 
     // The worker holds the jewel where the accepted reply has it.
     QCOMPARE(sourcesHolding(f.access().items(), scene.jewel_id), QStringList{scene.to.id});
@@ -7705,7 +7705,7 @@ void WorkerUpdateTest::failureAfterTheDeltaOfATabThatLostAnItemLeavesTheWorkersI
 
     // The next update that completes publishes what the worker holds, though
     // it does not fetch the second tab.
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.from)});
     f.deliverStashList({asListed(scene.from), asListed(scene.to)});
     f.deliverStash(scene.from.id, lacking(scene.from, scene.jewel_id));
     QCOMPARE(f.refresh_count, 2);
@@ -7732,7 +7732,7 @@ void WorkerUpdateTest::itemGoneFromItsTabIsForgottenByTheIndex()
     QCOMPARE(f.access().sourceOf(scene.jewel_id), scene.from.id);
     const size_t indexed_before = f.access().indexedIds();
 
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.from)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.from)});
     f.deliverStashList({asListed(scene.from), asListed(scene.to)});
     f.deliverStash(scene.from.id, lacking(scene.from, scene.jewel_id));
     QCOMPARE(f.refresh_count, 2);
@@ -7742,12 +7742,12 @@ void WorkerUpdateTest::itemGoneFromItsTabIsForgottenByTheIndex()
     QCOMPARE(indexFault(f.access()), QString());
 
     const size_t deltas_before = f.deltas.size();
-    f.worker->Update(TabSelection::Selected, {ItemLocation(scene.to)});
+    f.worker->update(TabSelection::Selected, {ItemLocation(scene.to)});
     f.deliverStashList({asListed(scene.from), asListed(scene.to)});
     f.deliverStash(scene.to.id, holding(scene.to, scene.jewel, 0, 0));
     QCOMPARE(f.refresh_count, 3);
     QCOMPARE(f.deltas.size(), deltas_before + 1);
-    QVERIFY(FetchSourceKey::ForLocation(f.deltas.back().location) == stashSource(scene.to.id));
+    QVERIFY(FetchSourceKey::forLocation(f.deltas.back().location) == stashSource(scene.to.id));
     QCOMPARE(sourcesHolding(f.last_items, scene.jewel_id), QStringList{scene.to.id});
     QCOMPARE(sourcesHolding(f.manager->items(), scene.jewel_id), QStringList{scene.to.id});
     QCOMPARE(f.access().indexedIds(), indexed_before);
@@ -7783,7 +7783,7 @@ void WorkerUpdateTest::replyDoesNotLayTheWholeIndexOutAgain()
 
     int refreshes = 1;
     const auto refresh = [&](const poe::StashTab &tab) {
-        f.worker->Update(TabSelection::Selected, {ItemLocation(tab)});
+        f.worker->update(TabSelection::Selected, {ItemLocation(tab)});
         f.deliverStashList({asListed(scene.from), asListed(large)});
         f.deliverStash(tab.id, tab);
         QCOMPARE(f.refresh_count, ++refreshes);

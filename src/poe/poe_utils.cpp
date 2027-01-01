@@ -31,7 +31,7 @@ namespace {
     constexpr const char *kOAuthListCharactersEndpointPoe2 = "List Characters (poe2)";
     constexpr const char *kOAuthGetCharacterEndpointPoe2 = "Get Character (poe2)";
 
-    bool HasCharacterPoliciesOfItsOwn(const QString &realm)
+    bool hasCharacterPoliciesOfItsOwn(const QString &realm)
     {
         return realm == "poe2";
     }
@@ -42,7 +42,7 @@ namespace {
     constexpr const char *kLeagueListUrl
         = "https://api.pathofexile.com/leagues?type=main&compact=1";
 
-    QNetworkRequest MakeApiRequest(const QUrl &url)
+    QNetworkRequest makeApiRequest(const QUrl &url)
     {
         QNetworkRequest request{url};
         request.setTransferTimeout(kPoeApiTimeout);
@@ -54,11 +54,11 @@ namespace {
     // the realm is not known to serve `service`. The four OAuth requests
     // below get their realm from here, so none can name a realm without
     // asking.
-    std::optional<QString> OAuthUrlOf(const char *base,
+    std::optional<QString> oauthUrlOf(const char *base,
                                       const QString &realm,
                                       poe::RealmService service)
     {
-        if (!poe::RealmServes(realm, service)) {
+        if (!poe::realmServes(realm, service)) {
             return std::nullopt;
         }
         QString url(base);
@@ -70,44 +70,44 @@ namespace {
 
 } // namespace
 
-std::optional<poe::LabelledRequest> poe::MakeStashListRequest(const QString &realm,
+std::optional<poe::LabelledRequest> poe::makeStashListRequest(const QString &realm,
                                                               const QString &league)
 {
     static const QString endpoint{kOauthListStashesEndpoint};
 
-    std::optional<QString> url = OAuthUrlOf(kOAuthListStashesUrl, realm, RealmService::Stashes);
+    std::optional<QString> url = oauthUrlOf(kOAuthListStashesUrl, realm, RealmService::Stashes);
     if (!url) {
         return std::nullopt;
     }
     *url += "/" + league;
 
-    return LabelledRequest{endpoint, MakeApiRequest(QUrl(*url))};
+    return LabelledRequest{endpoint, makeApiRequest(QUrl(*url))};
 }
 
-std::optional<poe::LabelledRequest> poe::MakeCharacterListRequest(const QString &realm)
+std::optional<poe::LabelledRequest> poe::makeCharacterListRequest(const QString &realm)
 {
     static const QString endpoint{kOAuthListCharactersEndpoint};
     static const QString poe2_endpoint{kOAuthListCharactersEndpointPoe2};
 
-    const std::optional<QString> url = OAuthUrlOf(kOAuthListCharactersUrl,
+    const std::optional<QString> url = oauthUrlOf(kOAuthListCharactersUrl,
                                                   realm,
                                                   RealmService::Characters);
     if (!url) {
         return std::nullopt;
     }
 
-    return LabelledRequest{HasCharacterPoliciesOfItsOwn(realm) ? poe2_endpoint : endpoint,
-                           MakeApiRequest(QUrl(*url))};
+    return LabelledRequest{hasCharacterPoliciesOfItsOwn(realm) ? poe2_endpoint : endpoint,
+                           makeApiRequest(QUrl(*url))};
 }
 
-std::optional<poe::LabelledRequest> poe::MakeStashRequest(const QString &realm,
+std::optional<poe::LabelledRequest> poe::makeStashRequest(const QString &realm,
                                                           const QString &league,
                                                           const QString &stash_id,
                                                           const QString &substash_id)
 {
     static const QString endpoint{kOAuthGetStashEndpoint};
 
-    std::optional<QString> url = OAuthUrlOf(kOAuthGetStashUrl, realm, RealmService::Stashes);
+    std::optional<QString> url = oauthUrlOf(kOAuthGetStashUrl, realm, RealmService::Stashes);
     if (!url) {
         return std::nullopt;
     }
@@ -117,32 +117,32 @@ std::optional<poe::LabelledRequest> poe::MakeStashRequest(const QString &realm,
         *url += "/" + substash_id;
     }
 
-    return LabelledRequest{endpoint, MakeApiRequest(QUrl(*url))};
+    return LabelledRequest{endpoint, makeApiRequest(QUrl(*url))};
 }
 
-std::optional<poe::LabelledRequest> poe::MakeCharacterRequest(const QString &realm,
+std::optional<poe::LabelledRequest> poe::makeCharacterRequest(const QString &realm,
                                                               const QString &name)
 {
     static const QString endpoint{kOAuthGetCharacterEndpoint};
     static const QString poe2_endpoint{kOAuthGetCharacterEndpointPoe2};
 
-    std::optional<QString> url = OAuthUrlOf(kOAuthGetCharacterUrl, realm, RealmService::Characters);
+    std::optional<QString> url = oauthUrlOf(kOAuthGetCharacterUrl, realm, RealmService::Characters);
     if (!url) {
         return std::nullopt;
     }
     *url += "/" + name;
 
-    return LabelledRequest{HasCharacterPoliciesOfItsOwn(realm) ? poe2_endpoint : endpoint,
-                           MakeApiRequest(QUrl(*url))};
+    return LabelledRequest{hasCharacterPoliciesOfItsOwn(realm) ? poe2_endpoint : endpoint,
+                           makeApiRequest(QUrl(*url))};
 }
 
-std::optional<poe::LabelledRequest> poe::MakeLegacyStashIndexRequest(const QString &account,
+std::optional<poe::LabelledRequest> poe::makeLegacyStashIndexRequest(const QString &account,
                                                                      const QString &realm,
                                                                      const QString &league)
 {
     static const QString endpoint{kLegacyStashIndexUrl};
 
-    if (!RealmServes(realm, RealmService::LegacyStashIndex)) {
+    if (!realmServes(realm, RealmService::LegacyStashIndex)) {
         return std::nullopt;
     }
 
@@ -156,12 +156,12 @@ std::optional<poe::LabelledRequest> poe::MakeLegacyStashIndexRequest(const QStri
     QUrl url(endpoint);
     url.setQuery(query);
 
-    return LabelledRequest{endpoint, MakeApiRequest(url)};
+    return LabelledRequest{endpoint, makeApiRequest(url)};
 }
 
-std::optional<QNetworkRequest> poe::MakeLeagueListRequest(const QString &realm)
+std::optional<QNetworkRequest> poe::makeLeagueListRequest(const QString &realm)
 {
-    if (!RealmServes(realm, RealmService::LeagueList)) {
+    if (!realmServes(realm, RealmService::LeagueList)) {
         return std::nullopt;
     }
 
@@ -171,5 +171,5 @@ std::optional<QNetworkRequest> poe::MakeLeagueListRequest(const QString &realm)
     query.addQueryItem("realm", realm);
     url.setQuery(query);
 
-    return MakeApiRequest(url);
+    return makeApiRequest(url);
 }

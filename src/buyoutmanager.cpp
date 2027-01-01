@@ -24,20 +24,20 @@ BuyoutManager::BuyoutManager(LeagueSettings &league_settings, BuyoutRepo &repo)
     , m_repo(repo)
     , m_save_needed(false)
 {
-    Load();
+    load();
 }
 
 BuyoutManager::~BuyoutManager()
 {
-    Save();
+    save();
 }
 
-void BuyoutManager::BeginBatch()
+void BuyoutManager::beginBatch()
 {
     ++m_batch_depth;
 }
 
-void BuyoutManager::EndBatch()
+void BuyoutManager::endBatch()
 {
     if (m_batch_depth <= 0) {
         spdlog::error("BuyoutManager: EndBatch() without a matching BeginBatch()");
@@ -47,11 +47,11 @@ void BuyoutManager::EndBatch()
     // Only the outermost boundary emits (M3 D1): an inner pass or command
     // boundary leaves its accumulated scope for the enclosing batch.
     if (--m_batch_depth == 0) {
-        EmitPendingChanges();
+        emitPendingChanges();
     }
 }
 
-void BuyoutManager::RecordChange(ChangeScope scope, const QString &id)
+void BuyoutManager::recordChange(ChangeScope scope, const QString &id)
 {
     switch (scope) {
     case ChangeScope::Item:
@@ -70,20 +70,20 @@ void BuyoutManager::RecordChange(ChangeScope scope, const QString &id)
     // A mutation with no batch open is its own outer boundary: immediacy
     // is the default; batching is opted into by commands and passes.
     if (m_batch_depth == 0) {
-        EmitPendingChanges();
+        emitPendingChanges();
     }
 }
 
-void BuyoutManager::EmitPendingChanges()
+void BuyoutManager::emitPendingChanges()
 {
-    if (m_pending_changes.IsEmpty()) {
+    if (m_pending_changes.isEmpty()) {
         return;
     }
     const BuyoutChangeSet changes = std::exchange(m_pending_changes, {});
-    emit BuyoutsChanged(changes);
+    emit buyoutsChanged(changes);
 }
 
-bool BuyoutManager::Set(const Item &item, const Buyout &buyout)
+bool BuyoutManager::set(const Item &item, const Buyout &buyout)
 {
     // Nothing is written while the buyouts are not loaded (#257): the map
     // then lacks the user's prices, and a pricing pass that saw "no price"
@@ -96,7 +96,7 @@ bool BuyoutManager::Set(const Item &item, const Buyout &buyout)
 
     const auto it = m_buyouts.find(item.id());
     // "Inherit" is no price of its own: the row goes, as a cleared one does.
-    if (buyout.IsNull() || (buyout.type == Buyout::BUYOUT_TYPE_INHERIT)) {
+    if (buyout.isNull() || (buyout.type == Buyout::BUYOUT_TYPE_INHERIT)) {
         // Only touch the database when the manager holds an entry to clear:
         // clearing the price of items that have none of their own would
         // otherwise issue one no-op DELETE per item (F52).
@@ -110,7 +110,7 @@ bool BuyoutManager::Set(const Item &item, const Buyout &buyout)
             return false;
         }
         m_buyouts.erase(it);
-        RecordChange(ChangeScope::Item, item.id());
+        recordChange(ChangeScope::Item, item.id());
         return true;
     }
 
@@ -126,11 +126,11 @@ bool BuyoutManager::Set(const Item &item, const Buyout &buyout)
         return false;
     }
     m_buyouts[item.id()] = buyout;
-    RecordChange(ChangeScope::Item, item.id());
+    recordChange(ChangeScope::Item, item.id());
     return true;
 }
 
-Buyout BuyoutManager::Get(const Item &item) const
+Buyout BuyoutManager::get(const Item &item) const
 {
     const auto &it = m_buyouts.find(item.id());
     return (it != m_buyouts.end()) ? it->second : Buyout();
@@ -145,10 +145,10 @@ namespace {
     // refusing it.
     PriceSource sourceOf(const Buyout &stored, bool item_row)
     {
-        if (stored.IsGameSet()) {
+        if (stored.isGameSet()) {
             return (stored.inherited || !item_row) ? PriceSource::TabName : PriceSource::Note;
         }
-        if (stored.IsNull() || (stored.type == Buyout::BUYOUT_TYPE_INHERIT)) {
+        if (stored.isNull() || (stored.type == Buyout::BUYOUT_TYPE_INHERIT)) {
             return PriceSource::None;
         }
         if (stored.inherited || !item_row) {
@@ -159,52 +159,52 @@ namespace {
 
 } // namespace
 
-EffectivePrice BuyoutManager::Effective(const Item &item) const
+EffectivePrice BuyoutManager::effective(const Item &item) const
 {
     // On a guardian or the Wickerman the item cannot be listed for sale: it
     // has no price, whatever its note, a price set on it or its character's
     // says (#418). A stored price stays stored, and is in force again once
     // the item is taken out.
-    if (!item.location().CanBeListed()) {
+    if (!item.location().canBeListed()) {
         return EffectivePrice{.buyout = Buyout(), .source = PriceSource::Unlistable};
     }
-    if (item.HasNotePrice()) {
-        return EffectivePrice{.buyout = item.note_price(), .source = PriceSource::Note};
+    if (item.hasNotePrice()) {
+        return EffectivePrice{.buyout = item.notePrice(), .source = PriceSource::Note};
     }
-    return WithoutNote(item);
+    return withoutNote(item);
 }
 
-EffectivePrice BuyoutManager::WithoutNote(const Item &item) const
+EffectivePrice BuyoutManager::withoutNote(const Item &item) const
 {
     // The price set on the item in Acquisition; else its tab's, read now by
     // the tab's id, which marks it inherited and keeps the tab price's
     // source and date.
-    EffectivePrice price{.buyout = Get(item), .source = PriceSource::None};
+    EffectivePrice price{.buyout = get(item), .source = PriceSource::None};
     price.source = sourceOf(price.buyout, true);
     if (price.source != PriceSource::None) {
         return price;
     }
-    EffectivePrice tab = EffectiveTab(item.location(), item.Stacks());
-    if (tab.buyout.IsActive()) {
+    EffectivePrice tab = effectiveTab(item.location(), item.stacks());
+    if (tab.buyout.isActive()) {
         tab.buyout.inherited = true;
         return tab;
     }
     return price;
 }
 
-bool BuyoutManager::NoteWithholds(const Item &item) const
+bool BuyoutManager::noteWithholds(const Item &item) const
 {
-    const EffectivePrice price = Effective(item);
+    const EffectivePrice price = effective(item);
     return (price.source == PriceSource::Note) && (price.buyout.type == Buyout::BUYOUT_TYPE_IGNORE)
-           && WithoutNote(item).IsPostable();
+           && withoutNote(item).isPostable();
 }
 
-EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location) const
+EffectivePrice BuyoutManager::effectiveTab(const ItemLocation &location) const
 {
-    return EffectiveTab(location, true);
+    return effectiveTab(location, true);
 }
 
-EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location, bool by_the_lot) const
+EffectivePrice BuyoutManager::effectiveTab(const ItemLocation &location, bool by_the_lot) const
 {
     // The tab name's price; else the price set on the tab in Acquisition.
     // A name that is a ratio prices the tab, and of its items those sold by
@@ -214,7 +214,7 @@ EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location, bool by
         return EffectivePrice{};
     }
     const TabPrices &prices = it->second;
-    if (prices.named && (by_the_lot || !prices.named->IsRatio())) {
+    if (prices.named && (by_the_lot || !prices.named->isRatio())) {
         return EffectivePrice{.buyout = *prices.named, .source = PriceSource::TabName};
     }
     if (!prices.manual) {
@@ -223,7 +223,7 @@ EffectivePrice BuyoutManager::EffectiveTab(const ItemLocation &location, bool by
     return EffectivePrice{.buyout = *prices.manual, .source = sourceOf(*prices.manual, false)};
 }
 
-std::vector<std::pair<std::shared_ptr<Item>, Buyout>> BuyoutManager::PostablePrices(
+std::vector<std::pair<std::shared_ptr<Item>, Buyout>> BuyoutManager::postablePrices(
     const Items &items, std::vector<ItemInTwoTabs> *held_back) const
 {
     // By id: one id can have two published copies, when the tab or
@@ -235,8 +235,8 @@ std::vector<std::pair<std::shared_ptr<Item>, Buyout>> BuyoutManager::PostablePri
     std::vector<std::pair<std::shared_ptr<Item>, Buyout>> postable;
     std::unordered_map<QString, ItemInTwoTabs> copies;
     for (const auto &item : items) {
-        EffectivePrice price = Effective(*item);
-        if (price.IsPostable()) {
+        EffectivePrice price = effective(*item);
+        if (price.isPostable()) {
             // Items without an id (#655) are not copies of each other.
             if (!item->id().isEmpty()) {
                 copies[item->id()].item = item;
@@ -263,13 +263,13 @@ std::vector<std::pair<std::shared_ptr<Item>, Buyout>> BuyoutManager::PostablePri
     return postable;
 }
 
-Buyout BuyoutManager::GetTab(const ItemLocation &location) const
+Buyout BuyoutManager::getTab(const ItemLocation &location) const
 {
     const auto it = m_tab_prices.find(location.id());
     return ((it != m_tab_prices.end()) && it->second.manual) ? *it->second.manual : Buyout();
 }
 
-bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
+bool BuyoutManager::setTab(const ItemLocation &location, const Buyout &buyout)
 {
     // Same rules as Set(): no writes unless loaded (#257), no no-op deletes
     // (F52), and the map changes only after the database did.
@@ -282,7 +282,7 @@ bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
     const auto it = m_tab_prices.find(location.id());
     const bool stored = (it != m_tab_prices.end()) && it->second.manual.has_value();
     // "Inherit" is no price of its own: the row goes, as a cleared one does.
-    if (buyout.IsNull() || (buyout.type == Buyout::BUYOUT_TYPE_INHERIT)) {
+    if (buyout.isNull() || (buyout.type == Buyout::BUYOUT_TYPE_INHERIT)) {
         if (!stored) {
             return true;
         }
@@ -293,7 +293,7 @@ bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
         if (!it->second.named) {
             m_tab_prices.erase(it);
         }
-        RecordChange(ChangeScope::Tab, location.id());
+        recordChange(ChangeScope::Tab, location.id());
         return true;
     }
 
@@ -304,12 +304,12 @@ bool BuyoutManager::SetTab(const ItemLocation &location, const Buyout &buyout)
         return false;
     }
     m_tab_prices[location.id()].manual = buyout;
-    RecordChange(ChangeScope::Tab, location.id());
+    recordChange(ChangeScope::Tab, location.id());
     return true;
 }
 
-BuyoutImportResult BuyoutManager::Import(std::vector<ItemBuyoutWrite> items,
-                                         std::vector<LocationBuyoutWrite> locations)
+BuyoutImportResult BuyoutManager::importBuyouts(std::vector<ItemBuyoutWrite> items,
+                                                std::vector<LocationBuyoutWrite> locations)
 {
     // An imported price is the user's own. One marked inherited would be
     // written and shown, then left out by the next read of the stored
@@ -343,14 +343,14 @@ BuyoutImportResult BuyoutManager::Import(std::vector<ItemBuyoutWrite> items,
         if (saved.item_results.at(index) == BuyoutSaveResult::Saved) {
             const ItemBuyoutWrite &write = items.at(index);
             m_buyouts[write.item_id] = write.buyout;
-            RecordChange(ChangeScope::Item, write.item_id);
+            recordChange(ChangeScope::Item, write.item_id);
         }
     }
     for (std::size_t index = 0; index < locations.size(); ++index) {
         if (saved.location_results.at(index) == BuyoutSaveResult::Saved) {
             const LocationBuyoutWrite &write = locations.at(index);
             m_tab_prices[write.location_id].manual = write.buyout;
-            RecordChange(ChangeScope::Tab, write.location_id);
+            recordChange(ChangeScope::Tab, write.location_id);
         }
     }
     result.status = BuyoutImportResult::Status::Imported;
@@ -359,7 +359,7 @@ BuyoutImportResult BuyoutManager::Import(std::vector<ItemBuyoutWrite> items,
     return result;
 }
 
-std::optional<StoredBuyouts> BuyoutManager::Stored() const
+std::optional<StoredBuyouts> BuyoutManager::stored() const
 {
     if (!m_loaded) {
         return std::nullopt;
@@ -373,9 +373,9 @@ std::optional<StoredBuyouts> BuyoutManager::Stored() const
     return stored;
 }
 
-bool BuyoutManager::SetRefreshChecked(const ItemLocation &loc, bool value)
+bool BuyoutManager::setRefreshChecked(const ItemLocation &loc, bool value)
 {
-    if (!loc.IsValid() || GetRefreshLocked(loc)) {
+    if (!loc.isValid() || getRefreshLocked(loc)) {
         return false;
     }
     m_save_needed = true;
@@ -383,19 +383,19 @@ bool BuyoutManager::SetRefreshChecked(const ItemLocation &loc, bool value)
     return true;
 }
 
-bool BuyoutManager::GetRefreshChecked(const ItemLocation &loc) const
+bool BuyoutManager::getRefreshChecked(const ItemLocation &loc) const
 {
     auto it = m_refresh_checked.find(loc.id());
     bool refresh_checked = (it != m_refresh_checked.end()) ? it->second : true;
-    return (refresh_checked || GetRefreshLocked(loc));
+    return (refresh_checked || getRefreshLocked(loc));
 }
 
-bool BuyoutManager::GetRefreshLocked(const ItemLocation &loc) const
+bool BuyoutManager::getRefreshLocked(const ItemLocation &loc) const
 {
     return m_refresh_locked.contains(loc.id());
 }
 
-void BuyoutManager::SetRefreshLocks(std::set<QString> tab_ids)
+void BuyoutManager::setRefreshLocks(std::set<QString> tab_ids)
 {
     // The change is the symmetric difference of the old set and the new.
     const BuyoutBatch batch(*this);
@@ -403,21 +403,21 @@ void BuyoutManager::SetRefreshLocks(std::set<QString> tab_ids)
     std::ranges::set_symmetric_difference(m_refresh_locked, tab_ids, std::back_inserter(changed));
     m_refresh_locked = std::move(tab_ids);
     for (const QString &id : changed) {
-        RecordChange(ChangeScope::RefreshLock, id);
+        recordChange(ChangeScope::RefreshLock, id);
     }
 }
 
-void BuyoutManager::AddRefreshLocks(const std::set<QString> &tab_ids)
+void BuyoutManager::addRefreshLocks(const std::set<QString> &tab_ids)
 {
     const BuyoutBatch batch(*this);
     for (const QString &id : tab_ids) {
         if (m_refresh_locked.insert(id).second) {
-            RecordChange(ChangeScope::RefreshLock, id);
+            recordChange(ChangeScope::RefreshLock, id);
         }
     }
 }
 
-QString BuyoutManager::Serialize(const std::unordered_map<QString, bool> &obj)
+QString BuyoutManager::serialize(const std::unordered_map<QString, bool> &obj)
 {
     const auto result = glz::write_json(obj);
     if (!result) {
@@ -428,7 +428,7 @@ QString BuyoutManager::Serialize(const std::unordered_map<QString, bool> &obj)
     return QString::fromStdString(*result);
 }
 
-void BuyoutManager::Deserialize(const QString &data, std::unordered_map<QString, bool> &obj)
+void BuyoutManager::deserialize(const QString &data, std::unordered_map<QString, bool> &obj)
 {
     obj.clear();
 
@@ -451,27 +451,27 @@ void BuyoutManager::Deserialize(const QString &data, std::unordered_map<QString,
     }
 }
 
-void BuyoutManager::Save()
+void BuyoutManager::save()
 {
     // A write that failed is tried again by the next save (#458).
-    if (m_save_needed && m_league_settings.setRefreshChecked(Serialize(m_refresh_checked))) {
+    if (m_save_needed && m_league_settings.setRefreshChecked(serialize(m_refresh_checked))) {
         m_save_needed = false;
     }
 }
 
-void BuyoutManager::Load()
+void BuyoutManager::load()
 {
-    m_loaded = LoadBuyouts();
-    Deserialize(m_league_settings.refreshChecked(), m_refresh_checked);
+    m_loaded = loadBuyouts();
+    deserialize(m_league_settings.refreshChecked(), m_refresh_checked);
 }
 
-void BuyoutManager::ReloadBuyouts()
+void BuyoutManager::reloadBuyouts()
 {
-    m_loaded = LoadBuyouts();
-    RecordChange(ChangeScope::Everything, {});
+    m_loaded = loadBuyouts();
+    recordChange(ChangeScope::Everything, {});
 }
 
-bool BuyoutManager::LoadBuyouts()
+bool BuyoutManager::loadBuyouts()
 {
     auto items = m_repo.loadItemBuyouts();
     auto tabs = m_repo.loadLocationBuyouts();
@@ -519,8 +519,8 @@ bool BuyoutManager::LoadBuyouts()
     }
     QStringList names;
     const auto [coins_on_items, coins_on_tabs] = count([&names](const Buyout &buyout) {
-        const CurrencyInfo *info = buyout.currency.Info();
-        if (!buyout.IsPriced() || !info || !info->IsRetired()) {
+        const CurrencyInfo *info = buyout.currency.info();
+        if (!buyout.isPriced() || !info || !info->isRetired()) {
             return false;
         }
         if (!names.contains(info->name)) {
@@ -540,7 +540,7 @@ bool BuyoutManager::LoadBuyouts()
     return true;
 }
 
-void BuyoutManager::SetStashTabLocations(const std::vector<ItemLocation> &tabs)
+void BuyoutManager::setStashTabLocations(const std::vector<ItemLocation> &tabs)
 {
     m_tabs = tabs;
     // The tab-name prices of the tab list the final pass publishes: only
@@ -548,15 +548,15 @@ void BuyoutManager::SetStashTabLocations(const std::vector<ItemLocation> &tabs)
     // priced by its tab's current name.
     std::unordered_map<QString, Buyout> prices;
     for (const ItemLocation &tab : m_tabs) {
-        Buyout parsed = ParseGamePrice(tab.tab_label());
-        if (parsed.IsActive()) {
+        Buyout parsed = parseGamePrice(tab.tabLabel());
+        if (parsed.isActive()) {
             prices.emplace(tab.id(), std::move(parsed));
         }
     }
     const BuyoutBatch batch(*this);
     for (auto it = m_tab_prices.begin(); it != m_tab_prices.end();) {
         if (it->second.named && !prices.contains(it->first)) {
-            RecordChange(ChangeScope::Tab, it->first);
+            recordChange(ChangeScope::Tab, it->first);
             it->second.named.reset();
             if (!it->second.manual) {
                 it = m_tab_prices.erase(it);
@@ -568,13 +568,13 @@ void BuyoutManager::SetStashTabLocations(const std::vector<ItemLocation> &tabs)
     for (auto &[id, price] : prices) {
         std::optional<Buyout> &named = m_tab_prices[id].named;
         if (!named || (*named != price)) {
-            RecordChange(ChangeScope::Tab, id);
+            recordChange(ChangeScope::Tab, id);
             named = std::move(price);
         }
     }
 }
 
-const std::vector<ItemLocation> &BuyoutManager::GetStashTabLocations() const
+const std::vector<ItemLocation> &BuyoutManager::getStashTabLocations() const
 {
     return m_tabs;
 }

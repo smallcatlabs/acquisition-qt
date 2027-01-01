@@ -6,7 +6,7 @@
 #include <QCryptographicHash>
 #include <QRegularExpression>
 
-QString Util::Md5(const QString &value)
+QString Util::md5(const QString &value)
 {
     // Hashed up to an embedded NUL, if any: image files are named by this hash
     // and the last shop posted is stored with it, so it stays as it always was.
@@ -14,7 +14,7 @@ QString Util::Md5(const QString &value)
         QCryptographicHash::hash(value.toUtf8().constData(), QCryptographicHash::Md5).toHex());
 }
 
-QString Util::WithoutMarkup(const QString &text)
+QString Util::withoutMarkup(const QString &text)
 {
     // Few texts carry any, and this runs for every mod line of every item.
     if (!text.contains('[')) {
@@ -27,7 +27,7 @@ QString Util::WithoutMarkup(const QString &text)
     return plain;
 }
 
-QString Util::WithoutTags(const QString &line)
+QString Util::withoutTags(const QString &line)
 {
     // Few lines carry any, and this runs for the mod lines of every item.
     if (!line.contains('<')) {

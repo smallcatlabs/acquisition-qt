@@ -21,7 +21,7 @@
 namespace {
 
     // Whether `word` is in `text` where a word of it starts.
-    bool StartsAWord(const QString &text, const QString &word)
+    bool startsAWord(const QString &text, const QString &word)
     {
         for (qsizetype at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) {
             if (at == 0 || !text.at(at - 1).isLetterOrNumber()) {
@@ -37,12 +37,12 @@ namespace {
     // in. The items of a session share one; where some are of other game data
     // (a test's), it is called for each run of items that share theirs.
     template<typename Visit>
-    void ForEachTable(ItemPointers items, Visit &&visit)
+    void forEachTable(ItemPointers items, Visit &&visit)
     {
         while (!items.empty()) {
-            const ModLineTable *table = items.front()->mod_line_table().get();
+            const ModLineTable *table = items.front()->modLineTable().get();
             const auto end = std::ranges::find_if(items, [table](const auto &item) {
-                return item->mod_line_table().get() != table;
+                return item->modLineTable().get() != table;
             });
             const auto count = static_cast<size_t>(end - items.begin());
             visit(items.first(count), table->read());
@@ -65,7 +65,7 @@ namespace {
     // `last_item` holds by key the last item that had it, counted from 1,
     // and 0 for every key at first: a vector of all keys or a map.
     template<typename LastItem, typename Visit>
-    void ForEachName(ItemPointers items,
+    void forEachName(ItemPointers items,
                      const ModLineTable::Reader &lines,
                      LastItem last_item,
                      Visit &&visit)
@@ -78,7 +78,7 @@ namespace {
                     visit(name);
                 }
             };
-            for (const ItemModLine &line : item->mod_lines()) {
+            for (const ItemModLine &line : item->modLines()) {
                 lines.forEachAddend(line.id,
                                     [&](const ModLineTable::Addend &addend, double, size_t at) {
                                         once({addend.key, addend, at, std::nullopt});
@@ -99,37 +99,37 @@ namespace {
 
 } // namespace
 
-void ModNameList::Add(const QString &name)
+void ModNameList::add(const QString &name)
 {
     const QString folded = name.toCaseFolded();
     const auto [entry, added] = m_names.try_emplace(folded);
     if (added || (name < entry->second.spelling)) {
         entry->second.spelling = name;
-        entry->second.matched = PseudoMods().contains(name) ? WithPseudo(name).toCaseFolded()
+        entry->second.matched = pseudoMods().contains(name) ? withPseudo(name).toCaseFolded()
                                                             : folded;
     }
 }
 
-void ModNameList::SetNames(const QStringList &names)
+void ModNameList::setNames(const QStringList &names)
 {
     m_names.clear();
     for (const QString &name : names) {
-        Add(name);
+        add(name);
     }
 }
 
-void ModNameList::SetGameData(const GameData &game_data)
+void ModNameList::setGameData(const GameData &game_data)
 {
-    SetNames(game_data.mod_names());
+    setNames(game_data.modNames());
 }
 
-void ModNameList::AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &items)
+void ModNameList::addOwnTextNames(const std::vector<std::shared_ptr<Item>> &items)
 {
-    ForEachTable(items, [this](ItemPointers of_table, const ModLineTable::Reader &lines) {
+    forEachTable(items, [this](ItemPointers of_table, const ModLineTable::Reader &lines) {
         // Most of the names are on many items; each is added, and its case
         // folded, once for each way a mod spells it.
         const auto add_each = [&](auto last_item, auto added) {
-            ForEachName(of_table, lines, std::move(last_item), [this, &added](const NameOfItem &name) {
+            forEachName(of_table, lines, std::move(last_item), [this, &added](const NameOfItem &name) {
                 if (!name.source && name.addend.is_known) {
                     return;
                 }
@@ -139,7 +139,7 @@ void ModNameList::AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &item
                     return;
                 }
                 added[place] = true;
-                Add(name.source ? SourcedName(StatSources()[static_cast<qsizetype>(*name.source)],
+                add(name.source ? sourcedName(statSources()[static_cast<qsizetype>(*name.source)],
                                               name.addend.name)
                                 : name.addend.name);
             });
@@ -150,7 +150,7 @@ void ModNameList::AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &item
         // for each of those is cheaper than looking one up.
         size_t held = 0;
         for (const auto &item : of_table) {
-            held += item->mod_lines().size();
+            held += item->modLines().size();
         }
         if (held < lines.lineCount()) {
             add_each(std::unordered_map<ModLineTable::ModKey, size_t>(),
@@ -168,19 +168,19 @@ bool ModNameList::contains(const QString &name) const
     if (m_names.contains(folded)) {
         return true;
     }
-    const auto plain = m_names.find(WithoutSource(folded));
-    return plain != m_names.end() && WithoutSource(plain->second.spelling).isEmpty()
-           && !PseudoMods().contains(plain->second.spelling);
+    const auto plain = m_names.find(withoutSource(folded));
+    return plain != m_names.end() && withoutSource(plain->second.spelling).isEmpty()
+           && !pseudoMods().contains(plain->second.spelling);
 }
 
-void ModNameList::CountItems(const std::vector<std::shared_ptr<Item>> &items)
+void ModNameList::countItems(const std::vector<std::shared_ptr<Item>> &items)
 {
     for (auto &[folded, name] : m_names) {
         name.items = 0;
     }
-    ForEachTable(items, [this](ItemPointers of_table, const ModLineTable::Reader &lines) {
+    forEachTable(items, [this](ItemPointers of_table, const ModLineTable::Reader &lines) {
         std::vector<qsizetype> counts(lines.keyEnd(), 0);
-        ForEachName(of_table,
+        forEachName(of_table,
                     lines,
                     std::vector<size_t>(lines.keyEnd(), 0),
                     [&counts](const NameOfItem &name) { ++counts[name.key]; });
@@ -196,7 +196,7 @@ void ModNameList::CountItems(const std::vector<std::shared_ptr<Item>> &items)
     });
 }
 
-QStringList ModNameList::Matches(const QString &query, qsizetype limit) const
+QStringList ModNameList::matches(const QString &query, qsizetype limit) const
 {
     static const QRegularExpression space(QStringLiteral("\\s+"));
     const QString typed = query.trimmed().toCaseFolded();
@@ -226,8 +226,8 @@ QStringList ModNameList::Matches(const QString &query, qsizetype limit) const
         const QString &text = name.matched;
         const auto holds = [&text](const QString &term) { return text.contains(term); };
         if (std::ranges::all_of(terms, holds)) {
-            const auto inside = [&text](const QString &term) { return !StartsAWord(text, term); };
-            matches.push_back({!WithoutSource(name.spelling).isEmpty(),
+            const auto inside = [&text](const QString &term) { return !startsAWord(text, term); };
+            matches.push_back({!withoutSource(name.spelling).isEmpty(),
                                std::ranges::count_if(terms, inside),
                                &name,
                                &folded});

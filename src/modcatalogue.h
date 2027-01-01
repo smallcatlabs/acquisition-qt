@@ -20,7 +20,7 @@ using ModNumbers = std::vector<double>;
 
 // The value of a mod line: the mean of its numbers, added up in their order,
 // or 0 when it has none (#265).
-double MeanOf(std::span<const double> numbers);
+double meanOf(std::span<const double> numbers);
 
 // The mod names a line can be filed under, built once from the stat
 // translations and not changed afterwards (GameData holds one).
@@ -53,7 +53,7 @@ public:
     // The numbers a mod line that fits a template has at its "#":
     // MatchMod("+# to Life", "+12.3 to Life") is 12.3 alone. Nothing when the
     // line does not fit.
-    static std::optional<ModNumbers> MatchMod(QStringView match, QStringView mod);
+    static std::optional<ModNumbers> matchMod(QStringView match, QStringView mod);
 
     bool contains(const QString &name) const { return m_names.contains(name); }
 

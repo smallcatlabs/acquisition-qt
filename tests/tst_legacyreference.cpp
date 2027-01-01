@@ -44,7 +44,7 @@ namespace {
 
     QByteArray bundledBytes()
     {
-        QFile file(LegacyReference::BundledPath());
+        QFile file(LegacyReference::bundledPath());
         if (!file.open(QIODevice::ReadOnly)) {
             qFatal("the legacy reference dataset is not in the resources");
         }
@@ -55,7 +55,7 @@ namespace {
     {
         static const LegacyReference reference = [] {
             LegacyReference read;
-            if (const auto error = LegacyReference::Read(bundledBytes(), read)) {
+            if (const auto error = LegacyReference::read(bundledBytes(), read)) {
                 qFatal("the bundled dataset does not read: %s", qPrintable(*error));
             }
             return read;
@@ -67,7 +67,7 @@ namespace {
     // function given a temporary for one into it (-Wdangling-reference).
     const LegacyReference::Unique &only(const char *name)
     {
-        const auto found = bundled().UniquesNamed(name);
+        const auto found = bundled().uniquesNamed(name);
         if (found.size() != 1) {
             qFatal("%s is not there once", name);
         }
@@ -122,7 +122,7 @@ namespace {
 void LegacyReferenceTest::theBundledFileReads()
 {
     LegacyReference reference;
-    const auto error = LegacyReference::Read(bundledBytes(), reference);
+    const auto error = LegacyReference::read(bundledBytes(), reference);
     QVERIFY2(!error, qPrintable(error.value_or(QString())));
     // Path of Building had 1,329 uniques written out when the file was
     // first made, and a league adds some.
@@ -211,30 +211,30 @@ void LegacyReferenceTest::aUniqueNoLongerObtainableSaysSo()
 
 void LegacyReferenceTest::aNameOnSeveralBaseTypesGivesEachOfThem()
 {
-    const auto spectrums = bundled().UniquesNamed("Grand Spectrum");
+    const auto spectrums = bundled().uniquesNamed("Grand Spectrum");
     QCOMPARE(spectrums.size(), size_t(3));
     QStringList bases;
     for (const auto *unique : spectrums) {
         bases.append(unique->bases[0].name);
     }
     QCOMPARE(bases, (QStringList{"Cobalt Jewel", "Crimson Jewel", "Viridian Jewel"}));
-    QVERIFY(bundled().UniquesNamed("No Such Unique").empty());
+    QVERIFY(bundled().uniquesNamed("No Such Unique").empty());
 }
 
 void LegacyReferenceTest::anItemTypeSaysWhetherItDrops()
 {
     LegacyReference reference;
-    QVERIFY(!LegacyReference::Read(smallFile(), reference));
-    const auto *orb = reference.ItemTypeNamed("Eternal Orb");
+    QVERIFY(!LegacyReference::read(smallFile(), reference));
+    const auto *orb = reference.itemTypeNamed("Eternal Orb");
     QVERIFY(orb);
     QVERIFY(!orb->drops);
     QCOMPARE(orb->since, QString("2.0.0"));
-    QVERIFY(!reference.ItemTypeNamed("Chaos Orb"));
-    QCOMPARE(reference.UniquesNamed("Berek's Grip").size(), size_t(1));
+    QVERIFY(!reference.itemTypeNamed("Chaos Orb"));
+    QCOMPARE(reference.uniquesNamed("Berek's Grip").size(), size_t(1));
 
     // The one the bundled file starts with: Eternal Orbs stopped dropping
     // with The Awakening, and the ones that exist still work.
-    const auto *bundled_orb = bundled().ItemTypeNamed("Eternal Orb");
+    const auto *bundled_orb = bundled().itemTypeNamed("Eternal Orb");
     QVERIFY(bundled_orb);
     QVERIFY(!bundled_orb->drops);
     QVERIFY(bundled_orb->source.startsWith("https://www.pathofexile.com/forum/view-thread/"));
@@ -256,14 +256,14 @@ void LegacyReferenceTest::theBundledFileHasTheItemTypesThePatchNotesRetire()
         {"Vial of the Ghost", "3.30.0"},
     };
     for (const auto &[name, since] : retired) {
-        const auto *type = bundled().ItemTypeNamed(name);
+        const auto *type = bundled().itemTypeNamed(name);
         QVERIFY2(type, name);
         QVERIFY2(!type->drops, name);
         QCOMPARE(type->since, QString(since));
         QVERIFY2(type->source.startsWith("https://www.pathofexile.com/forum/view-thread/"), name);
     }
     // One that can be obtained but for two of its enchantments.
-    const auto *cluster = bundled().ItemTypeNamed("Medium Cluster Jewel");
+    const auto *cluster = bundled().itemTypeNamed("Medium Cluster Jewel");
     QVERIFY(cluster);
     QVERIFY(!cluster->drops);
     QCOMPARE(cluster->since, QString("3.16.0"));
@@ -279,39 +279,39 @@ void LegacyReferenceTest::theBundledFileHasTheItemTypesThePatchNotesRetire()
                              "The Mayor",
                              "Squandered Prosperity",
                              "Chaos Orb"}) {
-        QVERIFY2(!bundled().ItemTypeNamed(name), name);
+        QVERIFY2(!bundled().itemTypeNamed(name), name);
     }
 }
 
 void LegacyReferenceTest::aNoteOnAUniqueSaysItIsGoneOrWhatItIsCalledNow()
 {
     LegacyReference reference;
-    QVERIFY(!LegacyReference::Read(smallFile(), reference));
-    const auto *renamed = reference.UniqueNoteNamed("Iron Heart");
+    QVERIFY(!LegacyReference::read(smallFile(), reference));
+    const auto *renamed = reference.uniqueNoteNamed("Iron Heart");
     QVERIFY(renamed);
     QCOMPARE(renamed->renamed_to, QString("The Iron Fortress"));
     QCOMPARE(renamed->since, QString("3.17.0"));
     QVERIFY(renamed->obtainable);
-    const auto *gone = reference.UniqueNoteNamed("The Beachhead");
+    const auto *gone = reference.uniqueNoteNamed("The Beachhead");
     QVERIFY(gone);
     QVERIFY(!gone->obtainable);
     QVERIFY(gone->renamed_to.isEmpty());
-    QVERIFY(!reference.UniqueNoteNamed("Berek's Grip"));
+    QVERIFY(!reference.uniqueNoteNamed("Berek's Grip"));
     // The new name has no note: it is the name of the unique as it is.
-    QVERIFY(!reference.UniqueNoteNamed("The Iron Fortress"));
+    QVERIFY(!reference.uniqueNoteNamed("The Iron Fortress"));
 
     // The bundled file: the two uniques the notes of 3.17.0 rename with
     // "existing items are unaffected", and uniques Path of Building's lists
     // do not have (a unique map, a Harbinger piece) or do not mark.
-    QCOMPARE(bundled().UniqueNoteNamed("Bloodboil")->renamed_to, QString("Winterweave"));
-    QCOMPARE(bundled().UniqueNoteNamed("Iron Heart")->renamed_to, QString("The Iron Fortress"));
+    QCOMPARE(bundled().uniqueNoteNamed("Bloodboil")->renamed_to, QString("Winterweave"));
+    QCOMPARE(bundled().uniqueNoteNamed("Iron Heart")->renamed_to, QString("The Iron Fortress"));
     for (const char *name : {"The Beachhead", "First Piece of Storms", "The Enmity Divine"}) {
-        const auto *note = bundled().UniqueNoteNamed(name);
+        const auto *note = bundled().uniqueNoteNamed(name);
         QVERIFY2(note, name);
         QVERIFY2(!note->obtainable, name);
         QCOMPARE(note->since, QString("3.28.0"));
     }
-    QVERIFY(bundled().UniquesNamed("The Beachhead").empty());
+    QVERIFY(bundled().uniquesNamed("The Beachhead").empty());
 }
 
 // The notes of 3.26.0 raise the level of the Blight skill Allelopathy
@@ -349,63 +349,63 @@ void LegacyReferenceTest::aLineWhoseChangeReachedTheCopiesThereSaysSinceWhen()
 void LegacyReferenceTest::aRetiredModIsFoundByItsLineItsClassAndItsSection()
 {
     LegacyReference reference;
-    const auto error = LegacyReference::Read(smallFile(), reference);
+    const auto error = LegacyReference::read(smallFile(), reference);
     QVERIFY2(!error, qPrintable(error.value_or(QString())));
-    QCOMPARE(reference.retired_mods().size(), size_t(2));
+    QCOMPARE(reference.retiredMods().size(), size_t(2));
 
-    const auto found = reference.RetiredModsFor("#% to Fire Resistance", "Daggers", "explicit");
+    const auto found = reference.retiredModsFor("#% to Fire Resistance", "Daggers", "explicit");
     QCOMPARE(found.size(), size_t(1));
     QCOMPARE(found.front()->name, QString("Resistances on weapons"));
     QCOMPARE(found.front()->since, QString("3.26.0"));
     QVERIFY(!found.front()->synthesised);
 
     // An item's category is its class in lower case.
-    QCOMPARE(reference.RetiredModsFor("#% to Cold Resistance", "one hand swords", "crafted").size(),
+    QCOMPARE(reference.retiredModsFor("#% to Cold Resistance", "one hand swords", "crafted").size(),
              size_t(1));
 
     // Another section of the same item is another entry, or none.
-    const auto implicit = reference.RetiredModsFor("#% to Fire Resistance", "daggers", "implicit");
+    const auto implicit = reference.retiredModsFor("#% to Fire Resistance", "daggers", "implicit");
     QCOMPARE(implicit.size(), size_t(1));
     QVERIFY(implicit.front()->synthesised);
-    QVERIFY(reference.RetiredModsFor("#% to Fire Resistance", "Daggers", "fractured").empty());
+    QVERIFY(reference.retiredModsFor("#% to Fire Resistance", "Daggers", "fractured").empty());
 
     // Not another class, and not another line.
-    QVERIFY(reference.RetiredModsFor("#% to Fire Resistance", "Rings", "explicit").empty());
-    QVERIFY(reference.RetiredModsFor("#% to Fire Resistance", "", "explicit").empty());
-    QVERIFY(reference.RetiredModsFor("#% to Chaos Resistance", "Daggers", "explicit").empty());
-    QVERIFY(reference.RetiredModsFor("+12% to Fire Resistance", "Daggers", "explicit").empty());
+    QVERIFY(reference.retiredModsFor("#% to Fire Resistance", "Rings", "explicit").empty());
+    QVERIFY(reference.retiredModsFor("#% to Fire Resistance", "", "explicit").empty());
+    QVERIFY(reference.retiredModsFor("#% to Chaos Resistance", "Daggers", "explicit").empty());
+    QVERIFY(reference.retiredModsFor("+12% to Fire Resistance", "Daggers", "explicit").empty());
 }
 
 void LegacyReferenceTest::theBundledRetiredModsEachNameTheirPatchNote()
 {
-    QVERIFY(bundled().retired_mods().size() >= 35);
-    for (const auto &entry : bundled().retired_mods()) {
+    QVERIFY(bundled().retiredMods().size() >= 35);
+    for (const auto &entry : bundled().retiredMods()) {
         QVERIFY2(entry.source.startsWith("https://www.pathofexile.com/forum/view-thread/"),
                  qPrintable(entry.name));
         QVERIFY2(!entry.since.isEmpty(), qPrintable(entry.name));
     }
     // Resistances stopped rolling on weapons in 3.26.0, and being crafted.
     for (const char *section : {"explicit", "fractured", "crafted"}) {
-        const auto found = bundled().RetiredModsFor("#% to Fire Resistance", "bows", section);
+        const auto found = bundled().retiredModsFor("#% to Fire Resistance", "bows", section);
         QCOMPARE(found.size(), size_t(1));
         QCOMPARE(found.front()->since, QString("3.26.0"));
     }
     // A ring rolls one today.
-    QVERIFY(bundled().RetiredModsFor("#% to Fire Resistance", "rings", "explicit").empty());
+    QVERIFY(bundled().retiredModsFor("#% to Fire Resistance", "rings", "explicit").empty());
 }
 
 void LegacyReferenceTest::noBytesAreAnEmptyDatasetAndNoError()
 {
     LegacyReference reference;
-    QVERIFY(!LegacyReference::Read(smallFile(), reference));
-    QVERIFY(!LegacyReference::Read({}, reference));
-    QVERIFY(reference.retired_mods().empty());
-    QVERIFY(reference.RetiredModsFor("#% to Fire Resistance", "Daggers", "explicit").empty());
+    QVERIFY(!LegacyReference::read(smallFile(), reference));
+    QVERIFY(!LegacyReference::read({}, reference));
+    QVERIFY(reference.retiredMods().empty());
+    QVERIFY(reference.retiredModsFor("#% to Fire Resistance", "Daggers", "explicit").empty());
     QVERIFY(reference.uniques().empty());
-    QVERIFY(reference.item_types().empty());
-    QVERIFY(reference.unique_notes().empty());
-    QVERIFY(!reference.UniqueNoteNamed("Iron Heart"));
-    QVERIFY(reference.UniquesNamed("Berek's Grip").empty());
+    QVERIFY(reference.itemTypes().empty());
+    QVERIFY(reference.uniqueNotes().empty());
+    QVERIFY(!reference.uniqueNoteNamed("Iron Heart"));
+    QVERIFY(reference.uniquesNamed("Berek's Grip").empty());
 }
 
 void LegacyReferenceTest::whatCannotBeReadIsAnError_data()
@@ -440,27 +440,27 @@ void LegacyReferenceTest::whatCannotBeReadIsAnError()
     QFETCH(QString, says);
 
     LegacyReference reference;
-    QVERIFY(!LegacyReference::Read(smallFile(), reference));
-    const auto error = LegacyReference::Read(bytes, reference);
+    QVERIFY(!LegacyReference::read(smallFile(), reference));
+    const auto error = LegacyReference::read(bytes, reference);
     QVERIFY(error);
     QVERIFY2(error->contains(says), qPrintable(*error));
     // Nothing of a file that is refused is used.
     QVERIFY(reference.uniques().empty());
-    QVERIFY(reference.item_types().empty());
-    QVERIFY(reference.retired_mods().empty());
+    QVERIFY(reference.itemTypes().empty());
+    QVERIFY(reference.retiredMods().empty());
 }
 
 void LegacyReferenceTest::gameDataHoldsTheDatasetItIsBuiltFrom()
 {
-    const auto with = GameData::Build({.legacy_reference = smallFile()});
-    QCOMPARE(with->legacy_reference().UniquesNamed("Berek's Grip").size(), size_t(1));
+    const auto with = GameData::build({.legacy_reference = smallFile()});
+    QCOMPARE(with->legacyReference().uniquesNamed("Berek's Grip").size(), size_t(1));
     for (const QString &error : with->errors()) {
         QVERIFY2(!error.contains("legacy"), qPrintable(error));
     }
 
     // A game without one: nothing in it, and not an error of the game data.
-    const auto without = GameData::Build({});
-    QVERIFY(without->legacy_reference().uniques().empty());
+    const auto without = GameData::build({});
+    QVERIFY(without->legacyReference().uniques().empty());
     for (const QString &error : without->errors()) {
         QVERIFY2(!error.contains("legacy"), qPrintable(error));
     }
@@ -468,8 +468,8 @@ void LegacyReferenceTest::gameDataHoldsTheDatasetItIsBuiltFrom()
 
 void LegacyReferenceTest::gameDataSaysWhenTheDatasetCannotBeRead()
 {
-    const auto data = GameData::Build({.legacy_reference = smallFile("7")});
-    QVERIFY(data->legacy_reference().uniques().empty());
+    const auto data = GameData::build({.legacy_reference = smallFile("7")});
+    QVERIFY(data->legacyReference().uniques().empty());
     QCOMPARE(data->errors().filter("legacy reference dataset").size(), 1);
     QVERIFY(data->errors().filter("legacy reference dataset").front().contains("format 7"));
 }

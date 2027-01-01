@@ -35,11 +35,11 @@ public:
     // Record the HEAD probe used to set up an endpoint. Called before any
     // validation so degraded probe replies (missing rate-limit headers) are
     // captured too — those are exactly the cases worth studying (N20).
-    void RecordHeadResponse(const QString &endpoint, const QNetworkReply *reply);
+    void recordHeadResponse(const QString &endpoint, const QNetworkReply *reply);
 
     // Record a completed exchange: the scheduling decision, send and receive
     // times, HTTP status, and the raw rate-limit headers.
-    void RecordReply(const QString &policy_name,
+    void recordReply(const QString &policy_name,
                      const RateLimitedRequest &request,
                      const QNetworkReply *reply,
                      const QDateTime &received);
@@ -47,18 +47,18 @@ public:
     // Record a pump entering the terminal failed state (the exception
     // policy: logged loudly and captured): the policy, what was thrown, and
     // how many queued requests were failed with it.
-    void RecordPumpFailure(const QString &policy_name, const QString &error, qsizetype dropped);
+    void recordPumpFailure(const QString &policy_name, const QString &error, qsizetype dropped);
 
     // Append one record as a line of JSON, stamping the schema version and
     // rotating the file at the size cap.
-    void Append(QJsonObject record);
+    void append(QJsonObject record);
 
 private:
     // Add status, error (if any), and the verbatim X-Rate-Limit, Retry-After,
     // and Date headers to a record.
-    static void AddReplyFields(QJsonObject &record, const QNetworkReply *reply);
+    static void addReplyFields(QJsonObject &record, const QNetworkReply *reply);
 
-    void Rotate();
+    void rotate();
 
     QFile m_file;
     const qint64 m_max_bytes;

@@ -16,7 +16,7 @@
 // `window.png`, a picture of the window. They hold the user's tab, character
 // and item names, so `out` is checked by LiveOutputRefusal (liveguards.h)
 // before anything is run. Returns what went wrong, or nothing.
-inline QString WriteLiveRecord(QWidget &window, QTreeView &tree, const QDir &out)
+inline QString writeLiveRecord(QWidget &window, QTreeView &tree, const QDir &out)
 {
     tree.expandAll();
     QFile transcript(out.filePath("transcript.txt"));

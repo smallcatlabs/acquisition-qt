@@ -15,7 +15,7 @@ namespace {
     // The argument of a tool that answers rows, which says how many at most.
     // A tool that acts says in the list of the tools that it acts on every
     // place all the same; of a tool that looks there is nothing to say.
-    ControlArgument LimitArgument(ControlKind kind = ControlKind::Look)
+    ControlArgument limitArgument(ControlKind kind = ControlKind::Look)
     {
         return {kLimitArgument,
                 {{"type", "integer"},
@@ -36,7 +36,7 @@ namespace {
     // The argument of a tool that answers rows, which says how much of
     // each. `adds` is what `full` adds to a row of the tool, and `listed`
     // and `detail` say the rest of it for the tool, shortly and in full.
-    ControlArgument DetailArgument(const char *adds, const QString &listed, const QString &detail)
+    ControlArgument detailArgument(const char *adds, const QString &listed, const QString &detail)
     {
         return {kDetailArgument,
                 {{"type", "string"},
@@ -51,7 +51,7 @@ namespace {
 
     // The argument of a tool that answers rows, which says how many of them
     // are passed over.
-    ControlArgument OffsetArgument()
+    ControlArgument offsetArgument()
     {
         return {kOffsetArgument,
                 {{"type", "integer"},
@@ -72,7 +72,7 @@ namespace {
 
     // The argument of a tool that can hold its answer until Acquisition is
     // idle.
-    ControlArgument WaitArgument()
+    ControlArgument waitArgument()
     {
         return {kWaitArgument,
                 {{"type", "integer"},
@@ -105,9 +105,9 @@ namespace {
     // said on purpose, as {}. `refresh` is told so too, and refuses a call
     // that says neither `places` nor `lists_only`: the list of the tools
     // cannot call an argument required that one call leaves out.
-    ControlArgument PlacesToActOn()
+    ControlArgument placesToActOn()
     {
-        ControlArgument places = PlacesArgument();
+        ControlArgument places = placesArgument();
         places.required = true;
         return places;
     }
@@ -124,7 +124,7 @@ namespace {
     };
 
     // The keys of which a call gives one.
-    const std::array<SearchKey, 3> &SearchKeys()
+    const std::array<SearchKey, 3> &searchKeys()
     {
         static const std::array keys{
             SearchKey{
@@ -191,7 +191,7 @@ namespace {
     }
 
     // The argument of `items` that says what the items must match.
-    ControlArgument SearchArgument()
+    ControlArgument searchArgument()
     {
         QString detail
             = "What the items must match, as one JSON object with one of these keys. It asks "
@@ -199,7 +199,7 @@ namespace {
               "holds.";
         QStringList keys;
         QJsonObject properties;
-        for (const SearchKey &key : SearchKeys()) {
+        for (const SearchKey &key : searchKeys()) {
             detail += QString(" `%1`: %2.").arg(key.name, key.description);
             keys << QString("`%1`, %2").arg(key.name, key.takes);
             properties.insert(key.name, key.schema);
@@ -228,7 +228,7 @@ namespace {
     // (kItemsArgument). The keys are those of a row, which a row shows and
     // a refusal lists: they are not listed here, where the columns of the
     // window's item list are not known.
-    ControlArgument ItemsArgument()
+    ControlArgument itemsArgument()
     {
         return {
             kItemsArgument,
@@ -280,7 +280,7 @@ namespace {
     // The argument that names a search tab of the window, which a tool that
     // changes one must be given. `listed` is what the list of the tools
     // says of it, which is the tool's own sentence.
-    ControlArgument NameArgument(const char *listed)
+    ControlArgument nameArgument(const char *listed)
     {
         return {kNameArgument,
                 {{"type", "string"}, {"description", listed}},
@@ -295,9 +295,9 @@ namespace {
     // The search of `open_search`: the same argument, which the tool must
     // be given. The list of the tools says a search once, for `items`, and
     // shortly here.
-    ControlArgument SearchToOpen()
+    ControlArgument searchToOpen()
     {
-        ControlArgument search = SearchArgument();
+        ControlArgument search = searchArgument();
         search.required = true;
         const QString listed
             = QString("What the tab is to ask, as `%1` of `items` takes it: `%2`, as "
@@ -310,7 +310,7 @@ namespace {
 
 } // namespace
 
-QString ArgumentType(const ControlArgument &argument)
+QString argumentType(const ControlArgument &argument)
 {
     const QJsonValue type = argument.schema.value("type");
     if (!type.isArray()) {
@@ -323,16 +323,16 @@ QString ArgumentType(const ControlArgument &argument)
     return types.join(" or ");
 }
 
-QString SearchRefused(const QString &why)
+QString searchRefused(const QString &why)
 {
     QStringList keys;
-    for (const SearchKey &key : SearchKeys()) {
+    for (const SearchKey &key : searchKeys()) {
         keys << QString("`%1` (%2)").arg(key.name, key.takes);
     }
     return QString("%1: search takes one of %2").arg(why, keys.join(", "));
 }
 
-const std::vector<ControlTool> &ControlTools()
+const std::vector<ControlTool> &controlTools()
 {
     static const std::vector<ControlTool> table{
         {ControlToolId::Status,
@@ -362,7 +362,7 @@ const std::vector<ControlTool> &ControlTools()
          "time is up, and is read then: so one call follows a refresh to its end, or the "
          "start of Acquisition until the items are loaded, and it is made again while "
          "`refresh_running` is true or `items_loaded` is false.",
-         {WaitArgument()},
+         {waitArgument()},
          ControlKind::Look},
         {ControlToolId::Places,
          "places",
@@ -388,7 +388,7 @@ const std::vector<ControlTool> &ControlTools()
          "asks for them. `matched_nothing` holds the texts asked for that no place has, by "
          "argument and key, as in {\"places\": {\"name\": [\"Sale 9\"]}}, and is {} where "
          "every text matched.",
-         {PlacesArgument(), LimitArgument(), OffsetArgument()},
+         {placesArgument(), limitArgument(), offsetArgument()},
          ControlKind::Look},
         {ControlToolId::Refresh,
          "refresh",
@@ -446,7 +446,7 @@ const std::vector<ControlTool> &ControlTools()
          "over. A refresh started here ends as one started in the window does, "
          "the automatic shop update included: where `status` says `automatic_shop_update` is "
          "true, a refresh that ends clean posts the user's forum shop if it has changed.",
-         {PlacesArgument(),
+         {placesArgument(),
           {kListsOnlyArgument,
            {{"type", "boolean"},
             {"description",
@@ -460,8 +460,8 @@ const std::vector<ControlTool> &ControlTools()
            "to date without its items being fetched. `places` says whose items to fetch, and "
            "here none are: a call that gives both is refused, also with {} for `places`. False "
            "is as a call without the argument."},
-          WaitArgument(),
-          LimitArgument(ControlKind::Act)},
+          waitArgument(),
+          limitArgument(ControlKind::Act)},
          ControlKind::Act},
         {ControlToolId::Check,
          "check",
@@ -479,14 +479,14 @@ const std::vector<ControlTool> &ControlTools()
          "for the same places once they are written. A place that is `locked` is always "
          "refreshed, because it or an item in it has a price: it stays `checked` whatever is "
          "asked, and its row says so. Nothing is fetched.",
-         {PlacesToActOn(),
+         {placesToActOn(),
           {kCheckedArgument,
            {{"type", "boolean"},
             {"description",
              "True checks the places selected, false unchecks them. The key `checked` of "
              "`places` is another thing: which places are meant."}},
            true},
-          LimitArgument(ControlKind::Act)},
+          limitArgument(ControlKind::Act)},
          ControlKind::Act},
         {ControlToolId::Items,
          "items",
@@ -584,10 +584,10 @@ const std::vector<ControlTool> &ControlTools()
          "ask, or reads differently than the trade site does: the items are those that match "
          "the rest. The items of a place are those of its last refresh, whose time its row of "
          "the tool `places` says as `fetched`: this fetches nothing.",
-         {ItemsArgument(),
-          PlacesArgument(),
-          SearchArgument(),
-          DetailArgument(
+         {itemsArgument(),
+          placesArgument(),
+          searchArgument(),
+          detailArgument(
               kFullItems,
               QString("Then %1 rows are answered without `limit`, not %2.")
                   .arg(kFullRowsUnlessLimited)
@@ -609,8 +609,8 @@ const std::vector<ControlTool> &ControlTools()
                       "says it.")
                   .arg(kFullRowsUnlessLimited)
                   .arg(kRowsUnlessLimited)),
-          LimitArgument(),
-          OffsetArgument()},
+          limitArgument(),
+          offsetArgument()},
          ControlKind::Look},
         {ControlToolId::Searches,
          "searches",
@@ -642,7 +642,7 @@ const std::vector<ControlTool> &ControlTools()
          "`filters` it is refused in the sentence that names what there is. With `detail` "
          "a row also has the tab's search as a link of the trade site. No tab is shown or "
          "changed: `open_search` is the tool that gives a tab filters.",
-         {DetailArgument(kFullSearches,
+         {detailArgument(kFullSearches,
                          "For a link to give the user: `filters` says the same, shorter.",
                          "`trade_link` is the tab's search as a link of the Path of Exile 1 trade "
                          "site, as the window's Export Trade Link copies it, for the league "
@@ -698,9 +698,9 @@ const std::vector<ControlTool> &ControlTools()
          "made or changed: it is the user's to answer or close, and the call can be made "
          "again afterwards. The tool takes no `places`: a search tab is of every stash tab "
          "and character.",
-         {NameArgument("The tab's name as `searches` lists it, exactly. A name no tab has "
+         {nameArgument("The tab's name as `searches` lists it, exactly. A name no tab has "
                        "makes a new tab."),
-          SearchToOpen()},
+          searchToOpen()},
          ControlKind::ActOnSearchTabs},
         {ControlToolId::CloseSearch,
          "close_search",
@@ -732,7 +732,7 @@ const std::vector<ControlTool> &ControlTools()
          "Acquisition open, the call is refused in a sentence that names it, and no tab is "
          "closed: it is the user's to answer or close, and the call can be made again "
          "afterwards. The tool takes no `places`.",
-         {NameArgument("The tab's name as `searches` lists it, exactly.")},
+         {nameArgument("The tab's name as `searches` lists it, exactly.")},
          ControlKind::ActOnSearchTabs},
         {ControlToolId::Help,
          "help",
@@ -767,9 +767,9 @@ const std::vector<ControlTool> &ControlTools()
     return table;
 }
 
-const ControlTool *FindControlTool(const QString &name)
+const ControlTool *findControlTool(const QString &name)
 {
-    for (const ControlTool &tool : ControlTools()) {
+    for (const ControlTool &tool : controlTools()) {
         if (name == tool.name) {
             return &tool;
         }
@@ -777,10 +777,10 @@ const ControlTool *FindControlTool(const QString &name)
     return nullptr;
 }
 
-std::vector<mcp::Tool> ControlToolList()
+std::vector<mcp::Tool> controlToolList()
 {
     std::vector<mcp::Tool> listed;
-    for (const ControlTool &tool : ControlTools()) {
+    for (const ControlTool &tool : controlTools()) {
         QJsonObject schema{{"type", "object"}, {"additionalProperties", false}};
         QJsonObject properties;
         QJsonArray required;
@@ -805,11 +805,11 @@ std::vector<mcp::Tool> ControlToolList()
 namespace {
 
     // An argument in full, as `help` and a tool's help print it.
-    QString ArgumentHelp(const ControlArgument &argument, bool required)
+    QString argumentHelp(const ControlArgument &argument, bool required)
     {
         return QString("%1 (%2%3): %4")
             .arg(argument.name,
-                 ArgumentType(argument),
+                 argumentType(argument),
                  required ? ", required" : "",
                  argument.detail.isEmpty() ? argument.schema.value("description").toString()
                                            : argument.detail);
@@ -817,13 +817,13 @@ namespace {
 
     // The topics: the tools, then their arguments, each name once, then the
     // filters of a search.
-    QStringList HelpTopics()
+    QStringList helpTopics()
     {
         QStringList topics;
-        for (const ControlTool &tool : ControlTools()) {
+        for (const ControlTool &tool : controlTools()) {
             topics << tool.name;
         }
-        for (const ControlTool &tool : ControlTools()) {
+        for (const ControlTool &tool : controlTools()) {
             for (const ControlArgument &argument : tool.arguments) {
                 if (!topics.contains(argument.name)) {
                     topics << argument.name;
@@ -836,55 +836,55 @@ namespace {
 
 } // namespace
 
-std::optional<mcp::Called> ControlHelpAnswer(const QJsonObject &arguments)
+std::optional<mcp::Called> controlHelpAnswer(const QJsonObject &arguments)
 {
     // Refused as mcp::Protocol refuses an argument a tool does not have, in
     // its words: `acquisition control` answers this tool without one.
     for (const QString &given : arguments.keys()) {
         if (given != kTopicArgument) {
-            return mcp::Text(QString("help has no argument `%1`: it takes `%2`")
+            return mcp::text(QString("help has no argument `%1`: it takes `%2`")
                                  .arg(given, kTopicArgument),
                              true);
         }
     }
-    const QString topics = QString("the topics are `%1`").arg(HelpTopics().join("`, `"));
+    const QString topics = QString("the topics are `%1`").arg(helpTopics().join("`, `"));
     const QJsonValue given = arguments.value(kTopicArgument);
-    if (!IsGiven(given)) {
-        return mcp::Text(QString("`help` says a tool or an argument in full, named by `%1`: %2.")
+    if (!isGiven(given)) {
+        return mcp::text(QString("`help` says a tool or an argument in full, named by `%1`: %2.")
                              .arg(kTopicArgument, topics));
     }
     if (!given.isString()) {
-        return mcp::Text(QString("`%1` is not a text: %2").arg(kTopicArgument, topics), true);
+        return mcp::text(QString("`%1` is not a text: %2").arg(kTopicArgument, topics), true);
     }
     const QString topic = given.toString();
     if (topic == kFiltersTopic) {
         return std::nullopt;
     }
-    if (const ControlTool *tool = FindControlTool(topic)) {
+    if (const ControlTool *tool = findControlTool(topic)) {
         QStringList lines{QString("%1 (%2): %3")
                               .arg(tool->name,
                                    (tool->kind == ControlKind::Look) ? "looks" : "acts",
                                    tool->description)};
         for (const ControlArgument &argument : tool->arguments) {
-            lines << "  " + ArgumentHelp(argument, argument.required);
+            lines << "  " + argumentHelp(argument, argument.required);
         }
-        return mcp::Text(lines.join('\n'));
+        return mcp::text(lines.join('\n'));
     }
     // An argument means the same in every tool that takes it. Whether a
     // call must give it is the tool's, and the tool's help says so. A name
     // that is also a tool's was answered above, with the tool: `places` and
     // `items`, whose own argument of that name is said in full under it.
-    for (const ControlTool &tool : ControlTools()) {
+    for (const ControlTool &tool : controlTools()) {
         for (const ControlArgument &argument : tool.arguments) {
             if (topic == argument.name) {
-                return mcp::Text(ArgumentHelp(argument, false));
+                return mcp::text(argumentHelp(argument, false));
             }
         }
     }
-    return mcp::Text(QString("there is no topic `%1`: %2").arg(topic, topics), true);
+    return mcp::text(QString("there is no topic `%1`: %2").arg(topic, topics), true);
 }
 
-mcp::Server ControlServerInfo()
+mcp::Server controlServerInfo()
 {
     return {"acquisition",
             "Acquisition",

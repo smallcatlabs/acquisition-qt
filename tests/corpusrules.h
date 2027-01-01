@@ -181,7 +181,7 @@ namespace corpus {
             }
 
             const QStringList logged = reply.logged.built[at] + reply.logged.written[at];
-            if (item.note().startsWith('~') && !item.HasNotePrice()
+            if (item.note().startsWith('~') && !item.hasNotePrice()
                 && logged.filter(no_price).isEmpty()) {
                 violates("note", item.note());
             }
@@ -333,7 +333,7 @@ namespace corpus {
         const bool says = !said.isUndefined();
         const QString text = said.toVariant().toString();
         const auto finds = [&item, &spec](const FilterState &state) {
-            return MatchesFilter(item, spec, state);
+            return matchesFilter(item, spec, state);
         };
         const auto quoted = [](const QString &what) { return "'" + oneLine(what) + "'"; };
 
@@ -422,7 +422,7 @@ namespace corpus {
                 // (ItemRow, src/control): nothing for an empty cell.
                 const QVariant cell = column->value(item);
                 const bool says = !cell.toString().isEmpty();
-                const QJsonValue said = says ? RowValue(column->rowKind(), cell)
+                const QJsonValue said = says ? rowValue(column->rowKind(), cell)
                                              : QJsonValue(QJsonValue::Undefined);
                 const SharedKeyAnswer answer = sharedKeyAnswer(item, spec, said);
                 if (answer.same) {
@@ -488,9 +488,9 @@ namespace corpus {
             }
             for (const auto &[name, sum] : table) {
                 names.insert(name);
-                if (WithoutSource(name).isEmpty()) {
-                    for (const QString &source : StatSources()) {
-                        names.insert(SourcedName(source, name));
+                if (withoutSource(name).isEmpty()) {
+                    for (const QString &source : statSources()) {
+                        names.insert(sourcedName(source, name));
                     }
                 }
             }

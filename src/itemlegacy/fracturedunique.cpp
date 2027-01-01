@@ -13,7 +13,7 @@
 //
 // The flag alone decides it. The dataset marks a fractured line on six
 // uniques only, and others were fractured too: a Perepiteia is not of the six.
-std::optional<QString> FracturedUniqueLegacy(const LegacySubject &subject)
+std::optional<QString> fracturedUniqueLegacy(const LegacySubject &subject)
 {
     if ((subject.reply.frameType != poe::FrameType::Unique)
         || !subject.reply.fractured.value_or(false)) {

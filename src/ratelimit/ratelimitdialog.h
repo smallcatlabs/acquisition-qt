@@ -23,8 +23,8 @@ class RateLimitDialog : public QDialog
 public:
     explicit RateLimitDialog(QWidget *parent, RateLimiter *limiter);
 
-    void OnPause(int pause, const QString &policy_name);
-    void OnPolicyUpdate(const RateLimitPolicy &policy);
+    void onPause(int pause, const QString &policy_name);
+    void onPolicyUpdate(const RateLimitPolicy &policy);
 
     // Coalesced (D10): the batch submit emits QueueUpdate once per
     // queued request in a single loop turn — thousands at the 2,000-tab
@@ -34,10 +34,10 @@ public:
     // updates park in a latest-value map and land on a short non-resetting
     // single-shot timer: the whole burst becomes one apply, and the widget is
     // never more than the flush interval behind the queue.
-    void OnQueueUpdate(const QString &policy_name, int queue_size);
+    void onQueueUpdate(const QString &policy_name, int queue_size);
 
 private:
-    void FlushQueueUpdates();
+    void flushQueueUpdates();
 
     QVBoxLayout *m_layout;
     QTreeWidget *m_treeWidget;

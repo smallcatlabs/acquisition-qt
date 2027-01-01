@@ -9,7 +9,7 @@
 
 #include "poe/types/item.h"
 
-double CatalystQuality(const poe::Item &reply)
+double catalystQuality(const poe::Item &reply)
 {
     if (!reply.properties) {
         return 0;

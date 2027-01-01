@@ -12,7 +12,7 @@
 namespace {
 
     // A number as the game prints it in a mod line, with its sign if any.
-    const QRegularExpression &number_pattern()
+    const QRegularExpression &numberPattern()
     {
         static const QRegularExpression re(R"([+-]?[0-9]+(?:\.[0-9]+)?)");
         return re;
@@ -20,7 +20,7 @@ namespace {
 
 } // namespace
 
-double MeanOf(std::span<const double> numbers)
+double meanOf(std::span<const double> numbers)
 {
     double sum = 0.0;
     for (const double number : numbers) {
@@ -64,7 +64,7 @@ QString ModCatalogue::generic(const QString &line)
     return result;
 }
 
-std::optional<ModNumbers> ModCatalogue::MatchMod(QStringView match, QStringView mod)
+std::optional<ModNumbers> ModCatalogue::matchMod(QStringView match, QStringView mod)
 {
     ModNumbers numbers;
     qsizetype pos = 0;
@@ -97,7 +97,7 @@ std::optional<ModCatalogue::Match> ModCatalogue::match(const QString &line,
                                                        const QString &generic_line) const
 {
     if (const auto name = m_names.find(generic_line); name != m_names.end()) {
-        if (auto numbers = MatchMod(generic_line, line)) {
+        if (auto numbers = matchMod(generic_line, line)) {
             return Match{*name, std::move(*numbers)};
         }
     }
@@ -118,7 +118,7 @@ QString ModCatalogue::shape(const QString &text)
     static const QRegularExpression placeholder(R"([+-]?#)");
     QString result = text;
     result.replace(placeholder, "#");
-    result.replace(number_pattern(), "#");
+    result.replace(numberPattern(), "#");
     return result;
 }
 
@@ -161,10 +161,10 @@ std::optional<ModNumbers> ModCatalogue::verify(const Template &templ, const QStr
             continue;
         }
         const QRegularExpressionMatch number
-            = number_pattern().matchView(QStringView(line),
-                                         pos,
-                                         QRegularExpression::NormalMatch,
-                                         QRegularExpression::AnchorAtOffsetMatchOption);
+            = numberPattern().matchView(QStringView(line),
+                                        pos,
+                                        QRegularExpression::NormalMatch,
+                                        QRegularExpression::AnchorAtOffsetMatchOption);
         if (!number.hasMatch()) {
             return std::nullopt;
         }

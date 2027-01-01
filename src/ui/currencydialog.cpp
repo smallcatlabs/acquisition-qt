@@ -74,12 +74,12 @@ CurrencyWidget::CurrencyWidget(std::shared_ptr<CurrencyItem> currency, QWidget *
     // key or wheel step still takes effect at once.
     chaos_ratio->setKeyboardTracking(false);
     divine_ratio->setKeyboardTracking(false);
-    Update();
-    connect(chaos_ratio, &QDoubleSpinBox::valueChanged, this, &CurrencyWidget::Update);
-    connect(divine_ratio, &QDoubleSpinBox::valueChanged, this, &CurrencyWidget::Update);
+    update();
+    connect(chaos_ratio, &QDoubleSpinBox::valueChanged, this, &CurrencyWidget::update);
+    connect(divine_ratio, &QDoubleSpinBox::valueChanged, this, &CurrencyWidget::update);
 }
 
-void CurrencyWidget::UpdateVisual(bool show_chaos, bool show_divine)
+void CurrencyWidget::updateVisual(bool show_chaos, bool show_divine)
 {
     chaos_value->setVisible(show_chaos);
     chaos_ratio->setVisible(show_chaos);
@@ -87,7 +87,7 @@ void CurrencyWidget::UpdateVisual(bool show_chaos, bool show_divine)
     divine_ratio->setVisible(show_divine);
 }
 
-void CurrencyWidget::Update()
+void CurrencyWidget::update()
 {
     auto &chaos = m_currency->chaos;
     auto &divine = m_currency->divine;
@@ -117,11 +117,11 @@ CurrencyDialog::CurrencyDialog(AppSettings &settings, CurrencyManager &manager, 
         // manager's item by now (it connected first): total it, and save it
         // at once rather than only at shutdown (#285).
         for (QDoubleSpinBox *ratio : {tmp->divine_ratio, tmp->chaos_ratio}) {
-            connect(ratio, &QDoubleSpinBox::valueChanged, this, &CurrencyDialog::UpdateTotalValue);
+            connect(ratio, &QDoubleSpinBox::valueChanged, this, &CurrencyDialog::updateTotalValue);
             connect(ratio,
                     &QDoubleSpinBox::valueChanged,
                     &m_currency_manager,
-                    &CurrencyManager::SaveCurrencyItems);
+                    &CurrencyManager::saveCurrencyItems);
         }
         m_currencies_widgets.push_back(tmp);
     }
@@ -130,7 +130,7 @@ CurrencyDialog::CurrencyDialog(AppSettings &settings, CurrencyManager &manager, 
     m_total_divine_value = new QLabel("", this);
     m_show_divine = new QCheckBox("show divine ratio", this);
     m_show_divine->setChecked(m_settings.showDivine.get());
-    connect(m_show_divine, &QCheckBox::checkStateChanged, this, &CurrencyDialog::UpdateVisual);
+    connect(m_show_divine, &QCheckBox::checkStateChanged, this, &CurrencyDialog::updateVisual);
     connect(m_show_divine, &QCheckBox::toggled, this, [this](bool checked) {
         m_settings.showDivine.set(checked);
     });
@@ -138,14 +138,14 @@ CurrencyDialog::CurrencyDialog(AppSettings &settings, CurrencyManager &manager, 
     m_total_chaos_value = new QLabel("", this);
     m_show_chaos = new QCheckBox("show chaos ratio", this);
     m_show_chaos->setChecked(m_settings.showChaos.get());
-    connect(m_show_chaos, &QCheckBox::checkStateChanged, this, &CurrencyDialog::UpdateVisual);
+    connect(m_show_chaos, &QCheckBox::checkStateChanged, this, &CurrencyDialog::updateVisual);
     connect(m_show_chaos, &QCheckBox::toggled, this, [this](bool checked) {
         m_settings.showChaos.set(checked);
     });
     m_total_wisdom_value = new QLabel("", this);
     m_layout = new QVBoxLayout;
-    Update();
-    UpdateVisual();
+    updateValues();
+    updateVisual();
 #if defined(Q_OS_LINUX)
     setWindowFlags(Qt::WindowCloseButtonHint);
 #endif
@@ -153,36 +153,36 @@ CurrencyDialog::CurrencyDialog(AppSettings &settings, CurrencyManager &manager, 
 
 CurrencyDialog::~CurrencyDialog() = default;
 
-bool CurrencyDialog::ShowChaos() const
+bool CurrencyDialog::showChaos() const
 {
     return m_show_chaos->isChecked();
 }
 
-bool CurrencyDialog::ShowDivine() const
+bool CurrencyDialog::showDivine() const
 {
     return m_show_divine->isChecked();
 }
 
-void CurrencyDialog::Update()
+void CurrencyDialog::updateValues()
 {
     for (auto widget : m_currencies_widgets) {
-        widget->Update();
+        widget->update();
     }
-    UpdateTotalValue();
-    UpdateTotalWisdomValue();
+    updateTotalValue();
+    updateTotalWisdomValue();
 }
 
-void CurrencyDialog::UpdateVisual()
+void CurrencyDialog::updateVisual()
 {
     //Destroy old layout (because you can't replace a layout, that would be too fun :/)
     delete m_layout;
-    m_layout = GenerateLayout(ShowChaos(), ShowDivine());
+    m_layout = generateLayout(showChaos(), showDivine());
     setLayout(m_layout);
-    UpdateVisibility(ShowChaos(), ShowDivine());
+    updateVisibility(showChaos(), showDivine());
     adjustSize();
 }
 
-void CurrencyDialog::UpdateVisibility(bool show_chaos, bool show_divine)
+void CurrencyDialog::updateVisibility(bool show_chaos, bool show_divine)
 {
     m_headers->chaos_value->setVisible(show_chaos);
     m_headers->chaos_ratio->setVisible(show_chaos);
@@ -190,7 +190,7 @@ void CurrencyDialog::UpdateVisibility(bool show_chaos, bool show_divine)
     m_headers->divine_ratio->setVisible(show_divine);
 
     for (auto &item : m_currencies_widgets) {
-        item->UpdateVisual(show_chaos, show_divine);
+        item->updateVisual(show_chaos, show_divine);
     }
 
     m_headers->chaos_total->setVisible(show_chaos);
@@ -199,7 +199,7 @@ void CurrencyDialog::UpdateVisibility(bool show_chaos, bool show_divine)
     m_total_divine_value->setVisible(show_divine);
 }
 
-QVBoxLayout *CurrencyDialog::GenerateLayout(bool show_chaos, bool show_divine)
+QVBoxLayout *CurrencyDialog::generateLayout(bool show_chaos, bool show_divine)
 {
     //Header
     QGridLayout *grid = new QGridLayout;
@@ -264,13 +264,13 @@ QVBoxLayout *CurrencyDialog::GenerateLayout(bool show_chaos, bool show_divine)
     return layout;
 }
 
-void CurrencyDialog::UpdateTotalValue()
+void CurrencyDialog::updateTotalValue()
 {
-    m_total_divine_value->setText(QString::number(m_currency_manager.TotalDivineValue()));
-    m_total_chaos_value->setText(QString::number(m_currency_manager.TotalChaosValue()));
+    m_total_divine_value->setText(QString::number(m_currency_manager.totalDivineValue()));
+    m_total_chaos_value->setText(QString::number(m_currency_manager.totalChaosValue()));
 }
 
-void CurrencyDialog::UpdateTotalWisdomValue()
+void CurrencyDialog::updateTotalWisdomValue()
 {
-    m_total_wisdom_value->setText(QString::number(m_currency_manager.TotalWisdomValue()));
+    m_total_wisdom_value->setText(QString::number(m_currency_manager.totalWisdomValue()));
 }

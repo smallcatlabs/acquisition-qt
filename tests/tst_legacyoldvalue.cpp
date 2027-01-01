@@ -52,7 +52,7 @@ namespace {
     const GameData &gameData(bool with_mods = true)
     {
         static const auto build = [](const QByteArray &mods) {
-            return GameData::Build({
+            return GameData::build({
                 .item_classes = readRepoe("item_classes.min.json"),
                 .base_items = readRepoe("base_items.json"),
                 .mods = mods,

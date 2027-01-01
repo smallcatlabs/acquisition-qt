@@ -13,4 +13,4 @@ namespace poe {
 // and Mana Modifiers)" with the value "+20%", and 0 without one. It raises
 // the values of the mods it is for. The quality of a weapon or an armour is
 // named "Quality" alone and changes no mod.
-double CatalystQuality(const poe::Item &reply);
+double catalystQuality(const poe::Item &reply);

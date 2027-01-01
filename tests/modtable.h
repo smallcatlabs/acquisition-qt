@@ -36,7 +36,7 @@ ModTable modTableOf(const ModLineTable &lines, ModLineTable::LineId id);
 //
 // Adds a mod line to the table under the name the game data gives it, and
 // under that name with each of the line's sources before it (SourcedName).
-void AddModToTable(const GameData &game_data,
+void addModToTable(const GameData &game_data,
                    const QString &mod,
                    ModTable &output,
                    UnnamedLine unnamed = UnnamedLine::Dropped,

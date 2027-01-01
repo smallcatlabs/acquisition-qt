@@ -29,11 +29,11 @@ public:
     // Snapshot boundary: regroup everything. The given vector becomes the
     // flat cache as-is, so a ResetTo followed by Flat() preserves the
     // caller's ordering without a rebuild.
-    void ResetTo(Items items)
+    void resetTo(Items items)
     {
         m_buckets.clear();
         for (const auto &item : items) {
-            m_buckets[FetchSourceKey::ForLocation(item->location())].push_back(item);
+            m_buckets[FetchSourceKey::forLocation(item->location())].push_back(item);
         }
         m_flat = std::move(items);
         m_flat_dirty = false;
@@ -43,7 +43,7 @@ public:
     // The per-reply atomic replacement: everything previously fetched by
     // this source is dropped and the delta takes its place. O(old bucket +
     // delta). Returns the number of items replaced (for the callers' logs).
-    size_t ReplaceSource(const FetchSourceKey &key, Items items)
+    size_t replaceSource(const FetchSourceKey &key, Items items)
     {
         size_t removed = 0;
         const auto it = m_buckets.find(key);
@@ -73,7 +73,7 @@ public:
     // homogeneity invariant above). O(sources) plus the erased items.
     // Returns the number of items erased.
     template<typename Pred>
-    size_t EraseSourcesIf(Pred pred)
+    size_t eraseSourcesIf(Pred pred)
     {
         size_t erased = 0;
         for (auto it = m_buckets.begin(); it != m_buckets.end();) {
@@ -95,7 +95,7 @@ public:
     // ResetTo/SortFlat established, while no mutation has intervened).
     // Rebuilt lazily after a mutation: snapshot and tick consumers only —
     // nothing on the per-reply path may call this.
-    const Items &Flat() const
+    const Items &flat() const
     {
         if (m_flat_dirty) {
             m_flat.clear();
@@ -113,9 +113,9 @@ public:
     // in Flat(). The cache stays valid: sorting permutes the same set of
     // items the buckets hold.
     template<typename Comp>
-    void SortFlat(Comp comp)
+    void sortFlat(Comp comp)
     {
-        Flat();
+        flat();
         std::stable_sort(m_flat.begin(), m_flat.end(), comp);
     }
 

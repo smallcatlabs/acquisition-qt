@@ -30,9 +30,9 @@
 // The game data of the window tests: the Category list offers Weapons and
 // Belts. Belts are gear, so the real Stygian Vise (character-guardian.json) can be
 // copied for Path of Building.
-inline std::shared_ptr<const GameData> MainWindowTestGameData()
+inline std::shared_ptr<const GameData> mainWindowTestGameData()
 {
-    return GameData::Build({
+    return GameData::build({
         .item_classes
         = R"json({"TestClass":{"name":"Weapons"},"Belt":{"name":"Belts","influence_tags":["belt_shaper","belt_elder"]}})json",
         .base_items
@@ -110,30 +110,30 @@ public:
                                               QDir(tempDir.path()));
         // As ConnectGameData does when the data is already loaded.
         if (data) {
-            window->OnGameDataLoaded(data);
+            window->onGameDataLoaded(data);
         }
 
         QObject::connect(itemsManager.get(),
-                         &ItemsManager::ItemsRefreshed,
+                         &ItemsManager::itemsRefreshed,
                          window.get(),
-                         &MainWindow::OnItemsRefreshed);
+                         &MainWindow::onItemsRefreshed);
         // Streamed deltas (M2 D9), wired the way ConnectMainWindow does.
         QObject::connect(itemsManager.get(),
-                         &ItemsManager::TabRefreshed,
+                         &ItemsManager::tabRefreshed,
                          window.get(),
-                         &MainWindow::OnTabRefreshed);
+                         &MainWindow::onTabRefreshed);
         QObject::connect(itemsManager.get(),
-                         &ItemsManager::ChildrenReconciled,
+                         &ItemsManager::childrenReconciled,
                          window.get(),
-                         &MainWindow::OnChildrenReconciled);
+                         &MainWindow::onChildrenReconciled);
         QObject::connect(itemsManager.get(),
-                         &ItemsManager::RefreshFinished,
+                         &ItemsManager::refreshFinished,
                          window.get(),
-                         &MainWindow::OnRefreshFinished);
+                         &MainWindow::onRefreshFinished);
     }
 
     // What the window's items are built from (Item, AppendWireItems).
-    const std::shared_ptr<const GameData> gameData = MainWindowTestGameData();
+    const std::shared_ptr<const GameData> gameData = mainWindowTestGameData();
     QTemporaryDir tempDir;
     BuyoutManagerFixture buyoutFixture;
     std::unique_ptr<StashRepo> stashRepo;

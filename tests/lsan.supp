@@ -29,10 +29,10 @@
 # every kind of reply. The frames of a template's instance are named without
 # its class (`FetchReply<poe::StashListWrapper, ...>`), so a line that begins
 # with `RefreshWorker::` matches none of them.
-leak:FetchReply<
+leak:fetchReply<
 
 # Hub drain/setup coroutines (src/ratelimit/policypump.cpp,
 # src/ratelimit/ratelimiter.cpp).
-leak:PolicyPump::Drain
-leak:PolicyPump::ProcessEntry
-leak:RateLimiter::ProbeEndpoint
+leak:PolicyPump::drain
+leak:PolicyPump::processEntry
+leak:RateLimiter::probeEndpoint

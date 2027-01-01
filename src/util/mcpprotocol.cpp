@@ -28,13 +28,13 @@ namespace mcp {
         constexpr int kInvalidParams = -32602;
         constexpr int kUnsupportedVersion = -32022;
 
-        QJsonObject Capabilities()
+        QJsonObject capabilities()
         {
             return {{"tools", QJsonObject()}};
         }
 
         // `id` undefined: the request's id could not be read.
-        QJsonObject Error(const QJsonValue &id,
+        QJsonObject error(const QJsonValue &id,
                           int code,
                           const QString &text,
                           const QJsonValue &data = QJsonValue::Undefined)
@@ -52,7 +52,7 @@ namespace mcp {
 
         // The schema lets no argument through that the tool does not have:
         // a call with one does nothing, and says which.
-        std::optional<Called> UnknownArgument(const Tool &tool, const QJsonObject &arguments)
+        std::optional<Called> unknownArgument(const Tool &tool, const QJsonObject &arguments)
         {
             if (tool.input_schema.value("additionalProperties") != QJsonValue(false)) {
                 return std::nullopt;
@@ -60,7 +60,7 @@ namespace mcp {
             const QStringList known = tool.input_schema.value("properties").toObject().keys();
             for (const QString &given : arguments.keys()) {
                 if (!known.contains(given)) {
-                    return Text(QString("%1 has no argument `%2`: it takes %3")
+                    return text(QString("%1 has no argument `%2`: it takes %3")
                                     .arg(tool.name,
                                          given,
                                          known.isEmpty() ? "none" : "`" + known.join("`, `") + "`"),
@@ -72,10 +72,10 @@ namespace mcp {
 
         // The message that answers a request with a result. `server` is
         // what the server says of itself (Protocol::serverInfo).
-        QJsonObject Result(const QJsonValue &id,
-                           bool modern,
-                           const QJsonObject &server,
-                           QJsonObject body)
+        QJsonObject resultMessage(const QJsonValue &id,
+                                  bool modern,
+                                  const QJsonObject &server,
+                                  QJsonObject body)
         {
             if (modern) {
                 body.insert("resultType", "complete");
@@ -86,7 +86,7 @@ namespace mcp {
 
     } // namespace
 
-    Called Text(const QString &text, bool failed)
+    Called text(const QString &text, bool failed)
     {
         return {{QJsonObject{{"type", "text"}, {"text", text}}}, failed};
     }
@@ -109,10 +109,10 @@ namespace mcp {
         QJsonParseError parsed;
         const QJsonDocument document = QJsonDocument::fromJson(line, &parsed);
         if (parsed.error != QJsonParseError::NoError) {
-            return Error({}, kParseError, "Parse error: " + parsed.errorString());
+            return error({}, kParseError, "Parse error: " + parsed.errorString());
         }
         if (!document.isObject()) {
-            return Error({}, kInvalidRequest, "Invalid Request: a message is one JSON object");
+            return error({}, kInvalidRequest, "Invalid Request: a message is one JSON object");
         }
         const QJsonObject request = document.object();
         const QJsonValue id = request.value("id");
@@ -121,7 +121,7 @@ namespace mcp {
             if (request.contains("result") || request.contains("error")) {
                 return std::nullopt;
             }
-            return Error(id, kInvalidRequest, "Invalid Request: no method");
+            return error(id, kInvalidRequest, "Invalid Request: no method");
         }
         if (!request.contains("id")) {
             // A notification: notifications/initialized, a cancellation
@@ -129,14 +129,14 @@ namespace mcp {
             return std::nullopt;
         }
         if (!id.isString() && !id.isDouble()) {
-            return Error({}, kInvalidRequest, "Invalid Request: the id is a string or a number");
+            return error({}, kInvalidRequest, "Invalid Request: the id is a string or a number");
         }
         if (request.value("jsonrpc").toString() != "2.0") {
-            return Error(id, kInvalidRequest, "Invalid Request: jsonrpc is \"2.0\"");
+            return error(id, kInvalidRequest, "Invalid Request: jsonrpc is \"2.0\"");
         }
         const QJsonValue given = request.value("params");
         if (!given.isUndefined() && !given.isObject()) {
-            return Error(id, kInvalidParams, "Invalid params: params is an object");
+            return error(id, kInvalidParams, "Invalid params: params is an object");
         }
         const QJsonObject params = given.toObject();
         const QString method = request.value("method").toString();
@@ -152,22 +152,22 @@ namespace mcp {
         if (modern) {
             const QJsonValue version = meta.value(kVersionKey);
             if (!version.isString()) {
-                return Error(id, kInvalidParams, "Invalid params: the protocol version is a string");
+                return error(id, kInvalidParams, "Invalid params: the protocol version is a string");
             }
             if (version.toString() != kModern) {
-                return Error(id,
+                return error(id,
                              kUnsupportedVersion,
                              "Unsupported protocol version",
                              QJsonObject{{"supported", QJsonArray{kModern, kLegacy}},
                                          {"requested", version}});
             }
             if (!meta.value(kCapabilitiesKey).isObject()) {
-                return Error(id,
+                return error(id,
                              kInvalidParams,
                              QString("Invalid params: _meta carries no %1").arg(kCapabilitiesKey));
             }
         } else if (!m_initialized) {
-            return Error(id,
+            return error(id,
                          kInvalidParams,
                          QString("Invalid params: _meta carries no %1. This server speaks %2, "
                                  "and %3 after an initialize request")
@@ -178,7 +178,7 @@ namespace mcp {
             return result(id,
                           modern,
                           {{"supportedVersions", QJsonArray{kModern, kLegacy}},
-                           {"capabilities", Capabilities()},
+                           {"capabilities", capabilities()},
                            {"instructions", m_server.instructions},
                            {"ttlMs", 0},
                            {"cacheScope", "public"}});
@@ -188,7 +188,7 @@ namespace mcp {
         }
         if (method == "tools/list") {
             if (params.contains("cursor")) {
-                return Error(id, kInvalidParams, "Invalid params: no such cursor");
+                return error(id, kInvalidParams, "Invalid params: no such cursor");
             }
             QJsonObject listed{{"tools", listTools()}};
             if (modern) {
@@ -201,11 +201,11 @@ namespace mcp {
         }
         if (method == "tools/call") {
             if (!params.value("name").isString()) {
-                return Error(id, kInvalidParams, "Invalid params: tools/call names no tool");
+                return error(id, kInvalidParams, "Invalid params: tools/call names no tool");
             }
             const QJsonValue arguments = params.value("arguments");
             if (!arguments.isUndefined() && !arguments.isObject()) {
-                return Error(id, kInvalidParams, "Invalid params: arguments is an object");
+                return error(id, kInvalidParams, "Invalid params: arguments is an object");
             }
             const QString name = params.value("name").toString();
             for (const Tool &tool : m_tools) {
@@ -213,14 +213,15 @@ namespace mcp {
                     // What the call is answered with holds its own copy of
                     // all it reads: it can outlive this Protocol, and be
                     // called on another thread.
-                    const Answer answer = [reply, id, modern, server = serverInfo()](
-                                              const Called &called) {
-                        reply(Result(id,
-                                     modern,
-                                     server,
-                                     {{"content", called.content}, {"isError", called.failed}}));
-                    };
-                    if (const auto refused = UnknownArgument(tool, arguments.toObject())) {
+                    const Answer answer =
+                        [reply, id, modern, server = serverInfo()](const Called &called) {
+                            reply(resultMessage(id,
+                                                modern,
+                                                server,
+                                                {{"content", called.content},
+                                                 {"isError", called.failed}}));
+                        };
+                    if (const auto refused = unknownArgument(tool, arguments.toObject())) {
                         answer(*refused);
                     } else {
                         m_call(tool, arguments.toObject(), answer);
@@ -228,9 +229,9 @@ namespace mcp {
                     return std::nullopt;
                 }
             }
-            return Error(id, kInvalidParams, "Unknown tool: " + name);
+            return error(id, kInvalidParams, "Unknown tool: " + name);
         }
-        return Error(id, kMethodNotFound, "Method not found: " + method);
+        return error(id, kMethodNotFound, "Method not found: " + method);
     }
 
     QJsonArray Protocol::listTools() const
@@ -260,29 +261,29 @@ namespace mcp {
     QJsonObject Protocol::initialize(const QJsonValue &id, const QJsonObject &params)
     {
         if (!params.value("protocolVersion").isString()) {
-            return Error(id, kInvalidParams, "Invalid params: initialize names no protocolVersion");
+            return error(id, kInvalidParams, "Invalid params: initialize names no protocolVersion");
         }
         m_initialized = true;
         return result(id,
                       false,
                       {{"protocolVersion", kLegacy},
-                       {"capabilities", Capabilities()},
+                       {"capabilities", capabilities()},
                        {"serverInfo", serverInfo()},
                        {"instructions", m_server.instructions}});
     }
 
     QJsonObject Protocol::result(const QJsonValue &id, bool modern, const QJsonObject &body) const
     {
-        return Result(id, modern, serverInfo(), body);
+        return resultMessage(id, modern, serverInfo(), body);
     }
 
-    QByteArray Line(const QJsonObject &message)
+    QByteArray line(const QJsonObject &message)
     {
         // Compact: a message is one line.
         return QJsonDocument(message).toJson(QJsonDocument::Compact) + '\n';
     }
 
-    QJsonObject CallRequest(const QString &tool, const QJsonObject &arguments)
+    QJsonObject callRequest(const QString &tool, const QJsonObject &arguments)
     {
         const QJsonObject meta{{kVersionKey, kModern}, {kCapabilitiesKey, QJsonObject()}};
         return {{"jsonrpc", "2.0"},
@@ -291,7 +292,7 @@ namespace mcp {
                 {"params", QJsonObject{{"name", tool}, {"arguments", arguments}, {"_meta", meta}}}};
     }
 
-    std::expected<Called, QString> ReadCallAnswer(const QByteArray &line)
+    std::expected<Called, QString> readCallAnswer(const QByteArray &line)
     {
         const QJsonDocument document = QJsonDocument::fromJson(line);
         if (!document.isObject()) {
@@ -310,13 +311,13 @@ namespace mcp {
         return Called{result.value("content").toArray(), result.value("isError").toBool()};
     }
 
-    int ServeStandardIo(Protocol &protocol)
+    int serveStandardIo(Protocol &protocol)
     {
         // It holds nothing of this function: an answer may come after the
         // input has ended.
         const Protocol::Reply reply = [](const QJsonObject &answer) {
             static std::mutex one_at_a_time;
-            const QByteArray bytes = Line(answer);
+            const QByteArray bytes = line(answer);
             const std::lock_guard writing(one_at_a_time);
             std::fwrite(bytes.constData(), 1, size_t(bytes.size()), stdout);
             std::fflush(stdout);

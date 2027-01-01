@@ -147,7 +147,7 @@ QStringList TradeLinkTest::describe(const TradeSearch &search) const
     QStringList lines;
     for (qsizetype index = 0; index < m_catalog->size(); ++index) {
         const FilterState &state = search.states.at(size_t(index));
-        if (IsActive(state)) {
+        if (isActive(state)) {
             const FilterSpec &spec = (*m_catalog)[index];
             lines << (search.groups_off.contains(spec.group) ? "(off) " : "") + spec.id + ": "
                          + std::visit([](const auto &value) { return valueOf(value); }, state);
@@ -164,7 +164,7 @@ QStringList TradeLinkTest::describe(const TradeSearch &search) const
 
 void TradeLinkTest::initTestCase()
 {
-    m_game_data = GameData::Build({
+    m_game_data = GameData::build({
         .item_classes = fixture("repoe/item_classes.min.json"),
         .base_items = fixture("repoe/base_items.json"),
         .stat_translations = {fixture("repoe/stat_translations.json")},
@@ -172,7 +172,7 @@ void TradeLinkTest::initTestCase()
     });
     QCOMPARE(m_game_data->errors(), QStringList());
     m_catalog = std::make_unique<FilterCatalog>(
-        BuildFilterCatalog(*m_buyouts.manager, *m_game_data));
+        buildFilterCatalog(*m_buyouts.manager, *m_game_data));
     for (const QByteArray &line : fixture("trade-links/searches.txt").split('\n')) {
         if (!line.isEmpty() && !line.startsWith('#')) {
             const QByteArrayList search = line.split('\t');
@@ -265,7 +265,7 @@ void TradeLinkTest::aRealSearchBecomesAStateForEachFilter_data()
 void TradeLinkTest::aRealSearchBecomesAStateForEachFilter()
 {
     QFETCH(QStringList, expected);
-    const auto search = ReadTradeLink(m_ids.value(QTest::currentDataTag()),
+    const auto search = readTradeLink(m_ids.value(QTest::currentDataTag()),
                                       *m_catalog,
                                       *m_game_data);
     QVERIFY2(search, qPrintable(search ? QString() : search.error()));
@@ -292,12 +292,12 @@ void TradeLinkTest::aLinkIsReadWholeOrAsItsId()
 {
     QFETCH(QString, link);
     const QString id = m_ids.value("q1");
-    const auto whole = ReadTradeLink(id, *m_catalog, *m_game_data);
+    const auto whole = readTradeLink(id, *m_catalog, *m_game_data);
     // The id of a link holds a % of its own, so it is not put in with arg().
-    const auto search = ReadTradeLink(QString(link).replace("%1", id), *m_catalog, *m_game_data);
+    const auto search = readTradeLink(QString(link).replace("%1", id), *m_catalog, *m_game_data);
     QVERIFY(whole);
     QVERIFY2(search, qPrintable(search ? QString() : search.error()));
-    QVERIFY(IsActive(search->states.at(size_t(m_catalog->indexOf("type_filters.rarity")))));
+    QVERIFY(isActive(search->states.at(size_t(m_catalog->indexOf("type_filters.rarity")))));
     QCOMPARE(describe(*search), describe(*whole));
 }
 
@@ -329,7 +329,7 @@ void TradeLinkTest::whatIsNoLinkIsRefusedInOneSentence()
 {
     QFETCH(QString, link);
     QFETCH(QString, says);
-    const auto search = ReadTradeLink(link, *m_catalog, *m_game_data);
+    const auto search = readTradeLink(link, *m_catalog, *m_game_data);
     QVERIFY(!search);
     QVERIFY2(search.error().startsWith(says), qPrintable(search.error()));
 }
@@ -609,7 +609,7 @@ void TradeLinkTest::aQueryBecomesStatesAndNotes()
 {
     QFETCH(QByteArray, query);
     QFETCH(QStringList, expected);
-    const auto search = ReadTradeQuery(query, *m_catalog, *m_game_data);
+    const auto search = readTradeQuery(query, *m_catalog, *m_game_data);
     QVERIFY2(search, qPrintable(search ? QString() : search.error()));
     QCOMPARE(describe(*search), expected);
     // Without a stat group the filter is as in a new search.
@@ -635,8 +635,8 @@ void TradeLinkTest::aNegativeBoundFindsTheNegatedLine()
     QFETCH(QByteArray, query);
     QFETCH(QString, stat);
     const auto search = query.isEmpty()
-                            ? ReadTradeLink(m_ids.value("negative"), *m_catalog, *m_game_data)
-                            : ReadTradeQuery(query, *m_catalog, *m_game_data);
+                            ? readTradeLink(m_ids.value("negative"), *m_catalog, *m_game_data)
+                            : readTradeQuery(query, *m_catalog, *m_game_data);
     QVERIFY(search);
     QCOMPARE(describe(*search), QStringList{"acquisition.stats: and .. [" + stat + " ..-10]"});
 
@@ -653,7 +653,7 @@ void TradeLinkTest::aNegativeBoundFindsTheNegatedLine()
     };
     const auto stats = m_catalog->indexOf("acquisition.stats");
     const auto finds = [&](const Item &item) {
-        return MatchesFilter(item, (*m_catalog)[stats], search->states.at(size_t(stats)));
+        return matchesFilter(item, (*m_catalog)[stats], search->states.at(size_t(stats)));
     };
     QVERIFY(finds(boots("10% reduced Movement Speed")));
     QVERIFY(!finds(boots("5% reduced Movement Speed")));
@@ -674,7 +674,7 @@ void TradeLinkTest::aTotalNamedLikeAModFindsWhatTheTotalCounts()
     const Item ring = makeTestItem(*m_game_data, json.toUtf8().constData(), makeTestStashLocation());
     const auto stats = m_catalog->indexOf("acquisition.stats");
     const auto read = [this](const char *id) {
-        return ReadTradeQuery(R"({"stats":[{"type":"and","filters":[{"id":")" + QByteArray(id)
+        return readTradeQuery(R"({"stats":[{"type":"and","filters":[{"id":")" + QByteArray(id)
                                   + R"(","value":{"min":10}}]}]})",
                               *m_catalog,
                               *m_game_data);
@@ -683,13 +683,13 @@ void TradeLinkTest::aTotalNamedLikeAModFindsWhatTheTotalCounts()
     QVERIFY(total);
     QCOMPARE(describe(*total),
              QStringList{"acquisition.stats: and .. [pseudo #% increased Cold Damage 10..]"});
-    QVERIFY(MatchesFilter(ring, (*m_catalog)[stats], total->states.at(size_t(stats))));
+    QVERIFY(matchesFilter(ring, (*m_catalog)[stats], total->states.at(size_t(stats))));
 
     const auto mod = read("explicit.stat_3291658075");
     QVERIFY(mod);
     QCOMPARE(describe(*mod),
              QStringList{"acquisition.stats: and .. [explicit #% increased Cold Damage 10..]"});
-    QVERIFY(!MatchesFilter(ring, (*m_catalog)[stats], mod->states.at(size_t(stats))));
+    QVERIFY(!matchesFilter(ring, (*m_catalog)[stats], mod->states.at(size_t(stats))));
 }
 
 void TradeLinkTest::aQueryThatIsNotTheSitesIsRefused_data()
@@ -714,7 +714,7 @@ void TradeLinkTest::aQueryThatIsNotTheSitesIsRefused_data()
 void TradeLinkTest::aQueryThatIsNotTheSitesIsRefused()
 {
     QFETCH(QByteArray, query);
-    const auto search = ReadTradeQuery(query, *m_catalog, *m_game_data);
+    const auto search = readTradeQuery(query, *m_catalog, *m_game_data);
     QVERIFY(!search);
     QCOMPARE(search.error(), QString("The search in this link could not be read."));
 }
@@ -727,8 +727,8 @@ void TradeLinkTest::aQueryWithMoreStatsThanTheFormCanShowIsRefused()
         const QByteArray stat = R"({"id":"explicit.stat_3299347043"},)";
         return R"({"stats":[{"type":"and","filters":[)" + stat.repeated(stats).chopped(1) + "]}]}";
     };
-    QVERIFY(ReadTradeQuery(query(100), *m_catalog, *m_game_data));
-    const auto refused = ReadTradeQuery(query(101), *m_catalog, *m_game_data);
+    QVERIFY(readTradeQuery(query(100), *m_catalog, *m_game_data));
+    const auto refused = readTradeQuery(query(101), *m_catalog, *m_game_data);
     QVERIFY(!refused);
     QCOMPARE(refused.error(), QString("The search in this link has more than 100 stats."));
 }
@@ -738,7 +738,7 @@ TradeSearch TradeLinkTest::searchFor(const std::map<QString, FilterState> &asked
     TradeSearch search;
     for (const FilterSpec &spec : *m_catalog) {
         const auto found = asked.find(spec.id);
-        search.states.push_back(found == asked.end() ? MakeDefaultState(spec) : found->second);
+        search.states.push_back(found == asked.end() ? makeDefaultState(spec) : found->second);
     }
     return search;
 }
@@ -802,13 +802,13 @@ void TradeLinkTest::aRealSearchIsWrittenAsTheSiteWroteIt()
 {
     QFETCH(bool, exactly);
     const auto decoded = [](const QString &id) {
-        return Util::Gunzip(QByteArray::fromBase64(id.toLatin1(), QByteArray::Base64UrlEncoding))
+        return Util::gunzip(QByteArray::fromBase64(id.toLatin1(), QByteArray::Base64UrlEncoding))
             .value_or(QByteArray());
     };
     const QString id = m_ids.value(QTest::currentDataTag());
-    const auto search = ReadTradeLink(id, *m_catalog, *m_game_data);
+    const auto search = readTradeLink(id, *m_catalog, *m_game_data);
     QVERIFY(search);
-    const TradeLink written = WriteTradeLink(*search, *m_catalog, *m_game_data, "pc", "Standard");
+    const TradeLink written = writeTradeLink(*search, *m_catalog, *m_game_data, "pc", "Standard");
     const QString address = "https://www.pathofexile.com/trade/search/Standard/";
     QVERIFY2(written.link.startsWith(address), qPrintable(written.link));
 
@@ -827,7 +827,7 @@ void TradeLinkTest::aRealSearchIsWrittenAsTheSiteWroteIt()
                  && (QJsonDocument::fromJson(query) == QJsonDocument::fromJson(original)),
              exactly);
 
-    const auto again = ReadTradeLink(written.link, *m_catalog, *m_game_data);
+    const auto again = readTradeLink(written.link, *m_catalog, *m_game_data);
     QVERIFY2(again, qPrintable(again ? QString() : again.error()));
     QCOMPARE(describe(*again), describe(*search));
 }
@@ -854,11 +854,11 @@ void TradeLinkTest::whatWasReadIsWrittenAndReadAgain()
         return lines.replaceInStrings("[Adds # to # Fire Damage",
                                       "[explicit Adds # to # Fire Damage");
     };
-    const auto search = ReadTradeQuery(query, *m_catalog, *m_game_data);
+    const auto search = readTradeQuery(query, *m_catalog, *m_game_data);
     QVERIFY(search);
     QStringList notes;
-    const QByteArray written = WriteTradeQuery(*search, *m_catalog, *m_game_data, notes);
-    const auto again = ReadTradeQuery(written, *m_catalog, *m_game_data);
+    const QByteArray written = writeTradeQuery(*search, *m_catalog, *m_game_data, notes);
+    const auto again = readTradeQuery(written, *m_catalog, *m_game_data);
     QVERIFY2(again, written.constData());
     QCOMPARE(asked(*again), asked(*search));
 }
@@ -1053,7 +1053,7 @@ void TradeLinkTest::aSearchBecomesAQueryAndNotes()
     QFETCH(QByteArray, filters);
     QFETCH(QStringList, notes);
     QStringList said;
-    const QByteArray query = WriteTradeQuery(search, *m_catalog, *m_game_data, said);
+    const QByteArray query = writeTradeQuery(search, *m_catalog, *m_game_data, said);
     const auto &name = std::get<TextState>(
         search.states.at(size_t(m_catalog->indexOf("acquisition.name"))));
     QByteArray expected = R"({"status":{"option":"any"},)";
@@ -1085,11 +1085,11 @@ void TradeLinkTest::aLinkNamesItsRealmAndLeague()
     QFETCH(QString, realm);
     QFETCH(QString, league);
     QFETCH(QString, path);
-    const TradeLink written = WriteTradeLink(searchFor({}), *m_catalog, *m_game_data, realm, league);
+    const TradeLink written = writeTradeLink(searchFor({}), *m_catalog, *m_game_data, realm, league);
     const QString address = "https://www.pathofexile.com/trade/search/" + path + "/H4sI";
     QVERIFY2(written.link.startsWith(address), qPrintable(written.link));
     QVERIFY(!written.link.endsWith('='));
-    QVERIFY(ReadTradeLink(written.link, *m_catalog, *m_game_data));
+    QVERIFY(readTradeLink(written.link, *m_catalog, *m_game_data));
 }
 
 // The site's ids are in the fixture; the game data has none of the totals.
@@ -1097,14 +1097,14 @@ void TradeLinkTest::everyPseudoModHasTheSitesIdForIt()
 {
     const QByteArrayList site = fixture("trade-links/pseudo-ids.txt").split('\n');
     QSet<QString> ids;
-    for (const auto &[name, pseudo_mod] : PseudoMods()) {
+    for (const auto &[name, pseudo_mod] : pseudoMods()) {
         const QString &id = pseudo_mod.trade_id;
         QVERIFY2(!id.isEmpty(), qPrintable(name));
         QVERIFY2(site.contains(id.toLatin1()), qPrintable(id));
         QVERIFY2(!ids.contains(id), qPrintable(id));
         ids.insert(id);
-        QCOMPARE(m_game_data->TradeStatOf(id).mod_name, name);
-        QCOMPARE(m_game_data->TradeIdsOf(name), QStringList{id});
+        QCOMPARE(m_game_data->tradeStatOf(id).mod_name, name);
+        QCOMPARE(m_game_data->tradeIdsOf(name), QStringList{id});
     }
 }
 
@@ -1114,8 +1114,8 @@ void TradeLinkTest::everyCategoryIsAChoiceOfTheFilter()
 {
     const auto index = m_catalog->indexOf("type_filters.category");
     const auto &choices = std::get<ComboPayload>((*m_catalog)[index].payload).choices;
-    for (const ItemCategory &category : ItemCategories()) {
-        const auto search = ReadTradeQuery(
+    for (const ItemCategory &category : itemCategories()) {
+        const auto search = readTradeQuery(
             QString(R"({"filters":{"type_filters":{"filters":{"category":{"option":"%1"}}}}})")
                 .arg(category.id)
                 .toUtf8(),
@@ -1126,7 +1126,7 @@ void TradeLinkTest::everyCategoryIsAChoiceOfTheFilter()
         QCOMPARE(std::get<ComboState>(search->states.at(size_t(index))).value,
                  category.name.toLower());
         QStringList notes;
-        const QByteArray written = WriteTradeQuery(*search, *m_catalog, *m_game_data, notes);
+        const QByteArray written = writeTradeQuery(*search, *m_catalog, *m_game_data, notes);
         QVERIFY2(written.contains("{\"option\":\"" + category.id.toLatin1() + "\"}"),
                  written.constData());
         static const std::map<QString, QString> LEFT_OUT{{"jewel.base", "cluster jewels"},
@@ -1145,7 +1145,7 @@ void TradeLinkTest::everyRarityIsAChoiceOfTheFilter()
 {
     QStringList read{kAnyFilterChoice};
     for (const char *option : {"normal", "magic", "rare", "unique", "uniquefoil", "nonunique"}) {
-        const auto search = ReadTradeQuery(
+        const auto search = readTradeQuery(
             QString(R"({"filters":{"type_filters":{"filters":{"rarity":{"option":"%1"}}}}})")
                 .arg(option)
                 .toUtf8(),
@@ -1153,14 +1153,14 @@ void TradeLinkTest::everyRarityIsAChoiceOfTheFilter()
             *m_game_data);
         QVERIFY(search);
         QStringList notes;
-        const QByteArray written = WriteTradeQuery(*search, *m_catalog, *m_game_data, notes);
+        const QByteArray written = writeTradeQuery(*search, *m_catalog, *m_game_data, notes);
         QVERIFY2(written.contains(QByteArray("{\"option\":\"") + option + "\"}"),
                  written.constData());
         read << std::get<ComboState>(
                     search->states.at(size_t(m_catalog->indexOf("type_filters.rarity"))))
                     .value;
     }
-    QCOMPARE(read, RarityChoices());
+    QCOMPARE(read, rarityChoices());
 }
 
 ACQ_TEST_GUILESS_MAIN(TradeLinkTest)

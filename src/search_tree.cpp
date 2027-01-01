@@ -48,11 +48,11 @@ int Search::rowForKey(const LocationInventory::Key &key) const
 {
     if (m_current_mode == ViewMode::ByItem) {
         return (!m_bucket_by_item.empty()
-                && (LocationInventory::KeyFor(m_bucket_by_item.front().location()) == key))
+                && (LocationInventory::keyFor(m_bucket_by_item.front().location()) == key))
                    ? 0
                    : -1;
     }
-    return FindBucketRow(key);
+    return findBucketRow(key);
 }
 
 int Search::bucketRowFor(const Item &item) const
@@ -60,10 +60,10 @@ int Search::bucketRowFor(const Item &item) const
     if (m_current_mode == ViewMode::ByItem) {
         return m_bucket_by_item.empty() ? -1 : 0;
     }
-    return FindBucketRow(LocationInventory::KeyFor(item.location()));
+    return findBucketRow(LocationInventory::keyFor(item.location()));
 }
 
-void Search::RebuildRowLookups()
+void Search::rebuildRowLookups()
 {
     // Serial map: the ACTIVE mode's rows (the model's child-index
     // identity). Key map: the By-Tab display buckets (the delta path's
@@ -98,14 +98,14 @@ void Search::RebuildRowLookups()
             m_rows_in_parent[row] = children++;
         }
     }
-    RebuildKeyLookup();
+    rebuildKeyLookup();
 }
 
-void Search::RebuildKeyLookup()
+void Search::rebuildKeyLookup()
 {
     m_row_by_key.clear();
     for (size_t row = 0; row < m_bucket_by_tab.size(); ++row) {
-        m_row_by_key[LocationInventory::KeyFor(m_bucket_by_tab[row].location())] = static_cast<int>(
+        m_row_by_key[LocationInventory::keyFor(m_bucket_by_tab[row].location())] = static_cast<int>(
             row);
     }
 }
@@ -134,8 +134,8 @@ int Search::childBucketCount(int parent_bucket_row) const
 
 bool Search::isFolderBucket(int bucket_row) const
 {
-    return (m_current_mode == ViewMode::ByTab) && has_bucket(bucket_row)
-           && m_bucket_by_tab[bucket_row].location().IsFolder();
+    return (m_current_mode == ViewMode::ByTab) && hasBucket(bucket_row)
+           && m_bucket_by_tab[bucket_row].location().isFolder();
 }
 
 int Search::parentBucketRow(int bucket_row) const
@@ -154,29 +154,29 @@ int Search::rowInParent(int bucket_row) const
     return m_rows_in_parent[bucket_row];
 }
 
-int Search::FindBucketRow(const LocationInventory::Key &key) const
+int Search::findBucketRow(const LocationInventory::Key &key) const
 {
     const auto it = m_row_by_key.find(key);
     return (it != m_row_by_key.end()) ? it->second : -1;
 }
 
-int Search::NestingParentRow(const ItemLocation &location) const
+int Search::nestingParentRow(const ItemLocation &location) const
 {
     // Depth is fixed at one level (D2): a folder is always top-level, and a
     // tab nests exactly when its folder id names a folder bucket present in
     // the vector.
-    if ((location.type() != ItemLocationType::STASH) || location.IsFolder()
-        || location.folder_id().isEmpty()) {
+    if ((location.type() != ItemLocationType::STASH) || location.isFolder()
+        || location.folderId().isEmpty()) {
         return -1;
     }
-    const int row = FindBucketRow({ItemLocationType::STASH, location.folder_id()});
-    if ((row < 0) || !m_bucket_by_tab[row].location().IsFolder()) {
+    const int row = findBucketRow({ItemLocationType::STASH, location.folderId()});
+    if ((row < 0) || !m_bucket_by_tab[row].location().isFolder()) {
         return -1;
     }
     return row;
 }
 
-std::optional<ItemLocation> Search::KnownFolderLocation(const QString &folder_id) const
+std::optional<ItemLocation> Search::knownFolderLocation(const QString &folder_id) const
 {
     if (folder_id.isEmpty()) {
         return std::nullopt;
@@ -186,19 +186,19 @@ std::optional<ItemLocation> Search::KnownFolderLocation(const QString &folder_id
         const auto &entries = m_location_inventory->entries();
         const auto it = entries.find(key);
         if (it != entries.end()) {
-            return it->second.IsFolder() ? std::optional<ItemLocation>(it->second) : std::nullopt;
+            return it->second.isFolder() ? std::optional<ItemLocation>(it->second) : std::nullopt;
         }
     }
-    for (const auto &location : m_bo_manager.GetStashTabLocations()) {
-        if (LocationInventory::KeyFor(location) == key) {
+    for (const auto &location : m_bo_manager.getStashTabLocations()) {
+        if (LocationInventory::keyFor(location) == key) {
             const ItemLocation &canonical = canonicalLocation(location);
-            return canonical.IsFolder() ? std::optional<ItemLocation>(canonical) : std::nullopt;
+            return canonical.isFolder() ? std::optional<ItemLocation>(canonical) : std::nullopt;
         }
     }
     return std::nullopt;
 }
 
-std::map<LocationInventory::Key, Bucket> Search::GroupByTab(const Items &accepted) const
+std::map<LocationInventory::Key, Bucket> Search::groupByTab(const Items &accepted) const
 {
     // Keyed by the STABLE display identity (M2 D6): ItemLocation orders stash
     // locations by position, so keying on the location itself can split a moved
@@ -213,14 +213,14 @@ std::map<LocationInventory::Key, Bucket> Search::GroupByTab(const Items &accepte
         const ItemLocation &location = item->location();
         Bucket *&bucket = bucket_of_place[location.placeKey()];
         if (!bucket) {
-            const auto key = LocationInventory::KeyFor(location);
+            const auto key = LocationInventory::keyFor(location);
             auto it = grouped.find(key);
             if (it == grouped.end()) {
                 it = grouped.emplace(key, Bucket(canonicalLocation(location))).first;
             }
             bucket = &it->second;
         }
-        bucket->AddItem(item);
+        bucket->addItem(item);
     }
 
     // An unfiltered search also shows the empty tabs: the published tab list,
@@ -228,8 +228,8 @@ std::map<LocationInventory::Key, Bucket> Search::GroupByTab(const Items &accepte
     // inventory (discovered mid-refresh by an empty delta) until the final
     // snapshot publishes them (M2 D6). A filtered search hides empty tabs.
     if (!m_filtered) {
-        for (const auto &location : m_bo_manager.GetStashTabLocations()) {
-            grouped.try_emplace(LocationInventory::KeyFor(location), canonicalLocation(location));
+        for (const auto &location : m_bo_manager.getStashTabLocations()) {
+            grouped.try_emplace(LocationInventory::keyFor(location), canonicalLocation(location));
         }
         if (m_location_inventory) {
             for (const auto &[key, location] : m_location_inventory->entries()) {
@@ -244,9 +244,9 @@ std::map<LocationInventory::Key, Bucket> Search::GroupByTab(const Items &accepte
     std::set<QString> folder_ids;
     for (const auto &[key, bucket] : grouped) {
         const ItemLocation &location = bucket.location();
-        if ((location.type() == ItemLocationType::STASH) && !location.IsFolder()
-            && !location.folder_id().isEmpty()) {
-            folder_ids.insert(location.folder_id());
+        if ((location.type() == ItemLocationType::STASH) && !location.isFolder()
+            && !location.folderId().isEmpty()) {
+            folder_ids.insert(location.folderId());
         }
     }
     for (const QString &folder_id : folder_ids) {
@@ -254,33 +254,33 @@ std::map<LocationInventory::Key, Bucket> Search::GroupByTab(const Items &accepte
         if (grouped.contains(key)) {
             continue;
         }
-        if (const auto folder = KnownFolderLocation(folder_id)) {
+        if (const auto folder = knownFolderLocation(folder_id)) {
             grouped.emplace(key, Bucket(*folder));
         }
     }
     return grouped;
 }
 
-void Search::InstallTabBuckets(std::map<LocationInventory::Key, Bucket> grouped)
+void Search::installTabBuckets(std::map<LocationInventory::Key, Bucket> grouped)
 {
     m_bucket_by_tab.clear();
     m_bucket_by_tab.reserve(grouped.size());
     for (auto &[key, bucket] : grouped) {
-        bucket.SetSerial(m_next_bucket_serial++);
+        bucket.setSerial(m_next_bucket_serial++);
         m_bucket_by_tab.emplace_back(std::move(bucket));
     }
-    ArrangeTabTree();
+    arrangeTabTree();
 }
 
-void Search::ArrangeTabTree()
+void Search::arrangeTabTree()
 {
     // NestingParentRow reads the key map, so build it over the fresh,
     // still unordered vector first.
-    RebuildKeyLookup();
+    rebuildKeyLookup();
     std::vector<int> top_level;
     std::unordered_map<std::uint64_t, std::vector<int>> nested;
     for (size_t row = 0; row < m_bucket_by_tab.size(); ++row) {
-        const int parent = NestingParentRow(m_bucket_by_tab[row].location());
+        const int parent = nestingParentRow(m_bucket_by_tab[row].location());
         if (parent < 0) {
             top_level.push_back(static_cast<int>(row));
         } else {
@@ -296,7 +296,7 @@ void Search::ArrangeTabTree()
     for (const int row : top_level) {
         Bucket &bucket = m_bucket_by_tab[row];
         const std::uint64_t serial = bucket.serial();
-        bucket.SetParentSerial(0);
+        bucket.setParentSerial(0);
         arranged.push_back(std::move(bucket));
         const auto it = nested.find(serial);
         if (it == nested.end()) {
@@ -305,14 +305,14 @@ void Search::ArrangeTabTree()
         std::sort(it->second.begin(), it->second.end(), less);
         for (const int child : it->second) {
             Bucket &member = m_bucket_by_tab[child];
-            member.SetParentSerial(serial);
+            member.setParentSerial(serial);
             arranged.push_back(std::move(member));
         }
     }
     m_bucket_by_tab = std::move(arranged);
 }
 
-int Search::SiblingPosition(int parent_row, const Bucket &bucket, int skip_row) const
+int Search::siblingPosition(int parent_row, const Bucket &bucket, int skip_row) const
 {
     int position = 0;
     const int count = childBucketCount(parent_row);
@@ -325,9 +325,9 @@ int Search::SiblingPosition(int parent_row, const Bucket &bucket, int skip_row) 
     return position;
 }
 
-int Search::InsertBucketUnder(Bucket bucket, int parent_row)
+int Search::insertBucketUnder(Bucket bucket, int parent_row)
 {
-    const int position = SiblingPosition(parent_row, bucket, -1);
+    const int position = siblingPosition(parent_row, bucket, -1);
     int vector_row = 0;
     if (parent_row < 0) {
         vector_row = (position < static_cast<int>(m_top_level_rows.size()))
@@ -336,26 +336,26 @@ int Search::InsertBucketUnder(Bucket bucket, int parent_row)
     } else {
         vector_row = parent_row + 1 + position;
     }
-    bucket.SetParentSerial((parent_row >= 0) ? m_bucket_by_tab[parent_row].serial() : 0);
+    bucket.setParentSerial((parent_row >= 0) ? m_bucket_by_tab[parent_row].serial() : 0);
     ++m_structural_ops;
-    m_model.BeginInsertBucketRow(parent_row, position);
+    m_model.beginInsertBucketRow(parent_row, position);
     m_bucket_by_tab.insert(m_bucket_by_tab.begin() + vector_row, std::move(bucket));
-    RebuildRowLookups();
-    m_model.EndInsertBucketRow();
+    rebuildRowLookups();
+    m_model.endInsertBucketRow();
     return vector_row;
 }
 
-void Search::RemoveBucketAt(int bucket_row)
+void Search::removeBucketAt(int bucket_row)
 {
     Q_ASSERT(childBucketCount(bucket_row) == 0);
     ++m_structural_ops;
-    m_model.BeginRemoveBucketRow(parentBucketRow(bucket_row), rowInParent(bucket_row));
+    m_model.beginRemoveBucketRow(parentBucketRow(bucket_row), rowInParent(bucket_row));
     m_bucket_by_tab.erase(m_bucket_by_tab.begin() + bucket_row);
-    RebuildRowLookups();
-    m_model.EndRemoveBucketRow();
+    rebuildRowLookups();
+    m_model.endRemoveBucketRow();
 }
 
-int Search::MoveBucketTo(int bucket_row, int parent_row, int position)
+int Search::moveBucketTo(int bucket_row, int parent_row, int position)
 {
     const int from_parent = parentBucketRow(bucket_row);
     const int from = rowInParent(bucket_row);
@@ -390,7 +390,7 @@ int Search::MoveBucketTo(int bucket_row, int parent_row, int position)
     const std::uint64_t parent_serial = (parent_row >= 0) ? m_bucket_by_tab[parent_row].serial()
                                                           : 0;
 
-    if (!m_model.BeginMoveBucketRow(from_parent, from, parent_row, position)) {
+    if (!m_model.beginMoveBucketRow(from_parent, from, parent_row, position)) {
         return bucket_row;
     }
     ++m_structural_ops;
@@ -402,23 +402,23 @@ int Search::MoveBucketTo(int bucket_row, int parent_row, int position)
     if (target_row > bucket_row) {
         target_row -= run;
     }
-    moving.front().SetParentSerial(parent_serial);
+    moving.front().setParentSerial(parent_serial);
     m_bucket_by_tab.insert(m_bucket_by_tab.begin() + target_row,
                            std::make_move_iterator(moving.begin()),
                            std::make_move_iterator(moving.end()));
-    RebuildRowLookups();
-    m_model.EndMoveBucketRow();
+    rebuildRowLookups();
+    m_model.endMoveBucketRow();
     return target_row;
 }
 
-int Search::MoveBucketUnder(int bucket_row, int parent_row)
+int Search::moveBucketUnder(int bucket_row, int parent_row)
 {
-    return MoveBucketTo(bucket_row,
+    return moveBucketTo(bucket_row,
                         parent_row,
-                        SiblingPosition(parent_row, m_bucket_by_tab[bucket_row], bucket_row));
+                        siblingPosition(parent_row, m_bucket_by_tab[bucket_row], bucket_row));
 }
 
-void Search::AdoptMembers(int folder_row)
+void Search::adoptMembers(int folder_row)
 {
     const std::uint64_t folder_serial = m_bucket_by_tab[folder_row].serial();
     std::vector<std::uint64_t> members;
@@ -426,58 +426,58 @@ void Search::AdoptMembers(int folder_row)
     for (int n = 0; n < count; ++n) {
         const int row = childBucketRow(-1, n);
         if ((row != folder_row)
-            && (NestingParentRow(m_bucket_by_tab[row].location()) == folder_row)) {
+            && (nestingParentRow(m_bucket_by_tab[row].location()) == folder_row)) {
             members.push_back(m_bucket_by_tab[row].serial());
         }
     }
     for (const std::uint64_t serial : members) {
-        MoveBucketUnder(rowForSerial(serial), rowForSerial(folder_serial));
+        moveBucketUnder(rowForSerial(serial), rowForSerial(folder_serial));
     }
 }
 
-int Search::EnsureFolderPresent(const QString &folder_id, std::vector<std::uint64_t> *inserted)
+int Search::ensureFolderPresent(const QString &folder_id, std::vector<std::uint64_t> *inserted)
 {
     if (folder_id.isEmpty()) {
         return -1;
     }
-    const int row = FindBucketRow({ItemLocationType::STASH, folder_id});
+    const int row = findBucketRow({ItemLocationType::STASH, folder_id});
     if (row >= 0) {
-        return m_bucket_by_tab[row].location().IsFolder() ? row : -1;
+        return m_bucket_by_tab[row].location().isFolder() ? row : -1;
     }
-    const auto location = KnownFolderLocation(folder_id);
+    const auto location = knownFolderLocation(folder_id);
     if (!location) {
         return -1; // unknown: its members stay top-level (D2)
     }
     Bucket folder(*location);
-    folder.SetSerial(m_next_bucket_serial++);
+    folder.setSerial(m_next_bucket_serial++);
     const std::uint64_t serial = folder.serial();
-    InsertBucketUnder(std::move(folder), -1);
+    insertBucketUnder(std::move(folder), -1);
     if (inserted) {
         inserted->push_back(serial);
     }
-    AdoptMembers(rowForSerial(serial));
+    adoptMembers(rowForSerial(serial));
     return rowForSerial(serial);
 }
 
-std::vector<std::uint64_t> Search::InsertTabBucket(const ItemLocation &canonical,
+std::vector<std::uint64_t> Search::insertTabBucket(const ItemLocation &canonical,
                                                    const Items &accepted)
 {
     std::vector<std::uint64_t> inserted;
-    const bool folder = canonical.IsFolder();
+    const bool folder = canonical.isFolder();
     if (!folder) {
-        EnsureFolderPresent(canonical.folder_id(), &inserted);
+        ensureFolderPresent(canonical.folderId(), &inserted);
     }
     Bucket bucket(canonical);
-    bucket.SetSerial(m_next_bucket_serial++);
+    bucket.setSerial(m_next_bucket_serial++);
     const std::uint64_t serial = bucket.serial();
     // A folder holds no items (D2; the worker discards any, D12).
     if (!folder) {
-        bucket.AddItems(accepted);
+        bucket.addItems(accepted);
     }
-    InsertBucketUnder(std::move(bucket), NestingParentRow(canonical));
+    insertBucketUnder(std::move(bucket), nestingParentRow(canonical));
     inserted.push_back(serial);
     if (folder) {
-        AdoptMembers(rowForSerial(serial));
+        adoptMembers(rowForSerial(serial));
     } else {
         for (const auto &item : accepted) {
             m_visible_count += item->count();
@@ -486,7 +486,7 @@ std::vector<std::uint64_t> Search::InsertTabBucket(const ItemLocation &canonical
     return inserted;
 }
 
-bool Search::RemoveTabBucket(int bucket_row, bool cascade)
+bool Search::removeTabBucket(int bucket_row, bool cascade)
 {
     const std::uint64_t serial = m_bucket_by_tab[bucket_row].serial();
     // A folder never leaves with members under it (D7): they move to the
@@ -496,7 +496,7 @@ bool Search::RemoveTabBucket(int bucket_row, bool cascade)
         members.push_back(m_bucket_by_tab[childBucketRow(bucket_row, n)].serial());
     }
     for (const std::uint64_t member : members) {
-        MoveBucketUnder(rowForSerial(member), -1);
+        moveBucketUnder(rowForSerial(member), -1);
     }
     bucket_row = rowForSerial(serial);
 
@@ -508,20 +508,20 @@ bool Search::RemoveTabBucket(int bucket_row, bool cascade)
     for (const auto &item : bucket.items()) {
         m_visible_count -= item->count();
     }
-    RemoveBucketAt(bucket_row);
+    removeBucketAt(bucket_row);
 
     // D7: in a filtered search, removing a folder's last present member
     // removes the folder bucket.
     if (cascade && m_filtered && (parent_serial != 0)) {
         const int folder_row = rowForSerial(parent_serial);
-        if ((folder_row >= 0) && IsEmptyForFilter(folder_row)) {
-            RemoveTabBucket(folder_row, false);
+        if ((folder_row >= 0) && isEmptyForFilter(folder_row)) {
+            removeTabBucket(folder_row, false);
         }
     }
     return had_items;
 }
 
-bool Search::IsEmptyForFilter(int bucket_row) const
+bool Search::isEmptyForFilter(int bucket_row) const
 {
     if (isFolderBucket(bucket_row)) {
         return childBucketCount(bucket_row) == 0;
@@ -529,22 +529,22 @@ bool Search::IsEmptyForFilter(int bucket_row) const
     return m_bucket_by_tab[bucket_row].items().empty();
 }
 
-bool Search::HasPresentMembers(const QString &folder_id) const
+bool Search::hasPresentMembers(const QString &folder_id) const
 {
     for (const auto &bucket : m_bucket_by_tab) {
         const ItemLocation &location = bucket.location();
-        if (!location.IsFolder() && (location.folder_id() == folder_id)) {
+        if (!location.isFolder() && (location.folderId() == folder_id)) {
             return true;
         }
     }
     return false;
 }
 
-bool Search::BucketInPlace(int bucket_row) const
+bool Search::bucketInPlace(int bucket_row) const
 {
     const Bucket &bucket = m_bucket_by_tab[bucket_row];
     const int parent_row = parentBucketRow(bucket_row);
-    if (parent_row != NestingParentRow(bucket.location())) {
+    if (parent_row != nestingParentRow(bucket.location())) {
         return false;
     }
     const int position = rowInParent(bucket_row);
@@ -554,18 +554,18 @@ bool Search::BucketInPlace(int bucket_row) const
            && ((next < 0) || !bucketDisplayLess(m_bucket_by_tab[next], bucket));
 }
 
-bool Search::TabTreeInOrder() const
+bool Search::tabTreeInOrder() const
 {
     const int bucket_count = static_cast<int>(m_bucket_by_tab.size());
     for (int row = 0; row < bucket_count; ++row) {
-        if (!BucketInPlace(row)) {
+        if (!bucketInPlace(row)) {
             return false;
         }
     }
     return true;
 }
 
-void Search::SortSiblings(int parent_row)
+void Search::sortSiblings(int parent_row)
 {
     // A selection pass of moves: rare (the clean snapshot never gets here),
     // and each move is one row operation.
@@ -579,39 +579,39 @@ void Search::SortSiblings(int parent_row)
             }
         }
         if (best != position) {
-            MoveBucketTo(childBucketRow(parent_row, best), parent_row, position);
+            moveBucketTo(childBucketRow(parent_row, best), parent_row, position);
         }
     }
 }
 
-void Search::SettleTabTree()
+void Search::settleTabTree()
 {
     // Membership first — every bucket under its nesting parent — then each
     // sibling list into order.
     std::vector<std::uint64_t> misplaced;
     for (size_t row = 0; row < m_bucket_by_tab.size(); ++row) {
         if (parentBucketRow(static_cast<int>(row))
-            != NestingParentRow(m_bucket_by_tab[row].location())) {
+            != nestingParentRow(m_bucket_by_tab[row].location())) {
             misplaced.push_back(m_bucket_by_tab[row].serial());
         }
     }
     for (const std::uint64_t serial : misplaced) {
         const int row = rowForSerial(serial);
-        MoveBucketUnder(row, NestingParentRow(m_bucket_by_tab[row].location()));
+        moveBucketUnder(row, nestingParentRow(m_bucket_by_tab[row].location()));
     }
-    SortSiblings(-1);
+    sortSiblings(-1);
     std::vector<std::uint64_t> folders;
     for (const auto &bucket : m_bucket_by_tab) {
-        if (bucket.location().IsFolder()) {
+        if (bucket.location().isFolder()) {
             folders.push_back(bucket.serial());
         }
     }
     for (const std::uint64_t serial : folders) {
-        SortSiblings(rowForSerial(serial));
+        sortSiblings(rowForSerial(serial));
     }
 }
 
-std::vector<int> Search::InsertedRows(const std::vector<std::uint64_t> &serials) const
+std::vector<int> Search::insertedRows(const std::vector<std::uint64_t> &serials) const
 {
     std::vector<int> rows;
     for (const std::uint64_t serial : serials) {
@@ -624,17 +624,17 @@ std::vector<int> Search::InsertedRows(const std::vector<std::uint64_t> &serials)
     return rows;
 }
 
-int Search::ApplyBucketMetadata(int bucket_row,
+int Search::applyBucketMetadata(int bucket_row,
                                 const ItemLocation &canonical,
                                 bool *model_changed,
                                 std::vector<std::uint64_t> *inserted)
 {
     Bucket &bucket = m_bucket_by_tab[bucket_row];
     const ItemLocation old_location = bucket.location();
-    const bool rendered_changed = !old_location.RendersSameAs(canonical);
+    const bool rendered_changed = !old_location.rendersSameAs(canonical);
     const std::uint64_t serial = bucket.serial();
-    Q_ASSERT(old_location.IsFolder() == canonical.IsFolder()); // callers handle a kind change
-    bucket.SetLocation(canonical);
+    Q_ASSERT(old_location.isFolder() == canonical.isFolder()); // callers handle a kind change
+    bucket.setLocation(canonical);
     if (m_current_mode != ViewMode::ByTab) {
         return bucket_row;
     }
@@ -642,8 +642,8 @@ int Search::ApplyBucketMetadata(int bucket_row,
 
     // The presence rule for the folder entered (D7): a filtered search may
     // need it inserted first.
-    if (!canonical.IsFolder() && (canonical.folder_id() != old_location.folder_id())) {
-        EnsureFolderPresent(canonical.folder_id(), inserted);
+    if (!canonical.isFolder() && (canonical.folderId() != old_location.folderId())) {
+        ensureFolderPresent(canonical.folderId(), inserted);
     }
 
     // Reposition (D3/D7/D8): within the parent when only the index changed,
@@ -654,8 +654,8 @@ int Search::ApplyBucketMetadata(int bucket_row,
     const int old_parent = parentBucketRow(bucket_row);
     const std::uint64_t old_parent_serial = (old_parent >= 0) ? m_bucket_by_tab[old_parent].serial()
                                                               : 0;
-    if (!BucketInPlace(bucket_row)) {
-        bucket_row = MoveBucketUnder(bucket_row, NestingParentRow(canonical));
+    if (!bucketInPlace(bucket_row)) {
+        bucket_row = moveBucketUnder(bucket_row, nestingParentRow(canonical));
     }
 
     // ...and for the folder left: a filtered search drops it when this was
@@ -663,8 +663,8 @@ int Search::ApplyBucketMetadata(int bucket_row,
     if (m_filtered && (old_parent_serial != 0)) {
         const int folder_row = rowForSerial(old_parent_serial);
         if ((folder_row >= 0) && (folder_row != parentBucketRow(bucket_row))
-            && IsEmptyForFilter(folder_row)) {
-            RemoveTabBucket(folder_row, false);
+            && isEmptyForFilter(folder_row)) {
+            removeTabBucket(folder_row, false);
             bucket_row = rowForSerial(serial);
         }
     }
@@ -673,7 +673,7 @@ int Search::ApplyBucketMetadata(int bucket_row,
         *model_changed = true;
     }
     if (rendered_changed) {
-        m_model.EmitBucketMetadataChanged(bucket_row);
+        m_model.emitBucketMetadataChanged(bucket_row);
         if (model_changed) {
             *model_changed = true;
         }
@@ -681,10 +681,10 @@ int Search::ApplyBucketMetadata(int bucket_row,
     return bucket_row;
 }
 
-void Search::InsertArrivals(int bucket_row, const Items &accepted)
+void Search::insertArrivals(int bucket_row, const Items &accepted)
 {
-    Bucket &bucket = active_buckets()[bucket_row];
-    const Column *col = columnAt(m_model.GetSortColumn());
+    Bucket &bucket = activeBuckets()[bucket_row];
+    const Column *col = columnAt(m_model.getSortColumn());
     // Materialized: an expanded By-Tab bucket, or the By-Item flat bucket
     // by definition (M3 D1/D2 rule 6).
     const bool materialized = (m_current_mode == ViewMode::ByItem) || bucket.expanded();
@@ -694,12 +694,12 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
         // cannot establish the bucket's global order when sibling sources' rows
         // interleave under the sort; merging them into the retained rows' order
         // does.
-        const Qt::SortOrder order = m_model.GetSortOrder();
+        const Qt::SortOrder order = m_model.getSortOrder();
         if (auto &probes = ModelProbes::instance(); probes.enabled) {
             // The merge is this bucket's order-refresh event: fresh
             // order as part of application (staleOrderNeverSurvivesDelta).
             ++probes.bucket_sorts;
-            ++probes.bucket_sorts_by_location[LocationInventory::KeyFor(bucket.location())];
+            ++probes.bucket_sorts_by_location[LocationInventory::keyFor(bucket.location())];
         }
 
         Items arrivals = accepted;
@@ -732,9 +732,9 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
             const Items run_items(arrivals.begin() + start, arrivals.begin() + end);
             const int first = positions[start] + offset;
             const int last = first + static_cast<int>(end - start) - 1;
-            m_model.BeginInsertItemRows(bucket_row, first, last);
-            bucket.InsertRows(first, run_items);
-            m_model.EndInsertItemRows();
+            m_model.beginInsertItemRows(bucket_row, first, last);
+            bucket.insertRows(first, run_items);
+            m_model.endInsertItemRows();
             for (const auto &item : run_items) {
                 m_visible_count += item->count();
             }
@@ -746,12 +746,12 @@ void Search::InsertArrivals(int bucket_row, const Items &accepted)
         // defers to expansion (M3 D2, collapsedInvalidBucketResortsOnReexpand).
         const int first = static_cast<int>(bucket.items().size());
         const int last = first + static_cast<int>(accepted.size()) - 1;
-        m_model.BeginInsertItemRows(bucket_row, first, last);
-        bucket.InsertRows(first, accepted);
-        m_model.EndInsertItemRows();
+        m_model.beginInsertItemRows(bucket_row, first, last);
+        bucket.insertRows(first, accepted);
+        m_model.endInsertItemRows();
         for (const auto &item : accepted) {
             m_visible_count += item->count();
         }
-        bucket.InvalidateOrder();
+        bucket.invalidateOrder();
     }
 }

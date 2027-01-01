@@ -38,30 +38,30 @@ struct ModReading
     std::optional<ModCatalogue::Match> summed;
 };
 
-ModReading ReadModLine(const GameData &game_data,
+ModReading readModLine(const GameData &game_data,
                        const QString &line,
                        UnnamedLine unnamed = UnnamedLine::Dropped);
 
 // The sources of the trade site's stats that a line can have here: explicit,
 // implicit, crafted, fractured and enchant. Item::LoadModifiers says which
 // a line has.
-const QStringList &StatSources();
+const QStringList &statSources();
 
 // The same, each by its place in StatSources().
 enum class ModSource : std::uint8_t { Explicit, Implicit, Crafted, Fractured, Enchant };
 inline constexpr size_t kModSourceCount = static_cast<size_t>(ModSource::Enchant) + 1;
 
 // The bit of a source among those a line has (ItemModLine::sources).
-constexpr std::uint8_t SourceBit(ModSource source)
+constexpr std::uint8_t sourceBit(ModSource source)
 {
     return static_cast<std::uint8_t>(1U << static_cast<unsigned>(source));
 }
 
 // A stat of one source is a mod name of its own: "implicit +# to maximum
 // Life" beside "+# to maximum Life", which is the stat of any source.
-QString SourcedName(const QString &source, const QString &name);
+QString sourcedName(const QString &source, const QString &name);
 
 // The name after the source `name` begins with; empty if it begins with
 // none. A source is in lower case, which the mods of the game that begin
 // with such a word ("Implicit Modifiers Cannot Be Changed") are not.
-QString WithoutSource(const QString &name);
+QString withoutSource(const QString &name);

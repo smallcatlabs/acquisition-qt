@@ -81,7 +81,7 @@ void enterPrice(const QWidget &parent,
     if ((editor.type->shownEntry() < 0) || (editor.type->shownData().toInt() != type)) {
         chooseEntry(editor.type, type);
     }
-    if (!AsksAnAmount(type)) {
+    if (!asksAnAmount(type)) {
         return;
     }
     if ((editor.currency->shownEntry() < 0)

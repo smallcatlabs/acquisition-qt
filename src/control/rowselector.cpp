@@ -30,7 +30,7 @@ namespace {
     };
 
     // A key as it is listed, with its values where it names them.
-    QString KeyListed(const RowKey &key)
+    QString keyListed(const RowKey &key)
     {
         return key.values.isEmpty() ? QString("`%1`").arg(key.key)
                                     : QString("`%1` (%2)").arg(key.key, key.values);
@@ -38,21 +38,21 @@ namespace {
 
     // Why an argument is refused, the keys there are, and what any of them
     // takes besides what its kind does.
-    QString Refused(const QString &why, const QString &name, const std::vector<RowKey> &keys)
+    QString refused(const QString &why, const QString &name, const std::vector<RowKey> &keys)
     {
         return QString("%1: %2 takes %3. Any key also takes true or false: whether a row says it")
-            .arg(why, name, RowKeysListed(keys));
+            .arg(why, name, rowKeysListed(keys));
     }
 
     // Whether a row says a key: it has it, with a value other than false.
-    bool Says(const QJsonValue &said)
+    bool says(const QJsonValue &said)
     {
         return !said.isUndefined() && !said.isNull() && (said != QJsonValue(false));
     }
 
     // The texts a row says under a key: the one it has there, or each of a
     // list it has there. None where it says anything else, or nothing.
-    QStringList Texts(const QJsonValue &said)
+    QStringList texts(const QJsonValue &said)
     {
         if (said.isString()) {
             return {said.toString()};
@@ -68,19 +68,19 @@ namespace {
 
 } // namespace
 
-QString RowKindWord(RowKeyKind kind)
+QString rowKindWord(RowKeyKind kind)
 {
     return std::ranges::find(kKinds, kind, &KindSaid::kind)->word;
 }
 
-QString RowKeysListed(const std::vector<RowKey> &keys)
+QString rowKeysListed(const std::vector<RowKey> &keys)
 {
     QStringList kinds;
     for (const KindSaid &kind : kKinds) {
         QStringList of_kind;
         for (const RowKey &key : keys) {
             if (key.kind == kind.kind) {
-                of_kind << KeyListed(key);
+                of_kind << keyListed(key);
             }
         }
         if (!of_kind.isEmpty()) {
@@ -90,7 +90,7 @@ QString RowKeysListed(const std::vector<RowKey> &keys)
     return kinds.join("; ");
 }
 
-std::expected<RowSelector::Asked, QString> RowSelector::Ask(const RowKey &key,
+std::expected<RowSelector::Asked, QString> RowSelector::ask(const RowKey &key,
                                                             const QJsonValue &value)
 {
     Asked asked{.key = key.key, .kind = key.kind};
@@ -126,19 +126,19 @@ std::expected<RowSelector::Asked, QString> RowSelector::Ask(const RowKey &key,
         const QJsonObject bounds = value.toObject();
         const QJsonValue lower = bounds.value("min");
         const QJsonValue upper = bounds.value("max");
-        const bool read = value.isObject() && (IsGiven(lower) || IsGiven(upper))
-                          && (!IsGiven(lower) || lower.isDouble())
-                          && (!IsGiven(upper) || upper.isDouble())
+        const bool read = value.isObject() && (isGiven(lower) || isGiven(upper))
+                          && (!isGiven(lower) || lower.isDouble())
+                          && (!isGiven(upper) || upper.isDouble())
                           && std::ranges::all_of(bounds.keys(), [](const QString &bound) {
                                  return (bound == "min") || (bound == "max");
                              });
         if (!read) {
             return std::unexpected(QString("`%1` is not a range of numbers").arg(key.key));
         }
-        if (IsGiven(lower)) {
+        if (isGiven(lower)) {
             asked.at_least = lower.toDouble();
         }
-        if (IsGiven(upper)) {
+        if (isGiven(upper)) {
             asked.at_most = upper.toDouble();
         }
         return asked;
@@ -152,14 +152,14 @@ std::expected<RowSelector::Asked, QString> RowSelector::Ask(const RowKey &key,
 
 // Whether what a row says under a key is what the key asks. A row that says
 // nothing under it answers to no text and no bounds.
-bool RowSelector::Answers(const Asked &asked, const QJsonValue &said)
+bool RowSelector::answers(const Asked &asked, const QJsonValue &said)
 {
     if (asked.said) {
-        return Says(said) == *asked.said;
+        return says(said) == *asked.said;
     }
     switch (asked.kind) {
     case RowKeyKind::Text:
-        return std::ranges::any_of(Texts(said), [&asked](const QString &text) {
+        return std::ranges::any_of(texts(said), [&asked](const QString &text) {
             return asked.among.contains(text);
         });
     case RowKeyKind::Number:
@@ -172,28 +172,28 @@ bool RowSelector::Answers(const Asked &asked, const QJsonValue &said)
     return false;
 }
 
-std::expected<RowSelector, QString> RowSelector::Read(const QString &name,
+std::expected<RowSelector, QString> RowSelector::read(const QString &name,
                                                       const std::vector<RowKey> &keys,
                                                       const QJsonValue &argument)
 {
-    if (IsGiven(argument) && !argument.isObject()) {
-        return std::unexpected(Refused(QString("%1 is not a JSON object").arg(name), name, keys));
+    if (isGiven(argument) && !argument.isObject()) {
+        return std::unexpected(refused(QString("%1 is not a JSON object").arg(name), name, keys));
     }
     const QJsonObject given = argument.toObject();
     for (auto key = given.begin(); key != given.end(); ++key) {
         if (std::ranges::find(keys, key.key(), &RowKey::key) == keys.end()) {
             return std::unexpected(
-                Refused(QString("%1 has no key `%2`").arg(name, key.key()), name, keys));
+                refused(QString("%1 has no key `%2`").arg(name, key.key()), name, keys));
         }
     }
     // What the argument asks, key by key in the order of `keys`; nothing for
     // a key it does not give.
     RowSelector selector;
     for (const RowKey &key : keys) {
-        if (const QJsonValue value = given.value(key.key); IsGiven(value)) {
-            auto asked = Ask(key, value);
+        if (const QJsonValue value = given.value(key.key); isGiven(value)) {
+            auto asked = ask(key, value);
             if (!asked) {
-                return std::unexpected(Refused(asked.error(), name, keys));
+                return std::unexpected(refused(asked.error(), name, keys));
             }
             selector.m_asked.push_back(std::move(*asked));
         }
@@ -215,7 +215,7 @@ bool RowSelector::asksTextOf(const QString &key) const
 bool RowSelector::selects(const QJsonObject &row) const
 {
     return std::ranges::all_of(m_asked, [&row](const Asked &asked) {
-        return Answers(asked, row.value(asked.key));
+        return answers(asked, row.value(asked.key));
     });
 }
 
@@ -225,7 +225,7 @@ void RowSelector::sees(const QJsonObject &row)
         if (asked.texts.isEmpty()) {
             continue;
         }
-        for (const QString &text : Texts(row.value(asked.key))) {
+        for (const QString &text : texts(row.value(asked.key))) {
             if (asked.among.contains(text)) {
                 asked.matched.insert(text);
             }

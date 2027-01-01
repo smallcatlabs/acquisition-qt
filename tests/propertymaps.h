@@ -17,9 +17,9 @@
 inline std::map<QString, QString> propertyTextsOf(const Item &item)
 {
     std::map<QString, QString> texts;
-    for (const PropertyLine *line : item.property_lines()) {
+    for (const PropertyLine *line : item.propertyLines()) {
         if (line->kind != PropertyKind::Requirement && line->key) {
-            texts[*line->key] = item.property_text(*line->key).value();
+            texts[*line->key] = item.propertyText(*line->key).value();
         }
     }
     return texts;
@@ -30,7 +30,7 @@ inline std::map<QString, double> propertyNumbersOf(const Item &item)
 {
     std::map<QString, double> numbers;
     const auto ask = [&](const QString &name) {
-        if (const auto number = item.property_number(name)) {
+        if (const auto number = item.propertyNumber(name)) {
             numbers[name] = *number;
         }
     };
@@ -45,7 +45,7 @@ inline std::map<QString, double> propertyNumbersOf(const Item &item)
 inline std::map<QString, int> requirementsOf(const Item &item)
 {
     std::map<QString, int> requirements;
-    for (const PropertyLine *line : item.property_lines()) {
+    for (const PropertyLine *line : item.propertyLines()) {
         if (line->kind != PropertyKind::Requirement || !line->key) {
             continue;
         }

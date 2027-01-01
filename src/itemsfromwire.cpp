@@ -23,7 +23,7 @@ namespace {
     // those socketed in it. Nothing is said of one without an id: Path of
     // Exile 2 sends a skill that an item grants, and a support socketed in
     // that skill, without one as a matter of course (N44).
-    void AppendSocketedItems(const GameData &game_data,
+    void appendSocketedItems(const GameData &game_data,
                              const poe::Item &item,
                              const ItemLocation &location,
                              Items &out)
@@ -34,14 +34,14 @@ namespace {
         for (const auto &socketed : *item.socketedItems) {
             const ItemLocation socketed_location = location.getItemLocation(socketed);
             out.push_back(std::make_shared<Item>(game_data, socketed, socketed_location));
-            AppendSocketedItems(game_data, socketed, socketed_location, out);
+            appendSocketedItems(game_data, socketed, socketed_location, out);
         }
     }
 
     // Whether `skill` is sent in one of `equipment` too, as a skill that a
     // weapon or shield grants is: no id in either place, and the same name
     // (N44).
-    bool IsSentInEquipment(const poe::Item &skill,
+    bool isSentInEquipment(const poe::Item &skill,
                            const std::optional<std::vector<poe::Item>> &equipment)
     {
         return equipment && std::ranges::any_of(*equipment, [&](const poe::Item &item) {
@@ -55,7 +55,7 @@ namespace {
 
 } // namespace
 
-void AppendWireItems(const GameData &game_data,
+void appendWireItems(const GameData &game_data,
                      const std::vector<poe::Item> &items,
                      const ItemLocation &base,
                      Items &out)
@@ -71,25 +71,25 @@ void AppendWireItems(const GameData &game_data,
             // line for this item's (tests/corpusdump.h).
             spdlog::error("{} in {} has no id, so prices and the selection cannot tell it from "
                           "other items without one",
-                          built->PrettyName(),
-                          location.GetItemHeader(location));
+                          built->prettyName(),
+                          location.getItemHeader(location));
         }
         out.push_back(std::move(built));
-        AppendSocketedItems(game_data, item, location, out);
+        appendSocketedItems(game_data, item, location, out);
     }
 }
 
-void AppendWireItems(const GameData &game_data,
+void appendWireItems(const GameData &game_data,
                      const poe::StashTab &stash,
                      const ItemLocation &base,
                      Items &out)
 {
     if (stash.items) {
-        AppendWireItems(game_data, *stash.items, base, out);
+        appendWireItems(game_data, *stash.items, base, out);
     }
 }
 
-void AppendWireItems(const GameData &game_data,
+void appendWireItems(const GameData &game_data,
                      const poe::Character &character,
                      const ItemLocation &base,
                      Items &out,
@@ -108,7 +108,7 @@ void AppendWireItems(const GameData &game_data,
         if (visit) {
             visit(name, (*items)->size());
         }
-        AppendWireItems(game_data, **items, base, out);
+        appendWireItems(game_data, **items, base, out);
     }
     // Their items show under the character and cannot be listed for sale
     // where they sit (#418, F63). A guardian's item names the character's own
@@ -124,18 +124,18 @@ void AppendWireItems(const GameData &game_data,
         if (visit) {
             visit(name, (*items)->size());
         }
-        AppendWireItems(game_data, **items, base.inContainer(container), out);
+        appendWireItems(game_data, **items, base.inContainer(container), out);
     }
     if (character.skills) {
         std::vector<poe::Item> skills;
         std::ranges::copy_if(*character.skills,
                              std::back_inserter(skills),
                              [&](const poe::Item &skill) {
-                                 return !IsSentInEquipment(skill, character.equipment);
+                                 return !isSentInEquipment(skill, character.equipment);
                              });
         if (visit) {
             visit("skills", skills.size());
         }
-        AppendWireItems(game_data, skills, base.inContainer(ItemLocation::Container::Skills), out);
+        appendWireItems(game_data, skills, base.inContainer(ItemLocation::Container::Skills), out);
     }
 }

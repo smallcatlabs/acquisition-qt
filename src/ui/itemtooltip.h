@@ -17,8 +17,8 @@ namespace Ui {
 
 class Item;
 
-void UpdateItemTooltip(const Item &item, Ui::ItemDetailsPanel *ui);
-QPixmap GenerateItemIcon(const Item &item, const QImage &image);
+void updateItemTooltip(const Item &item, Ui::ItemDetailsPanel *ui);
+QPixmap generateItemIcon(const Item &item, const QImage &image);
 
 // How an item's frame type is drawn in the item panel: the path prefix of
 // its header images (Left/Middle/Right.png are appended), the key of its
@@ -30,8 +30,8 @@ struct ItemFrameStyle
     QString separator_key;
     QString color;
 };
-ItemFrameStyle ItemFrameStyleFor(std::optional<poe::FrameType> frame, bool singleline);
+ItemFrameStyle itemFrameStyleFor(std::optional<poe::FrameType> frame, bool singleline);
 
 // The resource path of the Shaper or Elder background drawn behind an item's
 // icon, or an empty string when there is none for its influence or size.
-QString InfluenceBackgroundFor(const Item &item);
+QString influenceBackgroundFor(const Item &item);

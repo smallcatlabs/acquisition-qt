@@ -35,7 +35,7 @@ constexpr std::chrono::hours UPDATE_INTERVAL{24};
 // The version stored in `skipped` when the user asked not to be offered it
 // again. One that does not parse skips nothing: Acquisition 0.11.0 stored
 // tags such as "v0.11.0" here.
-static semver::version SkippedVersion(const Setting<QString> &skipped)
+static semver::version skippedVersion(const Setting<QString> &skipped)
 {
     const QString stored = skipped.get();
     if (stored.isEmpty()) {
@@ -56,8 +56,8 @@ UpdateChecker::UpdateChecker(AppSettings &settings, NetworkManager &network_mana
     : m_settings(settings)
     , m_nm(network_manager)
     , m_running_version(semver::version::parse(APP_VERSION_STRING))
-    , m_skipped_release(SkippedVersion(settings.skipRelease))
-    , m_skipped_prerelease(SkippedVersion(settings.skipPrerelease))
+    , m_skipped_release(skippedVersion(settings.skipRelease))
+    , m_skipped_prerelease(skippedVersion(settings.skipPrerelease))
 {
     spdlog::debug("UpdateChecker: running version is {}", m_running_version.str());
     spdlog::debug("UpdateChecker: skipped release is {}", m_skipped_release.str());
@@ -65,10 +65,10 @@ UpdateChecker::UpdateChecker(AppSettings &settings, NetworkManager &network_mana
 
     m_timer.setInterval(UPDATE_INTERVAL);
     m_timer.start();
-    connect(&m_timer, &QTimer::timeout, this, &UpdateChecker::CheckForUpdates);
+    connect(&m_timer, &QTimer::timeout, this, &UpdateChecker::checkForUpdates);
 }
 
-void UpdateChecker::CheckForUpdates()
+void UpdateChecker::checkForUpdates()
 {
     // Get the releases from GitHub as a json object.
     spdlog::trace("UpdateChecker: requesting GitHub releases: {}", GITHUB_RELEASES_URL);
@@ -76,13 +76,13 @@ void UpdateChecker::CheckForUpdates()
     QNetworkReply *reply = m_nm.get(request);
     // A failed reply finishes too, and OnUpdateReplyReceived logs its error.
     // That error names only the first SSL error, so those are logged here.
-    connect(reply, &QNetworkReply::sslErrors, this, &UpdateChecker::OnUpdateSslErrors);
+    connect(reply, &QNetworkReply::sslErrors, this, &UpdateChecker::onUpdateSslErrors);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        OnUpdateReplyReceived(reply);
+        onUpdateReplyReceived(reply);
     });
 }
 
-void UpdateChecker::OnUpdateSslErrors(const QList<QSslError> &errors)
+void UpdateChecker::onUpdateSslErrors(const QList<QSslError> &errors)
 {
     const int n = errors.size();
     spdlog::error("{} SSL error(s) checking for an update:", n);
@@ -91,7 +91,7 @@ void UpdateChecker::OnUpdateSslErrors(const QList<QSslError> &errors)
     }
 }
 
-void UpdateChecker::OnUpdateReplyReceived(QNetworkReply *reply)
+void UpdateChecker::onUpdateReplyReceived(QNetworkReply *reply)
 {
     // Process the releases received from GitHub.
     spdlog::trace("UpdateChecker: received an update reply from GitHub.");
@@ -109,7 +109,7 @@ void UpdateChecker::OnUpdateReplyReceived(QNetworkReply *reply)
 
     // Parse release tags from the json object.
     const QByteArray bytes = reply->readAll();
-    const std::vector<ReleaseTag> releases = ParseReleaseTags(bytes);
+    const std::vector<ReleaseTag> releases = parseReleaseTags(bytes);
 
     m_latest_release = semver::version();
     m_latest_prerelease = semver::version();
@@ -139,12 +139,12 @@ void UpdateChecker::OnUpdateReplyReceived(QNetworkReply *reply)
     }
 
     // Send a signal if there's a new version from the last check.
-    if (has_newer_release() || has_newer_prerelease()) {
-        emit UpdateAvailable(true);
+    if (hasNewerRelease() || hasNewerPrerelease()) {
+        emit updateAvailable(true);
     }
 }
 
-std::vector<UpdateChecker::ReleaseTag> UpdateChecker::ParseReleaseTags(const QByteArray &bytes)
+std::vector<UpdateChecker::ReleaseTag> UpdateChecker::parseReleaseTags(const QByteArray &bytes)
 {
     std::vector<GitHubReleaseTag> github_releases;
 
@@ -193,12 +193,12 @@ std::vector<UpdateChecker::ReleaseTag> UpdateChecker::ParseReleaseTags(const QBy
     return releases;
 }
 
-bool UpdateChecker::has_newer_release() const
+bool UpdateChecker::hasNewerRelease() const
 {
     return (m_latest_release > m_skipped_release) && (m_running_version < m_latest_release);
 }
 
-bool UpdateChecker::has_newer_prerelease() const
+bool UpdateChecker::hasNewerPrerelease() const
 {
     // A prerelease is offered only when it is newer than the latest release
     // too: one older than that release (its beta, say) is not worth asking
@@ -207,19 +207,19 @@ bool UpdateChecker::has_newer_prerelease() const
            && (m_running_version < m_latest_prerelease);
 }
 
-bool UpdateChecker::UpdateOffered() const
+bool UpdateChecker::updateOffered() const
 {
-    return has_newer_release() || has_newer_prerelease();
+    return hasNewerRelease() || hasNewerPrerelease();
 }
 
-QString UpdateChecker::UpdateMessage() const
+QString UpdateChecker::updateMessage() const
 {
     QStringList lines;
-    if (has_newer_release()) {
+    if (hasNewerRelease()) {
         lines.append("A newer release is available:");
         lines.append("   " + QString::fromStdString(m_latest_release.str()));
     }
-    if (has_newer_prerelease()) {
+    if (hasNewerPrerelease()) {
         if (!lines.isEmpty()) {
             lines.append("");
         }
@@ -229,7 +229,7 @@ QString UpdateChecker::UpdateMessage() const
     return lines.join("\n");
 }
 
-void UpdateChecker::ApplyUpdateChoice(UpdateChoice choice)
+void UpdateChecker::applyUpdateChoice(UpdateChoice choice)
 {
     // Save the latest releases into the settings file oinly if the
     // user asked to skip them in the future.
@@ -240,7 +240,7 @@ void UpdateChecker::ApplyUpdateChoice(UpdateChoice choice)
         m_skipped_prerelease = m_latest_prerelease;
         m_settings.skipRelease.set(QString::fromStdString(m_latest_release.str()));
         m_settings.skipPrerelease.set(QString::fromStdString(m_latest_prerelease.str()));
-        emit UpdateAvailable(false);
+        emit updateAvailable(false);
     } else {
         m_skipped_release = semver::version();
         m_skipped_prerelease = semver::version();

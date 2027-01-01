@@ -44,7 +44,7 @@ using BackupOutcome = std::variant<BackupNotNeeded, BackupMade, BackupNoFreeName
 
 // Copies the file `from` to `to`, which does not exist yet, and says whether
 // it did; a copy that fails is logged with the system's reason.
-bool CopyBackupFile(const QString &from, const QString &to);
+bool copyBackupFile(const QString &from, const QString &to);
 
 // Backs up the 'data' folder inside app_data_dir when previous_version, the
 // version that last used that data, differs from current_version, into
@@ -67,23 +67,23 @@ bool CopyBackupFile(const QString &from, const QString &to);
 // cannot be read fails it. Recording current_version afterwards is the
 // caller's job (OpenGlobalStore). `copy_file` copies each file; only
 // tests pass another.
-BackupOutcome BackupDataOnNewVersion(const QDir &app_data_dir,
+BackupOutcome backupDataOnNewVersion(const QDir &app_data_dir,
                                      const QString &previous_version,
                                      const QString &current_version,
                                      bool (*copy_file)(const QString &,
-                                                       const QString &) = &CopyBackupFile);
+                                                       const QString &) = &copyBackupFile);
 
 // Backups are a convenience (#292; findings.md, "Standing constraints").
 // They are kept in one folder, which Acquisition never deletes from, and a
 // start that makes one says how much space they use.
 
 // The folder that holds the backups: 'backups' in app_data_dir.
-QString BackupsFolder(const QDir &app_data_dir);
+QString backupsFolder(const QDir &app_data_dir);
 
 // The space the backups use: the sizes of the files in the backups folder,
 // at any depth, added up. It is approximate: what cannot be read is left
 // out, and no link is followed. None when there is no backups folder.
-qint64 BackupsSize(const QDir &app_data_dir);
+qint64 backupsSize(const QDir &app_data_dir);
 
 // A size as the notice writes it, the same in every locale: "512.3 MB".
-QString BackupsSizeText(qint64 bytes);
+QString backupsSizeText(qint64 bytes);

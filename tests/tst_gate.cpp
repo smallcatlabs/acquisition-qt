@@ -55,28 +55,28 @@ namespace {
     // Takers model the pump: acquire, then stamp the dispatch at the "send
     // site" (the moment after resume, same event-loop iteration). A stopped
     // wait yields an invalid permit, which MarkDispatched ignores.
-    QCoro::Task<> Take(Taker &taker,
+    QCoro::Task<> take(Taker &taker,
                        RateLimit::Gate &gate,
                        std::vector<int> *order = nullptr,
                        int id = -1,
                        std::stop_token token = {})
     {
-        taker.permit = co_await gate.Acquire(std::move(token));
-        taker.permit.MarkDispatched();
+        taker.permit = co_await gate.acquire(std::move(token));
+        taker.permit.markDispatched();
         if (order) {
             order->push_back(id);
         }
         taker.done = true;
     }
 
-    QCoro::Task<> TakeHead(Taker &taker,
+    QCoro::Task<> takeHead(Taker &taker,
                            RateLimit::Gate &gate,
                            std::vector<int> *order = nullptr,
                            int id = -1,
                            std::stop_token token = {})
     {
-        taker.permit = co_await gate.AcquireHead(std::move(token));
-        taker.permit.MarkDispatched();
+        taker.permit = co_await gate.acquireHead(std::move(token));
+        taker.permit.markDispatched();
         if (order) {
             order->push_back(id);
         }
@@ -86,13 +86,13 @@ namespace {
     // A pump-shaped lane: acquire, "send", release, repeat. Used to pin the
     // alternation property (two contending pumps alternate; neither
     // starves).
-    QCoro::Task<> Lane(std::vector<int> &order, int id, RateLimit::Gate &gate, int rounds)
+    QCoro::Task<> lane(std::vector<int> &order, int id, RateLimit::Gate &gate, int rounds)
     {
         for (int i = 0; i < rounds; ++i) {
-            auto permit = co_await gate.Acquire(std::stop_token{});
-            permit.MarkDispatched();
+            auto permit = co_await gate.acquire(std::stop_token{});
+            permit.markDispatched();
             order.push_back(id);
-            permit.Release();
+            permit.release();
         }
     }
 
@@ -115,27 +115,27 @@ void GateTest::capBoundsInFlightPermits()
     Taker a;
     Taker b;
     Taker c;
-    auto ta = Take(a, gate);
-    auto tb = Take(b, gate);
-    auto tc = Take(c, gate);
+    auto ta = take(a, gate);
+    auto tb = take(b, gate);
+    auto tc = take(c, gate);
 
     // First grant is immediate; the second waits out the spacing floor.
     drainEvents();
     QVERIFY(a.done && a.permit.valid());
     QVERIFY(!b.done);
 
-    scheduler.AdvanceBy(SPACING);
+    scheduler.advanceBy(SPACING);
     drainEvents();
     QVERIFY(b.done && b.permit.valid());
 
     // The third waiter is blocked by the cap, not by time: however far the
     // clock advances, no third permit exists while two are held.
-    scheduler.AdvanceBy(10 * SPACING);
+    scheduler.advanceBy(10 * SPACING);
     drainEvents();
     QVERIFY(!c.done);
 
     // Releasing one slot grants it (spacing long since satisfied).
-    a.permit.Release();
+    a.permit.release();
     drainEvents();
     QVERIFY(c.done && c.permit.valid());
 }
@@ -146,25 +146,25 @@ void GateTest::spacingFloorIsExactAndResumeIsQueued()
     RateLimit::Gate gate(scheduler);
 
     Taker a;
-    auto ta = Take(a, gate);
+    auto ta = take(a, gate);
     drainEvents();
     QVERIFY(a.done);
-    a.permit.Release();
+    a.permit.release();
 
     // The slot is free; only the spacing floor holds B back now.
     Taker b;
-    auto tb = Take(b, gate);
+    auto tb = take(b, gate);
     drainEvents();
     QVERIFY(!b.done);
 
-    scheduler.AdvanceBy(SPACING - 1ms);
+    scheduler.advanceBy(SPACING - 1ms);
     drainEvents();
     QVERIFY(!b.done);
 
     // The grant lands exactly at the floor — and the resume is queued: the
     // scheduler callback has settled the promise, but the waiter has not
     // run until the event loop delivers it.
-    scheduler.AdvanceBy(1ms);
+    scheduler.advanceBy(1ms);
     QVERIFY(!b.done);
     drainEvents();
     QVERIFY(b.done && b.permit.valid());
@@ -183,26 +183,26 @@ void GateTest::spacingIsMeasuredFromDispatchNotGrant()
 
     // A blocker takes the immediate synchronous grant so A suspends.
     Taker blocker;
-    auto tblocker = Take(blocker, gate);
+    auto tblocker = take(blocker, gate);
     QVERIFY(blocker.done);
-    blocker.permit.Release();
+    blocker.permit.release();
 
     Taker a;
     Taker b;
-    auto ta = Take(a, gate);
-    auto tb = Take(b, gate);
+    auto ta = take(a, gate);
+    auto tb = take(b, gate);
     drainEvents();
     QVERIFY(!a.done && !b.done);
 
     // A is granted at t=250 — but its resume is deliberately NOT
     // delivered yet (no drain): the grant is outstanding and unstamped.
-    scheduler.AdvanceBy(SPACING);
+    scheduler.advanceBy(SPACING);
     QVERIFY(!a.done);
 
     // Time passes far beyond grant-time spacing. B must not be granted:
     // there is no dispatch stamp to space it from, and granting it now
     // could produce two back-to-back sends once the loop unblocks.
-    scheduler.AdvanceBy(3 * SPACING);
+    scheduler.advanceBy(3 * SPACING);
     QVERIFY(!b.done);
 
     // The loop unblocks: A resumes and stamps its dispatch at t=1000.
@@ -212,10 +212,10 @@ void GateTest::spacingIsMeasuredFromDispatchNotGrant()
 
     // B's grant lands exactly one spacing interval after A's DISPATCH
     // (t=1250), not after A's grant (t=250, long past).
-    scheduler.AdvanceBy(SPACING - 1ms);
+    scheduler.advanceBy(SPACING - 1ms);
     drainEvents();
     QVERIFY(!b.done);
-    scheduler.AdvanceBy(1ms);
+    scheduler.advanceBy(1ms);
     drainEvents();
     QVERIFY(b.done && b.permit.valid());
 }
@@ -231,27 +231,27 @@ void GateTest::ordinaryWaitersGrantInFifoOrder()
     Taker c;
     Taker d;
     Taker e;
-    auto ta = Take(a, gate, &order, 1);
-    auto tb = Take(b, gate, &order, 2);
-    auto tc = Take(c, gate, &order, 3);
-    auto td = Take(d, gate, &order, 4);
-    auto te = Take(e, gate, &order, 5);
+    auto ta = take(a, gate, &order, 1);
+    auto tb = take(b, gate, &order, 2);
+    auto tc = take(c, gate, &order, 3);
+    auto td = take(d, gate, &order, 4);
+    auto te = take(e, gate, &order, 5);
 
     drainEvents();
-    scheduler.AdvanceBy(SPACING);
+    scheduler.advanceBy(SPACING);
     drainEvents();
     QCOMPARE(order, (std::vector<int>{1, 2}));
 
     // Whichever permit is released, the next grant goes to the queue head —
     // release order must not reorder waiters.
-    b.permit.Release();
-    scheduler.AdvanceBy(SPACING);
+    b.permit.release();
+    scheduler.advanceBy(SPACING);
     drainEvents();
-    a.permit.Release();
-    scheduler.AdvanceBy(SPACING);
+    a.permit.release();
+    scheduler.advanceBy(SPACING);
     drainEvents();
-    c.permit.Release();
-    scheduler.AdvanceBy(SPACING);
+    c.permit.release();
+    scheduler.advanceBy(SPACING);
     drainEvents();
     QCOMPARE(order, (std::vector<int>{1, 2, 3, 4, 5}));
 }
@@ -268,16 +268,16 @@ void GateTest::contendingLanesAlternateWithoutStarvation()
     // A blocker takes the immediate grant so both lanes are queued — in
     // order 1, 2 — before the first contended grant is decided.
     Taker blocker;
-    auto tblocker = Take(blocker, gate);
+    auto tblocker = take(blocker, gate);
     QVERIFY(blocker.done);
 
-    auto lane1 = Lane(order, 1, gate, 3);
-    auto lane2 = Lane(order, 2, gate, 3);
-    blocker.permit.Release();
+    auto lane1 = lane(order, 1, gate, 3);
+    auto lane2 = lane(order, 2, gate, 3);
+    blocker.permit.release();
 
     for (int i = 0; i < 12 && order.size() < 6; ++i) {
         drainEvents();
-        scheduler.AdvanceBy(SPACING);
+        scheduler.advanceBy(SPACING);
         drainEvents();
     }
     QCOMPARE(order, (std::vector<int>{1, 2, 1, 2, 1, 2}));
@@ -292,21 +292,21 @@ void GateTest::headIsExclusiveWithWriterPreference()
     // Fill the gate with ordinary traffic.
     Taker a;
     Taker b;
-    auto ta = Take(a, gate, &order, 1);
-    auto tb = Take(b, gate, &order, 2);
+    auto ta = take(a, gate, &order, 1);
+    auto tb = take(b, gate, &order, 2);
     drainEvents();
-    scheduler.AdvanceBy(SPACING);
+    scheduler.advanceBy(SPACING);
     drainEvents();
     QVERIFY(a.done && b.done);
 
     // A HEAD arrives, then an ordinary waiter behind it.
     Taker head;
     Taker c;
-    auto th = TakeHead(head, gate, &order, 100);
-    auto tc = Take(c, gate, &order, 3);
+    auto th = takeHead(head, gate, &order, 100);
+    auto tc = take(c, gate, &order, 3);
 
     // Exclusivity: the HEAD waits while anything is in flight.
-    scheduler.AdvanceBy(10 * SPACING);
+    scheduler.advanceBy(10 * SPACING);
     drainEvents();
     QVERIFY(!head.done);
     QVERIFY(!c.done);
@@ -314,24 +314,24 @@ void GateTest::headIsExclusiveWithWriterPreference()
     // Writer preference: freeing one slot grants nothing — not to the
     // ordinary waiter (a waiting HEAD blocks new ordinary permits), and
     // not to the HEAD (one permit is still out).
-    a.permit.Release();
-    scheduler.AdvanceBy(10 * SPACING);
+    a.permit.release();
+    scheduler.advanceBy(10 * SPACING);
     drainEvents();
     QVERIFY(!head.done);
     QVERIFY(!c.done);
 
     // The gate empties: the HEAD takes it exclusively.
-    b.permit.Release();
+    b.permit.release();
     drainEvents();
     QVERIFY(head.done && head.permit.valid());
     QVERIFY(!c.done);
 
     // While the HEAD holds the gate, no ordinary permit exists.
-    scheduler.AdvanceBy(10 * SPACING);
+    scheduler.advanceBy(10 * SPACING);
     drainEvents();
     QVERIFY(!c.done);
 
-    head.permit.Release();
+    head.permit.release();
     drainEvents();
     QVERIFY(c.done && c.permit.valid());
     QCOMPARE(order, (std::vector<int>{1, 2, 100, 3}));
@@ -345,8 +345,8 @@ void GateTest::headsSerializeFifoAmongThemselves()
 
     Taker h1;
     Taker h2;
-    auto t1 = TakeHead(h1, gate, &order, 1);
-    auto t2 = TakeHead(h2, gate, &order, 2);
+    auto t1 = takeHead(h1, gate, &order, 1);
+    auto t2 = takeHead(h2, gate, &order, 2);
 
     drainEvents();
     QVERIFY(h1.done && h1.permit.valid());
@@ -354,10 +354,10 @@ void GateTest::headsSerializeFifoAmongThemselves()
 
     // Exclusive among themselves too, and the spacing floor applies to
     // HEAD grants like any other send.
-    h1.permit.Release();
+    h1.permit.release();
     drainEvents();
     QVERIFY(!h2.done);
-    scheduler.AdvanceBy(SPACING);
+    scheduler.advanceBy(SPACING);
     drainEvents();
     QVERIFY(h2.done && h2.permit.valid());
     QCOMPARE(order, (std::vector<int>{1, 2}));
@@ -370,18 +370,18 @@ void GateTest::stoppedWaiterYieldsNoPermitAndFreesTheQueue()
 
     Taker a;
     Taker b;
-    auto ta = Take(a, gate);
-    auto tb = Take(b, gate);
+    auto ta = take(a, gate);
+    auto tb = take(b, gate);
     drainEvents();
-    scheduler.AdvanceBy(SPACING);
+    scheduler.advanceBy(SPACING);
     drainEvents();
     QVERIFY(a.done && b.done);
 
     std::stop_source stop;
     Taker c;
     Taker d;
-    auto tc = Take(c, gate, nullptr, -1, stop.get_token());
-    auto td = Take(d, gate);
+    auto tc = take(c, gate, nullptr, -1, stop.get_token());
+    auto td = take(d, gate);
     drainEvents();
     QVERIFY(!c.done && !d.done);
 
@@ -394,8 +394,8 @@ void GateTest::stoppedWaiterYieldsNoPermitAndFreesTheQueue()
     QVERIFY(!c.permit.valid());
 
     // The stopped waiter consumed nothing: the next release grants D.
-    a.permit.Release();
-    scheduler.AdvanceBy(SPACING);
+    a.permit.release();
+    scheduler.advanceBy(SPACING);
     drainEvents();
     QVERIFY(d.done && d.permit.valid());
 }
@@ -408,16 +408,16 @@ void GateTest::stoppedHeadReleasesTheWriterPreference()
     // One permit out: a HEAD waits for exclusivity, an ordinary waiter is
     // parked behind the writer preference.
     Taker a;
-    auto ta = Take(a, gate);
+    auto ta = take(a, gate);
     drainEvents();
     QVERIFY(a.done);
 
     std::stop_source stop;
     Taker head;
     Taker c;
-    auto th = TakeHead(head, gate, nullptr, -1, stop.get_token());
-    auto tc = Take(c, gate);
-    scheduler.AdvanceBy(10 * SPACING);
+    auto th = takeHead(head, gate, nullptr, -1, stop.get_token());
+    auto tc = take(c, gate);
+    scheduler.advanceBy(10 * SPACING);
     drainEvents();
     QVERIFY(!head.done && !c.done);
 
@@ -427,7 +427,7 @@ void GateTest::stoppedHeadReleasesTheWriterPreference()
     drainEvents();
     QVERIFY(head.done);
     QVERIFY(!head.permit.valid());
-    scheduler.AdvanceBy(0ms);
+    scheduler.advanceBy(0ms);
     drainEvents();
     QVERIFY(c.done && c.permit.valid());
 }
@@ -443,14 +443,14 @@ void GateTest::preStoppedAcquireNeverEnqueues()
     // Completes synchronously with no permit, no queue entry, and nothing
     // scheduled (the D2 checkpoint shape).
     Taker a;
-    auto ta = Take(a, gate, nullptr, -1, stop.get_token());
+    auto ta = take(a, gate, nullptr, -1, stop.get_token());
     QVERIFY(a.done);
     QVERIFY(!a.permit.valid());
-    QCOMPARE(scheduler.PendingCount(), 0);
+    QCOMPARE(scheduler.pendingCount(), 0);
 
     // The gate is untouched: a later acquire grants normally.
     Taker b;
-    auto tb = Take(b, gate);
+    auto tb = take(b, gate);
     drainEvents();
     QVERIFY(b.done && b.permit.valid());
 }
@@ -466,15 +466,15 @@ void GateTest::destroyedPermitReleasesItsSlot()
     {
         Taker a1;
         Taker a2;
-        auto t1 = Take(a1, gate);
-        auto t2 = Take(a2, gate);
+        auto t1 = take(a1, gate);
+        auto t2 = take(a2, gate);
         drainEvents();
-        scheduler.AdvanceBy(SPACING);
+        scheduler.advanceBy(SPACING);
         drainEvents();
         QVERIFY(a1.done && a2.done);
 
-        auto tb = Take(b, gate);
-        scheduler.AdvanceBy(10 * SPACING);
+        auto tb = take(b, gate);
+        scheduler.advanceBy(10 * SPACING);
         drainEvents();
         QVERIFY(!b.done);
         // a1 and a2 (and their permits) are destroyed here; tb's handle dies
@@ -492,34 +492,34 @@ void GateTest::releaseWithoutDispatchChargesNoSpacing()
 
     // A dispatches normally at t=0: the floor now runs from t=0.
     Taker a;
-    auto ta = Take(a, gate);
+    auto ta = take(a, gate);
     drainEvents();
     QVERIFY(a.done && a.permit.valid());
-    a.permit.Release();
+    a.permit.release();
 
     // B acquires but releases without ever dispatching, as a pump does whose
     // entry was stopped after it acquired. While B is granted-but-unstamped, no
     // further grant is decided — then its no-send release un-defers grants
     // without charging a spacing interval.
-    scheduler.AdvanceBy(SPACING);
+    scheduler.advanceBy(SPACING);
     Taker b;
     auto tb = [](Taker &taker, RateLimit::Gate &g) -> QCoro::Task<> {
-        taker.permit = co_await g.Acquire(std::stop_token{});
+        taker.permit = co_await g.acquire(std::stop_token{});
         taker.done = true;
     }(b, gate);
     drainEvents();
     QVERIFY(b.done && b.permit.valid());
 
     Taker c;
-    auto tc = Take(c, gate);
-    scheduler.AdvanceBy(10 * SPACING);
+    auto tc = take(c, gate);
+    scheduler.advanceBy(10 * SPACING);
     drainEvents();
     QVERIFY(!c.done); // deferred behind B's outstanding, unstamped grant
 
     // C is granted the moment B releases: the only spacing charged is from
     // A's dispatch at t=0, long past. If B's no-send release charged an
     // interval, C would wait another SPACING from here.
-    b.permit.Release();
+    b.permit.release();
     drainEvents();
     QVERIFY(c.done && c.permit.valid());
 }

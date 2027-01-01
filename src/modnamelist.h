@@ -26,16 +26,16 @@ class ModNameList
 public:
     // Starts the list over with `names`, dropping the names AddOwnTextNames
     // added and what CountItems counted.
-    void SetNames(const QStringList &names);
+    void setNames(const QStringList &names);
 
     // SetNames with the game data's mod names (GameData::mod_names).
-    void SetGameData(const GameData &game_data);
+    void setGameData(const GameData &game_data);
 
     // Adds the names of the items' mods that the game data does not have: a
     // line's own text, and every name with a source (SourcedName). An item
     // spells a name as the first of its lines does. Names stay in the list
     // until SetNames.
-    void AddOwnTextNames(const std::vector<std::shared_ptr<Item>> &items);
+    void addOwnTextNames(const std::vector<std::shared_ptr<Item>> &items);
 
     // Counts, for each name of the list, the items of `items` that have it:
     // the items a Mods row of that name finds. An item counts once for a
@@ -44,7 +44,7 @@ public:
     // one. It is one pass over every item's lines, so it is made where
     // the loaded items are at hand whole (a snapshot), not for each reply
     // of a refresh. A name the list does not hold is not counted.
-    void CountItems(const std::vector<std::shared_ptr<Item>> &items);
+    void countItems(const std::vector<std::shared_ptr<Item>> &items);
 
     // Whether `name` is a name of the list, or a mod's with a source before
     // it: that is a stat's name whether or not a loaded item has it. A
@@ -64,7 +64,7 @@ public:
     // then by name, case ignored. A word starts at the start of the name or
     // after a character that is not a letter or a digit. A query of no terms
     // matches no name.
-    QStringList Matches(const QString &query, qsizetype limit) const;
+    QStringList matches(const QString &query, qsizetype limit) const;
 
 private:
     struct Name
@@ -74,7 +74,7 @@ private:
         qsizetype items = 0; // what CountItems counted
     };
 
-    void Add(const QString &name);
+    void add(const QString &name);
 
     // Each name by its case-folded form.
     std::map<QString, Name> m_names;
