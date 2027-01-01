@@ -272,8 +272,11 @@ def main():
     for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(number, lambda *_: sys.exit("interrupted"))
     build = ["cmake", "--build", "--preset", args.preset]
+    # Without the test mutation_data, which is `--check` of this tree: with a
+    # mutant in the tree it finds the mutant's text gone and fails for every
+    # mutant, and a mutant just added, which has no row yet, fails it before.
     ctest = ["ctest", "--preset", args.preset, "--parallel", *([args.jobs] if args.jobs else []),
-             "--timeout", "180", "--output-on-failure"]
+             "--timeout", "180", "--output-on-failure", "--exclude-regex", "^mutation_data$"]
     out = pathlib.Path(args.out or ROOT / "build" / args.preset / "mutation" / "result.tsv")
     logs = ROOT / "build" / args.preset / "mutation"
     logs.mkdir(parents=True, exist_ok=True)

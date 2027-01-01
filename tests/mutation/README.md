@@ -36,6 +36,11 @@ tree; the next run refuses to start and names the command that restores it. A
 mutant in a file the configuration leaves out (STO08 with
 `-DACQ_LEGACY_IMPORT=OFF`) changes nothing, and survives.
 
+A run leaves the test `mutation_data` out of the suite. That test reads the
+tree as it is: it would call every mutant stale while the mutant is in the
+tree, and so count it killed, and it fails for a mutant just added until its
+row is in the baseline.
+
 ## Reading the result
 
 1. What it prints, which is usually enough: how many were killed, the ids
