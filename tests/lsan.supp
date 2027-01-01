@@ -26,8 +26,10 @@
 # Each line is `leak:<substring matched against a frame in the leak stack>`.
 
 # The worker's per-fetch coroutine (src/refreshworker.cpp), one template for
-# every kind of reply.
-leak:RefreshWorker::FetchReply
+# every kind of reply. The frames of a template's instance are named without
+# its class (`FetchReply<poe::StashListWrapper, ...>`), so a line that begins
+# with `RefreshWorker::` matches none of them.
+leak:FetchReply<
 
 # Hub drain/setup coroutines (src/ratelimit/policypump.cpp,
 # src/ratelimit/ratelimiter.cpp).
