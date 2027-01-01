@@ -922,12 +922,14 @@ new = 'm_last_post = readShopPost(QString());'
 # The two rules of AGENTS.md, "Pricing and shop", that must never break: a
 # price set in the game is never posted to the forum, and the shop is posted
 # by itself only after a clean completed refresh. PRC02 and PRC06 aim at them
-# too. A game price carries two signs and is refused at two places on its way
-# to a post. Where the shop takes the prices it posts, the price in force is
-# asked where it comes from (PRC12) and its buyout which source it carries
-# (PRC02, which PRC14 feeds); the renderer asks the buyout again (PRC13). Each
-# of the four leaves a refusal standing, so with one of them alone the
-# application posts no game price: what fails is a test of the refusal itself.
+# too. A game price carries two signs. Where the shop takes the prices it
+# posts, the price in force is asked where it comes from (PRC12) and its
+# buyout which source it carries (PRC02, which PRC14 feeds). Each of the three
+# leaves a refusal standing, so with one of them alone the application posts
+# no game price: what fails is a test of the refusal itself. The renderer
+# asked the buyout once more, and PRC13 was that check left out. It is gone
+# with the check: the renderer takes a PostablePrice, which only
+# EffectivePrice::postable makes, and a buyout handed to it does not compile.
 
 [[mutant]]
 id = "PRC12"
@@ -935,17 +937,10 @@ area = "pricing"
 kind = "logic"
 file = "src/buyoutmanager.h"
 what = "Whether a price in force may be posted is no longer decided from where it comes from (a note's or a tab name's price counts as postable unless its buyout says otherwise)"
-old = 'bool isPostable() const { return !isGameSet() && buyout.isPostable(); }'
-new = 'bool isPostable() const { return buyout.isPostable(); }'
-
-[[mutant]]
-id = "PRC13"
-area = "pricing"
-kind = "logic"
-file = "src/shoprender.cpp"
-what = "The shop renderer lists an item whose price the game set, when it is handed one"
-old = 'if (!item.buyout.isPostable()) {'
-new = 'if (!item.buyout.isPostable() && !item.buyout.isGameSet()) {'
+old = '''
+return ((source == PriceSource::ManualItem) || (source == PriceSource::ManualTab))
+               && buyout.isPostable();'''
+new = 'return buyout.isPostable();'
 
 [[mutant]]
 id = "PRC14"
@@ -970,6 +965,15 @@ old = 'if (!completed) {'
 new = '''
 if (!completed) {
         submitAutomaticShop();'''
+
+[[mutant]]
+id = "PRC16"
+area = "pricing"
+kind = "edge"
+file = "src/buyout.cpp"
+what = "A stored price in a currency this build does not know is posted (the post names a price with no currency word)"
+old = '&& ((isPriced() && !currency.isNone()) || (type == BUYOUT_TYPE_NO_PRICE));'
+new = '&& (isPriced() || (type == BUYOUT_TYPE_NO_PRICE));'
 
 [[mutant]]
 id = "STO01"

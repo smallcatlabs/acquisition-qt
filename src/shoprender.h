@@ -9,7 +9,7 @@
 #include <map>
 #include <vector>
 
-#include "buyout.h"
+#include "buyoutmanager.h"
 #include "itemlocation.h"
 
 // The token in the shop template that the rendered items replace.
@@ -20,7 +20,7 @@ struct ShopRenderItem
 {
     QString pretty_name;
     ItemLocation location;
-    Buyout buyout;
+    PostablePrice price;
     // The item's API id, which orders items that share a price and a name
     // as the refreshed item list does (Item::operator<).
     QString id;
@@ -61,9 +61,8 @@ struct RenderedShop
     std::vector<ShopRenderItem> unlinked;
 };
 
-// Render the forum shop: the postable items grouped under one spoiler per
-// price, cut into pages that fit a forum post (T23), each placed in the
-// template. Items whose buyout is not postable — a price read from the
-// game, an ignored item, no buyout at all — are never rendered, whatever
-// the caller passes.
+// Render the forum shop: the items grouped under one spoiler per price, cut
+// into pages that fit a forum post (T23), each placed in the template. An
+// item comes with a PostablePrice, so a price read from the game, an ignored
+// item or one with no price cannot be passed.
 RenderedShop renderShop(const ShopRenderInput &input);

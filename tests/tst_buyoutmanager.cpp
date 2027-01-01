@@ -364,16 +364,19 @@ void BuyoutManagerTest::unknownStoredCurrencyIsShownButNotPosted()
     QVERIFY(!fixture.manager->effective(unknown).isPostable());
     QVERIFY(fixture.manager->effective(chaos).isPostable());
 
+    // What the shop takes for the post, and what is then rendered: the
+    // price in chaos, and not the other.
     ShopRenderInput input;
     input.shop_template = kShopTemplateItems;
-    input.items = {ShopRenderItem{.pretty_name = "Unknown",
-                                  .location = tab,
-                                  .buyout = stored,
-                                  .id = unknown.id()},
-                   ShopRenderItem{.pretty_name = "Chaos",
-                                  .location = tab,
-                                  .buyout = fixture.manager->get(chaos),
-                                  .id = chaos.id()}};
+    const Items both{std::make_shared<Item>(unknown), std::make_shared<Item>(chaos)};
+    for (const auto &[item, price] : fixture.manager->postablePrices(both)) {
+        input.items.push_back(ShopRenderItem{.pretty_name = item->id(),
+                                             .location = tab,
+                                             .price = price,
+                                             .id = item->id()});
+    }
+    QCOMPARE(input.items.size(), size_t(1));
+    QCOMPARE(input.items.front().id, chaos.id());
     // The index is keyed by the tab's id as the item's location carries it.
     input.tab_index[tab.id()] = 0;
     const QString pages = renderShop(input).pages.join('\n');
@@ -448,7 +451,7 @@ void BuyoutManagerTest::storedCurrentOfferStaysInForceAndIsSaidOnceAtLoad()
     input.shop_template = kShopTemplateItems;
     input.items = {ShopRenderItem{.pretty_name = "Offer",
                                   .location = tab,
-                                  .buyout = fixture.manager->get(item),
+                                  .price = makePostablePrice(fixture.manager->get(item)),
                                   .id = item.id()}};
     input.tab_index[tab.id()] = 0;
     const QString pages = renderShop(input).pages.join('\n');
@@ -770,7 +773,7 @@ void BuyoutManagerTest::skipNoteKeepsAPricedItemOut()
     fixture.items.onTabRefreshed(tab, {makeNotedItem("skip-item", tab)});
     const auto postable = manager.postablePrices(fixture.items.items());
     QCOMPARE(postable.size(), size_t{1});
-    QCOMPARE(postable.front().second.value, 7.0);
+    QCOMPARE(postable.front().second.buyout().value, 7.0);
 }
 
 // The game writes it on an item. A tab that happens to be named so is not

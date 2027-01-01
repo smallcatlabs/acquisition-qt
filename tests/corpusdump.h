@@ -36,6 +36,7 @@
 #include <vector>
 
 #include "buyout.h"
+#include "buyoutmanager.h"
 #include "currency.h"
 #include "filters/filtermatchers.h"
 #include "filters/filterspec.h"
@@ -475,10 +476,12 @@ namespace corpus {
         input.shop_template = kShopTemplateItems;
         input.realm = "pc";
         input.league = kLeague;
-        const Buyout price(1.0,
+        const Buyout chaos(1.0,
                            Buyout::BUYOUT_TYPE_BUYOUT,
                            Currency::CURRENCY_CHAOS_ORB,
                            QDateTime::fromSecsSinceEpoch(1, QTimeZone::UTC));
+        const PostablePrice price
+            = EffectivePrice{.buyout = chaos, .source = PriceSource::ManualItem}.postable().value();
         for (const auto &item : items) {
             input.items.push_back({item->prettyName(), item->location(), price, item->id()});
             input.tab_index[item->location().id()] = 0;

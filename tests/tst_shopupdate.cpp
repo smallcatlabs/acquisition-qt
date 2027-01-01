@@ -80,7 +80,7 @@ namespace {
                               const ItemLocation &location,
                               double chaos)
     {
-        return {name, location, makeChaosBuyout(chaos), id};
+        return {name, location, makePostablePrice(makeChaosBuyout(chaos)), id};
     }
 
     ShopUpdate postedUpdate(ShopUpdate::Trigger trigger, qsizetype listed, qsizetype threads)
