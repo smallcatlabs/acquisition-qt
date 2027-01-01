@@ -58,6 +58,7 @@
 #include "itemsfromwire.h"
 #include "logcapture.h"
 #include "mainwindowfixture.h"
+#include "mainwindowtestaccess.h"
 #include "modelprobes.h"
 #include "priceeditordriver.h"
 #include "replytimeout.h"
@@ -644,9 +645,7 @@ void MainWindowTest::legacyImportPropagationRefreshesPricingState()
                                         .allow_manual_overwrite = false};
         QCOMPARE(fixture.buyoutFixture.manager->importBuyouts({}, {write}).status,
                  BuyoutImportResult::Status::Imported);
-        QVERIFY(QMetaObject::invokeMethod(fixture.window.get(),
-                                          "onLegacyBuyoutsImported",
-                                          Qt::DirectConnection));
+        MainWindowTestAccess(*fixture.window).onLegacyBuyoutsImported();
         QCOMPARE(change_count, 0);
     }
 
@@ -692,9 +691,7 @@ void MainWindowTest::legacyImportDropsAWaitingShopCapture()
     fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(limiter.futureCount(), size_t(1));
 
-    QVERIFY(QMetaObject::invokeMethod(fixture.window.get(),
-                                      "onLegacyBuyoutsImported",
-                                      Qt::DirectConnection));
+    MainWindowTestAccess(*fixture.window).onLegacyBuyoutsImported();
 
     // The running submission completes; nothing was waiting behind it.
     limiter.resolve(0, R"({"tabs":[{"n":"Test Tab","i":0,"id":"stash00001"}]})");
@@ -826,10 +823,12 @@ void MainWindowTest::legacyImportRefusedWhenBuyoutsNotLoaded()
     MainWindowFixture fixture;
     unloadBuyouts(fixture);
 
-    for (const char *action : {"onImportLegacyBuyouts", "onImportLegacyBuyoutPlan"}) {
+    for (const char *name : {"actionImportLegacyBuyouts", "actionImportLegacyBuyoutPlan"}) {
+        auto *action = fixture.window->findChild<QAction *>(name);
+        QVERIFY2(action, name);
         QString text;
         closeNextMessageBox(text);
-        QVERIFY(QMetaObject::invokeMethod(fixture.window.get(), action, Qt::DirectConnection));
+        action->trigger();
         QVERIFY2(text.contains("cannot save prices in this session"), qPrintable(text));
     }
 }

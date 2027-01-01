@@ -39,6 +39,7 @@
 #include "currency.h"
 #include "items_model.h"
 #include "mainwindowfixture.h"
+#include "mainwindowtestaccess.h"
 #include "modelprobes.h"
 #include "priceeditordriver.h"
 #include "testsuite.h"
@@ -2183,9 +2184,7 @@ void FolderTreeTest::importedPriceRepaintsLockedChecks()
     {
         const BuyoutBatch batch(buyouts);
         QCOMPARE(buyouts.importBuyouts({write}, {}).status, BuyoutImportResult::Status::Imported);
-        QVERIFY(QMetaObject::invokeMethod(f.h.fixture.window.get(),
-                                          "onLegacyBuyoutsImported",
-                                          Qt::DirectConnection));
+        MainWindowTestAccess(*f.h.fixture.window).onLegacyBuyoutsImported();
     }
     QVERIFY(buyouts.getRefreshLocked(f.h.world.tab("tab-a")));
     f.checkRepaintedLocked(changed);

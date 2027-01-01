@@ -58,11 +58,7 @@ signals:
 private: // reactions to signals
     void onAuthenticateButtonClicked();
     void onLoginTabChanged(int index);
-
-private slots: // called by name: the login bench uses QMetaObject::invokeMethod
     void onLoginButtonClicked();
-
-private: // reactions to signals
     void onRealmChanged(const QString &realm);
     void onRealmActivated(int index);
     void onLeagueChanged(const QString &league);
