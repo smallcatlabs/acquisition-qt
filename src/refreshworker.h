@@ -10,12 +10,14 @@
 #include <QString>
 #include <QStringList>
 
+#include <concepts>
 #include <coroutine>
 #include <expected>
 #include <functional>
 #include <memory>
 #include <set>
 #include <stop_token>
+#include <type_traits>
 #include <variant>
 #include <vector>
 
@@ -99,6 +101,15 @@ public:
     // code cannot reach it, and the worker's public API carries no *ForTest /
     // Set* methods.
     friend class WorkerTestAccess;
+
+    // The proof that a reply may take effect (F28): its update is live and
+    // its turn has come. ProcessIfLive makes one for the time its handler
+    // runs, and nothing else can. Whatever acts on a reply takes it, so code
+    // that has not passed that check cannot call any of it, and cannot
+    // persist a reply (F62). It says the check was passed, not that the check
+    // asks the right token: the tests hold that. The name is public so that
+    // a signature can say it.
+    class LiveReply;
 
     // Start from the cached tabs and items (#294): the worker leaves
     // Initializing, publishes them as the initial snapshot, and runs a
@@ -224,7 +235,8 @@ private:
     template<typename T>
     using Result = std::expected<T, RateLimit::FetchError>;
 
-    // The one way a reply reaches its handler. Every
+    // The one way a reply reaches its handler: a handler takes a LiveReply,
+    // and only this makes one. Every
     // per-fetch coroutine calls it when its reply's turn has come (ReplyTurn),
     // with the token its fetch was launched with and the handler for its
     // reply. It does three things, so that no handler has to:
@@ -297,17 +309,22 @@ private:
     // handled, which is when a fetch whose update is over comes here.
     void HandleRepliesThatWaited();
 
-    void OnStashListReceived(const Result<poe::StashListWrapper> &result);
-    void OnStashReceived(const Result<poe::StashPayload> &result, const ItemLocation &location);
-    void OnCharacterListReceived(const Result<poe::CharacterListWrapper> &result);
-    void OnCharacterReceived(const Result<poe::CharacterPayload> &result,
+    void OnStashListReceived(const LiveReply &live, const Result<poe::StashListWrapper> &result);
+    void OnStashReceived(const LiveReply &live,
+                         const Result<poe::StashPayload> &result,
+                         const ItemLocation &location);
+    void OnCharacterListReceived(const LiveReply &live,
+                                 const Result<poe::CharacterListWrapper> &result);
+    void OnCharacterReceived(const LiveReply &live,
+                             const Result<poe::CharacterPayload> &result,
                              const ItemLocation &location);
     // The one way a content reply takes effect, and what "accepted" means
     // (F62). A reply is accepted when the update it belongs to is still live
     // (the post-await gate, ProcessIfLive), it arrived as a value and not an
-    // error, and its items have been built. `items` is the last of the three
-    // as an argument: a reply cannot be persisted before its items exist,
-    // because this call cannot be written without them. Then, in this order,
+    // error, and its items have been built. The three are its arguments:
+    // `live` is the gate's, and a reply cannot be persisted before its items
+    // exist, because this call cannot be written without them. Then, in this
+    // order,
     // the reply is persisted (PersistReply), it replaces its fetch source
     // atomically, and the presentation delta goes out (TabRefreshed): the
     // persistence lane before the replace and the presentation lane after it
@@ -322,7 +339,10 @@ private:
     // source, so a reply that is not accepted moves nothing: one discarded
     // at the gate, an error, or one whose items could not be built.
     template<typename Payload>
-    void ApplyAcceptedReply(const Payload &reply, const ItemLocation &location, const Items &items);
+    void ApplyAcceptedReply(const LiveReply &live,
+                            const Payload &reply,
+                            const ItemLocation &location,
+                            const Items &items);
     // The location a delta carries for a source that lost items to another
     // source's reply: the tab as the worker lists it now, keyed for the
     // source.
@@ -330,8 +350,8 @@ private:
     // The persistence signal of a content reply: stashReceived or
     // characterReceived, with the reply's bytes untouched. Only
     // ApplyAcceptedReply calls these.
-    void PersistReply(const poe::StashPayload &reply);
-    void PersistReply(const poe::CharacterPayload &reply);
+    void PersistReply(const LiveReply &live, const poe::StashPayload &reply);
+    void PersistReply(const LiveReply &live, const poe::CharacterPayload &reply);
 
     // What the worker is doing. One field says all of it:
     //
@@ -363,10 +383,10 @@ private:
     // one policy lane's worth of fetches (a list's content, or a parent reply's
     // discovered children) in source traversal order. The whole batch's needed
     // counters are tallied before its first launch. Only a reply's handler
-    // calls this, so a fetch of the batch that is ready at once, or fails
-    // fast, is handled when that handler has returned (ReplyTurn), and not
-    // inside the launch loop.
-    void LaunchContent(std::vector<ItemsRequest> batch);
+    // calls this (`live`), so a fetch of the batch that is ready at once, or
+    // fails fast, is handled when that handler has returned (ReplyTurn), and
+    // not inside the launch loop.
+    void LaunchContent(const LiveReply &live, std::vector<ItemsRequest> batch);
 
     // Launches the update's required list(s) and returns; it awaits nothing, so
     // it is an ordinary method and not a coroutine (network-redesign D6). From
@@ -597,6 +617,34 @@ private:
     // FIRST: at worker destruction a suspended frame is detached, and it must
     // be released before any member its frame could still observe.
     std::vector<QCoro::Task<>> m_fetch_tasks;
+};
+
+// Not copied and not moved: the one object is a local of ProcessIfLive, and a
+// handler has a reference to it. Two things stay conventions: a pointer to it
+// carried out of the handler, and worker state touched after an await through
+// a function that asks for no LiveReply.
+class RefreshWorker::LiveReply
+{
+public:
+    LiveReply(const LiveReply &) = delete;
+    LiveReply &operator=(const LiveReply &) = delete;
+
+private:
+    LiveReply() = default;
+    template<typename Handler>
+    friend void RefreshWorker::ProcessIfLive(const std::stop_token &token, Handler &&handler);
+};
+
+// A function that takes a LiveReply cannot be a coroutine (F28): it would
+// keep the reference across an await, when the check it stands for is over.
+// Its promise type is a type with no definition, whose name is the message.
+struct NoCoroutineTakesALiveReply;
+
+template<typename Returned, typename... Args>
+    requires(std::same_as<std::remove_cvref_t<Args>, RefreshWorker::LiveReply> || ...)
+struct std::coroutine_traits<Returned, Args...>
+{
+    using promise_type = NoCoroutineTakesALiveReply;
 };
 
 using TabSelection = RefreshWorker::TabSelection;

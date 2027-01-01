@@ -54,8 +54,8 @@ area = "refresh"
 kind = "wiring"
 file = "src/refreshworker.cpp"
 what = "An accepted stash/character reply is no longer handed to the persistence lane (refreshed items are lost on restart)"
-old = 'PersistReply(reply);'
-new = 'Q_UNUSED(reply);'
+old = 'PersistReply(live, reply);'
+new = 'Q_UNUSED(live); Q_UNUSED(reply);'
 
 [[mutant]]
 id = "REF05"
@@ -116,8 +116,8 @@ area = "refresh"
 kind = "wiring"
 file = "src/refreshworker.cpp"
 what = "A stash list that arrives after its update has ended is taken as the list of the update that is active then"
-old = 'ProcessIfLive(token, [&] { OnStashListReceived(result); });'
-new = 'ProcessIfLive(m_stop_source.get_token(), [&] { OnStashListReceived(result); });'
+old = 'ProcessIfLive(token, [&](const LiveReply &live) { OnStashListReceived(live, result); });'
+new = 'ProcessIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { OnStashListReceived(live, result); });'
 
 [[mutant]]
 id = "REF11"
@@ -125,8 +125,8 @@ area = "refresh"
 kind = "wiring"
 file = "src/refreshworker.cpp"
 what = "A character list that arrives after its update has ended is taken as the list of the update that is active then"
-old = 'ProcessIfLive(token, [&] { OnCharacterListReceived(result); });'
-new = 'ProcessIfLive(m_stop_source.get_token(), [&] { OnCharacterListReceived(result); });'
+old = 'ProcessIfLive(token, [&](const LiveReply &live) { OnCharacterListReceived(live, result); });'
+new = 'ProcessIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { OnCharacterListReceived(live, result); });'
 
 [[mutant]]
 id = "REF12"
@@ -134,8 +134,10 @@ area = "refresh"
 kind = "wiring"
 file = "src/refreshworker.cpp"
 what = "A stash reply that arrives after its update has ended is saved, applied and counted in the update that is active then"
-old = 'ProcessIfLive(token, [&] { OnStashReceived(result, location); });'
-new = 'ProcessIfLive(m_stop_source.get_token(), [&] { OnStashReceived(result, location); });'
+old = '''
+ProcessIfLive(token,
+                      [&](const LiveReply &live) { OnStashReceived(live, result, location); });'''
+new = 'ProcessIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { OnStashReceived(live, result, location); });'
 
 [[mutant]]
 id = "REF13"
@@ -143,8 +145,10 @@ area = "refresh"
 kind = "wiring"
 file = "src/refreshworker.cpp"
 what = "A character reply that arrives after its update has ended is saved, applied and counted in the update that is active then"
-old = 'ProcessIfLive(token, [&] { OnCharacterReceived(result, location); });'
-new = 'ProcessIfLive(m_stop_source.get_token(), [&] { OnCharacterReceived(result, location); });'
+old = '''
+ProcessIfLive(token,
+                      [&](const LiveReply &live) { OnCharacterReceived(live, result, location); });'''
+new = 'ProcessIfLive(m_stop_source.get_token(), [&](const LiveReply &live) { OnCharacterReceived(live, result, location); });'
 
 [[mutant]]
 id = "REF14"
