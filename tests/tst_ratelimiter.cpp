@@ -9,7 +9,6 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPointer>
-#include <QTimer>
 
 #include <chrono>
 #include <sstream>
@@ -23,6 +22,7 @@
 #include "ratelimit/gate.h"
 #include "ratelimit/ratelimit.h"
 #include "ratelimit/ratelimiter.h"
+#include "ratelimitertestaccess.h"
 #include "replytimeout.h"
 #include "testsuite.h"
 
@@ -1097,18 +1097,14 @@ namespace {
     // values come from the fake clock.
     void tick(RateLimiter &limiter)
     {
-        QVERIFY(QMetaObject::invokeMethod(&limiter, "sendStatusUpdate"));
+        RateLimiterTestAccess(limiter).sendStatusUpdate();
     }
 
     // The real timer behind those ticks: it must run while a pause lasts and
     // stop once none is left, or the button never counts down.
     bool statusTimerRunning(RateLimiter &limiter)
     {
-        const auto *timer = limiter.findChild<QTimer *>("statusTimer");
-        if (!timer) {
-            qFatal("statusTimerRunning: the limiter has no status timer");
-        }
-        return timer->isActive();
+        return RateLimiterTestAccess(limiter).statusTimerRunning();
     }
 
 } // namespace

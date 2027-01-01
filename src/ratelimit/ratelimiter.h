@@ -93,11 +93,10 @@ signals:
     // when none is left.
     void paused(int seconds, const QString &policy_name);
 
-private slots: // called by name: a test uses QMetaObject::invokeMethod
-
+private: // reactions to signals
+    // Received from the status timer, each second while it runs.
     void sendStatusUpdate();
 
-private: // reactions to the policy pumps' signals
     // Received from individual policy pumps.
     void onPolicyUpdated(const RateLimitPolicy &policy);
 
@@ -111,6 +110,11 @@ private: // reactions to the policy pumps' signals
     void onViolation(const QString &policy_name);
 
 private:
+    // The test-only seam into the hub, as for the worker: only named a
+    // friend here and defined in a test-only header
+    // (tests/ratelimitertestaccess.h).
+    friend class RateLimiterTestAccess;
+
     // An entry parked while its endpoint is Probing. The hub owns the entry
     // (and therefore its promise) until setup resolves and it is either
     // forwarded to a pump or completed here.
@@ -206,8 +210,7 @@ private:
     // capture is enabled.
     std::unique_ptr<NetworkCapture> m_capture;
 
-    // The once-a-second status timer: a child named "statusTimer", so tests
-    // can see that a pause starts it and its end stops it.
+    // The once-a-second status timer: a pause starts it and its end stops it.
     QTimer m_update_timer{this};
 
     // Whether the last Paused emitted reported a pause, so that its end is
